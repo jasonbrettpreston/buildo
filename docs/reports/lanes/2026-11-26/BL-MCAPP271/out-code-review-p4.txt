@@ -1,17 +1,23 @@
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T19:59:15.809Z file_sha256=12d4b20502cd598dc82e799c653e385493ee551bab1e8eb9ae3d65ccd11d68cb prompt_sha256=850db1c338ba3108a5c44c599e31f2193e290cd706f8b3875793aea2ff358b2f
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T20:32:51.402Z file_sha256=12d4b20502cd598dc82e799c653e385493ee551bab1e8eb9ae3d65ccd11d68cb prompt_sha256=c26c18d9a601059103536c04d7adc78d53ff8d5e01e413c38e3d2098134c395a
 🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCAPP271/in-out-code-review-p4.txt (model: deepseek-reasoner)
 
-DEFER severity=LOW — scripts/surfaces/account-golden-capture.ts "console.log(argv.includes('--write') ? `wrote ${names.length} goldens` : problems.length ? `account goldens FAIL (${problems.length})` : `account goldens ok (${names.length})`)" — In --write mode the summary always prints "wrote N goldens" even when stray files pushed problems and set exitCode 1, so the success line contradicts the exit status — Add the problems count to the write-branch summary so a failing write run says so.
+DEFER severity=MED — mobile_parcel_opening.descriptor.json "why": "It writes nothing itself. Try again and I've set up my plan refetch the entitlement read; Keep my account calls POST /api/user-profile/reactivate (an existing route, unchanged); Log out is authStore.signOut (task-271).", — the surface now posts to a contract but keeps "answer": "none" and "contract_ref": [] two lines below, while the sibling account descriptor declares the same shape of POST as contract_only with a contract_ref — fix: set outputs.answer to contract_only and contract_ref to ["/api/user-profile/reactivate"], as mobile_parcel_account.descriptor.json does for /api/user-profile/delete.
 
-DEFER severity=LOW — scripts/surfaces/account-golden-capture.ts "const fixture = JSON.parse(fs.readFileSync(path.join(REPO, 'mobile/__tests__/fixtures/account.situations.json'), 'utf8')) as {" — The as cast asserts the fixture shape with no runtime check, so a drifted account.situations.json (extra or missing AccountSituation fields) yields wrong props or a deep throw inside accountProps instead of a clear error — Validate the parsed shape or wrap the per-situation call and report the offending situation.
+DEFER severity=LOW — scripts/surfaces/account-golden-capture.ts:57 "if (fs.existsSync(DIR)) for (const f of fs.readdirSync(DIR)) if (!names.includes(f.replace(/\.mobile\.json$/, ''))) problems.push(`STRAY ${f}`);" — --write writes the named goldens but never deletes a stray, so after a golden is renamed --write leaves the stray, prints "wrote N goldens" (:59) and still exits 1 (:60); fix: unlink strays when --write is passed, or suppress the success line when problems remain.
 
-DEFER severity=NIT — scripts/surfaces/account-golden-capture.ts "fingerprint: { files: Object.fromEntries(files.map((f) => [f, sha16(path.join(REPO, f)) as string])) }," — The array literal in .map infers as string[], so Object.fromEntries binds the Iterable<readonly any[]> overload and files ends up typed any — Annotate the tuple as [string, string] to keep the fingerprint map typed.
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.json "action": "delete_account", "target": "go" (the delete_confirm row) — the button carries no busy flag while the adjacent Keep row has "busy": "keeping", so nothing in the descriptor expresses the disabled-while-running state the descriptor's own purpose promises and the check mobile_parcel_account_delete_once asserts; fix: add a deleting flag to the binding and "busy": "deleting" to delete_confirm, or drop the claim from the purpose.
 
-REJECT — scripts/surfaces/account-golden-capture.ts "const g = fixture.goldens[name]!;" — The non-null assertion looks like it hides a real null — It is safe because name iterates Object.keys(fixture.goldens), so every index is defined; the separate "if (!s) throw new Error(`account-golden-capture: no input ${g.situation}`)" already guards the one lookup that can miss.
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.schema.json "page": { "$ref": "#/$defs/page_name" } — page is optional for every action, so a row with "action": "open_page" and no page validates and the mount opens nothing; fix: add a conditional (if action open_page then required page) so the closed binding set is enforced.
+
+DEFER severity=NIT — mobile_parcel_account.descriptor.json "loc": 0, — x-draft declares 0 lines for a surface whose x-draft.files names three files with real content (and whose prior value was 53 for a 53-line route), so the number is an unmeasured placeholder; fix: set the measured count or remove the key.
+
+DEFER severity=NIT — scripts/surfaces/account-golden-capture.ts:24 "const fixture = JSON.parse(fs.readFileSync(path.join(REPO, 'mobile/__tests__/fixtures/account.situations.json'), 'utf8')) as {" — a missing or malformed fixture surfaces as a raw ENOENT/JSON stack naming no script, unlike the named throw at line 32; fix: wrap the read and parse in a throw new Error('account-golden-capture: cannot read <path>').
+
+REJECT — scripts/surfaces/account-golden-capture.ts:30 "const g = fixture.goldens[name]!;" — the non-null assertion looks like a hidden null on external JSON — it is correct, because every name comes from Object.keys(fixture.goldens).sort() at line 47, so the entry is guaranteed, and the situation input is separately checked at line 32.
 
 VERDICT: PASS on code correctness
 
 ---
-⏱  113753ms (113.8s)
-📊 Tokens — total: 54417, input: 32805, output: 21612, reasoning: 21159
+⏱  81012ms (81.0s)
+📊 Tokens — total: 49015, input: 33191, output: 15824, reasoning: 15046

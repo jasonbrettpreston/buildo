@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP271'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T20:31:00Z'
+updated_date: '2026-11-26T20:36:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -322,6 +322,8 @@ rg#7 MED folded after Sign up and ba
 2026-11-26 output review round 1 (lane BL-MCAPP271), after the station pass on 6fce4c969 (RR-0467): context docs/reports/reviews/task-271/context-r4.md (backlog-brief.mjs), five code-review lens inputs in-out-code-review-p1..p5 (rule-lists.mjs lens-input over 3702e36b0..HEAD, the Files line, exempt paths out) and their outputs out-code-review-p1..p5 (scripts/deepseek-review.js review in the brief's form), TASK and FINDINGS.md in docs/reports/lanes/2026-11-26/BL-MCAPP271/: 25 findings (HIGH 1, MED 5, LOW 14, NIT 5), untriaged. Grounder owed; the task stays RUNNING.
 
 2026-11-26 output review round 1 fix (lane BL-MCAPP271, grounder Cairn-Ground-O271): out-code-review-p3#1 (MED): checkPlan now clears the Keep failure (clearKeepFailed) so Try again after a failed re-check and a failed Keep returns to Keep your account?; test added in maxbldAppGate.behaviour.test.tsx, red first (red-r1fix.out). The 13 LOW and NIT ids are recorded in TRIAGE.md.
+
+2026-11-26 output review round 2 (lane BL-MCAPP271), after the station pass on db386cf44: context docs/reports/reviews/task-271/context-r5.md (backlog-brief.mjs), five code-review lens inputs in-out-code-review-p1..p5 (lens-input over 3702e36b0..HEAD, the Files line, exempt paths out; the same names overwritten, no stale part) and their outputs out-code-review-p1..p5, TASK and FINDINGS.md regenerated: 24 findings (CRITICAL 0, HIGH 0, MED 5, LOW 13, NIT 6), untriaged. Round-2 grounder owed; the task stays RUNNING. check-lane-close --outcomes was tried on the round-1 grounder folder outside the lane layout and did not work from there (the launch commit is unknown outside the lane folder).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

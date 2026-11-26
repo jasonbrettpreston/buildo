@@ -1,10 +1,10 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1c52bcb1e0ad1f1abeef3dcb8f7d323039cc48c2851cd6f5a11c9428a3ed4ee9 part 1 of 1 chunk 3 of 5
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:02b0efd67655e24a69b0229c93e031b2ca30d7dad64bf8c70ac133546c75bafb part 1 of 1 chunk 3 of 5
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/components/parcel/MaxbldAppGate.tsx","mobile/src/components/surfaces/AccountBinding.tsx","mobile/src/components/surfaces/OpeningBinding.tsx","mobile/src/components/surfaces/PageTableBinding.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/generated/surfaces/mobile_parcel_account.json","mobile/src/generated/surfaces/mobile_parcel_opening.json","mobile/src/hooks/useKeepAccount.ts","mobile/src/hooks/useParcelLookup.ts","mobile/src/lib/apiClient.ts","mobile/src/lib/appShell.ts","mobile/src/lib/errors.ts","mobile/src/lib/maxbldHelp.ts","mobile/src/lib/parcelSearchMatch.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-52-1.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/bindings.json","scripts/surfaces/_schema/census/contracts.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/mobile/src/components/parcel/MaxbldAppGate.tsx b/mobile/src/components/parcel/MaxbldAppGate.tsx
-index 7b1372b5d8a6811288c99b8ec1bd04173cae8fe0..c2e6fbe1315e96de371d7ecc1f61b9c4e236aeca 100644
+index 7b1372b5d8a6811288c99b8ec1bd04173cae8fe0..9992bf82e715a4113ed232dcf76946d843cea304 100644
 --- a/mobile/src/components/parcel/MaxbldAppGate.tsx
 +++ b/mobile/src/components/parcel/MaxbldAppGate.tsx
 @@ -10,23 +10,44 @@
@@ -66,17 +66,19 @@ index 7b1372b5d8a6811288c99b8ec1bd04173cae8fe0..c2e6fbe1315e96de371d7ecc1f61b9c4
    });
  
    // Spec 99 §7.3 router decision telemetry: DEV-only, once per redirect answer.
-@@ -65,17 +90,47 @@ export function MaxbldAppGate() {
+@@ -65,17 +90,48 @@ export function MaxbldAppGate() {
      const t = Date.now();
      setSince(t);
      setNow(t);
 +    clearKeepFailed();
      void refetch();
+-  }, [refetch]);
 +  }, [refetch, clearKeepFailed]);
 +  // task-271 M3: I've set up my plan (and Try again after it failed): Connecting… while the re-read runs; then the still-no-plan line or the route.
 +  const checkPlan = useCallback(async () => {
 +    setChecking(true);
 +    setCheckFailed(false);
++    clearKeepFailed(); // task-271 round 1 (p3#1): a re-check starts the Keep failure over, so a still-served 403 draws Keep your account? again
 +    let failed = false;
 +    try {
 +      const r = await refetch();
@@ -87,7 +89,7 @@ index 7b1372b5d8a6811288c99b8ec1bd04173cae8fe0..c2e6fbe1315e96de371d7ecc1f61b9c4
 +    setChecking(false);
 +    if (failed) setCheckFailed(true);
 +    else setAsked(true);
-   }, [refetch]);
++  }, [refetch, clearKeepFailed]);
    const actions = useMemo<SurfaceActions>(
 -    () => ({ change_input: NOOP, set_input: NOOP, retry: tryAgain, select: NOOP, back: NOOP, push: NOOP }),
 -    [tryAgain],

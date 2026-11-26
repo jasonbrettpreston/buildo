@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9121f39b58448f179614972943c6906a6553c45876bd14f4071fc231d9930770 part 1 of 1 chunk 2 of 5
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:45413cfb452caeb7c5b7fda7d578cf4923d9ae207fe165f7e7761003cb6abce6 part 1 of 1 chunk 2 of 5
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/03-mobile/99_mobile_state_architecture.md","mobile/__tests__/accountPage.behaviour.test.tsx","mobile/__tests__/accountScreens.golden.test.ts","mobile/__tests__/apiClient.test.ts","mobile/__tests__/appShell.test.ts","mobile/__tests__/fixtures/account.situations.json","mobile/__tests__/fixtures/opening.situations.json","mobile/__tests__/maxbldAppGate.behaviour.test.tsx","mobile/__tests__/maxbldHelp.test.ts","mobile/__tests__/openingScreens.golden.test.ts","mobile/__tests__/pageTable.logic.test.ts","mobile/__tests__/parcelSearchMatch.test.ts","mobile/__tests__/signIn.behaviour.test.tsx","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/app/(app)/parcel-tool/_layout.tsx","mobile/app/(app)/parcel-tool/account.tsx","mobile/app/(app)/parcel-tool/delete-account.tsx","mobile/app/(auth)/sign-in.tsx","mobile/app/(auth)/sign-up.tsx"]
 
 
@@ -612,7 +612,7 @@ index 418f08d627fa12424da26d93cdecc938d0f923c1..c7ca27e9e54e83fec8d6f7b0df87ad76
 +  ]
  }
 diff --git a/mobile/__tests__/maxbldAppGate.behaviour.test.tsx b/mobile/__tests__/maxbldAppGate.behaviour.test.tsx
-index a25587f19cbfe2e5539298e7d00a3e1d27521012..78f9dff57fd13abf06e0d5790ef6a26a36d6cce4 100644
+index a25587f19cbfe2e5539298e7d00a3e1d27521012..64a072c0f9224f4788f4f37936d3048639d28b49 100644
 --- a/mobile/__tests__/maxbldAppGate.behaviour.test.tsx
 +++ b/mobile/__tests__/maxbldAppGate.behaviour.test.tsx
 @@ -5,6 +5,9 @@
@@ -676,7 +676,7 @@ index a25587f19cbfe2e5539298e7d00a3e1d27521012..78f9dff57fd13abf06e0d5790ef6a26a
  });
  
  const ANSWER = { status: 'active', reportsUsed: 0, reportsLimit: 10, reportsLeft: 10, reportsLimitReached: false, resetsOn: null, resetsOnDisplay: null };
-@@ -130,3 +141,117 @@ describe('the MaxBLD front door (AppLayout in the MaxBLD build)', () => {
+@@ -130,3 +141,131 @@ describe('the MaxBLD front door (AppLayout in the MaxBLD build)', () => {
      expect(screen.queryByText('Something went wrong')).toBeNull();
    });
  });
@@ -786,6 +786,20 @@ index a25587f19cbfe2e5539298e7d00a3e1d27521012..78f9dff57fd13abf06e0d5790ef6a26a
 +    mockEnt = { ...mockEnt, data: ANSWER, error: null, status: 'success', fetchStatus: 'idle' };
 +    r.rerender(<AppLayout />);
 +    expect(screen.getByTestId('slot')).toBeTruthy();
++  });
++  it('Try again after a failed Keep, with an earlier failed re-check still flagged, returns to Keep your account? (round 1 p3#1)', async () => {
++    noPlan({ refetch: jest.fn(async () => ({ status: 'error' })) });
++    const r = render(<AppLayout />);
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-check_plan')); });
++    expect(screen.getByText('Something went wrong')).toBeTruthy();
++    mockEnt = { ...mockEnt, status: 'error', error: new AccountDeletedError('2026-11-20T12:00:00.000Z', 24, '20 Dec 2026') };
++    r.rerender(<AppLayout />);
++    expect(screen.getByText('Keep your account?')).toBeTruthy();
++    mockFetch.mockRejectedValue(new Error('400'));
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-keep')); });
++    expect(screen.getByText('Something went wrong')).toBeTruthy();
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-retry_error')); });
++    expect(screen.getByText('Keep your account?')).toBeTruthy();
 +  });
 +  it('Log out on the Keep page calls signOut', () => {
 +    deleted();

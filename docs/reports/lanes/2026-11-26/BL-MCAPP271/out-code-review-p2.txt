@@ -1,29 +1,23 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T19:59:15.809Z file_sha256=b2c40664fbdb3372a57679c778c7676c37f80b89020a4a90ebaaf88001f5b407 prompt_sha256=51af276db9d198aa4c7f3623a223cb01842c2ea9a0873e43a8f1009b56eb2260
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T20:32:51.411Z file_sha256=3cb7edea31ad1bf4b203d4237126fd49c517601860708f57b00f94fb95e43e4c prompt_sha256=bdb7fa384473085866375978e99d1726b4b1da697fbfff818c74e3a9b002499f
 🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCAPP271/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — mobile/app/(app)/parcel-tool/delete-account.tsx:35 "} catch {" — the delete failure is swallowed with no log at all (no console.warn, no Sentry, no breadcrumb), so a failed destructive POST leaves no trace anywhere — log through a `@/lib` helper (the maxbldHelp.ts "caught and logged" precedent that mobile/__tests__/maxbldHelp.test.ts pins) before drawing the failure line.
+DEFER severity=MED — mobile/app/(app)/parcel-tool/delete-account.tsx:35 "} catch {" — the catch swallows the delete failure with no log at all (no console.warn, no Sentry, no error argument), so a server failure on POST /api/user-profile/delete leaves no trace anywhere — capture the error (`catch (e)`) and log it (console.warn with the error class, the pattern maxbldHelp uses for a rejected open) before setting the failed line.
 
-BUG severity=MED — mobile/app/(app)/parcel-tool/delete-account.tsx:42 "await signOut();" — this await sits outside the try/catch and its promise is discarded by "delete_account: () => { void deleteAccount(); }", so a rejecting signOut becomes an unhandled rejection while `running.current` stays true and `deleting` stays true, leaving Delete disabled with no failure line — wrap signOut in its own try/catch that logs, resets `running.current`/`setDeleting(false)`, and draws the failed state.
+BUG severity=MED — mobile/app/(app)/parcel-tool/delete-account.tsx:42 "await signOut();" — this sits outside the try and is reached through "delete_account: () => { void deleteAccount(); }", so a rejecting signOut becomes an unhandled rejection and leaves `running.current`/`deleting` stuck true, which permanently disables the Delete button with no error shown — wrap the success path in try/catch/finally with `setDeleting(false)` (and set `running.current = false`).
 
-DEFER severity=LOW — mobile/app/(app)/parcel-tool/account.tsx:27 "reportsUsed: data?.reportsUsed ?? null," — accountKind({data, isError}) returns 'plan_only' for a stale read plus a failed refetch (pinned at mobile/__tests__/accountScreens.golden.test.ts "expect(accountKind({ data: r({ resetsOnDisplay: null }), isError: true })).toBe('plan_only');"), yet this passes non-null reportsUsed/reportsLimit into a situation whose fixture is all-null ("plan_only": { "kind": "plan_only", "reportsUsed": null,") — no golden covers that mixed shape, so gate the fields on the kind (null unless kind === 'plan') or add a golden for it.
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/account.tsx:37 "sign_out: () => { void signOut(); }" — a rejected signOut is dropped silently: no log and no user feedback, leaving the person on the Account tab believing they signed out — add `.catch` that logs and surfaces the failure.
 
-DEFER severity=LOW — mobile/app/(app)/parcel-tool/account.tsx:35 "push: (route: string) => router.push(route as never)," — `as never` is the widest cast available and disables expo-router's route typing for both this call and "router.replace(ACCOUNT_ROUTE as never)" in delete-account.tsx, so a typo in the pushed route is caught only by the test that asserts the literal string — type the action as a union of the known routes, or cast through the router's own Href type.
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/account.tsx:36 "push: (route: string) => router.push(route as never)" — the `as never` cast (and `router.replace(ACCOUNT_ROUTE as never)` at delete-account.tsx:41) defeats expo-router's typed routes, so a mistyped path in a golden or binding compiles and ships — cast to the router's `Href` type (or type the parameter as that union) instead of `never`.
 
-NIT — mobile/__tests__/accountScreens.golden.test.ts "const allowed = bindings.mapping.mobile.LIST!;" — the non-null assertion turns a missing/renamed mapping into a TypeError inside `allowed.includes` instead of a named assertion failure, which reads as a crash rather than "LIST is gone" — assert `expect(bindings.mapping.mobile.LIST).toBeDefined()` first and drop the "!".
+NIT — mobile/__tests__/accountScreens.golden.test.ts "export function accountProblems(t: PropsNode): string[] {" — `accountProblems` and `duplicateSiblingKeys` are exported but only used inside this file; no importer exists in the change — drop the `export` keyword.
 
-NIT — mobile/__tests__/accountPage.behaviour.test.tsx "jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpen(...(a as [])) }));" — the `a as []` cast hides the real arity, so a call site that passes no page or two pages still typechecks and the mock accepts anything — declare the mock as `(page: 'help' | 'terms' | 'privacy') => mockOpen(page)`.
+NIT — docs/specs/03-mobile/99_mobile_state_architecture.md "the plan is still the server 403 Dated 2026-11-26 (task-271" — the two dated notes run together with no separator, so the card-2 note reads as part of the "server 403" clause of the card-313 note — insert a full stop before "Dated 2026-11-26 (task-271".
 
-NIT — docs/specs/03-mobile/99_mobile_state_architecture.md "the plan is still the server 403 Dated 2026-11-26 (task-271, McApp card 2; M-246, prior text kept;" — two sentences are run together with no period after "403", so the normative row reads as one clause — add the period before "Dated".
+REJECT — mobile/__tests__/accountPage.behaviour.test.tsx "jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpen(...(a as [])) }));" — `(a as [])` looks like it forwards no arguments to the spy — it is a type-only assertion, the runtime array still carries the argument, and the test asserts `[['help'], ['terms'], ['privacy']]`, so nothing is lost.
 
-REJECT — mobile/__tests__/maxbldAppGate.behaviour.test.tsx "error: new AccountDeletedError('2026-11-20T12:00:00.000Z', 24, '20 Dec 2026')" — a three-argument construction looks like a signature mismatch with the apiClient test's field names — it is correct here, the constructor order (account_deleted_at, days_remaining, deletes_on_display) matches the parsed 403 body asserted in mobile/__tests__/apiClient.test.ts.
-
-VERDICT: FAIL on code correctness
-Top 3 defects (if FAIL):
-- delete-account.tsx swallow: the failed delete POST is caught with no log anywhere, so nothing records a failed account deletion
-- delete-account.tsx unhandled signOut rejection: leaves the screen with Delete disabled and no failure line, and raises an unhandled promise rejection
-- account.tsx mixed plan_only shape: non-null reportsUsed/reportsLimit reach a plan_only situation that no golden or fixture covers
+VERDICT: PASS on code correctness
 
 ---
-⏱  83114ms (83.1s)
-📊 Tokens — total: 50770, input: 34471, output: 16299, reasoning: 15252
+⏱  79580ms (79.6s)
+📊 Tokens — total: 51496, input: 35161, output: 16335, reasoning: 15637

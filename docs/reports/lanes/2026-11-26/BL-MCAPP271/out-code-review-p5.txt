@@ -1,19 +1,24 @@
-◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T19:59:15.808Z file_sha256=a665cbe6d0012fbd32d0e9fb384ad602d039bf95e617def2b7d61b5a3dac643e prompt_sha256=875a9795a3701cc7897b426659c2092e4fa6017785e1517164bfd966c43c48f9
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T20:32:51.405Z file_sha256=a665cbe6d0012fbd32d0e9fb384ad602d039bf95e617def2b7d61b5a3dac643e prompt_sha256=cff7650a81d4b16f56fc963f36793a8df81cf9e3c15087420fb09e18940b31a1
 🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCAPP271/in-out-code-review-p5.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — src/app/api/parcels/entitlement/route.ts "const daysRemaining = Math.max(0, Math.ceil(DELETION_WINDOW_DAYS - daysElapsed));" — the value is clamped below at 0 but never above, and there is no branch for an elapsed window: a future account_deleted_at (skew) yields days_remaining above 30, and a stale row past the window yields 0 with a deletes_on_display date in the past while the route 403s forever — clamp with Math.min(DELETION_WINDOW_DAYS, ...) and decide the daysElapsed >= 30 case explicitly (treat as gone, or ignore the row)
+BUG/REJECT scan first: the arithmetic in `daysRemaining` (NOW 2026-11-26T12:00Z, DELETED 2026-11-20T12:00Z gives 24), the deletes-on date (20 Dec 2026), the class order `['401','403','429','500']` against the descriptor, the regex mocks in `db()` and the `'4 of 4 screens'` / `[17, 8, 30]` count locks all reconcile with the pinned values. No CRIT/HIGH found; the defects below are bounded.
 
-DEFER severity=LOW — src/app/api/parcels/entitlement/route.ts "const DELETION_WINDOW_DAYS = 30; // task-271: the typed window of user-profile/route.ts and reactivate/route.ts (Spec 97 section 3)" — this is now the third private copy of the same 30, so the three routes can drift apart silently — export one constant (e.g. from the offboarding lib) and import it in all three
+DEFER severity=LOW — src/app/api/parcels/entitlement/route.ts "deletes_on_display: formatDateDmyFixed(deletesOn)," — the label is the formatter's rendering of an instant and the test fixture is 12:00Z ("const DELETED = '2026-11-20T12:00:00.000Z'"), so a formatter on local time can print the day before for a deletion stamped 00:00-04:59Z and the fixture cannot catch it — add a near-midnight fixture (e.g. 02:00Z) to the 403 test and format in UTC if the label is meant to be the server's date.
 
-DEFER severity=LOW — src/app/api/parcels/entitlement/route.ts "return NextResponse.json(" — the 403 hand-builds its envelope while the three sibling failures in the same file go through the shared mapper ("import { internalError, rateLimited, unauthorized } from '@/features/leads/api/error-mapping';"), so the error body shape and headers live in two places — add an accountDeleted(payload) helper beside the others and call it here
+DEFER severity=LOW — src/tests/surfaces/parcel-tool-fence.infra.test.ts "else if (slot >= 0 && slot < at) out.push(`${GATE}: \"${SLOT_RETURN}\" comes before \"${mark}\"`);" — the fence fails open when `<Slot` is absent: with slot < 0 every mark passes, so a gate that lost its Slot return is reported clean — push a finding when slot < 0 ("\"return <Slot\" missing") as the `at < 0` branch already does.
 
-DEFER severity=LOW — src/tests/surfaces/parcel-tool-fence.infra.test.ts "else if (slot >= 0 && slot < at) out.push(`${GATE}: \"${SLOT_RETURN}\" comes before \"${mark}\"`);" — when the file has no Slot return at all (slot < 0) the fence reports nothing, so deleting the "return <Slot" line turns the guard silently green — push a finding when slot < 0 too
+DEFER severity=LOW — src/tests/surfaces/surface-validate.logic.test.ts "the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings;" — this splits the 10-golden/29-string delta into Account 7/18 plus the Opening 3/11, but the line directly above it already places the Opening's 3 goldens in 105 -> 108 and its strings at "+8 strings in mobile_parcel_opening.content.json, 442 -> 450", so either the Opening gained 3 goldens and 3 strings in this task with no dated line saying so, or the Account is 10/21 and the split is wrong — restate the split from the measured `surface-validate --check` run and add the dated line for any Opening move.
 
-DEFER severity=NIT — src/tests/surfaces/static-page.logic.test.ts "expect([...EXPECTED, 'track']).not.toEqual(schema.$defs.action?.enum);" — this planted-RED case asserts against the test's own EXPECTED literal and is implied by the enum-equality case above it, so it never exercises validate and cannot catch a validator regression — plant the bad action into a cloned table and assert validate(clone) is false, as the T5 plants above do
+DEFER severity=LOW — src/app/api/parcels/entitlement/route.ts "code: 'ACCOUNT_DELETED'," — the 403 body is assembled as a bare literal in `NextResponse.json`, while the handler's other three failures come from the typed helpers ("import { internalError, rateLimited, unauthorized } from '@/features/leads/api/error-mapping'"), so the error code and the three flat fields (`account_deleted_at`, `days_remaining`, `deletes_on_display`) are checked by nothing and must hand-repeat `meta: null` — give the 403 a typed builder alongside `unauthorized`/`rateLimited` or add a schema parse of the body in the route.
+
+DEFER severity=NIT — src/tests/surfaces/nav-by-route.logic.test.ts "//   { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable#email-button', handler: \"setMode('email')\", count: 1, kind: 'exception', audit: 15," — three ALLOW rows (#15, #16, #22) are left in the file as commented-out object literals, dead code inside a lock whose live entries sit two lines above — the repo's "prior text kept" convention covers prose, not a full parseable row; keep the prose reason, drop the three commented objects.
 
 VERDICT: PASS on code correctness
 
+Top 3 defects (if FAIL):
+- none (no CRIT/HIGH; five bounded deferrals above)
+
 ---
-⏱  103897ms (103.9s)
-📊 Tokens — total: 45731, input: 26706, output: 19025, reasoning: 18435
+⏱  76703ms (76.7s)
+📊 Tokens — total: 42488, input: 27092, output: 15396, reasoning: 14449
