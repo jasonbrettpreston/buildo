@@ -97,6 +97,7 @@ export function MaxbldAppGate() {
   const checkPlan = useCallback(async () => {
     setChecking(true);
     setCheckFailed(false);
+    clearKeepFailed(); // task-271 round 1 (p3#1): a re-check starts the Keep failure over, so a still-served 403 draws Keep your account? again
     let failed = false;
     try {
       const r = await refetch();
@@ -107,7 +108,7 @@ export function MaxbldAppGate() {
     setChecking(false);
     if (failed) setCheckFailed(true);
     else setAsked(true);
-  }, [refetch]);
+  }, [refetch, clearKeepFailed]);
   const actions = useMemo<SurfaceActions>(
     () => ({
       change_input: NOOP, set_input: NOOP, select: NOOP, back: NOOP,

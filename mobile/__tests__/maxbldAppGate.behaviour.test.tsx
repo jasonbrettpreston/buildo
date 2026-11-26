@@ -248,6 +248,20 @@ describe('task-271 the no-plan page and Keep your account? (PLAN-271-v2 M3, T7)'
     r.rerender(<AppLayout />);
     expect(screen.getByTestId('slot')).toBeTruthy();
   });
+  it('Try again after a failed Keep, with an earlier failed re-check still flagged, returns to Keep your account? (round 1 p3#1)', async () => {
+    noPlan({ refetch: jest.fn(async () => ({ status: 'error' })) });
+    const r = render(<AppLayout />);
+    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-check_plan')); });
+    expect(screen.getByText('Something went wrong')).toBeTruthy();
+    mockEnt = { ...mockEnt, status: 'error', error: new AccountDeletedError('2026-11-20T12:00:00.000Z', 24, '20 Dec 2026') };
+    r.rerender(<AppLayout />);
+    expect(screen.getByText('Keep your account?')).toBeTruthy();
+    mockFetch.mockRejectedValue(new Error('400'));
+    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-keep')); });
+    expect(screen.getByText('Something went wrong')).toBeTruthy();
+    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-retry_error')); });
+    expect(screen.getByText('Keep your account?')).toBeTruthy();
+  });
   it('Log out on the Keep page calls signOut', () => {
     deleted();
     render(<AppLayout />);

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP271'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T20:01:00Z'
+updated_date: '2026-11-26T20:14:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -320,4 +320,6 @@ rg#7 MED folded after Sign up and ba
 2026-11-26 (lane BL-MCAPP271, after the plan grounder Cairn-Ground-P271's rulings): the plan's plan_only state is built as state partial; the flag stays plan_only. Fixes of the refused attempt: static-page.schema.json $defs.page restored as at HEAD and the page list is $defs.page_name; static-page.logic BINDINGS gains the Account; the Keep post, invalidate and Sentry moved into mobile/src/hooks/useKeepAccount.ts (it also returns clearFailed, which Try again calls, the same logic as before); OpeningBinding writes the error class key as the string '403'; the useParcelLookup.ts cites moved :300 -> :303; the opening descriptor's evidence names useKeepAccount.ts and its goldens are re-stamped (fingerprint only); the registry regenerated. The non_display_keys pin moved 82 -> 85 and the src-sql-ledger was regenerated (grounder rulings).
 
 2026-11-26 output review round 1 (lane BL-MCAPP271), after the station pass on 6fce4c969 (RR-0467): context docs/reports/reviews/task-271/context-r4.md (backlog-brief.mjs), five code-review lens inputs in-out-code-review-p1..p5 (rule-lists.mjs lens-input over 3702e36b0..HEAD, the Files line, exempt paths out) and their outputs out-code-review-p1..p5 (scripts/deepseek-review.js review in the brief's form), TASK and FINDINGS.md in docs/reports/lanes/2026-11-26/BL-MCAPP271/: 25 findings (HIGH 1, MED 5, LOW 14, NIT 5), untriaged. Grounder owed; the task stays RUNNING.
+
+2026-11-26 output review round 1 fix (lane BL-MCAPP271, grounder Cairn-Ground-O271): out-code-review-p3#1 (MED): checkPlan now clears the Keep failure (clearKeepFailed) so Try again after a failed re-check and a failed Keep returns to Keep your account?; test added in maxbldAppGate.behaviour.test.tsx, red first (red-r1fix.out). The 13 LOW and NIT ids are recorded in TRIAGE.md.
 <!-- SECTION:NOTES:END -->
