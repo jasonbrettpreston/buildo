@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP271'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T20:14:00Z'
+updated_date: '2026-11-26T20:31:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -323,3 +323,9 @@ rg#7 MED folded after Sign up and ba
 
 2026-11-26 output review round 1 fix (lane BL-MCAPP271, grounder Cairn-Ground-O271): out-code-review-p3#1 (MED): checkPlan now clears the Keep failure (clearKeepFailed) so Try again after a failed re-check and a failed Keep returns to Keep your account?; test added in maxbldAppGate.behaviour.test.tsx, red first (red-r1fix.out). The 13 LOW and NIT ids are recorded in TRIAGE.md.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 13 pile; grounder ~/Buildo-scratch/lanes-20261126/BL-MCAPP271/grounder/r1/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261126/BL-MCAPP271/grounder/r1/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
