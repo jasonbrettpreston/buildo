@@ -1,0 +1,913 @@
+LIST mobile-99 sha256:b0f122e52decf1bbcd1cbb1abc347358c26dbf9c0b27e31f27367250b7fae0a8 material sha256:da3e9f1acde71fdafe0a859a01a3da394bf8ffc2740f06ae2315bf41c4161220 part 1 of 2
+RULE LIST mobile-99 (docs/specs/03-mobile/99_mobile_state_architecture.md, whole file), part 1 of 2. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Spec 99 — Mobile State Architecture & Ownership Protocol
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 2** of `.cursor/active_task.md`.
+
+> Dated note 2026-11-09 (McFrontend Phase 2, MF-41; M-246, prior text kept; operator, verbatim: "1. confirmed" (Part B incl. D-5), record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: Part B confirmed, Spec 126 standard section, MF-20 D-7"): the MaxBLD app (a separate Expo project, Spec 116 §3 dated note 2026-11-09; MF-49) owns its own state and routing: its own root layout and a `parcel_tool` gate, not `decideAuthGateRoute`. The §5 routing arms govern the Buildo app.
+
+**Status:** ACTIVE
+**Cross-references:** Spec 90 (Engineering Protocol §7), Spec 93 (Auth & AuthGate routing), Spec 94 (Onboarding), Spec 95 (User Profiles — server is canonical), Spec 96 (Subscription gate)
+**As-is audit:** `docs/reports/mobile_state_audit_2026-05-02.md`
+
+> ⚠️ **AMENDMENT 2026-09-15 (WF1 "Spec 126/127/128 surface standard") — max-server-side impact. Additive: no rule below is rewritten, and §3 stays normative.**
+>
+> Spec 126 makes Spec 90 §3's "Dumb Glass" prime directive *enforceable* rather than merely stated: under max-server-side the client renders a **fetched projection** — the server owns section order, labels, formatting decisions and which lines render — and the archetype component set draws it. That moves the Layer-2 / Layer-3 boundary in §2, and it does so in a direction this spec already anticipates.
+>
+> **Sections affected, and how:**
+>
+> | §  | Effect |
+> |---|---|
+> | **§2** (the five layers) | Layer 1 **grows** — canonical for the *projection*, not only the data. Layer 2's role is unchanged, but the cached object becomes a projected screen rather than a raw payload. Layer 3 **shrinks to device + ephemeral state only**. Layers 4a/4b and 5 are untouched, and §2.1's hard rules all still hold. |
+> | **§3** (the field ownership matrix) | Stays **normative**, and becomes **descriptor data**: the `Field / Server Type / Local Mirror / Owner Layer / Canonical Writer / Authorized Readers / Bridge` row is the SURFACE descriptor's `state` category verbatim (Spec 126 §4.1). Rows for fields that are Layer-3 *mirrors* of Layer-1 data retire as those mirrors collapse. Measured: **4 of the 7 stores are MMKV-persisted mirrors of server fields** — `filterStore` (139L) mirrors 6 `user_profiles` columns, `userProfileStore` (156L) mirrors 5 notification-preference columns. |
+> | **§4** (the six bridge patterns) | **B2** (TanStack→Zustand) and **B3** (Zustand→Server) retire *for the mirrored fields only*. B1 is unchanged and its query-key hygiene rule becomes a schema constraint: `inputs.query_key` is single-param on the DETAIL archetype. The six patterns are not reduced to four — they are unused for fields that no longer have a Layer-3 home. |
+> | **§7.7** (funnel ratio invariants) | Unchanged in substance; the per-method attempted/succeeded/failed contract becomes `emits.counters` with the ratio stated as a declared invariant, so the drift it warns about is checked rather than greppped. |
+> | **§8.6** (the schema-vs-matrix drift check) | **The gap is confirmed, not closed, by this amendment.** `mobile/scripts/check-spec99-matrix.mjs` exists and **nothing runs it** — re-verified 2026-09-15: no match in `.husky/`, `.github/`, `mobile/package.json` or `package.json`; `mobile/__tests__/spec99.mandates.lint.test.ts:335-346` only asserts the file *exists*. Wiring it into `mobile-ci.yml` is Spec 126 §12 phase **P0b**. |
+>
+> **What deliberately stays client-side** — these five are the boundary, and each is declared per surface rather than assumed: device state (GPS, push token, permission status) · optimistic UI (Spec 90 §3 encourages it by name) · the 24 h MMKV offline cache · animation/gesture (Layer 5, §2.1's hard rule) · navigation position (`expo-router` owns it). Anything else computed on the client is a Spec 128 rule-2 violation needing a dated `deviations[]` row.
+>
+> **The three auth screens are out of scope entirely** (1,302 lines): they talk to the Supabase Auth SDK, not to our contracts.
+
+
+## 1. Goal & Anti-Patterns This Prevents
+
+**Goal:** A single normative document that, for every piece of mobile state, answers four questions:
+1. **Who owns it?** (single layer)
+2. **Who can write it?** (single function)
+3. **Who can read it?** (typed contract)
+4. **What bridges are allowed?** (enumerated patterns)
+
+**This spec is the gate-keeper.** Adding a new Zustand store, a new MMKV blob, a new hydration bridge, or a new routing `useEffect` requires either matching an existing pattern in §3-§5 or amending this spec.
+
+### 1.1 Three documented incidents this protocol prevents
+
+| Incident | Date | Pattern | Spec rule that would have prevented it |
+|----------|------|---------|----------------------------------------|
+| `currentStep` selector subscription loop | 2026-05-02 (commit `3727ceb` → fixed `6c5d085`) | Routing `useEffect` subscribed to a Zustand field it ALSO mutated via `router.replace`-induced cascade | §6.4 (lazy `getState()` for state read in router effects) |
+| Dual-router (AuthGate ↔ OnboardingLayout) loop | 2026-05-02 (fixed same day, WF3) | Two layout-level `router.replace` effects reading DIFFERENT sources of truth (server profile vs local store) for the same routing decision | §5.1 (one router per gate boundary) + §5.2 (read canonical source) |
+| `isFetching` / Tabs flicker loop | 2026-05-02 (current — fix scheduled as §9.4a P0 BLOCKING) | Render gate condition included an unstable signal (`isFetching` toggles on every refetch); flips AppLayout between `<SubscriptionLoadingGuard/>` and `<Tabs>` ~80×/sec, mounting/unmounting LeadFeedScreen continuously | §6.5 (gate conditions must be stable; never gate on `isFetching`) |
+
+### 1.2 The six user-stated quality goals (verbatim)
+
+1. **Observability (maximum)** — every state mutation, every gate decision, every cache invalidation must leave a trace. Codified in §7.
+2. **Clear ownership** — for every field, exactly ONE store owns the canonical value. Codified in §3.
+3. **Where bridges are allowed** — only the patterns in §4. Anything else is a spec amendment.
+4. **Canonical write path** — for every field, exactly one function writes it. Codified in §3 column "Canonical Writer".
+5. **Clear structure / clear logic / similar approach / one approach** — codified in §2 (layer hierarchy), §6 (selector hygiene), §8 (test mandates).
+
+---
+
+
+## 2. Layer Hierarchy
+
+State flows top-down. A lower layer NEVER initiates a write to an upper layer except via the bridges in §4.
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 1 — SERVER (Postgres user_profiles, Firebase Auth)   │  ← canonical for ALL account-scoped data
+└─────────────────────────────────────────────────────────────┘
+                         ↓ (Bridge B1: useQuery)
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 2 — TanStack Query cache (in-memory + MMKV persist)  │  ← canonical for CACHED server state
+└─────────────────────────────────────────────────────────────┘
+                         ↓ (Bridge B2: hydrate effect)
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 3 — Zustand stores (typed, scoped, never reactive    │  ← canonical for LOCAL UX state
+│           to themselves)                                     │
+└─────────────────────────────────────────────────────────────┘
+                         ↓ (Zustand `persist` middleware)
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 4a — MMKV (UNENCRYPTED, plaintext on disk)           │  ← persistence for non-sensitive UX state
+│           Persists Zustand stores + TanStack Query cache.   │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 4b — Expo SecureStore / iOS Keychain / Android       │  ← persistence for sensitive credentials
+│            Keystore (ENCRYPTED, hardware-backed where avail)│
+│            Currently used only by RNFirebase native module  │
+│            for the Firebase auth session — no app code      │
+│            touches it directly today.                        │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 5 — Reanimated SharedValues (UI-only, never gated    │  ← orthogonal to layers 1-4
+│           on for routing or business logic)                  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 2.1 Hard rules
+
+- **Layer 4a (MMKV) is NEVER read directly outside Zustand `persist` middleware or TanStack `Persister`.** Direct `createMMKV().getString()` in component / hook code is BANNED. (Closes the `user-profile-cache` duplicate-blob anti-pattern.) The Zustand `persist` middleware's own rehydration read (via the configured `storage.getString`) is the sole exempt pathway — it is the canonical mechanism by which persisted Zustand state hydrates on cold boot. The TanStack `Persister`'s rehydration read is similarly exempt for the same reason.
+- **Layer 4a (MMKV) is UNENCRYPTED.** Anything sensitive — Firebase ID tokens, refresh tokens, API keys, payment credentials, government IDs, photo content — MUST go into Layer 4b (SecureStore/Keychain), NEVER into MMKV. The current allowlist of sensitive-but-OK-in-MMKV items is empty. Adding a new persisted field with credential-like content requires a Spec 99 amendment naming it explicitly.
+- **Layer 4b (SecureStore) is the ONLY place sensitive credentials may live on disk.** RNFirebase handles its own session storage natively (Keychain on iOS, EncryptedSharedPreferences on Android) — app code does NOT manage Firebase tokens directly. Adding any new app-managed credential (e.g., a third-party API key) requires using `expo-secure-store` + a Spec 99 amendment.
+- **The `['user-profile']` TanStack query is excluded from MMKV persistence** via `dehydrateOptions.shouldDehydrateQuery` on the `PersistQueryClientProvider` (`mobile/app/_layout.tsx`). The query payload carries 5 PII identity fields (`full_name`, `phone_number`, `company_name`, `email`, `backup_email`); persisting it to Layer 4a would violate this section. The query stays in-memory normally; cold-boot mobile re-fetches from server (the canonical source) — adds ~50–200 ms to the first profile-dependent render but eliminates the on-disk PII surface. Other queries (`['lead-feed']`, `['flight-board']`, `['notification-prefs']`) carry only public permit data or non-PII toggles and continue to persist normally. The full encryption-at-rest path (passing `encryptionKey` to `createMMKV` in `mmkvPersister.ts`) is a future hardening that would let other PII-adjacent queries persist safely; the dehydrate filter is the immediate fix.
+- **Layer 3 (Zustand) NEVER mirrors a Layer 1 (server) field unless the Field Ownership Matrix §3 explicitly authorizes the mirror, with a declared bridge (§4) as the canonical writer.**
+- **Layer 5 (Reanimated SharedValues) NEVER drives routing, gating, or business logic.** SharedValues exist on the UI thread; reading them on the JS thread is racy.
+
+---
+
+
+## 3. Field Ownership Matrix
+
+This table is **normative**. Adding a field to the mobile app requires adding a row here. Modifying ownership requires a spec amendment.
+
+### 3.1 Server-Authoritative Profile Fields (Spec 95 §6)
+
+| Field | Server Type | Local Mirror | Owner Layer | Canonical Writer | Authorized Readers | Bridge |
+|-------|-------------|--------------|-------------|------------------|---------------------|--------|
+| `user_id` | text PK | — (no mirror; equal to `authStore.user.uid`) | Server | Server insert on first PATCH | apiClient (Bearer routing), AuthGate | — |
+| `trade_slug` | text (immutable post-set) | `filterStore.tradeSlug` | Server | Server PATCH `/api/user-profile` from `profession.tsx` | filterStore consumers (LeadFeedScreen, LeadFilterSheet, settings) | B2 |
+| `default_tab` | enum | `filterStore.defaultTab` | Server | Server PATCH from settings | AppLayout default-route, settings | B2 |
+| `location_mode` | enum | `filterStore.locationMode` | Server | Server PATCH from `address.tsx` or settings | useLocation, LeadFeedScreen | B2 |
+| `home_base_lat` / `home_base_lng` | numeric | `filterStore.homeBaseLocation{lat,lng}` | Server | Server PATCH from `address.tsx` or settings | useLocation (fallback when GPS denied) | B2 |
+| `radius_km` | int | `filterStore.radiusKm` | Server | `usePatchProfile()` mutation hook (Spec 99 §9.16, B3 with rollback) — called from LeadFilterSheet preset buttons, settings slider, `(app)/index.tsx` widen-radius shortcuts | useLeadFeed params, LeadFilterSheet UI | B2 read + B3 write |
+| `supplier_selection` | text | `filterStore.supplierSelection` | Server | Server PATCH from `supplier.tsx` or settings | settings, future supplier-tagged feed | B2 |
+| `full_name` / `company_name` / `phone_number` / `backup_email` | text | `userProfileStore.{fullName,companyName,phoneNumber,backupEmail}` | Server | Server PATCH from settings | settings forms, NotificationToast (display only) | B2 |
+| `new_lead_min_cost_tier` | enum (`low`/`medium`/`high`) | `userProfileStore.newLeadMinCostTier` | Server | Server PATCH from settings notifications | settings cost-tier slider, push-notification dispatch (lifecycle classifier) | B2 |
+| `phase_changed` | bool | `userProfileStore.phaseChanged` | Server | Server PATCH from settings notifications | settings toggle, push-notification dispatch | B2 |
+| `lifecycle_stalled_pref` | bool | `userProfileStore.lifecycleStalled` | Server | Server PATCH from settings notifications | settings toggle, push-notification dispatch (suffix `_pref` on server side avoids collision with `permits.lifecycle_stalled`) | B2 |
+| `start_date_urgent` | bool | `userProfileStore.startDateUrgent` | Server | Server PATCH from settings notifications | settings toggle, push-notification dispatch | B2 |
+| `notification_schedule` | enum (`morning`/`anytime`/`evening`) | `userProfileStore.notificationSchedule` | Server | Server PATCH from settings notifications | settings segmented control, push-notification dispatch | B2 |
+| `onboarding_complete` | bool | **NONE** (was `onboardingStore.isComplete` until 2026-05-02; see §3.5 deprecation) | Server | Server PATCH in `complete.tsx` | AuthGate (Branch 5), `IncompleteBanner` (read server profile directly per §9.2) | B2 |
+| `tos_accepted_at` | timestamptz | — | Server | Server PATCH from `terms.tsx` | AuthGate fallback, audit | — |
+| `account_preset` | enum | — | Server (admin-set) | Admin tool | AuthGate manufacturer branch (Branch 4.5) | — |
+| `account_deleted_at` | timestamptz | — | Server | DELETE intent endpoint | apiClient → AccountDeletedError → AuthGate reactivation modal | — |
+| `subscription_status` | enum | — | Server (Stripe webhook + admin) | Stripe webhook handler | AppLayout subscription gate, PaywallScreen | — |
+| `lead_views_count` | int | — | Server (incremented on lead view API) | Lead view endpoint | PaywallScreen copy | — |
+| `trial_started_at` | timestamptz | — | Server | server / admin | settings, internal logic | — |
+<!-- WF3 2026-05-04 hardening (review_followups.md mobile-PII bundle + Phase 7 amendment): `stripe_customer_id`, `trade_slugs_override`, and `radius_cap_km` removed from this matrix and from `mobile/src/lib/userProfile.schema.ts`. All three are server-only / admin-internal — `stripe_customer_id` is PII (Spec 99 §2.1 violation if persisted to MMKV), the other two are admin-managed fields with no mobile consumer (verified by grep). The corresponding API route's `CLIENT_SAFE_COLUMNS` whitelist (Phase 2, commit 08ff823) excludes all three from GET / PATCH responses to mobile clients. The Phase 7 amendment caught a CRITICAL bug where the mobile schema still declared `trade_slugs_override` and `radius_cap_km` as required-but-nullable — Zod v4's `.nullable()` permits `null` but NOT a missing key, so every API response would have failed schema parse and broken every profile-dependent screen. -->
+
+| `display_name` | text | — | Server | Server insert on first PATCH (typically derived from auth provider) | settings (display only) | — |
+| `email` | text | — | Server (Firebase auth claim) | Server insert on first PATCH | settings (display only), notification dispatch | — |
+| `created_at` / `updated_at` | timestamptz | — | Server (Postgres trigger) | Postgres `NOW()` on insert/update | observability only — never read by client routing | — |
+
+### 3.2 Auth / Identity (Firebase + apiClient)
+
+| Field | Owner Layer | Canonical Writer | Authorized Readers | Persistence |
+|-------|-------------|------------------|---------------------|-------------|
+| `user.uid` | `authStore` (Layer 3) | `authStore.setAuth()` — invoked ONLY from `initFirebaseAuthListener` | AuthGate (gate Branch 1), apiClient (Bearer Authorization), useUserProfile (`enabled` gate), settings/account screens (display) | MMKV `auth-store` (uid only — Spec 93 §3.4 partialize strips PII) |
+| `user.email` | `authStore` | `authStore.setAuth()` | reactivation modal copy, settings | NOT persisted |
+| `user.displayName` | `authStore` | `authStore.setAuth()` | settings | NOT persisted |
+| `idToken` | `authStore` | `authStore.setAuth()` (init + 401 retry) | apiClient `Authorization: Bearer` only | NOT persisted (short-lived) |
+| `isLoading` | `authStore` | `authStore.setAuth()` / `clearAuth()` / `setLoading()` (init defaults to `true`; cleared to `false` on first auth resolve) | AuthGate (initial-load gate before hydrate completes) | NOT persisted (process-local) |
+| `_hasHydrated` | `authStore` | `onRehydrateStorage` callback (sole production writer); `setHasHydrated(true)` permitted ONLY in tests to bypass MMKV | AuthGate (Branch 0 — wait-for-hydrate gate) | NOT persisted (process-local) |
+
+### 3.3 Onboarding-Local State (no server mirror)
+
+After §9.3 deduplication, `onboardingStore` holds ONLY these two genuinely-local fields. `selectedTradeName` (display-only mirror) was removed — display sites derive the trade label from the canonical `filterStore.tradeSlug` via `getTradeLabel(slug)` in `mobile/src/lib/onboarding/tradeData.ts`.
+
+| Field | Owner Layer | Canonical Writer | Authorized Readers |
+|-------|-------------|------------------|---------------------|
+| `currentStep` | `onboardingStore` | each onboarding screen calls `setStep('next')` AFTER its PATCH succeeds (Spec 94 §10 Step 11) | AuthGate `getResumePath()` — **MUST be read via `useOnboardingStore.getState().currentStep` inside the effect closure (NEVER subscribed via `useStore((s) => s.currentStep)` per §6.4)** |
+| `selectedPath` | `onboardingStore` | `setPath()` in `path.tsx` | `address.tsx`, `supplier.tsx` (skip-suppliers branch), `terms.tsx` (Path L vs Path T branch), `complete.tsx` (display) |
+
+### 3.4 Engagement (Zustand, in-memory)
+
+| Field | Owner Layer | Writer | Readers |
+|-------|-------------|--------|---------|
+| `unreadFlightBoard` | `notificationStore` (in-memory) | `incrementUnread()` in `NotificationHandlers` foreground push handler; `clearUnread()` on Flight Board tab focus | AppLayout tab badge |
+| `paywall.visible` | `paywallStore` (in-memory — Spec 96 §9 explicit) | `show()` — called by `InlineBlurBanner.tsx:12` on banner tap (verified 2026-05-03 §9.9 audit). The original §3.4 audit incorrectly flagged this as caller-less; the grep missed `usePaywallStore((s) => s.show)` selector usage. | AppLayout subscription gate, PaywallScreen |
+| `paywall.dismissed` | `paywallStore` (in-memory) | `dismiss()` (PaywallScreen "Maybe later" tap), `reset()` (signOut per §B5; `expired→active` transition in AppLayout — renamed from `clear()` 2026-05-03 for §B5 naming uniformity) | AppLayout subscription gate, InlineBlurBanner |
+
+### 3.4c Engagement (Zustand, MMKV-persisted)
+<!-- Subsection number is `3.4c`, not `3.4b`, because §3.4a (UI-Only SharedValues, below) was already taken by an existing subsection. Document order in this section: §3.4 → §3.4a (existing) → §3.4c (this section). -->
+
+These stores survive app close and are reset on sign-out via §B5. Spec 77 §3.2 prescribes the persistence — same-user re-sign-in re-seeds via the gate (no server source of truth to re-hydrate from, so first-sight semantics protect post-reset UX).
+
+| Field | Owner Layer | Writer | Readers | Persistence | Sign-out reset |
+|-------|-------------|--------|---------|-------------|----------------|
+| `seenMap` (`Record<permitId, ISO8601>`) | `flightBoardSeenStore` (Zustand + persist→MMKV `flight-board-last-seen` blob) | `markSeen(permitId, updatedAt)` from `[flight-job].tsx` on detail-open | `flight-board.tsx` `renderItem` to compute `hasUpdate = updated_at !== seenMap[permitId]` per Spec 77 §3.2 | Layer 4a (MMKV plaintext — non-PII; just permit IDs + ISO timestamps) | Required (§B5) — `clearLocalSessionState` calls `useFlightBoardSeenStore.getState().reset()` |
+| `recent` (`string[]`, newest first, at most `SEARCH_RECENT_MAX` = 3) | `recentSearchesStore` (Zustand + persist→MMKV `parcel-recent-searches` blob) | `add(query)` from `parcel-tool/index.tsx`, only when a search opens a page (the lot report, SELECT on the address list, the map page) | `parcel-tool/index.tsx` recent-search chips | Layer 4a (MMKV plaintext — a searched street address; not in the Layer 4b list above) | Required (§B5) — `clearLocalSessionState` calls `useRecentSearchesStore.getState().reset()` |
+
+> Dated note 2026-11-25 (M-246, prior text kept; McFixV2.1 · task-465; operator, verbatim: "your typed search does not execute until you press enter or select an address. And if you press enter with an incomplete address - you get the error" (RR-0483, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2523`); "1 inside" and "6. Open that lot - they need to press enter - after filling out the address in the search box." (RR-0485, `:2533`); "465 Mock  approved" (RR-0487, `:2543`; the mock `~/Buildo-scratch/lanes-20261125/mcfixv2-465/MOCK-465-approved.html`, sha256 05b387fa3304, "replaces the approved search page design where the two differ", `:2544`); "correct" (RR-0495, `:2579`, dropping the type-more line)): the `add(query)` triggers are now a tap on a drop-down row or Enter (on a lot, or on a map kind), not SELECT on the address list (the radio cards and SELECT are gone); a chip tap runs its saved address as Enter does. The recorded text is the submitted text when there is one (an Enter before the debounce), else the debounced query. The screen also holds `submitted` (component state, Layer 1): the text run with Enter, cleared by the next keystroke; after the screen opened a page, its next focus empties the box and `submitted` (a tab switch does not).
+
+> Dated note 2026-11-10 (M-246, prior text kept; MF-35 · McFrontend queue · lane MF-35 build; operator, verbatim: "D15 b, D16 a, D17 a D18 a, D-2 a , D-9 a, D-1 a"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-10: MF-35 v3 and MF-51 decisions"; plan `~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md`): the `recentSearchesStore` row above is added by MF-35 (P35-D16 a: the MaxBLD search page's recent searches on the phone, max 3, newest first, duplicates ignoring case removed, saved only when a search opens a page, cleared at sign-out). A searched street address is none of the Layer 4b items (tokens, keys, payment credentials, government IDs, photo content; :97), so Layer 4a applies. `storeReset.coverage.test.ts` finds the new store with no count change (its guard is `>= 6`).
+
+> Dated note 2026-11-25 (task-454): SEARCH_RECENT_MAX is now the setting maxbld_page_recent_max.
+
+### 3.4a UI-Only SharedValues (Layer 5 — orthogonal to Layers 1-4)
+
+These are NOT Zustand stores. They use `react-native-reanimated`'s `makeMutable()` and live exclusively on the UI thread. They are **never** read by router effects, hydrated from server, persisted to MMKV, or reset in §B5 sign-out — they are process-local UI state for animations.
+
+| Field | File | Writer | Readers | Sign-out reset |
+|-------|------|--------|---------|----------------|
+| `tabBarScrollY` | `tabBarStore.ts` | `onScroll` worklets in `(app)/index.tsx`, `flight-board.tsx`, `map.tsx` | `AnimatedTabBar` `useDerivedValue` | NOT required (process-local, not user-scoped) |
+| `tabBarVisible` | `tabBarStore.ts` | derived from `tabBarScrollY` direction | `AnimatedTabBar` `translateY` | NOT required |
+
+### 3.5 Deprecated mirrors (migration targets per §9)
+
+| Mirror | Replacement | Migration WF |
+|--------|-------------|--------------|
+| `onboardingStore.isComplete` | Read `useUserProfile().data.onboarding_complete` directly | WF2 §9.2a-c |
+| `onboardingStore.locationMode` / `homeBaseLat` / `homeBaseLng` / `supplierSelection` (the duplicates) | Use `filterStore` exclusively (already populated by B2 hydration) | WF2 §9.3 |
+| `onboardingStore.selectedTrade` (duplicate of `filterStore.tradeSlug`) | Use `filterStore.tradeSlug` | WF2 §9.3 |
+| `onboardingStore.selectedTradeName` (display-only mirror of server `display_name` lookup) | Read from server profile or extract from trade catalog at display site | WF2 §9.3 |
+| `useUserProfile.readCachedProfile` MMKV blob (`user-profile-cache`) | Eliminated — TanStack persister covers fast-hydration | WF3 §9.1 (✅ done — see `mobile/src/lib/migrations/userProfileCacheCleanup.ts` for the one-time orphan-file cleanup) |
+| `userProfileStore.hydrate` non-idempotent set | Migrate to deep-equal-before-set per §6.6 | WF2 §9.8 |
+| `filterStore.hydrate` non-idempotent set | Same | WF2 §9.8 |
+| ~~`paywallStore.show()` action with no caller~~ | RESOLVED — §9.9 audit (2026-05-03) confirmed `InlineBlurBanner.tsx:12` calls it. The original audit grep missed the selector form. | WF3 §9.9 ✅ |
+
+---
+
+
+## 4. The Six Bridge Patterns
+
+These are the **only** allowed cross-layer flows. A seventh pattern requires a spec amendment.
+
+### B1 — Server → TanStack Query
+
+**Pattern:**
+```ts
+const query = useQuery({
+  queryKey: ['user-profile'],
+  queryFn: fetchProfile,
+  staleTime: 300_000,
+  enabled: !!user,
+});
+```
+
+**Rules:**
+- Every server fetch MUST go through TanStack Query — never raw `fetch()` in components.
+- `queryKey` MUST be a stable, parameterized array. Object literals with closure refs are BANNED (cache fragmentation).
+- `enabled` gates: use `!!user` for user-scoped queries; never `enabled: someChangingValue` that toggles continuously.
+- **`refetchOnReconnect` defaults to `true` and MUST stay enabled** for `['user-profile']` so a returning-from-offline user gets a fresh profile (Stripe webhook may have flipped `subscription_status` during the offline window). The 2026-05-02 incident #3 root cause is **not** `refetchOnReconnect` — it's that AppLayout's render gate gates on `isFetching` (per §6.5 BANNED). Surgical fix: strip `isFetching` from the gate condition (§9.4); `refetchOnReconnect` stays on.
+- Validation: every response MUST be parsed through a Zod schema before TanStack stores it (Spec 90 §13 Zod Boundary).
+
+**Query-key registry (the stable, parameterized keys in use).** Adding a new server query requires a row here:
+
+| Query key | Owner hook | Notes |
+|-----------|-----------|-------|
+| `['user-profile']` | `useUserProfile` | PII — excluded from MMKV persistence (§2.1) |
+| `['lead-feed', params]` | `useLeadFeed` | public permit data; persists normally |
+| `['flight-board']` | `useFlightBoard` | saved-board rows |
+| `['lead-detail', id]` | `useLeadDetail` | single lead |
+| `['parcel-search', q]` | `useParcelSearch` (Spec 100) | debounced typeahead; public cadastral data; persists normally |
+| `['parcel-lookup', parcelId]` | `useParcelLookup` (Spec 100) | the parcel detail; depends ONLY on `parcelId` (query-key hygiene — never on the search string) |
+| `['parcel-checking', parcelId]` | `useParcelChecking` via `useReportScreen` (Spec 100; task-267 LOAD.2, dated 2026-11-25) | the report screen's fast read (`fast=1`): the stored page or the What we checked view; sent first at the pick, no retry; a page it finds is stored under `['parcel-lookup', parcelId]`; for this visit only, so not persisted (`mobile/src/lib/persistFilter.ts` NOT_PERSISTED) |
+| `['parcel-entitlement']` | `useParcelEntitlement` (Spec 100; SRCH.A6, task-320) | the caller's plan and this month's report count ("N of M reports left until <date>"); a display, never a gate; the caller's own, so no parameter; not persisted across a restart (`mobile/src/lib/persistFilter.ts` NOT_PERSISTED). Dated 2026-11-26 (task-313, M-246, prior text kept): also read by the MaxBLD front door (`MaxbldAppGate`) for offline and error only, the one gate use of the read; the plan is still the server 403 |
+
+### B2 — TanStack → Zustand (server-to-local hydration)
+
+**Pattern:**
+```ts
+useEffect(() => {
+  if (query.data) {
+    hydrateFilter(query.data);
+    hydrateUserProfile(query.data);
+  }
+}, [query.data, hydrateFilter, hydrateUserProfile]);
+```
+
+**Rules:**
+- The hydrate effect MUST live in exactly ONE hook (`useUserProfile` for the profile bridge). Multiple components calling that hook share the same TanStack cache, but each runs the effect once on mount — that's fine; the hydrate functions are idempotent.
+- Hydrate functions MUST be **idempotent** — calling twice with identical data MUST result in zero observable state change. Specifically: object-valued fields MUST use deep-equal-before-set per §6.6.
+- Hydrate MUST NOT call `router.replace` or trigger any navigation. Routing happens in §5 routers, not in hydrate effects.
+- The `markComplete()` bridge call (currently in `useUserProfile.ts:101-103`) is DEPRECATED — see §9.2.
+
+### B3 — Zustand → Server (mutation with optimistic update)
+
+**Pattern:**
+```ts
+const mutation = useMutation({
+  mutationFn: (patch) => fetchWithAuth('/api/user-profile', { method: 'PATCH', body: JSON.stringify(patch) }),
+  onMutate: async (patch) => {
+    // Optimistic update: write to filterStore immediately
+    useFilterStore.getState().setRadiusKm(patch.radius_km);
+    return { previous: prevValue };
+  },
+  onError: (_err, _patch, ctx) => {
+    // Rollback
+    useFilterStore.getState().setRadiusKm(ctx.previous);
+  },
+  onSettled: () => queryClient.invalidateQueries({ queryKey: ['user-profile'] }),
+});
+```
+
+**Rules:**
+- Optimistic local writes MUST go through the field's canonical writer per §3.
+- Rollback MUST be paired with every optimistic write.
+- `onSettled` MUST invalidate the relevant query so the next render reads server truth.
+
+> **Rollback race acknowledgement 2026-05-05 (originally amended to mandate re-read; revised same day to match `usePatchProfile.ts` §9.16 implementation):** the naive rollback pattern above CAN overwrite legitimate concurrent writes when the same field is mutated more than once in flight. Concrete scenario: user adjusts the radius slider (mutation A starts; `onMutate` captures `previous = 10`, applies optimistic = 20). Before A's network call resolves, user adjusts again (mutation B starts; B's `onMutate` reads `useFilterStore.getState().radiusKm` = 20 — A's optimistic value — applies optimistic = 30). Mutation A errors. A's `onError` restores 10. The user's screen flips 30 → 10; B's eventual `onSettled` invalidate refetches and restores 30 from the server (B's PATCH succeeded), so the FINAL state is correct — but the user sees a one-frame flicker during the rollback.
+>
+> **Canonical pattern: naive rollback** (what `usePatchProfile.ts:onError` currently does — restore `previous` unconditionally on error). Acceptable for low-contention fields where the user is unlikely to fire a second mutation before the first resolves.
+>
+> **Recommended for high-contention fields: re-read-before-rollback.** When a field is prone to rapid concurrent user input (slider drags, type-ahead, multi-step forms), augment `onError` to read the current Zustand value first; only restore `previous` if it equals the optimistic value the mutation set:
+> ```ts
+> onError: (_err, patch, ctx) => {
+>   const current = useFilterStore.getState().radiusKm;
+>   if (current === patch.radius_km) {
+>     useFilterStore.getState().setRadiusKm(ctx.previous);
+>   }
+>   // else: a newer write landed — do not clobber (last-write-wins).
+> },
+> ```
+>
+> **Alternative for stricter correctness: per-field version counter.** Each `onMutate` increments a counter; `onError` only restores if the counter at error-time matches. Handles the edge case where a concurrent write happens to set the same value as the optimistic (which the equality check above misses). More elaborate; only justified if the equality-miss case is observed in production.
+>
+> **For deep-equal fields** (e.g., `homeBaseLocation`), the equality check uses `fast-deep-equal/es6` per §6.6.
+>
+> **Per-field decision matrix:** review each existing `useMutation` site for contention. `usePatchProfile.ts` currently mutates `radius_km` only; user-facing surfaces are slider + preset buttons + settings page. Slider drag is a high-contention shape (multiple mutations in flight while the user holds + drags). Decision recorded here: **re-read-before-rollback IS recommended for `radius_km` if the slider's mutation cadence is observed to fire concurrent mutations in production.** Until that observation, the naive pattern is the canonical default — promoting re-read prematurely creates spec-vs-code drift the M1+M2+M3 batch was designed to close.
+
+### B4 — Auth Listener → Cache Invalidation
+
+**Pattern:** (current implementation in `mobile/src/store/authStore.ts`)
+```ts
+auth().onAuthStateChanged((firebaseUser) => {
+  if (firebaseUser) {
+    const expectedUid = firebaseUser.uid;
+    const isUidChange = lastKnownUid !== expectedUid;
+    if (isUidChange) {
+      lastKnownUid = expectedUid;
+    }
+    void firebaseUser.getIdToken().then((idToken) => {
+      if (lastKnownUid !== expectedUid) return; // stale
+      useAuthStore.getState().setAuth({...}, idToken);
+      // Invalidate AFTER setAuth so the refetch uses the NEW bearer token.
+      // Pre-§9.1-amend, invalidate fired synchronously and raced setAuth
+      // (Gemini WF3-§9.1 review F7).
+      if (isUidChange) {
+        void queryClient.invalidateQueries({ queryKey: ['user-profile'] });
+      }
+    });
+  }
+});
+```
+
+**Rules:**
+- Triggers: cold-boot first-fire (`lastKnownUid === null`) AND genuine UID change.
+- `lastKnownUid` is NOT reset on sign-out (Spec 93 §3.4 fast-path preservation).
+- Stale-resolution guard: `getIdToken().then()` MUST verify `lastKnownUid === expectedUid` before calling `setAuth` (race-prevention per WF3 review).
+- Telemetry: emit `Sentry.addBreadcrumb({category:'auth', message:'uid_change_cache_invalidated'})` only on genuine UID change (not first-fire) per §7.
+- **HMR caveat (DEV only):** `lastKnownUid` is module-scoped `let`, so Metro Fast Refresh resets it on hot reload of `authStore.ts` while in-flight `getIdToken().then()` closures from the OLD module retain the stale binding. The stale-resolution guard above mitigates the late-write race. The cache-invalidation re-fire is acceptable (extra refetch, not data loss). DO NOT move `lastKnownUid` into Zustand state to "fix" HMR — that would defeat the cold-boot first-fire detection (Zustand persist would rehydrate it from MMKV).
+
+### B5 — Sign-out Reset (the global fan-out)
+
+**Pattern:** (current implementation in `mobile/src/store/authStore.ts:signOut` after the §9.19 unification)
+```ts
+// Module-scope helper — shared between explicit signOut() and the
+// onAuthStateChanged(null) listener branch (forced sign-outs). Both
+// paths invoke this AFTER auth().signOut() resolves (or fails — see
+// the try/finally in signOut below).
+function clearLocalSessionState(): void {
+  usePaywallStore.getState().reset();      // Spec 96 §9 — fast shared-device handoff
+  queryClient.clear();                     // §9.10 — purge ALL TanStack queries
+  mmkvPersister.removeClient();            // §9.18 — purge persister disk blob
+  useFilterStore.getState().reset();
+  useNotificationStore.getState().reset();
+  useOnboardingStore.getState().reset();
+  useUserProfileStore.getState().reset();
+  useAuthStore.setState({ user: null, idToken: null, isLoading: false });
+  resetIdentity();
+}
+
+signOut: async () => {
+  track('signout_initiated');
+  // §9.19 (also DeepSeek WF2 P2 review #11): try/finally guarantees the
+  // PIPEDA-critical local cleanup runs even if Firebase signOut throws
+  // (network blip, expired refresh token, Firebase unreachable). Pre-fix
+  // a thrown signOut() left the user logged in locally with stale
+  // Zustand + TanStack caches.
+  try {
+    await auth().signOut();
+  } catch (err) {
+    Sentry.captureException(err, {
+      extra: { context: 'authStore.signOut: firebase signOut failed; running cleanup anyway' },
+    });
+  } finally {
+    clearLocalSessionState();
+  }
+}
+```
+
+**Rules:**
+- Order WAS normative (paywall reset BEFORE firebase signOut) but the §9.19 unification moved the entire fan-out into `clearLocalSessionState()` which runs in `finally` (i.e., AFTER `auth().signOut()` resolves or throws). This is intentional: the try/finally guarantees cleanup on Firebase failure (the PIPEDA-critical case), and the paywall reset still runs before any subsequent code observes the cleared session because both branches reach `finally` synchronously. The "BEFORE firebase signOut" rule for paywall reset (Spec 96 §9 anti-flicker) is preserved by Spec 96 §9's separate guard, not by the order in `signOut()`.
+- All in-memory Zustand stores MUST be enumerated in `clearLocalSessionState()`. Adding a new store with user-scoped state requires adding a `.reset()` call there. **Enforcement:** §8.5 store-enumeration test grep-asserts that every `create<*Store>(` in `mobile/src/store/*.ts` has a corresponding `.getState().reset()` call in `clearLocalSessionState()` (or in `signOut()` directly for stores explicitly excluded from the helper — currently none).
+- **`queryClient.clear()` MUST fire** as part of `clearLocalSessionState()`. Reason: `enabled: !!user` only stops *new* fetches — in-flight fetches resolve and write to the cache, attributing the previous user's data to the next sign-in. Additionally, the MMKV-persisted TanStack cache (`mmkvPersister`, 24h `maxAge`) survives the sign-out and rehydrates on next mount, leaking previous-user `['user-profile']` to a different user signing in on a shared device — a privacy violation under PIPEDA (the same reason `userProfileStore.partialize` strips PII). The B4 invalidate-on-uid-change is defense-in-depth; this `clear()` call is the primary fix. **§9.10 ✅ DONE** — implementation chose `queryClient.clear()` (broader purge) over the originally-specified scoped `removeQueries({queryKey: ['user-profile']})`; broader purge is defense-in-depth (cancels in-flight refetches across all queries, not just `['user-profile']`) and is stricter than the §B5 PIPEDA letter requires. Spec amended 2026-05-05 to match implementation. The MMKV blob is purged separately via `mmkvPersister.removeClient()` (added §9.18, consolidated into `clearLocalSessionState()` by §9.19) — orthogonal mechanism, both required.
+
+### B6 — API Client → Auth Listener (mid-session token refresh on 401)
+
+Spec 99 amendment 2026-05-05 (resolves WF2 M1+M2+M3 #6, DeepSeek): Firebase ID tokens expire after ~1 hour. `onAuthStateChanged` does NOT fire on token expiry — Firebase only fires it on USER state changes (sign-in / sign-out / forced revocation). Pre-amend, B4 covered cold-boot/UID-change invalidation but the spec said nothing about mid-session refresh; the apiClient's existing 401 interceptor was implicit. A future contributor removing the interceptor "because it's not in the spec" would silently break the app at the 1-hour mark. B6 documents the interceptor as a normative bridge.
+
+**Pattern:** (current implementation in `mobile/src/lib/apiClient.ts:65-84`)
+```ts
+async function fetchWithAuthInternal<T>(path, options, isRetry = false): Promise<T> {
+  const { idToken } = useAuthStore.getState();
+  const headers = { Authorization: `Bearer ${idToken}`, ... };
+  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+
+  // 401 intercept: force-refresh idToken and retry once.
+  if (response.status === 401 && !isRetry) {
+    try {
+      const { user } = useAuthStore.getState();
+      const newToken = await auth().currentUser?.getIdToken(true);
+      if (newToken && user) {
+        useAuthStore.getState().setAuth(user, newToken);
+        return fetchWithAuthInternal<T>(path, options, /* isRetry */ true);
+      }
+    } catch {
+      // Token refresh failed (Firebase unreachable, refresh token revoked) —
+      // fall through to throw ApiError(401).
+    }
+    throw new ApiError(401, 'Unauthorized');
+  }
+  // ...
+}
+```
+
+**Rules:**
+- 401 from server MUST trigger `auth().currentUser?.getIdToken(true)` (force-refresh) exactly once. The `isRetry` boolean parameter is the cycle guard — recursive call sets `isRetry: true`, the second 401 propagates `ApiError(401)` instead of looping.
+- Refreshed token MUST be written to `useAuthStore` via `setAuth(user, newToken)` BEFORE the retry. The retry uses the new bearer because `fetchWithAuthInternal` re-reads `idToken` from the store at line 20.
+- Refresh failure (Firebase unreachable, `currentUser` null, `getIdToken` rejection) MUST propagate as `ApiError(401)` — the apiClient does NOT call `clearAuth()` directly. The error propagates to TanStack Query → consumer → AuthGate, which routes via Branch 4 (other profileError) to the retry UI per §5.3. A second 401 after the user-initiated retry would mean the refresh token itself is invalid — at that point the user is effectively signed out, and the next foreground/AppState event would let the listener detect the broken session.
+- This bridge is mid-session ONLY. Cold-boot UID-change invalidation belongs to B4; sign-out cleanup belongs to B5. B6 fires when the app already has a logged-in `user` and just needs a fresh `idToken`.
+- This section is the canonical (and sole) normative source for the 401 interceptor contract; `mobile/src/lib/apiClient.ts:65-84` is the implementation site. Removing the interceptor without a corresponding B6 spec amendment is forbidden.
+- **Known limitation:** concurrent 401s each call `getIdToken(true)` independently. Firebase deduplicates the network refresh internally, but the store receives two `setAuth` writes. Low risk in practice (Zustand `set` is sync; second write is a no-op if newToken is identical). Tracked in `docs/reports/review_followups.md` as "concurrent 401 mutex" for future hardening.
+
+---
+
+
+## 5. Routing Authority Rules
+
+### 5.1 One router per gate boundary
+
+The mobile app has exactly TWO routing boundaries:
+
+| Boundary | Sole Authority | File | Spec |
+|----------|----------------|------|------|
+| `(auth)` ↔ `(onboarding)` ↔ `(app)` | **AuthGate** | `mobile/app/_layout.tsx` AuthGate component | Spec 93 §5 Step 6 + Spec 94 §10 |
+| `(app)` trial / expired / paywall | **AppLayout** | `mobile/app/(app)/_layout.tsx` | Spec 96 §10 Step 2 |
+
+**Other layouts (`(auth)/_layout.tsx`, `(onboarding)/_layout.tsx`, `(app)/[lead]`/`[flight-job]` modals) MUST NOT have routing `useEffect`s.** They render their `<Stack/>` and let AuthGate / AppLayout govern transitions.
+
+### 5.2 Routers MUST read from the canonical source
+
+For each routing decision, the router MUST read from the field's owner per §3:
+
+| Decision | Read from |
+|----------|-----------|
+| Is user authenticated? | `authStore.user` (canonical) |
+| Has onboarding completed? | `useUserProfile().data.onboarding_complete` (canonical = server profile) — NEVER `useOnboardingStore.isComplete` |
+| Which onboarding step to resume? | `useOnboardingStore.getState().currentStep` (lazy read per §6.4) |
+| Account in deletion window? | `profileError instanceof AccountDeletedError` |
+| Subscription status? | `useUserProfile().data.subscription_status` (canonical) — NEVER mirrored locally |
+
+**Stale-profile guard (CRITICAL):** Routers MUST NOT make a routing decision against a `profile` whose `user_id !== authStore.user?.uid`. When the UID changes (B4 cache invalidation in flight), TanStack returns the previous user's `query.data` until the new fetch resolves; using it would route the new user based on the old user's `onboarding_complete` / `subscription_status`. AuthGate's existing `profileLoading && !profile` guard only defends the cold-boot case — it does NOT defend the UID-change-mid-fetch case. Implementation: `if (profile && (!profile.user_id || profile.user_id !== user?.uid)) return;` placed after the `profileLoading` guard.
+
+**Hardening beyond spec letter (Gemini WF2 §9.6 F1 + DeepSeek #2 consensus, landed in `mobile/src/lib/auth/decideAuthGateRoute.ts`):** the falsy-uid pre-check (`!profile.user_id`) is stricter than the §5.2 `!==` letter required and rejects a corrupted/poisoned cache where `user_id` is `null` / `''` / `undefined` while attesting to `onboarding_complete: true`. Without the falsy guard, `null !== 'real-uid'` evaluates `true` so the inequality check ALSO returns `wait` for this case — *but only by accident*: a future cache-shape change that surfaced `user_id: ''` (empty string, not null) coupled with the same falsy assertion would still bypass the inequality (empty string `!== 'real-uid'` is also `true`, so the path appears safe — but a future predicate that read `profile.user_id` for routing would see the empty string and fail open). The explicit `!profile.user_id` falsy guard rejects the entire "corrupted cache" attack class regardless of which falsy value the corruption produces. AuthGate's caller emits a Sentry `stale_profile_missing_user_id` breadcrumb in this branch (caller-side side effect) so cache corruption is observable without routing on it. **§9.11 ✅ DONE.**
+
+### 5.3 The 9 routing arms (AuthGate, Spec 93 §5 Step 6)
+
+This subsection is the canonical AuthGate matrix. Any change to AuthGate's branches requires updating this section. **Counting convention:** 9 distinct routing arms (1, 2, 3, 4, 4.5, 5a, 5b, 5c, 5d). §8.2 test mandate covers all 9. Branch 5 has 4 sub-cases (5a-5d) because the destination depends on which group the user is currently in × `onboarding_complete`; collapsing them in tests would mask sub-case-specific bugs.
+
+```
+1.   !user                                           → /(auth)/sign-in
+2.   AccountDeletedError                             → reactivation modal (no nav)
+3.   ApiError 404                                    → /(onboarding)/profession
+4.   profileError (other)                            → retry UI (no nav)
+4.5. profile.account_preset='manufacturer' && !complete  → /(onboarding)/manufacturer-hold
+5a.  profile && inAuthGroup && !complete             → getResumePath(profile, currentStep)
+5b.  profile && inAuthGroup && complete              → /(app)/ + registerPushToken
+5c.  profile && inOnboardingGroup && complete        → /(app)/
+5d.  profile && !auth && !onboarding && !complete    → getResumePath(profile, currentStep)
+```
+
+> Dated note 2026-11-26 (task-313, McApp card 1; M-246, prior text kept; operator RR-0499 "1a", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2598; RR-0503 Q1 A, :2618): **the MaxBLD arm.** `decideAuthGateRoute` takes an optional `product` (default `lead_gen`: the 9 arms above, unchanged). With `product: 'parcel_tool'` (`APP_PRODUCT` in `mobile/src/lib/appShell.ts`) the profile is never read (§5.2: the MaxBLD app reads no Spec 95 profile; AuthGate calls `useUserProfile` only for `lead_gen`): no user → `/(auth)/sign-in` (arm 1, branch `maxbld-sign-in`); a user in `(auth)`, `(onboarding)` or the root → `/(app)/parcel-tool` with no `registerPushToken` (branch `maxbld-lookup`, named in the DEV `route_decision`); a user in `(app)` → wait. The lead arms the MaxBLD product skips: 2 reactivation modal, 3 profile 404, 4 retry, 4.5 manufacturer hold, 5a-5d, and the stale-profile wait. Inside `(app)` the front door `MaxbldAppGate` reads the `['parcel-entitlement']` answer for offline and error only (`decideMaxbldGate`: loading, offline, error, redirect, enter; status and fetchStatus, never isFetching, §6.5); the `parcel_tool` plan is checked by the server gate (RR-0503 Q1 A). Spec 96 §10 step 2 (the forced sign-out of a deleted account) waits for card 2 (task-271; RR-0505). Counting convention for §8.2: 9 lead arms plus 3 MaxBLD arms (sign-in, Lookup, wait in `(app)`), each with its Jest case (`mobile/__tests__/authGate.test.ts`, "MaxBLD front door"). The Spec 99 §10 amendment rule (a WF1 amendment with adversarial review) is met by card 313's plan review (lenses, seats, grounder: `docs/reports/reviews/task-313/GROUNDER-PLAN.md`).
+
+### 5.4 Lint rule: router useEffect dependency hygiene
+
+Router `useEffect` dependency arrays MUST NOT contain Zustand fields read inside the effect body. Use lazy `useStore.getState().field` instead. **Exception:** the dep array MUST contain values that — when changed — should cause the routing decision to be re-evaluated (e.g., `segments`, `user`, `profile`). The distinction: `user.uid` is a routing input (in deps); `currentStep` is informational for the destination (lazy read).
+
+---
+
+
+## 6. Render-Stability Rules (selector hygiene)
+
+### 6.1 Atomic selectors MANDATE — no whole-store reads, no object-returning selectors without `useShallow`
+
+Components MUST select only the primitives or stable references they need. As stores grow, bad selectors destroy frame rate by triggering re-renders on every mutation regardless of whether the component cared about the changed field. Zustand without a selector returns the WHOLE state object — a new reference produced on every `set()` — guaranteeing a re-render of the consumer on every store mutation anywhere in the store.
+
+```ts
+// BANNED — returns the WHOLE state on every render → re-renders on EVERY store mutation
+//          even if the component only consumes one field. UI thread blocking risk.
+const store = useFilterStore();
+const { tradeSlug } = useFilterStore();   // destructure of whole state — same problem
+
+// BANNED — returns a NEW object every render → re-renders on every store mutation
+const { hydrate, reset } = useFilterStore((s) => ({ hydrate: s.hydrate, reset: s.reset }));
+
+// REQUIRED — atomic primitive selectors
+const tradeSlug = useFilterStore((s) => s.tradeSlug);
+const hydrate = useFilterStore((s) => s.hydrate);
+const reset = useFilterStore((s) => s.reset);
+```
+
+**`useShallow` escape hatch:** Zustand v5 ships `useShallow` exactly to opt into shallow-equality checks for object-returning selectors. Permitted for selectors returning arrays/objects of primitives (e.g., `useShallow((s) => s.tags)` or `useShallow((s) => ({ lat: s.lat, lng: s.lng }))`). BANNED for selectors returning store-action objects (`useShallow((s) => ({ hydrate: s.hydrate, reset: s.reset }))`) — separate selectors per action are simpler and shallow-equal still allocates a new array per render. Each `useShallow` site MUST include a one-line comment justifying why a primitive selector is insufficient.
+
+**Enforcement:** §9.15 (router-hygiene lint vitest) is extended in this amendment to also flag whole-store reads (`useFilterStore()` with no selector) anywhere in `mobile/app/**` and `mobile/src/components/**`.
+
+### 6.2 Hydrate functions MUST be idempotent
+
+```ts
+// REQUIRED idempotent pattern
+hydrate: (profile) => {
+  const next = { tradeSlug: profile.trade_slug ?? '', radiusKm: profile.radius_km ?? 10, ... };
+  set((prev) => {
+    // Only update keys that changed — Zustand's set bails out only on full-state Object.is
+    const diff = computeDiff(prev, next);
+    return diff.empty ? prev : { ...prev, ...diff.changed };
+  });
+}
+```
+
+### 6.3 IS DISTINCT FROM gate on mutation
+
+```ts
+// REQUIRED — don't write the same value back
+setTradeSlug: (slug) => set((s) => s.tradeSlug === slug ? s : { tradeSlug: slug }),
+```
+
+### 6.4 Lazy `getState()` in router effects
+
+```ts
+// REQUIRED inside AuthGate's routing effect
+useEffect(() => {
+  // ... routing decision ...
+  const currentStep = useOnboardingStore.getState().currentStep;  // ← lazy
+  router.replace(getResumePath(profile, currentStep));
+}, [user, segments, profile, ...]);  // ← currentStep NOT in deps
+```
+
+### 6.5 Gate conditions MUST be stable signals
+
+A render gate condition (`if (X) return <Loading/>`) MUST evaluate to the same value across consecutive renders unless an *intentional* state transition occurred.
+
+```ts
+// BANNED — isFetching toggles on every refetch → AppLayout flickers between guard and Tabs
+if (isLoading || isFetching || profile == null) return <SubscriptionLoadingGuard/>;
+
+// REQUIRED — gate only on stable signals
+if (isLoading || profile == null || profile.subscription_status == null) {
+  return <SubscriptionLoadingGuard/>;
+}
+// Background refetches (isFetching=true with profile already loaded) are silent —
+// the existing rendered tree stays mounted; refetch updates data when it resolves.
+```
+
+> **Amendment 2026-05-05 (resolves WF5 H1, audit `audit_spec99_2026-05-04.md`):** narrow `isFetching` carve-outs ARE permitted in render gates ONLY when ALL three conditions hold:
+>
+> 1. The carve-out pairs `isFetching` with a **stable status field** — a server-canonical enum that doesn't toggle on every refetch (e.g., `subscription_status`). Coupling with transient signals (`isError`, `isPaused`, `fetchStatus`) is BANNED.
+> 2. The carve-out branch returns the **same `<Loading*/>` element** as the parent stable-signal gate. Returning a different element introduces a new flicker surface and is BANNED.
+> 3. The carve-out is **explicitly enumerated below** by spec amendment in the SAME commit that adds the code. Implicit / grandfathered carve-outs are BANNED — reviewers MUST reject any unenumerated carve-out.
+>
+> **Permitted carve-outs (enumerated):**
+>
+> - **`mobile/app/(app)/_layout.tsx` — `isFetching && profile.subscription_status === 'expired'` returning `<SubscriptionLoadingGuard/>`.**
+>   *Rationale:* Protects the post-payment `expired → active` transition (Spec 96 §9 anti-flicker). After Stripe's webhook flips `subscription_status` from `'expired'` to `'active'`, the next AppState→active or `refetchOnReconnect` fires a `['user-profile']` refetch; without the carve-out the gate would briefly render `<PaywallScreen>` for one frame before the new status arrives. The `'expired'` value is a server-canonical enum — it doesn't flip on refetch — so this branch fires ONLY while the cached status is already `'expired'` AND a refetch is in flight. Trial / active / past_due / admin_managed users never enter this branch (status mismatch), so background refetches stay silent for them and the tab tree stays mounted.
+>   *Why this carve-out instead of a `useMutation`-backed flag refactor:* A flag refactor narrows the protection to AppState→active-initiated refetches only, leaving `refetchOnReconnect` and other automatic refetch paths exposed to the one-frame flash. The carve-out covers all refetch sources for the same UX cost.
+>
+> Adding a new permitted carve-out requires extending this enumeration in the same commit; reviewers MUST reject any unenumerated carve-out.
+>
+> **Dated note 2026-11-24 (M-246, prior text kept; task-450 SEARCHFIX.2; RR-0444 MD:2290 "Now we need to fold the findings"; findings V4, V5, N4; GROUNDER-B D2, D3, D5):** the redirect-once pattern of the MaxBLD parcel-tool pages. (1) A page replaces itself through `useSettledRedirect` (mobile/src/hooks/useParcelPageHooks.ts:16-25): the first time the fetch is not running and a target route exists, and never again; its effect dependencies name the route string (`target`), not an object. (2) The page states are derived from stable signals, not from `isFetching`: the search page keeps its no-match line while a settled miss is fetched again (mobile/src/lib/parcelSearchMatch.ts `buildSearchSituation`, `showMiss`), and the semi question page reads no data with a parcel id as loading, never as a redirect (mobile/src/lib/semiQuestion.ts `buildSemiQuestionSituation`), because a paused offline first fetch reports `isFetching` false with no data; only an empty parcel id goes to the Lookup route. No carve-out is added to the enumeration above.
+
+**Current violations being remediated** (do not soften this rule because the live code violates it — these are tracked):
+- _Previously-tracked §6.5 violations all resolved_: line 202 broad gate removed by §9.4a (✅ DONE); line 216 narrow `expired` carve-out permitted by 2026-05-05 amendment above (now an enumerated exception).
+
+### 6.6 Object-valued store fields MUST be deep-compared before set
+
+> **§9.14 update (2026-05-04):** the original `notificationPrefs` JSONB blob — the canonical example for this rule — was flattened to 5 sibling primitive fields on `userProfileStore` (migration 117 + Phase B). Primitives compare via `Object.is` for free (Zustand's own equality), so deep-equal is no longer needed for that field. **Field-by-field comparison is the preferred shape going forward** (see Rules below); deep-equal remains required only for the few legitimately composite fields like `filterStore.homeBaseLocation` (`{lat, lng}` always travels together).
+
+```ts
+// REQUIRED for nested object fields (homeBaseLocation; was notificationPrefs pre-§9.14)
+import equal from 'fast-deep-equal/es6';
+
+hydrate: (profile) => set((prev) => {
+  const nextLoc = { lat: profile.home_base_lat, lng: profile.home_base_lng };
+  return equal(prev.homeBaseLocation, nextLoc) ? prev : { homeBaseLocation: nextLoc };
+});
+```
+
+**Rules:**
+- MUST use `fast-deep-equal/es6` (npm-installed, ~80 lines, no deps). Hand-rolled deep-equal is BANNED — easy to get wrong, hard to test, slow on cold paths.
+- For schemas with stable shape (Zod-validated), **prefer field-by-field comparison** over deep-equal. The §9.14 flatten of `notification_prefs` is the canonical example: 5 atomic primitives + 5 `Object.is` gates replaced 1 JSONB blob + 1 `fast-deep-equal` call.
+- New composite fields MUST justify the deep-equal cost in the spec PR (decision tree: would 2-3 atomic fields work? if yes, prefer flatten).
+
+---
+
+
+## 7. Observability Mandates
+
+### 7.1 Permanent state-debug hub
+
+Promote `mobile/src/lib/debug/loopDetector.ts` (currently temporary) to `mobile/src/lib/debug/stateDebug.ts`. In **DEV builds only** (`__DEV__` guard), it MUST:
+- Subscribe to every Zustand store and log every mutation with field-level diffs (current loopDetector behavior — keep)
+- Track render counts per component using `trackRender(tag)` (keep)
+- Track effect fires with dep diffs via `useDepsTracker(tag, deps)` (keep)
+- Detect render storms (>30 renders/sec) and log `[LOOP-DETECTED]` once with the offending tag (keep)
+
+In **production builds** (`!__DEV__`), the hub is a no-op stub (zero overhead). Implemented in §9.5 (commit `af52c75`) — every export early-returns; `useDepsTracker` is exported as `__DEV__ ? useDepsTrackerDev : useDepsTrackerNoop` (module-scope ternary) so the production noop has zero hook calls (Hermes/Metro constant-folds the ternary at build time).
+
+### 7.2 Cache invalidation telemetry
+
+Every `queryClient.invalidateQueries` call MUST be paired with:
+- `Sentry.addBreadcrumb({ category: 'query', message: 'invalidate', data: { key } })` for non-trivial invalidations (anything not in a user-initiated mutation's `onSettled`)
+- A `track('query_invalidate', { key })` PostHog event in DEV only (production volume too high)
+
+### 7.3 Router decision telemetry
+
+In **DEV builds**, every `router.replace` / `router.push` from AuthGate or AppLayout MUST emit `track('route_decision', { authority, branch, from, to, reason })`.
+
+In **production**, ONLY these four routing events emit telemetry (low frequency, high signal):
+1. `signOut → /(auth)/sign-in` — fires once per session end; churn / engagement signal.
+2. AuthGate Branch 2 (AccountDeletedError) → reactivation modal **shown** — compliance-critical (proves users saw the 30-day window prompt).
+3. `cancelled_pending_deletion` → forced sign-out (AppLayout deletion handler) — revenue / churn signal.
+4. AppLayout `expired → active` transition (paywall clears) — subscription conversion event.
+
+The high-frequency onboarding routing arms (5a-5d) MUST NOT emit production telemetry — too noisy, no actionable signal.
+
+### 7.4 React Strict Mode visibility
+
+`stateDebug.trackRender(tag)` MUST count Strict Mode double-fires (counter increments on each), not suppress them. The `[LOOP-DETECTED]` threshold (30/sec) is high enough to ignore Strict Mode noise but catch genuine loops.
+
+### 7.5 User attribution for Sentry crash reports
+
+`Sentry.setUser({ id: firebaseUser.uid })` MUST be called in the auth listener's signed-in branch (immediately after `identifyUser(uid)` for symmetry with the PostHog distinctId mechanism). `Sentry.setUser(null)` MUST be called inside `clearLocalSessionState()` (the §B5 fan-out — NOT in `signOut()` directly, so the listener-driven forced-signout path also clears the attribution; same lesson as `paywallStore.reset()` from commits `381a0c9` + `f2f7147`).
+
+**Rationale:** without user attribution, individual user reports of crashes cannot be correlated with Sentry events. Anonymous JS stack traces are unactionable for support workflows.
+
+**PII boundary:** Firebase `uid` is opaque (server-generated, not personally identifying alone). The `Sentry.setUser` payload is restricted to `{ id }` only — `email`, `username`, `ip_address` are NEVER sent. Same precedent as PostHog distinctId per `mobile/src/lib/analytics.ts`.
+
+**Enforcement:** `mobile/__tests__/useAuth.test.ts` asserts `Sentry.setUser` calls match the auth state machine — set on signed-in, null on signed-out, null on forced-signout. A regression that drops `Sentry.setUser` on the signout fan-out fails CI.
+
+### 7.6 Product funnel events
+
+A fixed enumeration of product flow events MUST fire at canonical sites so the funnel ratios (`% of lead-detail-views that save`, `% of paywall-shows that convert`) are measurable in PostHog without manual instrumentation diff against the codebase.
+
+**Production events (low-frequency, high-signal, fire in both DEV and PROD):**
+
+| Event | Site | Trigger | Payload |
+|---|---|---|---|
+| `lead_detail_viewed` | `mobile/app/(app)/[lead].tsx` | `useEffect` on `detail.lead_id` resolve (per-navigation, NOT per-render) | `{ lead_id, lead_type }` |
+| `flight_job_detail_viewed` | `mobile/app/(app)/[flight-job].tsx` | `useEffect` on `item.permit_num` + `item.revision_num` resolve | `{ lead_id, lead_type: 'permit' }` |
+| `lead_saved` / `lead_unsaved` | `mobile/src/hooks/useSaveLead.ts` `onMutate` | User tap (BEFORE server confirms — measures intent) | `{ lead_id, lead_type }` |
+| `paywall_shown` | `mobile/src/components/paywall/PaywallScreen.tsx` | Mount `useEffect` (component only mounts when `subscription_status='expired'` AND `!paywallStore.dismissed`) | `{ subscription_status: 'expired' }` |
+| `subscribe_button_clicked` | `PaywallScreen.tsx` `handlePrimary` | User tap on the primary CTA, BEFORE `openCheckout` resolves | none |
+
+**DEV-only events (high-frequency; emit per `__DEV__` gate per §7.3 split — too noisy for production):**
+
+| Event | Site | Reason for DEV-only |
+|---|---|---|
+| `paywall_dismissed` | `PaywallScreen.tsx` "Maybe later" press | A user can dismiss → reopen → dismiss repeatedly per session; per-tap PostHog events would flood. |
+| `flight_board_viewed` | `mobile/app/(app)/flight-board.tsx` mount `useEffect` | Tab toggles (Feed ↔ FlightBoard) are unbounded per session. |
+
+**Rejected (per §7.3 frequency-split rule — would flood production):**
+- `lead_card_viewed` per FlashList `renderItem` (covered by `lead_detail_viewed` on tap).
+
+**PII boundary** (whitelisted in `mobile/src/lib/analytics.ts` `ALLOWED_KEYS`):
+- `lead_id` is `${permit_num}--${revision_num}` for permits or `COA-${application_number}` for CoA — public city-of-record data, NOT PII.
+- `lead_type`, `subscription_status`, `tier` are categorical enums, NOT PII.
+- `email`, `phone_number`, `displayName`, etc. are NEVER passed to `track()` and would be dropped by the whitelist if accidentally added.
+
+**Enforcement (§8.7 — see §8 Test Mandates):** the `mobile/__tests__/spec99.mandates.lint.test.ts` test greps each canonical site for the matching `track()` call. A regression that removes a funnel event from its canonical site fails CI.
+
+### 7.7 Auth funnel ratio invariants
+
+For the `auth_method_attempted` / `auth_method_succeeded` / `auth_method_failed` ratio to be measurable in PostHog, every auth method MUST emit at least one outcome event (`succeeded` XOR `failed`) per attempt. Drift here corrupts the ratio silently — a regression that drops `auth_method_failed` on a specific error path makes the conversion rate look better than it is.
+
+**Per-method contract (verified at `mobile/app/(auth)/sign-in.tsx`):**
+
+| Method | Attempted site | Succeeded site | Failed site(s) |
+|---|---|---|---|
+| Apple | `handleAppleSignIn` (line ~258) | `handleAppleSignIn` success branch (line ~281) | `handleAppleSignIn` catch (line ~287; skip on `ERR_REQUEST_CANCELED`) |
+| Google | `handleGoogleSignIn` (line ~296) | googleResponse useEffect success branch (line ~236) | googleResponse useEffect (3 sites: oauth_response_error line ~217, no_id_token line ~226, signInWithCredential catch line ~241) |
+| Email | `handleEmailSignIn` (line ~312) | `handleEmailSignIn` success branch (line ~319) | `handleEmailSignIn` catch (line ~322) |
+| Phone (SMS) | `handleSendCode` (line ~335) | (no synchronous succeeded — SMS-request success transitions to OTP entry) | `handleSendCode` catch (line ~348) |
+| Phone (OTP) | (implicit: continuation of phone-attempted from SMS step) | `handleVerifyOtp` success branch (line ~372) | `handleVerifyOtp` catch (line ~377) |
+
+**Phone exception explained:** the phone flow is 2-step (SMS request + OTP verify). `auth_method_attempted: phone` fires at the SMS step. The outcome can fire at:
+1. SMS request error (`handleSendCode` catch) → `auth_method_failed`.
+2. OTP verify success (`handleVerifyOtp` success) → `auth_method_succeeded`.
+3. OTP verify failure (`handleVerifyOtp` catch) → `auth_method_failed`.
+
+If the user abandons between SMS-success and OTP-entry, the attempted has no outcome — UX dropout, not a code bug. PostHog dashboards should account for this with a "phone-attempted with no outcome" funnel step.
+
+**Apple `ERR_REQUEST_CANCELED` exception:** Apple sign-in's user-cancellation is handled BEFORE the `auth_method_failed` track call (sign-in.tsx around line 285). User-cancelled attempts deliberately produce no outcome event because cancellation is not a "failure" — the user actively chose not to authenticate. PostHog dashboards should treat Apple-cancelled the same as phone-abandoned.
+
+**Enforcement (§8.8 — see §8 Test Mandates):** the `mobile/__tests__/spec99.mandates.lint.test.ts` test greps `sign-in.tsx` for each method's `auth_method_attempted/succeeded/failed` triple. A regression that removes any outcome event from sign-in.tsx fails CI.
+
+---
+
+
+## 8. Test Mandates
+
+### 8.1 Idempotency tests for every bridge
+
+Each bridge in §4 MUST have a Jest test asserting that calling it twice with identical input produces zero observable mutations on the second call. Pattern:
+
+> **B6 carve-out (added with §4 B6, 2026-05-05):** B6 is a one-shot 401-retry interceptor — by design, two consecutive 401s with identical input fire `getIdToken(true)` on each call (Firebase deduplicates the network refresh internally; the per-request `isRetry` guard limits each call chain to exactly one retry). The B1-B5 idempotency mandate does NOT apply to B6 in the hydration-equality sense. B6's test contract is enforced separately by the §4.B6 rules (exactly-once retry per call chain via `isRetry`; identical-token short-circuit at the Firebase SDK layer).
+
+```ts
+it('hydrate is idempotent — second call with same profile produces no notify', () => {
+  const listener = jest.fn();
+  useFilterStore.subscribe(listener);
+  useFilterStore.getState().hydrate(profile);
+  useFilterStore.getState().hydrate(profile);
+  expect(listener).toHaveBeenCalledTimes(1);  // not 2
+});
+```
+
+### 8.2 Router branch coverage
+
+Each branch in §5.3 (5 + 4.5 manufacturer = 6 branches) MUST have a Jest test verifying its specific (segments + profile + error) input combination produces the correct `router.replace` call. Pattern: `mobile/__tests__/authGate.test.ts` (to be created in WF2).
+
+### 8.3 Gate-stability tests
+
+Each render gate condition (per §6.5) MUST have a test asserting that toggling `isFetching` does NOT flip the gate. Pattern: render the layout twice (once with isFetching=true, once with =false) — both must produce the same JSX.
+
+### 8.4 The stateDebug hub as CI regression guard
+
+**Prerequisite:** §9.5 ✅ done (commit `af52c75` promoted `loopDetector.ts` → `stateDebug.ts` with `__DEV__` guards).
+
+`stateDebug.dumpDiagnostics()` is permitted in CI integration tests as an assertion — `expect(maxRendersPerSecond).toBeLessThan(20)`. **Not yet actionable as written:** `dumpDiagnostics()` returns a `string` (human-readable snapshot), not a structured object. Tracked as **§9.5b** (NEW followup): add a `getDiagnosticsSnapshot(): { renders: Array<{tag, total, last1s}>, effects: Array<...> }` accessor for parse-free CI assertions (Gemini WF3-§9.5 review #4).
+
+### 8.5 Store-enumeration test (§B5 reset coverage)
+
+A vitest at `mobile/__tests__/storeReset.coverage.test.ts` MUST glob `mobile/src/store/*.ts`, parse each file for `export const use<Name>Store = create<...>(`, and assert that `signOut()` in `mobile/src/store/authStore.ts` calls `use<Name>Store.getState().reset()` for every discovered store (or that the store is explicitly excluded with a `// signOut-exempt: <reason>` comment). Adding a store without a reset call OR exemption fails CI.
+
+### 8.6 Schema-vs-matrix drift check
+
+A pre-commit script `mobile/scripts/check-spec99-matrix.mjs` MUST parse the Zod object keys from `mobile/src/lib/userProfile.schema.ts` and the §3.1 markdown table, asserting setEqual (every server field has exactly one §3.1 row). A future migration that adds a new server field without a §3.1 row fails the check. Pattern matches existing `scripts/ai-env-check.mjs`.
+
+---
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Full title: LS.3 MF-52 MaxBLD Account: profile, plan and reports used, delete account, support contact (notification settings ship with MF-59); waits MF-45, MF-46, MF-47, MF-49, MF-51 and the Security seat
+
+snapshot: docs/reports/plan-import/raw/2026-11-19/ (sequence.json sha256 12b1774a3bf4)
+Estimate: GUESS 2 days
+
+Plan text at the snapshot: WAITS (queue)
+landingPush: launch (see PUSHES.md)
+slicePart: launch: account
+who (plan text): lane
+
+
+## Acceptance criteria
+- #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+
+
+## Implementation Plan
+Planner: Cairn-Plan-271
+Plan id: PLAN-271-v2 (replaces v1; folds RR-0523, RR-0524, RR-0525)
+
+Card task-271, McApp card 2 of 4 (Account and no-plan; absorbs task-357; carries the three sign-in navigation fixes). Planned against card 1 as built, not yet folded: branch wf2/mcapp313 in ~/Buildo-wt-mcapp313, tip a76b3cca6 (build commit e904d8d3e; `git diff --stat b31fc6bc3 HEAD -- mobile src scripts/surfaces` printed nothing, so the code I cited in v1 has not moved; an output grounder is still ruling 31 findings on card 1). Board ~/Buildo-wt-board 2c00e2c0e. Read-only: no file written, no test or database run, no dotenv file opened, no git state change.
+
+1. RULES QUOTED (MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md)
+- RR-0498 item 3, MD:2593-2594, "3. y" to: "Account first version with sign-out, plan and reports used, delete account, support links now, notifications and plan change later".
+- RR-0501 MD:2608: card 2 is "Account and no-plan (271 + 357)". RR-0312 MD:1216 and RR-0454 item 4 MD:2353: the way to sign up "waits for the buying work".
+- RR-0521 MD:2702 "yes": the three sign-in navigation fixes move to this card.
+- RR-0523 MD:2711, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well. Q3 can yo mock these 4. a 5. a". Read there as Q2 A with the walks still possible, Q4 A, Q5 A.
+- RR-0524 MD:2715, verbatim: "Why do we need a back button? Choice B is the user friendly one - we dont want alot of pages or buttons for users to push through agreed". Q1 B.
+- RR-0525 MD:2718, verbatim: "3 yes", to the put text naming the four button actions, mobile/src/components/surfaces/AccountBinding.tsx and mobile/app/(app)/parcel-tool/delete-account.tsx. All approved.
+- RR-0503 MD:2618 and RR-0505 MD:2628: "card 1 must not reach real users before card 2".
+- Spec 96 section 10 step 2: a cancelled_pending_deletion account "must not be shown any app content". Spec 97 sections 3.1 and 3.2 (97_mobile_settings_notifications_offboarding.md:163-218): delete, sign out, and the 30-day reactivation.
+- Spec 136 fe.05, fe.31, fe.36, fe.48, fe.54, fe.56, fe.57. MF-52 queue row (.cursor/MCFRONTEND-QUEUE.md:395-402). Phone walk finding 35 (PHONE-WALK-FINDINGS-20261125.md:52): "No ability to sign in and out."
+
+2. FACTS FOUND
+F1. The Account tab is a placeholder (mobile/app/(app)/parcel-tool/account.tsx:30-53). Its surface S-073 mobile_parcel_account exists and is parked (scripts/surfaces/_schema/converted-surfaces.json:20).
+F2. Sign-out exists: authStore.signOut (mobile/src/store/authStore.ts:151-178) then clearLocalSessionState (query cache, persister, every peer store, recent searches). Its only control is on the lead settings screen (settings.tsx:455-470), unreachable in MaxBLD. With no user the MaxBLD arm of AuthGate goes to sign-in (decideAuthGateRoute.ts, branch maxbld-sign-in).
+F3. Delete: POST /api/user-profile/delete exists and needs no change (src/app/api/user-profile/delete/route.ts:22-183: creates the profile row if missing :37, marks the account and every entitlement in one transaction :48-89, schedules the Stripe cancel :122-144). 30-day kind only. No phone screen calls it (settings.tsx:7-9, :452).
+F4. Reactivation exists on the server (reactivate/route.ts:26 onward; 400 after 30 days :63-67) and on the phone only in the lead AuthGate (mobile/app/_layout.tsx:250-315), fed by GET /api/user-profile's 403 ACCOUNT_DELETED (user-profile/route.ts:86-101). MaxBLD no longer calls that route. The phone already maps any 403 ACCOUNT_DELETED to AccountDeletedError (apiClient.ts:49-58; errors.ts:49-57) and the plan read does not retry on it (useParcelLookup.ts:66-74).
+F5. The plan read: status, reportsUsed, reportsLimit, reportsLeft, reportsLimitReached, resetsOn, resetsOnDisplay (src/app/api/parcels/entitlement/types.ts:10-20); all null is no plan. No plan name, no email. Hook: useParcelEntitlement (useParcelLookup.ts:300-309).
+F6. The front door: decideMaxbldGate (mobile/src/lib/appShell.ts:65-72) has no plan arm; MaxbldAppGate.tsx:24-81 draws the Opening (S-097) and wires Try again to refetch (:64-73).
+F7. The wall surface already uses the state name error, so the names the task-357 note planned on the wall no longer fit (mobile_parcel_wall.descriptor.json states).
+F8. Page table limits (scripts/surfaces/_schema/static-page.schema.json): rows are bar, status, text, notice, choices, button; actions closed at back, retry, push, select (:531-538); no text-input row. A notice part may bind an error-body value (SemiQuestionBinding.tsx:36, :87). A button with a null target is disabled (PageTableBinding.tsx button()). Each screens row needs its own binding module (screen-checks.mjs pageCallers).
+F9. maxbldHelp.ts:12-28 opens https://maxbld.ca/help in the in-app browser; /help, /terms, /privacy are public rows (src/lib/auth/host-policy.ts:51-53).
+F10. Sign-in today (mobile/app/(auth)/sign-in.tsx, 715 lines):
+- Modes: AuthMode is idle, email, phone-input, phone-otp (:38), held in local state (:62).
+- idle shows, in this order: Apple (iPhone only), "Sign in with Google", "or", "Continue with Phone" only when PHONE_AUTH_ENABLED, "Continue with Email" (:469-522). PHONE_AUTH_ENABLED is false (mobile/src/lib/featureFlags.ts:24), so the phone method is not reachable in any build; its sheet stays wired.
+- email shows the Email and Password boxes and "Sign in" (:524-563), then a text "Back" that sets idle with no role and no label (:564-574). The provider buttons are hidden while the form shows.
+- One red error line under whichever block shows (:576-579); texts come from mapSupabaseError and three local lines (:320, :359, :383).
+- Card 1 added Keyboard.dismiss() as the first line of the email handler (:355-356). The content is a centred View with no ScrollView and no KeyboardAvoidingView (grep finds neither).
+- No forgot-password control and no reset call anywhere in the file (grep for orgot, reset-password, resetPasswordForEmail: nothing).
+- The sign-up link is at the bottom, absolutely placed, a push with role and label (:584-594).
+- Sign-up's link back is `router.replace('/(auth)/sign-in')` on a Pressable with no role (sign-up.tsx:350).
+F11. The nav lock (src/tests/surfaces/nav-by-route.logic.test.ts): row 15 is `Pressable#email-button` `setMode('email')` (:313), row 16 is `Pressable` `setMode('idle')` (:315), row 22 is sign-up's replace with no role (:317); the list is [15, 16, 22, 29, 30] (:351, asserted :383). An entry that matches nothing fails the lock too.
+F12. The approved login mock (small-pages-v8/login.html:260-272): Email and Password boxes on the page, "Log in", then "or", then Google, then Apple; no Continue with email, no Back.
+F13. The new-component check covers only files under mobile/src/components/** (docs/reports/policy/policy-config.json chk3_component_globs; scripts/analysis/policy-checks/chk3-nothing-new.mjs:23). A ledger row needs a ruling id of the form MD:date:line and a verbatim operator quote of 12 or more characters (scripts/analysis/policy-checks/lib.mjs:54, :64). Card 1's rows cite MD:2026-11-26:2698 with RR-0520's own sentence.
+F14. Test users (tests/e2e/scenarios.json personas; scripts/mctest/seed-personas.mjs): mctest-paid has parcel_tool active with 1 report used; mctest-noplan has no entitlement row; mctest-leadgen has only lead_gen active; mctest-cancelled is expired; mctest-atlimit is at its limit; mctest-deleted has cancelled_pending_deletion on parcel_tool, but the seed writes no account_deleted_at (the seed's only profile write is the row with a trade, :144).
+F15. Counts on the card 1 tip (the builder re-measures): converted 19, parked 9, in scope 35; 108 goldens; 450 strings; S-page 3 of 3; bindings 16 modules, 28 mounts (surface-conformance.logic.test.ts:247, :269, :402; page-arm.logic.test.ts:111).
+
+3. WHAT IS REUSED (nothing rebuilt)
+authStore.signOut; the delete and reactivate routes; AccountDeletedError and the 403 mapping; useParcelEntitlement; the Opening surface, OpeningBinding, MaxbldAppGate; the page table, PageTableBinding, SurfaceRenderer; the opening pattern for a screens row; maxbldHelp.ts; ParcelShelf and the Stack; surface S-073 (converted, not replaced); the sign-in screen's own boxes, handler, error line and Keyboard.dismiss; formatDateDmyFixed.
+
+4. THE CHANGE, IN BUILD ORDER
+Commit 0: pre-registration and the panel record, alone.
+
+Server (no migration, no setting):
+S1. src/app/api/parcels/entitlement/route.ts. After the user context and before the rate limit, one read by primary key: SELECT account_deleted_at FROM user_profiles WHERE user_id = $1. When set: 403, code ACCOUNT_DELETED, account_deleted_at, days_remaining (the arithmetic of user-profile/route.ts:87-90) and one new field deletes_on_display (30 days on, by formatDateDmyFixed). No row or a null column changes nothing. A thrown read is the existing 500. Lookup and lot-size are not changed (a deleted account's entitlements are all cancelled, delete/route.ts:83).
+S2. The contract descriptor of contract_parcels_entitlement gains the 403 class and its three fields.
+
+Phone:
+M1. errors.ts and apiClient.ts: AccountDeletedError carries an optional third value deletes_on_display. The lead caller is unchanged.
+M2. appShell.ts, decideMaxbldGate; still a leaf. New inputs deleted, noPlan, checking; new answers 'deleted' and 'no_plan':
+- deleted (the read's error is AccountDeletedError) answers 'deleted' first, with or without data;
+- checking answers 'loading' (a local flag for the re-read the person asked for, never isFetching);
+- data with status null answers 'no_plan', except on parcel-tool/account and parcel-tool/delete-account, which enter (App Store 5.1.1(v), mock note A3);
+- any other status enters as today; an expired plan keeps task-452's reactivate screen.
+M3. MaxbldAppGate.tsx draws the Opening for both new answers. retry on the no-plan page: set checking, refetch, clear checking, set asked. sign_out: authStore.signOut. push: the Account tab. keep_account: POST /api/user-profile/reactivate, then invalidate ['parcel-entitlement'] with logQueryInvalidate; a failed post goes to Sentry without the token and draws the existing error state. Every Opening return stays above <Slot.
+M4. Opening rows and OpeningBinding flags no_plan, none, deleted, keeping; values route, keep; var path errors.403.deletes_on_display:
+- no plan (state empty): header "Welcome back"; notice "This account has no active plan yet.", small "Your plan is managed on the web. It's the same MaxBLD account."; button "I've set up my plan" (retry) with the hint "Tap after your plan is active."; "Account" (push); "Log out" (sign_out).
+- still no plan (state miss): the same plus "We couldn't find a plan yet. Try again in a minute."
+- deleted inside 30 days (state unauthorized): header "Keep your account?"; "It's set to be deleted on {date}."; "Keep my account" (keep_account, disabled while it runs); "Log out".
+M5. Account page. S-073 becomes a screens row with the new thin binding mobile/src/components/surfaces/AccountBinding.tsx (flags loading, plan, no_plan, failed, confirm, delete_failed; var paths reportsUsed, reportsLimit, resetsOnDisplay; values route, go). account.tsx takes the wall host's shape. Rows: header "Account"; status "Loading your plan…" (state loading); plan notice (state hit): "{used} of {limit} reports used", small "Your count resets on {date}.", "Your plan is managed on the web." (no plan name, RR-0523 item 5); no-plan notice (state empty); failed notice with Try again (state degraded); and in every state the buttons Help & Support, Terms of Service, Privacy Policy (open_page), Log out (sign_out), Delete account (push).
+M6. Delete page: new route mobile/app/(app)/parcel-tool/delete-account.tsx, a second mount of the same surface, registered in parcel-tool/_layout.tsx:55-62. State static: back bar; header "Delete account"; "This deletes your profile and Tracked Lots." and "Log back in within 30 days to keep it. After that it can't be undone."; "Delete account" (delete_account, disabled while it runs); "Keep my account" (back, canGoBack else replace to Account). Two buttons, no typing, 30-day kind (RR-0523 item 4). Success: signOut, then AuthGate lands on sign-in. Failure (state error): "We couldn't delete your account. Try again."; nothing is signed out.
+M7. activeParcelTab lights Account for delete-account (parcelSearchMatch.ts:259-267).
+M8. Closed-list growth (RR-0525): the screens action list gains sign_out, delete_account, keep_account, open_page; a button row gains the optional field page with the closed values help, terms, privacy. SurfaceRenderer gets the four optional actions (the open_help pattern: a tree naming one the host did not pass throws). maxbldHelp.ts gains MAXBLD_TERMS_URL, MAXBLD_PRIVACY_URL and openMaxbldPage(page).
+M9. Sign-in, choice B (RR-0524): the boxes on the page, no email step, no Back.
+- The idle block becomes, top to bottom: Email box, Password box, "Sign in", the red error line, "or", Google, Apple (iPhone only), then the gated phone button where it is today. This is the mock's order (F12) and puts the boxes and the error line highest, farthest from the keyboard. The boxes, the button, the handler, the texts and every class are today's, moved, not restyled.
+- Deleted: the "Continue with Email" Pressable (:509-520), the Back Pressable (:564-574), the `mode === 'email'` branch, and 'email' from AuthMode. Row 15 goes because its control is gone; row 16 goes because its control is gone. No route param is added.
+- Keyboard: the content sits in React Native's own KeyboardAvoidingView and ScrollView (keyboardShouldPersistTaps "handled"; no new dependency), so a small phone can scroll the error line and the provider buttons into view; the sign-up link leaves its absolute place and ends the scroll. Keyboard.dismiss() in the handler stays (card 1).
+- The provider buttons no longer hide while a person types; isAuthenticating already blocks a second method mid-flight (:357).
+- Row 22: sign-up's link gets accessibilityRole and a label and does canGoBack() ? back() : replace('/(auth)/sign-in'). Sign-in opens sign-up by push (:586), so back returns to the same sign-in with anything typed still there.
+- Phone sheet, account linking, Apple and Google handlers, telemetry names: untouched.
+M10. The comment at useParcelLookup.ts:286-288 ("A display, never a gate") is amended: the read also picks the front door's no-plan page; the server 403 stays the control.
+
+Surfaces and goldens: opening content +11 keys, 3 goldens (empty, miss, unauthorized); account content new (about 17 keys), 6 goldens (loading, hit, empty, degraded, static, error); a capture script and situations file for the account surface on the opening's pattern; slices by emit-mobile-surfaces.mjs; bindings.json +1 module, +2 mounts; mobile_parcel_account moves from parked to converted; census entries of both surfaces and of binding_mobile_list; the two generated 127 pages. Projected pins, each moved red first and measured: converted 19 to 20, parked 9 to 8; goldens 108 to 117; strings 450 to about 478; S-page 4 of 4; bindings [17, 8, 30]; nav exceptions [29, 30].
+Policy ledger: one row, chk3-new-component for mobile/src/components/surfaces/AccountBinding.tsx. delete-account.tsx, the capture script, the content, situations, golden and test files are outside the check's globs (F13) and need no row. The row's ruling id and quote are the open point in section 8.
+
+5. TESTS FIRST (each red on the card 1 tip before its code, then green)
+T1. src/tests/parcels-entitlement.infra.test.ts (real handler, mocked pool): account_deleted_at set gives 403 ACCOUNT_DELETED with days_remaining and deletes_on_display equal to formatDateDmyFixed of the date 30 days on; no profile row gives today's 200; null column 200; the read throwing gives 500, logged; no session 401; the 403 body has no email and no uid.
+T2. mobile/__tests__/appShell.test.ts: deleted answers 'deleted' with and without data; status null answers 'no_plan' on index, [parcelId], tracked, disambiguate, semi-question and enters on account and delete-account; checking answers 'loading'; expired, trial, active, past_due, admin_managed enter; no isFetching in the input; the leaf rule holds. Planted: tracked added to the allowed routes; the deleted test moved below the data test.
+T3. parcelSearchMatch.test.ts: activeParcelTab('/parcel-tool/delete-account') is account; a lot id containing that word stays lookup.
+T4. apiClient.test.ts: deletes_on_display is carried; absent it is empty and the lead fields are unchanged.
+T5. pageTable.logic.test.ts, surfaceRenderer.smoke.test.tsx, static-page.logic.test.ts: open_page with page terms draws onPress {action, page}; each new action calls its host function once; a tree naming one the host lacks throws; a page value outside the list fails the schema.
+T6. maxbldHelp.test.ts and static-page.logic.test.ts (:275-286): the terms and privacy addresses equal MAXBLD_ORIGIN + /terms and /privacy; a wrong host is red.
+T7. maxbldAppGate.behaviour.test.tsx: status null draws "Welcome back", no Slot; the button refetches once, shows Connecting, then the still-no-plan line or the Slot; Log out calls signOut; Account pushes; a no-plan person on the account route gets the Slot; AccountDeletedError draws "Keep your account?" with the served date; Keep posts once (a second press posts nothing) then refetches; a failed post draws the error state; null arriving after active flips to the no-plan page.
+T8. NEW accountPage.behaviour.test.tsx: the count and served date; the no-plan line; the failed notice and Try again; Log out and Delete account present and working in all four states; the three links call openMaxbldPage(help | terms | privacy). Delete page: one post then signOut, in that order; a second press posts nothing; a failed post shows the line and does not sign out; Keep my account goes back, or replaces with no history.
+T9. signIn.behaviour.test.tsx, rewritten for B (card 1's two cases press email-button, which is deleted, so they are red the moment the test is updated and stay red until M9):
+- on first render, with no press: email-input, password-input, email-submit and the Google button are all present; no element has testID email-button; no text "Continue with Email"; no text "Back";
+- order in the tree: email-input, password-input, email-submit, the error line, then the Google button;
+- card 1's two cases without the email-button press: wrong password calls Keyboard.dismiss before signInWithPassword and shows "Incorrect email or password."; an empty form shows "Enter your email and password.";
+- after a failed sign-in the email box still holds what was typed;
+- the boxes sit inside a ScrollView inside a KeyboardAvoidingView (structure only);
+- pressing Google while the email sign-in is in flight starts nothing (the existing guard);
+- sign-up: the link has a role and a label; with history it calls back, without it replace.
+The keyboard itself cannot be proven in jest; the walk step below proves it.
+T10. openingScreens.golden.test.ts (+3) and NEW accountScreens.golden.test.ts (6): one golden per state, every key used, the quoted mock lines equal the content, and neither content file contains http, www, $ or maxbld.ca.
+T11. nav-by-route.logic.test.ts: entries 15, 16, 22 removed, EXCEPTION_AUDIT_ROWS [29, 30]. Red first: with the entries removed and the code unchanged the lock reports three unexplained findings. Both directions: with the code changed and an entry kept, the lock reports that entry as matching 0 (:  "expected 1, found 0"). Planted: a Pressable that calls setMode with a literal put back in a copy of sign-in is NAV-1; the sign-up link without a role is NAV-3; back without canGoBack is NAV-5. The two phone rows (disclosure, audit 17) stay.
+T12. The count pins of section 4, each red first; parcel-tool-fence.infra.test.ts: the no-plan and deleted returns come before <Slot (planted Slot above them is red).
+Re-run, expected unchanged: authGate.test.ts, routerTelemetry.test.ts, subscriptionGate.test.ts, wallScreens.golden.test.ts, parcelSearchScreen.behaviour.test.tsx, phoneGate.coverage.test.ts, useAuth.test.ts, user-profile-delete-stripe.infra.test.ts; the search goldens byte-identical.
+
+THE PHONE WALKS (RR-0523 "we need to do the walk thru's as well"), on the local test stack with the seeded users (F14):
+- mctest-paid: passes the front door to search; Account shows the count ("1 of N reports used" as seeded); Log out works. Every search and report walk still runs with this user.
+- mctest-noplan: sees the no-plan page at once; can open Account, Log out, Delete account; cannot search.
+- mctest-leadgen: sees the same no-plan page; cannot search on the phone any more (the server would still admit it).
+- mctest-cancelled: enters; a search shows task-452's reactivate screen. mctest-atlimit: enters; the limit screen as today.
+- mctest-deleted: the seed sets no deletion date, so it does NOT show "Keep your account?"; it enters and a search is refused with today's notice. The delete and keep walk is done instead with mctest-noplan: Delete account, sign in again, see "Keep your account?", keep it; it has no plan row and no Stripe customer, so it ends as it began and the walk can be repeated. Do not walk delete with mctest-paid: keeping it afterwards leaves the plan expired (reactivate/route.ts catch-all) and the user would need re-seeding.
+- Sign-in: on the smallest iPhone to hand, type a wrong password with the keyboard up; the red line is readable without closing the keyboard by hand, and Google and Sign up can be reached by scrolling. Sign up and back keeps a typed email.
+- Second user after Log out sees none of the first one's recent searches. Help, Terms, Privacy open with Done.
+Set-up: none beyond the test server running this branch and the personas being seeded as the catalogue says. A re-seed is a test-stack write and needs the operator's GO.
+
+6. RISKS AND LIMITS
+Paths for the security review: src/app/api/user-profile/delete/route.ts and reactivate/route.ts (called, not changed); src/app/api/parcels/entitlement/route.ts (the new 403 and profile read); authStore.signOut and clearLocalSessionState; apiClient.ts; sign-in.tsx and sign-up.tsx; MaxbldAppGate.tsx.
+- Sign-in is the one door for every user and it is restructured. The risk is layout with the keyboard up on a small phone; jest proves structure only, the walk proves the rest, and the card does not close without that walk step.
+- Other sessions are not revoked at delete (delete/route.ts:146-173); the parcel routes refuse them anyway.
+- Money: the phone only calls the delete route; a double press is stopped and the route is idempotent (:56-57). No price, no purchase control, no link out.
+- Access change: a lead-plan-only account is held at the no-plan page (RR-0523 Q2 A).
+- No way to sign up from the no-plan page (RR-0454 item 4); the close-out says so.
+- Saved lots do not exist until task-269, which adds their removal on delete.
+- A lapsed plan reads "no active plan yet" on the Account page.
+- After day 30 and before the purge, Keep fails and returns to the Keep page; Log out is always there.
+- mobile/maestro/auth.yaml:19 taps "Continue with Email" and :31-34 taps the lead Settings tab; the flow was already failing after card 1 and is rewritten at the launch gate, not here.
+
+7. NOTES OWED (backlog CLI; dated notes, prior text kept)
+Spec 99 sections 4, 5, 6.5; Spec 100 section 4; Spec 126 section 11b (the four actions, the page field, the sign-in change, each with the operator's words); Spec 93 section 5 (the sign-in screen has no email step); Spec 96 section 10 step 2 and Spec 97 section 3 (the MaxBLD path; RR-0505's gap closed); the entitlement route header; the MF-52 and MF-75 queue rows in the work commit; task-271 Files line; a line on task-269 (removal on delete), task-468 (shared wording) and the launch-gate card (auth.yaml).
+
+8. OPEN CHOICES
+Settled: Q1 B (RR-0524), Q2 A, Q4 A, Q5 A (RR-0523), Q3 yes (RR-0525).
+One open point, for the operator: the ledger row for AccountBinding.tsx needs his own words of 12 or more characters (lib.mjs:64). His words on RR-0525 are "3 yes", 5 characters, so that line cannot be the row's quote. RR-0524's sentence is long enough but speaks only of the sign-in choice and RR-0523 asks for a mock, so neither names the file. See OPERATOR QUESTIONS. Until he answers, the lane builds everything else and stops before the commit that adds AccountBinding.tsx.
+
+9. NOT BUILT, AND WHERE IT GOES
+- From the login mock, left out (fe.48, and "minimum first"): the "Log in" title and wording, box labels, Show password, "Forgot password?" (no reset flow exists on the phone; no card found, one is owed), the "Confirm your email first" banner and Resend link, "Logging in…" on the button, the mock's error wording, the light Daylight look, the tagline change ("Leads for the trades." stays), the footer links, "Create account" wording. Home: a sign-in restyle card, not yet on the board.
+- Full name and email on Account (a new read of personal data, MF-52 D-3 a): task-468 or a later card. The plan name: with checkout (task-71, task-466). Notification settings: task-270. Plan change, extra-report limit, portal: task-71, task-466.
+- Tracked Lots count and removal on delete: task-269.
+- The payment-failed banner, "delete now", the typed DELETE box, the "Account scheduled for deletion" page, the trial and plan-end lines, footer links on the no-plan page, the "Checking your plan…" text: left out.
+- The way to sign up: the buying work. Web no-plan and web Account: task-468. Haptics and spring: task-458, task-459. Maestro: the launch gate.
+
+ORDER AND SHARED FILES. Card 1 folds first (its output grounder may still change lines). After the fold this card re-reads every line cited into: appShell.ts, MaxbldAppGate.tsx, OpeningBinding.tsx, decideAuthGateRoute.ts, sign-in.tsx (the block line numbers in F10 and M9), signIn.behaviour.test.tsx, entitlement/route.ts, get-user-context.ts, static-page.json, bindings.json, converted-surfaces.json, census/mobile-product.json, policy-ledger.json, the opening descriptor, content, goldens and situations, and the pins in surface-validate, surface-conformance, page-arm, static-page, admin-media.golden, surface-goldens.ts, parcel-tool-fence. Not touched by card 1, so stable unless another fold moves them: nav-by-route.logic.test.ts:313-318 and :351, sign-up.tsx:350, account.tsx, parcelSearchMatch.ts:259-267, the delete and reactivate routes. Shared with task-269: parcel-tool/_layout.tsx, the census, the pins. Shared with task-467: sign-in.tsx.
+
+GUESS estimate: 5.5 build days (server 0.5; gate and Opening states 1; Account and delete pages 1.5; actions and schema 0.5; sign-in 1 to 1.5; pins and notes 0.5).
+
+Files: src/app/api/parcels/entitlement/route.ts, src/tests/parcels-entitlement.infra.test.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, scripts/surfaces/_schema/census/contracts.json, mobile/src/lib/errors.ts, mobile/src/lib/apiClient.ts, mobile/src/lib/appShell.ts, mobile/src/lib/maxbldHelp.ts, mobile/src/lib/parcelSearchMatch.ts, mobile/src/hooks/useParcelLookup.ts, mobile/src/components/parcel/MaxbldAppGate.tsx, mobile/src/components/surfaces/OpeningBinding.tsx, mobile/src/components/surfaces/AccountBinding.tsx (new), mobile/src/components/surfaces/PageTableBinding.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/app/(app)/parcel-tool/account.tsx, mobile/app/(app)/parcel-tool/delete-account.tsx (new), mobile/app/(app)/parcel-tool/_layout.tsx, mobile/app/(auth)/sign-in.tsx, mobile/app/(auth)/sign-up.tsx, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/auth-class-parity-exceptions.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json (new), scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json, scripts/surfaces/account-golden-capture.ts (new), mobile/src/generated/surfaces/mobile_parcel_opening.json, mobile/src/generated/surfaces/mobile_parcel_account.json (new), mobile/__tests__/fixtures/opening.situations.json, mobile/__tests__/fixtures/account.situations.json (new), mobile/__tests__/fixtures/surfaces/mobile_parcel_opening.goldens.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_account.goldens.json (new), src/tests/fixtures/surfaces/mobile_parcel_opening/, src/tests/fixtures/surfaces/mobile_parcel_account/ (new), mobile/__tests__/appShell.test.ts, mobile/__tests__/maxbldAppGate.behaviour.test.tsx, mobile/__tests__/openingScreens.golden.test.ts, mobile/__tests__/accountScreens.golden.test.ts (new), mobile/__tests__/accountPage.behaviour.test.tsx (new), mobile/__tests__/signIn.behaviour.test.tsx, mobile/__tests__/parcelSearchMatch.test.ts, mobile/__tests__/apiClient.test.ts, mobile/__tests__/pageTable.logic.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/maxbldHelp.test.ts, mobile/__tests__/phoneGate.coverage.test.ts, mobile/__tests__/useAuth.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/static-page.logic.test.ts, src/tests/surfaces/page-arm.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/admin-media.golden.test.ts, src/tests/surfaces/surface-goldens.ts, src/tests/surfaces/parcel-tool-fence.infra.test.ts, src/tests/surface-registry.infra.test.ts, docs/reports/policy/policy-ledger.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md, docs/specs/03-mobile/93_mobile_auth.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, .cursor/MCFRONTEND-QUEUE.md
+(phoneGate.coverage.test.ts, useAuth.test.ts, surface-registry.infra.test.ts, auth-class-parity-exceptions.json and rule-lists-by-kind.md are edited only if a pinned text or a generator check moves. mobile/maestro/auth.yaml is not on the line.)
+

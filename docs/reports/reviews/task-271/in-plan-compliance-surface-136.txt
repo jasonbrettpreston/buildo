@@ -1,0 +1,349 @@
+LIST surface-136 sha256:c4de01897b08522808dcb713db60aa5dc9bea0ee04c4ad647f3571c2cda379e5 material sha256:da3e9f1acde71fdafe0a859a01a3da394bf8ffc2740f06ae2315bf41c4161220 part 1 of 1
+RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, sections 2. Rules), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 2. Rules
+
+- **fe.01** McFrontend is documents only now; the build starts after McBylaws increment 2 closes, with the 2026-11-02 infra freeze lifted for it by name; scope mobile, web, admin and PDF. Surface paths are held (pending globs) until Phase 1 opens. Current reading (lane text, notes 2026-11-06, 2026-11-09): Phase 1 (the report page) is open since 2026-11-06 and Phase 2 (every MaxBLD page, Spec 126 §11b) since 2026-11-09; the 2026-11-02 infra freeze is lifted by name for both. The lock asserts that the Spec 126 status line names Phase 1 and Phase 2, not Phase 1 only.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-status.infra.test.ts · +5 dated notes
+
+- **fe.02** P1 Declared, not coded: a screen is a descriptor; the only code is the shared archetype components. Current reading (lane text, notes 2026-11-11): The standard is confirmed for the web pages as well as the report, and the working standard is written down in Spec 126 §0b.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-generated-only.infra.test.ts · +3 dated notes
+
+- **fe.03** P2 Proven, not reviewed: declarations checked against live contracts and the catalogue; golden states; both-directions locks; observability inside.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/surface-validate.infra.test.ts · +1 dated note
+
+- **fe.04** P3 Fast: a REPORT performance budget (load, payload); a new field ships in hours. Payload is mechanical; load time and "hours" are PROSE-ONLY. Numbers are measured first, then ruled (Q-MF5).
+  Status: OWED · lock owed: src/tests/surfaces/budget.infra.test.ts
+
+- **fe.05** P4 Single source: the front end may show more, never derive differently; every number from McBylaws; no maths in the UI.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +1 dated note
+
+- **fe.06** P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +2 dated notes
+
+- **fe.07** P6 Same everywhere: mobile, web, admin and PDF render the same declaration; parity compares each target's real output. Current reading (lane text, notes 2026-11-09): The parity rule applies to every MaxBLD page with more than one declared target (Spec 126 §11b.2), keyed by surface; for non-REPORT surfaces it is checked inside the conformance lock (FE-31). This lock, its REPORT scope and its status are unchanged.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/parity.golden.test.ts · +3 dated notes
+
+- **fe.08** Doc set: specs in docs/specs/02-web-admin; 135 = decisions register; 136 = generated handbook.
+  Status: RULED 2026-11-04
+
+- **fe.09** A separate decisions spec, 124a/69a form, with a Lock column that resolves.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/register-locks-resolve.infra.test.ts · +1 dated note
+
+- **fe.10** The generator lives in the spec: the REPORT section of Spec 126.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/handbook-rule-map.logic.test.ts · +1 dated note
+
+- **fe.11** The product (report page) goes first; the admin converts on touch, with no fixed admin pilot; /admin/surfaces is built when the admin next needs that view. Current reading (lane text, notes 2026-11-09): Admin tasks only as listed for Phase 2 (MF-30, MF-37, MF-40); no MF task outside Phase 0-2 or convert-on-touch.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-queue.infra.test.ts · +3 dated notes
+
+- **fe.12** Admin market-metrics is DASHBOARD (126:207, :717); its descriptor's REPORT is an error fixed at conversion.
+  Status: OWED · lock owed: src/tests/surfaces/dashboard-not-report.logic.test.ts
+
+- **fe.13** surface-validate.mjs (MF-15) is the first gate McFrontend builds, part of the build after increment 2. Focus stays on McBylaws.
+  Status: RULED 2026-11-04 · Enforced by: src/tests/surfaces/surface-validate.logic.test.ts · +3 dated notes
+
+- **fe.14** LEAN: the report page converts first (generator, one REPORT renderer, goldens, locks); reuse the back-end machinery; other screens convert on touch. Current reading (lane text, notes 2026-11-09): LEAN now covers McFrontend Phase 2 as ruled: no MF task outside Phase 0-2 or convert-on-touch.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-queue.infra.test.ts · +3 dated notes
+
+- **fe.15** "How we know it works": the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfront-proof.infra.test.ts · +2 dated notes
+
+- **fe.16** Q-MF1: all McFrontend specs in docs/specs/02-web-admin; 135 = register; 136 = handbook. No tooling change.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/spec-paths.infra.test.ts · +1 dated note
+
+- **fe.17** Q-MF2: one card per building type, variants[] inside (roof form flat/pitched A/pitched B; unit class houseplex 2-4 at 4, 6 not_modelled), generated from the catalogue; headline flag emitted by the generator; ad slots outside the card list.
+  Status: OWED · lock owed: src/tests/surfaces/report-variants.logic.test.ts
+
+- **fe.18** Q-MF3 binding rule (core premise): every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot (and external_embed, the fifth source, by FE-21); the schema references the field only (no old engine names, no older-rule text, no code). Labels, help text and legal copy are content fields, not an exception. The set is in a protected file. Current reading (lane text, notes 2026-11-06): The closed set has six sources: catalogue, content, user_input, ad_slot, external_embed and parcels (FE-27); it lives in scripts/surfaces/_schema/binding-sources.json.
+  Status: RULED 2026-11-06 · Enforced by: src/tests/surfaces/report-binding.logic.test.ts · +3 dated notes
+
+- **fe.19** User inputs are shared, not private: an entered fact updates the shared database, raises that lot's confidence for every viewer, and keeps provenance (source user, entered_at). Confidence by source: estimated low, user medium, verified high. McBylaws re-evaluates (increment 6); McFrontend declares the form and renders results. Current reading (lane text, notes 2026-11-11, 2026-11-15): Confidence for a user lot-size entry reads high, not medium; the re-evaluation is McBylaws MB-89, not increment 6; the entry is width and depth, with the area form as the link's alternative.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/user-input-provenance.logic.test.ts · +3 dated notes
+
+- **fe.20** Conflict rule for user entries: verified permit/plan facts outrank user entries; the newest user entry is shown; earlier entries are kept in history so a bad entry can be reverted. Current reading (lane text, notes 2026-11-11, 2026-11-15): One active entry per lot, whichever form made it; "the newest user entry is shown" reads as the active entry; history is kept; a width entry then an area attempt is a 409.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/user-entry-precedence.logic.test.ts · +3 dated notes
+
+- **fe.21** external_embed (map tiles, payment checkout, analytics) is the fifth binding source: each embed declared, never coded.
+  Status: OWED · lock owed: src/tests/surfaces/report-binding-embed.logic.test.ts
+
+- **fe.22** Ad targeting only on declared database keys; never on user-entered facts without consent.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/ad-targeting-keys.logic.test.ts · +1 dated note
+
+- **fe.23** Ad slots: own source (ad_slot) and disclosure (R-17), never inside a card (R-34), outside variants[] and the card list.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/ad-slot.golden.test.ts · +1 dated note
+
+- **fe.24** A new catalogue row reaches mobile, web, admin and PDF with zero front-end code; the renderer throws on an unknown field or status.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/new-row-zero-code.golden.test.ts · +4 dated notes
+
+- **fe.25** The 25 golden lots render end to end the McBylaws answer-key numbers on every target. Runs as a db-type test in a named CI step.
+  Status: OWED · lock owed: src/tests/surfaces/answer-key-e2e.db.test.ts
+
+- **fe.26** In-product error count and budget breach are shown on admin, through the real writer and reader. The on-screen part is a manual operator check (PROSE-ONLY).
+  Status: OWED · lock owed: src/tests/surfaces/error-count.db.test.ts
+
+- **fe.27** parcels is a source in the closed binding set: a field bound to a column of the parcels table (a DB field the consumer payload reads, Spec 100 §3.2 whitelist). A column that is not in the migrations, or a path not on the whitelist, fails.
+  Status: RULED 2026-11-06 · Enforced by: src/tests/surfaces/report-binding.logic.test.ts
+
+- **fe.28** none is a closed status value, "no reading on this node", valid only on the message node of a lifecycle tree (loading / miss / error); the tree carries lifecycle, closed loading | miss | error. Omission of status stays a build failure; every node carries one.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts
+
+- **fe.29** The report node contract has ONE home, scripts/surfaces/_schema/report-tree.schema.json (draft 2020-12, additionalProperties false): a tree is lifecycle? (loading | miss | error) plus nodes[]; each node requires field, source, label, value (string or null), status (the 11a.3 forms plus none), confidence (high | medium | medium-low | low | none), provenance (estimated | permit | plan | user | none) and disclosures (array, empty allowed). The honest lock reads it and holds no copy; the renderer and validator (MF-14, MF-15) read the same file. Current reading (lane text, notes 2026-11-11): One closed image node kind exists (field, source, kind image, label, images); it carries no value, status, confidence, provenance or disclosures, because an image is not a reading; every other node is unchanged.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +2 dated notes
+
+- **fe.30** Report fields are generated from the catalogue, one home per fact. (1) Every effective-ON catalogue row (its switch ON and its building type ON) is a report field, automatically; off yields none; retirement is the switchboard row OFF, never a retired-rows list. (2) scripts/surfaces/_schema/report-v2-seed/row-presentation.json holds one ORDERED headline list per scenario (building_type plus design_option); a row not listed is detail, in catalogue order; the lists ship empty and are authored with MF-14. (3) One check, fail closed: a listed row that does not exist in that scenario, a scenario no catalogue row carries, a row listed twice in one list, a listed row that is switched off. (4) Only a HEADLINE row with no authored label fails (GEN-ROW-NO-LABEL); a detail row shows its row id and the generator lists the labels owed. A row may lead more than one scenario. Which variant wins on a lot stays McBylaws' rule (126:749).
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-generator-fields.logic.test.ts · +1 dated note
+
+- **fe.31** Every MaxBLD page (a converted non-REPORT surface) is descriptor + content + standard library components configured by schema: descriptor valid with no UNRESEARCHED and no golden: "none"; in the converted manifest (two-direction totality); one props golden per reachable state per declared target, each covers a state or check, every state covered; one render smoke per archetype per platform; every string from content (listed exempt files only); every value through a binding kind; library imports only in binding modules; generated and vendored files pass --check/manifest. Current reading (lane text, notes 2026-11-09, 2026-11-11, 2026-11-20): The render-smoke clause is its own row, FE-33, and this row's lock does not check it. The mount-file import rule governs UI page, screen and mount files only. Every build reuses existing components, bindings and patterns; a new library, component kind or binding is an operator ruling first; an element in a Stitch export or scratch mock with no source is left out. The web footer is one shared component, footerNode.ts.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/surface-conformance.logic.test.ts · +7 dated notes
+
+- **fe.32** contract is a binding kind: a displayed value may bind to a field of a declared CONTRACT descriptor's response projection; the member must exist in that descriptor; any other value fails.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/contract-binding.logic.test.ts · +2 dated notes
+
+- **fe.33** One render smoke per archetype per platform: each binding renders its archetype's goldens on each platform (web renderToStaticMarkup in the root suite; mobile jest-expo), and every displayed string, library default strings and form error messages included, comes from content.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/render-smoke.logic.test.ts · +2 dated notes
+
+- **fe.34** The v21 report PAGE tree has ONE contract, scripts/surfaces/_schema/report-page.schema.json, beside the node contract (FE-29; an ad section reuses its $defs/slot): the sections of the page table scripts/surfaces/_schema/report-page.json in screen order; each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a content:page text, or a ruled pending text (Q-G4 a, never a value). A tile area value is two server-formatted parts, the number and its unit (D-J). A page-table section that names details is drawn only on layout rows with that details value (D-K: the lot-size box and the Add lot size sheet on collapsed rows only).
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.35** The REPORT loading state "What we checked" (MF-62): a lifecycle: loading tree may carry ONE root-only checked object (never a node, never on miss, error or a reading tree; the one-message-node rule unchanged): the title, the citywide and per-lot groups and the data dates, each line a content template (report-presentation.json states.checked, no digits) filled with a server-formatted value (FE-05), plus the pace the server computed from two admin logic_variables. The citywide counts are a stored, dated row written by the existing refresh_snapshot step, never a live count per request. Per lot: the evaluated by-law limit count (never the 270 rows); "exception noted, not yet modelled" on an exception_not_authored lot and "By-law limits not yet evaluated" on any other gate or no result, never "checked"; heritage reads "designated"; decisions are decided CoA applications in the lot's neighbourhood. No satellite or aerial wording, no "updated" or "latest", no live-progress word, no chatbot or AI comparison, the by-law rules count never beside "checked".
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-checked.logic.test.ts
+
+- **fe.36** Navigation is a route: a control that moves the user uses the platform router (web <Link>, redirect(), router.push/replace after an action; mobile expo-router with canGoBack() before back()); a view is never swapped by local state; local state is disclosure only; a navigating pressable has a role and a name; leaving the origin uses window.location.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/nav-by-route.logic.test.ts
+
+- **fe.37** A STATIC page may read declared stored values on the server: its values are content templates with one {value} slot filled on the server with a server-formatted string, each from a read declared in the page table and the page's server module; a failed read leaves its part out (never a 500, never a partial group), and the binding never skips a part silently.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/web-landing.logic.test.ts
+
+- **fe.38** Legacy values are neither sent nor shown on the live app (EI-D1). /api/parcels/lookup sends the legacy Spec 88 cost menu and the 12 cost scalars as null. It sends the legacy size headlines as null (keys kept for installed apps and declarations; CONSUMER_WITHHELD_LEGACY_COLS): opt_aor_*, opt_coa_*, max_buildable_gfa_sqm, max_build_fsi, max_build_stories, coa_fsi, max_newbuild_coa_gfa_sqm. The server goes first, so installed apps stop receiving them. The mobile parcel screen and the tracked-lots list then show none of them; a slot that must stay reads "Not yet evaluated" (FE-06, 126 §11a.3), never a number or $0. This is a stopgap: it does not discharge MB-37 or M-367. Current reading (lane text, notes 2026-11-12): The scope is wider: a hit with no evaluated option is not counted against the monthly allowance; max_buildable_footprint_sqm, envelope_constrained, envelope_constraint_reason and compStats.neighbourhoodCostPremium are also sent as null, and the screen shows no Envelope constrained note. Same lock, extended.
+  Status: RULED 2026-11-12 · Enforced by: src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts · +2 dated notes
+
+- **fe.39** Engine inputs bind (EI-D2..EI-D8). The report and its producer bind the final engine fields: one stored headline per lot and option. Size, status, reason and the CoA size come from Layer 3; cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8). The detail is computed on demand. An empty field shows "Not yet evaluated", never 0 (a new reason, not_in_engine_population). Engine values show before MB-38 only in the admin preview and in a tester-only preview: golden 25 + the MB-35 cohort, a "Preview" banner, no charge (EI-D2). The customer cost is base rate x escalation, with no income-based neighbourhood premium (EI-D3). "Can you build bigger?" stays "Not yet evaluated" until MB-38/MB-44 (EI-D4). Per-scenario neighbour reach is an admin setting: detached house 400 m, secondary suite 400 m, garden/laneway suite 750 m, houseplex 1,000 m; all years; the reach is always printed (EI-D5). Testing uses the cohort + 25, with a coverage check before payment (EI-D6). Copy: neighbours "approved", "at least", "records we could classify"; build-bigger is not a promise of approval; the cost-scope line stays in See details and goes to the lawyer list (EI-D7). Current reading (lane text, notes 2026-11-20): One record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed (ST-5 as amended; the two sentences it replaces are SUPERSEDED). The cost sentence is not amended; it waits for open point 3 of doc-16 section 7. When the web live switch flips, engine numbers go to every paying user at once, not testers only (operator "4 a"). The amendment text is policy text of doc-16, not operator words.
+  Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +3 dated notes
+
+- **fe.40** McTest: the real app is proven wired by layers run against a separate local test stack, never the dev DB (API journeys, a dead-wire crawler, a lot sweep, stress, failure drills, phone runs). The cases are rows of one catalogue, tests/e2e/scenarios.json (data; no test code names a case). Every row names its owning task and a status; a row or journey step whose task is not built is WAITS, never PASS or FAIL; a page behind an off switch is "gate-only". A failure becomes one card for the owning task. Limits and budgets are read from DB fields or admin settings, never typed.
+  Status: RULED 2026-11-12 · Enforced by: src/tests/mctest/catalogue.infra.test.ts
+
+- **fe.41** The REPORT page table gains the section kind summary (options at a glance, Daylight B): no data of its own; every item is a reference (ref, FE-18, FE-32 part kind) to a part of the option's BUILT section, never a copied value. A hidden option is in neither the list nor the count; a not-evaluated option is listed with the existing not-evaluated text and no size (FE-06); the heading is a content template filled with the count of items (a derived value, server-built). It shows at the top on every target; the wide-web rail is NOT in this row.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.42** The REPORT page table gains the part kind drawing (lot views, From above): the server sends the drawing already built in a fixed 0..1000 frame (state, outline, one class per edge as explicit lines, envelope and footprints when it has them); the client only draws it (inline SVG on web, react-native-svg on mobile) with no geometry maths (Spec 128 Rule 16). The state is closed: drawn, outline_shape, outline_edges, outline_unevaluated; the three outline states show the ruled fallback line. One caption for every state: "Not from a survey. Illustrative.". FAIL CLOSED: a part that needs a drawing is left out when the response has none, or its state or geometry is not valid; nothing is drawn, nothing faked. The envelope polygon and the buildable width are DECLARED DERIVED values (server-computed, derived ref kind), never typed numbers; the callout and dimension labels wait for by-law row parts that carry a field. The eligibility rule, its ten admin settings (including the convexity tolerance 0.995 and rectangularity 0.80, provisional) and the stored per-lot read are a separate gated McBylaws DB job (group 3), not this row.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.43** See details opens as its own sheet on web and mobile, by a second CLOSED layout key details_view (inline or sheet) in report-layout.json: web and mobile sheet, admin and pdf inline. No existing details value changes: the six readers of details: collapsed (report-page.logic.test.ts, report-checked.logic.test.ts, ReportView.tsx, core.ts, report-page.ui.test.tsx, report-view.ui.test.tsx) keep their meaning. Web: each panel is a dialog with its own address (#<option>/size|cost|how), Back closes, focus returns to the opener; mobile: the existing @gorhom/bottom-sheet held by the screen host. This amends the v22 in-place ruling.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.44** Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths (Spec 128 Rule 16, FE-18); the conversion factor is content/settings, never code; one toggle covers every area and length and is remembered per user; the default is imperial; by-law quotes keep their metric wording with the converted figure in brackets. Builds ui.format.area_unit (report schema, "proposed"), extended to lengths.
+  Status: OWED · lock owed: src/tests/surfaces/report-units.logic.test.ts
+
+- **fe.45** The client is just glass. "Five things may stay client-side (device state · optimistic UI · offline cache · animation · nav position); everything else is server-projected." (Spec 128 Rule 2, 128:29). "Anything else computed client-side is a Rule 2 violation and needs a deviations[] row with an adjudicator and a date." (128:55).
+  Status: OWED · lock owed: src/tests/surfaces/client-glass-boundary.logic.test.ts
+
+- **fe.46** Libraries. "the web library is Mantine 8.3" with @rjsf/mantine and mantine-datatable (126:1005, dated note 2026-11-09); mobile is "React Native Reusables per Spec 90 §6", vendored unmodified (126:1006). "No hand-built standard component." (126:925). "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" (126:75). This row says nothing on the toast library: RR-0384 did not rule it.
+  Status: OWED · lock owed: src/tests/surfaces/ui-library-set.logic.test.ts
+
+- **fe.47** Tunables are data. "every debounce, page size, stale time and rate limit is a registered logic variable with bounds and an on_invalid posture" (128:30, Rule 3). "All tunables are data; zero thresholds in src/." (126:189, admin principle P4, 126:180).
+  Status: OWED · lock owed: src/tests/surfaces/tunables-are-data.logic.test.ts
+
+- **fe.48** Scratch mocks are design inputs only. "Mocks, briefs, Stitch exports and research in ~/Buildo-scratch/ are references, never copied into the repo" (126:79, §0b item 8). "Anything in a Stitch export with no source (a ruling, a spec, a setting or a DB field) is left out and is not raised as a decision" (126:79); the dated note 2026-11-11 of FE-31 carries this second sentence.
+  Status: OWED · lock owed: src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts
+
+- **fe.49** The scope fence. "Spec 100 stays fenced. No linkage to LeadDetail, the flight board, or the lead feed. lead_parcels is read by no surface." (128:205, R-03). "Scope D is fenced, and the fence is Spec 128 R-03." (126:140). "A scope-C change is a two-product change. Its plan says so, and its review panel is sized for it." (126:147).
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/scope-fence.logic.test.ts · +1 dated note
+
+- **fe.50** Auth and checkout. "Auth and checkout are existing or hosted, not converted. Sign-in is the existing Buildo sign-in (web and mobile), shared and declared" and "Checkout and billing are Stripe-hosted (Checkout, Customer Portal)." (126:928). Amended by the dated note of 2026-11-11 at 126:1120: "The monthly plan is also offered as an Apple in-app purchase beside web checkout, on one account and the same parcel_tool entitlement" (queued as MF-70); "the later operator ruling governs".
+  Status: OWED · lock owed: src/tests/surfaces/auth-checkout-hosted.logic.test.ts
+
+- **fe.51** Navigation extras that FE-36 does not state. "A tab switch uses navigate, not push." (126:82, §0b item 11). The navigation rule reaches "every MaxBLD screen, web and mobile" (126:82). Spec 126 calls the tab sentence "convention, not checked by the lock" (126:82), so it is PROSE-ONLY until the lock below exists.
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/nav-tab-switch.logic.test.ts · +1 dated note
+
+- **fe.52** The two parcel ids have two names. "parcel_ref = parcels.parcel_id VARCHAR(20) (municipal); parcel_pk = parcels.id SERIAL." and "usage_events.subject_kind is required and closed so a ledger row can never blend them." (Spec 128 R-04, 128:206, ACCEPTED). The id-translation seam: "the consumer API's parcelId = parcels.parcel_id = parcel_ref" (126:1238, §14).
+  Status: OWED · lock owed: src/tests/surfaces/parcel-id-names.logic.test.ts
+
+- **fe.53** POINTER, not a copy: before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032): routes, what is special, the ruled rules with the operator's words. Where a later dated note amends a rule above it, "the later operator ruling governs" (126:1120). The tables are not copied here. PROSE-ONLY: the lock below checks only that the two cited headings exist; it checks no page ruling.
+  Status: OWED · lock owed: src/tests/surfaces/page-set-pointer.logic.test.ts
+
+- **fe.54** A visible state for every failure. "a surface declares what the user sees when it fails" and "An unhandled state is a FAIL, not a blank screen." (Spec 128 Rule 12, 128:39).
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/failure-state-declared.logic.test.ts · +1 dated note
+
+- **fe.55** The admin is a projection. "The admin is a projection, not a product. An admin page is the same SURFACE/CONTRACT descriptor with an admin audience — never a parallel data path." (126:186, admin principle P1).
+  Status: OWED · lock owed: src/tests/surfaces/admin-same-descriptor.logic.test.ts
+
+- **fe.56** Locks are proven red. "A rule without a lock is not yet a rule" (128:127, rule 4; Spec 135 rule 2). "Prove each lock RED on a fixture that declares a column or a policy that does not exist" and "a lock never red against the defect it names is not a lock" (127:59, the row numbered 6).
+  Status: OWED · lock owed: src/tests/surfaces/lock-planted-defect.logic.test.ts
+
+- **fe.57** Accessibility. The a11y check category is "touch-target floor (44×44) · labels · dark-mode tokens · safe-area · reduced-motion" (126:351, a row of the check vocabulary, not a mandate). The 44 px floor is also stated at docs/specs/00_engineering_standards.md:14: "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of" 44px x 44px. It is checked on converted web goldens (C-9) and mobile (C-9m) under FE-31; the rest is PROSE-ONLY until the lock below exists.
+  Status: OWED · lock owed: src/tests/surfaces/a11y-category.logic.test.ts
+
+- **fe.58** No Server Components on mobile. "React Native has no Server Components. Web is RSC on Vercel (max server side); mobile is a fetched projection plus build-time generation. Any Spec 125 mechanism assuming SSR must be re-specified for mobile before it is planned." (Spec 128 R-22, 128:224, ACCEPTED).
+  Status: OWED · lock owed: src/tests/surfaces/mobile-no-rsc.logic.test.ts
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Full title: LS.3 MF-52 MaxBLD Account: profile, plan and reports used, delete account, support contact (notification settings ship with MF-59); waits MF-45, MF-46, MF-47, MF-49, MF-51 and the Security seat
+
+snapshot: docs/reports/plan-import/raw/2026-11-19/ (sequence.json sha256 12b1774a3bf4)
+Estimate: GUESS 2 days
+
+Plan text at the snapshot: WAITS (queue)
+landingPush: launch (see PUSHES.md)
+slicePart: launch: account
+who (plan text): lane
+
+
+## Acceptance criteria
+- #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+
+
+## Implementation Plan
+Planner: Cairn-Plan-271
+Plan id: PLAN-271-v2 (replaces v1; folds RR-0523, RR-0524, RR-0525)
+
+Card task-271, McApp card 2 of 4 (Account and no-plan; absorbs task-357; carries the three sign-in navigation fixes). Planned against card 1 as built, not yet folded: branch wf2/mcapp313 in ~/Buildo-wt-mcapp313, tip a76b3cca6 (build commit e904d8d3e; `git diff --stat b31fc6bc3 HEAD -- mobile src scripts/surfaces` printed nothing, so the code I cited in v1 has not moved; an output grounder is still ruling 31 findings on card 1). Board ~/Buildo-wt-board 2c00e2c0e. Read-only: no file written, no test or database run, no dotenv file opened, no git state change.
+
+1. RULES QUOTED (MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md)
+- RR-0498 item 3, MD:2593-2594, "3. y" to: "Account first version with sign-out, plan and reports used, delete account, support links now, notifications and plan change later".
+- RR-0501 MD:2608: card 2 is "Account and no-plan (271 + 357)". RR-0312 MD:1216 and RR-0454 item 4 MD:2353: the way to sign up "waits for the buying work".
+- RR-0521 MD:2702 "yes": the three sign-in navigation fixes move to this card.
+- RR-0523 MD:2711, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well. Q3 can yo mock these 4. a 5. a". Read there as Q2 A with the walks still possible, Q4 A, Q5 A.
+- RR-0524 MD:2715, verbatim: "Why do we need a back button? Choice B is the user friendly one - we dont want alot of pages or buttons for users to push through agreed". Q1 B.
+- RR-0525 MD:2718, verbatim: "3 yes", to the put text naming the four button actions, mobile/src/components/surfaces/AccountBinding.tsx and mobile/app/(app)/parcel-tool/delete-account.tsx. All approved.
+- RR-0503 MD:2618 and RR-0505 MD:2628: "card 1 must not reach real users before card 2".
+- Spec 96 section 10 step 2: a cancelled_pending_deletion account "must not be shown any app content". Spec 97 sections 3.1 and 3.2 (97_mobile_settings_notifications_offboarding.md:163-218): delete, sign out, and the 30-day reactivation.
+- Spec 136 fe.05, fe.31, fe.36, fe.48, fe.54, fe.56, fe.57. MF-52 queue row (.cursor/MCFRONTEND-QUEUE.md:395-402). Phone walk finding 35 (PHONE-WALK-FINDINGS-20261125.md:52): "No ability to sign in and out."
+
+2. FACTS FOUND
+F1. The Account tab is a placeholder (mobile/app/(app)/parcel-tool/account.tsx:30-53). Its surface S-073 mobile_parcel_account exists and is parked (scripts/surfaces/_schema/converted-surfaces.json:20).
+F2. Sign-out exists: authStore.signOut (mobile/src/store/authStore.ts:151-178) then clearLocalSessionState (query cache, persister, every peer store, recent searches). Its only control is on the lead settings screen (settings.tsx:455-470), unreachable in MaxBLD. With no user the MaxBLD arm of AuthGate goes to sign-in (decideAuthGateRoute.ts, branch maxbld-sign-in).
+F3. Delete: POST /api/user-profile/delete exists and needs no change (src/app/api/user-profile/delete/route.ts:22-183: creates the profile row if missing :37, marks the account and every entitlement in one transaction :48-89, schedules the Stripe cancel :122-144). 30-day kind only. No phone screen calls it (settings.tsx:7-9, :452).
+F4. Reactivation exists on the server (reactivate/route.ts:26 onward; 400 after 30 days :63-67) and on the phone only in the lead AuthGate (mobile/app/_layout.tsx:250-315), fed by GET /api/user-profile's 403 ACCOUNT_DELETED (user-profile/route.ts:86-101). MaxBLD no longer calls that route. The phone already maps any 403 ACCOUNT_DELETED to AccountDeletedError (apiClient.ts:49-58; errors.ts:49-57) and the plan read does not retry on it (useParcelLookup.ts:66-74).
+F5. The plan read: status, reportsUsed, reportsLimit, reportsLeft, reportsLimitReached, resetsOn, resetsOnDisplay (src/app/api/parcels/entitlement/types.ts:10-20); all null is no plan. No plan name, no email. Hook: useParcelEntitlement (useParcelLookup.ts:300-309).
+F6. The front door: decideMaxbldGate (mobile/src/lib/appShell.ts:65-72) has no plan arm; MaxbldAppGate.tsx:24-81 draws the Opening (S-097) and wires Try again to refetch (:64-73).
+F7. The wall surface already uses the state name error, so the names the task-357 note planned on the wall no longer fit (mobile_parcel_wall.descriptor.json states).
+F8. Page table limits (scripts/surfaces/_schema/static-page.schema.json): rows are bar, status, text, notice, choices, button; actions closed at back, retry, push, select (:531-538); no text-input row. A notice part may bind an error-body value (SemiQuestionBinding.tsx:36, :87). A button with a null target is disabled (PageTableBinding.tsx button()). Each screens row needs its own binding module (screen-checks.mjs pageCallers).
+F9. maxbldHelp.ts:12-28 opens https://maxbld.ca/help in the in-app browser; /help, /terms, /privacy are public rows (src/lib/auth/host-policy.ts:51-53).
+F10. Sign-in today (mobile/app/(auth)/sign-in.tsx, 715 lines):
+- Modes: AuthMode is idle, email, phone-input, phone-otp (:38), held in local state (:62).
+- idle shows, in this order: Apple (iPhone only), "Sign in with Google", "or", "Continue with Phone" only when PHONE_AUTH_ENABLED, "Continue with Email" (:469-522). PHONE_AUTH_ENABLED is false (mobile/src/lib/featureFlags.ts:24), so the phone method is not reachable in any build; its sheet stays wired.
+- email shows the Email and Password boxes and "Sign in" (:524-563), then a text "Back" that sets idle with no role and no label (:564-574). The provider buttons are hidden while the form shows.
+- One red error line under whichever block shows (:576-579); texts come from mapSupabaseError and three local lines (:320, :359, :383).
+- Card 1 added Keyboard.dismiss() as the first line of the email handler (:355-356). The content is a centred View with no ScrollView and no KeyboardAvoidingView (grep finds neither).
+- No forgot-password control and no reset call anywhere in the file (grep for orgot, reset-password, resetPasswordForEmail: nothing).
+- The sign-up link is at the bottom, absolutely placed, a push with role and label (:584-594).
+- Sign-up's link back is `router.replace('/(auth)/sign-in')` on a Pressable with no role (sign-up.tsx:350).
+F11. The nav lock (src/tests/surfaces/nav-by-route.logic.test.ts): row 15 is `Pressable#email-button` `setMode('email')` (:313), row 16 is `Pressable` `setMode('idle')` (:315), row 22 is sign-up's replace with no role (:317); the list is [15, 16, 22, 29, 30] (:351, asserted :383). An entry that matches nothing fails the lock too.
+F12. The approved login mock (small-pages-v8/login.html:260-272): Email and Password boxes on the page, "Log in", then "or", then Google, then Apple; no Continue with email, no Back.
+F13. The new-component check covers only files under mobile/src/components/** (docs/reports/policy/policy-config.json chk3_component_globs; scripts/analysis/policy-checks/chk3-nothing-new.mjs:23). A ledger row needs a ruling id of the form MD:date:line and a verbatim operator quote of 12 or more characters (scripts/analysis/policy-checks/lib.mjs:54, :64). Card 1's rows cite MD:2026-11-26:2698 with RR-0520's own sentence.
+F14. Test users (tests/e2e/scenarios.json personas; scripts/mctest/seed-personas.mjs): mctest-paid has parcel_tool active with 1 report used; mctest-noplan has no entitlement row; mctest-leadgen has only lead_gen active; mctest-cancelled is expired; mctest-atlimit is at its limit; mctest-deleted has cancelled_pending_deletion on parcel_tool, but the seed writes no account_deleted_at (the seed's only profile write is the row with a trade, :144).
+F15. Counts on the card 1 tip (the builder re-measures): converted 19, parked 9, in scope 35; 108 goldens; 450 strings; S-page 3 of 3; bindings 16 modules, 28 mounts (surface-conformance.logic.test.ts:247, :269, :402; page-arm.logic.test.ts:111).
+
+3. WHAT IS REUSED (nothing rebuilt)
+authStore.signOut; the delete and reactivate routes; AccountDeletedError and the 403 mapping; useParcelEntitlement; the Opening surface, OpeningBinding, MaxbldAppGate; the page table, PageTableBinding, SurfaceRenderer; the opening pattern for a screens row; maxbldHelp.ts; ParcelShelf and the Stack; surface S-073 (converted, not replaced); the sign-in screen's own boxes, handler, error line and Keyboard.dismiss; formatDateDmyFixed.
+
+4. THE CHANGE, IN BUILD ORDER
+Commit 0: pre-registration and the panel record, alone.
+
+Server (no migration, no setting):
+S1. src/app/api/parcels/entitlement/route.ts. After the user context and before the rate limit, one read by primary key: SELECT account_deleted_at FROM user_profiles WHERE user_id = $1. When set: 403, code ACCOUNT_DELETED, account_deleted_at, days_remaining (the arithmetic of user-profile/route.ts:87-90) and one new field deletes_on_display (30 days on, by formatDateDmyFixed). No row or a null column changes nothing. A thrown read is the existing 500. Lookup and lot-size are not changed (a deleted account's entitlements are all cancelled, delete/route.ts:83).
+S2. The contract descriptor of contract_parcels_entitlement gains the 403 class and its three fields.
+
+Phone:
+M1. errors.ts and apiClient.ts: AccountDeletedError carries an optional third value deletes_on_display. The lead caller is unchanged.
+M2. appShell.ts, decideMaxbldGate; still a leaf. New inputs deleted, noPlan, checking; new answers 'deleted' and 'no_plan':
+- deleted (the read's error is AccountDeletedError) answers 'deleted' first, with or without data;
+- checking answers 'loading' (a local flag for the re-read the person asked for, never isFetching);
+- data with status null answers 'no_plan', except on parcel-tool/account and parcel-tool/delete-account, which enter (App Store 5.1.1(v), mock note A3);
+- any other status enters as today; an expired plan keeps task-452's reactivate screen.
+M3. MaxbldAppGate.tsx draws the Opening for both new answers. retry on the no-plan page: set checking, refetch, clear checking, set asked. sign_out: authStore.signOut. push: the Account tab. keep_account: POST /api/user-profile/reactivate, then invalidate ['parcel-entitlement'] with logQueryInvalidate; a failed post goes to Sentry without the token and draws the existing error state. Every Opening return stays above <Slot.
+M4. Opening rows and OpeningBinding flags no_plan, none, deleted, keeping; values route, keep; var path errors.403.deletes_on_display:
+- no plan (state empty): header "Welcome back"; notice "This account has no active plan yet.", small "Your plan is managed on the web. It's the same MaxBLD account."; button "I've set up my plan" (retry) with the hint "Tap after your plan is active."; "Account" (push); "Log out" (sign_out).
+- still no plan (state miss): the same plus "We couldn't find a plan yet. Try again in a minute."
+- deleted inside 30 days (state unauthorized): header "Keep your account?"; "It's set to be deleted on {date}."; "Keep my account" (keep_account, disabled while it runs); "Log out".
+M5. Account page. S-073 becomes a screens row with the new thin binding mobile/src/components/surfaces/AccountBinding.tsx (flags loading, plan, no_plan, failed, confirm, delete_failed; var paths reportsUsed, reportsLimit, resetsOnDisplay; values route, go). account.tsx takes the wall host's shape. Rows: header "Account"; status "Loading your plan…" (state loading); plan notice (state hit): "{used} of {limit} reports used", small "Your count resets on {date}.", "Your plan is managed on the web." (no plan name, RR-0523 item 5); no-plan notice (state empty); failed notice with Try again (state degraded); and in every state the buttons Help & Support, Terms of Service, Privacy Policy (open_page), Log out (sign_out), Delete account (push).
+M6. Delete page: new route mobile/app/(app)/parcel-tool/delete-account.tsx, a second mount of the same surface, registered in parcel-tool/_layout.tsx:55-62. State static: back bar; header "Delete account"; "This deletes your profile and Tracked Lots." and "Log back in within 30 days to keep it. After that it can't be undone."; "Delete account" (delete_account, disabled while it runs); "Keep my account" (back, canGoBack else replace to Account). Two buttons, no typing, 30-day kind (RR-0523 item 4). Success: signOut, then AuthGate lands on sign-in. Failure (state error): "We couldn't delete your account. Try again."; nothing is signed out.
+M7. activeParcelTab lights Account for delete-account (parcelSearchMatch.ts:259-267).
+M8. Closed-list growth (RR-0525): the screens action list gains sign_out, delete_account, keep_account, open_page; a button row gains the optional field page with the closed values help, terms, privacy. SurfaceRenderer gets the four optional actions (the open_help pattern: a tree naming one the host did not pass throws). maxbldHelp.ts gains MAXBLD_TERMS_URL, MAXBLD_PRIVACY_URL and openMaxbldPage(page).
+M9. Sign-in, choice B (RR-0524): the boxes on the page, no email step, no Back.
+- The idle block becomes, top to bottom: Email box, Password box, "Sign in", the red error line, "or", Google, Apple (iPhone only), then the gated phone button where it is today. This is the mock's order (F12) and puts the boxes and the error line highest, farthest from the keyboard. The boxes, the button, the handler, the texts and every class are today's, moved, not restyled.
+- Deleted: the "Continue with Email" Pressable (:509-520), the Back Pressable (:564-574), the `mode === 'email'` branch, and 'email' from AuthMode. Row 15 goes because its control is gone; row 16 goes because its control is gone. No route param is added.
+- Keyboard: the content sits in React Native's own KeyboardAvoidingView and ScrollView (keyboardShouldPersistTaps "handled"; no new dependency), so a small phone can scroll the error line and the provider buttons into view; the sign-up link leaves its absolute place and ends the scroll. Keyboard.dismiss() in the handler stays (card 1).
+- The provider buttons no longer hide while a person types; isAuthenticating already blocks a second method mid-flight (:357).
+- Row 22: sign-up's link gets accessibilityRole and a label and does canGoBack() ? back() : replace('/(auth)/sign-in'). Sign-in opens sign-up by push (:586), so back returns to the same sign-in with anything typed still there.
+- Phone sheet, account linking, Apple and Google handlers, telemetry names: untouched.
+M10. The comment at useParcelLookup.ts:286-288 ("A display, never a gate") is amended: the read also picks the front door's no-plan page; the server 403 stays the control.
+
+Surfaces and goldens: opening content +11 keys, 3 goldens (empty, miss, unauthorized); account content new (about 17 keys), 6 goldens (loading, hit, empty, degraded, static, error); a capture script and situations file for the account surface on the opening's pattern; slices by emit-mobile-surfaces.mjs; bindings.json +1 module, +2 mounts; mobile_parcel_account moves from parked to converted; census entries of both surfaces and of binding_mobile_list; the two generated 127 pages. Projected pins, each moved red first and measured: converted 19 to 20, parked 9 to 8; goldens 108 to 117; strings 450 to about 478; S-page 4 of 4; bindings [17, 8, 30]; nav exceptions [29, 30].
+Policy ledger: one row, chk3-new-component for mobile/src/components/surfaces/AccountBinding.tsx. delete-account.tsx, the capture script, the content, situations, golden and test files are outside the check's globs (F13) and need no row. The row's ruling id and quote are the open point in section 8.
+
+5. TESTS FIRST (each red on the card 1 tip before its code, then green)
+T1. src/tests/parcels-entitlement.infra.test.ts (real handler, mocked pool): account_deleted_at set gives 403 ACCOUNT_DELETED with days_remaining and deletes_on_display equal to formatDateDmyFixed of the date 30 days on; no profile row gives today's 200; null column 200; the read throwing gives 500, logged; no session 401; the 403 body has no email and no uid.
+T2. mobile/__tests__/appShell.test.ts: deleted answers 'deleted' with and without data; status null answers 'no_plan' on index, [parcelId], tracked, disambiguate, semi-question and enters on account and delete-account; checking answers 'loading'; expired, trial, active, past_due, admin_managed enter; no isFetching in the input; the leaf rule holds. Planted: tracked added to the allowed routes; the deleted test moved below the data test.
+T3. parcelSearchMatch.test.ts: activeParcelTab('/parcel-tool/delete-account') is account; a lot id containing that word stays lookup.
+T4. apiClient.test.ts: deletes_on_display is carried; absent it is empty and the lead fields are unchanged.
+T5. pageTable.logic.test.ts, surfaceRenderer.smoke.test.tsx, static-page.logic.test.ts: open_page with page terms draws onPress {action, page}; each new action calls its host function once; a tree naming one the host lacks throws; a page value outside the list fails the schema.
+T6. maxbldHelp.test.ts and static-page.logic.test.ts (:275-286): the terms and privacy addresses equal MAXBLD_ORIGIN + /terms and /privacy; a wrong host is red.
+T7. maxbldAppGate.behaviour.test.tsx: status null draws "Welcome back", no Slot; the button refetches once, shows Connecting, then the still-no-plan line or the Slot; Log out calls signOut; Account pushes; a no-plan person on the account route gets the Slot; AccountDeletedError draws "Keep your account?" with the served date; Keep posts once (a second press posts nothing) then refetches; a failed post draws the error state; null arriving after active flips to the no-plan page.
+T8. NEW accountPage.behaviour.test.tsx: the count and served date; the no-plan line; the failed notice and Try again; Log out and Delete account present and working in all four states; the three links call openMaxbldPage(help | terms | privacy). Delete page: one post then signOut, in that order; a second press posts nothing; a failed post shows the line and does not sign out; Keep my account goes back, or replaces with no history.
+T9. signIn.behaviour.test.tsx, rewritten for B (card 1's two cases press email-button, which is deleted, so they are red the moment the test is updated and stay red until M9):
+- on first render, with no press: email-input, password-input, email-submit and the Google button are all present; no element has testID email-button; no text "Continue with Email"; no text "Back";
+- order in the tree: email-input, password-input, email-submit, the error line, then the Google button;
+- card 1's two cases without the email-button press: wrong password calls Keyboard.dismiss before signInWithPassword and shows "Incorrect email or password."; an empty form shows "Enter your email and password.";
+- after a failed sign-in the email box still holds what was typed;
+- the boxes sit inside a ScrollView inside a KeyboardAvoidingView (structure only);
+- pressing Google while the email sign-in is in flight starts nothing (the existing guard);
+- sign-up: the link has a role and a label; with history it calls back, without it replace.
+The keyboard itself cannot be proven in jest; the walk step below proves it.
+T10. openingScreens.golden.test.ts (+3) and NEW accountScreens.golden.test.ts (6): one golden per state, every key used, the quoted mock lines equal the content, and neither content file contains http, www, $ or maxbld.ca.
+T11. nav-by-route.logic.test.ts: entries 15, 16, 22 removed, EXCEPTION_AUDIT_ROWS [29, 30]. Red first: with the entries removed and the code unchanged the lock reports three unexplained findings. Both directions: with the code changed and an entry kept, the lock reports that entry as matching 0 (:  "expected 1, found 0"). Planted: a Pressable that calls setMode with a literal put back in a copy of sign-in is NAV-1; the sign-up link without a role is NAV-3; back without canGoBack is NAV-5. The two phone rows (disclosure, audit 17) stay.
+T12. The count pins of section 4, each red first; parcel-tool-fence.infra.test.ts: the no-plan and deleted returns come before <Slot (planted Slot above them is red).
+Re-run, expected unchanged: authGate.test.ts, routerTelemetry.test.ts, subscriptionGate.test.ts, wallScreens.golden.test.ts, parcelSearchScreen.behaviour.test.tsx, phoneGate.coverage.test.ts, useAuth.test.ts, user-profile-delete-stripe.infra.test.ts; the search goldens byte-identical.
+
+THE PHONE WALKS (RR-0523 "we need to do the walk thru's as well"), on the local test stack with the seeded users (F14):
+- mctest-paid: passes the front door to search; Account shows the count ("1 of N reports used" as seeded); Log out works. Every search and report walk still runs with this user.
+- mctest-noplan: sees the no-plan page at once; can open Account, Log out, Delete account; cannot search.
+- mctest-leadgen: sees the same no-plan page; cannot search on the phone any more (the server would still admit it).
+- mctest-cancelled: enters; a search shows task-452's reactivate screen. mctest-atlimit: enters; the limit screen as today.
+- mctest-deleted: the seed sets no deletion date, so it does NOT show "Keep your account?"; it enters and a search is refused with today's notice. The delete and keep walk is done instead with mctest-noplan: Delete account, sign in again, see "Keep your account?", keep it; it has no plan row and no Stripe customer, so it ends as it began and the walk can be repeated. Do not walk delete with mctest-paid: keeping it afterwards leaves the plan expired (reactivate/route.ts catch-all) and the user would need re-seeding.
+- Sign-in: on the smallest iPhone to hand, type a wrong password with the keyboard up; the red line is readable without closing the keyboard by hand, and Google and Sign up can be reached by scrolling. Sign up and back keeps a typed email.
+- Second user after Log out sees none of the first one's recent searches. Help, Terms, Privacy open with Done.
+Set-up: none beyond the test server running this branch and the personas being seeded as the catalogue says. A re-seed is a test-stack write and needs the operator's GO.
+
+6. RISKS AND LIMITS
+Paths for the security review: src/app/api/user-profile/delete/route.ts and reactivate/route.ts (called, not changed); src/app/api/parcels/entitlement/route.ts (the new 403 and profile read); authStore.signOut and clearLocalSessionState; apiClient.ts; sign-in.tsx and sign-up.tsx; MaxbldAppGate.tsx.
+- Sign-in is the one door for every user and it is restructured. The risk is layout with the keyboard up on a small phone; jest proves structure only, the walk proves the rest, and the card does not close without that walk step.
+- Other sessions are not revoked at delete (delete/route.ts:146-173); the parcel routes refuse them anyway.
+- Money: the phone only calls the delete route; a double press is stopped and the route is idempotent (:56-57). No price, no purchase control, no link out.
+- Access change: a lead-plan-only account is held at the no-plan page (RR-0523 Q2 A).
+- No way to sign up from the no-plan page (RR-0454 item 4); the close-out says so.
+- Saved lots do not exist until task-269, which adds their removal on delete.
+- A lapsed plan reads "no active plan yet" on the Account page.
+- After day 30 and before the purge, Keep fails and returns to the Keep page; Log out is always there.
+- mobile/maestro/auth.yaml:19 taps "Continue with Email" and :31-34 taps the lead Settings tab; the flow was already failing after card 1 and is rewritten at the launch gate, not here.
+
+7. NOTES OWED (backlog CLI; dated notes, prior text kept)
+Spec 99 sections 4, 5, 6.5; Spec 100 section 4; Spec 126 section 11b (the four actions, the page field, the sign-in change, each with the operator's words); Spec 93 section 5 (the sign-in screen has no email step); Spec 96 section 10 step 2 and Spec 97 section 3 (the MaxBLD path; RR-0505's gap closed); the entitlement route header; the MF-52 and MF-75 queue rows in the work commit; task-271 Files line; a line on task-269 (removal on delete), task-468 (shared wording) and the launch-gate card (auth.yaml).
+
+8. OPEN CHOICES
+Settled: Q1 B (RR-0524), Q2 A, Q4 A, Q5 A (RR-0523), Q3 yes (RR-0525).
+One open point, for the operator: the ledger row for AccountBinding.tsx needs his own words of 12 or more characters (lib.mjs:64). His words on RR-0525 are "3 yes", 5 characters, so that line cannot be the row's quote. RR-0524's sentence is long enough but speaks only of the sign-in choice and RR-0523 asks for a mock, so neither names the file. See OPERATOR QUESTIONS. Until he answers, the lane builds everything else and stops before the commit that adds AccountBinding.tsx.
+
+9. NOT BUILT, AND WHERE IT GOES
+- From the login mock, left out (fe.48, and "minimum first"): the "Log in" title and wording, box labels, Show password, "Forgot password?" (no reset flow exists on the phone; no card found, one is owed), the "Confirm your email first" banner and Resend link, "Logging in…" on the button, the mock's error wording, the light Daylight look, the tagline change ("Leads for the trades." stays), the footer links, "Create account" wording. Home: a sign-in restyle card, not yet on the board.
+- Full name and email on Account (a new read of personal data, MF-52 D-3 a): task-468 or a later card. The plan name: with checkout (task-71, task-466). Notification settings: task-270. Plan change, extra-report limit, portal: task-71, task-466.
+- Tracked Lots count and removal on delete: task-269.
+- The payment-failed banner, "delete now", the typed DELETE box, the "Account scheduled for deletion" page, the trial and plan-end lines, footer links on the no-plan page, the "Checking your plan…" text: left out.
+- The way to sign up: the buying work. Web no-plan and web Account: task-468. Haptics and spring: task-458, task-459. Maestro: the launch gate.
+
+ORDER AND SHARED FILES. Card 1 folds first (its output grounder may still change lines). After the fold this card re-reads every line cited into: appShell.ts, MaxbldAppGate.tsx, OpeningBinding.tsx, decideAuthGateRoute.ts, sign-in.tsx (the block line numbers in F10 and M9), signIn.behaviour.test.tsx, entitlement/route.ts, get-user-context.ts, static-page.json, bindings.json, converted-surfaces.json, census/mobile-product.json, policy-ledger.json, the opening descriptor, content, goldens and situations, and the pins in surface-validate, surface-conformance, page-arm, static-page, admin-media.golden, surface-goldens.ts, parcel-tool-fence. Not touched by card 1, so stable unless another fold moves them: nav-by-route.logic.test.ts:313-318 and :351, sign-up.tsx:350, account.tsx, parcelSearchMatch.ts:259-267, the delete and reactivate routes. Shared with task-269: parcel-tool/_layout.tsx, the census, the pins. Shared with task-467: sign-in.tsx.
+
+GUESS estimate: 5.5 build days (server 0.5; gate and Opening states 1; Account and delete pages 1.5; actions and schema 0.5; sign-in 1 to 1.5; pins and notes 0.5).
+
+Files: src/app/api/parcels/entitlement/route.ts, src/tests/parcels-entitlement.infra.test.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, scripts/surfaces/_schema/census/contracts.json, mobile/src/lib/errors.ts, mobile/src/lib/apiClient.ts, mobile/src/lib/appShell.ts, mobile/src/lib/maxbldHelp.ts, mobile/src/lib/parcelSearchMatch.ts, mobile/src/hooks/useParcelLookup.ts, mobile/src/components/parcel/MaxbldAppGate.tsx, mobile/src/components/surfaces/OpeningBinding.tsx, mobile/src/components/surfaces/AccountBinding.tsx (new), mobile/src/components/surfaces/PageTableBinding.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/app/(app)/parcel-tool/account.tsx, mobile/app/(app)/parcel-tool/delete-account.tsx (new), mobile/app/(app)/parcel-tool/_layout.tsx, mobile/app/(auth)/sign-in.tsx, mobile/app/(auth)/sign-up.tsx, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/auth-class-parity-exceptions.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json (new), scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json, scripts/surfaces/account-golden-capture.ts (new), mobile/src/generated/surfaces/mobile_parcel_opening.json, mobile/src/generated/surfaces/mobile_parcel_account.json (new), mobile/__tests__/fixtures/opening.situations.json, mobile/__tests__/fixtures/account.situations.json (new), mobile/__tests__/fixtures/surfaces/mobile_parcel_opening.goldens.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_account.goldens.json (new), src/tests/fixtures/surfaces/mobile_parcel_opening/, src/tests/fixtures/surfaces/mobile_parcel_account/ (new), mobile/__tests__/appShell.test.ts, mobile/__tests__/maxbldAppGate.behaviour.test.tsx, mobile/__tests__/openingScreens.golden.test.ts, mobile/__tests__/accountScreens.golden.test.ts (new), mobile/__tests__/accountPage.behaviour.test.tsx (new), mobile/__tests__/signIn.behaviour.test.tsx, mobile/__tests__/parcelSearchMatch.test.ts, mobile/__tests__/apiClient.test.ts, mobile/__tests__/pageTable.logic.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/maxbldHelp.test.ts, mobile/__tests__/phoneGate.coverage.test.ts, mobile/__tests__/useAuth.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/static-page.logic.test.ts, src/tests/surfaces/page-arm.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/admin-media.golden.test.ts, src/tests/surfaces/surface-goldens.ts, src/tests/surfaces/parcel-tool-fence.infra.test.ts, src/tests/surface-registry.infra.test.ts, docs/reports/policy/policy-ledger.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md, docs/specs/03-mobile/93_mobile_auth.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, .cursor/MCFRONTEND-QUEUE.md
+(phoneGate.coverage.test.ts, useAuth.test.ts, surface-registry.infra.test.ts, auth-class-parity-exceptions.json and rule-lists-by-kind.md are edited only if a pinned text or a generator check moves. mobile/maestro/auth.yaml is not on the line.)
+

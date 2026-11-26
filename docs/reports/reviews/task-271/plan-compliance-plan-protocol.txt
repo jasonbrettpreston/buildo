@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-26T18:09:28.550Z file_sha256=0e6f5bd085182aea6e6d1359b1dada59fb920fdab40288a8f29127a95c5d61b8 prompt_sha256=3ce905f771672a4feb6e8c7351120b30a71832bf37e597e9a1345d9f6ff28dbe
+🔍 Lens review of docs/reports/reviews/task-271/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=CRIT — RR-0312 "b. with no plan - it needs to an error page that inludes a way to sign up" (MORNING-DECISIONS.md:1216) — plan section 1 "RR-0312 MD:1216 and RR-0454 item 4 MD:2353: the way to sign up 'waits for the buying work'" and M4 no-plan rows "header 'Welcome back'; notice 'This account has no active plan yet.'; 'Account' (push); 'Log out' (sign_out)" — the plan misreads RR-0312 as requiring waiting and omits the required sign-up way on the no-plan page — add a sign-up route or button to the no-plan page, or cite and quote the later ruling that supersedes RR-0312 and record the supersession
+
+BUG severity=HIGH — plan-protocol section 3 "Rulings: only when a search of the record finds none; the search is quoted" — plan section 8 "One open point, for the operator: the ledger row for AccountBinding.tsx needs his own words of 12 or more characters" — RR-0526 already supplies the words "approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)" (MORNING-DECISIONS.md:2722), so the search was not complete and the plan asks for an existing ruling — cite RR-0526 and close the open point
+
+BUG severity=HIGH — acceptance #5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) and plan-protocol note "plus its separate grounder (Spec 08 section 7 rules 5 and 7)" — plan "Read-only: no file written, no test or database run" and "an output grounder is still ruling 31 findings on card 1" and "the builder re-measures" — no grounder re-executes this plan's F1-F15 claims; the card 1 grounder is not this fold and a builder re-measure is not a grounder — run the separate grounder over every claim in this fold and record PASS lines before plan-lock
+
+BUG severity=HIGH — acceptance #4 "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334) and plan-protocol note "a single lane task takes the Spec 08 section 7 lens set" — plan "Commit 0: pre-registration and the panel record, alone" — the plan records a panel but never names the Spec 08 section 7 lens set or its PASS lines, so the lens-set clause is unverified — name the lens set and attach its PASS lines to commit 0
+
+BUG severity=HIGH — acceptance #7 "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116) — plan "Commit 0: pre-registration and the panel record, alone" — the only panel record is placed in commit 0 before the build; no OUTPUT panel record is committed with the work — commit the OUTPUT panel record with the build commit
+
+BUG severity=HIGH — acceptance #1 "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109) — plan "Commit 0: pre-registration and the panel record, alone" — commit 0 bundles the panel record with pre-registration and the plan does not enumerate the task's `rules[]` or expected moves — split commit 0 to pre-registration alone and list `rules[]` and expected moves
+
+BUG severity=MED — acceptance #3 "`write_scope` declared in the brief" and "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — plan "Files: src/app/api/parcels/entitlement/route.ts, ..." — the plan gives a Files list but no brief front-matter declaring `write_scope` — add `write_scope` to the brief front-matter and list it in commit 0
+
+MET — acceptance #2 "are written INTO the plan and reviewed at PLAN altitude" — plan section 5 "TESTS FIRST (each red on the card 1 tip before its code, then green)" — T1-T12 are written into the plan as failing tests
+
+MET — acceptance #6 "Red tests first, then the code, through the real hooks." — plan section 5 "each red on the card 1 tip before its code, then green" — the test list is explicitly red-first
+
+MET — acceptance #8 "No McFrontend work starts without its row in" — plan section 1 "MF-52 queue row (.cursor/MCFRONTEND-QUEUE.md:395-402)" — the queue row is cited before build
+
+MET — RR-0524 "Choice B is the user friendly one" — plan M9 "the boxes on the page, no email step, no Back" — sign-in restructure matches choice B
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 7
+Rules met: none
+
+---
+⏱  69524ms (69.5s)
+📊 Tokens — total: 30168, input: 14455, output: 15713, reasoning: 14587

@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-26T18:09:28.538Z file_sha256=259579c05b8da9d5ec38fdc216e88dd0da6602c7ea69e4b26dd37ce9155b2abd prompt_sha256=3d17b9280a639ab63a2df58b43cf1b8efe6ae043b432a850de2230c9f4c51c61
+🔍 Lens review of docs/reports/reviews/task-271/in-plan-compliance-ms-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0526 "approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)" (MORNING-DECISIONS.md:2722) — section 8 "Until he answers, the lane builds everything else and stops before the commit that adds AccountBinding.tsx." — the ledger row's ruling id and quote that section 8 calls the one open point already exist at MD:2722, which the pasted context lists as naming this task, so the plan halts the build on a settled question — replace the open point with MD:2026-11-26:2722 and RR-0526's sentence as the chk3-new-component quote, and drop the stop.
+
+BUG severity=MED — RR-0312 "b. with no plan - it needs to an error page that inludes a way to sign up" (MORNING-DECISIONS.md:1216) — M4 "no plan (state empty): header \"Welcome back\"; notice \"This account has no active plan yet.\"" — the pasted ruling names a way to sign up on the no-plan page and the plan's authority for omitting it is the four-word reply "1 no switch 2 yes 3 yes 4 yes", which does not name the sign-up link — either put a sign-up path on the no-plan page or record the operator's explicit superseding words for RR-0312 at the open points.
+
+BUG severity=MED — AC#3 "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — NONE (the brief is not in the material; the plan closes with "Files: src/app/api/parcels/entitlement/route.ts, ...") — write_scope cannot be seen, no front-matter block opens the material, and a trailing 60-file list is not a declared scope — add the front-matter block with write_scope, task id and plan id at the head of the brief.
+
+BUG severity=MED — AC#4 "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334) — "Planner: Cairn-Plan-271" — no PLAN panel run with the named lens set appears in the material, only one planner and one grounder on card 1 — record the panel and the lens set used on PLAN-271-v2 before the plan is presented as folded.
+
+DEFER severity=MED — AC#7 "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116) — "Commit 0: pre-registration and the panel record, alone." — if "the panel record" here is the OUTPUT panel record it is committed before and apart from the work, not with it — name it explicitly, PLAN panel record at commit 0, OUTPUT panel record inside the work commit.
+
+DEFER severity=MED — RR-0523 "Q1 and Q3 to be mocked" (MORNING-DECISIONS.md:2710 summary) — section 8 "Q3 yes (RR-0525)" — RR-0525's item 3 is the approval of the four actions, the Account binding and the delete page, not an answer to the mock request, and no Q3 mock for the no-plan or delete page appears in the material — produce the Q3 mocks or record the operator's words that waive them.
+
+DEFER severity=LOW — AC#5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — "an output grounder is still ruling 31 findings on card 1" — the only grounder named is card 1's; no grounder re-executes this plan's readings of RR-0523, RR-0524 and RR-0525 — name the grounder for this fold before plan-lock.
+
+DEFER severity=LOW — RR-0523 "MORNING-DECISIONS.md:2710" (pasted decision line) — section 1 "RR-0523 MD:2711, verbatim" and "RR-0524 MD:2715, verbatim" — the ruling lines a ledger row must cite as MD:date:line are cited one line off RR-0523 2711 vs 2710 and RR-0524 2715 vs 2714 — correct both ids to the pasted lines.
+
+MET — RR-0498 item 3 "3. y" (sign-out, plan and reports used, delete account, support links) — M5 and M6 rows — all four ship; notification settings go to MF-59/task-270 as the ruling says.
+MET — RR-0524 "Choice B is the user friendly one" — M9 "The idle block becomes, top to bottom: Email box, Password box, \"Sign in\"" — the email step and Back are deleted, nav rows 15 and 16 go.
+MET — RR-0525 "3 yes" — M8 "the screens action list gains sign_out, delete_account, keep_account, open_page" — exactly the four approved actions, on the approved AccountBinding.tsx and delete-account.tsx.
+MET — RR-0523 "for q2 it belongs at the front door - why make them search first" — M2 "'no_plan'" on decideMaxbldGate — the no-plan page is answered before search, not after.
+MET — RR-0521 "yes" — M9 "Row 15 goes because its control is gone; row 16 goes because its control is gone" and "Row 22" — the three sign-in navigation fixes are in this card.
+MET — AC#1 "Pre-register the task's `rules[]` and expected moves" — "Commit 0: pre-registration and the panel record, alone." — pre-registration is its own commit.
+MET — AC#6 "Red tests first, then the code, through the real hooks." — "each red on the card 1 tip before its code, then green" — every test in section 5 is declared red first on the tip.
+MET — AC#2 "are written INTO the plan and reviewed at PLAN altitude" — section 5 T1 to T12 — the failing tests are in the plan text, not only named.
+
+REJECT — RR-0503 "no-plan user reaches search and sees the notice (1 A)" — the change stops the no-plan user at the front door instead of search — RR-0523 at MD:2710, which names task-271, is the later ruling and moves the page to the front door, so this card is not bound by card 313's placement.
+REJECT — RR-0505 "a deleted account reaches search with the no-plan notice until card 2" — the deleted account now gets the Keep page and no search — the ruling's own words limit it to "until card 2", which is this card.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 7
+Rules met: none
+
+---
+⏱  65735ms (65.7s)
+📊 Tokens — total: 26773, input: 12725, output: 14048, reasoning: 12516

@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-11-26T18:09:28.550Z file_sha256=7089f318dba1a806f58be5fba0ec59ff5c8a68c51388c0544a4f8b06f651fd82 prompt_sha256=4b3126ecf99086b858520a9e2ba40b1284c7c506914e44bac5b832ce6a7fc376
+🔍 Lens review of docs/reports/reviews/task-271/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 1.3 Mobile Front-End Patterns & UX "must trigger a haptic: `lightImpact()` for neutral actions, `successNotification()` for confirms, and the error variant for failures" — Implementation Plan M6 "Success: signOut, then AuthGate lands on sign-in." and section 9 "Haptics and spring: task-458, task-459" — the card's one destructive action (delete account) and the no-plan/keep transitions fire no haptic and no press spring, deferred to another card, so the rule is unmet at plan altitude — add `successNotification()` on delete success and the error variant on delete/keep/post failure to M3, M6 and T7, T8 (or keep task-458/459 only for non-critical surfaces).
+
+BUG severity=HIGH — 10.2 Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`" — Implementation Plan Files "scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json" plus the census, converted-surfaces, parcel_product descriptors and the new scripts/surfaces/account-golden-capture.ts — a McApp frontend card edits fifteen files under `scripts/`, and the plan quotes no ruling exempting the surface schema tree — either cite the operator ruling that puts `scripts/surfaces/` inside a frontend WF's write scope, or move the schema/content edits out of this card's write scope.
+
+BUG severity=MED — 11 Plan Compliance Checklist, Cross-Layer Contracts Check "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files" — Implementation Plan S1 "days_remaining (the arithmetic of user-profile/route.ts:87-90)" and "deletes_on_display (30 days on, by formatDateDmyFixed)" — the 30-day window is now computed in a second file with a literal, and no `docs/specs/_contracts.json` row or `contracts.infra.test.ts` entry is planned — add the 30-day key to `_contracts.json`, a row in `contracts.infra.test.ts` naming both route files, and consume the key in S1.
+
+BUG severity=MED — 4.4 API Design for Multi-App Consumption "All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes" — Implementation Plan S2 "The contract descriptor of contract_parcels_entitlement gains the 403 class and its three fields" — the new 403 is a flat ad-hoc body (code, account_deleted_at, days_remaining, deletes_on_display) with no envelope and no Response interface in `src/lib/[feature]/types.ts` — declare the 403 Response interface in the entitlement types file and wrap the body in `{ data, error, meta }` (or record why the existing 200 shape forces the exception).
+
+BUG severity=MED — 10.3 API Route Discipline "Avoid returning database column names directly. Map to a stable API field name" — Implementation Plan S1 "When set: 403, code ACCOUNT_DELETED, account_deleted_at, days_remaining" — the new contract exposes the raw column name `account_deleted_at` to the phone, coupling the API contract to the schema — map it to a stable name (for example `accountDeletedOn`) in S1, M1, M4 and T1.
+
+BUG severity=MED — 1.1 Mobile-First UI Mandate "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of 44px x 44px" — Implementation Plan M9 "Row 22: sign-up's link gets accessibilityRole and a label and does canGoBack() ? back() : replace('/(auth)/sign-in')" and M5 "Log out (sign_out), Delete account (push)" — no step states `min-h-[44px]`, padding or `hitSlop` for the moved sign-up link, the Log out or Delete account buttons, or the Help/Terms/Privacy links, and no test asserts it — state the 44px treatment per control in M5 and M9 and assert it in T8 and T9 (extend T5's schema check to the row height).
+
+BUG severity=MED — 6.1 logError Mandate "All server-side error logging MUST use `logError()` from `src/lib/logger.ts`" — Implementation Plan S1 "A thrown read is the existing 500." with T1 "the read throwing gives 500, logged" — the plan never names `logError(tag, err, context)` for the modified route's catch, and "logged" does not pin the mandated logger — state in S1 that the existing try-catch catch calls `logError('parcels/entitlement', err, { userId })` and make T1 assert that call.
+
+DEFER severity=MED — 13.5 Feature Flags (PostHog Flags) "Any new user-facing feature MUST be wrapped in a feature flag check at the route level" — Implementation Plan M4 "no plan (state empty): header "Welcome back"" with S1 "When set: 403, code ACCOUNT_DELETED" — three new user-facing surfaces and a new refusing branch ship behind no flag; the launch gate is not a flag — name the flag and the route-level check, or cite the ruling that keeps McApp pre-launch surfaces out of §13.5.
+
+MET — 5.3 Red-Green Test Cycle — Implementation Plan section 5 "TESTS FIRST (each red on the card 1 tip before its code, then green)" — every build step has a named failing test ahead of it, including T12's planted Slot-above-returns case.
+
+MET — 2.1 Unhappy Path Test Mandate — T1 "the read throwing gives 500, logged; no session 401; the 403 body has no email and no uid" — the deepest-layer throw and the leak assertions are both specified.
+
+MET — 4.2 Parameterization — S1 "SELECT account_deleted_at FROM user_profiles WHERE user_id = $1" — parameterized, no concatenation.
+
+MET — 4.3 Frontend Security — S1 "one read by primary key: SELECT account_deleted_at" — a single projected column, not `SELECT *`, and no secret reaches a `use client` component.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 17   Unmet: 8
+
+---
+⏱  47650ms (47.6s)
+📊 Tokens — total: 33109, input: 24026, output: 9083, reasoning: 7636

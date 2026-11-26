@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-26T18:09:28.554Z file_sha256=9fddbcdec48d076ac390ef449cc2e1cef4adbb6241e0e5339e426f2cb2e4f757 prompt_sha256=fbbec1f7cd2e956fdc3e5e8bc092823ac86766628da76d53b6ec39dd523897d0
+🔍 Lens review of docs/reports/reviews/task-271/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0526 "approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)" (MORNING-DECISIONS.md:2722) — plan §8 "One open point, for the operator: the ledger row for AccountBinding.tsx needs his own words of 12 or more characters (lib.mjs:64)" — the 12+ character operator approval naming the Account binding file is already a pasted ruling (RR-0526, 2722), so the plan halts the lane and omits the chk3 row on stale evidence — fix: write the policy-ledger row citing RR-0526 with its MD:2722 quote and delete the open point from section 8.
+
+DEFER severity=MED — acceptance #3 "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — "Files: src/app/api/parcels/entitlement/route.ts, src/tests/parcels-entitlement.infra.test.ts, ..." — write_scope is declared only as a trailing Files: list, not as a front-matter block, so the declared scope is not machine-readable — fix: open the plan/brief with a front-matter block whose write_scope matches the Files list exactly.
+
+DEFER severity=MED — RR-0312 "b. with no plan - it needs to an error page that inludes a way to sign up" (MORNING-DECISIONS.md:1216) — plan §6 "No way to sign up from the no-plan page (RR-0454 item 4); the close-out says so." — a pasted ruling requires a sign-up path on the no-plan page and the plan ships one without it, relying on a later ruling without recording the supersession — fix: record RR-0312 as superseded by RR-0454 item 4 in the decision log and register, or add a sign-up entry to the no-plan page.
+
+DEFER severity=MED — acceptance #5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — plan header "an output grounder is still ruling 31 findings on card 1" — only card 1's grounder is named, no grounder pass re-executes this fold's claims (F1 to F15, the 19/9/35 and 108/450 counts) before the lane builds — fix: name the grounder and add its pass on this fold ahead of Commit 0 landing.
+
+DEFER severity=LOW — additions test, "A change that adds behaviour no pasted clause or ruling names is a finding", with no pasted clause — plan M4 "deleted inside 30 days (state unauthorized): header \"Keep your account?\"" and S1 "When set: 403, code ACCOUNT_DELETED" — the post-card-2 deleted-account front door and the new entitlement 403 rest on Spec 96 §10.2 and Spec 97 §3, neither pasted; RR-0505 covers only "until card 2" — fix: cite the pasted decision that names the post-card-2 deleted-account behaviour, or hold that page out of this card.
+
+DEFER severity=LOW — RR-0523 "Q3 can yo mock these 4. a 5. a" (MORNING-DECISIONS.md:2711) — plan F12 "The approved login mock (small-pages-v8/login.html:260-272)" — the only mock cited is the login mock; no mock artifact for the delete-account screen (Q4) is named, M6 copy stands in for it — fix: cite the delete-screen mock by path or state that M6 copy is the approved mock.
+
+DEFER severity=LOW — acceptance #7 "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116) — plan "Commit 0: pre-registration and the panel record, alone." — the build order never produces an OUTPUT panel record with the work, only the plan-side panel record at Commit 0 — fix: add the OUTPUT panel record to the work commits and name it in section 7.
+
+DEFER severity=NIT — acceptance #4 "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334) — "Plan id: PLAN-271-v2 (replaces v1; folds RR-0523, RR-0524, RR-0525)" — the plan records no lens set for the PLAN panel, so the panel's coverage cannot be checked — fix: record the lenses run in the Commit 0 panel record.
+
+MET — acceptance #1 — "Commit 0: pre-registration and the panel record, alone." — pre-registration is its own commit ahead of the work.
+MET — acceptance #2 and #6 — plan §5 "TESTS FIRST (each red on the card 1 tip before its code, then green)" — T1 to T12 are named tests written at plan altitude, each red before its code.
+MET — RR-0524 "Choice B is the user friendly one" — plan M9 — boxes move onto the sign-in page, the email step and Back are deleted, AuthMode loses 'email'.
+MET — RR-0525 "3 yes" — plan M8 — sign_out, delete_account, keep_account, open_page and the closed page field are declared, with T5.
+MET — RR-0521 "yes" — plan M9 last bullet and T11 — nav rows 15, 16, 22 are removed and the exception list moves to [29, 30].
+MET — RR-0498 item 3 — plan M5 — Account shows reports used, Help and Terms and Privacy, Log out, Delete account, notifications deferred.
+MET — RR-0501 — plan M2 and M3 — the no-plan page sits at the front door and absorbs task-357.
+MET — acceptance #8 — plan F "MF-52 queue row (.cursor/MCFRONTEND-QUEUE.md:395-402)" — the McFrontend queue row exists before the build.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 7
+Rules met: x-tooling.1
+
+---
+⏱  49436ms (49.4s)
+📊 Tokens — total: 36847, input: 26561, output: 10286, reasoning: 8913

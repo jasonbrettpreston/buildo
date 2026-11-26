@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-26T18:09:28.536Z file_sha256=8110f9f57e9cae8265458b1ec03d5d9e40258cc4d5af8fb0012d37c8da7bac3c prompt_sha256=07fb9f2f518defb288fabf6940c1b23322039a80d97c7fafcfb273b92f8c7fcc
+🔍 Lens review of docs/reports/reviews/task-271/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.46 "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" — plan §8 "His words on RR-0525 are '3 yes', 5 characters, so that line cannot be the row's quote" — the ruling already exists in the pasted context, RR-0526 "approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)" (MORNING-DECISIONS.md:2722), yet the plan records the AccountBinding commit as open and would stall it — fold RR-0526 as the ledger row's ruling id and quote, then delete the §8 open point.
+
+BUG severity=HIGH — Spec 96 §10 step 2 "a cancelled_pending_deletion account 'must not be shown any app content'" — plan "THE PHONE WALKS": "mctest-deleted: the seed sets no deletion date, so it does NOT show 'Keep your account?'; it enters and a search is refused with today's notice" — an account carrying cancelled_pending_deletion still enters and sees app content because S1 gates only on account_deleted_at, so the clause the plan's Notes Owed say it closes stays unmet for that state — gate on the deletion state Spec 96 §10 names, or seed mctest-deleted with account_deleted_at and prove the block.
+
+DEFER severity=MED — fe.40 "The cases are rows of one catalogue, tests/e2e/scenarios.json (data; no test code names a case)" — plan "THE PHONE WALKS (RR-0523 'we need to do the walk thru's as well'), on the local test stack with the seeded users (F14)" — the new account, no-plan, delete and keep journeys appear only as prose phone walks, with no scenario rows naming an owning task and status — add scenarios.json rows (owning task-271, status WAITS or PASS) for each new journey step.
+
+DEFER severity=LOW — fe.48 "Mocks, briefs, Stitch exports and research in ~/Buildo-scratch/ are references, never copied into the repo" — T10 "the quoted mock lines equal the content" — asserting the content equals the scratch login mock's quoted lines copies the mock into the repo — author the content from the ruling and assert no line is a verbatim copy of the scratch file.
+
+DEFER severity=LOW — fe.57 "It is checked on converted web goldens (C-9) and mobile (C-9m) under FE-31" — T10 "accountScreens.golden.test.ts (6): one golden per state, every key used, the quoted mock lines equal the content" — the six new account goldens are not stated to carry the C-9m 44x44 touch-target check required of converted mobile goldens — add and name the C-9m check on each account golden.
+
+MET — fe.02 — §4 M5 "S-073 becomes a screens row with the new thin binding ... configured by schema" — the account screen is a descriptor plus a binding, not hand-coded UI.
+MET — fe.03 — §5 T1 "real handler, mocked pool" and §4 M3 "a failed post goes to Sentry without the token" — declarations checked against the contract with observability inside.
+MET — fe.05 — §4 S1 "deletes_on_display (30 days on, by formatDateDmyFixed)" and M5 "var paths reportsUsed, reportsLimit, resetsOnDisplay" — dates and counts are server-formatted, no client maths.
+MET — fe.11 — plan header "MF-52 queue row (.cursor/MCFRONTEND-QUEUE.md:395-402)" — the Account page is a Phase 2 MaxBLD page and no admin task is added.
+MET — fe.32 — §4 S2 "the 403 class and its three fields" and M4 "var path errors.403.deletes_on_display" — the displayed deletion date is added to the contract descriptor and bound through it.
+MET — fe.36 — §4 M9 "the 'Continue with Email' Pressable (:509-520), the Back Pressable (:564-574) ... deleted" and "canGoBack() ? back() : replace" — no view is swapped by local state; navigating controls use the router with role and label.
+MET — fe.54 — §4 M5 "failed notice with Try again (state degraded)" and M6 "Failure (state error): 'We couldn't delete your account. Try again.'" — every mount declares a visible failure state.
+MET — fe.56 — §5 T11 "Red first: ... the lock reports three unexplained findings. Both directions" — the nav lock is proven red and both directions, with planted NAV-1, NAV-3, NAV-5.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 81   Unmet: 5
+Rules met: fe.02, fe.03, fe.05, fe.11, fe.24, fe.32, fe.36, fe.54, fe.56
+
+---
+⏱  203498ms (203.5s)
+📊 Tokens — total: 63604, input: 20185, output: 43419, reasoning: 42302

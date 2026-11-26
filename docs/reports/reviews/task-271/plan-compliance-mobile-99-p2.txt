@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-26T18:09:28.543Z file_sha256=3db495c30f65c5bbba126184edfe6c0b19f9e3486e014814066c1fa1c7fa5faa prompt_sha256=579af3360b1079b10b5a895f7bfc9ca05031805e244fb6c37f6bb1ebe3c854ce
+🔍 Lens review of docs/reports/reviews/task-271/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 99 §10 “any change to §3 (Field Ownership Matrix), §4 (Bridge Patterns), or §5 (Routing Authority Rules) requires a WF1 amendment with adversarial review.” — plan §7 “Spec 99 sections 4, 5, 6.5; Spec 100 section 4; Spec 126 section 11b” — the plan amends §4 and §5 as backlog notes only, with no WF1 amendment or adversarial review named, while M2 adds two new answers to the routing gate ('deleted', 'no_plan') and M3/M6 add new bridge steps (keep_account post then invalidate, delete then signOut) — add an explicit WF1 amendment step with adversarial review for §4 and §5 before the code commits, or show the amendment already landed
+BUG severity=HIGH — RR-0526 “approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)” — plan §8 “Until he answers, the lane builds everything else and stops before the commit that adds AccountBinding.tsx.” — the ledger quote the plan blocks on is already supplied by RR-0526 at MD:2722, naming task-271, more than 12 characters, and naming the Account binding file, so the halt is unnecessary — cite RR-0526 MD:2722 as the row's ruling id and quote and delete the open point
+BUG severity=MED — Spec 99 §9.21 “§7.2 (`Sentry.addBreadcrumb({category:'query'})` paired with `invalidateQueries`) has zero implementation evidence at HEAD” — plan M3 “then invalidate ['parcel-entitlement'] with logQueryInvalidate” — the plan calls a telemetry helper the spec records as unimplemented (it.skip with pendingReason) and no test in §5 covers the breadcrumb pairing — state whether logQueryInvalidate exists on the card 1 tip, or add the §7.2 wiring plus unskip to this card
+DEFER severity=MED — card description “waits MF-45, MF-46, MF-47, MF-49, MF-51 and the Security seat” — NONE — the plan never records those waits cleared before Commit 0 and the pasted status is “status: WAITS”, while section 6 lists the security paths to review without naming the seat's sign-off — add a line recording each wait cleared (or the operator's release) before the build commits
+DEFER severity=MED — RR-0523 “Q1 and Q3 to be mocked” — plan §8 “Q3 yes (RR-0525)” — Q1's mock is cited (F12, small-pages-v8/login.html:260-272) but no Q3 mock file, capture script or approval appears in section 4 or the Files line, and “Q3 yes” is recorded as an answer rather than a mock — name the Q3 mock and its approval, or record the operator's release of it
+DEFER severity=MED — AC#3 “The brief file opens with a front-matter block” — NONE — no brief front-matter block and no write_scope declaration appears anywhere in the plan, only a trailing Files list — add the write_scope front-matter for card 2's brief
+DEFER severity=MED — AC#7 “is committed with the work (R-KM).” — plan “Commit 0: pre-registration and the panel record, alone.” — the plan names only Commit 0 and never commits an OUTPUT panel record with the work — plan the OUTPUT panel record commit alongside the build commits
+DEFER severity=MED — RR-0503 “maybe its faster just to rebuild from scratch clen 3. a” — plan §1 “RR-0503 MD:2618 and RR-0505 MD:2628: 'card 1 must not reach real users before card 2'” — the sentence the plan attributes to those two lines is in neither pasted verbatim (RR-0505's is truncated), so the launch gate rests on a quote that cannot be verified from the context — re-quote from the ruling text or drop the claim
+MET — Spec 99 §9.4a — plan M2 “checking answers 'loading' (a local flag for the re-read the person asked for, never isFetching)” and T2 “no isFetching in the input” — the new gate arm is not built on isFetching
+MET — Spec 99 §9.19 — plan M3 “sign_out: authStore.signOut” and M6 “Success: signOut, then AuthGate lands on sign-in” — both new exits use the unified clearLocalSessionState fan-out
+MET — Spec 99 §9.18 (§2.1 PII layer) — plan §9 “Full name and email on Account (a new read of personal data, MF-52 D-3 a): task-468 or a later card” — no new PII is written to the unencrypted persister
+MET — RR-0525 “3 yes” — plan M8 “the screens action list gains sign_out, delete_account, keep_account, open_page” — exactly the four approved actions are added, no fifth
+MET — RR-0524 “Choice B is the user friendly one” — plan M9 “the boxes on the page, no email step, no Back” — Q1 B is what is built
+MET — RR-0521 “yes” — plan T11 “entries 15, 16, 22 removed, EXCEPTION_AUDIT_ROWS [29, 30]” — the three sign-in navigation fixes moved to this card land here
+MET — RR-0498 item 3 “3. y” — plan M5 “'{used} of {limit} reports used' ... Help & Support, Terms of Service, Privacy Policy ... Log out ... Delete account” — Account first version carries sign-out, plan and reports used, delete account and support links, notifications left to task-270
+MET — AC#6 “Red tests first, then the code, through the real hooks.” — plan §5 “each red on the card 1 tip before its code, then green” — tests are written into the plan at plan altitude and sequenced red-first
+REJECT — RR-0312 “b. with no plan - it needs to an error page that inludes a way to sign up” — the no-plan page ships with no sign-up path — RR-0454 item 4 (MD:2353) later rules the way to sign up waits for the buying work, and the plan records that in section 9
+REJECT — Spec 99 §9.4b “keep `refetchOnReconnect: true` decision documented; no code change needed” — the plan does not document it — the row is P2 optional with no code change, so nothing binds this card
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 8
+Rules met: none
+
+---
+⏱  74902ms (74.9s)
+📊 Tokens — total: 33163, input: 17117, output: 16046, reasoning: 14538

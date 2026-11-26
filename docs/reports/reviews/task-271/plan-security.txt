@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-11-26T18:09:28.524Z file_sha256=efc266638788ae96c9c97f8a7254e67afb8492e30323015d75bdfb4fa0f816e7 prompt_sha256=fe9b386b7f3cdeb820970c0b6d7b9ed524e6d93fef0d5c0901c4a07d908f30f3
+🔍 Lens review of docs/reports/reviews/task-271/context-r1.md (model: deepseek-reasoner)
+
+Touches auth, entitlements, PII and money (sign-in restructure, delete and reactivate, the plan read's new 403, the Account page).
+
+DEFER severity=MED — plan §M6 "Two buttons, no typing, 30-day kind (RR-0523 item 4)." — anyone holding the unlocked device or a lent phone taps Delete account once, the POST cancels every entitlement and schedules the Stripe cancel, and after day 30 the account is unrecoverable, with no password or biometric asked — require a fresh credential (biometric or password) before the delete POST, and raise the conflict with RR-0523 to the operator, not the lane.
+
+DEFER severity=MED — plan §6 "Other sessions are not revoked at delete (delete/route.ts:146-173); the parcel routes refuse them anyway." — a stolen or leftover session on a second device stays valid and can POST /api/user-profile/reactivate, undoing a deletion the owner just made; the plan treats those old sessions only as readers — revoke all sessions at delete, or require re-authentication on reactivate.
+
+DEFER severity=LOW — plan §M10 "the server 403 stays the control." — the account-deleted state is enforced in one route only; any content route that does not read account_deleted_at or the cancelled entitlement rows still serves a pending-deletion account, which Spec 96 section 10 step 2 forbids — have the grounder enumerate every parcel and content route and confirm each refuses, or move the check into get-user-context.
+
+DEFER severity=LOW — plan §S1 "SELECT account_deleted_at FROM user_profiles WHERE user_id = $1" — the binding source is not stated and T1 has no cross-user case, so if $1 ever came from the request it is an IDOR on another user's deletion status — assert $1 binds the session user id and add a test where user A's session cannot read user B's state.
+
+DEFER severity=LOW — plan §S1 "After the user context and before the rate limit, one read by primary key" — every authenticated call forces one profile read before the limiter runs, so a deleted or hostile account can loop the endpoint at one index read per request and never meet the limiter on this path — run the limiter first, or share the same limiter for the pre-check.
+
+REJECT — plan §T1 "the 403 body has no email and no uid" — the 403 carrying account_deleted_at, days_remaining and deletes_on_display looks like PII exposure — it is the caller's own record behind the session, and the test pins email and uid out of the body.
+
+REJECT — plan §M8 "a button row gains the optional field page with the closed values help, terms, privacy" — looks like an open redirect through a content-supplied URL — the values are a closed list enforced by the schema, addresses are built from MAXBLD_ORIGIN constants, and T10 forbids http, www, $ and maxbld.ca in the content files.
+
+REJECT — plan §6 "the phone only calls the delete route; a double press is stopped and the route is idempotent (:56-57)" — a re-sent delete looks like a double cancel or double charge — the route is idempotent server side and schedules the same Stripe cancel once.
+
+VERDICT: PASS on exploitability
+Surfaces touched: auth, entitlements, PII, money
+
+---
+⏱  56184ms (56.2s)
+📊 Tokens — total: 38088, input: 28187, output: 9901, reasoning: 9160

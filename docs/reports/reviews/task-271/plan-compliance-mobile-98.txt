@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-26T18:09:28.527Z file_sha256=bbb5aaedcd314de026b4df6775409c36018cbb670b2dca4184e7018ef2662ae2 prompt_sha256=f21e2c428072c97e9456da84f1b97954497db6208357b23419ac18392c20e235
+🔍 Lens review of docs/reports/reviews/task-271/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 98 §2.2 "npx expo run:android" and §2.1 "Target: Pixel 8 (API 34+)" — plan §5 THE PHONE WALKS "Sign-in: on the smallest iPhone to hand, type a wrong password with the keyboard up" — the card's only real proof of the restructured sign-in (plan §6: "the card does not close without that walk step") is specified on an iOS device with set-up "none beyond the test server running this branch", so the spec's canonical Windows/Android boot routine (emulator, run:android, seeded clone) is never executed for the one UI change the plan admits jest cannot prove — run the keyboard walk on the Pixel 8 emulator through the §2.2 sequence and keep the iPhone as an additional device, not the substitute.
+
+BUG severity=HIGH — RR-0526 "approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2722) — plan §8 "His words on RR-0525 are "3 yes", 5 characters, so that line cannot be the row's quote" — the lane stops before M5 on a quote the pasted context already supplies, so RR-0498 item 3 "Account first version with sign-out, plan and reports used, delete account, support links now" ships without the Account page — cite MD:2026-11-26:2722 and RR-0526's sentence as the chk3-new-component row for AccountBinding.tsx and build M5 in this card.
+
+BUG severity=HIGH — RR-0312 "b. with no plan - it needs to an error page that inludes a way to sign up" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1216) — plan M4 "button "I've set up my plan" (retry) with the hint "Tap after your plan is active."; "Account" (push); "Log out" (sign_out)" — the no-plan page carries no way to sign up, and the ruling the plan relies on to drop it is only the words "4 yes" (MD:2353 "1 no switch 2 yes 3 yes 4 yes 5 please explain"), which do not name it — add the sign-up way to the no-plan page or record a fresh operator ruling that supersedes RR-0312 by id and quote.
+
+DEFER severity=MED — Spec 98 §4.1 "Validates that `account_deleted_at = NOT NULL` forces sign-out." — plan M2 "deleted (the read's error is AccountDeletedError) answers 'deleted' first, with or without data" and M4 "deleted inside 30 days (state unauthorized): header "Keep your account?"" — a whole gate state, a keep_account POST to /api/user-profile/reactivate and its tests are added that no pasted ruling names (RR-0498 item 3, RR-0523, RR-0524, RR-0525 do not), while the only pasted clause on that column says the opposite — get an operator ruling naming the keep-account gate before plan-lock, or hold the deleted state to the delete page's 30-day wording only.
+
+DEFER severity=MED — Spec 98 §3.2 "`auth.yaml`: `clearState: true`. Validates sign-in (email/password), sign-out reset behavior, and account linking UI." and §4 "Maestro handles UI validation" — plan §6 "mobile/maestro/auth.yaml:19 taps "Continue with Email" and :31-34 taps the lead Settings tab; the flow was already failing after card 1 and is rewritten at the launch gate, not here." — M9 deletes the very control the launch-blocker flow taps and adds Account, delete-account and no-plan screens with no Maestro flow, so a required suite is knowingly red from this card to the launch gate — rewrite auth.yaml (clearState: true, choice B selectors, sign-out on Account) in this card, or take an operator waiver recorded with id and quote.
+
+MET — RR-0498 item 3 — plan M5 "Help & Support, Terms of Service, Privacy Policy (open_page), Log out (sign_out), Delete account (push)" plus "{used} of {limit} reports used" — sign-out, plan, reports used, delete and support links are all drawn on the Account page.
+MET — RR-0524 — plan M9 "Deleted: the "Continue with Email" Pressable (:509-520), the Back Pressable (:564-574), the `mode === 'email'` branch, and 'email' from AuthMode" — choice B is built, boxes on the page, no extra page or button.
+MET — RR-0521 — plan T11 "entries 15, 16, 22 removed, EXCEPTION_AUDIT_ROWS [29, 30]" — the three sign-in navigation fixes land on this card.
+MET — RR-0523 Q2 A — plan M2 "status null answers 'no_plan'" and M4 "no plan (state empty): header "Welcome back"" — the no-plan page sits at the front door before search.
+MET — RR-0523 item 4 — plan M6 "new route mobile/app/(app)/parcel-tool/delete-account.tsx, a second mount of the same surface" — delete is a second screen with two buttons and no typing.
+MET — RR-0525 — plan M8 "the screens action list gains sign_out, delete_account, keep_account, open_page" — the four button actions and the two approved files are built.
+MET — RR-0503 "card 1 must not reach real users before card 2" — plan ORDER "Card 1 folds first (its output grounder may still change lines)" — card 1 is not released ahead of card 2.
+MET — acceptance criterion #8 "No McFrontend work starts without its row in" — plan §1 "MF-52 queue row (.cursor/MCFRONTEND-QUEUE.md:395-402)" — the queue row exists before any work starts.
+
+REJECT — RR-0503 (1 A, no-plan user reaches search) — that the front-door no-plan page contradicts card 313's approved behaviour — RR-0523 Q2 A is later and moves the no-plan page to the front door for card 2.
+REJECT — Spec 98 §4 "UI component snapshot testing is deliberately excluded" — that the 3 opening and 6 account goldens are snapshots — they are surface-content goldens on the pattern already at 108, and the 2026-11-10 note says "a render smoke ... and a screen-behaviour test are not snapshots".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 26   Unmet: 5
+Rules met: none
+
+---
+⏱  83378ms (83.4s)
+📊 Tokens — total: 31903, input: 15247, output: 16656, reasoning: 15124

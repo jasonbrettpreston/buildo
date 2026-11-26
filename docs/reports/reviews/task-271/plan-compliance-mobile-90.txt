@@ -1,0 +1,38 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-26T18:09:28.552Z file_sha256=3fbeaa62fad9efbdccb1d62fc5f1006e3b0929265d3d407e51d787574de9c809 prompt_sha256=74aa4205ab4cee8eb3dd7131b6e48a426b9adaa001a79f629c6430260ff12efe
+🔍 Lens review of docs/reports/reviews/task-271/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — operator ruling RR-0526 "approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2722) — plan §8 "Until he answers, the lane builds everything else and stops before the commit that adds AccountBinding.tsx." — the 12+ character operator quote naming AccountBinding.tsx that §8 calls open is already pasted as RR-0526, so the plan halts on a settled point and would leave the card unbuilt — set the ledger row's ruling id to the :2722 line (as RR-0520 uses MD:2026-11-26:2698) with the RR-0526 sentence, and delete the open point from §8.
+
+BUG severity=HIGH — Spec 90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI" — plan M1 "errors.ts and apiClient.ts: AccountDeletedError carries an optional third value deletes_on_display." — the new 403 body (account_deleted_at, days_remaining, deletes_on_display) is read straight into the Keep page via M4 "var path errors.403.deletes_on_display", and no step and no file in the Files line adds or names a Zod parse for that body (mobile/src/lib/schemas.ts is absent) — name the schema that parses the 403 body and make T4 assert it rejects a malformed or absent body before the field reaches the UI.
+
+BUG severity=HIGH — Spec 90 §10 "Maestro flows MUST include a step that executes `toggleAirplaneMode` to verify the MMKV offline cache and empty states render without crashing." — plan §6 "the flow was already failing after card 1 and is rewritten at the launch gate, not here." — this card deletes the control at mobile/maestro/auth.yaml:19 ("Continue with Email") and adds two empty states (M4 no-plan, M5 empty) with no Maestro flow and no airplane-mode step, so §10 has no satisfied instance for the new screens and one flow is left red by this change — add the Maestro flow plus toggleAirplaneMode step for the no-plan and account states in this card, or paste the operator ruling that defers §10 for them.
+
+BUG severity=HIGH — operator ruling RR-0312 "b. with no plan - it needs to an error page that inludes a way to sign up" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1216) — plan §6 "No way to sign up from the no-plan page (RR-0454 item 4); the close-out says so." — RR-0454 item 4 as pasted reads only "4 yes" (MD:2353) and does not carry "waits for the buying work", so the front-door no-plan page M4 specifies ("I've set up my plan", "Account", "Log out") has no way to sign up while a pasted ruling naming this task requires one — add a sign-up push to the no-plan Opening rows, or paste the operator's words that supersede RR-0312.
+
+DEFER severity=MED — acceptance criterion #3 "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — plan tail "(phoneGate.coverage.test.ts, useAuth.test.ts, surface-registry.infra.test.ts, auth-class-parity-exceptions.json and rule-lists-by-kind.md are edited only if a pinned text or a generator check moves." — a flat "Files:" list plus conditional files is not a `write_scope` front-matter declaration, so the scope this card may write is undeclared — add the front-matter write_scope block and move the conditionally edited files out of it.
+
+DEFER severity=MED — Spec 90 §2 "NativeWind `dark:` variants are required for all UI components." — plan M5 "S-073 becomes a screens row with the new thin binding mobile/src/components/surfaces/AccountBinding.tsx" — no step or golden requires dark variants for the account page, the delete page, the three new Opening states or the restructured sign-in, and the only pasted dark-mode note says "Measured fact only; no rule changes." — state how the new content keys and AccountBinding carry `dark:` values, or cite the MF-35 ruling that owns the carrier.
+
+DEFER severity=LOW — Spec 90 §14 "Use `expo-haptics` on major interactions." — plan §9 "Haptics and spring: task-458, task-459." — Delete account, Keep my account and Log out are major interactions added by this card and get no haptics — add haptics to the delete, keep and logout handlers or record the operator's deferral of §14 for them.
+
+DEFER severity=LOW — Spec 90 §14 "Pull-to-Refresh: Standard mobile expectation. Use `RefreshControl` combined with `queryClient.invalidateQueries()`." — plan M5 "failed notice with Try again (state degraded)" — the account page renders served reportsUsed and resetsOnDisplay with no RefreshControl, so the count can only be refreshed by killing the screen — add a RefreshControl that invalidates ['parcel-entitlement'] on the account page.
+
+MET — Spec 90 §3 — plan S1 "one read by primary key: SELECT account_deleted_at FROM user_profiles WHERE user_id = $1" — the day arithmetic and deletes_on_display are computed server-side and the phone renders the served value.
+MET — Spec 90 §5 — plan M9 "React Native's own KeyboardAvoidingView and ScrollView (keyboardShouldPersistTaps "handled"; no new dependency)" — no DOM node, no web library, no DOM API and no new package enters the sign-in restructure.
+MET — Spec 90 §6 — plan M5 "the new thin binding mobile/src/components/surfaces/AccountBinding.tsx" — the new file is a surface binding inside the existing pipeline, not an npm-installed generic UI component.
+MET — Spec 90 §11 — plan M3 "a failed post goes to Sentry without the token and draws the existing error state." — the new failure path reports without PII and keeps the app alive.
+MET — RR-0498 item 3 "Account first version with sign-out, plan and reports used, delete account, support links now" — plan M5 "Help & Support, Terms of Service, Privacy Policy (open_page), Log out (sign_out), Delete account (push)" — all four named first-version contents are built, the later items deferred.
+MET — RR-0523 "for q2 it belongs at the front door - why make them search first" — plan M2 "data with status null answers 'no_plan', except on parcel-tool/account and parcel-tool/delete-account" — the no-plan stop is at the front door, not after a search.
+MET — RR-0524 "Choice B is the user friendly one" — plan M9 "the boxes on the page, no email step, no Back" — the chosen sign-in shape is exactly what M9 builds and T9 proves.
+MET — RR-0521 "yes" (the three sign-in navigation fixes) — plan M9 "Row 22: sign-up's link gets accessibilityRole and a label and does canGoBack() ? back() : replace('/(auth)/sign-in')." — rows 15, 16 and 22 are each closed in code and in T11.
+
+REJECT — Spec 90 §7 "Zod schemas are shared via a `packages/shared-types` monorepo workspace" — the change is accused of forking the entitlement contract by transcribing the 403 fields into mobile/src/lib/errors.ts and apiClient.ts — the 2026-09-15 amendment records "There is no monorepo and no `packages/shared-types`" and S2 puts the fields in the contract descriptor first, so this is the amendment's recorded status quo, not a new drift.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 38   Unmet: 8
+Rules met: none
+
+---
+⏱  85122ms (85.1s)
+📊 Tokens — total: 33002, input: 15769, output: 17233, reasoning: 15419
