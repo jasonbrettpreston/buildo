@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T19:59:15.809Z file_sha256=12d4b20502cd598dc82e799c653e385493ee551bab1e8eb9ae3d65ccd11d68cb prompt_sha256=850db1c338ba3108a5c44c599e31f2193e290cd706f8b3875793aea2ff358b2f
+🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCAPP271/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/surfaces/account-golden-capture.ts "console.log(argv.includes('--write') ? `wrote ${names.length} goldens` : problems.length ? `account goldens FAIL (${problems.length})` : `account goldens ok (${names.length})`)" — In --write mode the summary always prints "wrote N goldens" even when stray files pushed problems and set exitCode 1, so the success line contradicts the exit status — Add the problems count to the write-branch summary so a failing write run says so.
+
+DEFER severity=LOW — scripts/surfaces/account-golden-capture.ts "const fixture = JSON.parse(fs.readFileSync(path.join(REPO, 'mobile/__tests__/fixtures/account.situations.json'), 'utf8')) as {" — The as cast asserts the fixture shape with no runtime check, so a drifted account.situations.json (extra or missing AccountSituation fields) yields wrong props or a deep throw inside accountProps instead of a clear error — Validate the parsed shape or wrap the per-situation call and report the offending situation.
+
+DEFER severity=NIT — scripts/surfaces/account-golden-capture.ts "fingerprint: { files: Object.fromEntries(files.map((f) => [f, sha16(path.join(REPO, f)) as string])) }," — The array literal in .map infers as string[], so Object.fromEntries binds the Iterable<readonly any[]> overload and files ends up typed any — Annotate the tuple as [string, string] to keep the fingerprint map typed.
+
+REJECT — scripts/surfaces/account-golden-capture.ts "const g = fixture.goldens[name]!;" — The non-null assertion looks like it hides a real null — It is safe because name iterates Object.keys(fixture.goldens), so every index is defined; the separate "if (!s) throw new Error(`account-golden-capture: no input ${g.situation}`)" already guards the one lookup that can miss.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  113753ms (113.8s)
+📊 Tokens — total: 54417, input: 32805, output: 21612, reasoning: 21159

@@ -1,0 +1,1349 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1c52bcb1e0ad1f1abeef3dcb8f7d323039cc48c2851cd6f5a11c9428a3ed4ee9 part 1 of 1 chunk 3 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/components/parcel/MaxbldAppGate.tsx","mobile/src/components/surfaces/AccountBinding.tsx","mobile/src/components/surfaces/OpeningBinding.tsx","mobile/src/components/surfaces/PageTableBinding.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/generated/surfaces/mobile_parcel_account.json","mobile/src/generated/surfaces/mobile_parcel_opening.json","mobile/src/hooks/useKeepAccount.ts","mobile/src/hooks/useParcelLookup.ts","mobile/src/lib/apiClient.ts","mobile/src/lib/appShell.ts","mobile/src/lib/errors.ts","mobile/src/lib/maxbldHelp.ts","mobile/src/lib/parcelSearchMatch.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-52-1.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/bindings.json","scripts/surfaces/_schema/census/contracts.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/src/components/parcel/MaxbldAppGate.tsx b/mobile/src/components/parcel/MaxbldAppGate.tsx
+index 7b1372b5d8a6811288c99b8ec1bd04173cae8fe0..c2e6fbe1315e96de371d7ecc1f61b9c4e236aeca 100644
+--- a/mobile/src/components/parcel/MaxbldAppGate.tsx
++++ b/mobile/src/components/parcel/MaxbldAppGate.tsx
+@@ -10,23 +10,44 @@
+ //   redirect -> expo-router <Redirect> to the Lookup (a convenience, not the control: the retained lead routes are protected by server authorisation);
+ //   enter    -> <Slot/>, the existing parcel-tool Stack and its ParcelShelf (Lookup, Tracked Lots, Account), the one MaxBLD bar.
+ // The only time bound is REPORT_GIVE_UP_MS (the registered 60 000, task-267's export); no setting of its own.
++// Dated 2026-11-26 (task-271, McApp card 2, PLAN-271-v2 M3; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, "it belongs at the front door - why make them search
++// first"; prior text kept): the sentences "for offline and error only" and "the plan check is the server 403, not this gate" are superseded for the front
++// door. The read's status also picks the no-plan page (no parcel_tool row, or an account in its deletion window) and its 403 ACCOUNT_DELETED picks Keep your
++// account? (Spec 96 section 10 step 2: no app content); Account and Delete account still enter. The server 403s stay the control.
++//   no_plan  -> the Opening's no-plan page: I've set up my plan re-reads (Connecting… while it runs, then the still-no-plan line, or the route), Account,
++//               Log out;
++//   deleted  -> the Opening's Keep your account? page: Keep my account posts /api/user-profile/reactivate once, then invalidates the read; Log out.
+ import { useCallback, useEffect, useMemo, useState } from 'react';
+-import { Redirect, Slot, useSegments } from 'expo-router';
++import { Redirect, Slot, useRouter, useSegments } from 'expo-router';
+ import { SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+ import { OPENING_SLICE, openingData, openingProps } from '@/components/surfaces/OpeningBinding';
+ import { REPORT_GIVE_UP_MS, useParcelEntitlement } from '@/hooks/useParcelLookup';
+ import { useAuthStore } from '@/store/authStore';
+-import { decideMaxbldGate, MAXBLD_LOOKUP_ROUTE } from '@/lib/appShell';
++import { decideMaxbldGate, isNoPlanStatus, MAXBLD_LOOKUP_ROUTE } from '@/lib/appShell';
+ import { track } from '@/lib/analytics';
++import { AccountDeletedError } from '@/lib/errors';
++import { useKeepAccount } from '@/hooks/useKeepAccount';
+ 
+ const NOOP = (): void => undefined;
+ 
+ export function MaxbldAppGate() {
+   const user = useAuthStore((s) => s.user);
+   const hydrated = useAuthStore((s) => s._hasHydrated);
++  const signOut = useAuthStore((s) => s.signOut);
+   const segments = useSegments();
+-  const { data, status, fetchStatus, refetch } = useParcelEntitlement();
++  const router = useRouter();
++  const { data, error, status, fetchStatus, refetch } = useParcelEntitlement();
+   const hasData = data !== undefined;
++  // task-271 M2/M3: the served 403 ACCOUNT_DELETED, and data whose status is no plan.
++  const deletedError = error instanceof AccountDeletedError ? error : null;
++  const noPlan = hasData && isNoPlanStatus(data?.status);
++  // task-271 M3: the re-read the person asked for (checking while it runs; asked when it ended without error; checkFailed when it ended in error), and
++  // Keep my account (keeping while the post runs; keepFailed when it failed and the read still answers the 403), held by useKeepAccount (the mount import
++  // rule, bindings.json mount_internal).
++  const [checking, setChecking] = useState(false);
++  const [asked, setAsked] = useState(false);
++  const [checkFailed, setCheckFailed] = useState(false);
++  const { keep: keepAccount, keeping, failed: keepFailed, clearFailed: clearKeepFailed } = useKeepAccount(refetch);
+ 
+   // The give-up clock: from mount, restarted by Try again (a new start always re-renders, even when the clock had already read the same instant).
+   // One timer re-renders the gate when the bound passes while the read has no data.
+@@ -45,6 +66,10 @@ export function MaxbldAppGate() {
+     segments,
+     pendingMs: Math.max(0, now - since),
+     giveUpMs: REPORT_GIVE_UP_MS,
++    deleted: deletedError !== null && !keepFailed,
++    noPlan,
++    checking,
++    checkFailed: checkFailed || (deletedError !== null && keepFailed),
+   });
+ 
+   // Spec 99 §7.3 router decision telemetry: DEV-only, once per redirect answer.
+@@ -65,17 +90,47 @@ export function MaxbldAppGate() {
+     const t = Date.now();
+     setSince(t);
+     setNow(t);
++    clearKeepFailed();
+     void refetch();
++  }, [refetch, clearKeepFailed]);
++  // task-271 M3: I've set up my plan (and Try again after it failed): Connecting… while the re-read runs; then the still-no-plan line or the route.
++  const checkPlan = useCallback(async () => {
++    setChecking(true);
++    setCheckFailed(false);
++    let failed = false;
++    try {
++      const r = await refetch();
++      failed = r?.status === 'error';
++    } catch {
++      failed = true;
++    }
++    setChecking(false);
++    if (failed) setCheckFailed(true);
++    else setAsked(true);
+   }, [refetch]);
+   const actions = useMemo<SurfaceActions>(
+-    () => ({ change_input: NOOP, set_input: NOOP, retry: tryAgain, select: NOOP, back: NOOP, push: NOOP }),
+-    [tryAgain],
++    () => ({
++      change_input: NOOP, set_input: NOOP, select: NOOP, back: NOOP,
++      retry: gate === 'no_plan' || checkFailed ? () => { void checkPlan(); } : tryAgain,
++      push: (route: string) => router.push(route as never),
++      sign_out: () => { void signOut(); },
++      keep_account: () => { void keepAccount(); },
++    }),
++    [gate, checkFailed, checkPlan, tryAgain, router, signOut, keepAccount],
+   );
+ 
+   // The order is the fence (src/tests/surfaces/parcel-tool-fence.infra.test.ts): the Opening and the redirect return before the route is drawn.
+   if (gate === 'loading' || gate === 'offline' || gate === 'error') {
+     return <SurfaceRenderer tree={openingProps({ kind: gate }) as SurfaceTree} content={OPENING_SLICE.content} data={openingData()} actions={actions} />;
+   }
++  // task-271 M3: the no-plan page and Keep your account? (no app content, Spec 96 section 10 step 2).
++  if (gate === 'no_plan') {
++    return <SurfaceRenderer tree={openingProps({ kind: asked ? 'none' : 'no_plan' }) as SurfaceTree} content={OPENING_SLICE.content} data={openingData()} actions={actions} />;
++  }
++  if (gate === 'deleted') {
++    const s = { kind: 'deleted' as const, deletesOn: deletedError?.deletes_on_display ?? '', keeping };
++    return <SurfaceRenderer tree={openingProps(s) as SurfaceTree} content={OPENING_SLICE.content} data={openingData(s)} actions={actions} />;
++  }
+   if (gate === 'redirect') return <Redirect href={MAXBLD_LOOKUP_ROUTE} />;
+   return <Slot />;
+ }
+diff --git a/mobile/src/components/surfaces/AccountBinding.tsx b/mobile/src/components/surfaces/AccountBinding.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..98f51c7929ca8a961074b50fefccede957a963ab
+--- /dev/null
++++ b/mobile/src/components/surfaces/AccountBinding.tsx
+@@ -0,0 +1,90 @@
++// SPEC LINK: docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.31 (every MaxBLD page is descriptor + content + standard library components),
++//            docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md §3.1-3.2 (sign out, delete account, the 30-day window),
++//            docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (the Account tab).
++//
++// task-271 McApp card 2 (PLAN-271-v2 M5, M6; RR-0498 item 3, MORNING-DECISIONS.md:2593 "3. y": Account first version with sign-out, plan and reports used,
++// delete account, support links; RR-0523 items 4 and 5, :2710: delete by a second screen, no plan name; RR-0525 "3 yes", :2718, and RR-0526, :2722: the
++// Account binding file approved) · the mobile LIST binding of S-073 `mobile_parcel_account`, mounted twice: the Account tab
++// (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (mobile/app/(app)/parcel-tool/delete-account.tsx). On the wall's pattern
++// (WallBinding.tsx): the rows of `screens.mobile_parcel_account` in scripts/surfaces/_schema/static-page.json are copied into the slice (`page`) and drawn by
++// pageProps (PageTableBinding.tsx). This file keeps what stays code: the closed name lists, the served read -> state, the situation -> flags and values, the
++// typed class table (the wall's), and the contract values the rows' vars resolve against. Every number and the date are the entitlement read's (FE-05).
++import slice from '@/generated/surfaces/mobile_parcel_account.json';
++import { LOT_MAP_BOTTOM_PADDING, LOT_MAP_HEX as H, LOT_MAP_LAYOUT as L, LOT_MAP_SIZES as Z } from '@/constants/lotMap';
++import { SEARCH_MAX_WIDTH } from '@/constants/parcelSearch';
++import { PARCEL_TAB_ROUTE } from '@/lib/parcelSearchMatch';
++import { isNoPlanStatus } from '@/lib/appShell';
++import type { PropsNode } from '@/components/surfaces/SearchBinding';
++import { pageProps, type PageScreen, type PageStyles } from '@/components/surfaces/PageTableBinding';
++
++/** The generated slice: the content strings and the page rows (scripts/surfaces/emit-mobile-surfaces.mjs). */
++export const ACCOUNT_SLICE: { surface: string; config: Record<string, number>; content: Record<string, string>; page: PageScreen } = slice as unknown as {
++  surface: string; config: Record<string, number>; content: Record<string, string>; page: PageScreen;
++};
++
++/** The closed list of flag names a `when` of the rows may name. account is on for every state of the Account tab (the rows it shows in all of them); confirm
++ *  is the Delete account page; delete_failed its failure line. */
++export const ACCOUNT_FLAG_NAMES = ['account', 'loading', 'plan', 'plan_only', 'no_plan', 'failed', 'confirm', 'delete_failed'] as const;
++/** The closed lists of the other names the rows may use (read by the S-page arm of scripts/surfaces/surface-validate.mjs; data, not logic). */
++export const ACCOUNT_VALUE_NAMES = ['route', 'go'] as const;
++export const ACCOUNT_VAR_PATHS = ['reportsUsed', 'reportsLimit', 'resetsOnDisplay'] as const;
++export const ACCOUNT_CHOICES: Record<string, readonly string[]> = {};
++export const ACCOUNT_CONTRACT = 'contract_parcels_entitlement';
++
++/** The route of the Delete account page (the second mount), under the Account tab (activeParcelTab). */
++export const DELETE_ACCOUNT_ROUTE = '/(app)/parcel-tool/delete-account';
++
++export type AccountKind = 'loading' | 'plan' | 'plan_only' | 'no_plan' | 'failed' | 'confirm' | 'delete_failed';
++/** One render: its state, the three served fields of the entitlement read, and (Delete account page) whether the delete is running. */
++export type AccountSituation = { kind: AccountKind; reportsUsed: number | null; reportsLimit: number | null; resetsOnDisplay: string | null; deleting?: boolean };
++
++/** The served read the Account tab reads (a subset of ParcelToolEntitlement). */
++export type AccountRead = { status: string | null; reportsUsed: number | null; reportsLimit: number | null; resetsOnDisplay: string | null };
++
++/**
++ * The Account tab's state from the served read: no data yet is loading; a failed read with no data is failed; a no-plan status (null, or an account in its
++ * deletion window) is no_plan; a plan with all three counts served is plan; a plan with any of them null (a lapsed plan, or one whose limits cannot be
++ * read) is plan_only, which says only "Your plan is managed on the web." (never a blank count and never "no active plan").
++ */
++export function accountKind(read: { data: AccountRead | undefined; isError: boolean }): AccountKind {
++  const d = read.data;
++  if (d === undefined) return read.isError ? 'failed' : 'loading';
++  if (isNoPlanStatus(d.status)) return 'no_plan';
++  return d.reportsUsed !== null && d.reportsLimit !== null && d.resetsOnDisplay !== null ? 'plan' : 'plan_only';
++}
++
++/** The typed per-platform class table: the wall's (the MF-53 layout table, mobile/src/constants/lotMap.ts); the rows never carry a class. */
++const STYLES: PageStyles = {
++  screen: L.screen, scroll: L.scroll, column: L.column, bottomPadding: LOT_MAP_BOTTOM_PADDING, maxWidth: SEARCH_MAX_WIDTH,
++  bar: L.semiTop, back: L.semiBack, backIconSize: Z.backIcon, iconColor: H.icon,
++  status: L.semiLoadingText, heading: L.semiHeading,
++  notice: {
++    error: { box: L.noticeError, icon: L.noticeIcon, text: L.noticeText, title: L.noticeHeading },
++    neutral: { box: L.notice, icon: L.noticeIconNeutral, text: L.noticeTextNeutral, title: L.noticeHeading, small: 'text-xs font-normal text-report-muted' },
++  },
++  card: { idle: L.semiCard, checked: L.semiCardChecked, row: L.semiCardRow, dotIdle: L.semiDot, dotChecked: L.semiDotChecked, text: L.semiCardText },
++  button: {
++    default: { className: L.semiSelect, busyClassName: L.semiSelect, text: L.selectText },
++    outline: { className: L.semiRetry, busyClassName: L.semiRetry, text: L.retryText },
++  },
++};
++
++/** The props tree of one render. Delete account (the Account tab) pushes the Delete account page; on that page Delete account is disabled (go null) while it runs. */
++export function accountProps(s: AccountSituation): PropsNode {
++  const confirm = s.kind === 'confirm' || s.kind === 'delete_failed';
++  return pageProps(ACCOUNT_SLICE.page, {
++    account: !confirm,
++    loading: s.kind === 'loading', plan: s.kind === 'plan', plan_only: s.kind === 'plan_only', no_plan: s.kind === 'no_plan', failed: s.kind === 'failed',
++    confirm, delete_failed: s.kind === 'delete_failed',
++  }, { route: DELETE_ACCOUNT_ROUTE, go: s.deleting === true ? null : 'go' }, STYLES);
++}
++
++export type AccountBindingData = { contract: Record<string, unknown>; derived: Record<string, unknown> };
++
++/** The values the rows' vars resolve against: the three served fields of the entitlement read. */
++export function accountData(s: AccountSituation): AccountBindingData {
++  return { contract: { [ACCOUNT_CONTRACT]: { reportsUsed: s.reportsUsed, reportsLimit: s.reportsLimit, resetsOnDisplay: s.resetsOnDisplay } }, derived: {} };
++}
++
++/** The Account tab route, where Keep my account returns when the Delete account page has no history. */
++export const ACCOUNT_ROUTE = PARCEL_TAB_ROUTE.account;
+diff --git a/mobile/src/components/surfaces/OpeningBinding.tsx b/mobile/src/components/surfaces/OpeningBinding.tsx
+index cbdc2ba849332612606f9f766046a18c230b4463..8864db893e12a2b0bdbed30cff2cf34ab6bb7988 100644
+--- a/mobile/src/components/surfaces/OpeningBinding.tsx
++++ b/mobile/src/components/surfaces/OpeningBinding.tsx
+@@ -6,27 +6,36 @@
+ // entitlement read has no answer. On the wall's pattern (WallBinding.tsx): the rows of `screens.mobile_parcel_opening` in
+ // scripts/surfaces/_schema/static-page.json are copied into the slice (`page`) and drawn by pageProps (PageTableBinding.tsx). This file keeps what stays
+ // code: the closed name lists, the situation -> flags, and the typed class table (the wall's). The rows read no contract value.
++// task-271 McApp card 2 (PLAN-271-v2 M4; RR-0523 Q2 A, MORNING-DECISIONS.md:2710; RR-0525 "3 yes", :2718; prior sentence kept): the page also draws the
++// no-plan page (flags no_plan, none) and Keep your account? (flags deleted, keeping); the deleted notice reads one contract value, the served
++// errors.403.deletes_on_display of the entitlement read's 403 ACCOUNT_DELETED. Values: route (the Account tab) and keep (null while Keep runs).
+ import slice from '@/generated/surfaces/mobile_parcel_opening.json';
+ import { LOT_MAP_BOTTOM_PADDING, LOT_MAP_HEX as H, LOT_MAP_LAYOUT as L, LOT_MAP_SIZES as Z } from '@/constants/lotMap';
+ import { SEARCH_MAX_WIDTH } from '@/constants/parcelSearch';
+ import type { PropsNode } from '@/components/surfaces/SearchBinding';
+ import { pageProps, type PageScreen, type PageStyles } from '@/components/surfaces/PageTableBinding';
++import { PARCEL_TAB_ROUTE } from '@/lib/parcelSearchMatch';
+ 
+ /** The generated slice: the content strings and the page rows (scripts/surfaces/emit-mobile-surfaces.mjs). */
+ export const OPENING_SLICE: { surface: string; config: Record<string, number>; content: Record<string, string>; page: PageScreen } = slice as unknown as {
+   surface: string; config: Record<string, number>; content: Record<string, string>; page: PageScreen;
+ };
+ 
+-/** The closed list of flag names a `when` of the rows may name: the three states of the front door that draw the page. */
+-export const OPENING_FLAG_NAMES = ['loading', 'offline', 'error'] as const;
++/** The closed list of flag names a `when` of the rows may name: the states of the front door that draw the page (task-271: no_plan, none, deleted, keeping). */
++export const OPENING_FLAG_NAMES = ['loading', 'offline', 'error', 'no_plan', 'none', 'deleted', 'keeping'] as const;
+ /** The closed lists of the other names the rows may use (read by the S-page arm of scripts/surfaces/surface-validate.mjs; data, not logic). */
+-export const OPENING_VALUE_NAMES = [] as const;
+-export const OPENING_VAR_PATHS = [] as const;
++export const OPENING_VALUE_NAMES = ['route', 'keep'] as const;
++export const OPENING_VAR_PATHS = ['errors.403.deletes_on_display'] as const;
+ export const OPENING_CHOICES: Record<string, readonly string[]> = {};
+ export const OPENING_CONTRACT = 'contract_parcels_entitlement';
+ 
+-/** One render of the Opening: the front-door answer that draws it (decideMaxbldGate in mobile/src/lib/appShell.ts). */
+-export type OpeningSituation = { kind: (typeof OPENING_FLAG_NAMES)[number] };
++/** One render of the Opening: the front-door answer that draws it (decideMaxbldGate in mobile/src/lib/appShell.ts). task-271: none is the no-plan page after
++ *  the re-read the person asked for found no plan; deleted carries the served date label and keeping (Keep my account is running). */
++export type OpeningSituation = {
++  kind: 'loading' | 'offline' | 'error' | 'no_plan' | 'none' | 'deleted';
++  deletesOn?: string;
++  keeping?: boolean;
++};
+ 
+ /** The typed per-platform class table: the wall's (the MF-53 layout table, mobile/src/constants/lotMap.ts); the rows never carry a class. */
+ const STYLES: PageStyles = {
+@@ -44,14 +53,21 @@ const STYLES: PageStyles = {
+   },
+ };
+ 
+-/** The props tree of one render. Try again (offline and error) is the retry action: the mount refetches the entitlement read. */
++/** The props tree of one render. Try again (offline and error) is the retry action: the mount refetches the entitlement read. task-271: I've set up my plan
++ *  is the retry action too; Account pushes the Account tab; Keep my account is disabled (keep null) while it runs. */
+ export function openingProps(s: OpeningSituation): PropsNode {
+-  return pageProps(OPENING_SLICE.page, { loading: s.kind === 'loading', offline: s.kind === 'offline', error: s.kind === 'error' }, {}, STYLES);
++  const deleted = s.kind === 'deleted';
++  const keeping = deleted && s.keeping === true;
++  return pageProps(OPENING_SLICE.page, {
++    loading: s.kind === 'loading', offline: s.kind === 'offline', error: s.kind === 'error',
++    no_plan: s.kind === 'no_plan' || s.kind === 'none', none: s.kind === 'none', deleted, keeping,
++  }, { route: PARCEL_TAB_ROUTE.account, keep: keeping ? null : 'keep' }, STYLES);
+ }
+ 
+ export type OpeningBindingData = { contract: Record<string, unknown>; derived: Record<string, unknown> };
+ 
+-/** The values the rows' refs resolve against: none (the rows name content keys only). */
+-export function openingData(): OpeningBindingData {
++/** The values the rows' refs resolve against: none, except the deleted page's served date (errors.403.deletes_on_display, task-271). */
++export function openingData(s?: OpeningSituation): OpeningBindingData {
++  if (s?.kind === 'deleted') return { contract: { [OPENING_CONTRACT]: { errors: { '403': { deletes_on_display: s.deletesOn ?? '' } } } }, derived: {} };
+   return { contract: { [OPENING_CONTRACT]: {} }, derived: {} };
+ }
+diff --git a/mobile/src/components/surfaces/PageTableBinding.tsx b/mobile/src/components/surfaces/PageTableBinding.tsx
+index e27901e2743dc3dfaef08042e03142e852aad206..a87428d3d97bf0c510466fe93c1ac94c4cdbf71e 100644
+--- a/mobile/src/components/surfaces/PageTableBinding.tsx
++++ b/mobile/src/components/surfaces/PageTableBinding.tsx
+@@ -17,7 +17,8 @@ type PageChild = PageNode | Ref | Template;
+ 
+ type Gate = { when?: string; platforms?: ReadonlyArray<'web' | 'mobile'> };
+ type BarPart = { role: 'back'; icon: string; content: string; action: string };
+-type ButtonRow = { variant: 'default' | 'outline'; label: string; content: string; action: string; idle?: string; target?: string; busy?: string };
++// task-271 (PLAN-271-v2 M8; RR-0525 "3 yes", MORNING-DECISIONS.md:2718): an optional page (help, terms, privacy) the open_page action carries.
++type ButtonRow = { variant: 'default' | 'outline'; label: string; content: string; action: string; idle?: string; target?: string; busy?: string; page?: 'help' | 'terms' | 'privacy' };
+ type NoticePart = ({ role: 'text' | 'title' | 'small'; content: string; vars?: Record<string, string> } | ({ role: 'button'; id: string } & Omit<ButtonRow, 'idle' | 'target' | 'busy'>)) & { when?: string };
+ export type PageSection = Gate & (
+   | { kind: 'bar'; id: string; parts: BarPart[] }
+@@ -65,8 +66,10 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
+   const button = (id: string, b: ButtonRow): PageNode => {
+     const st = styles.button[b.variant];
+     const base = { key: id, testID: testID(id), variant: b.variant };
++    // task-271 M8: the page field is added here once, so the plain button and the in-notice button both carry it.
++    const press = b.page === undefined ? { action: b.action } : { action: b.action, page: b.page };
+     if (b.target === undefined) {
+-      return node('Button', { ...base, className: st.className, accessibilityRole: 'button', accessibilityLabel: content(b.label), onPress: { action: b.action } },
++      return node('Button', { ...base, className: st.className, accessibilityRole: 'button', accessibilityLabel: content(b.label), onPress: press },
+         [node('Text', { key: `${id}-text`, className: st.text }, [content(b.content)])]);
+     }
+     const target = str(b.target);
+@@ -78,7 +81,7 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
+       accessibilityRole: 'button',
+       accessibilityState: busy ? { disabled: target === null, busy: true } : { disabled: target === null },
+       accessibilityLabel: content(b.label),
+-      onPress: target === null ? null : { action: b.action, [b.target]: target },
++      onPress: target === null ? null : { ...press, [b.target]: target },
+     }, [node('Text', { key: `${id}-text`, className: st.text }, [content(target === null ? (b.idle ?? b.content) : b.content)])]);
+   };
+ 
+diff --git a/mobile/src/components/surfaces/SurfaceRenderer.tsx b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+index 25f98cc0713863f42105b91d2360c12f0ad0a261..b5dd4510ade78311e22b93b3bfb6063639b8bd56 100644
+--- a/mobile/src/components/surfaces/SurfaceRenderer.tsx
++++ b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+@@ -45,6 +45,12 @@ export type SurfaceActions = {
+   /** task-465 (McFixV2.1; RR-0483 "your typed search does not execute until you press enter"; Spec 126 §11b dated note 2026-11-25): the Enter key of
+    *  the search field (onSubmitEditing) runs the typed search. Optional like open_help: a host without a search field need not pass it. */
+   submit?: () => void;
++  /** task-271 (PLAN-271-v2 M8; RR-0525 "3 yes", MORNING-DECISIONS.md:2718): the Account and front-door actions. Optional like open_help: a host that
++   *  draws none of them need not pass them; a tree naming one the host did not pass throws (the `in` guard). */
++  sign_out?: () => void;
++  delete_account?: () => void;
++  keep_account?: () => void;
++  open_page?: (page: 'help' | 'terms' | 'privacy') => void;
+ };
+ /** MF-48: the REPORT callbacks (ReportPageHost.tsx holds the UI state they change). */
+ export type ReportActions = {
+@@ -132,6 +138,16 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
+       return () => act.open_help?.(String(a.topic), String(resolveValue(a.q, ctx)));
+     case 'submit':
+       return () => act.submit?.();
++    case 'sign_out':
++      return () => act.sign_out?.();
++    case 'delete_account':
++      return () => act.delete_account?.();
++    case 'keep_account':
++      return () => act.keep_account?.();
++    case 'open_page':
++      // task-271 M8: the page is one of the closed list; anything else throws (fail closed)
++      if (a.page !== 'help' && a.page !== 'terms' && a.page !== 'privacy') throw new Error(`SurfaceRenderer: unknown page "${String(a.page)}"`);
++      return () => act.open_page?.(a.page as 'help' | 'terms' | 'privacy');
+     case 'toggle_panel':
+       if (a.panel !== 'size' && a.panel !== 'cost') throw new Error(`SurfaceRenderer: unknown panel "${String(a.panel)}"`);
+       return () => act.toggle_panel(String(a.option), a.panel as 'size' | 'cost');
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_account.json b/mobile/src/generated/surfaces/mobile_parcel_account.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1506262961a57bf1397b1857e5d1108f6fd73d2b
+--- /dev/null
++++ b/mobile/src/generated/surfaces/mobile_parcel_account.json
+@@ -0,0 +1,245 @@
++{
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 4de311bd49fa4a60)",
++  "surface": "mobile_parcel_account",
++  "config": {},
++  "content": {
++    "account.title": "Account",
++    "account.loading": "Loading your plan…",
++    "account.plan.used": "{used} of {limit} reports used",
++    "account.plan.resets": "Your count resets on {date}.",
++    "account.plan.managed": "Your plan is managed on the web.",
++    "account.no_plan.text": "This account has no active plan yet.",
++    "account.failed.text": "We couldn't load your plan.",
++    "account.retry": "Try again",
++    "account.help": "Help & Support",
++    "account.terms": "Terms of Service",
++    "account.privacy": "Privacy Policy",
++    "account.sign_out": "Log out",
++    "account.delete": "Delete account",
++    "account.back": "Back",
++    "account.delete_page.what": "This deletes your profile and Tracked Lots.",
++    "account.delete_page.window": "Log back in within 30 days to keep it. After that it can't be undone.",
++    "account.delete_page.failed": "We couldn't delete your account. Try again.",
++    "account.delete_page.keep": "Keep my account"
++  },
++  "page": {
++    "prefix": "parcel-account",
++    "contract": "contract_parcels_entitlement",
++    "binding": "mobile/src/components/surfaces/AccountBinding.tsx",
++    "platforms": [
++      "mobile"
++    ],
++    "sections": [
++      {
++        "kind": "bar",
++        "id": "header",
++        "when": "confirm",
++        "parts": [
++          {
++            "role": "back",
++            "icon": "ChevronLeft",
++            "content": "account.back",
++            "action": "back"
++          }
++        ]
++      },
++      {
++        "kind": "text",
++        "id": "title",
++        "when": "account",
++        "role": "header",
++        "content": "account.title"
++      },
++      {
++        "kind": "status",
++        "id": "loading",
++        "when": "loading",
++        "content": "account.loading"
++      },
++      {
++        "kind": "notice",
++        "id": "plan",
++        "when": "plan",
++        "tone": "neutral",
++        "icon": "Info",
++        "parts": [
++          {
++            "role": "title",
++            "content": "account.plan.used",
++            "vars": {
++              "used": "reportsUsed",
++              "limit": "reportsLimit"
++            }
++          },
++          {
++            "role": "small",
++            "content": "account.plan.resets",
++            "vars": {
++              "date": "resetsOnDisplay"
++            }
++          },
++          {
++            "role": "text",
++            "content": "account.plan.managed"
++          }
++        ]
++      },
++      {
++        "kind": "notice",
++        "id": "plan_only",
++        "when": "plan_only",
++        "tone": "neutral",
++        "icon": "Info",
++        "parts": [
++          {
++            "role": "text",
++            "content": "account.plan.managed"
++          }
++        ]
++      },
++      {
++        "kind": "notice",
++        "id": "no_plan",
++        "when": "no_plan",
++        "tone": "neutral",
++        "icon": "Info",
++        "parts": [
++          {
++            "role": "title",
++            "content": "account.no_plan.text"
++          },
++          {
++            "role": "small",
++            "content": "account.plan.managed"
++          }
++        ]
++      },
++      {
++        "kind": "notice",
++        "id": "failed",
++        "when": "failed",
++        "tone": "error",
++        "icon": "AlertTriangle",
++        "parts": [
++          {
++            "role": "title",
++            "content": "account.failed.text"
++          },
++          {
++            "role": "button",
++            "id": "retry",
++            "variant": "outline",
++            "label": "account.retry",
++            "content": "account.retry",
++            "action": "retry"
++          }
++        ]
++      },
++      {
++        "kind": "button",
++        "id": "help",
++        "when": "account",
++        "variant": "outline",
++        "label": "account.help",
++        "content": "account.help",
++        "action": "open_page",
++        "page": "help"
++      },
++      {
++        "kind": "button",
++        "id": "terms",
++        "when": "account",
++        "variant": "outline",
++        "label": "account.terms",
++        "content": "account.terms",
++        "action": "open_page",
++        "page": "terms"
++      },
++      {
++        "kind": "button",
++        "id": "privacy",
++        "when": "account",
++        "variant": "outline",
++        "label": "account.privacy",
++        "content": "account.privacy",
++        "action": "open_page",
++        "page": "privacy"
++      },
++      {
++        "kind": "button",
++        "id": "sign_out",
++        "when": "account",
++        "variant": "outline",
++        "label": "account.sign_out",
++        "content": "account.sign_out",
++        "action": "sign_out"
++      },
++      {
++        "kind": "button",
++        "id": "delete",
++        "when": "account",
++        "variant": "outline",
++        "label": "account.delete",
++        "content": "account.delete",
++        "action": "push",
++        "target": "route"
++      },
++      {
++        "kind": "text",
++        "id": "delete_title",
++        "when": "confirm",
++        "role": "header",
++        "content": "account.delete"
++      },
++      {
++        "kind": "notice",
++        "id": "delete_info",
++        "when": "confirm",
++        "tone": "neutral",
++        "icon": "Info",
++        "parts": [
++          {
++            "role": "text",
++            "content": "account.delete_page.what"
++          },
++          {
++            "role": "text",
++            "content": "account.delete_page.window"
++          }
++        ]
++      },
++      {
++        "kind": "notice",
++        "id": "delete_failed",
++        "when": "delete_failed",
++        "tone": "error",
++        "icon": "AlertTriangle",
++        "parts": [
++          {
++            "role": "text",
++            "content": "account.delete_page.failed"
++          }
++        ]
++      },
++      {
++        "kind": "button",
++        "id": "delete_confirm",
++        "when": "confirm",
++        "variant": "default",
++        "label": "account.delete",
++        "content": "account.delete",
++        "action": "delete_account",
++        "target": "go"
++      },
++      {
++        "kind": "button",
++        "id": "keep",
++        "when": "confirm",
++        "variant": "outline",
++        "label": "account.delete_page.keep",
++        "content": "account.delete_page.keep",
++        "action": "back"
++      }
++    ]
++  }
++}
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_opening.json b/mobile/src/generated/surfaces/mobile_parcel_opening.json
+index f613b9e5d0b22223429e1c4c60ed62ac70e6b014..b16aa6a787f63a1a7c0d59898ab233f505eb63e6 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_opening.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_opening.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha f7e106d05c45d2b9)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 11b54fb2e27106ad)",
+   "surface": "mobile_parcel_opening",
+   "config": {},
+   "content": {
+@@ -10,7 +10,18 @@
+     "opening.offline.text": "Check your connection and try again.",
+     "opening.error.title": "Something went wrong",
+     "opening.error.text": "Try again in a moment.",
+-    "opening.retry": "Try again"
++    "opening.retry": "Try again",
++    "opening.no_plan.title": "Welcome back",
++    "opening.no_plan.text": "This account has no active plan yet.",
++    "opening.no_plan.small": "Your plan is managed on the web. It's the same MaxBLD account.",
++    "opening.no_plan.none": "We couldn't find a plan yet. Try again in a minute.",
++    "opening.no_plan.check": "I've set up my plan",
++    "opening.no_plan.hint": "Tap after your plan is active.",
++    "opening.account": "Account",
++    "opening.sign_out": "Log out",
++    "opening.deleted.title": "Keep your account?",
++    "opening.deleted.text": "It's set to be deleted on {date}.",
++    "opening.deleted.keep": "Keep my account"
+   },
+   "page": {
+     "prefix": "parcel-opening",
+@@ -89,6 +100,112 @@
+         "label": "opening.retry",
+         "content": "opening.retry",
+         "action": "retry"
++      },
++      {
++        "kind": "text",
++        "id": "no_plan_header",
++        "when": "no_plan",
++        "role": "header",
++        "content": "opening.no_plan.title"
++      },
++      {
++        "kind": "notice",
++        "id": "no_plan",
++        "when": "no_plan",
++        "tone": "neutral",
++        "icon": "Info",
++        "parts": [
++          {
++            "role": "title",
++            "content": "opening.no_plan.text"
++          },
++          {
++            "role": "small",
++            "content": "opening.no_plan.small"
++          },
++          {
++            "role": "text",
++            "content": "opening.no_plan.none",
++            "when": "none"
++          }
++        ]
++      },
++      {
++        "kind": "button",
++        "id": "check_plan",
++        "when": "no_plan",
++        "variant": "default",
++        "label": "opening.no_plan.check",
++        "content": "opening.no_plan.check",
++        "action": "retry"
++      },
++      {
++        "kind": "status",
++        "id": "check_hint",
++        "when": "no_plan",
++        "content": "opening.no_plan.hint"
++      },
++      {
++        "kind": "button",
++        "id": "account",
++        "when": "no_plan",
++        "variant": "outline",
++        "label": "opening.account",
++        "content": "opening.account",
++        "action": "push",
++        "target": "route"
++      },
++      {
++        "kind": "button",
++        "id": "sign_out_no_plan",
++        "when": "no_plan",
++        "variant": "outline",
++        "label": "opening.sign_out",
++        "content": "opening.sign_out",
++        "action": "sign_out"
++      },
++      {
++        "kind": "text",
++        "id": "deleted_header",
++        "when": "deleted",
++        "role": "header",
++        "content": "opening.deleted.title"
++      },
++      {
++        "kind": "notice",
++        "id": "deleted",
++        "when": "deleted",
++        "tone": "neutral",
++        "icon": "Info",
++        "parts": [
++          {
++            "role": "text",
++            "content": "opening.deleted.text",
++            "vars": {
++              "date": "errors.403.deletes_on_display"
++            }
++          }
++        ]
++      },
++      {
++        "kind": "button",
++        "id": "keep",
++        "when": "deleted",
++        "variant": "default",
++        "label": "opening.deleted.keep",
++        "content": "opening.deleted.keep",
++        "action": "keep_account",
++        "target": "keep",
++        "busy": "keeping"
++      },
++      {
++        "kind": "button",
++        "id": "sign_out_deleted",
++        "when": "deleted",
++        "variant": "outline",
++        "label": "opening.sign_out",
++        "content": "opening.sign_out",
++        "action": "sign_out"
+       }
+     ]
+   }
+diff --git a/mobile/src/hooks/useKeepAccount.ts b/mobile/src/hooks/useKeepAccount.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e6f4a5af1f99aa5cc65893e63e6674819f631ad8
+--- /dev/null
++++ b/mobile/src/hooks/useKeepAccount.ts
+@@ -0,0 +1,39 @@
++// SPEC LINK: docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md §3.2 (the 30-day recovery window),
++//            docs/specs/03-mobile/99_mobile_state_architecture.md §4 (the ['parcel-entitlement'] key), §7.2 (a non-trivial invalidate is logged).
++//
++// task-271 McApp card 2 (PLAN-271-v2 M3; RR-0523 Q2 A, MORNING-DECISIONS.md:2710; plan grounder Cairn-Ground-P271: the Keep-account post moves into a hook,
++// because MaxbldAppGate.tsx is a converted surface's mount and may import only the framework and project paths, bindings.json mount_internal) · Keep my
++// account on the front door's Keep your account? page. One post of POST /api/user-profile/reactivate (a second call while it runs posts nothing); a success
++// invalidates the entitlement read (logged), which then enters; a failure goes to Sentry (the error only, never the token), sets failed and re-reads: a read
++// without the 403 enters (the server had restored the account), otherwise the gate draws the error state.
++import { useCallback, useRef, useState } from 'react';
++import { useQueryClient } from '@tanstack/react-query';
++import * as Sentry from '@sentry/react-native';
++import { fetchWithAuth } from '@/lib/apiClient';
++import { logQueryInvalidate } from '@/lib/queryTelemetry';
++
++export function useKeepAccount(refetch: () => unknown): { keep: () => Promise<void>; keeping: boolean; failed: boolean; clearFailed: () => void } {
++  const queryClient = useQueryClient();
++  const [keeping, setKeeping] = useState(false);
++  const [failed, setFailed] = useState(false);
++  const keepRunning = useRef(false);
++  const keep = useCallback(async () => {
++    if (keepRunning.current) return;
++    keepRunning.current = true;
++    setKeeping(true);
++    try {
++      await fetchWithAuth('/api/user-profile/reactivate', { method: 'POST' });
++      logQueryInvalidate('parcel-entitlement');
++      await queryClient.invalidateQueries({ queryKey: ['parcel-entitlement'] });
++    } catch (err) {
++      Sentry.captureException(err, { extra: { context: 'MaxbldAppGate keep account POST' } });
++      setFailed(true);
++      void refetch();
++    } finally {
++      keepRunning.current = false;
++      setKeeping(false);
++    }
++  }, [queryClient, refetch]);
++  const clearFailed = useCallback(() => setFailed(false), []);
++  return { keep, keeping, failed, clearFailed };
++}
+diff --git a/mobile/src/hooks/useParcelLookup.ts b/mobile/src/hooks/useParcelLookup.ts
+index 39a123be60ab795dbc0da60d8cb79a2ed77c205f..7af729a11ad345950bfe0d13c6c10ff684ac133d 100644
+--- a/mobile/src/hooks/useParcelLookup.ts
++++ b/mobile/src/hooks/useParcelLookup.ts
+@@ -286,6 +286,9 @@ export function useAnswerParcelLookup() {
+  * SRCH.A6 (task-320; RR-0307): the caller's plan and this month's report count, read from GET /api/parcels/entitlement (the line "N of M reports left
+  * until <date>"). A display, never a gate. Parsed through the Zod boundary like the lookup; a drifted shape is the same ParcelLookupSchemaError. No
+  * retry on 401/403/429 or drift (the line is simply absent); never persisted across a restart (mobile/src/lib/persistFilter.ts); re-read on focus.
++ * Dated 2026-11-26 (task-271, PLAN-271-v2 M10; RR-0523 Q2 A, MORNING-DECISIONS.md:2710; prior text kept): "A display, never a gate" is superseded for the
++ * front door: the read also picks the MaxBLD no-plan page (its status) and Keep your account? (its 403 ACCOUNT_DELETED, AccountDeletedError); the server
++ * 403s stay the control.
+  */
+ export async function fetchParcelEntitlement(): Promise<ParcelToolEntitlement> {
+   const raw = await fetchWithAuth<{ data: unknown }>('/api/parcels/entitlement');
+diff --git a/mobile/src/lib/apiClient.ts b/mobile/src/lib/apiClient.ts
+index b337384f1abd213a6c432cf627090c56ce6d6c03..edc7cc35fd316b5a07eafc1869c6814238460736 100644
+--- a/mobile/src/lib/apiClient.ts
++++ b/mobile/src/lib/apiClient.ts
+@@ -52,9 +52,11 @@ async function fetchWithAuthInternal<T>(
+       const json = JSON.parse(text) as Record<string, unknown>;
+       const errObj = json.error as Record<string, unknown> | undefined;
+       if (errObj?.code === 'ACCOUNT_DELETED') {
++        // task-271 M1: deletes_on_display taken only when it is a string (as the limit's details below)
+         throw new AccountDeletedError(
+           String(errObj.account_deleted_at ?? ''),
+           Number(errObj.days_remaining ?? 0),
++          typeof errObj.deletes_on_display === 'string' ? errObj.deletes_on_display : '',
+         );
+       }
+       // task-452 SEARCHFIX.4 (AC1): the two parcel 403s keep their code as their own ApiError subclasses; the limit's details are taken only when typed right.
+diff --git a/mobile/src/lib/appShell.ts b/mobile/src/lib/appShell.ts
+index f020b7671632b7ffce2eb25a8e9b6c90526f66bf..d57e232eed7224742d6a98c26ad599433e0fddd1 100644
+--- a/mobile/src/lib/appShell.ts
++++ b/mobile/src/lib/appShell.ts
+@@ -43,7 +43,16 @@ export const MAXBLD_LOOKUP_ROUTE = '/(app)/parcel-tool';
+ const MAXBLD_SEGMENT = MAXBLD_LOOKUP_ROUTE.split('/').pop();
+ 
+ /** The answer of the front door: draw the Opening (loading, offline, error), send the person to the Lookup, or let the route draw. */
+-export type MaxbldGate = 'loading' | 'offline' | 'error' | 'redirect' | 'enter';
++// task-271 (PLAN-271-v2 M2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): two more Opening answers, 'deleted' (Keep your account?) and 'no_plan'.
++export type MaxbldGate = 'loading' | 'offline' | 'error' | 'redirect' | 'enter' | 'deleted' | 'no_plan';
++
++/** task-271 M2: the two MaxBLD routes a person with no plan may still open (App Store 5.1.1(v): account deletion is reachable in the app). */
++export const MAXBLD_NO_PLAN_ROUTES: ReadonlySet<string> = new Set(['account', 'delete-account']);
++
++/** task-271 M2: the plan statuses that are no plan: no parcel_tool row (null) and an account in its deletion window (Spec 96 section 10 step 2). */
++export function isNoPlanStatus(status: string | null | undefined): boolean {
++  return status == null || status === 'cancelled_pending_deletion';
++}
+ 
+ /** What the gate reads: stable signals only (Spec 99 §6.5): the entitlement read's status and fetchStatus, never isFetching. */
+ export interface MaxbldGateInput {
+@@ -55,14 +64,33 @@ export interface MaxbldGateInput {
+   pendingMs: number;
+   /** The bound past which a read still pending is an error: REPORT_GIVE_UP_MS, passed in by the mount (no setting of its own). */
+   giveUpMs: number;
++  /** task-271 M2: the read's error is AccountDeletedError (the served 403 ACCOUNT_DELETED). Optional, default false. */
++  deleted?: boolean;
++  /** task-271 M2: the read has data and its status is no plan (isNoPlanStatus). Optional, default false. */
++  noPlan?: boolean;
++  /** task-271 M2: the re-read the person asked for on the no-plan page is running (a local flag, never isFetching). Optional, default false. */
++  checking?: boolean;
++  /** task-271 M2: the re-read the person asked for ended in error (never the first read). Optional, default false. */
++  checkFailed?: boolean;
+ }
+ 
+ /**
+  * The MaxBLD front door (PLAN-313-v1 M1). Once the read has data the answer never flips back to the Opening: a failed refetch keeps 'enter' (Spec 99 §6.5
+  * stable gate). The plan is not checked here: the server 403 on the parcel routes is the plan check (RR-0503 Q1 A). The redirect is a convenience, not the
+  * control: every retained lead route is protected by server authorisation alone.
++ * Dated 2026-11-26 (task-271, PLAN-271-v2 M2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, "it belongs at the front door - why make them search first"; prior
++ * text kept): the sentence "The plan is not checked here" is superseded. The stable gate is narrowed: a served ACCOUNT_DELETED answers 'deleted' with or
++ * without data, and data whose status is no plan answers 'no_plan' except on Account and Delete account; a failed refetch with data still keeps 'enter'.
++ * The server 403s stay the control.
+  */
+ export function decideMaxbldGate(input: MaxbldGateInput): MaxbldGate {
++  if (input.deleted) return 'deleted';
++  if (input.checking) return 'loading';
++  if (input.checkFailed) return 'error';
++  if (input.read.hasData && input.noPlan) {
++    const onNoPlanRoute = input.segments[1] === MAXBLD_SEGMENT && MAXBLD_NO_PLAN_ROUTES.has(String(input.segments[2] ?? ''));
++    return onNoPlanRoute ? 'enter' : 'no_plan';
++  }
+   if (input.read.hasData) return input.segments[1] === MAXBLD_SEGMENT ? 'enter' : 'redirect';
+   if (!input.hydrated || !input.signedIn) return 'loading';
+   if (input.read.fetchStatus === 'paused') return 'offline';
+diff --git a/mobile/src/lib/errors.ts b/mobile/src/lib/errors.ts
+index f5ca7ef07fbb22b5962df6144414957cd90d54d0..af304e573175f345922f9f8de3098339002159d0 100644
+--- a/mobile/src/lib/errors.ts
++++ b/mobile/src/lib/errors.ts
+@@ -46,10 +46,12 @@ export class SubscriptionRequiredError extends ApiError {
+   }
+ }
+ 
++// task-271 (PLAN-271-v2 M1): an optional third value, the server's label of the deletion date (the entitlement read's 403); '' when not served.
+ export class AccountDeletedError extends Error {
+   constructor(
+     public readonly account_deleted_at: string,
+     public readonly days_remaining: number,
++    public readonly deletes_on_display: string = '',
+   ) {
+     super('Account is scheduled for deletion');
+     this.name = 'AccountDeletedError';
+diff --git a/mobile/src/lib/maxbldHelp.ts b/mobile/src/lib/maxbldHelp.ts
+index 7de64b3b67afca816681277f155daca9e1a06d1d..12aa29def1da75020879f5041f24b8bb6dc7d3f1 100644
+--- a/mobile/src/lib/maxbldHelp.ts
++++ b/mobile/src/lib/maxbldHelp.ts
+@@ -10,6 +10,14 @@
+ import * as WebBrowser from 'expo-web-browser';
+ 
+ export const MAXBLD_HELP_URL = 'https://maxbld.ca/help';
++// task-271 (PLAN-271-v2 M8; RR-0525 "3 yes", MORNING-DECISIONS.md:2718): the Account page's Terms of Service and Privacy Policy links, MAXBLD_ORIGIN +
++// /terms and /privacy (public rows of src/lib/auth/host-policy.ts), pinned equal by src/tests/surfaces/static-page.logic.test.ts T8.
++export const MAXBLD_TERMS_URL = 'https://maxbld.ca/terms';
++export const MAXBLD_PRIVACY_URL = 'https://maxbld.ca/privacy';
++
++/** task-271 M8: the closed list of web pages a button's page field may name (static-page.schema.json, the button row's page). */
++export type MaxbldPage = 'help' | 'terms' | 'privacy';
++export const MAXBLD_PAGE_URL: Readonly<Record<MaxbldPage, string>> = { help: MAXBLD_HELP_URL, terms: MAXBLD_TERMS_URL, privacy: MAXBLD_PRIVACY_URL };
+ 
+ /** The Help & Support URL for one topic and one value (both URI-encoded into the fragment). */
+ export const helpUrl = (topic: string, q: string): string => `${MAXBLD_HELP_URL}#topic=${encodeURIComponent(topic)}&q=${encodeURIComponent(q)}`;
+@@ -19,6 +27,18 @@ export const helpUrl = (topic: string, q: string): string => `${MAXBLD_HELP_URL}
+  * no Done button, the system back closes it). A rejecting openBrowserAsync is caught and logged with the topic only (never the typed address),
+  * so the caller never sees a rejection.
+  */
++/**
++ * task-271 M8: opens one of the MaxBLD web pages (Help & Support, Terms, Privacy) in the in-app browser sheet, with no fragment. A rejection is caught
++ * and logged with the page name only, as openHelp.
++ */
++export const openMaxbldPage = async (page: MaxbldPage): Promise<void> => {
++  try {
++    await WebBrowser.openBrowserAsync(MAXBLD_PAGE_URL[page]);
++  } catch {
++    console.warn(`[maxbldHelp] could not open the ${page} page`);
++  }
++};
++
+ export const openHelp = async (topic: string, q: string): Promise<void> => {
+   try {
+     await WebBrowser.openBrowserAsync(helpUrl(topic, q));
+diff --git a/mobile/src/lib/parcelSearchMatch.ts b/mobile/src/lib/parcelSearchMatch.ts
+index c6053798d2472fa4b6bf819b20c446262d5b933c..ee5a252ef16bcd0e8bc86cd8c3dcfd99a3f5e3cc 100644
+--- a/mobile/src/lib/parcelSearchMatch.ts
++++ b/mobile/src/lib/parcelSearchMatch.ts
+@@ -261,7 +261,8 @@ export function activeParcelTab(pathname: string): ParcelTab {
+   const i = segments.indexOf('parcel-tool');
+   const child = i === -1 ? segments[0] : segments[i + 1];
+   if (child === 'tracked') return 'tracked';
+-  if (child === 'account') return 'account';
++  // task-271 M7: the Delete account page is under the Account tab.
++  if (child === 'account' || child === 'delete-account') return 'account';
+   // index, [parcelId] and disambiguate are all the Lookup flow.
+   return 'lookup';
+ }
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-52-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-52-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..067e71b2daffa9e3bfd5a934f959b40493f53fbb
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-52-1.json
+@@ -0,0 +1,127 @@
++{
++ "$comment": "Pre-registration, task MF-52 (McApp card 2, Account and no-plan; task-271; lane BL-MCAPP271; RR-0498 item 3, RR-0501, RR-0521, RR-0523, RR-0524, RR-0525, RR-0526), prereg 1, committed alone and first, before the MF-52 work commit (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine path is touched, so every total below is the unchanged MF-49 prereg total (the newest prereg, round 205). rules[] holds RULED Spec 135 register rows only (the arm-C McFrontend judgement, cite-arms.mjs, reads RULED Spec 135 ids): FE-05 (the server formats every value; no maths on the phone), FE-18 (every displayed field binds to a source), FE-31 (a MaxBLD page is descriptor + content + library components), FE-36 (navigation is a route), FE-54 (a visible state for every failure). The plan also names fe.48, fe.56 and fe.57 (Spec 136), whose Spec 135 rows are OWED, so they are not in rules[]. The operator rulings the plan rests on are listed in `rulings`; the expected test names are listed in `expected_tests` (plan section 5). In-file round 206 (claimed in ~/Buildo-scratch/ids/round-206).",
++ "schema": "coa-round-prereg-v1",
++ "round": 206,
++ "task": "MF-52",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-31",
++  "FE-36",
++  "FE-54"
++ ],
++ "rulings": [
++  "RR-0312 (MD:1216)",
++  "RR-0454 (MD:2352)",
++  "RR-0488 (MD:2547)",
++  "RR-0498 (MD:2593 \"3. y\")",
++  "RR-0501 (MD:2608)",
++  "RR-0503 (MD:2618)",
++  "RR-0505 (MD:2628)",
++  "RR-0520 (MD:2698)",
++  "RR-0521 (MD:2702 \"yes\")",
++  "RR-0523 (MD:2710)",
++  "RR-0524 (MD:2714)",
++  "RR-0525 (MD:2718 \"3 yes\")",
++  "RR-0526 (MD:2722)"
++ ],
++ "plan_ref": "backlog task-271 Implementation Plan (PLAN-271-v2 as folded after plan review round 1, sections 1, 4 and 5); docs/reports/reviews/task-271/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "src/tests/parcels-entitlement.infra.test.ts (T1)",
++  "src/tests/parcel-routes.security.test.ts (T1)",
++  "src/tests/parcel-tool-meter.logic.test.ts (S2)",
++  "mobile/__tests__/appShell.test.ts (T2)",
++  "mobile/__tests__/parcelSearchMatch.test.ts (T3)",
++  "mobile/__tests__/apiClient.test.ts (T4)",
++  "mobile/__tests__/pageTable.logic.test.ts (T5)",
++  "mobile/__tests__/surfaceRenderer.smoke.test.tsx (T5)",
++  "src/tests/surfaces/static-page.logic.test.ts (T5, T6, T12)",
++  "mobile/__tests__/maxbldHelp.test.ts (T6)",
++  "mobile/__tests__/maxbldAppGate.behaviour.test.tsx (T7)",
++  "mobile/__tests__/accountPage.behaviour.test.tsx (T8)",
++  "mobile/__tests__/signIn.behaviour.test.tsx (T9)",
++  "mobile/__tests__/openingScreens.golden.test.ts (T10)",
++  "mobile/__tests__/accountScreens.golden.test.ts (T10)",
++  "src/tests/surfaces/nav-by-route.logic.test.ts (T11)",
++  "src/tests/surfaces/page-arm.logic.test.ts (T12)",
++  "src/tests/surfaces/surface-validate.logic.test.ts (T12)",
++  "src/tests/surfaces/surface-conformance.logic.test.ts (T12)",
++  "src/tests/surfaces/admin-media.golden.test.ts (T12)",
++  "src/tests/surfaces/parcel-tool-fence.infra.test.ts (T12)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 6427590c90becc23c4d0ea59fcfe6be17efa0a66..d78a6f88cdd8a2915353fa808950ee5b434f2977 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -1069,6 +1069,24 @@
+       },
+       "writes": {}
+     },
++    "src/app/api/parcels/entitlement/route.ts": {
++      "class": "static",
++      "statements": 1,
++      "interpolated": 0,
++      "unparsed": [],
++      "skipped": 0,
++      "resolve_errors": 0,
++      "fingerprints": [
++        "a5c5ba0c56af44a3"
++      ],
++      "reads": {
++        "user_profiles": [
++          "account_deleted_at",
++          "user_id"
++        ]
++      },
++      "writes": {}
++    },
+     "src/app/api/permits/[id]/route.ts": {
+       "class": "interpolated",
+       "statements": 4,
+diff --git a/scripts/surfaces/_schema/bindings.json b/scripts/surfaces/_schema/bindings.json
+index 0a02bc4ad6ac583f321e514e87ec34bd64a805df..185fc3d2f73a1613762f4841524a57d2a77c4608 100644
+--- a/scripts/surfaces/_schema/bindings.json
++++ b/scripts/surfaces/_schema/bindings.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-42 (FE-31; plan.min cut 5, P42-D9 a): the one data home of the binding boundary. libraries = the MaxBLD-new UI packages (one tier); they may be imported only by a listed binding module, a listed provider, a test file or the vendor dir. A converted surface's mount file (mounts[]) may import only a framework package (framework[]), a binding module or a project-internal path (mount_internal[], relative paths included), never a UI library or any other package. modules[] are exact .tsx files under the R-13 component roots, each owned by a promoted platform_shared census entry (promoted_entries[]). ref_kinds and non_display_keys judge golden props (SV-SBIND); widget_types judges render.form (SV-DESC). Shape: screen-data.schema.json#/definitions/bindings. Read by scripts/surfaces/screen-checks.mjs and the FE-31 and FE-05 locks. Dated note 2026-11-09 (MF-37; D-23, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): mapping.web is the closed list of JSX element names each web binding module may render per archetype (FE-31 C-8); RJSF's Mantine theme renders FileInput, NumberInput, TextInput, Select and the submit Button itself, so those names document what a FORM shows rather than JSX in our modules. touch_targets.web lists the Mantine size values that reach 44 px (FE-31 C-9), measured from @mantine/core 9.8.0: inputs and Button lg 50 px, xl 60 px; CloseButton and ActionIcon lg 34 px, xl 44 px. ref_kinds gains contract (FE-32): a golden value {\"contract\": \"<contract_id>.<field>\"} names a field of a CONTRACT descriptor's inputs.field_whitelist. Dated note 2026-11-09 (MF-37; operator \"a, 1-3 approved\"): the web library is Mantine 8.3.18 / mantine-datatable 8.3.13; the touch_targets values were re-measured on @mantine/core 8.3.18 styles.css (--button-height-lg and --input-height-lg 3.125rem, xl 3.75rem; --cb-size-xl and --ai-size-xl 2.75rem = 44 px) and are unchanged. Dated note 2026-11-10 (MF-35; the binding standard, Spec 126 §11b.2 dated note 2026-11-10 item (5); plan ~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md §2): the first mobile binding. modules gains mobile/src/components/surfaces/SurfaceRenderer.tsx and SearchBinding.tsx (archetype SEARCH, owner shared_mobile_surface_binding, promoted); mounts gains the search screen; mount_internal gains @/hooks/ and @/store/ (the screen reads the lookup hook and the recent-searches store); edges is the safe-area EdgeRecord {top: additive}, equal to the legacy edges [top] (an array of strings under a non-display key reads as display text to SV-SBIND); ref_kinds gains derived (P35-D14 a: a declared deviation with a closed list of names, checked by the mobile golden test); non_display_keys gains the React Native prop names that carry no display text (measured with SV-SBIND on the goldens). mapping.mobile.SEARCH is the closed component table of SurfaceRenderer.tsx: its COMPONENTS literal has exactly these keys, each an imported library part (FE-31 C-8 mobile half). touch_targets.mobile names the className token that reaches 44 px on Button and Input: NativeWind's rem is 14 here, so min-h-11 is 38.5 px and only min-h-[44px] is 44 (plan v2 F-A; FE-31 C-9 mobile half). Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 3 item 5 and S3): mapping.web.FORM gains Textarea and DateInput, which RJSF's Mantine theme renders for the offer form's textarea and date widgets (documentation of what a FORM shows, as for the other RJSF names; no Checkbox: trim 4). mounts gain the admin placements page files. MF-44 (dated 2026-11-11; operator \"01-a 0-2 b as long as they are complaint\"; Spec 126 §11b.5): + the web SEARCH module src/components/surfaces/web/SearchBinding.tsx (owner binding_web_search), mapping.web.SEARCH, the web search mounts (the page, its client mount, the not-found and error boundaries of src/app/(maxbld)/parcel-tool) and the parcel-tool provider layout. Dated note 2026-11-11 (MF-48; operator, verbatim: \"just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations\"; ~/Buildo-scratch/mcfrontend/MF-48/DECISIONS.md D-2 a, D-3 a, D-4 a; Spec 126 §11b.2 and §11b.4 dated notes 2026-11-11): the mobile REPORT binding. modules gains ReportBinding.tsx and ReportPageHost.tsx (archetype REPORT, owner binding_mobile_report, promoted); the shared renderer SurfaceRenderer.tsx lists SEARCH and REPORT (the one-archetype rule amended for the render half only). mapping.mobile.REPORT is the renderer's closed REPORT list (a subset of its SEARCH parts, so its COMPONENTS table is unchanged); mapping.mobile.REPORT_HOST is the host's table (FE-31 C-8m host list: the existing @gorhom/bottom-sheet and the shared renderer; libraries.mobile is not extended, a lane finding: seven Buildo-app files import the sheet). ref_kinds gains part ({\"part\": \"<section id>.<part index>.<role>\"} into MF-57's pageViewOf view; <id>.ad.value|disclosure). non_display_keys gains option and panel (the toggle_panel action's arguments) and pressBehavior (the sheet backdrop), measured on the MF-48 goldens and host. Dated note 2026-11-11 (MF-53; operator 2026-11-11, verbatim: \"\\\"choose your lot\\\" and \\\"address issues\\\" screens should be built now and we should only be using the new report obviosuly\"; plan ~/Buildo-scratch/mcfrontend/MF-53/plan.v4.md §3, §8 items 1-2): the first mobile LIST binding, for S-071 mobile_parcel_disambiguation_map (render.projection map). modules gains mobile/src/components/surfaces/LotMapBinding.tsx (archetype LIST, owner the new promoted entry binding_mobile_list, the MF-48 D-2 a form) and SurfaceRenderer.tsx (the render half, owner shared_mobile_surface_binding) renders SEARCH, REPORT and LIST; mapping.mobile.LIST is the closed table of the map page, adding react-native-maps' own MapView, Polygon and Marker (configured by props; no hand-built part). libraries.mobile is NOT extended with react-native-maps: two Buildo-app files import it (LeadMapPane.tsx, map.tsx), the MF-48 L-1 precedent; the renderer imports it as a layout part (FE-31 C-8m MOBILE_PARTS). mounts gains the map page; non_display_keys gains the react-native-maps prop names that carry no display text. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-4): mounts gain the admin lot-size page files (page, client mount, error boundary) of admin_lot_size_revert; report_lot_size_entry has no mount until the entry switch flips (D-6). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) \"1 y 2 y ...\" 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 fold 13; Spec 126 section 11b.5): + the first web STATIC module src/components/surfaces/web/StaticBinding.tsx (owner binding_web_static, promoted), mapping.web.STATIC (the closed list it renders: Stack, Group, Title, Text, List, ListItem and Button; a link is a Button rendered as the Next Link, a real route), and the mounts of the MaxBLD plain pages under src/app/(maxbld)/parcel-tool/(static)/ (Help & Support, Terms, Privacy, and the error and not-found boundaries of web_maxbld_error). No new library; non_display_keys unchanged. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 12, 13): mounts gains the landing (web_landing, parcel-tool/(static)/home/page.tsx; its errors reach the plain pages' boundary, already mounted). mapping.web.STATIC is unchanged: the landing kinds render with the same Mantine parts; the two report regions are the shared REPORT renderers (ReportView, its Picture, ReportPage), embedded by exact name and module as a named exception of the FE-31 C-8 lock (Spec 126 section 11b.1: REPORT keeps the landed renderer; FE-07), never a mapping entry. Server values are {\"derived\": <read>} refs (the existing kind, a closed list: the landing's declared reads). non_display_keys gains tabIndex (the sample region's keyboard stop, 0). Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ... Ensure the least amount of code and use schema's\"): non_display_keys gains topic (a mailto node's topic, one of the closed list in static-page.schema.json, never text); the mail address is a {\"derived\": \"support_inbox\"} ref (the existing kind). Dated note 2026-11-19 (task-353 SUITE.FIX-2): touch_targets.mobile.Button gains min-h-[48px] beside min-h-[44px] (Input stays min-h-[44px] only): the semi question page (SRCH.SEMI, task-319, MF-93) draws Continue and Try again at 48 px in the mock the operator approved (RR-0309, MORNING-DECISIONS.md:1199); the 44 px is a floor (Spec 126 line 351, Spec 128 line 265) and 48 reaches it; orchestrator decision under the pre-approved criteria, MORNING-DECISIONS.md:1227 (not an operator ruling). The check C-9m still requires exactly one min-h- token on the list; nothing under 44 is listed. Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · D13; operator, verbatim: \"3 a\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0321), his answer to option (a), 48 px as built, of the table put to him at :1398): the 48 px of Continue and Try again on the semi page is now the operator's ruling. The words \"orchestrator decision under the pre-approved criteria ... (not an operator ruling)\" in the 2026-11-19 note above were true when written and are superseded by this ruling for the 48 px; they are kept as written. No value of the list changes. Dated note 2026-11-20 (task-384 STD.REPORT-OWN, lane BL-REPORTOWN2; the item put to the operator at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1421, \"3. Leave the reports as components, and bring them under the existing checks (task 384).\", and his words at :1422, verbatim: \"approved [the five items pasted] - remember the app is not beign used - we are in development\"; resolved by a separate grounder under the delegation at :1476): module_roots gains src/components/report/ (a frontend glob, mcbylaws/protected-paths.json dated note of this date); modules gains ReportPage.tsx, ReportView.tsx and ReportPageToggles.tsx (archetype REPORT, owner the promoted entry binding_web_report), so FE-31 C-2b and C-8 judge the web REPORT renderer. It stays a component (Spec 126 section 11b.1: REPORT keeps the landed renderer): mapping.web gets no REPORT list, so its structural C-2b and C-8 findings are pinned per file and per kind in src/tests/surfaces/surface-conformance.logic.test.ts (REPORT_RENDERER_PIN, shrink-only, both directions). C-9 judges golden nodes, not files, and does not reach these three files. Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"): modules gains mobile/src/components/surfaces/PageTableBinding.tsx (archetype LIST, owner binding_mobile_list), the pure builder that draws the rows of a `screens` entry of static-page.json into the props tree SurfaceRenderer.tsx already draws; it renders only components of mapping.mobile.LIST and imports nothing. mapping, mounts and touch_targets are unchanged. Dated note 2026-11-25 (task-465 McFixV2.1; operator RR-0483, MORNING-DECISIONS.md:2523, verbatim: \"your typed search does not execute until you press enter or select an address\"; RR-0487 :2543 \"465 Mock  approved\"): non_display_keys gains onSubmitEditing (the mobile search field Enter key; the plan names it, step 4), the action data {\"action\": \"submit\"}, never display text. The web twin prop onSubmit is not listed: SV-SBIND does not judge an object value under a key it does not list (the plan adds it only if SV-SBIND asks). mapping, modules and touch_targets are unchanged.",
++  "$comment": "MF-42 (FE-31; plan.min cut 5, P42-D9 a): the one data home of the binding boundary. libraries = the MaxBLD-new UI packages (one tier); they may be imported only by a listed binding module, a listed provider, a test file or the vendor dir. A converted surface's mount file (mounts[]) may import only a framework package (framework[]), a binding module or a project-internal path (mount_internal[], relative paths included), never a UI library or any other package. modules[] are exact .tsx files under the R-13 component roots, each owned by a promoted platform_shared census entry (promoted_entries[]). ref_kinds and non_display_keys judge golden props (SV-SBIND); widget_types judges render.form (SV-DESC). Shape: screen-data.schema.json#/definitions/bindings. Read by scripts/surfaces/screen-checks.mjs and the FE-31 and FE-05 locks. Dated note 2026-11-09 (MF-37; D-23, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): mapping.web is the closed list of JSX element names each web binding module may render per archetype (FE-31 C-8); RJSF's Mantine theme renders FileInput, NumberInput, TextInput, Select and the submit Button itself, so those names document what a FORM shows rather than JSX in our modules. touch_targets.web lists the Mantine size values that reach 44 px (FE-31 C-9), measured from @mantine/core 9.8.0: inputs and Button lg 50 px, xl 60 px; CloseButton and ActionIcon lg 34 px, xl 44 px. ref_kinds gains contract (FE-32): a golden value {\"contract\": \"<contract_id>.<field>\"} names a field of a CONTRACT descriptor's inputs.field_whitelist. Dated note 2026-11-09 (MF-37; operator \"a, 1-3 approved\"): the web library is Mantine 8.3.18 / mantine-datatable 8.3.13; the touch_targets values were re-measured on @mantine/core 8.3.18 styles.css (--button-height-lg and --input-height-lg 3.125rem, xl 3.75rem; --cb-size-xl and --ai-size-xl 2.75rem = 44 px) and are unchanged. Dated note 2026-11-10 (MF-35; the binding standard, Spec 126 §11b.2 dated note 2026-11-10 item (5); plan ~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md §2): the first mobile binding. modules gains mobile/src/components/surfaces/SurfaceRenderer.tsx and SearchBinding.tsx (archetype SEARCH, owner shared_mobile_surface_binding, promoted); mounts gains the search screen; mount_internal gains @/hooks/ and @/store/ (the screen reads the lookup hook and the recent-searches store); edges is the safe-area EdgeRecord {top: additive}, equal to the legacy edges [top] (an array of strings under a non-display key reads as display text to SV-SBIND); ref_kinds gains derived (P35-D14 a: a declared deviation with a closed list of names, checked by the mobile golden test); non_display_keys gains the React Native prop names that carry no display text (measured with SV-SBIND on the goldens). mapping.mobile.SEARCH is the closed component table of SurfaceRenderer.tsx: its COMPONENTS literal has exactly these keys, each an imported library part (FE-31 C-8 mobile half). touch_targets.mobile names the className token that reaches 44 px on Button and Input: NativeWind's rem is 14 here, so min-h-11 is 38.5 px and only min-h-[44px] is 44 (plan v2 F-A; FE-31 C-9 mobile half). Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 3 item 5 and S3): mapping.web.FORM gains Textarea and DateInput, which RJSF's Mantine theme renders for the offer form's textarea and date widgets (documentation of what a FORM shows, as for the other RJSF names; no Checkbox: trim 4). mounts gain the admin placements page files. MF-44 (dated 2026-11-11; operator \"01-a 0-2 b as long as they are complaint\"; Spec 126 §11b.5): + the web SEARCH module src/components/surfaces/web/SearchBinding.tsx (owner binding_web_search), mapping.web.SEARCH, the web search mounts (the page, its client mount, the not-found and error boundaries of src/app/(maxbld)/parcel-tool) and the parcel-tool provider layout. Dated note 2026-11-11 (MF-48; operator, verbatim: \"just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations\"; ~/Buildo-scratch/mcfrontend/MF-48/DECISIONS.md D-2 a, D-3 a, D-4 a; Spec 126 §11b.2 and §11b.4 dated notes 2026-11-11): the mobile REPORT binding. modules gains ReportBinding.tsx and ReportPageHost.tsx (archetype REPORT, owner binding_mobile_report, promoted); the shared renderer SurfaceRenderer.tsx lists SEARCH and REPORT (the one-archetype rule amended for the render half only). mapping.mobile.REPORT is the renderer's closed REPORT list (a subset of its SEARCH parts, so its COMPONENTS table is unchanged); mapping.mobile.REPORT_HOST is the host's table (FE-31 C-8m host list: the existing @gorhom/bottom-sheet and the shared renderer; libraries.mobile is not extended, a lane finding: seven Buildo-app files import the sheet). ref_kinds gains part ({\"part\": \"<section id>.<part index>.<role>\"} into MF-57's pageViewOf view; <id>.ad.value|disclosure). non_display_keys gains option and panel (the toggle_panel action's arguments) and pressBehavior (the sheet backdrop), measured on the MF-48 goldens and host. Dated note 2026-11-11 (MF-53; operator 2026-11-11, verbatim: \"\\\"choose your lot\\\" and \\\"address issues\\\" screens should be built now and we should only be using the new report obviosuly\"; plan ~/Buildo-scratch/mcfrontend/MF-53/plan.v4.md §3, §8 items 1-2): the first mobile LIST binding, for S-071 mobile_parcel_disambiguation_map (render.projection map). modules gains mobile/src/components/surfaces/LotMapBinding.tsx (archetype LIST, owner the new promoted entry binding_mobile_list, the MF-48 D-2 a form) and SurfaceRenderer.tsx (the render half, owner shared_mobile_surface_binding) renders SEARCH, REPORT and LIST; mapping.mobile.LIST is the closed table of the map page, adding react-native-maps' own MapView, Polygon and Marker (configured by props; no hand-built part). libraries.mobile is NOT extended with react-native-maps: two Buildo-app files import it (LeadMapPane.tsx, map.tsx), the MF-48 L-1 precedent; the renderer imports it as a layout part (FE-31 C-8m MOBILE_PARTS). mounts gains the map page; non_display_keys gains the react-native-maps prop names that carry no display text. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-4): mounts gain the admin lot-size page files (page, client mount, error boundary) of admin_lot_size_revert; report_lot_size_entry has no mount until the entry switch flips (D-6). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) \"1 y 2 y ...\" 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 fold 13; Spec 126 section 11b.5): + the first web STATIC module src/components/surfaces/web/StaticBinding.tsx (owner binding_web_static, promoted), mapping.web.STATIC (the closed list it renders: Stack, Group, Title, Text, List, ListItem and Button; a link is a Button rendered as the Next Link, a real route), and the mounts of the MaxBLD plain pages under src/app/(maxbld)/parcel-tool/(static)/ (Help & Support, Terms, Privacy, and the error and not-found boundaries of web_maxbld_error). No new library; non_display_keys unchanged. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 12, 13): mounts gains the landing (web_landing, parcel-tool/(static)/home/page.tsx; its errors reach the plain pages' boundary, already mounted). mapping.web.STATIC is unchanged: the landing kinds render with the same Mantine parts; the two report regions are the shared REPORT renderers (ReportView, its Picture, ReportPage), embedded by exact name and module as a named exception of the FE-31 C-8 lock (Spec 126 section 11b.1: REPORT keeps the landed renderer; FE-07), never a mapping entry. Server values are {\"derived\": <read>} refs (the existing kind, a closed list: the landing's declared reads). non_display_keys gains tabIndex (the sample region's keyboard stop, 0). Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ... Ensure the least amount of code and use schema's\"): non_display_keys gains topic (a mailto node's topic, one of the closed list in static-page.schema.json, never text); the mail address is a {\"derived\": \"support_inbox\"} ref (the existing kind). Dated note 2026-11-19 (task-353 SUITE.FIX-2): touch_targets.mobile.Button gains min-h-[48px] beside min-h-[44px] (Input stays min-h-[44px] only): the semi question page (SRCH.SEMI, task-319, MF-93) draws Continue and Try again at 48 px in the mock the operator approved (RR-0309, MORNING-DECISIONS.md:1199); the 44 px is a floor (Spec 126 line 351, Spec 128 line 265) and 48 reaches it; orchestrator decision under the pre-approved criteria, MORNING-DECISIONS.md:1227 (not an operator ruling). The check C-9m still requires exactly one min-h- token on the list; nothing under 44 is listed. Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · D13; operator, verbatim: \"3 a\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0321), his answer to option (a), 48 px as built, of the table put to him at :1398): the 48 px of Continue and Try again on the semi page is now the operator's ruling. The words \"orchestrator decision under the pre-approved criteria ... (not an operator ruling)\" in the 2026-11-19 note above were true when written and are superseded by this ruling for the 48 px; they are kept as written. No value of the list changes. Dated note 2026-11-20 (task-384 STD.REPORT-OWN, lane BL-REPORTOWN2; the item put to the operator at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1421, \"3. Leave the reports as components, and bring them under the existing checks (task 384).\", and his words at :1422, verbatim: \"approved [the five items pasted] - remember the app is not beign used - we are in development\"; resolved by a separate grounder under the delegation at :1476): module_roots gains src/components/report/ (a frontend glob, mcbylaws/protected-paths.json dated note of this date); modules gains ReportPage.tsx, ReportView.tsx and ReportPageToggles.tsx (archetype REPORT, owner the promoted entry binding_web_report), so FE-31 C-2b and C-8 judge the web REPORT renderer. It stays a component (Spec 126 section 11b.1: REPORT keeps the landed renderer): mapping.web gets no REPORT list, so its structural C-2b and C-8 findings are pinned per file and per kind in src/tests/surfaces/surface-conformance.logic.test.ts (REPORT_RENDERER_PIN, shrink-only, both directions). C-9 judges golden nodes, not files, and does not reach these three files. Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"): modules gains mobile/src/components/surfaces/PageTableBinding.tsx (archetype LIST, owner binding_mobile_list), the pure builder that draws the rows of a `screens` entry of static-page.json into the props tree SurfaceRenderer.tsx already draws; it renders only components of mapping.mobile.LIST and imports nothing. mapping, mounts and touch_targets are unchanged. Dated note 2026-11-25 (task-465 McFixV2.1; operator RR-0483, MORNING-DECISIONS.md:2523, verbatim: \"your typed search does not execute until you press enter or select an address\"; RR-0487 :2543 \"465 Mock  approved\"): non_display_keys gains onSubmitEditing (the mobile search field Enter key; the plan names it, step 4), the action data {\"action\": \"submit\"}, never display text. The web twin prop onSubmit is not listed: SV-SBIND does not judge an object value under a key it does not list (the plan adds it only if SV-SBIND asks). mapping, modules and touch_targets are unchanged. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): modules gains mobile/src/components/surfaces/AccountBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-073 mobile_parcel_account; mounts gain its two mounts, the Account tab (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (delete-account.tsx); non_display_keys gains page (the open_page action data, one of the closed list help, terms, privacy in static-page.schema.json, never text), keep and go (the target value names of Keep my account and Delete account, the push precedent of route). mapping and touch_targets are unchanged.",
+   "libraries": {
+     "web": ["@mantine/core", "@mantine/hooks", "@mantine/dates", "@mantine/dropzone", "@mantine/carousel", "mantine-datatable", "@rjsf/core", "@rjsf/mantine", "@rjsf/utils", "@rjsf/validator-ajv8"],
+     "mobile": ["@rn-primitives/*"]
+@@ -21,6 +21,7 @@
+     { "path": "mobile/src/components/surfaces/PageTableBinding.tsx", "platform": "mobile", "archetypes": ["LIST"], "owner": "binding_mobile_list", "exports": ["pageProps"] },
+     { "path": "mobile/src/components/surfaces/WallBinding.tsx", "platform": "mobile", "archetypes": ["LIST"], "owner": "binding_mobile_list", "exports": ["WALL_SLICE", "WALL_FLAG_NAMES", "wallProps", "wallData"] },
+     { "path": "mobile/src/components/surfaces/OpeningBinding.tsx", "platform": "mobile", "archetypes": ["LIST"], "owner": "binding_mobile_list", "exports": ["OPENING_SLICE", "OPENING_FLAG_NAMES", "openingProps", "openingData"] },
++    { "path": "mobile/src/components/surfaces/AccountBinding.tsx", "platform": "mobile", "archetypes": ["LIST"], "owner": "binding_mobile_list", "exports": ["ACCOUNT_SLICE", "ACCOUNT_FLAG_NAMES", "accountKind", "accountProps", "accountData", "DELETE_ACCOUNT_ROUTE", "ACCOUNT_ROUTE"] },
+     { "path": "mobile/src/components/surfaces/ReportBinding.tsx", "platform": "mobile", "archetypes": ["REPORT"], "owner": "binding_mobile_report", "exports": ["reportProps", "lifecycleProps", "REPORT_UI_CLOSED", "UNSHOWN", "LIFECYCLE_CONTENT_KEYS"] },
+     { "path": "mobile/src/components/surfaces/ReportPageHost.tsx", "platform": "mobile", "archetypes": ["REPORT"], "owner": "binding_mobile_report", "exports": ["ReportPageHost", "REPORT_UI"] },
+     { "path": "src/components/report/ReportPage.tsx", "platform": "web", "archetypes": ["REPORT"], "owner": "binding_web_report", "exports": ["ReportPage"] },
+@@ -38,6 +39,8 @@
+     { "surface": "mobile_parcel_wall", "path": "mobile/app/(app)/parcel-tool/index.tsx" },
+     { "surface": "mobile_parcel_wall", "path": "mobile/app/(app)/parcel-tool/[parcelId].tsx" },
+     { "surface": "mobile_parcel_opening", "path": "mobile/src/components/parcel/MaxbldAppGate.tsx" },
++    { "surface": "mobile_parcel_account", "path": "mobile/app/(app)/parcel-tool/account.tsx" },
++    { "surface": "mobile_parcel_account", "path": "mobile/app/(app)/parcel-tool/delete-account.tsx" },
+     { "surface": "admin_placements", "path": "src/app/(maxbld)/admin/placements/PlacementsPageClient.tsx" },
+     { "surface": "admin_offers", "path": "src/app/(maxbld)/admin/placements/PlacementsPageClient.tsx" },
+     { "surface": "admin_advertiser_entry", "path": "src/app/(maxbld)/admin/placements/PlacementsPageClient.tsx" },
+@@ -94,5 +97,5 @@
+     "hidden": ["*"]
+   },
+   "ref_kinds": ["content", "contract", "derived", "part"],
+-  "non_display_keys": ["id", "component", "widget", "variant", "size", "accessor", "idAccessor", "name", "type", "testID", "className", "href", "to", "key", "value", "defaultValue", "color", "radius", "textAlign", "role", "autoComplete", "inputMode", "orientation", "icon", "edges", "top", "navigate", "keyboardShouldPersistTaps", "contentContainerStyle", "style", "maxWidth", "paddingBottom", "alignItems", "returnKeyType", "autoCapitalize", "autoCorrect", "placeholderTextColor", "accessibilityRole", "accessibilityState", "checked", "disabled", "iconClassName", "action", "route", "parcelId", "onPress", "onChangeText", "option", "panel", "pressBehavior", "initialRegion", "viewBox", "width", "points", "fill", "stroke", "strokeDasharray", "x1", "y1", "x2", "y2", "coordinates", "holes", "coordinate", "fillColor", "strokeColor", "strokeWidth", "tappable", "pitchEnabled", "rotateEnabled", "toolbarEnabled", "userInterfaceStyle", "customMapStyle", "importantForAccessibility", "accessibilityElementsHidden", "tracksViewChanges", "pinColor", "numberOfLines", "height", "tabIndex", "topic", "onSubmitEditing"]
++  "non_display_keys": ["id", "component", "widget", "variant", "size", "accessor", "idAccessor", "name", "type", "testID", "className", "href", "to", "key", "value", "defaultValue", "color", "radius", "textAlign", "role", "autoComplete", "inputMode", "orientation", "icon", "edges", "top", "navigate", "keyboardShouldPersistTaps", "contentContainerStyle", "style", "maxWidth", "paddingBottom", "alignItems", "returnKeyType", "autoCapitalize", "autoCorrect", "placeholderTextColor", "accessibilityRole", "accessibilityState", "checked", "disabled", "iconClassName", "action", "route", "parcelId", "onPress", "onChangeText", "option", "panel", "pressBehavior", "initialRegion", "viewBox", "width", "points", "fill", "stroke", "strokeDasharray", "x1", "y1", "x2", "y2", "coordinates", "holes", "coordinate", "fillColor", "strokeColor", "strokeWidth", "tappable", "pitchEnabled", "rotateEnabled", "toolbarEnabled", "userInterfaceStyle", "customMapStyle", "importantForAccessibility", "accessibilityElementsHidden", "tracksViewChanges", "pinColor", "numberOfLines", "height", "tabIndex", "topic", "onSubmitEditing", "page", "keep", "go"]
+ }
+diff --git a/scripts/surfaces/_schema/census/contracts.json b/scripts/surfaces/_schema/census/contracts.json
+index 170db1a447e3282ba494ada316263860f6345e63..6240d0c339c05267486ac135fa83e15986ba9f7b 100644
+--- a/scripts/surfaces/_schema/census/contracts.json
++++ b/scripts/surfaces/_schema/census/contracts.json
+@@ -22958,8 +22958,8 @@
+     "status": "exists",
+     "docs": {
+       "purpose": "Tells a signed-in MaxBLD user which plan they hold and how many of this month's reports they have used and have left, and when the count resets, so the search page can say \"N of 20 reports left\" and the Account page can show the month's use.",
+-      "data_story": "It reads 3 tables — `entitlements` (the caller's `parcel_tool` row), `logic_variables` (the two monthly allowances) and `usage_events` (the distinct lots opened this billing month) — and writes nothing. Every value, including the reports left and the limit-reached flag, is computed on the server. No `parcel_tool` row is a 200 with every field null. One caller today: the app search page line \"N of M reports left until <date>\" (SRCH.A6, task-320, a follow-up to MF-35; operator RR-0307) through mobile/src/hooks/useParcelLookup.ts; MF-52 (Account) and MF-49 (the app gate) read it when they build.",
+-      "under_126": "A CONTRACT descriptor of archetype `QUERY`, born converted-shape: its response is an explicit `.strict()` whitelist of seven fields (corrected 2026-11-20, M-246, FIX.SPECS · task-376: this line counted six until the seventh, `resetsOnDisplay`, was added with the reset-date label, RR-0310; the route sends seven, src/app/api/parcels/entitlement/types.ts:12-18), its auth class is authenticated, its rate bucket is per uid, `outputs.writes` is none and it is never a gate (the lookup's 403 `REPORT_LIMIT_REACHED` is the gate)."
++      "data_story": "It reads 4 tables — `user_profiles` (the caller's own `account_deleted_at`, by primary key), `entitlements` (the caller's `parcel_tool` row), `logic_variables` (the two monthly allowances) and `usage_events` (the distinct lots opened this billing month) — and writes nothing. Every value, including the reports left and the limit-reached flag, is computed on the server. No `parcel_tool` row is a 200 with every field null. A set `account_deleted_at` is a 403 ACCOUNT_DELETED carrying account_deleted_at, days_remaining and deletes_on_display (the date 30 days on, the server's label), and no usage read. Callers: the app search page line \"N of M reports left until <date>\" (SRCH.A6, task-320, a follow-up to MF-35; operator RR-0307) through mobile/src/hooks/useParcelLookup.ts; the MaxBLD phone front door (MaxbldAppGate, MF-49, task-313; task-271 adds its no-plan and Keep-your-account pages, RR-0523 Q2 A) and the Account page (MF-52, task-271), both through useParcelEntitlement.",
++      "under_126": "A CONTRACT descriptor of archetype `QUERY`, born converted-shape: its response is an explicit `.strict()` whitelist of seven fields (corrected 2026-11-20, M-246, FIX.SPECS · task-376: this line counted six until the seventh, `resetsOnDisplay`, was added with the reset-date label, RR-0310; the route sends seven, src/app/api/parcels/entitlement/types.ts:12-18), its auth class is authenticated, its rate bucket is per uid, `outputs.writes` is none and it is never the report gate (the lookup's 403 `REPORT_LIMIT_REACHED` is the gate). Dated 2026-11-26 (task-271, RR-0523 Q2 A): the phone front door reads its status and its 403 ACCOUNT_DELETED to pick the no-plan or Keep-your-account page; the server 403s stay the control."
+     },
+     "evidence": {
+       "files": [
+@@ -22967,10 +22967,11 @@
+         "src/app/api/parcels/entitlement/types.ts:1"
+       ],
+       "contracts": [
+-        "src/app/api/parcels/entitlement/route.ts:27 (GET export)",
++        "src/app/api/parcels/entitlement/route.ts:45 (GET export)",
+         "src/lib/api/with-api-envelope.ts:27-52"
+       ],
+       "tables": [
++        "src/app/api/parcels/entitlement/route.ts:66-69 (user_profiles.account_deleted_at by user_id)",
+         "src/lib/entitlements/index.ts:535-539",
+         "src/lib/entitlements/index.ts:408-411",
+         "src/lib/entitlements/index.ts:467-473",
+@@ -22978,14 +22979,14 @@
+       ],
+       "gate": [
+         "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
+-        "in-handler: getCurrentUserContext(request, pool) — src/app/api/parcels/entitlement/route.ts:28 (FIRST await); null -> 401 at src/app/api/parcels/entitlement/route.ts:29"
++        "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/entitlement/route.ts:46 (FIRST await); null -> 401 at src/app/api/parcels/entitlement/route.ts:47"
+       ],
+       "states": [
+         "hit: src/lib/entitlements/index.ts:552-559 (an allowed parcel_tool status: the counts)",
+         "empty: src/lib/entitlements/index.ts:541 (no parcel_tool row: every field null)",
+-        "unauthorized: src/app/api/parcels/entitlement/route.ts:29",
+-        "rate_limited: src/app/api/parcels/entitlement/route.ts:36",
+-        "error: src/app/api/parcels/entitlement/route.ts:42"
++        "unauthorized: src/app/api/parcels/entitlement/route.ts:47",
++        "rate_limited: src/app/api/parcels/entitlement/route.ts:62",
++        "error: src/app/api/parcels/entitlement/route.ts:96"
+       ],
+       "emits": [
+         "src/app/api/parcels/entitlement/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+@@ -23021,8 +23022,9 @@
+     },
+     "inputs": {
+       "answer": "app_outputs",
+-      "why": "It reads 3 tables directly, all server-written (no pipeline step produces them): the caller's entitlement row, the two allowance settings and the report ledger.",
++      "why": "It reads 4 tables directly, all server-written (no pipeline step produces them): the caller's own profile row (the deletion date only), the caller's entitlement row, the two allowance settings and the report ledger.",
+       "evidence": [
++        "src/app/api/parcels/entitlement/route.ts:66-69",
+         "src/lib/entitlements/index.ts:535-539",
+         "src/lib/entitlements/index.ts:408-411",
+         "src/lib/entitlements/index.ts:467-473"
+@@ -23039,6 +23041,20 @@
+         "resetsOnDisplay"
+       ],
+       "tables": [
++        {
++          "table": "user_profiles",
++          "columns": [
++            "account_deleted_at",
++            "user_id"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md",
++          "evidence": [
++            "src/app/api/parcels/entitlement/route.ts:66-69",
++            "src/app/api/user-profile/delete/route.ts:48-89 (the writer of account_deleted_at)"
++          ]
++        },
+         {
+           "table": "entitlements",
+           "columns": [
+@@ -23090,8 +23106,9 @@
+     },
+     "outputs": {
+       "answer": "none",
+-      "why": "It writes nothing: three SELECTs, no lock and no write (locked by src/tests/parcels-entitlement.infra.test.ts \"read-only\").",
++      "why": "It writes nothing: four SELECTs, no lock and no write (locked by src/tests/parcels-entitlement.infra.test.ts \"read-only\").",
+       "evidence": [
++        "src/app/api/parcels/entitlement/route.ts:64-96",
+         "src/lib/entitlements/index.ts:532-560"
+       ],
+       "contract_ref": [],
+@@ -23101,7 +23118,7 @@
+       "answer": "server_only",
+       "why": "A CONTRACT holds no client state: every value is resolved per request on the server.",
+       "evidence": [
+-        "src/app/api/parcels/entitlement/route.ts:27 (GET export)"
++        "src/app/api/parcels/entitlement/route.ts:45 (GET export)"
+       ],
+       "fields": []
+     },
+@@ -23116,16 +23133,16 @@
+     "guards": {
+       "session": {
+         "answer": "authenticated",
+-        "why": "classifyRoute covers /api/parcels (authenticated) and the handler calls getCurrentUserContext first; null -> 401.",
++        "why": "classifyRoute covers /api/parcels (authenticated) and the handler calls getCurrentUserContext (the trade-less context) first; null -> 401.",
+         "evidence": [
+           "src/lib/auth/route-guard.ts:127",
+-          "src/app/api/parcels/entitlement/route.ts:28 (FIRST await)",
+-          "src/app/api/parcels/entitlement/route.ts:29 (401)"
++          "src/app/api/parcels/entitlement/route.ts:46 (FIRST await)",
++          "src/app/api/parcels/entitlement/route.ts:47 (401)"
+         ]
+       },
+       "rls_class": {
+         "answer": "A",
+-        "why": "It reads user-owned rows (entitlements, usage_events: Class A, select own) plus logic_variables. The route connects as the table owner (raw pg), RLS-exempt (Spec 114 §9); the class describes the data.",
++        "why": "It reads user-owned rows (user_profiles, entitlements, usage_events: Class A, select own; user_profiles only by the session uid) plus logic_variables. The route connects as the table owner (raw pg), RLS-exempt (Spec 114 §9); the class describes the data.",
+         "evidence": [
+           "migrations/230_rls_class_a_entitlements.sql:58",
+           "migrations/303_parcel_tool_entitlement_usage.sql",
+@@ -23153,7 +23170,7 @@
+         "severity": "FAIL",
+         "blocking": true,
+         "when": "pre",
+-        "why": "guards.session must equal classifyRoute(\"/api/parcels/entitlement\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool) — src/app/api/parcels/entitlement/route.ts:28, FIRST await). Locked by src/tests/parcels-entitlement.infra.test.ts."
++        "why": "guards.session must equal classifyRoute(\"/api/parcels/entitlement\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/entitlement/route.ts:46, FIRST await). Locked by src/tests/parcels-entitlement.infra.test.ts."
+       },
+       {
+         "id": "contract_parcels_entitlement__error_envelope",
+@@ -23209,22 +23226,32 @@
+       "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper.",
+       "evidence": [
+         "src/lib/api/with-api-envelope.ts:27-52",
+-        "src/app/api/parcels/entitlement/route.ts:29 (401)",
+-        "src/app/api/parcels/entitlement/route.ts:36 (429)",
+-        "src/app/api/parcels/entitlement/route.ts:42 (500)"
++        "src/app/api/parcels/entitlement/route.ts:47 (401)",
++        "src/app/api/parcels/entitlement/route.ts:76-89 (403)",
++        "src/app/api/parcels/entitlement/route.ts:62 (429)",
++        "src/app/api/parcels/entitlement/route.ts:96 (500)"
+       ],
+       "classes": [
+         {
+           "class": "401",
+-          "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/entitlement/route.ts:29 (code UNAUTHORIZED)"
++          "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/entitlement/route.ts:47 (code UNAUTHORIZED)"
++        },
++        {
++          "class": "403",
++          "ui": "{data:null,error:{code,message,account_deleted_at,days_remaining,deletes_on_display},meta:null} + header Cache-Control: no-store, the flat shape of src/app/api/user-profile/route.ts:91-102 — src/app/api/parcels/entitlement/route.ts:76-89 (code ACCOUNT_DELETED)",
++          "fields": [
++            "account_deleted_at",
++            "days_remaining",
++            "deletes_on_display"
++          ]
+         },
+         {
+           "class": "429",
+-          "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:36 (code RATE_LIMITED)"
++          "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:62 (code RATE_LIMITED)"
+         },
+         {
+           "class": "500",
+-          "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:42 (code INTERNAL_ERROR)"
++          "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:96 (code INTERNAL_ERROR)"
+         }
+       ]
+     },
+@@ -23289,11 +23316,11 @@
+       "answer": "sole",
+       "why": "Exactly one call site reads it today: the app search page line (SRCH.A6, task-320). Its web tree is inert until MAXBLD_WEB_LIVE flips (LS.12); MF-52 (Account) and MF-49 bind to it when they build.",
+       "evidence": [
+-        "mobile/src/hooks/useParcelLookup.ts:300",
++        "mobile/src/hooks/useParcelLookup.ts:303",
+         ".cursor/MCFRONTEND-QUEUE.md MF-45 row (dated note 2026-11-11)"
+       ],
+       "surfaces": [
+-        "mobile/src/hooks/useParcelLookup.ts:300"
++        "mobile/src/hooks/useParcelLookup.ts:303"
+       ]
+     },
+     "a11y": {
+@@ -23313,7 +23340,7 @@
+       }
+     ],
+     "interpretation": "none",
+-    "notes": "MF-45, built on the operator's ruling (operator 2026-11-11, verbatim: \"4. will we need to build this later.. we have the tokens now\" (MF-45; queue MF-45 dated note 2026-11-11)). A thin wrapper over readParcelToolUsage on the lookup route's own pattern. A display, never a gate.",
++    "notes": "MF-45, built on the operator's ruling (operator 2026-11-11, verbatim: \"4. will we need to build this later.. we have the tokens now\" (MF-45; queue MF-45 dated note 2026-11-11)). A thin wrapper over readParcelToolUsage on the lookup route's own pattern. A display, never a gate. Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): the route also answers 403 ACCOUNT_DELETED for an account inside its 30-day deletion window, and the phone front door reads the plan status to draw the no-plan page; the lookup 403 stays the report gate.",
+     "x-draft": {
+       "shard": "contracts",
+       "files": [
+@@ -23329,7 +23356,7 @@
+       ],
+       "writes_audit_row": false,
+       "consumers_verified": [
+-        "mobile/src/hooks/useParcelLookup.ts:300"
++        "mobile/src/hooks/useParcelLookup.ts:303"
+       ],
+       "auth_class_executed": "authenticated",
+       "locking_tests": [
+

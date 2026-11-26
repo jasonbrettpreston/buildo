@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T19:59:15.808Z file_sha256=89b893c47d24f9ac50e314fb87f70ae451712c9f9dbd770d4a9b9136ec7199e6 prompt_sha256=0b1921ebaebbf7e9b9987afd85ee9356b73e0f1a7850e047db2c08b88bd0550d
+🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCAPP271/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+BUG/DEFER list, chunk 1 (docs, generated reports, panel and ledger, no source files in this chunk):
+
+DEFER severity=MED — task-271 card, Implementation Notes 2026-11-26 build (pasted): "the Delete account page's failure is not sent to Sentry: a converted surface's mount may import only the framework and the project paths (bindings.json mount_internal), so it re-reads the entitlement read instead" — a failed destructive call is handled for the user but never logged, so a delete that fails server-side or on the wire leaves no client-side trace, while the sibling Keep failure in the same card is reported — move the delete call and its catch into a `@/` hook (as already done for Keep in `mobile/src/hooks/useKeepAccount.ts`) and report the failure there.
+
+DEFER severity=LOW — 127-surface-registry.md, S-073: "**Calls.** `/api/parcels/entitlement` — idiom: hook" — the surface's own contracts evidence names two contracts, "`mobile/app/(app)/parcel-tool/delete-account.tsx — fetchWithAuth('/api/user-profile/delete', { method: 'POST' })`", and S-097 has the same gap ("Calls. `/api/parcels/entitlement`" while its evidence adds "`mobile/src/hooks/useKeepAccount.ts — fetchWithAuth('/api/user-profile/reactivate', { method: 'POST' })`") — list both contracts in Calls, or state in the entry that Calls counts reads only.
+
+DEFER severity=LOW — 127-surface-registry.md, C-001 category 17: "`sole` | Exactly one call site reads it today: the app search page line (SRCH.A6, task-320). ... MF-52 (Account) and MF-49 bind to it when they build." — contradicted by this same diff's own prose ("Callers: the app search page ...; the MaxBLD phone front door ... and the Account page (MF-52, task-271)") and by S-073's new answer "It shares contract_parcels_entitlement and its query with the search page (S-002), the wall (S-096) and the Opening (S-097)" — change C-001 category 17 to a shared value and drop the "when they build" clause.
+
+DEFER severity=LOW — 96_mobile_subscription.md, dated note: "else the no-plan page (Account and Log out only)" — the same change describes that page with three controls in 100_mobile_parcel_cost_tool.md: "the Opening S-097 gains the no-plan page (\"Welcome back\", I've set up my plan, Account, Log out; no way to sign up, RR-0454 item 4)" and the registry/queue S-097 text agrees with the latter — correct the Spec 96 parenthesis to match, or drop "(Account and Log out only)".
+
+DEFER severity=LOW — MCFRONTEND-QUEUE.md, MF-75 dated note 2026-11-26: "EXCEPTION_AUDIT_ROWS is [29, 30]: two exceptions remain, both owed by MF-50" — the row's own Done-condition, which the note says is unchanged, still reads "MF-46 removes #29, #30" and "MF-49 removes #15, #16, #22", while the note retires #15 and #16 and fixes #22, so the Done-condition now contradicts the note it declares in force — state the supersession in the note (as Spec 93 does for "Continue with Email") or restate the Done-condition line.
+
+DEFER severity=NIT — 127-surface-registry.md, S-073 category 4: "`none` | No store and no field of its own: ... the Delete account page holds two local flags (deleting, failed)." — the closed answer `none` is contradicted by the two mount-local flags the sentence admits (S-097 does the same with "checking, asked, checkFailed" and "keeping, failed") — use the local-state answer for the category, or drop the flag list from the `none` why.
+
+REJECT — 127-surface-registry.md: "| `STATIC` | SURFACE | 5 | 1 | 5 | 11 |" and "| exists | 126 |" look off against the unchanged "new | 28" — checked: S-073 leaves STATIC and enters LIST, so STATIC 12 to 11, LIST 22 to 23, exists 127 to 126 and generated 19 to 20 all balance (5+1+5=11, 9+7+7=23), and mobile-99 88,083 to 91,110 matches the total 220,180 to 223,207, no arithmetic defect.
+
+VERDICT: PASS on code correctness
+
+No CRIT or HIGH finding. This chunk carries no source file, so type, unused-export and unreachable-branch checks on AccountBinding.tsx, delete-account.tsx, MaxbldAppGate.tsx and the entitlement route cannot see their code and are left to the chunk that holds them.
+
+---
+⏱  65036ms (65.0s)
+📊 Tokens — total: 47288, input: 34866, output: 12422, reasoning: 11289

@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T19:59:15.809Z file_sha256=b2c40664fbdb3372a57679c778c7676c37f80b89020a4a90ebaaf88001f5b407 prompt_sha256=51af276db9d198aa4c7f3623a223cb01842c2ea9a0873e43a8f1009b56eb2260
+🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCAPP271/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/app/(app)/parcel-tool/delete-account.tsx:35 "} catch {" — the delete failure is swallowed with no log at all (no console.warn, no Sentry, no breadcrumb), so a failed destructive POST leaves no trace anywhere — log through a `@/lib` helper (the maxbldHelp.ts "caught and logged" precedent that mobile/__tests__/maxbldHelp.test.ts pins) before drawing the failure line.
+
+BUG severity=MED — mobile/app/(app)/parcel-tool/delete-account.tsx:42 "await signOut();" — this await sits outside the try/catch and its promise is discarded by "delete_account: () => { void deleteAccount(); }", so a rejecting signOut becomes an unhandled rejection while `running.current` stays true and `deleting` stays true, leaving Delete disabled with no failure line — wrap signOut in its own try/catch that logs, resets `running.current`/`setDeleting(false)`, and draws the failed state.
+
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/account.tsx:27 "reportsUsed: data?.reportsUsed ?? null," — accountKind({data, isError}) returns 'plan_only' for a stale read plus a failed refetch (pinned at mobile/__tests__/accountScreens.golden.test.ts "expect(accountKind({ data: r({ resetsOnDisplay: null }), isError: true })).toBe('plan_only');"), yet this passes non-null reportsUsed/reportsLimit into a situation whose fixture is all-null ("plan_only": { "kind": "plan_only", "reportsUsed": null,") — no golden covers that mixed shape, so gate the fields on the kind (null unless kind === 'plan') or add a golden for it.
+
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/account.tsx:35 "push: (route: string) => router.push(route as never)," — `as never` is the widest cast available and disables expo-router's route typing for both this call and "router.replace(ACCOUNT_ROUTE as never)" in delete-account.tsx, so a typo in the pushed route is caught only by the test that asserts the literal string — type the action as a union of the known routes, or cast through the router's own Href type.
+
+NIT — mobile/__tests__/accountScreens.golden.test.ts "const allowed = bindings.mapping.mobile.LIST!;" — the non-null assertion turns a missing/renamed mapping into a TypeError inside `allowed.includes` instead of a named assertion failure, which reads as a crash rather than "LIST is gone" — assert `expect(bindings.mapping.mobile.LIST).toBeDefined()` first and drop the "!".
+
+NIT — mobile/__tests__/accountPage.behaviour.test.tsx "jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpen(...(a as [])) }));" — the `a as []` cast hides the real arity, so a call site that passes no page or two pages still typechecks and the mock accepts anything — declare the mock as `(page: 'help' | 'terms' | 'privacy') => mockOpen(page)`.
+
+NIT — docs/specs/03-mobile/99_mobile_state_architecture.md "the plan is still the server 403 Dated 2026-11-26 (task-271, McApp card 2; M-246, prior text kept;" — two sentences are run together with no period after "403", so the normative row reads as one clause — add the period before "Dated".
+
+REJECT — mobile/__tests__/maxbldAppGate.behaviour.test.tsx "error: new AccountDeletedError('2026-11-20T12:00:00.000Z', 24, '20 Dec 2026')" — a three-argument construction looks like a signature mismatch with the apiClient test's field names — it is correct here, the constructor order (account_deleted_at, days_remaining, deletes_on_display) matches the parsed 403 body asserted in mobile/__tests__/apiClient.test.ts.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- delete-account.tsx swallow: the failed delete POST is caught with no log anywhere, so nothing records a failed account deletion
+- delete-account.tsx unhandled signOut rejection: leaves the screen with Delete disabled and no failure line, and raises an unhandled promise rejection
+- account.tsx mixed plan_only shape: non-null reportsUsed/reportsLimit reach a plan_only situation that no golden or fixture covers
+
+---
+⏱  83114ms (83.1s)
+📊 Tokens — total: 50770, input: 34471, output: 16299, reasoning: 15252

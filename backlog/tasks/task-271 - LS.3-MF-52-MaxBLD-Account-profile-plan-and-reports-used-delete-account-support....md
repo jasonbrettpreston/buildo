@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP271'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T19:41:00Z'
+updated_date: '2026-11-26T20:01:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -318,4 +318,6 @@ rg#7 MED folded after Sign up and ba
 2026-11-26 (lane BL-MCAPP271, plan grounder Cairn-Ground-P271): the Files line gains mobile/src/hooks/useKeepAccount.ts. The Keep-account post, its invalidate and its Sentry report move out of the mount MaxbldAppGate.tsx (surface-conformance C-2: a mount imports only framework and @/ paths), as the web mount error.tsx reports through a @/lib helper. static-page.schema.json keeps the web $defs.page and names the new list $defs.page_name. static-page.logic.test.ts T9 gains the Account row. The board's plan and Plan hash 7f18540dc3f4 are unchanged.
 
 2026-11-26 (lane BL-MCAPP271, after the plan grounder Cairn-Ground-P271's rulings): the plan's plan_only state is built as state partial; the flag stays plan_only. Fixes of the refused attempt: static-page.schema.json $defs.page restored as at HEAD and the page list is $defs.page_name; static-page.logic BINDINGS gains the Account; the Keep post, invalidate and Sentry moved into mobile/src/hooks/useKeepAccount.ts (it also returns clearFailed, which Try again calls, the same logic as before); OpeningBinding writes the error class key as the string '403'; the useParcelLookup.ts cites moved :300 -> :303; the opening descriptor's evidence names useKeepAccount.ts and its goldens are re-stamped (fingerprint only); the registry regenerated. The non_display_keys pin moved 82 -> 85 and the src-sql-ledger was regenerated (grounder rulings).
+
+2026-11-26 output review round 1 (lane BL-MCAPP271), after the station pass on 6fce4c969 (RR-0467): context docs/reports/reviews/task-271/context-r4.md (backlog-brief.mjs), five code-review lens inputs in-out-code-review-p1..p5 (rule-lists.mjs lens-input over 3702e36b0..HEAD, the Files line, exempt paths out) and their outputs out-code-review-p1..p5 (scripts/deepseek-review.js review in the brief's form), TASK and FINDINGS.md in docs/reports/lanes/2026-11-26/BL-MCAPP271/: 25 findings (HIGH 1, MED 5, LOW 14, NIT 5), untriaged. Grounder owed; the task stays RUNNING.
 <!-- SECTION:NOTES:END -->

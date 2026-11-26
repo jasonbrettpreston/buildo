@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T19:59:15.808Z file_sha256=3b2a71ba3e981dc831409b69de3455da16e76f4ac52d2157e63f0d9ee2537441 prompt_sha256=9f1b38e4e6769dbdfba7d23e439f5369fdc5a9b776572ac85040d8267b503f94
+🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCAPP271/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — mobile/src/components/parcel/MaxbldAppGate.tsx "retry: gate === 'no_plan' || checkFailed ? () => { void checkPlan(); } : tryAgain," — the retry dispatch reads the local useState `checkFailed`, while `decideMaxbldGate` is handed a different expression, "checkFailed: checkFailed || (deletedError !== null && keepFailed),"; when `keepFailed` is true the gate draws 'error' ("deleted: deletedError !== null && !keepFailed," suppresses the Keep page) but the local flag picks the handler, so on the path where an earlier failed re-check left the local flag true, Try again runs `checkPlan`, which never clears `keepFailed`, and the "deleted" gate can never be reached again in that session — use one value (`const gateCheckFailed = checkFailed || (deletedError !== null && keepFailed);`) in both places and call `clearKeepFailed()` at the top of `checkPlan`.
+
+DEFER severity=MED — mobile/src/components/parcel/MaxbldAppGate.tsx "    } catch {" / "      failed = true;" — a thrown refetch is swallowed with no log, and the `r?.status === 'error'` case is equally silent, unlike every other failure path in this diff ("Sentry.captureException(err, { extra: { context: 'MaxbldAppGate keep account POST' } });", "console.warn(`[maxbldHelp] could not open the ${page} page`);") — the person sees the generic error page and nothing is recorded to tell a network failure from a served error.
+
+DEFER severity=LOW — mobile/src/lib/maxbldHelp.ts "export const openMaxbldPage = async (page: MaxbldPage): Promise<void> => {" — the new block was inserted between openHelp's existing JSDoc (" * so the caller never sees a rejection." / " */") and "export const openHelp = async (topic: string, q: string): Promise<void> => {", so openHelp loses its doc comment and the old text now reads as openMaxbldPage's — move openMaxbldPage below openHelp, or merge the two doc blocks.
+
+DEFER severity=LOW — mobile/src/components/parcel/MaxbldAppGate.tsx "      push: (route: string) => router.push(route as never)," — casting the route to `never` compiles for any string and defeats expo-router's typed-route check, so a typo in DELETE_ACCOUNT_ROUTE or ACCOUNT_ROUTE cannot be caught at build time — type the parameter as the router's href type or `as Href`.
+
+DEFER severity=LOW — mobile/src/lib/apiClient.ts "          typeof errObj.deletes_on_display === 'string' ? errObj.deletes_on_display : ''," with mobile/src/generated/surfaces/mobile_parcel_opening.json ""opening.deleted.text": "It's set to be deleted on {date}."," — a missing or non-string field silently becomes '' and the notice renders "It's set to be deleted on ." with no log, in a branch (the 403 ACCOUNT_DELETED) where the date is the whole message — log the drift or make the sentence conditional on a non-empty label.
+
+DEFER severity=NIT — mobile/src/components/surfaces/SurfaceRenderer.tsx "      return () => act.open_page?.(a.page as 'help' | 'terms' | 'privacy');" — the closed list is declared twice, here and as "export type MaxbldPage = 'help' | 'terms' | 'privacy';" in mobile/src/lib/maxbldHelp.ts, and the `as` is redundant after the three guards — `import type { MaxbldPage } from '@/lib/maxbldHelp'` (type-only, erased) and drop the cast.
+
+DEFER severity=NIT — mobile/src/components/surfaces/AccountBinding.tsx "    neutral: { box: L.notice, icon: L.noticeIconNeutral, text: L.noticeTextNeutral, title: L.noticeHeading, small: 'text-xs font-normal text-report-muted' }," — the only entry in this "typed per-platform class table" that is a raw Tailwind literal rather than a LOT_MAP_LAYOUT token (its sibling is "error: { box: L.noticeError, icon: L.noticeIcon, text: L.noticeText, title: L.noticeHeading },"), so the table no longer has one source — add the token to LOT_MAP_LAYOUT or use an existing one.
+
+REJECT — mobile/src/lib/appShell.ts "  return status == null || status === 'cancelled_pending_deletion';" — the loose `==` looks like a typo for `===` — it is the deliberate null-or-undefined guard and also catches `undefined`, which the `string | null | undefined` signature admits.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- Two different `checkFailed` values in MaxbldAppGate: the gate and the retry handler disagree, and after a failed Keep the Keep your account? page can be unreachable for the rest of the session because nothing clears `keepFailed` on the checkPlan path.
+- `checkPlan` swallows a failed or thrown re-read without any log, against the file's and the hook's own logging pattern.
+- The openHelp JSDoc is left orphaned above `openMaxbldPage`, so `openHelp` ships undocumented and the old comment describes the wrong function.
+
+---
+⏱  131339ms (131.3s)
+📊 Tokens — total: 58525, input: 34898, output: 23627, reasoning: 22409
