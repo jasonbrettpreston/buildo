@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB71'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T19:40:00Z'
+updated_date: '2026-11-26T19:42:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -237,4 +237,6 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0307 · task-71 · Backlog; op
 2026-11-26 taken on the board at lane launch (lane BL-MCWEB71, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb71, branch wf2/mcweb71), RR-0240
 
 2026-11-26 commit 0 (lane BL-MCWEB71): prereg-MF-87-1.json (round 207, claimed in ~/Buildo-scratch/ids/round-207; no by-law path, nothing moves; rules[] FE-11, FE-31, FE-54; totals copied from prereg-MF-49-1.json, the newest prereg) and the panel record docs/reports/panels/MF-87.json, committed alone and first (.cursor/MCBYLAWS-QUEUE.md:109).
+
+2026-11-26 task-72 absorbed (plan section 3): its dated note and the label dead added in a docs-only commit before the first code commit; it stays LATER.
 <!-- SECTION:NOTES:END -->
