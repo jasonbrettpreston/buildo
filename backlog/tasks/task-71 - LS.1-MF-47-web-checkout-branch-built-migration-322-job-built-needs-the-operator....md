@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB71'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T19:38:00Z'
+updated_date: '2026-11-26T19:40:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -235,4 +235,6 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0307 · task-71 · Backlog; op
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): McWeb card 1 of 3 (checkout, with task-72); McWeb comes after McApp and includes the wiring of its pages (operator: 'for McWeb also need to include wiring here').
 
 2026-11-26 taken on the board at lane launch (lane BL-MCWEB71, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb71, branch wf2/mcweb71), RR-0240
+
+2026-11-26 commit 0 (lane BL-MCWEB71): prereg-MF-87-1.json (round 207, claimed in ~/Buildo-scratch/ids/round-207; no by-law path, nothing moves; rules[] FE-11, FE-31, FE-54; totals copied from prereg-MF-49-1.json, the newest prereg) and the panel record docs/reports/panels/MF-87.json, committed alone and first (.cursor/MCBYLAWS-QUEUE.md:109).
 <!-- SECTION:NOTES:END -->
