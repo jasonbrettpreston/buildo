@@ -13,8 +13,9 @@
  */
 
 import { z } from 'zod';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import _logicVarsJson from '../../../scripts/seeds/logic_variables.json';
+import _textSettingsJson from './text-settings.json';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // §1 — TypeScript interfaces (stable API field names — see §10.3)
@@ -166,17 +167,65 @@ export interface ResyncPostResponse {
 // §2 — Zod schemas (validates inbound PUT payloads; enforce on both sides)
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ── Text settings (task-71, MF-87; RR-0529 item 1) ──────────────────────────
+// A text setting is a logic variable whose value is free text checked by an anchored pattern (the two MaxBLD
+// plan price ids and the portal id). The keys, patterns and map product are data: ./text-settings.json.
+
+interface TextSettingDecl {
+  pattern: string;
+  expected: string;
+  map_product?: string;
+}
+
+/** The group label and the declared text keys (src/lib/admin/text-settings.json). */
+export const TEXT_SETTINGS_GROUP: string = _textSettingsJson.group;
+const TEXT_SETTINGS: Readonly<Record<string, TextSettingDecl>> = _textSettingsJson.keys as Record<string, TextSettingDecl>;
+/** Every key of the text kind. */
+export const TEXT_SETTING_KEYS: ReadonlySet<string> = new Set(Object.keys(TEXT_SETTINGS));
+/** The logic variable that maps a Stripe price id to its product (migration 228; read by resolvePriceProduct). */
+export const PRICE_PRODUCT_MAP_KEY = 'stripe_price_product_map';
+
+/**
+ * Checks one value for a text key. The value is trimmed first; '' is the unset state (the migration's own
+ * convention, 322:67-70). Answers null when the value may be stored, or a reason naming the expected form.
+ * The reason never repeats the value, so a pasted secret never reaches a message, a toast or a log.
+ */
+export function checkTextSetting(key: string, value: unknown): string | null {
+  const decl = TEXT_SETTINGS[key];
+  if (!decl) return 'not a text setting';
+  if (typeof value !== 'string') return 'expects a text value';
+  const v = value.trim();
+  if (v === '') return null;
+  return new RegExp(decl.pattern).test(v) ? null : decl.expected;
+}
+
+/** A refused admin setting value: the route answers 400 with `<key>: <reason>` (Spec 86 §5 dated note 2026-11-26). */
+export class ConfigValueRefusedError extends Error {
+  readonly key: string;
+  readonly reason: string;
+  constructor(key: string, reason: string) {
+    super(`${key}: ${reason}`);
+    this.name = 'ConfigValueRefusedError';
+    this.key = key;
+    this.reason = reason;
+  }
+}
+
 /** Validates a single logic_variable update in the diff payload. */
 export const LogicVariableUpdateSchema = z.object({
   key: z.string().min(1).max(100),
   value: z.number().finite().nullable().optional(),
   jsonValue: z
-    .union([z.record(z.string(), z.number().finite()), z.string().min(1).max(64)])
+    // min(0): '' is the unset state of a text key; the refine below keeps '' a 400 on every other key.
+    .union([z.record(z.string(), z.number().finite()), z.string().min(0).max(64)])
     .nullable()
     .optional(),
 }).refine(
   (d) => !(typeof d.value === 'number' && d.jsonValue !== null && d.jsonValue !== undefined),
   { message: 'Provide either value (numeric) or jsonValue (JSON object or string), not both' },
+).refine(
+  (d) => d.jsonValue !== '' || TEXT_SETTING_KEYS.has(d.key),
+  { message: 'An empty string is only allowed on a text setting', path: ['jsonValue'] },
 );
 
 /** Validates a single trade_config update in the diff payload. */
@@ -478,6 +527,67 @@ export async function loadAllConfigs(pool: Pool): Promise<MarketplaceConfig> {
 }
 
 /**
+ * Rebuilds stripe_price_product_map from the price ids now stored (task-71, RR-0529 item 2), inside the caller's
+ * transaction, after every id UPDATE of the payload. `stored` holds the rows read FOR UPDATE before the first write.
+ * Each id this save replaced or cleared, and no key holds now, loses its line; each id now stored is set to its
+ * key's product. Refused (ConfigValueRefusedError, the caller rolls back) only when: the map row is missing or is
+ * not an object, two keys would hold the same id (parcel-plans.ts:41 reads that as ambiguous), or an id is already
+ * mapped to another product. An old id with no map line is a no-op. Returns the rows updated (0 or 1).
+ */
+async function writePriceProductMap(
+  client: PoolClient,
+  textValues: ReadonlyMap<string, string>,
+  stored: ReadonlyMap<string, unknown>,
+): Promise<number> {
+  const mapKeys = [...TEXT_SETTING_KEYS].filter((k) => TEXT_SETTINGS[k]!.map_product !== undefined);
+  const touched = mapKeys.filter((k) => textValues.has(k));
+  if (touched.length === 0) return 0;
+
+  const rawMap = stored.get(PRICE_PRODUCT_MAP_KEY);
+  if (rawMap === undefined) throw new ConfigValueRefusedError(PRICE_PRODUCT_MAP_KEY, 'its row is missing from this database');
+  if (rawMap === null || typeof rawMap !== 'object' || Array.isArray(rawMap)) {
+    throw new ConfigValueRefusedError(PRICE_PRODUCT_MAP_KEY, 'the stored map is not a JSON object');
+  }
+  const map: Record<string, string> = { ...(rawMap as Record<string, string>) };
+  const storedId = (k: string): string => {
+    const v = stored.get(k);
+    return typeof v === 'string' ? v.trim() : '';
+  };
+  const now = new Map(mapKeys.map((k) => [k, textValues.get(k) ?? storedId(k)]));
+
+  const holder = new Map<string, string>();
+  for (const [k, id] of now) {
+    if (id === '') continue;
+    const other = holder.get(id);
+    if (other !== undefined) {
+      throw new ConfigValueRefusedError(textValues.has(k) ? k : other, `the same price id cannot be stored on ${other} and ${k}`);
+    }
+    holder.set(id, k);
+  }
+  for (const k of mapKeys) {
+    const old = storedId(k);
+    if (old !== '' && !holder.has(old) && map[old] === TEXT_SETTINGS[k]!.map_product) delete map[old];
+  }
+  for (const [id, k] of holder) {
+    const product = TEXT_SETTINGS[k]!.map_product!;
+    if (map[id] !== undefined && map[id] !== product) {
+      throw new ConfigValueRefusedError(k, `this price id is already mapped to the product ${map[id]}`);
+    }
+    map[id] = product;
+  }
+
+  const { rowCount } = await client.query(
+    `UPDATE logic_variables
+        SET variable_value_json = $2::jsonb,
+            updated_at          = NOW()
+      WHERE variable_key = $1
+        AND variable_value_json IS DISTINCT FROM $2::jsonb`,
+    [PRICE_PRODUCT_MAP_KEY, JSON.stringify(map)],
+  );
+  return rowCount ?? 0;
+}
+
+/**
  * Applies a ConfigUpdatePayload diff to the database inside a single transaction.
  * Uses IS DISTINCT FROM guards to avoid touching unchanged rows (WAL health).
  *
@@ -495,13 +605,42 @@ export async function applyConfigUpdate(
   try {
     await client.query('BEGIN');
 
+    // ── text settings (task-71, MF-87; RR-0529 items 1 and 2) ────────
+    // Every text value is checked before any statement touches a row; the trimmed value is what is stored.
+    const textValues = new Map<string, string>();
+    for (const lv of payload.logicVariables ?? []) {
+      if (!TEXT_SETTING_KEYS.has(lv.key)) continue;
+      const reason = checkTextSetting(lv.key, lv.jsonValue);
+      if (reason) throw new ConfigValueRefusedError(lv.key, reason);
+      textValues.set(lv.key, (lv.jsonValue as string).trim());
+    }
+    // The text rows and the map row are read FOR UPDATE before the first write, so a double click or a second
+    // tab queues behind this transaction (one lock order: sorted keys).
+    let storedText: Map<string, unknown> | null = null;
+    if (textValues.size > 0) {
+      const { rows } = await client.query<{ variable_key: string; variable_value_json: unknown }>(
+        `SELECT variable_key, variable_value_json
+           FROM logic_variables
+          WHERE variable_key = ANY($1::text[])
+          ORDER BY variable_key
+            FOR UPDATE`,
+        [[...TEXT_SETTING_KEYS, PRICE_PRODUCT_MAP_KEY].sort()],
+      );
+      storedText = new Map((rows ?? []).map((r) => [r.variable_key, r.variable_value_json]));
+      for (const key of textValues.keys()) {
+        if (!storedText.has(key)) throw new ConfigValueRefusedError(key, 'its row is missing from this database');
+      }
+    }
+
     // ── logic_variables updates ──────────────────────────────────────
     if (payload.logicVariables?.length) {
       for (const lv of payload.logicVariables) {
+        // A text setting was checked above; it stores its trimmed string and never touches variable_value.
+        const text = textValues.get(lv.key);
         // S2 F3-2 — a string-typed variable's value is a closed enum. The
         // <select> constrains the UI, but the DB write must refuse an
         // out-of-set value too (the API is reachable without the UI).
-        if (typeof lv.jsonValue === 'string') {
+        if (text === undefined && typeof lv.jsonValue === 'string') {
           const allowed = LOGIC_VAR_ENUMS[lv.key];
           if (!allowed || !allowed.includes(lv.jsonValue)) {
             throw new Error(
@@ -521,15 +660,20 @@ export async function applyConfigUpdate(
               )`,
           [
             lv.key,
-            lv.value ?? null,
+            text !== undefined ? null : (lv.value ?? null),
             // A bare JS string sent to a jsonb column is not valid JSON text
             // (`UTC` is invalid; `"UTC"` is). Stringify BOTH shapes — node-pg
             // already stringified objects, so object behaviour is unchanged.
-            lv.jsonValue == null ? null : JSON.stringify(lv.jsonValue),
+            text !== undefined ? JSON.stringify(text) : lv.jsonValue == null ? null : JSON.stringify(lv.jsonValue),
           ],
         );
         rowsUpdated += rowCount ?? 0;
       }
+    }
+
+    // ── the price-to-product map (RR-0529 item 2), once per save, after every id UPDATE ──
+    if (storedText !== null) {
+      rowsUpdated += await writePriceProductMap(client, textValues, storedText);
     }
 
     // ── trade_configurations updates ─────────────────────────────────

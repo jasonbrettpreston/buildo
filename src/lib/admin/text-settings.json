@@ -1,0 +1,20 @@
+{
+  "$comment": "task-71 (McWeb card 6, MF-87; RR-0529 item 1 approves this text kind of admin setting). The admin settings whose value is free text checked by a pattern: the two MaxBLD plan price ids and the Stripe portal configuration id. Their rows come from migration 322 (JSON string, empty = unset) and are kept out of the seed (src/tests/migration-322-plan-checkout.infra.test.ts:84-86), whose kinds are closed. Read by src/lib/admin/control-panel.ts (checkTextSetting, applyConfigUpdate) and drawn by src/features/admin-controls/components/GlobalConfigCard.tsx. map_product: the save also writes the id into stripe_price_product_map as this product (RR-0529 item 2). Each pattern is anchored and passes nothing at 65 characters or more (the Zod bound is 64).",
+  "group": "MaxBLD Stripe",
+  "keys": {
+    "stripe_price_id_parcel_tool_basic": {
+      "pattern": "^price_[A-Za-z0-9]{1,58}$",
+      "expected": "expects a Stripe price id that starts price_ (the price id, not the product id prod_)",
+      "map_product": "parcel_tool"
+    },
+    "stripe_price_id_parcel_tool_pro": {
+      "pattern": "^price_[A-Za-z0-9]{1,58}$",
+      "expected": "expects a Stripe price id that starts price_ (the price id, not the product id prod_)",
+      "map_product": "parcel_tool"
+    },
+    "stripe_portal_configuration_id_parcel_tool": {
+      "pattern": "^bpc_[A-Za-z0-9]{1,60}$",
+      "expected": "expects a Stripe portal configuration id that starts bpc_"
+    }
+  }
+}

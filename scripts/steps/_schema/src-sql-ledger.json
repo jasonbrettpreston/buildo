@@ -1681,14 +1681,16 @@
     },
     "src/lib/admin/control-panel.ts": {
       "class": "interpolated",
-      "statements": 10,
+      "statements": 12,
       "interpolated": 4,
       "unparsed": [],
       "skipped": 0,
       "resolve_errors": 0,
       "fingerprints": [
+        "1dbd954667725921",
         "36e423631143831e",
         "41e4cfca372110e4",
+        "4784b122146767ae",
         "4e8c8844e5ddc3b6",
         "71e57ac51f6bc6b6",
         "7bb45e9561b6533a",

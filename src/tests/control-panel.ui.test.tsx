@@ -318,4 +318,106 @@ describe('Touch target sizes — mobile (375px) compliance', () => {
       expect(hasSufficientHeight, `button "${button.textContent}" lacks 44px height class`).toBe(true);
     }
   });
+
+  // task-71 T4 (MF-87): each text-setting input carries min-h-11 (44px, Spec 86:201).
+  it('each MaxBLD Stripe text input carries min-h-11 (>= 44px)', async () => {
+    mockStoreState = makeDefaultStore();
+    const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
+    const { container } = render(<GlobalConfigCard variables={TEXT_ROWS()} />);
+    const inputs = container.querySelectorAll('input[type="text"]');
+    expect(inputs.length).toBe(3);
+    for (const input of Array.from(inputs)) expect(input.className).toMatch(/\bmin-h-11\b/);
+  });
+});
+
+// ─── GlobalConfigCard — the MaxBLD Stripe text settings (task-71 T4, RR-0529 item 1) ──
+// A second group drawn AFTER the GROUPS map from src/lib/admin/text-settings.json (the text keys are in no GROUPS entry,
+// so a branch inside the group loop could never reach them). Fake ids only.
+function TEXT_ROWS(): LogicVariableRow[] {
+  return [
+    { key: 'stripe_price_id_parcel_tool_basic', value: 0, jsonValue: 'price_test_b1', description: 'Basic price id', updatedAt: '' },
+    { key: 'stripe_price_id_parcel_tool_pro', value: 0, jsonValue: '', description: 'Pro price id', updatedAt: '' },
+    { key: 'stripe_portal_configuration_id_parcel_tool', value: 0, jsonValue: 'bpc_test1', description: 'Portal id', updatedAt: '' },
+  ];
+}
+
+describe('GlobalConfigCard — MaxBLD Stripe text settings', () => {
+  beforeEach(() => {
+    mockStoreState = makeDefaultStore();
+  });
+
+  it('draws three text inputs, aria-label the key, the key as the visible capitals label, the stored value', async () => {
+    const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
+    const { container } = render(<GlobalConfigCard variables={TEXT_ROWS()} />);
+    expect(screen.getByText('MaxBLD Stripe')).toBeDefined();
+    for (const row of TEXT_ROWS()) {
+      const input = container.querySelector(`input[aria-label="${row.key}"]`) as HTMLInputElement;
+      expect(input, row.key).not.toBeNull();
+      expect(input.type).toBe('text');
+      expect(input.value).toBe(row.jsonValue);
+      const label = container.querySelector(`label[for="${input.id}"]`) as HTMLLabelElement;
+      expect(label.textContent).toMatch(new RegExp(`^${row.key}`));
+      expect(label.className).toMatch(/\buppercase\b/);
+      expect(label.textContent).toContain(row.description!);
+    }
+  });
+
+  it('the group comes after the GROUPS sections (not a branch of their loop)', async () => {
+    const { GlobalConfigCard, GROUPS } = await import('@/features/admin-controls/components/GlobalConfigCard');
+    const firstGroup = GROUPS[0]!;
+    const rows: LogicVariableRow[] = [
+      ...TEXT_ROWS(),
+      ...firstGroup.keys.filter((k) => k !== 'income_premium_tiers').map((key) => ({ key, value: 1, jsonValue: null, description: null, updatedAt: '' })),
+    ];
+    const { container } = render(<GlobalConfigCard variables={rows} />);
+    const groupHeading = screen.getByText(firstGroup.label);
+    const textHeading = screen.getByText('MaxBLD Stripe');
+    expect(groupHeading.compareDocumentPosition(textHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(textHeading.closest('section')).toBeNull();
+    expect(container.querySelectorAll('input[type="text"]').length).toBe(3);
+  });
+
+  it('typing calls updateDraftLogicVar(key, null, text)', async () => {
+    const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
+    const { container } = render(<GlobalConfigCard variables={TEXT_ROWS()} />);
+    const input = container.querySelector('input[aria-label="stripe_price_id_parcel_tool_pro"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'price_test_p1' } });
+    expect(mockStoreState.updateDraftLogicVar).toHaveBeenCalledWith('stripe_price_id_parcel_tool_pro', null, 'price_test_p1');
+  });
+
+  it('a missing row shows one line naming the key and no input', async () => {
+    const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
+    const rows = TEXT_ROWS().filter((r) => r.key !== 'stripe_portal_configuration_id_parcel_tool');
+    const { container } = render(<GlobalConfigCard variables={rows} />);
+    expect(container.querySelector('input[aria-label="stripe_portal_configuration_id_parcel_tool"]')).toBeNull();
+    const lines = screen.getAllByText(/stripe_portal_configuration_id_parcel_tool.*missing from this database/);
+    expect(lines).toHaveLength(1);
+    expect(container.querySelectorAll('input[type="text"]').length).toBe(2);
+  });
+});
+
+describe('ConfirmSyncModal — a text setting shows its old and new string (task-71 T4)', () => {
+  it('shows the stored string and the typed string, not 0 and a dash', async () => {
+    const { ConfirmSyncModal } = await import('@/features/admin-controls/components/ConfirmSyncModal');
+    const productionConfig: MarketplaceConfig = {
+      logicVariables: [
+        { key: 'stripe_price_id_parcel_tool_basic', value: 0, jsonValue: 'price_test_old1', description: null, updatedAt: '' },
+      ],
+      tradeConfigs: [],
+      scopeMatrix: [],
+      pricingRates: [],
+      pricingLines: [],
+    };
+    render(
+      <ConfirmSyncModal
+        open={true}
+        diff={{ logicVariables: [{ key: 'stripe_price_id_parcel_tool_basic', value: null, jsonValue: 'price_test_new1' }] }}
+        productionConfig={productionConfig}
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('price_test_old1')).toBeDefined();
+    expect(screen.getByText('price_test_new1')).toBeDefined();
+  });
 });

@@ -269,3 +269,46 @@ describe('useAdminControlsStore', () => {
     expect(state.draftConfig?.pricingLines[0]!.baseConfidence).toBe('high');
   });
 });
+
+// ─── T5 (task-71, MF-87): a text setting through the store and the PUT schema ──
+// Spec 86 §5 dated note 2026-11-26 (the text kind). The stored row of a text key carries value 0 and a JSON string (migration 322:67-70).
+describe('useAdminControlsStore — text settings (task-71 T5)', () => {
+  const BASIC = 'stripe_price_id_parcel_tool_basic';
+  const withTextRow = (): MarketplaceConfig => {
+    const c = makeProductionConfig();
+    c.logicVariables.push({ key: BASIC, value: 0, jsonValue: '', description: null, updatedAt: '2026-01-01T00:00:00.000Z' });
+    return c;
+  };
+
+  beforeEach(async () => {
+    const store = await getStore();
+    store.getState().resetStore();
+  });
+
+  it('type then save builds {key, value: null, jsonValue} and passes ConfigUpdatePayloadSchema', async () => {
+    const { ConfigUpdatePayloadSchema } = await import('@/lib/admin/control-panel');
+    const store = await getStore();
+    store.getState().setProductionConfig(withTextRow());
+    store.getState().updateDraftLogicVar(BASIC, null, 'price_test123');
+    const diff = store.getState().computeDiff();
+    expect(diff.logicVariables).toEqual([{ key: BASIC, value: null, jsonValue: 'price_test123' }]);
+    expect(ConfigUpdatePayloadSchema.safeParse(diff).success).toBe(true);
+  });
+
+  it("clearing sends '' and passes for a text key", async () => {
+    const { ConfigUpdatePayloadSchema } = await import('@/lib/admin/control-panel');
+    const store = await getStore();
+    const c = withTextRow();
+    c.logicVariables.find((v) => v.key === BASIC)!.jsonValue = 'price_old1';
+    store.getState().setProductionConfig(c);
+    store.getState().updateDraftLogicVar(BASIC, null, '');
+    const diff = store.getState().computeDiff();
+    expect(diff.logicVariables).toEqual([{ key: BASIC, value: null, jsonValue: '' }]);
+    expect(ConfigUpdatePayloadSchema.safeParse(diff).success).toBe(true);
+  });
+
+  it("'' on any other key still fails the schema (a 400, as today)", async () => {
+    const { ConfigUpdatePayloadSchema } = await import('@/lib/admin/control-panel');
+    expect(ConfigUpdatePayloadSchema.safeParse({ logicVariables: [{ key: 'pipeline_timezone', value: null, jsonValue: '' }] }).success).toBe(false);
+  });
+});

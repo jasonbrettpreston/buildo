@@ -435,3 +435,97 @@ describe('POST /api/admin/control-panel/resync', () => {
     expect(Array.isArray(body.meta.steps)).toBe(true);
   });
 });
+
+// ─── T6 (task-71, MF-87): the text settings through the PUT route ─────────────
+// Spec 86 §5 dated note 2026-11-26: a refused text-setting value answers 400 "<key>: <reason>"; a database fault stays the fixed 500.
+// Fake ids only.
+describe('PUT /api/admin/control-panel/configs — text settings (task-71 T6)', () => {
+  const BASIC = 'stripe_price_id_parcel_tool_basic';
+  const PRO = 'stripe_price_id_parcel_tool_pro';
+  const PORTAL = 'stripe_portal_configuration_id_parcel_tool';
+  const MAP = 'stripe_price_product_map';
+  const put = async (body: unknown) => {
+    const { PUT } = await import('@/app/api/admin/control-panel/configs/route');
+    const req = new Request('http://localhost', { method: 'PUT', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
+    return PUT(req as never);
+  };
+  /** The lock read answers the stored rows; every other statement answers rowCount 1. */
+  const answerRows = (stored: Record<string, unknown>, failOn?: RegExp) => {
+    mockClient.query.mockImplementation(async (sql: string) => {
+      const s = String(sql).replace(/\s+/g, ' ').trim();
+      if (failOn && failOn.test(s)) throw new Error('db fault: secret detail');
+      if (/FOR UPDATE$/.test(s)) return { rowCount: 0, rows: Object.entries(stored).map(([variable_key, variable_value_json]) => ({ variable_key, variable_value_json })) };
+      return { rowCount: 1, rows: [] };
+    });
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockConnect.mockResolvedValue(mockClient);
+    mockClient.query.mockResolvedValue({ rowCount: 0 });
+  });
+
+  it.each([['a secret key', 'sk_test_abc'], ['a product id', 'prod_abc']])(
+    'a pasted %s gives 400 "<key>: <reason>", no audit row, no connect, no UPDATE',
+    async (_label, value) => {
+      const res = await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: value }] });
+      const body = (await res.json()) as { error: string };
+      expect(res.status).toBe(400);
+      expect(body.error.startsWith(`${BASIC}: `)).toBe(true);
+      expect(body.error).toMatch(/price_/);
+      expect(body.error).not.toContain(value);
+      expect(mockWriteAdminAudit).not.toHaveBeenCalled();
+      expect(mockConnect).not.toHaveBeenCalled();
+      expect(mockClient.query).not.toHaveBeenCalled();
+    },
+  );
+
+  it('a map refusal inside the transaction gives 400 in the same form, with an audit row holding the keys only', async () => {
+    answerRows({ [BASIC]: '', [PRO]: '', [PORTAL]: '', [MAP]: { price_lead1: 'lead_gen' } });
+    const res = await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: 'price_lead1' }] });
+    const body = (await res.json()) as { error: string };
+    expect(res.status).toBe(400);
+    expect(body.error.startsWith(`${BASIC}: `)).toBe(true);
+    const sqls = mockClient.query.mock.calls.map((c) => String(c[0]).trim());
+    expect(sqls).toContain('ROLLBACK');
+    expect(sqls).not.toContain('COMMIT');
+    expect(mockWriteAdminAudit).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(mockWriteAdminAudit.mock.calls[0]![0])).not.toContain('price_lead1');
+  });
+
+  it('a database fault during the map write gives the fixed 500 body with no raw error message', async () => {
+    answerRows({ [BASIC]: '', [PRO]: '', [PORTAL]: '', [MAP]: {} }, /^UPDATE logic_variables SET variable_value_json = \$2::jsonb/);
+    const res = await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: 'price_b1' }] });
+    const body = (await res.json()) as { error: string };
+    expect(res.status).toBe(500);
+    expect(body.error).toBe('Failed to apply config changes');
+    expect(JSON.stringify(body)).not.toContain('secret detail');
+  });
+
+  it('a numeric save and a text save both audit keys only (no value in the row)', async () => {
+    answerRows({ [BASIC]: '', [PRO]: '', [PORTAL]: '', [MAP]: {} });
+    const res = await put({ logicVariables: [{ key: 'los_base_divisor', value: 4321 }, { key: BASIC, value: null, jsonValue: 'price_b1' }] });
+    expect(res.status).toBe(200);
+    const audit = mockWriteAdminAudit.mock.calls[0]![0] as { newValue: { logic_variable_keys: string[] } };
+    expect(audit.newValue.logic_variable_keys).toEqual(['los_base_divisor', BASIC]);
+    expect(JSON.stringify(audit)).not.toContain('price_b1');
+    expect(JSON.stringify(audit)).not.toContain('4321');
+  });
+
+  it('a 65-character value is a 400 from Zod (its message names the field path)', async () => {
+    const res = await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: 'price_' + 'a'.repeat(59) }] });
+    const body = (await res.json()) as { error: string };
+    expect(res.status).toBe(400);
+    expect(body.error).toMatch(/^logicVariables\.0\.jsonValue/);
+    expect(mockWriteAdminAudit).not.toHaveBeenCalled();
+  });
+
+  it('signed out is 401 and a non-session PUT is refused', async () => {
+    const { verifyAdminAuth } = await import('@/lib/auth/verify-admin');
+    vi.mocked(verifyAdminAuth).mockResolvedValueOnce(null as never);
+    expect((await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: 'price_b1' }] })).status).toBe(401);
+    vi.mocked(verifyAdminAuth).mockResolvedValueOnce({ uid: 'admin-key', authMethod: 'admin_key' } as never);
+    expect((await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: 'price_b1' }] })).status).toBe(403);
+    expect(mockConnect).not.toHaveBeenCalled();
+  });
+});
