@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-25T19:49:00Z'
+updated_date: '2026-11-26T20:50:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -94,4 +94,6 @@ who (plan text): lane
 2026-11-25 (RR-0500, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2603, operator '2. build now'): saving a lot builds now with McApp, not at the launch gate.
 
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): McApp card 3 of 4 (saving a lot); own card because it has a database step (RR-0477).
+
+2026-11-26 (task-271, McApp card 2; RR-0523 item 4, MORNING-DECISIONS.md:2710): the Delete account page of the phone app posts POST /api/user-profile/delete (the existing 30-day delete) and removes no saved lots, because Tracked Lots do not exist until this card. Tracked Lots count and removal on delete: task-269 (plan section 9 of task-271).
 <!-- SECTION:NOTES:END -->

@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-25T19:49:00Z'
+updated_date: '2026-11-26T20:50:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -96,4 +96,6 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0270 · task-287 · Backlog; o
 2026-11-19 (task-359, RC-1, UX-1) before this task flips MAXBLD_WEB_LIVE: nothing counts a report even when pages are served (the evaluated-option gate, route.ts:163, no owner: task-343 new line) and the limit wall is not built (task-343 R17 line, no owner). Both need an owner first, or the flip shows free reports and a wrong limit message.
 
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): moved to the last increment (launch gate) by the operator's ruling on the Increment 1-C plan.
+
+2026-11-26 (task-271, McApp card 2): mobile/maestro/auth.yaml:19 taps Continue with Email and :31-34 taps the lead Settings tab (the sign-in screen has no email step since RR-0524); mobile/maestro/sign-up.yaml:32 has a comment about routing existing users into the email step. Both are rewritten at the launch gate, not by task-271 (Spec 98 section 3.2).
 <!-- SECTION:NOTES:END -->

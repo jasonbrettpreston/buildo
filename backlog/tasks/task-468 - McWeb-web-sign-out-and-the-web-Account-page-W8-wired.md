@@ -4,6 +4,7 @@ title: 'McWeb: web sign-out and the web Account page (W8), wired'
 status: LATER
 assignee: []
 created_date: '2026-11-25T19:49:00Z'
+updated_date: '2026-11-26T20:50:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -36,3 +37,9 @@ Opened by the operator's ruling RR-0501 (~/Buildo-scratch/queues-20261113/MORNIN
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-26 (task-271, McApp card 2): shared wording. The phone Account and no-plan page text (mobile_parcel_account.content.json and the Opening's no-plan page) and the web no-plan and web Account pages are to use the same words. Web no-plan and web Account: task-468 (plan section 9 of task-271). Full name and email on Account: task-468 or a later card.
+<!-- SECTION:NOTES:END -->
