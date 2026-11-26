@@ -7,7 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T16:46:00Z'
+updated_date: '2026-11-26T18:08:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -78,6 +78,155 @@ who (plan text): lane
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Planner: Cairn-Plan-271
+Plan id: PLAN-271-v2 (replaces v1; folds RR-0523, RR-0524, RR-0525)
+
+Card task-271, McApp card 2 of 4 (Account and no-plan; absorbs task-357; carries the three sign-in navigation fixes). Planned against card 1 as built, not yet folded: branch wf2/mcapp313 in ~/Buildo-wt-mcapp313, tip a76b3cca6 (build commit e904d8d3e; `git diff --stat b31fc6bc3 HEAD -- mobile src scripts/surfaces` printed nothing, so the code I cited in v1 has not moved; an output grounder is still ruling 31 findings on card 1). Board ~/Buildo-wt-board 2c00e2c0e. Read-only: no file written, no test or database run, no dotenv file opened, no git state change.
+
+1. RULES QUOTED (MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md)
+- RR-0498 item 3, MD:2593-2594, "3. y" to: "Account first version with sign-out, plan and reports used, delete account, support links now, notifications and plan change later".
+- RR-0501 MD:2608: card 2 is "Account and no-plan (271 + 357)". RR-0312 MD:1216 and RR-0454 item 4 MD:2353: the way to sign up "waits for the buying work".
+- RR-0521 MD:2702 "yes": the three sign-in navigation fixes move to this card.
+- RR-0523 MD:2711, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well. Q3 can yo mock these 4. a 5. a". Read there as Q2 A with the walks still possible, Q4 A, Q5 A.
+- RR-0524 MD:2715, verbatim: "Why do we need a back button? Choice B is the user friendly one - we dont want alot of pages or buttons for users to push through agreed". Q1 B.
+- RR-0525 MD:2718, verbatim: "3 yes", to the put text naming the four button actions, mobile/src/components/surfaces/AccountBinding.tsx and mobile/app/(app)/parcel-tool/delete-account.tsx. All approved.
+- RR-0503 MD:2618 and RR-0505 MD:2628: "card 1 must not reach real users before card 2".
+- Spec 96 section 10 step 2: a cancelled_pending_deletion account "must not be shown any app content". Spec 97 sections 3.1 and 3.2 (97_mobile_settings_notifications_offboarding.md:163-218): delete, sign out, and the 30-day reactivation.
+- Spec 136 fe.05, fe.31, fe.36, fe.48, fe.54, fe.56, fe.57. MF-52 queue row (.cursor/MCFRONTEND-QUEUE.md:395-402). Phone walk finding 35 (PHONE-WALK-FINDINGS-20261125.md:52): "No ability to sign in and out."
+
+2. FACTS FOUND
+F1. The Account tab is a placeholder (mobile/app/(app)/parcel-tool/account.tsx:30-53). Its surface S-073 mobile_parcel_account exists and is parked (scripts/surfaces/_schema/converted-surfaces.json:20).
+F2. Sign-out exists: authStore.signOut (mobile/src/store/authStore.ts:151-178) then clearLocalSessionState (query cache, persister, every peer store, recent searches). Its only control is on the lead settings screen (settings.tsx:455-470), unreachable in MaxBLD. With no user the MaxBLD arm of AuthGate goes to sign-in (decideAuthGateRoute.ts, branch maxbld-sign-in).
+F3. Delete: POST /api/user-profile/delete exists and needs no change (src/app/api/user-profile/delete/route.ts:22-183: creates the profile row if missing :37, marks the account and every entitlement in one transaction :48-89, schedules the Stripe cancel :122-144). 30-day kind only. No phone screen calls it (settings.tsx:7-9, :452).
+F4. Reactivation exists on the server (reactivate/route.ts:26 onward; 400 after 30 days :63-67) and on the phone only in the lead AuthGate (mobile/app/_layout.tsx:250-315), fed by GET /api/user-profile's 403 ACCOUNT_DELETED (user-profile/route.ts:86-101). MaxBLD no longer calls that route. The phone already maps any 403 ACCOUNT_DELETED to AccountDeletedError (apiClient.ts:49-58; errors.ts:49-57) and the plan read does not retry on it (useParcelLookup.ts:66-74).
+F5. The plan read: status, reportsUsed, reportsLimit, reportsLeft, reportsLimitReached, resetsOn, resetsOnDisplay (src/app/api/parcels/entitlement/types.ts:10-20); all null is no plan. No plan name, no email. Hook: useParcelEntitlement (useParcelLookup.ts:300-309).
+F6. The front door: decideMaxbldGate (mobile/src/lib/appShell.ts:65-72) has no plan arm; MaxbldAppGate.tsx:24-81 draws the Opening (S-097) and wires Try again to refetch (:64-73).
+F7. The wall surface already uses the state name error, so the names the task-357 note planned on the wall no longer fit (mobile_parcel_wall.descriptor.json states).
+F8. Page table limits (scripts/surfaces/_schema/static-page.schema.json): rows are bar, status, text, notice, choices, button; actions closed at back, retry, push, select (:531-538); no text-input row. A notice part may bind an error-body value (SemiQuestionBinding.tsx:36, :87). A button with a null target is disabled (PageTableBinding.tsx button()). Each screens row needs its own binding module (screen-checks.mjs pageCallers).
+F9. maxbldHelp.ts:12-28 opens https://maxbld.ca/help in the in-app browser; /help, /terms, /privacy are public rows (src/lib/auth/host-policy.ts:51-53).
+F10. Sign-in today (mobile/app/(auth)/sign-in.tsx, 715 lines):
+- Modes: AuthMode is idle, email, phone-input, phone-otp (:38), held in local state (:62).
+- idle shows, in this order: Apple (iPhone only), "Sign in with Google", "or", "Continue with Phone" only when PHONE_AUTH_ENABLED, "Continue with Email" (:469-522). PHONE_AUTH_ENABLED is false (mobile/src/lib/featureFlags.ts:24), so the phone method is not reachable in any build; its sheet stays wired.
+- email shows the Email and Password boxes and "Sign in" (:524-563), then a text "Back" that sets idle with no role and no label (:564-574). The provider buttons are hidden while the form shows.
+- One red error line under whichever block shows (:576-579); texts come from mapSupabaseError and three local lines (:320, :359, :383).
+- Card 1 added Keyboard.dismiss() as the first line of the email handler (:355-356). The content is a centred View with no ScrollView and no KeyboardAvoidingView (grep finds neither).
+- No forgot-password control and no reset call anywhere in the file (grep for orgot, reset-password, resetPasswordForEmail: nothing).
+- The sign-up link is at the bottom, absolutely placed, a push with role and label (:584-594).
+- Sign-up's link back is `router.replace('/(auth)/sign-in')` on a Pressable with no role (sign-up.tsx:350).
+F11. The nav lock (src/tests/surfaces/nav-by-route.logic.test.ts): row 15 is `Pressable#email-button` `setMode('email')` (:313), row 16 is `Pressable` `setMode('idle')` (:315), row 22 is sign-up's replace with no role (:317); the list is [15, 16, 22, 29, 30] (:351, asserted :383). An entry that matches nothing fails the lock too.
+F12. The approved login mock (small-pages-v8/login.html:260-272): Email and Password boxes on the page, "Log in", then "or", then Google, then Apple; no Continue with email, no Back.
+F13. The new-component check covers only files under mobile/src/components/** (docs/reports/policy/policy-config.json chk3_component_globs; scripts/analysis/policy-checks/chk3-nothing-new.mjs:23). A ledger row needs a ruling id of the form MD:date:line and a verbatim operator quote of 12 or more characters (scripts/analysis/policy-checks/lib.mjs:54, :64). Card 1's rows cite MD:2026-11-26:2698 with RR-0520's own sentence.
+F14. Test users (tests/e2e/scenarios.json personas; scripts/mctest/seed-personas.mjs): mctest-paid has parcel_tool active with 1 report used; mctest-noplan has no entitlement row; mctest-leadgen has only lead_gen active; mctest-cancelled is expired; mctest-atlimit is at its limit; mctest-deleted has cancelled_pending_deletion on parcel_tool, but the seed writes no account_deleted_at (the seed's only profile write is the row with a trade, :144).
+F15. Counts on the card 1 tip (the builder re-measures): converted 19, parked 9, in scope 35; 108 goldens; 450 strings; S-page 3 of 3; bindings 16 modules, 28 mounts (surface-conformance.logic.test.ts:247, :269, :402; page-arm.logic.test.ts:111).
+
+3. WHAT IS REUSED (nothing rebuilt)
+authStore.signOut; the delete and reactivate routes; AccountDeletedError and the 403 mapping; useParcelEntitlement; the Opening surface, OpeningBinding, MaxbldAppGate; the page table, PageTableBinding, SurfaceRenderer; the opening pattern for a screens row; maxbldHelp.ts; ParcelShelf and the Stack; surface S-073 (converted, not replaced); the sign-in screen's own boxes, handler, error line and Keyboard.dismiss; formatDateDmyFixed.
+
+4. THE CHANGE, IN BUILD ORDER
+Commit 0: pre-registration and the panel record, alone.
+
+Server (no migration, no setting):
+S1. src/app/api/parcels/entitlement/route.ts. After the user context and before the rate limit, one read by primary key: SELECT account_deleted_at FROM user_profiles WHERE user_id = $1. When set: 403, code ACCOUNT_DELETED, account_deleted_at, days_remaining (the arithmetic of user-profile/route.ts:87-90) and one new field deletes_on_display (30 days on, by formatDateDmyFixed). No row or a null column changes nothing. A thrown read is the existing 500. Lookup and lot-size are not changed (a deleted account's entitlements are all cancelled, delete/route.ts:83).
+S2. The contract descriptor of contract_parcels_entitlement gains the 403 class and its three fields.
+
+Phone:
+M1. errors.ts and apiClient.ts: AccountDeletedError carries an optional third value deletes_on_display. The lead caller is unchanged.
+M2. appShell.ts, decideMaxbldGate; still a leaf. New inputs deleted, noPlan, checking; new answers 'deleted' and 'no_plan':
+- deleted (the read's error is AccountDeletedError) answers 'deleted' first, with or without data;
+- checking answers 'loading' (a local flag for the re-read the person asked for, never isFetching);
+- data with status null answers 'no_plan', except on parcel-tool/account and parcel-tool/delete-account, which enter (App Store 5.1.1(v), mock note A3);
+- any other status enters as today; an expired plan keeps task-452's reactivate screen.
+M3. MaxbldAppGate.tsx draws the Opening for both new answers. retry on the no-plan page: set checking, refetch, clear checking, set asked. sign_out: authStore.signOut. push: the Account tab. keep_account: POST /api/user-profile/reactivate, then invalidate ['parcel-entitlement'] with logQueryInvalidate; a failed post goes to Sentry without the token and draws the existing error state. Every Opening return stays above <Slot.
+M4. Opening rows and OpeningBinding flags no_plan, none, deleted, keeping; values route, keep; var path errors.403.deletes_on_display:
+- no plan (state empty): header "Welcome back"; notice "This account has no active plan yet.", small "Your plan is managed on the web. It's the same MaxBLD account."; button "I've set up my plan" (retry) with the hint "Tap after your plan is active."; "Account" (push); "Log out" (sign_out).
+- still no plan (state miss): the same plus "We couldn't find a plan yet. Try again in a minute."
+- deleted inside 30 days (state unauthorized): header "Keep your account?"; "It's set to be deleted on {date}."; "Keep my account" (keep_account, disabled while it runs); "Log out".
+M5. Account page. S-073 becomes a screens row with the new thin binding mobile/src/components/surfaces/AccountBinding.tsx (flags loading, plan, no_plan, failed, confirm, delete_failed; var paths reportsUsed, reportsLimit, resetsOnDisplay; values route, go). account.tsx takes the wall host's shape. Rows: header "Account"; status "Loading your plan…" (state loading); plan notice (state hit): "{used} of {limit} reports used", small "Your count resets on {date}.", "Your plan is managed on the web." (no plan name, RR-0523 item 5); no-plan notice (state empty); failed notice with Try again (state degraded); and in every state the buttons Help & Support, Terms of Service, Privacy Policy (open_page), Log out (sign_out), Delete account (push).
+M6. Delete page: new route mobile/app/(app)/parcel-tool/delete-account.tsx, a second mount of the same surface, registered in parcel-tool/_layout.tsx:55-62. State static: back bar; header "Delete account"; "This deletes your profile and Tracked Lots." and "Log back in within 30 days to keep it. After that it can't be undone."; "Delete account" (delete_account, disabled while it runs); "Keep my account" (back, canGoBack else replace to Account). Two buttons, no typing, 30-day kind (RR-0523 item 4). Success: signOut, then AuthGate lands on sign-in. Failure (state error): "We couldn't delete your account. Try again."; nothing is signed out.
+M7. activeParcelTab lights Account for delete-account (parcelSearchMatch.ts:259-267).
+M8. Closed-list growth (RR-0525): the screens action list gains sign_out, delete_account, keep_account, open_page; a button row gains the optional field page with the closed values help, terms, privacy. SurfaceRenderer gets the four optional actions (the open_help pattern: a tree naming one the host did not pass throws). maxbldHelp.ts gains MAXBLD_TERMS_URL, MAXBLD_PRIVACY_URL and openMaxbldPage(page).
+M9. Sign-in, choice B (RR-0524): the boxes on the page, no email step, no Back.
+- The idle block becomes, top to bottom: Email box, Password box, "Sign in", the red error line, "or", Google, Apple (iPhone only), then the gated phone button where it is today. This is the mock's order (F12) and puts the boxes and the error line highest, farthest from the keyboard. The boxes, the button, the handler, the texts and every class are today's, moved, not restyled.
+- Deleted: the "Continue with Email" Pressable (:509-520), the Back Pressable (:564-574), the `mode === 'email'` branch, and 'email' from AuthMode. Row 15 goes because its control is gone; row 16 goes because its control is gone. No route param is added.
+- Keyboard: the content sits in React Native's own KeyboardAvoidingView and ScrollView (keyboardShouldPersistTaps "handled"; no new dependency), so a small phone can scroll the error line and the provider buttons into view; the sign-up link leaves its absolute place and ends the scroll. Keyboard.dismiss() in the handler stays (card 1).
+- The provider buttons no longer hide while a person types; isAuthenticating already blocks a second method mid-flight (:357).
+- Row 22: sign-up's link gets accessibilityRole and a label and does canGoBack() ? back() : replace('/(auth)/sign-in'). Sign-in opens sign-up by push (:586), so back returns to the same sign-in with anything typed still there.
+- Phone sheet, account linking, Apple and Google handlers, telemetry names: untouched.
+M10. The comment at useParcelLookup.ts:286-288 ("A display, never a gate") is amended: the read also picks the front door's no-plan page; the server 403 stays the control.
+
+Surfaces and goldens: opening content +11 keys, 3 goldens (empty, miss, unauthorized); account content new (about 17 keys), 6 goldens (loading, hit, empty, degraded, static, error); a capture script and situations file for the account surface on the opening's pattern; slices by emit-mobile-surfaces.mjs; bindings.json +1 module, +2 mounts; mobile_parcel_account moves from parked to converted; census entries of both surfaces and of binding_mobile_list; the two generated 127 pages. Projected pins, each moved red first and measured: converted 19 to 20, parked 9 to 8; goldens 108 to 117; strings 450 to about 478; S-page 4 of 4; bindings [17, 8, 30]; nav exceptions [29, 30].
+Policy ledger: one row, chk3-new-component for mobile/src/components/surfaces/AccountBinding.tsx. delete-account.tsx, the capture script, the content, situations, golden and test files are outside the check's globs (F13) and need no row. The row's ruling id and quote are the open point in section 8.
+
+5. TESTS FIRST (each red on the card 1 tip before its code, then green)
+T1. src/tests/parcels-entitlement.infra.test.ts (real handler, mocked pool): account_deleted_at set gives 403 ACCOUNT_DELETED with days_remaining and deletes_on_display equal to formatDateDmyFixed of the date 30 days on; no profile row gives today's 200; null column 200; the read throwing gives 500, logged; no session 401; the 403 body has no email and no uid.
+T2. mobile/__tests__/appShell.test.ts: deleted answers 'deleted' with and without data; status null answers 'no_plan' on index, [parcelId], tracked, disambiguate, semi-question and enters on account and delete-account; checking answers 'loading'; expired, trial, active, past_due, admin_managed enter; no isFetching in the input; the leaf rule holds. Planted: tracked added to the allowed routes; the deleted test moved below the data test.
+T3. parcelSearchMatch.test.ts: activeParcelTab('/parcel-tool/delete-account') is account; a lot id containing that word stays lookup.
+T4. apiClient.test.ts: deletes_on_display is carried; absent it is empty and the lead fields are unchanged.
+T5. pageTable.logic.test.ts, surfaceRenderer.smoke.test.tsx, static-page.logic.test.ts: open_page with page terms draws onPress {action, page}; each new action calls its host function once; a tree naming one the host lacks throws; a page value outside the list fails the schema.
+T6. maxbldHelp.test.ts and static-page.logic.test.ts (:275-286): the terms and privacy addresses equal MAXBLD_ORIGIN + /terms and /privacy; a wrong host is red.
+T7. maxbldAppGate.behaviour.test.tsx: status null draws "Welcome back", no Slot; the button refetches once, shows Connecting, then the still-no-plan line or the Slot; Log out calls signOut; Account pushes; a no-plan person on the account route gets the Slot; AccountDeletedError draws "Keep your account?" with the served date; Keep posts once (a second press posts nothing) then refetches; a failed post draws the error state; null arriving after active flips to the no-plan page.
+T8. NEW accountPage.behaviour.test.tsx: the count and served date; the no-plan line; the failed notice and Try again; Log out and Delete account present and working in all four states; the three links call openMaxbldPage(help | terms | privacy). Delete page: one post then signOut, in that order; a second press posts nothing; a failed post shows the line and does not sign out; Keep my account goes back, or replaces with no history.
+T9. signIn.behaviour.test.tsx, rewritten for B (card 1's two cases press email-button, which is deleted, so they are red the moment the test is updated and stay red until M9):
+- on first render, with no press: email-input, password-input, email-submit and the Google button are all present; no element has testID email-button; no text "Continue with Email"; no text "Back";
+- order in the tree: email-input, password-input, email-submit, the error line, then the Google button;
+- card 1's two cases without the email-button press: wrong password calls Keyboard.dismiss before signInWithPassword and shows "Incorrect email or password."; an empty form shows "Enter your email and password.";
+- after a failed sign-in the email box still holds what was typed;
+- the boxes sit inside a ScrollView inside a KeyboardAvoidingView (structure only);
+- pressing Google while the email sign-in is in flight starts nothing (the existing guard);
+- sign-up: the link has a role and a label; with history it calls back, without it replace.
+The keyboard itself cannot be proven in jest; the walk step below proves it.
+T10. openingScreens.golden.test.ts (+3) and NEW accountScreens.golden.test.ts (6): one golden per state, every key used, the quoted mock lines equal the content, and neither content file contains http, www, $ or maxbld.ca.
+T11. nav-by-route.logic.test.ts: entries 15, 16, 22 removed, EXCEPTION_AUDIT_ROWS [29, 30]. Red first: with the entries removed and the code unchanged the lock reports three unexplained findings. Both directions: with the code changed and an entry kept, the lock reports that entry as matching 0 (:  "expected 1, found 0"). Planted: a Pressable that calls setMode with a literal put back in a copy of sign-in is NAV-1; the sign-up link without a role is NAV-3; back without canGoBack is NAV-5. The two phone rows (disclosure, audit 17) stay.
+T12. The count pins of section 4, each red first; parcel-tool-fence.infra.test.ts: the no-plan and deleted returns come before <Slot (planted Slot above them is red).
+Re-run, expected unchanged: authGate.test.ts, routerTelemetry.test.ts, subscriptionGate.test.ts, wallScreens.golden.test.ts, parcelSearchScreen.behaviour.test.tsx, phoneGate.coverage.test.ts, useAuth.test.ts, user-profile-delete-stripe.infra.test.ts; the search goldens byte-identical.
+
+THE PHONE WALKS (RR-0523 "we need to do the walk thru's as well"), on the local test stack with the seeded users (F14):
+- mctest-paid: passes the front door to search; Account shows the count ("1 of N reports used" as seeded); Log out works. Every search and report walk still runs with this user.
+- mctest-noplan: sees the no-plan page at once; can open Account, Log out, Delete account; cannot search.
+- mctest-leadgen: sees the same no-plan page; cannot search on the phone any more (the server would still admit it).
+- mctest-cancelled: enters; a search shows task-452's reactivate screen. mctest-atlimit: enters; the limit screen as today.
+- mctest-deleted: the seed sets no deletion date, so it does NOT show "Keep your account?"; it enters and a search is refused with today's notice. The delete and keep walk is done instead with mctest-noplan: Delete account, sign in again, see "Keep your account?", keep it; it has no plan row and no Stripe customer, so it ends as it began and the walk can be repeated. Do not walk delete with mctest-paid: keeping it afterwards leaves the plan expired (reactivate/route.ts catch-all) and the user would need re-seeding.
+- Sign-in: on the smallest iPhone to hand, type a wrong password with the keyboard up; the red line is readable without closing the keyboard by hand, and Google and Sign up can be reached by scrolling. Sign up and back keeps a typed email.
+- Second user after Log out sees none of the first one's recent searches. Help, Terms, Privacy open with Done.
+Set-up: none beyond the test server running this branch and the personas being seeded as the catalogue says. A re-seed is a test-stack write and needs the operator's GO.
+
+6. RISKS AND LIMITS
+Paths for the security review: src/app/api/user-profile/delete/route.ts and reactivate/route.ts (called, not changed); src/app/api/parcels/entitlement/route.ts (the new 403 and profile read); authStore.signOut and clearLocalSessionState; apiClient.ts; sign-in.tsx and sign-up.tsx; MaxbldAppGate.tsx.
+- Sign-in is the one door for every user and it is restructured. The risk is layout with the keyboard up on a small phone; jest proves structure only, the walk proves the rest, and the card does not close without that walk step.
+- Other sessions are not revoked at delete (delete/route.ts:146-173); the parcel routes refuse them anyway.
+- Money: the phone only calls the delete route; a double press is stopped and the route is idempotent (:56-57). No price, no purchase control, no link out.
+- Access change: a lead-plan-only account is held at the no-plan page (RR-0523 Q2 A).
+- No way to sign up from the no-plan page (RR-0454 item 4); the close-out says so.
+- Saved lots do not exist until task-269, which adds their removal on delete.
+- A lapsed plan reads "no active plan yet" on the Account page.
+- After day 30 and before the purge, Keep fails and returns to the Keep page; Log out is always there.
+- mobile/maestro/auth.yaml:19 taps "Continue with Email" and :31-34 taps the lead Settings tab; the flow was already failing after card 1 and is rewritten at the launch gate, not here.
+
+7. NOTES OWED (backlog CLI; dated notes, prior text kept)
+Spec 99 sections 4, 5, 6.5; Spec 100 section 4; Spec 126 section 11b (the four actions, the page field, the sign-in change, each with the operator's words); Spec 93 section 5 (the sign-in screen has no email step); Spec 96 section 10 step 2 and Spec 97 section 3 (the MaxBLD path; RR-0505's gap closed); the entitlement route header; the MF-52 and MF-75 queue rows in the work commit; task-271 Files line; a line on task-269 (removal on delete), task-468 (shared wording) and the launch-gate card (auth.yaml).
+
+8. OPEN CHOICES
+Settled: Q1 B (RR-0524), Q2 A, Q4 A, Q5 A (RR-0523), Q3 yes (RR-0525).
+One open point, for the operator: the ledger row for AccountBinding.tsx needs his own words of 12 or more characters (lib.mjs:64). His words on RR-0525 are "3 yes", 5 characters, so that line cannot be the row's quote. RR-0524's sentence is long enough but speaks only of the sign-in choice and RR-0523 asks for a mock, so neither names the file. See OPERATOR QUESTIONS. Until he answers, the lane builds everything else and stops before the commit that adds AccountBinding.tsx.
+
+9. NOT BUILT, AND WHERE IT GOES
+- From the login mock, left out (fe.48, and "minimum first"): the "Log in" title and wording, box labels, Show password, "Forgot password?" (no reset flow exists on the phone; no card found, one is owed), the "Confirm your email first" banner and Resend link, "Logging in…" on the button, the mock's error wording, the light Daylight look, the tagline change ("Leads for the trades." stays), the footer links, "Create account" wording. Home: a sign-in restyle card, not yet on the board.
+- Full name and email on Account (a new read of personal data, MF-52 D-3 a): task-468 or a later card. The plan name: with checkout (task-71, task-466). Notification settings: task-270. Plan change, extra-report limit, portal: task-71, task-466.
+- Tracked Lots count and removal on delete: task-269.
+- The payment-failed banner, "delete now", the typed DELETE box, the "Account scheduled for deletion" page, the trial and plan-end lines, footer links on the no-plan page, the "Checking your plan…" text: left out.
+- The way to sign up: the buying work. Web no-plan and web Account: task-468. Haptics and spring: task-458, task-459. Maestro: the launch gate.
+
+ORDER AND SHARED FILES. Card 1 folds first (its output grounder may still change lines). After the fold this card re-reads every line cited into: appShell.ts, MaxbldAppGate.tsx, OpeningBinding.tsx, decideAuthGateRoute.ts, sign-in.tsx (the block line numbers in F10 and M9), signIn.behaviour.test.tsx, entitlement/route.ts, get-user-context.ts, static-page.json, bindings.json, converted-surfaces.json, census/mobile-product.json, policy-ledger.json, the opening descriptor, content, goldens and situations, and the pins in surface-validate, surface-conformance, page-arm, static-page, admin-media.golden, surface-goldens.ts, parcel-tool-fence. Not touched by card 1, so stable unless another fold moves them: nav-by-route.logic.test.ts:313-318 and :351, sign-up.tsx:350, account.tsx, parcelSearchMatch.ts:259-267, the delete and reactivate routes. Shared with task-269: parcel-tool/_layout.tsx, the census, the pins. Shared with task-467: sign-in.tsx.
+
+GUESS estimate: 5.5 build days (server 0.5; gate and Opening states 1; Account and delete pages 1.5; actions and schema 0.5; sign-in 1 to 1.5; pins and notes 0.5).
+
+Files: src/app/api/parcels/entitlement/route.ts, src/tests/parcels-entitlement.infra.test.ts, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, scripts/surfaces/_schema/census/contracts.json, mobile/src/lib/errors.ts, mobile/src/lib/apiClient.ts, mobile/src/lib/appShell.ts, mobile/src/lib/maxbldHelp.ts, mobile/src/lib/parcelSearchMatch.ts, mobile/src/hooks/useParcelLookup.ts, mobile/src/components/parcel/MaxbldAppGate.tsx, mobile/src/components/surfaces/OpeningBinding.tsx, mobile/src/components/surfaces/AccountBinding.tsx (new), mobile/src/components/surfaces/PageTableBinding.tsx, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/app/(app)/parcel-tool/account.tsx, mobile/app/(app)/parcel-tool/delete-account.tsx (new), mobile/app/(app)/parcel-tool/_layout.tsx, mobile/app/(auth)/sign-in.tsx, mobile/app/(auth)/sign-up.tsx, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/auth-class-parity-exceptions.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json (new), scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json, scripts/surfaces/account-golden-capture.ts (new), mobile/src/generated/surfaces/mobile_parcel_opening.json, mobile/src/generated/surfaces/mobile_parcel_account.json (new), mobile/__tests__/fixtures/opening.situations.json, mobile/__tests__/fixtures/account.situations.json (new), mobile/__tests__/fixtures/surfaces/mobile_parcel_opening.goldens.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_account.goldens.json (new), src/tests/fixtures/surfaces/mobile_parcel_opening/, src/tests/fixtures/surfaces/mobile_parcel_account/ (new), mobile/__tests__/appShell.test.ts, mobile/__tests__/maxbldAppGate.behaviour.test.tsx, mobile/__tests__/openingScreens.golden.test.ts, mobile/__tests__/accountScreens.golden.test.ts (new), mobile/__tests__/accountPage.behaviour.test.tsx (new), mobile/__tests__/signIn.behaviour.test.tsx, mobile/__tests__/parcelSearchMatch.test.ts, mobile/__tests__/apiClient.test.ts, mobile/__tests__/pageTable.logic.test.ts, mobile/__tests__/surfaceRenderer.smoke.test.tsx, mobile/__tests__/maxbldHelp.test.ts, mobile/__tests__/phoneGate.coverage.test.ts, mobile/__tests__/useAuth.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/static-page.logic.test.ts, src/tests/surfaces/page-arm.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/admin-media.golden.test.ts, src/tests/surfaces/surface-goldens.ts, src/tests/surfaces/parcel-tool-fence.infra.test.ts, src/tests/surface-registry.infra.test.ts, docs/reports/policy/policy-ledger.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md, docs/specs/03-mobile/93_mobile_auth.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, .cursor/MCFRONTEND-QUEUE.md
+(phoneGate.coverage.test.ts, useAuth.test.ts, surface-registry.infra.test.ts, auth-class-parity-exceptions.json and rule-lists-by-kind.md are edited only if a pinned text or a generator check moves. mobile/maestro/auth.yaml is not on the line.)
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
