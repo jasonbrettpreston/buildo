@@ -539,7 +539,12 @@ async function writePriceProductMap(
   textValues: ReadonlyMap<string, string>,
   stored: ReadonlyMap<string, unknown>,
 ): Promise<number> {
-  const mapKeys = [...TEXT_SETTING_KEYS].filter((k) => TEXT_SETTINGS[k]!.map_product !== undefined);
+  // The keys that carry a map product, with that product (the undefined check is the guard; no non-null assertion).
+  const productOf = new Map<string, string>();
+  for (const [k, decl] of Object.entries(TEXT_SETTINGS)) {
+    if (decl.map_product !== undefined) productOf.set(k, decl.map_product);
+  }
+  const mapKeys = [...productOf.keys()];
   const touched = mapKeys.filter((k) => textValues.has(k));
   if (touched.length === 0) return 0;
 
@@ -566,10 +571,12 @@ async function writePriceProductMap(
   }
   for (const k of mapKeys) {
     const old = storedId(k);
-    if (old !== '' && !holder.has(old) && map[old] === TEXT_SETTINGS[k]!.map_product) delete map[old];
+    if (old !== '' && !holder.has(old) && map[old] === productOf.get(k)) delete map[old];
   }
   for (const [id, k] of holder) {
-    const product = TEXT_SETTINGS[k]!.map_product!;
+    const product = productOf.get(k);
+    // holder holds only keys of productOf; a miss is a code fault, so it is a plain Error (the route's fixed 500)
+    if (product === undefined) throw new Error(`text setting ${k} has no map product`);
     if (map[id] !== undefined && map[id] !== product) {
       throw new ConfigValueRefusedError(k, `this price id is already mapped to the product ${map[id]}`);
     }

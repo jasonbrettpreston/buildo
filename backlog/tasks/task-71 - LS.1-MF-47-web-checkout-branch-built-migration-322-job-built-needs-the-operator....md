@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB71'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T19:54:00Z'
+updated_date: '2026-11-26T20:14:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -243,4 +243,6 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0307 · task-71 · Backlog; op
 2026-11-26 tests first (plan section 5): T1-T8 written at the cut tip a4dcdf0ca; red = a commit attempt with only the test and task files staged, the pre-commit related run refusing it (docs/reports/reviews/task-71/red.out).
 
 2026-11-26 build notes (lane BL-MCWEB71), recorded, not re-planned: (1) red: the first attempt (red.out) was refused at the whole-project typecheck (the two new test files import names that did not exist); a second attempt with the two new files set aside (red-2.out) ran the related tests: 11 failed (T4, T5 clearing, T6 in-length ids and audit), as planned; the T6 65-character, 401/403 and map-write 500 cases were green before, as planned. (2) the MaxBLD Stripe group is drawn in a div with the same heading classes, not a section element, so the zero-rows lock at control-panel.ui.test.tsx:203-214 (no section when no seed row is loaded) stays green while the group still shows its missing-row lines; the missing-row lines are p elements, not labels. (3) applyConfigUpdate also refuses a non-string value on a text key (a numeric save would null the stored id); checkTextSetting answers 'expects a text value'. (4) a stored map that is not a JSON object is refused like a missing map row. (5) the store needed no edit (T5 green on the existing updateDraftLogicVar and computeDiff); control-panel-string-var.logic.test.ts needed no edit. (6) src-sql-ledger.json rewritten with --write (control-panel.ts SQL moved); surface registry, rule-lists page and typecheck current.
+
+2026-11-26 fix after the station (8f689edf4 FAIL, non-null-assertion-comment and search-parser-guard case A, 00_engineering_standards.md:47 section 2.3): the four non-null assertions in writePriceProductMap (control-panel.ts) are removed with a real guard, a key-to-product map built once from text-settings.json; no ceiling or pin edited. Behaviour unchanged.
 <!-- SECTION:NOTES:END -->
