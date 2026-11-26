@@ -3,9 +3,9 @@ id: TASK-71
 title: >-
   McWeb card 6, web checkout: Stripe ids saveable in admin, operator values,
   test-mode drill
-status: LATER
+status: RUNNING
 assignee:
-  - '@lane'
+  - '@lane-BL-MCWEB71'
 created_date: '2026-11-19T04:57:00Z'
 updated_date: '2026-11-26T19:38:00Z'
 due_date: '2026-11-26'
@@ -38,6 +38,16 @@ references:
   - docs/reports/reviews/task-71/seat-integration-1.md
   - docs/reports/reviews/task-71/seat-reality-check-1.md
   - docs/reports/reviews/task-71/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-1-2 backlog/docs/increments/doc-3 -
+    Increment-1-2-requirements.md
+  - >-
+    compliance:ms-1-2 backlog/milestones/m-2 -
+    increment-1·c-launch-shared-parts-[1-2].md
 documentation:
   - backlog/docs/increments/doc-3 - Increment-1-2-requirements.md
 priority: low
@@ -223,4 +233,6 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0307 · task-71 · Backlog; op
 2026-11-25 (RR-0498 item 4, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2593, operator '4. yes later'): the nightly tests move to a later increment and checkout does not wait on them. McWeb.
 
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): McWeb card 1 of 3 (checkout, with task-72); McWeb comes after McApp and includes the wiring of its pages (operator: 'for McWeb also need to include wiring here').
+
+2026-11-26 taken on the board at lane launch (lane BL-MCWEB71, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb71, branch wf2/mcweb71), RR-0240
 <!-- SECTION:NOTES:END -->
