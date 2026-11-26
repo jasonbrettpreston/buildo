@@ -137,6 +137,26 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
     expect(resolveValue({ contract: 'c.v' }, ctx)).toBeNull();
     expect(resolveValue({ text: { content: 'x.t' }, vars: { n: { derived: 'n' } } }, ctx)).toBe('a {toString} b 0');
   });
+  // task-271 (PLAN-271-v2 M8, T5; RR-0525): the four Account and front-door actions; each calls its host function once; a host without one throws.
+  it('task-271: sign_out, delete_account, keep_account and open_page each call their host function once', () => {
+    const data = searchData(S.static as SearchSituation);
+    const a = { ...actions(), sign_out: jest.fn(), delete_account: jest.fn(), keep_account: jest.fn(), open_page: jest.fn() };
+    const btn = (id: string, onPress: Record<string, unknown>) => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
+    render(<SurfaceRenderer tree={{ component: 'View', props: {}, children: [
+      btn('so', { action: 'sign_out' }), btn('da', { action: 'delete_account' }), btn('ka', { action: 'keep_account' }), btn('op', { action: 'open_page', page: 'terms' }),
+    ] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={a} />);
+    for (const id of ['so', 'da', 'ka', 'op']) fireEvent.press(screen.getByTestId(id));
+    expect([a.sign_out.mock.calls.length, a.delete_account.mock.calls.length, a.keep_account.mock.calls.length]).toEqual([1, 1, 1]);
+    expect(a.open_page.mock.calls).toEqual([['terms']]);
+  });
+  it('task-271 RED: a tree naming a new action the host did not pass throws; a page outside the list throws', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const data = searchData(S.static as SearchSituation);
+    const r = (onPress: Record<string, unknown>, a: SurfaceActions) => () =>
+      render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={a} />);
+    for (const name of ['sign_out', 'delete_account', 'keep_account', 'open_page']) expect(r({ action: name, page: 'help' }, actions())).toThrow(`unknown action "${name}"`);
+    expect(r({ action: 'open_page', page: 'blog' }, { ...actions(), open_page: jest.fn() })).toThrow('unknown page "blog"');
+  });
   it('RED: an unmapped component, an unknown icon, an unknown content key, an unknown action all throw', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     const data = searchData(S.static as SearchSituation);

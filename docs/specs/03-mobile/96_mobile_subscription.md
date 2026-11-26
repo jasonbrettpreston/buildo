@@ -272,6 +272,7 @@ Six status values handled (all values from Spec 95 §2.3 enum):
   - `'expired'` → `<PaywallScreen>` (if `paywallStore.dismissed`, render feed with inline blur)
   - `'admin_managed'` → full access, no paywall, subscription section hidden in Settings; onboarding gate handles holding screen if `onboarding_complete = false`
   - `'cancelled_pending_deletion'` → call `firebase.auth().signOut()` and redirect to `/(auth)/sign-in`. This status means deletion is confirmed; the user must not be shown any app content. Add this case to `mobile/__tests__/subscriptionGate.test.ts`.
+  - Dated note 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."; RR-0505, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2628): the MaxBLD path. In the MaxBLD build a person whose parcel_tool status is cancelled_pending_deletion is shown no app content: the front door draws Keep your account? when the entitlement read serves 403 ACCOUNT_DELETED, else the no-plan page (Account and Log out only); it is not signed out (a forced sign-out would loop on the next sign-in). RR-0505's gap (a deleted account reaching search) is closed.
 
 **Step 3 — Inline blur banners**
 - Files: `mobile/app/(app)/(tabs)/index.tsx`, `mobile/app/(app)/(tabs)/flight-board.tsx`

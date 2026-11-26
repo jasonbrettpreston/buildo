@@ -1,0 +1,776 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ee4684427a2ac81b7efbd9cb1b796c5d219ce6501f493a400527880a5fde40b2 part 1 of 1 chunk 5 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json","scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json","src/app/api/parcels/entitlement/route.ts","src/tests/parcel-routes.security.test.ts","src/tests/parcel-tool-meter.logic.test.ts","src/tests/parcels-entitlement.infra.test.ts","src/tests/surfaces/admin-media.golden.test.ts","src/tests/surfaces/contract-binding.logic.test.ts","src/tests/surfaces/nav-by-route.logic.test.ts","src/tests/surfaces/page-arm.logic.test.ts","src/tests/surfaces/parcel-tool-fence.infra.test.ts","src/tests/surfaces/static-page.logic.test.ts","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/surface-goldens.ts","src/tests/surfaces/surface-validate.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json b/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json
+index a18beadcf4cd021a51ccd1edbb1c560304235fac..74c4475add9edc8d7368a67c0d7609e1c8d178f4 100644
+--- a/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json
++++ b/scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json
+@@ -3,8 +3,8 @@
+   "status": "exists",
+   "docs": {
+     "purpose": "Tells a signed-in MaxBLD user which plan they hold and how many of this month's reports they have used and have left, and when the count resets, so the search page can say \"N of 20 reports left\" and the Account page can show the month's use.",
+-    "data_story": "It reads 3 tables — `entitlements` (the caller's `parcel_tool` row), `logic_variables` (the two monthly allowances) and `usage_events` (the distinct lots opened this billing month) — and writes nothing. Every value, including the reports left and the limit-reached flag, is computed on the server. No `parcel_tool` row is a 200 with every field null. One caller today: the app search page line \"N of M reports left until <date>\" (SRCH.A6, task-320, a follow-up to MF-35; operator RR-0307) through mobile/src/hooks/useParcelLookup.ts; MF-52 (Account) and MF-49 (the app gate) read it when they build.",
+-    "under_126": "A CONTRACT descriptor of archetype `QUERY`, born converted-shape: its response is an explicit `.strict()` whitelist of seven fields (corrected 2026-11-20, M-246, FIX.SPECS · task-376: this line counted six until the seventh, `resetsOnDisplay`, was added with the reset-date label, RR-0310; the route sends seven, src/app/api/parcels/entitlement/types.ts:12-18), its auth class is authenticated, its rate bucket is per uid, `outputs.writes` is none and it is never a gate (the lookup's 403 `REPORT_LIMIT_REACHED` is the gate)."
++    "data_story": "It reads 4 tables — `user_profiles` (the caller's own `account_deleted_at`, by primary key), `entitlements` (the caller's `parcel_tool` row), `logic_variables` (the two monthly allowances) and `usage_events` (the distinct lots opened this billing month) — and writes nothing. Every value, including the reports left and the limit-reached flag, is computed on the server. No `parcel_tool` row is a 200 with every field null. A set `account_deleted_at` is a 403 ACCOUNT_DELETED carrying account_deleted_at, days_remaining and deletes_on_display (the date 30 days on, the server's label), and no usage read. Callers: the app search page line \"N of M reports left until <date>\" (SRCH.A6, task-320, a follow-up to MF-35; operator RR-0307) through mobile/src/hooks/useParcelLookup.ts; the MaxBLD phone front door (MaxbldAppGate, MF-49, task-313; task-271 adds its no-plan and Keep-your-account pages, RR-0523 Q2 A) and the Account page (MF-52, task-271), both through useParcelEntitlement.",
++    "under_126": "A CONTRACT descriptor of archetype `QUERY`, born converted-shape: its response is an explicit `.strict()` whitelist of seven fields (corrected 2026-11-20, M-246, FIX.SPECS · task-376: this line counted six until the seventh, `resetsOnDisplay`, was added with the reset-date label, RR-0310; the route sends seven, src/app/api/parcels/entitlement/types.ts:12-18), its auth class is authenticated, its rate bucket is per uid, `outputs.writes` is none and it is never the report gate (the lookup's 403 `REPORT_LIMIT_REACHED` is the gate). Dated 2026-11-26 (task-271, RR-0523 Q2 A): the phone front door reads its status and its 403 ACCOUNT_DELETED to pick the no-plan or Keep-your-account page; the server 403s stay the control."
+   },
+   "evidence": {
+     "files": [
+@@ -12,10 +12,11 @@
+       "src/app/api/parcels/entitlement/types.ts:1"
+     ],
+     "contracts": [
+-      "src/app/api/parcels/entitlement/route.ts:27 (GET export)",
++      "src/app/api/parcels/entitlement/route.ts:45 (GET export)",
+       "src/lib/api/with-api-envelope.ts:27-52"
+     ],
+     "tables": [
++      "src/app/api/parcels/entitlement/route.ts:66-69 (user_profiles.account_deleted_at by user_id)",
+       "src/lib/entitlements/index.ts:535-539",
+       "src/lib/entitlements/index.ts:408-411",
+       "src/lib/entitlements/index.ts:467-473",
+@@ -23,14 +24,14 @@
+     ],
+     "gate": [
+       "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
+-      "in-handler: getCurrentUserContext(request, pool) — src/app/api/parcels/entitlement/route.ts:28 (FIRST await); null -> 401 at src/app/api/parcels/entitlement/route.ts:29"
++      "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/entitlement/route.ts:46 (FIRST await); null -> 401 at src/app/api/parcels/entitlement/route.ts:47"
+     ],
+     "states": [
+       "hit: src/lib/entitlements/index.ts:552-559 (an allowed parcel_tool status: the counts)",
+       "empty: src/lib/entitlements/index.ts:541 (no parcel_tool row: every field null)",
+-      "unauthorized: src/app/api/parcels/entitlement/route.ts:29",
+-      "rate_limited: src/app/api/parcels/entitlement/route.ts:36",
+-      "error: src/app/api/parcels/entitlement/route.ts:42"
++      "unauthorized: src/app/api/parcels/entitlement/route.ts:47",
++      "rate_limited: src/app/api/parcels/entitlement/route.ts:62",
++      "error: src/app/api/parcels/entitlement/route.ts:96"
+     ],
+     "emits": [
+       "src/app/api/parcels/entitlement/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+@@ -66,8 +67,9 @@
+   },
+   "inputs": {
+     "answer": "app_outputs",
+-    "why": "It reads 3 tables directly, all server-written (no pipeline step produces them): the caller's entitlement row, the two allowance settings and the report ledger.",
++    "why": "It reads 4 tables directly, all server-written (no pipeline step produces them): the caller's own profile row (the deletion date only), the caller's entitlement row, the two allowance settings and the report ledger.",
+     "evidence": [
++      "src/app/api/parcels/entitlement/route.ts:66-69",
+       "src/lib/entitlements/index.ts:535-539",
+       "src/lib/entitlements/index.ts:408-411",
+       "src/lib/entitlements/index.ts:467-473"
+@@ -84,6 +86,20 @@
+       "resetsOnDisplay"
+     ],
+     "tables": [
++      {
++        "table": "user_profiles",
++        "columns": [
++          "account_deleted_at",
++          "user_id"
++        ],
++        "producing_steps": "none",
++        "chain_position": "n/a",
++        "owner_spec": "docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md",
++        "evidence": [
++          "src/app/api/parcels/entitlement/route.ts:66-69",
++          "src/app/api/user-profile/delete/route.ts:48-89 (the writer of account_deleted_at)"
++        ]
++      },
+       {
+         "table": "entitlements",
+         "columns": [
+@@ -135,8 +151,9 @@
+   },
+   "outputs": {
+     "answer": "none",
+-    "why": "It writes nothing: three SELECTs, no lock and no write (locked by src/tests/parcels-entitlement.infra.test.ts \"read-only\").",
++    "why": "It writes nothing: four SELECTs, no lock and no write (locked by src/tests/parcels-entitlement.infra.test.ts \"read-only\").",
+     "evidence": [
++      "src/app/api/parcels/entitlement/route.ts:64-96",
+       "src/lib/entitlements/index.ts:532-560"
+     ],
+     "contract_ref": [],
+@@ -146,7 +163,7 @@
+     "answer": "server_only",
+     "why": "A CONTRACT holds no client state: every value is resolved per request on the server.",
+     "evidence": [
+-      "src/app/api/parcels/entitlement/route.ts:27 (GET export)"
++      "src/app/api/parcels/entitlement/route.ts:45 (GET export)"
+     ],
+     "fields": []
+   },
+@@ -161,16 +178,16 @@
+   "guards": {
+     "session": {
+       "answer": "authenticated",
+-      "why": "classifyRoute covers /api/parcels (authenticated) and the handler calls getCurrentUserContext first; null -> 401.",
++      "why": "classifyRoute covers /api/parcels (authenticated) and the handler calls getCurrentUserContext (the trade-less context) first; null -> 401.",
+       "evidence": [
+         "src/lib/auth/route-guard.ts:127",
+-        "src/app/api/parcels/entitlement/route.ts:28 (FIRST await)",
+-        "src/app/api/parcels/entitlement/route.ts:29 (401)"
++        "src/app/api/parcels/entitlement/route.ts:46 (FIRST await)",
++        "src/app/api/parcels/entitlement/route.ts:47 (401)"
+       ]
+     },
+     "rls_class": {
+       "answer": "A",
+-      "why": "It reads user-owned rows (entitlements, usage_events: Class A, select own) plus logic_variables. The route connects as the table owner (raw pg), RLS-exempt (Spec 114 §9); the class describes the data.",
++      "why": "It reads user-owned rows (user_profiles, entitlements, usage_events: Class A, select own; user_profiles only by the session uid) plus logic_variables. The route connects as the table owner (raw pg), RLS-exempt (Spec 114 §9); the class describes the data.",
+       "evidence": [
+         "migrations/230_rls_class_a_entitlements.sql:58",
+         "migrations/303_parcel_tool_entitlement_usage.sql",
+@@ -198,7 +215,7 @@
+       "severity": "FAIL",
+       "blocking": true,
+       "when": "pre",
+-      "why": "guards.session must equal classifyRoute(\"/api/parcels/entitlement\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool) — src/app/api/parcels/entitlement/route.ts:28, FIRST await). Locked by src/tests/parcels-entitlement.infra.test.ts."
++      "why": "guards.session must equal classifyRoute(\"/api/parcels/entitlement\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/entitlement/route.ts:46, FIRST await). Locked by src/tests/parcels-entitlement.infra.test.ts."
+     },
+     {
+       "id": "contract_parcels_entitlement__error_envelope",
+@@ -254,22 +271,32 @@
+     "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper.",
+     "evidence": [
+       "src/lib/api/with-api-envelope.ts:27-52",
+-      "src/app/api/parcels/entitlement/route.ts:29 (401)",
+-      "src/app/api/parcels/entitlement/route.ts:36 (429)",
+-      "src/app/api/parcels/entitlement/route.ts:42 (500)"
++      "src/app/api/parcels/entitlement/route.ts:47 (401)",
++      "src/app/api/parcels/entitlement/route.ts:76-89 (403)",
++      "src/app/api/parcels/entitlement/route.ts:62 (429)",
++      "src/app/api/parcels/entitlement/route.ts:96 (500)"
+     ],
+     "classes": [
+       {
+         "class": "401",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/entitlement/route.ts:29 (code UNAUTHORIZED)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/entitlement/route.ts:47 (code UNAUTHORIZED)"
++      },
++      {
++        "class": "403",
++        "ui": "{data:null,error:{code,message,account_deleted_at,days_remaining,deletes_on_display},meta:null} + header Cache-Control: no-store, the flat shape of src/app/api/user-profile/route.ts:91-102 — src/app/api/parcels/entitlement/route.ts:76-89 (code ACCOUNT_DELETED)",
++        "fields": [
++          "account_deleted_at",
++          "days_remaining",
++          "deletes_on_display"
++        ]
+       },
+       {
+         "class": "429",
+-        "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:36 (code RATE_LIMITED)"
++        "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:62 (code RATE_LIMITED)"
+       },
+       {
+         "class": "500",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:42 (code INTERNAL_ERROR)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:96 (code INTERNAL_ERROR)"
+       }
+     ]
+   },
+@@ -334,11 +361,11 @@
+     "answer": "sole",
+     "why": "Exactly one call site reads it today: the app search page line (SRCH.A6, task-320). Its web tree is inert until MAXBLD_WEB_LIVE flips (LS.12); MF-52 (Account) and MF-49 bind to it when they build.",
+     "evidence": [
+-      "mobile/src/hooks/useParcelLookup.ts:300",
++      "mobile/src/hooks/useParcelLookup.ts:303",
+       ".cursor/MCFRONTEND-QUEUE.md MF-45 row (dated note 2026-11-11)"
+     ],
+     "surfaces": [
+-      "mobile/src/hooks/useParcelLookup.ts:300"
++      "mobile/src/hooks/useParcelLookup.ts:303"
+     ]
+   },
+   "a11y": {
+@@ -358,7 +385,7 @@
+     }
+   ],
+   "interpretation": "none",
+-  "notes": "MF-45, built on the operator's ruling (operator 2026-11-11, verbatim: \"4. will we need to build this later.. we have the tokens now\" (MF-45; queue MF-45 dated note 2026-11-11)). A thin wrapper over readParcelToolUsage on the lookup route's own pattern. A display, never a gate.",
++  "notes": "MF-45, built on the operator's ruling (operator 2026-11-11, verbatim: \"4. will we need to build this later.. we have the tokens now\" (MF-45; queue MF-45 dated note 2026-11-11)). A thin wrapper over readParcelToolUsage on the lookup route's own pattern. A display, never a gate. Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): the route also answers 403 ACCOUNT_DELETED for an account inside its 30-day deletion window, and the phone front door reads the plan status to draw the no-plan page; the lookup 403 stays the report gate.",
+   "x-draft": {
+     "shard": "contracts",
+     "files": [
+@@ -374,7 +401,7 @@
+     ],
+     "writes_audit_row": false,
+     "consumers_verified": [
+-      "mobile/src/hooks/useParcelLookup.ts:300"
++      "mobile/src/hooks/useParcelLookup.ts:303"
+     ],
+     "auth_class_executed": "authenticated",
+     "locking_tests": [
+diff --git a/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json b/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json
+index 885025d1c97304186cc9162032a768d68874b5c9..e609385012321ff0de0c4747972407d95527351b 100644
+--- a/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json
++++ b/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json
+@@ -34,7 +34,8 @@
+         "mobile/src/components/surfaces/SemiQuestionBinding.tsx",
+         "mobile/src/components/surfaces/PageTableBinding.tsx",
+         "mobile/src/components/surfaces/WallBinding.tsx",
+-        "mobile/src/components/surfaces/OpeningBinding.tsx"
++        "mobile/src/components/surfaces/OpeningBinding.tsx",
++        "mobile/src/components/surfaces/AccountBinding.tsx"
+       ]
+     },
+     "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
+diff --git a/src/app/api/parcels/entitlement/route.ts b/src/app/api/parcels/entitlement/route.ts
+index 8ee9ca52beb1fd10746d079789afcab5ed998712..c7437a049bec4ba77ff9bb50cf6e2e79117983a2 100644
+--- a/src/app/api/parcels/entitlement/route.ts
++++ b/src/app/api/parcels/entitlement/route.ts
+@@ -15,9 +15,15 @@
+ //   after auth and before the limiter (task-454 SEARCHFIX.6; operator, verbatim, 2026-11-20: "yes follow the rules register them.", MORNING-DECISIONS.md:1494;
+ //   Spec 128 Rule 3); a missing or out-of-bounds row is the generic 500. Prior text: "30/min". Read-only: no lock, no write.
+ // Log: a success logs uid and duration (task-454, g3 GROUNDER-F D4; the lot-size route's shape), never the counts.
+-// Status: 200 · 401 no session · 429 rate limited · 500 logged+sanitized.
++// Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, "it belongs at the front door - why make them search first";
++// prior text kept): the read also serves the account's deletion. After the limiter and before the usage read, one primary-key read of
++// user_profiles.account_deleted_at whose only parameter is the session uid; a set column answers 403 ACCOUNT_DELETED in the flat shape of
++// GET /api/user-profile (account_deleted_at, days_remaining) plus deletes_on_display (30 days on, the server's date label, FE-05), so the
++// phone front door draws "Keep your account?" (Spec 96 section 10 step 2: a deleted account is shown no app content). No row or a null column
++// changes nothing. The 30 is the typed window of the user-profile and reactivate routes (Spec 97 section 3), not a setting.
++// Status: 200 · 401 no session · 403 ACCOUNT_DELETED · 429 rate limited · 500 logged+sanitized.
+ 
+-import type { NextRequest } from 'next/server';
++import { NextResponse, type NextRequest } from 'next/server';
+ import { withApiEnvelope } from '@/lib/api/with-api-envelope';
+ import { getCurrentUserContext } from '@/lib/auth/get-user-context';
+ import { withRateLimit } from '@/lib/auth/rate-limit';
+@@ -27,10 +33,14 @@ import { internalError, rateLimited, unauthorized } from '@/features/leads/api/e
+ import { readSearchSettings } from '@/lib/admin/parcel-lookup';
+ import { readParcelToolUsage } from '@/lib/entitlements';
+ import { logInfo } from '@/lib/logger';
++import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+ import { ParcelToolEntitlementResponseSchema } from './types';
+ 
+ const TAG = '[api/parcel-entitlement]';
+ const RATE_WINDOW_SEC = 60; // "a minute"; the count is a setting (task-454)
++const DELETION_WINDOW_DAYS = 30; // task-271: the typed window of user-profile/route.ts and reactivate/route.ts (Spec 97 section 3)
++const DAY_MS = 86_400_000;
++const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' } as const;
+ 
+ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
+   const ctx = await getCurrentUserContext(request, pool, { needsTrade: false });
+@@ -52,6 +62,32 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
+   if (!rateLimit.allowed) return rateLimited(rateLimit.remaining);
+ 
+   try {
++    // task-271 S1: the deleted account (primary key, the session uid only)
++    const profile = await pool.query<{ account_deleted_at: string | Date | null }>(
++      'SELECT account_deleted_at FROM user_profiles WHERE user_id = $1',
++      [ctx.uid],
++    );
++    const deletedAtRaw = profile.rows[0]?.account_deleted_at ?? null;
++    if (deletedAtRaw) {
++      const deletedAt = new Date(deletedAtRaw);
++      const daysElapsed = (Date.now() - deletedAt.getTime()) / DAY_MS;
++      const daysRemaining = Math.max(0, Math.ceil(DELETION_WINDOW_DAYS - daysElapsed));
++      const deletesOn = new Date(deletedAt.getTime() + DELETION_WINDOW_DAYS * DAY_MS);
++      return NextResponse.json(
++        {
++          data: null,
++          error: {
++            code: 'ACCOUNT_DELETED',
++            message: 'Account is scheduled for deletion',
++            account_deleted_at: deletedAt.toISOString(),
++            days_remaining: daysRemaining,
++            deletes_on_display: formatDateDmyFixed(deletesOn),
++          },
++          meta: null,
++        },
++        { status: 403, headers: NO_STORE_HEADERS },
++      );
++    }
+     const usage = await readParcelToolUsage(pool, ctx.uid);
+     const body = ParcelToolEntitlementResponseSchema.parse(usage);
+     logInfo(TAG, 'parcel entitlement', { uid: ctx.uid, duration_ms: Date.now() - t0 });
+diff --git a/src/tests/parcel-routes.security.test.ts b/src/tests/parcel-routes.security.test.ts
+index 061482218ce8c16922355b05f92e813d5b0f1c41..28eecb766b0ef8b3ab5cb02274f56f1d0971368f 100644
+--- a/src/tests/parcel-routes.security.test.ts
++++ b/src/tests/parcel-routes.security.test.ts
+@@ -79,6 +79,8 @@ function db(): void {
+     if (/FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes(LOT_SIZE_SETTING_KEYS.enabled)) {
+       return { rows: LOT_SIZE_SETTINGS, rowCount: LOT_SIZE_SETTINGS.length };
+     }
++    // task-271 T1: the entitlement route reads account_deleted_at by the session uid (default: no row)
++    if (/FROM user_profiles/.test(text)) return { rows: [], rowCount: 0 };
+     if (/FROM entitlements/.test(text)) {
+       const row = { status: 'active', trial_started_at: null, plan_key: 'basic', current_period_end: '2026-12-05T10:00:00.000Z', created_at: '2026-01-01T00:00:00.000Z', now: '2026-11-20T12:00:00.000Z' };
+       return { rows: [row], rowCount: 1 };
+diff --git a/src/tests/parcel-tool-meter.logic.test.ts b/src/tests/parcel-tool-meter.logic.test.ts
+index 9e531cd92ce12574a4eaea7a04cbba45d29d6341..0263cf8c1b8a88f844333c67ceb991302355ffb2 100644
+--- a/src/tests/parcel-tool-meter.logic.test.ts
++++ b/src/tests/parcel-tool-meter.logic.test.ts
+@@ -337,6 +337,7 @@ describe('T14b the entitlement read contract descriptor (operator 2026-11-11 "4.
+     expect(d.guards.rate_bucket).toContain('parcels-entitlement:');
+     expect(d.metering.answer).toBe('none');
+     expect(d.outputs.answer).toBe('none');
+-    expect(d.errors.classes.map((c) => c.class)).toEqual(['401', '429', '500']);
++    // task-271 (PLAN-271-v2 S2; prior pin ['401', '429', '500']): the 403 ACCOUNT_DELETED class joins
++    expect(d.errors.classes.map((c) => c.class)).toEqual(['401', '403', '429', '500']);
+   });
+ });
+diff --git a/src/tests/parcels-entitlement.infra.test.ts b/src/tests/parcels-entitlement.infra.test.ts
+index fa6d75101f9b9e47b82b5bbdb06c5b91f254a129..4040e98d094dc8c5443653e924640e40656363f6 100644
+--- a/src/tests/parcels-entitlement.infra.test.ts
++++ b/src/tests/parcels-entitlement.infra.test.ts
+@@ -12,8 +12,11 @@
+ // task-454 SEARCHFIX.6 (MORNING-DECISIONS.md:1494 "register them"; Spec 128 Rule 3): the bucket's limit is the setting parcel_entitlement_read_per_min,
+ //   read through readSearchSettings before the limiter (a missing or out-of-bounds row is the generic 500); the route logs its success with uid and
+ //   duration (g3 GROUNDER-F D4); a 500 body carries no database text (g3 GROUNDER-E C1).
++// task-271 (PLAN-271-v2 S1, T1; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): after the limiter and before the usage read, one primary-key read of
++//   user_profiles.account_deleted_at by the session uid; a set column answers 403 ACCOUNT_DELETED in the flat shape of GET /api/user-profile
++//   (account_deleted_at, days_remaining, deletes_on_display), no-store; no row or a null column changes nothing.
+ 
+-import { describe, it, expect, beforeEach, vi } from 'vitest';
++import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import type { NextRequest } from 'next/server';
+@@ -26,6 +29,8 @@ vi.mock('@/lib/subscription/expiration', () => ({ applyTrialExpirationIfNeeded:
+ vi.mock('@/lib/auth/rate-limit', () => ({ withRateLimit: vi.fn(async () => ({ allowed: true, remaining: 10 })) }));
+ const logInfo = vi.fn();
+ vi.mock('@/lib/logger', () => ({ logInfo: (...a: unknown[]) => logInfo(...a), logWarn: vi.fn(), logError: vi.fn() }));
++import { logError } from '@/lib/logger';
++import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+ 
+ import { getCurrentUserContext } from '@/lib/auth/get-user-context';
+ import { getClaimsUid } from '@/lib/auth/get-user';
+@@ -48,12 +53,17 @@ let settings: Record<string, string | null> = { ...SEARCH_DEFAULTS };
+ const isSearchSettings = (text: string, params: unknown): boolean =>
+   /FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes('parcel_lookup_search_per_min');
+ const otherReads = () => poolQuery.mock.calls.filter((c) => !isSearchSettings(String(c[0]), c[1]));
+-function db(o: { status?: string | null; used?: number; throws?: boolean } = {}) {
++function db(o: { status?: string | null; used?: number; throws?: boolean; deletedAt?: string | null; profileRow?: boolean; profileThrows?: boolean } = {}) {
+   poolQuery.mockImplementation(async (text: string, params?: unknown) => {
+     if (isSearchSettings(text, params)) {
+       const rows = Object.entries(settings).filter(([, v]) => v !== null).map(([variable_key, variable_value]) => ({ variable_key, variable_value }));
+       return { rows, rowCount: rows.length };
+     }
++    if (/FROM user_profiles/.test(text)) {
++      // task-271 T1: the account_deleted_at read (default: no row)
++      if (o.profileThrows) throw new Error('profile db down');
++      return o.profileRow || o.deletedAt !== undefined ? { rows: [{ account_deleted_at: o.deletedAt ?? null }], rowCount: 1 } : { rows: [], rowCount: 0 };
++    }
+     if (o.throws) throw new Error('db down');
+     if (/FROM entitlements/.test(text)) {
+       return o.status ? { rows: [{ status: o.status, plan_key: 'basic', current_period_end: '2026-12-05T10:00:00.000Z', created_at: '2026-01-01T00:00:00.000Z', now: '2026-11-20T12:00:00.000Z' }], rowCount: 1 } : { rows: [], rowCount: 0 };
+@@ -167,7 +177,7 @@ describe('task-313 the trade-less context (PLAN-313-v1 S2, T2): a MaxBLD account
+   const tradeLessProfile = () => {
+     const inner = poolQuery.getMockImplementation()!;
+     poolQuery.mockImplementation(async (text: string, params?: unknown) =>
+-      /FROM user_profiles/.test(text) ? { rows: [{ trade_slug: null, trade_slugs_override: null, display_name: null, subscription_status: null }], rowCount: 1 } : inner(text, params));
++      /FROM user_profiles/.test(text) ? { rows: [{ trade_slug: null, trade_slugs_override: null, display_name: null, subscription_status: null, account_deleted_at: null }], rowCount: 1 } : inner(text, params));
+   };
+   it('the route asks for the trade-less context', async () => {
+     await call();
+@@ -178,7 +188,11 @@ describe('task-313 the trade-less context (PLAN-313-v1 S2, T2): a MaxBLD account
+     vi.mocked(getClaimsUid).mockResolvedValue(UID);
+     const r = await call();
+     expect([r.status, r.body.data]).toEqual([200, NULLS]);
+-    expect(poolQuery.mock.calls.some((c) => /user_profiles/.test(String(c[0])))).toBe(false);
++    // task-271 T1 (prior pin: no user_profiles read at all): only account_deleted_at, by the session uid, and nothing else from user_profiles
++    const prof = poolQuery.mock.calls.filter((c) => /user_profiles/.test(String(c[0])));
++    expect(prof).toHaveLength(1);
++    expect(String(prof[0]?.[0])).toBe('SELECT account_deleted_at FROM user_profiles WHERE user_id = $1');
++    expect(prof[0]?.[1]).toEqual([UID]);
+   });
+   it('(b) signed in, a profile row with no trade -> 200 with every field null', async () => {
+     vi.mocked(getCurrentUserContext).mockImplementation((await real()) as never);
+@@ -194,3 +208,72 @@ describe('task-313 the trade-less context (PLAN-313-v1 S2, T2): a MaxBLD account
+     expect([r.status, r.body.error?.code]).toEqual([401, 'UNAUTHORIZED']);
+   });
+ });
++
++describe('task-271 T1 the deleted account (PLAN-271-v2 S1; RR-0523 Q2 A; Spec 96 section 10 step 2)', () => {
++  const NOW = new Date('2026-11-26T12:00:00.000Z');
++  const DELETED = '2026-11-20T12:00:00.000Z';
++  const prof = () => poolQuery.mock.calls.filter((c) => /user_profiles/.test(String(c[0])));
++  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOW); });
++  afterEach(() => { vi.useRealTimers(); });
++  it('account_deleted_at set -> 403 ACCOUNT_DELETED, flat fields, no-store, no usage read', async () => {
++    db({ status: 'cancelled_pending_deletion', deletedAt: DELETED });
++    const res = await GET(req());
++    const body = (await res.json()) as { data: unknown; error: Record<string, unknown> };
++    expect(res.status).toBe(403);
++    expect(res.headers.get('Cache-Control')).toBe('no-store');
++    expect(body.data).toBeNull();
++    expect(body.error.code).toBe('ACCOUNT_DELETED');
++    expect(body.error.account_deleted_at).toBe(DELETED);
++    expect(body.error.days_remaining).toBe(24);
++    expect(body.error.deletes_on_display).toBe(formatDateDmyFixed(new Date(Date.parse(DELETED) + 30 * 86_400_000)));
++    expect(body.error.deletes_on_display).toBe('20 Dec 2026');
++    const flat = JSON.stringify(body);
++    expect(flat).not.toContain(UID);
++    expect(flat).not.toContain('@');
++    expect(poolQuery.mock.calls.some((c) => /FROM entitlements|FROM usage_events/.test(String(c[0])))).toBe(false);
++  });
++  it('the read is by primary key and its only bound parameter is the session uid', async () => {
++    db({ deletedAt: DELETED });
++    await call();
++    expect(prof()).toHaveLength(1);
++    expect(String(prof()[0]?.[0])).toBe('SELECT account_deleted_at FROM user_profiles WHERE user_id = $1');
++    expect(prof()[0]?.[1]).toEqual([UID]);
++  });
++  it("no profile row -> today's 200", async () => {
++    db({ status: 'active', used: 1 });
++    const r = await call();
++    expect(r.status).toBe(200);
++    expect(r.body.data).toMatchObject({ status: 'active', reportsUsed: 1 });
++  });
++  it("a null column -> today's 200", async () => {
++    db({ status: 'active', used: 1, profileRow: true });
++    const r = await call();
++    expect(r.status).toBe(200);
++    expect(r.body.data).toMatchObject({ status: 'active', reportsUsed: 1 });
++  });
++  it('the profile read throwing -> 500, logged, no database text', async () => {
++    db({ profileThrows: true });
++    const r = await call();
++    expect(r.status).toBe(500);
++    expect(r.body.data).toBeNull();
++    expect(JSON.stringify(r.body)).not.toContain('profile db down');
++    expect(vi.mocked(logError)).toHaveBeenCalled();
++  });
++  it('no session -> 401, no profile read', async () => {
++    vi.mocked(getCurrentUserContext).mockResolvedValue(null);
++    db({ deletedAt: DELETED });
++    expect((await call()).status).toBe(401);
++    expect(prof()).toHaveLength(0);
++  });
++  it('order: no profile read when the settings read fails or the limiter refuses', async () => {
++    settings = { ...SEARCH_DEFAULTS, parcel_entitlement_read_per_min: null };
++    db({ deletedAt: DELETED });
++    expect((await call()).status).toBe(500);
++    expect(prof()).toHaveLength(0);
++    settings = { ...SEARCH_DEFAULTS };
++    poolQuery.mockClear();
++    vi.mocked(withRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0 } as never);
++    expect((await call()).status).toBe(429);
++    expect(prof()).toHaveLength(0);
++  });
++});
+diff --git a/src/tests/surfaces/admin-media.golden.test.ts b/src/tests/surfaces/admin-media.golden.test.ts
+index 636371ffca251d991c0f77cf72e417a7c498b29d..6ab3cb576094e146facf0bfef6c4c190a3168f54 100644
+--- a/src/tests/surfaces/admin-media.golden.test.ts
++++ b/src/tests/surfaces/admin-media.golden.test.ts
+@@ -70,7 +70,7 @@ describe('T7 (b) coverage', () => {
+       // MF-76 (dated 2026-11-11): the MaxBLD landing.
+       // task-452 SEARCHFIX.4 (dated 2026-11-24): + the wall (mobile only).
+       // task-313 McApp card 1 (dated 2026-11-26): + the Opening (mobile only).
+-      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'mobile_parcel_wall', 'mobile_parcel_opening']); // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
++      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
+     for (const id of convertedIds(ROOT).filter((x) => JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, x)), 'utf8')).identity.platforms.includes('web'))) {
+       const d: Json = JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, id)), 'utf8'));
+       for (const s of d.states) {
+@@ -98,7 +98,7 @@ describe('T7 (c) the page passes plain data only', () => {
+ describe('T7 (d) non-web targets fail closed', () => {
+   it('every converted surface with a mobile target names its mobile golden test, and that file exists', () => {
+     const mobile = convertedIds(ROOT).filter((id) => JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, id)), 'utf8')).identity.platforms.includes('mobile'));
+-    expect(mobile).toEqual(['mobile_parcel_search', 'mobile_parcel_disambiguation_map', 'mobile_parcel_semi_question', 'mobile_parcel_wall', 'mobile_parcel_opening']); // task-313 (dated 2026-11-26): + the Opening // MF-53: + the map page; SEMI-B: + the one-question page; task-452 (dated 2026-11-24): + the wall
++    expect(mobile).toEqual(['mobile_parcel_search', 'mobile_parcel_disambiguation_map', 'mobile_parcel_semi_question', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // task-313 (dated 2026-11-26): + the Opening // MF-53: + the map page; SEMI-B: + the one-question page; task-452 (dated 2026-11-24): + the wall
+     for (const id of mobile) expect([id, fs.existsSync(path.join(ROOT, MOBILE_GOLDEN_TESTS[id] ?? 'none'))]).toEqual([id, true]);
+   });
+   it('RED: a mobile target with no declared test, and a pdf target, throw', () => {
+diff --git a/src/tests/surfaces/contract-binding.logic.test.ts b/src/tests/surfaces/contract-binding.logic.test.ts
+index 104cd5ee15f0dde6ee25561801dbf10f090f1ccb..2d5205fdac6e3bca6f27ac27f181f069f6075e6c 100644
+--- a/src/tests/surfaces/contract-binding.logic.test.ts
++++ b/src/tests/surfaces/contract-binding.logic.test.ts
+@@ -38,7 +38,8 @@ describe('FE-32 (a) the contract kind is declared on both sides', () => {
+     const nd = rj('scripts/surfaces/_schema/bindings.json').non_display_keys as string[];
+     // MF-53 (dated 2026-11-11; plan v4 §3): + 19 react-native-maps prop names that carry no display text (initialRegion ... height), appended after MF-48's three.
+     // McFixV2.1 (task-465; dated 2026-11-25; RR-0483 MD:2523; prior pin 81 and its last four ['numberOfLines', 'height', 'tabIndex', 'topic']): + onSubmitEditing at the end (the search field's Enter key, the action data {action: submit}, never text). 81 -> 82.
+-    expect([nd.length, nd.slice(47, 50), nd.slice(-4)]).toEqual([82, ['option', 'panel', 'pressBehavior'], ['height', 'tabIndex', 'topic', 'onSubmitEditing']]); // MF-76 (restacked onto 34520a43b): + tabIndex at the end
++    // task-271 McApp card 2 (dated 2026-11-26; RR-0525 "3 yes", MD:2718; plan grounder Cairn-Ground-P271; prior pin 82 and its last four ['height', 'tabIndex', 'topic', 'onSubmitEditing']): + page, keep and go at the end (the open_page action data and the target value names of Keep my account and Delete account, never text). 82 -> 85.
++    expect([nd.length, nd.slice(47, 50), nd.slice(-4)]).toEqual([85, ['option', 'panel', 'pressBehavior'], ['onSubmitEditing', 'page', 'keep', 'go']]); // MF-76 (restacked onto 34520a43b): + tabIndex at the end
+     // MF-76 (dated 2026-11-11; plan v3 §3.4 WCAG 2.1.1): + tabIndex at the end (the landing sample region's keyboard stop, the number 0, never text).
+     // MF-83 group 2 (dated 2026-11-14; FE-42): + viewBox, width, points, fill, stroke, strokeDasharray, x1, y1, x2, y2 (the lot-view svg props: strings, never display text). 71 -> 81.
+     // MF-46 follow-up (dated 2026-11-12; Help & Support contact): + topic at the end (a mailto node's topic, a closed list, never text). 70 -> 71.
+diff --git a/src/tests/surfaces/nav-by-route.logic.test.ts b/src/tests/surfaces/nav-by-route.logic.test.ts
+index 2bf3b5fe576df6e3fda5ebe373ced57a27306615..7f82034de5e45f4ade71aa1002dfbf0fe81f3cf2 100644
+--- a/src/tests/surfaces/nav-by-route.logic.test.ts
++++ b/src/tests/surfaces/nav-by-route.logic.test.ts
+@@ -310,12 +310,16 @@ const ALLOW: Allow[] = [
+   // Dated 2026-11-12 (MF-48 Stage B with MF-74; operator "Ball y"): #3 is FIXED and its two entries leave the list (the list only shrinks). The
+   // lot route mobile/app/(app)/parcel-tool/[parcelId].tsx now mounts the REPORT host, whose Back is a labelled vendored Button (ReportBinding
+   // backProps, role button, content back.text) and goes back with history, else replaces with the Lookup route (the MF-53 rule). Five rows remain.
+-  { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable#email-button', handler: "setMode('email')", count: 1, kind: 'exception', audit: 15,
+-    why: "owed: MF-49 (A1: the email form becomes a route param, as sign-up.tsx resolveSignUpMethod)" },
+-  { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable', handler: "setMode('idle')", count: 1, kind: 'exception', audit: 16,
+-    why: 'owed: MF-49 (A1: router.back() with role and label once #15 is a route)' },
+-  { file: SIGN_UP, rule: 'NAV-3', component: 'Pressable', handler: "router.replace('/(auth)/sign-in') (no role)", count: 1, kind: 'exception', audit: 22,
+-    why: 'owed: MF-49 (A1: role and label; canGoBack ? back : replace)' },
++  // Dated 2026-11-26 (task-271, McApp card 2, PLAN-271-v2 M9, T11; RR-0521, MORNING-DECISIONS.md:2702 "yes"; RR-0524, :2714 "Choice B is the user friendly
++  // one"): #15 and #16 are RETIRED, not fixed as the A1 route param their why text promised: the sign-in boxes are on the page, so the Continue with Email
++  // control and its Back are gone and both entries leave the list. #22 is FIXED: sign-up's link has a role and a label and goes back with history, else
++  // replaces. Prior entries, kept as text:
++  //   { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable#email-button', handler: "setMode('email')", count: 1, kind: 'exception', audit: 15,
++  //     why: "owed: MF-49 (A1: the email form becomes a route param, as sign-up.tsx resolveSignUpMethod)" },
++  //   { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable', handler: "setMode('idle')", count: 1, kind: 'exception', audit: 16,
++  //     why: 'owed: MF-49 (A1: router.back() with role and label once #15 is a route)' },
++  //   { file: SIGN_UP, rule: 'NAV-3', component: 'Pressable', handler: "router.replace('/(auth)/sign-in') (no role)", count: 1, kind: 'exception', audit: 22,
++  //     why: 'owed: MF-49 (A1: role and label; canGoBack ? back : replace)' },
+   { file: LOGIN_FORM, rule: 'NAV-1', component: 'button', handler: "setMode('signup')", count: 1, kind: 'exception', audit: 29,
+     // Dated 2026-11-11 (MF-46; operator, verbatim: "7 y - buildo doesnt exist - focus on MaxBLD"; queue MF-75 note of this date): #29 and #30
+     // are the Buildo screen; MF-46 builds the MaxBLD sign-in and sign-up as two routes (src/app/(maxbld)/parcel-tool/{login,signup}) and does
+@@ -348,7 +352,8 @@ const ALLOW: Allow[] = [
+ // The operator's ruling names exactly these six audited violations; this list may only shrink as MF-48/MF-74, MF-49 and MF-50 land
+ // (#29 and #30 re-owned from MF-46 to MF-50, dated note above).
+ // MF-48 Stage B (dated 2026-11-12): #3 fixed and removed; five rows remain.
+-const EXCEPTION_AUDIT_ROWS = [15, 16, 22, 29, 30];
++// task-271 (dated 2026-11-26; prior value [15, 16, 22, 29, 30]): #15 and #16 retired and #22 fixed (the entries above); two rows remain.
++const EXCEPTION_AUDIT_ROWS = [29, 30];
+ 
+ const keyOf = (x: { file: string; rule: string; component: string; handler: string }): string => `${x.file} | ${x.rule} | ${x.component} | ${x.handler}`;
+ 
+@@ -406,7 +411,8 @@ describe('NAV lock RED: removing any exception entry fails the real tree', () =>
+   });
+   it('a second identical violation beside an excepted one fails (count is exact)', () => {
+     const findings = scanTree(ROOT).findings;
+-    const dup = findings.find((f) => f.rule === 'NAV-1' && f.handler === "setMode('email')") as Finding;
++    // task-271 (prior handler "setMode('email')", the retired #15): the duplicate is of #29.
++    const dup = findings.find((f) => f.rule === 'NAV-1' && f.handler === "setMode('signup')") as Finding;
+     expect(judge([...findings, dup], ALLOW).miscounted).toHaveLength(1);
+   });
+ });
+@@ -433,6 +439,10 @@ describe('NAV lock RED: one planted source per rule, with a passing sibling', ()
+     // task-456 X6 (GROUNDER-F.md:107): a comparison inside an && / || chain still names a discriminant.
+     ['NAV-1 if with && picks the JSX', `export function P() { const [ready] = useState(true); ${STATE} if (ready && view === 'b') return <p/>; return <button onClick={() => setView('b')}>Go</button>; }`, 'src/app/(maxbld)/p.tsx', 'NAV-1'],
+     ['NAV-1 && chain picks the JSX', `export function P() { const [ready] = useState(true); ${STATE} return <div>{ready && view === 'b' && <p/>}<button onClick={() => setView('b')}>Go</button></div>; }`, 'src/app/(maxbld)/p.tsx', 'NAV-1'],
++    // task-271 (T11): the three retired or fixed sign-in shapes, planted back, are each found.
++    ['task-271 NAV-1 a Pressable that calls setMode with a literal, put back in a copy of sign-in', "export function S() { const [mode, setMode] = useState('idle'); return <View>{mode === 'email' && <Text>F</Text>}<Pressable accessibilityRole=\"button\" accessibilityLabel=\"Continue with Email\" onPress={() => setMode('email')}><Text>Go</Text></Pressable></View>; }", 'mobile/app/(auth)/sign-in.tsx', 'NAV-1'],
++    ['task-271 NAV-3 the sign-up link without a role', "export const P = () => <Pressable onPress={() => router.replace('/(auth)/sign-in')}><Text>Sign in</Text></Pressable>;", 'mobile/app/(auth)/sign-up.tsx', 'NAV-3'],
++    ['task-271 NAV-5 the sign-up link going back without canGoBack', "export const P = () => <Pressable accessibilityRole=\"button\" accessibilityLabel=\"Sign in\" onPress={() => router.back()}><Text>Sign in</Text></Pressable>;", 'mobile/app/(auth)/sign-up.tsx', 'NAV-5'],
+     ['NAV-1 || in a ternary', `export function P() { ${STATE} return <div>{view === 'a' || view === 'c' ? <p/> : null}<button onClick={() => setView('b')}>Go</button></div>; }`, 'src/app/(maxbld)/p.tsx', 'NAV-1'],
+   ];
+   it.each(planted)('%s', (_n, src, file, rule) => { expect(rulesOf(src, file)).toContain(rule); });
+@@ -493,3 +503,14 @@ describe('NAV lock RED on disk: the walk reaches a new file in a new subdirector
+     expect(coverageProblems(root, files)).toEqual([`no source file under ${DIRS[0]}`, `${NOT_YET[0]} now exists: move it from NOT_YET into DIRS`]);
+   });
+ });
++
++describe('task-271 the retired and fixed sign-in rows (T11, both directions)', () => {
++  it('an entry kept after its control is gone matches 0 (expected 1, found 0)', () => {
++    const kept = { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable#email-button', handler: "setMode('email')", count: 1, kind: 'exception' as const, audit: 15, why: 'owed: MF-49 (kept on purpose for this case)' };
++    expect(judge(scanTree(ROOT).findings, [...ALLOW, kept]).miscounted).toEqual([`${keyOf(kept)}: expected 1, found 0`]);
++  });
++  it('the real sign-in and sign-up files carry no NAV finding but the two phone-sheet disclosures (audit 17, 21)', () => {
++    const f = scanTree(ROOT).findings.filter((x) => x.file === SIGN_IN || x.file === SIGN_UP);
++    expect([...new Set(f.map((x) => ALLOW.find((a) => keyOf(a) === keyOf(x))?.audit))].sort()).toEqual([17, 21]);
++  });
++});
+diff --git a/src/tests/surfaces/page-arm.logic.test.ts b/src/tests/surfaces/page-arm.logic.test.ts
+index 80fbd50c2c181479b7ca85d90f2fd962ce8cf829..7180e98630ed26a96be1fbf0e44b9b7ad5de6ff3 100644
+--- a/src/tests/surfaces/page-arm.logic.test.ts
++++ b/src/tests/surfaces/page-arm.logic.test.ts
+@@ -93,9 +93,14 @@ describe('P4 the arm fails on an unreadable or empty table', () => {
+   const OPENING = 'mobile_parcel_opening';
+   const OPENING_SCREEN = TABLE.screens[OPENING] as Json;
+   const OPENING_DESC = `scripts/surfaces/parcel_product/F01/surfaces/${OPENING}.descriptor.json`;
++  // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 is the fourth screens row; the context carries it too (3 -> 4).
++  const ACCOUNT = 'mobile_parcel_account';
++  const ACCOUNT_SCREEN = TABLE.screens[ACCOUNT] as Json;
++  const ACCOUNT_DESC = `scripts/surfaces/parcel_product/F01/surfaces/${ACCOUNT}.descriptor.json`;
+   const files = [TABLE_PATH, SCREEN.binding, BUILDER, DESC, `scripts/surfaces/parcel_product/F01/surfaces/${ID}.content.json`,
+     WALL_SCREEN.binding, WALL_DESC, `scripts/surfaces/parcel_product/F01/surfaces/${WALL}.content.json`,
+-    OPENING_SCREEN.binding, OPENING_DESC, `scripts/surfaces/parcel_product/F01/surfaces/${OPENING}.content.json`];
++    OPENING_SCREEN.binding, OPENING_DESC, `scripts/surfaces/parcel_product/F01/surfaces/${OPENING}.content.json`,
++    ACCOUNT_SCREEN.binding, ACCOUNT_DESC, `scripts/surfaces/parcel_product/F01/surfaces/${ACCOUNT}.content.json`];
+   const rootWith = (table: string | null): string => {
+     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'page-arm-'));
+     for (const f of files) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), path.join(root, f)); }
+@@ -103,16 +108,17 @@ describe('P4 the arm fails on an unreadable or empty table', () => {
+     return root;
+   };
+   const ctxOf = (root: string, ok = true) => ({
+-    root, ok, manifest: { converted: [ID, WALL, OPENING] }, inScope: new Map([[ID, { d: rj(DESC), file: DESC }], [WALL, { d: rj(WALL_DESC), file: WALL_DESC }], [OPENING, { d: rj(OPENING_DESC), file: OPENING_DESC }]]),
++    root, ok, manifest: { converted: [ID, WALL, OPENING, ACCOUNT] }, inScope: new Map([[ID, { d: rj(DESC), file: DESC }], [WALL, { d: rj(WALL_DESC), file: WALL_DESC }], [OPENING, { d: rj(OPENING_DESC), file: OPENING_DESC }], [ACCOUNT, { d: rj(ACCOUNT_DESC), file: ACCOUNT_DESC }]]),
+     contracts: new Map([['contract_parcels_lookup', {}], ['contract_parcels_entitlement', {}]]),
+-    bindings: { modules: [{ path: SCREEN.binding, platform: 'mobile' }, { path: WALL_SCREEN.binding, platform: 'mobile' }, { path: OPENING_SCREEN.binding, platform: 'mobile' }, { path: BUILDER, platform: 'mobile' }] },
++    bindings: { modules: [{ path: SCREEN.binding, platform: 'mobile' }, { path: WALL_SCREEN.binding, platform: 'mobile' }, { path: OPENING_SCREEN.binding, platform: 'mobile' }, { path: ACCOUNT_SCREEN.binding, platform: 'mobile' }, { path: BUILDER, platform: 'mobile' }] },
+   });
+-  it('the real table is the passing control: three screens expected, three found, no finding', () => {
+-    expect(pageArm(ctxOf(rootWith(read(TABLE_PATH))))).toEqual({ findings: [], note: 'S-page ok (3 of 3 screens)' }); // task-313 (dated 2026-11-26): + the Opening, the third screens row (2 -> 3)
++  it('the real table is the passing control: four screens expected, four found, no finding', () => {
++    // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): + the Account, the fourth screens row (3 -> 4); prior pin 'S-page ok (3 of 3 screens)'.
++    expect(pageArm(ctxOf(rootWith(read(TABLE_PATH))))).toEqual({ findings: [], note: 'S-page ok (4 of 4 screens)' }); // task-313 (dated 2026-11-26): + the Opening, the third screens row (2 -> 3)
+   });
+   it('RED: a missing table, an empty screens map and a failed context are each a finding', () => {
+     const missing = pageArm(ctxOf(rootWith(null))).findings;
+-    expect(missing).toEqual([`SV-PAGE ${TABLE_PATH}: no readable screens (expected 3 screen(s) from the binding modules that call the page builder, found 0)`]);
++    expect(missing).toEqual([`SV-PAGE ${TABLE_PATH}: no readable screens (expected 4 screen(s) from the binding modules that call the page builder, found 0)`]);
+     expect(pageArm(ctxOf(rootWith(JSON.stringify({ pages: {}, screens: {} })))).findings).toEqual(missing);
+     expect(pageArm(ctxOf(rootWith(read(TABLE_PATH)), false)).findings).toEqual(missing);
+   });
+@@ -132,6 +138,6 @@ describe('P4 the arm fails on an unreadable or empty table', () => {
+     const other = 'mobile/src/components/surfaces/OtherBinding.tsx';
+     fs.writeFileSync(path.join(root, other), 'export const x = pageProps(a, b, c, d);\n');
+     const c = ctxOf(root); c.bindings.modules.push({ path: other, platform: 'mobile' });
+-    expect(pageArm(c).findings).toEqual([`SV-PAGE ${TABLE_PATH}: 3 screen(s) read, 4 expected (the binding modules that call the page builder)`]);
++    expect(pageArm(c).findings).toEqual([`SV-PAGE ${TABLE_PATH}: 4 screen(s) read, 5 expected (the binding modules that call the page builder)`]);
+   });
+ });
+diff --git a/src/tests/surfaces/parcel-tool-fence.infra.test.ts b/src/tests/surfaces/parcel-tool-fence.infra.test.ts
+index 0f0cfe0c4f40233c65d391f4e7e809d89c29721c..43110974a35db6bc05688672f4c29a8f7727996b 100644
+--- a/src/tests/surfaces/parcel-tool-fence.infra.test.ts
++++ b/src/tests/surfaces/parcel-tool-fence.infra.test.ts
+@@ -209,3 +209,32 @@ describe('task-313 the MF-49 extension: the MaxBLD front door is the per-product
+   });
+ });
+ 
++
++// task-271 McApp card 2 (PLAN-271-v2 T12; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): the no-plan page and Keep your account? return before the route is
++// drawn, like the Opening (Spec 96 section 10 step 2: a deleted account is shown no app content).
++const NO_PLAN_RETURN = "if (gate === 'no_plan')";
++const DELETED_RETURN = "if (gate === 'deleted')";
++function noPlanFenceProblems(gate: string): string[] {
++  const g = stripComments(gate);
++  const slot = g.indexOf(SLOT_RETURN);
++  const out: string[] = [];
++  for (const mark of [NO_PLAN_RETURN, DELETED_RETURN]) {
++    const at = g.indexOf(mark);
++    if (at < 0) out.push(`${GATE}: "${mark}" missing outside comments`);
++    else if (slot >= 0 && slot < at) out.push(`${GATE}: "${SLOT_RETURN}" comes before "${mark}"`);
++  }
++  return out;
++}
++describe('task-271 the no-plan and deleted returns come before <Slot (T12)', () => {
++  it('the real gate has no problem', () => {
++    expect(noPlanFenceProblems(GATE_SRC)).toEqual([]);
++  });
++  it('planted: a Slot return moved above the no-plan return is red', () => {
++    const early = mutate(GATE_SRC, /  if \(gate === 'no_plan'\) \{/, "  if (gate === 'enter') return <Slot />;\n  if (gate === 'no_plan') {");
++    expect(noPlanFenceProblems(early).join('\n')).toMatch(/"return <Slot" comes before "if \(gate === 'no_plan'\)"/);
++  });
++  it('planted: the deleted return removed is red', () => {
++    const gone = mutate(GATE_SRC, /if \(gate === 'deleted'\)/, "if (gate === 'gone')");
++    expect(noPlanFenceProblems(gone).join('\n')).toMatch(/"if \(gate === 'deleted'\)" missing/);
++  });
++});
+diff --git a/src/tests/surfaces/static-page.logic.test.ts b/src/tests/surfaces/static-page.logic.test.ts
+index abc9ef82a519e8e82345b927fe6a041f5e888157..6f25a665ec4cf0a4cc3007d647ae2bd4b2fbc05b 100644
+--- a/src/tests/surfaces/static-page.logic.test.ts
++++ b/src/tests/surfaces/static-page.logic.test.ts
+@@ -86,6 +86,9 @@ describe('T1 the page table against the contract', () => {
+       ['a screen with no sections', (t) => { t.screens.mobile_parcel_semi_question.sections = []; }],
+       // task-452 (RR-0466, MD:2410-2413; dated 2026-11-24): a notice text part's role is one of text, title, small.
+       ['a notice text part with a role outside text, title, small', (t) => { t.screens.mobile_parcel_semi_question.sections[2].parts[0].role = 'heading'; }],
++      // task-271 (PLAN-271-v2 M8, T5; RR-0525): a button page outside help, terms, privacy, and an action outside the closed list.
++      ['a button page outside help, terms, privacy', (t) => { t.screens.mobile_parcel_opening.sections[5].page = 'blog'; }],
++      ['a button action outside the closed list', (t) => { t.screens.mobile_parcel_opening.sections[5].action = 'track'; }],
+     ];
+     for (const [why, f] of plants) { const t = clone(TABLE); f(t); expect([why, validate(t)]).toEqual([why, false]); }
+   });
+@@ -115,6 +118,8 @@ describe('T9 the interactive screens (PAGE.TABLE, task-390)', () => {
+     mobile_parcel_wall: 'mobile/src/components/surfaces/WallBinding.tsx',
+     // task-313 McApp card 1 (dated 2026-11-26): the Opening S-097 is the third screens row.
+     mobile_parcel_opening: 'mobile/src/components/surfaces/OpeningBinding.tsx',
++    // task-271 McApp card 2 (dated 2026-11-26): the Account page is the fourth screens row
++    mobile_parcel_account: 'mobile/src/components/surfaces/AccountBinding.tsx',
+   };
+   const IDS = Object.keys(BINDINGS);
+   const SCREENS = TABLE.screens as Json;
+@@ -285,4 +290,29 @@ describe('T8 the app link to Help & Support (MF-46 follow-up, P35-D18 a; dated 2
+   it('RED: a second typed host is caught', () => {
+     expect(urlOf("export const MAXBLD_HELP_URL = 'https://maxbld.com/help';")).not.toBe(`${MAXBLD_ORIGIN}/help`);
+   });
++  // task-271 (PLAN-271-v2 M8, T6; RR-0525): the Account page's Terms and Privacy links are MAXBLD_ORIGIN + /terms and /privacy, public rows
++  const constOf = (src: string, name: string): string | undefined => new RegExp(`export const ${name} = '([^']+)';`).exec(src)?.[1];
++  it('task-271: MAXBLD_TERMS_URL and MAXBLD_PRIVACY_URL are MAXBLD_ORIGIN + /terms and /privacy, public rows', () => {
++    const src = fs.readFileSync(path.join(ROOT, 'mobile/src/lib/maxbldHelp.ts'), 'utf8');
++    expect(constOf(src, 'MAXBLD_TERMS_URL')).toBe(`${MAXBLD_ORIGIN}/terms`);
++    expect(constOf(src, 'MAXBLD_PRIVACY_URL')).toBe(`${MAXBLD_ORIGIN}/privacy`);
++    expect([matchMaxbldRoute('/terms')?.routeClass, matchMaxbldRoute('/privacy')?.routeClass]).toEqual(['public', 'public']);
++  });
++  it('task-271 RED: a wrong host on the terms address is caught', () => {
++    expect(constOf("export const MAXBLD_TERMS_URL = 'https://maxbld.com/terms';", 'MAXBLD_TERMS_URL')).not.toBe(`${MAXBLD_ORIGIN}/terms`);
++  });
++});
++
++describe('task-271 the closed screens action list and the page field (PLAN-271-v2 M8, T5; RR-0525 "3 yes", MORNING-DECISIONS.md:2718)', () => {
++  const schema = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/static-page.schema.json'), 'utf8')) as { $defs: Record<string, { enum?: string[] }> };
++  const EXPECTED = ['back', 'retry', 'push', 'select', 'sign_out', 'delete_account', 'keep_account', 'open_page'];
++  it('the action list is exactly the four old and the four new actions', () => {
++    expect(schema.$defs.action?.enum).toEqual(EXPECTED);
++  });
++  it('the page list is help, terms, privacy', () => {
++    expect(schema.$defs.page_name?.enum).toEqual(['help', 'terms', 'privacy']);
++  });
++  it('RED (planted): a fifth, unknown action is caught', () => {
++    expect([...EXPECTED, 'track']).not.toEqual(schema.$defs.action?.enum);
++  });
+ });
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index 74b711498ce41d277a85304426969b801a1bcad1..7b064269ec1baa5373326ff9fd9ac78d08264c81 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -244,7 +244,8 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
+     // 29 in scope: the old Buildo page moved to its own scope-D descriptor); its 2 web goldens (59 -> 61) and 54 content strings (273 -> 327) join.
+     // SEARCHFIX.4 (task-452; dated 2026-11-24; RR-0444 MD:2290, RR-0455 MD:2357-2358): + the wall S-096 mobile_parcel_wall (converted 17 -> 18, in scope 33 -> 34; 2 mobile goldens rate_limited and unauthorized, 100 -> 102; +7 strings in mobile_parcel_wall.content.json, 436 -> 443; the second screens row, S-page 1 -> 2 of 2); measured with surface-validate --check before and after.
+     // task-313 McApp card 1 (dated 2026-11-26): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35).
+-    expect(d.note).toBe('S-desc ok (examined 35 in scope: converted 19, pending 3, parked 9, report 4)'); // MF-19 plan v3 (2026-11-15): + report_lot_size_entry_area; MF-53: the map page converted; SEMI-B (dated 2026-11-13): + the one-question page
++    // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (19 -> 20, parked 9 -> 8; prior pin 'converted 19, ... parked 9').
++    expect(d.note).toBe('S-desc ok (examined 35 in scope: converted 20, pending 3, parked 8, report 4)'); // MF-19 plan v3 (2026-11-15): + report_lot_size_entry_area; MF-53: the map page converted; SEMI-B (dated 2026-11-13): + the one-question page
+     // MF-37 (dated 2026-11-09): converted was empty with waits MF-37 until this commit; the counts move with the three admin media surfaces.
+     // MF-58 (dated 2026-11-10; ruling 2026-11-10 items 16 and 5): the search page legal line joins as one content key (154 -> 155 strings);
+     // red evidence docs/reports/red-evidence/MF-58/legal-line-red.txt.
+@@ -266,7 +267,7 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
+     // SEARCHFIX.4 round 2 (task-452; dated 2026-11-24; RR-0468 MD:2426-2430, Spec 128 rule 12): + the wall's error state (1 mobile golden, 102 -> 103; +1 string wall.error, 443 -> 444); measured with surface-validate --check before and after.
+     // McFixV2.1 (task-465; dated 2026-11-25; RR-0483 MD:2523, RR-0487 MD:2543, RR-0495 MD:2578-2579): + the search typing state partial (golden suggest, 2 goldens, 103 -> 105); search content -5 keys (list.rail, list.badge, list.select, list.select.label, search.prompt) +3 (list.hint, search.miss.hint, search.outside_toronto.title), 444 -> 442 strings.
+     // task-313 McApp card 1 (dated 2026-11-26; PLAN-313-v1 M6, T9; RR-0499 "1a", RR-0503 3 A): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35; 3 mobile goldens loading, offline and error, 105 -> 108; +8 strings in mobile_parcel_opening.content.json, 442 -> 450; the third screens row, S-page 2 -> 3 of 3; S-golden owed unchanged, the new states are phone-only); measured with surface-validate --check after (the before numbers are task-465's above).
+-    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (19 surfaces, 108 goldens)' }, { findings: [], note: 'S-sbind ok (19 surfaces, 450 strings)' }]); // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
++    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (20 surfaces, 118 goldens)' }, { findings: [], note: 'S-sbind ok (20 surfaces, 479 strings)' }]); // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
+   });
+   it('every row the manifest names (waits and each pending row) is an open McFrontend queue heading', () => {
+     const m = rj(path.join(REPO, SCHEMA, 'converted-surfaces.json'));
+@@ -399,7 +400,8 @@ describe('C-3 bindings.json integrity', () => {
+     // MF-76 (dated 2026-11-11; plan v3 §12 fold 13): + the landing mount (19 -> 20 mounts).
+     // SEARCHFIX.4 (task-452; dated 2026-11-24): + WallBinding.tsx (after PageTableBinding.tsx) and the wall's two mounts, the search page and the report route (25 -> 27).
+     // task-313 McApp card 1 (dated 2026-11-26): + OpeningBinding.tsx (after WallBinding.tsx) and the Opening's one mount, the MaxBLD front door MaxbldAppGate.tsx (15 -> 16 modules, 27 -> 28 mounts).
+-    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([16, 8, 28]); // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
++    // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): + AccountBinding.tsx and the Account's two mounts, account.tsx and delete-account.tsx (16 -> 17 modules, 28 -> 30 mounts; prior pin [16, 8, 28]).
++    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([17, 8, 30]); // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
+   });
+   it('RED (in memory): a glob as a path, a .ts module, a module under src/lib, an owner that does not own it, a promoted entry outside platform_shared', () => {
+     const owner = { identity: { owns: { components: [] } }, programme: { scope: 'parcel_admin' } };
+@@ -817,8 +819,9 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
+   it('the real tree: the mobile modules render only through a COMPONENTS table equal to mapping.mobile for their archetypes (SEARCH; the renderer SEARCH and LIST); no FlashList', () => {
+     console.log(`C-8m: ${mods.length} mobile modules`);
+     // task-313 McApp card 1 (dated 2026-11-26): + OpeningBinding.tsx (no JSX) after WallBinding.tsx; found by the pre-commit related run.
++    // task-271 McApp card 2 (dated 2026-11-26): + AccountBinding.tsx (no JSX) after OpeningBinding.tsx.
+     // MF-48 (dated 2026-11-11): + ReportBinding.tsx (no JSX) and the host ReportPageHost.tsx (its own table, mapping.mobile.REPORT_HOST, host list). MF-53: + LotMapBinding.tsx (no JSX).
+-    expect(mods.map((m: Json) => m.path)).toEqual(['mobile/src/components/surfaces/SurfaceRenderer.tsx', 'mobile/src/components/surfaces/SearchBinding.tsx', 'mobile/src/components/surfaces/LotMapBinding.tsx', 'mobile/src/components/surfaces/SemiQuestionBinding.tsx', 'mobile/src/components/surfaces/PageTableBinding.tsx', 'mobile/src/components/surfaces/WallBinding.tsx', 'mobile/src/components/surfaces/OpeningBinding.tsx', 'mobile/src/components/surfaces/ReportBinding.tsx', 'mobile/src/components/surfaces/ReportPageHost.tsx']); // SEARCHFIX.4 (task-452, dated 2026-11-24): + WallBinding.tsx (no JSX)
++    expect(mods.map((m: Json) => m.path)).toEqual(['mobile/src/components/surfaces/SurfaceRenderer.tsx', 'mobile/src/components/surfaces/SearchBinding.tsx', 'mobile/src/components/surfaces/LotMapBinding.tsx', 'mobile/src/components/surfaces/SemiQuestionBinding.tsx', 'mobile/src/components/surfaces/PageTableBinding.tsx', 'mobile/src/components/surfaces/WallBinding.tsx', 'mobile/src/components/surfaces/OpeningBinding.tsx', 'mobile/src/components/surfaces/AccountBinding.tsx', 'mobile/src/components/surfaces/ReportBinding.tsx', 'mobile/src/components/surfaces/ReportPageHost.tsx']); // SEARCHFIX.4 (task-452, dated 2026-11-24): + WallBinding.tsx (no JSX)
+     for (const m of mods) {
+       const host = MOBILE_HOSTS[m.path];
+       const allowed = [...new Set<string>(m.archetypes.flatMap((a: string) => B.mapping.mobile[host ? `${a}_HOST` : a] ?? []))];
+diff --git a/src/tests/surfaces/surface-goldens.ts b/src/tests/surfaces/surface-goldens.ts
+index 43e723c3084348d1891ac13e1561e27229efaa76..e7f3b9b8235c928ee8c104dae93e0f036d83b035 100644
+--- a/src/tests/surfaces/surface-goldens.ts
++++ b/src/tests/surfaces/surface-goldens.ts
+@@ -48,6 +48,8 @@ export const MOBILE_GOLDEN_TESTS: Record<string, string> = {
+   mobile_parcel_wall: 'mobile/__tests__/wallScreens.golden.test.ts',
+   // task-313 McApp card 1 (dated 2026-11-26): the Opening page of the MaxBLD front door; its goldens are written by scripts/surfaces/opening-golden-capture.ts.
+   mobile_parcel_opening: 'mobile/__tests__/openingScreens.golden.test.ts',
++  // task-271 McApp card 2 (dated 2026-11-26): the Account tab and the Delete account page; its goldens are written by scripts/surfaces/account-golden-capture.ts.
++  mobile_parcel_account: 'mobile/__tests__/accountScreens.golden.test.ts',
+ };
+ 
+ /** A non-web target: the declared mobile golden test of `id`, else a throw (fail closed; never a silent skip). */
+diff --git a/src/tests/surfaces/surface-validate.logic.test.ts b/src/tests/surfaces/surface-validate.logic.test.ts
+index 025722f056333fcaa5ff335ef871329a3fec262a..6841da99a2551bfe1ad575d5ed0dab65cfa2e8b9 100644
+--- a/src/tests/surfaces/surface-validate.logic.test.ts
++++ b/src/tests/surfaces/surface-validate.logic.test.ts
+@@ -94,7 +94,7 @@ describe('FE-13 surface-validate gate: real tree', () => {
+     // SEARCHFIX.4 round 2 (task-452; dated 2026-11-24; RR-0468 MD:2426-2430, Spec 128 rule 12): + the wall's error state (1 mobile golden, 102 -> 103; +1 string wall.error, 443 -> 444); measured with surface-validate --check before and after.
+     // McFixV2.1 (task-465; dated 2026-11-25; RR-0483 MD:2523, RR-0487 MD:2543, RR-0495 MD:2578-2579): + the search typing state partial (golden suggest, 2 goldens, 103 -> 105); search content -5 keys (list.rail, list.badge, list.select, list.select.label, search.prompt) +3 (list.hint, search.miss.hint, search.outside_toronto.title), 444 -> 442 strings.
+     // task-313 McApp card 1 (dated 2026-11-26; PLAN-313-v1 M6, T9; RR-0499 "1a", RR-0503 3 A): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35; 3 mobile goldens loading, offline and error, 105 -> 108; +8 strings in mobile_parcel_opening.content.json, 442 -> 450; the third screens row, S-page 2 -> 3 of 3; S-golden owed unchanged, the new states are phone-only); measured with surface-validate --check after (the before numbers are task-465's above).
+-    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 35 in scope: converted 19, pending 3, parked 9, report 4) · S-screen ok (19 surfaces, 108 goldens) · S-sbind ok (19 surfaces, 450 strings) · S-page ok (3 of 3 screens)\n'); // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt)
++    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 35 in scope: converted 20, pending 3, parked 8, report 4) · S-screen ok (20 surfaces, 118 goldens) · S-sbind ok (20 surfaces, 479 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt)
+     expect(r.stdout.startsWith('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · ')).toBe(true);
+     expect(r.stdout).toContain('S-desc ok (examined 35 in scope:');
+   });
+

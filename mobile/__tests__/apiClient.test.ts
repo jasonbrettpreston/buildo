@@ -150,6 +150,22 @@ describe('fetchWithAuth — AccountDeletedError', () => {
     expect((err as ApiError).status).toBe(403);
   });
 
+  // task-271 M1 (T4): the entitlement read's 403 also serves deletes_on_display (the server's date label); absent, it is empty and the lead fields are unchanged.
+  it('task-271: deletes_on_display is carried when it is a string', async () => {
+    mockFetch.mockResolvedValueOnce(makeResponse(403, { ...deletedBody, error: { ...deletedBody.error, deletes_on_display: '29 Apr 2026' } }));
+    const err = await fetchWithAuth('/api/parcels/entitlement').catch((e) => e);
+    expect(err).toBeInstanceOf(AccountDeletedError);
+    expect(err).toMatchObject({ account_deleted_at: '2026-03-30T00:00:00.000Z', days_remaining: 28, deletes_on_display: '29 Apr 2026' });
+  });
+  it('task-271: deletes_on_display absent or not a string is empty; the lead fields are unchanged', async () => {
+    mockFetch.mockResolvedValueOnce(makeResponse(403, deletedBody));
+    const a = await fetchWithAuth('/api/user-profile').catch((e) => e);
+    expect(a).toMatchObject({ account_deleted_at: '2026-03-30T00:00:00.000Z', days_remaining: 28, deletes_on_display: '' });
+    mockFetch.mockResolvedValueOnce(makeResponse(403, { ...deletedBody, error: { ...deletedBody.error, deletes_on_display: 42 } }));
+    const b = await fetchWithAuth('/api/user-profile').catch((e) => e);
+    expect((b as AccountDeletedError).deletes_on_display).toBe('');
+  });
+
   it('days_remaining = 0 edge case is preserved', async () => {
     mockFetch.mockResolvedValueOnce(makeResponse(403, {
       data: null,

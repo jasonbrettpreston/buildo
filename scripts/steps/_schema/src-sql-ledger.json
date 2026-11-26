@@ -1069,6 +1069,24 @@
       },
       "writes": {}
     },
+    "src/app/api/parcels/entitlement/route.ts": {
+      "class": "static",
+      "statements": 1,
+      "interpolated": 0,
+      "unparsed": [],
+      "skipped": 0,
+      "resolve_errors": 0,
+      "fingerprints": [
+        "a5c5ba0c56af44a3"
+      ],
+      "reads": {
+        "user_profiles": [
+          "account_deleted_at",
+          "user_id"
+        ]
+      },
+      "writes": {}
+    },
     "src/app/api/permits/[id]/route.ts": {
       "class": "interpolated",
       "statements": 4,

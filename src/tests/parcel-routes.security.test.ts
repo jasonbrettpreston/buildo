@@ -79,6 +79,8 @@ function db(): void {
     if (/FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes(LOT_SIZE_SETTING_KEYS.enabled)) {
       return { rows: LOT_SIZE_SETTINGS, rowCount: LOT_SIZE_SETTINGS.length };
     }
+    // task-271 T1: the entitlement route reads account_deleted_at by the session uid (default: no row)
+    if (/FROM user_profiles/.test(text)) return { rows: [], rowCount: 0 };
     if (/FROM entitlements/.test(text)) {
       const row = { status: 'active', trial_started_at: null, plan_key: 'basic', current_period_end: '2026-12-05T10:00:00.000Z', created_at: '2026-01-01T00:00:00.000Z', now: '2026-11-20T12:00:00.000Z' };
       return { rows: [row], rowCount: 1 };

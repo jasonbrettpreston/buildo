@@ -48,6 +48,8 @@ export const MOBILE_GOLDEN_TESTS: Record<string, string> = {
   mobile_parcel_wall: 'mobile/__tests__/wallScreens.golden.test.ts',
   // task-313 McApp card 1 (dated 2026-11-26): the Opening page of the MaxBLD front door; its goldens are written by scripts/surfaces/opening-golden-capture.ts.
   mobile_parcel_opening: 'mobile/__tests__/openingScreens.golden.test.ts',
+  // task-271 McApp card 2 (dated 2026-11-26): the Account tab and the Delete account page; its goldens are written by scripts/surfaces/account-golden-capture.ts.
+  mobile_parcel_account: 'mobile/__tests__/accountScreens.golden.test.ts',
 };
 
 /** A non-web target: the declared mobile golden test of `id`, else a throw (fail closed; never a silent skip). */

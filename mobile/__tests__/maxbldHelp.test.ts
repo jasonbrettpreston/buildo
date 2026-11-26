@@ -9,7 +9,7 @@
 // through the surface action open_help (lotMapPage.behaviour.test.tsx and parcelSearchScreen.behaviour.test.tsx pin the press).
 import { Linking } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { MAXBLD_HELP_URL, helpUrl, openHelp } from '@/lib/maxbldHelp';
+import { MAXBLD_HELP_URL, MAXBLD_PRIVACY_URL, MAXBLD_TERMS_URL, helpUrl, openHelp, openMaxbldPage } from '@/lib/maxbldHelp';
 
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 const open = WebBrowser.openBrowserAsync as jest.Mock;
@@ -31,6 +31,22 @@ describe('maxbldHelp', () => {
     expect(open).toHaveBeenCalledWith('https://maxbld.ca/help#topic=address_match&q=1%20Main%20St');
     expect(link).not.toHaveBeenCalled();
     link.mockRestore();
+  });
+  // task-271 M8 (T6): the Account page's three links
+  it('task-271: openMaxbldPage opens help, terms and privacy in the in-app sheet, no fragment', async () => {
+    open.mockResolvedValue({ type: 'dismiss' });
+    expect([MAXBLD_TERMS_URL, MAXBLD_PRIVACY_URL]).toEqual(['https://maxbld.ca/terms', 'https://maxbld.ca/privacy']);
+    await openMaxbldPage('help');
+    await openMaxbldPage('terms');
+    await openMaxbldPage('privacy');
+    expect(open.mock.calls).toEqual([['https://maxbld.ca/help'], ['https://maxbld.ca/terms'], ['https://maxbld.ca/privacy']]);
+  });
+  it('task-271: a rejecting open of a page is caught and logged, not thrown', async () => {
+    open.mockRejectedValue(new Error('no browser'));
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await expect(openMaxbldPage('terms')).resolves.toBeUndefined();
+    expect(String(warn.mock.calls[0]![0])).toContain('terms');
+    warn.mockRestore();
   });
   it('a rejecting openBrowserAsync is caught and logged with the topic only, not thrown', async () => {
     open.mockRejectedValue(new Error('no browser'));

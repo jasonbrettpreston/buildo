@@ -1,5 +1,5 @@
 {
-  "$comment": "task-313 McApp card 1: the situations of mobile_parcel_opening (the Opening page of the MaxBLD front door). Each committed golden names its state and its situation; scripts/surfaces/opening-golden-capture.ts writes src/tests/fixtures/surfaces/mobile_parcel_opening/<golden>.mobile.json from them and mobile/__tests__/openingScreens.golden.test.ts asserts the same equality.",
+  "$comment": "task-313 McApp card 1: the situations of mobile_parcel_opening (the Opening page of the MaxBLD front door). Each committed golden names its state and its situation; scripts/surfaces/opening-golden-capture.ts writes src/tests/fixtures/surfaces/mobile_parcel_opening/<golden>.mobile.json from them and mobile/__tests__/openingScreens.golden.test.ts asserts the same equality. task-271 McApp card 2 (PLAN-271-v2 M4): three more goldens, empty (no plan), miss (the re-read found no plan) and unauthorized (Keep your account?); keeping is an overlay on deleted with no golden, a named case.",
   "goldens": {
     "loading": {
       "state": "loading",
@@ -12,6 +12,18 @@
     "error": {
       "state": "error",
       "situation": "error"
+    },
+    "empty": {
+      "state": "empty",
+      "situation": "no_plan"
+    },
+    "miss": {
+      "state": "miss",
+      "situation": "none"
+    },
+    "unauthorized": {
+      "state": "unauthorized",
+      "situation": "deleted"
     }
   },
   "inputs": {
@@ -23,7 +35,24 @@
     },
     "error": {
       "kind": "error"
+    },
+    "no_plan": {
+      "kind": "no_plan"
+    },
+    "none": {
+      "kind": "none"
+    },
+    "deleted": {
+      "kind": "deleted",
+      "deletesOn": "20 Dec 2026"
+    },
+    "keeping": {
+      "kind": "deleted",
+      "deletesOn": "20 Dec 2026",
+      "keeping": true
     }
   },
-  "named": []
+  "named": [
+    "keeping"
+  ]
 }

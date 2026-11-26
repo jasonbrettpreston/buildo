@@ -43,7 +43,16 @@ export const MAXBLD_LOOKUP_ROUTE = '/(app)/parcel-tool';
 const MAXBLD_SEGMENT = MAXBLD_LOOKUP_ROUTE.split('/').pop();
 
 /** The answer of the front door: draw the Opening (loading, offline, error), send the person to the Lookup, or let the route draw. */
-export type MaxbldGate = 'loading' | 'offline' | 'error' | 'redirect' | 'enter';
+// task-271 (PLAN-271-v2 M2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): two more Opening answers, 'deleted' (Keep your account?) and 'no_plan'.
+export type MaxbldGate = 'loading' | 'offline' | 'error' | 'redirect' | 'enter' | 'deleted' | 'no_plan';
+
+/** task-271 M2: the two MaxBLD routes a person with no plan may still open (App Store 5.1.1(v): account deletion is reachable in the app). */
+export const MAXBLD_NO_PLAN_ROUTES: ReadonlySet<string> = new Set(['account', 'delete-account']);
+
+/** task-271 M2: the plan statuses that are no plan: no parcel_tool row (null) and an account in its deletion window (Spec 96 section 10 step 2). */
+export function isNoPlanStatus(status: string | null | undefined): boolean {
+  return status == null || status === 'cancelled_pending_deletion';
+}
 
 /** What the gate reads: stable signals only (Spec 99 §6.5): the entitlement read's status and fetchStatus, never isFetching. */
 export interface MaxbldGateInput {
@@ -55,14 +64,33 @@ export interface MaxbldGateInput {
   pendingMs: number;
   /** The bound past which a read still pending is an error: REPORT_GIVE_UP_MS, passed in by the mount (no setting of its own). */
   giveUpMs: number;
+  /** task-271 M2: the read's error is AccountDeletedError (the served 403 ACCOUNT_DELETED). Optional, default false. */
+  deleted?: boolean;
+  /** task-271 M2: the read has data and its status is no plan (isNoPlanStatus). Optional, default false. */
+  noPlan?: boolean;
+  /** task-271 M2: the re-read the person asked for on the no-plan page is running (a local flag, never isFetching). Optional, default false. */
+  checking?: boolean;
+  /** task-271 M2: the re-read the person asked for ended in error (never the first read). Optional, default false. */
+  checkFailed?: boolean;
 }
 
 /**
  * The MaxBLD front door (PLAN-313-v1 M1). Once the read has data the answer never flips back to the Opening: a failed refetch keeps 'enter' (Spec 99 §6.5
  * stable gate). The plan is not checked here: the server 403 on the parcel routes is the plan check (RR-0503 Q1 A). The redirect is a convenience, not the
  * control: every retained lead route is protected by server authorisation alone.
+ * Dated 2026-11-26 (task-271, PLAN-271-v2 M2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, "it belongs at the front door - why make them search first"; prior
+ * text kept): the sentence "The plan is not checked here" is superseded. The stable gate is narrowed: a served ACCOUNT_DELETED answers 'deleted' with or
+ * without data, and data whose status is no plan answers 'no_plan' except on Account and Delete account; a failed refetch with data still keeps 'enter'.
+ * The server 403s stay the control.
  */
 export function decideMaxbldGate(input: MaxbldGateInput): MaxbldGate {
+  if (input.deleted) return 'deleted';
+  if (input.checking) return 'loading';
+  if (input.checkFailed) return 'error';
+  if (input.read.hasData && input.noPlan) {
+    const onNoPlanRoute = input.segments[1] === MAXBLD_SEGMENT && MAXBLD_NO_PLAN_ROUTES.has(String(input.segments[2] ?? ''));
+    return onNoPlanRoute ? 'enter' : 'no_plan';
+  }
   if (input.read.hasData) return input.segments[1] === MAXBLD_SEGMENT ? 'enter' : 'redirect';
   if (!input.hydrated || !input.signedIn) return 'loading';
   if (input.read.fetchStatus === 'paused') return 'offline';

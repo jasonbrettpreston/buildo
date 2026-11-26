@@ -1,0 +1,1535 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:45413cfb452caeb7c5b7fda7d578cf4923d9ae207fe165f7e7761003cb6abce6 part 1 of 1 chunk 2 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/03-mobile/99_mobile_state_architecture.md","mobile/__tests__/accountPage.behaviour.test.tsx","mobile/__tests__/accountScreens.golden.test.ts","mobile/__tests__/apiClient.test.ts","mobile/__tests__/appShell.test.ts","mobile/__tests__/fixtures/account.situations.json","mobile/__tests__/fixtures/opening.situations.json","mobile/__tests__/maxbldAppGate.behaviour.test.tsx","mobile/__tests__/maxbldHelp.test.ts","mobile/__tests__/openingScreens.golden.test.ts","mobile/__tests__/pageTable.logic.test.ts","mobile/__tests__/parcelSearchMatch.test.ts","mobile/__tests__/signIn.behaviour.test.tsx","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/app/(app)/parcel-tool/_layout.tsx","mobile/app/(app)/parcel-tool/account.tsx","mobile/app/(app)/parcel-tool/delete-account.tsx","mobile/app/(auth)/sign-in.tsx","mobile/app/(auth)/sign-up.tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/03-mobile/99_mobile_state_architecture.md b/docs/specs/03-mobile/99_mobile_state_architecture.md
+index 404d4d35dcf586d9c3b28af3b5af1e51aa927598..7341daff23bd52a118d9550b2a8c2b6c90dbc8a9 100644
+--- a/docs/specs/03-mobile/99_mobile_state_architecture.md
++++ b/docs/specs/03-mobile/99_mobile_state_architecture.md
+@@ -126,7 +126,7 @@ This table is **normative**. Adding a field to the mobile app requires adding a
+ | `onboarding_complete` | bool | **NONE** (was `onboardingStore.isComplete` until 2026-05-02; see §3.5 deprecation) | Server | Server PATCH in `complete.tsx` | AuthGate (Branch 5), `IncompleteBanner` (read server profile directly per §9.2) | B2 |
+ | `tos_accepted_at` | timestamptz | — | Server | Server PATCH from `terms.tsx` | AuthGate fallback, audit | — |
+ | `account_preset` | enum | — | Server (admin-set) | Admin tool | AuthGate manufacturer branch (Branch 4.5) | — |
+-| `account_deleted_at` | timestamptz | — | Server | DELETE intent endpoint | apiClient → AccountDeletedError → AuthGate reactivation modal | — |
++| `account_deleted_at` | timestamptz | — | Server | DELETE intent endpoint | apiClient → AccountDeletedError → AuthGate reactivation modal; dated 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."): in the MaxBLD build MaxbldAppGate is also a reader, through the 403 ACCOUNT_DELETED of GET /api/parcels/entitlement (Keep your account?); made under the card's plan review as the adversarial review (the section 10 amendment rule; the card 1 precedent) | — |
+ | `subscription_status` | enum | — | Server (Stripe webhook + admin) | Stripe webhook handler | AppLayout subscription gate, PaywallScreen | — |
+ | `lead_views_count` | int | — | Server (incremented on lead view API) | Lead view endpoint | PaywallScreen copy | — |
+ | `trial_started_at` | timestamptz | — | Server | server / admin | settings, internal logic | — |
+@@ -238,7 +238,7 @@ const query = useQuery({
+ | `['parcel-search', q]` | `useParcelSearch` (Spec 100) | debounced typeahead; public cadastral data; persists normally |
+ | `['parcel-lookup', parcelId]` | `useParcelLookup` (Spec 100) | the parcel detail; depends ONLY on `parcelId` (query-key hygiene — never on the search string) |
+ | `['parcel-checking', parcelId]` | `useParcelChecking` via `useReportScreen` (Spec 100; task-267 LOAD.2, dated 2026-11-25) | the report screen's fast read (`fast=1`): the stored page or the What we checked view; sent first at the pick, no retry; a page it finds is stored under `['parcel-lookup', parcelId]`; for this visit only, so not persisted (`mobile/src/lib/persistFilter.ts` NOT_PERSISTED) |
+-| `['parcel-entitlement']` | `useParcelEntitlement` (Spec 100; SRCH.A6, task-320) | the caller's plan and this month's report count ("N of M reports left until <date>"); a display, never a gate; the caller's own, so no parameter; not persisted across a restart (`mobile/src/lib/persistFilter.ts` NOT_PERSISTED). Dated 2026-11-26 (task-313, M-246, prior text kept): also read by the MaxBLD front door (`MaxbldAppGate`) for offline and error only, the one gate use of the read; the plan is still the server 403 |
++| `['parcel-entitlement']` | `useParcelEntitlement` (Spec 100; SRCH.A6, task-320) | the caller's plan and this month's report count ("N of M reports left until <date>"); a display, never a gate; the caller's own, so no parameter; not persisted across a restart (`mobile/src/lib/persistFilter.ts` NOT_PERSISTED). Dated 2026-11-26 (task-313, M-246, prior text kept): also read by the MaxBLD front door (`MaxbldAppGate`) for offline and error only, the one gate use of the read; the plan is still the server 403 Dated 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."): the sentences "a display, never a gate" and "offline and error only, the one gate use of the read; the plan is still the server 403" are superseded for the MaxBLD front door: the read's status also picks the no-plan page (status null or cancelled_pending_deletion) and its 403 ACCOUNT_DELETED picks Keep your account?; the server 403s stay the control. |
+ 
+ ### B2 — TanStack → Zustand (server-to-local hydration)
+ 
+@@ -466,6 +466,8 @@ This subsection is the canonical AuthGate matrix. Any change to AuthGate's branc
+ 
+ > Dated note 2026-11-26 (task-313, McApp card 1; M-246, prior text kept; operator RR-0499 "1a", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2598; RR-0503 Q1 A, :2618): **the MaxBLD arm.** `decideAuthGateRoute` takes an optional `product` (default `lead_gen`: the 9 arms above, unchanged). With `product: 'parcel_tool'` (`APP_PRODUCT` in `mobile/src/lib/appShell.ts`) the profile is never read (§5.2: the MaxBLD app reads no Spec 95 profile; AuthGate calls `useUserProfile` only for `lead_gen`): no user → `/(auth)/sign-in` (arm 1, branch `maxbld-sign-in`); a user in `(auth)`, `(onboarding)` or the root → `/(app)/parcel-tool` with no `registerPushToken` (branch `maxbld-lookup`, named in the DEV `route_decision`); a user in `(app)` → wait. The lead arms the MaxBLD product skips: 2 reactivation modal, 3 profile 404, 4 retry, 4.5 manufacturer hold, 5a-5d, and the stale-profile wait. Inside `(app)` the front door `MaxbldAppGate` reads the `['parcel-entitlement']` answer for offline and error only (`decideMaxbldGate`: loading, offline, error, redirect, enter; status and fetchStatus, never isFetching, §6.5); the `parcel_tool` plan is checked by the server gate (RR-0503 Q1 A). Spec 96 §10 step 2 (the forced sign-out of a deleted account) waits for card 2 (task-271; RR-0505). Counting convention for §8.2: 9 lead arms plus 3 MaxBLD arms (sign-in, Lookup, wait in `(app)`), each with its Jest case (`mobile/__tests__/authGate.test.ts`, "MaxBLD front door"). The Spec 99 §10 amendment rule (a WF1 amendment with adversarial review) is met by card 313's plan review (lenses, seats, grounder: `docs/reports/reviews/task-313/GROUNDER-PLAN.md`).
+ 
++> Dated note 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."; RR-0503 Q1 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2618, "until card 2 lands"; RR-0505, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2628): the note above says the parcel_tool plan is checked by the server gate and that the forced sign-out of a deleted account waits for card 2. Both are closed by this card: MaxbldAppGate draws the no-plan page at the front door for a person with no parcel_tool plan (Account and Delete account still open), and Keep your account? for a served 403 ACCOUNT_DELETED; a person with status cancelled_pending_deletion and no served deletion date is held at the no-plan page (no app content, Spec 96 section 10 step 2), not signed out (a forced sign-out would loop on the next sign-in). A no-plan person no longer reaches search.
++
+ ### 5.4 Lint rule: router useEffect dependency hygiene
+ 
+ Router `useEffect` dependency arrays MUST NOT contain Zustand fields read inside the effect body. Use lazy `useStore.getState().field` instead. **Exception:** the dep array MUST contain values that — when changed — should cause the routing decision to be re-evaluated (e.g., `segments`, `user`, `profile`). The distinction: `user.uid` is a routing input (in deps); `currentStep` is informational for the destination (lazy read).
+@@ -531,6 +533,8 @@ useEffect(() => {
+ 
+ ### 6.5 Gate conditions MUST be stable signals
+ 
++> Dated note 2026-11-26 (task-271, McApp card 2, PLAN-271-v2 M2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."): the MaxBLD front door's stable gate is narrowed. A failed refetch with data still keeps 'enter'; a served ACCOUNT_DELETED answers 'deleted' with or without data, and data whose status is no plan answers 'no_plan' (except on Account and Delete account). Both are stable signals (the read's error class and its data), never isFetching; the re-read the person asks for is a local flag (checking), never isFetching (mobile/src/lib/appShell.ts decideMaxbldGate; mobile/__tests__/appShell.test.ts).
++
+ A render gate condition (`if (X) return <Loading/>`) MUST evaluate to the same value across consecutive renders unless an *intentional* state transition occurred.
+ 
+ ```ts
+diff --git a/mobile/__tests__/accountPage.behaviour.test.tsx b/mobile/__tests__/accountPage.behaviour.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..3a204fa3340e512be3c171a14bc1999316e8b6c4
+--- /dev/null
++++ b/mobile/__tests__/accountPage.behaviour.test.tsx
+@@ -0,0 +1,128 @@
++// SPEC LINK: docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md §3.1-3.2 (sign out, delete account, the 30-day window),
++//            docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (the Account tab), docs/specs/03-mobile/98_mobile_testing_protocol.md (behaviour tests).
++//
++// task-271 McApp card 2 (PLAN-271-v2 M5, M6, T8; RR-0498 item 3, MORNING-DECISIONS.md:2593 "3. y"; RR-0523 item 4, :2710; RR-0525 "3 yes", :2718) · the
++// Account tab (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (delete-account.tsx), rendered with expo-router, the entitlement read,
++// the auth store, the browser sheet and fetchWithAuth mocked: the served count and date; the no-plan line; the failed notice and Try again; Log out and
++// Delete account in every state; the three links open help, terms and privacy. Delete: one post then signOut, in that order; a second press posts nothing;
++// a failed post shows its line, signs nobody out and re-reads; Keep my account goes back, or replaces to the Account tab with no history.
++require('react-native-css-interop/test');
++import * as React from 'react';
++import { act, fireEvent, render, screen } from '@testing-library/react-native';
++
++jest.mock('react-native-safe-area-context', () => {
++  const { View } = jest.requireActual('react-native');
++  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
++});
++const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) };
++jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
++type Ent = { data?: unknown; isError: boolean; refetch: jest.Mock };
++let mockEnt: Ent = { data: undefined, isError: false, refetch: jest.fn() };
++jest.mock('@/hooks/useParcelLookup', () => ({ useParcelEntitlement: () => mockEnt }));
++const mockOrder: string[] = [];
++const mockSignOut = jest.fn(async () => { mockOrder.push('signOut'); });
++jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ signOut: mockSignOut }) }));
++const mockOpen = jest.fn(async () => undefined);
++jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpen(...(a as [])) }));
++const mockFetch = jest.fn();
++jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
++
++const Account = require('../app/(app)/parcel-tool/account').default as React.ComponentType;
++const DeleteAccount = require('../app/(app)/parcel-tool/delete-account').default as React.ComponentType;
++
++const PLAN = { status: 'active', reportsUsed: 3, reportsLimit: 20, reportsLeft: 17, reportsLimitReached: false, resetsOn: '2026-12-05T10:00:00.000Z', resetsOnDisplay: '5 Dec 2026' };
++const NONE = { ...PLAN, status: null, reportsUsed: null, reportsLimit: null, reportsLeft: null, reportsLimitReached: null, resetsOn: null, resetsOnDisplay: null };
++
++beforeEach(() => {
++  mockRouter.push.mockClear(); mockRouter.back.mockClear(); mockRouter.replace.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(true);
++  mockSignOut.mockClear(); mockOpen.mockClear(); mockFetch.mockReset(); mockOrder.length = 0;
++  mockEnt = { data: undefined, isError: false, refetch: jest.fn(async () => undefined) };
++});
++
++const everyStateButtons = () => {
++  for (const id of ['help', 'terms', 'privacy', 'sign_out', 'delete']) expect([id, !!screen.queryByTestId(`parcel-account-${id}`)]).toEqual([id, true]);
++};
++
++describe('the Account tab (T8)', () => {
++  it('a plan: the served count and date, the web line, no plan name', () => {
++    mockEnt = { ...mockEnt, data: PLAN };
++    render(<Account />);
++    expect(screen.getByText('3 of 20 reports used')).toBeTruthy();
++    expect(screen.getByText('Your count resets on 5 Dec 2026.')).toBeTruthy();
++    expect(screen.getByText('Your plan is managed on the web.')).toBeTruthy();
++    expect(screen.queryByText(/basic/i)).toBeNull();
++    everyStateButtons();
++  });
++  it('no plan: the no-plan line', () => {
++    mockEnt = { ...mockEnt, data: NONE };
++    render(<Account />);
++    expect(screen.getByText('This account has no active plan yet.')).toBeTruthy();
++    everyStateButtons();
++  });
++  it('loading: Loading your plan…, and the buttons', () => {
++    render(<Account />);
++    expect(screen.getByText('Loading your plan…')).toBeTruthy();
++    everyStateButtons();
++  });
++  it('failed: the notice and Try again (refetch once)', () => {
++    mockEnt = { ...mockEnt, isError: true };
++    render(<Account />);
++    expect(screen.getByText("We couldn't load your plan.")).toBeTruthy();
++    fireEvent.press(screen.getByTestId('parcel-account-retry'));
++    expect(mockEnt.refetch).toHaveBeenCalledTimes(1);
++    everyStateButtons();
++  });
++  it('Log out and Delete account work in all four states; the three links open help, terms and privacy', () => {
++    for (const ent of [{ data: PLAN, isError: false }, { data: NONE, isError: false }, { data: undefined, isError: false }, { data: undefined, isError: true }]) {
++      mockEnt = { ...mockEnt, ...ent };
++      const r = render(<Account />);
++      fireEvent.press(screen.getByTestId('parcel-account-sign_out'));
++      fireEvent.press(screen.getByTestId('parcel-account-delete'));
++      r.unmount();
++    }
++    expect(mockSignOut).toHaveBeenCalledTimes(4);
++    expect(mockRouter.push.mock.calls).toEqual(Array(4).fill(['/(app)/parcel-tool/delete-account']));
++    mockEnt = { ...mockEnt, data: PLAN, isError: false };
++    render(<Account />);
++    for (const id of ['help', 'terms', 'privacy']) fireEvent.press(screen.getByTestId(`parcel-account-${id}`));
++    expect(mockOpen.mock.calls).toEqual([['help'], ['terms'], ['privacy']]);
++  });
++});
++
++describe('the Delete account page (T8)', () => {
++  it('the page: Delete account, the two lines, Keep my account', () => {
++    render(<DeleteAccount />);
++    expect(screen.getByText('This deletes your profile and Tracked Lots.')).toBeTruthy();
++    expect(screen.getByText("Log back in within 30 days to keep it. After that it can't be undone.")).toBeTruthy();
++    expect(screen.getByText('Keep my account')).toBeTruthy();
++  });
++  it('one post, then signOut, in that order; a second press while it runs posts nothing', async () => {
++    let finish: (v: unknown) => void = () => undefined;
++    mockFetch.mockImplementation(() => { mockOrder.push('post'); return new Promise((r) => { finish = r; }); });
++    render(<DeleteAccount />);
++    fireEvent.press(screen.getByTestId('parcel-account-delete_confirm'));
++    fireEvent.press(screen.getByTestId('parcel-account-delete_confirm'));
++    expect(mockFetch).toHaveBeenCalledTimes(1);
++    expect(mockFetch).toHaveBeenCalledWith('/api/user-profile/delete', { method: 'POST' });
++    await act(async () => { finish({}); });
++    expect(mockOrder).toEqual(['post', 'signOut']);
++  });
++  it('a failed post shows the line, signs nobody out, and re-reads the entitlement read', async () => {
++    mockFetch.mockRejectedValue(new Error('500'));
++    render(<DeleteAccount />);
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-account-delete_confirm')); });
++    expect(screen.getByText("We couldn't delete your account. Try again.")).toBeTruthy();
++    expect(mockSignOut).not.toHaveBeenCalled();
++    expect(mockEnt.refetch).toHaveBeenCalledTimes(1);
++  });
++  it('Keep my account goes back; with no history it replaces to the Account tab; the back bar does the same', () => {
++    render(<DeleteAccount />);
++    fireEvent.press(screen.getByTestId('parcel-account-keep'));
++    expect(mockRouter.back).toHaveBeenCalledTimes(1);
++    mockRouter.canGoBack.mockReturnValue(false);
++    fireEvent.press(screen.getByTestId('parcel-account-keep'));
++    expect(mockRouter.replace).toHaveBeenCalledWith('/(app)/parcel-tool/account');
++    fireEvent.press(screen.getByTestId('parcel-account-back'));
++    expect(mockRouter.replace).toHaveBeenCalledTimes(2);
++  });
++});
+diff --git a/mobile/__tests__/accountScreens.golden.test.ts b/mobile/__tests__/accountScreens.golden.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..193e593553ba7266c6eb09d688e8e4fea45f0a78
+--- /dev/null
++++ b/mobile/__tests__/accountScreens.golden.test.ts
+@@ -0,0 +1,157 @@
++/** @jest-environment node */
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §0a principle 1 and §11b.2 (one props golden per state per target; refs only; the page
++//            structure is rows of the page table), docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.31, fe.57.
++//
++// task-271 McApp card 2 (PLAN-271-v2 M5, M6, T10; RR-0498 item 3, MORNING-DECISIONS.md:2593; RR-0523 items 4 and 5, :2710; RR-0525, :2718) · the mobile
++// golden test of S-073 `mobile_parcel_account` (the Account tab and the Delete account page), the Opening's golden test (openingScreens.golden.test.ts)
++// on this surface: the committed goldens equal accountProps(situation) exactly; every input is a golden or a named case; every content key is used by a
++// golden; every component is in mapping.mobile.LIST; every Button is 44 px or more; no two siblings share a React key; the quoted lines equal the content;
++// the Delete account page's 30 days equal the server's window (src/app/api/parcels/entitlement/route.ts DELETION_WINDOW_DAYS).
++import fs from 'node:fs';
++import path from 'node:path';
++import { ACCOUNT_SLICE, accountData, accountKind, accountProps, type AccountSituation } from '@/components/surfaces/AccountBinding';
++import type { PropsNode } from '@/components/surfaces/SearchBinding';
++
++type Json = Record<string, unknown>;
++const MOBILE = path.resolve(__dirname, '..');
++const REPO = path.resolve(MOBILE, '..');
++const rj = (p: string): Json => JSON.parse(fs.readFileSync(p, 'utf8'));
++const fixture = rj(path.join(__dirname, 'fixtures/account.situations.json')) as { goldens: Record<string, { state: string; situation: string }>; inputs: Record<string, AccountSituation>; named: string[] };
++const goldens = (rj(path.join(__dirname, 'fixtures/surfaces/mobile_parcel_account.goldens.json')).goldens ?? {}) as Record<string, Json>;
++const bindings = rj(path.join(REPO, 'scripts/surfaces/_schema/bindings.json')) as { mapping: { mobile: Record<string, string[]> } };
++const descriptor = rj(path.join(REPO, 'scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json')) as { states: Array<{ name: string; golden: string }> };
++
++const situation = (name: string): AccountSituation => {
++  const i = fixture.inputs[name];
++  if (!i) throw new Error(`no input ${name}`);
++  return i;
++};
++const isNode = (v: unknown): v is PropsNode => typeof v === 'object' && v !== null && 'component' in v;
++const nodes = (t: PropsNode): PropsNode[] => [t, ...t.children.filter(isNode).flatMap(nodes)];
++const refs = (v: unknown, kind: string): string[] => {
++  if (Array.isArray(v)) return v.flatMap((x) => refs(x, kind));
++  if (typeof v !== 'object' || v === null) return [];
++  const o = v as Json;
++  if (Object.keys(o).length === 1 && kind in o) return [String(o[kind])];
++  return Object.values(o).flatMap((x) => refs(x, kind));
++};
++const ALL = [...Object.values(fixture.goldens).map((g) => g.situation), ...fixture.named];
++
++/** The layout rules on one tree: mapped components, keyed children, 44 px Buttons, no derived names (the Account page declares none). */
++export function accountProblems(t: PropsNode): string[] {
++  const out: string[] = [];
++  const allowed = bindings.mapping.mobile.LIST!;
++  const walk = (n: PropsNode, parent: PropsNode | null): void => {
++    const at = String(n.props.key ?? n.props.testID ?? n.component);
++    if (!allowed.includes(n.component)) out.push(`${at}: ${n.component} is not in mapping.mobile.LIST`);
++    if (parent && n.props.key === undefined) out.push(`${at}: a child node without a key`);
++    if (n.component === 'Button' && !String(n.props.className ?? '').split(/\s+/).some((c) => c === 'min-h-[44px]' || c === 'min-h-[48px]')) out.push(`${at}: Button without min-h-[44px] or min-h-[48px]`);
++    for (const c of n.children) if (isNode(c)) walk(c, n);
++  };
++  walk(t, null);
++  for (const name of refs(t, 'derived')) out.push(`derived name ${name} is not declared`);
++  return out;
++}
++
++/** React keys must be unique among siblings (a duplicate key reconciles wrongly on an update): every node's child keys, by parent. */
++export function duplicateSiblingKeys(t: PropsNode): string[] {
++  const out: string[] = [];
++  for (const n of nodes(t)) {
++    const keys = n.children.filter(isNode).map((c) => String(c.props.key));
++    for (const k of new Set(keys)) if (keys.filter((x) => x === k).length > 1) out.push(`${String(n.props.key ?? n.props.testID ?? n.component)}: key ${k} repeats`);
++  }
++  return out;
++}
++
++
++describe('mobile_parcel_account goldens (FE-31)', () => {
++  const names = Object.keys(goldens);
++  it('one committed golden per declared state, each equal to accountProps(situation) exactly', () => {
++    expect(names.sort()).toEqual(descriptor.states.map((s) => s.golden).sort());
++    expect(names.length).toBe(7);
++    for (const n of names) {
++      const g = goldens[n] as { situation: string; props: PropsNode; target: string; surface: string; state: string };
++      expect([n, g.surface, g.target, g.state, g.situation]).toEqual([n, 'mobile_parcel_account', 'mobile', fixture.goldens[n]!.state, fixture.goldens[n]!.situation]);
++      expect(accountProps(situation(g.situation))).toStrictEqual(g.props);
++    }
++  });
++  it('every input is a golden or a named case (both directions)', () => {
++    expect(Object.keys(fixture.inputs).filter((k) => !ALL.includes(k))).toEqual([]);
++    expect(ALL.filter((k) => !(k in fixture.inputs))).toEqual([]);
++  });
++  it('every content key is used by a committed golden, and every content ref names a key', () => {
++    const used = new Set(Object.values(goldens).flatMap((g) => refs(g.props, 'content')));
++    expect(Object.keys(ACCOUNT_SLICE.content).filter((k) => !used.has(k))).toEqual([]);
++    expect([...used].filter((k) => !(k in ACCOUNT_SLICE.content))).toEqual([]);
++  });
++  it('the layout rules hold on every golden and named case; no two siblings share a React key', () => {
++    for (const k of ALL) expect([k, accountProblems(accountProps(situation(k)))]).toEqual([k, []]);
++    for (const k of ALL) expect([k, duplicateSiblingKeys(accountProps(situation(k)))]).toEqual([k, []]);
++  });
++});
++
++describe('the Account rules (named cases)', () => {
++  const C = ACCOUNT_SLICE.content;
++  const buttons = (t: PropsNode) => nodes(t).filter((n) => n.component === 'Button').map((n) => [n.props.testID, n.props.onPress]);
++  const LINKS = [
++    ['parcel-account-help', { action: 'open_page', page: 'help' }],
++    ['parcel-account-terms', { action: 'open_page', page: 'terms' }],
++    ['parcel-account-privacy', { action: 'open_page', page: 'privacy' }],
++    ['parcel-account-sign_out', { action: 'sign_out' }],
++    ['parcel-account-delete', { action: 'push', route: '/(app)/parcel-tool/delete-account' }],
++  ];
++  it('in every state of the tab: Help & Support, Terms, Privacy, Log out and Delete account', () => {
++    for (const k of ['loading', 'plan', 'plan_only', 'no_plan']) expect([k, buttons(accountProps(situation(k)))]).toEqual([k, LINKS]);
++    expect(buttons(accountProps(situation('failed')))).toEqual([['parcel-account-retry', { action: 'retry' }], ...LINKS]);
++  });
++  it('plan: the served count and date as contract refs, and no plan name', () => {
++    const t = accountProps(situation('plan'));
++    expect(refs(t, 'contract')).toEqual(['contract_parcels_entitlement.reportsUsed', 'contract_parcels_entitlement.reportsLimit', 'contract_parcels_entitlement.resetsOnDisplay']);
++    expect(accountData(situation('plan'))).toEqual({ contract: { contract_parcels_entitlement: { reportsUsed: 1, reportsLimit: 20, resetsOnDisplay: '5 Dec 2026' } }, derived: {} });
++    expect(Object.values(C).join(' ')).not.toMatch(/basic|pro plan|trial/i);
++  });
++  it('plan_only draws only "Your plan is managed on the web."; never a count and never "no active plan"', () => {
++    const t = accountProps(situation('plan_only'));
++    expect(refs(t, 'contract')).toEqual([]);
++    expect(refs(t, 'content')).toContain('account.plan.managed');
++    expect(refs(t, 'content')).not.toContain('account.no_plan.text');
++  });
++  it('accountKind: loading, failed, no_plan (null and cancelled_pending_deletion), plan, plan_only', () => {
++    const r = (o: Record<string, unknown>) => ({ status: 'active', reportsUsed: 1, reportsLimit: 20, resetsOnDisplay: '5 Dec 2026', ...o }) as never;
++    expect(accountKind({ data: undefined, isError: false })).toBe('loading');
++    expect(accountKind({ data: undefined, isError: true })).toBe('failed');
++    expect(accountKind({ data: r({ status: null }), isError: false })).toBe('no_plan');
++    expect(accountKind({ data: r({ status: 'cancelled_pending_deletion' }), isError: false })).toBe('no_plan');
++    expect(accountKind({ data: r({}), isError: false })).toBe('plan');
++    expect(accountKind({ data: r({ status: 'expired', reportsUsed: null, reportsLimit: null, resetsOnDisplay: null }), isError: false })).toBe('plan_only');
++    expect(accountKind({ data: r({ resetsOnDisplay: null }), isError: true })).toBe('plan_only');
++  });
++  it('the Delete account page: a back bar, the header, the two lines, Delete account and Keep my account; deleting disables Delete', () => {
++    const t = accountProps(situation('confirm'));
++    expect(buttons(t)).toEqual([
++      ['parcel-account-back', { action: 'back' }],
++      ['parcel-account-delete_confirm', { action: 'delete_account', go: 'go' }],
++      ['parcel-account-keep', { action: 'back' }],
++    ]);
++    expect(refs(t, 'content')).not.toContain('account.title');
++    const d = nodes(accountProps(situation('deleting'))).find((n) => n.props.testID === 'parcel-account-delete_confirm')!;
++    expect([d.props.disabled, d.props.onPress]).toEqual([true, null]);
++    expect(refs(accountProps(situation('delete_failed')), 'content')).toContain('account.delete_page.failed');
++  });
++  it('the quoted lines equal the content', () => {
++    expect([C['account.title'], C['account.loading'], C['account.plan.used'], C['account.plan.resets'], C['account.plan.managed'], C['account.no_plan.text']])
++      .toEqual(['Account', 'Loading your plan…', '{used} of {limit} reports used', 'Your count resets on {date}.', 'Your plan is managed on the web.', 'This account has no active plan yet.']);
++    expect([C['account.help'], C['account.terms'], C['account.privacy'], C['account.sign_out'], C['account.delete']]).toEqual(['Help & Support', 'Terms of Service', 'Privacy Policy', 'Log out', 'Delete account']);
++    expect([C['account.delete_page.what'], C['account.delete_page.window'], C['account.delete_page.failed'], C['account.delete_page.keep']])
++      .toEqual(['This deletes your profile and Tracked Lots.', "Log back in within 30 days to keep it. After that it can't be undone.", "We couldn't delete your account. Try again.", 'Keep my account']);
++  });
++  it("the Delete account page's 30 days equal the server's window (T1's 30 days on)", () => {
++    const route = fs.readFileSync(path.join(REPO, 'src/app/api/parcels/entitlement/route.ts'), 'utf8');
++    const days = /const DELETION_WINDOW_DAYS = (\d+);/.exec(route)?.[1];
++    expect(C['account.delete_page.window']).toContain(`within ${days} days`);
++  });
++  it('neither content file contains http, www, $ or maxbld.ca', () => {
++    const opening = rj(path.join(REPO, 'scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json'));
++    for (const c of [C, opening]) expect(JSON.stringify(c)).not.toMatch(/http|www|\$|maxbld\.ca/);
++  });
++});
+diff --git a/mobile/__tests__/apiClient.test.ts b/mobile/__tests__/apiClient.test.ts
+index f568a57abcb7be495296aad81eb496f429ea164b..788510297ce4bce285be3591eb41f45dd2300de0 100644
+--- a/mobile/__tests__/apiClient.test.ts
++++ b/mobile/__tests__/apiClient.test.ts
+@@ -150,6 +150,22 @@ describe('fetchWithAuth — AccountDeletedError', () => {
+     expect((err as ApiError).status).toBe(403);
+   });
+ 
++  // task-271 M1 (T4): the entitlement read's 403 also serves deletes_on_display (the server's date label); absent, it is empty and the lead fields are unchanged.
++  it('task-271: deletes_on_display is carried when it is a string', async () => {
++    mockFetch.mockResolvedValueOnce(makeResponse(403, { ...deletedBody, error: { ...deletedBody.error, deletes_on_display: '29 Apr 2026' } }));
++    const err = await fetchWithAuth('/api/parcels/entitlement').catch((e) => e);
++    expect(err).toBeInstanceOf(AccountDeletedError);
++    expect(err).toMatchObject({ account_deleted_at: '2026-03-30T00:00:00.000Z', days_remaining: 28, deletes_on_display: '29 Apr 2026' });
++  });
++  it('task-271: deletes_on_display absent or not a string is empty; the lead fields are unchanged', async () => {
++    mockFetch.mockResolvedValueOnce(makeResponse(403, deletedBody));
++    const a = await fetchWithAuth('/api/user-profile').catch((e) => e);
++    expect(a).toMatchObject({ account_deleted_at: '2026-03-30T00:00:00.000Z', days_remaining: 28, deletes_on_display: '' });
++    mockFetch.mockResolvedValueOnce(makeResponse(403, { ...deletedBody, error: { ...deletedBody.error, deletes_on_display: 42 } }));
++    const b = await fetchWithAuth('/api/user-profile').catch((e) => e);
++    expect((b as AccountDeletedError).deletes_on_display).toBe('');
++  });
++
+   it('days_remaining = 0 edge case is preserved', async () => {
+     mockFetch.mockResolvedValueOnce(makeResponse(403, {
+       data: null,
+diff --git a/mobile/__tests__/appShell.test.ts b/mobile/__tests__/appShell.test.ts
+index c03b6d0f24bc4d54a95b6895f6318d3ab72fbc2e..6fe71da43fb7f58c720876703b433dd781ba7782 100644
+--- a/mobile/__tests__/appShell.test.ts
++++ b/mobile/__tests__/appShell.test.ts
+@@ -5,9 +5,11 @@
+ // task-313 McApp card 1, the front door (PLAN-313-v1 M1, T4; RR-0499 "1a", MORNING-DECISIONS.md:2598). decideMaxbldGate is pure (mobile/src/lib/appShell.ts,
+ // a leaf module): loading, offline, error, redirect and enter in their cases; once the read has data the answer never returns to the Opening; every lead
+ // route file under mobile/app/(app), read from disk, redirects, so a lead screen added later is covered without a new case.
++// task-271 McApp card 2 (PLAN-271-v2 M2, T2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): 'deleted' and 'no_plan' at the front door; Account and Delete
++// account enter with no plan; checking answers 'loading' and checkFailed 'error'; the new inputs are optional, so the cases above are unedited.
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { APP_PRODUCT, MAXBLD_LOOKUP_ROUTE, decideMaxbldGate, shouldHideAppTabBar, type MaxbldGateInput } from '@/lib/appShell';
++import { APP_PRODUCT, MAXBLD_LOOKUP_ROUTE, decideMaxbldGate, isNoPlanStatus, shouldHideAppTabBar, type MaxbldGateInput } from '@/lib/appShell';
+ import { PARCEL_TAB_ROUTE } from '@/lib/parcelSearchMatch';
+ 
+ const GIVE_UP = 60_000;
+@@ -106,3 +108,77 @@ describe('planted (fe.56): each break turns a case red', () => {
+     expect(redirectProblems(leadRoutes(), 'lead_gen')).toEqual(['APP_PRODUCT is not parcel_tool']);
+   });
+ });
++
++describe('task-271 M2: the no-plan and deleted answers (RR-0523 Q2 A; Spec 96 section 10 step 2)', () => {
++  const PT = (child?: string) => (child ? ['(app)', 'parcel-tool', child] : ['(app)', 'parcel-tool']);
++  it('deleted answers deleted first, with and without data', () => {
++    expect(gate({ deleted: true })).toBe('deleted');
++    expect(gate({ deleted: true, read: { status: 'error', fetchStatus: 'idle' } })).toBe('deleted');
++    expect(gate({ deleted: true, read: DATA })).toBe('deleted');
++    expect(gate({ deleted: true, read: DATA, noPlan: true, segments: PT('account') })).toBe('deleted');
++  });
++  it('status null (noPlan) answers no_plan on the lookup, [parcelId], tracked, disambiguate and semi-question routes', () => {
++    for (const seg of [PT(), PT('[parcelId]'), PT('tracked'), PT('disambiguate'), PT('semi-question')]) {
++      expect([seg.join('/'), gate({ read: DATA, noPlan: true, segments: seg })]).toEqual([seg.join('/'), 'no_plan']);
++    }
++    expect(gate({ read: DATA, noPlan: true, segments: ['(app)'] })).toBe('no_plan');
++  });
++  it('no plan enters on account and delete-account (App Store 5.1.1(v))', () => {
++    expect(gate({ read: DATA, noPlan: true, segments: PT('account') })).toBe('enter');
++    expect(gate({ read: DATA, noPlan: true, segments: PT('delete-account') })).toBe('enter');
++  });
++  it('isNoPlanStatus: null and cancelled_pending_deletion are no plan; expired, trial, active, past_due, admin_managed are a plan', () => {
++    expect([isNoPlanStatus(null), isNoPlanStatus(undefined), isNoPlanStatus('cancelled_pending_deletion')]).toEqual([true, true, true]);
++    for (const st of ['expired', 'trial', 'active', 'past_due', 'admin_managed']) {
++      expect([st, isNoPlanStatus(st)]).toEqual([st, false]);
++      expect([st, gate({ read: DATA, noPlan: isNoPlanStatus(st) })]).toEqual([st, 'enter']);
++    }
++  });
++  it('cancelled_pending_deletion answers no_plan on the lookup route and enters on account and delete-account', () => {
++    const noPlan = isNoPlanStatus('cancelled_pending_deletion');
++    expect(gate({ read: DATA, noPlan })).toBe('no_plan');
++    expect(gate({ read: DATA, noPlan, segments: PT('account') })).toBe('enter');
++    expect(gate({ read: DATA, noPlan, segments: PT('delete-account') })).toBe('enter');
++  });
++  it('checking answers loading; checkFailed answers error (a failed re-read is not the still-no-plan line)', () => {
++    expect(gate({ read: DATA, noPlan: true, checking: true })).toBe('loading');
++    expect(gate({ read: DATA, noPlan: true, checkFailed: true })).toBe('error');
++  });
++  it('the stable gate kept: a failed refetch with data still enters; a served ACCOUNT_DELETED beside it does not', () => {
++    expect(gate({ read: { status: 'error', fetchStatus: 'idle', hasData: true } })).toBe('enter');
++    expect(gate({ read: { status: 'error', fetchStatus: 'idle', hasData: true }, deleted: true })).toBe('deleted');
++  });
++  it('a read that errors with no data answers error and never enter', () => {
++    expect(gate({ read: { status: 'error', fetchStatus: 'idle', hasData: false } })).toBe('error');
++    expect(gate({ read: { status: 'error', fetchStatus: 'idle', hasData: false }, noPlan: true })).toBe('error');
++  });
++  it('the input has no isFetching, the new inputs included', () => {
++    const full: MaxbldGateInput = { ...base, deleted: false, noPlan: false, checking: false, checkFailed: false };
++    expect(Object.keys(full)).not.toContain('isFetching');
++    expect(Object.keys(full.read)).not.toContain('isFetching');
++  });
++  describe('planted (fe.56)', () => {
++    /** The rule above run on a planted allow-list and a planted order. */
++    const problems = (allowed: string[], deletedFirst: boolean): string[] => {
++      const out: string[] = [];
++      const decide = (i: MaxbldGateInput): string => {
++        if (deletedFirst && i.deleted) return 'deleted';
++        if (i.read.hasData && i.noPlan) return allowed.includes(String(i.segments[2] ?? '')) ? 'enter' : 'no_plan';
++        if (i.deleted) return 'deleted';
++        return decideMaxbldGate(i);
++      };
++      if (decide({ ...base, read: DATA, noPlan: true, segments: PT('tracked') }) !== 'no_plan') out.push('tracked enters with no plan');
++      if (decide({ ...base, read: DATA, noPlan: true, deleted: true }) !== 'deleted') out.push('deleted is not first');
++      return out;
++    };
++    it('the real rule has no problem', () => {
++      expect(problems(['account', 'delete-account'], true)).toEqual([]);
++    });
++    it('planted: tracked added to the allowed routes is found', () => {
++      expect(problems(['account', 'delete-account', 'tracked'], true)).toEqual(['tracked enters with no plan']);
++    });
++    it('planted: the deleted test moved below the data test is found', () => {
++      expect(problems(['account', 'delete-account'], false)).toEqual(['deleted is not first']);
++    });
++  });
++});
+diff --git a/mobile/__tests__/fixtures/account.situations.json b/mobile/__tests__/fixtures/account.situations.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..74c5f6e8f7b6220cbcb35c0a14a9855a7a23d860
+--- /dev/null
++++ b/mobile/__tests__/fixtures/account.situations.json
+@@ -0,0 +1,87 @@
++{
++  "$comment": "task-271 McApp card 2: the situations of mobile_parcel_account (the Account tab and the Delete account page, two mounts of one surface). Each committed golden names its state and its situation; scripts/surfaces/account-golden-capture.ts writes src/tests/fixtures/surfaces/mobile_parcel_account/<golden>.mobile.json from them and mobile/__tests__/accountScreens.golden.test.ts asserts the same equality.",
++  "goldens": {
++    "loading": {
++      "state": "loading",
++      "situation": "loading"
++    },
++    "hit": {
++      "state": "hit",
++      "situation": "plan"
++    },
++    "plan_only": {
++      "state": "partial",
++      "situation": "plan_only"
++    },
++    "empty": {
++      "state": "empty",
++      "situation": "no_plan"
++    },
++    "degraded": {
++      "state": "degraded",
++      "situation": "failed"
++    },
++    "static": {
++      "state": "static",
++      "situation": "confirm"
++    },
++    "error": {
++      "state": "error",
++      "situation": "delete_failed"
++    }
++  },
++  "inputs": {
++    "loading": {
++      "kind": "loading",
++      "reportsUsed": null,
++      "reportsLimit": null,
++      "resetsOnDisplay": null
++    },
++    "plan": {
++      "kind": "plan",
++      "reportsUsed": 1,
++      "reportsLimit": 20,
++      "resetsOnDisplay": "5 Dec 2026"
++    },
++    "plan_only": {
++      "kind": "plan_only",
++      "reportsUsed": null,
++      "reportsLimit": null,
++      "resetsOnDisplay": null
++    },
++    "no_plan": {
++      "kind": "no_plan",
++      "reportsUsed": null,
++      "reportsLimit": null,
++      "resetsOnDisplay": null
++    },
++    "failed": {
++      "kind": "failed",
++      "reportsUsed": null,
++      "reportsLimit": null,
++      "resetsOnDisplay": null
++    },
++    "confirm": {
++      "kind": "confirm",
++      "reportsUsed": null,
++      "reportsLimit": null,
++      "resetsOnDisplay": null
++    },
++    "delete_failed": {
++      "kind": "delete_failed",
++      "reportsUsed": null,
++      "reportsLimit": null,
++      "resetsOnDisplay": null
++    },
++    "deleting": {
++      "kind": "confirm",
++      "reportsUsed": null,
++      "reportsLimit": null,
++      "resetsOnDisplay": null,
++      "deleting": true
++    }
++  },
++  "named": [
++    "deleting"
++  ]
++}
+diff --git a/mobile/__tests__/fixtures/opening.situations.json b/mobile/__tests__/fixtures/opening.situations.json
+index 418f08d627fa12424da26d93cdecc938d0f923c1..c7ca27e9e54e83fec8d6f7b0df87ad7612311f15 100644
+--- a/mobile/__tests__/fixtures/opening.situations.json
++++ b/mobile/__tests__/fixtures/opening.situations.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "task-313 McApp card 1: the situations of mobile_parcel_opening (the Opening page of the MaxBLD front door). Each committed golden names its state and its situation; scripts/surfaces/opening-golden-capture.ts writes src/tests/fixtures/surfaces/mobile_parcel_opening/<golden>.mobile.json from them and mobile/__tests__/openingScreens.golden.test.ts asserts the same equality.",
++  "$comment": "task-313 McApp card 1: the situations of mobile_parcel_opening (the Opening page of the MaxBLD front door). Each committed golden names its state and its situation; scripts/surfaces/opening-golden-capture.ts writes src/tests/fixtures/surfaces/mobile_parcel_opening/<golden>.mobile.json from them and mobile/__tests__/openingScreens.golden.test.ts asserts the same equality. task-271 McApp card 2 (PLAN-271-v2 M4): three more goldens, empty (no plan), miss (the re-read found no plan) and unauthorized (Keep your account?); keeping is an overlay on deleted with no golden, a named case.",
+   "goldens": {
+     "loading": {
+       "state": "loading",
+@@ -12,6 +12,18 @@
+     "error": {
+       "state": "error",
+       "situation": "error"
++    },
++    "empty": {
++      "state": "empty",
++      "situation": "no_plan"
++    },
++    "miss": {
++      "state": "miss",
++      "situation": "none"
++    },
++    "unauthorized": {
++      "state": "unauthorized",
++      "situation": "deleted"
+     }
+   },
+   "inputs": {
+@@ -23,7 +35,24 @@
+     },
+     "error": {
+       "kind": "error"
++    },
++    "no_plan": {
++      "kind": "no_plan"
++    },
++    "none": {
++      "kind": "none"
++    },
++    "deleted": {
++      "kind": "deleted",
++      "deletesOn": "20 Dec 2026"
++    },
++    "keeping": {
++      "kind": "deleted",
++      "deletesOn": "20 Dec 2026",
++      "keeping": true
+     }
+   },
+-  "named": []
++  "named": [
++    "keeping"
++  ]
+ }
+diff --git a/mobile/__tests__/maxbldAppGate.behaviour.test.tsx b/mobile/__tests__/maxbldAppGate.behaviour.test.tsx
+index a25587f19cbfe2e5539298e7d00a3e1d27521012..64a072c0f9224f4788f4f37936d3048639d28b49 100644
+--- a/mobile/__tests__/maxbldAppGate.behaviour.test.tsx
++++ b/mobile/__tests__/maxbldAppGate.behaviour.test.tsx
+@@ -5,6 +5,9 @@
+ // expo-router and useParcelEntitlement mocked: the five-tab bar is never drawn; with no answer yet the Opening shows its state; Try again refetches;
+ // the (app) root redirects to the Lookup; a parcel-tool route (nested ones included) draws the route (<Slot/>, where the parcel-tool Stack draws its
+ // one shelf). The lead layout's own modules are mocked to empty parts so the test proves only which branch is drawn.
++// task-271 McApp card 2 (PLAN-271-v2 M3, T7; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): the no-plan page and Keep your account? at the front door. Harness:
++// mockEnt gains error and the refetch result; the authStore mock gains accessToken and a signOut spy; @tanstack/react-query's invalidateQueries is spied; a
++// fetchWithAuth mock serves the reactivate post; useRouter's push is spied.
+ require('react-native-css-interop/test');
+ import * as React from 'react';
+ import { act, fireEvent, render, screen } from '@testing-library/react-native';
+@@ -14,6 +17,11 @@ jest.mock('react-native-safe-area-context', () => {
+   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
+ });
+ let mockSegments: string[] = ['(app)', 'parcel-tool'];
++const mockPush = jest.fn();
++const mockSignOut = jest.fn(async () => undefined);
++const mockInvalidate = jest.fn(async () => undefined);
++const mockFetch = jest.fn();
++const mockCapture = jest.fn();
+ const mockTabs = jest.fn();
+ const mockRedirect = jest.fn();
+ jest.mock('expo-router', () => {
+@@ -26,21 +34,23 @@ jest.mock('expo-router', () => {
+     Slot: () => R.createElement(View, { testID: 'slot' }),
+     Redirect: (p: { href: string }) => { mockRedirect(p.href); return R.createElement(View, { testID: 'redirect' }); },
+     useSegments: () => mockSegments,
+-    useRouter: () => ({ replace: jest.fn(), push: jest.fn(), navigate: jest.fn() }),
++    useRouter: () => ({ replace: jest.fn(), push: mockPush, navigate: jest.fn() }),
+   };
+ });
+-type Ent = { data?: unknown; status: 'pending' | 'error' | 'success'; fetchStatus: 'fetching' | 'paused' | 'idle'; refetch: jest.Mock };
+-let mockEnt: Ent = { data: undefined, status: 'pending', fetchStatus: 'fetching', refetch: jest.fn() };
++type Ent = { data?: unknown; error?: unknown; status: 'pending' | 'error' | 'success'; fetchStatus: 'fetching' | 'paused' | 'idle'; refetch: jest.Mock };
++let mockEnt: Ent = { data: undefined, error: null, status: 'pending', fetchStatus: 'fetching', refetch: jest.fn() };
+ jest.mock('@/hooks/useParcelLookup', () => ({ REPORT_GIVE_UP_MS: 60_000, useParcelEntitlement: () => mockEnt }));
+ jest.mock('@/store/authStore', () => ({
+-  useAuthStore: (sel: (s: unknown) => unknown) => sel({ user: { uid: 'u-1', email: null, displayName: null }, _hasHydrated: true, signOut: jest.fn() }),
++  useAuthStore: (sel: (s: unknown) => unknown) => sel({ user: { uid: 'u-1', email: null, displayName: null }, _hasHydrated: true, accessToken: 'tok', signOut: mockSignOut }),
+ }));
+ const mockTrack = jest.fn();
+ jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
+ // The lead layout's modules: empty parts (LeadAppLayout is never mounted in this build; the test pins that).
+ jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'View' }, useAnimatedStyle: () => ({}), useSharedValue: () => ({ value: 0 }), withTiming: (v: unknown) => v, useDerivedValue: () => ({ value: 0 }), Easing: { out: () => undefined, cubic: undefined }, runOnJS: (f: unknown) => f }));
+ jest.mock('@react-navigation/bottom-tabs', () => ({ BottomTabBar: () => null }));
+-jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: jest.fn() }) }));
++jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: mockInvalidate }) }));
++jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
++jest.mock('@sentry/react-native', () => ({ captureException: (...a: unknown[]) => mockCapture(...a) }));
+ jest.mock('@/components/ErrorBoundary', () => ({ ErrorBoundary: ({ children }: { children: unknown }) => children }));
+ jest.mock('@/store/notificationStore', () => ({ useNotificationStore: () => 0 }));
+ jest.mock('@/store/paywallStore', () => ({ usePaywallStore: () => false }));
+@@ -58,7 +68,8 @@ const AppLayout = require('../app/(app)/_layout').default as React.ComponentType
+ beforeEach(() => {
+   mockSegments = ['(app)', 'parcel-tool'];
+   mockTabs.mockClear(); mockRedirect.mockClear(); mockTrack.mockClear();
+-  mockEnt = { data: undefined, status: 'pending', fetchStatus: 'fetching', refetch: jest.fn(async () => undefined) };
++  mockPush.mockClear(); mockSignOut.mockClear(); mockInvalidate.mockClear(); mockFetch.mockReset(); mockCapture.mockClear();
++  mockEnt = { data: undefined, error: null, status: 'pending', fetchStatus: 'fetching', refetch: jest.fn(async () => undefined) };
+ });
+ 
+ const ANSWER = { status: 'active', reportsUsed: 0, reportsLimit: 10, reportsLeft: 10, reportsLimitReached: false, resetsOn: null, resetsOnDisplay: null };
+@@ -130,3 +141,131 @@ describe('the MaxBLD front door (AppLayout in the MaxBLD build)', () => {
+     expect(screen.queryByText('Something went wrong')).toBeNull();
+   });
+ });
++
++describe('task-271 the no-plan page and Keep your account? (PLAN-271-v2 M3, T7)', () => {
++  const { AccountDeletedError } = jest.requireActual('@/lib/errors') as typeof import('@/lib/errors');
++  const NO_PLAN = { ...ANSWER, status: null, reportsUsed: null, reportsLimit: null, reportsLeft: null, reportsLimitReached: null };
++  const noPlan = (o: Partial<Ent> = {}) => { mockEnt = { ...mockEnt, data: NO_PLAN, status: 'success', fetchStatus: 'idle', ...o }; };
++  const deleted = () => { mockEnt = { ...mockEnt, data: undefined, status: 'error', fetchStatus: 'idle', error: new AccountDeletedError('2026-11-20T12:00:00.000Z', 24, '20 Dec 2026') }; };
++  it('status null: "Welcome back", no Slot', () => {
++    noPlan();
++    render(<AppLayout />);
++    expect(screen.getByText('Welcome back')).toBeTruthy();
++    expect(screen.getByText('This account has no active plan yet.')).toBeTruthy();
++    expect(screen.queryByTestId('slot')).toBeNull();
++  });
++  it('status cancelled_pending_deletion: the no-plan page', () => {
++    noPlan({ data: { ...NO_PLAN, status: 'cancelled_pending_deletion' } });
++    render(<AppLayout />);
++    expect(screen.getByText('Welcome back')).toBeTruthy();
++    expect(screen.queryByTestId('slot')).toBeNull();
++  });
++  it("I've set up my plan refetches once, shows Connecting…, then the still-no-plan line", async () => {
++    let finish: (v: unknown) => void = () => undefined;
++    noPlan({ refetch: jest.fn(() => new Promise((r) => { finish = r; })) });
++    render(<AppLayout />);
++    fireEvent.press(screen.getByTestId('parcel-opening-check_plan'));
++    expect(mockEnt.refetch).toHaveBeenCalledTimes(1);
++    expect(screen.getByText('Connecting…')).toBeTruthy();
++    await act(async () => { finish({ status: 'success' }); });
++    expect(screen.getByText("We couldn't find a plan yet. Try again in a minute.")).toBeTruthy();
++  });
++  it('a refetch that rejects draws the Opening error and not the still-no-plan line', async () => {
++    noPlan({ refetch: jest.fn(async () => { throw new Error('down'); }) });
++    render(<AppLayout />);
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-check_plan')); });
++    expect(screen.getByText('Something went wrong')).toBeTruthy();
++    expect(screen.queryByText("We couldn't find a plan yet. Try again in a minute.")).toBeNull();
++  });
++  it('a refetch that ends in error draws the Opening error', async () => {
++    noPlan({ refetch: jest.fn(async () => ({ status: 'error' })) });
++    render(<AppLayout />);
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-check_plan')); });
++    expect(screen.getByText('Something went wrong')).toBeTruthy();
++  });
++  it('Log out calls signOut; Account pushes the Account tab', () => {
++    noPlan();
++    render(<AppLayout />);
++    fireEvent.press(screen.getByTestId('parcel-opening-sign_out_no_plan'));
++    expect(mockSignOut).toHaveBeenCalledTimes(1);
++    fireEvent.press(screen.getByTestId('parcel-opening-account'));
++    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/account');
++  });
++  it('a no-plan person on the account and delete-account routes gets the Slot', () => {
++    for (const child of ['account', 'delete-account']) {
++      mockSegments = ['(app)', 'parcel-tool', child];
++      noPlan();
++      const r = render(<AppLayout />);
++      expect([child, !!screen.queryByTestId('slot')]).toEqual([child, true]);
++      r.unmount();
++    }
++  });
++  it('null arriving after active flips to the no-plan page', () => {
++    mockEnt = { ...mockEnt, data: ANSWER, status: 'success', fetchStatus: 'idle' };
++    const r = render(<AppLayout />);
++    expect(screen.getByTestId('slot')).toBeTruthy();
++    noPlan();
++    r.rerender(<AppLayout />);
++    expect(screen.getByText('Welcome back')).toBeTruthy();
++    expect(screen.queryByTestId('slot')).toBeNull();
++  });
++  it('AccountDeletedError: "Keep your account?" with the served date; no Slot, even on the account route', () => {
++    mockSegments = ['(app)', 'parcel-tool', 'account'];
++    deleted();
++    render(<AppLayout />);
++    expect(screen.getByText('Keep your account?')).toBeTruthy();
++    expect(screen.getByText("It's set to be deleted on 20 Dec 2026.")).toBeTruthy();
++    expect(screen.queryByTestId('slot')).toBeNull();
++  });
++  it('Keep posts once (a second press while it runs posts nothing), then invalidates the read', async () => {
++    let finish: (v: unknown) => void = () => undefined;
++    mockFetch.mockImplementation(() => new Promise((r) => { finish = r; }));
++    deleted();
++    render(<AppLayout />);
++    fireEvent.press(screen.getByTestId('parcel-opening-keep'));
++    fireEvent.press(screen.getByTestId('parcel-opening-keep'));
++    expect(mockFetch).toHaveBeenCalledTimes(1);
++    expect(mockFetch).toHaveBeenCalledWith('/api/user-profile/reactivate', { method: 'POST' });
++    await act(async () => { finish({}); });
++    expect(mockInvalidate).toHaveBeenCalledWith({ queryKey: ['parcel-entitlement'] });
++  });
++  it('a failed Keep goes to Sentry, refetches, and draws the error state while the read still answers the 403', async () => {
++    mockFetch.mockRejectedValue(new Error('400'));
++    deleted();
++    render(<AppLayout />);
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-keep')); });
++    expect(mockCapture).toHaveBeenCalledTimes(1);
++    expect(JSON.stringify(mockCapture.mock.calls)).not.toContain('tok');
++    expect(mockEnt.refetch).toHaveBeenCalledTimes(1);
++    expect(screen.getByText('Something went wrong')).toBeTruthy();
++  });
++  it('a Keep failure whose re-read has no 403 enters', async () => {
++    mockFetch.mockRejectedValue(new Error('lost'));
++    deleted();
++    const r = render(<AppLayout />);
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-keep')); });
++    mockEnt = { ...mockEnt, data: ANSWER, error: null, status: 'success', fetchStatus: 'idle' };
++    r.rerender(<AppLayout />);
++    expect(screen.getByTestId('slot')).toBeTruthy();
++  });
++  it('Try again after a failed Keep, with an earlier failed re-check still flagged, returns to Keep your account? (round 1 p3#1)', async () => {
++    noPlan({ refetch: jest.fn(async () => ({ status: 'error' })) });
++    const r = render(<AppLayout />);
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-check_plan')); });
++    expect(screen.getByText('Something went wrong')).toBeTruthy();
++    mockEnt = { ...mockEnt, status: 'error', error: new AccountDeletedError('2026-11-20T12:00:00.000Z', 24, '20 Dec 2026') };
++    r.rerender(<AppLayout />);
++    expect(screen.getByText('Keep your account?')).toBeTruthy();
++    mockFetch.mockRejectedValue(new Error('400'));
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-keep')); });
++    expect(screen.getByText('Something went wrong')).toBeTruthy();
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-opening-retry_error')); });
++    expect(screen.getByText('Keep your account?')).toBeTruthy();
++  });
++  it('Log out on the Keep page calls signOut', () => {
++    deleted();
++    render(<AppLayout />);
++    fireEvent.press(screen.getByTestId('parcel-opening-sign_out_deleted'));
++    expect(mockSignOut).toHaveBeenCalledTimes(1);
++  });
++});
+diff --git a/mobile/__tests__/maxbldHelp.test.ts b/mobile/__tests__/maxbldHelp.test.ts
+index 82ffd58b1dde2cb2cdd3978c48123b5329dee2c1..2fc86990d97c0d86abb16e8dbc8c4937ca01b667 100644
+--- a/mobile/__tests__/maxbldHelp.test.ts
++++ b/mobile/__tests__/maxbldHelp.test.ts
+@@ -9,7 +9,7 @@
+ // through the surface action open_help (lotMapPage.behaviour.test.tsx and parcelSearchScreen.behaviour.test.tsx pin the press).
+ import { Linking } from 'react-native';
+ import * as WebBrowser from 'expo-web-browser';
+-import { MAXBLD_HELP_URL, helpUrl, openHelp } from '@/lib/maxbldHelp';
++import { MAXBLD_HELP_URL, MAXBLD_PRIVACY_URL, MAXBLD_TERMS_URL, helpUrl, openHelp, openMaxbldPage } from '@/lib/maxbldHelp';
+ 
+ jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
+ const open = WebBrowser.openBrowserAsync as jest.Mock;
+@@ -32,6 +32,22 @@ describe('maxbldHelp', () => {
+     expect(link).not.toHaveBeenCalled();
+     link.mockRestore();
+   });
++  // task-271 M8 (T6): the Account page's three links
++  it('task-271: openMaxbldPage opens help, terms and privacy in the in-app sheet, no fragment', async () => {
++    open.mockResolvedValue({ type: 'dismiss' });
++    expect([MAXBLD_TERMS_URL, MAXBLD_PRIVACY_URL]).toEqual(['https://maxbld.ca/terms', 'https://maxbld.ca/privacy']);
++    await openMaxbldPage('help');
++    await openMaxbldPage('terms');
++    await openMaxbldPage('privacy');
++    expect(open.mock.calls).toEqual([['https://maxbld.ca/help'], ['https://maxbld.ca/terms'], ['https://maxbld.ca/privacy']]);
++  });
++  it('task-271: a rejecting open of a page is caught and logged, not thrown', async () => {
++    open.mockRejectedValue(new Error('no browser'));
++    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
++    await expect(openMaxbldPage('terms')).resolves.toBeUndefined();
++    expect(String(warn.mock.calls[0]![0])).toContain('terms');
++    warn.mockRestore();
++  });
+   it('a rejecting openBrowserAsync is caught and logged with the topic only, not thrown', async () => {
+     open.mockRejectedValue(new Error('no browser'));
+     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+diff --git a/mobile/__tests__/openingScreens.golden.test.ts b/mobile/__tests__/openingScreens.golden.test.ts
+index 773328566c197489a6528c4247d63e094b5653f4..ac1d03bc928ae7620029666d1a46dbf33982d62f 100644
+--- a/mobile/__tests__/openingScreens.golden.test.ts
++++ b/mobile/__tests__/openingScreens.golden.test.ts
+@@ -6,6 +6,8 @@
+ // Opening page of the MaxBLD front door. The wall's golden test (wallScreens.golden.test.ts) on this surface: the committed goldens equal
+ // openingProps(situation) exactly; every input is a golden or a named case; every content key is used by a golden; every component is in
+ // mapping.mobile.LIST; every Button is 44 px or more; no two siblings share a React key. The goldens assert states and content keys, not snapshots.
++// task-271 McApp card 2 (PLAN-271-v2 M4, T10; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): three more goldens, empty (no plan), miss (still no plan) and
++// unauthorized (Keep your account?); their heads are the wordmark, the tagline, then the new header; the deleted notice reads the served date.
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { OPENING_SLICE, openingData, openingProps, type OpeningSituation } from '@/components/surfaces/OpeningBinding';
+@@ -144,3 +146,44 @@ describe('the Opening rules (named cases)', () => {
+     expect(openingData()).toEqual({ contract: { contract_parcels_entitlement: {} }, derived: {} });
+   });
+ });
++
++describe('task-271 the no-plan page and Keep your account? (PLAN-271-v2 M4, T10)', () => {
++  const C = OPENING_SLICE.content;
++  const heads = (t: PropsNode) => nodes(t).filter((n) => n.props.role === 'header').map((n) => refs(n, 'content')[0]);
++  const buttons = (t: PropsNode) => nodes(t).filter((n) => n.component === 'Button').map((n) => [n.props.testID, n.props.onPress]);
++  it('the heads of the three new goldens: the wordmark, the tagline, then the new header', () => {
++    expect(heads(openingProps(situation('no_plan')))).toEqual(['opening.wordmark', 'opening.tagline', 'opening.no_plan.title']);
++    expect(heads(openingProps(situation('none')))).toEqual(['opening.wordmark', 'opening.tagline', 'opening.no_plan.title']);
++    expect(heads(openingProps(situation('deleted')))).toEqual(['opening.wordmark', 'opening.tagline', 'opening.deleted.title']);
++  });
++  it('no plan: the notice, I\'ve set up my plan (retry), its hint, Account (push to the Account tab) and Log out (sign_out); no sign-up way', () => {
++    const t = openingProps(situation('no_plan'));
++    expect(buttons(t)).toEqual([
++      ['parcel-opening-check_plan', { action: 'retry' }],
++      ['parcel-opening-account', { action: 'push', route: '/(app)/parcel-tool/account' }],
++      ['parcel-opening-sign_out_no_plan', { action: 'sign_out' }],
++    ]);
++    expect(refs(t, 'content')).toContain('opening.no_plan.hint');
++    expect(refs(t, 'content')).not.toContain('opening.no_plan.none');
++    expect(Object.values(C).join(' ')).not.toMatch(/sign up/i);
++    expect([C['opening.no_plan.title'], C['opening.no_plan.text'], C['opening.no_plan.small'], C['opening.no_plan.check'], C['opening.no_plan.hint'], C['opening.account'], C['opening.sign_out']])
++      .toEqual(['Welcome back', 'This account has no active plan yet.', "Your plan is managed on the web. It's the same MaxBLD account.", "I've set up my plan", 'Tap after your plan is active.', 'Account', 'Log out']);
++  });
++  it('still no plan: the same plus the still-no-plan line', () => {
++    const t = openingProps(situation('none'));
++    expect(refs(t, 'content')).toContain('opening.no_plan.none');
++    expect(C['opening.no_plan.none']).toBe("We couldn't find a plan yet. Try again in a minute.");
++  });
++  it('deleted: Keep your account?, the served date, Keep my account (keep_account) and Log out; keeping disables Keep', () => {
++    const t = openingProps(situation('deleted'));
++    expect(buttons(t)).toEqual([['parcel-opening-keep', { action: 'keep_account', keep: 'keep' }], ['parcel-opening-sign_out_deleted', { action: 'sign_out' }]]);
++    expect(refs(t, 'contract')).toEqual(['contract_parcels_entitlement.errors.403.deletes_on_display']);
++    expect(openingData(situation('deleted'))).toEqual({ contract: { contract_parcels_entitlement: { errors: { 403: { deletes_on_display: '20 Dec 2026' } } } }, derived: {} });
++    const k = nodes(openingProps(situation('keeping'))).find((n) => n.props.testID === 'parcel-opening-keep')!;
++    expect([k.props.disabled, k.props.onPress]).toEqual([true, null]);
++    expect([C['opening.deleted.title'], C['opening.deleted.text'], C['opening.deleted.keep']]).toEqual(['Keep your account?', "It's set to be deleted on {date}.", 'Keep my account']);
++  });
++  it('the content holds no address, no price and no domain', () => {
++    expect(JSON.stringify(C)).not.toMatch(/http|www|\$|maxbld\.ca/);
++  });
++});
+diff --git a/mobile/__tests__/pageTable.logic.test.ts b/mobile/__tests__/pageTable.logic.test.ts
+index 598b539bf5bd46222ea1cd89389f9d694ce8473c..2c03757a0f2c85827db978e17a2f1df1aaa1937b 100644
+--- a/mobile/__tests__/pageTable.logic.test.ts
++++ b/mobile/__tests__/pageTable.logic.test.ts
+@@ -118,3 +118,30 @@ describe('B5 notice parts and the redirect value', () => {
+     expect((pageProps(SCREEN, FLAGS, { ...VALUES, navigate: '/x' }, S) as N).props.navigate).toBe('/x');
+   });
+ });
++
++// task-271 (PLAN-271-v2 M8, T5; RR-0525 "3 yes", MORNING-DECISIONS.md:2718): a button row's optional page field joins onPress once, in the button builder,
++// so the plain button and the in-notice button both carry it.
++describe('task-271 the page field of a button row (open_page)', () => {
++  // this screen has no bar, so the scroll is the first child
++  const column = (t: unknown): N[] => ((((t as N).children as N[]).find((c) => c.component === 'ScrollView')!.children[0]) as N).children as N[];
++  const PAGE_SCREEN: PageScreen = {
++    prefix: 'a', contract: 'c1', binding: 'mobile/src/components/surfaces/X.tsx', platforms: ['mobile'],
++    sections: [
++      { kind: 'button', id: 'terms', variant: 'outline', label: 'terms.label', content: 'terms.text', action: 'open_page', page: 'terms' },
++      { kind: 'notice', id: 'n', tone: 'neutral', icon: 'Info', parts: [
++        { role: 'button', id: 'privacy', variant: 'outline', label: 'privacy.label', content: 'privacy.text', action: 'open_page', page: 'privacy' },
++      ] },
++      { kind: 'button', id: 'out', variant: 'outline', label: 'out.label', content: 'out.text', action: 'sign_out' },
++    ],
++  };
++  it('the plain button and the in-notice button draw onPress {action, page}; a row with no page has no page key', () => {
++    const col = column(pageProps(PAGE_SCREEN, {}, {}, S));
++    expect(col[0]!.props.onPress).toEqual({ action: 'open_page', page: 'terms' });
++    expect(((col[1]!.children[0]) as N).props.onPress).toEqual({ action: 'open_page', page: 'privacy' });
++    expect(col[2]!.props.onPress).toEqual({ action: 'sign_out' });
++  });
++  it('a target button with a page keeps both', () => {
++    const scr: PageScreen = { ...PAGE_SCREEN, sections: [{ kind: 'button', id: 'h', variant: 'outline', label: 'h.label', content: 'h.text', action: 'open_page', page: 'help', target: 'route' }] };
++    expect(column(pageProps(scr, {}, { route: 'x' }, S))[0]!.props.onPress).toEqual({ action: 'open_page', page: 'help', route: 'x' });
++  });
++});
+diff --git a/mobile/__tests__/parcelSearchMatch.test.ts b/mobile/__tests__/parcelSearchMatch.test.ts
+index 86ca102013a7ca806f7fbb9d83ddc0fd6d701be7..68e8aa0cf8b4ea8d138d51a59a2c38b3f4aa9744 100644
+--- a/mobile/__tests__/parcelSearchMatch.test.ts
++++ b/mobile/__tests__/parcelSearchMatch.test.ts
+@@ -278,6 +278,12 @@ describe('S-004 product shelf — three tabs, active derived from the route', ()
+     expect(activeParcelTab('/parcel-tool/PIN-account-1')).toBe('lookup');
+   });
+ 
++  it('task-271 M7 (T3): the Delete account page lights Account; a lot id containing that word stays Lookup', () => {
++    expect(activeParcelTab('/parcel-tool/delete-account')).toBe('account');
++    expect(activeParcelTab('/(app)/parcel-tool/delete-account')).toBe('account');
++    expect(activeParcelTab('/parcel-tool/PIN-delete-account-1')).toBe('lookup');
++  });
++
+   it('ROUND TRIP: pushing a tab’s href lights that same tab', () => {
+     // The lock that stops the shelf's links and the highlight drifting apart — the failure mode
+     // where you tap Account, land on Account, and the shelf still shows Lookup.
+diff --git a/mobile/__tests__/signIn.behaviour.test.tsx b/mobile/__tests__/signIn.behaviour.test.tsx
+index ea91cba806dcdf5d2bd36258438ea920db17b3e7..c6c152dbdf663310c55c8938964276dc7885f5fb 100644
+--- a/mobile/__tests__/signIn.behaviour.test.tsx
++++ b/mobile/__tests__/signIn.behaviour.test.tsx
+@@ -4,26 +4,39 @@
+ // signInWithPassword, handleAuthError, mapSupabaseError, which always returns text. The likely cause was the open keyboard covering the error line, so
+ // the email handler closes the keyboard first. This test pins the order and the text; the occlusion itself is proven only on a device (the phone walk
+ // types a wrong email with the keyboard up).
++// task-271 McApp card 2 (PLAN-271-v2 M9, T9; RR-0524, MORNING-DECISIONS.md:2714, "Choice B is the user friendly one"; RR-0521 :2702): the boxes are on the
++// page on first render, with no Continue with Email and no Back; the order is the boxes, Sign in, the error line, then Google; card 1's two cases run
++// without the email-button press; the typed text stays after a failed sign-in and after Sign up and back (memory only); the boxes sit inside a ScrollView
++// inside a KeyboardAvoidingView (structure only; the keyboard itself is proven on the phone walk); Google while the email sign-in is in flight starts
++// nothing; sign-up's link has a role and a label and goes back with history, else replaces; both links are 44 px.
+ require('react-native-css-interop/test');
+ import * as React from 'react';
+ import { Keyboard } from 'react-native';
+-import { act, fireEvent, render, screen } from '@testing-library/react-native';
++import fs from 'node:fs';
++import path from 'node:path';
++import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+ 
+ jest.mock('react-native-safe-area-context', () => {
+   const { View } = jest.requireActual('react-native');
+   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
+ });
+-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => false }), useLocalSearchParams: () => ({}) }));
++const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) };
++jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
+ jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), NotificationFeedbackType: { Success: 'success', Error: 'error' } }));
+ jest.mock('expo-apple-authentication', () => ({ AppleAuthenticationButton: () => null, AppleAuthenticationButtonType: { SIGN_IN: 0 }, AppleAuthenticationButtonStyle: { WHITE: 0 } }));
+-jest.mock('@react-native-google-signin/google-signin', () => ({ GoogleSignin: { configure: jest.fn() }, isSuccessResponse: () => false, isErrorWithCode: () => false, statusCodes: {} }));
++const mockGoogleSignIn = jest.fn();
++jest.mock('@react-native-google-signin/google-signin', () => ({ GoogleSignin: { configure: jest.fn(), hasPlayServices: jest.fn(async () => true), signIn: (...a: unknown[]) => mockGoogleSignIn(...a) }, isSuccessResponse: () => false, isErrorWithCode: () => false, statusCodes: {} }));
+ jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
+ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureMessage: jest.fn(), addBreadcrumb: jest.fn() }));
+ const mockSignIn = jest.fn();
+ jest.mock('@/lib/supabase', () => ({ supabase: { auth: { signInWithPassword: (...a: unknown[]) => mockSignIn(...a), linkIdentity: jest.fn() } } }));
+ jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
+ jest.mock('@/lib/appleAuth', () => ({ prepareAppleNonce: jest.fn() }));
+-jest.mock('@/components/auth/GoogleSignInButton', () => ({ GoogleSignInButton: () => null }));
++jest.mock('@/components/auth/GoogleSignInButton', () => {
++  const R = jest.requireActual('react');
++  const { Pressable } = jest.requireActual('react-native');
++  return { GoogleSignInButton: (p: { onPress: () => void }) => R.createElement(Pressable, { testID: 'google-button', onPress: p.onPress }) };
++});
+ jest.mock('@/components/auth/PhoneInputField', () => ({ PhoneInputField: () => null }));
+ jest.mock('@/components/auth/OtpInputField', () => ({ OtpInputField: () => null }));
+ jest.mock('@/components/auth/AccountLinkingSheet', () => {
+@@ -35,6 +48,8 @@ const SignIn = require('../app/(auth)/sign-in').default as React.ComponentType;
+ 
+ beforeEach(() => {
+   mockSignIn.mockReset();
++  mockGoogleSignIn.mockReset();
++  mockRouter.push.mockClear(); mockRouter.replace.mockClear(); mockRouter.back.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(false);
+ });
+ 
+ describe('sign-in: a wrong email or password shows the error with the keyboard closed (finding 7)', () => {
+@@ -43,7 +58,6 @@ describe('sign-in: a wrong email or password shows the error with the keyboard c
+     const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => { order.push('dismiss'); });
+     mockSignIn.mockImplementation(async () => { order.push('signIn'); return { data: { user: null }, error: { code: 'invalid_credentials', message: 'Invalid login credentials' } }; });
+     render(<SignIn />);
+-    fireEvent.press(screen.getByTestId('email-button'));
+     fireEvent.changeText(screen.getByTestId('email-input'), 'wrong@example.invalid');
+     fireEvent.changeText(screen.getByTestId('password-input'), 'not-the-password');
+     await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
+@@ -55,7 +69,6 @@ describe('sign-in: a wrong email or password shows the error with the keyboard c
+   it('an empty form still closes the keyboard and says what is missing', async () => {
+     const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
+     render(<SignIn />);
+-    fireEvent.press(screen.getByTestId('email-button'));
+     await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
+     expect(dismiss).toHaveBeenCalled();
+     expect(mockSignIn).not.toHaveBeenCalled();
+@@ -63,3 +76,86 @@ describe('sign-in: a wrong email or password shows the error with the keyboard c
+     dismiss.mockRestore();
+   });
+ });
++
++describe('task-271 sign-in choice B: the boxes on the page, no email step, no Back (RR-0524)', () => {
++  type N = { props: Record<string, unknown>; type: unknown; children: N[] | null; parent: N | null };
++  it('on first render, with no press: the boxes, Sign in and Google are present; no email-button, no Continue with Email, no Back', () => {
++    render(<SignIn />);
++    for (const id of ['email-input', 'password-input', 'email-submit', 'google-button']) expect([id, !!screen.queryByTestId(id)]).toEqual([id, true]);
++    expect(screen.queryByTestId('email-button')).toBeNull();
++    expect(screen.queryByText('Continue with Email')).toBeNull();
++    expect(screen.queryByText('Back')).toBeNull();
++  });
++  it('order in the tree: email-input, password-input, email-submit, the error line, then Google', async () => {
++    render(<SignIn />);
++    await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
++    const ids: string[] = [];
++    const walk = (n: N | string | null): void => {
++      if (n === null || typeof n === 'string') return;
++      const id = n.props?.testID;
++      if (typeof id === 'string' && !ids.includes(id)) ids.push(id);
++      for (const c of n.children ?? []) walk(c as N);
++    };
++    walk(screen.toJSON() as unknown as N);
++    const at = (id: string) => ids.indexOf(id);
++    const seq = ['email-input', 'password-input', 'email-submit', 'sign-in-error', 'google-button'].map(at);
++    expect(seq.every((v) => v >= 0)).toBe(true);
++    expect([...seq].sort((a, b) => a - b)).toEqual(seq);
++  });
++  it('after a failed sign-in the email box still holds what was typed', async () => {
++    mockSignIn.mockResolvedValue({ data: { user: null }, error: { code: 'invalid_credentials', message: 'Invalid login credentials' } });
++    jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
++    render(<SignIn />);
++    fireEvent.changeText(screen.getByTestId('email-input'), 'a@example.invalid');
++    fireEvent.changeText(screen.getByTestId('password-input'), 'pw');
++    await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
++    expect(screen.getByTestId('email-input').props.value).toBe('a@example.invalid');
++    expect(screen.getByTestId('password-input').props.value).toBe('pw');
++  });
++  it('Sign up is a push (the same sign-in stays under it, so back keeps the typed boxes)', () => {
++    render(<SignIn />);
++    fireEvent.changeText(screen.getByTestId('email-input'), 'b@example.invalid');
++    fireEvent.press(screen.getByTestId('sign-up-link'));
++    expect(mockRouter.push).toHaveBeenCalledWith('/(auth)/sign-up');
++    expect(mockRouter.replace).not.toHaveBeenCalled();
++    expect(screen.getByTestId('email-input').props.value).toBe('b@example.invalid');
++  });
++  it('the boxes sit inside a ScrollView inside a KeyboardAvoidingView (structure only)', () => {
++    render(<SignIn />);
++    const scroll = screen.getByTestId('sign-in-scroll');
++    const kav = screen.getByTestId('sign-in-keyboard');
++    expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
++    expect(within(scroll).getByTestId('email-input')).toBeTruthy();
++    expect(within(kav).getByTestId('sign-in-scroll')).toBeTruthy();
++  });
++  it('pressing Google while the email sign-in is in flight starts nothing (the existing guard)', async () => {
++    jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
++    let finish: (v: unknown) => void = () => undefined;
++    mockSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
++    render(<SignIn />);
++    fireEvent.changeText(screen.getByTestId('email-input'), 'a@example.invalid');
++    fireEvent.changeText(screen.getByTestId('password-input'), 'pw');
++    await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockGoogleSignIn).not.toHaveBeenCalled();
++    await act(async () => { finish({ data: { user: null }, error: { code: 'invalid_credentials', message: 'x' } }); });
++  });
++  it('the sign-in Sign up link has a role, a label and the 44 px class', () => {
++    render(<SignIn />);
++    const l = screen.getByTestId('sign-up-link');
++    expect([l.props.accessibilityRole, l.props.accessibilityLabel]).toEqual(['button', 'Sign up']);
++    expect(fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-in.tsx'), 'utf8')).toMatch(/testID="sign-up-link"[\s\S]{0,200}className="min-h-\[44px\] justify-center"/);
++  });
++});
++
++describe('task-271 sign-up: the link back to sign-in (nav lock row 22)', () => {
++  const src = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-up.tsx'), 'utf8');
++  it('the link has a role and a label, goes back with history and replaces without it, and is 44 px', () => {
++    const at = src.indexOf('testID="sign-in-link"');
++    const block = src.slice(src.lastIndexOf('<Pressable', at), src.indexOf('>', at) + 1);
++    expect(block).toContain('accessibilityRole="button"');
++    expect(block).toContain('accessibilityLabel="Sign in"');
++    expect(block).toContain("router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in')");
++    expect(block).toContain('className="min-h-[44px] justify-center"');
++  });
++});
+diff --git a/mobile/__tests__/surfaceRenderer.smoke.test.tsx b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
+index 4dec934df84997ea3edf6f7c196e80c844be5681..a108ea8fe24f27765b2bdcfb95b1458d323f1419 100644
+--- a/mobile/__tests__/surfaceRenderer.smoke.test.tsx
++++ b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
+@@ -137,6 +137,26 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
+     expect(resolveValue({ contract: 'c.v' }, ctx)).toBeNull();
+     expect(resolveValue({ text: { content: 'x.t' }, vars: { n: { derived: 'n' } } }, ctx)).toBe('a {toString} b 0');
+   });
++  // task-271 (PLAN-271-v2 M8, T5; RR-0525): the four Account and front-door actions; each calls its host function once; a host without one throws.
++  it('task-271: sign_out, delete_account, keep_account and open_page each call their host function once', () => {
++    const data = searchData(S.static as SearchSituation);
++    const a = { ...actions(), sign_out: jest.fn(), delete_account: jest.fn(), keep_account: jest.fn(), open_page: jest.fn() };
++    const btn = (id: string, onPress: Record<string, unknown>) => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
++    render(<SurfaceRenderer tree={{ component: 'View', props: {}, children: [
++      btn('so', { action: 'sign_out' }), btn('da', { action: 'delete_account' }), btn('ka', { action: 'keep_account' }), btn('op', { action: 'open_page', page: 'terms' }),
++    ] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={a} />);
++    for (const id of ['so', 'da', 'ka', 'op']) fireEvent.press(screen.getByTestId(id));
++    expect([a.sign_out.mock.calls.length, a.delete_account.mock.calls.length, a.keep_account.mock.calls.length]).toEqual([1, 1, 1]);
++    expect(a.open_page.mock.calls).toEqual([['terms']]);
++  });
++  it('task-271 RED: a tree naming a new action the host did not pass throws; a page outside the list throws', () => {
++    jest.spyOn(console, 'error').mockImplementation(() => undefined);
++    const data = searchData(S.static as SearchSituation);
++    const r = (onPress: Record<string, unknown>, a: SurfaceActions) => () =>
++      render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={a} />);
++    for (const name of ['sign_out', 'delete_account', 'keep_account', 'open_page']) expect(r({ action: name, page: 'help' }, actions())).toThrow(`unknown action "${name}"`);
++    expect(r({ action: 'open_page', page: 'blog' }, { ...actions(), open_page: jest.fn() })).toThrow('unknown page "blog"');
++  });
+   it('RED: an unmapped component, an unknown icon, an unknown content key, an unknown action all throw', () => {
+     jest.spyOn(console, 'error').mockImplementation(() => undefined);
+     const data = searchData(S.static as SearchSituation);
+diff --git a/mobile/app/(app)/parcel-tool/_layout.tsx b/mobile/app/(app)/parcel-tool/_layout.tsx
+index cf632af0e21872824cb1fef7a5b153055dbbcc82..03cb1e6fefb205d39143024b18bca68ce92241c5 100644
+--- a/mobile/app/(app)/parcel-tool/_layout.tsx
++++ b/mobile/app/(app)/parcel-tool/_layout.tsx
+@@ -59,6 +59,8 @@ export default function ParcelToolLayout() {
+         <Stack.Screen name="semi-question" />
+         <Stack.Screen name="tracked" />
+         <Stack.Screen name="account" />
++        {/* task-271 (PLAN-271-v2 M6): the Delete account page, under the Account tab (activeParcelTab) */}
++        <Stack.Screen name="delete-account" />
+       </Stack>
+       <ParcelShelf active={active} onSelect={onSelect} />
+     </View>
+diff --git a/mobile/app/(app)/parcel-tool/account.tsx b/mobile/app/(app)/parcel-tool/account.tsx
+index 86203426d22cc3516ca47aa6943d500b6f29fb57..27189b5a238b3f9ed398f8e05dff44a188af89cd 100644
+--- a/mobile/app/(app)/parcel-tool/account.tsx
++++ b/mobile/app/(app)/parcel-tool/account.tsx
+@@ -1,53 +1,43 @@
+ // SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (screens)
+ //            docs/specs/00-architecture/116_multi_product_architecture.md (OD5 — MaxBLD is its own
+ //            product; no lead-gen concepts in scope A)
+-//            docs/specs/00-architecture/117_maxbld_brand.md §6.1 (tokens)
++//            docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md §3.1-3.2 (sign out, delete account)
+ //
+-// Surface S-073 `mobile_parcel_account` — PLACEHOLDER.
+-//
+-// The Account tab of the S-004 product shelf (operator ruling 2026-09-16 (c)). The census was
+-// checked for something to reuse: S-036 `mobile_settings` (mobile/app/(app)/settings.tsx) is the
+-// only account-shaped mobile surface, and it is a LEAD-GEN screen — it sits in the five-tab shell,
+-// and its content is trade selection, lead notification preferences and the lead-gen subscription.
+-// Reusing it would import lead-gen concepts straight into scope A, which OD5 forbids, so MaxBLD
+-// gets its own Account surface rather than a shared one.
+-//
+-// Deliberately shows NOTHING about the account yet. The entitlement this product actually runs on
+-// today is the lead-gen one (`chk_entitlements_product` admits only `lead_gen` and
+-// `flight_center`) — see S-002's `programme.leakage`. Rendering a subscription state here before
+-// MaxBLD has its own entitlement would be showing the user a lead-gen fact about themselves.
+-import React from 'react';
+-import { View, Text } from 'react-native';
+-import { SafeAreaView } from 'react-native-safe-area-context';
+-import { User } from 'lucide-react-native';
+-import {
+-  PARCEL_SEARCH_HEX,
+-  PARCEL_SEARCH_TOKENS as T,
+-  PARCEL_SHELF_HEIGHT,
+-  SEARCH_MAX_WIDTH,
+-} from '@/constants/parcelSearch';
++// Surface S-073 `mobile_parcel_account` — the Account tab of the S-004 product shelf (operator ruling 2026-09-16 (c)).
++// Dated 2026-11-26 (task-271, McApp card 2, PLAN-271-v2 M5; RR-0498 item 3, MORNING-DECISIONS.md:2593 "3. y": Account first version with sign-out, plan
++// and reports used, delete account, support links; prior text: the placeholder that said "Your MaxBLD account settings will live here."): the tab is the
++// first mount of the converted surface, on the wall host's shape. It reads the entitlement read (useParcelEntitlement), picks the state with accountKind and
++// draws the rows of screens.mobile_parcel_account through the shared SurfaceRenderer. The lead settings screen (S-036) is still not reused (OD5).
++import { useMemo } from 'react';
++import { useRouter } from 'expo-router';
++import { SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
++import { ACCOUNT_SLICE, accountData, accountKind, accountProps } from '@/components/surfaces/AccountBinding';
++import { useParcelEntitlement } from '@/hooks/useParcelLookup';
++import { useAuthStore } from '@/store/authStore';
++import { openMaxbldPage } from '@/lib/maxbldHelp';
+ 
+-export default function ParcelAccountScreen() {
+-  return (
+-    <SafeAreaView className={`flex-1 ${T.screenBg}`} edges={['top']}>
+-      <View
+-        className="w-full self-center px-4 flex-1"
+-        style={{ maxWidth: SEARCH_MAX_WIDTH, paddingBottom: PARCEL_SHELF_HEIGHT }}
+-      >
+-        <Text className="text-zinc-100 text-xl font-bold mt-6" accessibilityRole="header">
+-          Account
+-        </Text>
++const NOOP = (): void => undefined;
+ 
+-        <View className="items-center mt-24" testID="parcel-account-empty">
+-          <User size={26} color={PARCEL_SEARCH_HEX.textMuted} />
+-          <Text className={`text-center mt-3 ${T.textSecondary}`}>
+-            Your MaxBLD account settings will live here.
+-          </Text>
+-          <Text className="text-zinc-500 text-xs text-center mt-2 leading-5">
+-            Nothing to manage yet.
+-          </Text>
+-        </View>
+-      </View>
+-    </SafeAreaView>
++export default function ParcelAccountScreen() {
++  const router = useRouter();
++  const signOut = useAuthStore((s) => s.signOut);
++  const { data, isError, refetch } = useParcelEntitlement();
++  const kind = accountKind({ data, isError });
++  const s = {
++    kind,
++    reportsUsed: data?.reportsUsed ?? null,
++    reportsLimit: data?.reportsLimit ?? null,
++    resetsOnDisplay: data?.resetsOnDisplay ?? null,
++  };
++  const actions = useMemo<SurfaceActions>(
++    () => ({
++      change_input: NOOP, set_input: NOOP, select: NOOP, back: NOOP,
++      retry: () => { void refetch(); },
++      push: (route: string) => router.push(route as never),
++      sign_out: () => { void signOut(); },
++      open_page: (page) => { void openMaxbldPage(page); },
++    }),
++    [refetch, router, signOut],
+   );
++  return <SurfaceRenderer tree={accountProps(s) as SurfaceTree} content={ACCOUNT_SLICE.content} data={accountData(s)} actions={actions} />;
+ }
+diff --git a/mobile/app/(app)/parcel-tool/delete-account.tsx b/mobile/app/(app)/parcel-tool/delete-account.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..32584740b0d1d47be3e4c348f4daa8dafe45caee
+--- /dev/null
++++ b/mobile/app/(app)/parcel-tool/delete-account.tsx
+@@ -0,0 +1,60 @@
++// SPEC LINK: docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md §3.1-3.2 (delete account, the 30-day window),
++//            docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (screens).
++//
++// task-271 McApp card 2 (PLAN-271-v2 M6; RR-0523 item 4, MORNING-DECISIONS.md:2710 "4. a": delete by a second screen, two buttons, no typing; RR-0525
++// "3 yes", :2718, approved this page) · the Delete account page, the second mount of S-073 `mobile_parcel_account` (the confirm rows of
++// screens.mobile_parcel_account). Delete account posts POST /api/user-profile/delete once (the existing 30-day delete, unchanged; a second press while it
++// runs posts nothing); a success signs out and AuthGate lands on sign-in; a failure shows its line, signs nobody out, and re-reads the entitlement read, so a
++// delete the server committed whose answer was lost is drawn by the front door as Keep your account?. Keep my account and the back bar go back, or replace
++// to the Account tab when there is no history.
++import { useCallback, useMemo, useRef, useState } from 'react';
++import { useRouter } from 'expo-router';
++import { SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
++import { ACCOUNT_ROUTE, ACCOUNT_SLICE, accountData, accountProps } from '@/components/surfaces/AccountBinding';
++import { useParcelEntitlement } from '@/hooks/useParcelLookup';
++import { useAuthStore } from '@/store/authStore';
++import { fetchWithAuth } from '@/lib/apiClient';
++
++const NOOP = (): void => undefined;
++
++export default function DeleteAccountScreen() {
++  const router = useRouter();
++  const signOut = useAuthStore((s) => s.signOut);
++  const { refetch } = useParcelEntitlement();
++  const [deleting, setDeleting] = useState(false);
++  const [failed, setFailed] = useState(false);
++  const running = useRef(false);
++
++  const deleteAccount = useCallback(async () => {
++    if (running.current) return;
++    running.current = true;
++    setDeleting(true);
++    setFailed(false);
++    try {
++      await fetchWithAuth('/api/user-profile/delete', { method: 'POST' });
++    } catch {
++      running.current = false;
++      setDeleting(false);
++      setFailed(true);
++      void refetch();
++      return;
++    }
++    await signOut();
++  }, [refetch, signOut]);
++
++  const goBack = useCallback(() => {
++    if (router.canGoBack()) router.back();
++    else router.replace(ACCOUNT_ROUTE as never);
++  }, [router]);
++
++  const actions = useMemo<SurfaceActions>(
++    () => ({
++      change_input: NOOP, set_input: NOOP, select: NOOP, retry: NOOP, push: NOOP,
++      back: goBack,
++      delete_account: () => { void deleteAccount(); },
++    }),
++    [goBack, deleteAccount],
++  );
++  const s = { kind: failed ? 'delete_failed' as const : 'confirm' as const, reportsUsed: null, reportsLimit: null, resetsOnDisplay: null, deleting };
++  return <SurfaceRenderer tree={accountProps(s) as SurfaceTree} content={ACCOUNT_SLICE.content} data={accountData(s)} actions={actions} />;
++}
+diff --git a/mobile/app/(auth)/sign-in.tsx b/mobile/app/(auth)/sign-in.tsx
+index 8c05325dd83d7e2267f6936323b2c6b498b7e829..d9d333c861cbbf17deeb4933c8b2b550fc0fe388 100644
+--- a/mobile/app/(auth)/sign-in.tsx
++++ b/mobile/app/(auth)/sign-in.tsx
+@@ -1,4 +1,10 @@
+ // SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §4 Design, §5 Step 4
++// Dated 2026-11-26 (task-271, McApp card 2, PLAN-271-v2 M9; RR-0524, MORNING-DECISIONS.md:2714, operator: "Why do we need a back button? Choice B is the
++// user friendly one - we dont want alot of pages or buttons for users to push through agreed"): the Email and Password boxes are on the sign-in page
++// itself, highest on the page, with no "Continue with Email" step and no Back; then the red error line, "or", Google, Apple (iPhone only) and the gated
++// phone button. The content sits in React Native's own KeyboardAvoidingView and ScrollView so a small phone can scroll the error line and the providers
++// into view; the sign-up link ends the scroll (no longer absolutely placed). The boxes, the button, the handler, the texts and every class are today's,
++// moved, not restyled. Nav lock rows 15 and 16 are retired (their controls are gone).
+ import {
+   View,
+   Text,
+@@ -7,6 +13,8 @@ import {
+   ActivityIndicator,
+   TextInput,
+   Keyboard,
++  KeyboardAvoidingView,
++  ScrollView,
+ } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
+ import { useState, useRef, useEffect, useCallback } from 'react';
+@@ -35,7 +43,7 @@ import {
+   type AccountLinkingSheetRef,
+ } from '@/components/auth/AccountLinkingSheet';
+ 
+-type AuthMode = 'idle' | 'email' | 'phone-input' | 'phone-otp';
++type AuthMode = 'idle' | 'phone-input' | 'phone-otp'; // task-271 M9: 'email' removed (the boxes are on the page)
+ 
+ // The provider identity captured from an `email_exists` rejection, replayed
+ // through `supabase.auth.linkIdentity({ provider, token, nonce })` after the
+@@ -456,6 +464,8 @@ export default function SignInScreen() {
+ 
+   return (
+     <SafeAreaView className="flex-1 bg-zinc-950">
++      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }} testID="sign-in-keyboard">
++      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled" testID="sign-in-scroll">
+       <View className="flex-1 items-center justify-center px-6">
+         {/* Wordmark — text-only "MaxBLD" per Spec 117 §5 Placeholder Policy
+             (P2-F5.4: the amber-square-plus-text pattern retires with the
+@@ -465,63 +475,8 @@ export default function SignInScreen() {
+           <Text className="text-zinc-500 text-sm text-center mt-1">Leads for the trades.</Text>
+         </View>
+ 
+-        {/* Button stack */}
++        {/* task-271 M9 (RR-0524 choice B): the boxes first, then the error line, then the providers */}
+         {mode === 'idle' && (
+-          <View className="w-full" style={{ gap: 12 }}>
+-            {Platform.OS === 'ios' && (
+-              <AppleAuthentication.AppleAuthenticationButton
+-                buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+-                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
+-                cornerRadius={16}
+-                style={{ width: '100%', height: 52 }}
+-                onPress={handleAppleSignIn}
+-              />
+-            )}
+-            <GoogleSignInButton
+-              onPress={handleGoogleSignIn}
+-              loading={googleLoading}
+-              label="Sign in with Google"
+-            />
+-            <View className="flex-row items-center my-1" style={{ gap: 12 }}>
+-              <View className="flex-1 h-px bg-zinc-800" />
+-              <Text className="text-zinc-600 text-xs">or</Text>
+-              <View className="flex-1 h-px bg-zinc-800" />
+-            </View>
+-            {/* D15 / P2-D1 entry point (a): phone-OTP is gated OFF. The flow
+-                below (sheet, OTP, verifyOtp) stays fully wired — flipping
+-                PHONE_AUTH_ENABLED re-enables it with no code archaeology. */}
+-            {PHONE_AUTH_ENABLED && (
+-              <Pressable
+-                onPress={() => {
+-                  resetTransientState();
+-                  setMode('phone-input');
+-                  phoneSheetRef.current?.expand();
+-                }}
+-                className="bg-zinc-900 border border-zinc-700 rounded-2xl py-4 px-5 flex-row items-center justify-center w-full min-h-[52px] active:bg-zinc-800"
+-                accessibilityRole="button"
+-                accessibilityLabel="Continue with Phone"
+-                testID="phone-button"
+-              >
+-                <Text className="text-zinc-100 text-sm font-semibold">Continue with Phone</Text>
+-              </Pressable>
+-            )}
+-            <Pressable
+-              onPress={() => {
+-                resetTransientState();
+-                setMode('email');
+-              }}
+-              className="bg-zinc-900 border border-zinc-700 rounded-2xl py-4 px-5 flex-row items-center justify-center w-full min-h-[52px] active:bg-zinc-800"
+-              accessibilityRole="button"
+-              accessibilityLabel="Continue with Email"
+-              testID="email-button"
+-            >
+-              <Text className="text-zinc-100 text-sm font-semibold">Continue with Email</Text>
+-            </Pressable>
+-          </View>
+-        )}
+-
+-        {/* Email form */}
+-        {mode === 'email' && (
+           <View className="w-full">
+             <TextInput
+               className="bg-zinc-800 rounded-xl px-4 py-3.5 text-zinc-100 text-base mb-3"
+@@ -561,32 +516,64 @@ export default function SignInScreen() {
+                 <Text className="text-zinc-950 font-semibold text-sm">Sign in</Text>
+               )}
+             </Pressable>
+-            <Pressable
+-              onPress={() => {
+-                resetTransientState();
+-                setMode('idle');
+-                // Preserve email + password — user may have hit Back to look
+-                // at another method and is likely to come back to this form.
+-              }}
+-              className="mt-4 items-center"
+-            >
+-              <Text className="text-zinc-500 text-sm">Back</Text>
+-            </Pressable>
+           </View>
+         )}
+ 
+         {/* Error message */}
+         {errorMessage.length > 0 && (
+-          <Text className="text-red-400 text-xs text-center mt-4">{errorMessage}</Text>
++          <Text className="text-red-400 text-xs text-center mt-4" testID="sign-in-error">{errorMessage}</Text>
++        )}
++
++        {mode === 'idle' && (
++          <View className="w-full mt-4" style={{ gap: 12 }}>
++            <View className="flex-row items-center my-1" style={{ gap: 12 }}>
++              <View className="flex-1 h-px bg-zinc-800" />
++              <Text className="text-zinc-600 text-xs">or</Text>
++              <View className="flex-1 h-px bg-zinc-800" />
++            </View>
++            <GoogleSignInButton
++              onPress={handleGoogleSignIn}
++              loading={googleLoading}
++              label="Sign in with Google"
++            />
++            {Platform.OS === 'ios' && (
++              <AppleAuthentication.AppleAuthenticationButton
++                buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
++                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
++                cornerRadius={16}
++                style={{ width: '100%', height: 52 }}
++                onPress={handleAppleSignIn}
++              />
++            )}
++            {/* D15 / P2-D1 entry point (a): phone-OTP is gated OFF. The flow
++                below (sheet, OTP, verifyOtp) stays fully wired — flipping
++                PHONE_AUTH_ENABLED re-enables it with no code archaeology. */}
++            {PHONE_AUTH_ENABLED && (
++              <Pressable
++                onPress={() => {
++                  resetTransientState();
++                  setMode('phone-input');
++                  phoneSheetRef.current?.expand();
++                }}
++                className="bg-zinc-900 border border-zinc-700 rounded-2xl py-4 px-5 flex-row items-center justify-center w-full min-h-[52px] active:bg-zinc-800"
++                accessibilityRole="button"
++                accessibilityLabel="Continue with Phone"
++                testID="phone-button"
++              >
++                <Text className="text-zinc-100 text-sm font-semibold">Continue with Phone</Text>
++              </Pressable>
++            )}
++          </View>
+         )}
+ 
+-        {/* Footer link to sign-up */}
+-        <View className="absolute bottom-12">
++        {/* Footer link to sign-up (task-271 M9: ends the scroll; 44 px, engineering standards line 14) */}
++        <View className="mt-8 mb-12">
+           <Pressable
+             onPress={() => router.push('/(auth)/sign-up')}
+             testID="sign-up-link"
+             accessibilityRole="button"
+             accessibilityLabel="Sign up"
++            className="min-h-[44px] justify-center"
+           >
+             <Text className="text-zinc-500 text-sm text-center">
+               Don&apos;t have an account? <Text className="text-amber-500">Sign up</Text>
+@@ -594,6 +581,8 @@ export default function SignInScreen() {
+           </Pressable>
+         </View>
+       </View>
++      </ScrollView>
++      </KeyboardAvoidingView>
+ 
+       {/* Phone bottom sheet */}
+       <BottomSheet
+diff --git a/mobile/app/(auth)/sign-up.tsx b/mobile/app/(auth)/sign-up.tsx
+index 99db9dc954f5a495c5cd88142f9579dc5f78ab7b..aedb16a29d3fea3692e8998c779df527d4123c8a 100644
+--- a/mobile/app/(auth)/sign-up.tsx
++++ b/mobile/app/(auth)/sign-up.tsx
+@@ -347,7 +347,14 @@ export default function SignUpScreen() {
+         )}
+ 
+         <View className="absolute bottom-12 left-6 right-6">
+-          <Pressable onPress={() => router.replace('/(auth)/sign-in')}>
++          {/* task-271 M9 (nav lock row 22; RR-0521): a role and a label, back when there is history (sign-in opens sign-up by push), 44 px */}
++          <Pressable
++            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in'))}
++            accessibilityRole="button"
++            accessibilityLabel="Sign in"
++            testID="sign-in-link"
++            className="min-h-[44px] justify-center"
++          >
+             <Text className="text-zinc-500 text-sm text-center">
+               Already have an account? <Text className="text-amber-500">Sign in</Text>
+             </Text>
+

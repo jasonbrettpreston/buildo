@@ -1564,6 +1564,332 @@
      "label": "opening.retry",
      "content": "opening.retry",
      "action": "retry"
+    },
+    {
+     "kind": "text",
+     "id": "no_plan_header",
+     "when": "no_plan",
+     "role": "header",
+     "content": "opening.no_plan.title"
+    },
+    {
+     "kind": "notice",
+     "id": "no_plan",
+     "when": "no_plan",
+     "tone": "neutral",
+     "icon": "Info",
+     "parts": [
+      {
+       "role": "title",
+       "content": "opening.no_plan.text"
+      },
+      {
+       "role": "small",
+       "content": "opening.no_plan.small"
+      },
+      {
+       "role": "text",
+       "content": "opening.no_plan.none",
+       "when": "none"
+      }
+     ]
+    },
+    {
+     "kind": "button",
+     "id": "check_plan",
+     "when": "no_plan",
+     "variant": "default",
+     "label": "opening.no_plan.check",
+     "content": "opening.no_plan.check",
+     "action": "retry"
+    },
+    {
+     "kind": "status",
+     "id": "check_hint",
+     "when": "no_plan",
+     "content": "opening.no_plan.hint"
+    },
+    {
+     "kind": "button",
+     "id": "account",
+     "when": "no_plan",
+     "variant": "outline",
+     "label": "opening.account",
+     "content": "opening.account",
+     "action": "push",
+     "target": "route"
+    },
+    {
+     "kind": "button",
+     "id": "sign_out_no_plan",
+     "when": "no_plan",
+     "variant": "outline",
+     "label": "opening.sign_out",
+     "content": "opening.sign_out",
+     "action": "sign_out"
+    },
+    {
+     "kind": "text",
+     "id": "deleted_header",
+     "when": "deleted",
+     "role": "header",
+     "content": "opening.deleted.title"
+    },
+    {
+     "kind": "notice",
+     "id": "deleted",
+     "when": "deleted",
+     "tone": "neutral",
+     "icon": "Info",
+     "parts": [
+      {
+       "role": "text",
+       "content": "opening.deleted.text",
+       "vars": {
+        "date": "errors.403.deletes_on_display"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "button",
+     "id": "keep",
+     "when": "deleted",
+     "variant": "default",
+     "label": "opening.deleted.keep",
+     "content": "opening.deleted.keep",
+     "action": "keep_account",
+     "target": "keep",
+     "busy": "keeping"
+    },
+    {
+     "kind": "button",
+     "id": "sign_out_deleted",
+     "when": "deleted",
+     "variant": "outline",
+     "label": "opening.sign_out",
+     "content": "opening.sign_out",
+     "action": "sign_out"
+    }
+   ]
+  },
+  "mobile_parcel_account": {
+   "prefix": "parcel-account",
+   "contract": "contract_parcels_entitlement",
+   "binding": "mobile/src/components/surfaces/AccountBinding.tsx",
+   "platforms": [
+    "mobile"
+   ],
+   "sections": [
+    {
+     "kind": "bar",
+     "id": "header",
+     "when": "confirm",
+     "parts": [
+      {
+       "role": "back",
+       "icon": "ChevronLeft",
+       "content": "account.back",
+       "action": "back"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "id": "title",
+     "when": "account",
+     "role": "header",
+     "content": "account.title"
+    },
+    {
+     "kind": "status",
+     "id": "loading",
+     "when": "loading",
+     "content": "account.loading"
+    },
+    {
+     "kind": "notice",
+     "id": "plan",
+     "when": "plan",
+     "tone": "neutral",
+     "icon": "Info",
+     "parts": [
+      {
+       "role": "title",
+       "content": "account.plan.used",
+       "vars": {
+        "used": "reportsUsed",
+        "limit": "reportsLimit"
+       }
+      },
+      {
+       "role": "small",
+       "content": "account.plan.resets",
+       "vars": {
+        "date": "resetsOnDisplay"
+       }
+      },
+      {
+       "role": "text",
+       "content": "account.plan.managed"
+      }
+     ]
+    },
+    {
+     "kind": "notice",
+     "id": "plan_only",
+     "when": "plan_only",
+     "tone": "neutral",
+     "icon": "Info",
+     "parts": [
+      {
+       "role": "text",
+       "content": "account.plan.managed"
+      }
+     ]
+    },
+    {
+     "kind": "notice",
+     "id": "no_plan",
+     "when": "no_plan",
+     "tone": "neutral",
+     "icon": "Info",
+     "parts": [
+      {
+       "role": "title",
+       "content": "account.no_plan.text"
+      },
+      {
+       "role": "small",
+       "content": "account.plan.managed"
+      }
+     ]
+    },
+    {
+     "kind": "notice",
+     "id": "failed",
+     "when": "failed",
+     "tone": "error",
+     "icon": "AlertTriangle",
+     "parts": [
+      {
+       "role": "title",
+       "content": "account.failed.text"
+      },
+      {
+       "role": "button",
+       "id": "retry",
+       "variant": "outline",
+       "label": "account.retry",
+       "content": "account.retry",
+       "action": "retry"
+      }
+     ]
+    },
+    {
+     "kind": "button",
+     "id": "help",
+     "when": "account",
+     "variant": "outline",
+     "label": "account.help",
+     "content": "account.help",
+     "action": "open_page",
+     "page": "help"
+    },
+    {
+     "kind": "button",
+     "id": "terms",
+     "when": "account",
+     "variant": "outline",
+     "label": "account.terms",
+     "content": "account.terms",
+     "action": "open_page",
+     "page": "terms"
+    },
+    {
+     "kind": "button",
+     "id": "privacy",
+     "when": "account",
+     "variant": "outline",
+     "label": "account.privacy",
+     "content": "account.privacy",
+     "action": "open_page",
+     "page": "privacy"
+    },
+    {
+     "kind": "button",
+     "id": "sign_out",
+     "when": "account",
+     "variant": "outline",
+     "label": "account.sign_out",
+     "content": "account.sign_out",
+     "action": "sign_out"
+    },
+    {
+     "kind": "button",
+     "id": "delete",
+     "when": "account",
+     "variant": "outline",
+     "label": "account.delete",
+     "content": "account.delete",
+     "action": "push",
+     "target": "route"
+    },
+    {
+     "kind": "text",
+     "id": "delete_title",
+     "when": "confirm",
+     "role": "header",
+     "content": "account.delete"
+    },
+    {
+     "kind": "notice",
+     "id": "delete_info",
+     "when": "confirm",
+     "tone": "neutral",
+     "icon": "Info",
+     "parts": [
+      {
+       "role": "text",
+       "content": "account.delete_page.what"
+      },
+      {
+       "role": "text",
+       "content": "account.delete_page.window"
+      }
+     ]
+    },
+    {
+     "kind": "notice",
+     "id": "delete_failed",
+     "when": "delete_failed",
+     "tone": "error",
+     "icon": "AlertTriangle",
+     "parts": [
+      {
+       "role": "text",
+       "content": "account.delete_page.failed"
+      }
+     ]
+    },
+    {
+     "kind": "button",
+     "id": "delete_confirm",
+     "when": "confirm",
+     "variant": "default",
+     "label": "account.delete",
+     "content": "account.delete",
+     "action": "delete_account",
+     "target": "go"
+    },
+    {
+     "kind": "button",
+     "id": "keep",
+     "when": "confirm",
+     "variant": "outline",
+     "label": "account.delete_page.keep",
+     "content": "account.delete_page.keep",
+     "action": "back"
     }
    ]
   }

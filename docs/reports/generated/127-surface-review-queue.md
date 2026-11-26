@@ -150,27 +150,29 @@ Every card answers the **same nine questions** from the descriptor, with the evi
 
 Registry detail: [`S-073`](../../../docs/reports/generated/127-surface-registry.md#s-073) `mobile_parcel_account`.
 
-`SURFACE` · `STATIC` · scope `parcel_product` · feature `F01` address-lookup · build order 1013 · batch B2 · **review: `unreviewed`**
+`SURFACE` · `LIST` · scope `parcel_product` · feature `F01` address-lookup · build order 1013 · batch B2 · **review: `unreviewed`**
 
 **1. What does it do, and for whom?**
 
-The Account tab of the MaxBLD product shell. It is where MaxBLD account settings will live. There is nothing to manage yet, and it says so rather than showing an empty form.
+The Account tab of the MaxBLD phone app and its Delete account page (task-271 McApp card 2 (RR-0498 item 3, MORNING-DECISIONS.md:2593 "3. y"; RR-0523 items 4 and 5, :2710; RR-0525 "3 yes", :2718; RR-0526, :2722)). The tab shows "Account"; while the plan is read "Loading your plan…"; with a plan whose counts are served "{used} of {limit} reports used", "Your count resets on {date}." and "Your plan is managed on the web." (no plan name); a plan whose counts are not all served shows only "Your plan is managed on the web."; with no plan "This account has no active plan yet." and "Your plan is managed on the web."; when the read fails "We couldn't load your plan." and Try again. In every state: Help & Support, Terms of Service, Privacy Policy (the web pages in the in-app browser sheet), Log out and Delete account. The Delete account page (a second mount): a back bar, "Delete account", "This deletes your profile and Tracked Lots.", "Log back in within 30 days to keep it. After that it can't be undone.", Delete account (disabled while it runs) and Keep my account (back); a failure shows "We couldn't delete your account. Try again." and signs nobody out.
 
 **2. Which tables and columns, produced by which step?**
 
-_No table is reached by this entry — every value it shows arrives through a contract, or it shows no server data at all._
+| | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
+|---|---|---|---|---|---|---|
+| reads | `entitlements` | `user_id` · `product` · `status` | `user_id` · `product` · `status` · `stripe_subscription_id` · `current_period_end` · `trial_started_at` · `last_stripe_event_at` · `created_at` · `updated_at` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **3. Which contracts, and who calls them?**
 
-It reaches no contract — every value is local, a prop, or device state.
+Calls 1: `/api/parcels/entitlement` (idiom: hook)
 
 **4. What gate, role or entitlement stands in front of it?**
 
-session `entitled` — It inherits the tab gate and the parcel-tool Stack; the tab tree does not mount unless subscription_status is trial/active/past_due/admin_managed. · RLS class `none` · entitlement `lead_gen`
+session `authenticated` — It is drawn inside the (app) group of a signed-in person behind the MaxBLD front door; with no plan the front door still lets Account and Delete account draw (App Store 5.1.1(v)); a deleted account is held at Keep your account?. The server routes check the session. · RLS class `B` · entitlement `none`
 
 **5. What archetype, and why that one?**
 
-`STATIC` — its profile makes specific fields mandatory (see [the schema](../../../scripts/surfaces/_schema/surface.schema.json)). If this archetype is wrong, the wrong fields are being demanded and the right ones are not.
+`LIST` — its profile makes specific fields mandatory (see [the schema](../../../scripts/surfaces/_schema/surface.schema.json)). If this archetype is wrong, the wrong fields are being demanded and the right ones are not.
 
 **6. Is any behaviour here lead-gen leakage?**
 
@@ -178,7 +180,7 @@ Swept; none found.
 
 **7. Does it match its owning spec section?**
 
-Spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · anchors: `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4` · `docs/specs/00-architecture/116_multi_product_architecture.md (OD5)` · `docs/specs/00-architecture/117_maxbld_brand.md §6.1`
+Spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · anchors: `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4` · `docs/specs/00-architecture/116_multi_product_architecture.md (OD5)` · `docs/specs/00-architecture/117_maxbld_brand.md §6.1` · `docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md §3.1-3.2`
 
 **8. What is still unresearched?**
 
@@ -446,7 +448,7 @@ Registry detail: [`S-097`](../../../docs/reports/generated/127-surface-registry.
 
 **1. What does it do, and for whom?**
 
-The Opening page of the MaxBLD phone app, its own start-up screen (task-313 McApp card 1, the front door; RR-0499 "1a", RR-0503 3 A). The front door draws it while the first entitlement read has no answer: the plain wordmark "MaxBLD" and "Lot Intelligence" as two header lines; "Connecting…" for the whole loading state; with no network a neutral notice "Can't reach MaxBLD" / "Check your connection and try again." and Try again; when the read fails, or is still pending after the give-up bound, a tone-error notice "Something went wrong" / "Try again in a moment." and Try again. Once the read has answered, the person is on the Lookup (the parcel-tool Stack and its one shelf) and the page is not drawn again.
+The Opening page of the MaxBLD phone app, its own start-up screen (task-313 McApp card 1, the front door; RR-0499 "1a", RR-0503 3 A). The front door draws it while the first entitlement read has no answer: the plain wordmark "MaxBLD" and "Lot Intelligence" as two header lines; "Connecting…" for the whole loading state; with no network a neutral notice "Can't reach MaxBLD" / "Check your connection and try again." and Try again; when the read fails, or is still pending after the give-up bound, a tone-error notice "Something went wrong" / "Try again in a moment." and Try again. Once the read has answered, the person is on the Lookup (the parcel-tool Stack and its one shelf) and the page is not drawn again. Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, "it belongs at the front door - why make them search first"; prior text kept): the page also draws the no-plan page and Keep your account?. With no parcel_tool plan (status null, or an account in its deletion window) the third header line "Welcome back", a neutral notice "This account has no active plan yet." / "Your plan is managed on the web. It's the same MaxBLD account.", the button "I've set up my plan" (a re-read; "Tap after your plan is active."), Account and Log out; when the re-read still finds no plan the notice adds "We couldn't find a plan yet. Try again in a minute.". When the read answers 403 ACCOUNT_DELETED: "Keep your account?", "It's set to be deleted on {date}." (the served date), "Keep my account" (disabled while it runs) and Log out. There is no way to sign up from the page (RR-0454 item 4).
 
 **2. Which tables and columns, produced by which step?**
 
@@ -460,7 +462,7 @@ Calls 1: `/api/parcels/entitlement` (idiom: hook)
 
 **4. What gate, role or entitlement stands in front of it?**
 
-session `authenticated` — It is drawn inside the (app) group of a signed-in person; AuthGate sends a signed-out person to sign-in. The plan is not checked here (RR-0503 Q1 A): the server 403 on the parcel routes is the plan check. · RLS class `B` · entitlement `none`
+session `authenticated` — It is drawn inside the (app) group of a signed-in person; AuthGate sends a signed-out person to sign-in. The plan is not checked here (RR-0503 Q1 A): the server 403 on the parcel routes is the plan check. Dated 2026-11-26 (task-271, RR-0523 Q2 A; prior sentence kept): the front door now also reads the plan status to draw the no-plan page; the server 403 stays the control. · RLS class `B` · entitlement `none`
 
 **5. What archetype, and why that one?**
 
@@ -556,6 +558,7 @@ Tells a signed-in MaxBLD user which plan they hold and how many of this month's 
 
 | | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
 |---|---|---|---|---|---|---|
+| reads | `user_profiles` | `account_deleted_at` · `user_id` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `none` | `n/a` | `docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md` |
 | reads | `entitlements` | `user_id` · `product` · `status` · `current_period_end` · `created_at` | `user_id` · `product` · `status` · `stripe_subscription_id` · `current_period_end` · `trial_started_at` · `last_stripe_event_at` · `created_at` · `updated_at` | `none` | `n/a` | `docs/specs/00-architecture/116_multi_product_architecture.md` |
 | reads | `logic_variables` | `variable_key` · `variable_value` | `variable_key` · `variable_value` · `description` · `updated_at` · `variable_value_json` | `none` | `n/a` | `docs/specs/02-web-admin/86_control_panel.md` |
 | reads | `usage_events` | `user_id` · `product` · `event` · `subject_kind` · `subject_key` · `occurred_at` | `event_id` · `user_id` · `session_id` · `product` · `event` · `subject_kind` · `subject_key` · `occurred_at` · `meta` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
@@ -566,7 +569,7 @@ Called by 1: `mobile/src/hooks/useParcelLookup.ts`
 
 **4. What gate, role or entitlement stands in front of it?**
 
-session `authenticated` — classifyRoute covers /api/parcels (authenticated) and the handler calls getCurrentUserContext first; null -> 401. · RLS class `A` · entitlement `none`
+session `authenticated` — classifyRoute covers /api/parcels (authenticated) and the handler calls getCurrentUserContext (the trade-less context) first; null -> 401. · RLS class `A` · entitlement `none`
 
 **5. What archetype, and why that one?**
 
@@ -4643,7 +4646,7 @@ Nothing — every field is answered with a why and a citation.
 
 **9. What would removing it delete?**
 
-It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 5 owned component(s): `mobile/src/components/surfaces/LotMapBinding.tsx` · `mobile/src/components/surfaces/SemiQuestionBinding.tsx` · `mobile/src/components/surfaces/PageTableBinding.tsx` · `mobile/src/components/surfaces/WallBinding.tsx` · `mobile/src/components/surfaces/OpeningBinding.tsx`. Every table it touches is touched by something else, so removing it orphans none.
+It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 6 owned component(s): `mobile/src/components/surfaces/LotMapBinding.tsx` · `mobile/src/components/surfaces/SemiQuestionBinding.tsx` · `mobile/src/components/surfaces/PageTableBinding.tsx` · `mobile/src/components/surfaces/WallBinding.tsx` · `mobile/src/components/surfaces/OpeningBinding.tsx` · `mobile/src/components/surfaces/AccountBinding.tsx`. Every table it touches is touched by something else, so removing it orphans none.
 
 ---
 

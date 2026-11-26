@@ -118,3 +118,30 @@ describe('B5 notice parts and the redirect value', () => {
     expect((pageProps(SCREEN, FLAGS, { ...VALUES, navigate: '/x' }, S) as N).props.navigate).toBe('/x');
   });
 });
+
+// task-271 (PLAN-271-v2 M8, T5; RR-0525 "3 yes", MORNING-DECISIONS.md:2718): a button row's optional page field joins onPress once, in the button builder,
+// so the plain button and the in-notice button both carry it.
+describe('task-271 the page field of a button row (open_page)', () => {
+  // this screen has no bar, so the scroll is the first child
+  const column = (t: unknown): N[] => ((((t as N).children as N[]).find((c) => c.component === 'ScrollView')!.children[0]) as N).children as N[];
+  const PAGE_SCREEN: PageScreen = {
+    prefix: 'a', contract: 'c1', binding: 'mobile/src/components/surfaces/X.tsx', platforms: ['mobile'],
+    sections: [
+      { kind: 'button', id: 'terms', variant: 'outline', label: 'terms.label', content: 'terms.text', action: 'open_page', page: 'terms' },
+      { kind: 'notice', id: 'n', tone: 'neutral', icon: 'Info', parts: [
+        { role: 'button', id: 'privacy', variant: 'outline', label: 'privacy.label', content: 'privacy.text', action: 'open_page', page: 'privacy' },
+      ] },
+      { kind: 'button', id: 'out', variant: 'outline', label: 'out.label', content: 'out.text', action: 'sign_out' },
+    ],
+  };
+  it('the plain button and the in-notice button draw onPress {action, page}; a row with no page has no page key', () => {
+    const col = column(pageProps(PAGE_SCREEN, {}, {}, S));
+    expect(col[0]!.props.onPress).toEqual({ action: 'open_page', page: 'terms' });
+    expect(((col[1]!.children[0]) as N).props.onPress).toEqual({ action: 'open_page', page: 'privacy' });
+    expect(col[2]!.props.onPress).toEqual({ action: 'sign_out' });
+  });
+  it('a target button with a page keeps both', () => {
+    const scr: PageScreen = { ...PAGE_SCREEN, sections: [{ kind: 'button', id: 'h', variant: 'outline', label: 'h.label', content: 'h.text', action: 'open_page', page: 'help', target: 'route' }] };
+    expect(column(pageProps(scr, {}, { route: 'x' }, S))[0]!.props.onPress).toEqual({ action: 'open_page', page: 'help', route: 'x' });
+  });
+});

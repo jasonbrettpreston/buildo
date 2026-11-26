@@ -5,9 +5,11 @@
 // task-313 McApp card 1, the front door (PLAN-313-v1 M1, T4; RR-0499 "1a", MORNING-DECISIONS.md:2598). decideMaxbldGate is pure (mobile/src/lib/appShell.ts,
 // a leaf module): loading, offline, error, redirect and enter in their cases; once the read has data the answer never returns to the Opening; every lead
 // route file under mobile/app/(app), read from disk, redirects, so a lead screen added later is covered without a new case.
+// task-271 McApp card 2 (PLAN-271-v2 M2, T2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): 'deleted' and 'no_plan' at the front door; Account and Delete
+// account enter with no plan; checking answers 'loading' and checkFailed 'error'; the new inputs are optional, so the cases above are unedited.
 import fs from 'node:fs';
 import path from 'node:path';
-import { APP_PRODUCT, MAXBLD_LOOKUP_ROUTE, decideMaxbldGate, shouldHideAppTabBar, type MaxbldGateInput } from '@/lib/appShell';
+import { APP_PRODUCT, MAXBLD_LOOKUP_ROUTE, decideMaxbldGate, isNoPlanStatus, shouldHideAppTabBar, type MaxbldGateInput } from '@/lib/appShell';
 import { PARCEL_TAB_ROUTE } from '@/lib/parcelSearchMatch';
 
 const GIVE_UP = 60_000;
@@ -104,5 +106,79 @@ describe('planted (fe.56): each break turns a case red', () => {
   });
   it('planted: APP_PRODUCT flipped to lead_gen is found', () => {
     expect(redirectProblems(leadRoutes(), 'lead_gen')).toEqual(['APP_PRODUCT is not parcel_tool']);
+  });
+});
+
+describe('task-271 M2: the no-plan and deleted answers (RR-0523 Q2 A; Spec 96 section 10 step 2)', () => {
+  const PT = (child?: string) => (child ? ['(app)', 'parcel-tool', child] : ['(app)', 'parcel-tool']);
+  it('deleted answers deleted first, with and without data', () => {
+    expect(gate({ deleted: true })).toBe('deleted');
+    expect(gate({ deleted: true, read: { status: 'error', fetchStatus: 'idle' } })).toBe('deleted');
+    expect(gate({ deleted: true, read: DATA })).toBe('deleted');
+    expect(gate({ deleted: true, read: DATA, noPlan: true, segments: PT('account') })).toBe('deleted');
+  });
+  it('status null (noPlan) answers no_plan on the lookup, [parcelId], tracked, disambiguate and semi-question routes', () => {
+    for (const seg of [PT(), PT('[parcelId]'), PT('tracked'), PT('disambiguate'), PT('semi-question')]) {
+      expect([seg.join('/'), gate({ read: DATA, noPlan: true, segments: seg })]).toEqual([seg.join('/'), 'no_plan']);
+    }
+    expect(gate({ read: DATA, noPlan: true, segments: ['(app)'] })).toBe('no_plan');
+  });
+  it('no plan enters on account and delete-account (App Store 5.1.1(v))', () => {
+    expect(gate({ read: DATA, noPlan: true, segments: PT('account') })).toBe('enter');
+    expect(gate({ read: DATA, noPlan: true, segments: PT('delete-account') })).toBe('enter');
+  });
+  it('isNoPlanStatus: null and cancelled_pending_deletion are no plan; expired, trial, active, past_due, admin_managed are a plan', () => {
+    expect([isNoPlanStatus(null), isNoPlanStatus(undefined), isNoPlanStatus('cancelled_pending_deletion')]).toEqual([true, true, true]);
+    for (const st of ['expired', 'trial', 'active', 'past_due', 'admin_managed']) {
+      expect([st, isNoPlanStatus(st)]).toEqual([st, false]);
+      expect([st, gate({ read: DATA, noPlan: isNoPlanStatus(st) })]).toEqual([st, 'enter']);
+    }
+  });
+  it('cancelled_pending_deletion answers no_plan on the lookup route and enters on account and delete-account', () => {
+    const noPlan = isNoPlanStatus('cancelled_pending_deletion');
+    expect(gate({ read: DATA, noPlan })).toBe('no_plan');
+    expect(gate({ read: DATA, noPlan, segments: PT('account') })).toBe('enter');
+    expect(gate({ read: DATA, noPlan, segments: PT('delete-account') })).toBe('enter');
+  });
+  it('checking answers loading; checkFailed answers error (a failed re-read is not the still-no-plan line)', () => {
+    expect(gate({ read: DATA, noPlan: true, checking: true })).toBe('loading');
+    expect(gate({ read: DATA, noPlan: true, checkFailed: true })).toBe('error');
+  });
+  it('the stable gate kept: a failed refetch with data still enters; a served ACCOUNT_DELETED beside it does not', () => {
+    expect(gate({ read: { status: 'error', fetchStatus: 'idle', hasData: true } })).toBe('enter');
+    expect(gate({ read: { status: 'error', fetchStatus: 'idle', hasData: true }, deleted: true })).toBe('deleted');
+  });
+  it('a read that errors with no data answers error and never enter', () => {
+    expect(gate({ read: { status: 'error', fetchStatus: 'idle', hasData: false } })).toBe('error');
+    expect(gate({ read: { status: 'error', fetchStatus: 'idle', hasData: false }, noPlan: true })).toBe('error');
+  });
+  it('the input has no isFetching, the new inputs included', () => {
+    const full: MaxbldGateInput = { ...base, deleted: false, noPlan: false, checking: false, checkFailed: false };
+    expect(Object.keys(full)).not.toContain('isFetching');
+    expect(Object.keys(full.read)).not.toContain('isFetching');
+  });
+  describe('planted (fe.56)', () => {
+    /** The rule above run on a planted allow-list and a planted order. */
+    const problems = (allowed: string[], deletedFirst: boolean): string[] => {
+      const out: string[] = [];
+      const decide = (i: MaxbldGateInput): string => {
+        if (deletedFirst && i.deleted) return 'deleted';
+        if (i.read.hasData && i.noPlan) return allowed.includes(String(i.segments[2] ?? '')) ? 'enter' : 'no_plan';
+        if (i.deleted) return 'deleted';
+        return decideMaxbldGate(i);
+      };
+      if (decide({ ...base, read: DATA, noPlan: true, segments: PT('tracked') }) !== 'no_plan') out.push('tracked enters with no plan');
+      if (decide({ ...base, read: DATA, noPlan: true, deleted: true }) !== 'deleted') out.push('deleted is not first');
+      return out;
+    };
+    it('the real rule has no problem', () => {
+      expect(problems(['account', 'delete-account'], true)).toEqual([]);
+    });
+    it('planted: tracked added to the allowed routes is found', () => {
+      expect(problems(['account', 'delete-account', 'tracked'], true)).toEqual(['tracked enters with no plan']);
+    });
+    it('planted: the deleted test moved below the data test is found', () => {
+      expect(problems(['account', 'delete-account'], false)).toEqual(['deleted is not first']);
+    });
   });
 });

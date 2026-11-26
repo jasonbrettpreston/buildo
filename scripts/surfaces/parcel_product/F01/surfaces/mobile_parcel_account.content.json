@@ -1,0 +1,20 @@
+{
+  "account.title": "Account",
+  "account.loading": "Loading your plan…",
+  "account.plan.used": "{used} of {limit} reports used",
+  "account.plan.resets": "Your count resets on {date}.",
+  "account.plan.managed": "Your plan is managed on the web.",
+  "account.no_plan.text": "This account has no active plan yet.",
+  "account.failed.text": "We couldn't load your plan.",
+  "account.retry": "Try again",
+  "account.help": "Help & Support",
+  "account.terms": "Terms of Service",
+  "account.privacy": "Privacy Policy",
+  "account.sign_out": "Log out",
+  "account.delete": "Delete account",
+  "account.back": "Back",
+  "account.delete_page.what": "This deletes your profile and Tracked Lots.",
+  "account.delete_page.window": "Log back in within 30 days to keep it. After that it can't be undone.",
+  "account.delete_page.failed": "We couldn't delete your account. Try again.",
+  "account.delete_page.keep": "Keep my account"
+}

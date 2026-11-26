@@ -1,4 +1,10 @@
 // SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §4 Design, §5 Step 4
+// Dated 2026-11-26 (task-271, McApp card 2, PLAN-271-v2 M9; RR-0524, MORNING-DECISIONS.md:2714, operator: "Why do we need a back button? Choice B is the
+// user friendly one - we dont want alot of pages or buttons for users to push through agreed"): the Email and Password boxes are on the sign-in page
+// itself, highest on the page, with no "Continue with Email" step and no Back; then the red error line, "or", Google, Apple (iPhone only) and the gated
+// phone button. The content sits in React Native's own KeyboardAvoidingView and ScrollView so a small phone can scroll the error line and the providers
+// into view; the sign-up link ends the scroll (no longer absolutely placed). The boxes, the button, the handler, the texts and every class are today's,
+// moved, not restyled. Nav lock rows 15 and 16 are retired (their controls are gone).
 import {
   View,
   Text,
@@ -7,6 +13,8 @@ import {
   ActivityIndicator,
   TextInput,
   Keyboard,
+  KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect, useCallback } from 'react';
@@ -35,7 +43,7 @@ import {
   type AccountLinkingSheetRef,
 } from '@/components/auth/AccountLinkingSheet';
 
-type AuthMode = 'idle' | 'email' | 'phone-input' | 'phone-otp';
+type AuthMode = 'idle' | 'phone-input' | 'phone-otp'; // task-271 M9: 'email' removed (the boxes are on the page)
 
 // The provider identity captured from an `email_exists` rejection, replayed
 // through `supabase.auth.linkIdentity({ provider, token, nonce })` after the
@@ -456,6 +464,8 @@ export default function SignInScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-zinc-950">
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }} testID="sign-in-keyboard">
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled" testID="sign-in-scroll">
       <View className="flex-1 items-center justify-center px-6">
         {/* Wordmark — text-only "MaxBLD" per Spec 117 §5 Placeholder Policy
             (P2-F5.4: the amber-square-plus-text pattern retires with the
@@ -465,63 +475,8 @@ export default function SignInScreen() {
           <Text className="text-zinc-500 text-sm text-center mt-1">Leads for the trades.</Text>
         </View>
 
-        {/* Button stack */}
+        {/* task-271 M9 (RR-0524 choice B): the boxes first, then the error line, then the providers */}
         {mode === 'idle' && (
-          <View className="w-full" style={{ gap: 12 }}>
-            {Platform.OS === 'ios' && (
-              <AppleAuthentication.AppleAuthenticationButton
-                buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
-                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
-                cornerRadius={16}
-                style={{ width: '100%', height: 52 }}
-                onPress={handleAppleSignIn}
-              />
-            )}
-            <GoogleSignInButton
-              onPress={handleGoogleSignIn}
-              loading={googleLoading}
-              label="Sign in with Google"
-            />
-            <View className="flex-row items-center my-1" style={{ gap: 12 }}>
-              <View className="flex-1 h-px bg-zinc-800" />
-              <Text className="text-zinc-600 text-xs">or</Text>
-              <View className="flex-1 h-px bg-zinc-800" />
-            </View>
-            {/* D15 / P2-D1 entry point (a): phone-OTP is gated OFF. The flow
-                below (sheet, OTP, verifyOtp) stays fully wired — flipping
-                PHONE_AUTH_ENABLED re-enables it with no code archaeology. */}
-            {PHONE_AUTH_ENABLED && (
-              <Pressable
-                onPress={() => {
-                  resetTransientState();
-                  setMode('phone-input');
-                  phoneSheetRef.current?.expand();
-                }}
-                className="bg-zinc-900 border border-zinc-700 rounded-2xl py-4 px-5 flex-row items-center justify-center w-full min-h-[52px] active:bg-zinc-800"
-                accessibilityRole="button"
-                accessibilityLabel="Continue with Phone"
-                testID="phone-button"
-              >
-                <Text className="text-zinc-100 text-sm font-semibold">Continue with Phone</Text>
-              </Pressable>
-            )}
-            <Pressable
-              onPress={() => {
-                resetTransientState();
-                setMode('email');
-              }}
-              className="bg-zinc-900 border border-zinc-700 rounded-2xl py-4 px-5 flex-row items-center justify-center w-full min-h-[52px] active:bg-zinc-800"
-              accessibilityRole="button"
-              accessibilityLabel="Continue with Email"
-              testID="email-button"
-            >
-              <Text className="text-zinc-100 text-sm font-semibold">Continue with Email</Text>
-            </Pressable>
-          </View>
-        )}
-
-        {/* Email form */}
-        {mode === 'email' && (
           <View className="w-full">
             <TextInput
               className="bg-zinc-800 rounded-xl px-4 py-3.5 text-zinc-100 text-base mb-3"
@@ -561,32 +516,64 @@ export default function SignInScreen() {
                 <Text className="text-zinc-950 font-semibold text-sm">Sign in</Text>
               )}
             </Pressable>
-            <Pressable
-              onPress={() => {
-                resetTransientState();
-                setMode('idle');
-                // Preserve email + password — user may have hit Back to look
-                // at another method and is likely to come back to this form.
-              }}
-              className="mt-4 items-center"
-            >
-              <Text className="text-zinc-500 text-sm">Back</Text>
-            </Pressable>
           </View>
         )}
 
         {/* Error message */}
         {errorMessage.length > 0 && (
-          <Text className="text-red-400 text-xs text-center mt-4">{errorMessage}</Text>
+          <Text className="text-red-400 text-xs text-center mt-4" testID="sign-in-error">{errorMessage}</Text>
         )}
 
-        {/* Footer link to sign-up */}
-        <View className="absolute bottom-12">
+        {mode === 'idle' && (
+          <View className="w-full mt-4" style={{ gap: 12 }}>
+            <View className="flex-row items-center my-1" style={{ gap: 12 }}>
+              <View className="flex-1 h-px bg-zinc-800" />
+              <Text className="text-zinc-600 text-xs">or</Text>
+              <View className="flex-1 h-px bg-zinc-800" />
+            </View>
+            <GoogleSignInButton
+              onPress={handleGoogleSignIn}
+              loading={googleLoading}
+              label="Sign in with Google"
+            />
+            {Platform.OS === 'ios' && (
+              <AppleAuthentication.AppleAuthenticationButton
+                buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
+                cornerRadius={16}
+                style={{ width: '100%', height: 52 }}
+                onPress={handleAppleSignIn}
+              />
+            )}
+            {/* D15 / P2-D1 entry point (a): phone-OTP is gated OFF. The flow
+                below (sheet, OTP, verifyOtp) stays fully wired — flipping
+                PHONE_AUTH_ENABLED re-enables it with no code archaeology. */}
+            {PHONE_AUTH_ENABLED && (
+              <Pressable
+                onPress={() => {
+                  resetTransientState();
+                  setMode('phone-input');
+                  phoneSheetRef.current?.expand();
+                }}
+                className="bg-zinc-900 border border-zinc-700 rounded-2xl py-4 px-5 flex-row items-center justify-center w-full min-h-[52px] active:bg-zinc-800"
+                accessibilityRole="button"
+                accessibilityLabel="Continue with Phone"
+                testID="phone-button"
+              >
+                <Text className="text-zinc-100 text-sm font-semibold">Continue with Phone</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
+
+        {/* Footer link to sign-up (task-271 M9: ends the scroll; 44 px, engineering standards line 14) */}
+        <View className="mt-8 mb-12">
           <Pressable
             onPress={() => router.push('/(auth)/sign-up')}
             testID="sign-up-link"
             accessibilityRole="button"
             accessibilityLabel="Sign up"
+            className="min-h-[44px] justify-center"
           >
             <Text className="text-zinc-500 text-sm text-center">
               Don&apos;t have an account? <Text className="text-amber-500">Sign up</Text>
@@ -594,6 +581,8 @@ export default function SignInScreen() {
           </Pressable>
         </View>
       </View>
+      </ScrollView>
+      </KeyboardAvoidingView>
 
       {/* Phone bottom sheet */}
       <BottomSheet

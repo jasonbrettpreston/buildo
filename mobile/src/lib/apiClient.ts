@@ -52,9 +52,11 @@ async function fetchWithAuthInternal<T>(
       const json = JSON.parse(text) as Record<string, unknown>;
       const errObj = json.error as Record<string, unknown> | undefined;
       if (errObj?.code === 'ACCOUNT_DELETED') {
+        // task-271 M1: deletes_on_display taken only when it is a string (as the limit's details below)
         throw new AccountDeletedError(
           String(errObj.account_deleted_at ?? ''),
           Number(errObj.days_remaining ?? 0),
+          typeof errObj.deletes_on_display === 'string' ? errObj.deletes_on_display : '',
         );
       }
       // task-452 SEARCHFIX.4 (AC1): the two parcel 403s keep their code as their own ApiError subclasses; the limit's details are taken only when typed right.

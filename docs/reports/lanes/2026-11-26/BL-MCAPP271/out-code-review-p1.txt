@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T20:32:51.416Z file_sha256=89b893c47d24f9ac50e314fb87f70ae451712c9f9dbd770d4a9b9136ec7199e6 prompt_sha256=c16da2296e97dbfb83c9fad20057b3bb3675541cad314ccdad383a2921cd29fa
+🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCAPP271/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — docs/specs/03-mobile/93_mobile_auth.md:344 "(lines 94, 225 and 463 of this file) are superseded by this note and kept as written." — the note inserts two lines above this file's line 463, so after the edit the cited 463 points at shifted text; the true target is now 465, while 94 and 225 are unaffected — change 463 to 465, or drop the line number and name the Email bullet
+
+DEFER severity=MED — docs/reports/generated/127-surface-registry.md:1284 "Exactly one call site reads it today: the app search page line (SRCH.A6, task-320)." — the same entry's edited prose now lists "the Account page (MF-52, task-271), both through useParcelEntitlement." and S-073's own sharing answer was flipped to `shared`, so `sharing` = `sole` is a stale claim on a line this diff touches — move C-001 row 17 to `shared` and rewrite the why to name the front door and the Account page
+
+DEFER severity=LOW — docs/reports/generated/127-surface-review-queue.md:166 "+Calls 1: `/api/parcels/entitlement` (idiom: hook)" — the entry's own contracts evidence names a second route, "fetchWithAuth('/api/user-profile/delete', { method: 'POST' })", and S-097 is the same shape with the reactivate POST, so the Calls field undercounts what the surface reaches — record both, or state that Calls lists descriptor-backed contracts only
+
+DEFER severity=NIT — docs/specs/03-mobile/96_mobile_subscription.md:275 "+  - Dated note 2026-11-26 (task-271, McApp card 2" ... "it is not signed out" — the bullet it sits under still instructs "`'cancelled_pending_deletion'` → call `firebase.auth().signOut()` and redirect to `/(auth)/sign-in`." and the note keeps it as written without the supersede marker its sibling uses ("are superseded by this note and kept as written") — add the same supersede sentence so the two instructions cannot be read as both live
+
+VERDICT: PASS on code correctness
+
+---
+⏱  64826ms (64.8s)
+📊 Tokens — total: 47568, input: 35252, output: 12316, reasoning: 11807

@@ -10,6 +10,14 @@
 import * as WebBrowser from 'expo-web-browser';
 
 export const MAXBLD_HELP_URL = 'https://maxbld.ca/help';
+// task-271 (PLAN-271-v2 M8; RR-0525 "3 yes", MORNING-DECISIONS.md:2718): the Account page's Terms of Service and Privacy Policy links, MAXBLD_ORIGIN +
+// /terms and /privacy (public rows of src/lib/auth/host-policy.ts), pinned equal by src/tests/surfaces/static-page.logic.test.ts T8.
+export const MAXBLD_TERMS_URL = 'https://maxbld.ca/terms';
+export const MAXBLD_PRIVACY_URL = 'https://maxbld.ca/privacy';
+
+/** task-271 M8: the closed list of web pages a button's page field may name (static-page.schema.json, the button row's page). */
+export type MaxbldPage = 'help' | 'terms' | 'privacy';
+export const MAXBLD_PAGE_URL: Readonly<Record<MaxbldPage, string>> = { help: MAXBLD_HELP_URL, terms: MAXBLD_TERMS_URL, privacy: MAXBLD_PRIVACY_URL };
 
 /** The Help & Support URL for one topic and one value (both URI-encoded into the fragment). */
 export const helpUrl = (topic: string, q: string): string => `${MAXBLD_HELP_URL}#topic=${encodeURIComponent(topic)}&q=${encodeURIComponent(q)}`;
@@ -19,6 +27,18 @@ export const helpUrl = (topic: string, q: string): string => `${MAXBLD_HELP_URL}
  * no Done button, the system back closes it). A rejecting openBrowserAsync is caught and logged with the topic only (never the typed address),
  * so the caller never sees a rejection.
  */
+/**
+ * task-271 M8: opens one of the MaxBLD web pages (Help & Support, Terms, Privacy) in the in-app browser sheet, with no fragment. A rejection is caught
+ * and logged with the page name only, as openHelp.
+ */
+export const openMaxbldPage = async (page: MaxbldPage): Promise<void> => {
+  try {
+    await WebBrowser.openBrowserAsync(MAXBLD_PAGE_URL[page]);
+  } catch {
+    console.warn(`[maxbldHelp] could not open the ${page} page`);
+  }
+};
+
 export const openHelp = async (topic: string, q: string): Promise<void> => {
   try {
     await WebBrowser.openBrowserAsync(helpUrl(topic, q));

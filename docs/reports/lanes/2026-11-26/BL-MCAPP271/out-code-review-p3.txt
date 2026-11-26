@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T20:32:51.426Z file_sha256=23b50104f322df3054a3d324b1314a6238b6db1c55e243195c2e4e628c277cc5 prompt_sha256=b947fc74cd314e85e72aab7875ced1aa2afb9eb282e2330a9c687a47ee231b4b
+🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCAPP271/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — mobile/src/lib/maxbldHelp.ts:30 " * so the caller never sees a rejection." — the existing Help & Support JSDoc now sits directly above the new "export const openMaxbldPage = async (page: MaxbldPage): Promise<void> => {" (the task-271 block was inserted between the old comment and openHelp), so openMaxbldPage carries openHelp's doc and openHelp is left undocumented — move the Help & Support comment down to sit directly above "export const openHelp".
+
+DEFER severity=LOW — mobile/src/hooks/useKeepAccount.ts:26 "Sentry.captureException(err, { extra: { context: 'MaxbldAppGate keep account POST' } });" — the try also spans "await queryClient.invalidateQueries({ queryKey: ['parcel-entitlement'] });", so a rejection from the post-success re-read is reported to Sentry as a failed POST and sets failed, sending the person to the error page after the reactivate succeeded — keep only the fetchWithAuth await in the try and let the invalidate run outside it (or give it its own catch/log).
+
+DEFER severity=LOW — mobile/src/components/parcel/MaxbldAppGate.tsx:101 "      failed = true;" — the bare "} catch {" around the checkPlan refetch swallows the rejection with no log at all, unlike useKeepAccount's Sentry report — log the error (Sentry, or console.warn as openMaxbldPage does) beside setting failed.
+
+DEFER severity=NIT — mobile/src/components/surfaces/SurfaceRenderer.tsx:49 "a tree naming one the host did not pass throws (the `in` guard)." — the cases added under this comment are "return () => act.sign_out?.();" and "return () => act.keep_account?.();", a silent no-op when the host did not pass the action, so the doc and the code disagree (no throw is visible in this file) — drop the throw claim or make each case throw when the action is undefined, as the open_page case throws for an unknown page.
+
+DEFER severity=NIT — mobile/src/components/parcel/MaxbldAppGate.tsx:113 "push: (route: string) => router.push(route as never)" — the "as never" cast disables expo-router's typed-route check, so a wrong route string arriving from the generated slice (DELETE_ACCOUNT_ROUTE/route value) is passed to the router unverified — type the callback as expo-router's Href (or validate the string) instead of casting to never.
+
+REJECT — mobile/src/lib/appShell.ts:80 "if (input.deleted) return 'deleted';" — returning deleted before checking/checkFailed looks like it would hide a running re-read or a failed keep — the deleted page has no check button and checkPlan calls clearKeepFailed before it starts, so deleted and checking never overlap; and keepFailed deliberately drops deleted to reach the error page via "checkFailed: checkFailed || (deletedError !== null && keepFailed)".
+
+VERDICT: PASS on code correctness
+
+---
+⏱  180063ms (180.1s)
+📊 Tokens — total: 72119, input: 35325, output: 36794, reasoning: 36120

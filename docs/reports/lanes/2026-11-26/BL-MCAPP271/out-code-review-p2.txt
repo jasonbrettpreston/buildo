@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T20:32:51.411Z file_sha256=3cb7edea31ad1bf4b203d4237126fd49c517601860708f57b00f94fb95e43e4c prompt_sha256=bdb7fa384473085866375978e99d1726b4b1da697fbfff818c74e3a9b002499f
+🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCAPP271/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/app/(app)/parcel-tool/delete-account.tsx:35 "} catch {" — the catch swallows the delete failure with no log at all (no console.warn, no Sentry, no error argument), so a server failure on POST /api/user-profile/delete leaves no trace anywhere — capture the error (`catch (e)`) and log it (console.warn with the error class, the pattern maxbldHelp uses for a rejected open) before setting the failed line.
+
+BUG severity=MED — mobile/app/(app)/parcel-tool/delete-account.tsx:42 "await signOut();" — this sits outside the try and is reached through "delete_account: () => { void deleteAccount(); }", so a rejecting signOut becomes an unhandled rejection and leaves `running.current`/`deleting` stuck true, which permanently disables the Delete button with no error shown — wrap the success path in try/catch/finally with `setDeleting(false)` (and set `running.current = false`).
+
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/account.tsx:37 "sign_out: () => { void signOut(); }" — a rejected signOut is dropped silently: no log and no user feedback, leaving the person on the Account tab believing they signed out — add `.catch` that logs and surfaces the failure.
+
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/account.tsx:36 "push: (route: string) => router.push(route as never)" — the `as never` cast (and `router.replace(ACCOUNT_ROUTE as never)` at delete-account.tsx:41) defeats expo-router's typed routes, so a mistyped path in a golden or binding compiles and ships — cast to the router's `Href` type (or type the parameter as that union) instead of `never`.
+
+NIT — mobile/__tests__/accountScreens.golden.test.ts "export function accountProblems(t: PropsNode): string[] {" — `accountProblems` and `duplicateSiblingKeys` are exported but only used inside this file; no importer exists in the change — drop the `export` keyword.
+
+NIT — docs/specs/03-mobile/99_mobile_state_architecture.md "the plan is still the server 403 Dated 2026-11-26 (task-271" — the two dated notes run together with no separator, so the card-2 note reads as part of the "server 403" clause of the card-313 note — insert a full stop before "Dated 2026-11-26 (task-271".
+
+REJECT — mobile/__tests__/accountPage.behaviour.test.tsx "jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpen(...(a as [])) }));" — `(a as [])` looks like it forwards no arguments to the spy — it is a type-only assertion, the runtime array still carries the argument, and the test asserts `[['help'], ['terms'], ['privacy']]`, so nothing is lost.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  79580ms (79.6s)
+📊 Tokens — total: 51496, input: 35161, output: 16335, reasoning: 15637

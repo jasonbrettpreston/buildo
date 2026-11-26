@@ -12,8 +12,11 @@
 // task-454 SEARCHFIX.6 (MORNING-DECISIONS.md:1494 "register them"; Spec 128 Rule 3): the bucket's limit is the setting parcel_entitlement_read_per_min,
 //   read through readSearchSettings before the limiter (a missing or out-of-bounds row is the generic 500); the route logs its success with uid and
 //   duration (g3 GROUNDER-F D4); a 500 body carries no database text (g3 GROUNDER-E C1).
+// task-271 (PLAN-271-v2 S1, T1; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): after the limiter and before the usage read, one primary-key read of
+//   user_profiles.account_deleted_at by the session uid; a set column answers 403 ACCOUNT_DELETED in the flat shape of GET /api/user-profile
+//   (account_deleted_at, days_remaining, deletes_on_display), no-store; no row or a null column changes nothing.
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { NextRequest } from 'next/server';
@@ -26,6 +29,8 @@ vi.mock('@/lib/subscription/expiration', () => ({ applyTrialExpirationIfNeeded: 
 vi.mock('@/lib/auth/rate-limit', () => ({ withRateLimit: vi.fn(async () => ({ allowed: true, remaining: 10 })) }));
 const logInfo = vi.fn();
 vi.mock('@/lib/logger', () => ({ logInfo: (...a: unknown[]) => logInfo(...a), logWarn: vi.fn(), logError: vi.fn() }));
+import { logError } from '@/lib/logger';
+import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 
 import { getCurrentUserContext } from '@/lib/auth/get-user-context';
 import { getClaimsUid } from '@/lib/auth/get-user';
@@ -48,11 +53,16 @@ let settings: Record<string, string | null> = { ...SEARCH_DEFAULTS };
 const isSearchSettings = (text: string, params: unknown): boolean =>
   /FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes('parcel_lookup_search_per_min');
 const otherReads = () => poolQuery.mock.calls.filter((c) => !isSearchSettings(String(c[0]), c[1]));
-function db(o: { status?: string | null; used?: number; throws?: boolean } = {}) {
+function db(o: { status?: string | null; used?: number; throws?: boolean; deletedAt?: string | null; profileRow?: boolean; profileThrows?: boolean } = {}) {
   poolQuery.mockImplementation(async (text: string, params?: unknown) => {
     if (isSearchSettings(text, params)) {
       const rows = Object.entries(settings).filter(([, v]) => v !== null).map(([variable_key, variable_value]) => ({ variable_key, variable_value }));
       return { rows, rowCount: rows.length };
+    }
+    if (/FROM user_profiles/.test(text)) {
+      // task-271 T1: the account_deleted_at read (default: no row)
+      if (o.profileThrows) throw new Error('profile db down');
+      return o.profileRow || o.deletedAt !== undefined ? { rows: [{ account_deleted_at: o.deletedAt ?? null }], rowCount: 1 } : { rows: [], rowCount: 0 };
     }
     if (o.throws) throw new Error('db down');
     if (/FROM entitlements/.test(text)) {
@@ -167,7 +177,7 @@ describe('task-313 the trade-less context (PLAN-313-v1 S2, T2): a MaxBLD account
   const tradeLessProfile = () => {
     const inner = poolQuery.getMockImplementation()!;
     poolQuery.mockImplementation(async (text: string, params?: unknown) =>
-      /FROM user_profiles/.test(text) ? { rows: [{ trade_slug: null, trade_slugs_override: null, display_name: null, subscription_status: null }], rowCount: 1 } : inner(text, params));
+      /FROM user_profiles/.test(text) ? { rows: [{ trade_slug: null, trade_slugs_override: null, display_name: null, subscription_status: null, account_deleted_at: null }], rowCount: 1 } : inner(text, params));
   };
   it('the route asks for the trade-less context', async () => {
     await call();
@@ -178,7 +188,11 @@ describe('task-313 the trade-less context (PLAN-313-v1 S2, T2): a MaxBLD account
     vi.mocked(getClaimsUid).mockResolvedValue(UID);
     const r = await call();
     expect([r.status, r.body.data]).toEqual([200, NULLS]);
-    expect(poolQuery.mock.calls.some((c) => /user_profiles/.test(String(c[0])))).toBe(false);
+    // task-271 T1 (prior pin: no user_profiles read at all): only account_deleted_at, by the session uid, and nothing else from user_profiles
+    const prof = poolQuery.mock.calls.filter((c) => /user_profiles/.test(String(c[0])));
+    expect(prof).toHaveLength(1);
+    expect(String(prof[0]?.[0])).toBe('SELECT account_deleted_at FROM user_profiles WHERE user_id = $1');
+    expect(prof[0]?.[1]).toEqual([UID]);
   });
   it('(b) signed in, a profile row with no trade -> 200 with every field null', async () => {
     vi.mocked(getCurrentUserContext).mockImplementation((await real()) as never);
@@ -192,5 +206,74 @@ describe('task-313 the trade-less context (PLAN-313-v1 S2, T2): a MaxBLD account
     vi.mocked(getClaimsUid).mockResolvedValue(null);
     const r = await call();
     expect([r.status, r.body.error?.code]).toEqual([401, 'UNAUTHORIZED']);
+  });
+});
+
+describe('task-271 T1 the deleted account (PLAN-271-v2 S1; RR-0523 Q2 A; Spec 96 section 10 step 2)', () => {
+  const NOW = new Date('2026-11-26T12:00:00.000Z');
+  const DELETED = '2026-11-20T12:00:00.000Z';
+  const prof = () => poolQuery.mock.calls.filter((c) => /user_profiles/.test(String(c[0])));
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOW); });
+  afterEach(() => { vi.useRealTimers(); });
+  it('account_deleted_at set -> 403 ACCOUNT_DELETED, flat fields, no-store, no usage read', async () => {
+    db({ status: 'cancelled_pending_deletion', deletedAt: DELETED });
+    const res = await GET(req());
+    const body = (await res.json()) as { data: unknown; error: Record<string, unknown> };
+    expect(res.status).toBe(403);
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(body.data).toBeNull();
+    expect(body.error.code).toBe('ACCOUNT_DELETED');
+    expect(body.error.account_deleted_at).toBe(DELETED);
+    expect(body.error.days_remaining).toBe(24);
+    expect(body.error.deletes_on_display).toBe(formatDateDmyFixed(new Date(Date.parse(DELETED) + 30 * 86_400_000)));
+    expect(body.error.deletes_on_display).toBe('20 Dec 2026');
+    const flat = JSON.stringify(body);
+    expect(flat).not.toContain(UID);
+    expect(flat).not.toContain('@');
+    expect(poolQuery.mock.calls.some((c) => /FROM entitlements|FROM usage_events/.test(String(c[0])))).toBe(false);
+  });
+  it('the read is by primary key and its only bound parameter is the session uid', async () => {
+    db({ deletedAt: DELETED });
+    await call();
+    expect(prof()).toHaveLength(1);
+    expect(String(prof()[0]?.[0])).toBe('SELECT account_deleted_at FROM user_profiles WHERE user_id = $1');
+    expect(prof()[0]?.[1]).toEqual([UID]);
+  });
+  it("no profile row -> today's 200", async () => {
+    db({ status: 'active', used: 1 });
+    const r = await call();
+    expect(r.status).toBe(200);
+    expect(r.body.data).toMatchObject({ status: 'active', reportsUsed: 1 });
+  });
+  it("a null column -> today's 200", async () => {
+    db({ status: 'active', used: 1, profileRow: true });
+    const r = await call();
+    expect(r.status).toBe(200);
+    expect(r.body.data).toMatchObject({ status: 'active', reportsUsed: 1 });
+  });
+  it('the profile read throwing -> 500, logged, no database text', async () => {
+    db({ profileThrows: true });
+    const r = await call();
+    expect(r.status).toBe(500);
+    expect(r.body.data).toBeNull();
+    expect(JSON.stringify(r.body)).not.toContain('profile db down');
+    expect(vi.mocked(logError)).toHaveBeenCalled();
+  });
+  it('no session -> 401, no profile read', async () => {
+    vi.mocked(getCurrentUserContext).mockResolvedValue(null);
+    db({ deletedAt: DELETED });
+    expect((await call()).status).toBe(401);
+    expect(prof()).toHaveLength(0);
+  });
+  it('order: no profile read when the settings read fails or the limiter refuses', async () => {
+    settings = { ...SEARCH_DEFAULTS, parcel_entitlement_read_per_min: null };
+    db({ deletedAt: DELETED });
+    expect((await call()).status).toBe(500);
+    expect(prof()).toHaveLength(0);
+    settings = { ...SEARCH_DEFAULTS };
+    poolQuery.mockClear();
+    vi.mocked(withRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0 } as never);
+    expect((await call()).status).toBe(429);
+    expect(prof()).toHaveLength(0);
   });
 });

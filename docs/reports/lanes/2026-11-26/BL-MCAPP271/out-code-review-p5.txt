@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T20:32:51.405Z file_sha256=a665cbe6d0012fbd32d0e9fb384ad602d039bf95e617def2b7d61b5a3dac643e prompt_sha256=cff7650a81d4b16f56fc963f36793a8df81cf9e3c15087420fb09e18940b31a1
+🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCAPP271/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+BUG/REJECT scan first: the arithmetic in `daysRemaining` (NOW 2026-11-26T12:00Z, DELETED 2026-11-20T12:00Z gives 24), the deletes-on date (20 Dec 2026), the class order `['401','403','429','500']` against the descriptor, the regex mocks in `db()` and the `'4 of 4 screens'` / `[17, 8, 30]` count locks all reconcile with the pinned values. No CRIT/HIGH found; the defects below are bounded.
+
+DEFER severity=LOW — src/app/api/parcels/entitlement/route.ts "deletes_on_display: formatDateDmyFixed(deletesOn)," — the label is the formatter's rendering of an instant and the test fixture is 12:00Z ("const DELETED = '2026-11-20T12:00:00.000Z'"), so a formatter on local time can print the day before for a deletion stamped 00:00-04:59Z and the fixture cannot catch it — add a near-midnight fixture (e.g. 02:00Z) to the 403 test and format in UTC if the label is meant to be the server's date.
+
+DEFER severity=LOW — src/tests/surfaces/parcel-tool-fence.infra.test.ts "else if (slot >= 0 && slot < at) out.push(`${GATE}: \"${SLOT_RETURN}\" comes before \"${mark}\"`);" — the fence fails open when `<Slot` is absent: with slot < 0 every mark passes, so a gate that lost its Slot return is reported clean — push a finding when slot < 0 ("\"return <Slot\" missing") as the `at < 0` branch already does.
+
+DEFER severity=LOW — src/tests/surfaces/surface-validate.logic.test.ts "the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings;" — this splits the 10-golden/29-string delta into Account 7/18 plus the Opening 3/11, but the line directly above it already places the Opening's 3 goldens in 105 -> 108 and its strings at "+8 strings in mobile_parcel_opening.content.json, 442 -> 450", so either the Opening gained 3 goldens and 3 strings in this task with no dated line saying so, or the Account is 10/21 and the split is wrong — restate the split from the measured `surface-validate --check` run and add the dated line for any Opening move.
+
+DEFER severity=LOW — src/app/api/parcels/entitlement/route.ts "code: 'ACCOUNT_DELETED'," — the 403 body is assembled as a bare literal in `NextResponse.json`, while the handler's other three failures come from the typed helpers ("import { internalError, rateLimited, unauthorized } from '@/features/leads/api/error-mapping'"), so the error code and the three flat fields (`account_deleted_at`, `days_remaining`, `deletes_on_display`) are checked by nothing and must hand-repeat `meta: null` — give the 403 a typed builder alongside `unauthorized`/`rateLimited` or add a schema parse of the body in the route.
+
+DEFER severity=NIT — src/tests/surfaces/nav-by-route.logic.test.ts "//   { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable#email-button', handler: \"setMode('email')\", count: 1, kind: 'exception', audit: 15," — three ALLOW rows (#15, #16, #22) are left in the file as commented-out object literals, dead code inside a lock whose live entries sit two lines above — the repo's "prior text kept" convention covers prose, not a full parseable row; keep the prose reason, drop the three commented objects.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none (no CRIT/HIGH; five bounded deferrals above)
+
+---
+⏱  76703ms (76.7s)
+📊 Tokens — total: 42488, input: 27092, output: 15396, reasoning: 14449

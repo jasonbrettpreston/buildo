@@ -6,27 +6,36 @@
 // entitlement read has no answer. On the wall's pattern (WallBinding.tsx): the rows of `screens.mobile_parcel_opening` in
 // scripts/surfaces/_schema/static-page.json are copied into the slice (`page`) and drawn by pageProps (PageTableBinding.tsx). This file keeps what stays
 // code: the closed name lists, the situation -> flags, and the typed class table (the wall's). The rows read no contract value.
+// task-271 McApp card 2 (PLAN-271-v2 M4; RR-0523 Q2 A, MORNING-DECISIONS.md:2710; RR-0525 "3 yes", :2718; prior sentence kept): the page also draws the
+// no-plan page (flags no_plan, none) and Keep your account? (flags deleted, keeping); the deleted notice reads one contract value, the served
+// errors.403.deletes_on_display of the entitlement read's 403 ACCOUNT_DELETED. Values: route (the Account tab) and keep (null while Keep runs).
 import slice from '@/generated/surfaces/mobile_parcel_opening.json';
 import { LOT_MAP_BOTTOM_PADDING, LOT_MAP_HEX as H, LOT_MAP_LAYOUT as L, LOT_MAP_SIZES as Z } from '@/constants/lotMap';
 import { SEARCH_MAX_WIDTH } from '@/constants/parcelSearch';
 import type { PropsNode } from '@/components/surfaces/SearchBinding';
 import { pageProps, type PageScreen, type PageStyles } from '@/components/surfaces/PageTableBinding';
+import { PARCEL_TAB_ROUTE } from '@/lib/parcelSearchMatch';
 
 /** The generated slice: the content strings and the page rows (scripts/surfaces/emit-mobile-surfaces.mjs). */
 export const OPENING_SLICE: { surface: string; config: Record<string, number>; content: Record<string, string>; page: PageScreen } = slice as unknown as {
   surface: string; config: Record<string, number>; content: Record<string, string>; page: PageScreen;
 };
 
-/** The closed list of flag names a `when` of the rows may name: the three states of the front door that draw the page. */
-export const OPENING_FLAG_NAMES = ['loading', 'offline', 'error'] as const;
+/** The closed list of flag names a `when` of the rows may name: the states of the front door that draw the page (task-271: no_plan, none, deleted, keeping). */
+export const OPENING_FLAG_NAMES = ['loading', 'offline', 'error', 'no_plan', 'none', 'deleted', 'keeping'] as const;
 /** The closed lists of the other names the rows may use (read by the S-page arm of scripts/surfaces/surface-validate.mjs; data, not logic). */
-export const OPENING_VALUE_NAMES = [] as const;
-export const OPENING_VAR_PATHS = [] as const;
+export const OPENING_VALUE_NAMES = ['route', 'keep'] as const;
+export const OPENING_VAR_PATHS = ['errors.403.deletes_on_display'] as const;
 export const OPENING_CHOICES: Record<string, readonly string[]> = {};
 export const OPENING_CONTRACT = 'contract_parcels_entitlement';
 
-/** One render of the Opening: the front-door answer that draws it (decideMaxbldGate in mobile/src/lib/appShell.ts). */
-export type OpeningSituation = { kind: (typeof OPENING_FLAG_NAMES)[number] };
+/** One render of the Opening: the front-door answer that draws it (decideMaxbldGate in mobile/src/lib/appShell.ts). task-271: none is the no-plan page after
+ *  the re-read the person asked for found no plan; deleted carries the served date label and keeping (Keep my account is running). */
+export type OpeningSituation = {
+  kind: 'loading' | 'offline' | 'error' | 'no_plan' | 'none' | 'deleted';
+  deletesOn?: string;
+  keeping?: boolean;
+};
 
 /** The typed per-platform class table: the wall's (the MF-53 layout table, mobile/src/constants/lotMap.ts); the rows never carry a class. */
 const STYLES: PageStyles = {
@@ -44,14 +53,21 @@ const STYLES: PageStyles = {
   },
 };
 
-/** The props tree of one render. Try again (offline and error) is the retry action: the mount refetches the entitlement read. */
+/** The props tree of one render. Try again (offline and error) is the retry action: the mount refetches the entitlement read. task-271: I've set up my plan
+ *  is the retry action too; Account pushes the Account tab; Keep my account is disabled (keep null) while it runs. */
 export function openingProps(s: OpeningSituation): PropsNode {
-  return pageProps(OPENING_SLICE.page, { loading: s.kind === 'loading', offline: s.kind === 'offline', error: s.kind === 'error' }, {}, STYLES);
+  const deleted = s.kind === 'deleted';
+  const keeping = deleted && s.keeping === true;
+  return pageProps(OPENING_SLICE.page, {
+    loading: s.kind === 'loading', offline: s.kind === 'offline', error: s.kind === 'error',
+    no_plan: s.kind === 'no_plan' || s.kind === 'none', none: s.kind === 'none', deleted, keeping,
+  }, { route: PARCEL_TAB_ROUTE.account, keep: keeping ? null : 'keep' }, STYLES);
 }
 
 export type OpeningBindingData = { contract: Record<string, unknown>; derived: Record<string, unknown> };
 
-/** The values the rows' refs resolve against: none (the rows name content keys only). */
-export function openingData(): OpeningBindingData {
+/** The values the rows' refs resolve against: none, except the deleted page's served date (errors.403.deletes_on_display, task-271). */
+export function openingData(s?: OpeningSituation): OpeningBindingData {
+  if (s?.kind === 'deleted') return { contract: { [OPENING_CONTRACT]: { errors: { '403': { deletes_on_display: s.deletesOn ?? '' } } } }, derived: {} };
   return { contract: { [OPENING_CONTRACT]: {} }, derived: {} };
 }

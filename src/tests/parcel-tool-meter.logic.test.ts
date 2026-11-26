@@ -337,6 +337,7 @@ describe('T14b the entitlement read contract descriptor (operator 2026-11-11 "4.
     expect(d.guards.rate_bucket).toContain('parcels-entitlement:');
     expect(d.metering.answer).toBe('none');
     expect(d.outputs.answer).toBe('none');
-    expect(d.errors.classes.map((c) => c.class)).toEqual(['401', '429', '500']);
+    // task-271 (PLAN-271-v2 S2; prior pin ['401', '429', '500']): the 403 ACCOUNT_DELETED class joins
+    expect(d.errors.classes.map((c) => c.class)).toEqual(['401', '403', '429', '500']);
   });
 });
