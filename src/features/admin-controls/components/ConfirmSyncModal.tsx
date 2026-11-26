@@ -1,7 +1,7 @@
 'use client';
 /**
  * ConfirmSyncModal — diff preview dialog before committing changes.
- * Shows Old → New for each changed variable.
+ * Shows Old → New for each changed variable (a string-valued variable shows its string, task-71).
  * Uses Shadcn Dialog on desktop, Shadcn Drawer on mobile (spec §12.5).
  *
  * SPEC LINK: docs/specs/02-web-admin/86_control_panel.md §5 Phase 6
@@ -20,7 +20,7 @@ interface ConfirmSyncModalProps {
 }
 
 function formatValue(val: number | string | null | undefined): string {
-  if (val === null || val === undefined) return '—';
+  if (val === null || val === undefined || val === '') return '—';
   return String(val);
 }
 
@@ -77,11 +77,15 @@ export function ConfirmSyncModal({
               <tbody>
                 {changedVars.map((lv) => {
                   const prod = productionConfig.logicVariables.find((v) => v.key === lv.key);
+                  // task-71: a row whose jsonValue is a string (a text setting, a closed-list value) shows that
+                  // string, old and new; its numeric value is 0 stored and null in the draft, which says nothing.
+                  const oldShown = typeof prod?.jsonValue === 'string' ? prod.jsonValue : prod?.value;
+                  const newShown = typeof lv.jsonValue === 'string' ? lv.jsonValue : lv.value;
                   return (
                     <tr key={lv.key} className="border-b border-gray-50">
                       <td className="py-1 font-mono text-gray-800">{lv.key}</td>
-                      <td className="py-1 text-gray-500">{formatValue(prod?.value)}</td>
-                      <td className="py-1 font-medium text-blue-700">{formatValue(lv.value)}</td>
+                      <td className="py-1 text-gray-500">{formatValue(oldShown)}</td>
+                      <td className="py-1 font-medium text-blue-700">{formatValue(newShown)}</td>
                     </tr>
                   );
                 })}

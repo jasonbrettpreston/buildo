@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-26T20:47:06.228Z file_sha256=76e698372820482b875c74eb0b2c05a5d6bf90d97ba8d3ded5ae969e783555aa prompt_sha256=2d197fc075ebde090339410aa8cd74f9052f863274589be0f1a6c38861cbeebb
+🔍 Lens review of docs/reports/lanes/2026-11-26/BL-MCWEB71/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/app/api/admin/control-panel/configs/route.ts:145 "if (err instanceof ConfigValueRefusedError) {" — a missing text-key row or a missing / non-object stripe_price_product_map row is a data/migration fault, yet it returns 400 and the early return skips logError, so a broken migration leaves no server-side trace — log the refusal (event and key and reason, never the value) before returning the 400.
+
+DEFER severity=LOW — src/lib/admin/control-panel.ts "return new RegExp(decl.pattern).test(v) ? null : decl.expected;" — the pattern is rebuilt from JSON data on every call/request; a malformed pattern would surface as a generic 500 on every save rather than failing at load — compile the patterns once (module init) or assert them at load.
+
+DEFER severity=NIT — src/lib/admin/control-panel.ts "if (old !== '' && !holder.has(old) && map[old] === productOf.get(k)) delete map[old];" — a cleared or replaced id whose map line points at a different product is never removed, so a stale line can survive the save; the equality guard that causes this is not exercised by any test — either drop the "map[old] === productOf.get(k)" guard or document why a wrong-product stale line is intentionally kept.
+
+REJECT — src/lib/admin/control-panel.ts "textValues.set(lv.key, (lv.jsonValue as string).trim());" — the "as string" cast looks unchecked, but checkTextSetting returns a reason (and the loop throws) for every non-string jsonValue just above it, so the cast is guarded — correct.
+
+REJECT — src/features/admin-controls/components/ConfirmSyncModal.tsx "const oldShown = typeof prod?.jsonValue === 'string' ? prod.jsonValue : prod?.value;" — looks like a JSONB or numeric row could render the wrong field, but the fallback to value is exactly the pre-change behavior and typeof narrows the string branch to a real string — correct.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none blocking; the only risk is the unlogged 400 for missing-row and missing-map-row faults (DEFER MED).
+
+---
+⏱  135600ms (135.6s)
+📊 Tokens — total: 52751, input: 27505, output: 25246, reasoning: 24758

@@ -3,11 +3,11 @@ id: TASK-71
 title: >-
   McWeb card 6, web checkout: Stripe ids saveable in admin, operator values,
   test-mode drill
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCWEB71'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T19:40:00Z'
+updated_date: '2026-11-26T20:58:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -48,6 +48,9 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-11-26/BL-MCWEB71/REPORT.md
+  - docs/reports/lanes/2026-11-26/BL-MCWEB71/GROUNDER.md
+  - docs/reports/lanes/2026-11-26/BL-MCWEB71/TRIAGE.md
 documentation:
   - backlog/docs/increments/doc-3 - Increment-1-2-requirements.md
 priority: low
@@ -73,28 +76,28 @@ who (plan text): lane
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
-- [ ] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
-- [ ] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
-- [ ] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
-- [ ] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
-- [ ] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
-- [ ] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+- [x] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- [x] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- [x] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- [x] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- [x] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- [x] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- [x] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
 - [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -237,4 +240,26 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0307 · task-71 · Backlog; op
 2026-11-26 taken on the board at lane launch (lane BL-MCWEB71, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb71, branch wf2/mcweb71), RR-0240
 
 2026-11-26 commit 0 (lane BL-MCWEB71): prereg-MF-87-1.json (round 207, claimed in ~/Buildo-scratch/ids/round-207; no by-law path, nothing moves; rules[] FE-11, FE-31, FE-54; totals copied from prereg-MF-49-1.json, the newest prereg) and the panel record docs/reports/panels/MF-87.json, committed alone and first (.cursor/MCBYLAWS-QUEUE.md:109).
+
+2026-11-26 task-72 absorbed (plan section 3): its dated note and the label dead added in a docs-only commit before the first code commit; it stays LATER.
+
+2026-11-26 tests first (plan section 5): T1-T8 written at the cut tip a4dcdf0ca; red = a commit attempt with only the test and task files staged, the pre-commit related run refusing it (docs/reports/reviews/task-71/red.out).
+
+2026-11-26 build notes (lane BL-MCWEB71), recorded, not re-planned: (1) red: the first attempt (red.out) was refused at the whole-project typecheck (the two new test files import names that did not exist); a second attempt with the two new files set aside (red-2.out) ran the related tests: 11 failed (T4, T5 clearing, T6 in-length ids and audit), as planned; the T6 65-character, 401/403 and map-write 500 cases were green before, as planned. (2) the MaxBLD Stripe group is drawn in a div with the same heading classes, not a section element, so the zero-rows lock at control-panel.ui.test.tsx:203-214 (no section when no seed row is loaded) stays green while the group still shows its missing-row lines; the missing-row lines are p elements, not labels. (3) applyConfigUpdate also refuses a non-string value on a text key (a numeric save would null the stored id); checkTextSetting answers 'expects a text value'. (4) a stored map that is not a JSON object is refused like a missing map row. (5) the store needed no edit (T5 green on the existing updateDraftLogicVar and computeDiff); control-panel-string-var.logic.test.ts needed no edit. (6) src-sql-ledger.json rewritten with --write (control-panel.ts SQL moved); surface registry, rule-lists page and typecheck current.
+
+2026-11-26 fix after the station (8f689edf4 FAIL, non-null-assertion-comment and search-parser-guard case A, 00_engineering_standards.md:47 section 2.3): the four non-null assertions in writePriceProductMap (control-panel.ts) are removed with a real guard, a key-to-product map built once from text-settings.json; no ceiling or pin edited. Behaviour unchanged.
+
+2026-11-26 output review round 1 (after STATION PASS on ee5068c61): code-review lens on the whole task diff a4dcdf0ca..ee5068c61, one input (in-out-code-review-p1), context docs/reports/reviews/task-71/context-r3.md; out-code-review-p1.txt holds 3 findings (MED 1, LOW 1, NIT 1), untriaged, listed in docs/reports/lanes/2026-11-26/BL-MCWEB71/FINDINGS.md. Grounder owed (RR-0359); the task stays RUNNING.
+
+2026-11-26 grounder round 1 (Cairn-Ground-O71): 2 recorded (p1#1 LOW, p1#3 NIT), 1 rejected (p1#2), no fix, no round 2. The p1#3 guard (map line removed only when it points at the key's own product) is not among the build-note deviations.
+
+2026-11-26 acceptance evidence: AC1 prereg-MF-87-1.json alone in 917b1cc7a; AC2 plan section 5 T1-T8, plan review round 1 (docs/reports/reviews/task-71/GROUNDER-PLAN.md); AC3 the brief's Write scope (BRIEF.md); AC4 plan lens set (docs/reports/reviews/task-71/plan-*.txt); AC5 docs/reports/reviews/task-71/FOLD-CHECK.md; AC6 red.out, red-2.out, green on 8f689edf4, station PASS on ee5068c61; AC7 out-code-review-p1.txt in 81921ebef, GROUNDER.md in the close; AC8 the MF-87 row existed (.cursor/MCFRONTEND-QUEUE.md:682) before the work. DoD 1 plan section 1; 2 and 3 the red and green records and the real hooks, none bypassed; 4 station PASS ee5068c61; 5 RR-0529 verbatim in the Spec 86, Spec 20 and queue dated notes; 6 task file and queue rows in 8f689edf4; 10 the report ends in a STATUS line. Left unticked: DoD 7 (the card is BUILT, not DONE), DoD 8 (two small guards beyond the plan, recorded in the build notes), DoD 9 (no principle line on the card).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed on wf2/mcweb71 (lane BL-MCWEB71): commit 0 917b1cc7a (prereg-MF-87-1.json, round 207; panel record MF-87.json); f39be45ab (task-72 absorbed, label dead); work 8f689edf4 and fix ee5068c61 (station PASS on ee5068c61, hooks green). The text kind of admin setting (src/lib/admin/text-settings.json); the three MaxBLD Stripe ids (Basic and Pro price ids, portal id) saved on the existing settings card; the price-to-product map written in the same save, rows read FOR UPDATE; a bad value refused with 400 naming the key and the reason, never the value. Output review round 1 records 81921ebef, grounder Cairn-Ground-O71. BUILT, not DONE: the card is done only after the operator's manual Stripe test-mode drill (plan section 7 step 5, RR-0529 item 3); operator steps 1, 2, 4 and 5 remain.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/lanes/2026-11-26/BL-MCWEB71/GROUNDER.md; triage docs/reports/lanes/2026-11-26/BL-MCWEB71/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

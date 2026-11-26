@@ -6,7 +6,9 @@
  * lifecycle_seq_band_* section in favour of this ONE path), plus
  * income_premium_tiers (JSONB type, seeded via migration 097), plus any
  * string-typed variable with a declared enum (S2 F3-2: `pipeline_timezone`),
- * rendered as a closed-set `<select>` rather than a numeric input. Uses
+ * rendered as a closed-set `<select>` rather than a numeric input, plus the text
+ * settings of src/lib/admin/text-settings.json (task-71: the MaxBLD Stripe ids,
+ * a plain text input each, after the GROUPS sections). Uses
  * DeltaGuardInput for numeric fields and JsonTiersEditor for the
  * income_premium_tiers JSONB field.
  *
@@ -17,7 +19,7 @@
  */
 
 import type { LogicVariableRow } from '@/lib/admin/control-panel';
-import { LOGIC_VAR_ENUMS } from '@/lib/admin/control-panel';
+import { LOGIC_VAR_ENUMS, TEXT_SETTING_KEYS, TEXT_SETTINGS_GROUP } from '@/lib/admin/control-panel';
 import { DeltaGuardInput } from './DeltaGuardInput';
 import { JsonTiersEditor } from './JsonTiersEditor';
 import { EffectBadge } from './EffectBadge';
@@ -218,6 +220,51 @@ export function GlobalConfigCard({ variables }: GlobalConfigCardProps) {
           </section>
         );
       })}
+
+      {/* task-71 (MF-87, RR-0529 item 1): the text settings, drawn AFTER the GROUPS map from
+          src/lib/admin/text-settings.json. The text keys are in no GROUPS entry (GROUPS is the seed's own group list),
+          so a branch inside the loop above could never reach them. The group is never hidden: a missing row shows
+          one line naming its key, so the operator is not left at a dead end. */}
+      <div>
+        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400 border-b border-gray-100 pb-1">
+          {TEXT_SETTINGS_GROUP}
+        </h3>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {[...TEXT_SETTING_KEYS].map((key) => {
+            const row = byKey.get(key);
+            if (!row) {
+              return (
+                <p key={key} className="pt-5 text-sm text-amber-700">
+                  {key}: this setting&apos;s row is missing from this database
+                </p>
+              );
+            }
+            const inputId = `text-setting-${key}`;
+            return (
+              <div key={key} className="pt-5">
+                <label htmlFor={inputId} className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
+                  {key}
+                  {row.description && (
+                    <span className="ml-1 text-gray-400 normal-case font-normal">
+                      — {row.description}
+                    </span>
+                  )}
+                </label>
+                <input
+                  id={inputId}
+                  type="text"
+                  aria-label={key}
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="block w-full min-h-11 rounded border border-gray-300 px-2 py-1 font-mono text-sm"
+                  value={typeof row.jsonValue === 'string' ? row.jsonValue : ''}
+                  onChange={(e) => updateDraftLogicVar(key, null, e.target.value)}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

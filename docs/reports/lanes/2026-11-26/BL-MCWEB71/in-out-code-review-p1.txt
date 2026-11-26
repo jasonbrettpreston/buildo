@@ -1,0 +1,1316 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1dc6d1d2afb73bd1364337aa26b864e10ff554cf373df76fe63b08a937187d90 part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md","docs/reports/panels/MF-87.json","docs/specs/02-web-admin/20_stripe_web_checkout.md","docs/specs/02-web-admin/86_control_panel.md","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-87-1.json","scripts/steps/_schema/src-sql-ledger.json","src/app/api/admin/control-panel/configs/route.ts","src/features/admin-controls/components/ConfirmSyncModal.tsx","src/features/admin-controls/components/GlobalConfigCard.tsx","src/lib/admin/control-panel.ts","src/lib/admin/text-settings.json","src/tests/control-panel-text-var.logic.test.ts","src/tests/control-panel.api.infra.test.ts","src/tests/control-panel.store.test.ts","src/tests/control-panel.ui.test.tsx","src/tests/db/text-settings.db.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/.cursor/MCFRONTEND-QUEUE.md b/.cursor/MCFRONTEND-QUEUE.md
+index 2128436d0d4e97eb5e1126ef720fcf0c8b36d0f6..c89a61d7ae56e01fd406aa2e3cceb55ebbe987c8 100644
+--- a/.cursor/MCFRONTEND-QUEUE.md
++++ b/.cursor/MCFRONTEND-QUEUE.md
+@@ -338,7 +338,8 @@ Status: DONE · since 2026-11-12 · expires none · next: G1 #8a · Flip heading
+ 
+ **MF-47 MaxBLD web checkout: Stripe-hosted (Pricing Table or Checkout redirect for `parcel_tool`, Customer Portal), a server action for the session, per-host checkout base URL, the price-map entry, RED cases for an unmapped price and the webhook's two `lead_gen` defaults, CSP for `js.stripe.com` — LATER** (E)
+ Status: WAITS (unverified 2026-11-17) · since 2026-11-17 · expires 2026-11-24 · next: G1 #1 · landed on origin (45b29ef42 is an ancestor of the origin tip; migration 322 DONE on dev 2026-11-16 13:04); acceptance is the MF-81 Stripe webhook drill and the Basic and Pro personas (acceptance note 2026-11-14)
+-   - Dated note 2026-11-17 (M-246, prior text kept; MF-47 · McFrontend queue · lane QUEUE-DRAFT; operator, verbatim: "push 6"; record ~/Buildo-scratch/queues-20261113/QUEUE-DIGEST-20261117.md Board vs reality 4): the line before this one read: "BUILT · since 2026-11-14 · expires 2026-11-22 · next: G1 #1 · Full suite, push with owner y (protected paths) after the M14 dev run (order "y order"); DB job MF47-322 is built and rehearses tonight, dev GO typed by the operator after M14; then db:generate and the B1 commit · ruling: "y order"". The "push after the M14 dev run" next line is stale: the commits and migration 322 are on origin and on dev. The word is unverified: whether the done-condition is met is the lane's check.
++   - Dated note 2026-11-26 (M-246, prior text kept; MF-47 · McFrontend queue · lane BL-MCWEB71, task-71; RR-0529, operator, verbatim: "\"1a 2a 3a 4a\"," (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2734)): the setting values the 2026-11-14 note left to SQL ("the admin panel cannot yet save a free-text setting") are saved in the admin page by MF-87 (task-71): the two plan price ids and the portal id, with the price-map lines written by the same save. No code under src/app/(maxbld)/ moves and no MF-47 prereg is added. The status line is unchanged.
++  - Dated note 2026-11-17 (M-246, prior text kept; MF-47 · McFrontend queue · lane QUEUE-DRAFT; operator, verbatim: "push 6"; record ~/Buildo-scratch/queues-20261113/QUEUE-DIGEST-20261117.md Board vs reality 4): the line before this one read: "BUILT · since 2026-11-14 · expires 2026-11-22 · next: G1 #1 · Full suite, push with owner y (protected paths) after the M14 dev run (order "y order"); DB job MF47-322 is built and rehearses tonight, dev GO typed by the operator after M14; then db:generate and the B1 commit · ruling: "y order"". The "push after the M14 dev run" next line is stale: the commits and migration 322 are on origin and on dev. The word is unverified: whether the done-condition is met is the lane's check.
+   - Dated note 2026-11-15 (M-246, prior text kept; MF-47 · McFrontend queue · lane MQ-ROWS; operator, verbatim: "y order" (push the INC5 recapture, then the M14 rehearsal at the new tip, then the M14 dev GO; the morning pushes, including mf47-checkout, come after M14)): the migration 322 job is built (row MF47-322 in the McBylaws queue). MF-86 D-3 (c) adds the price setting key to migration 322.
+   - Dated note 2026-11-14 (M-246, prior text kept; McTest and McStorage fold of the triage rulings; operator, verbatim: "Mctesting needs to be part of the soultion"; `~/Buildo-scratch/queues-20261114/triage/RULINGS.md`): McTest checks that cover this row: paid_basic, paid_pro, F-STRIPE-WEBHOOK (catalogue owner MF-47). G1 is done when MF-22 (McTest product proof run) passes on the test stack.
+   - ST-3 note 2026-11-14 (M-246; McStorage alignment, operator, verbatim: "ensure the McStorage is aligned"): migration 322 (checkout) is sized under ST-3 (exact G-STOR plus a measured test write) before its GO.
+@@ -680,12 +681,13 @@ Status: RUNNING · since 2026-11-25 · expires 2026-12-02 · next: Land the work
+ ## Later: convert-on-touch
+ 
+ **MF-87 Free-text admin setting card: the Stripe price ids and portal id the admin panel cannot save — LATER** (E)
+-Status: LATER · since 2026-11-14 · expires when MF-47 is pushed · next: Add the queue row; decide build timing with MF-47
++Status: RUNNING · since 2026-11-26 · expires when task-71 is BUILT · next: station suite, output review and grounder of the work commit (lane BL-MCWEB71, task-71)
+   - Lane E. Source: operator 2026-11-13, verbatim: "approved as long as they are ocmplaint and you add the ruling if required" (MF-47 item 2; `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md` line 271). Id claimed in the id ledger (`~/Buildo-scratch/ids/MF-87`). Waits on: MF-47 timing (decided with the checkout row).
+   - What: the price ids and the portal id are free text that the admin panel cannot save today (SQL only, like `stripe_price_id_default`). The row owes an admin card that can save them.
+   - Done-condition: set when the card is planned (nothing is built before the plan is ruled).
+   - Dated note 2026-11-14 (M-246; McQueue clean-up · McFrontend queue · lane MQ): row added by this commit; the id was claimed in the id ledger and had no row.
+   - Placement (FE-11, Spec 135:33, "the admin converts on touch, with no fixed admin pilot"; the Phase 2 admin list MF-30, MF-37, MF-40 is closed and not extended here): an admin change, so this row sits under convert-on-touch, owned by the product task that touches it (MF-47 checkout). Dated note 2026-11-15 (M-246, prior text kept; MF-87 · McFrontend queue · lane R): moved here from Phase 2, where the 2026-11-14 clean-up commit placed it; the FE-11 queue lock (`src/tests/surfaces/mcfrontend-queue.infra.test.ts`) refused it there. No other change.
++  - Dated note 2026-11-26 (M-246, prior text kept; MF-87 · McFrontend queue · lane BL-MCWEB71, task-71; RR-0529, operator, verbatim: "\"1a 2a 3a 4a\"," (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2734)): the line before this one read: "LATER · since 2026-11-14 · expires when MF-47 is pushed · next: Add the queue row; decide build timing with MF-47". Built in McWeb card 6 (task-71, absorbing task-72): the text kind of setting (`src/lib/admin/text-settings.json`), the three ids saved on the existing settings card, the price-to-product map written in the same save; prereg-MF-87-1.json (round 207) and the panel record docs/reports/panels/MF-87.json. The card closes on the manual Stripe test-mode drill (RR-0529 item 3).
+ 
+ **MF-88 Route badge "CoA approval only" on the scenario card: a closed status value bound to the stored route field — LATER** (E)
+ Status: WAITS · since 2026-11-15 · expires when increment 8 stores the route field · next: Author the presentation row once the sixplex increment (INC-8) stores the route field and its catalogue row id (waits: INC-8 build) · ruling: "with the sixplex - we keep it as an option on interior streets but it needs to be flagged with a new badge as COA approval only"
+diff --git a/docs/reports/panels/MF-87.json b/docs/reports/panels/MF-87.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee398836d72858651ea0ab65d84ac2aff01dcb8f
+--- /dev/null
++++ b/docs/reports/panels/MF-87.json
+@@ -0,0 +1,31 @@
++{
++  "task": "MF-87",
++  "item": "McWeb card 6, web checkout (task-71, absorbs task-72): the two MaxBLD Stripe price ids and the portal id saveable as text settings on the existing admin settings card, the price-to-product map written in the same save, closed by the manual Stripe test-mode drill (RR-0529 1a 2a 3a 4a).",
++  "class": "E",
++  "stage": 8,
++  "date": "2026-11-26",
++  "head": "prereg 1 (round 207); commits 0, work",
++  "cards": [
++    "Operator, verbatim (RR-0529, MD:2734): \"1a 2a 3a 4a\".",
++    "Operator, verbatim (RR-0501, MD:2608): \"for McWeb also need to include wiring here\".",
++    "Operator, verbatim (RR-0498, MD:2593): \"4. yes later\"."
++  ],
++  "plan": "PLAN-71-v2 on the task-71 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-71/context-r1.md (plan lens set and three seats); every finding ruled by a separate plan grounder in GROUNDER-PLAN.md and TRIAGE-PLAN.md; fold checked in FOLD-CHECK.md. Tests first: section 5 of the plan governs.",
++  "output": "OUTPUT review owed at the lane output stage, after the station suite on the work commit (RR-0467): the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-11-26/BL-MCWEB71/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "operator steps 1, 2, 4, 5 of plan section 7 (dev read, env secrets, paste the ids, the manual drill) stay with the operator",
++    "portal id value and portal button: card 8 (task-468)",
++    "buyer pages: card 7 (task-466)",
++    "schema.ts plan_key and overage_cap: loose-ends card"
++  ],
++  "evidence": "docs/reports/lanes/2026-11-26/BL-MCWEB71/",
++  "notes": []
++}
+diff --git a/docs/specs/02-web-admin/20_stripe_web_checkout.md b/docs/specs/02-web-admin/20_stripe_web_checkout.md
+index 3e5faa2df789f236e1dc34011002affb007504ec..64eeeb86bd9b7d95d5fa56b2642bea6cfc2d4953 100644
+--- a/docs/specs/02-web-admin/20_stripe_web_checkout.md
++++ b/docs/specs/02-web-admin/20_stripe_web_checkout.md
+@@ -27,6 +27,8 @@ To bypass mobile App Store 30% commission fees, all Buildo subscription purchase
+ ## 2. Pricing Model — single price (v1)
+ v1 charges **one price** for every self-serve subscriber, seeded as the `stripe_price_id_default` logic variable (migration 219; the exchange route reads it at session creation and fails loud — named 500 `STRIPE_NOT_CONFIGURED` on missing SDK key, 500 on an unset/blank price). v1 is **tax-exclusive** (Stripe Tax is filed as v-next). `stripe_portal_url` is not used — the portal is created server-side per-user (§5).
+ 
++> Dated note 2026-11-26 (M-246, prior text kept; task-71 · MF-87 · McWeb card 6; RR-0529, operator, verbatim: "\"1a 2a 3a 4a\"," (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2734)): the MaxBLD ids are saved in the admin page, Control Panel group "MaxBLD Stripe": the two plan price ids (`stripe_price_id_parcel_tool_basic`, `_pro`, each `price_...`) and the portal configuration id (`stripe_portal_configuration_id_parcel_tool`, `bpc_...`). The save writes the price-to-product map line of each price id itself (Spec 86 §5 dated note 2026-11-26), so the dated note of 2026-11-14 above ("set by SQL until a ruling") is met for these three ids. A product id (`prod_...`), a secret key or a signing secret is refused and never stored. The card closes on the manual Stripe test-mode drill (`docs/runbook/stripe_webhook_smoke.md` section 2; RR-0529 item 3).
++
+ > **SUPERSEDED — role-tiered pricing (`stripe_price_id_trade/_realtor/_manufacturer`).** The original design varied price by `account_preset`. That matrix was never built and the enum it keyed on is UX/billing-only (Spec 95 §2.5.1). It returns as v-next only if role pricing becomes a real product requirement; until then a single `stripe_price_id_default` is the ratified ruling.
+ 
+ ## 3. The Secure Handoff (Nonce Exchange)
+diff --git a/docs/specs/02-web-admin/86_control_panel.md b/docs/specs/02-web-admin/86_control_panel.md
+index de8b3f0580a969afd34251b9f7e14df4d075365d..13d0b65fec06dab514acd87156163640b1aab6f5 100644
+--- a/docs/specs/02-web-admin/86_control_panel.md
++++ b/docs/specs/02-web-admin/86_control_panel.md
+@@ -138,6 +138,8 @@ Create a single React page (or tabbed view) in the Admin dashboard with four dis
+ - [ ] **Write Store Tests:** Assert draft mutations, discard rollbacks, and dirty-state tracking in Zustand work flawlessly.
+ 
+ ### Phase 3: Global Platform Logic View
++
++> Dated note 2026-11-26 (M-246, prior text kept; task-71 · MF-87; RR-0529 item 1, operator, verbatim: "\"1a 2a 3a 4a\"," (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2734), which also approves this new kind): a third kind of setting, the **text setting**: free text checked by an anchored pattern, declared as data in `src/lib/admin/text-settings.json` (group "MaxBLD Stripe": `stripe_price_id_parcel_tool_basic`, `stripe_price_id_parcel_tool_pro`, `stripe_portal_configuration_id_parcel_tool`). The rows come from migration 322 (a JSON string; empty = unset) and stay out of the seed. `GlobalConfigCard` draws them after the seed groups as plain text inputs (44 px, `min-h-11`); a missing row shows one line naming its key. The value is trimmed and checked on the server (`checkTextSetting`) in the route and again in `applyConfigUpdate`; saving a price id also writes `stripe_price_product_map` (the id as `parcel_tool`, the replaced id removed) in the same transaction, the rows read `FOR UPDATE` first (RR-0529 item 2).
+ **Objective:** Build the UI for the universal `logic_variables` (15 at Phase 3 authoring time; 451 as of WF2 "ADMIN-1 ratchet to zero", 2026-09-09; **CORRECTED 2026-09-21 (batch-2 row 2.4 cutover, R-AN's spirit)** — the live count is carried by the generated `docs/reference/logic-variables-registry.md` and is not retyped here or above; the 19 `compute_parcel_cost_*` keys this cutover adds join the EXISTING **Cost Tuning**, **Source Ingestion** and **Data Quality Thresholds** admin groups — no new group is created (FOLD-I7) — see §1 note). **WF3 S0.1 (2026-09-21):** `max_build_lot_min_sqm` / `max_build_lot_max_sqm` (the promoted `LOT_MIN_SQM`/`LOT_MAX_SQM` literals, Spec 65 §4 MB-2) join the EXISTING **Spatial & Massing** group — no new group, same FOLD-I7 pattern; regenerate via `npm run logic-var-groups` + `npm run logic-vars-docs`. **WF3 S0.3 (2026-09-21):** `parcel_sanity_onlot_share_rd_min` / `parcel_sanity_onlot_share_attached_min` (the `existing_structure_onlot_share_low` validate_only invariant's zone-aware floors, Spec 43 step #25) originally joined **Spatial & Massing** — **RETIRED at the slice-0 output-panel peel (2026-09-22, finding O1):** the invariant's `sql` never actually consumed either value (a `source:"invariant"` entry's `sql` runs verbatim, no runtime config-substitution seam exists for it, unlike `kind:"distribution"`'s `ctx.config` thread), so the two declared variables were dead — removed rather than kept declared-but-unused; 0.90/0.50 now live as documented literals in the invariant's own SQL. **WF3 S0.2 (2026-09-21/22):** `product_scope_max_existing_gfa_sqm` (the residual product-scope cut, Spec 88 §2.1, Spec 43 step #23) joins **Spatial & Massing** — no new group, the 19th `compute_parcel_cost_*`-adjacent key this WF3 programme adds (the FOLD-I7 pattern continues).
+ 
+ - [ ] **Create Layout Shell:** Implement the main Tabs component to switch between Global, Trade, and Matrix views.
+@@ -208,6 +210,8 @@ Closes Spec 124 R-AU. `archetype_cost_rates` and `parcel_cost_lines` (Spec 88 §
+ 
+ Applied inside `applyConfigUpdate`'s existing single transaction with enumerated `IS DISTINCT FROM` UPDATE lists per table (the `tcFields`-style pattern every other section uses); `updated_at` bumps only on rows the guard actually changed. **400 vs 500 split:** 400 = Zod (bad enum, out-of-range numeric, unknown/structural key); 500 = DB-only (an unknown `archetype`/line `id` reachable only by a crafted request, since the UI's own selects are populated from the loaded rows — no pg-error-code mapping added).
+ 
++> Dated note 2026-11-26 (M-246, prior text kept; task-71 · MF-87 · McWeb card 6; RR-0529, operator, verbatim: "\"1a 2a 3a 4a\"," (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2734)): a refused **text-setting** value answers **400** with the message `<key>: <reason>` (the reason names the expected form and never repeats the value), both when the route checks it before the audit write and when `applyConfigUpdate` refuses it inside the transaction (`ConfigValueRefusedError`: the second check, a missing row, or a price-to-product map refusal; rolled back). Every other throw, the closed-list refusal included, stays the fixed 500. The audit row is unchanged: keys only, never a value.
++
+ **Audit, replay and concurrency are the inherited precedent, not a new contract for pricing specifically:** one audit row per PUT naming the REQUESTED section keys, written BEFORE the mutation on the bare pool (the route's `section_keys` is `Object.keys(parsed.data)`, so pricing sections are captured automatically, no route change needed) — a replay of an identical PUT therefore writes 0 UPDATE rows and 1 audit row, same as every other section. No concurrency token exists anywhere in this route; last-writer-wins, unchanged.
+ 
+ ---
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-87-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-87-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..339688f9678b1c7df9f98f1c054e5fbcd6106cba
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-87-1.json
+@@ -0,0 +1,101 @@
++{
++ "$comment": "Pre-registration, task MF-87 (McWeb card 6, web checkout: Stripe ids saveable in admin; task-71; lane BL-MCWEB71; RR-0529 1a 2a 3a 4a, RR-0501, RR-0498 item 4), prereg 1, committed alone and first, before the MF-87 work commit (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine path is touched, so every total below is the unchanged MF-49 prereg total (the newest prereg). rules[] holds RULED register rows only (Spec 135): FE-11 (the admin converts on touch), FE-31 (existing components only), FE-54 (a visible state for every failure); FE-47 and FE-56 are OWED rows and are not listed. The operator rulings the plan rests on are listed in `rulings`; the expected test names are listed in `expected_tests` (plan section 5). In-file round 207 (claimed in ~/Buildo-scratch/ids/round-207).",
++ "schema": "coa-round-prereg-v1",
++ "round": 207,
++ "task": "MF-87",
++ "rules": [
++  "FE-11",
++  "FE-31",
++  "FE-54"
++ ],
++ "rulings": [
++  "RR-0529 (MD:2734 \"1a 2a 3a 4a\")",
++  "RR-0501 (MD:2608)",
++  "RR-0498 (MD:2593 \"4. yes later\")",
++  "MF-47 item 2 (MD:271)"
++ ],
++ "plan_ref": "backlog task-71 Implementation Plan (PLAN-71-v2 as folded after plan review round 1, sections 1, 4 and 5); docs/reports/reviews/task-71/GROUNDER-PLAN.md, TRIAGE-PLAN.md, FOLD-CHECK.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "src/tests/control-panel-text-var.logic.test.ts (T1, T2, T3, T7)",
++  "src/tests/control-panel.ui.test.tsx (T4)",
++  "src/tests/control-panel.store.test.ts (T5)",
++  "src/tests/control-panel.api.infra.test.ts (T6)",
++  "src/tests/db/text-settings.db.test.ts (T8)",
++  "src/tests/control-panel-string-var.logic.test.ts (green both)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 6427590c90becc23c4d0ea59fcfe6be17efa0a66..565fe50a70e72e8f8da8d27cae7a7aff798bf784 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -1681,14 +1681,16 @@
+     },
+     "src/lib/admin/control-panel.ts": {
+       "class": "interpolated",
+-      "statements": 10,
++      "statements": 12,
+       "interpolated": 4,
+       "unparsed": [],
+       "skipped": 0,
+       "resolve_errors": 0,
+       "fingerprints": [
++        "1dbd954667725921",
+         "36e423631143831e",
+         "41e4cfca372110e4",
++        "4784b122146767ae",
+         "4e8c8844e5ddc3b6",
+         "71e57ac51f6bc6b6",
+         "7bb45e9561b6533a",
+diff --git a/src/app/api/admin/control-panel/configs/route.ts b/src/app/api/admin/control-panel/configs/route.ts
+index 11926b11ce74b960d2c353a507ae2aeade1bf294..0deb18c2e24a54a9f0e939a104c607fed73c6f62 100644
+--- a/src/app/api/admin/control-panel/configs/route.ts
++++ b/src/app/api/admin/control-panel/configs/route.ts
+@@ -32,7 +32,10 @@ import { writeAdminAudit } from '@/lib/admin/admin-audit';
+ import {
+   loadAllConfigs,
+   applyConfigUpdate,
++  checkTextSetting,
+   ConfigUpdatePayloadSchema,
++  ConfigValueRefusedError,
++  TEXT_SETTING_KEYS,
+ } from '@/lib/admin/control-panel';
+ 
+ // Prevent Next.js and any CDN/proxy from caching admin config responses.
+@@ -72,7 +75,8 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
+ /**
+  * PUT /api/admin/control-panel/configs
+  * Validates a diff payload with Zod, then applies it inside a transaction.
+- * Returns 400 on validation failure, 500 on DB error.
++ * Returns 400 on validation failure (a refused text-setting value answers 400 "<key>: <reason>", task-71),
++ * 500 on DB error.
+  */
+ export const PUT = withApiEnvelope(async function PUT(request: NextRequest) {
+   const adminCtx = await verifyAdminAuth(request);
+@@ -97,6 +101,17 @@ export const PUT = withApiEnvelope(async function PUT(request: NextRequest) {
+     );
+   }
+ 
++  // task-71 (MF-87): a text-setting value is checked before the audit write and before any database work, so a
++  // pasted secret or product id is refused with no row written. applyConfigUpdate checks it again inside its
++  // transaction (the second guard, for callers that skip this route).
++  for (const lv of parsed.data.logicVariables ?? []) {
++    if (!TEXT_SETTING_KEYS.has(lv.key)) continue;
++    const reason = checkTextSetting(lv.key, lv.jsonValue);
++    if (reason) {
++      return NextResponse.json({ error: `${lv.key}: ${reason}`, data: null, meta: null }, { status: 400 });
++    }
++  }
++
+   try {
+     // Audit BEFORE the apply. `applyConfigUpdate` opens and owns its OWN
+     // transaction (`pool.connect()` + BEGIN inside control-panel.ts), so the
+@@ -127,6 +142,11 @@ export const PUT = withApiEnvelope(async function PUT(request: NextRequest) {
+       { headers: NO_CACHE_HEADERS },
+     );
+   } catch (err) {
++    // A value refused inside the transaction (the second text check, the price-to-product map) is the admin's
++    // to fix: 400 with "<key>: <reason>", nothing written (rolled back). Every other throw stays the fixed 500.
++    if (err instanceof ConfigValueRefusedError) {
++      return NextResponse.json({ error: err.message, data: null, meta: null }, { status: 400 });
++    }
+     logError('[control-panel/configs]', err, { event: 'apply_config_failed' });
+     return NextResponse.json(
+       { error: 'Failed to apply config changes', data: null, meta: null },
+diff --git a/src/features/admin-controls/components/ConfirmSyncModal.tsx b/src/features/admin-controls/components/ConfirmSyncModal.tsx
+index 03b420d69e971147183646945ae852456a385c30..a6cd086ae0af3678d1ced008e566c4095e5fb0cb 100644
+--- a/src/features/admin-controls/components/ConfirmSyncModal.tsx
++++ b/src/features/admin-controls/components/ConfirmSyncModal.tsx
+@@ -1,7 +1,7 @@
+ 'use client';
+ /**
+  * ConfirmSyncModal — diff preview dialog before committing changes.
+- * Shows Old → New for each changed variable.
++ * Shows Old → New for each changed variable (a string-valued variable shows its string, task-71).
+  * Uses Shadcn Dialog on desktop, Shadcn Drawer on mobile (spec §12.5).
+  *
+  * SPEC LINK: docs/specs/02-web-admin/86_control_panel.md §5 Phase 6
+@@ -20,7 +20,7 @@ interface ConfirmSyncModalProps {
+ }
+ 
+ function formatValue(val: number | string | null | undefined): string {
+-  if (val === null || val === undefined) return '—';
++  if (val === null || val === undefined || val === '') return '—';
+   return String(val);
+ }
+ 
+@@ -77,11 +77,15 @@ export function ConfirmSyncModal({
+               <tbody>
+                 {changedVars.map((lv) => {
+                   const prod = productionConfig.logicVariables.find((v) => v.key === lv.key);
++                  // task-71: a row whose jsonValue is a string (a text setting, a closed-list value) shows that
++                  // string, old and new; its numeric value is 0 stored and null in the draft, which says nothing.
++                  const oldShown = typeof prod?.jsonValue === 'string' ? prod.jsonValue : prod?.value;
++                  const newShown = typeof lv.jsonValue === 'string' ? lv.jsonValue : lv.value;
+                   return (
+                     <tr key={lv.key} className="border-b border-gray-50">
+                       <td className="py-1 font-mono text-gray-800">{lv.key}</td>
+-                      <td className="py-1 text-gray-500">{formatValue(prod?.value)}</td>
+-                      <td className="py-1 font-medium text-blue-700">{formatValue(lv.value)}</td>
++                      <td className="py-1 text-gray-500">{formatValue(oldShown)}</td>
++                      <td className="py-1 font-medium text-blue-700">{formatValue(newShown)}</td>
+                     </tr>
+                   );
+                 })}
+diff --git a/src/features/admin-controls/components/GlobalConfigCard.tsx b/src/features/admin-controls/components/GlobalConfigCard.tsx
+index ae559f0e105fe423a549966ec937ef9229c93e18..a848765566ef1b8267789319388a626a4d0b4a7a 100644
+--- a/src/features/admin-controls/components/GlobalConfigCard.tsx
++++ b/src/features/admin-controls/components/GlobalConfigCard.tsx
+@@ -6,7 +6,9 @@
+  * lifecycle_seq_band_* section in favour of this ONE path), plus
+  * income_premium_tiers (JSONB type, seeded via migration 097), plus any
+  * string-typed variable with a declared enum (S2 F3-2: `pipeline_timezone`),
+- * rendered as a closed-set `<select>` rather than a numeric input. Uses
++ * rendered as a closed-set `<select>` rather than a numeric input, plus the text
++ * settings of src/lib/admin/text-settings.json (task-71: the MaxBLD Stripe ids,
++ * a plain text input each, after the GROUPS sections). Uses
+  * DeltaGuardInput for numeric fields and JsonTiersEditor for the
+  * income_premium_tiers JSONB field.
+  *
+@@ -17,7 +19,7 @@
+  */
+ 
+ import type { LogicVariableRow } from '@/lib/admin/control-panel';
+-import { LOGIC_VAR_ENUMS } from '@/lib/admin/control-panel';
++import { LOGIC_VAR_ENUMS, TEXT_SETTING_KEYS, TEXT_SETTINGS_GROUP } from '@/lib/admin/control-panel';
+ import { DeltaGuardInput } from './DeltaGuardInput';
+ import { JsonTiersEditor } from './JsonTiersEditor';
+ import { EffectBadge } from './EffectBadge';
+@@ -218,6 +220,51 @@ export function GlobalConfigCard({ variables }: GlobalConfigCardProps) {
+           </section>
+         );
+       })}
++
++      {/* task-71 (MF-87, RR-0529 item 1): the text settings, drawn AFTER the GROUPS map from
++          src/lib/admin/text-settings.json. The text keys are in no GROUPS entry (GROUPS is the seed's own group list),
++          so a branch inside the loop above could never reach them. The group is never hidden: a missing row shows
++          one line naming its key, so the operator is not left at a dead end. */}
++      <div>
++        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400 border-b border-gray-100 pb-1">
++          {TEXT_SETTINGS_GROUP}
++        </h3>
++        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
++          {[...TEXT_SETTING_KEYS].map((key) => {
++            const row = byKey.get(key);
++            if (!row) {
++              return (
++                <p key={key} className="pt-5 text-sm text-amber-700">
++                  {key}: this setting&apos;s row is missing from this database
++                </p>
++              );
++            }
++            const inputId = `text-setting-${key}`;
++            return (
++              <div key={key} className="pt-5">
++                <label htmlFor={inputId} className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
++                  {key}
++                  {row.description && (
++                    <span className="ml-1 text-gray-400 normal-case font-normal">
++                      — {row.description}
++                    </span>
++                  )}
++                </label>
++                <input
++                  id={inputId}
++                  type="text"
++                  aria-label={key}
++                  autoComplete="off"
++                  spellCheck={false}
++                  className="block w-full min-h-11 rounded border border-gray-300 px-2 py-1 font-mono text-sm"
++                  value={typeof row.jsonValue === 'string' ? row.jsonValue : ''}
++                  onChange={(e) => updateDraftLogicVar(key, null, e.target.value)}
++                />
++              </div>
++            );
++          })}
++        </div>
++      </div>
+     </div>
+   );
+ }
+diff --git a/src/lib/admin/control-panel.ts b/src/lib/admin/control-panel.ts
+index 1efbb7fff1c44210ea38f879fee111b048f5bdb1..901e011ff41a79ac3eecfc85c4ad27e80c5508b9 100644
+--- a/src/lib/admin/control-panel.ts
++++ b/src/lib/admin/control-panel.ts
+@@ -13,8 +13,9 @@
+  */
+ 
+ import { z } from 'zod';
+-import type { Pool } from 'pg';
++import type { Pool, PoolClient } from 'pg';
+ import _logicVarsJson from '../../../scripts/seeds/logic_variables.json';
++import _textSettingsJson from './text-settings.json';
+ 
+ // ─────────────────────────────────────────────────────────────────────────────
+ // §1 — TypeScript interfaces (stable API field names — see §10.3)
+@@ -166,17 +167,65 @@ export interface ResyncPostResponse {
+ // §2 — Zod schemas (validates inbound PUT payloads; enforce on both sides)
+ // ─────────────────────────────────────────────────────────────────────────────
+ 
++// ── Text settings (task-71, MF-87; RR-0529 item 1) ──────────────────────────
++// A text setting is a logic variable whose value is free text checked by an anchored pattern (the two MaxBLD
++// plan price ids and the portal id). The keys, patterns and map product are data: ./text-settings.json.
++
++interface TextSettingDecl {
++  pattern: string;
++  expected: string;
++  map_product?: string;
++}
++
++/** The group label and the declared text keys (src/lib/admin/text-settings.json). */
++export const TEXT_SETTINGS_GROUP: string = _textSettingsJson.group;
++const TEXT_SETTINGS: Readonly<Record<string, TextSettingDecl>> = _textSettingsJson.keys as Record<string, TextSettingDecl>;
++/** Every key of the text kind. */
++export const TEXT_SETTING_KEYS: ReadonlySet<string> = new Set(Object.keys(TEXT_SETTINGS));
++/** The logic variable that maps a Stripe price id to its product (migration 228; read by resolvePriceProduct). */
++export const PRICE_PRODUCT_MAP_KEY = 'stripe_price_product_map';
++
++/**
++ * Checks one value for a text key. The value is trimmed first; '' is the unset state (the migration's own
++ * convention, 322:67-70). Answers null when the value may be stored, or a reason naming the expected form.
++ * The reason never repeats the value, so a pasted secret never reaches a message, a toast or a log.
++ */
++export function checkTextSetting(key: string, value: unknown): string | null {
++  const decl = TEXT_SETTINGS[key];
++  if (!decl) return 'not a text setting';
++  if (typeof value !== 'string') return 'expects a text value';
++  const v = value.trim();
++  if (v === '') return null;
++  return new RegExp(decl.pattern).test(v) ? null : decl.expected;
++}
++
++/** A refused admin setting value: the route answers 400 with `<key>: <reason>` (Spec 86 §5 dated note 2026-11-26). */
++export class ConfigValueRefusedError extends Error {
++  readonly key: string;
++  readonly reason: string;
++  constructor(key: string, reason: string) {
++    super(`${key}: ${reason}`);
++    this.name = 'ConfigValueRefusedError';
++    this.key = key;
++    this.reason = reason;
++  }
++}
++
+ /** Validates a single logic_variable update in the diff payload. */
+ export const LogicVariableUpdateSchema = z.object({
+   key: z.string().min(1).max(100),
+   value: z.number().finite().nullable().optional(),
+   jsonValue: z
+-    .union([z.record(z.string(), z.number().finite()), z.string().min(1).max(64)])
++    // min(0): '' is the unset state of a text key; the refine below keeps '' a 400 on every other key.
++    .union([z.record(z.string(), z.number().finite()), z.string().min(0).max(64)])
+     .nullable()
+     .optional(),
+ }).refine(
+   (d) => !(typeof d.value === 'number' && d.jsonValue !== null && d.jsonValue !== undefined),
+   { message: 'Provide either value (numeric) or jsonValue (JSON object or string), not both' },
++).refine(
++  (d) => d.jsonValue !== '' || TEXT_SETTING_KEYS.has(d.key),
++  { message: 'An empty string is only allowed on a text setting', path: ['jsonValue'] },
+ );
+ 
+ /** Validates a single trade_config update in the diff payload. */
+@@ -477,6 +526,74 @@ export async function loadAllConfigs(pool: Pool): Promise<MarketplaceConfig> {
+   return { logicVariables, tradeConfigs, scopeMatrix, pricingRates, pricingLines };
+ }
+ 
++/**
++ * Rebuilds stripe_price_product_map from the price ids now stored (task-71, RR-0529 item 2), inside the caller's
++ * transaction, after every id UPDATE of the payload. `stored` holds the rows read FOR UPDATE before the first write.
++ * Each id this save replaced or cleared, and no key holds now, loses its line; each id now stored is set to its
++ * key's product. Refused (ConfigValueRefusedError, the caller rolls back) only when: the map row is missing or is
++ * not an object, two keys would hold the same id (parcel-plans.ts:41 reads that as ambiguous), or an id is already
++ * mapped to another product. An old id with no map line is a no-op. Returns the rows updated (0 or 1).
++ */
++async function writePriceProductMap(
++  client: PoolClient,
++  textValues: ReadonlyMap<string, string>,
++  stored: ReadonlyMap<string, unknown>,
++): Promise<number> {
++  // The keys that carry a map product, with that product (the undefined check is the guard; no non-null assertion).
++  const productOf = new Map<string, string>();
++  for (const [k, decl] of Object.entries(TEXT_SETTINGS)) {
++    if (decl.map_product !== undefined) productOf.set(k, decl.map_product);
++  }
++  const mapKeys = [...productOf.keys()];
++  const touched = mapKeys.filter((k) => textValues.has(k));
++  if (touched.length === 0) return 0;
++
++  const rawMap = stored.get(PRICE_PRODUCT_MAP_KEY);
++  if (rawMap === undefined) throw new ConfigValueRefusedError(PRICE_PRODUCT_MAP_KEY, 'its row is missing from this database');
++  if (rawMap === null || typeof rawMap !== 'object' || Array.isArray(rawMap)) {
++    throw new ConfigValueRefusedError(PRICE_PRODUCT_MAP_KEY, 'the stored map is not a JSON object');
++  }
++  const map: Record<string, string> = { ...(rawMap as Record<string, string>) };
++  const storedId = (k: string): string => {
++    const v = stored.get(k);
++    return typeof v === 'string' ? v.trim() : '';
++  };
++  const now = new Map(mapKeys.map((k) => [k, textValues.get(k) ?? storedId(k)]));
++
++  const holder = new Map<string, string>();
++  for (const [k, id] of now) {
++    if (id === '') continue;
++    const other = holder.get(id);
++    if (other !== undefined) {
++      throw new ConfigValueRefusedError(textValues.has(k) ? k : other, `the same price id cannot be stored on ${other} and ${k}`);
++    }
++    holder.set(id, k);
++  }
++  for (const k of mapKeys) {
++    const old = storedId(k);
++    if (old !== '' && !holder.has(old) && map[old] === productOf.get(k)) delete map[old];
++  }
++  for (const [id, k] of holder) {
++    const product = productOf.get(k);
++    // holder holds only keys of productOf; a miss is a code fault, so it is a plain Error (the route's fixed 500)
++    if (product === undefined) throw new Error(`text setting ${k} has no map product`);
++    if (map[id] !== undefined && map[id] !== product) {
++      throw new ConfigValueRefusedError(k, `this price id is already mapped to the product ${map[id]}`);
++    }
++    map[id] = product;
++  }
++
++  const { rowCount } = await client.query(
++    `UPDATE logic_variables
++        SET variable_value_json = $2::jsonb,
++            updated_at          = NOW()
++      WHERE variable_key = $1
++        AND variable_value_json IS DISTINCT FROM $2::jsonb`,
++    [PRICE_PRODUCT_MAP_KEY, JSON.stringify(map)],
++  );
++  return rowCount ?? 0;
++}
++
+ /**
+  * Applies a ConfigUpdatePayload diff to the database inside a single transaction.
+  * Uses IS DISTINCT FROM guards to avoid touching unchanged rows (WAL health).
+@@ -495,13 +612,42 @@ export async function applyConfigUpdate(
+   try {
+     await client.query('BEGIN');
+ 
++    // ── text settings (task-71, MF-87; RR-0529 items 1 and 2) ────────
++    // Every text value is checked before any statement touches a row; the trimmed value is what is stored.
++    const textValues = new Map<string, string>();
++    for (const lv of payload.logicVariables ?? []) {
++      if (!TEXT_SETTING_KEYS.has(lv.key)) continue;
++      const reason = checkTextSetting(lv.key, lv.jsonValue);
++      if (reason) throw new ConfigValueRefusedError(lv.key, reason);
++      textValues.set(lv.key, (lv.jsonValue as string).trim());
++    }
++    // The text rows and the map row are read FOR UPDATE before the first write, so a double click or a second
++    // tab queues behind this transaction (one lock order: sorted keys).
++    let storedText: Map<string, unknown> | null = null;
++    if (textValues.size > 0) {
++      const { rows } = await client.query<{ variable_key: string; variable_value_json: unknown }>(
++        `SELECT variable_key, variable_value_json
++           FROM logic_variables
++          WHERE variable_key = ANY($1::text[])
++          ORDER BY variable_key
++            FOR UPDATE`,
++        [[...TEXT_SETTING_KEYS, PRICE_PRODUCT_MAP_KEY].sort()],
++      );
++      storedText = new Map((rows ?? []).map((r) => [r.variable_key, r.variable_value_json]));
++      for (const key of textValues.keys()) {
++        if (!storedText.has(key)) throw new ConfigValueRefusedError(key, 'its row is missing from this database');
++      }
++    }
++
+     // ── logic_variables updates ──────────────────────────────────────
+     if (payload.logicVariables?.length) {
+       for (const lv of payload.logicVariables) {
++        // A text setting was checked above; it stores its trimmed string and never touches variable_value.
++        const text = textValues.get(lv.key);
+         // S2 F3-2 — a string-typed variable's value is a closed enum. The
+         // <select> constrains the UI, but the DB write must refuse an
+         // out-of-set value too (the API is reachable without the UI).
+-        if (typeof lv.jsonValue === 'string') {
++        if (text === undefined && typeof lv.jsonValue === 'string') {
+           const allowed = LOGIC_VAR_ENUMS[lv.key];
+           if (!allowed || !allowed.includes(lv.jsonValue)) {
+             throw new Error(
+@@ -521,17 +667,22 @@ export async function applyConfigUpdate(
+               )`,
+           [
+             lv.key,
+-            lv.value ?? null,
++            text !== undefined ? null : (lv.value ?? null),
+             // A bare JS string sent to a jsonb column is not valid JSON text
+             // (`UTC` is invalid; `"UTC"` is). Stringify BOTH shapes — node-pg
+             // already stringified objects, so object behaviour is unchanged.
+-            lv.jsonValue == null ? null : JSON.stringify(lv.jsonValue),
++            text !== undefined ? JSON.stringify(text) : lv.jsonValue == null ? null : JSON.stringify(lv.jsonValue),
+           ],
+         );
+         rowsUpdated += rowCount ?? 0;
+       }
+     }
+ 
++    // ── the price-to-product map (RR-0529 item 2), once per save, after every id UPDATE ──
++    if (storedText !== null) {
++      rowsUpdated += await writePriceProductMap(client, textValues, storedText);
++    }
++
+     // ── trade_configurations updates ─────────────────────────────────
+     if (payload.tradeConfigs?.length) {
+       for (const tc of payload.tradeConfigs) {
+diff --git a/src/lib/admin/text-settings.json b/src/lib/admin/text-settings.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..109f59ae04d693f478cd8743e38a1fbba3dfff2e
+--- /dev/null
++++ b/src/lib/admin/text-settings.json
+@@ -0,0 +1,20 @@
++{
++  "$comment": "task-71 (McWeb card 6, MF-87; RR-0529 item 1 approves this text kind of admin setting). The admin settings whose value is free text checked by a pattern: the two MaxBLD plan price ids and the Stripe portal configuration id. Their rows come from migration 322 (JSON string, empty = unset) and are kept out of the seed (src/tests/migration-322-plan-checkout.infra.test.ts:84-86), whose kinds are closed. Read by src/lib/admin/control-panel.ts (checkTextSetting, applyConfigUpdate) and drawn by src/features/admin-controls/components/GlobalConfigCard.tsx. map_product: the save also writes the id into stripe_price_product_map as this product (RR-0529 item 2). Each pattern is anchored and passes nothing at 65 characters or more (the Zod bound is 64).",
++  "group": "MaxBLD Stripe",
++  "keys": {
++    "stripe_price_id_parcel_tool_basic": {
++      "pattern": "^price_[A-Za-z0-9]{1,58}$",
++      "expected": "expects a Stripe price id that starts price_ (the price id, not the product id prod_)",
++      "map_product": "parcel_tool"
++    },
++    "stripe_price_id_parcel_tool_pro": {
++      "pattern": "^price_[A-Za-z0-9]{1,58}$",
++      "expected": "expects a Stripe price id that starts price_ (the price id, not the product id prod_)",
++      "map_product": "parcel_tool"
++    },
++    "stripe_portal_configuration_id_parcel_tool": {
++      "pattern": "^bpc_[A-Za-z0-9]{1,60}$",
++      "expected": "expects a Stripe portal configuration id that starts bpc_"
++    }
++  }
++}
+diff --git a/src/tests/control-panel-text-var.logic.test.ts b/src/tests/control-panel-text-var.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..88cc2102250abe93da8a1b677d656f5b56500117
+--- /dev/null
++++ b/src/tests/control-panel-text-var.logic.test.ts
+@@ -0,0 +1,294 @@
++// SPEC LINK: docs/specs/02-web-admin/86_control_panel.md §5 (dated note 2026-11-26, the text kind of setting; task-71, MF-87)
++//            docs/specs/02-web-admin/20_stripe_web_checkout.md §2 (dated note 2026-11-26: the ids are saved in the admin page)
++//
++// task-71 (McWeb card 6, RR-0529 1a 2a 3a 4a) · the text kind of admin setting: the two MaxBLD Stripe price ids and the portal id.
++// This file locks (plan PLAN-71-v2 section 5):
++//   T1 the data file src/lib/admin/text-settings.json: every key has an anchored pattern that compiles, is inserted by a migration as a JSON
++//      string, and is absent from the seed (the seed's kinds are closed);
++//   T2 applyConfigUpdate accepts a well-formed id (trimmed), accepts '' (the unset state), and refuses a secret key, a signing secret, a product id,
++//      an inner space, a 65-character value and a missing key row, each before any UPDATE, each as ConfigValueRefusedError carrying the key;
++//   T3 the price-to-product map is written in the same transaction (RR-0529 item 2), read FOR UPDATE before the first write;
++//   T7 the reader lock both ways: every value a pattern accepts passes its reader (parcel-plans.ts:27, parcel-checkout.ts:295); ^.*$ is red.
++// Fake ids only (never the operator's).
++import { describe, expect, it, vi } from 'vitest';
++import * as fs from 'node:fs';
++import * as path from 'node:path';
++import TEXT_SETTINGS from '@/lib/admin/text-settings.json';
++import {
++  applyConfigUpdate,
++  checkTextSetting,
++  ConfigValueRefusedError,
++  LogicVariableUpdateSchema,
++  TEXT_SETTING_KEYS,
++} from '@/lib/admin/control-panel';
++import { readPlanPriceIds, PLAN_PRICE_KEYS } from '@/lib/stripe/parcel-plans';
++import { PORTAL_CONFIGURATION_KEY } from '@/lib/stripe/parcel-checkout';
++
++const REPO_ROOT = path.resolve(__dirname, '..', '..');
++const seed = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'scripts', 'seeds', 'logic_variables.json'), 'utf-8')) as Record<string, unknown>;
++const migrationsText = fs
++  .readdirSync(path.join(REPO_ROOT, 'migrations'))
++  .filter((f) => f.endsWith('.sql'))
++  .map((f) => fs.readFileSync(path.join(REPO_ROOT, 'migrations', f), 'utf-8'))
++  .join('\n');
++
++type TextKeyDecl = { pattern: string; expected: string; map_product?: string };
++const KEYS = TEXT_SETTINGS.keys as Record<string, TextKeyDecl>;
++const BASIC = PLAN_PRICE_KEYS.basic;
++const PRO = PLAN_PRICE_KEYS.pro;
++const PORTAL = PORTAL_CONFIGURATION_KEY;
++const MAP = 'stripe_price_product_map';
++
++/**
++ * A pg-pool stand-in that answers by SQL against an in-memory logic_variables table, so the lock read sees rows (the plain fakePool of
++ * control-panel-string-var.logic.test.ts answers rowCount 0 to everything, which would look like a missing row on every save).
++ */
++function scriptedPool(initial: Record<string, unknown>) {
++  const state: Record<string, unknown> = JSON.parse(JSON.stringify(initial));
++  const calls: Array<{ sql: string; params: unknown[] }> = [];
++  const query = vi.fn(async (sql: string, params: unknown[] = []) => {
++    calls.push({ sql, params });
++    const s = sql.replace(/\s+/g, ' ').trim();
++    if (/^SELECT variable_key, variable_value_json FROM logic_variables WHERE variable_key = ANY/.test(s) && /FOR UPDATE$/.test(s)) {
++      const keys = params[0] as string[];
++      return { rowCount: 0, rows: keys.filter((k) => k in state).sort().map((k) => ({ variable_key: k, variable_value_json: state[k] })) };
++    }
++    if (/^UPDATE logic_variables SET variable_value = COALESCE/.test(s)) {
++      const [key, , text] = params as [string, unknown, string | null];
++      if (!(key in state) || JSON.stringify(state[key]) === text) return { rowCount: 0, rows: [] };
++      state[key] = text === null ? null : JSON.parse(text);
++      return { rowCount: 1, rows: [] };
++    }
++    if (/^UPDATE logic_variables SET variable_value_json = \$2::jsonb/.test(s)) {
++      const [key, text] = params as [string, string];
++      if (!(key in state) || JSON.stringify(state[key]) === JSON.stringify(JSON.parse(text))) return { rowCount: 0, rows: [] };
++      state[key] = JSON.parse(text);
++      return { rowCount: 1, rows: [] };
++    }
++    return { rowCount: 0, rows: [] };
++  });
++  const client = { query, release: vi.fn() };
++  const pool = { connect: vi.fn(async () => client), query };
++  return { pool, calls, state };
++}
++
++const sqlOf = (calls: Array<{ sql: string }>) => calls.map((c) => c.sql.replace(/\s+/g, ' ').trim());
++const updates = (calls: Array<{ sql: string }>) => sqlOf(calls).filter((s) => s.startsWith('UPDATE '));
++const fresh = (): Record<string, unknown> => ({ [BASIC]: '', [PRO]: '', [PORTAL]: '', [MAP]: {} });
++const without = (key: string): Record<string, unknown> => {
++  const i = fresh();
++  delete i[key];
++  return i;
++};
++const save = (pool: unknown, items: Array<{ key: string; jsonValue: string }>) =>
++  applyConfigUpdate(pool as never, { logicVariables: items.map((i) => ({ key: i.key, value: null, jsonValue: i.jsonValue })) });
++
++// ─── T1 ──────────────────────────────────────────────────────────────────────
++describe('T1 text-settings.json: the declared text keys', () => {
++  it('names the group and exactly the three MaxBLD Stripe keys', () => {
++    expect(TEXT_SETTINGS.group).toBe('MaxBLD Stripe');
++    expect(Object.keys(KEYS).sort()).toEqual([PORTAL, BASIC, PRO].sort());
++    expect([...TEXT_SETTING_KEYS].sort()).toEqual(Object.keys(KEYS).sort());
++  });
++
++  it.each(Object.keys(KEYS))('%s: an anchored pattern that compiles, nothing at 65 characters, a migration JSON string, not in the seed', (key) => {
++    const decl = KEYS[key]!;
++    expect(decl.pattern.startsWith('^')).toBe(true);
++    expect(decl.pattern.endsWith('$')).toBe(true);
++    const re = new RegExp(decl.pattern);
++    const prefix = key === PORTAL ? 'bpc_' : 'price_';
++    expect(re.test(prefix + 'a'.repeat(64 - prefix.length))).toBe(true);
++    expect(re.test(prefix + 'a'.repeat(65 - prefix.length))).toBe(false);
++    expect(decl.expected.length).toBeGreaterThan(10);
++    expect(migrationsText).toContain(`('${key}', 0, '""'::jsonb`);
++    expect(key in seed).toBe(false);
++  });
++
++  it('the two price keys map to parcel_tool; the portal key writes no map line', () => {
++    expect(KEYS[BASIC]!.map_product).toBe('parcel_tool');
++    expect(KEYS[PRO]!.map_product).toBe('parcel_tool');
++    expect(KEYS[PORTAL]!.map_product).toBeUndefined();
++  });
++});
++
++// ─── T2 ──────────────────────────────────────────────────────────────────────
++describe('T2 checkTextSetting and the string branch of applyConfigUpdate', () => {
++  it('checkTextSetting: null for a good id (trimmed) and for the unset state, a reason otherwise', () => {
++    expect(checkTextSetting(BASIC, 'price_test123')).toBeNull();
++    expect(checkTextSetting(BASIC, 'price_test123 \n')).toBeNull();
++    expect(checkTextSetting(BASIC, '')).toBeNull();
++    expect(checkTextSetting(PORTAL, 'bpc_test123')).toBeNull();
++    expect(checkTextSetting(BASIC, 'prod_test123')).toMatch(/price_/);
++    expect(checkTextSetting(PORTAL, 'price_test123')).toMatch(/bpc_/);
++    expect(checkTextSetting(BASIC, 7)).toMatch(/text/);
++    expect(checkTextSetting('los_base_divisor', 'price_test123')).toMatch(/not a text setting/);
++  });
++
++  it('a reason never echoes the value (a pasted secret never reaches a message)', () => {
++    expect(checkTextSetting(BASIC, 'sk_test_secretvalue')).not.toContain('secretvalue');
++  });
++
++  it('the schema takes an empty string on a text key only', () => {
++    expect(LogicVariableUpdateSchema.safeParse({ key: BASIC, value: null, jsonValue: '' }).success).toBe(true);
++    expect(LogicVariableUpdateSchema.safeParse({ key: 'pipeline_timezone', jsonValue: '' }).success).toBe(false);
++  });
++
++  it("accepts price_test123 on the Basic key and sends '\"price_test123\"'", async () => {
++    const { pool, calls } = scriptedPool(fresh());
++    await save(pool, [{ key: BASIC, jsonValue: 'price_test123' }]);
++    const idUpdate = calls.find((c) => /SET variable_value = COALESCE/.test(c.sql.replace(/\s+/g, ' ')) && c.params[0] === BASIC);
++    expect(idUpdate?.params[2]).toBe('"price_test123"');
++  });
++
++  it('stores a value with a trailing space and newline trimmed', async () => {
++    const { pool, state } = scriptedPool(fresh());
++    await save(pool, [{ key: BASIC, jsonValue: 'price_test123 \n' }]);
++    expect(state[BASIC]).toBe('price_test123');
++  });
++
++  it("accepts '' (the unset state)", async () => {
++    const { pool, state, calls } = scriptedPool({ ...fresh(), [BASIC]: 'price_old1', [MAP]: { price_old1: 'parcel_tool' } });
++    await save(pool, [{ key: BASIC, jsonValue: '' }]);
++    expect(state[BASIC]).toBe('');
++    expect(sqlOf(calls)).toContain('COMMIT');
++  });
++
++  const bad: Array<[string, string]> = [
++    ['a secret key', 'sk_test_x'],
++    ['a signing secret', 'whsec_x'],
++    ['a product id', 'prod_x'],
++    ['an inner space', 'price_ a'],
++    ['a 65-character value', 'price_' + 'a'.repeat(59)],
++  ];
++  it.each(bad)('refuses %s before any UPDATE, as ConfigValueRefusedError carrying the key', async (_label, value) => {
++    const { pool, calls } = scriptedPool(fresh());
++    const err = await save(pool, [{ key: BASIC, jsonValue: value }]).catch((e: unknown) => e);
++    expect(err).toBeInstanceOf(ConfigValueRefusedError);
++    expect((err as ConfigValueRefusedError).key).toBe(BASIC);
++    expect(updates(calls)).toHaveLength(0);
++    expect(sqlOf(calls)).not.toContain('COMMIT');
++  });
++
++  it('refuses a missing key row before any UPDATE (never a success that writes nothing)', async () => {
++    const { pool, calls } = scriptedPool(without(PORTAL));
++    const err = await save(pool, [{ key: PORTAL, jsonValue: 'bpc_test1' }]).catch((e: unknown) => e);
++    expect(err).toBeInstanceOf(ConfigValueRefusedError);
++    expect((err as ConfigValueRefusedError).key).toBe(PORTAL);
++    expect(updates(calls)).toHaveLength(0);
++    expect(sqlOf(calls)).toContain('ROLLBACK');
++  });
++
++  it('refuses a non-string value on a text key (a numeric save would null the id)', async () => {
++    const { pool, calls } = scriptedPool(fresh());
++    const err = await applyConfigUpdate(pool as never, { logicVariables: [{ key: BASIC, value: 5 }] }).catch((e: unknown) => e);
++    expect(err).toBeInstanceOf(ConfigValueRefusedError);
++    expect(updates(calls)).toHaveLength(0);
++  });
++});
++
++// ─── T3 ──────────────────────────────────────────────────────────────────────
++describe('T3 the price-to-product map, in the same transaction', () => {
++  it('one BEGIN..COMMIT holds the id UPDATE and the map UPDATE; the map is read FOR UPDATE before the first write', async () => {
++    const { pool, calls, state } = scriptedPool({ ...fresh(), [BASIC]: 'price_old1', [MAP]: { price_old1: 'parcel_tool', price_lead1: 'lead_gen' } });
++    await save(pool, [{ key: BASIC, jsonValue: 'price_new1' }]);
++    const s = sqlOf(calls);
++    const begin = s.indexOf('BEGIN');
++    const lock = s.findIndex((x) => /FOR UPDATE$/.test(x));
++    const firstUpdate = s.findIndex((x) => x.startsWith('UPDATE '));
++    const mapUpdate = s.findIndex((x) => /^UPDATE logic_variables SET variable_value_json = \$2::jsonb/.test(x));
++    const commit = s.indexOf('COMMIT');
++    expect(begin).toBe(0);
++    expect(lock).toBeGreaterThan(begin);
++    expect(lock).toBeLessThan(firstUpdate);
++    expect(mapUpdate).toBeGreaterThan(firstUpdate);
++    expect(commit).toBeGreaterThan(mapUpdate);
++    expect(s.filter((x) => x === 'BEGIN')).toHaveLength(1);
++    expect((calls[lock]!.params[0] as string[]).slice().sort()).toEqual([MAP, PORTAL, BASIC, PRO].sort());
++    expect(state[MAP]).toEqual({ price_new1: 'parcel_tool', price_lead1: 'lead_gen' });
++  });
++
++  it('the first save (old id empty, no map line) commits and writes the map lines', async () => {
++    const { pool, calls, state } = scriptedPool(fresh());
++    await save(pool, [{ key: BASIC, jsonValue: 'price_b1' }, { key: PRO, jsonValue: 'price_p1' }]);
++    expect(sqlOf(calls)).toContain('COMMIT');
++    expect(state[MAP]).toEqual({ price_b1: 'parcel_tool', price_p1: 'parcel_tool' });
++  });
++
++  it('Basic and Pro swapped in one payload commits; the map keeps both lines', async () => {
++    const { pool, calls, state } = scriptedPool({ ...fresh(), [BASIC]: 'price_a1', [PRO]: 'price_b1', [MAP]: { price_a1: 'parcel_tool', price_b1: 'parcel_tool' } });
++    await save(pool, [{ key: BASIC, jsonValue: 'price_b1' }, { key: PRO, jsonValue: 'price_a1' }]);
++    expect(sqlOf(calls)).toContain('COMMIT');
++    expect([state[BASIC], state[PRO]]).toEqual(['price_b1', 'price_a1']);
++    expect(state[MAP]).toEqual({ price_a1: 'parcel_tool', price_b1: 'parcel_tool' });
++  });
++
++  const rollbacks: Array<[string, Record<string, unknown>, Array<{ key: string; jsonValue: string }>]> = [
++    ['the new id already maps to another product', { ...fresh(), [MAP]: { price_lead1: 'lead_gen' } }, [{ key: BASIC, jsonValue: 'price_lead1' }]],
++    ['Basic equal to Pro', { ...fresh(), [PRO]: 'price_same1', [MAP]: { price_same1: 'parcel_tool' } }, [{ key: BASIC, jsonValue: 'price_same1' }]],
++    ['a missing key row', without(PRO), [{ key: PRO, jsonValue: 'price_p1' }]],
++    ['a missing map row', without(MAP), [{ key: BASIC, jsonValue: 'price_b1' }]],
++  ];
++  it.each(rollbacks)('%s: ROLLBACK and no COMMIT, as ConfigValueRefusedError; the map is never written', async (_label, initial, items) => {
++    const { pool, calls } = scriptedPool(initial);
++    const err = await save(pool, items).catch((e: unknown) => e);
++    expect(err).toBeInstanceOf(ConfigValueRefusedError);
++    const s = sqlOf(calls);
++    expect(s).toContain('ROLLBACK');
++    expect(s).not.toContain('COMMIT');
++    expect(s.filter((x) => /^UPDATE logic_variables SET variable_value_json = \$2::jsonb/.test(x))).toHaveLength(0);
++  });
++
++  it('clearing an id removes its map line', async () => {
++    const { pool, state } = scriptedPool({ ...fresh(), [BASIC]: 'price_b1', [PRO]: 'price_p1', [MAP]: { price_b1: 'parcel_tool', price_p1: 'parcel_tool' } });
++    await save(pool, [{ key: BASIC, jsonValue: '' }]);
++    expect(state[MAP]).toEqual({ price_p1: 'parcel_tool' });
++  });
++
++  it('the same save twice changes no row the second time', async () => {
++    const { pool } = scriptedPool(fresh());
++    const first = await save(pool, [{ key: BASIC, jsonValue: 'price_b1' }]);
++    const second = await save(pool, [{ key: BASIC, jsonValue: 'price_b1' }]);
++    expect(first).toBe(2);
++    expect(second).toBe(0);
++  });
++
++  it('a portal-only save writes no map line', async () => {
++    const { pool, calls, state } = scriptedPool(fresh());
++    await save(pool, [{ key: PORTAL, jsonValue: 'bpc_test1' }]);
++    expect(state[PORTAL]).toBe('bpc_test1');
++    expect(state[MAP]).toEqual({});
++    expect(updates(calls).filter((x) => /SET variable_value_json = \$2::jsonb/.test(x))).toHaveLength(0);
++  });
++});
++
++// ─── T7 ──────────────────────────────────────────────────────────────────────
++const PROBES = ['', 'x', ' price_a1', 'price_', 'price_a1', 'price_A1b2C3', 'prod_a1', 'sk_test_a1', 'whsec_a1', 'bpc_', 'bpc_a1', 'bpc_Z9', 'price_a1 ', 'pbpc_a1', 'xprice_a1'];
++/** Every probe the pattern accepts must pass the reader's own test. */
++const lockHolds = (pattern: string, readerAccepts: (v: string) => boolean): boolean =>
++  PROBES.filter((p) => new RegExp(pattern).test(p)).every(readerAccepts);
++
++async function priceReaderAccepts(v: string): Promise<boolean> {
++  const db = { query: async () => ({ rows: [{ variable_key: BASIC, variable_value_json: v }], rowCount: 1 }) };
++  return (await readPlanPriceIds(db as never)).basic === v;
++}
++
++describe('T7 reader lock, both directions', () => {
++  it('every probe a price pattern accepts is read back by readPlanPriceIds (parcel-plans.ts:27)', async () => {
++    for (const key of [BASIC, PRO]) {
++      const accepted = PROBES.filter((p) => new RegExp(KEYS[key]!.pattern).test(p));
++      expect(accepted.length).toBeGreaterThan(0);
++      for (const v of accepted) expect(await priceReaderAccepts(v), `${key} ${v}`).toBe(true);
++    }
++  });
++
++  it('every probe the portal pattern accepts passes the portal check (parcel-checkout.ts:295 startsWith bpc_)', () => {
++    const src = fs.readFileSync(path.join(REPO_ROOT, 'src', 'lib', 'stripe', 'parcel-checkout.ts'), 'utf-8');
++    expect(src).toContain("configuration.startsWith('bpc_')");
++    expect(lockHolds(KEYS[PORTAL]!.pattern, (v) => v.startsWith('bpc_'))).toBe(true);
++  });
++
++  it('a planted pattern ^.*$ is red (the lock would catch it)', () => {
++    expect(lockHolds('^.*$', (v) => v.startsWith('price_'))).toBe(false);
++    expect(lockHolds('^.*$', (v) => v.startsWith('bpc_'))).toBe(false);
++  });
++});
+diff --git a/src/tests/control-panel.api.infra.test.ts b/src/tests/control-panel.api.infra.test.ts
+index 5dd2256bfbecb03d237cc23ef149a794ec00300d..a0d3cb4716d64ef5f9c02270818a30baca71f27b 100644
+--- a/src/tests/control-panel.api.infra.test.ts
++++ b/src/tests/control-panel.api.infra.test.ts
+@@ -435,3 +435,97 @@ describe('POST /api/admin/control-panel/resync', () => {
+     expect(Array.isArray(body.meta.steps)).toBe(true);
+   });
+ });
++
++// ─── T6 (task-71, MF-87): the text settings through the PUT route ─────────────
++// Spec 86 §5 dated note 2026-11-26: a refused text-setting value answers 400 "<key>: <reason>"; a database fault stays the fixed 500.
++// Fake ids only.
++describe('PUT /api/admin/control-panel/configs — text settings (task-71 T6)', () => {
++  const BASIC = 'stripe_price_id_parcel_tool_basic';
++  const PRO = 'stripe_price_id_parcel_tool_pro';
++  const PORTAL = 'stripe_portal_configuration_id_parcel_tool';
++  const MAP = 'stripe_price_product_map';
++  const put = async (body: unknown) => {
++    const { PUT } = await import('@/app/api/admin/control-panel/configs/route');
++    const req = new Request('http://localhost', { method: 'PUT', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
++    return PUT(req as never);
++  };
++  /** The lock read answers the stored rows; every other statement answers rowCount 1. */
++  const answerRows = (stored: Record<string, unknown>, failOn?: RegExp) => {
++    mockClient.query.mockImplementation(async (sql: string) => {
++      const s = String(sql).replace(/\s+/g, ' ').trim();
++      if (failOn && failOn.test(s)) throw new Error('db fault: secret detail');
++      if (/FOR UPDATE$/.test(s)) return { rowCount: 0, rows: Object.entries(stored).map(([variable_key, variable_value_json]) => ({ variable_key, variable_value_json })) };
++      return { rowCount: 1, rows: [] };
++    });
++  };
++
++  beforeEach(() => {
++    vi.clearAllMocks();
++    mockConnect.mockResolvedValue(mockClient);
++    mockClient.query.mockResolvedValue({ rowCount: 0 });
++  });
++
++  it.each([['a secret key', 'sk_test_abc'], ['a product id', 'prod_abc']])(
++    'a pasted %s gives 400 "<key>: <reason>", no audit row, no connect, no UPDATE',
++    async (_label, value) => {
++      const res = await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: value }] });
++      const body = (await res.json()) as { error: string };
++      expect(res.status).toBe(400);
++      expect(body.error.startsWith(`${BASIC}: `)).toBe(true);
++      expect(body.error).toMatch(/price_/);
++      expect(body.error).not.toContain(value);
++      expect(mockWriteAdminAudit).not.toHaveBeenCalled();
++      expect(mockConnect).not.toHaveBeenCalled();
++      expect(mockClient.query).not.toHaveBeenCalled();
++    },
++  );
++
++  it('a map refusal inside the transaction gives 400 in the same form, with an audit row holding the keys only', async () => {
++    answerRows({ [BASIC]: '', [PRO]: '', [PORTAL]: '', [MAP]: { price_lead1: 'lead_gen' } });
++    const res = await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: 'price_lead1' }] });
++    const body = (await res.json()) as { error: string };
++    expect(res.status).toBe(400);
++    expect(body.error.startsWith(`${BASIC}: `)).toBe(true);
++    const sqls = mockClient.query.mock.calls.map((c) => String(c[0]).trim());
++    expect(sqls).toContain('ROLLBACK');
++    expect(sqls).not.toContain('COMMIT');
++    expect(mockWriteAdminAudit).toHaveBeenCalledTimes(1);
++    expect(JSON.stringify(mockWriteAdminAudit.mock.calls[0]![0])).not.toContain('price_lead1');
++  });
++
++  it('a database fault during the map write gives the fixed 500 body with no raw error message', async () => {
++    answerRows({ [BASIC]: '', [PRO]: '', [PORTAL]: '', [MAP]: {} }, /^UPDATE logic_variables SET variable_value_json = \$2::jsonb/);
++    const res = await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: 'price_b1' }] });
++    const body = (await res.json()) as { error: string };
++    expect(res.status).toBe(500);
++    expect(body.error).toBe('Failed to apply config changes');
++    expect(JSON.stringify(body)).not.toContain('secret detail');
++  });
++
++  it('a numeric save and a text save both audit keys only (no value in the row)', async () => {
++    answerRows({ [BASIC]: '', [PRO]: '', [PORTAL]: '', [MAP]: {} });
++    const res = await put({ logicVariables: [{ key: 'los_base_divisor', value: 4321 }, { key: BASIC, value: null, jsonValue: 'price_b1' }] });
++    expect(res.status).toBe(200);
++    const audit = mockWriteAdminAudit.mock.calls[0]![0] as { newValue: { logic_variable_keys: string[] } };
++    expect(audit.newValue.logic_variable_keys).toEqual(['los_base_divisor', BASIC]);
++    expect(JSON.stringify(audit)).not.toContain('price_b1');
++    expect(JSON.stringify(audit)).not.toContain('4321');
++  });
++
++  it('a 65-character value is a 400 from Zod (its message names the field path)', async () => {
++    const res = await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: 'price_' + 'a'.repeat(59) }] });
++    const body = (await res.json()) as { error: string };
++    expect(res.status).toBe(400);
++    expect(body.error).toMatch(/^logicVariables\.0\.jsonValue/);
++    expect(mockWriteAdminAudit).not.toHaveBeenCalled();
++  });
++
++  it('signed out is 401 and a non-session PUT is refused', async () => {
++    const { verifyAdminAuth } = await import('@/lib/auth/verify-admin');
++    vi.mocked(verifyAdminAuth).mockResolvedValueOnce(null as never);
++    expect((await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: 'price_b1' }] })).status).toBe(401);
++    vi.mocked(verifyAdminAuth).mockResolvedValueOnce({ uid: 'admin-key', authMethod: 'admin_key' } as never);
++    expect((await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: 'price_b1' }] })).status).toBe(403);
++    expect(mockConnect).not.toHaveBeenCalled();
++  });
++});
+diff --git a/src/tests/control-panel.store.test.ts b/src/tests/control-panel.store.test.ts
+index ab19ff9a7a506f9226d255d67f91a6cd41c73ae4..0f11b718d97dffd3181d4a808187b84b3116eb23 100644
+--- a/src/tests/control-panel.store.test.ts
++++ b/src/tests/control-panel.store.test.ts
+@@ -269,3 +269,46 @@ describe('useAdminControlsStore', () => {
+     expect(state.draftConfig?.pricingLines[0]!.baseConfidence).toBe('high');
+   });
+ });
++
++// ─── T5 (task-71, MF-87): a text setting through the store and the PUT schema ──
++// Spec 86 §5 dated note 2026-11-26 (the text kind). The stored row of a text key carries value 0 and a JSON string (migration 322:67-70).
++describe('useAdminControlsStore — text settings (task-71 T5)', () => {
++  const BASIC = 'stripe_price_id_parcel_tool_basic';
++  const withTextRow = (): MarketplaceConfig => {
++    const c = makeProductionConfig();
++    c.logicVariables.push({ key: BASIC, value: 0, jsonValue: '', description: null, updatedAt: '2026-01-01T00:00:00.000Z' });
++    return c;
++  };
++
++  beforeEach(async () => {
++    const store = await getStore();
++    store.getState().resetStore();
++  });
++
++  it('type then save builds {key, value: null, jsonValue} and passes ConfigUpdatePayloadSchema', async () => {
++    const { ConfigUpdatePayloadSchema } = await import('@/lib/admin/control-panel');
++    const store = await getStore();
++    store.getState().setProductionConfig(withTextRow());
++    store.getState().updateDraftLogicVar(BASIC, null, 'price_test123');
++    const diff = store.getState().computeDiff();
++    expect(diff.logicVariables).toEqual([{ key: BASIC, value: null, jsonValue: 'price_test123' }]);
++    expect(ConfigUpdatePayloadSchema.safeParse(diff).success).toBe(true);
++  });
++
++  it("clearing sends '' and passes for a text key", async () => {
++    const { ConfigUpdatePayloadSchema } = await import('@/lib/admin/control-panel');
++    const store = await getStore();
++    const c = withTextRow();
++    c.logicVariables.find((v) => v.key === BASIC)!.jsonValue = 'price_old1';
++    store.getState().setProductionConfig(c);
++    store.getState().updateDraftLogicVar(BASIC, null, '');
++    const diff = store.getState().computeDiff();
++    expect(diff.logicVariables).toEqual([{ key: BASIC, value: null, jsonValue: '' }]);
++    expect(ConfigUpdatePayloadSchema.safeParse(diff).success).toBe(true);
++  });
++
++  it("'' on any other key still fails the schema (a 400, as today)", async () => {
++    const { ConfigUpdatePayloadSchema } = await import('@/lib/admin/control-panel');
++    expect(ConfigUpdatePayloadSchema.safeParse({ logicVariables: [{ key: 'pipeline_timezone', value: null, jsonValue: '' }] }).success).toBe(false);
++  });
++});
+diff --git a/src/tests/control-panel.ui.test.tsx b/src/tests/control-panel.ui.test.tsx
+index 697c99eb23ae2074c344011adac0dd01b8ffa32a..8652c8a60234797ec7b3bcd349b75eb77cfcb9ec 100644
+--- a/src/tests/control-panel.ui.test.tsx
++++ b/src/tests/control-panel.ui.test.tsx
+@@ -318,4 +318,106 @@ describe('Touch target sizes — mobile (375px) compliance', () => {
+       expect(hasSufficientHeight, `button "${button.textContent}" lacks 44px height class`).toBe(true);
+     }
+   });
++
++  // task-71 T4 (MF-87): each text-setting input carries min-h-11 (44px, Spec 86:201).
++  it('each MaxBLD Stripe text input carries min-h-11 (>= 44px)', async () => {
++    mockStoreState = makeDefaultStore();
++    const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
++    const { container } = render(<GlobalConfigCard variables={TEXT_ROWS()} />);
++    const inputs = container.querySelectorAll('input[type="text"]');
++    expect(inputs.length).toBe(3);
++    for (const input of Array.from(inputs)) expect(input.className).toMatch(/\bmin-h-11\b/);
++  });
++});
++
++// ─── GlobalConfigCard — the MaxBLD Stripe text settings (task-71 T4, RR-0529 item 1) ──
++// A second group drawn AFTER the GROUPS map from src/lib/admin/text-settings.json (the text keys are in no GROUPS entry,
++// so a branch inside the group loop could never reach them). Fake ids only.
++function TEXT_ROWS(): LogicVariableRow[] {
++  return [
++    { key: 'stripe_price_id_parcel_tool_basic', value: 0, jsonValue: 'price_test_b1', description: 'Basic price id', updatedAt: '' },
++    { key: 'stripe_price_id_parcel_tool_pro', value: 0, jsonValue: '', description: 'Pro price id', updatedAt: '' },
++    { key: 'stripe_portal_configuration_id_parcel_tool', value: 0, jsonValue: 'bpc_test1', description: 'Portal id', updatedAt: '' },
++  ];
++}
++
++describe('GlobalConfigCard — MaxBLD Stripe text settings', () => {
++  beforeEach(() => {
++    mockStoreState = makeDefaultStore();
++  });
++
++  it('draws three text inputs, aria-label the key, the key as the visible capitals label, the stored value', async () => {
++    const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
++    const { container } = render(<GlobalConfigCard variables={TEXT_ROWS()} />);
++    expect(screen.getByText('MaxBLD Stripe')).toBeDefined();
++    for (const row of TEXT_ROWS()) {
++      const input = container.querySelector(`input[aria-label="${row.key}"]`) as HTMLInputElement;
++      expect(input, row.key).not.toBeNull();
++      expect(input.type).toBe('text');
++      expect(input.value).toBe(row.jsonValue);
++      const label = container.querySelector(`label[for="${input.id}"]`) as HTMLLabelElement;
++      expect(label.textContent).toMatch(new RegExp(`^${row.key}`));
++      expect(label.className).toMatch(/\buppercase\b/);
++      expect(label.textContent).toContain(row.description!);
++    }
++  });
++
++  it('the group comes after the GROUPS sections (not a branch of their loop)', async () => {
++    const { GlobalConfigCard, GROUPS } = await import('@/features/admin-controls/components/GlobalConfigCard');
++    const firstGroup = GROUPS[0]!;
++    const rows: LogicVariableRow[] = [
++      ...TEXT_ROWS(),
++      ...firstGroup.keys.filter((k) => k !== 'income_premium_tiers').map((key) => ({ key, value: 1, jsonValue: null, description: null, updatedAt: '' })),
++    ];
++    const { container } = render(<GlobalConfigCard variables={rows} />);
++    const groupHeading = screen.getByText(firstGroup.label);
++    const textHeading = screen.getByText('MaxBLD Stripe');
++    expect(groupHeading.compareDocumentPosition(textHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
++    expect(textHeading.closest('section')).toBeNull();
++    expect(container.querySelectorAll('input[type="text"]').length).toBe(3);
++  });
++
++  it('typing calls updateDraftLogicVar(key, null, text)', async () => {
++    const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
++    const { container } = render(<GlobalConfigCard variables={TEXT_ROWS()} />);
++    const input = container.querySelector('input[aria-label="stripe_price_id_parcel_tool_pro"]') as HTMLInputElement;
++    fireEvent.change(input, { target: { value: 'price_test_p1' } });
++    expect(mockStoreState.updateDraftLogicVar).toHaveBeenCalledWith('stripe_price_id_parcel_tool_pro', null, 'price_test_p1');
++  });
++
++  it('a missing row shows one line naming the key and no input', async () => {
++    const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
++    const rows = TEXT_ROWS().filter((r) => r.key !== 'stripe_portal_configuration_id_parcel_tool');
++    const { container } = render(<GlobalConfigCard variables={rows} />);
++    expect(container.querySelector('input[aria-label="stripe_portal_configuration_id_parcel_tool"]')).toBeNull();
++    const lines = screen.getAllByText(/stripe_portal_configuration_id_parcel_tool.*missing from this database/);
++    expect(lines).toHaveLength(1);
++    expect(container.querySelectorAll('input[type="text"]').length).toBe(2);
++  });
++});
++
++describe('ConfirmSyncModal — a text setting shows its old and new string (task-71 T4)', () => {
++  it('shows the stored string and the typed string, not 0 and a dash', async () => {
++    const { ConfirmSyncModal } = await import('@/features/admin-controls/components/ConfirmSyncModal');
++    const productionConfig: MarketplaceConfig = {
++      logicVariables: [
++        { key: 'stripe_price_id_parcel_tool_basic', value: 0, jsonValue: 'price_test_old1', description: null, updatedAt: '' },
++      ],
++      tradeConfigs: [],
++      scopeMatrix: [],
++      pricingRates: [],
++      pricingLines: [],
++    };
++    render(
++      <ConfirmSyncModal
++        open={true}
++        diff={{ logicVariables: [{ key: 'stripe_price_id_parcel_tool_basic', value: null, jsonValue: 'price_test_new1' }] }}
++        productionConfig={productionConfig}
++        onConfirm={vi.fn()}
++        onCancel={vi.fn()}
++      />,
++    );
++    expect(screen.getByText('price_test_old1')).toBeDefined();
++    expect(screen.getByText('price_test_new1')).toBeDefined();
++  });
+ });
+diff --git a/src/tests/db/text-settings.db.test.ts b/src/tests/db/text-settings.db.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3e2e8c593a28fbcc499cfccf8fa053bec0d93b3
+--- /dev/null
++++ b/src/tests/db/text-settings.db.test.ts
+@@ -0,0 +1,87 @@
++// SPEC LINK: docs/specs/02-web-admin/86_control_panel.md §5 (dated note 2026-11-26, the text kind of setting; task-71, MF-87)
++//            docs/specs/02-web-admin/20_stripe_web_checkout.md §2 (dated note 2026-11-26: the ids are saved in the admin page)
++//
++// task-71 T8 (RR-0529 items 1 and 2; RR-0501 wiring) · the admin save through the real database to the checkout readers, on the repo's
++// disposable testcontainer (every migration applied by the harness). applyConfigUpdate opens and commits its OWN transaction, so the saves here
++// really commit: the three text keys and the map row are read in beforeAll and written back in afterAll, because
++// src/tests/db/mf47-checkout.db.test.ts:83 asserts the Stripe keys are empty strings in the shared container. Fake ids only.
++import type { Pool } from 'pg';
++import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
++import { dbAvailable, getTestPool } from './setup-testcontainer';
++import { applyConfigUpdate, ConfigValueRefusedError } from '@/lib/admin/control-panel';
++import { readPlanPriceIds } from '@/lib/stripe/parcel-plans';
++import { resolvePriceProduct, _resetPriceProductMapCacheForTests } from '@/lib/entitlements';
++
++const BASIC = 'stripe_price_id_parcel_tool_basic';
++const PRO = 'stripe_price_id_parcel_tool_pro';
++const PORTAL = 'stripe_portal_configuration_id_parcel_tool';
++const MAP = 'stripe_price_product_map';
++const KEYS = [BASIC, PRO, PORTAL, MAP];
++
++const readRows = async (pool: Pool): Promise<Record<string, string>> => {
++  const r = await pool.query<{ variable_key: string; t: string }>(
++    'SELECT variable_key, variable_value_json::text AS t FROM logic_variables WHERE variable_key = ANY($1::text[])',
++    [KEYS],
++  );
++  return Object.fromEntries(r.rows.map((x) => [x.variable_key, x.t]));
++};
++const json = async (pool: Pool, key: string): Promise<unknown> =>
++  (await pool.query('SELECT variable_value_json FROM logic_variables WHERE variable_key = $1', [key])).rows[0]?.variable_value_json;
++const save = (pool: Pool, items: Array<[string, string]>) =>
++  applyConfigUpdate(pool, { logicVariables: items.map(([key, jsonValue]) => ({ key, value: null, jsonValue })) });
++
++describe.skipIf(!dbAvailable())('task-71 T8: a text-setting save reaches the checkout readers (live DB)', () => {
++  let pool: Pool;
++  let original: Record<string, string> = {};
++
++  const restore = async () => {
++    for (const [k, t] of Object.entries(original)) {
++      await pool.query('UPDATE logic_variables SET variable_value_json = $2::jsonb WHERE variable_key = $1', [k, t]);
++    }
++  };
++
++  beforeAll(async () => {
++    pool = getTestPool() as Pool;
++    original = await readRows(pool);
++    expect(Object.keys(original).sort()).toEqual([...KEYS].sort());
++  });
++  afterAll(async () => {
++    await restore();
++    expect(await readRows(pool)).toEqual(original);
++  });
++  beforeEach(async () => {
++    await pool.query("UPDATE logic_variables SET variable_value_json = '\"\"'::jsonb WHERE variable_key = ANY($1::text[])", [[BASIC, PRO, PORTAL]]);
++    await pool.query("UPDATE logic_variables SET variable_value_json = '{}'::jsonb WHERE variable_key = $1", [MAP]);
++    _resetPriceProductMapCacheForTests();
++  });
++
++  it('the first save from the empty map commits; readPlanPriceIds and resolvePriceProduct answer the saved ids', async () => {
++    await save(pool, [[BASIC, 'price_t8basic1'], [PRO, 'price_t8pro1']]);
++    expect(await readPlanPriceIds(pool)).toEqual({ basic: 'price_t8basic1', pro: 'price_t8pro1' });
++    _resetPriceProductMapCacheForTests();
++    expect(await resolvePriceProduct(pool, 'price_t8basic1')).toBe('parcel_tool');
++    expect(await resolvePriceProduct(pool, 'price_t8pro1')).toBe('parcel_tool');
++  });
++
++  it('two saves at once leave the map lines equal to the stored ids', async () => {
++    await Promise.all([save(pool, [[BASIC, 'price_t8race1']]), save(pool, [[BASIC, 'price_t8race2']])]);
++    const stored = (await json(pool, BASIC)) as string;
++    expect(['price_t8race1', 'price_t8race2']).toContain(stored);
++    expect(await json(pool, MAP)).toEqual({ [stored]: 'parcel_tool' });
++  });
++
++  it("clearing an id leaves readPlanPriceIds answering '' for that plan and removes its map line", async () => {
++    await save(pool, [[BASIC, 'price_t8basic1'], [PRO, 'price_t8pro1']]);
++    await save(pool, [[PRO, '']]);
++    expect(await readPlanPriceIds(pool)).toEqual({ basic: 'price_t8basic1', pro: '' });
++    expect(await json(pool, MAP)).toEqual({ price_t8basic1: 'parcel_tool' });
++  });
++
++  it('a refused save leaves both rows byte-equal', async () => {
++    await save(pool, [[BASIC, 'price_t8basic1']]);
++    const before = await readRows(pool);
++    const err = await save(pool, [[PRO, 'price_t8basic1']]).catch((e: unknown) => e);
++    expect(err).toBeInstanceOf(ConfigValueRefusedError);
++    expect(await readRows(pool)).toEqual(before);
++  });
++});
+

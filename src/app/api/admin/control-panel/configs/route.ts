@@ -32,7 +32,10 @@ import { writeAdminAudit } from '@/lib/admin/admin-audit';
 import {
   loadAllConfigs,
   applyConfigUpdate,
+  checkTextSetting,
   ConfigUpdatePayloadSchema,
+  ConfigValueRefusedError,
+  TEXT_SETTING_KEYS,
 } from '@/lib/admin/control-panel';
 
 // Prevent Next.js and any CDN/proxy from caching admin config responses.
@@ -72,7 +75,8 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
 /**
  * PUT /api/admin/control-panel/configs
  * Validates a diff payload with Zod, then applies it inside a transaction.
- * Returns 400 on validation failure, 500 on DB error.
+ * Returns 400 on validation failure (a refused text-setting value answers 400 "<key>: <reason>", task-71),
+ * 500 on DB error.
  */
 export const PUT = withApiEnvelope(async function PUT(request: NextRequest) {
   const adminCtx = await verifyAdminAuth(request);
@@ -95,6 +99,17 @@ export const PUT = withApiEnvelope(async function PUT(request: NextRequest) {
       { error: message, details: parsed.error.flatten() },
       { status: 400 },
     );
+  }
+
+  // task-71 (MF-87): a text-setting value is checked before the audit write and before any database work, so a
+  // pasted secret or product id is refused with no row written. applyConfigUpdate checks it again inside its
+  // transaction (the second guard, for callers that skip this route).
+  for (const lv of parsed.data.logicVariables ?? []) {
+    if (!TEXT_SETTING_KEYS.has(lv.key)) continue;
+    const reason = checkTextSetting(lv.key, lv.jsonValue);
+    if (reason) {
+      return NextResponse.json({ error: `${lv.key}: ${reason}`, data: null, meta: null }, { status: 400 });
+    }
   }
 
   try {
@@ -127,6 +142,11 @@ export const PUT = withApiEnvelope(async function PUT(request: NextRequest) {
       { headers: NO_CACHE_HEADERS },
     );
   } catch (err) {
+    // A value refused inside the transaction (the second text check, the price-to-product map) is the admin's
+    // to fix: 400 with "<key>: <reason>", nothing written (rolled back). Every other throw stays the fixed 500.
+    if (err instanceof ConfigValueRefusedError) {
+      return NextResponse.json({ error: err.message, data: null, meta: null }, { status: 400 });
+    }
     logError('[control-panel/configs]', err, { event: 'apply_config_failed' });
     return NextResponse.json(
       { error: 'Failed to apply config changes', data: null, meta: null },
