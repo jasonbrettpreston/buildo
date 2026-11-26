@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T19:31:00Z'
+updated_date: '2026-11-26T19:38:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -33,6 +33,11 @@ references:
   - >-
     ~/Buildo-scratch/lanes-20261117/inc-plan/1-2/BUILD-PASS.md#L1
     sha256=f820d870862f
+  - docs/reports/reviews/task-71/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-71/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-71/seat-integration-1.md
+  - docs/reports/reviews/task-71/seat-reality-check-1.md
+  - docs/reports/reviews/task-71/seat-regression-1.md
 documentation:
   - backlog/docs/increments/doc-3 - Increment-1-2-requirements.md
 priority: low
@@ -180,7 +185,7 @@ The store file is edited only if T5 shows it must be. The ledger is on the line 
 Plan review round 1: 39 folded, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/reviews/task-71/GROUNDER-PLAN.md; triage docs/reports/reviews/task-71/TRIAGE-PLAN.md
 plan-compliance-inc-1-2#6 MED folded run at the tip the l
 plan-compliance-ms-1-2#3 MED folded zero by-law moves, b
-plan-compliance-surface-136#3 MED folded OWED rows and cann
+plan-compliance-surface-136#3 MED folded OWED rows and cannot
 plan-compliance-surface-136#4 MED folded a refine on the upda
 plan-engineering-eng-all#1 MED folded a database fault dur
 plan-engineering-eng-all#2 HIGH folded class min-h-11 (44px
