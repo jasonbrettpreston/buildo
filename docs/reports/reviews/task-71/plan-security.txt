@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-11-26T19:06:40.975Z file_sha256=8e9e9e5656f07add8d1c9877847807699e4544e7bc473f1cbf7a8cd472380025 prompt_sha256=c54b5d8d6ef4bf59da2620216cac4cdb5ec05d47bb48539847a63ec9c4327fbb
+🔍 Lens review of docs/reports/reviews/task-71/context-r1.md (model: deepseek-reasoner)
+
+Touches: money, entitlements, admin.
+
+BUG severity=HIGH — plan §4.C4 "the audit row also records the new value of each text key (ids, not secrets)" — with §2.F8 "audit before apply, keys only (:106-118)" the route audits before applyConfigUpdate validates, so the operator (or a compromised admin session) pastes a live secret key into a price box, gets the 400, and the raw secret is already in the audit row, readable by any DB or audit-log reader who can then charge cards — run the pattern and row check before the audit insert, or record only key names on the refusal path
+BUG severity=MED — plan §4.C3 "add the new id with that product" — an admin session (or CSRF) saves a swapped or $0.01 sandbox price id that matches price_; the same save rewrites stripe_price_product_map to declare it the product, and card 7 then charges every buyer that amount because nothing checks the id against Stripe product, unit_amount, currency or livemode — on save call Stripe prices.retrieve and refuse a price whose product, amount, currency or livemode differs from the plan, before writing the map
+DEFER severity=MED — plan §5.T6 "signed out 401 and a non-session PUT refused (green both)" — the only authz cases are signed-out and no-session, so a signed-in customer session on the same cookie domain is untested; if the PUT checks for a session and not the admin role, any buyer can rewrite the price map — grounder to read verifyAdminAuth at route.ts:78-80 for a role check and add the non-admin session test
+DEFER severity=LOW — plan §6 "The save route: verifyAdminAuth first and session only for PUT" — a cross-site PUT carrying the admin session cookie is not described as CSRF-protected and the change makes that route rewrite the price map, so a phished admin who visits an attacker page could have the ids swapped — state the CSRF defence (SameSite, origin check or token) for the PUT
+REJECT — plan §4.C3 "the same save twice changes no row" — replaying the PUT looks like it could re-run the old-id removal and strip the live map line — T3 asserts the second identical save is a no-op, so the replay only rewrites the same state
+REJECT — plan §4.C2 "Anything else is refused before any UPDATE" — the body carries the key, so an attacker could name another logic_variables row (a secret-bearing one) — a key must be a closed-list key or one of the three text keys and the value must be empty or match its pattern, all checked before the transaction, so no other row is writable
+REJECT — plan §6 "the plan key is a closed list (parcel-checkout.ts:179)" — a buyer could try to send a price id or an unlisted plan to change what is charged — the client sends only a closed-list plan key and the server reads the price id from the DB, so no buyer input chooses the amount
+
+VERDICT: FAIL on exploitability
+Surfaces touched: money, entitlements, admin
+
+---
+⏱  114149ms (114.1s)
+📊 Tokens — total: 41891, input: 22856, output: 19035, reasoning: 18349

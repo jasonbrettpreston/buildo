@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-11-26T19:06:40.981Z file_sha256=8e9e9e5656f07add8d1c9877847807699e4544e7bc473f1cbf7a8cd472380025 prompt_sha256=1b0bc5769d4b95e701df5933caf8d79bf9c713e32d3fd77ba6eed6061357d7ef
+🔍 Lens review of docs/reports/reviews/task-71/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §4 C5 "the group is hidden when its rows are absent (the rule at :128)" vs the approved design text in §1 "text boxes for the two plan price ids and the portal id on the existing settings card" (RR-0529 MD:2733-2736) — with any row missing the operator opens the Control Panel and finds no MaxBLD Stripe group, no message, no way to learn why, while his own step 4 says "in the admin Control Panel, group "MaxBLD Stripe": paste the MaxBLD Basic price id", a dead end — show the group with one line naming the missing setting, or take the hiding to the operator as a departure before build.
+
+DEFER severity=MED — plan §4 C4 "a refused value returns 400 with a message naming the key" vs plan §6 "The admin sees 400 with the key and reason" — two different refusals are promised and T6 asserts only the code and that nothing is written, so the operator who pastes a prod_ product id may be told the key failed but not why, and it is unstated that the card renders the message at all — settle on one message that carries the reason, say the card shows it, assert it in T6.
+
+DEFER severity=MED — plan §7 step 4 "Save. The page writes the two map lines itself." — no state is drawn for a successful save; T4 covers the drawing, T5 the payload, T6 the refusal, so the person cannot tell that a save landed — state what he sees after a good save (the value still in the box on reload) and test it.
+
+DEFER severity=MED — plan §7 step 5 "the manual drill is docs/runbook/stripe_webhook_smoke.md section 2" while §8 strikes "an edit of the runbook file" and §4 C6 puts the note in Spec 20 "the MaxBLD set-up and drill steps of section 7" — the operator runs the drill that closes the card from the one document the plan leaves unedited, so the steps he follows still describe the old way of setting the ids — either bring runbook section 2 onto the scope line or point step 5 at the Spec 20 steps the note updates.
+
+DEFER severity=LOW — plan §7 step 4 "Wait one minute (60-second cache, entitlements/index.ts:357)" with §9 risk 2 "a checkout tried within a minute of the save can answer "price not mapped"" — the save is live at once on the card and stale for a minute at checkout, and the only place that says so is a runbook step — put the one-minute line where the person saving can see it.
+
+DEFER severity=LOW — plan §4 C5 "a plain text input, aria-label the key" with T4 "three text inputs labelled by key with the stored value" — design silent on label wording, so the only name given is the raw key and the plan never says whether the visible label is that key or something else — state the visible label and the accessible name in C5 and T4 so the operator is not reading a database key on the card unless that is intended.
+
+DEFER severity=LOW — plan §7 step 4 "Leave the portal box empty until the portal configuration id is in hand (card 8)" — the card shows a third box the operator is told off screen to leave empty, and nothing on the card says it waits for card 8 — one line of helper text on that box, or accept that the step alone carries it.
+
+REJECT — plan §8 "the sandbox Pro price shows $9.99, not the $14.99 of MD:22; he chose to keep it for now" — a buyer will see $9.99 where the design text has $14.99, which reads as a copy defect — the plan records the operator's choice to keep it and puts the display-price work in card 7, so it is not a departure of this card.
+
+VERDICT: FAIL on the person's experience
+States checked: first view with rows present, first view with rows absent, typing, save success, save refused (400), signed out (401), database fault (500), repeat save, reload after save, empty portal box, drill run (bad signature, six events, duplicate event)   Dead ends found: 1
+
+---
+⏱  67129ms (67.1s)
+📊 Tokens — total: 34106, input: 22865, output: 11241, reasoning: 10305

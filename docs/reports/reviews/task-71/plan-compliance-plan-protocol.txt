@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-26T19:06:40.975Z file_sha256=1a6302cd0928110bffd11aca5ab8439559759bc65fb07f6b9a13822d746d5111 prompt_sha256=2d98597cf2c17f9aa2c325249f8dc0cf61f23189bdef09fae3ec4256f99bc5c6
+🔍 Lens review of docs/reports/reviews/task-71/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0529 "text boxes on the existing settings card, map saved automatically, manual drill closes it, retitle" — plan §3 "No migration and no DB job in this card." with §5 T1 "is inserted by a migration as a JSON string" — the three text keys need logic_variables rows and the plan adds no migration while C5 hides the group when rows are absent, so the boxes this card exists for can never save the operator ids — add the idempotent migration inserting the three keys as JSON strings to the Files line with its source, or resolve the keys from text-settings.json when the row is absent — the ids the card exists to capture are unreachable.
+BUG severity=HIGH — AC#5 "one grounder re-executes every claim in the fold" — plan §3 "task-72 is absorbed: a dated note" and no grounder step anywhere in §§4 to 8 — nothing re-executes the fold's claims (F1 to F14, the task-72 absorption), and the 2026-11-20 note puts a separate grounder on every lane task — add a grounder step that re-runs every F claim and the absorption, with its PASS line in docs/reports/reviews/task-71/.
+BUG severity=HIGH — AC#4 "NEVER run one generic pass" — plan §3 "the panel record is docs/reports/panels/MF-87.json" — the plan names where a record lands but never names the lens set, the seats or a PASS line, so no panel run is bound to this plan — name the Spec 08 section 7 lens set per the 2026-11-20 note item 4, list seat verdicts, commit the PASS lines.
+BUG severity=HIGH — AC#3 "The brief file opens with a front-matter block" — plan §3 "task-71 carries this plan and the scope line" with F12 "takes the first line of the card that starts with the word Files and a colon" — no brief file, no front-matter, no write_scope key appears anywhere, and the Files: line feeds a different check — add the brief with front-matter write_scope carrying the Files line, before the plan evidence is written.
+DEFER severity=MED — card description "needs the operator Stripe price ids and portal id, the DB job rehearsal and typed GO" — plan §7 "OPERATOR STEPS (no DB job, no typed GO in this card)" and risk 1 "F2 is a log, not a reading" — the rehearsal and typed GO the card names are dropped on a log reading, leaving no rehearsed path if step 1 fails — make step 1 a gate before the push or get the operator to strike the rehearsal with a quoted ruling.
+DEFER severity=MED — RR-0307 "it appears we will need it so we should build it" (A.6 from the existing entitlement read, names task-71) — plan §8 "NOT BUILT, AND WHERE IT GOES" lists cards 7, 8 and later items but no A.6 — the ruling naming this task is neither built nor booked — add A.6 to the build list with its source, or to §8 with a cited reason.
+DEFER severity=MED — RR-0498 "Obviously, users will need to save lots 3. y 4. yes later 5. y" (item 5, paid test user to its limit on the test database, names RR-0498) — plan §7 steps 4 and 5 carry no such step — the item the operator said yes to is silently dropped — name the paid test user step in §7 or in §8 with a cited reason.
+DEFER severity=LOW — AC#6 "Red tests first, then the code, through the real hooks." — plan §5 "each red on 832456c3d before its code" with risk 4 "the lane is cut from the tip at launch" — red is pinned to a snapshot commit, not the tip the lane runs on — rerun red at the cut tip and put those logs in docs/reports/reviews/task-71/.
+MET — AC#1 — plan "Commit 0: prereg-MF-87-1.json alone." — the prereg is registered and committed alone before C1.
+MET — AC#2 — plan §5 "TESTS FIRST (each red on 832456c3d before its code; fake ids only, never the operator's)" — T1 to T8 are written into the plan with files and red states.
+MET — AC#8 — F2 "Queue row MF-47 (.cursor/MCFRONTEND-QUEUE.md:340)" and "the free-text admin control is its own row, MF-87" — the row exists before any build starts.
+MET — RR-0498 item 4 — plan §8 "Later: the automated Stripe drill" — checkout does not wait on the nightly tests.
+MET — RR-0501 — plan §4 "Wiring for this card (RR-0501) is the box through the store, the PUT route and the database to the checkout reader, proven by T8." — wiring is inside the scope line.
+MET — RR-0529 item 3 — plan §7 "Step 5, the drill that closes the card (RR-0529 item 3)" — the card closes on the manual drill, not the nightly.
+MET — plan-protocol §0 "Every existing task stays until a step below removes it with a cited reason." — plan §3 "Its status is not moved to a finished status by the lane" — task-72 is kept with RR-0501 MD:2608 and RR-0529 MD:2733 cited.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 8
+Rules met: none
+
+---
+⏱  65039ms (65.0s)
+📊 Tokens — total: 22768, input: 10518, output: 12250, reasoning: 10985

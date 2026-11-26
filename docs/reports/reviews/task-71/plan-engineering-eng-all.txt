@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-11-26T19:06:40.974Z file_sha256=464b13c0b70f95d1be3cfb0cc97e1298a00a0ed9f0a8bd3cbfcebedbad15b94e prompt_sha256=35ef22cb71fafba0ef0fb39ca8bce154a5b4a7257ec053320912bf9b2fb037ee
+🔍 Lens review of docs/reports/reviews/task-71/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 2. Error Handling & Stability "Force errors in the deepest layer of the call stack (e.g., forcing a database `ROLLBACK` to throw, or simulating a network timeout) and explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`" — Implementation Plan section 5 "T6. src/tests/control-panel.api.infra.test.ts: a bad id gives 400 naming the key and nothing written; the audit row carries key and new value; signed out 401 and a non-session PUT refused (green both)." — no test forces a DB fault and asserts a safe 500 with no raw `err.message`, and the 404/500 cases the checklist names are absent — add an infra test that makes the transaction throw and asserts the 500 envelope with no raw message, plus a 404 case.
+
+BUG severity=HIGH — 1. Architecture & UI Standards "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of **44px x 44px**" — Implementation Plan C5 "a plain text input, aria-label the key, calling the existing updateDraftLogicVar(key, null, text)" — the new editable input on the admin card has no stated 44px minimum, while the Frontend Foundation / UI checklist requires "Touch targets ≥ 44px (§1.1)" in the plan — state `min-h-[44px]` for the text input and assert it in T4.
+
+BUG severity=HIGH — 11. Plan Compliance Checklist "375px viewport test in test plan" — Implementation Plan section 5 "T4. src/tests/control-panel.ui.test.tsx: the group draws three text inputs labelled by key with the stored value; typing calls updateDraftLogicVar(key, null, text); absent when the rows are absent." — a modified UI component lands without any 375px viewport test in the plan — add a 375px case to T4 and name it in the test plan.
+
+BUG severity=HIGH — 10. Frontend/Backend Boundary "If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression" — Implementation Plan section 5 "Green both, stated: migration-322-plan-checkout.infra.test.ts:84-86; control-panel-string-var.logic.test.ts:158 and :172; control-panel.logic.test.ts:955-960." — control-panel.ts is modified and read by both the PUT route and the admin store/page, yet only hand-picked green tests are named and no `npx vitest related` run is planned — add `npx vitest related src/lib/admin/control-panel.ts` as a required step before Green.
+
+BUG severity=HIGH — 11. Plan Compliance Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change" — Implementation Plan section 9 "9. RISKS 1. F2 is a log, not a reading; step 1 settles it." — the plan carries generic risks but no 5-10 item PASS/FAIL self-checklist walked against the diff, and no WF3 3-5 sibling-bug list — add the checklist and sibling-bug list as a plan section with PASS/FAIL per item before tests run.
+
+DEFER severity=MED — 5. Testing Standards "`*.security.test.ts` ... Negative/abuse, blocks malicious payloads and unauthorized users" — Implementation Plan section 5 "T2. Same file: applyConfigUpdate accepts price_test123 on the Basic key and sends '\"price_test123\"'; accepts ''; refuses sk_test_x, whsec_x, prod_x" — the abuse and unauthorized cases for an auth-guarded admin mutation sit in a `.logic.test.ts` and an `.api.infra.test.ts`, with no security-layer file — add a `*.security.test.ts` for the secret-shaped payload and the non-session PUT, or record why the infra layer proves the claim.
+
+DEFER severity=MED — 10. Frontend/Backend Boundary "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`" — Implementation Plan "Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-87-1.json, docs/reports/panels/MF-87.json, src/lib/admin/text-settings.json" — the card's file list creates a path under `scripts/`, so the checklist line "No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)" is false as written — record the bylaw-artifact exemption (acceptance line #1 is the ruling) in the plan so the boundary check is not silently skipped.
+
+MET — 4. Security & API Contracts (4.1) — src/app/api/admin/control-panel/configs/route.ts:78-80 — verifyAdminAuth stays the handler's first statement, so the authoritative gate is unchanged.
+MET — 4. Security & API Contracts (4.1 audit) — Implementation Plan section 6 "one transaction; audit first" — the audit row (C4, with each text key's new value) commits in the same transaction as the id and map writes.
+MET — 5. Testing Standards (5.3) — Implementation Plan section 5 "each red on 832456c3d before its code" — red-first order is stated per test with the failing assertion named.
+MET — 8. Next.js & TypeScript Constraints (8.1) — Implementation Plan C1 "New data file src/lib/admin/text-settings.json" — new constants live in src/lib, not exported from route.ts.
+MET — 12.11 Footgun Lint Gate (silent-catch-fallback) — Implementation Plan C2 "A text key whose row is missing is refused (never a save that reports success and writes nothing)" — refusals are loud, no swallowed empty result.
+MET — 4. Security & API Contracts (4.3 secrets) — Implementation Plan section 6 "A pasted secret key or signing secret fails the pattern and is never stored or logged" — secret-shaped input is rejected server-side before storage.
+MET — 5. Testing Standards (5.2 DB replay) — src/tests/db/text-settings.db.test.ts — the save-and-read-back is proven in the real-Postgres layer, not only a SQL-string mock.
+MET — 3. Database Management & Scaling (3.3) — src/app/api/admin/control-panel/configs/route.ts — the route reads logic_variables only, not permits/coa_applications, so pagination does not bind.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 22   Unmet: 7
+
+---
+⏱  69459ms (69.5s)
+📊 Tokens — total: 33307, input: 20089, output: 13218, reasoning: 11739

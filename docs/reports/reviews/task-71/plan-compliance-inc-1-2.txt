@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-26T19:06:40.975Z file_sha256=cf1171c4a21983c631a1d3b01676286f0bfc1e1cd442520b9da5d39241e08e43 prompt_sha256=0fac6a703393b562665673fbeebadfe5a7e42c6d2262c80f64eaf8804ae6e105
+🔍 Lens review of docs/reports/reviews/task-71/in-plan-compliance-inc-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task description (pasted Task block) "needs the operator Stripe price ids and portal id, the DB job rehearsal and typed GO, and the owner-y push (protected paths)" — plan "7. OPERATOR STEPS (no DB job, no typed GO in this card)" — the two named deliverables, DB job rehearsal and typed GO, are removed from the card and pushed to a conditional future DB job, and no pasted ruling releases them — keep the rehearsal and the typed GO as steps of this card, or paste the ruling that moves them out.
+
+BUG severity=HIGH — acceptance #5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — plan section 9 risk 1 "F2 is a log, not a reading; step 1 settles it." and no grounder step anywhere in sections 1 to 9 — the fold of 15 facts is never re-executed and the plan itself flags one fact as unverified — add a grounder pass that re-executes F1 to F14 on the lane tip and records it before lock.
+
+BUG severity=HIGH — acceptance #4 "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334) — plan "As planned the gate does not ask for either (F10); they are the card's acceptance lines 1 and 7", with the only panel artifact "and the panel record is docs/reports/panels/MF-87.json" — the single panel record is tied to acceptance line 7 only, no lens-set PLAN panel run or its record is named for line 4 — name the PLAN panel run, its lens set and its record path.
+
+DEFER severity=MED — task description "needs the operator Stripe price ids and portal id" — plan "Leave the portal box empty until the portal configuration id is in hand (card 8)" and "Card 8 (task-468): ... the portal id value" — the card's named portal id value is deferred to card 8 with no pasted ruling for the move, only the box lands here — add a dated line stating which ruling moves the portal value to task-468.
+
+DEFER severity=MED — RR-0307 (pasted, "Decisions naming this task") "it appears we will need it so we should build it" — NONE in the plan; A.6 and task-340 appear nowhere in sections 1 to 9 — the ruling that names task-71 is unplaced by the plan — add a dated line saying where A.6 / the entitlement read lands, or that it is already landed.
+
+DEFER severity=MED — acceptance #6 "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490) — plan section 5 "each red on 832456c3d before its code" against risk 4 "the lane is cut from the tip at launch" — red evidence is pinned to 832456c3d while the build runs on the launch tip, so red and green do not sit on the same commit — run and log the red pass on the cut tip.
+
+DEFER severity=LOW — acceptance #3 "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — plan "Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-87-1.json, ..." — write_scope is declared on a Files line, not as write_scope in a brief front-matter — bounded risk because F12 shows the scope check reads that Files line.
+
+MET — acceptance #1 — plan "commit 0 lands prereg-MF-87-1.json alone" — the prereg is committed alone as commit 0.
+MET — acceptance #2 — plan section 5, T1 to T8 each carry a stated red state — failing tests are written into the plan.
+MET — acceptance #8 — plan ".cursor/MCFRONTEND-QUEUE.md:340" for MF-47 and "Row id for the work: MF-87" — queue rows exist before the build.
+MET — RR-0529 item 1 — plan C5 "a plain text input, aria-label the key" on GlobalConfigCard.tsx, the existing settings card, three keys including the portal id — the text boxes and the one new text kind are named.
+MET — RR-0529 item 2 — plan C3 "in the same transaction, for a key with map_product: read the stored id, remove it from stripe_price_product_map, add the new id with that product" — the map is saved in the same save as the price id.
+MET — RR-0529 item 4 — plan "Retitle task-71 first (RR-0529 item 4)" with the new title given — the retitle is placed before the plan evidence.
+MET — RR-0501 — plan "Wiring for this card (RR-0501) is the box through the store, the PUT route and the database to the checkout reader, proven by T8" — the wiring the ruling asks for is scoped and tested.
+MET — inc-1-2 "No report elements of its own" — plan F11 "No file of this card is under them: no ledger row is needed" — the change adds no report element and no per-category row of the matrix scenario.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 7
+Rules met: none
+
+---
+⏱  61874ms (61.9s)
+📊 Tokens — total: 20247, input: 8552, output: 11695, reasoning: 10493

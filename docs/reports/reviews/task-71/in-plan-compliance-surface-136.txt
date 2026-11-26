@@ -1,0 +1,297 @@
+LIST surface-136 sha256:c4de01897b08522808dcb713db60aa5dc9bea0ee04c4ad647f3571c2cda379e5 material sha256:86ac29677f1ef155640368faa5a36924b4353c7e9d41939d7898fbe301fb36c5 part 1 of 1
+RULE LIST surface-136 (docs/specs/02-web-admin/136_mcfrontend_handbook.md, sections 2. Rules), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+## 2. Rules
+
+- **fe.01** McFrontend is documents only now; the build starts after McBylaws increment 2 closes, with the 2026-11-02 infra freeze lifted for it by name; scope mobile, web, admin and PDF. Surface paths are held (pending globs) until Phase 1 opens. Current reading (lane text, notes 2026-11-06, 2026-11-09): Phase 1 (the report page) is open since 2026-11-06 and Phase 2 (every MaxBLD page, Spec 126 §11b) since 2026-11-09; the 2026-11-02 infra freeze is lifted by name for both. The lock asserts that the Spec 126 status line names Phase 1 and Phase 2, not Phase 1 only.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-status.infra.test.ts · +5 dated notes
+
+- **fe.02** P1 Declared, not coded: a screen is a descriptor; the only code is the shared archetype components. Current reading (lane text, notes 2026-11-11): The standard is confirmed for the web pages as well as the report, and the working standard is written down in Spec 126 §0b.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-generated-only.infra.test.ts · +3 dated notes
+
+- **fe.03** P2 Proven, not reviewed: declarations checked against live contracts and the catalogue; golden states; both-directions locks; observability inside.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/surface-validate.infra.test.ts · +1 dated note
+
+- **fe.04** P3 Fast: a REPORT performance budget (load, payload); a new field ships in hours. Payload is mechanical; load time and "hours" are PROSE-ONLY. Numbers are measured first, then ruled (Q-MF5).
+  Status: OWED · lock owed: src/tests/surfaces/budget.infra.test.ts
+
+- **fe.05** P4 Single source: the front end may show more, never derive differently; every number from McBylaws; no maths in the UI.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +1 dated note
+
+- **fe.06** P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +2 dated notes
+
+- **fe.07** P6 Same everywhere: mobile, web, admin and PDF render the same declaration; parity compares each target's real output. Current reading (lane text, notes 2026-11-09): The parity rule applies to every MaxBLD page with more than one declared target (Spec 126 §11b.2), keyed by surface; for non-REPORT surfaces it is checked inside the conformance lock (FE-31). This lock, its REPORT scope and its status are unchanged.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/parity.golden.test.ts · +3 dated notes
+
+- **fe.08** Doc set: specs in docs/specs/02-web-admin; 135 = decisions register; 136 = generated handbook.
+  Status: RULED 2026-11-04
+
+- **fe.09** A separate decisions spec, 124a/69a form, with a Lock column that resolves.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/register-locks-resolve.infra.test.ts · +1 dated note
+
+- **fe.10** The generator lives in the spec: the REPORT section of Spec 126.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/handbook-rule-map.logic.test.ts · +1 dated note
+
+- **fe.11** The product (report page) goes first; the admin converts on touch, with no fixed admin pilot; /admin/surfaces is built when the admin next needs that view. Current reading (lane text, notes 2026-11-09): Admin tasks only as listed for Phase 2 (MF-30, MF-37, MF-40); no MF task outside Phase 0-2 or convert-on-touch.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-queue.infra.test.ts · +3 dated notes
+
+- **fe.12** Admin market-metrics is DASHBOARD (126:207, :717); its descriptor's REPORT is an error fixed at conversion.
+  Status: OWED · lock owed: src/tests/surfaces/dashboard-not-report.logic.test.ts
+
+- **fe.13** surface-validate.mjs (MF-15) is the first gate McFrontend builds, part of the build after increment 2. Focus stays on McBylaws.
+  Status: RULED 2026-11-04 · Enforced by: src/tests/surfaces/surface-validate.logic.test.ts · +3 dated notes
+
+- **fe.14** LEAN: the report page converts first (generator, one REPORT renderer, goldens, locks); reuse the back-end machinery; other screens convert on touch. Current reading (lane text, notes 2026-11-09): LEAN now covers McFrontend Phase 2 as ruled: no MF task outside Phase 0-2 or convert-on-touch.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfrontend-queue.infra.test.ts · +3 dated notes
+
+- **fe.15** "How we know it works": the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/mcfront-proof.infra.test.ts · +2 dated notes
+
+- **fe.16** Q-MF1: all McFrontend specs in docs/specs/02-web-admin; 135 = register; 136 = handbook. No tooling change.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/spec-paths.infra.test.ts · +1 dated note
+
+- **fe.17** Q-MF2: one card per building type, variants[] inside (roof form flat/pitched A/pitched B; unit class houseplex 2-4 at 4, 6 not_modelled), generated from the catalogue; headline flag emitted by the generator; ad slots outside the card list.
+  Status: OWED · lock owed: src/tests/surfaces/report-variants.logic.test.ts
+
+- **fe.18** Q-MF3 binding rule (core premise): every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot (and external_embed, the fifth source, by FE-21); the schema references the field only (no old engine names, no older-rule text, no code). Labels, help text and legal copy are content fields, not an exception. The set is in a protected file. Current reading (lane text, notes 2026-11-06): The closed set has six sources: catalogue, content, user_input, ad_slot, external_embed and parcels (FE-27); it lives in scripts/surfaces/_schema/binding-sources.json.
+  Status: RULED 2026-11-06 · Enforced by: src/tests/surfaces/report-binding.logic.test.ts · +3 dated notes
+
+- **fe.19** User inputs are shared, not private: an entered fact updates the shared database, raises that lot's confidence for every viewer, and keeps provenance (source user, entered_at). Confidence by source: estimated low, user medium, verified high. McBylaws re-evaluates (increment 6); McFrontend declares the form and renders results. Current reading (lane text, notes 2026-11-11, 2026-11-15): Confidence for a user lot-size entry reads high, not medium; the re-evaluation is McBylaws MB-89, not increment 6; the entry is width and depth, with the area form as the link's alternative.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/user-input-provenance.logic.test.ts · +3 dated notes
+
+- **fe.20** Conflict rule for user entries: verified permit/plan facts outrank user entries; the newest user entry is shown; earlier entries are kept in history so a bad entry can be reverted. Current reading (lane text, notes 2026-11-11, 2026-11-15): One active entry per lot, whichever form made it; "the newest user entry is shown" reads as the active entry; history is kept; a width entry then an area attempt is a 409.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/user-entry-precedence.logic.test.ts · +3 dated notes
+
+- **fe.21** external_embed (map tiles, payment checkout, analytics) is the fifth binding source: each embed declared, never coded.
+  Status: OWED · lock owed: src/tests/surfaces/report-binding-embed.logic.test.ts
+
+- **fe.22** Ad targeting only on declared database keys; never on user-entered facts without consent.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/ad-targeting-keys.logic.test.ts · +1 dated note
+
+- **fe.23** Ad slots: own source (ad_slot) and disclosure (R-17), never inside a card (R-34), outside variants[] and the card list.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/ad-slot.golden.test.ts · +1 dated note
+
+- **fe.24** A new catalogue row reaches mobile, web, admin and PDF with zero front-end code; the renderer throws on an unknown field or status.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/new-row-zero-code.golden.test.ts · +4 dated notes
+
+- **fe.25** The 25 golden lots render end to end the McBylaws answer-key numbers on every target. Runs as a db-type test in a named CI step.
+  Status: OWED · lock owed: src/tests/surfaces/answer-key-e2e.db.test.ts
+
+- **fe.26** In-product error count and budget breach are shown on admin, through the real writer and reader. The on-screen part is a manual operator check (PROSE-ONLY).
+  Status: OWED · lock owed: src/tests/surfaces/error-count.db.test.ts
+
+- **fe.27** parcels is a source in the closed binding set: a field bound to a column of the parcels table (a DB field the consumer payload reads, Spec 100 §3.2 whitelist). A column that is not in the migrations, or a path not on the whitelist, fails.
+  Status: RULED 2026-11-06 · Enforced by: src/tests/surfaces/report-binding.logic.test.ts
+
+- **fe.28** none is a closed status value, "no reading on this node", valid only on the message node of a lifecycle tree (loading / miss / error); the tree carries lifecycle, closed loading | miss | error. Omission of status stays a build failure; every node carries one.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts
+
+- **fe.29** The report node contract has ONE home, scripts/surfaces/_schema/report-tree.schema.json (draft 2020-12, additionalProperties false): a tree is lifecycle? (loading | miss | error) plus nodes[]; each node requires field, source, label, value (string or null), status (the 11a.3 forms plus none), confidence (high | medium | medium-low | low | none), provenance (estimated | permit | plan | user | none) and disclosures (array, empty allowed). The honest lock reads it and holds no copy; the renderer and validator (MF-14, MF-15) read the same file. Current reading (lane text, notes 2026-11-11): One closed image node kind exists (field, source, kind image, label, images); it carries no value, status, confidence, provenance or disclosures, because an image is not a reading; every other node is unchanged.
+  Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +2 dated notes
+
+- **fe.30** Report fields are generated from the catalogue, one home per fact. (1) Every effective-ON catalogue row (its switch ON and its building type ON) is a report field, automatically; off yields none; retirement is the switchboard row OFF, never a retired-rows list. (2) scripts/surfaces/_schema/report-v2-seed/row-presentation.json holds one ORDERED headline list per scenario (building_type plus design_option); a row not listed is detail, in catalogue order; the lists ship empty and are authored with MF-14. (3) One check, fail closed: a listed row that does not exist in that scenario, a scenario no catalogue row carries, a row listed twice in one list, a listed row that is switched off. (4) Only a HEADLINE row with no authored label fails (GEN-ROW-NO-LABEL); a detail row shows its row id and the generator lists the labels owed. A row may lead more than one scenario. Which variant wins on a lot stays McBylaws' rule (126:749).
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-generator-fields.logic.test.ts · +1 dated note
+
+- **fe.31** Every MaxBLD page (a converted non-REPORT surface) is descriptor + content + standard library components configured by schema: descriptor valid with no UNRESEARCHED and no golden: "none"; in the converted manifest (two-direction totality); one props golden per reachable state per declared target, each covers a state or check, every state covered; one render smoke per archetype per platform; every string from content (listed exempt files only); every value through a binding kind; library imports only in binding modules; generated and vendored files pass --check/manifest. Current reading (lane text, notes 2026-11-09, 2026-11-11, 2026-11-20): The render-smoke clause is its own row, FE-33, and this row's lock does not check it. The mount-file import rule governs UI page, screen and mount files only. Every build reuses existing components, bindings and patterns; a new library, component kind or binding is an operator ruling first; an element in a Stitch export or scratch mock with no source is left out. The web footer is one shared component, footerNode.ts.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/surface-conformance.logic.test.ts · +7 dated notes
+
+- **fe.32** contract is a binding kind: a displayed value may bind to a field of a declared CONTRACT descriptor's response projection; the member must exist in that descriptor; any other value fails.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/contract-binding.logic.test.ts · +2 dated notes
+
+- **fe.33** One render smoke per archetype per platform: each binding renders its archetype's goldens on each platform (web renderToStaticMarkup in the root suite; mobile jest-expo), and every displayed string, library default strings and form error messages included, comes from content.
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/render-smoke.logic.test.ts · +2 dated notes
+
+- **fe.34** The v21 report PAGE tree has ONE contract, scripts/surfaces/_schema/report-page.schema.json, beside the node contract (FE-29; an ad section reuses its $defs/slot): the sections of the page table scripts/surfaces/_schema/report-page.json in screen order; each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a content:page text, or a ruled pending text (Q-G4 a, never a value). A tile area value is two server-formatted parts, the number and its unit (D-J). A page-table section that names details is drawn only on layout rows with that details value (D-K: the lot-size box and the Add lot size sheet on collapsed rows only).
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.35** The REPORT loading state "What we checked" (MF-62): a lifecycle: loading tree may carry ONE root-only checked object (never a node, never on miss, error or a reading tree; the one-message-node rule unchanged): the title, the citywide and per-lot groups and the data dates, each line a content template (report-presentation.json states.checked, no digits) filled with a server-formatted value (FE-05), plus the pace the server computed from two admin logic_variables. The citywide counts are a stored, dated row written by the existing refresh_snapshot step, never a live count per request. Per lot: the evaluated by-law limit count (never the 270 rows); "exception noted, not yet modelled" on an exception_not_authored lot and "By-law limits not yet evaluated" on any other gate or no result, never "checked"; heritage reads "designated"; decisions are decided CoA applications in the lot's neighbourhood. No satellite or aerial wording, no "updated" or "latest", no live-progress word, no chatbot or AI comparison, the by-law rules count never beside "checked".
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/report-checked.logic.test.ts
+
+- **fe.36** Navigation is a route: a control that moves the user uses the platform router (web <Link>, redirect(), router.push/replace after an action; mobile expo-router with canGoBack() before back()); a view is never swapped by local state; local state is disclosure only; a navigating pressable has a role and a name; leaving the origin uses window.location.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/nav-by-route.logic.test.ts
+
+- **fe.37** A STATIC page may read declared stored values on the server: its values are content templates with one {value} slot filled on the server with a server-formatted string, each from a read declared in the page table and the page's server module; a failed read leaves its part out (never a 500, never a partial group), and the binding never skips a part silently.
+  Status: RULED 2026-11-11 · Enforced by: src/tests/surfaces/web-landing.logic.test.ts
+
+- **fe.38** Legacy values are neither sent nor shown on the live app (EI-D1). /api/parcels/lookup sends the legacy Spec 88 cost menu and the 12 cost scalars as null. It sends the legacy size headlines as null (keys kept for installed apps and declarations; CONSUMER_WITHHELD_LEGACY_COLS): opt_aor_*, opt_coa_*, max_buildable_gfa_sqm, max_build_fsi, max_build_stories, coa_fsi, max_newbuild_coa_gfa_sqm. The server goes first, so installed apps stop receiving them. The mobile parcel screen and the tracked-lots list then show none of them; a slot that must stay reads "Not yet evaluated" (FE-06, 126 §11a.3), never a number or $0. This is a stopgap: it does not discharge MB-37 or M-367. Current reading (lane text, notes 2026-11-12): The scope is wider: a hit with no evaluated option is not counted against the monthly allowance; max_buildable_footprint_sqm, envelope_constrained, envelope_constraint_reason and compStats.neighbourhoodCostPremium are also sent as null, and the screen shows no Envelope constrained note. Same lock, extended.
+  Status: RULED 2026-11-12 · Enforced by: src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts · +2 dated notes
+
+- **fe.39** Engine inputs bind (EI-D2..EI-D8). The report and its producer bind the final engine fields: one stored headline per lot and option. Size, status, reason and the CoA size come from Layer 3; cost comes from the Spec 88 scenario lines, joined by the producer (M-67 kept, EI-D8). The detail is computed on demand. An empty field shows "Not yet evaluated", never 0 (a new reason, not_in_engine_population). Engine values show before MB-38 only in the admin preview and in a tester-only preview: golden 25 + the MB-35 cohort, a "Preview" banner, no charge (EI-D2). The customer cost is base rate x escalation, with no income-based neighbourhood premium (EI-D3). "Can you build bigger?" stays "Not yet evaluated" until MB-38/MB-44 (EI-D4). Per-scenario neighbour reach is an admin setting: detached house 400 m, secondary suite 400 m, garden/laneway suite 750 m, houseplex 1,000 m; all years; the reach is always printed (EI-D5). Testing uses the cohort + 25, with a coverage check before payment (EI-D6). Copy: neighbours "approved", "at least", "records we could classify"; build-bigger is not a promise of approval; the cost-scope line stays in See details and goes to the lawyer list (EI-D7). Current reading (lane text, notes 2026-11-20): One record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed (ST-5 as amended; the two sentences it replaces are SUPERSEDED). The cost sentence is not amended; it waits for open point 3 of doc-16 section 7. When the web live switch flips, engine numbers go to every paying user at once, not testers only (operator "4 a"). The amendment text is policy text of doc-16, not operator words.
+  Status: OWED · lock owed: src/tests/surfaces/engine-inputs-bind.logic.test.ts · +3 dated notes
+
+- **fe.40** McTest: the real app is proven wired by layers run against a separate local test stack, never the dev DB (API journeys, a dead-wire crawler, a lot sweep, stress, failure drills, phone runs). The cases are rows of one catalogue, tests/e2e/scenarios.json (data; no test code names a case). Every row names its owning task and a status; a row or journey step whose task is not built is WAITS, never PASS or FAIL; a page behind an off switch is "gate-only". A failure becomes one card for the owning task. Limits and budgets are read from DB fields or admin settings, never typed.
+  Status: RULED 2026-11-12 · Enforced by: src/tests/mctest/catalogue.infra.test.ts
+
+- **fe.41** The REPORT page table gains the section kind summary (options at a glance, Daylight B): no data of its own; every item is a reference (ref, FE-18, FE-32 part kind) to a part of the option's BUILT section, never a copied value. A hidden option is in neither the list nor the count; a not-evaluated option is listed with the existing not-evaluated text and no size (FE-06); the heading is a content template filled with the count of items (a derived value, server-built). It shows at the top on every target; the wide-web rail is NOT in this row.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.42** The REPORT page table gains the part kind drawing (lot views, From above): the server sends the drawing already built in a fixed 0..1000 frame (state, outline, one class per edge as explicit lines, envelope and footprints when it has them); the client only draws it (inline SVG on web, react-native-svg on mobile) with no geometry maths (Spec 128 Rule 16). The state is closed: drawn, outline_shape, outline_edges, outline_unevaluated; the three outline states show the ruled fallback line. One caption for every state: "Not from a survey. Illustrative.". FAIL CLOSED: a part that needs a drawing is left out when the response has none, or its state or geometry is not valid; nothing is drawn, nothing faked. The envelope polygon and the buildable width are DECLARED DERIVED values (server-computed, derived ref kind), never typed numbers; the callout and dimension labels wait for by-law row parts that carry a field. The eligibility rule, its ten admin settings (including the convexity tolerance 0.995 and rectangularity 0.80, provisional) and the stored per-lot read are a separate gated McBylaws DB job (group 3), not this row.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.43** See details opens as its own sheet on web and mobile, by a second CLOSED layout key details_view (inline or sheet) in report-layout.json: web and mobile sheet, admin and pdf inline. No existing details value changes: the six readers of details: collapsed (report-page.logic.test.ts, report-checked.logic.test.ts, ReportView.tsx, core.ts, report-page.ui.test.tsx, report-view.ui.test.tsx) keep their meaning. Web: each panel is a dialog with its own address (#<option>/size|cost|how), Back closes, focus returns to the opener; mobile: the existing @gorhom/bottom-sheet held by the screen host. This amends the v22 in-place ruling.
+  Status: RULED 2026-11-14 · Enforced by: src/tests/surfaces/report-page.logic.test.ts
+
+- **fe.44** Units across the whole report: store METRIC only. The page producer sends each number pre-formatted in both units; the client only switches which is shown, with no maths (Spec 128 Rule 16, FE-18); the conversion factor is content/settings, never code; one toggle covers every area and length and is remembered per user; the default is imperial; by-law quotes keep their metric wording with the converted figure in brackets. Builds ui.format.area_unit (report schema, "proposed"), extended to lengths.
+  Status: OWED · lock owed: src/tests/surfaces/report-units.logic.test.ts
+
+- **fe.45** The client is just glass. "Five things may stay client-side (device state · optimistic UI · offline cache · animation · nav position); everything else is server-projected." (Spec 128 Rule 2, 128:29). "Anything else computed client-side is a Rule 2 violation and needs a deviations[] row with an adjudicator and a date." (128:55).
+  Status: OWED · lock owed: src/tests/surfaces/client-glass-boundary.logic.test.ts
+
+- **fe.46** Libraries. "the web library is Mantine 8.3" with @rjsf/mantine and mantine-datatable (126:1005, dated note 2026-11-09); mobile is "React Native Reusables per Spec 90 §6", vendored unmodified (126:1006). "No hand-built standard component." (126:925). "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" (126:75). This row says nothing on the toast library: RR-0384 did not rule it.
+  Status: OWED · lock owed: src/tests/surfaces/ui-library-set.logic.test.ts
+
+- **fe.47** Tunables are data. "every debounce, page size, stale time and rate limit is a registered logic variable with bounds and an on_invalid posture" (128:30, Rule 3). "All tunables are data; zero thresholds in src/." (126:189, admin principle P4, 126:180).
+  Status: OWED · lock owed: src/tests/surfaces/tunables-are-data.logic.test.ts
+
+- **fe.48** Scratch mocks are design inputs only. "Mocks, briefs, Stitch exports and research in ~/Buildo-scratch/ are references, never copied into the repo" (126:79, §0b item 8). "Anything in a Stitch export with no source (a ruling, a spec, a setting or a DB field) is left out and is not raised as a decision" (126:79); the dated note 2026-11-11 of FE-31 carries this second sentence.
+  Status: OWED · lock owed: src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts
+
+- **fe.49** The scope fence. "Spec 100 stays fenced. No linkage to LeadDetail, the flight board, or the lead feed. lead_parcels is read by no surface." (128:205, R-03). "Scope D is fenced, and the fence is Spec 128 R-03." (126:140). "A scope-C change is a two-product change. Its plan says so, and its review panel is sized for it." (126:147).
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/scope-fence.logic.test.ts · +1 dated note
+
+- **fe.50** Auth and checkout. "Auth and checkout are existing or hosted, not converted. Sign-in is the existing Buildo sign-in (web and mobile), shared and declared" and "Checkout and billing are Stripe-hosted (Checkout, Customer Portal)." (126:928). Amended by the dated note of 2026-11-11 at 126:1120: "The monthly plan is also offered as an Apple in-app purchase beside web checkout, on one account and the same parcel_tool entitlement" (queued as MF-70); "the later operator ruling governs".
+  Status: OWED · lock owed: src/tests/surfaces/auth-checkout-hosted.logic.test.ts
+
+- **fe.51** Navigation extras that FE-36 does not state. "A tab switch uses navigate, not push." (126:82, §0b item 11). The navigation rule reaches "every MaxBLD screen, web and mobile" (126:82). Spec 126 calls the tab sentence "convention, not checked by the lock" (126:82), so it is PROSE-ONLY until the lock below exists.
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/nav-tab-switch.logic.test.ts · +1 dated note
+
+- **fe.52** The two parcel ids have two names. "parcel_ref = parcels.parcel_id VARCHAR(20) (municipal); parcel_pk = parcels.id SERIAL." and "usage_events.subject_kind is required and closed so a ledger row can never blend them." (Spec 128 R-04, 128:206, ACCEPTED). The id-translation seam: "the consumer API's parcelId = parcels.parcel_id = parcel_ref" (126:1238, §14).
+  Status: OWED · lock owed: src/tests/surfaces/parcel-id-names.logic.test.ts
+
+- **fe.53** POINTER, not a copy: before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032): routes, what is special, the ruled rules with the operator's words. Where a later dated note amends a rule above it, "the later operator ruling governs" (126:1120). The tables are not copied here. PROSE-ONLY: the lock below checks only that the two cited headings exist; it checks no page ruling.
+  Status: OWED · lock owed: src/tests/surfaces/page-set-pointer.logic.test.ts
+
+- **fe.54** A visible state for every failure. "a surface declares what the user sees when it fails" and "An unhandled state is a FAIL, not a blank screen." (Spec 128 Rule 12, 128:39).
+  Status: RULED 2026-11-23 · Enforced by: src/tests/surfaces/failure-state-declared.logic.test.ts · +1 dated note
+
+- **fe.55** The admin is a projection. "The admin is a projection, not a product. An admin page is the same SURFACE/CONTRACT descriptor with an admin audience — never a parallel data path." (126:186, admin principle P1).
+  Status: OWED · lock owed: src/tests/surfaces/admin-same-descriptor.logic.test.ts
+
+- **fe.56** Locks are proven red. "A rule without a lock is not yet a rule" (128:127, rule 4; Spec 135 rule 2). "Prove each lock RED on a fixture that declares a column or a policy that does not exist" and "a lock never red against the defect it names is not a lock" (127:59, the row numbered 6).
+  Status: OWED · lock owed: src/tests/surfaces/lock-planted-defect.logic.test.ts
+
+- **fe.57** Accessibility. The a11y check category is "touch-target floor (44×44) · labels · dark-mode tokens · safe-area · reduced-motion" (126:351, a row of the check vocabulary, not a mandate). The 44 px floor is also stated at docs/specs/00_engineering_standards.md:14: "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of" 44px x 44px. It is checked on converted web goldens (C-9) and mobile (C-9m) under FE-31; the rest is PROSE-ONLY until the lock below exists.
+  Status: OWED · lock owed: src/tests/surfaces/a11y-category.logic.test.ts
+
+- **fe.58** No Server Components on mobile. "React Native has no Server Components. Web is RSC on Vercel (max server side); mobile is a fetched projection plus build-time generation. Any Spec 125 mechanism assuming SSR must be re-specified for mobile before it is planned." (Spec 128 R-22, 128:224, ACCEPTED).
+  Status: OWED · lock owed: src/tests/surfaces/mobile-no-rsc.logic.test.ts
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Full title: LS.1 MF-47 web checkout: branch built (migration 322 job built); needs the operator Stripe price ids and portal id, the DB job rehearsal and typed GO, and the owner-y push (protected paths)
+
+snapshot: docs/reports/plan-import/raw/2026-11-19/ (sequence.json sha256 12b1774a3bf4)
+Estimate: GUESS 0.5 day operator time
+
+Plan text at the snapshot: queue status BUILT (heading LATER); to do: operator Stripe price ids and portal id, DB job rehearsal, typed GO, owner-y push
+landingPush: launch (see PUSHES.md)
+slicePart: launch: billing
+planNote: integrate: status queue status BUILT (heading LATER); to do: operator Stripe price ids and portal id, DB job rehearsal, typed GO, owner-y push (LS-F: origin:.cursor/MCFRONTEND-QUEUE.md:333 "Status: BUILT")
+who (plan text): lane
+
+
+## Acceptance criteria
+- #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+
+
+## Implementation Plan
+Planner: Cairn-Plan-71
+Plan id: PLAN-71-v2 (replaces v1; folds RR-0529)
+
+Card task-71, McWeb card 6 of 8 (web checkout; absorbs task-72). Planned read-only against the board ~/Buildo-wt-board at 832456c3d. `git diff --stat 71e04df3b 832456c3d` over every file cited below printed nothing, so no cited line has moved since v1. Domain mode: Cross-Domain (admin page and its API route). Provider: claude (money and admin). No migration and no DB job in this card.
+
+1. RULES QUOTED (MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md)
+- RR-0529 MD:2733-2736, operator, verbatim (MD:2734): "\"1a 2a 3a 4a\",". Read there as A on all four: (1) text boxes for the two plan price ids and the portal id on the existing settings card, his yes also approving one new "text box" kind of setting; (2) the price-to-product map saved by the page in the same save as the price id; (3) the card closes on the manual Stripe test-mode drill, the automated drill stays with the nightly tests; (4) task-71 is retitled.
+- RR-0501 MD:2608: McWeb card 6 is checkout (71 + 72); "for McWeb also need to include wiring here".
+- RR-0498 item 4 MD:2593, "4. yes later": nightly tests later; checkout does not wait on them.
+- MF-47 item 2, MD:266 and :271 ("approved as long as they are ocmplaint and you add the ruling if required"): the free-text admin control is its own row, MF-87 (.cursor/MCFRONTEND-QUEUE.md:682-686).
+- Stripe ids given 2026-11-26 (~/Buildo-scratch/lanes-20261126/mcweb-71/STRIPE-IDS.md): :15 "These were made in teh sanbox.  YEs to the second product being basic."; :8 "Let's just stick with this we can change it later" (the prices as created); :12 plan switching on in the portal. The portal configuration id is not in hand; the new-portal preview with pause is for card 8.
+- Spec 136 fe.11, fe.31 (existing components; a new kind is a ruling first: given by RR-0529 item 1), fe.47 (tunables are data), fe.50 (checkout is Stripe-hosted), fe.54, fe.56. Spec 08 section 11.3-11.4 (tests in the plan, red first, both directions).
+
+2. FACTS FOUND
+F1. The checkout code is landed. Branch mf47-checkout (10 commits on 827ea5acc, tip b63bb2fc4) is on the board as c3306ce57..f00f0c974; `git branch -r --contains f00f0c974` gives origin/wf1/mb-rulings. Queue row MF-47 (.cursor/MCFRONTEND-QUEUE.md:340): "landed on origin ... migration 322 DONE on dev 2026-11-16 13:04", marked unverified.
+F2. Migration 322 dev record: ~/Buildo-scratch/dbjobs/MF47-322/dev/job.log ends "c3 PASS: the post state matches" at 2026-11-16 13:04:28. The rehearsal restored the test stack to before 322 (REHEARSAL.pass, restore=PASS). Not re-checked against a database (section 7 step 1).
+F3. Checkout and portal: src/lib/stripe/parcel-checkout.ts:177 and :271. Server actions: src/app/(maxbld)/parcel-tool/subscribe/actions.ts:26, :39; no page imports them (:9).
+F4. Webhook: src/app/api/webhooks/stripe/route.ts. Signature on the raw body :352, 400 on failure :357; 1 MB cap :343-346; event-id dedup inside the transaction :370-381; trial rules :214-216, :258-260; plan write :489-523; a fault returns 500 so Stripe retries :559.
+F5. The admin page cannot save a Stripe id. Zod allows a string of 1 to 64 characters (src/lib/admin/control-panel.ts:173-174) but applyConfigUpdate refuses every string that is not a declared closed-list value (:501-511). The page draws seed groups only (src/features/admin-controls/components/GlobalConfigCard.tsx:43, :149-175) and the Stripe keys are locked out of the seed (src/tests/migration-322-plan-checkout.infra.test.ts:84-86).
+F6. The price-to-product map cannot be saved: Zod allows only number values in an object (control-panel.ts:174); the map holds text (src/lib/entitlements/index.ts:383-389). Checkout refuses a price without its map line (parcel-checkout.ts:153-155).
+F7. Where each value is read: plan price ids, src/lib/stripe/parcel-plans.ts:12-13 and :19-29 (must start price_); portal id, parcel-checkout.ts:37 and :294-295 (must start bpc_; first caller comes with card 8); secret key, src/lib/stripe/client.ts:24; signing secret, webhooks/stripe/route.ts:88; return origin outside production, client.ts:199.
+F8. The save route: verifyAdminAuth first and session only for PUT (src/app/api/admin/control-panel/configs/route.ts:78-80); audit before apply, keys only (:106-118); a throw gives 500 (:129-134). Rows load already: loadAllConfigs selects every row (control-panel.ts:358). The store already carries a string (useAdminControlsStore.ts:87-100).
+F9. No runner for the Stripe drill: tests/e2e/scenarios.json:1162 is "waits"; the manual drill is docs/runbook/stripe_webhook_smoke.md section 2.
+F10. The gate's McFrontend arm reads only paths on the frontend list of mcbylaws/protected-paths.json (scripts/surfaces/**, src/lib/surfaces/**, src/tests/surfaces/**, src/tests/fixtures/surfaces/**, src/components/surfaces/**, mobile/src/components/surfaces/**, mobile/src/vendor/rnr/**, mobile/components.json, src/app/(maxbld)/**, src/components/report/**; scripts/analysis/mcbylaws/cite-arms.mjs:176-177). No path of this card is on it. When it does fire, it reads the trailer McFrontend-Task (cite-parse.mjs:30) and only the newest prereg of that id from the parent tree (cite-arms.mjs:83-101, :154-157).
+F11. The new-component check covers src/components/report/**, src/components/search/**, mobile/src/components/**, mobile/src/constants/report* (docs/reports/policy/policy-config.json:3-8). No file of this card is under them: no ledger row is needed.
+F12. The scope check takes the first line of the card that starts with the word Files and a colon, splits on commas, and matches each entry as a path or a directory prefix (scripts/hooks/check-task-files.mjs:36; scripts/analysis/rule-lists.mjs:177-181). Always allowed without an entry: the task file, docs/reports/reviews/task-71/, docs/reports/lanes/ (check-task-files.mjs:69).
+F13. The rule-list resolver, run on the line of section 8 (`node scripts/analysis/rule-lists.mjs resolve --files "..." --type build --letter 1-2`), answered with lists eng-all, surface-136, plan-protocol, inc-1-2, ms-1-2 and no error. With docs/runbook/stripe_webhook_smoke.md or docs/reports/red-evidence/MF-87/ on the line it refused ("matched by no row"), so neither is on it.
+F14. Launch (scripts/analysis/backlog-lane.mjs:66-105): the task must be LATER or WAITS, its lists must resolve, and the plan evidence folder must be on the board. task-71 is LATER, type build, milestone m-2 "Increment 1·C Launch-shared parts [1-2]", dependencies []. Neither backlog-lane.mjs nor check-lane-close.mjs reads dependencies. task-72 is LATER, m-2, depends on TASK-71.
+F15. Loose end, not this card: src/lib/db/generated/schema.ts has no plan_key or overage_cap (:3318-3327).
+
+3. WHICH CARD, WHICH IDS
+- task-71 carries this plan and the scope line; one lane. Every code commit carries `Task: task-71`.
+- task-72 is absorbed: a dated note "absorbed into task-71 (RR-0501 MD:2608, RR-0529 MD:2733); no lane is launched for this card", the form of task-357's notes. Its status is not moved to a finished status by the lane (a finished status on a second card is checked as a close of its own, check-lane-close.mjs:4-5).
+- Retitle task-71 first (RR-0529 item 4): "McWeb card 6, web checkout: Stripe ids saveable in admin, operator values, test-mode drill". The plan hash covers the title (check-lane-close.mjs:657), so the retitle comes before the plan evidence is written.
+- Launch as the board stands: not refused for status, milestone, dependencies or rule lists (F13, F14). It is refused today for one reason only: docs/reports/reviews/task-71/ does not exist yet (the orchestrator's plan evidence, written after this plan is on the card).
+- Row id for the work: MF-87. Work commits carry `McFrontend-Task: MF-87`; commit 0 lands prereg-MF-87-1.json alone (task "MF-87", rules RULED rows only: FE-11, FE-31; zero moves; totals copied from the newest prereg; a round id claimed in the id ledger) and the panel record is docs/reports/panels/MF-87.json. As planned the gate does not ask for either (F10); they are the card's acceptance lines 1 and 7 and they cover a generated file moving under a frontend path.
+- MF-47 needs no new prereg: no commit carries its trailer and nothing under src/app/(maxbld)/ is edited. If a fix there proves necessary it is outside the scope line: stop and come back (it would need prereg-MF-47-2, since only the newest counts).
+
+4. THE CHANGE, IN BUILD ORDER
+Commit 0: prereg-MF-87-1.json alone.
+C1. New data file src/lib/admin/text-settings.json: group label "MaxBLD Stripe"; three keys, each with an anchored pattern (the two price keys accept price_ ids, the portal key bpc_ ids) and, on the two price keys, "map_product": "parcel_tool". Reason for the file: the seed's kinds are closed (src/tests/control-panel.logic.test.ts:955-960) and the ids are locked out of the seed (F5). Approved by RR-0529 item 1.
+C2. control-panel.ts: a string is accepted when the key is a closed-list key and the value is in its list (unchanged), or the key is in the text file and the value is empty (unset, the migration's own convention) or matches its pattern. Anything else is refused before any UPDATE. The Zod lower bound for a string moves from 1 to 0. A text key whose row is missing is refused (never a save that reports success and writes nothing).
+C3. control-panel.ts, the map (RR-0529 item 2): in the same transaction, for a key with map_product: read the stored id, remove it from stripe_price_product_map, add the new id with that product. Roll back when the new id already maps to another product, when Basic and Pro would hold the same id (parcel-plans.ts:41 treats that as ambiguous), or when the map row is missing.
+C4. configs/route.ts: a refused value returns 400 with a message naming the key; the audit row also records the new value of each text key (ids, not secrets).
+C5. GlobalConfigCard.tsx: a third branch beside the closed-list select: a plain text input, aria-label the key, calling the existing updateDraftLogicVar(key, null, text); the group is hidden when its rows are absent (the rule at :128). No new component file.
+C6. Docs: dated notes in Spec 86 (the text kind) and Spec 20 section 2 (ids are saved in the admin page; the MaxBLD set-up and drill steps of section 7). Queue lines MF-47 and MF-87.
+Wiring for this card (RR-0501) is the box through the store, the PUT route and the database to the checkout reader, proven by T8.
+
+5. TESTS FIRST (each red on 832456c3d before its code; fake ids only, never the operator's)
+T1. src/tests/control-panel-text-var.logic.test.ts: every key in the text file has an anchored pattern that compiles, is inserted by a migration as a JSON string, and is absent from the seed. Red: no file.
+T2. Same file: applyConfigUpdate accepts price_test123 on the Basic key and sends '"price_test123"'; accepts ''; refuses sk_test_x, whsec_x, prod_x, "price_ a" and a 65-character value, each before any UPDATE. Red: :505-509 throws for every string on these keys.
+T3. Same file: one BEGIN..COMMIT holds the id UPDATE and the map UPDATE (old id out, new id in as parcel_tool); new id mapped to another product, Basic equal to Pro, a missing key row, a missing map row: ROLLBACK and no COMMIT; clearing removes the map line; the same save twice changes no row. Red: no map write.
+T4. src/tests/control-panel.ui.test.tsx: the group draws three text inputs labelled by key with the stored value; typing calls updateDraftLogicVar(key, null, text); absent when the rows are absent. Red: not drawn.
+T5. src/tests/control-panel.store.test.ts: type then save builds {key, value: null, jsonValue} and passes ConfigUpdatePayloadSchema; clearing sends '' and passes. Red: '' fails the lower bound.
+T6. src/tests/control-panel.api.infra.test.ts: a bad id gives 400 naming the key and nothing written; the audit row carries key and new value; signed out 401 and a non-session PUT refused (green both). Red: 500 today.
+T7. control-panel-text-var.logic.test.ts, reader lock both ways: every value the price pattern accepts passes parcel-plans.ts:27, every value the portal pattern accepts passes parcel-checkout.ts:295; a planted pattern ^.*$ is red.
+T8. src/tests/db/text-settings.db.test.ts (npm run test:db, the repo test container only): after a real save of two fake ids, readPlanPriceIds returns them and resolvePriceProduct (cache reset) returns parcel_tool for each; a refused save leaves both rows byte-equal.
+Green both, stated: migration-322-plan-checkout.infra.test.ts:84-86; control-panel-string-var.logic.test.ts:158 and :172; control-panel.logic.test.ts:955-960. Red logs go in docs/reports/reviews/task-71/.
+
+6. SECURITY PATHS
+- PUT /api/admin/control-panel/configs: admin session required; the pattern is checked on the server; one transaction; audit first. A pasted secret key or signing secret fails the pattern and is never stored or logged. The admin sees 400 with the key and reason, 401 signed out, 500 with nothing half-written on a database fault. A repeated save changes nothing.
+- Unchanged and named: the buyer's id comes from the session cookie only (actions.ts:29); the plan key is a closed list (parcel-checkout.ts:179); the return origin never comes from the Host header (client.ts:198-205); the Stripe address is parsed for the exact host (parcel-checkout.ts:71-80, :254). Double click: two Stripe sessions can exist; a second purchase is refused once the first shows (:147, :207-210); a session already open in another tab can still be paid (accepted residual, queue row MF-66). Replayed webhook: dedup, 200, nothing re-applied; an older event after a newer one changes no row.
+- Personal data: none added.
+
+7. OPERATOR STEPS (no DB job, no typed GO in this card)
+Step 1, before the build relies on F2, run by the operator or the DB lane, read-only, on dev:
+SELECT variable_key, variable_value_json FROM logic_variables WHERE variable_key IN ('stripe_price_id_parcel_tool_basic','stripe_price_id_parcel_tool_pro','stripe_portal_configuration_id_parcel_tool','stripe_price_product_map') ORDER BY 1;
+Expected: four rows (three empty strings and the map object). The fourth key is the map the save writes to. If any row is absent: the build still goes ahead (its tests use the test container), the page hides the group, and steps 4 to 6 wait; the missing migration (322, or 228 for the map) is put to the operator as its own DB job with a fresh rehearsal and his typed GO. The lane runs no migration.
+Step 2, by his own hand, never by an agent: the sandbox secret key and the webhook signing secret into the app's environment (the signing secret is printed by `stripe listen`), and the MaxBLD return origin for a non-production run.
+Step 3: owner y at the push (the queue file, the prereg and the panel record are protected paths).
+Step 4, after the push, in the admin Control Panel, group "MaxBLD Stripe": paste the MaxBLD Basic price id into the box stripe_price_id_parcel_tool_basic and the MaxBLD Pro price id into stripe_price_id_parcel_tool_pro (the two price ids recorded in STRIPE-IDS.md; the price id, not the product id, which the box refuses). Leave the portal box empty until the portal configuration id is in hand (card 8). Save. The page writes the two map lines itself. Wait one minute (60-second cache, entitlements/index.ts:357).
+Step 5, the drill that closes the card (RR-0529 item 3), about 15 minutes, runbook section 2: a bad signature gives 400; each of the six handled events gives 200; the same event twice leaves one row. He pastes the forwarder output to the orchestrator.
+Step 6: the orchestrator records the evidence; task-71 closes; the buy with a test card is the first step of card 7's walk.
+
+8. NOT BUILT, AND WHERE IT GOES
+- Card 7 (task-466, plan ruled in ~/Buildo-scratch/mcfrontend/MF-86/plan.md): every page and button a buyer sees, the return addresses, the landing links and prices, the display-price settings and their migration. The line: card 6 ends where the server action returns a Stripe address once the ids are set; card 7 starts where a page calls it. Note for card 7: the sandbox Pro price shows $9.99, not the $14.99 of MD:22; he chose to keep it for now.
+- Card 8 (task-468): sign-out, web Account, the portal button, the portal id value, the new-portal preview and the paused state.
+- Later: the automated Stripe drill, MF-66, overage, live ids, the web live switch (src/lib/surfaces/maxbld-web.ts:19).
+- Struck as not asked for: boxes for the support inbox, the Buildo price id and the overage price id; an edit of the runbook file.
+- schema.ts (F15): a line on the loose-ends card.
+
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-87-1.json, docs/reports/panels/MF-87.json, src/lib/admin/text-settings.json, src/lib/admin/control-panel.ts, src/app/api/admin/control-panel/configs/route.ts, src/features/admin-controls/components/GlobalConfigCard.tsx, src/features/admin-controls/store/useAdminControlsStore.ts, src/tests/control-panel-text-var.logic.test.ts, src/tests/db/text-settings.db.test.ts, src/tests/control-panel.ui.test.tsx, src/tests/control-panel.store.test.ts, src/tests/control-panel.api.infra.test.ts, src/tests/control-panel-string-var.logic.test.ts, docs/specs/02-web-admin/86_control_panel.md, docs/specs/02-web-admin/20_stripe_web_checkout.md, .cursor/MCFRONTEND-QUEUE.md
+
+The store file is edited only if T5 shows it must be. New files on the line: the prereg, the panel record, text-settings.json, control-panel-text-var.logic.test.ts, text-settings.db.test.ts. Red logs and review records go in docs/reports/reviews/task-71/, which needs no entry. A generated file that moves outside the line (the system map, an admin census file) stops the lane: it reports the path and the orchestrator decides.
+
+9. RISKS
+1. F2 is a log, not a reading; step 1 settles it.
+2. The 60-second map cache: a checkout tried within a minute of the save can answer "price not mapped".
+3. Nothing in this card can be walked in a browser as a buyer; the proof is tests T1 to T8, the admin save and the drill.
+4. The board commits by itself every few minutes; the lane is cut from the tip at launch.
+5. The double-buy residual stays open until MF-66.
+

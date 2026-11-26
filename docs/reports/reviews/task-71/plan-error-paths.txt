@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-11-26T19:06:40.974Z file_sha256=8e9e9e5656f07add8d1c9877847807699e4544e7bc473f1cbf7a8cd472380025 prompt_sha256=d5294658631142471625d75eb0046ea62c1d17cd63ce77fe4c9048a78c652898
+🔍 Lens review of docs/reports/reviews/task-71/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §4 C4 "the audit row also records the new value of each text key (ids, not secrets)" with §2 F8 "audit before apply, keys only (:106-118)" — the route writes the audit row before applyConfigUpdate runs its checks, so a refused value is persisted to the audit log and the 400 path is not the no-op §5 T6 claims ("a bad id gives 400 naming the key and nothing written") — move the pattern and closed-list check ahead of the audit insert (or audit only applied values) and assert in T6 that a refused save adds no audit row.
+
+BUG severity=HIGH — plan §4 C3 "Roll back when the new id already maps to another product, when Basic and Pro would hold the same id (parcel-plans.ts:41 treats that as ambiguous), or when the map row is missing" and §5 T3 "a missing key row, a missing map row: ROLLBACK and no COMMIT" — read as written the rollback fires when the stored id has no map entry, which is exactly the first-save state (§7 step 1 "Expected: four rows (three empty strings and the map object)"), so the feature's first use can never commit — define an absent entry for the old id (including the empty id) as a no-op, roll back only when the logic_variables row for the map itself is absent, and add the first-save case to T3.
+
+BUG severity=MED — plan §6 "A repeated save changes nothing" with §5 T3 "the same save twice changes no row" — idempotency is proven only for a sequential repeat; a double-clicked Save or two tabs run two transactions that each read the stored id and rewrite the map with no lock and no version key, so one save can report success while the map keeps a stale line for the old price id — take SELECT ... FOR UPDATE on the config row inside the transaction and add a parallel-save case to T3 asserting the map lines match the stored id afterwards.
+
+BUG severity=MED — plan §4 C3 "when Basic and Pro would hold the same id (parcel-plans.ts:41 treats that as ambiguous)" with §5 T5 "type then save builds {key, value: null, jsonValue}" — one key per PUT means moving Basic's id onto the Pro value is always refused, so swapping the two price ids (ids change, STRIPE-IDS.md:8 "we can change it later") takes four saves behind a 400 that names only the key — say in the 400 that the other box must be cleared first, or accept both keys in one PUT and check the ambiguity after the full apply.
+
+DEFER severity=MED — plan §7 step 4 "paste the MaxBLD Basic price id into the box" with §4 C2 "the value is empty (unset, the migration's own convention) or matches its pattern" — a pasted id carrying a trailing space or newline fails the anchored pattern with a 400 naming only the key, and the paste is the one manual step the card depends on — trim the value on the server before validation and add an accepted "price_test123 \n" case to T2.
+
+DEFER severity=MED — plan §4 C3 "clearing removes the map line" with §2 F6 "Checkout refuses a price without its map line (parcel-checkout.ts:153-155)" — clearing a set id is newly reachable and leaves an empty id with no map line, and no test states whether readPlanPriceIds and the checkout path refuse cleanly or throw (cannot see) — add a cleared-state case to T8 and T7 asserting the unset id answers the not-offered path without throwing.
+
+DEFER severity=LOW — plan §9 risk 2 "The 60-second map cache: a checkout tried within a minute of the save can answer \"price not mapped\"." — fail closed and recorded, but nothing clears that cache on a committed save and no retry guidance follows the refusal — clear the entitlements cache after the commit (or log the refusal as a stale-cache miss) so the first hit is not a buyer or the operator's own drill.
+
+REJECT — plan §4 C2 "a text key whose row is missing is refused (never a save that reports success and writes nothing)" — a save against an absent row could look like it silently no-ops — it is handled: the refusal happens before any UPDATE, so the path fails closed and T3 covers it.
+
+VERDICT: FAIL on error-path safety
+Paths walked: refused save, audit on refusal, first save with empty stored id, sequential repeat save, double-click and two-tab save, Basic/Pro swap, paste with stray whitespace, clear a set id then the checkout read, 60-second map cache after save, missing config row, database fault mid-transaction (500, nothing half-written), signed-out and non-session PUT   Unguarded: 5
+
+---
+⏱  57647ms (57.6s)
+📊 Tokens — total: 32308, input: 22866, output: 9442, reasoning: 8384

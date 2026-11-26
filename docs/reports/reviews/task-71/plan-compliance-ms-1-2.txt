@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-26T19:06:40.979Z file_sha256=9463bea1b609ae0ed619957873f6c5da1f6f9d41cb927534d1bd29c327d60a03 prompt_sha256=e335e05d688c50f3f7179ea1159bd31d1acb4d3b36ac2d2cc1370e7482ad95cc
+🔍 Lens review of docs/reports/reviews/task-71/in-plan-compliance-ms-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — #8 "No McFrontend work starts without its row in" — PLAN-71-v2 §4 "C6. Docs: dated notes in Spec 86 (the text kind) and Spec 20 section 2 (ids are saved in the admin page; the MaxBLD set-up and drill steps of section 7). Queue lines MF-47 and MF-87." — the MF-87 row is written in the last commit, after C1 to C5 build the text-box admin control that MF-87 is the row for, so the row is not in before the work starts — move the MF-87 queue line into commit 0 alongside prereg-MF-87-1.json and state it lands first.
+
+BUG severity=HIGH — card Description "needs the operator Stripe price ids and portal id, the DB job rehearsal and typed GO, and the owner-y push (protected paths)" — PLAN-71-v2 §7 "OPERATOR STEPS (no DB job, no typed GO in this card)" and §0 "No migration and no DB job in this card." — the card's remaining-to-do names the DB job rehearsal and typed GO, and the plan drops both from the card and substitutes a read-only SELECT; no pasted ruling removes them, and the plan's own §9 admits "F2 is a log, not a reading" — either keep the rehearsal plus typed GO step in this card or paste the ruling that strikes it.
+
+DEFER severity=MED — #1 "Pre-register the task's `rules[]` and expected moves" — PLAN-71-v2 §3 "zero moves; totals copied from the newest prereg" against the same section "they cover a generated file moving under a frontend path" — the prereg is written for MF-87, not for task-71, and declares zero moves while the plan says it covers a move, so neither the task's rules nor its expected moves are pre-registered as pasted — pre-register task-71's rules and list the one generated-file move in the same prereg.
+
+DEFER severity=MED — #3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" (08_agents.md:144) — NONE — the plan carries a "Files:" scope line the hook parser reads (F12) but no brief with a write_scope front-matter block, and the card labels carry no write_scope — add the front-matter block with write_scope matching the Files line.
+
+DEFER severity=MED — #5 "one grounder re-executes every claim in the fold" (08_agents.md:458) — NONE — the plan's F1 to F15 are the fold, and nowhere does the plan name a grounder re-executing them; F2 is flagged as a log rather than a reading and F15 is left to another card — name the grounder and its re-execution of F1 to F14 in the plan evidence before lock.
+
+DEFER severity=MED — RR-0307 "it appears we will need it so we should build it", pasted as a decision naming task-71 — PLAN-71-v2 §1 "1. RULES QUOTED (MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md)" — the quoted rules list RR-0529, RR-0501, RR-0498 and MF-47 item 2 only, so A.6 built from the existing entitlement read has no rule row and no plan step — quote RR-0307 in section 1 with its rule row, or state in one line why A.6 is out of this card.
+
+DEFER severity=LOW — RR-0529 "map saved automatically" — PLAN-71-v2 §4 "Roll back when the new id already maps to another product, when Basic and Pro would hold the same id (parcel-plans.ts:41 treats that as ambiguous), or when the map row is missing." — the Basic-equal-to-Pro refusal and the missing-map-row refusal are behaviours no pasted clause names; only the same-save map write is ruled — keep the two refusals only if a ruling or spec clause is pasted for them, otherwise cut to the ruled same-save write.
+
+REJECT — #4 "NEVER run one generic pass" — that the plan ran one generic pass instead of the lens set — the panel record docs/reports/panels/MF-87.json is not pasted, so the lens set cannot be judged here; the clause binds the panel run, not the plan text.
+
+MET — RR-0529 "1a 2a 3a 4a" — PLAN-71-v2 §3 "Retitle task-71 first (RR-0529 item 4)" plus C1, C3 and step 5 — all four items A are carried: text boxes (C1, C2, C5), same-save map (C3), manual drill closes the card (step 5), retitle.
+MET — RR-0501 "for McWeb also need to include wiring here" — PLAN-71-v2 §4 "Wiring for this card (RR-0501) is the box through the store, the PUT route and the database to the checkout reader, proven by T8."
+MET — #2 and #6 "are written INTO the plan and reviewed at PLAN altitude" — PLAN-71-v2 §5 "TESTS FIRST (each red on 832456c3d before its code; fake ids only, never the operator's)" with T1 to T8 and red conditions stated per test.
+MET — RR-0498 "4. yes later" — PLAN-71-v2 §8 "Later: the automated Stripe drill, MF-66" and F9 "No runner for the Stripe drill" — checkout does not wait on the nightly automated drill.
+MET — ms-1-2 "LAUNCH-SHARED home: work that serves the finished product but no single scenario" — material "slicePart: launch: billing" and "milestone m-2 'Increment 1·C Launch-shared parts [1-2]'" — billing work is placed in the launch-shared increment.
+MET — ms-1-2 "we need one plan - we can only execute one plan" — material "Plan id: PLAN-71-v2 (replaces v1; folds RR-0529)" — one plan for the card, v1 replaced.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 7
+Rules met: none
+
+---
+⏱  61010ms (61.0s)
+📊 Tokens — total: 20079, input: 8788, output: 11291, reasoning: 9873

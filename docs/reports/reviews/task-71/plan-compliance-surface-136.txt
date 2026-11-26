@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-26T19:06:40.975Z file_sha256=c1b97a9582e7426ee9c56f5af31195f97adaa7b8227141cb36f0aa27f2f76986 prompt_sha256=1fce2d20258be8c978dbcd12337952001fdfd8b36ef94b2da8d93e2f36012a9d
+🔍 Lens review of docs/reports/reviews/task-71/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.11 "Admin tasks only as listed for Phase 2 (MF-30, MF-37, MF-40); no MF task outside Phase 0-2 or convert-on-touch." — plan §3 "- Row id for the work: MF-87. Work commits carry `McFrontend-Task: MF-87`" — MF-87 is a fourth admin MF task, not MF-30/MF-37/MF-40 and the plan never shows it as Phase 0-2, and no dated note amends fe.11 even though the operator's approval was conditional, quoted in the plan as "approved as long as they are ocmplaint and you add the ruling if required" — add a dated fe.11 note (and its lock input) quoting MF-47 item 2 / RR-0529 with the convert-on-touch reading, or carry the work under an id fe.11 names.
+
+DEFER severity=MED — fe.47 "every debounce, page size, stale time and rate limit is a registered logic variable with bounds and an on_invalid posture" — plan C1 "src/lib/admin/text-settings.json: group label "MaxBLD Stripe"; three keys, each with an anchored pattern" — the accept bounds and the refusal posture for the three keys land in a new JSON file under src/ rather than in a registered logic variable with bounds and an on_invalid posture, so "zero thresholds in src/" is not shown to hold — register the three patterns and the empty-allowed posture as logic variables with bounds and on_invalid, or state in the plan why a format pattern is outside fe.47.
+
+DEFER severity=MED — acceptance #1 "Pre-register the task's `rules[]` and expected moves" — plan §3 "rules RULED rows only: FE-11, FE-31; zero moves" — FE-54 is RULED and the plan's own §1 cites it ("fe.54, fe.56"), yet the prereg rules[] omits it, so the pre-registered set is not the set the plan judges itself against — add FE-54 and every other cited RULED row to prereg-MF-87-1.json rules[].
+
+DEFER severity=MED — RR-0529 "text boxes on the existing settings card, map saved automatically, manual drill closes it, retitle" — plan C2 "The Zod lower bound for a string moves from 1 to 0." — the ruling names three text boxes, the plan loosens validation for every string setting, a behaviour no ruling or card line names — scope the zero lower bound to the keys in text-settings.json only.
+
+DEFER severity=LOW — RR-0529 "text boxes on the existing settings card, map saved automatically, manual drill closes it, retitle" — plan C4 "the audit row also records the new value of each text key (ids, not secrets)" — recording values in the audit payload is an addition neither the ruling nor the card names, today the plan records "audit before apply, keys only (:106-118)" — keep the audit to keys, or raise the value-recording as its own line for the operator.
+
+DEFER severity=LOW — acceptance #1 "Pre-register the task's `rules[]` and expected moves" — plan §3 "zero moves; totals copied from the newest prereg" — a prereg that declares zero expected moves for a card that adds five files and edits six states no expected moves to check the work against — list the expected moves or state in the prereg what "moves" counts.
+
+MET — fe.31 — plan C5 "a third branch beside the closed-list select: a plain text input ... No new component file." — the new component kind is ruled first (RR-0529 item 1, pasted as "text boxes on the existing settings card") and no new component file is added.
+
+MET — fe.50 — plan step 4 "the price id, not the product id, which the box refuses" and §8 "Card 8 (task-468): ... the portal button, the portal id value" — checkout and billing stay Stripe-hosted, nothing converted.
+
+MET — fe.54 — plan §6 "The admin sees 400 with the key and reason, 401 signed out, 500 with nothing half-written on a database fault." — a visible state is declared for each failure.
+
+MET — fe.56 — plan §5 "a planted pattern ^.*$ is red." with T1 to T8 "each red on 832456c3d before its code" — each lock is proven red against the defect it names.
+
+MET — fe.08 — plan C6 "dated notes in Spec 86 ... and Spec 20 section 2" — both specs sit in docs/specs/02-web-admin and 136 is left to the generator.
+
+MET — fe.16 — plan "No migration and no DB job in this card." and no tooling file on the Files line — the spec paths hold and no tooling change is made.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 1
+Rules met: fe.08, fe.16, fe.31, fe.40, fe.50, fe.54, fe.56
+
+---
+⏱  87792ms (87.8s)
+📊 Tokens — total: 32038, input: 16248, output: 15790, reasoning: 14657
