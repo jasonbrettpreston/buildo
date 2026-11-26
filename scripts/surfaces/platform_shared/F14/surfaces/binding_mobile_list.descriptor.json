@@ -34,7 +34,8 @@
         "mobile/src/components/surfaces/SemiQuestionBinding.tsx",
         "mobile/src/components/surfaces/PageTableBinding.tsx",
         "mobile/src/components/surfaces/WallBinding.tsx",
-        "mobile/src/components/surfaces/OpeningBinding.tsx"
+        "mobile/src/components/surfaces/OpeningBinding.tsx",
+        "mobile/src/components/surfaces/AccountBinding.tsx"
       ]
     },
     "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",

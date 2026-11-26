@@ -209,3 +209,32 @@ describe('task-313 the MF-49 extension: the MaxBLD front door is the per-product
   });
 });
 
+
+// task-271 McApp card 2 (PLAN-271-v2 T12; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): the no-plan page and Keep your account? return before the route is
+// drawn, like the Opening (Spec 96 section 10 step 2: a deleted account is shown no app content).
+const NO_PLAN_RETURN = "if (gate === 'no_plan')";
+const DELETED_RETURN = "if (gate === 'deleted')";
+function noPlanFenceProblems(gate: string): string[] {
+  const g = stripComments(gate);
+  const slot = g.indexOf(SLOT_RETURN);
+  const out: string[] = [];
+  for (const mark of [NO_PLAN_RETURN, DELETED_RETURN]) {
+    const at = g.indexOf(mark);
+    if (at < 0) out.push(`${GATE}: "${mark}" missing outside comments`);
+    else if (slot >= 0 && slot < at) out.push(`${GATE}: "${SLOT_RETURN}" comes before "${mark}"`);
+  }
+  return out;
+}
+describe('task-271 the no-plan and deleted returns come before <Slot (T12)', () => {
+  it('the real gate has no problem', () => {
+    expect(noPlanFenceProblems(GATE_SRC)).toEqual([]);
+  });
+  it('planted: a Slot return moved above the no-plan return is red', () => {
+    const early = mutate(GATE_SRC, /  if \(gate === 'no_plan'\) \{/, "  if (gate === 'enter') return <Slot />;\n  if (gate === 'no_plan') {");
+    expect(noPlanFenceProblems(early).join('\n')).toMatch(/"return <Slot" comes before "if \(gate === 'no_plan'\)"/);
+  });
+  it('planted: the deleted return removed is red', () => {
+    const gone = mutate(GATE_SRC, /if \(gate === 'deleted'\)/, "if (gate === 'gone')");
+    expect(noPlanFenceProblems(gone).join('\n')).toMatch(/"if \(gate === 'deleted'\)" missing/);
+  });
+});

@@ -278,6 +278,12 @@ describe('S-004 product shelf — three tabs, active derived from the route', ()
     expect(activeParcelTab('/parcel-tool/PIN-account-1')).toBe('lookup');
   });
 
+  it('task-271 M7 (T3): the Delete account page lights Account; a lot id containing that word stays Lookup', () => {
+    expect(activeParcelTab('/parcel-tool/delete-account')).toBe('account');
+    expect(activeParcelTab('/(app)/parcel-tool/delete-account')).toBe('account');
+    expect(activeParcelTab('/parcel-tool/PIN-delete-account-1')).toBe('lookup');
+  });
+
   it('ROUND TRIP: pushing a tab’s href lights that same tab', () => {
     // The lock that stops the shelf's links and the highlight drifting apart — the failure mode
     // where you tap Account, land on Account, and the shelf still shows Lookup.

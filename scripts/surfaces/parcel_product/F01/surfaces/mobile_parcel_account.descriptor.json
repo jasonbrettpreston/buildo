@@ -1,36 +1,40 @@
 {
   "kind": "SURFACE",
-  "status": "exists",
+  "status": "generated",
   "docs": {
-    "purpose": "The Account tab of the MaxBLD product shell. It is where MaxBLD account settings will live. There is nothing to manage yet, and it says so rather than showing an empty form.",
-    "data_story": "It reaches **no API contract** and reads no table — there is nothing behind it yet, and it invents nothing. It holds no client store. It emits **no analytics event**, so nothing it does is currently countable.",
-    "under_126": "**REBUILD** — it is a placeholder for a capability the parcel product does not have yet, so there is nothing to re-project until its contract exists. It renders through the STATIC renderer. It owns no component of its own, so its `owns.components[]` is an empty array."
+    "purpose": "The Account tab of the MaxBLD phone app and its Delete account page (task-271 McApp card 2 (RR-0498 item 3, MORNING-DECISIONS.md:2593 \"3. y\"; RR-0523 items 4 and 5, :2710; RR-0525 \"3 yes\", :2718; RR-0526, :2722)). The tab shows \"Account\"; while the plan is read \"Loading your plan…\"; with a plan whose counts are served \"{used} of {limit} reports used\", \"Your count resets on {date}.\" and \"Your plan is managed on the web.\" (no plan name); a plan whose counts are not all served shows only \"Your plan is managed on the web.\"; with no plan \"This account has no active plan yet.\" and \"Your plan is managed on the web.\"; when the read fails \"We couldn't load your plan.\" and Try again. In every state: Help & Support, Terms of Service, Privacy Policy (the web pages in the in-app browser sheet), Log out and Delete account. The Delete account page (a second mount): a back bar, \"Delete account\", \"This deletes your profile and Tracked Lots.\", \"Log back in within 30 days to keep it. After that it can't be undone.\", Delete account (disabled while it runs) and Keep my account (back); a failure shows \"We couldn't delete your account. Try again.\" and signs nobody out.",
+    "data_story": "It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page and the front door read), and draws three of its fields: reportsUsed, reportsLimit and resetsOnDisplay, every one server-computed (FE-05); the status picks the state (accountKind in AccountBinding.tsx). The Delete account page calls POST /api/user-profile/delete (an existing route, unchanged) once; a success signs out (authStore.signOut) and the sign-in screen follows; a failure re-reads the entitlement read, so a delete the server committed whose answer was lost is drawn by the front door as Keep your account?. Log out is authStore.signOut. It emits **no analytics event**.",
+    "under_126": "**CONVERTED (task-271)** — LIST, drawn from the rows of screens.mobile_parcel_account in scripts/surfaces/_schema/static-page.json by pageProps (PageTableBinding.tsx) through AccountBinding.tsx and the shared SurfaceRenderer.tsx, the fourth screens row after the semi page, the wall and the Opening. Two mounts: the Account tab (account.tsx) and the Delete account page (delete-account.tsx). A converted surface owns no component (C-4)."
   },
   "evidence": {
     "files": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1"
+      "mobile/app/(app)/parcel-tool/account.tsx",
+      "mobile/app/(app)/parcel-tool/delete-account.tsx",
+      "mobile/src/components/surfaces/AccountBinding.tsx"
     ],
     "contracts": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53 — reaches no contract"
+      "mobile/app/(app)/parcel-tool/account.tsx — useParcelEntitlement() (GET /api/parcels/entitlement)",
+      "mobile/app/(app)/parcel-tool/delete-account.tsx — fetchWithAuth('/api/user-profile/delete', { method: 'POST' })"
     ],
     "tables": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53 — reaches no table"
+      "src/lib/entitlements/index.ts — readParcelToolUsage (the entitlements row of product parcel_tool and the report count)"
     ],
     "gate": [
-      "mobile/app/(app)/_layout.tsx:236-265",
-      "mobile/app/(app)/parcel-tool/_layout.tsx:122-128"
+      "mobile/src/lib/appShell.ts — decideMaxbldGate (Account and Delete account enter with no plan, MAXBLD_NO_PLAN_ROUTES)",
+      "mobile/src/components/parcel/MaxbldAppGate.tsx"
     ],
     "states": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53 — one unconditional render"
+      "mobile/src/components/surfaces/AccountBinding.tsx — accountKind",
+      "mobile/__tests__/fixtures/account.situations.json — goldens"
     ],
     "emits": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53 — no track() call"
+      "mobile/app/(app)/parcel-tool/account.tsx and mobile/app/(app)/parcel-tool/delete-account.tsx — no track() call"
     ]
   },
   "identity": {
     "id": "mobile_parcel_account",
     "route": "mobile/app/(app)/parcel-tool/account.tsx",
-    "archetype": "STATIC",
+    "archetype": "LIST",
     "platforms": [
       "mobile"
     ],
@@ -42,83 +46,107 @@
     "spec_refs": [
       "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4",
       "docs/specs/00-architecture/116_multi_product_architecture.md (OD5)",
-      "docs/specs/00-architecture/117_maxbld_brand.md §6.1"
+      "docs/specs/00-architecture/117_maxbld_brand.md §6.1",
+      "docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md §3.1-3.2"
     ],
     "spec_version": "0-draft",
     "versioning": {
       "answer": "none",
-      "why": "It renders no payload.",
+      "why": "It reads three fields of the entitlement read as parsed by ParcelToolEntitlementSchema (additive_only) and renders no payload of its own.",
       "evidence": [
-        "mobile/app/(app)/parcel-tool/account.tsx:1-53"
+        "mobile/src/hooks/useParcelLookup.ts — useParcelEntitlement"
       ]
     },
     "ref": "S-073"
   },
   "inputs": {
-    "answer": "none",
-    "why": "It takes nothing — no route param, no hook, no store.",
+    "answer": "contract",
+    "why": "One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page and the front door read; it draws reportsUsed, reportsLimit and resetsOnDisplay and reads status to pick the state.",
     "evidence": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53"
+      "mobile/app/(app)/parcel-tool/account.tsx — useParcelEntitlement()",
+      "mobile/src/hooks/useParcelLookup.ts — export function useParcelEntitlement"
     ],
-    "contract_ref": [],
-    "query_key": [],
-    "field_whitelist": [],
-    "tables": []
+    "contract_ref": [
+      "/api/parcels/entitlement"
+    ],
+    "query_key": [
+      "parcel-entitlement"
+    ],
+    "field_whitelist": [
+      "status",
+      "reportsUsed",
+      "reportsLimit",
+      "resetsOnDisplay"
+    ],
+    "tables": [
+      {
+        "table": "entitlements",
+        "columns": [
+          "user_id",
+          "product",
+          "status"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+        "evidence": [
+          "src/lib/entitlements/index.ts — readParcelToolUsage"
+        ]
+      }
+    ]
   },
   "outputs": {
-    "answer": "none",
-    "why": "A placeholder writes nothing.",
+    "answer": "contract_only",
+    "why": "Delete account calls POST /api/user-profile/delete (the existing 30-day delete, unchanged); Log out is authStore.signOut; Try again refetches the read.",
     "evidence": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53"
+      "mobile/app/(app)/parcel-tool/delete-account.tsx — deleteAccount"
     ],
-    "contract_ref": [],
+    "contract_ref": [
+      "/api/user-profile/delete"
+    ],
     "tables": []
   },
   "state": {
     "answer": "none",
-    "why": "No store, no local state.",
+    "why": "No store and no field of its own: the Account tab reads the existing entitlement query; the Delete account page holds two local flags (deleting, failed).",
     "evidence": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53"
+      "mobile/app/(app)/parcel-tool/account.tsx",
+      "mobile/app/(app)/parcel-tool/delete-account.tsx"
     ],
     "fields": []
   },
   "staleness": {
-    "answer": "none",
-    "why": "It renders no server data.",
+    "answer": "query_cache",
+    "why": "useParcelEntitlement declares staleTime ENTITLEMENT_STALE_MS (the search slice config entitlement_stale_ms, 0); not persisted (persistFilter.ts), so with no network the page shows its offline state.",
     "evidence": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53"
+      "mobile/src/hooks/useParcelLookup.ts — staleTime: ENTITLEMENT_STALE_MS",
+      "mobile/src/lib/persistFilter.ts"
     ],
-    "offline": "none"
+    "offline": "blocked",
+    "stale_time_ms": 0,
+    "gc_time_ms": 86400000
   },
   "guards": {
     "session": {
-      "answer": "entitled",
-      "why": "It inherits the tab gate and the parcel-tool Stack; the tab tree does not mount unless subscription_status is trial/active/past_due/admin_managed.",
+      "answer": "authenticated",
+      "why": "It is drawn inside the (app) group of a signed-in person behind the MaxBLD front door; with no plan the front door still lets Account and Delete account draw (App Store 5.1.1(v)); a deleted account is held at Keep your account?. The server routes check the session.",
       "evidence": [
-        "mobile/app/(app)/_layout.tsx:236-265"
+        "mobile/src/lib/appShell.ts — decideMaxbldGate",
+        "src/app/api/user-profile/delete/route.ts:22"
       ]
     },
     "rls_class": {
-      "answer": "none",
-      "why": "It reaches no table.",
+      "answer": "B",
+      "why": "entitlements is read as the table owner through the entitlement route; no client read.",
       "evidence": [
-        "mobile/app/(app)/parcel-tool/account.tsx:1-53"
+        "src/lib/entitlements/index.ts — readParcelToolUsage"
       ]
     },
     "disclosure": "none",
-    "entitlement": {
-      "product": "lead_gen",
-      "statuses": [
-        "trial",
-        "active",
-        "past_due",
-        "admin_managed"
-      ],
-      "on_missing": "paywall"
-    },
+    "entitlement": "none",
     "flag": "none",
     "permission": "none",
-    "rate_bucket": "none"
+    "rate_bucket": "the entitlement route bucket parcels-entitlement (parcel_entitlement_read_per_min); the delete route has its own server guard"
   },
   "render": {
     "targets": [
@@ -126,42 +154,83 @@
     ],
     "projection": "none",
     "breakpoints": "mobile_first",
-    "export": "none"
+    "export": "none",
+    "list": {
+      "item_archetype": "one header, one status or one notice, and five buttons; the Delete account page a bar, a header, one or two notices and two buttons",
+      "pagination": "none",
+      "recycling": "none — one notice"
+    }
   },
   "checks": [
     {
-      "id": "mobile_parcel_account_stub_is_visible",
+      "id": "mobile_parcel_account_counts_served",
       "kind": "empty_state",
-      "severity": "WARN",
-      "blocking": false,
-      "when": "post",
-      "why": "While this tab has nothing behind it, it must SAY so rather than render blank or fake a state. The permanently non-zero condition is the placeholder itself; the retighten condition is machine-observable — the check flips to FAIL the day mobile/app/(app)/parcel-tool/account.tsx reads a contract, because at that point an explanatory placeholder is a defect."
+      "severity": "FAIL",
+      "blocking": true,
+      "when": "pre",
+      "why": "The count and the date are the served reportsUsed, reportsLimit and resetsOnDisplay (FE-05); a plan with any of them null draws only \"Your plan is managed on the web.\", never a blank count and never \"no active plan\". Locked by mobile/__tests__/accountScreens.golden.test.ts and accountPage.behaviour.test.tsx."
+    },
+    {
+      "id": "mobile_parcel_account_delete_once",
+      "kind": "error_state",
+      "severity": "FAIL",
+      "blocking": true,
+      "when": "pre",
+      "why": "Delete account posts once (a second press posts nothing) and signs out only after the post succeeds; a failure shows its line and signs nobody out. Locked by mobile/__tests__/accountPage.behaviour.test.tsx."
     }
   ],
   "invariants": "none",
   "plausibility": "none",
   "states": [
     {
-      "name": "static",
-      "golden": "none"
+      "name": "loading",
+      "golden": "loading"
+    },
+    {
+      "name": "hit",
+      "golden": "hit"
+    },
+    {
+      "name": "partial",
+      "golden": "plan_only"
     },
     {
       "name": "empty",
-      "golden": "none"
+      "golden": "empty"
+    },
+    {
+      "name": "degraded",
+      "golden": "degraded"
+    },
+    {
+      "name": "static",
+      "golden": "static"
+    },
+    {
+      "name": "error",
+      "golden": "error"
     }
   ],
   "errors": {
-    "answer": "none",
-    "why": "No async work, so no failure path.",
+    "answer": "inline",
+    "why": "The read failing draws the tone-error notice with Try again; the delete failing draws its own line on the Delete account page.",
     "evidence": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53"
+      "mobile/src/components/surfaces/AccountBinding.tsx — accountKind",
+      "mobile/app/(app)/parcel-tool/delete-account.tsx"
+    ],
+    "classes": [
+      {
+        "class": "500",
+        "ui": "The entitlement read failed with no data: \"We couldn't load your plan.\" and Try again (state degraded); the delete post failed: \"We couldn't delete your account. Try again.\" (state error)."
+      }
     ]
   },
   "emits": {
     "answer": "none",
-    "why": "Nothing to emit yet.",
+    "why": "No client analytics on the page.",
     "evidence": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53"
+      "mobile/app/(app)/parcel-tool/account.tsx",
+      "mobile/app/(app)/parcel-tool/delete-account.tsx"
     ],
     "analytics": [],
     "ledger_events": [],
@@ -171,36 +240,37 @@
     "answer": "none",
     "why": "No sponsored placement is rendered.",
     "evidence": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53"
+      "mobile/src/components/surfaces/AccountBinding.tsx"
     ]
   },
   "metering": {
     "answer": "none",
-    "why": "Nothing here is counted. The Spec 126 §7 usage ledger table does not exist (grep for usage_events in the introspected drizzle schema returns 0 hits), and the parcel product has no quota, credit or view counter of its own — no metering column, no ledger row, no consumption event. Measured 2026-09-16.",
+    "why": "The page counts nothing; the entitlement read is a display read and meters nothing.",
     "evidence": [
-      "src/lib/db/generated/schema.ts — no usage_events table (grep, 2026-09-16)",
-      "src/app/api/parcels/lookup/route.ts:113-119 — the only record of a lookup is a log line; it increments nothing"
+      "src/app/api/parcels/entitlement/route.ts"
     ]
   },
   "config": {
     "answer": "none",
-    "why": "No tunable; it reserves the shelf height and nothing else.",
+    "why": "No tunable of its own.",
     "evidence": [
-      "mobile/src/constants/parcelSearch.ts:86 — PARCEL_SHELF_HEIGHT"
-    ],
-    "logic_variables": [],
-    "retired": []
+      "mobile/src/components/surfaces/AccountBinding.tsx"
+    ]
   },
   "sharing": {
-    "answer": "none",
-    "why": "It renders no contract.",
+    "answer": "shared",
+    "why": "It shares contract_parcels_entitlement and its query with the search page (S-002), the wall (S-096) and the Opening (S-097).",
     "evidence": [
-      "mobile/app/(app)/parcel-tool/account.tsx:1-53"
+      "mobile/src/hooks/useParcelLookup.ts — useParcelEntitlement"
     ],
-    "surfaces": []
+    "surfaces": [
+      "mobile_parcel_search",
+      "mobile_parcel_wall",
+      "mobile_parcel_opening"
+    ]
   },
   "a11y": {
-    "touch_target_min_px": "n/a",
+    "touch_target_min_px": 44,
     "labels": "complete",
     "dark_mode": "hardcoded",
     "reduced_motion": "none",
@@ -211,35 +281,48 @@
   },
   "deviations": [
     {
-      "from": "Spec 126 §3.1 — a registered SURFACE renders real content",
-      "why": "Registered as `status: exists` while being a placeholder. The route is real and reachable from the shelf; the capability behind it is not built. Recorded as a deviation rather than `status: designed`, because `designed` would claim nothing is built and the route is.",
-      "adjudicated_by": "operator ruling 2026-09-16 (c) — \"create minimal placeholder screens under the stack if none exist\"",
-      "date": "2026-09-16"
+      "from": "Spec 126 §11a.1 closed binding set: a client derivation picks the state",
+      "why": "accountKind (AccountBinding.tsx) maps the served read to the flags loading, plan, plan_only, no_plan and failed, and the Delete account page sets confirm and delete_failed; the flag account is on for every state of the Account tab (a row takes one flag). The three drawn fields are served values.",
+      "adjudicated_by": "task-271 plan grounder (docs/reports/reviews/task-271/GROUNDER-PLAN.md; RR-0523, RR-0525, RR-0526)",
+      "date": "2026-11-26"
     }
   ],
   "limitations": [
     {
-      "what": "Nothing is built behind the Account tab; the screen states that rather than rendering blank.",
-      "measured": "mobile/app/(app)/parcel-tool/account.tsx reaches no contract and no table (grep: no hook import, no fetch).",
-      "check_id": "mobile_parcel_account_stub_is_visible"
+      "what": "No name or email, no plan name, no notification settings, no plan change or portal link (RR-0498 item 3; RR-0523 item 5).",
+      "measured": "scripts/surfaces/_schema/static-page.json screens.mobile_parcel_account names only reportsUsed, reportsLimit and resetsOnDisplay.",
+      "check_id": "mobile_parcel_account_counts_served"
+    },
+    {
+      "what": "Saved lots do not exist yet; their removal on delete is task-269. Other sessions are not revoked at delete (the parcel routes refuse them).",
+      "measured": "src/app/api/user-profile/delete/route.ts:146-173",
+      "check_id": "mobile_parcel_account_delete_once"
     }
   ],
   "interpretation": "none",
-  "notes": "The census was checked for something to reuse: S-036 `mobile_settings` (mobile/app/(app)/settings.tsx) is the only account-shaped mobile surface, and it is a LEAD-GEN screen — it sits in the five-tab shell and its content is trade selection, lead notification preferences and the lead-gen subscription. Reusing it would import lead-gen concepts straight into scope A, which Spec 116 OD5 — MaxBLD is its own product; nothing in scope `parcel_product` may reference a lead-gen concept forbids, so MaxBLD gets its own Account surface. It deliberately shows NOTHING about the account yet: the entitlement this product actually runs on today is the lead-gen one (see S-002 `programme.product_questions[0]`), and rendering a subscription state here would be showing the user a lead-gen fact about themselves.",
+  "notes": "task-271 McApp card 2: S-073 converted from the placeholder; seven states over two mounts.",
   "x-draft": {
     "shard": "mobile-product",
     "files": [
-      "mobile/app/(app)/parcel-tool/account.tsx"
+      "mobile/app/(app)/parcel-tool/account.tsx",
+      "mobile/app/(app)/parcel-tool/delete-account.tsx",
+      "mobile/src/components/surfaces/AccountBinding.tsx"
     ],
-    "loc": 53,
-    "call_idiom": "none",
+    "loc": 0,
+    "call_idiom": "hook",
     "stores": [],
     "measured_states": [
-      "empty_placeholder"
+      "loading",
+      "hit",
+      "partial",
+      "empty",
+      "degraded",
+      "static",
+      "error"
     ],
     "measured_gate": {
       "session": "required",
-      "entitlement": "subscription_status",
+      "entitlement": "none",
       "flag": "none",
       "permission": "none"
     }
@@ -247,7 +330,7 @@
   "programme": {
     "scope": "parcel_product",
     "phase": "B2",
-    "why": "A tab of the MaxBLD product shelf, created by operator ruling 2026-09-16 (c) so all three tabs resolve to a real route.",
+    "why": "The Account tab of the MaxBLD product shelf (operator ruling 2026-09-16 (c)), built as the first version by task-271 (RR-0498 item 3).",
     "feature": "F01",
     "build_order": 1013,
     "leakage": "none",

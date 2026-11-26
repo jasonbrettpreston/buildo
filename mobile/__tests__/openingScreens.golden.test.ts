@@ -6,6 +6,8 @@
 // Opening page of the MaxBLD front door. The wall's golden test (wallScreens.golden.test.ts) on this surface: the committed goldens equal
 // openingProps(situation) exactly; every input is a golden or a named case; every content key is used by a golden; every component is in
 // mapping.mobile.LIST; every Button is 44 px or more; no two siblings share a React key. The goldens assert states and content keys, not snapshots.
+// task-271 McApp card 2 (PLAN-271-v2 M4, T10; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): three more goldens, empty (no plan), miss (still no plan) and
+// unauthorized (Keep your account?); their heads are the wordmark, the tagline, then the new header; the deleted notice reads the served date.
 import fs from 'node:fs';
 import path from 'node:path';
 import { OPENING_SLICE, openingData, openingProps, type OpeningSituation } from '@/components/surfaces/OpeningBinding';
@@ -142,5 +144,46 @@ describe('the Opening rules (named cases)', () => {
   it('the rows read no contract value', () => {
     for (const k of ['loading', 'offline', 'error']) expect([k, refs(openingProps(situation(k)), 'contract')]).toEqual([k, []]);
     expect(openingData()).toEqual({ contract: { contract_parcels_entitlement: {} }, derived: {} });
+  });
+});
+
+describe('task-271 the no-plan page and Keep your account? (PLAN-271-v2 M4, T10)', () => {
+  const C = OPENING_SLICE.content;
+  const heads = (t: PropsNode) => nodes(t).filter((n) => n.props.role === 'header').map((n) => refs(n, 'content')[0]);
+  const buttons = (t: PropsNode) => nodes(t).filter((n) => n.component === 'Button').map((n) => [n.props.testID, n.props.onPress]);
+  it('the heads of the three new goldens: the wordmark, the tagline, then the new header', () => {
+    expect(heads(openingProps(situation('no_plan')))).toEqual(['opening.wordmark', 'opening.tagline', 'opening.no_plan.title']);
+    expect(heads(openingProps(situation('none')))).toEqual(['opening.wordmark', 'opening.tagline', 'opening.no_plan.title']);
+    expect(heads(openingProps(situation('deleted')))).toEqual(['opening.wordmark', 'opening.tagline', 'opening.deleted.title']);
+  });
+  it('no plan: the notice, I\'ve set up my plan (retry), its hint, Account (push to the Account tab) and Log out (sign_out); no sign-up way', () => {
+    const t = openingProps(situation('no_plan'));
+    expect(buttons(t)).toEqual([
+      ['parcel-opening-check_plan', { action: 'retry' }],
+      ['parcel-opening-account', { action: 'push', route: '/(app)/parcel-tool/account' }],
+      ['parcel-opening-sign_out_no_plan', { action: 'sign_out' }],
+    ]);
+    expect(refs(t, 'content')).toContain('opening.no_plan.hint');
+    expect(refs(t, 'content')).not.toContain('opening.no_plan.none');
+    expect(Object.values(C).join(' ')).not.toMatch(/sign up/i);
+    expect([C['opening.no_plan.title'], C['opening.no_plan.text'], C['opening.no_plan.small'], C['opening.no_plan.check'], C['opening.no_plan.hint'], C['opening.account'], C['opening.sign_out']])
+      .toEqual(['Welcome back', 'This account has no active plan yet.', "Your plan is managed on the web. It's the same MaxBLD account.", "I've set up my plan", 'Tap after your plan is active.', 'Account', 'Log out']);
+  });
+  it('still no plan: the same plus the still-no-plan line', () => {
+    const t = openingProps(situation('none'));
+    expect(refs(t, 'content')).toContain('opening.no_plan.none');
+    expect(C['opening.no_plan.none']).toBe("We couldn't find a plan yet. Try again in a minute.");
+  });
+  it('deleted: Keep your account?, the served date, Keep my account (keep_account) and Log out; keeping disables Keep', () => {
+    const t = openingProps(situation('deleted'));
+    expect(buttons(t)).toEqual([['parcel-opening-keep', { action: 'keep_account', keep: 'keep' }], ['parcel-opening-sign_out_deleted', { action: 'sign_out' }]]);
+    expect(refs(t, 'contract')).toEqual(['contract_parcels_entitlement.errors.403.deletes_on_display']);
+    expect(openingData(situation('deleted'))).toEqual({ contract: { contract_parcels_entitlement: { errors: { 403: { deletes_on_display: '20 Dec 2026' } } } }, derived: {} });
+    const k = nodes(openingProps(situation('keeping'))).find((n) => n.props.testID === 'parcel-opening-keep')!;
+    expect([k.props.disabled, k.props.onPress]).toEqual([true, null]);
+    expect([C['opening.deleted.title'], C['opening.deleted.text'], C['opening.deleted.keep']]).toEqual(['Keep your account?', "It's set to be deleted on {date}.", 'Keep my account']);
+  });
+  it('the content holds no address, no price and no domain', () => {
+    expect(JSON.stringify(C)).not.toMatch(/http|www|\$|maxbld\.ca/);
   });
 });

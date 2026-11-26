@@ -1,0 +1,253 @@
+{
+  "surface": "mobile_parcel_opening",
+  "state": "miss",
+  "target": "mobile",
+  "covers": [
+    "miss"
+  ],
+  "situation": "none",
+  "props": {
+    "component": "SafeAreaView",
+    "props": {
+      "className": "flex-1 bg-report-page",
+      "edges": {
+        "top": "additive"
+      },
+      "testID": "parcel-opening-screen"
+    },
+    "children": [
+      {
+        "component": "ScrollView",
+        "props": {
+          "key": "scroll",
+          "className": "flex-1",
+          "contentContainerStyle": {
+            "paddingBottom": 106,
+            "alignItems": "center"
+          },
+          "keyboardShouldPersistTaps": "handled"
+        },
+        "children": [
+          {
+            "component": "View",
+            "props": {
+              "key": "column",
+              "testID": "parcel-opening-column",
+              "className": "w-full px-4",
+              "style": {
+                "maxWidth": 448
+              }
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "wordmark",
+                  "testID": "parcel-opening-wordmark",
+                  "className": "mt-6 w-full text-lg font-bold leading-6 text-report-ink",
+                  "role": "header"
+                },
+                "children": [
+                  {
+                    "content": "opening.wordmark"
+                  }
+                ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "tagline",
+                  "testID": "parcel-opening-tagline",
+                  "className": "mt-6 w-full text-lg font-bold leading-6 text-report-ink",
+                  "role": "header"
+                },
+                "children": [
+                  {
+                    "content": "opening.tagline"
+                  }
+                ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "no_plan_header",
+                  "testID": "parcel-opening-no_plan_header",
+                  "className": "mt-6 w-full text-lg font-bold leading-6 text-report-ink",
+                  "role": "header"
+                },
+                "children": [
+                  {
+                    "content": "opening.no_plan.title"
+                  }
+                ]
+              },
+              {
+                "component": "Alert",
+                "props": {
+                  "key": "no_plan",
+                  "testID": "parcel-opening-no_plan",
+                  "icon": "Info",
+                  "iconClassName": "text-report-muted",
+                  "className": "mt-3 rounded-xl bg-report-card border-report-button-border"
+                },
+                "children": [
+                  {
+                    "component": "AlertDescription",
+                    "props": {
+                      "key": "no_plan-text",
+                      "className": "text-base font-semibold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "opening.no_plan.text"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "AlertDescription",
+                    "props": {
+                      "key": "no_plan-text-1",
+                      "className": "text-sm font-normal text-report-muted"
+                    },
+                    "children": [
+                      {
+                        "content": "opening.no_plan.small"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "AlertDescription",
+                    "props": {
+                      "key": "no_plan-text-2",
+                      "className": "text-sm font-normal text-report-muted"
+                    },
+                    "children": [
+                      {
+                        "content": "opening.no_plan.none"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "check_plan",
+                  "testID": "parcel-opening-check_plan",
+                  "variant": "default",
+                  "className": "mt-6 min-h-[48px] w-full rounded-xl",
+                  "accessibilityRole": "button",
+                  "accessibilityLabel": {
+                    "content": "opening.no_plan.check"
+                  },
+                  "onPress": {
+                    "action": "retry"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "check_plan-text",
+                      "className": "text-base font-bold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "opening.no_plan.check"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "check_hint-text",
+                  "testID": "parcel-opening-check_hint",
+                  "className": "mt-6 text-base font-normal text-report-muted",
+                  "role": "status"
+                },
+                "children": [
+                  {
+                    "content": "opening.no_plan.hint"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "account",
+                  "testID": "parcel-opening-account",
+                  "variant": "outline",
+                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
+                  "disabled": false,
+                  "accessibilityRole": "button",
+                  "accessibilityState": {
+                    "disabled": false
+                  },
+                  "accessibilityLabel": {
+                    "content": "opening.account"
+                  },
+                  "onPress": {
+                    "action": "push",
+                    "route": "/(app)/parcel-tool/account"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "account-text",
+                      "className": "text-xs font-semibold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "opening.account"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "sign_out_no_plan",
+                  "testID": "parcel-opening-sign_out_no_plan",
+                  "variant": "outline",
+                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
+                  "accessibilityRole": "button",
+                  "accessibilityLabel": {
+                    "content": "opening.sign_out"
+                  },
+                  "onPress": {
+                    "action": "sign_out"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "sign_out_no_plan-text",
+                      "className": "text-xs font-semibold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "opening.sign_out"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fingerprint": {
+    "files": {
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json": "f46846f549b3aa45",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.descriptor.json": "1c279afd8ae42268"
+    }
+  }
+}

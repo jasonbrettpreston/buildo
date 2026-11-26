@@ -342,6 +342,8 @@ When a linking-conflict error is caught (§3.2 — GoTrue rejects with an `email
 
 ## 5. Implementation
 
+> Dated note 2026-11-26 (task-271, McApp card 2, PLAN-271-v2 M9; M-246, prior text kept; RR-0524, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2714, operator, verbatim: "Why do we need a back button? Choice B is the user friendly one - we dont want alot of pages or buttons for users to push through agreed"; RR-0521, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2702, "yes"): the sign-in screen has no email step. The Email and Password boxes, Sign in and the error line are on the page itself, highest on the page; then "or", Google, Apple (iPhone only) and the gated phone button; there is no "Continue with Email" control and no Back. The content sits in a KeyboardAvoidingView and a ScrollView; the sign-up link ends the scroll; sign-up's link back to sign-in has a role and a label and goes back with history, else replaces. The wireframes and the Email bullet below that draw or describe "Continue with Email" (lines 94, 225 and 463 of this file) are superseded by this note and kept as written.
+
 ### Cross-Spec Build Order
 
 This spec is step 2 of 5. **Spec 95 DB migration and `/api/user-profile` route must exist first** — the AuthGate reads `onboarding_complete` from `user_profiles`.

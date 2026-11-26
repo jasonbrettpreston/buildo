@@ -160,6 +160,8 @@ If the flight board item has been removed (user swipe-deleted it before tapping 
 
 ## 3. Offboarding & Account Deletion
 
+> Dated note 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0498 item 3, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2593, operator, verbatim: "3. y"; RR-0523 item 4, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, "4. a"; RR-0525, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2718, operator, verbatim: "3 yes"): **the MaxBLD path.** In the MaxBLD phone app, Account has Log out (authStore.signOut) and Delete account, which opens a second page with two buttons and no typing ("This deletes your profile and Tracked Lots." / "Log back in within 30 days to keep it. After that it can't be undone."); Delete account calls the existing POST /api/user-profile/delete (the 30-day kind, unchanged), then signs out. Signing in again inside the 30 days shows Keep your account? at the front door, whose Keep my account calls the existing POST /api/user-profile/reactivate. RR-0505's gap is closed.
+
 ### 3.1 Deletion Flow
 
 **Entry point:** Settings → Account Actions → Delete Account

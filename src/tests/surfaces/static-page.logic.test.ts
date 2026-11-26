@@ -86,6 +86,9 @@ describe('T1 the page table against the contract', () => {
       ['a screen with no sections', (t) => { t.screens.mobile_parcel_semi_question.sections = []; }],
       // task-452 (RR-0466, MD:2410-2413; dated 2026-11-24): a notice text part's role is one of text, title, small.
       ['a notice text part with a role outside text, title, small', (t) => { t.screens.mobile_parcel_semi_question.sections[2].parts[0].role = 'heading'; }],
+      // task-271 (PLAN-271-v2 M8, T5; RR-0525): a button page outside help, terms, privacy, and an action outside the closed list.
+      ['a button page outside help, terms, privacy', (t) => { t.screens.mobile_parcel_opening.sections[5].page = 'blog'; }],
+      ['a button action outside the closed list', (t) => { t.screens.mobile_parcel_opening.sections[5].action = 'track'; }],
     ];
     for (const [why, f] of plants) { const t = clone(TABLE); f(t); expect([why, validate(t)]).toEqual([why, false]); }
   });
@@ -115,6 +118,8 @@ describe('T9 the interactive screens (PAGE.TABLE, task-390)', () => {
     mobile_parcel_wall: 'mobile/src/components/surfaces/WallBinding.tsx',
     // task-313 McApp card 1 (dated 2026-11-26): the Opening S-097 is the third screens row.
     mobile_parcel_opening: 'mobile/src/components/surfaces/OpeningBinding.tsx',
+    // task-271 McApp card 2 (dated 2026-11-26): the Account page is the fourth screens row
+    mobile_parcel_account: 'mobile/src/components/surfaces/AccountBinding.tsx',
   };
   const IDS = Object.keys(BINDINGS);
   const SCREENS = TABLE.screens as Json;
@@ -284,5 +289,30 @@ describe('T8 the app link to Help & Support (MF-46 follow-up, P35-D18 a; dated 2
   });
   it('RED: a second typed host is caught', () => {
     expect(urlOf("export const MAXBLD_HELP_URL = 'https://maxbld.com/help';")).not.toBe(`${MAXBLD_ORIGIN}/help`);
+  });
+  // task-271 (PLAN-271-v2 M8, T6; RR-0525): the Account page's Terms and Privacy links are MAXBLD_ORIGIN + /terms and /privacy, public rows
+  const constOf = (src: string, name: string): string | undefined => new RegExp(`export const ${name} = '([^']+)';`).exec(src)?.[1];
+  it('task-271: MAXBLD_TERMS_URL and MAXBLD_PRIVACY_URL are MAXBLD_ORIGIN + /terms and /privacy, public rows', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'mobile/src/lib/maxbldHelp.ts'), 'utf8');
+    expect(constOf(src, 'MAXBLD_TERMS_URL')).toBe(`${MAXBLD_ORIGIN}/terms`);
+    expect(constOf(src, 'MAXBLD_PRIVACY_URL')).toBe(`${MAXBLD_ORIGIN}/privacy`);
+    expect([matchMaxbldRoute('/terms')?.routeClass, matchMaxbldRoute('/privacy')?.routeClass]).toEqual(['public', 'public']);
+  });
+  it('task-271 RED: a wrong host on the terms address is caught', () => {
+    expect(constOf("export const MAXBLD_TERMS_URL = 'https://maxbld.com/terms';", 'MAXBLD_TERMS_URL')).not.toBe(`${MAXBLD_ORIGIN}/terms`);
+  });
+});
+
+describe('task-271 the closed screens action list and the page field (PLAN-271-v2 M8, T5; RR-0525 "3 yes", MORNING-DECISIONS.md:2718)', () => {
+  const schema = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/static-page.schema.json'), 'utf8')) as { $defs: Record<string, { enum?: string[] }> };
+  const EXPECTED = ['back', 'retry', 'push', 'select', 'sign_out', 'delete_account', 'keep_account', 'open_page'];
+  it('the action list is exactly the four old and the four new actions', () => {
+    expect(schema.$defs.action?.enum).toEqual(EXPECTED);
+  });
+  it('the page list is help, terms, privacy', () => {
+    expect(schema.$defs.page_name?.enum).toEqual(['help', 'terms', 'privacy']);
+  });
+  it('RED (planted): a fifth, unknown action is caught', () => {
+    expect([...EXPECTED, 'track']).not.toEqual(schema.$defs.action?.enum);
   });
 });

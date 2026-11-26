@@ -347,7 +347,14 @@ export default function SignUpScreen() {
         )}
 
         <View className="absolute bottom-12 left-6 right-6">
-          <Pressable onPress={() => router.replace('/(auth)/sign-in')}>
+          {/* task-271 M9 (nav lock row 22; RR-0521): a role and a label, back when there is history (sign-in opens sign-up by push), 44 px */}
+          <Pressable
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in'))}
+            accessibilityRole="button"
+            accessibilityLabel="Sign in"
+            testID="sign-in-link"
+            className="min-h-[44px] justify-center"
+          >
             <Text className="text-zinc-500 text-sm text-center">
               Already have an account? <Text className="text-amber-500">Sign in</Text>
             </Text>

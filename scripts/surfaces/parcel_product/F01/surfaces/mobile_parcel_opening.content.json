@@ -6,5 +6,16 @@
   "opening.offline.text": "Check your connection and try again.",
   "opening.error.title": "Something went wrong",
   "opening.error.text": "Try again in a moment.",
-  "opening.retry": "Try again"
+  "opening.retry": "Try again",
+  "opening.no_plan.title": "Welcome back",
+  "opening.no_plan.text": "This account has no active plan yet.",
+  "opening.no_plan.small": "Your plan is managed on the web. It's the same MaxBLD account.",
+  "opening.no_plan.none": "We couldn't find a plan yet. Try again in a minute.",
+  "opening.no_plan.check": "I've set up my plan",
+  "opening.no_plan.hint": "Tap after your plan is active.",
+  "opening.account": "Account",
+  "opening.sign_out": "Log out",
+  "opening.deleted.title": "Keep your account?",
+  "opening.deleted.text": "It's set to be deleted on {date}.",
+  "opening.deleted.keep": "Keep my account"
 }

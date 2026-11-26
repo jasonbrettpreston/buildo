@@ -59,6 +59,8 @@ export default function ParcelToolLayout() {
         <Stack.Screen name="semi-question" />
         <Stack.Screen name="tracked" />
         <Stack.Screen name="account" />
+        {/* task-271 (PLAN-271-v2 M6): the Delete account page, under the Account tab (activeParcelTab) */}
+        <Stack.Screen name="delete-account" />
       </Stack>
       <ParcelShelf active={active} onSelect={onSelect} />
     </View>

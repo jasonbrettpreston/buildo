@@ -219,7 +219,7 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 | `DETAIL` | SURFACE | 6 | 0 | 0 | 6 |
 | `FORM` | SURFACE | 6 | 1 | 7 | 14 |
 | `GATE` | SURFACE | 9 | 0 | 0 | 9 |
-| `LIST` | SURFACE | 9 | 7 | 6 | 22 |
+| `LIST` | SURFACE | 9 | 7 | 7 | 23 |
 | `MUTATION` | CONTRACT | 20 | 7 | 0 | 27 |
 | `QUERY` | CONTRACT | 33 | 2 | 0 | 35 |
 | `REPORT` | SURFACE | 2 | 5 | 0 | 7 |
@@ -227,7 +227,7 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 | `SEARCH` | SURFACE | 3 | 2 | 1 | 6 |
 | `SHELL` | SURFACE | 6 | 0 | 0 | 6 |
 | `SLOT` | SURFACE | 0 | 1 | 0 | 1 |
-| `STATIC` | SURFACE | 6 | 1 | 5 | 12 |
+| `STATIC` | SURFACE | 5 | 1 | 5 | 11 |
 | `WEBHOOK` | CONTRACT | 1 | 0 | 0 | 1 |
 | `WIZARD_STEP` | SURFACE | 9 | 0 | 0 | 9 |
 
@@ -264,9 +264,9 @@ Every open field is the literal string `UNRESEARCHED` in the census — never a 
 
 | Status | Count | Meaning |
 |---|---:|---|
-| exists | 127 | the code is in the tree today |
+| exists | 126 | the code is in the tree today |
 | new | 28 | specified, not built |
-| generated | 19 | will be rendered from descriptors, not hand-written |
+| generated | 20 | will be rendered from descriptors, not hand-written |
 
 ---
 
@@ -324,7 +324,7 @@ One line per entry in scopes A, B and C, organised **scope → type → build or
 
 | id | type | name | archetype | feature | build | researched | detail |
 |---|---|---|---|---|---:|---:|---|
-| [`S-073`](#s-073) | surface | `mobile_parcel_account` | `STATIC` | `F01` address-lookup | 1013 | 100% | [detail](#s-073) |
+| [`S-073`](#s-073) | surface | `mobile_parcel_account` | `LIST` | `F01` address-lookup | 1013 | 100% | [detail](#s-073) |
 | [`S-071`](#s-071) | surface | `mobile_parcel_disambiguation_map` | `LIST` | `F01` address-lookup | 1013 | 100% | [detail](#s-071) |
 | [`S-002`](#s-002) | surface | `mobile_parcel_search` | `SEARCH` | `F01` address-lookup | 1013 | 100% | [detail](#s-002) |
 | [`S-004`](#s-004) | surface | `shell_parcel_tool_stack` | `SHELL` | `F01` address-lookup | 1013 | 100% | [detail](#s-004) |
@@ -607,63 +607,65 @@ The estate shares one repository; it does not share one programme. Sections A–
 
 ###### `S-073` `mobile_parcel_account`
 
-**Programme.** `S-073` · scope `parcel_product` · feature `F01` · build order 1013 · batch `B2` · review `unreviewed` — A tab of the MaxBLD product shelf, created by operator ruling 2026-09-16 (c) so all three tabs resolve to a real route.
+**Programme.** `S-073` · scope `parcel_product` · feature `F01` · build order 1013 · batch `B2` · review `unreviewed` — The Account tab of the MaxBLD product shelf (operator ruling 2026-09-16 (c)), built as the first version by task-271 (RR-0498 item 3).
 
-**What it is.** The Account tab of the MaxBLD product shell. It is where MaxBLD account settings will live. There is nothing to manage yet, and it says so rather than showing an empty form.
+**What it is.** The Account tab of the MaxBLD phone app and its Delete account page (task-271 McApp card 2 (RR-0498 item 3, MORNING-DECISIONS.md:2593 "3. y"; RR-0523 items 4 and 5, :2710; RR-0525 "3 yes", :2718; RR-0526, :2722)). The tab shows "Account"; while the plan is read "Loading your plan…"; with a plan whose counts are served "{used} of {limit} reports used", "Your count resets on {date}." and "Your plan is managed on the web." (no plan name); a plan whose counts are not all served shows only "Your plan is managed on the web."; with no plan "This account has no active plan yet." and "Your plan is managed on the web."; when the read fails "We couldn't load your plan." and Try again. In every state: Help & Support, Terms of Service, Privacy Policy (the web pages in the in-app browser sheet), Log out and Delete account. The Delete account page (a second mount): a back bar, "Delete account", "This deletes your profile and Tracked Lots.", "Log back in within 30 days to keep it. After that it can't be undone.", Delete account (disabled while it runs) and Keep my account (back); a failure shows "We couldn't delete your account. Try again." and signs nobody out.
 
-**What it reads and writes.** It reaches **no API contract** and reads no table — there is nothing behind it yet, and it invents nothing. It holds no client store. It emits **no analytics event**, so nothing it does is currently countable.
+**What it reads and writes.** It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page and the front door read), and draws three of its fields: reportsUsed, reportsLimit and resetsOnDisplay, every one server-computed (FE-05); the status picks the state (accountKind in AccountBinding.tsx). The Delete account page calls POST /api/user-profile/delete (an existing route, unchanged) once; a success signs out (authStore.signOut) and the sign-in screen follows; a failure re-reads the entitlement read, so a delete the server committed whose answer was lost is drawn by the front door as Keep your account?. Log out is authStore.signOut. It emits **no analytics event**.
 
-**Under Spec 126.** **REBUILD** — it is a placeholder for a capability the parcel product does not have yet, so there is nothing to re-project until its contract exists. It renders through the STATIC renderer. It owns no component of its own, so its `owns.components[]` is an empty array.
+**Under Spec 126.** **CONVERTED (task-271)** — LIST, drawn from the rows of screens.mobile_parcel_account in scripts/surfaces/_schema/static-page.json by pageProps (PageTableBinding.tsx) through AccountBinding.tsx and the shared SurfaceRenderer.tsx, the fourth screens row after the semi page, the wall and the Opening. Two mounts: the Account tab (account.tsx) and the Delete account page (delete-account.tsx). A converted surface owns no component (C-4).
 
-**kind** SURFACE · **archetype** `STATIC` · **platforms** `mobile` · **status** exists · **lines** 53 · **shard** `mobile-product` · **researched** ✅ every field
+**kind** SURFACE · **archetype** `LIST` · **platforms** `mobile` · **status** generated · **lines** 0 · **shard** `mobile-product` · **researched** ✅ every field
 
-**Gate.** auth class **entitled** (It inherits the tab gate and the parcel-tool Stack; the tab tree does not mount unless subscription_status is trial/active/past_due/admin_managed.) · session **required** · entitlement subscription_status · flag none · device permission none
+**Gate.** auth class **authenticated** (It is drawn inside the (app) group of a signed-in person behind the MaxBLD front door; with no plan the front door still lets Account and Delete account draw (App Store 5.1.1(v)); a deleted account is held at Keep your account?. The server routes check the session.) · session **required** · entitlement none · flag none · device permission none
 
-**Calls.** — — idiom: none
+**Calls.** `/api/parcels/entitlement` — idiom: hook
 
 **Components owned.** —
 
 **Emits.** —
 
-**Render states seen in code.** `empty_placeholder`
+**Render states seen in code.** `loading` · `hit` · `partial` · `empty` · `degraded` · `static` · `error`
 
 **Data lineage.**
 
-_No table is reached by this entry — every value it shows arrives through a contract, or it shows no server data at all._
+| | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
+|---|---|---|---|---|---|---|
+| reads | `entitlements` | `user_id` · `product` · `status` | `user_id` · `product` · `status` · `stripe_subscription_id` · `current_period_end` · `trial_started_at` · `last_stripe_event_at` · `created_at` · `updated_at` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
 
 **Evidence.**
 
 | Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
 |---|---|
-| `files` | `mobile/app/(app)/parcel-tool/account.tsx:1` |
-| `contracts` | `mobile/app/(app)/parcel-tool/account.tsx:1-53 — reaches no contract` |
-| `tables` | `mobile/app/(app)/parcel-tool/account.tsx:1-53 — reaches no table` |
-| `gate` | `mobile/app/(app)/_layout.tsx:236-265` · `mobile/app/(app)/parcel-tool/_layout.tsx:122-128` |
-| `states` | `mobile/app/(app)/parcel-tool/account.tsx:1-53 — one unconditional render` |
-| `emits` | `mobile/app/(app)/parcel-tool/account.tsx:1-53 — no track() call` |
-| `spec_refs` | `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4` · `docs/specs/00-architecture/116_multi_product_architecture.md (OD5)` · `docs/specs/00-architecture/117_maxbld_brand.md §6.1` |
+| `files` | `mobile/app/(app)/parcel-tool/account.tsx` · `mobile/app/(app)/parcel-tool/delete-account.tsx` · `mobile/src/components/surfaces/AccountBinding.tsx` |
+| `contracts` | `mobile/app/(app)/parcel-tool/account.tsx — useParcelEntitlement() (GET /api/parcels/entitlement)` · `mobile/app/(app)/parcel-tool/delete-account.tsx — fetchWithAuth('/api/user-profile/delete', { method: 'POST' })` |
+| `tables` | `src/lib/entitlements/index.ts — readParcelToolUsage (the entitlements row of product parcel_tool and the report count)` |
+| `gate` | `mobile/src/lib/appShell.ts — decideMaxbldGate (Account and Delete account enter with no plan, MAXBLD_NO_PLAN_ROUTES)` · `mobile/src/components/parcel/MaxbldAppGate.tsx` |
+| `states` | `mobile/src/components/surfaces/AccountBinding.tsx — accountKind` · `mobile/__tests__/fixtures/account.situations.json — goldens` |
+| `emits` | `mobile/app/(app)/parcel-tool/account.tsx and mobile/app/(app)/parcel-tool/delete-account.tsx — no track() call` |
+| `spec_refs` | `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4` · `docs/specs/00-architecture/116_multi_product_architecture.md (OD5)` · `docs/specs/00-architecture/117_maxbld_brand.md §6.1` · `docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md §3.1-3.2` |
 
 <details><summary>21 category answers — 21 answered, 0 unresearched</summary>
 
 | # | Category | Answer (closed vocabulary) | Why / evidence |
 |---:|---|---|---|
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 2 | `inputs` | `none` | It takes nothing — no route param, no hook, no store. — `mobile/app/(app)/parcel-tool/account.tsx:1-53` |
-| 3 | `outputs` | `none` | A placeholder writes nothing. — `mobile/app/(app)/parcel-tool/account.tsx:1-53` |
-| 4 | `state` | `none` | No store, no local state. — `mobile/app/(app)/parcel-tool/account.tsx:1-53` |
-| 5 | `staleness` | `none` | It renders no server data. — `mobile/app/(app)/parcel-tool/account.tsx:1-53` |
+| 2 | `inputs` | `contract` | One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page and the front door read; it draws reportsUsed, reportsLimit and resetsOnDisplay and reads status to pick the state. — `mobile/app/(app)/parcel-tool/account.tsx — useParcelEntitlement()`, `mobile/src/hooks/useParcelLookup.ts — export function useParcelEntitlement` |
+| 3 | `outputs` | `contract_only` | Delete account calls POST /api/user-profile/delete (the existing 30-day delete, unchanged); Log out is authStore.signOut; Try again refetches the read. — `mobile/app/(app)/parcel-tool/delete-account.tsx — deleteAccount` |
+| 4 | `state` | `none` | No store and no field of its own: the Account tab reads the existing entitlement query; the Delete account page holds two local flags (deleting, failed). — `mobile/app/(app)/parcel-tool/account.tsx`, `mobile/app/(app)/parcel-tool/delete-account.tsx` |
+| 5 | `staleness` | `query_cache` | useParcelEntitlement declares staleTime ENTITLEMENT_STALE_MS (the search slice config entitlement_stale_ms, 0); not persisted (persistFilter.ts), so with no network the page shows its offline state. — `mobile/src/hooks/useParcelLookup.ts — staleTime: ENTITLEMENT_STALE_MS`, `mobile/src/lib/persistFilter.ts` |
 | 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 8 | `checks` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 12 | `errors` | `none` | No async work, so no failure path. — `mobile/app/(app)/parcel-tool/account.tsx:1-53` |
-| 13 | `emits` | `none` | Nothing to emit yet. — `mobile/app/(app)/parcel-tool/account.tsx:1-53` |
-| 14 | `offers` | `none` | No sponsored placement is rendered. — `mobile/app/(app)/parcel-tool/account.tsx:1-53` |
-| 15 | `metering` | `none` | Nothing here is counted. The Spec 126 §7 usage ledger table does not exist (grep for usage_events in the introspected drizzle schema returns 0 hits), and the parcel product has no quota, credit or view counter of its own — no metering column, no ledger row, no consumption event. Measured 2026-09-16. — `src/lib/db/generated/schema.ts — no usage_events table (grep, 2026-09-16)`, `src/app/api/parcels/lookup/route.ts:113-119 — the only record of a lookup is a log line; it increments nothing` |
-| 16 | `config` | `none` | No tunable; it reserves the shelf height and nothing else. — `mobile/src/constants/parcelSearch.ts:86 — PARCEL_SHELF_HEIGHT` |
-| 17 | `sharing` | `none` | It renders no contract. — `mobile/app/(app)/parcel-tool/account.tsx:1-53` |
+| 12 | `errors` | `inline` | The read failing draws the tone-error notice with Try again; the delete failing draws its own line on the Delete account page. — `mobile/src/components/surfaces/AccountBinding.tsx — accountKind`, `mobile/app/(app)/parcel-tool/delete-account.tsx` |
+| 13 | `emits` | `none` | No client analytics on the page. — `mobile/app/(app)/parcel-tool/account.tsx`, `mobile/app/(app)/parcel-tool/delete-account.tsx` |
+| 14 | `offers` | `none` | No sponsored placement is rendered. — `mobile/src/components/surfaces/AccountBinding.tsx` |
+| 15 | `metering` | `none` | The page counts nothing; the entitlement read is a display read and meters nothing. — `src/app/api/parcels/entitlement/route.ts` |
+| 16 | `config` | `none` | No tunable of its own. — `mobile/src/components/surfaces/AccountBinding.tsx` |
+| 17 | `sharing` | `shared` | It shares contract_parcels_entitlement and its query with the search page (S-002), the wall (S-096) and the Opening (S-097). — `mobile/src/hooks/useParcelLookup.ts — useParcelEntitlement` |
 | 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 19 | `deviations` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 20 | `limitations` | `UNRESEARCHED` | **UNRESEARCHED** |
@@ -671,9 +673,9 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 </details>
 
-**Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · files: `mobile/app/(app)/parcel-tool/account.tsx`
+**Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · files: `mobile/app/(app)/parcel-tool/account.tsx` · `mobile/app/(app)/parcel-tool/delete-account.tsx` · `mobile/src/components/surfaces/AccountBinding.tsx`
 
-> ⚠️ The census was checked for something to reuse: S-036 `mobile_settings` (mobile/app/(app)/settings.tsx) is the only account-shaped mobile surface, and it is a LEAD-GEN screen — it sits in the five-tab shell and its content is trade selection, lead notification preferences and the lead-gen subscription. Reusing it would import lead-gen concepts straight into scope A, which Spec 116 OD5 — MaxBLD is its own product; nothing in scope `parcel_product` may reference a lead-gen concept forbids, so MaxBLD gets its own Account surface. It deliberately shows NOTHING about the account yet: the entitlement this product actually runs on today is the lead-gen one (see S-002 `programme.product_questions[0]`), and rendering a subscription state here would be showing the user a lead-gen fact about themselves.
+> ⚠️ task-271 McApp card 2: S-073 converted from the placeholder; seven states over two mounts.
 
 <a id="s-071"></a>
 
@@ -1072,15 +1074,15 @@ ICONS. The shelf was specified with @expo/vector-icons Ionicons (compass / bookm
 
 **Programme.** `S-097` · scope `parcel_product` · feature `F01` · build order 1016 · batch `B2` · review `unreviewed` — The start-up screen of the MaxBLD phone app, in front of the parcel tool entry flow (McApp card 1).
 
-**What it is.** The Opening page of the MaxBLD phone app, its own start-up screen (task-313 McApp card 1, the front door; RR-0499 "1a", RR-0503 3 A). The front door draws it while the first entitlement read has no answer: the plain wordmark "MaxBLD" and "Lot Intelligence" as two header lines; "Connecting…" for the whole loading state; with no network a neutral notice "Can't reach MaxBLD" / "Check your connection and try again." and Try again; when the read fails, or is still pending after the give-up bound, a tone-error notice "Something went wrong" / "Try again in a moment." and Try again. Once the read has answered, the person is on the Lookup (the parcel-tool Stack and its one shelf) and the page is not drawn again.
+**What it is.** The Opening page of the MaxBLD phone app, its own start-up screen (task-313 McApp card 1, the front door; RR-0499 "1a", RR-0503 3 A). The front door draws it while the first entitlement read has no answer: the plain wordmark "MaxBLD" and "Lot Intelligence" as two header lines; "Connecting…" for the whole loading state; with no network a neutral notice "Can't reach MaxBLD" / "Check your connection and try again." and Try again; when the read fails, or is still pending after the give-up bound, a tone-error notice "Something went wrong" / "Try again in a moment." and Try again. Once the read has answered, the person is on the Lookup (the parcel-tool Stack and its one shelf) and the page is not drawn again. Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, "it belongs at the front door - why make them search first"; prior text kept): the page also draws the no-plan page and Keep your account?. With no parcel_tool plan (status null, or an account in its deletion window) the third header line "Welcome back", a neutral notice "This account has no active plan yet." / "Your plan is managed on the web. It's the same MaxBLD account.", the button "I've set up my plan" (a re-read; "Tap after your plan is active."), Account and Log out; when the re-read still finds no plan the notice adds "We couldn't find a plan yet. Try again in a minute.". When the read answers 403 ACCOUNT_DELETED: "Keep your account?", "It's set to be deleted on {date}." (the served date), "Keep my account" (disabled while it runs) and Log out. There is no way to sign up from the page (RR-0454 item 4).
 
-**What it reads and writes.** It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page reads, so the search page reuses the answer). It draws no field of it: only whether the read is pending, paused (no network), in error, or has data picks the state (decideMaxbldGate in mobile/src/lib/appShell.ts). The plan is not checked here: the server 403 on the parcel routes is the plan check (RR-0503 Q1 A). It emits **no analytics event**; the redirect to the Lookup emits the DEV-only route_decision (Spec 99 §7.3).
+**What it reads and writes.** It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page reads, so the search page reuses the answer). It draws no field of it: only whether the read is pending, paused (no network), in error, or has data picks the state (decideMaxbldGate in mobile/src/lib/appShell.ts). The plan is not checked here: the server 403 on the parcel routes is the plan check (RR-0503 Q1 A). It emits **no analytics event**; the redirect to the Lookup emits the DEV-only route_decision (Spec 99 §7.3). Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, "it belongs at the front door - why make them search first"; prior text kept): the read's status (null or cancelled_pending_deletion is no plan) and its 403 ACCOUNT_DELETED (AccountDeletedError) also pick the state; the Keep page draws one field of the 403, errors.403.deletes_on_display. Keep my account posts POST /api/user-profile/reactivate once and invalidates the read; Log out is authStore.signOut; Account pushes the Account tab.
 
 **Under Spec 126.** **CONVERTED (task-313)** — LIST, drawn from the rows of screens.mobile_parcel_opening in scripts/surfaces/_schema/static-page.json by pageProps (PageTableBinding.tsx) through OpeningBinding.tsx and the shared SurfaceRenderer.tsx, the third screens row after the semi page and the wall. Its one mount is the MaxBLD front door MaxbldAppGate.tsx, the (app) group layout of the MaxBLD build ((app)/_layout.tsx routes on APP_PRODUCT); a converted surface owns no component (C-4), so the (app) shell shell_app_tabs owns the gate.
 
 **kind** SURFACE · **archetype** `LIST` · **platforms** `mobile` · **status** generated · **lines** 0 · **shard** `mobile-product` · **researched** ✅ every field
 
-**Gate.** auth class **authenticated** (It is drawn inside the (app) group of a signed-in person; AuthGate sends a signed-out person to sign-in. The plan is not checked here (RR-0503 Q1 A): the server 403 on the parcel routes is the plan check.) · session **required** · entitlement none · flag none · device permission none
+**Gate.** auth class **authenticated** (It is drawn inside the (app) group of a signed-in person; AuthGate sends a signed-out person to sign-in. The plan is not checked here (RR-0503 Q1 A): the server 403 on the parcel routes is the plan check. Dated 2026-11-26 (task-271, RR-0523 Q2 A; prior sentence kept): the front door now also reads the plan status to draw the no-plan page; the server 403 stays the control.) · session **required** · entitlement none · flag none · device permission none
 
 **Calls.** `/api/parcels/entitlement` — idiom: hook
 
@@ -1100,11 +1102,11 @@ ICONS. The shelf was specified with @expo/vector-icons Ionicons (compass / bookm
 
 | Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
 |---|---|
-| `files` | `mobile/src/components/parcel/MaxbldAppGate.tsx` · `mobile/src/components/surfaces/OpeningBinding.tsx` · `mobile/src/lib/appShell.ts` · `mobile/app/(app)/_layout.tsx` |
-| `contracts` | `mobile/src/components/parcel/MaxbldAppGate.tsx — useParcelEntitlement() (GET /api/parcels/entitlement)` |
+| `files` | `mobile/src/components/parcel/MaxbldAppGate.tsx` · `mobile/src/components/surfaces/OpeningBinding.tsx` · `mobile/src/lib/appShell.ts` · `mobile/app/(app)/_layout.tsx` · `mobile/src/hooks/useKeepAccount.ts` |
+| `contracts` | `mobile/src/components/parcel/MaxbldAppGate.tsx — useParcelEntitlement() (GET /api/parcels/entitlement)` · `mobile/src/hooks/useKeepAccount.ts — fetchWithAuth('/api/user-profile/reactivate', { method: 'POST' }) (task-271, Keep my account, called by MaxbldAppGate.tsx)` |
 | `tables` | `src/lib/entitlements/index.ts — readParcelToolUsage (the entitlements row of product parcel_tool)` |
 | `gate` | `mobile/src/lib/appShell.ts — decideMaxbldGate` · `src/lib/parcels/tool-gate.ts — parcelToolAccess (the server 403 is the plan check)` |
-| `states` | `mobile/src/lib/appShell.ts — decideMaxbldGate` · `mobile/__tests__/fixtures/opening.situations.json — goldens` |
+| `states` | `mobile/src/lib/appShell.ts — decideMaxbldGate` · `mobile/__tests__/fixtures/opening.situations.json — goldens` · `mobile/src/lib/appShell.ts — isNoPlanStatus (task-271)` |
 | `emits` | `mobile/src/components/parcel/MaxbldAppGate.tsx — route_decision (DEV only) on the redirect; no other track() call` |
 | `spec_refs` | `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4` · `docs/specs/00-architecture/116_multi_product_architecture.md §3` · `docs/specs/03-mobile/99_mobile_state_architecture.md §5.3` |
 
@@ -1113,9 +1115,9 @@ ICONS. The shelf was specified with @expo/vector-icons Ionicons (compass / bookm
 | # | Category | Answer (closed vocabulary) | Why / evidence |
 |---:|---|---|---|
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 2 | `inputs` | `contract` | One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page reads; the page reads its status and fetchStatus, never a field. — `mobile/src/components/parcel/MaxbldAppGate.tsx — useParcelEntitlement()`, `mobile/src/hooks/useParcelLookup.ts — export function useParcelEntitlement` |
-| 3 | `outputs` | `none` | It writes nothing. Its one action is Try again, a refetch of the entitlement read. — `mobile/src/components/parcel/MaxbldAppGate.tsx — retry: tryAgain (refetch)` |
-| 4 | `state` | `none` | No store and no field of its own: it reads the existing entitlement query and a give-up clock local to the mount. — `mobile/src/components/parcel/MaxbldAppGate.tsx` |
+| 2 | `inputs` | `contract` | One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page reads; the page reads its status and fetchStatus, never a field. task-271: it reads the status field, and from the 403 ACCOUNT_DELETED the error field deletes_on_display (the served date label, contract_parcels_entitlement errors class 403). — `mobile/src/components/parcel/MaxbldAppGate.tsx — useParcelEntitlement()`, `mobile/src/hooks/useParcelLookup.ts — export function useParcelEntitlement` |
+| 3 | `outputs` | `none` | It writes nothing itself. Try again and I've set up my plan refetch the entitlement read; Keep my account calls POST /api/user-profile/reactivate (an existing route, unchanged); Log out is authStore.signOut (task-271). — `mobile/src/components/parcel/MaxbldAppGate.tsx — retry: tryAgain or checkPlan (refetch); keep_account: useKeepAccount (mobile/src/hooks/useKeepAccount.ts); sign_out: signOut` |
+| 4 | `state` | `none` | No store and no field of its own: it reads the existing entitlement query, a give-up clock local to the mount, and (task-271) local flags for the re-read (checking, asked, checkFailed) and, in useKeepAccount, for Keep (keeping, failed). — `mobile/src/components/parcel/MaxbldAppGate.tsx` |
 | 5 | `staleness` | `query_cache` | useParcelEntitlement declares staleTime ENTITLEMENT_STALE_MS (the search slice config entitlement_stale_ms, 0); not persisted (persistFilter.ts), so with no network the page shows its offline state. — `mobile/src/hooks/useParcelLookup.ts — staleTime: ENTITLEMENT_STALE_MS`, `mobile/src/lib/persistFilter.ts` |
 | 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
@@ -1138,7 +1140,7 @@ ICONS. The shelf was specified with @expo/vector-icons Ionicons (compass / bookm
 
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · files: `mobile/src/components/parcel/MaxbldAppGate.tsx` · `mobile/src/components/surfaces/OpeningBinding.tsx`
 
-> ⚠️ task-313 McApp card 1, the front door. One page, three states, phone only.
+> ⚠️ task-313 McApp card 1, the front door. One page, three states, phone only. task-271 McApp card 2: six states (the no-plan page, the still-no-plan page and Keep your account? added).
 
 <a id="c-001"></a>
 
@@ -1229,13 +1231,13 @@ MATCH-TYPE ENUM (declared, not yet emitted). The five resolution types this cont
 
 **What it is.** Tells a signed-in MaxBLD user which plan they hold and how many of this month's reports they have used and have left, and when the count resets, so the search page can say "N of 20 reports left" and the Account page can show the month's use.
 
-**What it reads and writes.** It reads 3 tables — `entitlements` (the caller's `parcel_tool` row), `logic_variables` (the two monthly allowances) and `usage_events` (the distinct lots opened this billing month) — and writes nothing. Every value, including the reports left and the limit-reached flag, is computed on the server. No `parcel_tool` row is a 200 with every field null. One caller today: the app search page line "N of M reports left until <date>" (SRCH.A6, task-320, a follow-up to MF-35; operator RR-0307) through mobile/src/hooks/useParcelLookup.ts; MF-52 (Account) and MF-49 (the app gate) read it when they build.
+**What it reads and writes.** It reads 4 tables — `user_profiles` (the caller's own `account_deleted_at`, by primary key), `entitlements` (the caller's `parcel_tool` row), `logic_variables` (the two monthly allowances) and `usage_events` (the distinct lots opened this billing month) — and writes nothing. Every value, including the reports left and the limit-reached flag, is computed on the server. No `parcel_tool` row is a 200 with every field null. A set `account_deleted_at` is a 403 ACCOUNT_DELETED carrying account_deleted_at, days_remaining and deletes_on_display (the date 30 days on, the server's label), and no usage read. Callers: the app search page line "N of M reports left until <date>" (SRCH.A6, task-320, a follow-up to MF-35; operator RR-0307) through mobile/src/hooks/useParcelLookup.ts; the MaxBLD phone front door (MaxbldAppGate, MF-49, task-313; task-271 adds its no-plan and Keep-your-account pages, RR-0523 Q2 A) and the Account page (MF-52, task-271), both through useParcelEntitlement.
 
-**Under Spec 126.** A CONTRACT descriptor of archetype `QUERY`, born converted-shape: its response is an explicit `.strict()` whitelist of seven fields (corrected 2026-11-20, M-246, FIX.SPECS · task-376: this line counted six until the seventh, `resetsOnDisplay`, was added with the reset-date label, RR-0310; the route sends seven, src/app/api/parcels/entitlement/types.ts:12-18), its auth class is authenticated, its rate bucket is per uid, `outputs.writes` is none and it is never a gate (the lookup's 403 `REPORT_LIMIT_REACHED` is the gate).
+**Under Spec 126.** A CONTRACT descriptor of archetype `QUERY`, born converted-shape: its response is an explicit `.strict()` whitelist of seven fields (corrected 2026-11-20, M-246, FIX.SPECS · task-376: this line counted six until the seventh, `resetsOnDisplay`, was added with the reset-date label, RR-0310; the route sends seven, src/app/api/parcels/entitlement/types.ts:12-18), its auth class is authenticated, its rate bucket is per uid, `outputs.writes` is none and it is never the report gate (the lookup's 403 `REPORT_LIMIT_REACHED` is the gate). Dated 2026-11-26 (task-271, RR-0523 Q2 A): the phone front door reads its status and its 403 ACCOUNT_DELETED to pick the no-plan or Keep-your-account page; the server 403s stay the control.
 
 **kind** CONTRACT · **archetype** `QUERY` · **platforms** `web` · `mobile` · **status** exists · **path** `/api/parcels/entitlement` · **methods** `GET` · **lines** 43 · **shard** `contracts` · **unresearched fields: 1**
 
-**Gate.** auth class **authenticated** (classifyRoute covers /api/parcels (authenticated) and the handler calls getCurrentUserContext first; null -> 401.)
+**Gate.** auth class **authenticated** (classifyRoute covers /api/parcels (authenticated) and the handler calls getCurrentUserContext (the trade-less context) first; null -> 401.)
 
 **Called by.** `mobile/src/hooks/useParcelLookup.ts`
 
@@ -1245,6 +1247,7 @@ MATCH-TYPE ENUM (declared, not yet emitted). The five resolution types this cont
 
 | | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
 |---|---|---|---|---|---|---|
+| reads | `user_profiles` | `account_deleted_at` · `user_id` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `none` | `n/a` | `docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md` |
 | reads | `entitlements` | `user_id` · `product` · `status` · `current_period_end` · `created_at` | `user_id` · `product` · `status` · `stripe_subscription_id` · `current_period_end` · `trial_started_at` · `last_stripe_event_at` · `created_at` · `updated_at` | `none` | `n/a` | `docs/specs/00-architecture/116_multi_product_architecture.md` |
 | reads | `logic_variables` | `variable_key` · `variable_value` | `variable_key` · `variable_value` · `description` · `updated_at` · `variable_value_json` | `none` | `n/a` | `docs/specs/02-web-admin/86_control_panel.md` |
 | reads | `usage_events` | `user_id` · `product` · `event` · `subject_kind` · `subject_key` · `occurred_at` | `event_id` · `user_id` · `session_id` · `product` · `event` · `subject_kind` · `subject_key` · `occurred_at` · `meta` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
@@ -1254,10 +1257,10 @@ MATCH-TYPE ENUM (declared, not yet emitted). The five resolution types this cont
 | Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
 |---|---|
 | `files` | `src/app/api/parcels/entitlement/route.ts:1` · `src/app/api/parcels/entitlement/types.ts:1` |
-| `contracts` | `src/app/api/parcels/entitlement/route.ts:27 (GET export)` · `src/lib/api/with-api-envelope.ts:27-52` |
-| `tables` | `src/lib/entitlements/index.ts:535-539` · `src/lib/entitlements/index.ts:408-411` · `src/lib/entitlements/index.ts:467-473` · `src/lib/db/generated/schema.ts — entitlements, logic_variables and usage_events are present in the introspected drizzle schema` |
-| `gate` | `src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'` · `in-handler: getCurrentUserContext(request, pool) — src/app/api/parcels/entitlement/route.ts:28 (FIRST await); null -> 401 at src/app/api/parcels/entitlement/route.ts:29` |
-| `states` | `hit: src/lib/entitlements/index.ts:552-559 (an allowed parcel_tool status: the counts)` · `empty: src/lib/entitlements/index.ts:541 (no parcel_tool row: every field null)` · `unauthorized: src/app/api/parcels/entitlement/route.ts:29` · `rate_limited: src/app/api/parcels/entitlement/route.ts:36` · `error: src/app/api/parcels/entitlement/route.ts:42` |
+| `contracts` | `src/app/api/parcels/entitlement/route.ts:45 (GET export)` · `src/lib/api/with-api-envelope.ts:27-52` |
+| `tables` | `src/app/api/parcels/entitlement/route.ts:66-69 (user_profiles.account_deleted_at by user_id)` · `src/lib/entitlements/index.ts:535-539` · `src/lib/entitlements/index.ts:408-411` · `src/lib/entitlements/index.ts:467-473` · `src/lib/db/generated/schema.ts — entitlements, logic_variables and usage_events are present in the introspected drizzle schema` |
+| `gate` | `src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'` · `in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/entitlement/route.ts:46 (FIRST await); null -> 401 at src/app/api/parcels/entitlement/route.ts:47` |
+| `states` | `hit: src/lib/entitlements/index.ts:552-559 (an allowed parcel_tool status: the counts)` · `empty: src/lib/entitlements/index.ts:541 (no parcel_tool row: every field null)` · `unauthorized: src/app/api/parcels/entitlement/route.ts:47` · `rate_limited: src/app/api/parcels/entitlement/route.ts:62` · `error: src/app/api/parcels/entitlement/route.ts:96` |
 | `emits` | `src/app/api/parcels/entitlement/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT` |
 | `spec_refs` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 rules 5-6 (dated note 2026-11-11) — src/app/api/parcels/entitlement/route.ts:1` · `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §2.6 (the shape drives the client state machine)` |
 
@@ -1266,9 +1269,9 @@ MATCH-TYPE ENUM (declared, not yet emitted). The five resolution types this cont
 | # | Category | Answer (closed vocabulary) | Why / evidence |
 |---:|---|---|---|
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 2 | `inputs` | `app_outputs` | It reads 3 tables directly, all server-written (no pipeline step produces them): the caller's entitlement row, the two allowance settings and the report ledger. — `src/lib/entitlements/index.ts:535-539`, `src/lib/entitlements/index.ts:408-411`, `src/lib/entitlements/index.ts:467-473` |
-| 3 | `outputs` | `none` | It writes nothing: three SELECTs, no lock and no write (locked by src/tests/parcels-entitlement.infra.test.ts "read-only"). — `src/lib/entitlements/index.ts:532-560` |
-| 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server. — `src/app/api/parcels/entitlement/route.ts:27 (GET export)` |
+| 2 | `inputs` | `app_outputs` | It reads 4 tables directly, all server-written (no pipeline step produces them): the caller's own profile row (the deletion date only), the caller's entitlement row, the two allowance settings and the report ledger. — `src/app/api/parcels/entitlement/route.ts:66-69`, `src/lib/entitlements/index.ts:535-539`, `src/lib/entitlements/index.ts:408-411`, `src/lib/entitlements/index.ts:467-473` |
+| 3 | `outputs` | `none` | It writes nothing: four SELECTs, no lock and no write (locked by src/tests/parcels-entitlement.infra.test.ts "read-only"). — `src/app/api/parcels/entitlement/route.ts:64-96`, `src/lib/entitlements/index.ts:532-560` |
+| 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server. — `src/app/api/parcels/entitlement/route.ts:45 (GET export)` |
 | 5 | `staleness` | `live` | Every read runs against the base tables on each request; there is no cache layer. — `src/lib/entitlements/index.ts:532-560` |
 | 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
@@ -1276,12 +1279,12 @@ MATCH-TYPE ENUM (declared, not yet emitted). The five resolution types this cont
 | 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 12 | `errors` | `envelope` | Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper. — `src/lib/api/with-api-envelope.ts:27-52`, `src/app/api/parcels/entitlement/route.ts:29 (401)`, `src/app/api/parcels/entitlement/route.ts:36 (429)`, `src/app/api/parcels/entitlement/route.ts:42 (500)` |
+| 12 | `errors` | `envelope` | Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper. — `src/lib/api/with-api-envelope.ts:27-52`, `src/app/api/parcels/entitlement/route.ts:47 (401)`, `src/app/api/parcels/entitlement/route.ts:76-89 (403)`, `src/app/api/parcels/entitlement/route.ts:62 (429)`, `src/app/api/parcels/entitlement/route.ts:96 (500)` |
 | 13 | `emits` | `none` | A read with no analytics, breadcrumb or ledger write: route.ts and readParcelToolUsage were read in full. — `src/app/api/parcels/entitlement/route.ts — read in full`, `src/lib/entitlements/index.ts:532-560` |
 | 14 | `offers` | `none` | It renders no sponsored placement and reads no placement inventory. — `src/app/api/parcels/entitlement/route.ts — read in full` |
 | 15 | `metering` | `none` | A read of the plan and the counts is not a report and is never counted; the lookup meters reports (contract_parcels_lookup). — `src/app/api/parcels/entitlement/route.ts — read in full; no usage_events INSERT` |
 | 16 | `config` | `logic_variables` | The two monthly allowances are logic variables with seed bounds 1-1000; a value outside them shows the counts as null (a display degrades; the lookup meter fails closed). task-454 SEARCHFIX.6 (operator, verbatim, 2026-11-20: "yes follow the rules register them.", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1494; Spec 128 Rule 3): the read limit of the bucket parcels-entitlement:{uid} (a 60 s window) is the logic variable parcel_entitlement_read_per_min, read through readSearchSettings after auth and before the rate limit; a missing, non-whole or out-of-bounds row (of it or of any search setting read with it) is the generic 500. — `src/lib/entitlements/index.ts:408-411`, `scripts/seeds/logic_variables.json parcel_tool_report_limit_plan / parcel_tool_report_limit_trial`, `src/app/api/parcels/entitlement/route.ts — readSearchSettings(pool) before withRateLimit (task-454)`, `scripts/seeds/logic_variables.json parcel_entitlement_read_per_min` |
-| 17 | `sharing` | `sole` | Exactly one call site reads it today: the app search page line (SRCH.A6, task-320). Its web tree is inert until MAXBLD_WEB_LIVE flips (LS.12); MF-52 (Account) and MF-49 bind to it when they build. — `mobile/src/hooks/useParcelLookup.ts:300`, `.cursor/MCFRONTEND-QUEUE.md MF-45 row (dated note 2026-11-11)` |
+| 17 | `sharing` | `sole` | Exactly one call site reads it today: the app search page line (SRCH.A6, task-320). Its web tree is inert until MAXBLD_WEB_LIVE flips (LS.12); MF-52 (Account) and MF-49 bind to it when they build. — `mobile/src/hooks/useParcelLookup.ts:303`, `.cursor/MCFRONTEND-QUEUE.md MF-45 row (dated note 2026-11-11)` |
 | 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 19 | `deviations` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 20 | `limitations` | `UNRESEARCHED` | **UNRESEARCHED** |
@@ -1291,7 +1294,7 @@ MATCH-TYPE ENUM (declared, not yet emitted). The five resolution types this cont
 
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/api/parcels/entitlement/route.ts` · `src/app/api/parcels/entitlement/types.ts`
 
-> ⚠️ MF-45, built on the operator's ruling (operator 2026-11-11, verbatim: "4. will we need to build this later.. we have the tokens now" (MF-45; queue MF-45 dated note 2026-11-11)). A thin wrapper over readParcelToolUsage on the lookup route's own pattern. A display, never a gate.
+> ⚠️ MF-45, built on the operator's ruling (operator 2026-11-11, verbatim: "4. will we need to build this later.. we have the tokens now" (MF-45; queue MF-45 dated note 2026-11-11)). A thin wrapper over readParcelToolUsage on the lookup route's own pattern. A display, never a gate. Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): the route also answers 403 ACCOUNT_DELETED for an account inside its 30-day deletion window, and the phone front door reads the plan status to draw the no-plan page; the lookup 403 stays the report gate.
 
 <a id="s-001"></a>
 
@@ -7362,7 +7365,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Calls.** —
 
-**Components owned.** `mobile/src/components/surfaces/LotMapBinding.tsx` · `mobile/src/components/surfaces/SemiQuestionBinding.tsx` · `mobile/src/components/surfaces/PageTableBinding.tsx` · `mobile/src/components/surfaces/WallBinding.tsx` · `mobile/src/components/surfaces/OpeningBinding.tsx`
+**Components owned.** `mobile/src/components/surfaces/LotMapBinding.tsx` · `mobile/src/components/surfaces/SemiQuestionBinding.tsx` · `mobile/src/components/surfaces/PageTableBinding.tsx` · `mobile/src/components/surfaces/WallBinding.tsx` · `mobile/src/components/surfaces/OpeningBinding.tsx` · `mobile/src/components/surfaces/AccountBinding.tsx`
 
 **Emits.** —
 
@@ -10051,7 +10054,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 | `data_quality_snapshots` | `id` · `snapshot_date` · `total_permits` · `active_permits` · `permits_with_trades` · `trade_matches_total` · `trade_avg_confidence` · `trade_tier1_count` · `trade_tier2_count` · `trade_tier3_count` · `permits_with_builder` · `builders_total` · `builders_enriched` · `builders_with_phone` · `builders_with_email` · `builders_with_website` · `builders_with_google` · `builders_with_wsib` · `permits_with_parcel` · `parcel_exact_matches` · `parcel_name_matches` · `parcel_avg_confidence` · `permits_with_neighbourhood` · `permits_geocoded` · `coa_total` · `coa_linked` · `coa_avg_confidence` · `coa_high_confidence` · `coa_low_confidence` · `permits_updated_24h` · `permits_updated_7d` · `permits_updated_30d` · `last_sync_at` · `last_sync_status` · `created_at` · `parcel_spatial_matches` · `permits_with_scope` · `scope_project_type_breakdown` · `building_footprints_total` · `parcels_with_buildings` · `permits_with_scope_tags` · `scope_tags_top` · `permits_with_detailed_tags` · `trade_residential_classified` · `trade_residential_total` · `trade_commercial_classified` · `trade_commercial_total` · `null_description_count` · `null_builder_name_count` · `null_est_const_cost_count` · `null_street_num_count` · `null_street_name_count` · `null_geo_id_count` · `violation_cost_out_of_range` · `violation_future_issued_date` · `violation_missing_status` · `violations_total` · `schema_column_counts` · `sla_permits_ingestion_hours` · `inspections_total` · `inspections_permits_scraped` · `inspections_outstanding_count` · `inspections_passed_count` · `inspections_not_passed_count` · `cost_estimates_total` · `cost_estimates_from_permit` · `cost_estimates_from_model` · `cost_estimates_null_cost` · `timing_calibration_total` · `timing_calibration_avg_sample` · `timing_calibration_freshness_hours` · `cost_estimates_liar_gate_overrides` · `cost_estimates_zero_total_bypass` · `parcels_total` · `permits_active_distinct` · `map_areas_total` · `zoning_layer_version` · `permits_last_seen_at` · `coa_last_seen_at` | `web_landing` · `admin_data_quality` · `contract_quality` | `contract_quality_refresh` |
 | `device_tokens` | `id` · `user_id` · `push_token` · `platform` · `created_at` · `updated_at` | `admin_notifications` · `admin_user_detail` · `contract_admin_notifications` · `contract_admin_notifications_test_send` | `overlay_notification_permission_modal` · `shell_app_root` · `contract_notifications_register` |
 | `entities` | `id` · `legal_name` · `trade_name` · `name_normalized` · `entity_type` · `primary_phone` · `primary_email` · `website` · `linkedin_url` · `google_place_id` · `google_rating` · `google_review_count` · `is_wsib_registered` · `permit_count` · `first_seen_at` · `last_seen_at` · `last_enriched_at` · `photo_url` · `photo_validated_at` | `mobile_lead_feed` · `web_builder_detail` · `web_builders_list` · `web_dashboard` · `web_permit_detail` · `admin_data_quality` · `admin_flight_center` · `admin_lead_feed` · `admin_lead_feed_inspector` · `contract_admin_builders` · `contract_admin_leads_inspect_id` · `contract_admin_leads_test_feed` · `contract_admin_stats` · `contract_builders` · `contract_builders_id` · `contract_entities` · `contract_entities_id` · `contract_leads_feed` · `contract_permits_id` · `contract_quality_refresh` | `contract_admin_builders` |
-| `entitlements` | `user_id` · `product` · `status` · `stripe_subscription_id` · `current_period_end` · `trial_started_at` · `last_stripe_event_at` · `created_at` · `updated_at` | `mobile_flight_board` · `mobile_lead_feed` · `mobile_settings` · `overlay_paywall` · `shell_app_root` · `shell_app_tabs` · `mobile_parcel_wall` · `mobile_parcel_opening` · `web_subscribe_success` · `admin_lead_feed_inspector` · `admin_user_detail` · `admin_users` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_events` · `contract_admin_users_uid_subscription_reconcile` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_parcels_lookup` · `contract_parcels_entitlement` · `contract_subscribe_session` · `contract_user_profile` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` | `shell_app_root` · `admin_user_detail` · `admin_users` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_reconcile` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` |
+| `entitlements` | `user_id` · `product` · `status` · `stripe_subscription_id` · `current_period_end` · `trial_started_at` · `last_stripe_event_at` · `created_at` · `updated_at` | `mobile_flight_board` · `mobile_lead_feed` · `mobile_parcel_account` · `mobile_settings` · `overlay_paywall` · `shell_app_root` · `shell_app_tabs` · `mobile_parcel_wall` · `mobile_parcel_opening` · `web_subscribe_success` · `admin_lead_feed_inspector` · `admin_user_detail` · `admin_users` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_events` · `contract_admin_users_uid_subscription_reconcile` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_parcels_lookup` · `contract_parcels_entitlement` · `contract_subscribe_session` · `contract_user_profile` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` | `shell_app_root` · `admin_user_detail` · `admin_users` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_reconcile` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` |
 | `entity_contacts` | `id` · `entity_id` · `contact_type` · `contact_value` · `source` · `contributed_by` · `verified` · `created_at` | `web_builder_detail` · `contract_builders_id` | `contract_admin_builders` |
 | `entity_projects` | `id` · `entity_id` · `permit_num` · `revision_num` · `coa_file_num` · `role` · `observed_at` | `mobile_lead_feed` · `web_builder_detail` · `web_builders_list` · `admin_lead_feed` · `contract_admin_leads_test_feed` · `contract_builders` · `contract_builders_id` · `contract_entities` · `contract_entities_id` · `contract_leads_feed` · `contract_permits_id` | — |
 | `lead_trades` | `id` · `lead_id` · `trade_id` · `tier` · `confidence` · `is_active` · `phase` · `lead_score` · `classified_at` · `attachment_basis` | `admin_flight_center` · `admin_flight_center` · `admin_lead_feed_inspector` · `contract_admin_leads_inspect_id` · `contract_admin_leads_watchlist` · `contract_admin_suppliers_leads` | — |
@@ -10092,7 +10095,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 | `trades` | `id` · `slug` · `name` · `icon` · `color` · `sort_order` · `created_at` · `kind` · `seq` · `cost_basis` | `mobile_lead_feed` · `mobile_map` · `web_dashboard` · `web_permit_detail` · `admin_data_quality` · `admin_flight_center` · `admin_lead_feed` · `admin_lead_feed_inspector` · `admin_market_metrics` · `contract_admin_leads_inspect_id` · `contract_admin_leads_test_feed` · `contract_admin_leads_watchlist` · `contract_admin_market_metrics` · `contract_admin_rules` · `contract_admin_stats` · `contract_admin_suppliers_leads` · `contract_admin_sync` · `contract_leads_feed` · `contract_permits` · `contract_permits_geo` · `contract_permits_id` · `contract_sync` | — |
 | `universal_stream_catalog` | `seq` · `source_row_num` · `lifecycle_group` · `group_label` · `lifecycle_block` · `block_label` · `lifecycle_stage` · `stage_label` · `source` · `status` · `phase` · `bid_value` · `loop_marker` · `group_color` · `group_icon` · `block_color` · `block_icon` · `stage_color` · `stage_icon` · `rows_count` | `admin_flight_center` · `admin_lead_feed_inspector` · `contract_admin_leads_inspect_id` | — |
 | `usage_events` | `event_id` · `user_id` · `session_id` · `product` · `event` · `subject_kind` · `subject_key` · `occurred_at` · `meta` | `admin_export_audit` · `admin_ledger_visualiser` · `admin_surface_registry` · `advertiser_self_metrics` · `contract_parcels_entitlement` | `contract_parcels_lookup` |
-| `user_profiles` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `mobile_flight_board` · `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_paywall` · `shell_app_root` · `shell_app_tabs` · `web_subscribe` · `web_subscribe_success` · `admin_lead_feed_inspector` · `admin_notifications` · `admin_user_detail` · `admin_users` · `contract_admin_notifications` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_events` · `contract_admin_users_uid_subscription_reconcile` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_parcels_lookup` · `contract_subscribe_exchange` · `contract_subscribe_portal_session` · `contract_subscribe_session` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` · `job_offboarding_sweep_30day` | `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_lead_filter_sheet` · `shell_app_root` · `admin_user_detail` · `admin_users` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_subscribe_exchange` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` |
+| `user_profiles` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `mobile_flight_board` · `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_paywall` · `shell_app_root` · `shell_app_tabs` · `web_subscribe` · `web_subscribe_success` · `admin_lead_feed_inspector` · `admin_notifications` · `admin_user_detail` · `admin_users` · `contract_admin_notifications` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_events` · `contract_admin_users_uid_subscription_reconcile` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_parcels_lookup` · `contract_parcels_entitlement` · `contract_subscribe_exchange` · `contract_subscribe_portal_session` · `contract_subscribe_session` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` · `job_offboarding_sweep_30day` | `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_lead_filter_sheet` · `shell_app_root` · `admin_user_detail` · `admin_users` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_subscribe_exchange` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` |
 | `wsib_registry` | `id` · `legal_name` · `trade_name` · `legal_name_normalized` · `trade_name_normalized` · `mailing_address` · `predominant_class` · `naics_code` · `naics_description` · `subclass` · `subclass_description` · `business_size` · `match_confidence` · `matched_at` · `first_seen_at` · `last_seen_at` · `linked_entity_id` · `primary_phone` · `primary_email` · `website` · `last_enriched_at` · `is_gta` | `mobile_lead_feed` · `admin_data_quality` · `admin_lead_feed` · `contract_admin_builders` · `contract_admin_leads_test_feed` · `contract_admin_stats` · `contract_entities_id` · `contract_leads_feed` | — |
 
 ### Net-new tables (22)
@@ -10128,7 +10131,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 
 Spec 128 **R-13**: every component file under `src/components/**` or `mobile/src/components/**` appears in exactly **one** surface's `owns.components[]`. A file claimed by two surfaces makes this generator throw; a file claimed by **none** is listed here. Review question 5 of §0.6.
 
-**This section must be empty.** It is asserted empty by `src/tests/surface-registry.infra.test.ts`. Today it is **not** — 11 of 78 component files have no declared owner, which is the measurement R-13 exists to retire, stated rather than hidden.
+**This section must be empty.** It is asserted empty by `src/tests/surface-registry.infra.test.ts`. Today it is **not** — 11 of 79 component files have no declared owner, which is the measurement R-13 exists to retire, stated rather than hidden.
 
 | Component file | Owner |
 |---|---|

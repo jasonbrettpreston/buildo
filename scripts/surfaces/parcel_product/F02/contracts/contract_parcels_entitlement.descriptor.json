@@ -3,8 +3,8 @@
   "status": "exists",
   "docs": {
     "purpose": "Tells a signed-in MaxBLD user which plan they hold and how many of this month's reports they have used and have left, and when the count resets, so the search page can say \"N of 20 reports left\" and the Account page can show the month's use.",
-    "data_story": "It reads 3 tables — `entitlements` (the caller's `parcel_tool` row), `logic_variables` (the two monthly allowances) and `usage_events` (the distinct lots opened this billing month) — and writes nothing. Every value, including the reports left and the limit-reached flag, is computed on the server. No `parcel_tool` row is a 200 with every field null. One caller today: the app search page line \"N of M reports left until <date>\" (SRCH.A6, task-320, a follow-up to MF-35; operator RR-0307) through mobile/src/hooks/useParcelLookup.ts; MF-52 (Account) and MF-49 (the app gate) read it when they build.",
-    "under_126": "A CONTRACT descriptor of archetype `QUERY`, born converted-shape: its response is an explicit `.strict()` whitelist of seven fields (corrected 2026-11-20, M-246, FIX.SPECS · task-376: this line counted six until the seventh, `resetsOnDisplay`, was added with the reset-date label, RR-0310; the route sends seven, src/app/api/parcels/entitlement/types.ts:12-18), its auth class is authenticated, its rate bucket is per uid, `outputs.writes` is none and it is never a gate (the lookup's 403 `REPORT_LIMIT_REACHED` is the gate)."
+    "data_story": "It reads 4 tables — `user_profiles` (the caller's own `account_deleted_at`, by primary key), `entitlements` (the caller's `parcel_tool` row), `logic_variables` (the two monthly allowances) and `usage_events` (the distinct lots opened this billing month) — and writes nothing. Every value, including the reports left and the limit-reached flag, is computed on the server. No `parcel_tool` row is a 200 with every field null. A set `account_deleted_at` is a 403 ACCOUNT_DELETED carrying account_deleted_at, days_remaining and deletes_on_display (the date 30 days on, the server's label), and no usage read. Callers: the app search page line \"N of M reports left until <date>\" (SRCH.A6, task-320, a follow-up to MF-35; operator RR-0307) through mobile/src/hooks/useParcelLookup.ts; the MaxBLD phone front door (MaxbldAppGate, MF-49, task-313; task-271 adds its no-plan and Keep-your-account pages, RR-0523 Q2 A) and the Account page (MF-52, task-271), both through useParcelEntitlement.",
+    "under_126": "A CONTRACT descriptor of archetype `QUERY`, born converted-shape: its response is an explicit `.strict()` whitelist of seven fields (corrected 2026-11-20, M-246, FIX.SPECS · task-376: this line counted six until the seventh, `resetsOnDisplay`, was added with the reset-date label, RR-0310; the route sends seven, src/app/api/parcels/entitlement/types.ts:12-18), its auth class is authenticated, its rate bucket is per uid, `outputs.writes` is none and it is never the report gate (the lookup's 403 `REPORT_LIMIT_REACHED` is the gate). Dated 2026-11-26 (task-271, RR-0523 Q2 A): the phone front door reads its status and its 403 ACCOUNT_DELETED to pick the no-plan or Keep-your-account page; the server 403s stay the control."
   },
   "evidence": {
     "files": [
@@ -12,10 +12,11 @@
       "src/app/api/parcels/entitlement/types.ts:1"
     ],
     "contracts": [
-      "src/app/api/parcels/entitlement/route.ts:27 (GET export)",
+      "src/app/api/parcels/entitlement/route.ts:45 (GET export)",
       "src/lib/api/with-api-envelope.ts:27-52"
     ],
     "tables": [
+      "src/app/api/parcels/entitlement/route.ts:66-69 (user_profiles.account_deleted_at by user_id)",
       "src/lib/entitlements/index.ts:535-539",
       "src/lib/entitlements/index.ts:408-411",
       "src/lib/entitlements/index.ts:467-473",
@@ -23,14 +24,14 @@
     ],
     "gate": [
       "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
-      "in-handler: getCurrentUserContext(request, pool) — src/app/api/parcels/entitlement/route.ts:28 (FIRST await); null -> 401 at src/app/api/parcels/entitlement/route.ts:29"
+      "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/entitlement/route.ts:46 (FIRST await); null -> 401 at src/app/api/parcels/entitlement/route.ts:47"
     ],
     "states": [
       "hit: src/lib/entitlements/index.ts:552-559 (an allowed parcel_tool status: the counts)",
       "empty: src/lib/entitlements/index.ts:541 (no parcel_tool row: every field null)",
-      "unauthorized: src/app/api/parcels/entitlement/route.ts:29",
-      "rate_limited: src/app/api/parcels/entitlement/route.ts:36",
-      "error: src/app/api/parcels/entitlement/route.ts:42"
+      "unauthorized: src/app/api/parcels/entitlement/route.ts:47",
+      "rate_limited: src/app/api/parcels/entitlement/route.ts:62",
+      "error: src/app/api/parcels/entitlement/route.ts:96"
     ],
     "emits": [
       "src/app/api/parcels/entitlement/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
@@ -66,8 +67,9 @@
   },
   "inputs": {
     "answer": "app_outputs",
-    "why": "It reads 3 tables directly, all server-written (no pipeline step produces them): the caller's entitlement row, the two allowance settings and the report ledger.",
+    "why": "It reads 4 tables directly, all server-written (no pipeline step produces them): the caller's own profile row (the deletion date only), the caller's entitlement row, the two allowance settings and the report ledger.",
     "evidence": [
+      "src/app/api/parcels/entitlement/route.ts:66-69",
       "src/lib/entitlements/index.ts:535-539",
       "src/lib/entitlements/index.ts:408-411",
       "src/lib/entitlements/index.ts:467-473"
@@ -84,6 +86,20 @@
       "resetsOnDisplay"
     ],
     "tables": [
+      {
+        "table": "user_profiles",
+        "columns": [
+          "account_deleted_at",
+          "user_id"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md",
+        "evidence": [
+          "src/app/api/parcels/entitlement/route.ts:66-69",
+          "src/app/api/user-profile/delete/route.ts:48-89 (the writer of account_deleted_at)"
+        ]
+      },
       {
         "table": "entitlements",
         "columns": [
@@ -135,8 +151,9 @@
   },
   "outputs": {
     "answer": "none",
-    "why": "It writes nothing: three SELECTs, no lock and no write (locked by src/tests/parcels-entitlement.infra.test.ts \"read-only\").",
+    "why": "It writes nothing: four SELECTs, no lock and no write (locked by src/tests/parcels-entitlement.infra.test.ts \"read-only\").",
     "evidence": [
+      "src/app/api/parcels/entitlement/route.ts:64-96",
       "src/lib/entitlements/index.ts:532-560"
     ],
     "contract_ref": [],
@@ -146,7 +163,7 @@
     "answer": "server_only",
     "why": "A CONTRACT holds no client state: every value is resolved per request on the server.",
     "evidence": [
-      "src/app/api/parcels/entitlement/route.ts:27 (GET export)"
+      "src/app/api/parcels/entitlement/route.ts:45 (GET export)"
     ],
     "fields": []
   },
@@ -161,16 +178,16 @@
   "guards": {
     "session": {
       "answer": "authenticated",
-      "why": "classifyRoute covers /api/parcels (authenticated) and the handler calls getCurrentUserContext first; null -> 401.",
+      "why": "classifyRoute covers /api/parcels (authenticated) and the handler calls getCurrentUserContext (the trade-less context) first; null -> 401.",
       "evidence": [
         "src/lib/auth/route-guard.ts:127",
-        "src/app/api/parcels/entitlement/route.ts:28 (FIRST await)",
-        "src/app/api/parcels/entitlement/route.ts:29 (401)"
+        "src/app/api/parcels/entitlement/route.ts:46 (FIRST await)",
+        "src/app/api/parcels/entitlement/route.ts:47 (401)"
       ]
     },
     "rls_class": {
       "answer": "A",
-      "why": "It reads user-owned rows (entitlements, usage_events: Class A, select own) plus logic_variables. The route connects as the table owner (raw pg), RLS-exempt (Spec 114 §9); the class describes the data.",
+      "why": "It reads user-owned rows (user_profiles, entitlements, usage_events: Class A, select own; user_profiles only by the session uid) plus logic_variables. The route connects as the table owner (raw pg), RLS-exempt (Spec 114 §9); the class describes the data.",
       "evidence": [
         "migrations/230_rls_class_a_entitlements.sql:58",
         "migrations/303_parcel_tool_entitlement_usage.sql",
@@ -198,7 +215,7 @@
       "severity": "FAIL",
       "blocking": true,
       "when": "pre",
-      "why": "guards.session must equal classifyRoute(\"/api/parcels/entitlement\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool) — src/app/api/parcels/entitlement/route.ts:28, FIRST await). Locked by src/tests/parcels-entitlement.infra.test.ts."
+      "why": "guards.session must equal classifyRoute(\"/api/parcels/entitlement\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/entitlement/route.ts:46, FIRST await). Locked by src/tests/parcels-entitlement.infra.test.ts."
     },
     {
       "id": "contract_parcels_entitlement__error_envelope",
@@ -254,22 +271,32 @@
     "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper.",
     "evidence": [
       "src/lib/api/with-api-envelope.ts:27-52",
-      "src/app/api/parcels/entitlement/route.ts:29 (401)",
-      "src/app/api/parcels/entitlement/route.ts:36 (429)",
-      "src/app/api/parcels/entitlement/route.ts:42 (500)"
+      "src/app/api/parcels/entitlement/route.ts:47 (401)",
+      "src/app/api/parcels/entitlement/route.ts:76-89 (403)",
+      "src/app/api/parcels/entitlement/route.ts:62 (429)",
+      "src/app/api/parcels/entitlement/route.ts:96 (500)"
     ],
     "classes": [
       {
         "class": "401",
-        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/entitlement/route.ts:29 (code UNAUTHORIZED)"
+        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/entitlement/route.ts:47 (code UNAUTHORIZED)"
+      },
+      {
+        "class": "403",
+        "ui": "{data:null,error:{code,message,account_deleted_at,days_remaining,deletes_on_display},meta:null} + header Cache-Control: no-store, the flat shape of src/app/api/user-profile/route.ts:91-102 — src/app/api/parcels/entitlement/route.ts:76-89 (code ACCOUNT_DELETED)",
+        "fields": [
+          "account_deleted_at",
+          "days_remaining",
+          "deletes_on_display"
+        ]
       },
       {
         "class": "429",
-        "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:36 (code RATE_LIMITED)"
+        "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:62 (code RATE_LIMITED)"
       },
       {
         "class": "500",
-        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:42 (code INTERNAL_ERROR)"
+        "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts — src/app/api/parcels/entitlement/route.ts:96 (code INTERNAL_ERROR)"
       }
     ]
   },
@@ -334,11 +361,11 @@
     "answer": "sole",
     "why": "Exactly one call site reads it today: the app search page line (SRCH.A6, task-320). Its web tree is inert until MAXBLD_WEB_LIVE flips (LS.12); MF-52 (Account) and MF-49 bind to it when they build.",
     "evidence": [
-      "mobile/src/hooks/useParcelLookup.ts:300",
+      "mobile/src/hooks/useParcelLookup.ts:303",
       ".cursor/MCFRONTEND-QUEUE.md MF-45 row (dated note 2026-11-11)"
     ],
     "surfaces": [
-      "mobile/src/hooks/useParcelLookup.ts:300"
+      "mobile/src/hooks/useParcelLookup.ts:303"
     ]
   },
   "a11y": {
@@ -358,7 +385,7 @@
     }
   ],
   "interpretation": "none",
-  "notes": "MF-45, built on the operator's ruling (operator 2026-11-11, verbatim: \"4. will we need to build this later.. we have the tokens now\" (MF-45; queue MF-45 dated note 2026-11-11)). A thin wrapper over readParcelToolUsage on the lookup route's own pattern. A display, never a gate.",
+  "notes": "MF-45, built on the operator's ruling (operator 2026-11-11, verbatim: \"4. will we need to build this later.. we have the tokens now\" (MF-45; queue MF-45 dated note 2026-11-11)). A thin wrapper over readParcelToolUsage on the lookup route's own pattern. A display, never a gate. Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710): the route also answers 403 ACCOUNT_DELETED for an account inside its 30-day deletion window, and the phone front door reads the plan status to draw the no-plan page; the lookup 403 stays the report gate.",
   "x-draft": {
     "shard": "contracts",
     "files": [
@@ -374,7 +401,7 @@
     ],
     "writes_audit_row": false,
     "consumers_verified": [
-      "mobile/src/hooks/useParcelLookup.ts:300"
+      "mobile/src/hooks/useParcelLookup.ts:303"
     ],
     "auth_class_executed": "authenticated",
     "locking_tests": [

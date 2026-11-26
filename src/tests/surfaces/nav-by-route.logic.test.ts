@@ -310,12 +310,16 @@ const ALLOW: Allow[] = [
   // Dated 2026-11-12 (MF-48 Stage B with MF-74; operator "Ball y"): #3 is FIXED and its two entries leave the list (the list only shrinks). The
   // lot route mobile/app/(app)/parcel-tool/[parcelId].tsx now mounts the REPORT host, whose Back is a labelled vendored Button (ReportBinding
   // backProps, role button, content back.text) and goes back with history, else replaces with the Lookup route (the MF-53 rule). Five rows remain.
-  { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable#email-button', handler: "setMode('email')", count: 1, kind: 'exception', audit: 15,
-    why: "owed: MF-49 (A1: the email form becomes a route param, as sign-up.tsx resolveSignUpMethod)" },
-  { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable', handler: "setMode('idle')", count: 1, kind: 'exception', audit: 16,
-    why: 'owed: MF-49 (A1: router.back() with role and label once #15 is a route)' },
-  { file: SIGN_UP, rule: 'NAV-3', component: 'Pressable', handler: "router.replace('/(auth)/sign-in') (no role)", count: 1, kind: 'exception', audit: 22,
-    why: 'owed: MF-49 (A1: role and label; canGoBack ? back : replace)' },
+  // Dated 2026-11-26 (task-271, McApp card 2, PLAN-271-v2 M9, T11; RR-0521, MORNING-DECISIONS.md:2702 "yes"; RR-0524, :2714 "Choice B is the user friendly
+  // one"): #15 and #16 are RETIRED, not fixed as the A1 route param their why text promised: the sign-in boxes are on the page, so the Continue with Email
+  // control and its Back are gone and both entries leave the list. #22 is FIXED: sign-up's link has a role and a label and goes back with history, else
+  // replaces. Prior entries, kept as text:
+  //   { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable#email-button', handler: "setMode('email')", count: 1, kind: 'exception', audit: 15,
+  //     why: "owed: MF-49 (A1: the email form becomes a route param, as sign-up.tsx resolveSignUpMethod)" },
+  //   { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable', handler: "setMode('idle')", count: 1, kind: 'exception', audit: 16,
+  //     why: 'owed: MF-49 (A1: router.back() with role and label once #15 is a route)' },
+  //   { file: SIGN_UP, rule: 'NAV-3', component: 'Pressable', handler: "router.replace('/(auth)/sign-in') (no role)", count: 1, kind: 'exception', audit: 22,
+  //     why: 'owed: MF-49 (A1: role and label; canGoBack ? back : replace)' },
   { file: LOGIN_FORM, rule: 'NAV-1', component: 'button', handler: "setMode('signup')", count: 1, kind: 'exception', audit: 29,
     // Dated 2026-11-11 (MF-46; operator, verbatim: "7 y - buildo doesnt exist - focus on MaxBLD"; queue MF-75 note of this date): #29 and #30
     // are the Buildo screen; MF-46 builds the MaxBLD sign-in and sign-up as two routes (src/app/(maxbld)/parcel-tool/{login,signup}) and does
@@ -348,7 +352,8 @@ const ALLOW: Allow[] = [
 // The operator's ruling names exactly these six audited violations; this list may only shrink as MF-48/MF-74, MF-49 and MF-50 land
 // (#29 and #30 re-owned from MF-46 to MF-50, dated note above).
 // MF-48 Stage B (dated 2026-11-12): #3 fixed and removed; five rows remain.
-const EXCEPTION_AUDIT_ROWS = [15, 16, 22, 29, 30];
+// task-271 (dated 2026-11-26; prior value [15, 16, 22, 29, 30]): #15 and #16 retired and #22 fixed (the entries above); two rows remain.
+const EXCEPTION_AUDIT_ROWS = [29, 30];
 
 const keyOf = (x: { file: string; rule: string; component: string; handler: string }): string => `${x.file} | ${x.rule} | ${x.component} | ${x.handler}`;
 
@@ -406,7 +411,8 @@ describe('NAV lock RED: removing any exception entry fails the real tree', () =>
   });
   it('a second identical violation beside an excepted one fails (count is exact)', () => {
     const findings = scanTree(ROOT).findings;
-    const dup = findings.find((f) => f.rule === 'NAV-1' && f.handler === "setMode('email')") as Finding;
+    // task-271 (prior handler "setMode('email')", the retired #15): the duplicate is of #29.
+    const dup = findings.find((f) => f.rule === 'NAV-1' && f.handler === "setMode('signup')") as Finding;
     expect(judge([...findings, dup], ALLOW).miscounted).toHaveLength(1);
   });
 });
@@ -433,6 +439,10 @@ describe('NAV lock RED: one planted source per rule, with a passing sibling', ()
     // task-456 X6 (GROUNDER-F.md:107): a comparison inside an && / || chain still names a discriminant.
     ['NAV-1 if with && picks the JSX', `export function P() { const [ready] = useState(true); ${STATE} if (ready && view === 'b') return <p/>; return <button onClick={() => setView('b')}>Go</button>; }`, 'src/app/(maxbld)/p.tsx', 'NAV-1'],
     ['NAV-1 && chain picks the JSX', `export function P() { const [ready] = useState(true); ${STATE} return <div>{ready && view === 'b' && <p/>}<button onClick={() => setView('b')}>Go</button></div>; }`, 'src/app/(maxbld)/p.tsx', 'NAV-1'],
+    // task-271 (T11): the three retired or fixed sign-in shapes, planted back, are each found.
+    ['task-271 NAV-1 a Pressable that calls setMode with a literal, put back in a copy of sign-in', "export function S() { const [mode, setMode] = useState('idle'); return <View>{mode === 'email' && <Text>F</Text>}<Pressable accessibilityRole=\"button\" accessibilityLabel=\"Continue with Email\" onPress={() => setMode('email')}><Text>Go</Text></Pressable></View>; }", 'mobile/app/(auth)/sign-in.tsx', 'NAV-1'],
+    ['task-271 NAV-3 the sign-up link without a role', "export const P = () => <Pressable onPress={() => router.replace('/(auth)/sign-in')}><Text>Sign in</Text></Pressable>;", 'mobile/app/(auth)/sign-up.tsx', 'NAV-3'],
+    ['task-271 NAV-5 the sign-up link going back without canGoBack', "export const P = () => <Pressable accessibilityRole=\"button\" accessibilityLabel=\"Sign in\" onPress={() => router.back()}><Text>Sign in</Text></Pressable>;", 'mobile/app/(auth)/sign-up.tsx', 'NAV-5'],
     ['NAV-1 || in a ternary', `export function P() { ${STATE} return <div>{view === 'a' || view === 'c' ? <p/> : null}<button onClick={() => setView('b')}>Go</button></div>; }`, 'src/app/(maxbld)/p.tsx', 'NAV-1'],
   ];
   it.each(planted)('%s', (_n, src, file, rule) => { expect(rulesOf(src, file)).toContain(rule); });
@@ -491,5 +501,16 @@ describe('NAV lock RED on disk: the walk reaches a new file in a new subdirector
     fs.mkdirSync(path.join(root, NOT_YET[0] as string), { recursive: true });
     const { files } = scanTree(root);
     expect(coverageProblems(root, files)).toEqual([`no source file under ${DIRS[0]}`, `${NOT_YET[0]} now exists: move it from NOT_YET into DIRS`]);
+  });
+});
+
+describe('task-271 the retired and fixed sign-in rows (T11, both directions)', () => {
+  it('an entry kept after its control is gone matches 0 (expected 1, found 0)', () => {
+    const kept = { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable#email-button', handler: "setMode('email')", count: 1, kind: 'exception' as const, audit: 15, why: 'owed: MF-49 (kept on purpose for this case)' };
+    expect(judge(scanTree(ROOT).findings, [...ALLOW, kept]).miscounted).toEqual([`${keyOf(kept)}: expected 1, found 0`]);
+  });
+  it('the real sign-in and sign-up files carry no NAV finding but the two phone-sheet disclosures (audit 17, 21)', () => {
+    const f = scanTree(ROOT).findings.filter((x) => x.file === SIGN_IN || x.file === SIGN_UP);
+    expect([...new Set(f.map((x) => ALLOW.find((a) => keyOf(a) === keyOf(x))?.audit))].sort()).toEqual([17, 21]);
   });
 });

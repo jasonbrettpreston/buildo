@@ -261,7 +261,8 @@ export function activeParcelTab(pathname: string): ParcelTab {
   const i = segments.indexOf('parcel-tool');
   const child = i === -1 ? segments[0] : segments[i + 1];
   if (child === 'tracked') return 'tracked';
-  if (child === 'account') return 'account';
+  // task-271 M7: the Delete account page is under the Account tab.
+  if (child === 'account' || child === 'delete-account') return 'account';
   // index, [parcelId] and disambiguate are all the Lookup flow.
   return 'lookup';
 }

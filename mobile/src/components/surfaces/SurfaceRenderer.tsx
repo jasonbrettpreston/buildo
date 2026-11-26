@@ -45,6 +45,12 @@ export type SurfaceActions = {
   /** task-465 (McFixV2.1; RR-0483 "your typed search does not execute until you press enter"; Spec 126 §11b dated note 2026-11-25): the Enter key of
    *  the search field (onSubmitEditing) runs the typed search. Optional like open_help: a host without a search field need not pass it. */
   submit?: () => void;
+  /** task-271 (PLAN-271-v2 M8; RR-0525 "3 yes", MORNING-DECISIONS.md:2718): the Account and front-door actions. Optional like open_help: a host that
+   *  draws none of them need not pass them; a tree naming one the host did not pass throws (the `in` guard). */
+  sign_out?: () => void;
+  delete_account?: () => void;
+  keep_account?: () => void;
+  open_page?: (page: 'help' | 'terms' | 'privacy') => void;
 };
 /** MF-48: the REPORT callbacks (ReportPageHost.tsx holds the UI state they change). */
 export type ReportActions = {
@@ -132,6 +138,16 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       return () => act.open_help?.(String(a.topic), String(resolveValue(a.q, ctx)));
     case 'submit':
       return () => act.submit?.();
+    case 'sign_out':
+      return () => act.sign_out?.();
+    case 'delete_account':
+      return () => act.delete_account?.();
+    case 'keep_account':
+      return () => act.keep_account?.();
+    case 'open_page':
+      // task-271 M8: the page is one of the closed list; anything else throws (fail closed)
+      if (a.page !== 'help' && a.page !== 'terms' && a.page !== 'privacy') throw new Error(`SurfaceRenderer: unknown page "${String(a.page)}"`);
+      return () => act.open_page?.(a.page as 'help' | 'terms' | 'privacy');
     case 'toggle_panel':
       if (a.panel !== 'size' && a.panel !== 'cost') throw new Error(`SurfaceRenderer: unknown panel "${String(a.panel)}"`);
       return () => act.toggle_panel(String(a.option), a.panel as 'size' | 'cost');

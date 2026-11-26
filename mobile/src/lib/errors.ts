@@ -46,10 +46,12 @@ export class SubscriptionRequiredError extends ApiError {
   }
 }
 
+// task-271 (PLAN-271-v2 M1): an optional third value, the server's label of the deletion date (the entitlement read's 403); '' when not served.
 export class AccountDeletedError extends Error {
   constructor(
     public readonly account_deleted_at: string,
     public readonly days_remaining: number,
+    public readonly deletes_on_display: string = '',
   ) {
     super('Account is scheduled for deletion');
     this.name = 'AccountDeletedError';

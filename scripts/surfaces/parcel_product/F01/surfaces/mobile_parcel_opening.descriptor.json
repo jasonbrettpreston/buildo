@@ -2,8 +2,8 @@
   "kind": "SURFACE",
   "status": "generated",
   "docs": {
-    "purpose": "The Opening page of the MaxBLD phone app, its own start-up screen (task-313 McApp card 1, the front door; RR-0499 \"1a\", RR-0503 3 A). The front door draws it while the first entitlement read has no answer: the plain wordmark \"MaxBLD\" and \"Lot Intelligence\" as two header lines; \"Connecting…\" for the whole loading state; with no network a neutral notice \"Can't reach MaxBLD\" / \"Check your connection and try again.\" and Try again; when the read fails, or is still pending after the give-up bound, a tone-error notice \"Something went wrong\" / \"Try again in a moment.\" and Try again. Once the read has answered, the person is on the Lookup (the parcel-tool Stack and its one shelf) and the page is not drawn again.",
-    "data_story": "It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page reads, so the search page reuses the answer). It draws no field of it: only whether the read is pending, paused (no network), in error, or has data picks the state (decideMaxbldGate in mobile/src/lib/appShell.ts). The plan is not checked here: the server 403 on the parcel routes is the plan check (RR-0503 Q1 A). It emits **no analytics event**; the redirect to the Lookup emits the DEV-only route_decision (Spec 99 §7.3).",
+    "purpose": "The Opening page of the MaxBLD phone app, its own start-up screen (task-313 McApp card 1, the front door; RR-0499 \"1a\", RR-0503 3 A). The front door draws it while the first entitlement read has no answer: the plain wordmark \"MaxBLD\" and \"Lot Intelligence\" as two header lines; \"Connecting…\" for the whole loading state; with no network a neutral notice \"Can't reach MaxBLD\" / \"Check your connection and try again.\" and Try again; when the read fails, or is still pending after the give-up bound, a tone-error notice \"Something went wrong\" / \"Try again in a moment.\" and Try again. Once the read has answered, the person is on the Lookup (the parcel-tool Stack and its one shelf) and the page is not drawn again. Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, \"it belongs at the front door - why make them search first\"; prior text kept): the page also draws the no-plan page and Keep your account?. With no parcel_tool plan (status null, or an account in its deletion window) the third header line \"Welcome back\", a neutral notice \"This account has no active plan yet.\" / \"Your plan is managed on the web. It's the same MaxBLD account.\", the button \"I've set up my plan\" (a re-read; \"Tap after your plan is active.\"), Account and Log out; when the re-read still finds no plan the notice adds \"We couldn't find a plan yet. Try again in a minute.\". When the read answers 403 ACCOUNT_DELETED: \"Keep your account?\", \"It's set to be deleted on {date}.\" (the served date), \"Keep my account\" (disabled while it runs) and Log out. There is no way to sign up from the page (RR-0454 item 4).",
+    "data_story": "It reads one contract, GET /api/parcels/entitlement (contract_parcels_entitlement), through useParcelEntitlement (the query key the search page reads, so the search page reuses the answer). It draws no field of it: only whether the read is pending, paused (no network), in error, or has data picks the state (decideMaxbldGate in mobile/src/lib/appShell.ts). The plan is not checked here: the server 403 on the parcel routes is the plan check (RR-0503 Q1 A). It emits **no analytics event**; the redirect to the Lookup emits the DEV-only route_decision (Spec 99 §7.3). Dated 2026-11-26 (task-271, McApp card 2; RR-0523 Q2 A, MORNING-DECISIONS.md:2710, \"it belongs at the front door - why make them search first\"; prior text kept): the read's status (null or cancelled_pending_deletion is no plan) and its 403 ACCOUNT_DELETED (AccountDeletedError) also pick the state; the Keep page draws one field of the 403, errors.403.deletes_on_display. Keep my account posts POST /api/user-profile/reactivate once and invalidates the read; Log out is authStore.signOut; Account pushes the Account tab.",
     "under_126": "**CONVERTED (task-313)** — LIST, drawn from the rows of screens.mobile_parcel_opening in scripts/surfaces/_schema/static-page.json by pageProps (PageTableBinding.tsx) through OpeningBinding.tsx and the shared SurfaceRenderer.tsx, the third screens row after the semi page and the wall. Its one mount is the MaxBLD front door MaxbldAppGate.tsx, the (app) group layout of the MaxBLD build ((app)/_layout.tsx routes on APP_PRODUCT); a converted surface owns no component (C-4), so the (app) shell shell_app_tabs owns the gate."
   },
   "evidence": {
@@ -11,10 +11,12 @@
       "mobile/src/components/parcel/MaxbldAppGate.tsx",
       "mobile/src/components/surfaces/OpeningBinding.tsx",
       "mobile/src/lib/appShell.ts",
-      "mobile/app/(app)/_layout.tsx"
+      "mobile/app/(app)/_layout.tsx",
+      "mobile/src/hooks/useKeepAccount.ts"
     ],
     "contracts": [
-      "mobile/src/components/parcel/MaxbldAppGate.tsx — useParcelEntitlement() (GET /api/parcels/entitlement)"
+      "mobile/src/components/parcel/MaxbldAppGate.tsx — useParcelEntitlement() (GET /api/parcels/entitlement)",
+      "mobile/src/hooks/useKeepAccount.ts — fetchWithAuth('/api/user-profile/reactivate', { method: 'POST' }) (task-271, Keep my account, called by MaxbldAppGate.tsx)"
     ],
     "tables": [
       "src/lib/entitlements/index.ts — readParcelToolUsage (the entitlements row of product parcel_tool)"
@@ -25,7 +27,8 @@
     ],
     "states": [
       "mobile/src/lib/appShell.ts — decideMaxbldGate",
-      "mobile/__tests__/fixtures/opening.situations.json — goldens"
+      "mobile/__tests__/fixtures/opening.situations.json — goldens",
+      "mobile/src/lib/appShell.ts — isNoPlanStatus (task-271)"
     ],
     "emits": [
       "mobile/src/components/parcel/MaxbldAppGate.tsx — route_decision (DEV only) on the redirect; no other track() call"
@@ -60,7 +63,7 @@
   },
   "inputs": {
     "answer": "contract",
-    "why": "One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page reads; the page reads its status and fetchStatus, never a field.",
+    "why": "One GET /api/parcels/entitlement through useParcelEntitlement, the same TanStack entry the search page reads; the page reads its status and fetchStatus, never a field. task-271: it reads the status field, and from the 403 ACCOUNT_DELETED the error field deletes_on_display (the served date label, contract_parcels_entitlement errors class 403).",
     "evidence": [
       "mobile/src/components/parcel/MaxbldAppGate.tsx — useParcelEntitlement()",
       "mobile/src/hooks/useParcelLookup.ts — export function useParcelEntitlement"
@@ -93,16 +96,16 @@
   },
   "outputs": {
     "answer": "none",
-    "why": "It writes nothing. Its one action is Try again, a refetch of the entitlement read.",
+    "why": "It writes nothing itself. Try again and I've set up my plan refetch the entitlement read; Keep my account calls POST /api/user-profile/reactivate (an existing route, unchanged); Log out is authStore.signOut (task-271).",
     "evidence": [
-      "mobile/src/components/parcel/MaxbldAppGate.tsx — retry: tryAgain (refetch)"
+      "mobile/src/components/parcel/MaxbldAppGate.tsx — retry: tryAgain or checkPlan (refetch); keep_account: useKeepAccount (mobile/src/hooks/useKeepAccount.ts); sign_out: signOut"
     ],
     "contract_ref": [],
     "tables": []
   },
   "state": {
     "answer": "none",
-    "why": "No store and no field of its own: it reads the existing entitlement query and a give-up clock local to the mount.",
+    "why": "No store and no field of its own: it reads the existing entitlement query, a give-up clock local to the mount, and (task-271) local flags for the re-read (checking, asked, checkFailed) and, in useKeepAccount, for Keep (keeping, failed).",
     "evidence": [
       "mobile/src/components/parcel/MaxbldAppGate.tsx"
     ],
@@ -122,7 +125,7 @@
   "guards": {
     "session": {
       "answer": "authenticated",
-      "why": "It is drawn inside the (app) group of a signed-in person; AuthGate sends a signed-out person to sign-in. The plan is not checked here (RR-0503 Q1 A): the server 403 on the parcel routes is the plan check.",
+      "why": "It is drawn inside the (app) group of a signed-in person; AuthGate sends a signed-out person to sign-in. The plan is not checked here (RR-0503 Q1 A): the server 403 on the parcel routes is the plan check. Dated 2026-11-26 (task-271, RR-0523 Q2 A; prior sentence kept): the front door now also reads the plan status to draw the no-plan page; the server 403 stays the control.",
       "evidence": [
         "mobile/src/lib/auth/decideAuthGateRoute.ts — the MaxBLD arm",
         "src/lib/parcels/tool-gate.ts"
@@ -170,6 +173,14 @@
       "blocking": true,
       "when": "pre",
       "why": "A paused read (no network) is the offline state; a 401, 429 or 500, or a read still pending past REPORT_GIVE_UP_MS, is the error state, not a connection problem. Locked by mobile/__tests__/appShell.test.ts and maxbldAppGate.behaviour.test.tsx."
+    },
+    {
+      "id": "parcelopening_no_plan_front_door",
+      "kind": "empty_state",
+      "severity": "FAIL",
+      "blocking": true,
+      "when": "pre",
+      "why": "task-271 (RR-0523 Q2 A): a served ACCOUNT_DELETED answers deleted with or without data; data whose status is no plan answers no_plan except on Account and Delete account; neither draws the route. Locked by mobile/__tests__/appShell.test.ts and maxbldAppGate.behaviour.test.tsx."
     }
   ],
   "invariants": "none",
@@ -186,6 +197,18 @@
     {
       "name": "error",
       "golden": "error"
+    },
+    {
+      "name": "empty",
+      "golden": "empty"
+    },
+    {
+      "name": "miss",
+      "golden": "miss"
+    },
+    {
+      "name": "unauthorized",
+      "golden": "unauthorized"
     }
   ],
   "errors": {
@@ -202,6 +225,10 @@
       {
         "class": "500",
         "ui": "The read failed (a 401, 429 or 500) or is still pending after REPORT_GIVE_UP_MS: the tone-error notice \"Something went wrong\" / \"Try again in a moment.\" and Try again."
+      },
+      {
+        "class": "403",
+        "ui": "The read answered 403 ACCOUNT_DELETED: \"Keep your account?\", \"It's set to be deleted on {date}.\", Keep my account and Log out (state unauthorized); a failed Keep re-reads and, while the 403 stays, draws the tone-error notice and Try again."
       }
     ]
   },
@@ -260,7 +287,7 @@
   "deviations": [
     {
       "from": "Spec 126 §11a.1 closed binding set: a client derivation picks the state",
-      "why": "decideMaxbldGate (mobile/src/lib/appShell.ts) maps the state of the entitlement read to the flags loading, offline and error (the closed list OPENING_FLAG_NAMES); no field of the read is drawn.",
+      "why": "decideMaxbldGate (mobile/src/lib/appShell.ts) maps the state of the entitlement read to the flags loading, offline and error (the closed list OPENING_FLAG_NAMES); no field of the read is drawn. task-271: it also maps the read's status and its AccountDeletedError to the flags no_plan, none, deleted and keeping (OPENING_FLAG_NAMES).",
       "adjudicated_by": "task-313 plan grounder (docs/reports/reviews/task-313/GROUNDER-PLAN.md; RR-0499, RR-0503)",
       "date": "2026-11-26"
     }
@@ -273,12 +300,12 @@
     },
     {
       "what": "Connecting… shows for the whole loading state, not after 2 s; the wordmark is plain text; no Help & Support (RR-0503 3 A).",
-      "measured": "scripts/surfaces/_schema/static-page.json screens.mobile_parcel_opening holds no timed row, no accent role and no open_help action.",
+      "measured": "scripts/surfaces/_schema/static-page.json screens.mobile_parcel_opening holds no timed row, no accent role and no open_help action. task-271: the no-plan page has no sign-up way (RR-0454 item 4) and no footer links.",
       "check_id": "parcelopening_stable_gate"
     }
   ],
   "interpretation": "none",
-  "notes": "task-313 McApp card 1, the front door. One page, three states, phone only.",
+  "notes": "task-313 McApp card 1, the front door. One page, three states, phone only. task-271 McApp card 2: six states (the no-plan page, the still-no-plan page and Keep your account? added).",
   "x-draft": {
     "shard": "mobile-product",
     "files": [

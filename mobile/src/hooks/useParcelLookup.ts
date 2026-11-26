@@ -286,6 +286,9 @@ export function useAnswerParcelLookup() {
  * SRCH.A6 (task-320; RR-0307): the caller's plan and this month's report count, read from GET /api/parcels/entitlement (the line "N of M reports left
  * until <date>"). A display, never a gate. Parsed through the Zod boundary like the lookup; a drifted shape is the same ParcelLookupSchemaError. No
  * retry on 401/403/429 or drift (the line is simply absent); never persisted across a restart (mobile/src/lib/persistFilter.ts); re-read on focus.
+ * Dated 2026-11-26 (task-271, PLAN-271-v2 M10; RR-0523 Q2 A, MORNING-DECISIONS.md:2710; prior text kept): "A display, never a gate" is superseded for the
+ * front door: the read also picks the MaxBLD no-plan page (its status) and Keep your account? (its 403 ACCOUNT_DELETED, AccountDeletedError); the server
+ * 403s stay the control.
  */
 export async function fetchParcelEntitlement(): Promise<ParcelToolEntitlement> {
   const raw = await fetchWithAuth<{ data: unknown }>('/api/parcels/entitlement');

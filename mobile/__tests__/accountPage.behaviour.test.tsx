@@ -1,0 +1,128 @@
+// SPEC LINK: docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md §3.1-3.2 (sign out, delete account, the 30-day window),
+//            docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (the Account tab), docs/specs/03-mobile/98_mobile_testing_protocol.md (behaviour tests).
+//
+// task-271 McApp card 2 (PLAN-271-v2 M5, M6, T8; RR-0498 item 3, MORNING-DECISIONS.md:2593 "3. y"; RR-0523 item 4, :2710; RR-0525 "3 yes", :2718) · the
+// Account tab (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (delete-account.tsx), rendered with expo-router, the entitlement read,
+// the auth store, the browser sheet and fetchWithAuth mocked: the served count and date; the no-plan line; the failed notice and Try again; Log out and
+// Delete account in every state; the three links open help, terms and privacy. Delete: one post then signOut, in that order; a second press posts nothing;
+// a failed post shows its line, signs nobody out and re-reads; Keep my account goes back, or replaces to the Account tab with no history.
+require('react-native-css-interop/test');
+import * as React from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+jest.mock('react-native-safe-area-context', () => {
+  const { View } = jest.requireActual('react-native');
+  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
+});
+const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) };
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+type Ent = { data?: unknown; isError: boolean; refetch: jest.Mock };
+let mockEnt: Ent = { data: undefined, isError: false, refetch: jest.fn() };
+jest.mock('@/hooks/useParcelLookup', () => ({ useParcelEntitlement: () => mockEnt }));
+const mockOrder: string[] = [];
+const mockSignOut = jest.fn(async () => { mockOrder.push('signOut'); });
+jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ signOut: mockSignOut }) }));
+const mockOpen = jest.fn(async () => undefined);
+jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpen(...(a as [])) }));
+const mockFetch = jest.fn();
+jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
+
+const Account = require('../app/(app)/parcel-tool/account').default as React.ComponentType;
+const DeleteAccount = require('../app/(app)/parcel-tool/delete-account').default as React.ComponentType;
+
+const PLAN = { status: 'active', reportsUsed: 3, reportsLimit: 20, reportsLeft: 17, reportsLimitReached: false, resetsOn: '2026-12-05T10:00:00.000Z', resetsOnDisplay: '5 Dec 2026' };
+const NONE = { ...PLAN, status: null, reportsUsed: null, reportsLimit: null, reportsLeft: null, reportsLimitReached: null, resetsOn: null, resetsOnDisplay: null };
+
+beforeEach(() => {
+  mockRouter.push.mockClear(); mockRouter.back.mockClear(); mockRouter.replace.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(true);
+  mockSignOut.mockClear(); mockOpen.mockClear(); mockFetch.mockReset(); mockOrder.length = 0;
+  mockEnt = { data: undefined, isError: false, refetch: jest.fn(async () => undefined) };
+});
+
+const everyStateButtons = () => {
+  for (const id of ['help', 'terms', 'privacy', 'sign_out', 'delete']) expect([id, !!screen.queryByTestId(`parcel-account-${id}`)]).toEqual([id, true]);
+};
+
+describe('the Account tab (T8)', () => {
+  it('a plan: the served count and date, the web line, no plan name', () => {
+    mockEnt = { ...mockEnt, data: PLAN };
+    render(<Account />);
+    expect(screen.getByText('3 of 20 reports used')).toBeTruthy();
+    expect(screen.getByText('Your count resets on 5 Dec 2026.')).toBeTruthy();
+    expect(screen.getByText('Your plan is managed on the web.')).toBeTruthy();
+    expect(screen.queryByText(/basic/i)).toBeNull();
+    everyStateButtons();
+  });
+  it('no plan: the no-plan line', () => {
+    mockEnt = { ...mockEnt, data: NONE };
+    render(<Account />);
+    expect(screen.getByText('This account has no active plan yet.')).toBeTruthy();
+    everyStateButtons();
+  });
+  it('loading: Loading your plan…, and the buttons', () => {
+    render(<Account />);
+    expect(screen.getByText('Loading your plan…')).toBeTruthy();
+    everyStateButtons();
+  });
+  it('failed: the notice and Try again (refetch once)', () => {
+    mockEnt = { ...mockEnt, isError: true };
+    render(<Account />);
+    expect(screen.getByText("We couldn't load your plan.")).toBeTruthy();
+    fireEvent.press(screen.getByTestId('parcel-account-retry'));
+    expect(mockEnt.refetch).toHaveBeenCalledTimes(1);
+    everyStateButtons();
+  });
+  it('Log out and Delete account work in all four states; the three links open help, terms and privacy', () => {
+    for (const ent of [{ data: PLAN, isError: false }, { data: NONE, isError: false }, { data: undefined, isError: false }, { data: undefined, isError: true }]) {
+      mockEnt = { ...mockEnt, ...ent };
+      const r = render(<Account />);
+      fireEvent.press(screen.getByTestId('parcel-account-sign_out'));
+      fireEvent.press(screen.getByTestId('parcel-account-delete'));
+      r.unmount();
+    }
+    expect(mockSignOut).toHaveBeenCalledTimes(4);
+    expect(mockRouter.push.mock.calls).toEqual(Array(4).fill(['/(app)/parcel-tool/delete-account']));
+    mockEnt = { ...mockEnt, data: PLAN, isError: false };
+    render(<Account />);
+    for (const id of ['help', 'terms', 'privacy']) fireEvent.press(screen.getByTestId(`parcel-account-${id}`));
+    expect(mockOpen.mock.calls).toEqual([['help'], ['terms'], ['privacy']]);
+  });
+});
+
+describe('the Delete account page (T8)', () => {
+  it('the page: Delete account, the two lines, Keep my account', () => {
+    render(<DeleteAccount />);
+    expect(screen.getByText('This deletes your profile and Tracked Lots.')).toBeTruthy();
+    expect(screen.getByText("Log back in within 30 days to keep it. After that it can't be undone.")).toBeTruthy();
+    expect(screen.getByText('Keep my account')).toBeTruthy();
+  });
+  it('one post, then signOut, in that order; a second press while it runs posts nothing', async () => {
+    let finish: (v: unknown) => void = () => undefined;
+    mockFetch.mockImplementation(() => { mockOrder.push('post'); return new Promise((r) => { finish = r; }); });
+    render(<DeleteAccount />);
+    fireEvent.press(screen.getByTestId('parcel-account-delete_confirm'));
+    fireEvent.press(screen.getByTestId('parcel-account-delete_confirm'));
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch).toHaveBeenCalledWith('/api/user-profile/delete', { method: 'POST' });
+    await act(async () => { finish({}); });
+    expect(mockOrder).toEqual(['post', 'signOut']);
+  });
+  it('a failed post shows the line, signs nobody out, and re-reads the entitlement read', async () => {
+    mockFetch.mockRejectedValue(new Error('500'));
+    render(<DeleteAccount />);
+    await act(async () => { fireEvent.press(screen.getByTestId('parcel-account-delete_confirm')); });
+    expect(screen.getByText("We couldn't delete your account. Try again.")).toBeTruthy();
+    expect(mockSignOut).not.toHaveBeenCalled();
+    expect(mockEnt.refetch).toHaveBeenCalledTimes(1);
+  });
+  it('Keep my account goes back; with no history it replaces to the Account tab; the back bar does the same', () => {
+    render(<DeleteAccount />);
+    fireEvent.press(screen.getByTestId('parcel-account-keep'));
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    mockRouter.canGoBack.mockReturnValue(false);
+    fireEvent.press(screen.getByTestId('parcel-account-keep'));
+    expect(mockRouter.replace).toHaveBeenCalledWith('/(app)/parcel-tool/account');
+    fireEvent.press(screen.getByTestId('parcel-account-back'));
+    expect(mockRouter.replace).toHaveBeenCalledTimes(2);
+  });
+});

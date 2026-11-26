@@ -17,7 +17,8 @@ type PageChild = PageNode | Ref | Template;
 
 type Gate = { when?: string; platforms?: ReadonlyArray<'web' | 'mobile'> };
 type BarPart = { role: 'back'; icon: string; content: string; action: string };
-type ButtonRow = { variant: 'default' | 'outline'; label: string; content: string; action: string; idle?: string; target?: string; busy?: string };
+// task-271 (PLAN-271-v2 M8; RR-0525 "3 yes", MORNING-DECISIONS.md:2718): an optional page (help, terms, privacy) the open_page action carries.
+type ButtonRow = { variant: 'default' | 'outline'; label: string; content: string; action: string; idle?: string; target?: string; busy?: string; page?: 'help' | 'terms' | 'privacy' };
 type NoticePart = ({ role: 'text' | 'title' | 'small'; content: string; vars?: Record<string, string> } | ({ role: 'button'; id: string } & Omit<ButtonRow, 'idle' | 'target' | 'busy'>)) & { when?: string };
 export type PageSection = Gate & (
   | { kind: 'bar'; id: string; parts: BarPart[] }
@@ -65,8 +66,10 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
   const button = (id: string, b: ButtonRow): PageNode => {
     const st = styles.button[b.variant];
     const base = { key: id, testID: testID(id), variant: b.variant };
+    // task-271 M8: the page field is added here once, so the plain button and the in-notice button both carry it.
+    const press = b.page === undefined ? { action: b.action } : { action: b.action, page: b.page };
     if (b.target === undefined) {
-      return node('Button', { ...base, className: st.className, accessibilityRole: 'button', accessibilityLabel: content(b.label), onPress: { action: b.action } },
+      return node('Button', { ...base, className: st.className, accessibilityRole: 'button', accessibilityLabel: content(b.label), onPress: press },
         [node('Text', { key: `${id}-text`, className: st.text }, [content(b.content)])]);
     }
     const target = str(b.target);
@@ -78,7 +81,7 @@ export function pageProps(screen: PageScreen, flags: Readonly<Record<string, boo
       accessibilityRole: 'button',
       accessibilityState: busy ? { disabled: target === null, busy: true } : { disabled: target === null },
       accessibilityLabel: content(b.label),
-      onPress: target === null ? null : { action: b.action, [b.target]: target },
+      onPress: target === null ? null : { ...press, [b.target]: target },
     }, [node('Text', { key: `${id}-text`, className: st.text }, [content(target === null ? (b.idle ?? b.content) : b.content)])]);
   };
 

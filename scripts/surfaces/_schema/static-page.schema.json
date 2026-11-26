@@ -533,7 +533,11 @@
         "back",
         "retry",
         "push",
-        "select"
+        "select",
+        "sign_out",
+        "delete_account",
+        "keep_account",
+        "open_page"
       ]
     },
     "screen": {
@@ -843,6 +847,9 @@
                   },
                   "when": {
                     "$ref": "#/$defs/flag"
+                  },
+                  "page": {
+                    "$ref": "#/$defs/page_name"
                   }
                 }
               }
@@ -958,8 +965,19 @@
         },
         "busy": {
           "$ref": "#/$defs/flag"
+        },
+        "page": {
+          "$ref": "#/$defs/page_name"
         }
       }
+    },
+    "page_name": {
+      "$comment": "task-271 (PLAN-271-v2 M8; RR-0525): the closed list of MaxBLD web pages the open_page action opens (mobile/src/lib/maxbldHelp.ts MAXBLD_PAGE_URL)",
+      "enum": [
+        "help",
+        "terms",
+        "privacy"
+      ]
     }
   }
 }

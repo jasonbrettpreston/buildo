@@ -1,0 +1,280 @@
+{
+  "surface": "mobile_parcel_account",
+  "state": "degraded",
+  "target": "mobile",
+  "covers": [
+    "degraded"
+  ],
+  "situation": "failed",
+  "props": {
+    "component": "SafeAreaView",
+    "props": {
+      "className": "flex-1 bg-report-page",
+      "edges": {
+        "top": "additive"
+      },
+      "testID": "parcel-account-screen"
+    },
+    "children": [
+      {
+        "component": "ScrollView",
+        "props": {
+          "key": "scroll",
+          "className": "flex-1",
+          "contentContainerStyle": {
+            "paddingBottom": 106,
+            "alignItems": "center"
+          },
+          "keyboardShouldPersistTaps": "handled"
+        },
+        "children": [
+          {
+            "component": "View",
+            "props": {
+              "key": "column",
+              "testID": "parcel-account-column",
+              "className": "w-full px-4",
+              "style": {
+                "maxWidth": 448
+              }
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "title",
+                  "testID": "parcel-account-title",
+                  "className": "mt-6 w-full text-lg font-bold leading-6 text-report-ink",
+                  "role": "header"
+                },
+                "children": [
+                  {
+                    "content": "account.title"
+                  }
+                ]
+              },
+              {
+                "component": "Alert",
+                "props": {
+                  "key": "failed",
+                  "testID": "parcel-account-failed",
+                  "icon": "AlertTriangle",
+                  "iconClassName": "text-report-no",
+                  "className": "mt-3 rounded-xl bg-report-no-fill border-report-no-ring"
+                },
+                "children": [
+                  {
+                    "component": "AlertDescription",
+                    "props": {
+                      "key": "failed-text",
+                      "className": "text-base font-semibold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "account.failed.text"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "key": "retry",
+                      "testID": "parcel-account-retry",
+                      "variant": "outline",
+                      "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
+                      "accessibilityRole": "button",
+                      "accessibilityLabel": {
+                        "content": "account.retry"
+                      },
+                      "onPress": {
+                        "action": "retry"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "retry-text",
+                          "className": "text-xs font-semibold text-report-ink"
+                        },
+                        "children": [
+                          {
+                            "content": "account.retry"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "help",
+                  "testID": "parcel-account-help",
+                  "variant": "outline",
+                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
+                  "accessibilityRole": "button",
+                  "accessibilityLabel": {
+                    "content": "account.help"
+                  },
+                  "onPress": {
+                    "action": "open_page",
+                    "page": "help"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "help-text",
+                      "className": "text-xs font-semibold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "account.help"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "terms",
+                  "testID": "parcel-account-terms",
+                  "variant": "outline",
+                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
+                  "accessibilityRole": "button",
+                  "accessibilityLabel": {
+                    "content": "account.terms"
+                  },
+                  "onPress": {
+                    "action": "open_page",
+                    "page": "terms"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "terms-text",
+                      "className": "text-xs font-semibold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "account.terms"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "privacy",
+                  "testID": "parcel-account-privacy",
+                  "variant": "outline",
+                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
+                  "accessibilityRole": "button",
+                  "accessibilityLabel": {
+                    "content": "account.privacy"
+                  },
+                  "onPress": {
+                    "action": "open_page",
+                    "page": "privacy"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "privacy-text",
+                      "className": "text-xs font-semibold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "account.privacy"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "sign_out",
+                  "testID": "parcel-account-sign_out",
+                  "variant": "outline",
+                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
+                  "accessibilityRole": "button",
+                  "accessibilityLabel": {
+                    "content": "account.sign_out"
+                  },
+                  "onPress": {
+                    "action": "sign_out"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "sign_out-text",
+                      "className": "text-xs font-semibold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "account.sign_out"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "delete",
+                  "testID": "parcel-account-delete",
+                  "variant": "outline",
+                  "className": "mt-3 min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
+                  "disabled": false,
+                  "accessibilityRole": "button",
+                  "accessibilityState": {
+                    "disabled": false
+                  },
+                  "accessibilityLabel": {
+                    "content": "account.delete"
+                  },
+                  "onPress": {
+                    "action": "push",
+                    "route": "/(app)/parcel-tool/delete-account"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "delete-text",
+                      "className": "text-xs font-semibold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "account.delete"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fingerprint": {
+    "files": {
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json": "ab9b98867871f949",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json": "2b0e81c147334c84"
+    }
+  }
+}
