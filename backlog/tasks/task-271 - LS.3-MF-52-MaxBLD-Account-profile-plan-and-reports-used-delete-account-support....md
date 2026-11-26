@@ -3,11 +3,11 @@ id: TASK-271
 title: >-
   LS.3 MF-52 MaxBLD Account: profile, plan and reports used, delete account,
   support...
-status: WAITS
+status: RUNNING
 assignee:
-  - '@lane'
+  - '@lane-BL-MCAPP271'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T18:41:00Z'
+updated_date: '2026-11-26T18:42:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -36,6 +36,19 @@ references:
   - docs/reports/reviews/task-271/seat-integration-1.md
   - docs/reports/reviews/task-271/seat-reality-check-1.md
   - docs/reports/reviews/task-271/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-1-2 backlog/docs/increments/doc-3 -
+    Increment-1-2-requirements.md
+  - >-
+    compliance:ms-1-2 backlog/milestones/m-2 -
+    increment-1·c-launch-shared-parts-[1-2].md
 documentation:
   - backlog/docs/increments/doc-3 - Increment-1-2-requirements.md
 priority: low
@@ -287,4 +300,6 @@ rg#7 MED folded after Sign up and ba
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): McApp card 2 of 4 (Account and no-plan); it absorbs task-357 (the no-plan page), which is dead as a separate card (RR-0488).
 
 2026-11-26 (RR-0521, MORNING-DECISIONS.md:2702, operator "yes"): the three sign-in navigation fixes (nav lock rows 15, 16, 22) move here from task-313; the Back behaviour on sign-in is decided in this card's plan.
+
+2026-11-26 taken on the board at lane launch (lane BL-MCAPP271, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp271, branch wf2/mcapp271), RR-0240
 <!-- SECTION:NOTES:END -->
