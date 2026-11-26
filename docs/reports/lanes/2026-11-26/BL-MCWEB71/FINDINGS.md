@@ -1,0 +1,11 @@
+# FINDINGS: task-71 output review round 1 (lane BL-MCWEB71; untriaged; a separate grounder rules every finding, RR-0359; round 1 resolves CRITICAL, HIGH and MED, RR-0385)
+
+Material: a4dcdf0ca (the launch commit on the board) .. ee5068c61 (HEAD, the station-pass fix, ~/Buildo-scratch/push-station/pass/ee5068c61ad2e46be0df1c410dca97e8733daf51.pass) over the card's Files line with the exempt paths left out; one input in-out-code-review-p1 made by rule-lists.mjs lens-input (chunk 1 of 1); lens code-review only (the brief's lens set; no compliance lens, every list output_off); context docs/reports/reviews/task-71/context-r3.md, sections Task, Description, Acceptance criteria, Decisions naming this task, Implementation Notes.
+Counts: CRITICAL 0, HIGH 0, MED 1, LOW 1, NIT 1 (3); two REJECT lines in the output are the lens's own and carry no id.
+
+```
+Ruled: out-code-review-p1.txt sha256:c1ff97b8b87e findings:3
+out-code-review-p1#1	DEFER severity=MED — src/app/api/admin/control-panel/configs/route.ts:145 "if (err instanceof ConfigValueRefusedError) {" — a missing text-key row or a missing / non-object stripe_price_product_map row is a data/migration fault, yet it returns 400 and the early return skips logError, so a broken migration leaves no server-side trace — log the refusal (event and key and reason, never the value) before returning the 400.
+out-code-review-p1#2	DEFER severity=LOW — src/lib/admin/control-panel.ts "return new RegExp(decl.pattern).test(v) ? null : decl.expected;" — the pattern is rebuilt from JSON data on every call/request; a malformed pattern would surface as a generic 500 on every save rather than failing at load — compile the patterns once (module init) or assert them at load.
+out-code-review-p1#3	DEFER severity=NIT — src/lib/admin/control-panel.ts "if (old !== '' && !holder.has(old) && map[old] === productOf.get(k)) delete map[old];" — a cleared or replaced id whose map line points at a different product is never removed, so a stale line can survive the save; the equality guard that causes this is not exercised by any test — either drop the "map[old] === productOf.get(k)" guard or document why a wrong-product stale line is intentionally kept.
+```

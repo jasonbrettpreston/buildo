@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB71'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T20:14:00Z'
+updated_date: '2026-11-26T20:49:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -245,4 +245,6 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0307 · task-71 · Backlog; op
 2026-11-26 build notes (lane BL-MCWEB71), recorded, not re-planned: (1) red: the first attempt (red.out) was refused at the whole-project typecheck (the two new test files import names that did not exist); a second attempt with the two new files set aside (red-2.out) ran the related tests: 11 failed (T4, T5 clearing, T6 in-length ids and audit), as planned; the T6 65-character, 401/403 and map-write 500 cases were green before, as planned. (2) the MaxBLD Stripe group is drawn in a div with the same heading classes, not a section element, so the zero-rows lock at control-panel.ui.test.tsx:203-214 (no section when no seed row is loaded) stays green while the group still shows its missing-row lines; the missing-row lines are p elements, not labels. (3) applyConfigUpdate also refuses a non-string value on a text key (a numeric save would null the stored id); checkTextSetting answers 'expects a text value'. (4) a stored map that is not a JSON object is refused like a missing map row. (5) the store needed no edit (T5 green on the existing updateDraftLogicVar and computeDiff); control-panel-string-var.logic.test.ts needed no edit. (6) src-sql-ledger.json rewritten with --write (control-panel.ts SQL moved); surface registry, rule-lists page and typecheck current.
 
 2026-11-26 fix after the station (8f689edf4 FAIL, non-null-assertion-comment and search-parser-guard case A, 00_engineering_standards.md:47 section 2.3): the four non-null assertions in writePriceProductMap (control-panel.ts) are removed with a real guard, a key-to-product map built once from text-settings.json; no ceiling or pin edited. Behaviour unchanged.
+
+2026-11-26 output review round 1 (after STATION PASS on ee5068c61): code-review lens on the whole task diff a4dcdf0ca..ee5068c61, one input (in-out-code-review-p1), context docs/reports/reviews/task-71/context-r3.md; out-code-review-p1.txt holds 3 findings (MED 1, LOW 1, NIT 1), untriaged, listed in docs/reports/lanes/2026-11-26/BL-MCWEB71/FINDINGS.md. Grounder owed (RR-0359); the task stays RUNNING.
 <!-- SECTION:NOTES:END -->
