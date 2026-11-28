@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane-R'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-28T13:30:00Z'
+updated_date: '2026-11-28T14:56:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -77,4 +77,6 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0271 · task-265 · Backlog; o
 2026-11-19 R12 (task-327, RR-0271, decision-79; operator, verbatim: "2. y", MORNING-DECISIONS.md:1061; prior text kept): after the split at the record write (task-325 Option A), ST.P1 keeps the record write, the read-before-compute at the same call site and the stamp, at push 12 with MB-38; the compute half moves to LOAD.1 (task-266). Dependencies now: task-82, task-259, task-266.
 
 Dated note 2026-11-28 (M-246, prior text kept; RR-0543 · task-265 · Backlog; operator, verbatim: "Why wouldnt we go with C.  Isn't that the plan?")
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-265 · Backlog; operator, verbatim: "1a 2 a - sotre on first open - just ensure this hasnt bee n built already Card 4 1a 2 yes 3 a Card 8 1A 2. a 3.b we also creating larger cards/tasks. This works better with out process so keep that in mind. 4a what are the major tasks remaining in McApp and McWeb? Let's me see the line-up per lane and the dependencies")
 <!-- SECTION:NOTES:END -->

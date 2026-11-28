@@ -4,7 +4,7 @@ title: 'McApp: Expo upgrade so the phone app builds on current Xcode with no han
 status: LATER
 assignee: []
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T13:45:00Z'
+updated_date: '2026-11-28T14:56:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -43,4 +43,6 @@ Opened by the operator's ruling RR-0499 item 10 (~/Buildo-scratch/queues-2026111
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): McApp card 4 of 4 (Expo upgrade).
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; operator, verbatim: "1a 2 a - sotre on first open - just ensure this hasnt bee n built already Card 4 1a 2 yes 3 a Card 8 1A 2. a 3.b we also creating larger cards/tasks. This works better with out process so keep that in mind. 4a what are the major tasks remaining in McApp and McWeb? Let's me see the line-up per lane and the dependencies")
 <!-- SECTION:NOTES:END -->
