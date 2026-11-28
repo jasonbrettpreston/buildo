@@ -88,17 +88,17 @@ const TRIAL_MONTHS_KEY = 'parcel_tool_trial_months';
 const TRIAL_BOUNDS = (seed as unknown as Record<string, { min: number; max: number }>)[TRIAL_MONTHS_KEY] as { min: number; max: number };
 
 /** The trial length as "1 month", or {} (unset, not a whole number inside its seed bounds, or a read that throws: logged). */
-export async function readTrialLength(db: Queryable): Promise<StaticValues> {
+export async function readTrialLength(db: Queryable, tag: string = TAG): Promise<StaticValues> {
   try {
     const res = await db.query<{ variable_value: string | number | null }>(`SELECT variable_value FROM logic_variables WHERE variable_key = $1`, [TRIAL_MONTHS_KEY]);
     const n = Number(res.rows[0]?.variable_value);
     if (!Number.isInteger(n) || n < TRIAL_BOUNDS.min || n > TRIAL_BOUNDS.max) {
-      logError(TAG, new Error('trial months unusable; the trial parts are left out'), { read: 'trial_months' });
+      logError(tag, new Error('trial months unusable; the trial parts are left out'), { read: 'trial_months' });
       return {};
     }
     return { trial_length: MONTHS.format(n) };
   } catch (err) {
-    logError(TAG, err, { read: 'trial_months' });
+    logError(tag, err, { read: 'trial_months' });
     return {};
   }
 }
@@ -114,13 +114,13 @@ export async function readAllowances(db: Queryable): Promise<StaticValues> {
   }
 }
 
-/** The two saved amounts as server text ("$9.99"), each left out when unset or malformed, or {} when the read throws (logged). */
-export async function readPrices(db: Queryable): Promise<StaticValues> {
+/** The two saved amounts as server text ("$9.99"), each left out when unset or malformed, or {} when the read throws (logged). The landing reads them too. */
+export async function readPrices(db: Queryable, tag: string = TAG): Promise<StaticValues> {
   try {
     const p = await readPlanDisplayPrices(db);
     return Object.fromEntries(PLAN_KEYS.flatMap((k) => (p[k] === null ? [] : [[`price_${k}`, p[k] as string]])));
   } catch (err) {
-    logError(TAG, err, { read: 'plan_prices' });
+    logError(tag, err, { read: 'plan_prices' });
     return {};
   }
 }

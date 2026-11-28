@@ -893,6 +893,21 @@
                         "component": "Text",
                         "props": {
                           "key": "pricing-2",
+                          "className": "text-sm text-zinc-400",
+                          "value": {
+                            "derived": "trial_length"
+                          }
+                        },
+                        "children": [
+                          {
+                            "content": "plans.trial.length"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "pricing-3",
                           "className": "text-sm text-zinc-400"
                         },
                         "children": [
@@ -904,7 +919,7 @@
                       {
                         "component": "Text",
                         "props": {
-                          "key": "pricing-3",
+                          "key": "pricing-4",
                           "className": "text-base leading-7 text-zinc-300",
                           "value": {
                             "derived": "trial_reports"
@@ -919,7 +934,7 @@
                       {
                         "component": "Button",
                         "props": {
-                          "key": "pricing-4",
+                          "key": "pricing-5",
                           "testID": "static-link-/signup",
                           "href": "/signup",
                           "size": "lg",
@@ -932,21 +947,36 @@
                             "content": "plans.trial.link"
                           }
                         ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "pricing-6",
+                          "className": "text-sm text-zinc-400",
+                          "value": {
+                            "derived": "price_basic"
+                          }
+                        },
+                        "children": [
+                          {
+                            "content": "plans.trial.then"
+                          }
+                        ]
                       }
                     ]
                   },
                   {
                     "component": "Stack",
                     "props": {
-                      "key": "pricing-5-box",
-                      "testID": "landing-plan-pricing-5",
+                      "key": "pricing-7-box",
+                      "testID": "landing-plan-pricing-7",
                       "className": "gap-3 rounded-[20px] border border-zinc-800 bg-zinc-900 p-5"
                     },
                     "children": [
                       {
                         "component": "Text",
                         "props": {
-                          "key": "pricing-5",
+                          "key": "pricing-7",
                           "component": "h3",
                           "className": "text-xl font-semibold text-zinc-100"
                         },
@@ -959,7 +989,48 @@
                       {
                         "component": "Text",
                         "props": {
-                          "key": "pricing-6",
+                          "key": "pricing-8",
+                          "testID": "landing-price",
+                          "className": "text-3xl font-bold text-zinc-100",
+                          "value": {
+                            "derived": "price_basic"
+                          }
+                        },
+                        "children": [
+                          {
+                            "content": "plans.price"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "pricing-9",
+                          "className": "text-base text-zinc-300"
+                        },
+                        "children": [
+                          {
+                            "content": "plans.per"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "pricing-10",
+                          "testID": "landing-tax",
+                          "className": "text-sm text-zinc-400"
+                        },
+                        "children": [
+                          {
+                            "content": "plans.tax"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "pricing-11",
                           "className": "text-base leading-7 text-zinc-300",
                           "value": {
                             "derived": "plan_reports"
@@ -974,7 +1045,7 @@
                       {
                         "component": "Button",
                         "props": {
-                          "key": "pricing-7",
+                          "key": "pricing-12",
                           "testID": "static-link-/signup?plan=basic",
                           "href": "/signup?plan=basic",
                           "size": "lg",
@@ -993,15 +1064,15 @@
                   {
                     "component": "Stack",
                     "props": {
-                      "key": "pricing-8-box",
-                      "testID": "landing-plan-pricing-8",
+                      "key": "pricing-13-box",
+                      "testID": "landing-plan-pricing-13",
                       "className": "gap-3 rounded-[20px] border border-zinc-800 bg-zinc-900 p-5"
                     },
                     "children": [
                       {
                         "component": "Text",
                         "props": {
-                          "key": "pricing-8",
+                          "key": "pricing-13",
                           "component": "h3",
                           "className": "text-xl font-semibold text-zinc-100"
                         },
@@ -1012,9 +1083,65 @@
                         ]
                       },
                       {
+                        "component": "Text",
+                        "props": {
+                          "key": "pricing-14",
+                          "testID": "landing-price",
+                          "className": "text-3xl font-bold text-zinc-100",
+                          "value": {
+                            "derived": "price_pro"
+                          }
+                        },
+                        "children": [
+                          {
+                            "content": "plans.price"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "pricing-15",
+                          "className": "text-base text-zinc-300"
+                        },
+                        "children": [
+                          {
+                            "content": "plans.per"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "pricing-16",
+                          "testID": "landing-tax",
+                          "className": "text-sm text-zinc-400"
+                        },
+                        "children": [
+                          {
+                            "content": "plans.tax"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "pricing-17",
+                          "className": "text-base leading-7 text-zinc-300",
+                          "value": {
+                            "derived": "pro_reports"
+                          }
+                        },
+                        "children": [
+                          {
+                            "content": "plans.pro.tick"
+                          }
+                        ]
+                      },
+                      {
                         "component": "Button",
                         "props": {
-                          "key": "pricing-9",
+                          "key": "pricing-18",
                           "testID": "static-link-/signup?plan=pro",
                           "href": "/signup?plan=pro",
                           "size": "lg",
@@ -1033,15 +1160,15 @@
                   {
                     "component": "Stack",
                     "props": {
-                      "key": "pricing-10-box",
-                      "testID": "landing-plan-pricing-10",
+                      "key": "pricing-19-box",
+                      "testID": "landing-plan-pricing-19",
                       "className": "gap-3 rounded-[20px] border border-zinc-800 bg-zinc-900 p-5"
                     },
                     "children": [
                       {
                         "component": "Text",
                         "props": {
-                          "key": "pricing-10",
+                          "key": "pricing-19",
                           "component": "h3",
                           "className": "text-xl font-semibold text-zinc-100"
                         },
@@ -1054,7 +1181,7 @@
                       {
                         "component": "Text",
                         "props": {
-                          "key": "pricing-11",
+                          "key": "pricing-20",
                           "className": "text-sm text-zinc-400"
                         },
                         "children": [
@@ -1066,7 +1193,7 @@
                       {
                         "component": "Button",
                         "props": {
-                          "key": "pricing-12",
+                          "key": "pricing-21",
                           "testID": "static-link-/help#topic=enterprise",
                           "href": "/help#topic=enterprise",
                           "size": "lg",
@@ -1087,7 +1214,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "pricing-13",
+                  "key": "pricing-22",
                   "className": "text-base text-zinc-300"
                 },
                 "children": [
@@ -1188,8 +1315,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json": "1f304a5bbcd254ed",
-      "scripts/surfaces/parcel_product/F06/surfaces/web_landing.descriptor.json": "a9d0bb0bccc802bc"
+      "scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json": "44c7c4f9cbe53aba",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_landing.descriptor.json": "2bdc58bd2b39fa2a"
     }
   }
 }

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T15:08:00Z'
+updated_date: '2026-11-28T15:16:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -390,4 +390,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0541 · task-466 · Backlog; o
 2026-11-28 B2 lands after prereg 2 (0cd0d503a, D-89): the B2 notes above went into the prereg 2 commit with the Files line change; this commit carries the B2 work they describe.
 
 2026-11-28 B3 (lane BL-MCWEB466): the three pages, each look daylight: web_plans S-098 (empty, partial, error, hit, degraded, unauthorized), web_checkout_success S-099 (hit, static, loading, miss), web_checkout_cancel S-100 (static): census rows, descriptors emitted by generate-surface-registry.mjs --emit-descriptors, content files, the page table, bindings.json mounts, converted-surfaces.json (expected_count 35 -> 38), STATIC_CONTENT entries, tidyPlans (per and tax go with a dropped price; a plan with no price id loses its box; keepValued keeps the look). src/lib/surfaces/maxbld-subscribe.ts: the declared reads, the state from the stored status first, the closed code table; the mounts under parcel-tool/subscribe (force-dynamic, the session first); choosePlan in actions.ts; host-policy.ts three authenticated rows (protected path: the owner's y at the push). 11 goldens written from the repo's golden builder (buildGoldens) by a one-shot lane script, no STATIC web capture tool existing; the plain pages' and landing goldens unchanged. Spec 126 §11b.7 W3 dated note; 127 reports and SQL ledger regenerated. Tests T6, T7, T8, T9 pins, T13, T14 red first (red-B3a.out typecheck refusal for T6, T7, T13, T14; red-B3b.out related run 18 failed for T8 and the T9 pins).
+
+2026-11-28 B4 (lane BL-MCWEB466): the landing plan boxes show their prices (acceptance 3): web_landing page rows (static, degraded) gain price, per and tax on Basic and Pro, the Pro allowance tick, the trial box length and the Then Basic line; content keys plans.price, plans.per, plans.tax, plans.pro.tick, plans.trial.length, plans.trial.then (no digit typed); maxbld-landing.ts LANDING_READS gain pro_reports, trial_length, price_basic, price_pro (the readers of maxbld-subscribe.ts, logged under the landing tag), tidyPlans after keepValued (a missing amount leaves the box without its three price lines); the census row and its descriptor amended; the two landing goldens rewritten from the golden builder. T10 red first (red-B4.out: related run 5 failed).
 <!-- SECTION:NOTES:END -->

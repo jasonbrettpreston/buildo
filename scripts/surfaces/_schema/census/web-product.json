@@ -1701,7 +1701,7 @@
     "status": "generated",
     "docs": {
       "purpose": "The MaxBLD landing on maxbld.ca /: the pitch to real estate agents (Spec 126 §11b.7 item 7), the build scenarios the report covers, the trust figures from data, the four plan boxes, the processing demo and a sample report on a made-up address. Every word is content; every number is read on the server.",
-      "data_story": "The page and its strings are committed files (the static page table and web_landing.content.json). Its values are declared server reads (Spec 128 §4 dated note 2026-11-11, FE-37): the stored citywide row of data_quality_snapshots (MF-62 producer and templates), the two allowances in logic_variables, the report pace settings, and three committed declarations (the scenarios, the cost sources, the synthetic sample tree). The plan prices and the trial length come from MF-47 when it lands; until then they are not shown.",
+      "data_story": "The page and its strings are committed files (the static page table and web_landing.content.json). Its values are declared server reads (Spec 128 §4 dated note 2026-11-11, FE-37): the stored citywide row of data_quality_snapshots (MF-62 producer and templates), the two allowances in logic_variables, the report pace settings, and three committed declarations (the scenarios, the cost sources, the synthetic sample tree). Dated 2026-11-28 (task-466, MF-86; D-3 c; RR-0541): the Basic and Pro prices are the amounts saved with the Stripe price ids (readPlanDisplayPrices, migration 336; no Stripe read on the page), and the trial length, the Pro allowance and the \"Then Basic\" line are declared reads too; a missing amount leaves that box without its price lines.",
       "under_126": "**CONVERTED** (MF-76): descriptor + content + the one web STATIC binding with the landing kinds (Spec 126 §11b.1); the two report regions are the shared REPORT renderers (ReportView, ReportPage), never re-drawn. It owns no component."
     },
     "evidence": {
@@ -1786,13 +1786,15 @@
           "table": "logic_variables",
           "columns": [
             "variable_key",
-            "variable_value"
+            "variable_value",
+            "variable_value_json"
           ],
           "producing_steps": "none",
           "chain_position": "n/a",
           "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
           "evidence": [
-            "src/lib/surfaces/maxbld-landing.ts"
+            "src/lib/surfaces/maxbld-landing.ts",
+            "src/lib/surfaces/maxbld-subscribe.ts"
           ]
         }
       ]
@@ -1924,7 +1926,7 @@
     },
     "config": {
       "answer": "logic_variables",
-      "why": "It reads the two allowances and the report pace (each validated against its seed bounds; a bad value leaves its part out).",
+      "why": "It reads the three allowances, the trial length, the two saved plan amounts and the report pace (each validated; a bad value leaves its part out).",
       "evidence": [
         "src/lib/surfaces/maxbld-landing.ts"
       ],
@@ -1938,6 +1940,26 @@
           "name": "parcel_tool_report_limit_plan",
           "on_invalid": "fail",
           "why": "As above, the Basic allowance part."
+        },
+        {
+          "name": "parcel_tool_report_limit_pro",
+          "on_invalid": "fail",
+          "why": "As above, the Pro allowance part (task-466)."
+        },
+        {
+          "name": "parcel_tool_trial_months",
+          "on_invalid": "fail",
+          "why": "A value outside its seed bounds leaves the trial length part out (task-466)."
+        },
+        {
+          "name": "parcel_tool_price_display_basic",
+          "on_invalid": "fail",
+          "why": "Unset or malformed: the Basic price, per and tax lines and the trial box Then Basic line are left out (task-466)."
+        },
+        {
+          "name": "parcel_tool_price_display_pro",
+          "on_invalid": "fail",
+          "why": "Unset or malformed: the Pro price, per and tax lines are left out (task-466)."
         },
         {
           "name": "report_check_min_ms",

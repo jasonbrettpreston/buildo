@@ -920,6 +920,11 @@
        },
        {
         "role": "note",
+        "content": "plans.trial.length",
+        "value": "trial_length"
+       },
+       {
+        "role": "note",
         "content": "plans.trial.note"
        },
        {
@@ -933,8 +938,26 @@
         "href": "/signup"
        },
        {
+        "role": "note",
+        "content": "plans.trial.then",
+        "value": "price_basic"
+       },
+       {
         "role": "name",
         "content": "plans.basic.name"
+       },
+       {
+        "role": "price",
+        "content": "plans.price",
+        "value": "price_basic"
+       },
+       {
+        "role": "per",
+        "content": "plans.per"
+       },
+       {
+        "role": "tax",
+        "content": "plans.tax"
        },
        {
         "role": "tick",
@@ -949,6 +972,24 @@
        {
         "role": "name",
         "content": "plans.pro.name"
+       },
+       {
+        "role": "price",
+        "content": "plans.price",
+        "value": "price_pro"
+       },
+       {
+        "role": "per",
+        "content": "plans.per"
+       },
+       {
+        "role": "tax",
+        "content": "plans.tax"
+       },
+       {
+        "role": "tick",
+        "content": "plans.pro.tick",
+        "value": "pro_reports"
        },
        {
         "role": "link",
@@ -1205,6 +1246,11 @@
        },
        {
         "role": "note",
+        "content": "plans.trial.length",
+        "value": "trial_length"
+       },
+       {
+        "role": "note",
         "content": "plans.trial.note"
        },
        {
@@ -1218,8 +1264,26 @@
         "href": "/signup"
        },
        {
+        "role": "note",
+        "content": "plans.trial.then",
+        "value": "price_basic"
+       },
+       {
         "role": "name",
         "content": "plans.basic.name"
+       },
+       {
+        "role": "price",
+        "content": "plans.price",
+        "value": "price_basic"
+       },
+       {
+        "role": "per",
+        "content": "plans.per"
+       },
+       {
+        "role": "tax",
+        "content": "plans.tax"
        },
        {
         "role": "tick",
@@ -1234,6 +1298,24 @@
        {
         "role": "name",
         "content": "plans.pro.name"
+       },
+       {
+        "role": "price",
+        "content": "plans.price",
+        "value": "price_pro"
+       },
+       {
+        "role": "per",
+        "content": "plans.per"
+       },
+       {
+        "role": "tax",
+        "content": "plans.tax"
+       },
+       {
+        "role": "tick",
+        "content": "plans.pro.tick",
+        "value": "pro_reports"
        },
        {
         "role": "link",
