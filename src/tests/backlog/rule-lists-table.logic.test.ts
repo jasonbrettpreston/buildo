@@ -182,12 +182,15 @@ describe('V2.LIST round 7: golden snapshot files are exempt from the review mate
     expect(other.status, other.stderr).toBe(3);
     expect(other.stderr).toMatch(/matched by no row/);
     const { matchesAny } = await matcher();
-    const tracked = run('git', ['ls-files', 'docs/reports'], { cwd: ROOT }).stdout.split('\n').filter(Boolean);
+    const ls = run('git', ['ls-files', 'docs/reports'], { cwd: ROOT });
+    expect(ls.status, ls.stderr).toBe(0);
+    const tracked = ls.stdout.split('\n').filter(Boolean);
     const assessments = tracked.filter((p) => /^docs\/reports\/[^/]+-assessment\.md$/.test(p));
-    expect(assessments.length).toBe(49);
+    expect(assessments.length, 'tracked step scorecard reports').toBeGreaterThan(0);
     const row = table().rows.find((x) => (x.globs ?? []).length > 0 && assessments.every((p) => matchesAny(x.globs ?? [], p)));
     expect(row, 'a row matching every tracked assessment report').toBeDefined();
     expect(tracked.filter((p) => matchesAny(row!.globs ?? [], p) && !/^docs\/reports\/[^/]+$/.test(p))).toEqual([]);
+    expect(matchesAny(row!.globs ?? [], 'docs/reports/generated/x-assessment.md')).toBe(false);
   });
   it('every exempt glob beyond the lane and review records names its proving check in $comment (planted defect: a glob with no named check fails)', () => {
     const t = raw();

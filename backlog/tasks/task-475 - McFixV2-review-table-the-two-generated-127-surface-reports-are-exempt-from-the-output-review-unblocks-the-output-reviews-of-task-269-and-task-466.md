@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX475'
 created_date: '2026-11-28T16:05:00Z'
-updated_date: '2026-11-28T16:44:00Z'
+updated_date: '2026-11-28T17:08:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -292,4 +292,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0552 · task-475 · Backlog; o
 2026-11-28 red attempt (PLAN-475-v1 step 3): test-only commit tried with src/tests/backlog/rule-lists-table.logic.test.ts and the task file staged; the pre-commit related run decides whether it lands (evidence red.out in the lane folder).
 
 2026-11-28 red (PLAN-475-v1 step 3, folded): the pre-commit related run refused the test-only commit (exit 1; 3 failed, 31 passed in src/tests/backlog/rule-lists-table.logic.test.ts): :153 docs/reports/generated/127-surface-registry.md expected false to be true; :173 the scorecard resolve exit 3 'matched by no row' (expected 0); :197 expected 10 to be 12. Evidence red.out in ~/Buildo-scratch/lanes-20261128/BL-MCFIX475. So the test and the table go in the one work commit. Table: exempt gains the two literal paths at the end; two $comment lines after :19 naming generate-surface-registry.mjs --check; one clause in the :9 comment; row step-scorecards (docs/reports/*-assessment.md, eng-all) after generated-127, before policy-reports. rule-lists.mjs validate: ok 58 lists, 24 rows.
+
+2026-11-28 points for the output review (lane BL-MCFIX475, not rulings): (1) A4 case 3 pins the count of tracked docs/reports/*-assessment.md at 49 (the plan's 'all 49', ADDENDUM A1/A4); a scorecard report added later moves that test. (2) Two assertions beyond the plan's wording: A4 case 2 also asserts that docs/reports/review_followups.md resolves to exactly [plan-protocol, inc-S, ms-S] (the value in the plan's ADDENDUM A UNVERIFIED note) and that the refusal of docs/reports/2026-10-20-operator-queue-snapshot.md says 'matched by no row'. (3) The red was taken by the pre-commit hook's refusal of the test-only commit (no red commit landed; evidence red.out: 3 failed at :153, :173, :197), so test and table are in the one work commit dd7d8e901 (PLAN-475-v1 step 3 folded form). Station pass on e55094c27 (28,549 tests).
+
+2026-11-28 output round 1 fix (grounder Cairn-Ground-O475, GROUNDER.md sha256 0249b73cb6c5: 3 CONFIRMED, 3 REJECTED): the three edits of FIXES-475.json applied as written, test file only (rule-lists-table.logic.test.ts): out-code-review#1 the pinned 49 becomes toBeGreaterThan(0); #3 the git ls-files status is asserted; #2 a nested counter-example docs/reports/generated/x-assessment.md is not matched by the row. Green is the hook related run of the fix commit (fix-green.out in the lane folder).
 <!-- SECTION:NOTES:END -->
