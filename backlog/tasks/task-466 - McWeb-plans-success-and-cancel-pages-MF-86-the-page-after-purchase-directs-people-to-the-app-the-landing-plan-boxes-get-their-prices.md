@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T14:14:00Z'
+updated_date: '2026-11-28T14:17:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -374,4 +374,6 @@ rg#5 MED folded WEB_UNAUTHORIZED_SIT
 Dated note 2026-11-28 (M-246, prior text kept; RR-0541 · task-466 · Backlog; operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved")
 
 2026-11-28 taken on the board at lane launch (lane BL-MCWEB466, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb466, branch wf2/mcweb466), RR-0240
+
+2026-11-28 commit 0 (lane BL-MCWEB466): prereg-MF-86-1.json (round 209, claimed in ~/Buildo-scratch/ids/round-209; no by-law path, nothing moves; rules[] FE-05, FE-18, FE-31, FE-36, FE-37, FE-54; totals copied from prereg-MF-87-1.json, the newest prereg) and the panel record docs/reports/panels/MF-86.json, committed alone and first (.cursor/MCBYLAWS-QUEUE.md:109). Precondition RR-0531 (MD:2742-2744): task-71 is BUILT on the board (wf2/board 62d6e07c8) with its close review (docs/reports/lanes/2026-11-26/BL-MCWEB71/GROUNDER.md). Ids claimed: round-209, mig-336, S-098, S-099, S-100.
 <!-- SECTION:NOTES:END -->
