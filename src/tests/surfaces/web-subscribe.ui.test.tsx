@@ -28,7 +28,11 @@ const VALUES = { trial_length: '1 month', trial_reports: '10', basic_reports: '1
 const APP_LINE = 'Open the MaxBLD app on your phone and log in with the same account.'; // RR-0541 Q3, verbatim
 const choosePlan = async (_f: FormData): Promise<void> => undefined;
 const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
-const decode = (s: string): string => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+// task-468 (D-94; dated 2026-11-28; station fail ~/Buildo-scratch/push-station/fail/563b8019ea555cc66f2642a12b8089519618b887.fail, T14 :61): the html is
+// decoded by the whole table React escapes text with (escapeTextForBrowser, node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:688-717:
+// & < > " '), so every content string compares raw; the approved "Cancel any time in Account > Manage plan." (RR-0553) holds a ">". &amp; last, so an
+// escaped entity in the text is decoded once. Prior helper: only ' " and &.
+const decode = (s: string): string => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const ssr = (tree: StaticNode, content: Record<string, string>): string => decode(renderToStaticMarkup(provided(h(StaticBinding, { tree, content, values: VALUES, actions: { choosePlan } }))));
 const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
 const refsOf = (n: unknown): string[] => {
