@@ -32,6 +32,8 @@ const TAG = '[maxbld-subscribe]';
 export const PLANS = 'web_plans';
 export const SUCCESS = 'web_checkout_success';
 export const CANCEL = 'web_checkout_cancel';
+/** The plans page on maxbld.ca (the search page sends a signed-in person with no plan here, task-466 B5). */
+export const PLANS_PATH = '/subscribe';
 /** Where a signed-out visitor is sent, with this page as the return path (a host-table row, so safe-redirect keeps it). */
 export const LOGIN_TO_PLANS = '/login?redirect=/subscribe';
 export const LOGIN_TO_SUCCESS = '/login?redirect=/subscribe/success';
