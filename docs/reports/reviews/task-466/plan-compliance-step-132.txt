@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T13:45:44.310Z file_sha256=a2c5deeff1c97e3590248a17588924cf5b2fadce7da22e1fdb792668037b16c1 prompt_sha256=86ecfd6855248e0066bbe742e19822adfa88e88b58c6b2b7521c6f1392f0f53c
+🔍 Lens review of docs/reports/reviews/task-466/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 "#1 The plans, success and cancel pages exist as designed in the approved small-pages mocks" — plan frame 6 "| \"Extra reports need a paid plan\" | Not built: overage row (Q:352) |" — the approved mock's overage lines ($0.99 each, the monthly limit, the extra-reports row) are dropped and the only authority for the drop, queue row Q:352, is not in the pasted context, so "as designed" is not met — build the overage lines in this card or cite a pasted ruling that defers each by name.
+BUG severity=MED — RR-0533 "What happened to the old arifact with the saved lots - this new version is missing most of the key items" (which the plan itself reads as "The Small Pages v8 mock is the starting design; no cut-down version.") — plan frame 6 "| \"We'll email you before your trial ends.\" | Not built here: shows only once Stripe's trial-ending email is confirmed on (Small Pages DECISIONS :10); launch list |" — a mocked element is left out against the plan's own no-cut-down reading, resting on DECISIONS :10 which is not pasted — build the line or cite a pasted ruling that defers it.
+BUG severity=MED — RR-0541 "All the mocks are approved" — plan frame 7 "| \"You have {10} reports until {11 Dec 2026}.\" | Changed: two lines, one value each (fe.37 allows one slot); wording shown to him at the walk |" — approved mock wording is rewritten on the strength of fe.37, which is not in the pasted context, and the final text is deferred to a walk showing, so the page is not shown to exist as approved — keep the mock sentence or put the exact replacement text and the pasted rule that allows it in the plan.
+BUG severity=MED — core.8 "A model constant ratified elsewhere becomes a variable with its existing value as default." — plan B1 "It inserts two rows, `parcel_tool_price_display_basic` and `parcel_tool_price_display_pro`, as JSON string '\"\"', ON CONFLICT DO NOTHING" while F3 records "| Ruling 2026-11-12 (Q:351) | $9.99, 10 reports | $14.99, 25 reports |" — the two variables ship with an empty default, so the landing shows no price until the operator retypes a number the plan itself records as ruled — seed 9.99 and 14.99 as the defaults and keep the Stripe comparison at save.
+BUG severity=LOW — AC #1 "#1 The plans, success and cancel pages exist as designed in the approved small-pages mocks" — plan frame 6 "| Header \"Log in\" | Changed: the page is signed-in only (MF-86 plan section 1, approved Q:645), so no Log in link |" — a mocked header element is removed on an approval (Q:645) that is not in the pasted context, so "as designed" is asserted, not shown — quote Q:645 in the pasted material or keep the mock element.
+DEFER severity=LOW — Description "the landing page's four plan boxes show their prices" — plan B4 "web_landing page rows: price, per and tax on Basic and Pro; the Pro tick; the trial box's length and \"Then Basic\" line." — only three of the four boxes are addressed; the Enterprise box stays "Call for a quote" with no statement that it is price-free by design — say in B4 that Enterprise is a quote box, or the fourth box is short of the criterion.
+
+MET — RR-0541 Q1 — plan B1 "no Stripe call on any page." — the displayed amount must equal the existing Stripe price at save, so no new price is created.
+MET — RR-0541 Q2 — plan B2 "page key `look`, closed to `daylight`: a second class table built from the existing report-* tokens" — the three pages are built in Daylight only.
+MET — RR-0541 Q4 — plan B2 "plans role `action` ... prose role `link` ... prose role `mark` ... page key `look`" — the four approved new parts are built.
+MET — RR-0496, AC #2 — plan frame 7 "| \"Using the app? Log in with the same account.\" | Built; becomes the main line (RR-0496, Q3) |" — the success page directs the buyer to the app and drops the Lookup button.
+MET — RR-0523, RR-0312 — plan B5 "The search mount sends a signed-in person with no plan to `/subscribe`" — the no-plan route and its way to sign up sit at the front door.
+MET — RR-0501 — plan B5 "the two return addresses in parcel-checkout.ts:251-252 become `${base}/subscribe/success` and `${base}/subscribe/cancel`" — the new pages are wired into checkout.
+MET — RR-0529 — plan B1 "src/lib/admin/text-settings.json: the two keys with the pattern `^[0-9]{1,4}\.[0-9]{2}$`. The admin card draws them with no UI change" — the amounts are text boxes on the existing settings card.
+MET — AC #3 — plan B4 "A missing amount leaves that box without its three price lines, never a 500" — the landing boxes take their prices from the saved amounts, none typed.
+
+REJECT — core.6 — accused of putting the amount/Stripe comparison in a 400 save refusal instead of a check row — core.6 governs a step's check rows and this plan adds no step; the refusal is the admin surface's own save validation.
+REJECT — core.8 — accused of letting the pages render with no price while the `logic_variables` row is absent, against "A missing `logic_variables` row fails the run" — that arm binds a step's run and no step run is added here; the web contract deliberately degrades.
+REJECT — RR-0496 — accused of leaving the "Account pages" unbuilt — the pasted Description scopes this card to "the plans page, the success page (now use the app) and the cancel page".
+REJECT — RR-0443 — accused of deferring the "screen with a top up or a higher subscription" — the ruling asks for "a top up or a higher subscription" and the plans page with "Choose Pro" is the higher-subscription screen.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 4
+Rules met: none
+
+---
+⏱  105618ms (105.6s)
+📊 Tokens — total: 52882, input: 26511, output: 26371, reasoning: 24898

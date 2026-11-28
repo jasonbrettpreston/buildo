@@ -1,0 +1,40 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T13:45:44.311Z file_sha256=fc7908afa5d0e031cdb75e5877488595e9320df87ac307a0f9d50c9d5b7e1710 prompt_sha256=4c3c4d442edc451465aef3ff1a66bc414c06e9867e89810a45e08c8af9f9244c
+🔍 Lens review of docs/reports/reviews/task-466/in-plan-compliance-inc-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0541 Q3 "the page after purchase directs to the app with the line 'Open the MaxBLD app on your phone and log in with the same account.'" — plan section 3 frame 7 "| "Using the app? Log in with the same account." | Built; becomes the main line (RR-0496, Q3) |" or NONE for the ruled sentence — the ruled verbatim sentence appears nowhere in the plan's content spec; the mock's different sentence is what ships, and the Q3 line is only listed among strings "shown to him before the push" — put the verbatim Q3 sentence in the content of both success states and of frame 6 state 4, and strike the mock sentence.
+
+BUG severity=MED — acceptance #1 "The plans, success and cancel pages exist as designed in the approved small-pages mocks" — plan section 3 frame 6 "| "We'll email you before your trial ends." | Not built here: shows only once Stripe's trial-ending email is confirmed on (Small Pages DECISIONS :10); launch list |" or NONE for a pasted ruling — six mocked elements (overage lines, trial-ending line, business address and phone, "Cancel any time in Account") are dropped from the approved mock, and every deferral rests on a row (Q:352, DECISIONS :10/:77/:143) that is not in the pasted context — cite each deferral ruling in the plan and record the mock delta on the card, or build the element.
+
+DEFER severity=MED — acceptance #1 "exist as designed in the approved small-pages mocks" — plan section 3 frame 6 "| "© MaxBLD" | UNVERIFIED whether the shared footer draws it; the builder matches footerNode.ts |" — one mocked element's presence is left unverified with no test or step to settle it — add a footer assertion to the new golden or smoke test so the element is verified, not guessed.
+
+BUG severity=MED — RR-0541 Q4 "the plan button, the prose link button, the green check mark and the Daylight look value are approved" — plan section 4 B2 "prose parts carry `value` like the landing kinds (`textNode`). No new role." — a fifth binding growth beyond the four approved new parts, and no pasted ruling names a value slot in prose — get the prose value slot ruled, or build the frame 7 lines without prose values.
+
+DEFER severity=MED — RR-0541 Q2 "the three new pages are Daylight (the page key look, value daylight, is built)" — plan section 10 "3. The Daylight classes sit under a forced-dark Mantine provider; the report page already does this, but the buttons' look is unproven until rendered." — a "Daylight only" clause is satisfied by an unproven class table under a forced-dark layout and bg-zinc-950 binding — add a per-page render or golden proof of the Daylight look before lock, or mount the three pages outside the forced-dark layout.
+
+DEFER severity=MED — RR-0312 "b. with no plan - it needs to an error page that inludes a way to sign up" — plan section 4 B5 "The search mount sends a signed-in person with no plan to `/subscribe` (RR-0454 item 4, RR-0523 Q2)." — a redirect to the plans page replaces the ruled error page and RR-0312 is never cited or reconciled — cite RR-0312 and record that RR-0523 Q2 supersedes it, or keep a way to sign up on the page the person lands on.
+
+DEFER severity=MED — RR-0531 "card 7 waits for checkout" — plan section 8 "4. Task-71's own steps if not yet done: the sandbox keys into the app's environment by his hand, and the two price ids saved." — the plan starts card 7 without recording that checkout is through its review, and still allows task-71 steps to be undone — record the checkout review state in commit 0 and section 8, or gate the lane on it.
+
+DEFER severity=LOW — RR-0529 "text boxes on the existing settings card, map saved automatically, manual drill closes it, retitle" — plan section 9 "The automated Stripe drill and the browser journey: McTest (MF-79, MF-81)." — only the automated drill is deferred and B1 has just the save-time Stripe check, so no manual drill closes the card — add the manual drill to section 8 (save each amount against the sandbox, record it in docs/reports/reviews/task-466/).
+
+MET — inc-1-2 "No report elements of its own" — plan section 4 B3/B4 — the change adds page table rows, content files and mounts only; no report element (0_lot to 7_search) is touched.
+MET — inc-1-2 counts {"BUILT":0,"BUILT-NO-DATA":0,"NOT BUILT":0} — plan section 4 and section 9 — no report element is claimed built anywhere in the change.
+MET — acceptance #3 "The landing plan boxes show prices" — plan section 4 B4 "web_landing page rows: price, per and tax on Basic and Pro; the Pro tick; the trial box's length and "Then Basic" line".
+MET — RR-0541 Q1 "use the existing stripe prices" — plan section 4 B1 "It inserts two rows, `parcel_tool_price_display_basic` and `parcel_tool_price_display_pro`" — no new Stripe price is created and no page calls Stripe.
+MET — RR-0501 "then McWeb three with wiring" — plan section 4 B5 "the two return addresses in parcel-checkout.ts:251-252 become `${base}/subscribe/success` and `${base}/subscribe/cancel`".
+MET — RR-0523 Q2 "it belongs at the front door - why make them search first" — plan section 4 B5 "Every sign-up and landing link then ends at the plans with no change to the sign-up page".
+MET — RR-0454 "limit and no-plan screens wait for the buying work" — plan section 3 frame 6 "| "Extra reports need a paid plan" | Not built: overage row (Q:352) |" — the limit screen is deferred to the overage row and not built early.
+MET — RR-0496 "McWeb pages ... Check-out/Account pages. Directing people to use the app after purchasing." — plan section 4 B3 "NEW under scripts/surfaces/parcel_product/F06/surfaces/: `web_plans`, `web_checkout_success`, `web_checkout_cancel`".
+
+REJECT — RR-0496 "landing page (Includes pricing) - this is completed" — accused of reopening a landing the ruling calls completed — acceptance #3 in the same pasted card requires the boxes to show prices and F2 records none, so B4 is the completion, not new scope.
+REJECT — acceptance #3 "the landing page's four plan boxes show their prices" — accused of pricing only two boxes — the other two are the free-trial box, covered by the "Then Basic, {price}" line, and Enterprise, "Call for a quote", which has no monthly price.
+REJECT — inc-1-2 "Launch-shared: no report elements of its own (the page parts are listed under increment 1; search under S)" — accused of moving increment 1 page parts into this increment — the plan edits the web_landing page rows in place and opens no new report or page part of increment 1.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 7
+Rules met: none
+
+---
+⏱  63845ms (63.8s)
+📊 Tokens — total: 28611, input: 12439, output: 16172, reasoning: 14468

@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-11-28T13:45:44.311Z file_sha256=73c9035ae954db400bad6297028735c8ab4bcfa45c51b2ffb27b9cee864be471 prompt_sha256=226e50cd8fab2e14c14ca1183d4b6e9ced1ccbae3784cb8576b1160ddef21e15
+🔍 Lens review of docs/reports/reviews/task-466/context-r1.md (model: deepseek-reasoner)
+
+Surfaces touched: money, auth, entitlements, admin (and minimal PII surface on the subscribe pages).
+
+BUG severity=MED — PLAN-466-v1 §4 B3 "`?error=` is used only when it is one of the nine codes; nothing is echoed." — any visitor can send a victim the genuine link `/subscribe?error=ACCOUNT_PENDING_DELETION` (or `ALREADY_SUBSCRIBED`), and because a known code replaces the stored state the real domain renders "your account is pending deletion" for a user who has no such state, a credible support-call lure indistinguishable from the genuine checkout-failure path — derive the visible state from the stored subscription status only, and let the code drive nothing but the checkout-failed line, or bind the code to the attempt with a signed token.
+BUG severity=MED — PLAN-466-v1 §4 B1 "One read; no Stripe call on any page." — the amount-vs-Stripe comparison runs only at admin save, so when the operator later edits or replaces a sandbox/live price the landing and plan boxes keep publishing the old figure while Stripe Checkout charges the new one, with no alarm, and D-3 c's "fails loudly on a mismatch" is silently dropped — re-validate stored amounts against Stripe on a schedule or at read and show degraded when they differ, or print the amount as "as of" and let Stripe display the charge.
+DEFER severity=MED — PLAN-466-v1 §4 B3 "actions.ts: NEW `choosePlan(formData)`. It calls `startParcelCheckout`" — a new cookie-authenticated mutating endpoint is added and no origin/CSRF check on it can be seen, so a cross-site form POST could open a Stripe checkout session inside a signed-in victim's account; harmless for money since the card is entered at Stripe, but entangling and rate-costly — state that the server action inherits the framework origin check (or add one) and note it in T7.
+DEFER severity=LOW — PLAN-466-v1 §4 B1 "for each amount in the payload, one `stripe.prices.retrieve` of that plan's id, outside any lock" — it is unstated whether the retrieved id is the payload's or the stored one, so a save that pairs a new price id with an amount equal to the old id's Stripe amount can pass the check and leave an amount that matches no live price; admin-only so bounded, but it defeats the control it exists for — require the payload's id and amount to be checked as a pair, and refuse a save that carries one without the other.
+REJECT — PLAN-466-v1 §5 T7 "an unknown key gives INVALID_PLAN" — a forged hidden plan key looks like client-supplied pricing state, but the key is closed and the price id and amount come from server settings, so no client value reaches the charge.
+REJECT — PLAN-466-v1 §6 "the success page reads nothing from the URL, no session id is put in the return address, and the state comes from the stored status only" — a re-sent or hand-typed return address looks replayable, but it renders only the caller's own stored subscription row, so nothing of another user and no charge can be replayed.
+REJECT — PLAN-466-v1 §6 "The safe-redirect guard keeps a host-table path, so the three rows are enough" — new `/subscribe*` rows look like they widen a `redirect=` target list into an open redirect, but only internal host-table paths are accepted and the rows are authenticated, so no off-site destination is reachable.
+
+VERDICT: FAIL on exploitability
+Surfaces touched: money, auth, entitlements, admin
+
+---
+⏱  31466ms (31.5s)
+📊 Tokens — total: 34264, input: 27500, output: 6764, reasoning: 5958
