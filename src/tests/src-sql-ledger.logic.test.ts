@@ -374,7 +374,9 @@ describe('src-sql-ledger — committed ledger (live)', () => {
     // INC5-NIGHT recapture (2026-11-15): the witness catalog now lists parcel_lot_form (migration 320 applied, catalog recaptured), so this list is the matview alone again.
     // MF-83 group 3 (2026-11-15, operator "Accepted"): src/lib/parcels/lot-view.ts reads the table parcel_lot_view (the pipeline task MB-109's job, not yet written), so it is
     // uncatalogued until that job applies its migration and the witness catalog is recaptured, the same precedent as parcel_lot_form above.
-    expect(r.membership.uncatalogued).toEqual(['mv_monthly_permit_stats', 'parcel_lot_view']);
+    // task-269 / MF-51 (2026-11-28; pre-approved decision D-92): user_tracked_lots (migration 335, applied on dev by job MF51-335) is uncatalogued until the witness catalog
+    // is recaptured; then it leaves this list (the precedent above).
+    expect(r.membership.uncatalogued).toEqual(['mv_monthly_permit_stats', 'parcel_lot_view', 'user_tracked_lots']);
   });
 
   it('exit criterion: every SQL-bearing src/ file is classified', async () => {

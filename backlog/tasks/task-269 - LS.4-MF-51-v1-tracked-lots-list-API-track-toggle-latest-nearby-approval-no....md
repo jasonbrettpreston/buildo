@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP269'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-28T15:44:00Z'
+updated_date: '2026-11-28T15:46:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -420,4 +420,6 @@ McLane: RUNNING; server commit landed (sha in the lane report); the phone parts 
 2026-11-28 (lane BL-MCAPP269; orchestrator pre-approved decision D-91, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): the Files line gains the 29 step scorecard reports whose row 1 read "migrations count=316" (migration 335 makes it 317); each is refreshed by node scripts/analysis/step-validate.mjs --step=<slug> --fast --write (no --all, no database), one row each. Two reports whose file names carry a guarded step name are listed by a date-and-batch glob that matches exactly one file (standing rule 5).
 
 2026-11-28 (lane BL-MCAPP269; migration 335 applied on dev by the operator, job MF51-335 c1-c4 PASS; the operator ran the drizzle-kit introspect in the worktree): the generated schema follows migration 335 by hand, as its MANUAL PATCH header and precedents 3bd0f4116 and 2ce28d6d0 require: only the introspected user_tracked_lots block, its relations block and the two many(userTrackedLots) lines are taken verbatim; the rest of the full introspect (it dropped the auth.users stub and drifts on 160 other names, lane dir schema-diff.json) is not taken. tsc clean. The 127 registry regenerated (user_tracked_lots is an existing table now). Owed, not this lane's (each reads a database): the witness catalog recapture (docs/reports/witness/_catalog.json), which takes user_tracked_lots out of the src-sql-ledger uncatalogued list; npm run db:docs (docs/specs/00-architecture/01_database_schema.md).
+
+2026-11-28 (lane BL-MCAPP269; orchestrator pre-approved decision D-92, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): src/tests/src-sql-ledger.logic.test.ts (already on the Files line) gains a dated pin: user_tracked_lots is uncatalogued until the witness catalog is recaptured (the MF-19 / SEMI-B / MF-83 precedent in that test). Owed as the follow-up of the DB job MF51-335, each a database read and not this lane's: the witness catalog recapture (docs/reports/witness/_catalog.json), then the pin returns to the two names; npm run db:docs (docs/specs/00-architecture/01_database_schema.md). Correction to the body of bd4cfbad8: it says 153 older backup tables in HEAD are gone on dev; the measured number is 172 (lane dir schema-diff.json); 11 are new.
 <!-- SECTION:NOTES:END -->
