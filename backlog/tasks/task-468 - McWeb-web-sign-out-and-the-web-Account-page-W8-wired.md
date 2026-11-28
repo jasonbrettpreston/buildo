@@ -4,7 +4,7 @@ title: 'McWeb: web sign-out and the web Account page (W8), wired'
 status: LATER
 assignee: []
 created_date: '2026-11-25T19:49:00Z'
-updated_date: '2026-11-26T20:50:00Z'
+updated_date: '2026-11-28T13:11:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -42,4 +42,6 @@ Opened by the operator's ruling RR-0501 (~/Buildo-scratch/queues-20261113/MORNIN
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-26 (task-271, McApp card 2): shared wording. The phone Account and no-plan page text (mobile_parcel_account.content.json and the Opening's no-plan page) and the web no-plan and web Account pages are to use the same words. Web no-plan and web Account: task-468 (plan section 9 of task-271). Full name and email on Account: task-468 or a later card.
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0541 · task-468 · Backlog; operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved")
 <!-- SECTION:NOTES:END -->
