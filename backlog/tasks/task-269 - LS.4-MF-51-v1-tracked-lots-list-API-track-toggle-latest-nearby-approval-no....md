@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP269'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-28T15:42:00Z'
+updated_date: '2026-11-28T15:44:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -418,4 +418,6 @@ McLane: RUNNING; server commit landed (sha in the lane report); the phone parts 
 2026-11-28 (lane BL-MCAPP269; station fail on f5c85b8ff, run ~/Buildo-scratch/push-station/runs/f5c85b8ff-20261128-100940/): G3 fixed: src/tests/surfaces/surface-goldens.ts MOBILE_GOLDEN_TESTS had no entry for mobile_tracked_lots, so buildGoldens threw for the new converted surface (admin-media.golden 4 tests) and the exact surface-validate pin still read converted 20 (surface-validate.logic 1 test); the entry, the two convertedIds pins and the validator string move. G2 cause found, not fixed: migration 335 raises the migrations count 316 -> 317 in the scorecard row 1 of 29 step reports (measured: load_ravines, refresh_snapshot, enrich_parcels diff only in that row); regenerating them needs those report paths on the Files line (lane dir g2-report-paths.txt). G1 waits for the generated schema (user_tracked_lots is uncatalogued until db:generate).
 
 2026-11-28 (lane BL-MCAPP269; orchestrator pre-approved decision D-91, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): the Files line gains the 29 step scorecard reports whose row 1 read "migrations count=316" (migration 335 makes it 317); each is refreshed by node scripts/analysis/step-validate.mjs --step=<slug> --fast --write (no --all, no database), one row each. Two reports whose file names carry a guarded step name are listed by a date-and-batch glob that matches exactly one file (standing rule 5).
+
+2026-11-28 (lane BL-MCAPP269; migration 335 applied on dev by the operator, job MF51-335 c1-c4 PASS; the operator ran the drizzle-kit introspect in the worktree): the generated schema follows migration 335 by hand, as its MANUAL PATCH header and precedents 3bd0f4116 and 2ce28d6d0 require: only the introspected user_tracked_lots block, its relations block and the two many(userTrackedLots) lines are taken verbatim; the rest of the full introspect (it dropped the auth.users stub and drifts on 160 other names, lane dir schema-diff.json) is not taken. tsc clean. The 127 registry regenerated (user_tracked_lots is an existing table now). Owed, not this lane's (each reads a database): the witness catalog recapture (docs/reports/witness/_catalog.json), which takes user_tracked_lots out of the src-sql-ledger uncatalogued list; npm run db:docs (docs/specs/00-architecture/01_database_schema.md).
 <!-- SECTION:NOTES:END -->
