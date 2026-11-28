@@ -124,5 +124,9 @@ export function resolveHost(
   return underPrefix(foldPath(pathname), MAXBLD_INTERNAL_PREFIX) ? { kind: 'refuse' } : { kind: 'buildo' };
 }
 
-/** The MaxBLD branch of the post-login target: a path on the host table, else the MaxBLD search page; never `/dashboard`. */
-export const MAXBLD_POST_LOGIN = '/parcel-tool';
+/** The MaxBLD branch of the post-login target: a path on the host table, else the MaxBLD search page; never `/dashboard`.
+ * task-468 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off
+ * (MAXBLD_WEB_LIVE false, src/lib/surfaces/maxbld-web.ts) the fallback is the web Account page, so a signed-in person lands where they can see their
+ * plan and sign out; the row that switches the web lookup on moves it back to '/parcel-tool' in the same change (src/tests/host-policy.logic.test.ts
+ * reds otherwise). Prior value: '/parcel-tool'. */
+export const MAXBLD_POST_LOGIN = '/account';

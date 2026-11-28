@@ -34,6 +34,7 @@ import {
 import { classifyRoute, DEV_SESSION_COOKIE, SESSION_COOKIE_NAME } from '@/lib/auth/route-guard';
 import { safeRedirectPath } from '@/lib/auth/safe-redirect';
 import { middleware } from '@/middleware';
+import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
 
 // The scope-D paths of the programme card (:51, :137) plus the scope B/C paths that are not MaxBLD rows. Each is refused on maxbld.ca.
 // Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; PLAN-466-v1 T8; RR-0541): '/subscribe' and '/subscribe/success' left this list: on maxbld.ca they
@@ -230,7 +231,8 @@ describe('middleware: the fence runs first', () => {
 
 describe('safeRedirectPath: the MaxBLD branch', () => {
   const ATTACKS = ['/dashboard', '/permits/1', '//evil.com', '/\\evil.com', 'https://evil.com', '/%2F%2Fevil.com', '/%09/evil.com', '', null, '/zzz'];
-  it.each(ATTACKS)('%j falls back to the MaxBLD search page', (raw) => {
+  // task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). Prior title: 'falls back to the MaxBLD search page'.
+  it.each(ATTACKS)('%j falls back to the MaxBLD post-login page (Account while the web lookup is off)', (raw) => {
     expect(safeRedirectPath(raw as string | null, { maxbld: true })).toBe(MAXBLD_POST_LOGIN);
   });
   it('a host-table path is kept, with its query', () => {
@@ -254,11 +256,12 @@ describe('auth/callback on maxbld.ca', () => {
     const res = await GET(new NextRequest(`https://maxbld.ca/auth/callback?${qs}`, { headers: { host: 'maxbld.ca' } }));
     return res.headers.get('location');
   };
-  it('no redirect lands on the MaxBLD search page, never /dashboard', async () => {
-    expect(await location('code=abc')).toBe('https://maxbld.ca/parcel-tool');
+  // task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). Prior pins: 'https://maxbld.ca/parcel-tool' (the search page) for no redirect and for a scope-D redirect.
+  it('no redirect lands on the MaxBLD post-login page (Account), never /dashboard', async () => {
+    expect(await location('code=abc')).toBe('https://maxbld.ca/account');
   });
-  it('a scope-D redirect lands on the MaxBLD search page', async () => {
-    expect(await location('code=abc&redirect=/dashboard')).toBe('https://maxbld.ca/parcel-tool');
+  it('a scope-D redirect lands on the MaxBLD post-login page (Account)', async () => {
+    expect(await location('code=abc&redirect=/dashboard')).toBe('https://maxbld.ca/account');
   });
   it('a host-table redirect is kept', async () => {
     expect(await location('code=abc&redirect=/parcel-tool/123')).toBe('https://maxbld.ca/parcel-tool/123');
@@ -370,5 +373,22 @@ describe('host-policy: the web Account page (task-468)', () => {
     expect(safeRedirectPath('/account', { maxbld: true })).toBe('/account');
     expect(resolveHost('buildo.com', '/account')).toEqual({ kind: 'buildo' });
     expect((await middleware(req('buildo.com', '/parcel-tool/account'))).status).toBe(404);
+  });
+});
+
+// task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). The row that switches the web lookup on must move the post-login target back to the search page in the same change (risk 4 of the plan):
+// this reds when MAXBLD_WEB_LIVE is true while the constant is still /account.
+describe('host-policy: the post-login target follows the web lookup switch (task-468 B5)', () => {
+  const targetProblems = (live: boolean, target: string): string[] =>
+    live ? (target === '/account' ? ['the web lookup is on but sign-in still lands on Account: move MAXBLD_POST_LOGIN back to the search page'] : [])
+      : (target === '/account' ? [] : [`the web lookup is off, so sign-in lands on Account (RR-0544 Q1 A), not ${target}`]);
+  it('while the web lookup is off, MAXBLD_POST_LOGIN is /account, a host-table row', () => {
+    expect(targetProblems(MAXBLD_WEB_LIVE, MAXBLD_POST_LOGIN)).toEqual([]);
+    expect(matchMaxbldRoute(MAXBLD_POST_LOGIN)?.routeClass).toBe('authenticated');
+  });
+  it('RED (planted): the switch on with the constant unchanged is caught; off with the search page is caught', () => {
+    expect(targetProblems(true, '/account')).toHaveLength(1);
+    expect(targetProblems(false, '/parcel-tool')).toHaveLength(1);
+    expect(targetProblems(true, '/parcel-tool')).toEqual([]);
   });
 });

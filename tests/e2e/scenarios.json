@@ -362,17 +362,17 @@
         },
         {
           "step": "account",
-          "route": "account (W8, not set)",
+          "route": "/account",
           "owner": "MF-52",
           "status": "waits",
-          "waits_on": "MF-52 (not built)"
+          "waits_on": "MF-79 second pass (the signed-in browser journey; the nightly harness is later, RR-0498 item 4); the page is built by MF-52 (task-468, 2026-11-28)"
         },
         {
           "step": "delete_account",
           "route": "account (W8, not set)",
           "owner": "MF-52",
           "status": "waits",
-          "waits_on": "MF-52 (not built)"
+          "waits_on": "McWeb card 9 \"MaxBLD web in Daylight\" (RR-0546: web account delete joins that card; not cut yet); the web Account page of task-468 has no Delete link (RR-0544 Q3 B)"
         }
       ],
       "host": "maxbld.ca"
