@@ -19,9 +19,11 @@ import { LOGIN_TO_PLANS } from '@/lib/surfaces/maxbld-subscribe';
 import {
   createParcelCheckout,
   createParcelPortal,
+  portalFlowOf,
   type CheckoutErrorCode,
   type CheckoutResult,
   type PortalErrorCode,
+  type PortalFlow,
   type PortalResult,
 } from '@/lib/stripe/parcel-checkout';
 
@@ -47,11 +49,12 @@ export async function choosePlan(form: FormData): Promise<void> {
   redirect(result.error === 'NOT_SIGNED_IN' ? LOGIN_TO_PLANS : `/subscribe?error=${result.error}`);
 }
 
-/** Opens the MaxBLD Customer Portal; returns a closed error code, or never returns (redirects). */
-export async function openParcelPortal(): Promise<{ error: PortalErrorCode }> {
+/** Opens the MaxBLD Customer Portal on a closed flow (task-468: 'home' or 'payment_method_update'; any other value is 'home'); returns a
+ *  closed error code, or never returns (redirects). */
+export async function openParcelPortal(flow: PortalFlow = 'home'): Promise<{ error: PortalErrorCode }> {
   let result: PortalResult;
   try {
-    result = await createParcelPortal(await sessionUid());
+    result = await createParcelPortal(await sessionUid(), portalFlowOf(flow));
   } catch (cause) {
     logError(TAG, cause, { event: 'portal_action_failed' });
     return { error: 'UNEXPECTED' };

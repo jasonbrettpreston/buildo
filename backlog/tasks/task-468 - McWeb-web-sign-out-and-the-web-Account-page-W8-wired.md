@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB468'
 created_date: '2026-11-25T19:49:00Z'
-updated_date: '2026-11-28T16:24:00Z'
+updated_date: '2026-11-28T16:27:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -464,4 +464,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0551 · task-468 · Backlog; o
 2026-11-28 B1 red (lane BL-MCWEB468): T1 sign-out part (src/tests/maxbld-account-actions.infra.test.ts) staged alone with the task file; the commit attempt is refused (red-B1.out in the lane folder).
 
 2026-11-28 B1 (lane BL-MCWEB468): maxbldSignOutAction in src/lib/supabase/maxbld-actions.ts: auth.signOut({ scope: 'local' }) (this browser only, F3), revalidatePath('/', 'layout'), redirect last outside try/catch to /login; a failed sign-out that leaves a session (or a re-read that throws) goes to /account?error=SIGN_OUT and logs. Spec 13 §3.3 dated note. T1 sign-out part red first (red-B1.out: typecheck refusal, no exported member maxbldSignOutAction).
+
+2026-11-28 B2 red (lane BL-MCWEB468): T2 (parcel-checkout.infra) and T3 (parcel-checkout-actions.infra) staged alone with the task file; the commit attempt is refused (red-B2.out).
+
+2026-11-28 B2 (lane BL-MCWEB468): createParcelPortal(uid, flow = 'home') with the closed list PORTAL_FLOWS (home | payment_method_update) and portalFlowOf (anything else is home); payment_method_update sends flow_data { type: 'payment_method_update' } (checked in the installed stripe 22.1.0 types, BillingPortal SessionCreateParams.FlowData.Type: resolves that plan UNVERIFIED item); openParcelPortal(flow) forwards only the closed value. The return address stays /parcel-tool until the last work commit. The actions test mock keeps the real module's portalFlowOf (only the two Stripe-calling functions faked, the db faked). Spec 20 dated note; system map regenerated. T2, T3 red first (red-B2.out: typecheck refusal, 5 errors).
 <!-- SECTION:NOTES:END -->
