@@ -1,0 +1,2 @@
+# TRIAGE BL-MCFIX471 (task-471), ROUND 1 (grounder Cairn-Ground-O471): 1 CONFIRMED (0 MED, 1 LOW), recorded; no fix commit and no round 2 (test-only fix, station PASS on 96746d68d).
+out-code-review#1 pile:"the swallowing catch is old and load bearing; RR-0539 names only the three one-line limit changes; the plan grounder ruled the same point LOW and routed it to task-343 step 12 (GROUNDER-PLAN.md), LOW is recorded (RR-0385 round 1)"

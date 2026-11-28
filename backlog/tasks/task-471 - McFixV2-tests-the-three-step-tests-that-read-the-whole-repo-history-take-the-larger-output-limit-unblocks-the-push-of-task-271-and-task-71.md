@@ -3,11 +3,11 @@ id: TASK-471
 title: >-
   McFixV2 tests: the three step tests that read the whole repo history take the
   larger output limit (unblocks the push of task-271 and task-71)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCFIX471'
 created_date: '2026-11-28T12:37:00Z'
-updated_date: '2026-11-28T13:12:00Z'
+updated_date: '2026-11-28T13:16:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -23,6 +23,9 @@ references:
   - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
   - compliance:inc-S backlog/docs/increments/doc-2 - Increment-S-requirements.md
   - compliance:ms-S backlog/milestones/m-1 - increment-1·b-search-[s].md
+  - docs/reports/lanes/2026-11-28/BL-MCFIX471/REPORT.md
+  - docs/reports/lanes/2026-11-28/BL-MCFIX471/GROUNDER.md
+  - docs/reports/lanes/2026-11-28/BL-MCFIX471/TRIAGE.md
 type: fix
 ordinal: 165210
 ---
@@ -36,21 +39,21 @@ Files: src/tests/steps/assert_schema/violations.test.ts, src/tests/steps/link_ma
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The history helper in the three named test files passes the larger output limit, as src/tests/gate-five-words.infra.test.ts:177 does, and nothing else in those files changes
-- [ ] #2 Red is shown on the board tip before the change (the peel-commit test of each of the three files finds 0 commits) and green after it
+- [x] #1 The history helper in the three named test files passes the larger output limit, as src/tests/gate-five-words.infra.test.ts:177 does, and nothing else in those files changes
+- [x] #2 Red is shown on the board tip before the change (the peel-commit test of each of the three files finds 0 commits) and green after it
 - [ ] #3 The push station suite passes on the tip that holds this fix, task-271 and task-71
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
@@ -200,4 +203,14 @@ Plan review round 1: 8 folded, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder doc
 2026-11-28 lane BL-MCFIX471 red (step 2): history list on lane base 22856feed is 1,050,795 bytes (over 1,048,576). Deviation: the plan's 'npm run test -- <3 paths>' was refused by lane-guard B6 ('a full suite from a session is not allowed'), so red on the lane base was shown by a read-only in-memory run of the helper's exact git call and the tests' peel filters (~/Buildo-scratch/lanes-20261128/BL-MCFIX471/red-repro.mjs): default limit -> ENOBUFS caught, 0 lines, pilots 1/2/3 = 0 peels; maxBuffer 64 MB -> 5,256 lines, 3/3/3 peels. The test-level red is the station fail record 910105f58 (af9924543): the three '#154 Gate 3' tests fail at 'expected 0 to be greater than or equal to 3' (assert_schema, load_ravines) and 'at least peel 8a must exist ...: expected 0 to be greater than or equal to 1' (link_massing). Step 3: one line each, assert_schema :206, link_massing :363, load_ravines :336; diff 3 files, 3 insertions, 3 deletions. Green: the pre-commit related run of this commit on the three files.
 
 2026-11-28 output review round 1 on 96746d68d (station PASS, pass file 96746d68dbd0...pass): code-review lens, unsplit (in-out-code-review.txt is the whole-range diff, 2,200 bytes), context-r3.md; 2 items: 1 MED DEFER (the silent catch, pre-existing), 1 REJECT (the repeated literal); listed in docs/reports/lanes/2026-11-28/BL-MCFIX471/FINDINGS.md with the open red-evidence point for the grounder; grounder owed.
+
+2026-11-28 grounder round 1 (Cairn-Ground-O471): out-code-review#1 CONFIRMED, ruled LOW, pile; no fix, no round 2 (test-only, station PASS on 96746d68d, STATION.pass committed). Plan step 12 (task-343 line) added on the board by the orchestrator. Acceptance 3 owed: the board-tip station pass and the push (plan steps 10, 11). DoD 6 queue row owed at the fold.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed in work commit 96746d68d (station PASS on it; records commit f332ec26b): the git helper in src/tests/steps/assert_schema/violations.test.ts:206, link_massing/violations.test.ts:363 and load_ravines/violations.test.ts:336 passes maxBuffer: 64 * 1024 * 1024 (as src/tests/gate-five-words.infra.test.ts:177); 3 files, 3 insertions, 3 deletions; hooks passed, none bypassed. No test run of the three files exists on the lane base 22856feed; lane-guard B6 refused the command. Red on 22856feed is shown by the byte count and an in-memory run of the helper's git call and the tests' peel filters; the test-level red is the station fail record 910105f58 on af9924543, where the three test files are byte-identical to 22856feed. Green is the pre-commit related run 221/221 and the station pass on 96746d68d. Acceptance 3 (station pass on the board tip holding this fix, task-271 and task-71, then the push) is owed after the fold.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/lanes/2026-11-28/BL-MCFIX471/GROUNDER.md; triage docs/reports/lanes/2026-11-28/BL-MCFIX471/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
