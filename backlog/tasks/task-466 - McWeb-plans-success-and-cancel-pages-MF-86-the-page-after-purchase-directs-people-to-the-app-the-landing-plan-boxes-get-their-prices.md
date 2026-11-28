@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T14:56:00Z'
+updated_date: '2026-11-28T15:06:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -376,4 +376,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0541 · task-466 · Backlog; o
 2026-11-28 taken on the board at lane launch (lane BL-MCWEB466, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb466, branch wf2/mcweb466), RR-0240
 
 Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-466 · Backlog; operator, verbatim: "1a 2 a - sotre on first open - just ensure this hasnt bee n built already Card 4 1a 2 yes 3 a Card 8 1A 2. a 3.b we also creating larger cards/tasks. This works better with out process so keep that in mind. 4a what are the major tasks remaining in McApp and McWeb? Let's me see the line-up per lane and the dependencies")
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0545 · task-466 · Backlog; operator, verbatim: "Regarding the McWeb line-up ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page")
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0546 · task-466 · Backlog; operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion")
 <!-- SECTION:NOTES:END -->
