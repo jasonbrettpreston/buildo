@@ -781,6 +781,8 @@ current HEAD as of this spec).
 
 > Dated note 2026-11-11 (M-246, prior text kept; MF-19 · McFrontend queue · lane E; operator, verbatim: "all as recommmended" (MF-19 D-1..D-8, 2026-11-11); record `~/Buildo-scratch/mcfrontend/MF-19/DECISIONS.md`; plan `~/Buildo-scratch/mcfrontend/MF-19/plan.v2.md`, D-7): `parcel_user_inputs` (migration 305) joins the tables the sweep reaches: its `entered_by` and `reverted_by` are ON DELETE SET NULL, so the per-user `DELETE FROM auth.users` keeps every lot-size entry (a shared fact that stays) and empties its author. The sweep function is unchanged; the job descriptor `job_offboarding_sweep_30day` lists the table in outputs.tables; the live-DB proof is `src/tests/db/parcel-user-inputs.db.test.ts` (f).
 
+> Dated note 2026-11-28 (M-246, prior text kept; MF-51 · task-269 · McFrontend queue; operator, verbatim: "Q0 A Q1 A Q2 A" (RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2761, the own table)): `user_tracked_lots` (migration 335, the Tracked Lots of a MaxBLD user) joins the tables the sweep reaches: its `user_id` is ON DELETE CASCADE, so the per-user `DELETE FROM auth.users` removes the user's tracked-lot rows. The sweep function is unchanged; the job descriptor `job_offboarding_sweep_30day` lists the table in outputs.tables; the live-DB proof is case (c) of the task-269 T1 db test, named in the job descriptor's outputs.tables evidence.
+
 This table is **extensible without a spec amendment**: a new pg_cron job may be added
 directly as a migration provided it satisfies the must-not-be-must-succeed constraint
 above; it does not need to be enumerated here first. VACUUM/ANALYZE tuning beyond

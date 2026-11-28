@@ -18,7 +18,7 @@
 | RF-1 | every rendered calculated field has >= 1 chain node or is an input | PASS | — |
 | RF-2 | no rendered field is unproduced | FAIL | S-072 lots[].newNearbyCoaRuling |
 | RF-3 | every chain constant resolves to classified code-link leaves | PASS | — |
-| RF-4 | every whitelisted field is rendered or listed payload-only | FAIL | S-072 lots[].maxBuildGfaSqm; S-072 lots[].maxCoaBuildGfaSqm |
+| RF-4 | every whitelisted field is rendered or listed payload-only | FAIL | S-072 count; S-072 lots[].maxBuild; S-072 lots[].maxCoaBuild; S-072 lots[].nearbyCoa.date; S-072 lots[].nearbyCoa.status; S-072 lots[].optionId; S-072 lots[].optionUnits |
 | RF-5 | no field reads its own prior value (self-loop) | PASS | — |
 | RF-6 | every rendered field has a kind in the closed M-69 set | FAIL | S-072 lots[].newNearbyCoaRuling |
 | RF-7 | every declared CoA twin resolves to a produced field | FAIL | menu:max_build ↔ menu:coa_build; menu:solar_max ↔ menu:solar_coa |
@@ -114,4 +114,4 @@ none
 - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
 - `scripts/seeds/logic_variables.json` sha256 `7f7051ea17653faa`
 - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `a77f6101858e23d8`
-- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `c8ed2d7e0e283e62`
+- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `ddc742bfc85b2ec3`

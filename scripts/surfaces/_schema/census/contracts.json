@@ -23378,39 +23378,47 @@
   },
   {
     "kind": "CONTRACT",
-    "status": "new",
+    "status": "exists",
     "docs": {
-      "purpose": "The list of lots a signed-in person has chosen to keep an eye on, and the way to stop keeping an eye on one. Reading gives back each lot’s address, how much can be built on it as of right, how much the Committee of Adjustment route could allow, and whether a CoA ruling has landed nearby recently. NOT BUILT YET — this descriptor is the specification the route and its table will be built against.",
-      "data_story": "It will read one new table, `user_tracked_lots`, which holds nothing but the fact that a person tracked a parcel — user, parcel, when, and the jurisdiction. Everything shown about the lot itself is joined from `parcels`, which the pipeline already produces. The \"new nearby ruling\" flag is not stored anywhere: it is derived per request from `coa_applications`, by asking whether a decided application shares the parcel’s neighbourhood inside a recent window. Writing is a single delete of the user’s own row.",
-      "under_126": "**NEW** — it does not exist. It is declared here so the surface that reads it (S-072) can name its contract instead of pointing at nothing, which is what an unbuilt-but-declared status is for. NOTE: the schema offers `designed` for exactly this case (\"a contract a surface already points at\") but the GENERATOR only accepts exists|new|generated (generate-surface-registry.mjs:168), so this row carries `new`. Schema and generator disagree — reported, not papered over. The table is defined in this descriptor rather than in a migration because migrations are the Backend domain and a different committer; the migration is filed as the follow-up, with the columns and the projection stated here so it can be written without re-deciding anything."
+      "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line.",
+      "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters.",
+      "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a)."
     },
     "evidence": {
       "files": [
-        "mobile/src/hooks/useTrackedLots.ts:1 — the typed client stub that will call this route"
+        "src/app/api/parcels/tracked/route.ts:1",
+        "src/app/api/parcels/tracked/types.ts:1",
+        "src/lib/parcels/tracked.ts:1"
       ],
       "contracts": [
-        "mobile/src/hooks/useTrackedLots.ts:33-47 — TrackedLotsResultSchema, the projection this contract owes"
+        "src/app/api/parcels/tracked/route.ts:64 (GET export)",
+        "src/lib/api/with-api-envelope.ts:27-52"
       ],
       "tables": [
-        "src/lib/db/generated/schema.ts — `user_tracked_lots` does NOT exist (grep, 2026-09-16)",
-        "src/lib/db/generated/schema.ts — `parcels.max_buildable_gfa_sqm` and `parcels.max_newbuild_coa_gfa_sqm` DO exist",
-        "src/lib/db/generated/schema.ts — `coa_applications.decision`, `.decision_date`, `.neighbourhood_id` exist"
+        "src/lib/parcels/tracked.ts:55-70 (TRACKED_LIST_SQL)",
+        "src/lib/report-projection/read-stored.ts:60-73 (readStoredPage)",
+        "src/lib/entitlements/index.ts:622 (readCountedParcelRefs)",
+        "migrations/335_user_tracked_lots.sql"
       ],
       "gate": [
-        "src/app/api/parcels/lookup/route.ts:47-60 — the entitlement gate this route will mirror",
-        "src/lib/auth/route-guard.ts:120-132"
+        "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
+        "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:34 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:35"
       ],
       "states": [
-        "mobile/src/hooks/useTrackedLots.ts:60-95 — the fixture exercises hit / null-field / empty"
+        "hit: src/lib/parcels/tracked.ts:146-162 (the caller's rows)",
+        "empty: a caller with no rows (count 0, lots [])",
+        "unauthorized: src/app/api/parcels/tracked/route.ts:35",
+        "rate_limited: src/app/api/parcels/tracked/route.ts:47",
+        "error: src/app/api/parcels/tracked/route.ts:72"
       ],
       "emits": [
-        "not built — no log line exists yet"
+        "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); src/lib/parcels/tracked.ts:156 logError for one failing stored read; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
       ]
     },
     "identity": {
       "id": "contract_parcels_tracked",
       "route": "/api/parcels/tracked",
-      "archetype": "MUTATION",
+      "archetype": "QUERY",
       "platforms": [
         "mobile"
       ],
@@ -23420,16 +23428,16 @@
       "owner": "Cross-Domain (CLAUDE.md §Domain Rules: an API route consumed by the Expo app)",
       "spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
       "spec_refs": [
-        "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §3 (the consumer contract pattern this mirrors)",
-        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (CONTRACT archetypes)",
-        "docs/specs/00-architecture/116_multi_product_architecture.md (OD5)"
+        "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51)",
+        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 (the meter stays in the lookup route)",
+        "docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39"
       ],
       "spec_version": "0-draft",
       "versioning": {
         "answer": "additive_only",
-        "why": "Its consumer is an installed Expo binary that does not redeploy with the server, so a removed or retyped field breaks shipped clients. The client parse is `.strict()`, so an added key is a break too until the app ships a schema that knows about it — additive means additive IN STEP with a client release.",
+        "why": "Its consumer is the installed Expo app, which does not redeploy with the server, so a removed or retyped field would break shipped clients; the client parse is strict, so an added key ships in step with a client release.",
         "evidence": [
-          "mobile/src/hooks/useTrackedLots.ts:33-47",
+          "src/app/api/parcels/tracked/types.ts:1",
           "mobile/app.json:5"
         ]
       },
@@ -23437,10 +23445,11 @@
     },
     "inputs": {
       "answer": "app_outputs",
-      "why": "It reads the new `user_tracked_lots` join table plus `parcels` (pipeline-materialised) and `coa_applications` (pipeline-materialised) for the derived nearby-ruling flag.",
+      "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window.",
       "evidence": [
-        "mobile/src/hooks/useTrackedLots.ts:33-47",
-        "src/lib/admin/parcel-lookup.ts:233-240 — the CoA read this mirrors"
+        "src/lib/parcels/tracked.ts:55-70",
+        "src/lib/report-projection/read-stored.ts:60-73",
+        "src/lib/entitlements/index.ts:622"
       ],
       "contract_ref": [],
       "query_key": [
@@ -23449,11 +23458,15 @@
       "field_whitelist": [
         "lots[].parcelId",
         "lots[].address",
-        "lots[].maxBuildGfaSqm",
-        "lots[].maxCoaBuildGfaSqm",
-        "lots[].newNearbyCoaRuling",
-        "lots[].jurisdiction",
-        "lots[].trackedAt"
+        "lots[].optionId",
+        "lots[].optionUnits",
+        "lots[].maxBuild",
+        "lots[].maxCoaBuild",
+        "lots[].nearbyCoa.status",
+        "lots[].nearbyCoa.address",
+        "lots[].nearbyCoa.date",
+        "count",
+        "jurisdiction"
       ],
       "tables": [
         {
@@ -23462,14 +23475,15 @@
             "user_id",
             "parcel_id",
             "created_at",
-            "jurisdiction"
+            "jurisdiction",
+            "favourite_scenario_key"
           ],
           "producing_steps": "none",
           "chain_position": "n/a",
           "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
           "evidence": [
-            "DOES NOT EXIST YET — src/lib/db/generated/schema.ts has no user_tracked_lots (grep, 2026-09-16)",
-            "DEFINITION (the migration follow-up): user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE · parcel_id text NOT NULL REFERENCES parcels(parcel_id) ON DELETE CASCADE · created_at timestamptz NOT NULL DEFAULT now() · jurisdiction text NOT NULL DEFAULT 'TORONTO, ON' · UNIQUE (user_id, parcel_id) · INDEX (user_id, created_at DESC) · RLS CLASS A, policies keyed on auth.uid() = user_id"
+            "migrations/335_user_tracked_lots.sql",
+            "src/lib/parcels/tracked.ts:55-70"
           ]
         },
         {
@@ -23478,28 +23492,27 @@
             "parcel_id",
             "address_number",
             "linear_name_full",
-            "max_buildable_gfa_sqm",
-            "max_newbuild_coa_gfa_sqm",
             "neighbourhood_id"
           ],
           "producing_steps": [
             "parcels",
-            "enrich_parcels",
-            "compute_parcel_cost_estimates"
+            "enrich_parcels"
           ],
           "chain_position": "sources[4]",
           "owner_spec": "docs/specs/01-pipeline/55_source_parcels.md",
           "evidence": [
-            "src/lib/db/generated/schema.ts — max_buildable_gfa_sqm and max_newbuild_coa_gfa_sqm both exist (grep, 2026-09-16)",
-            "src/lib/admin/parcel-lookup.ts:169 — the display-address expression this reuses"
+            "src/lib/parcels/tracked.ts:55-70",
+            "src/lib/report-projection/read-stored.ts (the stored read's own parcels statement)"
           ]
         },
         {
           "table": "coa_applications",
           "columns": [
-            "neighbourhood_id",
+            "address",
             "decision",
-            "decision_date"
+            "decision_date",
+            "neighbourhood_id",
+            "application_number"
           ],
           "producing_steps": [
             "coa",
@@ -23509,67 +23522,89 @@
           "chain_position": "coa[1]",
           "owner_spec": "docs/specs/01-pipeline/42_chain_coa.md",
           "evidence": [
-            "src/lib/admin/parcel-lookup.ts:233-240 — fetchCoaProjects filters on neighbourhood_id",
-            "src/lib/db/generated/schema.ts — decision / decisionDate / neighbourhoodId exist"
+            "src/lib/parcels/tracked.ts:55-70 (the lateral join; the rule of fetchCoaProjects, src/lib/admin/parcel-lookup.ts)"
+          ]
+        },
+        {
+          "table": "entitlements",
+          "columns": [
+            "user_id",
+            "product",
+            "status",
+            "plan_key",
+            "current_period_end",
+            "created_at"
+          ],
+          "producing_steps": "none",
+          "chain_position": "n/a",
+          "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+          "evidence": [
+            "src/lib/entitlements/index.ts:622 (readCountedParcelRefs)",
+            "src/lib/parcels/tool-gate.ts (parcelToolAccess)"
+          ]
+        },
+        {
+          "table": "usage_events",
+          "columns": [
+            "user_id",
+            "product",
+            "event",
+            "subject_kind",
+            "subject_key",
+            "occurred_at"
+          ],
+          "producing_steps": "none",
+          "chain_position": "n/a",
+          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+          "evidence": [
+            "src/lib/entitlements/index.ts:622 (readCountedParcelRefs, read-only)"
           ]
         }
       ]
     },
     "outputs": {
-      "answer": "contract_only",
-      "why": "The only write is DELETE: one row of the caller’s own `user_tracked_lots`, removed synchronously inside the request. There is no server-side create in this contract — tracking a lot is a separate follow-up on the report surface.",
+      "answer": "none",
+      "why": "It writes nothing: SELECTs only; the report meter is never called (parcel-tool-meter.logic.test.ts T13: only the lookup route imports openReport).",
       "evidence": [
-        "mobile/src/hooks/useTrackedLots.ts:118-127 — useUntrackLot, the client half"
+        "src/lib/parcels/tracked.ts:146-162"
       ],
-      "contract_ref": [
-        "/api/parcels/tracked"
-      ],
-      "tables": [
-        {
-          "table": "user_tracked_lots",
-          "columns": [
-            "user_id",
-            "parcel_id"
-          ],
-          "producing_steps": "none",
-          "chain_position": "n/a",
-          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
-          "evidence": [
-            "DELETE FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2 — idempotent by construction: deleting an already-deleted row affects 0 rows and still returns 204."
-          ]
-        }
-      ]
+      "contract_ref": [],
+      "tables": []
     },
     "state": {
       "answer": "server_only",
-      "why": "A route holds no client state.",
+      "why": "A CONTRACT holds no client state: every value is resolved per request on the server.",
       "evidence": [
-        "mobile/src/hooks/useTrackedLots.ts:1-20"
+        "src/app/api/parcels/tracked/route.ts:64 (GET export)"
       ],
       "fields": []
     },
     "staleness": {
       "answer": "live",
-      "why": "Both the tracked set and the joined parcel figures will be read from the base tables on each request; there is no cache layer planned between the handler and the database.",
+      "why": "The tracked rows and the nearby approval are read on each request; a size is the stored record only when it is current (a stale record is never served, doc-16).",
       "evidence": [
-        "src/app/api/parcels/lookup/route.ts:79-108 — the sibling read this mirrors"
+        "src/lib/parcels/tracked.ts:146-162"
       ],
       "offline": "blocked"
     },
     "guards": {
       "session": {
-        "answer": "entitled",
-        "why": "It will mirror the lookup route: resolve the user context first, then refuse unless subscription_status is trial/active/past_due/admin_managed. A tracked-lot list is per-user data and must never be reachable unauthenticated.",
+        "answer": "authenticated",
+        "why": "classifyRoute covers /api/parcels (authenticated) and each handler calls getCurrentUserContext (the trade-less context) first; null -> 401. Then the parcel-tool gate (403) and the rate limit, on every verb.",
         "evidence": [
-          "src/app/api/parcels/lookup/route.ts:47-60",
-          "src/lib/auth/route-guard.ts:120-132"
+          "src/lib/auth/route-guard.ts:127",
+          "src/app/api/parcels/tracked/route.ts:34 (FIRST await)",
+          "src/app/api/parcels/tracked/route.ts:35 (401)",
+          "src/app/api/parcels/tracked/route.ts:41 (403)"
         ]
       },
       "rls_class": {
-        "answer": "A",
-        "why": "User-owned rows: `user_tracked_lots` is keyed on the signed-in user, so its policies are keyed on `auth.uid() = user_id` for select, insert and delete. This is the one table in the parcel product that is NOT default-deny — the owner reads and deletes their own rows.",
+        "answer": "B",
+        "why": "user_tracked_lots is Class B (RLS on, no policy; Spec 114 §2, the parcel_user_inputs precedent of migration 305): the route reads and writes through the owner connection and every statement is bound to the session uid.",
         "evidence": [
-          "migrations/227_rls_class_b_default_deny.sql:42-110 — the class-B default the corpus tables use, which this deliberately does NOT follow"
+          "migrations/335_user_tracked_lots.sql",
+          "supabase/tests/rls_class_b.test.sql (user_tracked_lots: zero rows for authenticated, no policy)",
+          "docs/specs/00-architecture/114_rls_policy_catalog.md §2"
         ]
       },
       "disclosure": "none",
@@ -23585,7 +23620,7 @@
       },
       "flag": "none",
       "permission": "none",
-      "rate_bucket": "parcels-tracked:{uid} — 60/min, 60s window; a separate bucket from parcels-search and parcels-lookup"
+      "rate_bucket": "parcels-tracked:<uid>, 60 s window, the count is the setting parcel_entitlement_read_per_min (default 30/min), read through readSearchSettings (src/app/api/parcels/tracked/route.ts:43-44); a bucket of its own, never parcels-entitlement"
     },
     "render": {
       "targets": [
@@ -23597,28 +23632,44 @@
     },
     "checks": [
       {
+        "id": "contract_parcels_tracked__auth_class_parity",
+        "kind": "auth_class_parity",
+        "severity": "FAIL",
+        "blocking": true,
+        "when": "pre",
+        "why": "guards.session must equal classifyRoute(\"/api/parcels/tracked\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:34, FIRST await), then the parcel-tool gate (403) before any tracked-lot read or write. Locked by src/tests/parcel-routes.security.test.ts (task-269 T3)."
+      },
+      {
+        "id": "contract_parcels_tracked__error_envelope",
+        "kind": "error_state",
+        "severity": "FAIL",
+        "blocking": false,
+        "when": "post",
+        "why": "Every declared error class returns the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4 (withApiEnvelope + the shared error-mapping helpers); a 500 carries no raw error text (parcel-routes.security.test.ts)."
+      },
+      {
         "id": "contract_parcels_tracked__owner_only",
         "kind": "auth_class_parity",
         "severity": "FAIL",
         "blocking": true,
         "when": "pre",
-        "why": "Every row this route reads or deletes must belong to the caller. Two independent guards are required, not one: the SQL predicates on `user_id = $uid`, AND the table carries RLS class A policies keyed on auth.uid(). Blocking because a missing predicate here leaks or deletes another person’s tracked lots, and nothing on the screen would reveal it."
+        "why": "Every row this route reads belongs to the caller: the list SQL binds t.user_id = $1 to the session uid, and the table is Class B (no client role reads it). Locked by src/tests/parcels-tracked.infra.test.ts (V) and src/tests/db/user-tracked-lots.db.test.ts (e)."
       },
       {
-        "id": "contract_parcels_tracked__derived_ruling_is_nullable",
-        "kind": "contract_parse",
+        "id": "contract_parcels_tracked__field_whitelist_parity",
+        "kind": "field_whitelist_parity",
         "severity": "FAIL",
         "blocking": false,
         "when": "post",
-        "why": "`newNearbyCoaRuling` has NO backing column. It is derived per request from decided `coa_applications` in the parcel’s neighbourhood inside a window. Until that derivation exists it must serialise as `null`, and the client must render \"—\" — NEVER `false`. Emitting `false` for \"not computed\" would state, to someone deciding what to build, that no ruling has landed nearby when nobody has looked. Locked client-side by mobile/__tests__/trackedLots.test.ts (\"null is NEVER shown as NO\")."
+        "why": "The response is the .strict() TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts) of exactly the inputs.field_whitelist names; no legacy key and no admin lineage key (parcels-tracked.infra.test.ts C)."
       },
       {
-        "id": "contract_parcels_tracked__delete_is_idempotent",
+        "id": "contract_parcels_tracked__stored_only",
         "kind": "contract_parse",
         "severity": "FAIL",
-        "blocking": false,
+        "blocking": true,
         "when": "post",
-        "why": "DELETE of an already-removed lot must succeed with 0 rows affected, not 404 — the client removes optimistically and offers an undo, so a retry after a dropped connection is ordinary, not exceptional."
+        "why": "A size comes only from a current stored record, for a lot counted in the caller's current window, while the live switch is on; the compute entry is never called by a list load and openReport never (RR-0543; parcels-tracked.infra.test.ts S, E, M)."
       }
     ],
     "invariants": "none",
@@ -23646,35 +23697,39 @@
       }
     ],
     "errors": {
-      "answer": "inline",
-      "why": "It will reuse the shared envelope and error mapping: 401, 403, 429, 500, and a 200 empty list for \"nothing tracked\".",
+      "answer": "envelope",
+      "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper.",
       "evidence": [
-        "src/app/api/parcels/lookup/route.ts:126-128"
+        "src/lib/api/with-api-envelope.ts:27-52",
+        "src/app/api/parcels/tracked/route.ts:35",
+        "src/app/api/parcels/tracked/route.ts:41",
+        "src/app/api/parcels/tracked/route.ts:47",
+        "src/app/api/parcels/tracked/route.ts:72"
       ],
       "classes": [
         {
+          "class": "401",
+          "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/tracked/route.ts:35 (code UNAUTHORIZED)"
+        },
+        {
           "class": "403",
-          "ui": "Entitlement refusal — the client renders its own locked-out state."
+          "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:28 — src/app/api/parcels/tracked/route.ts:41 (code SUBSCRIPTION_REQUIRED; a no-plan and a cancelled_pending_deletion account)"
         },
         {
           "class": "429",
-          "ui": "Rate limited; the client shows retry-after."
+          "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts:46 — src/app/api/parcels/tracked/route.ts:47 (code RATE_LIMITED)"
         },
         {
           "class": "500",
-          "ui": "The client renders its error state with a retry."
+          "ui": "{data:null,error:{code,message},meta:null} with no raw error text — src/features/leads/api/error-mapping.ts:80 — src/app/api/parcels/tracked/route.ts:72 (code INTERNAL_ERROR)"
         }
-      ],
-      "no_retry": [
-        "ApiError(400)",
-        "ApiError(403)"
       ]
     },
     "emits": {
       "answer": "none",
-      "why": "Not built. When it is, it should log uid + outcome + count + duration, and never a parcel list.",
+      "why": "A read with no analytics, breadcrumb or ledger write; one log line per call.",
       "evidence": [
-        "src/app/api/parcels/lookup/route.ts:113-119 — the log shape this will mirror"
+        "src/app/api/parcels/tracked/route.ts — read in full"
       ],
       "analytics": [],
       "ledger_events": [],
@@ -23684,38 +23739,48 @@
       "answer": "none",
       "why": "A data route renders no sponsored content.",
       "evidence": [
-        "mobile/src/hooks/useTrackedLots.ts:1-20"
+        "src/app/api/parcels/tracked/route.ts — read in full"
       ]
     },
     "metering": {
       "answer": "none",
-      "why": "Nothing here is counted. The Spec 126 §7 usage ledger table does not exist (grep for usage_events in the introspected drizzle schema returns 0 hits), and the parcel product has no quota, credit or view counter of its own — no metering column, no ledger row, no consumption event. Measured 2026-09-16.",
+      "product": "parcel_tool",
+      "why": "The list is not a report and is never counted; it shows a size only for a lot the lookup route already counted in the caller's current window (RR-0278, RR-0331).",
       "evidence": [
-        "src/lib/db/generated/schema.ts — no usage_events table (grep, 2026-09-16)",
-        "src/app/api/parcels/lookup/route.ts:113-119 — the only record of a lookup is a log line; it increments nothing"
+        "src/lib/entitlements/index.ts:622 (read-only)",
+        "src/tests/parcel-tool-meter.logic.test.ts T13"
       ]
     },
     "config": {
-      "answer": "none",
-      "why": "One tunable is implied and NOT yet registered: the window that decides what counts as a \"new\" nearby CoA ruling. It must become a logic variable rather than a literal in the route — it is exactly the kind of threshold Spec 126 P4 says is data, not code.",
+      "answer": "logic_variables",
+      "why": "One setting: the read limit of the bucket parcels-tracked:{uid} is the existing logic variable parcel_entitlement_read_per_min, read through readSearchSettings after the parcel-tool gate and before the rate limit (PLAN-269-v6 S2: no new setting); a missing or out-of-bounds row is the generic 500.",
       "evidence": [
-        "docs/reference/logic-variables-registry.md — no tracked-lots entry"
+        "src/app/api/parcels/tracked/route.ts:43",
+        "scripts/seeds/logic_variables.json parcel_entitlement_read_per_min"
       ],
-      "logic_variables": [],
+      "logic_variables": [
+        {
+          "name": "parcel_entitlement_read_per_min",
+          "min": 1,
+          "max": 300,
+          "on_invalid": "fail",
+          "why": "readSearchSettings (src/lib/admin/parcel-lookup.ts) reads it with the other search settings in one read; a missing row, a value that is not a whole number or one outside min and max throws and the route answers the generic 500."
+        }
+      ],
       "retired": []
     },
     "sharing": {
       "answer": "sole",
-      "why": "S-072 is its only consumer.",
+      "why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked.",
       "evidence": [
-        "mobile/src/hooks/useTrackedLots.ts:1-20"
+        "PLAN-269-v6 M1, M6"
       ],
       "surfaces": [
         "mobile_tracked_lots"
       ]
     },
     "a11y": {
-      "touch_target_min_px": "n/a",
+      "touch_target_min_px": "UNRESEARCHED",
       "labels": "none",
       "dark_mode": "none",
       "reduced_motion": "none",
@@ -23725,42 +23790,782 @@
     "deviations": [
       {
         "from": "Spec 126 R-01 / Spec 116 §5 OD5 amendment: a parcel_tool surface is gated on the parcel_tool entitlement",
-        "why": "Declared parcel_tool, but the tracked-lots contract (designed, MF-51) is still reached through the transitional lead_gen path: the lookup route admits the lead_gen status (src/app/api/parcels/lookup/route.ts:66-69) and the App A shelf passes the Buildo app gate (mobile/app/(app)/_layout.tsx, MF-49). A lead_gen-only user is served unmetered. Removed by MF-50 (and the app gate by MF-49).",
+        "why": "The route admits the transitional lead_gen status through the one parcel-tool gate (parcelToolAccess, src/lib/parcels/tool-gate.ts), as the lookup and lot-size routes do; a lead_gen-only user is served unmetered. Removed by MF-50 with the lookup arm.",
         "adjudicated_by": "operator 2026-11-11, MF-45 D-4 (a) (\"all five a\"; record ~/Buildo-scratch/mcfrontend/MF-45/DECISIONS.md); queue row MF-45 (the transitional OR, removed by MF-50)",
         "date": "2026-11-11"
       }
     ],
     "limitations": [
       {
-        "what": "The whole contract is unbuilt: no route file, no table, no migration. The client reads a fixture-backed stub, and the screen says so on its face.",
-        "measured": "src/app/api/parcels/ — no tracked/ directory; mobile/src/hooks/useTrackedLots.ts:97-116 returns a parsed fixture with isStub true.",
-        "check_id": "contract_parcels_tracked__derived_ruling_is_nullable"
+        "what": "a11y.touch_target_min_px has no legal answer for a CONTRACT",
+        "measured": "The schema allows only UNRESEARCHED or an integer >= 44; a JSON endpoint has no touch target and the vocabulary has no \"n/a\". Left UNRESEARCHED and escalated per Spec 128 §4 rather than invented (the contract_parcels_lookup precedent).",
+        "check_id": "contract_parcels_tracked__auth_class_parity"
       }
     ],
     "interpretation": "none",
-    "notes": "Created by operator ruling 2026-09-16 as part of the tracked-lots feature module (F17). The table is DEFINED here rather than written as a migration because migrations are the Backend domain and a different committer; the full column list, the unique constraint, the index and the RLS class are in `inputs.tables[0].evidence` so the migration can be written without re-deciding anything.\n\nTHE DERIVED FIELD. Of the three figures the surface shows, two are real columns (`parcels.max_buildable_gfa_sqm`, `parcels.max_newbuild_coa_gfa_sqm`) and the third — \"new nearby CoA ruling\" — HAS NO COLUMN ANYWHERE. It is derivable (`coa_applications` carries `decision`, `decision_date` and `neighbourhood_id`, and the lookup route already joins CoA by neighbourhood) but nothing computes it. It is therefore declared nullable, and the client renders `null` as \"—\" rather than \"NO\". The window is an unregistered tunable (see `config`).\n\nNO REUSE OF THE LEAD-GEN SAVE PATH. `useSaveLead`, `admin_watchlist` and `/api/leads/save` are the lead-gen product’s machinery; OD5 forbids reaching for them here, which is why this is a new table and a new route rather than a second consumer of an existing one.",
+    "notes": "MF-51 (task-269, McApp card 3, \"saving a lot\"; PLAN-269-v6; RR-0535 own table, RR-0538 largest option, RR-0542 the row words, RR-0543 stored results only). Created 2026-09-16 as a draft (status new); built 2026-11-28. The heart and \"Your favourite\" are MF-55 (favourite_scenario_key ships unused); the CoA size is L.5 (task-258); the record write on track is task-265 (its call point is addTrackedLot).",
     "x-draft": {
       "shard": "contracts",
-      "files": [],
-      "loc": 0,
-      "call_idiom": "hook",
-      "stores": [],
-      "measured_states": [
-        "not_built"
+      "files": [
+        "src/app/api/parcels/tracked/route.ts",
+        "src/app/api/parcels/tracked/types.ts",
+        "src/lib/parcels/tracked.ts"
       ],
-      "measured_gate": {
-        "session": "required",
-        "entitlement": "subscription_status",
-        "flag": "none",
-        "permission": "none"
-      }
+      "loc": 0,
+      "methods": [
+        "GET"
+      ],
+      "consumers": [
+        "mobile_tracked_lots"
+      ],
+      "writes_audit_row": false,
+      "consumers_verified": [],
+      "auth_class_executed": "authenticated",
+      "locking_tests": [
+        "src/tests/parcels-tracked.infra.test.ts",
+        "src/tests/parcel-routes.security.test.ts",
+        "src/tests/db/user-tracked-lots.db.test.ts"
+      ]
     },
     "programme": {
       "scope": "parcel_product",
       "phase": "B2",
       "feature": "F17",
       "build_order": 1172,
-      "why": "The contract behind Tracked Lots: the user’s saved parcels and the way to remove one.",
+      "why": "The contract behind Tracked Lots: the user's tracked lots with the stored size, the CoA slot and the latest nearby approval.",
+      "leakage": "none",
+      "product_questions": "none",
+      "review": {
+        "status": "unreviewed"
+      }
+    }
+  },
+  {
+    "kind": "CONTRACT",
+    "status": "exists",
+    "docs": {
+      "purpose": "Tracks one lot for the signed-in MaxBLD user: the report's Track this lot button (RR-0535 Q2 A) adds the lot to their Tracked Lots.",
+      "data_story": "It checks the lot exists in `parcels` (404 if not) and inserts one `user_tracked_lots` row (user, lot) with ON CONFLICT DO NOTHING, so POST twice is one row and both answer 200. The jurisdiction takes its column default; no scenario key is read. It is the call point task-265 (ST.P1, trigger 2) fills with the stored-record write; nothing else is written now.",
+      "under_126": "A CONTRACT descriptor of archetype `MUTATION`. The body is the .strict() TrackedLotBodySchema ({ parcel_id } only: no jurisdiction, no scenario key, no user id from a client); the response is the .strict() TrackedWriteResponseSchema { parcelId, tracked }. The report meter is never touched. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3)."
+    },
+    "evidence": {
+      "files": [
+        "src/app/api/parcels/tracked/route.ts:1",
+        "src/app/api/parcels/tracked/types.ts:1",
+        "src/lib/parcels/tracked.ts:1"
+      ],
+      "contracts": [
+        "src/app/api/parcels/tracked/route.ts:76 (POST export)",
+        "src/lib/api/with-api-envelope.ts:27-52"
+      ],
+      "tables": [
+        "src/lib/parcels/tracked.ts:71-72",
+        "src/lib/parcels/tracked.ts:165-175",
+        "migrations/335_user_tracked_lots.sql"
+      ],
+      "gate": [
+        "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
+        "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:34 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:35"
+      ],
+      "states": [
+        "hit: src/app/api/parcels/tracked/route.ts:88",
+        "unauthorized: src/app/api/parcels/tracked/route.ts:35",
+        "error: src/app/api/parcels/tracked/route.ts:90"
+      ],
+      "emits": [
+        "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+      ]
+    },
+    "identity": {
+      "id": "contract_parcels_tracked_add",
+      "route": "/api/parcels/tracked",
+      "archetype": "MUTATION",
+      "platforms": [
+        "mobile"
+      ],
+      "owns": {
+        "components": []
+      },
+      "owner": "Cross-Domain (CLAUDE.md §Domain Rules: an API route consumed by the Expo app)",
+      "spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+      "spec_refs": [
+        "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51)",
+        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 (the meter stays in the lookup route)",
+        "docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39"
+      ],
+      "spec_version": "0-draft",
+      "versioning": {
+        "answer": "additive_only",
+        "why": "Its consumer is the installed Expo app, which does not redeploy with the server, so a removed or retyped field would break shipped clients; the client parse is strict, so an added key ships in step with a client release.",
+        "evidence": [
+          "src/app/api/parcels/tracked/types.ts:1",
+          "mobile/app.json:5"
+        ]
+      },
+      "ref": "C-072"
+    },
+    "inputs": {
+      "answer": "app_outputs",
+      "why": "It reads parcels (does the lot exist) and writes the caller's own user_tracked_lots row.",
+      "evidence": [
+        "src/lib/parcels/tracked.ts:71-72",
+        "src/lib/parcels/tracked.ts:165-175"
+      ],
+      "contract_ref": [],
+      "query_key": [],
+      "field_whitelist": [
+        "parcelId",
+        "tracked"
+      ],
+      "tables": [
+        {
+          "table": "parcels",
+          "columns": [
+            "parcel_id"
+          ],
+          "producing_steps": [
+            "parcels"
+          ],
+          "chain_position": "sources[4]",
+          "owner_spec": "docs/specs/01-pipeline/55_source_parcels.md",
+          "evidence": [
+            "src/lib/parcels/tracked.ts:71"
+          ]
+        }
+      ]
+    },
+    "outputs": {
+      "answer": "direct_db",
+      "why": "One INSERT ... ON CONFLICT DO NOTHING of the caller's (user_id, parcel_id); never a report, never usage_events.",
+      "evidence": [
+        "src/lib/parcels/tracked.ts:71-72",
+        "src/lib/parcels/tracked.ts:165-175"
+      ],
+      "contract_ref": [],
+      "tables": [
+        {
+          "table": "user_tracked_lots",
+          "columns": [
+            "user_id",
+            "parcel_id"
+          ],
+          "producing_steps": "none",
+          "chain_position": "n/a",
+          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+          "evidence": [
+            "src/lib/parcels/tracked.ts:71-72",
+            "src/lib/parcels/tracked.ts:165-175"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "answer": "server_only",
+      "why": "A CONTRACT holds no client state.",
+      "evidence": [
+        "src/app/api/parcels/tracked/route.ts:1"
+      ],
+      "fields": []
+    },
+    "staleness": {
+      "answer": "live",
+      "why": "One statement against the base table per request.",
+      "evidence": [
+        "src/lib/parcels/tracked.ts:71-72",
+        "src/lib/parcels/tracked.ts:165-175"
+      ],
+      "offline": "blocked"
+    },
+    "guards": {
+      "session": {
+        "answer": "authenticated",
+        "why": "classifyRoute covers /api/parcels (authenticated) and each handler calls getCurrentUserContext (the trade-less context) first; null -> 401. Then the parcel-tool gate (403) and the rate limit, on every verb.",
+        "evidence": [
+          "src/lib/auth/route-guard.ts:127",
+          "src/app/api/parcels/tracked/route.ts:34 (FIRST await)",
+          "src/app/api/parcels/tracked/route.ts:35 (401)",
+          "src/app/api/parcels/tracked/route.ts:41 (403)"
+        ]
+      },
+      "rls_class": {
+        "answer": "B",
+        "why": "user_tracked_lots is Class B (RLS on, no policy; Spec 114 §2, the parcel_user_inputs precedent of migration 305): the route reads and writes through the owner connection and every statement is bound to the session uid.",
+        "evidence": [
+          "migrations/335_user_tracked_lots.sql",
+          "supabase/tests/rls_class_b.test.sql (user_tracked_lots: zero rows for authenticated, no policy)",
+          "docs/specs/00-architecture/114_rls_policy_catalog.md §2"
+        ]
+      },
+      "disclosure": "none",
+      "entitlement": {
+        "product": "parcel_tool",
+        "statuses": [
+          "trial",
+          "active",
+          "past_due",
+          "admin_managed"
+        ],
+        "on_missing": "403"
+      },
+      "flag": "none",
+      "permission": "none",
+      "rate_bucket": "parcels-tracked:<uid>, 60 s window, the count is the setting parcel_entitlement_read_per_min (default 30/min), read through readSearchSettings (src/app/api/parcels/tracked/route.ts:43-44); a bucket of its own, never parcels-entitlement"
+    },
+    "render": {
+      "targets": [
+        "screen"
+      ],
+      "projection": "none",
+      "breakpoints": "none",
+      "export": "none"
+    },
+    "checks": [
+      {
+        "id": "contract_parcels_tracked_add__auth_class_parity",
+        "kind": "auth_class_parity",
+        "severity": "FAIL",
+        "blocking": true,
+        "when": "pre",
+        "why": "guards.session must equal classifyRoute(\"/api/parcels/tracked\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:34, FIRST await), then the parcel-tool gate (403) before any tracked-lot read or write. Locked by src/tests/parcel-routes.security.test.ts (task-269 T3)."
+      },
+      {
+        "id": "contract_parcels_tracked_add__error_envelope",
+        "kind": "error_state",
+        "severity": "FAIL",
+        "blocking": false,
+        "when": "post",
+        "why": "Every declared error class returns the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4 (withApiEnvelope + the shared error-mapping helpers); a 500 carries no raw error text (parcel-routes.security.test.ts)."
+      },
+      {
+        "id": "contract_parcels_tracked_add__add_is_idempotent",
+        "kind": "contract_parse",
+        "severity": "FAIL",
+        "blocking": false,
+        "when": "post",
+        "why": "POST of an already tracked lot inserts nothing and answers 200 (ON CONFLICT DO NOTHING on the primary key); an unknown lot is 404 with no write (parcels-tracked.infra.test.ts V; user-tracked-lots.db.test.ts (b), (c))."
+      }
+    ],
+    "invariants": "none",
+    "plausibility": "none",
+    "states": [
+      {
+        "name": "hit",
+        "golden": "none"
+      },
+      {
+        "name": "unauthorized",
+        "golden": "none"
+      },
+      {
+        "name": "rate_limited",
+        "golden": "none"
+      },
+      {
+        "name": "error",
+        "golden": "none"
+      }
+    ],
+    "errors": {
+      "answer": "envelope",
+      "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper.",
+      "evidence": [
+        "src/lib/api/with-api-envelope.ts:27-52",
+        "src/app/api/parcels/tracked/route.ts:35",
+        "src/app/api/parcels/tracked/route.ts:41",
+        "src/app/api/parcels/tracked/route.ts:47",
+        "src/app/api/parcels/tracked/route.ts:90"
+      ],
+      "classes": [
+        {
+          "class": "401",
+          "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/tracked/route.ts:35 (code UNAUTHORIZED)"
+        },
+        {
+          "class": "403",
+          "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:28 — src/app/api/parcels/tracked/route.ts:41 (code SUBSCRIPTION_REQUIRED; a no-plan and a cancelled_pending_deletion account)"
+        },
+        {
+          "class": "400",
+          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/parcels/tracked/route.ts:58 (INVALID_JSON) and src/app/api/parcels/tracked/route.ts:61 (the strict body { parcel_id })"
+        },
+        {
+          "class": "404",
+          "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:71 — src/app/api/parcels/tracked/route.ts:87 (code NOT_FOUND: no such lot)"
+        },
+        {
+          "class": "429",
+          "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts:46 — src/app/api/parcels/tracked/route.ts:47 (code RATE_LIMITED)"
+        },
+        {
+          "class": "500",
+          "ui": "{data:null,error:{code,message},meta:null} with no raw error text — src/features/leads/api/error-mapping.ts:80 — src/app/api/parcels/tracked/route.ts:90 (code INTERNAL_ERROR)"
+        }
+      ]
+    },
+    "emits": {
+      "answer": "none",
+      "why": "A write of one row with no analytics, breadcrumb or ledger write; one log line per call.",
+      "evidence": [
+        "src/app/api/parcels/tracked/route.ts — read in full"
+      ],
+      "analytics": [],
+      "ledger_events": [],
+      "breadcrumbs": []
+    },
+    "offers": {
+      "answer": "none",
+      "why": "A data route renders no sponsored content.",
+      "evidence": [
+        "src/app/api/parcels/tracked/route.ts — read in full"
+      ]
+    },
+    "metering": {
+      "answer": "none",
+      "product": "parcel_tool",
+      "why": "Tracking or untracking a lot is not a report and is never counted (parcel-routes.security.test.ts: two POSTs and two DELETEs leave usage_events unchanged).",
+      "evidence": [
+        "src/tests/parcel-routes.security.test.ts (task-269 T3)"
+      ]
+    },
+    "config": {
+      "answer": "logic_variables",
+      "why": "One setting: the read limit of the bucket parcels-tracked:{uid} is the existing logic variable parcel_entitlement_read_per_min, read through readSearchSettings after the parcel-tool gate and before the rate limit (PLAN-269-v6 S2: no new setting); a missing or out-of-bounds row is the generic 500.",
+      "evidence": [
+        "src/app/api/parcels/tracked/route.ts:43",
+        "scripts/seeds/logic_variables.json parcel_entitlement_read_per_min"
+      ],
+      "logic_variables": [
+        {
+          "name": "parcel_entitlement_read_per_min",
+          "min": 1,
+          "max": 300,
+          "on_invalid": "fail",
+          "why": "readSearchSettings (src/lib/admin/parcel-lookup.ts) reads it with the other search settings in one read; a missing row, a value that is not a whole number or one outside min and max throws and the route answers the generic 500."
+        }
+      ],
+      "retired": []
+    },
+    "sharing": {
+      "answer": "sole",
+      "why": "The report page's Track this lot button (mobile_parcel_detail, PLAN-269-v6 M6).",
+      "evidence": [
+        "PLAN-269-v6 M1, M6"
+      ],
+      "surfaces": [
+        "mobile_parcel_detail"
+      ]
+    },
+    "a11y": {
+      "touch_target_min_px": "UNRESEARCHED",
+      "labels": "none",
+      "dark_mode": "none",
+      "reduced_motion": "none",
+      "i18n": "none",
+      "safe_area": "none"
+    },
+    "deviations": [
+      {
+        "from": "Spec 126 R-01 / Spec 116 §5 OD5 amendment: a parcel_tool surface is gated on the parcel_tool entitlement",
+        "why": "The route admits the transitional lead_gen status through the one parcel-tool gate (parcelToolAccess, src/lib/parcels/tool-gate.ts), as the lookup and lot-size routes do; a lead_gen-only user is served unmetered. Removed by MF-50 with the lookup arm.",
+        "adjudicated_by": "operator 2026-11-11, MF-45 D-4 (a) (\"all five a\"; record ~/Buildo-scratch/mcfrontend/MF-45/DECISIONS.md); queue row MF-45 (the transitional OR, removed by MF-50)",
+        "date": "2026-11-11"
+      }
+    ],
+    "limitations": [
+      {
+        "what": "a11y.touch_target_min_px has no legal answer for a CONTRACT",
+        "measured": "The schema allows only UNRESEARCHED or an integer >= 44; a JSON endpoint has no touch target and the vocabulary has no \"n/a\". Left UNRESEARCHED and escalated per Spec 128 §4 rather than invented (the contract_parcels_lookup precedent).",
+        "check_id": "contract_parcels_tracked_add__auth_class_parity"
+      }
+    ],
+    "interpretation": "none",
+    "notes": "MF-51 (task-269; RR-0535 \"Q0 A Q1 A Q2 A\": the report button reads Tracked and tapping does nothing). Built 2026-11-28.",
+    "x-draft": {
+      "shard": "contracts",
+      "files": [
+        "src/app/api/parcels/tracked/route.ts",
+        "src/app/api/parcels/tracked/types.ts",
+        "src/lib/parcels/tracked.ts"
+      ],
+      "loc": 0,
+      "methods": [
+        "POST"
+      ],
+      "consumers": [
+        "mobile_parcel_detail"
+      ],
+      "writes_audit_row": false,
+      "consumers_verified": [],
+      "auth_class_executed": "authenticated",
+      "locking_tests": [
+        "src/tests/parcels-tracked.infra.test.ts",
+        "src/tests/parcel-routes.security.test.ts",
+        "src/tests/db/user-tracked-lots.db.test.ts"
+      ]
+    },
+    "programme": {
+      "scope": "parcel_product",
+      "phase": "B2",
+      "feature": "F17",
+      "build_order": 1172,
+      "why": "Tracking a lot from its report.",
+      "leakage": "none",
+      "product_questions": "none",
+      "review": {
+        "status": "unreviewed"
+      }
+    }
+  },
+  {
+    "kind": "CONTRACT",
+    "status": "exists",
+    "docs": {
+      "purpose": "Stops tracking one lot for the signed-in MaxBLD user: the Remove action of the Tracked Lots page (Manage mode; D-9 a: at once, no undo).",
+      "data_story": "One DELETE of the caller's own `user_tracked_lots` row for the lot (user_id = the session uid AND parcel_id). A lot that is not tracked deletes nothing and still answers 200, so a retry after a dropped connection is ordinary. Rows also go when the account is erased (the offboarding sweep's DELETE FROM auth.users cascades).",
+      "under_126": "A CONTRACT descriptor of archetype `MUTATION`. The body is the .strict() TrackedLotBodySchema ({ parcel_id } only: no jurisdiction, no scenario key, no user id from a client); the response is the .strict() TrackedWriteResponseSchema { parcelId, tracked }. The report meter is never touched. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3)."
+    },
+    "evidence": {
+      "files": [
+        "src/app/api/parcels/tracked/route.ts:1",
+        "src/app/api/parcels/tracked/types.ts:1",
+        "src/lib/parcels/tracked.ts:1"
+      ],
+      "contracts": [
+        "src/app/api/parcels/tracked/route.ts:94 (DELETE export)",
+        "src/lib/api/with-api-envelope.ts:27-52"
+      ],
+      "tables": [
+        "src/lib/parcels/tracked.ts:73",
+        "src/lib/parcels/tracked.ts:177-180",
+        "migrations/335_user_tracked_lots.sql"
+      ],
+      "gate": [
+        "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
+        "in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:34 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:35"
+      ],
+      "states": [
+        "hit: src/app/api/parcels/tracked/route.ts:104",
+        "unauthorized: src/app/api/parcels/tracked/route.ts:35",
+        "error: src/app/api/parcels/tracked/route.ts:106"
+      ],
+      "emits": [
+        "src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+      ]
+    },
+    "identity": {
+      "id": "contract_parcels_tracked_remove",
+      "route": "/api/parcels/tracked",
+      "archetype": "MUTATION",
+      "platforms": [
+        "mobile"
+      ],
+      "owns": {
+        "components": []
+      },
+      "owner": "Cross-Domain (CLAUDE.md §Domain Rules: an API route consumed by the Expo app)",
+      "spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+      "spec_refs": [
+        "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51)",
+        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 (the meter stays in the lookup route)",
+        "docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39"
+      ],
+      "spec_version": "0-draft",
+      "versioning": {
+        "answer": "additive_only",
+        "why": "Its consumer is the installed Expo app, which does not redeploy with the server, so a removed or retyped field would break shipped clients; the client parse is strict, so an added key ships in step with a client release.",
+        "evidence": [
+          "src/app/api/parcels/tracked/types.ts:1",
+          "mobile/app.json:5"
+        ]
+      },
+      "ref": "C-073"
+    },
+    "inputs": {
+      "answer": "app_outputs",
+      "why": "It reads nothing first; the DELETE is scoped by the session uid.",
+      "evidence": [
+        "src/lib/parcels/tracked.ts:73",
+        "src/lib/parcels/tracked.ts:177-180"
+      ],
+      "contract_ref": [],
+      "query_key": [],
+      "field_whitelist": [
+        "parcelId",
+        "tracked"
+      ],
+      "tables": []
+    },
+    "outputs": {
+      "answer": "direct_db",
+      "why": "One DELETE of the caller's (user_id, parcel_id); never another user's row, never usage_events.",
+      "evidence": [
+        "src/lib/parcels/tracked.ts:73",
+        "src/lib/parcels/tracked.ts:177-180"
+      ],
+      "contract_ref": [],
+      "tables": [
+        {
+          "table": "user_tracked_lots",
+          "columns": [
+            "user_id",
+            "parcel_id"
+          ],
+          "producing_steps": "none",
+          "chain_position": "n/a",
+          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+          "evidence": [
+            "src/lib/parcels/tracked.ts:73",
+            "src/lib/parcels/tracked.ts:177-180"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "answer": "server_only",
+      "why": "A CONTRACT holds no client state.",
+      "evidence": [
+        "src/app/api/parcels/tracked/route.ts:1"
+      ],
+      "fields": []
+    },
+    "staleness": {
+      "answer": "live",
+      "why": "One statement against the base table per request.",
+      "evidence": [
+        "src/lib/parcels/tracked.ts:73",
+        "src/lib/parcels/tracked.ts:177-180"
+      ],
+      "offline": "blocked"
+    },
+    "guards": {
+      "session": {
+        "answer": "authenticated",
+        "why": "classifyRoute covers /api/parcels (authenticated) and each handler calls getCurrentUserContext (the trade-less context) first; null -> 401. Then the parcel-tool gate (403) and the rate limit, on every verb.",
+        "evidence": [
+          "src/lib/auth/route-guard.ts:127",
+          "src/app/api/parcels/tracked/route.ts:34 (FIRST await)",
+          "src/app/api/parcels/tracked/route.ts:35 (401)",
+          "src/app/api/parcels/tracked/route.ts:41 (403)"
+        ]
+      },
+      "rls_class": {
+        "answer": "B",
+        "why": "user_tracked_lots is Class B (RLS on, no policy; Spec 114 §2, the parcel_user_inputs precedent of migration 305): the route reads and writes through the owner connection and every statement is bound to the session uid.",
+        "evidence": [
+          "migrations/335_user_tracked_lots.sql",
+          "supabase/tests/rls_class_b.test.sql (user_tracked_lots: zero rows for authenticated, no policy)",
+          "docs/specs/00-architecture/114_rls_policy_catalog.md §2"
+        ]
+      },
+      "disclosure": "none",
+      "entitlement": {
+        "product": "parcel_tool",
+        "statuses": [
+          "trial",
+          "active",
+          "past_due",
+          "admin_managed"
+        ],
+        "on_missing": "403"
+      },
+      "flag": "none",
+      "permission": "none",
+      "rate_bucket": "parcels-tracked:<uid>, 60 s window, the count is the setting parcel_entitlement_read_per_min (default 30/min), read through readSearchSettings (src/app/api/parcels/tracked/route.ts:43-44); a bucket of its own, never parcels-entitlement"
+    },
+    "render": {
+      "targets": [
+        "screen"
+      ],
+      "projection": "none",
+      "breakpoints": "none",
+      "export": "none"
+    },
+    "checks": [
+      {
+        "id": "contract_parcels_tracked_remove__auth_class_parity",
+        "kind": "auth_class_parity",
+        "severity": "FAIL",
+        "blocking": true,
+        "when": "pre",
+        "why": "guards.session must equal classifyRoute(\"/api/parcels/tracked\") → \"authenticated\" plus the in-handler guard (getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:34, FIRST await), then the parcel-tool gate (403) before any tracked-lot read or write. Locked by src/tests/parcel-routes.security.test.ts (task-269 T3)."
+      },
+      {
+        "id": "contract_parcels_tracked_remove__error_envelope",
+        "kind": "error_state",
+        "severity": "FAIL",
+        "blocking": false,
+        "when": "post",
+        "why": "Every declared error class returns the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4 (withApiEnvelope + the shared error-mapping helpers); a 500 carries no raw error text (parcel-routes.security.test.ts)."
+      },
+      {
+        "id": "contract_parcels_tracked_remove__delete_is_idempotent",
+        "kind": "contract_parse",
+        "severity": "FAIL",
+        "blocking": false,
+        "when": "post",
+        "why": "DELETE of an absent row affects 0 rows and answers 200, not 404 (parcels-tracked.infra.test.ts V; user-tracked-lots.db.test.ts (e))."
+      }
+    ],
+    "invariants": "none",
+    "plausibility": "none",
+    "states": [
+      {
+        "name": "hit",
+        "golden": "none"
+      },
+      {
+        "name": "unauthorized",
+        "golden": "none"
+      },
+      {
+        "name": "rate_limited",
+        "golden": "none"
+      },
+      {
+        "name": "error",
+        "golden": "none"
+      }
+    ],
+    "errors": {
+      "answer": "envelope",
+      "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper.",
+      "evidence": [
+        "src/lib/api/with-api-envelope.ts:27-52",
+        "src/app/api/parcels/tracked/route.ts:35",
+        "src/app/api/parcels/tracked/route.ts:41",
+        "src/app/api/parcels/tracked/route.ts:47",
+        "src/app/api/parcels/tracked/route.ts:106"
+      ],
+      "classes": [
+        {
+          "class": "401",
+          "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:13 — src/app/api/parcels/tracked/route.ts:35 (code UNAUTHORIZED)"
+        },
+        {
+          "class": "403",
+          "ui": "{data:null,error:{code,message},meta:null} — src/features/leads/api/error-mapping.ts:28 — src/app/api/parcels/tracked/route.ts:41 (code SUBSCRIPTION_REQUIRED; a no-plan and a cancelled_pending_deletion account)"
+        },
+        {
+          "class": "400",
+          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/parcels/tracked/route.ts:58 (INVALID_JSON) and src/app/api/parcels/tracked/route.ts:61 (the strict body { parcel_id })"
+        },
+        {
+          "class": "429",
+          "ui": "{data:null,error:{code,message,details:{remaining}},meta:null} + header Retry-After: 60 — src/features/leads/api/error-mapping.ts:46 — src/app/api/parcels/tracked/route.ts:47 (code RATE_LIMITED)"
+        },
+        {
+          "class": "500",
+          "ui": "{data:null,error:{code,message},meta:null} with no raw error text — src/features/leads/api/error-mapping.ts:80 — src/app/api/parcels/tracked/route.ts:106 (code INTERNAL_ERROR)"
+        }
+      ]
+    },
+    "emits": {
+      "answer": "none",
+      "why": "A write of one row with no analytics, breadcrumb or ledger write; one log line per call.",
+      "evidence": [
+        "src/app/api/parcels/tracked/route.ts — read in full"
+      ],
+      "analytics": [],
+      "ledger_events": [],
+      "breadcrumbs": []
+    },
+    "offers": {
+      "answer": "none",
+      "why": "A data route renders no sponsored content.",
+      "evidence": [
+        "src/app/api/parcels/tracked/route.ts — read in full"
+      ]
+    },
+    "metering": {
+      "answer": "none",
+      "product": "parcel_tool",
+      "why": "Tracking or untracking a lot is not a report and is never counted (parcel-routes.security.test.ts: two POSTs and two DELETEs leave usage_events unchanged).",
+      "evidence": [
+        "src/tests/parcel-routes.security.test.ts (task-269 T3)"
+      ]
+    },
+    "config": {
+      "answer": "logic_variables",
+      "why": "One setting: the read limit of the bucket parcels-tracked:{uid} is the existing logic variable parcel_entitlement_read_per_min, read through readSearchSettings after the parcel-tool gate and before the rate limit (PLAN-269-v6 S2: no new setting); a missing or out-of-bounds row is the generic 500.",
+      "evidence": [
+        "src/app/api/parcels/tracked/route.ts:43",
+        "scripts/seeds/logic_variables.json parcel_entitlement_read_per_min"
+      ],
+      "logic_variables": [
+        {
+          "name": "parcel_entitlement_read_per_min",
+          "min": 1,
+          "max": 300,
+          "on_invalid": "fail",
+          "why": "readSearchSettings (src/lib/admin/parcel-lookup.ts) reads it with the other search settings in one read; a missing row, a value that is not a whole number or one outside min and max throws and the route answers the generic 500."
+        }
+      ],
+      "retired": []
+    },
+    "sharing": {
+      "answer": "sole",
+      "why": "The Tracked Lots page's Remove action (mobile_tracked_lots, PLAN-269-v6 M2).",
+      "evidence": [
+        "PLAN-269-v6 M1, M6"
+      ],
+      "surfaces": [
+        "mobile_tracked_lots"
+      ]
+    },
+    "a11y": {
+      "touch_target_min_px": "UNRESEARCHED",
+      "labels": "none",
+      "dark_mode": "none",
+      "reduced_motion": "none",
+      "i18n": "none",
+      "safe_area": "none"
+    },
+    "deviations": [
+      {
+        "from": "Spec 126 R-01 / Spec 116 §5 OD5 amendment: a parcel_tool surface is gated on the parcel_tool entitlement",
+        "why": "The route admits the transitional lead_gen status through the one parcel-tool gate (parcelToolAccess, src/lib/parcels/tool-gate.ts), as the lookup and lot-size routes do; a lead_gen-only user is served unmetered. Removed by MF-50 with the lookup arm.",
+        "adjudicated_by": "operator 2026-11-11, MF-45 D-4 (a) (\"all five a\"; record ~/Buildo-scratch/mcfrontend/MF-45/DECISIONS.md); queue row MF-45 (the transitional OR, removed by MF-50)",
+        "date": "2026-11-11"
+      }
+    ],
+    "limitations": [
+      {
+        "what": "a11y.touch_target_min_px has no legal answer for a CONTRACT",
+        "measured": "The schema allows only UNRESEARCHED or an integer >= 44; a JSON endpoint has no touch target and the vocabulary has no \"n/a\". Left UNRESEARCHED and escalated per Spec 128 §4 rather than invented (the contract_parcels_lookup precedent).",
+        "check_id": "contract_parcels_tracked_remove__auth_class_parity"
+      }
+    ],
+    "interpretation": "none",
+    "notes": "MF-51 (task-269; the old plan D-9 a: remove = DELETE at once, no undo, tracked-lots.html:464). Built 2026-11-28.",
+    "x-draft": {
+      "shard": "contracts",
+      "files": [
+        "src/app/api/parcels/tracked/route.ts",
+        "src/app/api/parcels/tracked/types.ts",
+        "src/lib/parcels/tracked.ts"
+      ],
+      "loc": 0,
+      "methods": [
+        "DELETE"
+      ],
+      "consumers": [
+        "mobile_tracked_lots"
+      ],
+      "writes_audit_row": false,
+      "consumers_verified": [],
+      "auth_class_executed": "authenticated",
+      "locking_tests": [
+        "src/tests/parcels-tracked.infra.test.ts",
+        "src/tests/parcel-routes.security.test.ts",
+        "src/tests/db/user-tracked-lots.db.test.ts"
+      ]
+    },
+    "programme": {
+      "scope": "parcel_product",
+      "phase": "B2",
+      "feature": "F17",
+      "build_order": 1172,
+      "why": "Removing a lot from Tracked Lots.",
       "leakage": "none",
       "product_questions": "none",
       "review": {

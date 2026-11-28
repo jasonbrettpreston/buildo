@@ -1053,6 +1053,20 @@
             "migrations/305_parcel_user_inputs.sql — entered_by and reverted_by REFERENCES auth.users(id) ON DELETE SET NULL: the per-user DELETE FROM auth.users keeps every lot-size entry (a shared fact) and empties its author (MF-19 D-7, operator 2026-11-11 \"all as recommmended\")",
             "docs/specs/00-architecture/115_scheduling.md offboarding_sweep_30day (dated note 2026-11-11)"
           ]
+        },
+        {
+          "table": "user_tracked_lots",
+          "columns": [
+            "user_id"
+          ],
+          "producing_steps": "none",
+          "chain_position": "n/a",
+          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+          "evidence": [
+            "migrations/335_user_tracked_lots.sql — user_id REFERENCES auth.users(id) ON DELETE CASCADE: the per-user DELETE FROM auth.users removes the user's Tracked Lots rows (MF-51, task-269, PLAN-269-v6 S4)",
+            "docs/specs/00-architecture/115_scheduling.md offboarding_sweep_30day (dated note 2026-11-28)",
+            "src/tests/db/user-tracked-lots.db.test.ts (c)"
+          ]
         }
       ]
     },

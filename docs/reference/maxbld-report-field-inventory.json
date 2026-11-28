@@ -68,8 +68,13 @@
     },
     {
       "failing": [
-        "S-072 lots[].maxBuildGfaSqm",
-        "S-072 lots[].maxCoaBuildGfaSqm"
+        "S-072 count",
+        "S-072 lots[].maxBuild",
+        "S-072 lots[].maxCoaBuild",
+        "S-072 lots[].nearbyCoa.date",
+        "S-072 lots[].nearbyCoa.status",
+        "S-072 lots[].optionId",
+        "S-072 lots[].optionUnits"
       ],
       "id": "RF-4",
       "question": "every whitelisted field is rendered or listed payload-only",
@@ -237,7 +242,7 @@
     },
     {
       "path": "scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json",
-      "sha256": "c8ed2d7e0e283e62"
+      "sha256": "ddc742bfc85b2ec3"
     }
   ],
   "logic_variables": [],
