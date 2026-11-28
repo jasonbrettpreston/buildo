@@ -4,11 +4,12 @@ title: 'McApp: Expo upgrade so the phone app builds on current Xcode with no han
 status: LATER
 assignee: []
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-25T19:49:00Z'
+updated_date: '2026-11-28T13:45:00Z'
 labels:
   - McApp
 milestone: m-2
 dependencies: []
+type: build
 ordinal: 161210
 ---
 

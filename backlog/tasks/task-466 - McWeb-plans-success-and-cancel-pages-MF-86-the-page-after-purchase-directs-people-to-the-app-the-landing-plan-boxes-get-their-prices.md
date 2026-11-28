@@ -6,11 +6,12 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T13:11:00Z'
+updated_date: '2026-11-28T13:45:00Z'
 labels:
   - McWeb
 milestone: m-2
 dependencies: []
+type: build
 ordinal: 160210
 ---
 
