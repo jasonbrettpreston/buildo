@@ -19,5 +19,6 @@
   "trial.after": "After that you pay {value} + HST a month.",
   "trial.ends": "Your free trial ends on {value}.",
   "trial.reports": "You have {value} reports in your free trial.",
-  "trial.title": "Your trial has started"
+  "trial.title": "Your trial has started",
+  "nav.account": "Account"
 }

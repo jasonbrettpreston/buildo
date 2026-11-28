@@ -108,11 +108,17 @@ describe('(b) the closed code table; the stored status wins', () => {
     usage.mockResolvedValue(ROW('cancelled_pending_deletion'));
     expect(served(await readPlans(db() as never, UID, 'TRY_AGAIN')).state).toBe('unauthorized');
   });
-  it('the hit and unauthorized pages carry no action and no link but the footer and header', async () => {
+  // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): the header gains the Account link on every plans page, and the hit page "Go to Account" under "You already have a plan" (plans.html:304).
+  // Prior title and pin: '... no link but the footer and header', ['/', '/terms', '/privacy', '/help'].
+  it('the hit and unauthorized pages carry no action; their links are the header (MaxBLD, Account), Go to Account on hit, and the footer', async () => {
     usage.mockResolvedValue(ROW('trial'));
     const hit = served(await readPlans(db() as never, UID, undefined));
     expect(roles(hit, 'action')).toEqual([]);
-    expect(parts(hit).filter((p) => p.href !== undefined).map((p) => p.href)).toEqual(['/', '/terms', '/privacy', '/help']);
+    expect(parts(hit).filter((p) => p.href !== undefined).map((p) => p.href)).toEqual(['/', '/account', '/account', '/terms', '/privacy', '/help']);
+    expect(roles(hit, 'link').map((p) => p.content)).toEqual(['hit.account', 'footer.terms', 'footer.privacy', 'footer.help']);
+    usage.mockResolvedValue(ROW('cancelled_pending_deletion'));
+    const pending = served(await readPlans(db() as never, UID, undefined));
+    expect(parts(pending).filter((p) => p.href !== undefined).map((p) => p.href)).toEqual(['/', '/account', '/terms', '/privacy', '/help']);
   });
 });
 
@@ -201,7 +207,8 @@ describe('(e) the page after checkout', () => {
     usage.mockResolvedValue(ROW('trial', { resetsOnDisplay: null }));
     prices.mockResolvedValue({ basic: null, pro: null });
     const p = await readSuccess(db('basic') as never, UID);
-    expect(parts(p).map((x) => x.content)).toEqual(['nav.home', 'done.mark', 'trial.title', 'trial.reports', 'app.line', 'footer.terms', 'footer.privacy', 'footer.help', 'footer.legal']);
+    // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): + nav.account, the header Account link. Prior pin: the list without it.
+    expect(parts(p).map((x) => x.content)).toEqual(['nav.home', 'nav.account', 'done.mark', 'trial.title', 'trial.reports', 'app.line', 'footer.terms', 'footer.privacy', 'footer.help', 'footer.legal']);
   });
   it('active: the plan name of the plan box, the allowance and the next billing date', async () => {
     usage.mockResolvedValue(ROW('active', { reportsLimit: 25 }));
@@ -241,7 +248,8 @@ describe('(f) the declared reads, the links, the mounts, web only', () => {
       return [path.join(ROOT, PAGES_ROOT, rel, 'page.tsx'), path.join(ROOT, PAGES_ROOT, '(static)', rel, 'page.tsx')].some((f) => fs.existsSync(f));
     };
     const hrefs = [...new Set(['web_plans', 'web_checkout_success', 'web_checkout_cancel'].flatMap((id) => Object.values(TABLE.pages[id] as Json).flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string)))))].sort();
-    expect(hrefs).toEqual(['/', '/#sample', '/help', '/help#topic=enterprise', '/privacy', '/subscribe', '/subscribe/success', '/terms']);
+    // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): + '/account' (the header Account link and Go to Account). Prior pin: the list without it.
+    expect(hrefs).toEqual(['/', '/#sample', '/account', '/help', '/help#topic=enterprise', '/privacy', '/subscribe', '/subscribe/success', '/terms']);
     for (const h of hrefs) {
       const row = matchMaxbldRoute(h.replace(/#.*$/, ''));
       expect([h, typeof row?.internal === 'string' && pageExists(row.internal)]).toEqual([h, true]);
@@ -258,5 +266,27 @@ describe('(f) the declared reads, the links, the mounts, web only', () => {
     const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name === 'node_modules' || e.name.startsWith('.') ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
     const hits = [...walk(path.join(ROOT, 'mobile/app')), ...walk(path.join(ROOT, 'mobile/src'))].filter((f) => /\.(tsx?|json)$/.test(f) && /['"`/]subscribe(?:\/success|\/cancel)?['"`?]|checkout\.stripe\.com/.test(fs.readFileSync(f, 'utf8')));
     expect(hits.map((f) => path.relative(ROOT, f))).toEqual([]);
+  });
+});
+
+// task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): the three rows card 7 left to card 8. Every plans page draws the header Account link; the first-plan and had-a-plan pages draw
+// "Cancel any time in Account > Manage plan." after the plans foot (plans.html:269); the ruled hit line replaces "Manage it in Account." (RR-0541 Q3),
+// which is not built.
+describe('task-468 the Account rows on the plans pages', () => {
+  const pagesOf = (id: string): Array<[string, Json]> => Object.entries(TABLE.pages[id] as Json);
+  it('every state of the three pages draws the header Account link to /account', () => {
+    for (const id of ['web_plans', 'web_checkout_success', 'web_checkout_cancel']) for (const [st, p] of pagesOf(id)) {
+      const top = (p as Json).sections[0];
+      expect([id, st, top.kind, top.parts.map((x: Json) => [x.role, x.href])]).toEqual([id, st, 'hero', [['wordmark', '/'], ['nav', '/account']]]);
+    }
+  });
+  it('the plans foot carries the cancel line on the first-plan and had-a-plan pages; no page says "Manage it in Account."', async () => {
+    for (const st of ['empty', 'partial']) {
+      const foots = (TABLE.pages.web_plans[st] as Json).sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.role === 'foot').map((x: Json) => x.content));
+      expect([st, foots]).toEqual([st, ['plans.foot', 'plans.cancel']]);
+    }
+    const content = rj('scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json') as Record<string, string>;
+    expect([content['plans.cancel'], content['hit.account']]).toEqual(['Cancel any time in Account > Manage plan.', 'Go to Account']);
+    expect(Object.values(content).join('\n')).not.toContain('Manage it in Account.');
   });
 });
