@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:13:47.318Z file_sha256=e2bda08e8f6659c6816f2de9978ff9dbb1ed85bf68c17714a323af8d7ef42c89 prompt_sha256=68db1bce103d0511bc5f37427b998b6ebfbe80f9f88bbb129ccb6bc812f95121
+🔍 Lens review of docs/reports/reviews/task-467/in-plan-compliance-inc-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task card AC #1 "The phone app builds and runs on the operator's phone from the project with no local patch" — plan §7 "Then `git status` shows no tracked change and no file under mobile/ios was edited after prebuild. That is the "no local patch" proof." against plan §2 "`mobile/ios` and `mobile/android` are ignored by git (mobile/.gitignore, `/ios`, `/android`)" — the only "no local patch" check is blind exactly where the defect lives, since git status can never report an edit under an ignored mobile/ios — fix: hash every file under mobile/ios right after `expo prebuild --clean` (find mobile/ios -type f | sort | xargs shasum), re-hash after the launch, and record both plus an `ls mobile/ios` absence check on the board worktree before the device build.
+
+BUG severity=MED — task card AC #2 "Phone typecheck, phone tests and Mobile CI pass on the upgraded version" — plan §4 "Mobile CI is started by hand after the push." against §5 "Nothing reaches the board until hop 58 is green and the simulator launch works." — the third leg of AC2 is only produced after the change has left the lane, so the board receives a change whose Mobile CI result is not yet known — fix: run `gh workflow run mobile-ci.yml --ref <lane branch>` on the lane tip and attach the run URL to the landing evidence before the push.
+
+DEFER severity=MED — RR-0544 "Card 4 1a 2 yes 3 a" — plan §1 "Read there as: "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only."" — the option list that gives 1a its meaning is not in the pasted ruling (card 7's "1a" answers a different question), so SDK 58 is asserted as ruled rather than read — fix: paste the card-4 question with its option list into "1. Rules quoted", or move the 1a reading into UNVERIFIED.
+
+DEFER severity=LOW — task description "Upgrade Expo to the version that builds on current Xcode and remove the need for the hand patch" — plan commit 2 "A dated note in Spec 90 section 4: SDK 58, React Native 0.88, reanimated 4, iOS 16.4 minimum" and "A dated note in Spec 98" — two spec-file edits are named by no pasted clause or ruling, and one of them is pinned by a hook test — fix: name the two notes in a dated card implementation note before build, or drop them from the Files line.
+
+DEFER severity=LOW — RR-0544 "Card 4 1a 2 yes 3 a" (one added package) — plan package moves "REMOVED: @react-navigation/bottom-tabs ^7.15.11." while the stop list covers only "a second added package is needed" — a package removal is named by no pasted clause and has no stop condition — fix: name the removal in the card note and add "a package removal other than @react-navigation/bottom-tabs" to the stop-and-report list.
+
+DEFER severity=LOW — task card AC #2 "phone tests ... pass on the upgraded version" — plan UNVERIFIED "70 suites / 1121 tests: the orchestrator's figure. I counted 70 test files on wf2/mcapp269 and ran nothing." — the regression baseline the green target rests on was never run — fix: measure suites and tests at lane cut on the card 3 tip and record both numbers in the prereg.
+
+MET — task description "Upgrade Expo to the version that builds on current Xcode" — plan §3 package moves "expo ~54.0.33 to ~58.1.0" — the SDK move is planned in four hops with per-hop typecheck and per-file tests.
+
+MET — RR-0544 "2 yes" — plan §3 "ADDED (dev): @react-native/jest-preset ^0.88.1. Ruled yes (RR-0544)." — exactly one added package, with a stop if a second is needed.
+
+MET — RR-0544 "3 a" — plan §8 "Android build proof: ruled out of this card (RR-0544 "3 a")." — no Android work is planned and §7 says "iPhone only, as ruled".
+
+MET — inc-1-2 "No report elements of its own" and counts {"BUILT":0,...} — plan §6 "None. No migration, no API route, no schema file is touched." — the change adds no report element, row or count.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 11   Unmet: 3
+Rules met: none
+
+---
+⏱  45682ms (45.7s)
+📊 Tokens — total: 20948, input: 10600, output: 10348, reasoning: 9286

@@ -1,0 +1,362 @@
+LIST mobile-90 sha256:a35f6359cce4cf196797496385e86ef15014b73d358a929c0d82c26ee37fe1e2 material sha256:d0501588f9509b3d0afdd5c412cc16e453ae1c91308b4af50b0eaaa5b5af6dd1 part 1 of 1
+RULE LIST mobile-90 (docs/specs/03-mobile/90_mobile_engineering_protocol.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Spec 90 — Mobile Engineering Protocol & Architecture (The Pivot)
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 2** of `.cursor/active_task.md`.
+
+> **Prevention loop (frontend/mobile home):** the frontend-tagged rows of the prevention registry (`docs/specs/00_engineering_standards.md` §14) live here. New CRITICAL/HIGH review findings (Spec 08 roster — incl. the User-Advocate/UX lens) that yield a *mobile* rule become protocol requirements in this spec and, where deterministic, a gate.
+
+## 1. Goal & User Story
+**Goal:** Build a truly native Expo application for tradespeople, relying on the Next.js backend for all heavy lifting. This establishes the foundation for offline reliability, native push notifications, and elite list performance. *Note: Push infrastructure is a cross-domain dependency requiring coordination with the Next.js backend for token registration and payload triggering.*
+**User Story:** As a tradesperson standing in a concrete basement with poor cell service, I need my Lead Feed to open instantly without crashing, allow me to scroll through thousands of local permits flawlessly, and ping my lock-screen the second a high-value job changes phases.
+
+## 2. Platform & Device Matrix
+This single Expo codebase targets three environments (Minimum OS requirements: iOS 16+ / Android 10+):
+1. **Mobile (iOS/Android):** Primary target. UI must accommodate notches, dynamic islands, and safe areas.
+2. **Tablet (iPad/Android):** UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts.
+3. **Web (Expo Web):** Compiles to a PWA. *Fallback constraint:* `@shopify/flash-list` does not support Web. You must implement a standard `<FlatList>` or TanStack Virtual fallback for the web target.
+
+> Dated note 2026-11-09 (M-246, prior text kept; spec review R-8, `~/Buildo-scratch/mcfrontend/PROGRAMME/SPEC-REVIEW-mobile-web.md`): descriptor-governed web surfaces render as Next.js RSC (Spec 126 §5.3; Spec 128 R-22); the MaxBLD web pages use the web library of Spec 126 §11b.4. The Expo Web build target is unruled.
+
+**Theme Constraint:** The app must natively support System Dark Mode. NativeWind `dark:` variants are required for all UI components.
+
+> Dated note 2026-11-09 (MF-42 · McFrontend queue · lane G; M-246, prior text kept; operator, verbatim: "P42 decisions approved" and "approved smaller version"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions"): measured at `ffb6b0610`, no `.tsx` file under `mobile/src` or `mobile/app` uses a `dark:` class, and the brand-primary surfaces are dark-mode-only (Spec 117 §3.4). How the React Native Reusables components carry their dark values is MF-35's to rule (coordinator direction, pending operator confirmation). Measured fact only; no rule changes.
+
+## 3. The Prime Directive: "Dumb Glass" Architecture
+You are an expert React Native / Expo developer. You are operating strictly in the **Mobile Domain**. 
+This mobile application is a "Dumb Glass" client. It **MUST NOT** perform complex data mutation, geographic PostGIS math, or algorithmic sorting. All heavy computational lifting is handled entirely by the Next.js API Backend. 
+
+The mobile app's sole responsibility is:
+1. Capturing device state (GPS coordinates, push tokens).
+2. Fetching pre-calculated JSON from the backend.
+3. Rendering the UI at 60fps.
+
+*Clarification:* This prohibits server-authoritative computed state. Ephemeral **optimistic UI state** (e.g., toggling a "Save" icon instantly before the server confirms) is highly encouraged and expected.
+
+## 4. The Tech Stack Constraints
+You must strictly adhere to the following stack:
+* **Framework:** Expo SDK (React Native) utilizing Expo Router.
+* **Core Native UI:** `react-native-reanimated` v3 and `react-native-gesture-handler` (required for 60fps animations and swipe gestures).
+* **Styling:** NativeWind v4 (Tailwind CSS for React Native).
+> ⚠️ **AMENDMENT 2026-09-15 (WF1 "Spec 126/127/128 surface standard") — two measured prose-vs-code drifts in this section. Additive; the original lines are retained below, unedited.**
+>
+> 1. **Auth is Supabase, not Firebase.** Measured: `mobile/package.json` declares `@supabase/supabase-js 2.110.7` and **no `@react-native-firebase/*` dependency at all**. The "Firebase Auth via `@react-native-firebase/auth`" line below predates the Supabase migration (Spec 113) and was never updated. Token persistence via Keychain/Keystore is still accurate in substance — it is the provider that is wrong.
+> 2. **There is no monorepo and no `packages/shared-types`.** Measured: no workspace of that name exists in either tree. Zod schemas are **transcribed per tree** today, which is precisely the defect Spec 126 §5.2 closes by *generating* the mobile mirror from the CONTRACT descriptor — the parcel cost contract is currently declared at **four** sites and locked at **one**, and the two Zod declarations disagree in strictness (`src/app/api/parcels/lookup/types.ts` uses `.strict()` six times; `mobile/src/lib/schemas.ts` uses `.passthrough()`/`z.record` five times — the client is looser than the server it mirrors).
+>
+> **§3's "Dumb Glass" prime directive is unaffected and is reinforced** — Spec 126 §5.3 makes it enforceable rather than merely stated, and preserves its optimistic-UI carve-out verbatim.
+
+* **Auth:** Firebase Auth via `@react-native-firebase/auth` (native module). Native Keychain (iOS) / Keystore (Android) handles token persistence; Play Integrity (Android) and APN silent-push (iOS) handle phone-auth bot prevention — no JS-rendered reCAPTCHA. Native dev build required (Spec 98); Expo Go is not supported.
+* **Server State:** `@tanstack/react-query` (v5).
+* **Client State:** `zustand` v5.
+* **Local Persistence:** `react-native-mmkv` (Synchronous C++ storage).
+* **Hardware:** `expo-location`, `expo-notifications`, `expo-haptics`.
+* **Infrastructure:** EAS (Expo Application Services) for CI/CD builds (`eas build`) and Over-The-Air updates (`eas update`).
+
+## 5. Strict Anti-Patterns (NEVER DO THESE)
+If you attempt to use any of the following web paradigms in this project, you have failed:
+* **NO HTML/DOM:** Never use `<div>`, `<span>`, `<a>`, `<p>`, or `<button>`. 
+* **NO Web Libraries:** Never import `shadcn/ui`, `@tremor/react`, `framer-motion`, or `lucide-react`. 
+* **NO DOM APIs:** Never use `window`, `document`, `localStorage`, `navigator.geolocation`.
+* **NO `useEffect` for Fetching:** Never fetch API data inside a `useEffect`. Always use TanStack Query.
+* **NO Inline `renderItem`:** Never pass an inline arrow function to a FlashList/FlatList `renderItem`. Always use `useCallback` or extract the function.
+* **NO standard `<Image>`:** Never use the base React Native `<Image>` for external URLs.
+
+## 6. The Component Philosophy: React Native Reusables
+We do not npm-install generic UI components. We use **React Native Reusables** (via `npx rn-reusables add [component]`). The code lives inside our repository, giving us full ownership of Tailwind styling and native dependency adjustments without version conflicts.
+
+> Dated note 2026-11-09 (MF-42 · McFrontend queue · lane G; M-246, prior text kept; operator, verbatim: "P42 decisions approved" and "approved smaller version"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions"): the command named above is not the CLI's package name: the CLI is `@react-native-reusables/cli` (version 0.7.1, registry `nativewind`; measured by the MF-42 plan lane), recorded in `scripts/surfaces/_schema/vendor-rnr.manifest.json`, with `mobile/components.json` aliases into the protected vendor dir `mobile/src/vendor/rnr/` (Spec 126 §11b.4). MF-35 runs it.
+
+> Dated note 2026-11-09 (McFrontend Phase 2; M-246, prior text kept; operator, verbatim: "D-0-D-4 approved D-3 we should used our existing components and approach as detailed in the mobile build specs"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: programme card v2.1 Part A, D-9"): React Native Reusables is confirmed as the mobile library for MaxBLD pages (D-3). The CLI output is generated and never edited; it is vendored unmodified under a protected manifest (the vendor folder and its rule: Spec 126 §11b.4). It is installed by MF-35.
+
+## 7. State & Data Flow Protocol
+* **The API Contract:** The Next.js `src/app/api/*` routes are the absolute source of truth.
+* **Validation (Monorepo):** Zod schemas are shared via a `packages/shared-types` monorepo workspace to guarantee the mobile app and Next.js backend are never out of sync.
+* **Offline Mutation Queue:** Mutations (like saving a lead) made while offline MUST be queued using TanStack Query's offline mutation cache, backed by MMKV, ensuring they flush to the server upon reconnection.
+* **State Architecture & Ownership:** All Zustand stores, MMKV blobs, TanStack Query keys, and cross-layer bridges MUST conform to **Spec 99 — Mobile State Architecture & Ownership Protocol** (`docs/specs/03-mobile/99_mobile_state_architecture.md`). Adding a new field, store, or bridge requires either matching an existing pattern in Spec 99 §3-§5 or a Spec 99 amendment. Three render-loop incidents in 2026-05-02 traced to dual-source-of-truth violations precipitated this requirement.
+
+## 8. Hardware & Geolocation Protocol
+1. **Foreground Only:** Request ONLY foreground location (`requestForegroundPermissionsAsync()`). Background location invokes heavy App Store privacy scrutiny and is unnecessary for this feature.
+2. **App Store Compliance:** Ensure `NSLocationWhenInUseUsageDescription` is explicitly defined in `app.json` under `expo.ios.infoPlist`.
+3. **Debounce Map Pan:** Do not fire a TanStack Query refetch on every millimeter of map movement; wait for a 500ms pause.
+
+## 9. UI & Styling Rules
+* Touch targets for all interactive elements MUST be a minimum of `44px` by `44px`.
+* Use the established design system tokens from **Spec 74** (e.g., `bg-bg-feed`, `text-amber-hardhat`). 
+* **Font Loading:** Use `expo-font` to load custom fonts, keeping the Splash Screen visible until fonts are ready to prevent FOIT (Flash of Unstyled Text).
+* Accommodate device Safe Areas using `react-native-safe-area-context`.
+
+## 10. Testing Mandate
+* **E2E / UI Testing (Maestro):** Specs are written in YAML and run directly against the iOS Simulator/Android Emulator. *Operational Note: Maestro Cloud will be used for CI to avoid the 10x cost premium of macOS GitHub Action runners.*
+* **Unit Testing (Jest):** Jest + React Native Testing Library for logic hooks. Minimum 80% coverage threshold.
+* **Offline Resilience Test:** Maestro flows MUST include a step that executes `toggleAirplaneMode` to verify the MMKV offline cache and empty states render without crashing.
+
+## 11. Best-in-Class: Observability
+* **Native Crash Reporting:** `@sentry/react-native`. *Critical:* Sentry source maps MUST be uploaded automatically during EAS Build using the `@sentry/react-native/app-plugin` in `app.json`.
+* **Product Telemetry:** `posthog-react-native`. Track funnel events (`lead_viewed`, `job_claimed`). **Strip all PII**.
+
+## 12. Best-in-Class: Scaling & Performance
+* **FlashList Mastery:** Use `@shopify/flash-list` for native GPU memory recycling.
+  * **v1 (legacy):** required an explicit `estimatedItemSize` prop for the recycler to pre-size cells.
+  * **v2 (current — `^2.3.1` per `mobile/package.json`, since Spring 2026):** `estimatedItemSize` is **removed from the public API**. The new render engine auto-measures item heights at first render and reuses the measurements; passing the prop is now a TypeScript error (`Property 'estimatedItemSize' does not exist on type 'FlashListProps'`). Per-item-type recycling is still preserved via `getItemType` (e.g., `flight-board.tsx` tags 'header' vs 'card'). If a future version reintroduces the prop or exposes a `_estimatedItemSize` measurement override, this section becomes the canonical site to update.
+  * **Use the typed `AnimatedFlashList` wrapper** (`mobile/app/(app)/index.tsx` + `flight-board.tsx`) so generic narrowing survives `Animated.createAnimatedComponent` (resolved 2026-04-30 by H4 commit `21520d9`).
+* **Image Caching:** You MUST use `expo-image` for aggressive disk caching (SDWebImage/Glide).
+* **Cache Management:** Configure TanStack Query with strict timeouts. Recommended: `gcTime: 86400000` (24h) and `staleTime: 300000` (5m) for the main feed. The MMKV persister requires `@tanstack/query-async-storage-persister`.
+* **Bundle Optimization:** `react-native-maps` adds ~15MB. Use Expo's `metro.config.js` to exclude Apple Maps bundles from Android builds.
+
+## 13. Best-in-Class: Bug Prevention
+* **EAS Update (Over-The-Air Patches):** The ultimate bug prevention. JavaScript bundle fixes will bypass App Store review via Expo Application Services (EAS), allowing us to fix logical bugs in production in minutes.
+* **The Zod Boundary:** Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI to prevent fatal native app crashes from API drift.
+* **TypeScript Strictness:** `"strict": true` and `"noImplicitAny": true`. 
+
+## 14. Best-in-Class: User Experience (The "Native" Feel)
+* **Pull-to-Refresh:** Standard mobile expectation. Use `RefreshControl` combined with `queryClient.invalidateQueries()`.
+* **Empty States:** A new user in a low-permit area must see a "No leads in your area" state with an "Expand radius" CTA button.
+* **Optimistic Updates:** When a user taps "Save Lead", use `onMutate` to flip the UI instantly. Rollback on failure.
+* **Instant Rehydration:** Use `react-native-mmkv` to cache the feed. On cold boot, the app must paint page 1 from cache instantly, then fetch fresh data in the background silently.
+* **Tactile Feedback:** Use `expo-haptics` on major interactions.
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Opened by the operator's ruling RR-0499 item 10 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2598, verbatim '10. upgrade'). Phone-walk finding 10 (2026-11-25): on Xcode 27 the app needed a local hand patch (the scene set-up) to run on the operator's phone; the patch is on one Mac only and not in the project. Any TestFlight or store build would hit the same failure. Upgrade Expo to the version that builds on current Xcode and remove the need for the hand patch. Timing not ruled: needed before the first TestFlight or store build. Not planned yet: no plan, no Files line.
+
+
+## Acceptance criteria
+- #1 The phone app builds and runs on the operator's phone from the project with no local patch
+- #2 Phone typecheck, phone tests and Mobile CI pass on the upgraded version
+
+
+## Implementation Plan
+PLAN-467-v2 (planner Cairn-Plan-467b, 2026-11-28)
+
+Task-467, McApp card 4 of 4: Expo upgrade to SDK 58. Revision of PLAN-467-v1. Read-only. Nothing written, built, installed or run. Replaces v1 on the card word for word.
+
+#### Changed from v1
+
+- The three operator answers are folded in (RR-0544, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809, verbatim "Card 4 1a 2 yes 3 a"). No options are left open for target, added package or Android.
+- The Files line now carries the two first-commit paths and passes the shape the checker reads. I could not run the checker on the new line, because it reads the card and I write no files. The stops come from two regular expressions; both new paths match them.
+- **Queue row: no row in .cursor/MCFRONTEND-QUEUE.md names this card.** I put it under MF-49, the app's own row ("inside the one Expo project", queue line 354). That is my choice, not a found fact; the grounder or orchestrator should confirm it. Detail under "MF row".
+- v1's "first commit is plan review evidence under docs/reports/reviews/task-467/" is replaced by the prereg and the panel record.
+- v1 said the lane has an untracked `mobile/ios` to delete. Wrong: a fresh lane has none. The hand-patched folder is in the board worktree only.
+- v1 said one shared phone install. There are two real ones, main tree and board worktree, both on expo 54.0.34. Both must be reinstalled at landing.
+- v1 said `.github/workflows` may be protected. Measured: only `.github/workflows/test.yml` is on the protected list; mobile-ci.yml is not.
+- v1 said goldens may shift with React Native 0.88 host props. Overstated: the phone goldens are binding props trees and move only if a binding file is edited.
+- v1 cited `Sentry.init` at mobile/app/_layout.tsx:54. It is at :53.
+- Green target is now 70 suites / 1121 tests (card 3 branch), 72 suites with this card's two tests. v1 said 67 files.
+- Five paths added to the line: the queue file, the system map, the generated rule-lists page, mobile/scripts/safe-start.mjs, and mobile/App.tsx with mobile/index.ts. One dropped: mobile/eas.json.
+- Three new code risks found: the `shouldShowAlert` key, the `iosDisplayInForeground` plugin option, and the explicit reanimated plugin in mobile/babel.config.js.
+- Three web facts were re-fetched today and hold: expo `latest` 58.1.0, the jest-expo 58.0.16 peer on `@react-native/jest-preset`, and the SDK 58 package table. The changelog quotes were not re-fetched.
+
+Headline: aligning packages on SDK 54 cannot fix this. Only SDK 58 has the fix by default, and it is a four-version jump with code changes. There were two hand fixes on 2026-11-25, not one. Target, as ruled: SDK 58, iPhone proof only, one added dev package.
+
+#### 1. Rules quoted
+
+- Ruling: "10. upgrade" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2598, RR-0499).
+- Ruling: "Card 4 1a 2 yes 3 a" (same file :2809, RR-0544). Read there as: "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only."
+- Finding: "10. App on Expo SDK 54 does not launch when built with Xcode 27 (scene lifecycle); local patch only." (~/Buildo-scratch/lanes-20261125/PHONE-WALK-FINDINGS-20261125.md:15).
+- Stack: "**Framework:** Expo SDK (React Native) utilizing Expo Router." and "**Core Native UI:** `react-native-reanimated` v3 and `react-native-gesture-handler`" (docs/specs/03-mobile/90_mobile_engineering_protocol.md:36-37). No spec names an SDK number.
+- Minimum OS: "Minimum OS requirements: iOS 16+ / Android 10+" (90_mobile_engineering_protocol.md:12). SDK 58 needs iOS 16.4.
+- Dev build: "Native dev build required (Spec 98); Expo Go is not supported." (90_mobile_engineering_protocol.md:46).
+- Vendored code: "The CLI output is generated and never edited" (90_mobile_engineering_protocol.md, dated note 2026-11-09 under section 6).
+- New library: "a new library, component kind or binding is an operator ruling first" (docs/specs/02-web-admin/136_mcfrontend_handbook.md:124, fe.31). Met for the one added package by RR-0544 "2 yes".
+- Queue row: "No McFrontend work starts without its row in `.cursor/MCFRONTEND-QUEUE.md`" and "Wider scope than the row is a new row, not a longer brief" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72).
+- Lesson: "Audit `package.json` against Expo's deprecation list before any Expo SDK / Gradle bump." (tasks/lessons.md:55).
+- Push gate: "pre-push also runs `mobile-typecheck` and `mobile-tests`" (CLAUDE.md:34; .husky/pre-push-checks.sh:12-13).
+- Done: "Never declare a task done until `npm run test` passes." (CLAUDE.md:32). "Every test file MUST have a `SPEC LINK` header." (CLAUDE.md:31).
+- Scope: "no change adds a tool, field or rule its card or ruling did not name" (card DoD 8, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988).
+
+#### 2. Facts found
+
+The failure and the hand fixes
+- Xcode here is 27.2 (27B52). Phone is iPhone OS 27.2.1 (last.ips header). Carried from v1.
+- Crash: EXC_BREAKPOINT in `___UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption_block_invoke` at launch (~/Buildo-scratch/lanes-20261125/phone-crash/last.ips, frame 0). Carried from v1.
+- Hand fix 1 is in the board worktree, re-measured today. /Users/brettpreston_macmini/Buildo-wt-board/mobile/ios/MaxBLD/AppDelegate.swift has 2 "LOCAL TEST PATCH" marks. Info.plist there has `UIApplicationSceneManifest`.
+- Hand fix 2: the first build failed with 9 deployment-target errors for resource bundle targets (phone-xcodebuild-1.log:1225-1238, carried from v1). The board worktree's Pods project holds 264 deployment-target settings (re-measured). That it was a manual edit is inferred.
+- The main tree (~/Buildo) has no `mobile/ios`. A fresh lane has none either.
+- `mobile/ios` and `mobile/android` are ignored by git (mobile/.gitignore, `/ios`, `/android`). No native project file is tracked. Config is mobile/app.json. So the fix must come from packages and app.json.
+- mobile/GoogleService-Info.plist is ignored and app.json names it. A fresh worktree needs it copied in.
+
+Which SDK supports Xcode 27
+- Carried from v1, not re-fetched: SDK 58 uses the scene life cycle by default; SDK 57 has it as an opt-in through `expo-build-properties`; SDK 54 has no fix (https://expo.dev/changelog/sdk-57, /sdk-58).
+- Carried from v1, not re-fetched: the deployment-target error is fixed in expo-modules-autolinking 57.0.5. The installed version is 3.0.25 (re-measured).
+- Re-fetched today (registry.npmjs.org): expo `latest` 58.1.0, `sdk-57` 57.0.34, `sdk-54` 54.0.38.
+- Carried from v1: SDK 58 = React Native 0.88, React 19.3.0, Node 22.13+, iOS 16.4+, Xcode 26.4+. Node on this Mac is v24.22.0 (measured).
+- Carried from v1: Expo recommends upgrading one SDK at a time.
+
+The project, as it will be after card 3 (branch wf2/mcapp269, tip 2c0d6d3c0)
+- Card 3 is not yet on wf2/board (ancestor check today). The lane is cut after it folds.
+- Card 3 changes 28 files under mobile/. It does not touch mobile/package.json, mobile/package-lock.json, mobile/app.json, mobile/app/(app)/_layout.tsx, FlightCard.tsx, BlurredFeedPlaceholder.tsx or maxbldAppGate.behaviour.test.tsx. The only overlap with this card is by folder (mobile/src/, mobile/__tests__/, mobile/app/).
+- Card 3 adds three test files: trackedPage.behaviour.test.tsx, trackedScreens.golden.test.ts, useTrackedLots.test.ts. That makes 70 test files (67 on the board today). The orchestrator's figure for that branch is 70 suites / 1121 tests; I did not run it.
+- Card 3 adds `jest.mock('@/hooks/useTrackedLots', ...)` lines to five existing tests. This card does not edit that hook, so those lines need no change.
+- Card 3 adds mobile/src/components/surfaces/TrackedBinding.tsx. Like every file in that folder it is on the gate's `frontend` list.
+- There are 9 golden test files on that branch. Each compares a binding's props tree to a JSON file (scripts/surfaces/opening-golden-capture.ts:5-7 says so for its surface).
+- mobile/package.json on that branch: expo ~54.0.33, react-native 0.81.5, react 19.1.0, expo-router ~6.0.23, jest-expo ~54.0.0, typescript ~5.9.2. Jest config lives inside package.json (no jest.config file).
+- app.json: `newArchEnabled: true` at top level; `edgeToEdgeEnabled: true` under `android`; `ios.supportsTablet: true`; the notifications plugin has `iosDisplayInForeground: true`.
+- Two real phone installs exist, both expo 54.0.34: ~/Buildo/mobile/node_modules (the one lanes link to, scripts/analysis/backlog-lane.mjs:151) and /Users/brettpreston_macmini/Buildo-wt-board/mobile/node_modules.
+- Mobile CI: Node '20' in three jobs (.github/workflows/mobile-ci.yml:26, :45, :75), `npm ci --legacy-peer-deps`. It has `workflow_dispatch`.
+- mobile/scripts/safe-start.mjs:48 refuses Node under 18 with the words "Expo SDK 54 requires Node 18+".
+- mobile/babel.config.js adds `react-native-reanimated/plugin` by hand outside tests.
+- The installed expo package carries `bundledNativeModules.json` and `template.tgz` (measured on 54.0.34).
+- Simulator runtime iOS 27.2 is installed on this Mac (carried from v1).
+
+Breaking changes that touch this app (SDK 55 to 58; changelog text carried from v1)
+- SDK 55: `newArchEnabled` and `edgeToEdgeEnabled` leave app.json; expo-blur needs a `BlurTargetView` wrapper. `BlurView` is used at mobile/src/components/paywall/BlurredFeedPlaceholder.tsx:14 and :46.
+- SDK 56: expo-router no longer depends on react-navigation. Hits mobile/app/(app)/_layout.tsx:27 (`BottomTabBar` and `BottomTabBarProps` from `@react-navigation/bottom-tabs`, used at :66, :88, :234) and the mock at mobile/__tests__/maxbldAppGate.behaviour.test.tsx:50. That test mounts the layout at :66. It is the only test that mounts a module this card edits.
+- SDK 56 also makes `expo/fetch` the global fetch and ships TypeScript 6.0.3.
+- SDK 58: strict TypeScript API; `InteractionManager` and the `Touchable` root export removed. The app uses `TouchableOpacity` (mobile/app/_layout.tsx:8, :291-333), not `Touchable`. No `InteractionManager` and no `react-native/Libraries` import in app code (grep on the card 3 branch).
+- Notifications: the handler returns false for every field (mobile/app/_layout.tsx:59-72). It still carries the old `shouldShowAlert` key at :67.
+- react-native-gesture-handler 3.3.0 has no root `Swipeable` export (carried from v1). Used at mobile/src/components/feed/FlightCard.tsx:10, :52, :119-210.
+- jest-expo 58.0.16 has a required peer `@react-native/jest-preset` "^0.88.1" (re-fetched today). It is not installed now.
+
+#### 3. The change, in build order
+
+Step 0, lane set-up (before any commit). Cut the lane only after card 3 is on the board. Remove the lane's `mobile/node_modules` link (the link only) and install into a real folder in the lane. Never install through the link. Claim the prereg number and the round at build.
+
+Commit 1: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-49-2.json and docs/reports/panels/MF-49.json. The prereg carries RULED register rows only and the totals of the newest prereg at build, as prereg-MF-49-1.json does. No by-law move.
+
+Commit 2 (red): the two tests in section 4, with red evidence under docs/reports/reviews/task-467/. Same commit:
+- A dated note in Spec 90 section 4: SDK 58, React Native 0.88, reanimated 4, iOS 16.4 minimum, "the app builds from the project with no edit under mobile/ios".
+- A dated note in Spec 98: the fresh-build proof and Node 22 in section 5. The note must not contain the words `npm run lint` (src/tests/hooks-composition.infra.test.ts:613 pins that section).
+- Regenerate docs/reports/generated/rule-lists-by-kind.md. It records the byte size of Specs 90 and 98 (lines 41-42 there) and the pre-commit hook checks it.
+- Regenerate docs/specs/00-architecture/00_system_map.md only if the hook's map test fails. Write the notes without `src/` paths so it should not.
+
+Commits 3 to 5, one per SDK hop, 55 then 56 then 57: `npx expo install expo@^NN.0.0 --fix` in mobile, lockfile regenerated with legacy peer deps, then phone typecheck and phone tests by file before the next hop. Code fixes ride with their hop:
+- Hop 55: app.json drops `newArchEnabled` and `android.edgeToEdgeEnabled`. BlurredFeedPlaceholder gets `BlurTargetView` if typecheck or the docs demand it.
+- Hop 56: run the router codemod. The `BottomTabBar` import moves off `@react-navigation/bottom-tabs`; that package is removed. The mock at maxbldAppGate.behaviour.test.tsx:50 moves to the new import path in the same commit.
+- Hop 57: no code change expected.
+
+Commit 6, hop 58:
+- Packages to the table below; add `@react-native/jest-preset`.
+- `Swipeable` in FlightCard moves to the gesture-handler 3 form.
+- Strict TypeScript fixes. Remove `shouldShowAlert` if the type no longer has it. Drop the explicit reanimated plugin from babel.config.js if the build reports a duplicate.
+- mobile-ci.yml Node '20' to '22' in all three jobs.
+- safe-start.mjs Node floor to 22 with SDK 58 in its message.
+- The tests from commit 2 go green.
+
+Commit 7, close: the MF-49 queue row gets a dated note (RR-0499 item 10 and RR-0544 verbatim, task-467, the evidence) in the same commit as the task file. The panel record gets its output.
+
+Then the native proof (sections 5 and 7), the reviews, the push through the station, and the Mobile CI run started by hand: `gh workflow run mobile-ci.yml --ref <pushed branch>`.
+
+Package moves, final values (expo@58.1.0 bundledNativeModules.json, re-fetched today, unless said)
+- expo ~54.0.33 to ~58.1.0
+- react 19.1.0 to 19.3.0; react-native 0.81.5 to 0.88.1
+- expo-apple-authentication to ~58.0.3; expo-blur to ~58.0.6; expo-crypto to ~58.0.9; expo-font to ~58.0.12; expo-haptics to ~58.0.8; expo-image to ~58.0.19; expo-linking to ~58.0.17; expo-location to ~58.0.23; expo-notifications to ~58.1.10; expo-router to ~58.0.33; expo-sharing to ~58.0.24; expo-status-bar to ~58.0.5; expo-web-browser to ~58.1.0
+- react-native-gesture-handler ~2.28.0 to ~3.3.0; react-native-reanimated ~4.1.1 to 4.7.1; react-native-worklets ~0.8.1 to 0.13.0; react-native-screens to ~4.30.1; react-native-safe-area-context to ~5.11.1; react-native-svg to 15.16.0; react-native-maps 1.20.1 to 1.29.11; @react-native-community/slider to 5.2.1; @react-native-community/netinfo 11.4.1 to 12.0.1; @shopify/flash-list to ~2.3.2; @sentry/react-native ~7.2.0 to ~8.28.1
+- dev: jest-expo ~54.0.0 to ~58.0.16; react-test-renderer 19.1.0 to 19.3.0 (must equal react). Carried from v1, not re-fetched: babel-preset-expo to ~58.0.27, @types/react to ~19.3.0, typescript to ~6.0.3.
+- ADDED (dev): @react-native/jest-preset ^0.88.1. Ruled yes (RR-0544).
+- REMOVED: @react-navigation/bottom-tabs ^7.15.11.
+- Must NOT move (not in Expo's table; move only if the build proves it must, and report it): @react-native-async-storage/async-storage (table says 2.2.0, already met), @gorhom/bottom-sheet, nativewind, tailwindcss, react-native-mmkv, react-native-nitro-modules, @react-native-google-signin/google-signin 13.3.1, lucide-react-native, posthog-react-native, input-otp-native, @rn-primitives/slot, @testing-library/react-native 13.3.3, jest ^30.3.0, @types/jest, supabase, tanstack, zustand, zod, react-hook-form, cva, clsx, tailwind-merge.
+- Also untouched: root package.json and root lockfile; files under mobile/src/vendor and mobile/src/generated (never hand edited; mobile/src/vendor/rnr is a protected path).
+- `expo-build-properties` is not added on the SDK 58 path.
+
+#### 4. Tests first
+
+Red on the lane base, green after hop 58. Both are node-only phone tests with a SPEC LINK to Spec 90 section 4.
+- T1 mobile/__tests__/expoSdkPins.test.ts: reads mobile/package.json and the installed `expo/bundledNativeModules.json`. Asserts expo major is 58; every direct dependency the table lists satisfies the table's range; react-test-renderer equals react; `@react-navigation/bottom-tabs` is absent; `@react-native/jest-preset` is present; mobile/package-lock.json's expo version matches. Red today. A plant (one wrong pin) must turn it red again.
+- T2 mobile/__tests__/nativeProjectConfig.test.ts: asserts app.json has no `newArchEnabled` and no `edgeToEdgeEnabled`; mobile-ci.yml uses Node 22 or higher in every job; installed expo-modules-autolinking is 57.0.5 or higher. If the installed expo 58 still ships `template.tgz`, it also lists the archive in memory and asserts a `SceneDelegate.swift` entry. It writes nothing. Red today.
+- The existing 70 phone test files are the regression lock: 70 suites / 1121 tests on the card 3 branch. With T1 and T2 the green target is 72 suites, with no existing test removed or skipped.
+- Run phone tests by file through the phone package script at each hop. The full suite runs only through the push station. Mobile CI is started by hand after the push.
+- The 9 golden tests are locks. They compare binding props trees, so a package move alone should not shift them.
+- A dependency upgrade has no deeper unit red. The real proof is the native build in section 7.
+
+#### 5. Failure paths and back-out
+
+- Each hop is one commit. A failed hop is dropped with a revert of that commit in the lane; the lane's real node_modules is reinstalled from the last good lockfile.
+- Stop and report, do not push on, if any of these happens:
+  - a golden test moves (regenerating goldens is not on this card);
+  - a file under mobile/src/vendor or mobile/src/generated would need an edit;
+  - a must-not-move package has to move;
+  - a second added package is needed;
+  - typecheck needs a blanket opt-out of the strict TypeScript API;
+  - a file outside the Files line is needed.
+- A type fix inside mobile/src/components/surfaces/ is allowed by the line, but it is a `frontend` path. The gate then reads the MF-49 panel record and prereg from commit 1. Keep such a fix to types only and re-run that surface's golden test.
+- Nothing reaches the board until hop 58 is green and the simulator launch works. Before that, back-out is deleting the lane.
+- After landing, back-out is reverting the lane's commits and reinstalling both phone installs from the old lockfile.
+- Landing hazard. Lanes link to ~/Buildo/mobile/node_modules, and the board worktree has its own real install. At the fold the orchestrator reinstalls both (`npm ci --legacy-peer-deps` in each `mobile`) before the station runs on the board tip. Until then phone typecheck and T1 fail there. Any open lane based before the upgrade then fails phone typecheck at push until it takes the upgrade. Land when no other phone lane is open.
+- The board worktree's hand-patched `mobile/ios` is an SDK 54 project. After landing it is stale. The orchestrator removes it before any build from the board; it is untracked, so no commit.
+
+#### 6. DB impact
+
+None. No migration, no API route, no schema file is touched. The root install is untouched. One runtime note: SDK 56 makes `expo/fetch` the global fetch, so every phone request goes through new code. The walk covers sign-in and a search for that reason.
+
+#### 7. Operator steps and walk
+
+Without the phone (lane or orchestrator, this Mac):
+- Phone typecheck, phone tests, then Mobile CI by hand after the push.
+- Fresh-build proof: new worktree at the lane tip, real install, copy in GoogleService-Info.plist and the phone env values, `npx expo prebuild --platform ios --clean`, pod install, build for the iOS 27.2 simulator, launch, confirm it stays up. Then `git status` shows no tracked change and no file under mobile/ios was edited after prebuild. That is the "no local patch" proof. Record the logs under ~/Buildo-scratch.
+- The prebuild, pod install and Xcode build are orchestrator steps, not lane commits (mobile/ios is ignored). The lane may run them for evidence.
+
+With the phone (acceptance 1), operator, about 15 minutes of build then 10 minutes of walk. iPhone only, as ruled.
+1. Phone plugged in and unlocked.
+2. Orchestrator builds the same fresh worktree for the device and installs it. Expect 10 to 15 minutes; the first SDK 58 build may be longer.
+3. He opens MaxBLD. It must start with no crash.
+4. He signs in (email, then Google, then Apple if he uses it), searches one address, opens a report, opens Tracked Lots (card 3), opens Account, signs out.
+5. Lead app check, since it shares the project: sign in as a lead user, scroll the feed, swipe a flight card, open the map, see the tab bar hide and return.
+
+#### 8. Not done here, and where it goes
+
+- Android build proof: ruled out of this card (RR-0544 "3 a"). Note for the going-live cards.
+- TestFlight and store builds, EAS credentials, the placeholder values in mobile/eas.json: going-live cards 287, 16, 15. mobile/eas.json is off the Files line for that reason.
+- Maestro job in Mobile CI (never runs on dispatch): phone test runs cards 286, 73.
+- The reanimated shim in metro.config.js stays. Its comments that name SDK 54 (mobile/metro.config.js:11, mobile/src/mocks/reanimated-shim.js:6) are left; removing the shim is its own card.
+- Spec 90:37 and mobile/.cursorrules:28 say reanimated "v3". The dated note records the measured version; rewriting those lines is not this card.
+- docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md:330 names `useBottomTabBarHeight()` from `@react-navigation/bottom-tabs`, the package this card removes. No code uses it. A note on Spec 97 is a follow-up.
+- React Testing Library 14, new router features, Expo UI, SwiftPM: not named, not done.
+
+#### 9. Risks and size
+
+Size: large. Four SDK hops, about 30 package moves, one added, one removed, code edits in at least four files, the CI file, two tests, two spec notes, one queue note. Expect two to three lane days plus the walk.
+- Highest risk: packages outside Expo's table on React Native 0.88 (nativewind 4.2, mmkv 4.3 with nitro 0.35, bottom-sheet 5.2 on gesture-handler 3, google-signin 13.3.1 under the scene life cycle). Only a native build tells.
+- Sentry 7 to 8 is a major move. `Sentry.init` options at mobile/app/_layout.tsx:53 may need a rename. Seventeen test files mock `@sentry/react-native` by name; the mocks hold if the function names do.
+- TypeScript 6 plus the strict API may surface many type errors. Fallback inside the card: hold typescript at ~5.9.2 with `expo.install.exclude`, and say so.
+- The notifications plugin option `iosDisplayInForeground` and the handler key `shouldShowAlert` may be gone in expo-notifications 58. Prebuild and typecheck will tell.
+- The hand-added reanimated plugin in babel.config.js may double up with what the SDK 58 preset adds.
+- `ios.supportsTablet: true` with the scene life cycle: iPad windows behave differently. iPhone only is ruled, so it is a note.
+- Google sign-in and deep links under the scene life cycle: URL callbacks arrive on the scene now. Walk step 4 covers it.
+- The jest module mapping `^expo/src/winter(.*)$` (mobile/package.json jest block) may no longer match the SDK 58 path. If tests fail on import.meta, the mapping moves; mobile/__mocks__/ is on the line.
+
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-49-2.json, docs/reports/panels/MF-49.json, .cursor/MCFRONTEND-QUEUE.md, mobile/package.json, mobile/package-lock.json, mobile/app.json, mobile/babel.config.js, mobile/metro.config.js, mobile/tsconfig.json, mobile/App.tsx, mobile/index.ts, mobile/scripts/safe-start.mjs, mobile/app/, mobile/src/, mobile/__tests__/, mobile/__mocks__/, .github/workflows/mobile-ci.yml, docs/specs/03-mobile/90_mobile_engineering_protocol.md, docs/specs/03-mobile/98_mobile_testing_protocol.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/rule-lists-by-kind.md
+
+Line check: 21 entries, all plain comma-separated paths, no glob, no bracket outside a route folder. Entry 1 matches the checker's prereg pattern and entry 2 its panel-record pattern (~/Buildo-scratch/panel-tools/files-line-check.mjs). Those were the two stops it printed on v1's line today. The first line that starts with that word wins, so this must be the only such line on the card.
+
+Rule lists that attach (`node scripts/analysis/rule-lists.mjs resolve --files "<the line above>" --type build --letter 1-2`, run today): mobile-90, mobile-98, mobile-99, surface-136 (section "2. Rules"), eng-all, plan-protocol, inc-1-2, ms-1-2 (Project objectives; Increment objectives). `exempt` and `unmatched` are both empty. Same set as v1.
+
+MF row: MF-49, by my choice. What I found:
+- No row in .cursor/MCFRONTEND-QUEUE.md names the Expo upgrade, task-467 or RR-0499 item 10.
+- Cards 1 to 3 run under MF-49, MF-52 and MF-51. MF-49 is the app's own row; its done-condition speaks of store submission. Its prereg 1 and panel record exist, so this card takes prereg 2 and rewrites the record, as card 8 does with MF-52.
+- The other reading is a new row, by Spec 126:72 "Wider scope than the row is a new row". The next free id is MF-100 (queue line 5), and PLAN-474 (McWeb card 9) already names MF-100. A new row here would take whichever id is free at build, so its id cannot be fixed on the line today.
+- If the grounder rules a new row, only the two first-commit paths and the row note change.
+- The gate asks for the panel record only when a commit touches a `frontend` path (mcbylaws/protected-paths.json; scripts/analysis/mcbylaws/panel.mjs header). For this card that means a file under mobile/src/components/surfaces/.
+
+#### OPERATOR QUESTIONS
+
+None. Target, added package and Android are ruled by RR-0544. The row choice above is for the grounder or orchestrator, not the operator.
+
+#### UNVERIFIED
+
+- That MF-49 is the right row. No row or ruling says so.
+- Whether the prereg must be committed alone before the panel record. prereg-MF-49-1.json says "committed alone and first"; card 8's plan puts both in one step. The grounder decides; both paths are on the line either way.
+- The revised line was not run through files-line-check.mjs, because the checker reads the card. It was checked against the checker's two patterns by reading its source.
+- 70 suites / 1121 tests: the orchestrator's figure. I counted 70 test files on wf2/mcapp269 and ran nothing.
+- That nativewind, mmkv, nitro modules, bottom-sheet, google-signin 13.3.1, lucide, posthog and input-otp-native build and run on React Native 0.88. No build was run.
+- The public import path for `BottomTabBar` in expo-router 58 (the codemod decides).
+- Where `Swipeable` lives in gesture-handler 3.
+- That hand fix 2 was a manual edit.
+- Whether expo 58 still ships `template.tgz` (measured on 54.0.34 only). If not, T2 keeps its other assertions.
+- Whether `shouldShowAlert`, `iosDisplayInForeground` and the explicit reanimated babel plugin break under SDK 58.
+- Whether the system map moves from the two spec notes. It is on the line in case.
+- Whether `expo install --fix` writes a lockfile that `npm ci --legacy-peer-deps` accepts with no extra step.
+- The changelog quotes for SDK 55 to 58, the autolinking fix and the template contents are carried from v1. Today's three re-fetches went through a summarising fetch tool, not raw files.
+- Which worktree the push station runs the phone checks in. Section 5 assumes it uses one of the two installs named.
+- Apple's store deadline for Xcode 27 builds: not looked up.
+- Build time on SDK 58: the 10 to 15 minutes is from the SDK 54 logs.
+
+#### Critical Files for Implementation
+- /Users/brettpreston_macmini/Buildo-wt-board/mobile/package.json
+- /Users/brettpreston_macmini/Buildo-wt-board/mobile/app.json
+- /Users/brettpreston_macmini/Buildo-wt-board/mobile/app/(app)/_layout.tsx
+- /Users/brettpreston_macmini/Buildo-wt-board/mobile/src/components/feed/FlightCard.tsx
+- /Users/brettpreston_macmini/Buildo-wt-board/.github/workflows/mobile-ci.yml
+
+STATUS: ready
+

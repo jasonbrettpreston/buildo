@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:13:47.324Z file_sha256=9c5e3cccc23bf3297322f60ddd91ab2743024a712dec208f4e9200104a785f66 prompt_sha256=2e640933e80bb1c9c2a39d2c393ef8cf3c08260d913b2b69f223621df31ca465
+🔍 Lens review of docs/reports/reviews/task-467/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 99 §10, out-of-scope `mobile/app/**/_layout.tsx` clause "further changes per §9.4" — mobile/app/(app)/_layout.tsx:27 "The `BottomTabBar` import moves off `@react-navigation/bottom-tabs`" — hop 56 rewrites the one file §10 gates to §9.4 while §9.4a "Strip `isFetching` from AppLayout loading gate (§6.5 violation; root cause of incident #3 emulator flicker loop)" at mobile/app/(app)/_layout.tsx:202 stays unlanded, so the authorized change is not the change made — land §9.4a in the same lane or record a written §10 exception before hop 56.
+BUG severity=MED — AC #2 "Phone typecheck, phone tests and Mobile CI pass on the upgraded version" — plan §9 "Fallback inside the card: hold typescript at ~5.9.2 with `expo.install.exclude`, and say so." against §4 T1 "every direct dependency the table lists satisfies the table's range" — if the fallback is taken T1 is red and AC #2 cannot pass, and no pasted ruling authorizes holding a table-listed package — delete the fallback or make T1 fail on any `expo.install.exclude` entry.
+DEFER severity=MED — §9.18 "Strip `['user-profile']` query from MMKV persister to comply with §2.1 PII layer boundary" — plan §9 "`Sentry.init` options at mobile/app/_layout.tsx:53 may need a rename" — the same file carries the PersistQueryClientProvider and persistFilter wiring and neither T1 nor T2 asserts the strip or the buster survive the edit — add an assertion that persistFilter still excludes `['user-profile']` under the existing buster and re-run offline.test.ts.
+DEFER severity=MED — §9.23 "Documents the existing `mobile/src/lib/apiClient.ts:65-84` 401 interceptor as a normative bridge" — plan §6 "SDK 56 makes `expo/fetch` the global fetch, so every phone request goes through new code" — no step or test shows the B6 401 to token-refresh bridge still fires once expo/fetch replaces the global fetch, and the walk covers sign-in plus one search only — add an apiClient 401 test or a forced token-expiry walk step.
+DEFER severity=MED — RR-0544 "Card 4 1a 2 yes 3 a" — plan §1 "Read there as: '1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.'" — the pasted ruling carries answers only, with no option list, so the SDK 58 target rests on the planner's own reading of "1a" — paste the option list or get grounder confirmation before the first SDK hop.
+DEFER severity=MED — §9.8 "Add deep-equal-before-set to `filterStore.hydrate` and `userProfileStore.hydrate`" — plan §3 commit 6 "Strict TypeScript fixes" with Files line entry "mobile/src/" — hop 58 can land type edits in mobile/src/store/filterStore.ts, a §10 out-of-scope path ("modified in §9.3 / §9.5 followups, not here") where §9.8's P0 is still open, and no stop-list row halts it — add a stop: any edit under mobile/src/store/ halts the lane and becomes a §9 WF.
+MET — AC #1 "The phone app builds and runs on the operator's phone from the project with no local patch" — plan §7 "Fresh-build proof: new worktree at the lane tip" with "git status shows no tracked change and no file under mobile/ios was edited after prebuild" — the no-local-patch claim carries its own evidence step.
+MET — RR-0499 "10. upgrade" — plan "Only SDK 58 has the fix by default, and it is a four-version jump" — the upgrade the ruling names is the change specified.
+MET — RR-0544 answer "2 yes" — plan "ADDED (dev): @react-native/jest-preset ^0.88.1. Ruled yes (RR-0544)." — exactly one added package, matching the ruling.
+MET — RR-0544 answer "3 a" (iPhone proof only) — plan "iPhone only, as ruled" and "Android build proof: ruled out of this card (RR-0544 \"3 a\")" — Android proof is excluded as ruled.
+MET — RR-0501 approved lineup "So we have four mega tasks for McApp" — plan "Task-467, McApp card 4 of 4: Expo upgrade to SDK 58" — the work sits where the approved increment puts it.
+MET — AC #2 CI limb "Mobile CI pass on the upgraded version" — plan "mobile-ci.yml Node '20' to '22' in all three jobs" and "gh workflow run mobile-ci.yml --ref <pushed branch>" — CI moves to the Node floor SDK 58 needs and is run by hand.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 2
+Rules met: none
+
+---
+⏱  72855ms (72.9s)
+📊 Tokens — total: 32907, input: 15228, output: 17679, reasoning: 16506

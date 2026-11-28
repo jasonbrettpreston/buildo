@@ -1,0 +1,30 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:13:47.314Z file_sha256=e296660cc55aed44d400bae54f1077db2d5ee5ae2034d8de09baab14dcc34bc1 prompt_sha256=423a3a9aee3fc40f465cc5d5ec6b29d8f36fc170aa2552ee61e2770898038687
+🔍 Lens review of docs/reports/reviews/task-467/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 126:72 "No McFrontend work starts without its row in `.cursor/MCFRONTEND-QUEUE.md`" — plan MF row "No row in .cursor/MCFRONTEND-QUEUE.md names the Expo upgrade, task-467 or RR-0499 item 10" — the row clause is unresolved at plan-lock by the plan's own words ("that is my choice, not a found fact") and the row note lands only in commit 7, after commits 1 to 6 already started the work — resolve the row with the grounder before commit 1 (MF-49 or a new MF-100) and move the dated row note into commit 1, fixing the two first-commit paths to match.
+
+BUG severity=HIGH — 90_mobile_engineering_protocol.md:12 "Minimum OS requirements: iOS 16+ / Android 10+" — plan commit 2 "A dated note in Spec 90 section 4: SDK 58, React Native 0.88, reanimated 4, iOS 16.4 minimum" — the change raises the written floor to 16.4 while the normative line at 90:12 still states iOS 16+, and the plan date-notes only the reanimated "v3" wording (§8), not this line — date-note or amend 90:12 in the same commit as the §4 note so one normative minimum OS stands.
+
+DEFER severity=MED — mobile-99 §2.1 "The `['user-profile']` TanStack query is excluded from MMKV persistence via `dehydrateOptions.shouldDehydrateQuery` on the `PersistQueryClientProvider` (`mobile/app/_layout.tsx`)" — plan §9 "`Sentry.init` options at mobile/app/_layout.tsx:53 may need a rename" — the plan edits the exact file that carries the PII dehydrate filter and moves the persister-adjacent stack, with no step checking the exclusion survives — add a post-hop-58 assertion (walk or test) that no persisted MMKV blob carries `['user-profile']`.
+
+DEFER severity=MED — mobile-99 §4 B6 "Removing the interceptor without a corresponding B6 spec amendment is forbidden" — plan §6 "SDK 56 makes `expo/fetch` the global fetch, so every phone request goes through new code. The walk covers sign-in and a search for that reason." — every request runs on a new fetch implementation, yet the 401 force-refresh/retry cannot fire in a ~10 minute walk against a ~1 hour token, and no B6 test is named in the green set — name the existing B6 test (or force a 401 before the walk signs off) so the interceptor contract is still proven.
+
+DEFER severity=MED — plan §1 "Met for the one added package by RR-0544 \"2 yes\"" — RR-0544 (pasted) "Card 4 1a 2 yes 3 a" — the ruling records only a bare "2 yes"; nothing pasted shows question 2 was "add @react-native/jest-preset", so the 136:124 "operator ruling first" gate rests on an unrecorded question — write the three questions verbatim beside the answers in the queue note and task file so "2 yes" is traceable to the package.
+
+DEFER severity=LOW — 124a_step_standard_policy_appendix.md:988 "no change adds a tool, field or rule its card or ruling did not name" — plan §4 T1 "react-test-renderer equals react; `@react-navigation/bottom-tabs` is absent; `@react-native/jest-preset` is present; mobile/package-lock.json's expo version matches" and T2 "mobile-ci.yml uses Node 22 or higher in every job; installed expo-modules-autolinking is 57.0.5 or higher" — these encode pin policy beyond the card (build, hand patch, AC #2) and beyond RR-0544's one added package — keep only the pins the SDK 58 table forces and justify the rest in the queue note.
+
+REJECT — mobile-99 §8.6 "A pre-commit script `mobile/scripts/check-spec99-matrix.mjs` MUST parse the Zod object keys" — wiring the matrix check into the mobile-ci.yml the plan already edits — the 2026-09-15 amendment in the same pasted text assigns that wiring to Spec 126 §12 phase P0b, so it is not this card's clause to close.
+
+MET — mobile-99 §4 "These are the **only** allowed cross-layer flows. A seventh pattern requires a spec amendment." — plan §3 commit 6 "Packages to the table below; add `@react-native/jest-preset`" — no new store, MMKV blob, hydrate effect or bridge is introduced by any step.
+MET — mobile-99 §2.1 "Layer 4a (MMKV) is UNENCRYPTED ... MUST go into Layer 4b" — plan "Must NOT move ... react-native-mmkv, react-native-nitro-modules" — no new persisted field and mmkv is pinned, so no new Layer 4a surface.
+MET — mobile-99 §8.1/§8.2 "Each bridge in §4 MUST have a Jest test" / "Each branch in §5.3 ... MUST have a Jest test" — plan §4 "The existing 70 phone test files are the regression lock: 70 suites / 1121 tests ... with no existing test removed or skipped" — the bridge and authGate tests stay in the green set.
+MET — RR-0544 "Card 4 1a 2 yes 3 a" — plan §7 "With the phone (acceptance 1), operator ... iPhone only, as ruled." and §8 "Android build proof: ruled out of this card" — target and proof scope follow the ruling.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 2
+Rules met: none
+
+---
+⏱  56529ms (56.5s)
+📊 Tokens — total: 42813, input: 29829, output: 12984, reasoning: 11668

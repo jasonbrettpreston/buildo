@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:13:47.325Z file_sha256=9ae417fbb90ca9789f326b549afe944679159ea639ad7ed3ebc3ace7b1eec77d prompt_sha256=4bdf01e636f599fe9e7b2b54edc0e45fd81d81d447da1a39f43046bb9e247b63
+🔍 Lens review of docs/reports/reviews/task-467/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.49 "A scope-C change is a two-product change. Its plan says so, and its review panel is sized for it." — PLAN-467-v2 section 3 hop 58 "Swipeable in FlightCard moves to the gesture-handler 3 form." — the plan edits the lead feed's flight card (mobile/src/components/feed/FlightCard.tsx) and the shared tab shell and walks the lead app ("Lead app check, since it shares the project"), so it is a two-product change, yet the plan never says so and never sizes the review panel for it — declare the two-product scope and size the review panel for it, or drop the FlightCard edit and the lead-app walk from this card
+DEFER severity=MED — fe.46 "No hand-built standard component." — PLAN-467-v2 UNVERIFIED "The public import path for `BottomTabBar` in expo-router 58 (the codemod decides)." — removing @react-navigation/bottom-tabs with the replacement path unknown risks a hand-built tab bar — confirm expo-router 58 exposes the tab-bar component before the package is removed, and stop and report if it does not
+DEFER severity=MED — fe.51 "A tab switch uses navigate, not push." — PLAN-467-v2 hop 56 "The `BottomTabBar` import moves off `@react-navigation/bottom-tabs`; that package is removed." — the tab bar is re-pointed with no assertion that tab switches use navigate and the pressable carries a role and name (fe.36) — add a tab-switch assertion to the red tests or a walk step
+DEFER severity=MED — fe.40 "The cases are rows of one catalogue, tests/e2e/scenarios.json (data; no test code names a case)." — PLAN-467-v2 section 7 "He signs in (email, then Google, then Apple if he uses it), searches one address, opens a report" — the phone-run cases in the walk are prose, not rows of the scenario catalogue — add the walk journeys as scenario rows with owning task and status before the walk runs
+DEFER severity=MED — fe.11 "no MF task outside Phase 0-2 or convert-on-touch" — PLAN-467-v2 "Queue row: no row in .cursor/MCFRONTEND-QUEUE.md names this card. I put it under MF-49" — the row is a stated guess and I cannot see that card 4 falls inside Phase 0-2 or convert-on-touch — the grounder must confirm the row, or a queue row must name this card, before build
+DEFER severity=LOW — fe.56 "a lock never red against the defect it names is not a lock" — T1 "A plant (one wrong pin) must turn it red again." against T2 "Red today." — T2 is red only once and has no planted-redefect re-run — add a plant step for T2 like T1
+DEFER severity=LOW — fe.53 "before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032)" — PLAN-467-v2 Files line "mobile/app/(app)/_layout.tsx" — the plan changes the app route and tab shell without citing §11b.3 or §11b.7 — cite those page rulings in the rules quoted or in the stop list
+MET — fe.31 — PLAN-467-v2 "ADDED (dev): @react-native/jest-preset ^0.88.1. Ruled yes (RR-0544)." — the one new library is operator-ruled before build
+MET — fe.48 — PLAN-467-v2 section 7 "Record the logs under ~/Buildo-scratch." — scratch evidence stays out of the repo
+MET — fe.08 — PLAN-467-v2 Files line "docs/specs/03-mobile/90_mobile_engineering_protocol.md" — edits land in the existing mobile protocol specs, not in 135/136
+MET — fe.16 — PLAN-467-v2 Files line — no new spec is created under 02-web-admin and 135/136 are untouched
+MET — fe.01 — card scope "scope mobile, web, admin and PDF" — the mobile app is in the ruled scope and the build window is open
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 1
+Rules met: fe.01, fe.08, fe.16, fe.31, fe.48
+
+---
+⏱  100020ms (100.0s)
+📊 Tokens — total: 42377, input: 18296, output: 24081, reasoning: 23071
