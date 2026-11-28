@@ -3,14 +3,31 @@ id: TASK-466
 title: >-
   McWeb: plans, success and cancel pages (MF-86): the page after purchase
   directs people to the app; the landing plan boxes get their prices
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T13:45:00Z'
+updated_date: '2026-11-28T14:14:00Z'
 labels:
   - McWeb
 milestone: m-2
 dependencies: []
+references:
+  - docs/reports/reviews/task-466/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-466/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-466/seat-integration-1.md
+  - docs/reports/reviews/task-466/seat-reality-check-1.md
+  - docs/reports/reviews/task-466/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-1-2 backlog/docs/increments/doc-3 -
+    Increment-1-2-requirements.md
+  - >-
+    compliance:ms-1-2 backlog/milestones/m-2 -
+    increment-1·c-launch-shared-parts-[1-2].md
 type: build
 ordinal: 160210
 ---
@@ -96,7 +113,7 @@ MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md. Q = /Users/brettpres
 - F12. The web lookup is off: `MAXBLD_WEB_LIVE: boolean = false` (maxbld-web.ts:19). There is no `/account`, `/tracked-lots`, `/contact`, `/sample-report`, `/lookup` or `/plans` path (host-policy.ts:39-59).
 - F13. The served entitlement read gives status, reportsLimit and resetsOnDisplay but no plan key (src/lib/entitlements/index.ts:617-668). `ACTIVE_SUBSCRIPTION_STATUSES` is trial, active, past_due, admin_managed (:75-77).
 - F14. The admin card draws every key of text-settings.json by itself (src/features/admin-controls/components/GlobalConfigCard.tsx:233). Two tests pin "three": src/tests/control-panel-text-var.logic.test.ts:88 and src/tests/control-panel.ui.test.tsx:349.
-- F15. No prereg for MF-86 exists (the folder holds prereg-MF-47-1, MF-76-1, MF-76-2, MF-87-1), so the next is prereg-MF-86-1.json. docs/reports/panels/MF-86.json does not exist. The last claimed round is round-207, the last migration claim mig-334, the last surface ref S-097 (~/Buildo-scratch/ids).
+- F15. No prereg for MF-86 exists (the folder holds prereg-MF-47-1, MF-76-1, MF-76-2, MF-87-1), so the next is prereg-MF-86-1.json. docs/reports/panels/MF-86.json does not exist. When this plan was written the last claimed round was round-207, the last migration claim mig-334 and the last surface ref S-097 (~/Buildo-scratch/ids); round-208 and mig-335 have been claimed since, so none of these is relied on.
 - F16. McTest has the journey row `checkout`, route `/subscribe`, "waits_on": "MF-47 (not built)" (tests/e2e/scenarios.json:321-326).
 - F17. The MF-76 landing commit c17da2b7b shows which generated and pinned files a new static page moves (the two 127 reports, the system map, census/web-product.json, surface-rule-map.json, src-sql-ledger.json, the pins in admin-media.golden, surface-conformance, surface-validate). The Files line follows it.
 - F18. The old Buildo pages `web_subscribe*` and src/app/subscribe/* are not touched.
@@ -126,11 +143,11 @@ Frame 6, Plans (plans.html:260-308). The frame check is right that it is dated i
 | "Questions? Help & Support" | Changed: the footer's Help & Support link serves it |
 | "MaxBLD · {business address} · {phone}" | Not built: no values and no setting (DECISIONS :77, :143); launch list |
 | Footer: legal line, Terms, Privacy, Help | Built, the shared footer |
-| "© MaxBLD" | UNVERIFIED whether the shared footer draws it; the builder matches footerNode.ts |
+| "© MaxBLD" | Not built: the shared footer draws none (no © in footerNode.ts or any F06 content file; the built Help page has none); the new goldens hold the shared footer as it is |
 | State 2 Had a plan before: no trial box, lead "Card required on Stripe's secure page. Cancel any time.", Basic first | Built |
 | State 3 Checkout did not open: title "Start your free {month}", the error line, "Try again", "Still stuck? Help & Support" | Built; "Try again" is a link back to the plans (prose `link`); the error line is a paragraph |
 | State 4 Already has a plan: title "You already have a plan" | Built |
-| State 4 "Manage it in Account." and "Go to Account" | Not built: no web Account yet; card 8 adds them. The page shows the use-the-app line (Q3) |
+| State 4 "Manage it in Account." and "Go to Account" | Not built: no web Account yet; card 8 adds them. The page shows the ruled line verbatim, "Open the MaxBLD app on your phone and log in with the same account." (RR-0541 Q3, MD:2791), with no button and no link |
 | State 4 header Lookup, Tracked Lots, Account | Not built: Lookup is off (F12), Tracked Lots is MF-51, Account is card 8 |
 | Not in the mock: plans cannot be shown (no price id set, a Stripe set-up code, a failed read) | Built: one plain line and the footer's Help link (fe.54; MF-86 plan section 1) |
 | Not in the mock: account pending deletion | Built: one plain line (same source) |
@@ -142,13 +159,13 @@ Frame 7, Checkout return (checkout-return.html:260-294). The frame check calls i
 |---|---|
 | State 1 Trial started: green check mark | Built (new part: prose `mark`, Q4) |
 | Title "Your trial has started" | Built |
-| "You have {10} reports until {11 Dec 2026}." | Changed: two lines, one value each (fe.37 allows one slot); wording shown to him at the walk |
-| "Billing starts {date} at {$9.99} + HST." | Changed the same way; the price line is left out when no amount is saved |
+| "You have {10} reports until {11 Dec 2026}." | Changed: the mock sentence has two slots and fe.37 (HB:142) allows one {value} slot per part, so it becomes two lines with one server-formatted value each (proposed words, shown to him at the walk): "You have {10} reports in your free trial." and "Your free trial ends on {11 Dec 2026}."; the number is the allowance of the row (reportsLimit of readParcelToolUsage) and the date is its resetsOnDisplay (formatDateDmyFixed, a Toronto calendar date, null when unreadable); a part with no value is left out and never prints a bare {date} or Invalid |
+| "Billing starts {date} at {$9.99} + HST." | Changed the same way (proposed words): "After that you pay {$9.99} + HST a month.", the amount of the plan on the row; the line is left out when no amount is saved, so a billing date is never shown without its figure (the trial end date above is that same date, and Stripe's own page showed the amount before the card was entered) |
 | "Go to Lookup" button | Q3 |
-| "Using the app? Log in with the same account." | Built; becomes the main line (RR-0496, Q3) |
+| "Open the MaxBLD app on your phone and log in with the same account." | Built verbatim as the main line of both success states and of "You already have a plan" (RR-0541 Q3, MD:2791: the operator's own words, set as given and not re-drafted); the mock's "Using the app? Log in with the same account." is struck |
 | Header Lookup, Tracked Lots, Account | Not built, as frame 6 state 4 |
 | State 2 Plan has started: check mark, title | Built |
-| Rows Plan {Basic}, Reports this month {10}, Next billing date {date} | Built as three list lines with one value each |
+| Rows Plan {Basic}, Reports this month {10}, Next billing date {date} | Built as three list lines with one value each. Plan is the plan key of the row (one new SELECT). "Reports this month {10}" is the plan's allowance (reportsLimit), as the mock shows 10 beside a Basic allowance of 10 on a fresh plan, never the used count. "Next billing date" is resetsOnDisplay and is left out when it has no value, and always for admin_managed (no Stripe subscription, so nothing bills). past_due and admin_managed take this state with no extra copy: past-due holders see nothing more on these pages (MF-86 plan D-4 a, approved at Q:645) |
 | State 3 Cancelled: "Checkout cancelled", "No charge was made. Come back when you're ready.", "Back to plans", "Questions? Help & Support" | Built; "Back to plans" goes to `/subscribe` (Spec 126 W3), not `/plans`; the Help link is the footer's |
 | Not in the mock: confirming (the webhook has not arrived) | Built: "we are confirming your plan" and a "Check again" link to the same page (D-2 a) |
 | Not in the mock: no active plan on return | Built: one line and a link to the plans |
@@ -161,61 +178,61 @@ Closed state names (F10):
 ## 4. THE CHANGE, IN BUILD ORDER
 Every code commit carries `Task: task-466` and `McFrontend-Task: MF-86`.
 
-Commit 0, alone: prereg-MF-86-1.json and docs/reports/panels/MF-86.json. Rules listed are RULED rows only: FE-05, FE-18, FE-31, FE-36, FE-37, FE-54. Zero by-law moves; totals copied from the newest prereg at build time. The round id is claimed by the lane with mkdir (next free after round-207), never taken from this plan.
+Commit 0, alone: prereg-MF-86-1.json and docs/reports/panels/MF-86.json. Rules listed are RULED rows only: FE-05, FE-18, FE-31, FE-36, FE-37, FE-54. Zero by-law moves; totals copied from the newest prereg at build time. The round id is claimed by the lane with mkdir at build (the next free then; the ledger already holds round-208 on 2026-11-28), never taken from this plan. Commit 0 also records the board status of task-71 (the RR-0531 precondition, section 8 step 4).
 
 B1. The saved price (D-3 c).
-- NEW migration `migrations/<N>_maxbld_plan_display_prices.sql`, number claimed with mkdir ~/Buildo-scratch/ids/mig-N (next free after mig-334). It inserts two rows, `parcel_tool_price_display_basic` and `parcel_tool_price_display_pro`, as JSON string '""', ON CONFLICT DO NOTHING, with a commented DOWN. Reason: F1 and the ruling's own words.
-- src/lib/admin/text-settings.json: the two keys with the pattern `^[0-9]{1,4}\.[0-9]{2}$`. The admin card draws them with no UI change (F14). No new kind of setting.
-- src/lib/admin/control-panel.ts, inside the existing transaction: an amount is refused unless its plan's price id is set; a save that changes a price id without its amount in the same save is refused. Refusals use the existing `ConfigValueRefusedError` (a 400).
-- src/app/api/admin/control-panel/configs/route.ts, the ruled check: before the audit write, for each amount in the payload, one `stripe.prices.retrieve` of that plan's id, outside any lock. The save is refused with 400 naming the key unless the price is active, CAD, monthly and the same amount. Stripe not configured or unreachable is also a 400 "could not be checked"; nothing is saved.
-- src/lib/stripe/parcel-plans.ts: NEW function `readPlanDisplayPrices(db)`. It returns each plan's amount as server text ("$9.99", Intl en-CA CAD), or nothing for an unset or malformed value. One read; no Stripe call on any page.
+- NEW migration `migrations/<N>_maxbld_plan_display_prices.sql`, number claimed with mkdir ~/Buildo-scratch/ids/mig-N at build, the next free number then (the ledger holds mig-335, task-269's, and task-265's plan proposes 336 without a claim, so no number is named or taken from this plan). It inserts two rows, `parcel_tool_price_display_basic` and `parcel_tool_price_display_pro`, in the form of migration 322 (:60-70): variable_value 0 and variable_value_json '""'::jsonb, ON CONFLICT DO NOTHING, no seeded default (the amounts are what the operator saves with the ids and the check proves; a seeded 14.99 would sit beside the sandbox Pro price pasted at $9.99, RR-0541 Q1), and a comment-only DOWN block (migrate.js runs every uncommented line, 322 :75). Reason: F1 and the ruling's own words.
+- src/lib/admin/text-settings.json: the two keys with the pattern `^[0-9]{1,4}\.[0-9]{2}$`. The admin card draws them with no UI change (F14). No new kind of setting. The file's $comment, which names the two plan price ids and the portal id, is amended to name the two amounts.
+- src/lib/admin/control-panel.ts, inside the existing transaction: an amount is refused unless its plan's price id is set (the stored id, or the id carried in the same save); a blank amount is a clear and is always allowed. An id-only save is never refused and never calls Stripe, so task-71's own step 4 (paste the two ids before any amount exists) works with Stripe down and with the amount rows missing. A save that changes an id while a non-blank amount is stored for that plan must carry the amount again in the same save, so an id and an amount are always checked as a pair and an amount is never left beside an id whose Stripe price it was not checked against. Refusals use the existing `ConfigValueRefusedError` (a 400).
+- src/app/api/admin/control-panel/configs/route.ts, the ruled check (D-3 c: "A check compares the stored amount with the Stripe Price and fails loudly on a mismatch"). Where it runs: at the admin save, the one moment a stored amount is entered, because D-3 c bars a live Stripe read on the page; a scheduled check, a read-time check or a check command would be a tool nobody named (124a appendix :988). Task-71's plan struck a Stripe lookup on save because nothing then named one; D-3 c names the check now. Order in the route: verifyAdminAuth first as today (it refuses the shared non-session sentinels, so a sentinel caller never reaches Stripe), Zod, the text check, then this check, then the audit write, then applyConfigUpdate in its own transaction (unchanged). Before the audit write, for each non-blank amount in the payload, one `stripe.prices.retrieve` (getStripeClient of src/lib/stripe/client.ts) of that plan's id, the payload's id when the same save carries one, else the stored id from the existing readPlanPriceIds, outside any lock; any new SQL in the route is entered in the SQL ledger (section 7). The save is refused with 400 naming the key and the amount Stripe holds, unless the price is active, CAD, monthly and the same amount. A Stripe error (not configured, unreachable, or timed out at the Stripe SDK's own 80 s default; no new constant, fe.47) is caught in the route and rethrown as ConfigValueRefusedError, because the route's catch maps only that class, so it is also a 400 "could not be checked" with nothing saved; each such catch logs with logError. Only an amount save needs Stripe: with Stripe down an amount save is refused and tried again later, an id-only save and a clear still work. The check runs at save only; a later edit of the price in Stripe is not seen until the amount is saved again and the page keeps showing the saved amount (D-3 c: no live Stripe read on the page); the walk compares the page with the Stripe dashboard (section 8 step 6), and the live ids and amounts are saved together at launch, which runs the check on them.
+- src/lib/stripe/parcel-plans.ts: NEW function `readPlanDisplayPrices(db)`. It returns each plan's amount as server text ("$9.99", Intl en-CA CAD), or nothing for an unset or malformed value. One read; no Stripe call on any page. The amount text is made by one pure function (parse and format, en-CA CAD) with a fast-check property test (a valid amount round-trips, a malformed value gives nothing; Spec 00_engineering_standards 12.12); a failed read logs with logError and leaves the part out.
 
 B2. The binding and schema, each a closed-list growth with a Spec 128 §4 dated note and a register row:
 - plans role `action`: a form with one hidden closed plan key and a Mantine Button, bound to a function the mount passes in `actions` (the `retry` pattern). Ruled D-1 a.
 - prose role `link`: the existing `linkNode`, a Mantine Button as the Next Link. Reason: F9; three pages need a link outside the header, a plan box or the footer.
 - prose role `mark`: one decorative inline SVG, aria-hidden. Reason: frame 7 states 1 and 2; the web has no icon library.
-- prose parts carry `value` like the landing kinds (`textNode`). No new role.
-- page key `look`, closed to `daylight`: a second class table built from the existing report-* tokens. Only if Q2 is A.
+- prose parts carry `value` like the landing kinds (`textNode`). No new role and no new source: this is fe.37's own one {value} slot on a STATIC page (HB:142), the page table names each part's read as the landing does, and it extends the one prose value that exists today (the mailto support inbox, the value mechanism of MF-76, static-page.schema.json :5), which the Spec 128 section 4 dated note names as the F9 limit it lifts. A prose value is always one server-formatted string in one {value} slot, never a bare number (FE-05: a number fails the schema; T4 plants one).
+- page key `look`, closed to `daylight`: a second class table built from the existing report-* tokens (RR-0541 Q2 is A, so it is built). The daylight table replaces the dark table whole for a page that carries it, the screen class included (bg-report-page and text-report-ink in place of bg-zinc-950), and sets explicit button colours, because Mantine's forced-dark scheme gives light default text; a page with no look renders byte-identically to today. The precedents under the dark layout are a Daylight card on a dark screen (the landing sample, StaticBinding.tsx:109) and the admin report preview; the report route page ([parcelId]/page.tsx) is a stub and no precedent.
 - src/lib/surfaces/maxbld-static.ts: NEW helper that drops a per and tax with their dropped price, and a whole box whose plan has no price id (F9).
 - No new component file, library or dependency; no policy-ledger row (the new-component check does not cover these paths, task-71 plan F11).
 
 B3. The pages.
 - NEW under scripts/surfaces/parcel_product/F06/surfaces/: `web_plans`, `web_checkout_success`, `web_checkout_cancel`, each a descriptor and a content file. Surface refs claimed at build (next after S-097). Each descriptor declares guards.session authenticated with its `auth_class_parity` check and web target only. The exception list only shrinks and is not edited.
-- static-page.json: the 11 page states of section 3. bindings.json: three mounts. converted-surfaces.json: three ids. maxbld-static.ts: three content entries.
+- static-page.json: the 11 page states of section 3, each prose or plans part with a value names its read in the page table (fe.37: a read declared in the page table and in maxbld-subscribe.ts; T6 checks the two lists agree). bindings.json: three mounts. converted-surfaces.json: three ids. maxbld-static.ts: three content entries.
 - NEW src/lib/surfaces/maxbld-subscribe.ts: the declared reads, the state choice and the one closed code-to-state table.
-  - Reads: trial months, the three allowances through `readReportLimits`, the two price ids, the two display prices, `readParcelToolUsage`, and one new SELECT of `plan_key` for the Plan line.
+  - Reads: trial months read within the registry bounds (1 to 12, registry :1034; parcel-checkout.ts:113 reads it bounded), a value out of range leaving the trial parts out, the three allowances through `readReportLimits`, the two price ids, the two display prices, `readParcelToolUsage`, and one new SELECT of `plan_key` for the Plan line.
   - Status to state: no row empty; expired partial; trial, active, past_due, admin_managed hit; cancelled_pending_deletion unauthorized; a throw, an unknown status or both ids unset degraded.
-  - Code to state: TRY_AGAIN and UNEXPECTED error; ALREADY_SUBSCRIBED hit; ACCOUNT_PENDING_DELETION unauthorized; INVALID_PLAN and the three STRIPE_ codes degraded; NOT_SIGNED_IN to `/login?redirect=/subscribe`.
+  - Code to state, stored status first: a stored plan holder (trial, active, past_due, admin_managed) always gets hit and a stored cancelled_pending_deletion always gets unauthorized, whatever ?error= says; the code picks the state only for a person with no row or an expired row: TRY_AGAIN and UNEXPECTED error; ALREADY_SUBSCRIBED hit (Stripe holds a live subscription the webhook has not stored yet, parcel-checkout.ts:203-210); ACCOUNT_PENDING_DELETION unauthorized (account_deleted_at is not an entitlements status, :144); INVALID_PLAN and the three STRIPE_ codes degraded; NOT_SIGNED_IN to `/login?redirect=/subscribe`. The two plain lines (hit, unauthorized) carry no action, so a crafted link shows a person with no plan one line and changes nothing: an accepted residual.
   - `?error=` is used only when it is one of the nine codes; nothing is echoed.
   - Success: trial hit; active, admin_managed, past_due static; no row loading; expired, pending deletion or a failed read miss.
 - NEW mounts: src/app/(maxbld)/parcel-tool/subscribe/page.tsx, success/page.tsx, cancel/page.tsx. Each is force-dynamic and gates on `sessionUid()` first.
-- actions.ts: NEW `choosePlan(formData)`. It calls `startParcelCheckout` and on a returned code redirects to `/subscribe?error=<CODE>`, redirect last and outside any try/catch.
+- actions.ts: NEW `choosePlan(formData)`. It calls `startParcelCheckout` and on a returned code redirects to `/subscribe?error=<CODE>`, redirect last and outside any try/catch. The framework's server-action origin check applies (MF-86 plan section 2 item 1); the action reads the closed plan key only, never the Host. Every new read catch on the three pages logs with logError.
 - host-policy.ts: three authenticated rows to the internal paths (protected path, owner y).
 
-B4. The landing prices (acceptance 3). web_landing page rows: price, per and tax on Basic and Pro; the Pro tick; the trial box's length and "Then Basic" line. Content: the new keys ("/ month", "CAD, plus HST" and the two lines). maxbld-landing.ts: the reads `price_basic`, `price_pro`, `pro_reports`, `trial_length` join `LANDING_READS`. A missing amount leaves that box without its three price lines, never a 500.
+B4. The landing prices (acceptance 3). web_landing page rows: price, per and tax on Basic and Pro; the Pro tick; the trial box's length and "Then Basic" line. The fourth box, Enterprise, is a quote box with no price part by design (Call for a quote). Content: the new keys ("/ month", "CAD, plus HST" and the two lines). maxbld-landing.ts: the reads `price_basic`, `price_pro`, `pro_reports`, `trial_length` join `LANDING_READS`. A missing amount leaves that box without its three price lines, never a 500.
 
 B5. Wiring (RR-0501).
-- The search mount sends a signed-in person with no plan to `/subscribe` (RR-0454 item 4, RR-0523 Q2). Every sign-up and landing link then ends at the plans with no change to the sign-up page.
+- The search mount sends a signed-in person with no plan to `/subscribe`. The rulings, each cited: RR-0312 (b, MD:1216-1218) asked for a no-plan page with a way to sign up; RR-0454 item 4 (MD:2352-2353) put it off until the buying work, which is this card, so the plans page is that way; RR-0523 Q2 (MD:2710: it belongs at the front door - why make them search first) is the nearest ruling for where; RR-0503 item 1 A (MD:2617: the notice on search) covered the time before this card. The redirect covers every not-entitled case of requireParcelToolPage, the dev sentinel included (it is not a uuid, so it is never entitled, require-parcel-tool-page.ts:49-52); /subscribe does not call the entitlement gate and its hit state is a page, not a redirect, so there is no loop. WEB_UNAUTHORIZED_SITUATION, its goldens and search-web-binding.ui.test.tsx:93-97 stay (the web unauthorized state of the search surface is still the parity target of the phone's no-plan screen), reachable by a direct render only, no longer from the page mount. The terms step (gate step 4) runs for entitled people only, so a no-plan person reaches /subscribe before the terms page, as the MF-86 plan has it. [parcelId]/page.tsx also calls the gate but is notFound while MAXBLD_WEB_LIVE is false, so it needs no redirect. Every sign-up and landing link then ends at the plans with no change to the sign-up page; the plan chosen on the landing is not carried through sign-up (the plans page shows both boxes, and no ruling or mock draws a preselect).
 - Last commit of the lane: the two return addresses in parcel-checkout.ts:251-252 become `${base}/subscribe/success` and `${base}/subscribe/cancel`, so the address changes only once the pages exist.
 
 B6. Docs and rows: dated notes in Spec 126 (§11b.3 row, W3), Spec 128 §4, a Spec 135 register row, Spec 20, Spec 86; the regenerated handbook, the two 127 reports and the system map; queue rows MF-86, MF-76 and MF-47; the McTest `checkout` row (owner and waits text, still waits).
 
-New strings: about 35 content keys across the three new content files and about 6 on the landing. They are drafted from the mock's words; the three changed sentences of frame 7 and the Q3 line are shown to him before the push.
+New strings: about 35 content keys across the three new content files and about 6 on the landing. They are drafted from the mock's words; the changed sentences of frame 7 are shown to him before the push; the Q3 line is not re-shown, it is his own wording set verbatim.
 
 ## 5. TESTS FIRST
 Each is red on the lane's cut tip before its code. The lane runs only the related tests through the commit hook; the full suite runs only through the push station.
 
-- T1 NEW src/tests/migration-maxbld-plan-display-prices.infra.test.ts: the two rows as JSON strings, absent from the seed, DOWN present. Red: no file.
-- T2 src/tests/control-panel-text-var.logic.test.ts: the group has five keys; an amount is refused without its id; an id change without its amount is refused; "9.9", "9.999" and "$9.99" are refused. Red: :88 pins three.
-- T3 src/tests/control-panel.api.infra.test.ts: with a faked Stripe, a matching price saves; a different amount, currency or interval, an inactive price, and Stripe not configured each give 400 naming the key, with no audit row and no UPDATE. Red: no check.
+- T1 NEW src/tests/migration-maxbld-plan-display-prices.infra.test.ts: the two rows in the 322 form (variable_value 0, variable_value_json '""'::jsonb), absent from the seed, ON CONFLICT DO NOTHING, a comment-only DOWN present, copying migration-322-plan-checkout.infra.test.ts:84-86; the registry doc is current. Red: no file.
+- T2 src/tests/control-panel-text-var.logic.test.ts: the group has five keys; an amount is refused without its id (stored or in the same save); a blank amount is accepted as a clear; an id-only save is accepted with no amount rows; an id change while an amount is stored, without the amount, is refused; a fast-check property: a valid amount round-trips through parse and format and a malformed one gives nothing; "9.9", "9.999" and "$9.99" are refused. Red: :88 pins three.
+- T3 src/tests/control-panel.api.infra.test.ts: with a faked Stripe (vi.mock of @/lib/stripe/client; the file mocks db, logger, verify-admin and admin-audit but not Stripe, :16-51), a matching price saves; a different amount, currency or interval, an inactive price, and Stripe not configured each give 400 naming the key, with no audit row and no UPDATE. a Stripe error (not configured, a network failure, a timeout) is a 400 could not be checked with nothing saved; an id-only save and a clear never call Stripe and succeed while Stripe rejects; a blank amount beside a real one retrieves only the real one; an id change with a stored amount and no amount in the save is refused; the payload's id, not the stored one, is retrieved when both are in the save; a shared-sentinel caller is refused before any Stripe call. Red: no check.
 - T3b src/tests/control-panel.ui.test.tsx: five inputs. Red: :349.
 - T3c src/tests/db/text-settings.db.test.ts (the db command, test container only): a saved amount is read back as "$9.99"; rows restored after.
 - T4 src/tests/surfaces/static-page.logic.test.ts: the new pages validate. Planted: `action` with a free-text key, `action` outside plans, `link` without an href, a number in a part, an unknown `look`. Red: unknown roles.
-- T5 src/tests/surfaces/static-web-binding.ui.test.tsx: `action` renders a form with one hidden key and a button, no onClick; `link` is a real link; the mark is aria-hidden; a prose value fills its one slot; every control is 44 px. Planted: a link drawn for an action.
+- T5 src/tests/surfaces/static-web-binding.ui.test.tsx: `action` renders a form with one hidden key and a button, no onClick; `link` is a real link; the mark is aria-hidden; a prose value fills its one slot; every control is 44 px; a page with look daylight draws the report tokens on its screen and no bare Mantine text colour inside it; a page with no look renders byte-identically to today. Planted: a link drawn for an action; a daylight page drawn with bg-zinc-950.
 - T6 NEW src/tests/surfaces/web-subscribe.logic.test.ts:
-  - the state for each of the six statuses and no row;
+  - the state for each of the six statuses and no row; a trial row with no date value drops the end-date line, admin_managed drops Next billing date, past_due reads as the plan-started state;
   - the code table is total over the nine codes;
-  - an unknown `?error=` falls to the stored state and echoes nothing;
+  - an unknown `?error=` falls to the stored state and echoes nothing; a stored holder with ?error=ACCOUNT_PENDING_DELETION still reads hit, and stored pending deletion with ?error=TRY_AGAIN still reads unauthorized;
   - a throwing read gives degraded or miss, never an offer;
   - a missing amount drops price, per and tax together and keeps the box;
   - a plan with no id loses its box; both unset is degraded;
@@ -223,11 +240,13 @@ Each is red on the lane's cut tip before its code. The lane runs only the relate
   - no mobile target and no purchase link in the app.
   - Planted: one code dropped; a failed read falling to the offer.
 - T7 NEW src/tests/choose-plan-action.infra.test.ts: the closed key reaches the lib; a code redirects to `/subscribe?error=CODE`; an unknown key gives INVALID_PLAN; the redirect is outside try/catch.
-- T8 src/tests/host-policy.logic.test.ts: three rows, authenticated; refused on other hosts; Buildo's `/subscribe` unchanged.
-- T9 goldens, src/tests/fixtures/surfaces/: 11 new, one per state; web_landing static and degraded move. Pins move red first in surface-conformance, surface-validate and admin-media.golden; render-smoke covers the new pages.
+- T8 src/tests/host-policy.logic.test.ts: three rows, authenticated; refused on other hosts; Buildo's `/subscribe` unchanged. The entries '/subscribe' and '/subscribe/success' leave NOT_MAXBLD (host-policy.logic.test.ts:43-44) with a dated comment, as MF-76 did for '/'; '/subscribe/cancel' is added to the MaxBLD cases; the OTHER_HOSTS case keeps Buildo's /subscribe pinned.
+- T9 goldens, src/tests/fixtures/surfaces/: 11 new, one per state; web_landing static and degraded move; the web_help, web_terms and web_privacy goldens stay byte-identical. Pins move red first (the list of c17da2b7b, lines as read on 2026-11-28): surface-conformance.logic.test.ts:233-247 (converted, in-scope and string counts), surface-validate.logic.test.ts:81-92 (string count), admin-media.golden.test.ts:36 and :73 (golden count and converted list), contract-binding.logic.test.ts (non_display_keys, if the action or link props move it), static-page.logic.test.ts (page count, mount list), maxbld-web-pages.logic.test.ts (the mount list); render-smoke covers the new pages.
 - T10 src/tests/surfaces/web-landing.logic.test.ts and web-landing.ui.test.tsx: prices from the faked read; none typed in the table or content. Planted: a digit in a price content key.
-- T11 src/tests/maxbld-web-pages.logic.test.ts: a not-entitled signed-in user is redirected to `/subscribe`; an entitled one is not.
-- T12 src/tests/parcel-checkout.infra.test.ts:218-219: the two new return addresses. Red until the last commit.
+- T11 src/tests/maxbld-web-pages.logic.test.ts: a not-entitled signed-in user is redirected to `/subscribe`; an entitled one is not. The case at :124-128 (auth.dev = true, expecting WEB_UNAUTHORIZED_SITUATION) moves to a redirect under the dev sentinel, with a dated comment; a uuid not-entitled case is added; search-web-binding.ui.test.tsx:93-97 stays green.
+- T12 src/tests/parcel-checkout.infra.test.ts:218-219: the two new return addresses. Red until the last commit. The regression tests (stripe-webhook-resubscriber.regression.test.ts) are untouched.
+- T13 NEW src/tests/subscribe.security.test.ts (Spec 00_engineering_standards 5.2: auth-guarded, externally reachable): the three paths signed out go to /login?redirect=; a session that expired at Stripe does the same on return; hostile ?error= values (script text, very long, encoded, a line break, a known code in another case) fall to the stored state and are never echoed; only the closed plan key reaches the lib. Red: no file.
+- T14 src/tests/surfaces/web-subscribe.ui.test.tsx, written (not optional): one render of each of the 11 states through the real binding, the Daylight screen and button assertions of T5 on a page, 44 px controls. Red: no file.
 
 Red logs go in docs/reports/reviews/task-466/.
 
@@ -249,26 +268,27 @@ One small migration: two `logic_variables` rows (section 4 B1). No table or colu
 
 It is a DB job: rehearsal on the test stack, then the operator's typed GO on dev; the lane runs no migration. The build and the push do not wait on it. Until the rows exist the admin card shows its "missing from this database" line for the two keys, and the pages show no price.
 
-The new SQL (one SELECT in maxbld-subscribe.ts, the reads in parcel-plans.ts and control-panel.ts) moves scripts/steps/_schema/src-sql-ledger.json, rewritten with the generator before the commit that stages them.
+The new SQL (one SELECT in maxbld-subscribe.ts, the amount reads in parcel-plans.ts and control-panel.ts, and any read the configs route adds; the stored ids come from the existing readPlanPriceIds) moves scripts/steps/_schema/src-sql-ledger.json, rewritten with the generator before the commit that stages them. The new migration also makes docs/reference/logic-variables-registry.md stale (scripts/generate-logic-vars-docs.mjs reads migrations/*.sql and src/tests/logic-vars-registry.infra.test.ts runs it with --check), so the registry is regenerated with npm run logic-vars-docs in the same commit.
 
 ## 8. OPERATOR STEPS AND WALK
-1. Answer Q1 to Q4.
+1. Q1 to Q4 are ruled at RR-0541 (MD:2791); nothing is asked again.
 2. Owner y at the push (host-policy.ts, the queue file, the prereg, the panel record).
 3. The DB job for the migration: rehearsal, then his typed GO.
-4. Task-71's own steps if not yet done: the sandbox keys into the app's environment by his hand, and the two price ids saved.
-5. In the admin, group "MaxBLD Stripe": type each plan's amount (for example 9.99) and save. A wrong amount is refused with the reason. Wait one minute.
+4. Precondition (RR-0531, MD:2742-2744): checkout is through its review. At the board head of 2026-11-28 task-71 is BUILT with its close review round on the board; the lane re-reads that status at launch and commit 0 records it. Task-71's own steps if not yet done: the sandbox keys into the app's environment by his hand, and the two price ids saved with no amount (the amount rows may not exist yet; the admin save takes the ids alone, with or without Stripe). The live price ids are pasted only when stripe_tax_enabled is 1 (risk 1).
+5. In the admin, group "MaxBLD Stripe": type each plan's amount and save. A wrong amount is refused with the reason and the amount Stripe holds, so the Basic amount, never shown to us, is learned from that refusal or the dashboard. The Basic and Pro amounts are whatever the sandbox holds (RR-0541 Q1, 2026-11-28, supersedes the $14.99 of the 2026-11-12 ruling for the sandbox): the sandbox Pro price was pasted at $9.99, so the two boxes may show one price until he changes a sandbox price or goes live with real prices; that choice is an open operator question (QUESTIONS-RULED.md Q1) and either answer changes data, not code, and no cross-field rule is added. Wait one minute.
 6. Walk on a browser pointed at the MaxBLD host with the sandbox:
-   - the landing shows the two prices;
+   - the landing shows the two prices, each equal to the price in the Stripe dashboard;
    - a new sign-up lands on the plans;
    - "Start free trial" opens Stripe; pay with the test card; the return shows confirming or "Your trial has started" and the use-the-app line;
    - log in on the phone with the same account;
    - back out of a second checkout to see "Checkout cancelled";
    - open the plans again to see "You already have a plan".
-7. He reads the changed sentences (frame 7 lines, the Q3 line) before the push.
+7. He reads the changed sentences (the frame 7 lines of section 3) before the push; the Q3 line is his own wording and is not re-read.
 
 ## 9. NOT BUILT HERE, AND WHERE IT GOES
-- Overage lines ($0.99, the monthly limit, "Extra reports need a paid plan"): the overage row (Q:352).
-- Account links, "Manage plan", the portal button, Sign out: card 8, task-468.
+- Overage lines ($0.99, the monthly limit, "Extra reports need a paid plan"): the overage row, not built here. Q:352 (dated 2026-11-14, operator-accepted) lists as OUT, named and not decided: "the overage row (extras band, reporter and its telemetry, consent page, cap write"; parcel_tool_overage_enabled ships 0, dark, a hard stop at the allowance (logic-variables-registry.md :1030), so the lines would promise a charge nothing makes, and $0.99 has no setting to bind (FE-18: never typed).
+- Mock delta against acceptance #1 ("as designed"), each dropped element with its ruling: the trial-ending line shows only with Stripe's trial-ending email on (Small Pages DECISIONS :10; until then no page shows it, the MF-47 Stitch-no-source ruling of 2026-11-11); business address and phone are the operator's to supply (DECISIONS :77, :143); "Cancel any time in Account > Manage plan." waits for card 8 (task-468); the header Log in link goes because the page is signed-in only (the MF-86 plan, approved at Q:645, D-1 to D-5); "© MaxBLD" is drawn by no built page (section 3, frame 6).
+- Account links, "Manage plan", the portal button, Sign out: card 8, task-468. Until card 8 lands these pages carry no cancel path of their own: "Cancel any time" is the approved mock's wording (RR-0541: all the mocks are approved) and card 8 follows in the same McWeb set (RR-0501); the pages run on the sandbox ids until live ids are pasted, so the operator decides at that step whether card 8 comes first.
 - Web Tracked Lots: MF-51. A working web Lookup: the row that flips `MAXBLD_WEB_LIVE`.
 - The trial-ending email line, business address and phone, the Stripe Tax registration behind "plus HST", live price ids, app store links: the launch list (MF-58, MF-72, going-live cards 287, 16, 15).
 - The automated Stripe drill and the browser journey: McTest (MF-79, MF-81).
@@ -277,21 +297,73 @@ The new SQL (one SELECT in maxbld-subscribe.ts, the reads in parcel-plans.ts and
 - In-app purchase: MF-70. Annual plans and Stripe's Pricing Table: struck, no ruling asks for them.
 
 ## 10. RISKS
-1. "CAD, plus HST" shows beside a price while `stripe_tax_enabled` is 0, so no HST is charged in the sandbox. The binding requires the tax line with every price. A launch gate, not fixed here.
+1. "CAD, plus HST" shows beside a price while `stripe_tax_enabled` is 0, so no HST is charged in the sandbox. The binding requires the tax line with every price. A launch gate, not fixed here and held by no other card today (a search of backlog/tasks finds no card naming Stripe Tax or stripe_tax_enabled; Q:352 lists the registrations as an open operator value): the page text is true only with Stripe Tax on, so the live price ids are not pasted while stripe_tax_enabled is 0 (section 8 step 4).
 2. A buyer with no stored row but a past Stripe subscription sees the trial offer and gets no trial at Stripe. No Stripe call is made on the page.
-3. The Daylight classes sit under a forced-dark Mantine provider; the report page already does this, but the buttons' look is unproven until rendered.
+3. The Daylight classes sit under a forced-dark Mantine provider; the nearest precedent is the landing sample (a Daylight card on a dark screen, StaticBinding.tsx:109), not the report route page, which is a stub; the look is proven by the written render test T14, which asserts the report tokens on the screen and no bare Mantine text colour inside it.
 4. The pins (converted count, golden count, string count) are not measured here; each moves red first at build.
 5. The board commits by itself; the lane is cut from the tip at launch and re-reads every cited line.
-6. Size L: about three to four lane-days.
+6. Size L: about three to four lane-days (GUESS, no measured basis; the nearest comparable card is the MF-76 landing, c17da2b7b).
+7. The sandbox may show Basic and Pro at one price (Pro $9.99 as pasted; Basic never shown): the page shows what Stripe holds, no cross-field rule exists and none is added (no ruling names one), and which sandbox price to use is an open operator question (QUESTIONS-RULED.md Q1) whose answer changes data, not code; the mock's $9.99 and $14.99 are typed in no code and no test (fixtures hold the test amounts).
 
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-86-1.json, docs/reports/panels/MF-86.json, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, src/components/surfaces/web/StaticBinding.tsx, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-subscribe.ts, src/lib/stripe/parcel-plans.ts, src/lib/stripe/parcel-checkout.ts, src/app/(maxbld)/parcel-tool/subscribe/, src/app/(maxbld)/parcel-tool/page.tsx, src/lib/auth/host-policy.ts, src/app/globals.css, src/lib/admin/text-settings.json, src/lib/admin/control-panel.ts, src/app/api/admin/control-panel/configs/route.ts, migrations/, scripts/steps/_schema/src-sql-ledger.json, tests/e2e/scenarios.json, src/tests/surfaces/static-page.logic.test.ts, src/tests/surfaces/static-web-binding.ui.test.tsx, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/admin-media.golden.test.ts, src/tests/surfaces/render-smoke.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, src/tests/surfaces/web-landing-fixture.ts, src/tests/surfaces/surface-goldens.ts, src/tests/surfaces/web-subscribe.logic.test.ts, src/tests/surfaces/web-subscribe.ui.test.tsx, src/tests/fixtures/surfaces/, src/tests/choose-plan-action.infra.test.ts, src/tests/host-policy.logic.test.ts, src/tests/parcel-checkout.infra.test.ts, src/tests/maxbld-web-pages.logic.test.ts, src/tests/control-panel-text-var.logic.test.ts, src/tests/control-panel.api.infra.test.ts, src/tests/control-panel.ui.test.tsx, src/tests/migration-maxbld-plan-display-prices.infra.test.ts, src/tests/db/text-settings.db.test.ts, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/02-web-admin/20_stripe_web_checkout.md, docs/specs/02-web-admin/86_control_panel.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, .cursor/MCFRONTEND-QUEUE.md
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-86-1.json, docs/reports/panels/MF-86.json, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, src/components/surfaces/web/StaticBinding.tsx, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-subscribe.ts, src/lib/stripe/parcel-plans.ts, src/lib/stripe/parcel-checkout.ts, src/app/(maxbld)/parcel-tool/subscribe/, src/app/(maxbld)/parcel-tool/page.tsx, src/lib/auth/host-policy.ts, src/app/globals.css, src/lib/admin/text-settings.json, src/lib/admin/control-panel.ts, src/app/api/admin/control-panel/configs/route.ts, migrations/, scripts/steps/_schema/src-sql-ledger.json, tests/e2e/scenarios.json, src/tests/surfaces/static-page.logic.test.ts, src/tests/surfaces/static-web-binding.ui.test.tsx, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/admin-media.golden.test.ts, src/tests/surfaces/render-smoke.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, src/tests/surfaces/web-landing-fixture.ts, src/tests/surfaces/surface-goldens.ts, src/tests/surfaces/web-subscribe.logic.test.ts, src/tests/surfaces/web-subscribe.ui.test.tsx, src/tests/surfaces/contract-binding.logic.test.ts, scripts/steps/_schema/consumer-registry.json, docs/reference/logic-variables-registry.md, src/tests/subscribe.security.test.ts, src/tests/fixtures/surfaces/, src/tests/choose-plan-action.infra.test.ts, src/tests/host-policy.logic.test.ts, src/tests/parcel-checkout.infra.test.ts, src/tests/maxbld-web-pages.logic.test.ts, src/tests/control-panel-text-var.logic.test.ts, src/tests/control-panel.api.infra.test.ts, src/tests/control-panel.ui.test.tsx, src/tests/migration-maxbld-plan-display-prices.infra.test.ts, src/tests/db/text-settings.db.test.ts, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/02-web-admin/20_stripe_web_checkout.md, docs/specs/02-web-admin/86_control_panel.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, .cursor/MCFRONTEND-QUEUE.md
 
 Resolver, run on that line (`node scripts/analysis/rule-lists.mjs resolve --files "..." --type build --letter 1-2`): lists surface-136, eng-all, step-132, plan-protocol, inc-1-2, ms-1-2; "unmatched": []; no error.
 
 Notes on the line:
 - `migrations/` is a directory entry because the number is claimed at build.
-- src/app/globals.css and src/tests/surfaces/web-subscribe.ui.test.tsx are on the line but are touched only if needed (Daylight classes; a page-level render test beyond T5).
+- src/app/globals.css is on the line but is touched only if needed (new Daylight tokens; the report-* tokens already exist); src/tests/surfaces/web-subscribe.ui.test.tsx is written (T14); src/tests/surfaces/contract-binding.logic.test.ts and scripts/steps/_schema/consumer-registry.json are on the line for the same reason as globals.css, touched only if a pin or the generator output moves (the generator check runs in the full suite).
 - A generated file that moves outside the line stops the lane.
+
+Plan review round 1: 64 folded, 0 task, 0 ruling, 0 wontfix, 4 pile; grounder docs/reports/reviews/task-466/GROUNDER-PLAN.md; triage docs/reports/reviews/task-466/TRIAGE-PLAN.md
+plan-compliance-inc-1-2#1 HIGH folded Built verbatim as th
+plan-compliance-inc-1-2#2 MED folded the trial-ending lin
+plan-compliance-inc-1-2#4 MED folded this is fe.37's own
+plan-compliance-inc-1-2#5 MED folded The daylight table r
+plan-compliance-inc-1-2#6 MED folded RR-0454 item 4 (MD:2
+plan-compliance-inc-1-2#7 MED folded Precondition (RR-053
+plan-compliance-ms-1-2#1 HIGH folded Built verbatim as th
+plan-compliance-ms-1-2#2 MED folded the lines would prom
+plan-compliance-ms-1-2#3 MED folded this is fe.37's own
+plan-compliance-plan-protocol#1 HIGH folded Built verbatim as th
+plan-compliance-plan-protocol#2 MED folded the lines would prom
+plan-compliance-plan-protocol#3 MED folded Precondition (RR-053
+plan-compliance-plan-protocol#7 MED folded The daylight table r
+plan-compliance-step-132#1 MED folded the lines would prom
+plan-compliance-step-132#2 MED folded the trial-ending lin
+plan-compliance-step-132#3 MED folded the mock sentence ha
+plan-compliance-surface-136#1 MED folded the lines would prom
+plan-compliance-surface-136#2 HIGH folded Built verbatim as th
+plan-compliance-surface-136#4 MED folded each prose or plans
+plan-compliance-surface-136#5 MED folded Precondition (RR-053
+plan-compliance-surface-136#6 MED folded The Basic and Pro am
+plan-engineering-eng-all#1 MED folded T13 NEW src/tests/su
+plan-engineering-eng-all#2 MED folded T14 src/tests/surfac
+plan-error-paths#3 MED folded The check runs at sa
+plan-error-paths#4 MED folded a stored plan holder
+plan-security#1 MED folded a stored plan holder
+plan-security#2 MED folded The check runs at sa
+plan-security#4 MED folded an id and an amount
+plan-ux#1 MED folded these pages carry no
+plan-ux#3 MED folded RR-0454 item 4 (MD:2
+plan-ux#4 MED folded a billing date is ne
+plan-ux#6 MED folded The daylight table r
+in#1 HIGH folded regenerated with npm
+in#2 HIGH folded leave NOT_MAXBLD (ho
+in#3 MED folded moves to a redirect
+in#4 MED folded rethrown as ConfigVa
+in#5 MED folded so no number is name
+in#6 MED folded contract-binding.log
+in#7 MED folded a Daylight card on a
+rc#1 MED folded The Basic and Pro am
+rc#2 MED folded its resetsOnDisplay
+rc#3 MED folded is the plan's allowa
+rc#4 MED folded always for admin_man
+rc#5 MED folded held by no other car
+rg#1 HIGH folded An id-only save is n
+rg#2 MED folded Where it runs: at th
+rg#3 MED folded the web_help, web_te
+rg#4 MED folded A prose value is alw
+rg#5 MED folded WEB_UNAUTHORIZED_SIT
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -300,4 +372,6 @@ Notes on the line:
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): McWeb card 2 of 3; includes the wiring of its pages.
 
 Dated note 2026-11-28 (M-246, prior text kept; RR-0541 · task-466 · Backlog; operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved")
+
+2026-11-28 taken on the board at lane launch (lane BL-MCWEB466, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb466, branch wf2/mcweb466), RR-0240
 <!-- SECTION:NOTES:END -->
