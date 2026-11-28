@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T12:51:52.560Z file_sha256=5b54d9371b7fa82361a415bb7c13e1a83f4de520dfb2b59142a627b0728f9af8 prompt_sha256=827808aa2538731bf6a4e4f4f1a3402e7f39dae49a979ac82961d19e9220b2aa
+🔍 Lens review of docs/reports/reviews/task-269/in-plan-compliance-ms-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card storage-policy, "the two Tracked Lots values are stored when the lot is tracked (ST.P1, trigger 2)" — D1 "user_id (FK auth.users, cascade), parcel_id (FK parcels(parcel_id), cascade), created_at, `jurisdiction text NOT NULL DEFAULT 'Toronto, ON'`, `favourite_scenario_key text NULL`" — the table has no column for either value, so nothing is stored on track (S1 "'maxCoaBuild' is null today"; facts "The record writer (task-265) is LATER at the launch gate."); the card's trigger-2 store is unmet — add the two value columns and the on-track write (or the ruled trigger) to D1/M6, or paste a ruling that defers ST.P1.
+BUG severity=HIGH — card storage-policy, "a stale row shows \"updating\" (ST.P3), never a legacy column" — S1 "A lot that runs out returns `optionName` and `maxBuild` null for this load (the row shows the dash) and the list still answers." — the stale/timeout state is drawn as the dash, and M2 lists states "1, 3, 4, 5, 6, 7, 8, 9" with no updating state, so ST.P3 is unmet while the row text "never a legacy column" is met — add the updating row state to M2, M5 and the T5 golden, or paste a ruling replacing ST.P3.
+BUG severity=MED — RR-0537, "we are missing the summary number for the favorite scenario of how much COA is up for that build" — row 7 "Today \"Max CoA build —\" on every row: the report has no CoA size." — the operator's named missing piece is not delivered and no pasted ruling accepts its deferral; mock state 3 "null size → em dash" licenses a dash, not a permanent absence — paste a dated ruling moving the CoA number to L.5 (task-258), or land the field in this card.
+DEFER severity=MED — acceptance #5, "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — plan "the fold was made by the orchestrator on 2026-11-28 as a mechanical step, five lines, nothing else changed" — the v4 to v5 fold is asserted mechanical with no grounder re-execution record pasted — attach the grounder record for RR-0535 to RR-0539 before plan-lock.
+DEFER severity=MED — acceptance #6, "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490) — section 4 "Step 1, before anything else: the measurement (section 7)" then "D1. `migrations/335_user_tracked_lots.sql`" — the stated build order runs the measurement and the migration before any red test, with all tests confined to section 5 — put T1 red ahead of D1 in the build order.
+DEFER severity=LOW — brand README, "16 px minimum, and use the file made for that size range"; `house-mark-32.svg` is for "24 to 47 px" — Conditions "There is no asset file and no second new component." — the 24 px mark is redrawn from primitives instead of using the file the README names for that size range — use house-mark-32.svg, or record a dated brand exception for the code-drawn mark.
+DEFER severity=LOW — PLAN-PROTOCOL.md:3 "standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep" — S1 "The compute is refactored to expose its projected result once (`report-compute.ts`, `report-page.ts`); no formula is copied." — the report compute and report page modules are changed inside a tracked-lots card and no pasted ruling names that refactor — name the ruling that authorises touching the report read path, or reach the same numbers through the existing lookup route.
+MET — RR-0535 "the report button reads \"Tracked\" and tapping does nothing" — M6 — saves, then reads "Tracked" and does nothing.
+MET — RR-0536 "1 tracked lot" — M5, T5 — the singular count string is in the content file and the golden.
+MET — mock tracked-lots.html:464 "remove = DELETE at once, no undo (D-9 a)" — M4 — "the undo helpers go".
+MET — mock state 3 "null size → em dash, never 0." — T9 — "never 0, never a bare number".
+MET — RR-0538 "1 A" — S1 — largest shown option picked, tie to the earlier option, labelled "Largest option: {v}" per RR-0539.
+MET — card "never a legacy column"; Spec 136 fe.38 "names only legacy parcels columns" — S1 — "No legacy parcels column is selected."
+MET — increment objectives "MF-51 and MF-59 live" — section 9 — "New mark and alerts: MF-59 / task-270." kept on the launch list and not built here.
+MET — project objectives "we need one plan - we can only execute one plan" — "Plan id: PLAN-269-v5 (replaces v4" — one plan, v4 folded away.
+REJECT — brand README "Always use the full name \"The Building Possibilities Report\". Do not shorten it" — accused of branding a row label with the mark and no full name — RR-0539 is the operator's "Recommendations accepted." on "icon beside \"View report\"", so the ruled form is what the plan builds.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 3
+Rules met: none
+
+---
+⏱  51876ms (51.9s)
+📊 Tokens — total: 25991, input: 12681, output: 13310, reasoning: 12012

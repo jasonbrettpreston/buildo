@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T12:51:52.559Z file_sha256=00e6b0cd97977d0b4a48674b13ac7a54292ce085d667342add128b6a62b59367 prompt_sha256=3d5a611bbd295b05f00888ca78a2e494e08ecea992b2ceacc6fc2a9e8621766e
+🔍 Lens review of docs/reports/reviews/task-269/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109) — plan §4 "Step 1, before anything else: the measurement (section 7)" — pre-registration is never a build step and is not stated to land as its own commit; `prereg-MF-51-1.json` appears only in the trailing Files list, so the gate that must run alone and first is unplaced — add a step 0 that lands scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-1.json alone, naming `rules[]` and the expected moves, before the measurement.
+
+BUG severity=HIGH — AC #5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — plan header "the fold was made by the orchestrator on 2026-11-28 as a mechanical step, five lines, nothing else changed" — the v5 fold is declared mechanical by the orchestrator and no grounder record is cited, so its claims (RR-0539 at MORNING-DECISIONS.md:2780-2782, "nothing else changed") are unvalidated — run the grounder over the five folded lines and cite its record with the plan.
+
+BUG severity=HIGH — RR-0537 "we have the last project which is good" (MORNING-DECISIONS.md:2770) — plan S1 "`nearbyCoa { status, address, date }`" with §3 row 9 "As mocked" — section 2 Facts names no table, route or query behind the latest nearby CoA approval, nor how "nearby" and the date are derived, so the ruled element can only be shipped by inventing it — add the source finding (table/route, columns, nearby and date derivation) and a red test against it in T2.
+
+DEFER severity=MED — RR-0539 "fix card for the three history-read tests" (MORNING-DECISIONS.md:2780) — plan §8 "Q-A and Q-B are answered (RR-0539)" — the accepted fix card is not carried: no step builds it and section 9 "Not built here and where it goes" does not place it — add a section 9 line naming the fix card and the three history-read tests.
+
+DEFER severity=MED — Implementation notes "Tracked Lots count and removal on delete: task-269 (plan section 9 of task-271)" — plan §6 "Account delete removes the rows at the sweep" — removal is bound by the cascade FK and sweep descriptor, but the Tracked Lots count handed to this card is neither built nor deferred in section 9 — add the delete-account count to section 4 or section 9 with its destination.
+
+DEFER severity=MED — §9.18 "Strip `['user-profile']` query from MMKV persister to comply with §2.1 PII layer boundary" — plan M1 "key `['parcel-tracked']`, strict schema" — the new query key carries per-lot street addresses and the plan never says whether it is dehydrated to the unencrypted MMKV persister or added to `persistFilter.ts`, so the established PII filter is silently left unsettled — state the persister treatment in M1 and pin it in T7.
+
+DEFER severity=MED — §9.4a "Strip `isFetching` from AppLayout loading gate (§6.5 violation; root cause of incident #3 emulator flicker loop)" — plan M1 "add and remove mutations that refetch" — the plan adds refetching state and a Manage/Remove walk (phone step 4) while the gate named as the incident #3 root cause is unlanded, with no sequencing or risk line for it — add a risk line tying the Remove walk to §9.4a, or land 9.4a first.
+
+MET — RR-0535 "the report button reads \"Tracked\" and tapping does nothing" — plan §4 M6 — "then it reads \"Tracked\" and does nothing".
+MET — RR-0536 "1 tracked lot" — plan §4 M5 — "plus \"1 tracked lot\", \"We couldn't remove {address}. Try again.\"".
+MET — §10 "any change to §3 (Field Ownership Matrix), §4 (Bridge Patterns), or §5 (Routing Authority Rules) requires a WF1 amendment" — plan §4 M7 — the only Spec 99 edit is a dated note on "the row use of the mark and the §6.3 green", outside §3/§4/§5, so no WF1 amendment is owed.
+MET — §10 Out-of-Scope "All `mobile/src/store/*.ts`" — plan Files list — no mobile/src/store/, mobile/app/**/_layout.tsx, (onboarding)/ or useUserProfile.ts file appears.
+MET — AC #2 "are written INTO the plan and reviewed at PLAN altitude" — plan §5 — each of T1 to T9 states the red reason ("Red: no table", "Red: no route", "Red: stub page").
+MET — RR-0538 "Yes view report - but brand" — plan §4 M2b — the row carries the mark at 24 px with "View report" at 14 px weight 600 as the ruled form A (RR-0539 "icon beside \"View report\"").
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 7
+Rules met: 9.10, 9.12, 9.15, 9.19, 9.20, 9.23, 9.24
+
+---
+⏱  83505ms (83.5s)
+📊 Tokens — total: 38002, input: 17073, output: 20929, reasoning: 19677

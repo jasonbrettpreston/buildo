@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-11-28T12:51:52.579Z file_sha256=77bea36ba292783c408a8b26babf02f0a7b77b5ef7c3680bc3c13ce6001e724b prompt_sha256=2fac82f79c06d7612aee584dedd89fa99dbb4c7bd1f1bc5f2cac6a741da2f7a6
+🔍 Lens review of docs/reports/reviews/task-269/context-r1.md (model: deepseek-reasoner)
+
+Surfaces touched: auth, entitlements, PII (no money or admin surface of its own).
+
+BUG severity=HIGH — src/lib/parcels/tracked.ts (plan §4 S1) "The list never calls the meter." — a signed-in user at or past the report limit tracks any lots and calls GET /api/parcels/tracked to read each lot's report max-build number from the one-lot compute without spending a metered report, bypassing the limit screen and the meter that RR-0331 keeps "in the lookup route" — route the list size read through the same entitlement check/meter as lookup-flow, or return nulls for a user without report access.
+
+BUG severity=HIGH — plan §4 S1 "at most three lots worked on at once" — that cap is per request, the only throttle is §4 S2 "rate limit reusing `entitlement_per_min`", the plan states no maximum number of tracked lots, and §7 admits "a timed-out lot still finishes its query in the background, which is why only three run at once"; an authenticated user tracks many lots then fires parallel GETs inside the per-minute limit to stack uncancellable 10.9 s engine computes and cold 467 ms reads until the database saturates — add a per-user max tracked lots, a per-user (not per-request) concurrent compute limit, and serve stored reads only once the compute has passed the meter.
+
+DEFER severity=MED — mobile/src/hooks/useTrackedLots.ts (plan §4 M1) "key `['parcel-tracked']`" — the query key carries no user id, so on a shared device a second signed-in user can be shown the first user's cached list (addresses, jurisdiction) unless the query cache is purged at sign-out — key the query by user id and clear the cache on sign-out.
+
+DEFER severity=MED — migrations/335_user_tracked_lots.sql (plan §4 D1) "`jurisdiction text NOT NULL DEFAULT 'Toronto, ON'`, `favourite_scenario_key text NULL`" — the plan never says these two columns are server-derived; if POST accepts them the client stores a jurisdiction of its choosing and, once MF-55 lands, a favourite key of its choosing that then drives the row's option and the "Your favourite" line — derive jurisdiction server-side and validate any scenario key against the report's shown option set, never take the stored record key from the request body.
+
+DEFER severity=LOW — plan §4 S2 "GET, POST, DELETE in the lot-size route pattern" — the POST body supplies parcel_id and the list then reads parcels by the tracked id set; the plan states no validation of that id or parameter binding — check parcel_id against parcels and bind the id list as query parameters so a crafted id cannot reach SQL text.
+
+REJECT — plan §4 S2 "POST twice is one row; DELETE absent is 200" — a replayed POST or DELETE looks like it could double-count or re-remove — primary key (user_id, parcel_id) plus idempotent DELETE make replay a no-op on the user's own row.
+
+REJECT — plan §6 "Every read and write is scoped to the signed-in user on the server; RLS select-own is the second lock." with T3 "401, 403, another user's lot, 400, 429, database failure" — a swapped parcel_id or user id looks like IDOR on list, add and remove — identity is taken from the session and the named test set covers another user's lot on all three verbs; the route body is not pasted, the grounder should confirm no user id is read from the request.
+
+VERDICT: FAIL on exploitability
+Surfaces touched: auth, entitlements, PII
+
+---
+⏱  36536ms (36.5s)
+📊 Tokens — total: 37247, input: 29117, output: 8130, reasoning: 7319

@@ -1,0 +1,38 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T12:51:52.557Z file_sha256=d187384803a1540ee910dc64d6f2bc9e2bd972607637efcb0e2fa1231231c4a8 prompt_sha256=3a54dcb211ca9f91c95ed15a0d5ca0a1e94d8c74ea31fd4785cabbddf538ab39
+🔍 Lens review of docs/reports/reviews/task-269/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.39 "One record per lot and option, computed on first open (or track, or owner input) and stored with its stamp; a record whose stamp differs is never served and is recomputed" — plan section 9 "The stored record and its refresh: tasks 265 and 140." — nothing is written when the user tracks a lot, so the card line "the two Tracked Lots values are stored when the lot is tracked (ST.P1, trigger 2)" is unmet and D1 has no stamp column for the never-served check — write the lot's record and its stamp on the POST track path, or get a ruling moving ST.P1 to 265 and drop the card line
+
+BUG severity=HIGH — fe.47 "All tunables are data; zero thresholds in src/." — plan S1 "The limit values are fixed after the measurement; they are code constants, not new settings." — the per-lot time limit, the whole-list time budget and the three-at-once bound are typed thresholds in src — register the three as logic variables with bounds and an on_invalid posture and read them, no literals
+
+BUG severity=HIGH — fe.38 "a slot that must stay reads 'Not yet evaluated' (FE-06, 126 §11a.3), never a number or $0" — plan section 3 row 7 "Honest state: mock state 3, em dash", and S1 "the row shows the dash" — the tracked-lots list, named in this very clause, shows a dash in the withheld CoA slot on every row and in the no-size slot instead of the ruled text — render "Not yet evaluated" in both slots, or record the operator ruling that amends fe.38 for this list before lock
+
+BUG severity=HIGH — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria" — Acceptance criteria "#8 McFrontend build only: queue row first" (none of the eight names the canaries) — the plan carries no canary a-f and no planted-defect red proof anywhere in sections 5 or 7 — add a canary acceptance criterion: a-f run, planted defect exits non-zero, clean copy exits zero
+
+DEFER severity=MED — card planNote ST.P3 "a stale row shows 'updating' (ST.P3), never a legacy column" — plan S1 "A lot that runs out returns `optionName` and `maxBuild` null for this load (the row shows the dash)" — the stale/pending row state "updating" is built nowhere and no such string is in the M5 content list — add the updating row state with its string and golden, or a ruling dropping ST.P3 from this card
+
+DEFER severity=MED — fe.36 "a control that moves the user uses the platform router ... mobile expo-router with canGoBack() before back()" — plan M2b "The whole row stays one button." — the plan never states the row press goes through expo-router push and adds no nav-by-route lock case (nav-by-route.logic.test.ts is absent from Files) — name router.push in M2b and add the nav-by-route assertion to T6
+
+DEFER severity=MED — fe.18 "every displayed field binds to a source in the closed set catalogue / content / user_input / ad_slot" — plan S1 "Per lot the list returns `parcelId`, `address`, `optionName`, `maxBuild`, `maxCoaBuild`, `nearbyCoa { status, address, date }`" — no closed-set source is declared per field and the nearby approval has no source named anywhere, so the descriptor cannot be checked — declare one closed-set source per returned field (or a ruling adding the nearby-approval source) and add a lock case per source
+
+DEFER severity=MED — RR-0537 (MORNING-DECISIONS.md:2770) "we are missing the summary number for the favorite scenario of how much COA is up for that build" — plan section 9 "The CoA size: L.5 (task-258) and the engine field." — the number the operator named ships empty on every row and no pasted ruling moves it out of this card — get the operator's word that the CoA number waits for L.5, or bind it
+
+MET — fe.32 — plan S3 "Three contract descriptors." — every row value binds through a declared CONTRACT descriptor, the ruled contract binding kind
+MET — fe.05 — plan section 6 "The size read goes through the report's own gate; the list can never show a number the report would not." — the number comes from the report projection, no UI maths
+MET — fe.54 — plan section 6 "Load fails: state 8. Offline: state 9. Remove or save fails: the RR-0536 sentences." — every added failure path has a declared visible state
+MET — fe.11 — plan header "Card: task-269, McApp card 3, "saving a lot" (queue row MF-51)" — a Phase 2 MaxBLD page with its queue row, no task outside Phase 0-2
+MET — fe.49 — plan S1 "No legacy parcels column is selected. The list never calls the meter." — no LeadDetail, flight board or lead_parcels linkage is added
+MET — fe.31 — plan M5 "Descriptor un-parked; generated slice; props goldens per state." — converted non-REPORT surface with descriptor, content file and one props golden per reachable state
+MET — fe.07 — plan M5 "props goldens per state" — one declared target (mobile, web is W7), so parity sits inside the conformance lock
+
+REJECT — fe.02 — that TrackedBinding.tsx is coded rather than declared — RR-0535 approved the new file and it is a binding module over the descriptor and generated slice, the pattern ReportBinding.tsx already follows
+REJECT — fe.46 — that drawing the report mark from a View and four SvgPolygon shapes is a hand-built standard component — RR-0534 and RR-0539 approve the icon and the plan composes it from existing renderer parts, not a new component kind
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 51   Unmet: 8
+Rules met: fe.01, fe.02, fe.03, fe.05, fe.07, fe.08, fe.09, fe.10, fe.11, fe.13, fe.14, fe.16, fe.31, fe.32, fe.46, fe.49, fe.54
+
+---
+⏱  126088ms (126.1s)
+📊 Tokens — total: 52431, input: 20141, output: 32290, reasoning: 30821

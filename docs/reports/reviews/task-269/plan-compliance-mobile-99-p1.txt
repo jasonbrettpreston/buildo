@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T12:51:52.560Z file_sha256=2367342ee0d0dcdcce8110d2e0ec7785a6484a98057a8c7e45388b0ee3d54323 prompt_sha256=eabd592c285f34252bc9836502b35f853ecec14e9474c457cd9bff1e4ddbff65
+🔍 Lens review of docs/reports/reviews/task-269/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 99 §4 B1 "Adding a new server query requires a row here" — plan M1 "key `['parcel-tracked']`, strict schema, add and remove mutations that refetch" — the new server query gets no §4 B1 registry row and no persisted / NOT_PERSISTED note, and M7's Spec 99 note records only "the row use of the mark and the §6.3 green" — add the `['parcel-tracked']` row (owner hook, persistence classification) to §4 B1 in the same commit.
+
+BUG severity=HIGH — Spec 99 §3 "Adding a field to the mobile app requires adding a row here" — plan S1 "Per lot the list returns `parcelId`, `address`, `optionName`, `maxBuild`, `maxCoaBuild`, `nearbyCoa" — six new server-owned fields reach the phone with no §3 row, no Owner Layer / Canonical Writer / Bridge entry, and no statement that no Layer 3 mirror is created — add the §3 rows (server owner, tracked binding reader, B1 bridge) or amend §3.
+
+BUG severity=HIGH — Spec 99 §8.3 "Each render gate condition (per §6.5) MUST have a test asserting that toggling `isFetching` does NOT flip the gate." — plan T5 "one props golden per state" and T6 behaviour list no `isFetching`-toggle case — the tracked page has loading and row states and the mandated gate-stability test is absent from the plan's test list (AC #2 requires failing tests in the plan) — add the §8.3 test rendering the states with `isFetching` true and false and asserting identical output.
+
+DEFER severity=MED — Spec 99 §6.5 dated note 2026-11-24 "The page states are derived from stable signals, not from `isFetching`" — plan section 3 "Loading rows | As mocked" gives no derivation rule for the tracked page's loading, error and offline states — the note names parcel-tool pages by name and the plan is silent on how the tracked page derives its states — declare the derivation (settled / fetch status, per `buildSearchSituation` precedent) in M2.
+
+DEFER severity=MED — plan §1 standing ruling "nothing faked." — plan D1 "`jurisdiction text NOT NULL DEFAULT 'Toronto, ON'`" — every tracked row stores a constant as the lot's jurisdiction, duplicating parcel data with no §3 row, so the count line reads "Toronto, ON" even for a lot whose parcel says otherwise — derive the jurisdiction from the parcel at list time, or drop the column and read the parcel.
+
+DEFER severity=MED — card Description "a stale row shows "updating" (ST.P3), never a legacy column" — plan section 9 "The stored record and its refresh: tasks 265 and 140." and section 3 has no "updating" row state (a null size renders the dash) — the card's ST.P3 row state is neither built nor covered by a dated ruling in the pasted context — either render "updating" for a stale row or obtain the operator amendment deferring ST.P3.
+
+DEFER severity=LOW — RR-0539 "Recommendations accepted: fix card for the three history-read tests" — plan header "v5 changes wording only: Q-A and Q-B are ruled by RR-0539" — only two of the three accepted items are folded; no file or step in the plan creates or names the history-read fix card — record the card (queue file is already in scope) or state it is raised outside this plan.
+
+REJECT — brand README "Do not shorten it" — the plan's "View report" label omits "The Building Possibilities Report" — RR-0539 "Recommendations accepted." rules "icon beside "View report"", so the label form is operator-approved and the 24 px mark sits inside the 24 to 47 px range with 8 px clear space.
+
+MET — Spec 99 §4 B1 "every response MUST be parsed through a Zod schema before TanStack stores it" — plan M1 "strict schema" / T7 "strict schema, `optionName` and `maxBuild` both null or both strings" — the tracked list response is schema-parsed before the cache.
+MET — mock state 3 "never 0." — plan T9 "never 0, never a bare number" — a null size renders the dash, not a zero or a bare number.
+MET — RR-0536 "Q4 approved." — plan M5 "We couldn't remove {address}. Try again." and M6 "We couldn't track this lot. Try again." with "1 tracked lot" — all three approved sentences are built in the content files.
+MET — mock note "remove = DELETE at once, no undo (D-9 a)" — plan M4 "the undo helpers go" and T6 "Remove calls DELETE and shows the notice" — remove is a plain DELETE with no undo.
+MET — RR-0535 "Q0 A Q1 A Q2 A" — plan "C0. Own table `user_tracked_lots` (ruled, RR-0535)" and M3 "icons ChevronRight, Trash2; optional actions `toggle_manage`, `remove_lot(parcelId)`, `dismiss_notice`, `save_lot`" — own table, two icons, four actions and the "Tracked" button all appear.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 6
+Rules met: none
+
+---
+⏱  83546ms (83.5s)
+📊 Tokens — total: 51997, input: 31674, output: 20323, reasoning: 19098

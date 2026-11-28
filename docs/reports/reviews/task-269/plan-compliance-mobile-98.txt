@@ -1,0 +1,43 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T12:51:52.576Z file_sha256=504c6f4a814ec34f75f35f259c38fe3e62174abb119192d5349b1d95c758e836 prompt_sha256=2018b8762467de6c0d069bf5972c13e300a40c871686e3979f0436b0193ec1f6
+🔍 Lens review of docs/reports/reviews/task-269/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card storage policy ST.P3 "a stale row shows \"updating\" (ST.P3), never a legacy column" — plan §4 M5 "Content: the mock's 24 strings as written, plus \"1 tracked lot\", \"We couldn't remove {address}. Try again.\" (RR-0536), \"View report\" (RR-0538), and \"Largest option: {v}\"" — no "updating" string, state, descriptor, golden or behaviour case exists in the plan, and a stale or timed-out lot returns null and shows the dash (§4 S1 "the row shows the dash", §3 row 6) — add the ST.P3 stale "updating" state to §3, the content file, the descriptor states, the T5 golden and a T6 case, or record a dated ruling superseding ST.P3.
+
+BUG severity=HIGH — card storage policy ST.P1 "the two Tracked Lots values are stored when the lot is tracked (ST.P1, trigger 2)" — plan §9 "The stored record and its refresh: tasks 265 and 140." — nothing is written when the lot is tracked; S1 recomputes both values on every list load and §2 records "The record writer (task-265) is LATER at the launch gate" — write `optionName` and `maxBuild` in POST /api/parcels/tracked, or obtain a dated ruling moving ST.P1 to task 265.
+
+DEFER severity=MED — Spec 98 §4.1 "gate-stability tests (no `isFetching` in render gates per §6.5)" — plan §5 T6 "the row is one button and opens the report; its spoken text ends with \"View report\"" — T6 and T7 cover behaviour and schema only; no case asserts the new query-gated surface keys its render gate on data presence and not isFetching, which §4.1 says every implementation MUST satisfy — add a gate-stability case to T6 covering states 1 to 9.
+
+DEFER severity=MED — brand README ""Report" amber text #9a4a07" — plan §4 M2b "then \"View report\" in the row's ink at 14 px, weight 600" — the label is set in the row ink, the pasted brand text sets Report in amber #9a4a07, and RR-0539 rules only "icon beside \"View report\"" — set the word "Report" to #9a4a07 via a token, or record a dated ruling for the row ink.
+
+DEFER severity=MED — Spec 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)." — plan §5 T5 "one props golden per state. The lots golden shows, per row and in order: address, \"Max build <size>\"" — a recorded per-state props golden is the excluded snapshot; the 2026-11-10 MF-35 note sanctions only the render smoke and the screen-behaviour test — assert the named ids, labels and host props per state in code, or record a dated note that props goldens are not snapshots.
+
+DEFER severity=MED — AC#5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — plan header "the fold was made by the orchestrator on 2026-11-28 as a mechanical step, five lines, nothing else changed" — no grounder is named for the v4 to v5 fold, so AC#5 is unmet — name the grounder and the record of its re-execution of the five folded lines.
+
+DEFER severity=MED — AC#1 "Pre-register the task's `rules[]` and expected moves" / "committed alone" (.cursor/MCBYLAWS-QUEUE.md:109) — plan §4 "Step 1, before anything else: the measurement (section 7)." — the prereg `scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-1.json` appears only in the trailing Files list; no step commits it alone before the measurement and the build — add step 0, write and commit the prereg alone on the tip.
+
+DEFER severity=LOW — standing ruling "build with existing components; nothing faked" — plan §4 D1 "`jurisdiction text NOT NULL DEFAULT 'Toronto, ON'`, `favourite_scenario_key text NULL`" — jurisdiction is a constant default not derived from the parcel, and no pasted ruling names either column (RR-0535 rules "own table" only; RR-0537 puts the favourite in the next increment) — derive jurisdiction from the parcel row or omit it, and leave `favourite_scenario_key` to MF-55.
+
+REJECT — card planNote "no migration of its own (the record table comes with L.5b, shipped at push 12)" — the plan adds migrations/335_user_tracked_lots.sql — RR-0535 later rules "own table", so the snapshot planNote is superseded and this is not a real issue.
+
+MET — RR-0535 "the report button reads \"Tracked\" and tapping does nothing" — plan §4 M6 "then it reads \"Tracked\" and does nothing" — the toggle reads and behaves as ruled.
+
+MET — RR-0536 "\"1 tracked lot\"" — plan §3 row 3 "\"3 tracked lots · Toronto, ON\"; \"1 tracked lot\" for one (RR-0536)" — singular count as ruled.
+
+MET — RR-0538 "Yes view report - but brand it!" — plan §4 M2b "the report mark at 24 px" and "View report" — the label carries the report brand mark.
+
+MET — RR-0539 "icon beside \"View report\"" — plan §4 M2b "then the row's chevron" — the ruled icon sits with the label.
+
+MET — mock note "remove = DELETE at once, no undo (D-9 a)" — plan §4 M4 "the undo helpers go" plus T6 "Remove calls DELETE and shows the notice" — no undo path remains.
+
+MET — Spec 98 §4 "Location: `mobile/__tests__/`" — plan §5 T5 "`mobile/__tests__/trackedScreens.golden.test.ts`" — phone tests sit in the mandated directory.
+
+MET — AC#6 "Red tests first, then the code, through the real hooks." — plan §5 "Tests first (what is red today and why)" — every T1 to T9 carries a stated "Red:" reason.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 38   Unmet: 8
+Rules met: none
+
+---
+⏱  79880ms (79.9s)
+📊 Tokens — total: 36251, input: 15203, output: 21048, reasoning: 19575

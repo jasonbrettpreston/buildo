@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T12:51:52.558Z file_sha256=2f6af12cd365696425a3b2370c082cf17df5681673f9563717706779d779769a prompt_sha256=a79aac07a04fbd6e13f26b55701a7841ab3ed8fe639436ba5ce9f5812de144bc
+🔍 Lens review of docs/reports/reviews/task-269/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task card, storage-policy "the two Tracked Lots values are stored when the lot is tracked (ST.P1, trigger 2)" — plan section 9 "The stored record and its refresh: tasks 265 and 140." — the plan never stores the two values at track time, it computes them on every list read ("`maxCoaBuild` is null today") and defers the record and its binding to tasks 265 and 140 — add the store-on-track write (and the list/row binding to that record) to D/S/M, or record a dated deviation citing the ruling that moved it
+BUG severity=HIGH — task card "a stale row shows "updating" (ST.P3), never a legacy column" — NONE — no "updating" state exists in the plan's 26-row frame table, in M2, or in the M5 string list, so the declared stale-row state is neither built nor deviated — add the ST.P3 "updating" row state to section 3 and M2 with its content string and golden, or a dated deviation naming the task that owns it
+BUG severity=HIGH — Acceptance #1 "Pre-register the task's `rules[]` and expected moves, committed alone" — plan section 4 "Step 1, before anything else: the measurement (section 7)." — the build order puts the measurement first and never says the prereg lands alone, and `prereg-MF-51-1.json` appears only inside the mixed Files list — make commit ① the prereg file on its own, before the measurement and before any other file
+BUG severity=HIGH — Acceptance #5 "one grounder re-executes every claim in the fold" — plan header "the fold was made by the orchestrator on 2026-11-28 as a mechanical step, five lines, nothing else changed" — no grounder lane is named and no re-execution of the RR-0535 to RR-0539 claims is recorded, so the fold is self-asserted — name the grounder lane and commit its re-execution of every folded claim, or drop the fold claim from the plan
+BUG severity=HIGH — core.8 "Every number a step, gate, admin surface or tool uses is a registered logic variable or an exact zero." — plan S1 "The limit values are fixed after the measurement; they are code constants, not new settings." — the per-lot time limit, the list budget and "at most three lots worked on at once" are literals that decide what the operator sees on every row, with no registered variable and no exact zero; the same step reuses `entitlement_per_min` for its rate limit, so the pattern exists — register the three numbers as variables (or a declared deviation) with `on_invalid: fail`, since a timed-out row changes what the list reports
+DEFER severity=MED — core.12 "A target on an RLS-enabled table declares `guards.requires: rls_bypass_or_policy`." — plan D1 "RLS on; select own rows only." plus section 6 "Account delete removes the rows at the sweep." — the sweep job's write target is the same RLS-enabled table and no bypass guard is declared for it in S4 — declare the guard on the sweep job descriptor, or state and cite the owner-role path the sweep uses
+DEFER severity=LOW — Acceptance #3 "The brief file opens with a front-matter block" — NONE — no `write_scope` front-matter appears anywhere in the plan, only a flat "Files:" list at the end — open the plan or brief with the write_scope front-matter carrying the same paths
+DEFER severity=LOW — Acceptance #4 "NEVER run one generic pass" and Acceptance #7 "is committed with the work (R-KM)." — plan Files "docs/reports/panels/MF-51.json" — the panel record appears only as a path in a list, with no build step that produces it and no lens set named; cannot see the panel contents — add a build step that commits the PLAN and OUTPUT panels with a per-lens row before lock
+
+MET — RR-0535 "Q0 A Q1 A Q2 A" — plan D1 — own table `user_tracked_lots` with RLS, migration 335
+MET — RR-0536 "Q4 approved." — plan M5/M6 — the three sentences carried verbatim into the content files
+MET — RR-0537 "this should be a function of the report - add to the next incrment" — plan section 9 — heart and "Your favourite" stay out, only the line's place ships
+MET — RR-0539 "Recommendations accepted." — plan M2b — mark at 24 px, 8 px gap, "View report", chevron, hidden in Manage
+MET — Acceptance #2 "are written INTO the plan and reviewed at PLAN altitude" — plan section 5 — T1 to T9 each name the file and what is red today
+MET — Acceptance #6 "Red tests first, then the code, through the real hooks." — plan section 5 and section 4 build order — red suite precedes each build step
+MET — Acceptance #8 "No McFrontend work starts without its row in" — plan Card line "task-269, McApp card 3, "saving a lot" (queue row MF-51)"
+
+REJECT — task card "no migration of its own (the record table comes with L.5b, shipped at push 12)" — the plan adds migrations/335_user_tracked_lots.sql — not a real issue: RR-0535 of 2026-11-25 rules "Q0 A ... own table", later than the 2026-11-19 snapshot that carries the planNote
+REJECT — brand README "Always use the full name "The Building Possibilities Report"." — M2b shows the mark with "View report" and no full name — not a real issue: Q-B form A is ruled by RR-0539 "Recommendations accepted.", and the plan records the tension in section 10
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 8
+Rules met: none
+
+---
+⏱  42066ms (42.1s)
+📊 Tokens — total: 36274, input: 26517, output: 9757, reasoning: 8403

@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-11-28T12:51:52.585Z file_sha256=77bea36ba292783c408a8b26babf02f0a7b77b5ef7c3680bc3c13ce6001e724b prompt_sha256=2f952b14d1d7001ef6a49ee9953efcca9e7ad15efe3c8d31d67ad43745adcea9
+🔍 Lens review of docs/reports/reviews/task-269/context-r1.md (model: deepseek-reasoner)
+
+```
+BUG severity=HIGH — plan §4 M6 "one button in the top bar once the page is drawn. 'Track this lot' saves; then it reads 'Tracked' and does nothing." vs design RR-0535 "the report button reads 'Tracked' and tapping does nothing." — the person who tracked a lot yesterday opens its report and is offered "Track this lot" again, as if the save were lost, because nothing on the report reads the tracked state when the page opens (the S1 list exists) — have the report read the tracked list so it opens already reading "Tracked", and add a repeat-visit golden to T8.
+BUG severity=HIGH — plan §4 S1 "A lot that runs out returns `optionName` and `maxBuild` null for this load (the row shows the dash) and the list still answers" vs design "null size → em dash, never 0." — a lot that has a size but ran out of time shows the same dash as a lot with no size, with no retry, and the report opened from that row then shows the number the row denied — do not map a timeout onto the null-size dash: re-run the lot through the mock's "Try again" (element 21) and keep the dash for a real null.
+DEFER severity=MED — plan §4 M6 "A failed save shows 'We couldn't track this lot. Try again.'" with T8 "reads 'Tracked' and is disabled" — the person can be told "Try again" while the button still reads "Tracked" and is disabled, so the instruction has nothing to act on — state that a failed save restores "Track this lot" and test it.
+DEFER severity=MED — plan §10 "the live switch is off, so every row reads" "with no option line until the switch is on" — once this card lands the person's saved-lot row carries only the address, two dashes and the nearby line, so saving a lot shows them nothing and no line on the row says why — safe only because the dash is the ruled null state; the operator walk must be done in exactly this state before the card is called done.
+DEFER severity=MED — plan §4 M2b "the report mark at 24 px (the 24–47 px glyph, drawn as a rounded white View with the hairline and four SvgPolygon shapes, colours unchanged)" vs brand "16 px minimum, and use the file made for that size range" — the mark beside "View report" is redrawn at runtime instead of the named file, so any drift shows next to the real mark in the app icon and the report — pin the T5 golden against that file's drawing.
+DEFER severity=MED — plan §4 M1 "add and remove mutations that refetch" and §8 "(1) open a report, tap Track this lot, it reads 'Tracked'; (2) Tracked Lots shows the lot" — nothing says the report's save refreshes the tracked list, so the person can tap Track and then find Tracked Lots without the lot — name the invalidation of ['parcel-tracked'] in M6 and prove step 1 to step 2 in T6.
+REJECT — plan §4 M6 "then it reads 'Tracked' and does nothing" — a button that looks tappable and has no visible effect reads like a broken control — it is RR-0535's ruled behaviour "tapping does nothing", so it is the approved design, not a departure.
+DEFER severity=LOW — plan §3 item 13 "New pill (state 2)" "Not drawn" — a lot added a minute ago looks exactly like one added last week, so the person cannot tell what is new — ruled to MF-59 (DECISIONS :64), safe to defer.
+
+VERDICT: FAIL on the person's experience
+States checked: first view with rows, loading rows, row with size and option line, row with null size, manage, removed notice, failed remove, empty, load error with Try again, offline, report button untracked, tracked, failed save, repeat visit to a tracked report   Dead ends found: 1
+```
+
+---
+⏱  66288ms (66.3s)
+📊 Tokens — total: 44555, input: 29126, output: 15429, reasoning: 14535

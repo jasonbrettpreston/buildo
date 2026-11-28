@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T12:51:52.561Z file_sha256=9705a80931b6484fb29891deda3c4131f7371d34bdb27a4d78ab4764c35287ec prompt_sha256=9e43aa1e6d3265985f1f0bf7d1bf4609dd22777f91b47086323418e6a2dbea03
+🔍 Lens review of docs/reports/reviews/task-269/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — spec 90 §7 "Mutations (like saving a lead) made while offline MUST be queued using TanStack Query's offline mutation cache, backed by MMKV, ensuring they flush to the server upon reconnection." — Implementation Plan M1 "add and remove mutations that refetch" — the track and remove mutations carry no offline queue and no MMKV backing, and section 6 lists offline only as read state 9 — add the offline mutation cache plus MMKV persister to M1 and an offline-save test, or record an operator ruling excluding these two mutations.
+
+BUG severity=HIGH — spec 90 §10 "Maestro flows MUST include a step that executes `toggleAirplaneMode` to verify the MMKV offline cache and empty states render without crashing." — Section 8 "(6) airplane mode" — airplane mode appears only in the human phone walk; no Maestro YAML flow is named in T1 to T9 or the file list — add the Maestro flow file with a toggleAirplaneMode step over the tracked list and its empty state.
+
+BUG severity=HIGH — task description "the two Tracked Lots values are stored when the lot is tracked (ST.P1, trigger 2)" — Section 2 "The record writer (task-265) is LATER at the launch gate" — nothing is stored at track time and the list recomputes the two values on every read, so the stated storage policy is unmet — store optionName and maxBuild on the track write, or record the ST.P1 supersession with its ruling id in section 9.
+
+BUG severity=MED — spec 90 §2 "NativeWind `dark:` variants are required for all UI components." — M2 "New `mobile/src/components/surfaces/TrackedBinding.tsx`" — the new hand-built surface has no dark-mode disposition anywhere in the plan — name the dark: variants for the new component or cite the MF-35 ruling that governs them.
+
+DEFER severity=MED — RR-0537 "we are missing the summary number for the favorite scenario of how much COA is up for that build" — Frame 14 row 7 "Honest state: mock state 3, em dash" — the number the operator named as the missing piece is not delivered by any step — the field does not exist and faking is barred, so the slot plus the L.5 pointer is the honest ceiling; record it as an operator-visible gap rather than as met.
+
+DEFER severity=MED — brand README "16 px minimum, and use the file made for that size range" — M2b "drawn as a rounded white View with the hairline and four SvgPolygon shapes" — the 24 px mark is redrawn from primitives, not rendered from house-mark-32.svg — the mock governs and RR-0539 ruled an icon beside "View report", so a redraw is defensible, but drift from the brand asset is unverified and should be pinned by a golden against the file.
+
+DEFER severity=MED — task description "a stale row shows "updating" (ST.P3), never a legacy column" — T2 "a lot that runs out returns `optionName` and `maxBuild` null for this load (the row shows the dash)" — the named updating state is replaced by the em dash, and no frame 14 element or test carries it — add the updating state for a lot past its limit, or record ST.P3 as superseded with the ruling.
+
+DEFER severity=MED — task title "plus the rebind of the tracked-lots contract to the Layer 3 headline (gap T01), which waits MB-38 and the ST-6 classification" — Section 9 lists only "The stored record and its refresh: tasks 265 and 140." — the T01 rebind named in the card is absent from the change and from "Not built here" — add it to section 9 with the MB-38 and ST-6 dependency it waits.
+
+MET — spec 90 §3 — S1 "The row's option: among the report's options that are shown and have a size, the one with the largest size" — the largest pick and formatting happen server side; the phone only renders.
+MET — spec 90 §13 — M1 "strict schema" — every tracked payload is parsed before the UI.
+MET — spec 90 §5 — M2b "a rounded white View with the hairline and four SvgPolygon shapes" — no HTML, DOM API or web library enters the new surface.
+MET — spec 90 §5 — M1 "key `['parcel-tracked']`" — the list fetches through TanStack Query, not useEffect.
+MET — RR-0536 — M5 "We couldn't remove {address}. Try again." (RR-0536) — the three approved sentences ship verbatim.
+MET — mock note "null size → em dash, never 0" — T9 "never 0, never a bare number" — the dash state is bound and tested.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 8
+Rules met: none
+
+---
+⏱  56060ms (56.1s)
+📊 Tokens — total: 29236, input: 15725, output: 13511, reasoning: 12416
