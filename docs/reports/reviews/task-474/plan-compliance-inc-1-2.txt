@@ -1,0 +1,41 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T16:42:21.968Z file_sha256=902c0b8439801d586509f01ef43f6a4bff2ecfb0b353fd35cbbccf75a6eb1ca0 prompt_sha256=fd7250745c3095771ada5ed3d459a38f0881d7cf750bff49c7e5c99ea00ab51f
+🔍 Lens review of docs/reports/reviews/task-474/in-plan-compliance-inc-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0548 "Q1b Q2B Q3A" — PLAN §9 NOT BUILT HERE "The frames' extra sign-in states: Q2." and T6 "every string, link and state is the same as before (the existing assertions, unedited)" — Q2 B (Show, the hint line, the busy label) has no build step in groups A to E, is listed as not built, and T6 freezes the very strings and states it is ruled to add — Fix: add the three Q2 B items to Group B in their own commit and change T6 to assert the added Show, hint and busy states while keeping the existing words, links and error states.
+
+BUG severity=HIGH — RR-0548 "Q1b Q2B Q3A" — PLAN §4 D3 "NEW surface web_account_delete (states static, error) ... signed-in only" and D2 "then redirect, last and outside any try" — Q3 A's page (Account scheduled for deletion, Back to log in, one more public page state, no read) has no build step and cannot be reached, because D2 signs the just-deleted person out and D3 gates the only new page on a session — Fix: name D2's redirect destination as a public page state carrying Q3 A's words and add it to T10's assertions.
+
+DEFER severity=MED — acceptance #2 "No MaxBLD web page draws dark: Help, Terms, Privacy, the sign-in family, refused, not-found and the web search page are in their approved Daylight designs" — PLAN §4 Group A "layout.tsx: Mantine's own text and controls then default to dark-on-light, and every page under the layout follows", with F7 "no explicit background (the dark comes from the Mantine body)" — the scheme is flipped only in the parcel-tool layout, and T2's scope "the two web bindings, src/app/(maxbld)/parcel-tool/**" cannot see /login, /signup, /reset-password, /set-password or /terms-accept, so the sign-in family may still sit on a dark body — Fix: flip the scheme in the (maxbld) root or the auth layouts and add those paths to T2's file list.
+
+DEFER severity=MED — RR-0549 "1-5 the with examples are much better. They are all approved" (item N2 "Loading the Inter font on the MaxBLD web pages") — PLAN §4 Group C "Parts N1, N3 and N4 only with the operator's sentence" — N2 appears in no commit group, no test and not in §9, so the approved type half of the landing frame is unbuilt — Fix: add the Inter font load to Group A or C and assert it in T2.
+
+DEFER severity=MED — acceptance #4 "Existing behaviour of each restyled page is unchanged (same words, same links, same states)" — PLAN §3 Terms and Privacy "Three new words from the mock: Contents, Back to contents, Log in." with "the Contents list as links to the page's own sections" — a restyled page gains words and links that #4 forbids, and no pasted ruling widens #4 for these pages — Fix: obtain a dated ruling widening #4 for Terms and Privacy or drop the Contents rows and the three words.
+
+DEFER severity=MED — acceptance #1 "every frame checked and every difference built or ruled" — PLAN §3 landing table "Not built: overage row (Q:352), as card 7" and "Not built: overage row, as card 7" for the $0.99 lines — the extra-report lines in both paid boxes and the foot are deferred to a row no pasted ruling names — Fix: get a ruling naming the overage row for these lines or build them in Group C.
+
+DEFER severity=MED — acceptance #1 "checked frame by frame against the built page (MF-76 names landing v9; every difference found is listed and built, not only the colour)" — PLAN UNVERIFIED "The published artifact was not fetched. landing-v11/index.html is taken as its source on RR-0545's own measure." and "Only one screenshot was opened (landing-1280-full-final.png)" — the frame-by-frame basis #1 requires rests on an unfetched local copy and a single screenshot, so the claim that every frame was checked is unverified — Fix: fetch the published Lot Intelligence artifact and open each frame before plan-lock.
+
+DEFER severity=LOW — acceptance #4 "same words, same links, same states" — PLAN §4 "One new sentence, for a failed keep, is his: draft We could not keep your account. Try again." with §8 "the words of the keep-failed line" still to be supplied — a new UI sentence enters the build while still a draft and is not the phone's wording — Fix: hold the failed-keep state until the operator's sentence is pasted, or reuse the phone's failed-delete wording.
+
+MET — RR-0546 "All web is done in Daylight. Every web or app page is in Dayligtht - no confusion" — PLAN §4 Group A "WEB_STATIC_LAYOUT takes card 7's Daylight values" and "WEB_SEARCH_LAYOUT values to report-* tokens" — both web bindings and the layout move to Daylight with no dark table left.
+
+MET — RR-0523 "delete by a second screen" — PLAN §3 "The web page is the phone's two-button page in the phone's words" — delete is a second screen with the two buttons and the 30-day kind, not a typed DELETE.
+
+MET — RR-0547 "1. approved - form button on web Account page" — PLAN §4 D3 "Card 8's form-button action list gains delete_account and keep_account" — both actions are form posts through the existing action role.
+
+MET — RR-0519 "Just one animation" — PLAN §3 Q1 "it is built once, in the loading-animation card, as the shared part for phone and web" — no second animation is built here.
+
+MET — RR-0180 "3. This can stay defferred for now" — PLAN §3 "RR-0180 defers the chips" — the web Recent chips are left unbuilt.
+
+MET — RR-0487 "465 Mock  approved" — PLAN §3 "the box, the list and the notices keep their structure (the task-465 design)" — the search page keeps the approved mock's structure.
+
+MET — RR-0533 "this new version is missing most of the key items" — PLAN §3 "Small Pages v8, RR-0533" — Help, Terms and Privacy are built to the v8 designs, not the cut-down sketch.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 8
+Rules met: none
+
+---
+⏱  96656ms (96.7s)
+📊 Tokens — total: 33120, input: 17560, output: 15560, reasoning: 14068

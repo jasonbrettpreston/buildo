@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T14:56:54.490Z file_sha256=42019b1388d68ee858622b5b45f457f3481b515c6faa93df76f161fd2b1305d5 prompt_sha256=90f504848e066b3503dafda85c9ef59813de5765f19623320cbe382a71099a05
+🔍 Lens review of docs/reports/reviews/task-468/in-plan-compliance-step-132.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0541 "All the mocks are approved. Daylight only." — plan §4, Depends on card 7: "Its Q2, the `look: daylight` page key ... If no or not landed ... `web_account` is built in the dark look of Help and Terms", against plan §3 "The Daylight look | Card 7's Q2, unanswered" — the pasted ruling already answers the look for this card's page (RR-0541 names task-468), so the plan treats a ruled question as open and authorises a dark build the ruling forbids — declare `look: daylight` on `web_account` unconditionally, delete the dark fallback row, and quote RR-0541 in section 1 — fix before plan-lock.
+
+BUG severity=HIGH — RR-0544 "Card 8 1A 2. a 3.b" (Q2 A: the plan name and the sign-in email are shown read-only) — plan §4 B4 "Reads, each with the session uid as its only parameter: `readParcelToolUsage`; one SELECT of `account_deleted_at` from user_profiles by primary key", with §3 still saying "Email, read-only | Q2" and "Plan: {Basic} | Q2" and T6 asserting "every read's only bound parameter is the session uid" — the two rows the ruled Q2 A requires have no declared read (the email is in no served read per F16 nor in `sessionUid`), no state, no content key and no test, so acceptance 2's "plan" half rests on a conditional card-7 dependency — add the session email and `plan_key` to B4's read list, to the hit/miss states and content keys, and one T6 case.
+
+DEFER severity=MED — RR-0541 "New parts. Approved" — plan §4 B3 "B3. The binding, one closed-list growth (needs his sentence, Q4)." and §4 opener "fe.31 asks for his own approving sentence and \"4a\" is short of it" — an operator approving sentence naming task-468 already sits in the pasted decisions (RR-0541 "New parts. Approved"), so the stated outstanding gate is not outstanding and re-asking risks holding the one part acceptance 1 depends on — cite RR-0541 as the approving sentence instead of a new ask.
+
+DEFER severity=MED — task note 2026-11-26 "the web no-plan and web Account pages are to use the same words" — plan §3 "no separate web no-plan page is built" and T6 "every key that web_account.content.json shares with mobile_parcel_account.content.json and mobile_parcel_opening.content.json has the same text" — the surface that will serve no-plan on the web is card 7's plans page, which the shared-wording lock does not cover, so half the note is unenforced — extend the lock to card 7's no-plan note text or record that the Account no-plan state is the only web no-plan surface under this note.
+
+DEFER severity=LOW — RR-0498 "paid test user to its limit on the test database" — plan §8 item 5 "log in with a paid test account: the Account page shows \"N of M reports used\"" against operator steps 1 to 4, which list keys, portal id, sentence reading and the walk but not the paid test user at its limit — the walk's first check cannot be run as written — add the limited paid test user as an operator step.
+
+DEFER severity=LOW — RR-0544 "we also creating larger cards/tasks. This works better with out process so keep that in mind." — plan §9 lists five deferrals and the Q3 answer is "its own small card right after this one" — the operator instruction naming this task is recorded nowhere and the deferrals are scattered into small cards — name the later card's scope and record the instruction in the plan's ruled rows.
+
+REJECT — RR-0523 "no plan name" — showing the plan name on the web Account — the ruling was given on the phone Account card (Q5 A), while RR-0544's "Card 8 ... 2. a" rules the web to show it.
+
+MET — RR-0501 "for McWeb also need to include wiring here." — plan §4 "B5. Wiring (RR-0501)." — sign-out action, portal flows, account mount, host row and post-login constant are all wired in B1 to B5.
+
+MET — RR-0544 "Card 8 1A" (Q1 A) — plan §4 B5 "`MAXBLD_POST_LOGIN` becomes `/account` while the web lookup is off." — sign-in lands on Account while the web lookup is off, and the search page is untouched.
+
+MET — RR-0544 "3.b" (Q3 B) — plan §3 "Account pending deletion | \"It's set to be deleted on {date}.\" (phone words), Log out; no billing rows." — no Delete link and no Keep button on the web Account.
+
+MET — RR-0496 "signin/signout, Check-out/Account pages" (acceptance 1) — plan §4 B1 "maxbldSignOutAction()" with the `sign_out` prose action of B3 — a signed-in web user can sign out.
+
+MET — RR-0541 "use the existing stripe prices." — plan §4 B2 "`createParcelPortal(uid, flow = 'home')`" — no price is added or changed, the built helper and configured portal are reused.
+
+MET — core.14 "The cross-step ledger is only true if it is measured, never re-typed." — plan §7 "rewritten with its generator before the commit that stages it" — the ledger is regenerated, not hand-edited.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 19   Unmet: 2
+Rules met: core.14
+
+---
+⏱  82115ms (82.1s)
+📊 Tokens — total: 44136, input: 28951, output: 15185, reasoning: 13878

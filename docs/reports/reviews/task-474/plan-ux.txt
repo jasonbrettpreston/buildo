@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-11-28T16:42:21.962Z file_sha256=8bf507ba709eac6347e5d87d59e5af43f6d88dd5c100d1ec31b30a59e72046a1 prompt_sha256=82b15e7aee94858da5de0e49a818bd1dee37cc1322f6f6cd39af2854570cb0cf
+🔍 Lens review of docs/reports/reviews/task-474/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — Help/Terms/Privacy header "The signed-in header (Lookup, Tracked Lots, Account): not built. The page is public and reads no session." vs design "the page header (wordmark and Log in, the hero wordmark and nav roles)" with frame 18 web states 1 and 3-6 — a person already signed in to maxbld.ca opens Help, Terms or Privacy and the only header control tells them to log in, with no way to Account or Tracked Lots — render frame 18's signed-in header variant whenever a session exists, or drop the Log in link for a signed-in visitor, and assert it in T8
+
+BUG severity=HIGH — "A failure returns to the page with a closed error code in the query." against the draft keep line "We couldn't keep your account. Try again." which no Account state in D3 or T10 draws — a person whose Keep fails is sent back to Account with no message, believes the account is kept, and it is deleted on day 30 — name the Account error state that shows the keep-failed sentence and assert it in T10
+
+BUG severity=HIGH — "Extra reports $0.99 lines, both boxes and the foot ... Not built: overage row, as card 7" vs design "R-D4, OQ:1103: ... extra reports $0.99" and the trial box's "Extra reports need a paid plan." — the person choosing between Basic (10 reports) and Pro (25) is shown no cost for an extra report and no line explaining that overage needs a paid plan, though the artifact draws both — build the two lines from card 7's saved reads, or take the operator's ruling that removes them from the approved landing
+
+DEFER severity=MED — "The 'Common questions' (four): not built. The answers are not written" — a person who clicks Help for help finds a header, a Log in link and a mailto, none of the four answered questions frame 18 draws — the answers do not exist in any approved text, so get them written and built or record the ruling that Help ships with the mailto only
+
+DEFER severity=MED — "same words, link to /help#topic=enterprise" vs design "'Contact us' to /contact" — a person who wants the enterprise quote clicks Contact us and lands on a Help page whose enterprise topic is not written and which offers only support mailto, not a quote contact — point the link at the contact Help does draw (D-6 a mailto) or name the ruling for the /help anchor
+
+DEFER severity=MED — "a picture slot that is empty (no image signer)" vs design "the first three options (picture, Option n, name, Max build)" — the landing's step 2 shows its three options with no pictures, an empty place where the artifact shows one per option — hold the picture slot back until the image signer exists so the person is not shown an empty frame
+
+DEFER severity=LOW — "States 2 and 3, the trial and plan-end lines: not built, as on the phone." — a person on a paid plan reading the Delete account page is told nothing about their subscription ending at period end — phone parity is ruled (card note: the web Account pages use the phone's words) and the mock's own line, "Your free trial ends now", is not what the server does, so this travels with the phone card
+
+REJECT — "this card ships the Daylight frame with one hand-off and names this as the one place the landing still differs" — the landing's sample is the five loading lines, not the animated scene the artifact shows — the operator ruled Q1 B (RR-0548 "Q1b"), so one hand-off with the difference named is the approved state, not a departure
+
+VERDICT: FAIL on the person's experience
+States checked: landing first view, landing demo and hand-off, sample report, pricing with a failed read, Help public and signed in, Terms, Privacy, not found, refused, error, log in, create account, reset and set password, accept terms, sign-in busy state, web search, Account (five states), pending deletion inside 30 days, past 30 days, keep failed, delete confirm, delete failed, scheduled-for-deletion page, already deleted, already kept, signed-out delete access   Dead ends found: 2
+
+---
+⏱  102909ms (102.9s)
+📊 Tokens — total: 49086, input: 33694, output: 15392, reasoning: 14457

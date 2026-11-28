@@ -1,0 +1,802 @@
+LIST eng-all sha256:e4ad258c2dde33284080daf24062fd026b24026e6aa4e18ce631199a5cb3eb3c material sha256:548a3763afe6de37f574e0ddb866b6f8a9d24b4d94198cb3871af726f19af9fe part 1 of 1
+RULE LIST eng-all (docs/specs/00_engineering_standards.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Engineering Standards & Stability Guardrails
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 1** of `.cursor/active_task.md`.
+
+This document outlines the strict engineering standards, stability rules, and defensive programming patterns that all AI agents and human developers must adhere to when contributing to the Buildo codebase.
+
+---
+
+## 🏗️ 1. Architecture & UI Standards
+
+### 1.1 Mobile-First UI Mandate
+- **Rule:** All Tailwind CSS styling MUST be written mobile-first.
+- **Execution:** The base (unprefixed) utility classes must dictate the layout for mobile screens (<=640px). You may only use `sm:`, `md:`, and `lg:` prefixes to enhance or reflow the layout for larger viewports. Do not start with a desktop view and attempt to retrofit mobile breakpoints.
+- **Touch Targets:** All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of **44px x 44px**. Use `min-h-[44px] min-w-[44px]` or equivalent padding.
+- **Responsive Layout:** Card and row layouts MUST stack vertically on mobile and flow horizontally on desktop. Use `flex flex-col md:flex-row` (not `flex` alone). Dense metadata rows MUST use `flex-wrap`. Tooltips and popovers MUST be capped at `max-w-[calc(100vw-2rem)]` on mobile.
+
+### 1.2 Component Isolation
+- **Rule:** Shared UI components (`src/components/ui/`) must remain pure and stateless where possible. They should not directly fetch data via API calls or rely on global context unless explicitly engineered to do so.
+
+### 1.3 Mobile Front-End Patterns & UX
+
+**Touch Targets:** All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of **44px × 44px**. Use `min-h-[44px]` or explicit `hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}` when the visual size is smaller. Bare text nodes used as CTAs are not permitted — wrap in a `TouchableOpacity` with the required minimum height.
+
+**Micro-animations & Haptics:** Primary interactive cards and buttons must use Reanimated `withSpring` for press-state feedback (scale or opacity). Critical state transitions — save confirmation, destructive delete, error toasts — must trigger a haptic: `lightImpact()` for neutral actions, `successNotification()` for confirms, and the error variant for failures. Silent state changes that affect financial or account data are not acceptable.
+
+**TanStack Query Hardening (Expo):**
+- **Cold-boot offline:** `onlineManager.setEventListener` must be called synchronously at app boot (before any query fires) so TanStack Query's network state matches the device state from the first render, not after the first poll cycle.
+- **Safe MMKV hydration:** `JSON.parse()` output from MMKV must be structurally validated (e.g. `safeParse` via Zod or a shape-check guard) before casting to `PersistedClient`. A corrupt or schema-mismatched cache must be discarded with a warning — not silently cast.
+- **401 interceptor:** When `fetchWithAuth` receives a 401, it must call `firebase.auth().currentUser?.getIdToken(true)` to force a token refresh and retry once before propagating `ApiError(401)` to TanStack Query. Expired-token 401s must not surface as user-visible errors on the first failure.
+
+**Design System Fidelity:** `font-mono` is reserved strictly for data values (permit numbers, distances, currency amounts, timestamps). It must never be applied to human-readable labels, headings, or button text. Dark-mode colour tokens must use NativeWind `dark:` variants (e.g. `dark:bg-zinc-900`) rather than hardcoded `bg-zinc-950` so the system colour scheme is respected.
+
+---
+
+## 🚨 2. Error Handling & Stability
+
+### 2.1 The "Unhappy Path" Test Mandate
+- **Rule:** When writing integration tests (`.infra.test.ts`), you MUST include tests for **error paths and silent failures**.
+- **Execution:** Do not merely test "Loading," "Success," and "Error" states. Force errors in the deepest layer of the call stack (e.g., forcing a database `ROLLBACK` to throw, or simulating a network timeout) and explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`.
+
+### 2.2 The Try-Catch Boundary Rule
+- **Rule:** Every newly created API route (`export async function GET/POST/PUT/DELETE/PATCH` inside `src/app/api/`) MUST have an overarching `try-catch` block wrapping the entire handler body.
+- **Execution:** The catch block MUST return `{ error: 'Human-readable message' }` with an appropriate HTTP status (e.g., 500) and log the raw error server-side only. **Never expose `err.message` to clients.** The guardrail tests in `api.infra.test.ts` scan route files to enforce this.
+
+### 2.3 Assumption Documentation
+- **Rule:** Before accessing nested object properties, explicitly check for `null` or `undefined`.
+- **Execution:** Use TypeScript Optional Chaining (`?.`) or explicit type guards. Do NOT use the non-null assertion operator (`!`) unless the value's existence is mathematically guaranteed by a prior validation step. If using `!`, you must document why in an inline comment.
+
+---
+
+## 🗄️ 3. Database Management & Scaling
+
+### 3.1 Zero-Downtime Migration Pattern
+- **Rule:** When altering existing columns in a database table larger than 100,000 rows, do NOT use `ALTER TABLE ... ALTER COLUMN` directly.
+- **Execution:** Use the **Add-Backfill-Drop** pattern to avoid table-locking:
+  1. Add the new column.
+  2. Backfill data into the new column.
+  3. Swap application references to the new column.
+  4. Drop the old column in a subsequent deployment.
+- **Execution:** `CREATE INDEX` on large tables should use the `CONCURRENTLY` keyword when applicable.
+
+### 3.2 Migration Rollback Safety
+- **Rule:** Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks so any schema change can be reversed with a single rollback.
+- **Execution:** Write `-- UP` (create/alter/add) and `-- DOWN` (drop/revert) SQL in the same `NNN_[feature].sql` file. If Database Impact is YES in the Active Task, the migration file is a mandatory deliverable — never skip it.
+
+### 3.3 Pagination Enforcement
+- **Rule:** Any API route that reads from growing database tables (`permits`, `coa_applications`) MUST enforce pagination boundaries. Unbounded `SELECT *` without `LIMIT` is strictly forbidden.
+
+---
+
+## 🔐 4. Security & API Contracts
+
+### 4.1 Route Guarding
+- **Rule:** All endpoints within `src/app/api/` must be analyzed for protection. Never leave administrative routes unprotected.
+- **Rule (amended 2026-09-15, WF3 SEC-1):** `src/middleware.ts` is a **presence-only pre-filter, not the gate**. Its admin/API arm performs no authorization: it passes any request carrying a non-empty `sb-*-auth-token` cookie (of any shape) OR any `x-admin-key` header value (the secret comparison lives solely in `verify-admin.ts` mode 2 — the P1-F4 break-glass transport decision, 2026-07-19), and Spec 13 §3.5 states plainly that middleware performs no cryptographic verification. The **authoritative gate for every `/api/admin/**` route is `verifyAdminAuth(request)` as the FIRST statement of the handler** (Spec 33 §8). Measured 2026-09-15: 11 of 29 admin routes relied on the middleware and had no guard at all — two of them said so in a header comment. Enforcement is locked by the source scan in `src/tests/api.infra.test.ts` (*"every /api/admin/** handler export calls verifyAdminAuth as its FIRST statement"*), plus an integration lock in `src/tests/admin-route-guard.infra.test.ts` proving an `x-admin-key: anything` request no longer reaches a handler. Route **classification** (`classifyRoute` returning `'admin'`) is a label; it enforces nothing.
+
+### 4.2 Parameterization
+- **Rule:** Raw SQL statements must utilize Drizzle parameterized queries to prevent SQL injection. String concatenation for dynamic queries (especially via `order by` or search terms) is forbidden unless rigorously validated against a static whitelist.
+
+### 4.3 Frontend Security
+- **Rule:** Never place API keys, admin SDK credentials, or database connection strings in `use client` components. Firebase client config (public keys) is the only exception.
+- **Rule:** Never use `dangerouslySetInnerHTML` without explicit sanitization. Prefer React JSX which escapes by default.
+- **Rule:** API routes must return only the fields the UI needs. Never `SELECT *` — always project specific columns. This limits exposure if an API route is accessed directly.
+- **Rule:** All authorization must be enforced server-side in API routes or middleware. Client-side route hiding (e.g., hiding an admin link) is cosmetic, not security. Both must exist.
+- **Rule:** User-provided input displayed in the UI (search terms, company names, addresses) must be treated as untrusted. Watch for reflected XSS in query params rendered into page content.
+
+### 4.4 API Design for Multi-App Consumption
+- **Rule:** API routes are the **contract boundary** between frontend and backend. They must be designed as stable, versioned interfaces that could serve multiple client apps.
+- **Response shape:** All API routes must return a consistent envelope: `{ data, error, meta }`. Never return raw arrays or ad-hoc shapes.
+- **No client assumptions:** API routes must not assume which frontend is calling. Do not embed UI-specific logic (pagination styles, component-shaped responses) in the API layer. Return normalized data; let each client transform it.
+- **Auth via tokens, not cookies (future):** Current cookie-based auth works for the Next.js app. When a second client app is added, migrate to Bearer token auth (Firebase ID tokens in `Authorization` header) so non-browser clients can authenticate.
+- **Rate limiting:** Public-facing API routes must include rate limiting before a second app is connected. Use middleware-level throttling, not per-route logic.
+- **CORS:** When a second app is added, configure explicit CORS origins in `next.config.js`. Never use `Access-Control-Allow-Origin: *` in production.
+
+---
+
+## 🧪 5. Testing Standards
+
+### 5.1 Typed Factories Only
+- **Rule:** Never write untyped inline mocks (e.g., `const permit = {id: 1}`). You MUST always import typed factories from `src/tests/factories.ts`.
+
+### 5.2 Test File Pattern
+| Pattern | Tests | Mandated when | Example |
+|---------|-------|---------------|---------|
+| `*.logic.test.ts` | Pure functions, scoring, classification | Any pure/derivation logic | `scoring.logic.test.ts` |
+| `*.ui.test.tsx` | React component rendering, interactions | Any new/changed component | `admin.ui.test.tsx` |
+| `*.infra.test.ts` | API routes, DB queries, external calls | New API route / DB mutation (unhappy path first, §5.3) | `api.infra.test.ts` |
+| `*.security.test.ts` | Negative/abuse — blocks malicious payloads and unauthorized users | Auth-guarded / externally-reachable surfaces | `auth.security.test.ts` |
+| DB replay (`*.db.test.ts` under `BUILDO_TEST_DB=1 npm run test:db`; Spec 124 R-DH) | Real Postgres: IMMUTABLE/NOT NULL/FK/length/index errors a SQL-string test misses | Any migration touching schema/constraints/indexes (run before push) | `assert-data-bounds.infra.test.ts` |
+| `*.regression.test.ts` | Pin a load-bearing behavior a diff must NOT retire (past bug fix, edge-case guard) | When altering/deleting code the Regression Guardian flags as a fence | `coa-cost-model.regression.test.ts` |
+| Parity battery (`*.infra.test.ts` / `*.logic.test.ts`) | Two parallel implementations stay in sync (§7 dual-path; seed-JSON ↔ TS defaults; generated doc ↔ generator) | Any dual-surface or generated artifact (drift guard) | `control-panel.logic.test.ts`, `logic-vars-registry.infra.test.ts` |
+
+### 5.3 Red-Green Test Cycle (Golden Rule)
+- **Rule:** You MUST write and run a **failing test** (Red Light) BEFORE writing any feature or fix code. Code may not be written until the test demonstrably fails.
+- **Execution:** For new API routes and database mutations, the failing test MUST be an `.infra.test.ts` that exercises the **unhappy path** (error responses, invalid input, missing auth). For pure logic, use `.logic.test.ts`. Run the test and confirm it fails — only then implement the code to make it pass (Green Light). This is the single strongest defense against hallucinated or untested code.
+
+### 5.4 Test Data Seeding
+- **Rule:** To set up specific DB scenarios for testing or demos, create `scripts/seed-[scenario].js`. Define a JSON state object, insert it, and verify DB contents.
+
+### 5.5 Test-Layer Map — which layer proves what
+The six layers of §5.2 are complementary, not interchangeable. Pick the layer that *proves the claim*; a green suite in the wrong layer is false confidence.
+
+| Layer | Proves | Runs in | Consequence of skipping |
+|-------|--------|---------|-------------------------|
+| `*.logic.test.ts` | The pure function computes the right value on happy + edge inputs. | `npm run test` (default) | Un-pinned derivation logic silently changes value. |
+| `*.ui.test.tsx` | The component renders each state + wires interactions. | `npm run test` | UI regressions ship unseen. |
+| `*.infra.test.ts` (no DB) | API envelope / query shape / error paths (§5.3 unhappy-path-first). | `npm run test` | Hallucinated/untested routes. |
+| DB replay — `BUILDO_TEST_DB=1 npm run test:db` | The migration/query survives **real Postgres**: IMMUTABLE, NOT NULL, FK, length, CHECK, index build. A SQL-string assertion does NOT catch these. | Local opt-in (Docker) / CI | A migration that passes string tests but throws on apply — caught only in production. **Run before pushing any schema change.** |
+| `*.regression.test.ts` | A load-bearing behavior (a documented fence — a past `fix(...)` carrying a Spec 05 §5 severity/lesson footer, an edge-case guard, a workaround) is preserved across a change. | `npm run test` | Chesterton's-Fence: a diff silently drops a behavior that existed for a reason. Authored whenever the Regression Guardian finds an unguarded fence. |
+| Parity battery | Two surfaces that MUST agree stay in lockstep: dual code paths (§7), seed JSON ↔ TS `LOGIC_VAR_DEFAULTS`, and **generated doc ↔ its generator** (the drift guard — regenerate to a buffer, diff the committed file). | `npm run test` | Silent divergence — exactly the doc-rot the generated AI-operator docs (Spec 47 §5, `docs/reference/*`) are gated against. |
+
+**Rule:** a change that adds a schema constraint AND a value-derivation AND a generated artifact needs all three of DB-replay + regression-lock + parity — not just the one that is easiest to write.
+
+---
+
+## 📡 6. Centralized Logging
+
+### 6.1 logError Mandate
+- **Rule:** All server-side error logging MUST use `logError()` from `src/lib/logger.ts` — never bare `console.error()` in API routes or lib modules. Client-side components (React `'use client'`) may use `console.error` since `logError` imports server-only modules.
+- **Execution:** `logError(tag, err, context)` writes to `console.error` locally and reports to Sentry when `SENTRY_DSN` is configured in production. The guardrail tests in `api.infra.test.ts` enforce that critical paths import `logError`.
+
+---
+
+## 🔀 7. Dual Code Path Safety
+
+### 7.1 Classification Sync Rule
+- **Rule:** Trade classification logic exists in two parallel implementations that MUST stay in sync:
+  - `src/lib/classification/classifier.ts` — TypeScript API used by the web app
+  - `scripts/classify-permits.js` — standalone Node.js script for batch DB processing
+- **Execution:** When modifying classification rules (tag-trade matrix, tier rules, narrow-scope codes, confidence thresholds), you MUST update **both** files. Before committing, verify both paths produce identical output for the same input by running the classification test suite: `npx vitest run src/tests/classification.logic.test.ts`.
+
+### 7.2 Scope Classification Sync
+- **Rule:** The same dual-path constraint applies to scope classification:
+  - `src/lib/classification/scope.ts` — TypeScript API
+  - `scripts/classify-scope.js` — standalone batch script
+- **Execution:** Changes to scope tags, project types, or the `classifyScope()` algorithm must be mirrored in both files.
+
+---
+
+## ⚙️ 8. Next.js & TypeScript Constraints
+
+### 8.1 API Route Export Rule
+- **Rule:** Next.js App Router `route.ts` files may ONLY export HTTP handler functions (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`). Exporting any other function, constant, or type from a `route.ts` file will cause a build error or silent runtime failure.
+- **Execution:** If a route file needs shared helper logic, extract it to a module under `src/lib/` and import it. Never `export function` or `export const` from route files unless it is a named HTTP handler.
+
+### 8.2 TypeScript Target Gotchas
+- **Rule:** The project `tsconfig.json` targets **ES2017**. Be aware of these constraints:
+  - Regex `s` flag (dotAll) requires ES2018+ — use `[\s\S]` instead.
+  - `process.env.NODE_ENV = 'test'` fails due to literal type narrowing — use `(process.env as Record<string, string>).NODE_ENV = 'test'`.
+  - `typeof globalThis.google` breaks in Next.js client bundles — use `(window as any).google`.
+  - The `functions/` directory (Cloud Functions, deleted 2026-07-20 — Supabase migration Phase 3.1, zero live references) formerly had its own `tsconfig.json` excluded from the root config.
+
+---
+
+## 🛢️ 9. Pipeline & Script Safety
+
+### 9.1 Transaction Boundaries
+- **Rule:** Pipeline scripts (`scripts/*.js`) that write to the database MUST wrap multi-row mutations in explicit transactions (`BEGIN` / `COMMIT`). The `ROLLBACK` in the catch block MUST itself be wrapped in a nested try-catch to prevent crash-on-rollback-failure.
+
+### 9.2 PostgreSQL Parameter Limit
+- **Rule:** PostgreSQL has a hard limit of **65,535 parameters** per prepared statement. Batch `INSERT` statements in pipeline scripts MUST use sub-batch chunking (e.g., `MAX_ROWS_PER_INSERT = 4000` for a table with 16 columns: 4000 x 16 = 64,000 params).
+- **Execution:** When adding columns to a table that has a batch insert script, recalculate `MAX_ROWS_PER_INSERT` to stay under 65,535. The formula is: `Math.floor(65535 / number_of_columns)`.
+
+### 9.3 Idempotent Scripts
+- **Rule:** All pipeline scripts MUST be safe to re-run. Use `INSERT ... ON CONFLICT DO UPDATE` (upsert) or `DELETE + INSERT` within a transaction rather than bare `INSERT` which fails on duplicate keys.
+
+### 9.4 Pipeline SDK Mandate
+- **Rule:** All pipeline scripts (`scripts/*.js`) MUST use the shared Pipeline SDK (`scripts/lib/pipeline.js`) for infrastructure concerns. No inline `new Pool({...})` instantiation, no bare `console.error()` for error handling.
+- **Execution:** Every script must:
+  1. `const pipeline = require('./lib/pipeline');`
+  2. Wrap its main logic in `pipeline.run('script-name', async (pool) => { ... })`
+  3. Use `pipeline.createPool()` (handled by `run()`) — never instantiate `Pool` directly
+  4. Use `pipeline.log.{info,warn,error}()` for structured JSON logging
+  5. Use `pipeline.withTransaction(pool, fn)` for all multi-row write operations
+  6. Call `pipeline.emitSummary({ records_total, records_new, records_updated })` before exit
+  7. Call `pipeline.emitMeta(reads, writes, external?)` to declare I/O schema
+- **SDK exports:** `createPool`, `run`, `log`, `withTransaction`, `emitSummary`, `emitMeta`, `progress`, `BATCH_SIZE`, `maxRowsPerInsert`, `isFullMode`
+
+### 9.5 Streaming Ingestion
+- **Rule:** Data loaders that fetch from external APIs (CKAN, etc.) MUST NOT accumulate all records in memory before processing. Use async generator (yield-per-page) streaming to keep peak memory at O(batch_size) rather than O(total_records).
+- **Execution:** Replace array-accumulation fetch patterns with `async function*` generators that `yield` each page of results. Consumers process each batch immediately via `for await...of`.
+
+### 9.6 Pipeline Manifest
+- **Rule:** Pipeline metadata (chain definitions, script paths, table reads/writes, feature flags) MUST be declared in `scripts/manifest.json` as the single source of truth.
+- **Execution:** The chain orchestrator (`scripts/run-chain.js`) reads chain definitions from the manifest rather than hardcoding them. The UI (`FreshnessTimeline.tsx`) exports chain/registry data that must stay consistent with the manifest. Test coverage validates that every manifest entry points to an existing script file and that chain definitions match the UI registry.
+
+### 9.7 Pipeline Observability (Opt-In)
+- **Rule:** The Pipeline SDK (`scripts/lib/pipeline.js`) instruments `run()`, `withTransaction()`, and `progress()` with OpenTelemetry spans and events. Tracing is **opt-in** — it silently no-ops when `@opentelemetry/api` is not installed or no SDK is registered.
+- **Execution:** The tracing bootstrap (`scripts/lib/tracing.js`) attempts `require('@opentelemetry/api')` with a try-catch fallback to no-op stubs. Individual pipeline scripts require zero changes — all instrumentation is SDK-internal. To enable tracing:
+  1. `npm install @opentelemetry/api @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-http`
+  2. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` (or Honeycomb/Datadog endpoint)
+  3. Run any pipeline script — spans are exported automatically
+- **Span hierarchy:** `pipeline.run.{name}` (root) → `pipeline.transaction` (per write batch) → `pipeline.progress` events (per progress tick)
+- **Attributes:** `pipeline.name`, `pipeline.duration_ms`, `pipeline.status`, `db.system=postgresql`
+
+---
+
+## 🧱 10. Frontend/Backend Boundary
+
+### 10.1 Data Flow Direction
+- **Rule:** The data flow is strictly one-directional: `[Pipelines] → [Database] → [API Routes] → [Frontend]`. Frontend components never write to pipeline tables. Pipelines never read frontend state. API routes are the only bridge.
+
+### 10.2 Boundary Rules During Frontend Phase
+- **Rule:** Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`. If a frontend feature needs data that doesn't exist, add an API route that queries and transforms existing tables — do not change how data enters the database.
+- **Rule:** Database schema is frozen during frontend work unless a feature genuinely requires a new column. Convenience columns ("I wish this was pre-computed") should be computed in the API layer instead.
+- **Rule:** If a `src/lib/` module is imported by both API routes and frontend components, any modification requires `npx vitest related` to verify no API regression. Shared modules are the highest-risk cross-boundary files.
+
+### 10.3 API Route Discipline
+- **Rule:** API routes must be thin — validate input, call a lib function, return the result. Business logic belongs in `src/lib/`, not in route handlers. This keeps logic testable and reusable across future apps.
+- **Rule:** New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route. This enables type-safe consumption by any client.
+- **Rule:** Avoid returning database column names directly. Map to a stable API field name (e.g., `est_const_cost` → `estimatedCost`). This decouples the API contract from the schema, so future DB refactors don't break clients.
+
+---
+
+## ✅ 11. Plan Compliance Checklist
+
+Before presenting "PLAN LOCKED", the plan MUST address each applicable item below. These are not optional — if the condition applies, the corresponding items must appear in the plan.
+
+### If Database Impact = YES:
+- [ ] UP + DOWN migration in `migrations/NNN_[feature].sql` (§3.2)
+- [ ] Backfill strategy for ALTER on 100K+ row tables (§3.1)
+- [ ] `src/tests/factories.ts` updated with new fields (§5.1)
+- [ ] `npm run typecheck` planned after `db:generate` (§8.2)
+
+### If API Route Created/Modified:
+- [ ] Request/Response TypeScript interface in `src/lib/[feature]/types.ts` (§10.3)
+- [ ] Consistent response envelope: `{ data, error, meta }` (§4.4)
+- [ ] Overarching try-catch with `logError(tag, err, context)` (§2.2, §6.1)
+- [ ] Unhappy-path test cases listed: 400, 404, 500 (§2.1)
+- [ ] Route guarded by `verifyAdminAuth(request)` as the handler's FIRST statement — middleware is a presence-only pre-filter, never the gate (§4.1, Spec 33 §8)
+- [ ] Every mutating admin export writes an `admin_audit_log` row inside the mutation's own transaction, and refuses the shared non-session sentinels with 403 (§4.1, Spec 33 §8.1, Spec 128 R-12)
+- [ ] No `.env` secrets exposed to client components (§4.3)
+- [ ] Returns projected fields only, not `SELECT *` (§4.3)
+- [ ] No client-specific assumptions in response shape (§4.4)
+
+### If UI Component Created/Modified:
+- [ ] Mobile-first layout: base classes = mobile, `md:`/`lg:` = desktop (§1.1)
+- [ ] Touch targets ≥ 44px (§1.1)
+- [ ] 375px viewport test in test plan
+- [ ] No API keys or secrets in `use client` components (§4.3)
+- [ ] User-provided input escaped/sanitized before display (§4.3)
+
+### If Shared Logic Touched (classification, scoring, scope):
+- [ ] All dual-code-path consumers identified (§7.1, §7.2)
+- [ ] Update plan covers both TS module and JS script
+- [ ] `npx vitest related` planned for cross-boundary validation (§10.2)
+
+### If Pipeline Script Created/Modified:
+- [ ] Uses Pipeline SDK: `pipeline.run`, `withTransaction`, `emitSummary` (§9.4)
+- [ ] Streaming ingestion for external API data (§9.5)
+
+### Frontend Boundary Check (all frontend WFs):
+- [ ] No modifications to `scripts/`, `migrations/`, or `scripts/lib/` (§10.2)
+- [ ] API route returns stable field names, not raw DB columns (§10.3)
+- [ ] Business logic in `src/lib/`, not in route handlers (§10.3)
+
+### Frontend Foundation Check (new code in `src/features/`):
+- [ ] Biome check passes (§12.1)
+- [ ] No `useEffect` for data fetching — TanStack Query only (§12.2)
+- [ ] No `useState` for form fields — React Hook Form + Zod (§12.3)
+- [ ] No React Context inside `src/features/leads/` — Zustand only (§12.4)
+- [ ] All `onClick`/`onSubmit` handlers call `captureEvent()` (§13.1)
+- [ ] Centered modals replaced with Shadcn `<Drawer>` on mobile (§12.5)
+- [ ] Lists >50 items wrapped in TanStack Virtual (§12.6)
+- [ ] Toast notifications via Sonner — no custom alert banners (§12.7)
+
+### Pre-Review Self-Checklist (always applies, every WF):
+- [ ] Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change (Behavioral Contract / API Endpoints / Operating Boundaries / §4 Edge Cases). Walk each item against the ACTUAL diff. Output PASS/FAIL per item in the response BEFORE running tests. See `CLAUDE.md` WF1/WF2/WF3 execution plans for the per-workflow phrasing.
+- [ ] WF3 variant: list 3-5 sibling bugs that could share the same root cause and verify the fix covers them (or document why each doesn't apply).
+
+### Cross-Layer Contracts Check (always applies):
+- [ ] Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)
+- [ ] If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure
+- [ ] If a threshold is changed, EVERY consumer file listed in `contracts.infra.test.ts` is updated in the same commit
+
+### Database/Migration Check:
+- [ ] New migration has DOWN block (§3.2, §12.8)
+- [ ] SQLFluff lint passes for new migration files (§12.8)
+- [ ] `validate-migration.js` passes (no DROP without confirmation, no non-CONCURRENTLY indexes on tables >100K rows) (§12.8)
+- [ ] No raw SQL string concatenation — parameterized only (§4.2)
+
+---
+
+## 🛠️ 12. Frontend Foundation Tooling
+
+> **Status:** Adopted as of 2026-04-07 for the lead feed feature build (`src/features/leads/`). To be expanded to other frontend code as proven valuable.
+
+> Dated note 2026-11-22 (M-246, prior text kept; RR-0382 · task-435 · Backlog; operator, verbatim: "yes add"): §12.3 (React Hook Form) and §12.5 (Shadcn UI, Shadcn `<Drawer>`), and the same library names in the Frontend Foundation Check of §11, are superseded for the front end by Spec 126 §11b.4 "The libraries" (`docs/specs/02-web-admin/126_maxbld_surface_standard.md`; see also its dated note 2026-11-09, §5.4). This note rules nothing on §12.7 (Sonner): Spec 126 does not name a toast library, and `sonner` is installed and in use.
+
+### 12.1 Biome (React Logic Linting)
+- **Rule:** Biome MUST pass on all files in `src/features/leads/` before commit. Initially scoped to leads; expand after 2-4 weeks of validation.
+- **Critical rules (never disable):** `useHookAtTopLevel`, `noFloatingPromises`, `useExhaustiveDependencies`, `useExhaustiveDependencies`, `noUnusedVariables`
+- **Why:** These three rules catch the React logic failures we want to prevent: hook ordering bugs, unawaited promises, stale closures
+- **Note:** ESLint (`next lint`) continues to run on `scripts/` and the rest of `src/`. Do NOT replace ESLint repo-wide.
+
+### 12.2 Server State (TanStack Query)
+- **Rule:** All API data fetching uses `useQuery` / `useMutation` / `useInfiniteQuery`. NEVER use `useEffect` for data fetching.
+- **Cache persistence:** Use `PersistQueryClientProvider` with IndexedDB (`idb-keyval`) for offline support. 24h `maxAge`.
+- **Query key normalization:** Round geographic coordinates to 3 decimals (~110m) before including in query keys to prevent GPS jitter from creating unbounded cache entries.
+- **Why:** Eliminates race conditions, automatic loading/error states, automatic background refetching, cache deduplication.
+
+### 12.3 Form Management (React Hook Form + Zod)
+- **Rule:** All forms use React Hook Form for state management and Zod for schema validation. Resolver: `@hookform/resolvers/zod`.
+- **Never:** Use local `useState` for form fields. Use uncontrolled inputs registered via RHF.
+- **Why:** RHF is uncontrolled, eliminating per-keystroke re-renders. Zod schemas double as TypeScript types.
+
+### 12.4 Global State (Zustand, NOT React Context)
+- **Rule (scoped):** Inside `src/features/leads/`, NEVER use `React.createContext` or `useContext` for global state. Use Zustand stores. AST-grep enforces.
+- **Persistence:** Use `zustand/middleware` `persist` for filter state that should survive page reloads.
+- **Allowed Context exceptions:** 3rd-party providers (`QueryClientProvider`, `ThemeProvider`, etc.) are not in scope of this rule because they are wrappers, not application state.
+- **Why:** Context triggers re-renders on every consumer for any state change. Zustand subscribes per-selector, avoiding the cascade.
+
+### 12.5 UI Primitives (Shadcn UI + Mobile-First)
+- **Rule:** Use Shadcn UI for foundational primitives — Modals, Drawers, Dropdowns, Forms, Date Pickers. Run `npx shadcn@latest add [component]` to install each.
+- **Mobile rule:** On mobile viewports, NEVER use centered `<Dialog>` modals. Use Shadcn `<Drawer>` (powered by Vaul) for all popups, sheets, contextual menus, and forms.
+- **Why:** Shadcn provides accessible, touch-friendly primitives out of the box. Vaul provides iOS-grade gesture physics (`cubic-bezier(0.32, 0.72, 0, 1)`) that reaching the close button on a centered modal cannot match on mobile.
+
+### 12.6 List Virtualization (TanStack Virtual)
+- **Rule:** Any list/feed/grid expected to render more than 50 items MUST be wrapped in `useVirtualizer` from `@tanstack/react-virtual`.
+- **Why:** Rendering thousands of DOM nodes crashes mobile browsers and tanks frame rate. Virtualization renders only visible items + a small overscan buffer.
+
+### 12.7 Toast Notifications (Sonner)
+- **Rule:** Use Shadcn's Sonner integration for all success/error/info notifications. Use `toast.success()`, `toast.error()`, `toast.info()`.
+- **Never:** Build custom alert banners. Never use `alert()`, `confirm()`, or `prompt()` (they freeze the entire mobile browser).
+- **Why:** Sonner stacks neatly, supports swipe-to-dismiss, and never blocks the UI thread.
+
+### 12.8 SQL Linting & Migration Safety
+- **Rule:** All NEW migration files must pass `sqlfluff lint --dialect postgres`. Existing migrations (001-069) are grandfathered.
+- **Rule:** All NEW migrations must pass `scripts/validate-migration.js`, which catches:
+  - `DROP TABLE` or `DROP COLUMN` without explicit user confirmation comment
+  - `CREATE INDEX` (non-CONCURRENT) on tables with >100K rows
+  - Missing `-- DOWN` block
+  - `UPDATE` without `WHERE` clause (full-table scan risk)
+- **Rule:** All migrations must include a DOWN section that reverses the UP changes.
+- **Why:** Backwards compatibility, rollback safety, no production lock incidents.
+
+### 12.10 Real-DB Integration Tests (testcontainers + CI service)
+- **Status:** Adopted 2026-04-08 after the Phase 0+1+2 holistic review. Mocked-pool tests cannot catch SQL syntax errors, constraint violations, FK cascades, geography casts, or column-width truncation — that bug class accounted for ~40% of recent holistic-review findings.
+- **Rule:** Every NEW migration that adds a CHECK constraint, FK with cascade, or PostGIS expression MUST land with a `*.db.test.ts` file under `src/tests/db/` that exercises the constraint against a real Postgres.
+- **Local opt-in:** `BUILDO_TEST_DB=1 npm run test:db` spawns a container of the target engine image, `docs/specs/_contracts.json` `db_target.test_image` (`public.ecr.aws/supabase/postgres:17.6.1.167`: PG 17 / PostGIS 3.3, the image the local Supabase stack runs), via testcontainers, connects as the non-superuser `postgres` role, applies migrations 001..NNN via `scripts/migrate.js`, runs the suite, tears down. Requires Docker. The CI service container runs the same image. The pin is locked by T-PIN-1 (`src/tests/db-test-harness-target.infra.test.ts`) and T-PIN-2 (`src/tests/db/db-target-version.db.test.ts`) (WF3 PostGIS pin, 2026-10-03).
+- **CI:** `.github/workflows/db-tests.yml` provides a Postgres service container; runs on every PR that touches migrations, db client, or db tests.
+- **Skip semantics:** When neither `DATABASE_URL` nor `BUILDO_TEST_DB=1` is set, every `*.db.test.ts` self-skips via `describe.skipIf(!dbAvailable())`. The standard `npm run test` is unaffected.
+- **Target guard (WF3 2026-10-03):** the globalSetup picks its target with the pure `decideTestDbTarget(env)` in `src/tests/db/setup-testcontainer.ts`. An exported `DATABASE_URL` is migrated only when it is a disposable test DB: a loopback host with `CI=true` (the CI service container) or `BUILDO_TEST_DB_EXTERNAL=1`, or a non-loopback host with `BUILDO_TEST_DB_EXTERNAL=1`. The local Supabase dev stack (loopback port 54322) is never migrated, whatever flags are set. A qualifying URL wins over `BUILDO_TEST_DB=1` (CI runs `npm run test:db`, which always sets it). A URL that does not qualify is replaced by a testcontainer when `BUILDO_TEST_DB=1` is set; otherwise the suite aborts with a `REFUSING` error that names the target with the password redacted. Locked by `src/tests/test-db-setup-guard.logic.test.ts`.
+- **Why:** A real DB catches the bugs that locked our team into "reading SQL by eye" for 3+ phases. The migration 030 self-heal that this section's WF shipped removes the 1a blocker that was forcing the mock-only fallback.
+
+### 12.11 Footgun Lint Gate (AST-grep + grep)
+- **Status:** Adopted 2026-04-08. Five pattern bans wired into pre-commit + manual `npm run ast-grep:leads`. Initially scoped to `src/features/leads/` and (rule-by-rule) `src/lib/`. Expand per the §12 conservative model.
+- **Rules enforced** (each maps to a bug class the holistic reviews keep flagging):
+  1. **silent-catch-fallback** — bans `try/catch { return [] / null / emptyResult() }`. Caught Phase 2 holistic CRIT (`getLeadFeed` swallowing DB errors as 200 empty feeds, commit 0a3e680).
+  2. **env-default-in-lib** — bans `process.env.X || 'default'` inside `src/features/leads/`. A typo silently uses the default instead of failing loud. Suppressable per-line with justification.
+  3. **comment-rot** — grep heuristic: any file with `// never throws` / `// always returns` AND a `throw` statement is flagged. Caught Phase 0+1+2 holistic HIGH (stale "never throws" comment in feed/route.ts, commit 449fb2a).
+  4. **silent-row-drop** — grep heuristic: any file with `.filter((x): x is _ => x !== null)` AND no `logWarn` call is flagged. Caught Phase 0+1+2 holistic MED (`mapRow` silent null filter).
+  5. **pool-boundary** — bans `new Pool(` instantiation outside `src/lib/db/`, `src/tests/`, `scripts/`. Per CLAUDE.md Backend Mode rule 3.
+- **Suppression:** `// ast-grep-disable-next-line <rule-id>` with a one-line justification. Audited in code review.
+- **Files:** rule definitions live in `scripts/ast-grep-rules/*.yml`; the grep-based heuristics + runner live in `scripts/hooks/ast-grep-leads.sh`.
+
+### 12.12 Property-Based Tests (`fast-check`)
+- **Status:** Adopted 2026-04-08 after Phase 0+1+2 holistic review caught arithmetic-invariant violations (fit_score=23, buildLeadKey '0'/'00' drift) that example-based tests missed.
+- **Rule:** Pure functions with arithmetic invariants — scoring formulas, key normalizers, distance/unit conversions, cursor comparators — MUST have at least one `fast-check` property test asserting the invariant. Example-based tests are still required for happy paths and explicit edge cases.
+- **What counts as an invariant:** a property that holds for ALL inputs of the type. Examples: `forAll(input => relevance_score(input) <= 100)`, `forAll(input => buildLeadKey(input) === buildLeadKey(normalize(input)))`, `forAll(a < b => format(a) <= format(b))`.
+- **Files:** `src/tests/property/*.property.test.ts`. Run via `npm run test:property` or as part of the standard `npm run test`.
+- **Why:** A counterexample-finding test does the work that human review can't — it tries 100+ inputs and shrinks failures to a minimal reproduction. The Phase 0+1+2 buildLeadKey fix would have shipped 4 phases earlier with this in place.
+
+### 12.13 Mutation Testing (Stryker)
+- **Status:** Adopted 2026-04-08. **Automated** via `.github/workflows/mutation.yml` — runs weekly (Monday 12:00 UTC) AND on every PR that touches a mutation target file. **Not** manual: relying on humans to remember a weekly task is how the value gets lost.
+- **Rule:** The 4 high-stakes pure modules (`cost-model.ts`, `distance.ts`, `record-lead-view.ts`, `builder-query.ts`) and their `.test.ts` siblings are the mutation surface. Mutation score must stay ≥ 50% (script breaks below; CI job fails).
+- **What it catches:** "snapshot-style change-detector tests" where `expect(result).toBe(20)` locks the value but doesn't exercise it in any meaningful behavior assertion. Stryker injects mutations (flip `>=` to `>`, swap constants, remove conditionals, etc.) and watches for surviving mutants — every survivor is a test gap.
+- **Local usage:** `npm run test:mutation:dry` (verifies the runner setup, ~1 min) and `npm run test:mutation` (full run, ~3-5 min on 4 files / 439 mutants).
+- **CI usage:** Triggered by:
+  1. Weekly cron — Mondays 12:00 UTC, surfaces drift in test quality even when no PR is open
+  2. Per-PR — only when a target file or its test changed (path filter in the workflow)
+  3. Manual `workflow_dispatch` — one-off audits from the Actions tab
+- **Triage:** For each surviving mutant, EITHER add a focused test that kills it (preferred) OR add a `// stryker disable next-line <mutator>` with justification. Stryker HTML reports are uploaded as a build artifact for 30 days.
+- **Why not pre-commit:** Full runs take minutes. Pre-commit gates must be sub-second to avoid friction. CI absorbs the cost without blocking dev iteration.
+
+### 12.14 Semantic-Diff Narrator (Pre-Commit, Opt-In)
+- **Status:** Adopted 2026-04-08. Opt-in via `BUILDO_DIFF_NARRATOR=1`. Default OFF.
+- **Rule:** When enabled, every `git commit` runs the staged diff through Gemini and appends a 3-5 bullet summary to the commit message footer. Catches stale comments, contract drift, side effects in pure functions, and unexpected files in the diff BEFORE the commit lands.
+- **Critical:** **Fails open** on any error (missing key, network timeout, parse failure, empty diff). Never blocks a commit on its own. Test coverage in `src/tests/diff-narrator.logic.test.ts` locks the fail-open contract.
+- **Cost:** ~$0.0001 per commit, ~2-5s latency. Negligible for the value when enabled.
+- **Enable:** `echo 'export BUILDO_DIFF_NARRATOR=1' >> ~/.bashrc` (or your shell rc).
+- **Files:** `scripts/diff-narrator.js` (the Node script), `scripts/hooks/diff-narrator.sh` (the wrapper), `.husky/prepare-commit-msg` (the git hook).
+
+### 12.9 Animation & Gestures (Motion for React)
+- **Rule:** Use `motion` package (formerly Framer Motion) for swipe-to-delete, layout transitions, drag interactions, and button press animations.
+- **Spring config standard:** `{ type: 'spring', stiffness: 400, damping: 20, mass: 1 }` for button interactions. The Motion default (stiffness 1, damping 10) is intentionally weak and feels sluggish.
+- **Never:** Write custom CSS keyframes for complex interactions. Never animate layout properties (use `transform` / `opacity`).
+- **Why:** Hardware-accelerated, gesture-tracking, declarative.
+
+---
+
+## 📊 13. Observability Standards
+
+> **Status:** Adopted as of 2026-04-07. Building observability in from day one of the frontend rebuild — lessons learned from the painful retrofit on the backend pipeline.
+
+### 13.1 Product Telemetry (PostHog)
+- **Tool:** PostHog (self-hosted free tier covers 1M events/month)
+- **Wrapper:** All event capture goes through `src/lib/observability/capture.ts` exporting `captureEvent(name, properties)`. The wrapper handles SSR safety, type-safe event names, and provider abstraction.
+- **Type-safe event names:** Define a `EventName` union type. New events require adding to the union (catches typos at compile time).
+- **Mandatory coverage:** Every interactive handler in `src/features/leads/` (`onClick`, `onSubmit`, `onChange` for filters) MUST call `captureEvent()`. AST-grep enforces inside the leads feature.
+- **PII handling:** Never include user names, emails, addresses in event properties. Use Firebase UID (pseudonymous) for user identification.
+
+### 13.2 Error Tracking (Sentry)
+- **Tool:** Sentry (free tier covers 5K events/month)
+- **Wiring:** All `app/[...]/error.tsx` route boundaries call `Sentry.captureException(error, { extra: { digest: error.digest } })` in their `useEffect`.
+- **Source maps:** Uploaded to Sentry on every production build via `@sentry/nextjs` plugin.
+- **Local dev:** Errors logged to console only (Sentry disabled in dev to preserve free tier).
+
+### 13.3 Backend Structured Logging (`logInfo` / `logWarn` / `logError`)
+- **Tool:** `src/lib/logger.ts` exports `logError`, `logWarn`, `logInfo`. Each emits a structured JSON line: `{ level, tag, event, timestamp, ...context }`.
+- **Rule:** API routes MUST emit at least one `logInfo` per successful request with `{user_id, duration_ms, ...key_params}` for observability.
+- **Rule:** All catch blocks use `logError(tag, err, context)`. NEVER bare `console.error`. ESLint enforces.
+- **Rule:** Pipeline scripts use `pipeline.log.info/warn/error` from the SDK, which routes to the same underlying logger.
+
+### 13.4 Performance Monitoring (Lighthouse CI)
+- **Tool:** Lighthouse CI in GitHub Actions, runs on every PR.
+- **Hard budgets (CI fails below these):**
+  - Performance: ≥90 mobile (Moto G4 emulation)
+  - Accessibility: ≥95
+  - Best Practices: ≥90
+  - LCP: <2.5s
+  - CLS: <0.1
+  - TBT: <200ms
+- **Why:** Catches performance regressions before merge. Enforces the "right foundation" goal.
+
+### 13.5 Feature Flags (PostHog Flags)
+- **Tool:** PostHog feature flags (included in free tier, integrated with telemetry)
+- **Rule:** Any new user-facing feature MUST be wrapped in a feature flag check at the route level. The lead feed launches behind `feature_lead_feed_v1`.
+- **Rollout pattern:** 0% → 10% (internal testing) → 25% → 50% → 100%. Each step gated on no-error-rate-spike in Sentry.
+- **Why:** Decouples deploy from release. Enables instant rollback without redeploy.
+
+---
+
+## 🛡️ 14. The Prevention Loop (findings → protocols → gates)
+
+Detection is not enough. **Every CRITICAL/HIGH review finding (Spec 08 roster) is triaged with a second question beyond "fix it": *"what standing rule would have prevented this whole CLASS, and where does it live?"*** The rule is placed here (or in the domain doc), and where deterministic, **promoted to a machine-read GATE** (husky footgun / ESLint / migration hook) — the strongest form: *a NO-GO the machine reads cannot be shipped past; a guideline eventually will* (operating-manual §2.4). This is the rule-oriented mirror of Spec 05's lesson-routing; the Roster Manager (Spec 08 §5.9) recommends new entries.
+
+**Registry (extracted from real findings — domain-tagged; promote guideline → gate as effort allows):**
+
+| Rule | Class it prevents | Domain | Form |
+|------|-------------------|--------|------|
+| Every `INSERT` provides all **NOT-NULL** columns; every `SELECT` feeding a typed client includes **every field the client type declares** | `lead_analytics` NOT-NULL crash; `DETAIL_COLUMNS` omission → dead UI | backend + admin | Schema-Fidelity agent → *candidate footgun* |
+| An `ON CONFLICT` INSERT **`GROUP BY`s the arbiter expression**, never the raw inputs it's derived from | the `21000` LPAD `lead_key` double-hit | backend | Schema-Fidelity → *candidate lint* |
+| Every **privileged mutation + its audit row** commit in ONE `withTransaction` (extends §R9 from `scripts/` to API routes) | reconcile/retry-cancel unaudited-mutation hole | admin + backend | guideline → *extend footgun* |
+| A **behavior-changing ruling updates ALL cited specs + runbooks in the SAME commit** | period-end drift (Spec 95/97 stale vs code) | cross-cutting | Ground-truth/Compliance |
+| Every source/test file's `SPEC LINK` points at the spec **AND the section (§N)**; new couplings update **Cross-Spec Dependencies both directions** | traceability rot; stale cross-refs | cross-cutting | *candidate gate* (Spec 08 §5.10) |
+| A webhook/event that can arrive from a **superseded object** must match the CURRENT owning id before mutating state | the P26 stale-subscription downgrade | backend | guideline |
+
+**Domain protocol specs own their domain-tagged rows and point back here** (this §14 is the cross-cutting canonical registry): **Spec 47** (`docs/specs/01-pipeline/47_pipeline_script_protocol.md`, backend/pipeline), **Spec 34** (`docs/specs/02-web-admin/34_web_admin_testing_protocol.md`, admin), **Spec 90** (`docs/specs/03-mobile/90_mobile_engineering_protocol.md`, frontend/mobile).
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Opened by the operator's ruling RR-0501 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608, verbatim 'So we have four mega tasks for McApp - that looks good and three for McWeb.' and 'for McWeb also need to include wiring here') and RR-0496 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2583, verbatim 'signin/signout, Check-out/Account pages'). McWeb card 3 of 3. Today nothing under the MaxBLD web pages signs a user out, and the web Account page (Spec 126 W8) does not exist. It shares its wording with the app Account page (task-271). Includes the wiring of the pages to their actions. Not planned yet: no plan, no Files line.
+
+
+## Acceptance criteria
+- #1 A signed-in web user can sign out
+- #2 The web Account page shows the plan and reports used, with support links, wired to live data
+
+
+## Implementation Plan
+Operator answers, RR-0544 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2808-2816, decision-325): Q1 A, sign-in lands on Account while the web lookup is off. Q2 A, the plan name and the sign-in email are shown read-only. Q3 B, web delete account is NOT built in this card (it joins a larger later card; the web Account has no Delete link here, and a person pending deletion sees the date and Log out). Q4 A, the form button with its four closed actions (Log out, Manage plan, Payment methods, Invoices); fe.31 asks for his own approving sentence and "4a" is short of it: asked once on 2026-11-28, so the part is built as planned and the sentence is recorded before the fold. Read sections 4 to 9 below with these answers; the OPERATOR QUESTIONS section is kept as the record of what was asked.
+
+Planner: Cairn-Plan-468
+Plan id: PLAN-468-v1
+
+Card task-468, McWeb card 8 of 8 (web sign-out and the web Account page, Spec 126 W8, wired). Planned read-only on /Users/brettpreston_macmini/Buildo-wt-board, branch wf2/board, tip 22856feed. Nothing written; no test, hook, generator or model call run; no env file opened. Domain mode: Cross-Domain (MaxBLD web pages, auth and Stripe actions). Provider: claude (money and auth).
+
+Four things the brief did not expect:
+- **The queue row exists: MF-52.** Its title says "web (W8) and app (A6)" and "sign out" (.cursor/MCFRONTEND-QUEUE.md:396). So the prereg is prereg-MF-52-2.json (MF-52-1 is task-271's) and the panel record docs/reports/panels/MF-52.json already exists and is rewritten.
+- **The portal action is already built** and refuses a deleted account (src/lib/stripe/parcel-checkout.ts:271-321; `openParcelPortal`, src/app/(maxbld)/parcel-tool/subscribe/actions.ts:42-52). No page calls it.
+- **No web sign-out exists anywhere**, Buildo or MaxBLD. And the library's sign-out default would also sign the phone out (F3).
+- **A signed-in web user has no way to reach an Account page.** The web search page has no Account link, and adding one moves shared phone files (F9, Q1).
+- New since card 7's plan: RR-0540 (MD:2785, 2026-11-28) answered card 7's Q1 only. Its Q2 (look), Q3 (page after purchase) and Q4 (new parts) are still open. I do not re-ask them.
+
+#### 1. RULES QUOTED
+MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md. Q = .cursor/MCFRONTEND-QUEUE.md. HB = docs/specs/02-web-admin/136_mcfrontend_handbook.md. S126 = docs/specs/02-web-admin/126_maxbld_surface_standard.md. SP = ~/Buildo-scratch/mcfrontend/small-pages-v8/.
+
+- RR-0496, MD:2583, operator verbatim: "We need the McWeb pages - landing page (Includes pricing) - this is completed, signin/signout, Check-out/Account pages. Directing people to use the app after purchasing.  later stage is using the app on the computer."
+- RR-0501, MD:2608: "for McWeb also need to include wiring here.  So we have four mega tasks for McApp - that looks good and three for McWeb." Put to him, MD:2609: "8 web sign-out and web Account (no card yet)".
+- RR-0498 item 3, MD:2593 "3. y" to MD:2594: "Account first version with sign-out, plan and reports used, delete account, support links now, notifications and plan change later". Asked about the app Account.
+- RR-0523, MD:2710: "4. a 5. a" (Q4 A a second screen with two buttons, 30-day kind; Q5 A no plan name on Account, MD:2711). Asked on the phone card.
+- RR-0525 MD:2718 "3 yes"; RR-0526 MD:2722 (the phone Account binding file). Phone parts only; they do not approve web parts.
+- RR-0529, MD:2734 "\"1a 2a 3a 4a\","; MD:2736 "plan switching on in the customer portal".
+- RR-0533, MD:2752: "What happened to the old arifact with the saved lots - this new version is missing most of the key items". The Small Pages v8 mock is the starting design.
+- RR-0540, MD:2786: "1. New price 2. Which are the new pages> 3. Let's see it 4. Let's see it".
+- Card note 2026-11-26 (task-468): "The phone Account and no-plan page text ... and the web no-plan and web Account pages are to use the same words." and "Full name and email on Account: task-468 or a later card."
+- S126:1077, W8: "A6 for the browser; Manage plan opens the Stripe portal directly". Route "not set". Queue MF-52.
+- S126 connections: "Account -> Checkout (manage plan, web only)"; "Account -> Terms / Privacy / Support".
+- S126 dated note 2026-11-11 item 9: "D-3 (a) a deleted account cannot open billing (403 `ACCOUNT_DELETED`)".
+- Spec 96 section 10 (docs/specs/03-mobile/96_mobile_subscription.md, the `cancelled_pending_deletion` line and its 2026-11-26 note): "the user must not be shown any app content"; "it is not signed out (a forced sign-out would loop on the next sign-in)".
+- S126 A1 row (S126:1057): "the app keeps the session, and an unexpected sign-out is a bug".
+- Small Pages DECISIONS (SP/DECISIONS.md): :24 "Web: the three billing rows open the Stripe portal."; :25 MF-52 D-3 a; :73 B1 "web top bar Lookup · Tracked Lots · Account on every signed-in web page"; :78 B6 "payment failed (past_due) shows the banner \"Payment failed. Update your card\" and keeps access while Stripe retries (Account, app and web)"; :100 "\"Log in / Log out\" everywhere (A34)".
+- Handbook section 2, read whole (fe.01 to fe.58). Rules this card rests on: fe.05 HB:46; fe.18 HB:85; fe.31 HB:124; fe.36 HB:139 ("redirect(), router.push/replace after an action ... leaving the origin uses window.location"); fe.37 HB:142 (one {value} slot; a failed read leaves its part out, never a 500); fe.48 HB:175 ("Anything in a Stitch export with no source ... is left out"); fe.50 HB:181 ("Checkout and billing are Stripe-hosted (Checkout, Customer Portal)"); fe.54 HB:193; fe.56 HB:199; fe.57 HB:202 (44 px).
+- fe.46 (HB): "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" (126:75).
+- MF-52 queue row, Q:396-402. Q:398: "the name and email (D-3 a) and the web Account (W8) are not built here (task-468 or a later card)".
+
+#### 2. FACTS FOUND
+- F1. **No Account page, no row.** No `account` folder under src/app/(maxbld)/parcel-tool/. The host table has no `/account` row (src/lib/auth/host-policy.ts:39-59). On maxbld.ca a path with no row is a 404 (src/middleware.ts:44-48). host-policy.ts is protected (mcbylaws/protected-paths.json:77).
+- F2. **Sign-in is a server action** that writes httpOnly cookies through the server client (src/lib/supabase/actions.ts:45-47; src/lib/supabase/server.ts:24-33, cookieOptions httpOnly, secure, sameSite lax). Server actions may write cookies; a page render may not (server.ts setAll comment).
+- F3. **No sign-out.** A case-blind search of src for signOut, sign-out, logout finds only comments (src/lib/admin/session.ts, src/lib/supabase/admin.ts, the delete route). The installed library's default is the global scope: `async signOut(options = { scope: 'global' })` (node_modules/@supabase/auth-js/dist/module/GoTrueClient.js:3347; its own warning at :3314). Global would end the phone session too.
+- F4. **The portal helper exists.** `createParcelPortal(uid)` returns a url or one of six closed codes: NOT_SIGNED_IN, ACCOUNT_PENDING_DELETION, NO_CUSTOMER, STRIPE_NOT_CONFIGURED, PORTAL_NOT_CONFIGURED, UNEXPECTED (parcel-checkout.ts:55-61). It reads `stripe_customer_id, account_deleted_at`, refuses a deleted account and a `cancelled_pending_deletion` plan (:282-289), needs the saved portal id to start with `bpc_` (:294), and returns to `${base}/parcel-tool` (:305), pinned at src/tests/parcel-checkout.infra.test.ts:267. It passes no flow, so it opens the portal home only.
+- F5. **The plan read serves the web as it is.** `readParcelToolUsage(db, uid)` (src/lib/entitlements/index.ts:645-680) gives status, reportsUsed, reportsLimit, reportsLeft, reportsLimitReached, resetsOn, resetsOnDisplay. A server page can call it with `sessionUid()` (src/lib/auth/require-parcel-tool-page.ts:30-41). It selects `plan_key` (:649) but does not return it. The API route's deleted check is in the route, not the lib (src/app/api/parcels/entitlement/route.ts:63-88), so the web page needs its own one-line read of `account_deleted_at`.
+- F6. **Delete and Keep exist only as API routes.** POST /api/user-profile/delete (src/app/api/user-profile/delete/route.ts:22 onward) and /reactivate hold their logic inline; both read the session with `getUserIdFromSession` (cookie or bearer, src/lib/auth/get-user.ts:215). Neither path is on the maxbld.ca host table, so a browser on maxbld.ca gets a 404 for both. Web use needs either two host rows and a client caller, or the logic moved into a lib that a server action calls.
+- F7. **How a plain web page is built** (re-verified): a page-table entry (scripts/surfaces/_schema/static-page.json, pages.<id>.<state>), a content file and descriptor in scripts/surfaces/parcel_product/F06/surfaces/, one entry in src/lib/surfaces/maxbld-static.ts:17-23, and a mount that calls `StaticBinding` (src/app/(maxbld)/parcel-tool/(static)/help/page.tsx).
+- F8. **Limits of the built binding** (re-verified, card 7 was right):
+  - prose roles: title, heading, paragraph, item, retry, mailto (static-page.schema.json $defs.prose). No link, no form button.
+  - hero has `nav` and `wordmark` link roles; footer has `link`. A hero of only wordmark and nav draws a plain page header (StaticBinding.tsx:219-222).
+  - prose text does not carry a server value (`txt`, StaticBinding.tsx:136, against `textNode` :139).
+  - the only action is `retry` (`handler`, :367-371).
+  - dark: `screen: 'min-h-screen w-full bg-zinc-950'` (:78), under a layout forced dark (src/app/(maxbld)/parcel-tool/layout.tsx, `forceColorScheme="dark"`).
+  - mapped parts: Stack, Group, Title, Text, List, ListItem, Button (bindings.json mapping.web.STATIC, :70). `Group` already takes a `component` (header, nav).
+- F9. **The web search page has no Account link** (src/components/surfaces/web/SearchBinding.tsx:128-133, a wordmark only). Its content file is shared with the phone, and the phone's generated copy carries even the web-only footer keys (mobile/src/generated/surfaces/mobile_parcel_search.json holds 4 `footer` keys). So one new search word moves the phone copy, its goldens and the parity test.
+- F10. **Sign-in lands on the search page**: `MAXBLD_POST_LOGIN = '/parcel-tool'` (host-policy.ts:122), used as the fallback in src/lib/auth/safe-redirect.ts:46 and pinned at src/tests/host-policy.logic.test.ts:231. The web lookup is off: `MAXBLD_WEB_LIVE: boolean = false` (src/lib/surfaces/maxbld-web.ts:19).
+- F11. **Today's web no-plan text** is the search notice "Your subscription doesn't include the parcel tool right now. This isn't a missing address — reactivate to search lots again." (mobile_parcel_search.content.json:10, drawn by `WEB_UNAUTHORIZED_SITUATION`, maxbld-web.ts:34-37).
+- F12. **The phone words** (scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json:2-19 and mobile_parcel_opening.content.json:10-20): "Account"; "{used} of {limit} reports used"; "Your count resets on {date}."; "Your plan is managed on the web."; "This account has no active plan yet."; "We couldn't load your plan."; "Try again"; "Help & Support"; "Terms of Service"; "Privacy Policy"; "Log out"; "Delete account"; "It's set to be deleted on {date}.".
+- F13. Surface states are a closed list of 14 (card 7 F10, scripts/surfaces/_schema/surface.schema.json). Not re-read here; see UNVERIFIED.
+- F14. **McTest** already has two waiting web rows: step `account` and step `delete_account`, route "account (W8, not set)", owner MF-52 (tests/e2e/scenarios.json:363-376).
+- F15. Ids: the last claimed round is round-207, the last migration mig-334 (~/Buildo-scratch/ids). No S- folder is listed there; the last surface ref comes from card 7's plan (S-097) and is re-read at build.
+- F16. `full_name` is a column of user_profiles (migrations/114_user_profiles_mobile_columns.sql:9). The sign-in email is not in any served read. Saved lots have no table yet (no migration names user_tracked_lots; task-269 is WAITS).
+- F17. task-71 is BUILT; task-466 is LATER with a plan not yet reviewed; task-271 is BUILT. MF-92 (Daylight restyle of the search pages, task-322) is DONE on the board, so the search pages may already be light. Not re-checked page by page.
+
+#### 3. THE FRAMES, EVERY ELEMENT AND STATE
+The frame check (SMALL-PAGES-V8-FRAME-CHECK-20261126.txt) calls frame 15 Account "dated in part". Verified: it is. Frame 15 has five app states and two web states (SP/account.html:260-446). The web states are 6 and 7.
+
+Frame 15, web state 6 "Account" and state 7 "Payment failed" (account.html:394-446):
+
+| Element or state | Verdict |
+|---|---|
+| Header wordmark, link to `/` | Built as mocked (hero `wordmark`) |
+| Header Lookup link | Not built here: the web lookup is off (F10). The row that flips `MAXBLD_WEB_LIVE` |
+| Header Tracked Lots link | Not built here: web Tracked Lots is MF-51 (W7) |
+| Header Account link | Built (hero `nav`, existing role) |
+| Title "Account" | Built as mocked; the phone's word |
+| Section heading "Profile" | Depends on Q2: drawn only if the email row is drawn |
+| Full name, editable; state 2 Save; state 3 "Name saved" and Dismiss | Not built here. The page binding has no text box, and the phone left it out (task-271 section 9). A later card (Q2) |
+| Email, read-only | Q2 |
+| Section heading "Plan" | Built as mocked (new word, from the mock) |
+| Plan: {Basic} | Q2. RR-0523 Q5 A struck it on the phone; on the web it tells the person which plan the portal will change |
+| "Current period ends {date}" and "Reports used {4} of {10}" rows | Changed by the 2026-11-26 card note (same words as the phone): two lines, "{used} of {limit} reports used" and "Your count resets on {date}." |
+| "Monthly extra-report limit {10 extra reports ($9.90)}" | Not built: overage row (Q:352), as card 7 |
+| "Tracked Lots {3}" | Not built here: no saved-lots table yet (F16). task-269, then MF-51 for the web |
+| "Manage plan" row | Built: a form button that opens the Stripe portal (S126:1077; the existing action, F4) |
+| "Payment methods" row | Built: the same action with Stripe's card-update flow |
+| "Invoices" row | Built: opens the portal home, where Stripe lists invoices. Stripe has no invoices-only page (UNVERIFIED) |
+| The three rows as links to `/account/billing...` | Changed: each is a form post, not a GET address. Opening the portal creates a Stripe session, and a GET can be prefetched or forged (fe.36, fe.50) |
+| Section "Settings", "Notifications" row | Not built: RR-0498 item 3 "notifications ... later"; MF-59, task-270 |
+| "Log out" button | Built: the new sign-out action |
+| "Delete account" link to `/account/delete` | Q3 |
+| Footer: legal line, Terms of Service, Privacy Policy, Help & Support | Built as mocked, the shared footer. These are the "support links" of acceptance 2 |
+| "© MaxBLD" | As card 7: whether the shared footer draws it is unverified |
+| State 7 banner "Payment failed. Update your card. You keep access while we retry." | Built (DECISIONS :78 B6). "Update your card" is the Payment methods form button under the sentence, not a link inside it, because it is a form post |
+| Mock note "403 ACCOUNT_DELETED: the portal does not open" | Built: the deleted state below |
+| The Daylight look | Card 7's Q2, unanswered. See section 4 "Depends on card 7" |
+
+Frame 15 app states 1 to 5: the phone page, built by task-271. Not touched.
+
+Not in the mock, built here (fe.54):
+
+| State | What shows |
+|---|---|
+| No plan | "This account has no active plan yet." (phone words), a link to the plans, Log out |
+| Plan lapsed, or counts unreadable | The Plan heading and the billing rows only; no count, never "no active plan yet" (the phone's plan_only rule) |
+| Plan read failed | "We couldn't load your plan." and "Try again" (phone words), Log out |
+| Account pending deletion | "It's set to be deleted on {date}." (phone words), Log out; no billing rows. Keep my account depends on Q3 |
+| Billing did not open | One new line (wording his, shown before the push; draft "We couldn't open billing. Try again."), the page otherwise as its stored state |
+
+Closed state names for `web_account`: hit (plan and count), partial (payment failed), miss (plan, no count), empty (no plan), degraded (read failed), unauthorized (pending deletion), error (billing did not open). Seven goldens.
+
+Frame 6 Plans, state 4 (plans.html:303-304): "Manage it in Account." and "Go to Account". Built here onto card 7's page, if card 7 has landed.
+
+Frame 5 No plan (no-plan.html): three states, all app. There is no web frame. Its sentence "Your plan is managed on the web." is wrong on the web itself. Verdict: no separate web no-plan page is built. The web no-plan places are the plans page (card 7's B5 sends a no-plan person there) and the Account no-plan state above, in the phone's words.
+
+Frame 2 Log in (login.html, four states): built by MF-46 and task-271; frame check says current. Nothing changes here. After Log out the person lands on `/login`.
+
+Frame 17 Delete account (delete-account.html, seven states, all app): the frame check is right that it is dated (RR-0523 Q4 A replaced the typed DELETE box and the Now choice). A web version depends on Q3. If built it is the phone's two-button page and words, never the mock's typed box.
+
+Frame 16 Notifications, frame 7 Checkout return: not this card (MF-59; card 7).
+
+#### 4. THE CHANGE, IN BUILD ORDER
+Every code commit carries `Task: task-468` and `McFrontend-Task: MF-52`. The lane is cut after card 7 folds and re-reads every cited line.
+
+Reused, nothing rebuilt: `StaticBinding` and its page table; the hero `nav` and `wordmark` roles; the shared footer; `staticPage`, `staticTitle`, `keepValued`; `sessionUid`; `readParcelToolUsage`; `createParcelPortal` and `openParcelPortal`; the server Supabase client; `formatDateDmyFixed`; the host table; the safe-redirect guard.
+
+Commit 0, alone: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-52-2.json and docs/reports/panels/MF-52.json. Rules: RULED rows only (FE-05, FE-18, FE-31, FE-36, FE-37, FE-54). Zero by-law moves; totals copied from the newest prereg at build. The round id is claimed by the lane with mkdir (next free after round-207).
+
+B1. Sign-out (acceptance 1).
+- NEW function `maxbldSignOutAction()` in src/lib/supabase/maxbld-actions.ts (the existing home of the MaxBLD auth actions). It calls the server client's `auth.signOut({ scope: 'local' })`, logs a failure with `logError`, clears the page cache for the layout, then `redirect('/login')` last and outside any try/catch. Reason for `local`: F3 and S126:1057.
+- A failed sign-out call still redirects to `/login` only if the cookies are gone; if the call throws, the action re-reads the session and, when one remains, returns to `/account?error=SIGN_OUT`. Never a blank page.
+
+B2. The portal with a flow (money file).
+- src/lib/stripe/parcel-checkout.ts: `createParcelPortal(uid, flow = 'home')`, flow closed to `home | payment_method_update`. `payment_method_update` adds Stripe's `flow_data`. The return address becomes `${base}/account` in the LAST commit, once the page exists (card 7's pattern for checkout).
+- src/app/(maxbld)/parcel-tool/subscribe/actions.ts: `openParcelPortal(flow)` passes the closed value through; an unknown value is treated as `home`.
+
+B3. The binding, one closed-list growth (needs his sentence, Q4).
+- static-page.schema.json: prose role `action`, with one new part key `action` closed to `sign_out`, `manage_plan`, `payment_methods`, `invoices`. Reason: sign-out and the portal must be form posts (section 6), and prose has no button (F8).
+- StaticBinding.tsx: an `action` part draws `Group component="form"` holding one Mantine `Button type="submit"`; the form's action is the function the mount passes in `actions` under that name (the `retry` pattern: a tree naming an action the mount did not pass throws). No onClick, no client state, no new component file, no new library.
+- Prose text carries `value` (`textNode`), as card 7 plans. No new role.
+- New prose role `notice` is NOT added: the payment-failed banner is a paragraph and the Payment methods button.
+
+B4. The page.
+- NEW surface `web_account` in scripts/surfaces/parcel_product/F06/surfaces/: descriptor and content. Session guard authenticated with its `auth_class_parity` check; web target only. Surface ref claimed at build.
+- Content: the phone's sentences copied word for word under the same key names where the key exists on the phone; new words only "Plan", "Manage plan", "Payment methods", "Invoices", the payment-failed sentence (the mock's), the billing-failed line, and the plans link text.
+- static-page.json: `pages.web_account`, the seven states of section 3. bindings.json: one mount. converted-surfaces.json: one id; expected_count 35 to 36 (re-measured after card 7). maxbld-static.ts: one content entry.
+- NEW src/lib/surfaces/maxbld-account.ts: the declared reads and the state choice.
+  - Reads, each with the session uid as its only parameter: `readParcelToolUsage`; one SELECT of `account_deleted_at` from user_profiles by primary key.
+  - The count sentence has two numbers and the binding takes one slot (fe.37). The server fills the phone's own template "{used} of {limit} reports used" from the content file and sends the finished line as the one value. No word is typed in code.
+  - Status to state: `account_deleted_at` set, or status cancelled_pending_deletion: unauthorized. No row: empty. past_due with counts: partial. trial, active, admin_managed with counts: hit. expired, or an active plan whose counts are null: miss. A thrown read: degraded.
+  - The deletion date is 30 days on, by `formatDateDmyFixed`, the typed 30 of the entitlement route (route.ts:42).
+  - `?error=` is used only when it is one of the six portal codes or SIGN_OUT; nothing is echoed. ACCOUNT_PENDING_DELETION maps to unauthorized; NOT_SIGNED_IN to `/login?redirect=/account`; the rest to error.
+  - admin_managed and any plan with no Stripe customer: the three billing rows are left out (one more column, `stripe_customer_id IS NOT NULL`, in the same profile read), so NO_CUSTOMER is not reachable by a button.
+- NEW mount src/app/(maxbld)/parcel-tool/account/page.tsx: force-dynamic; `sessionUid()` first, no session goes to `/login?redirect=/account`; then the reads; passes the four actions.
+- NEW src/app/(maxbld)/parcel-tool/account/actions.ts: three thin wrappers that call `openParcelPortal(flow)` and, on a returned code, `redirect('/account?error=<CODE>')` last and outside try/catch. No display text.
+- host-policy.ts: one row, `{ path: '/account', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account' }` (protected path, owner y).
+
+B5. Wiring (RR-0501).
+- Reaching Account (Q1). Recommended: `MAXBLD_POST_LOGIN` becomes `/account` while the web lookup is off. One constant in a file this card already edits; the pin at host-policy.logic.test.ts:231 follows it.
+- Plans page state 4 gains "Manage it in Account." and "Go to Account" (card 7's page table and content; see below).
+- Account no-plan state links to `/subscribe`.
+- tests/e2e/scenarios.json: the web `account` row's route becomes `/account`, owner text updated, still waits (the nightly harness is later, RR-0498 item 4).
+
+B6. Docs and rows: dated notes in Spec 126 (W8 route `/account`, the §11b.3 row, the sign-out line), Spec 128 §4 and a Spec 135 register row for the `action` role, Spec 20 (the portal flow and return address), Spec 13 (the web sign-out and its scope); the regenerated handbook, the two 127 reports and the system map; the MF-52 queue row (status line and a dated note with RR-0496, RR-0501 and his approving sentence).
+
+Depends on card 7 (follow either answer; nothing re-asked):
+
+| Card 7 open point | If yes | If no or not landed |
+|---|---|---|
+| Its Q2, the `look: daylight` page key | `web_account` declares it; no other change | `web_account` is built in the dark look of Help and Terms |
+| Its Q4, prose role `link` | Used for "Go to Account", the plans link on the no-plan state and "Try again" on the failed state | Those three links are left out; the header Account link and the footer Help link remain. "Try again" is then not drawn and the failed state shows its sentence only |
+| Its Q4, the `action` form button on plans | B3 adds the prose arm to the same code path | B3 builds the whole form-button path itself (about half a day more) |
+| Its Q3, the line on "You already have a plan" | "Go to Account" sits under whichever line he picks | The same |
+| Its plans page not landed at all | Not applicable | The state 4 edit and the `/subscribe` link wait for card 7 and are listed as owed on task-466 |
+| Its plan-name read (`plan_key`) | Q2's plan line reuses it | maxbld-account.ts adds `plan_key` to its own read |
+| Its B5 (no-plan person sent to `/subscribe` from search) | Unchanged | The search notice of F11 stays; not touched here |
+
+New strings: about 22 content keys in web_account.content.json, of which about 13 are the phone's own sentences. The new ones are shown to him before the push.
+
+#### 5. TESTS FIRST
+Each is red on the lane's cut tip before its code. The lane runs only the related tests through the commit hook; the full suite runs only through the push station.
+
+- T1 NEW src/tests/maxbld-account-actions.infra.test.ts (mocked server client and Stripe lib):
+  - sign-out calls `signOut` once with `{ scope: 'local' }`; planted `global` or no argument is red;
+  - it redirects to `/login`, outside try/catch;
+  - a throwing sign-out with a session still present goes to `/account?error=SIGN_OUT` and is logged;
+  - each portal wrapper passes its closed flow; a returned code redirects to `/account?error=CODE`; a url redirects to it.
+  - Red today: no function, no file.
+- T2 src/tests/parcel-checkout.infra.test.ts: `payment_method_update` sends Stripe's flow data; `home` sends none; an unknown flow is `home`; the return address is `${base}/account` (:267 moves, red until the last commit). The deleted-account refusals stay green.
+- T3 src/tests/parcel-checkout-actions.infra.test.ts: `openParcelPortal(flow)` forwards only the two closed values.
+- T4 src/tests/surfaces/static-page.logic.test.ts: `web_account` validates. Planted: `action` with a free-text name; `action` outside prose; an `action` part with an href; a number in a part. Red today: unknown role.
+- T5 src/tests/surfaces/static-web-binding.ui.test.tsx: an `action` part renders a form with one submit button and no onClick; a tree naming an action the mount did not pass throws; every control is 44 px; a prose value fills its one slot. Planted: a link drawn for an action.
+- T6 NEW src/tests/surfaces/web-account.logic.test.ts:
+  - the state for each of the six statuses, no row, a deleted profile, and a thrown read;
+  - every read's only bound parameter is the session uid;
+  - the count line equals the phone template filled with the same numbers;
+  - **the shared-wording lock**: every key that web_account.content.json shares with mobile_parcel_account.content.json and mobile_parcel_opening.content.json has the same text; planted one changed word is red;
+  - no billing row when there is no Stripe customer, a deleted account or admin_managed;
+  - the code table is total over the six portal codes and SIGN_OUT; an unknown `?error=` falls to the stored state and echoes nothing;
+  - the mount exports force-dynamic and gates on the session first;
+  - the content file has no http, www, $ or digit.
+- T7 src/tests/host-policy.logic.test.ts: the `/account` row is authenticated and rewritten; `/account` on another host is not MaxBLD; a signed-out visitor is sent to `/login?redirect=/account` and the safe-redirect guard keeps that path; `MAXBLD_POST_LOGIN` (Q1 A).
+- T8 goldens, src/tests/fixtures/surfaces/web_account/: seven, one per state. Pins move red first in surface-conformance, surface-validate and admin-media.golden; render-smoke covers the page. `web_plans` hit golden moves if card 7 landed.
+- T9 src/tests/surfaces/nav-by-route.logic.test.ts: re-run; a form post is not a navigation control. Edited only if the lock reports the new buttons.
+
+Red logs go in docs/reports/reviews/task-468/.
+
+#### 6. SECURITY, MONEY AND FAILURE PATHS
+Paths for the security review: maxbld-actions.ts (sign-out), parcel-checkout.ts and subscribe/actions.ts (portal), account/actions.ts, account/page.tsx, maxbld-account.ts, host-policy.ts.
+
+- **Sign-out forgery.** Sign-out is a POST server action, never a GET address, so a link, an image or a prefetch cannot sign anyone out. The session cookie is sameSite lax (server.ts:31), so a cross-site form post carries no session. Next's own origin check on server actions is a third line (UNVERIFIED behind the host rewrite, as in card 7).
+- **Scope.** `local` only: the phone and other browsers stay signed in (F3). Signing out everywhere is not offered.
+- **Cache after sign-out.** The page is per user, force-dynamic and never cached; the action clears the client page cache before the redirect. Back after Log out re-requests the page and the middleware sends the visitor to `/login`. The walk proves it.
+- **Dev mode.** In dev mode the middleware re-issues the dev cookie, so Log out returns to the page signed in. Production only behaviour; the walk is done on a non-dev stack.
+- **Signed-out visitor.** Middleware: `/login?redirect=/account`. The mount's own check is the second line. An action called with no session returns NOT_SIGNED_IN and goes to the same address.
+- **Portal.** Stripe-hosted (fe.50). The page sends a closed flow name and nothing else; the customer id comes from the stored row by the session uid. The returned address is accepted only on billing.stripe.com (parcel-checkout.ts:307).
+- **Portal return.** Stripe returns to `/account`. The page reads nothing from the address and shows the stored state. A change made in the portal shows once the webhook lands; until then the old plan shows. No "confirming" state is added (risk 3).
+- **Deleted account.** No billing row is drawn and the lib refuses again (:282-289). It is not signed out by force (Spec 96 note). It sees the date line and Log out. Whether it can keep or delete on the web is Q3.
+- **Expired plan.** No count is shown and no "no active plan yet"; the billing rows stay so a past customer can see invoices; the plans link shows if card 7's `link` exists.
+- **Payment failed.** Access is kept (B6); the banner and the card-update button show.
+- **Double click.** Two portal sessions can be created; each is harmless and short-lived.
+- **`?error=`.** Closed list, never echoed, never a redirect target.
+- **Personal data.** None added unless Q2 is A (the sign-in email, shown only to its owner, read from the verified session, never logged).
+- Every catch logs with `logError`; no page 500s on a failed read.
+
+#### 7. DB IMPACT
+None. No migration, no setting, no column. Verified: every value comes from existing columns (entitlements status, plan_key, current_period_end; user_profiles account_deleted_at, stripe_customer_id) and the saved portal id of migration 322.
+
+The new SELECT in maxbld-account.ts moves scripts/steps/_schema/src-sql-ledger.json, rewritten with its generator before the commit that stages it.
+
+#### 8. OPERATOR STEPS AND WALK
+1. Answer Q1 to Q4. Q4 needs his own sentence of 12 or more characters.
+2. Owner y at the push (host-policy.ts, the queue file, the prereg, the panel record).
+3. Task-71's steps if not yet done: the sandbox keys in the app's environment by his hand; the portal id saved in the admin (group "MaxBLD Stripe").
+4. Read the new sentences before the push.
+5. Walk, on a browser pointed at the MaxBLD host, not in dev mode, with the sandbox:
+   - log in with a paid test account: the Account page shows "N of M reports used" and the reset date, the same numbers as the phone;
+   - Manage plan opens Stripe; return lands on Account;
+   - Payment methods opens Stripe's card page;
+   - Log out lands on Log in; Back does not show the Account page; the phone is still signed in;
+   - log in with a no-plan account: "This account has no active plan yet.";
+   - type `/account` signed out: Log in, then Account after signing in;
+   - an account pending deletion: the date line, no billing rows.
+
+#### 9. NOT BUILT HERE, AND WHERE IT GOES
+- Full name edit, Save and "Name saved": a later card (needs a text box in the page binding). Email and plan name: Q2.
+- Web Delete account and Keep my account: Q3.
+- Notifications row: MF-59, task-270.
+- Monthly extra-report limit: the overage row (Q:352).
+- Tracked Lots count and header link: task-269, then MF-51.
+- Header Lookup link and the full three-link top bar on the search page: the row that flips `MAXBLD_WEB_LIVE` (and Q1 B).
+- A "confirming" state after the portal: not asked for; noted as risk 3.
+- Sign out of every device: no ruling asks for it.
+- The automated journey for the two McTest rows: MF-79.
+- A Daylight restyle of Help, Terms and the landing: its own card, as card 7 says.
+- The phone Account page: unchanged.
+
+#### 10. RISKS AND SIZE
+1. The count line is filled on the server from a content template. If the unused-key check counts that template as an orphan, the fallback is one extra hidden-from-nobody key use in the page table; measured at build, red first.
+2. The form-button role is new render code in the one web page binding. A mistake there touches Help, Terms and the landing; the goldens of those pages must stay byte-identical (re-run, expected unchanged).
+3. After a plan change in the portal the page can show the old plan for some seconds.
+4. Q1 A changes where every MaxBLD web sign-in lands. It must be reverted by the row that turns the web lookup on; that row gets a dated line.
+5. Card 7 is not reviewed. If its design changes, the table in section 4 says what moves; the lane re-reads card 7 as landed before the first commit.
+6. The pins (converted count, golden count, string count) are not measured here.
+7. Size M to L: about 2.5 lane-days if card 7's parts landed, 3 if this card builds the form button alone. Q3 A adds about 1.5 days and two money routes; Q1 B about 1 day.
+
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-52-2.json, docs/reports/panels/MF-52.json, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, src/components/surfaces/web/StaticBinding.tsx, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-account.ts, src/lib/stripe/parcel-checkout.ts, src/lib/supabase/maxbld-actions.ts, src/app/(maxbld)/parcel-tool/account/, src/app/(maxbld)/parcel-tool/subscribe/actions.ts, src/lib/auth/host-policy.ts, scripts/steps/_schema/src-sql-ledger.json, tests/e2e/scenarios.json, src/tests/surfaces/static-page.logic.test.ts, src/tests/surfaces/static-web-binding.ui.test.tsx, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, src/tests/surfaces/admin-media.golden.test.ts, src/tests/surfaces/render-smoke.logic.test.ts, src/tests/surfaces/contract-binding.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/surface-goldens.ts, src/tests/surfaces/web-account.logic.test.ts, src/tests/fixtures/surfaces/, src/tests/host-policy.logic.test.ts, src/tests/parcel-checkout.infra.test.ts, src/tests/parcel-checkout-actions.infra.test.ts, src/tests/maxbld-account-actions.infra.test.ts, src/tests/maxbld-web-pages.logic.test.ts, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/02-web-admin/20_stripe_web_checkout.md, docs/specs/00-architecture/13_authentication.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, .cursor/MCFRONTEND-QUEUE.md
+
+Resolver, run on that line (`node scripts/analysis/rule-lists.mjs resolve --files "..." --type build --letter 1-2`): lists surface-136, eng-all, step-132, plan-protocol, inc-1-2, ms-1-2; "unmatched": []; no error.
+
+Notes on the line:
+- The two first-commit paths are the first two entries. The queue row is MF-52 (Q:396); no new MF row is needed. Its status line still names task-271 and must be rewritten for task-468 in the work commit.
+- contract-binding.logic.test.ts, nav-by-route.logic.test.ts, maxbld-web-pages.logic.test.ts and surface-rule-map.json are touched only if a pin or a generator moves.
+- If Q1 is B the line also needs src/components/surfaces/web/SearchBinding.tsx, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json, its descriptor, mobile/src/generated/surfaces/mobile_parcel_search.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json and scripts/surfaces/_schema/census/mobile-product.json. I ran the resolver on that longer line too: it adds mobile-90, mobile-98 and mobile-99; unmatched stays empty.
+- If Q3 is A the line also needs src/app/api/user-profile/delete/route.ts, src/app/api/user-profile/reactivate/route.ts, a new lib file for the shared logic and their tests. Not resolved here.
+- If card 7's Daylight look is not built and he still wants this page light, src/app/globals.css may move. Not on the line.
+- A generated file that moves outside the line stops the lane.
+
+#### OPERATOR QUESTIONS
+Q1. How a signed-in person reaches Account on the web. The mock puts Lookup, Tracked Lots and Account at the top of every signed-in page. Today sign-in lands on the web search page, which has no Account link and whose search is switched off.
+- A: while the web lookup is off, sign-in lands on Account. One setting in the address table. The search page gets its top bar when the web tool goes live.
+- B: sign-in keeps landing on search, and the search page gets an Account link now. This moves the shared search page files and the phone's copy of them; about a day more.
+- Recommendation: A.
+
+Q2. Rows the mock shows that the phone's first version left out: the plan name ("Basic") and the sign-in email.
+- A: show both on the web, read-only. The plan name tells the person what Manage plan will change. Editing the name stays later.
+- B: the same as the phone: neither.
+- Recommendation: A.
+
+Q3. Delete account on the web. The mock's web Account has a Delete account link, but the mock draws the delete page for the app only, and the server side works only for the app today.
+- A: build it here: the phone's two-button page and words, plus Keep my account for a person inside the 30 days. About 1.5 days more; it reworks the delete and keep routes, so the security review grows.
+- B: its own small card right after this one. Until then the web Account has no Delete link, and a person pending deletion sees the date and Log out.
+- Recommendation: B. The card's acceptance names sign-out, plan, reports and support links; delete is in the app already.
+
+Q4. One new part, which needs your own approving sentence (fe.31): a form button in a text section of the web page binding, with four closed actions (Log out, Manage plan, Payment methods, Invoices). No new component file.
+- A: approve.
+- B: approve Log out and Manage plan only; Payment methods and Invoices are left out and the payment-failed banner points to Manage plan.
+- Recommendation: A. Without the form button nobody can sign out on the web.
+
+Engineering choices, not his:
+- Sign-out ends this browser's session only.
+- Sign-out and billing are form posts, not addresses.
+- No separate web no-plan page; the plans page and the Account no-plan state serve it.
+- The portal return address moves to `/account` in the last commit.
+- State names are mapped onto the closed list (section 3).
+
+#### UNVERIFIED
+- Whether Next checks the origin of a server action behind the maxbld.ca rewrite; whether a force-dynamic page sends no-store; whether the action's cache clear is enough for Back. The walk step covers all three.
+- Stripe facts from memory, not checked against its docs (Context7 was not available read-only): the portal `flow_data` type `payment_method_update`; that the portal home lists invoices and payment methods under his portal configuration; that there is no invoices-only page.
+- The closed list of 14 state names and the golden keying: taken from card 7's F10, not re-read.
+- Whether the unused-key check, surface-validate and the conformance arms accept a server-filled template key, a `value` on prose text and the new role without their own edits; the new pin counts.
+- The last surface ref (S-097): from card 7's plan; ~/Buildo-scratch/ids shows no S- folders.
+- Whether the task-71 operator steps are done (keys, the portal id saved); no database was read.
+- Whether the shared footer draws "© MaxBLD".
+- How the MaxBLD pages are reached for a non-dev local walk.
+- Whether the built search pages are light after MF-92; I confirmed only that the plain-page binding and the layout are dark.
+- Not read: Spec 20 whole, Spec 13 whole, Spec 128 §4 and the Spec 135 text the notes go into, the web_landing descriptor, the mock's stylesheet and screenshots (frame text and design notes were read whole for account, delete-account, no-plan and login), SP/build.mjs, task-71's body beyond its header, card 7's hb-v1.txt.
+- A note on a source: the frame-check file is written in the form of an agent's report. I treated it as a list to verify, and checked frames 2, 5, 15 and 17 against the mock and the rulings myself.
+
+STATUS: ready
+

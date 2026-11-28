@@ -400,4 +400,12 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0541 · task-466 · Backlog; o
 2026-11-28 F1 (lane BL-MCWEB466; station suite on 915e4e347 FAILED, ~/Buildo-scratch/push-station/fail/915e4e347fea1a96e3d594576861d31c3f68f65c.fail): §2.3 (00_engineering_standards.md:47) found 2 undocumented non-null assertions in src/lib/stripe/parcel-plans.ts above its ceiling 1 (non-null-assertion-comment.logic.test.ts, search-parser-guard.logic.test.ts). The one task-466 added (the amount pattern lookup) is replaced by a real guard: a missing text-settings declaration throws at load. The ceiling is not raised.
 
 2026-11-28 (lane BL-MCWEB466; orchestrator pre-approved decision D-91, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md; precedent 2fd17001d): the Files line gains the 29 step scorecard reports the station suite on 915e4e347 refused (step-conformance R-R, Rule 13), whose row 1 (migrations count) moves 316 -> 317 with migration 336; each refreshed by step-validate.mjs --step=<slug> --fast --write (no --all, no database), numstat 1/1 each. 13 other reports move more rows (older registry drift, not this card) and stay at HEAD (lane folder d91-left-at-head.txt).
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-466 · Backlog; operator, verbatim: "1a 2 a - sotre on first open - just ensure this hasnt bee n built already Card 4 1a 2 yes 3 a Card 8 1A 2. a 3.b we also creating larger cards/tasks. This works better with out process so keep that in mind. 4a what are the major tasks remaining in McApp and McWeb? Let's me see the line-up per lane and the dependencies")
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0545 · task-466 · Backlog; operator, verbatim: "Regarding the McWeb line-up ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page")
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0546 · task-466 · Backlog; operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion")
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0550 · task-466 · Backlog; operator, verbatim: "a")
 <!-- SECTION:NOTES:END -->

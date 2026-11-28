@@ -1,0 +1,912 @@
+# Review context for task-474 (no plan id) written 2026-11-28 by backlog-brief.mjs (round 1)
+
+## Task
+task-474 McWeb card 9: MaxBLD web in Daylight: the landing matches the approved Lot Intelligence artifact, the built dark pages move to their approved Daylight designs, and web account delete
+status: LATER · milestone: m-2 · assignee: none · labels: McWeb
+
+## Description
+Opened by the operator's rulings RR-0545, RR-0546 and RR-0547 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, grep '^## RR-0545', '^## RR-0546'; verbatim "ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page"; "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion"). McWeb card 9, one larger card (RR-0544: larger cards work better with the process).
+What it brings: (1) the landing page on maxbld.ca matches the approved "MaxBLD Lot Intelligence" artifact in Daylight (source ~/Buildo-scratch/mcfrontend/landing-v11), checked frame by frame against the built page (MF-76 names landing v9; every difference found is listed and built, not only the colour); (2) the built web pages that draw dark today move to their approved Daylight designs (Small Pages v8, RR-0533): Help, Terms, Privacy, and, where the check finds them dark, the sign-in family (log in, create account, set and reset password, accept terms), the refused and not-found pages and the web search page; (3) web account delete on the web Account page (ruled out of card 8 by RR-0544 Q3 b and placed here by RR-0546), with Keep my account for a person inside the 30 days, per Spec 96 section 10 and the approved delete-account frame.
+Measured 2026-11-28 on wf2/board: src/components/surfaces/web/StaticBinding.tsx:78 and SearchBinding.tsx:68 paint bg-zinc-950; src/app/(maxbld)/parcel-tool/layout.tsx:15-16 forces the dark scheme. Card 7 (task-466) builds the Daylight look value of the static page binding; this card is cut after cards 7 and 8 fold. No dark look is planned, kept as a fallback or offered as an option.
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json, docs/reports/panels/MF-100.json, .cursor/MCFRONTEND-QUEUE.md, src/app/(maxbld)/parcel-tool/, src/components/surfaces/web/StaticBinding.tsx, src/components/surfaces/web/SearchBinding.tsx, src/components/surfaces/web/footerNode.ts, src/components/auth/LoginForm.tsx, src/app/globals.css, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, scripts/surfaces/platform_shared/F16/surfaces/, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-account.ts, src/lib/supabase/maxbld-actions.ts, src/lib/auth/account-deletion.ts, src/lib/auth/host-policy.ts, src/app/api/user-profile/delete/route.ts, src/app/api/user-profile/reactivate/route.ts, src/app/api/parcels/entitlement/route.ts, scripts/steps/_schema/src-sql-ledger.json, src/tests/surfaces/, src/tests/fixtures/surfaces/, src/tests/maxbld-web-pages.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/host-policy.logic.test.ts, src/tests/account-deletion.infra.test.ts, src/tests/user-profile-delete-stripe.infra.test.ts, src/tests/reactivate-stripe.infra.test.ts, src/tests/user-profiles.infra.test.ts, src/tests/parcels-entitlement.infra.test.ts, tests/e2e/scenarios.json, docs/specs/00-architecture/117_maxbld_brand.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/95_mobile_user_profiles.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md
+
+## Acceptance criteria
+- #1 The landing on maxbld.ca matches the Lot Intelligence artifact in Daylight, every frame checked and every difference built or ruled
+- #2 No MaxBLD web page draws dark: Help, Terms, Privacy, the sign-in family, refused, not-found and the web search page are in their approved Daylight designs
+- #3 A signed-in person can ask for account deletion on the web Account page and can keep the account inside the 30 days, per Spec 96 section 10
+- #4 Existing behaviour of each restyled page is unchanged (same words, same links, same states); goldens re-stamped and reviewed
+
+## Implementation Plan
+Operator answers (RR-0548, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, verbatim "Q1b Q2B Q3A"): Q1 B (the animated sample is built once as the shared part in the loading-animation card; this card ships the Daylight frame with one hand-off and names the difference), Q2 B (also build Show, the hint line and the busy label on the sign-in pages), Q3 A (the Account scheduled for deletion page). Parts N1 to N5 approved by RR-0549 (same file, verbatim "1-5 the with examples are much better. They are all approved"; shown on ~/Buildo-scratch/lanes-20261128/mcweb-474/see-it/card9-parts.html). The keep-failed sentence is a draft shown to the operator before the push.
+
+PLAN-474-v1 (planner Cairn-Plan-474, 2026-11-28). Card task-474, McWeb card 9, "MaxBLD web in Daylight". Planned read-only on /Users/brettpreston_macmini/Buildo-wt-board, branch wf2/board, tip 1efbdd0fe. Nothing written; no test, hook, generator or model call run; no env file opened.
+
+Six things the brief did not expect:
+- **The built landing is v9, and v9 is the dark version.** v10 and v11 are the Daylight ones. The gap is colour, structure and the sample demo (F1, section 3).
+- **The v11 animated sample has no product part in the repo**, on web or phone. It is the one large landing difference this card cannot close with existing parts (Q1).
+- **The sign-in family is not drawn by a binding.** It is hand-written JSX with zinc classes in the shared `LoginForm` and `TermsAcceptClient`. It has no goldens and takes no `look` key.
+- **MF-92 restyled the phone search pages only.** The web search binding is still zinc (F6).
+- **The shared footer already has a `copyright` role, and "© MaxBLD" is already a content string.** The plain pages just do not use it (F9).
+- **Delete and keep already accept the web's cookie session.** They are only unreachable on maxbld.ca, because the host table has no row for them (F10).
+
+#### 1. RULES QUOTED
+MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md. Q = .cursor/MCFRONTEND-QUEUE.md. HB = docs/specs/02-web-admin/136_mcfrontend_handbook.md. OQ = ~/Buildo-scratch/mcfrontend/phase1/open-questions.md. SP = ~/Buildo-scratch/mcfrontend/small-pages-v8/.
+
+- RR-0545, MD:2819, verbatim: "Regarding the McWeb line-up ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page".
+- RR-0546, MD:2824, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion".
+- RR-0547, MD:2830: "2. approved" (card 9 with web account delete).
+- RR-0544, MD:2809: "Card 8 1A 2. a 3.b we also creating larger cards/tasks. This works better with out process so keep that in mind."
+- RR-0533, MD:2752: "What happened to the old arifact with the saved lots - this new version is missing most of the key items". The v8 mock is the starting design.
+- RR-0541, MD:2791: "All the mocks are approved. Daylight only."
+- R-D1, OQ:1098-1100, verbatim: "Just looking at the small pages - love it! Let's go with modern. ... Let's go with modern on the landing page as well. We need to adjust the demo and than the sample report. They need to work together." Reading at OQ:1100: Daylight is the standard, "small pages (v8), landing (v10+)".
+- R-D3, OQ:1102: the report must not "arrive twice"; one hand-off.
+- R-D4, OQ:1103: Basic $9.99 for 10 reports, Pro $14.99 for 25, extra reports $0.99.
+- Landing v8 feedback, OQ:1039, verbatim: "Sub title cost MaxBLD (should be branded) .... renovations for that specific lot (we want to emphasize that."
+- Landing v9 rulings, OQ:1043: "Wow this looks great! 1. y 2. add not legal advice as well. 3. keep it 4. I think we need subscription boxes ...".
+- MF-46 round, ~/Buildo-scratch/mcfrontend/MF-46/DECISIONS.md "Operator round (2026-11-11 ~15:45)": "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y".
+  - Decision 4 (a): the demo is the app's own processing screen; "the animated lot picture: no product part exists; one shared part later, as a new row"; step 1's search pill and step 3's alert card wait.
+  - Decision 8 approves D-6 (a): Help & Support is a mailto.
+- RR-0534, MD:2756: "on the landing page we have a different icon that is better - let's use this icon".
+- RR-0523 Q4 A, MD:2710-2711: delete is "a second screen with two buttons, 30-day kind".
+- Card note 2026-11-26, quoted in card 8's plan: the web Account pages "are to use the same words" as the phone.
+- Spec 96 section 10, docs/specs/03-mobile/96_mobile_subscription.md:274-275: a pending-deletion person "must not be shown any app content"; "it is not signed out (a forced sign-out would loop on the next sign-in)".
+- Spec 13 section 3.2, docs/specs/00-architecture/13_authentication.md:35, with src/lib/auth/get-user.ts:186-193: an account mutation uses the revocation-checked verifier.
+- Handbook section 2, read whole (HB:32-206):
+  - fe.05 HB:46; fe.07 HB:52 ("mobile, web, admin and PDF render the same declaration"); fe.18 HB:85; fe.33 HB:130; fe.36 HB:139; fe.37 HB:142; fe.54 HB:193; fe.56 HB:199; fe.57 HB:202.
+  - fe.31 HB:124: "library imports only".
+  - fe.46 HB:169: "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built".
+  - fe.48 HB:175: "Anything in a Stitch export with no source ... is left out".
+  - fe.50 HB:181: "Auth and checkout are existing or hosted, not converted."
+  - fe.59, on wf2/mcweb466 only, HB:208: "the page key look closed to daylight ... a page with no look draws as before".
+- Spec 126 §0b item 1, docs/specs/02-web-admin/126_maxbld_surface_standard.md:72: "Wider scope than the row is a new row, not a longer brief".
+- Spec 117 :165-171: Inter is the type of a brand-primary web surface (maxbld.ca).
+- MF-91, Q:719: "this is a shared component" (the footer).
+
+#### 2. FACTS FOUND
+- **F1. v9, v10, v11.** All three are titled "MaxBLD Lot Intelligence".
+  - v9 (~/Buildo-scratch/mcfrontend/landing-v9/index.html, 11 Nov 16:09) is dark: `color-scheme:dark` at :56. Approved by "Wow this looks great!" (OQ:1043). MF-76 built it (Q:516; code landed aad56b804, 4501903ea).
+  - v10 (11 Nov 19:43) is the first Daylight one (src.html:69-81), with the Daylight scene demo and a "View report" sheet. It follows R-D1 the same evening.
+  - v11 (src.html 12 Nov 09:15, index.html 09:19) differs from v10 as below (diff of the two src.html and wire.js files):
+    - R-D3: one hand-off. The cover the demo folds is the top of the sample report; the report continues in the same frame; no "View report"; a "Scroll the sample" pill.
+    - R-D4: prices and allowances (trial 10, Basic 10, Pro 25, `extraPrice` $0.99) and the extra-report lines.
+    - The sample is the real golden lot A0175 under the made-up address (ruling "W-1 a", cited in src.html).
+    - The scenario count is counted from the option list.
+    - Favicons from the house mark.
+    - Review fixes over two rounds (shots -r1, -r2, -final).
+  - No ruling names "v11" by number. Its approvals are R-D1 ("landing (v10+)"), R-D3, R-D4 and RR-0545, whose pasted headings match v10 and v11.
+  - **The frame check is against landing-v11.**
+- **F2. The forced dark scheme.** src/app/(maxbld)/parcel-tool/layout.tsx:15-16 has `forceColorScheme="dark"` and `scheme="dark"`. It is pinned by src/tests/maxbld-web-pages.logic.test.ts:202-206.
+- **F3. The dark class tables.** `WEB_STATIC_LAYOUT` (src/components/surfaces/web/StaticBinding.tsx:77-128, `bg-zinc-950` at :78) and `WEB_SEARCH_LAYOUT` (SearchBinding.tsx:67-114, `bg-zinc-950` at :68).
+- **F4. Card 7 as built so far** (wf2/mcweb466, commit 4a6d8cd90):
+  - `WEB_DAYLIGHT_LAYOUT` has every key of the dark table, built from report-* tokens.
+  - A module-level `let L` is swapped inside `staticWebTree` by `page.look === 'daylight'`.
+  - The schema has `look` as an enum of `daylight` only.
+  - Prose roles `link` and `mark`, prose `value`, the plans `action`; register row FE-59.
+  - Its Daylight `boxes` key is `md:grid-cols-2` where the dark table has `md:grid-cols-4`; the landing needs four across.
+  - The plans, success and cancel pages and the landing prices are not on the branch yet.
+- **F5. The Daylight tokens.** src/app/globals.css:88-123 holds the `--color-report-*` keys and `--shadow-report-card` in `@theme` (MF-83, Daylight B values). `ReportPage` and `ReportView` already use only these, so the landing sample is already light inside a dark page. Missing against v11's tokens (landing-v11/src.html:63-71):
+  - `--band` #ebe5da: no token.
+  - `--wm` #b45309: no token. The task-322 precedent maps it to report-amber-ink (docs/reports/reviews/task-322/context-2026-11-19.md:287, "OPERATOR item (token delta)").
+  - `--sh-3`: no token.
+- **F6. MF-92 (task-322, DONE) restyled the phone search pages only.** The web table is untouched; its token map (context-2026-11-19.md:270-290) is the pattern to reuse.
+- **F7. Per page, as built on the board:**
+
+| maxbld.ca path | Drawn by | Colours today | Approved frame |
+|---|---|---|---|
+| `/` | StaticBinding, page table `web_landing` (static, degraded); embeds ReportView and ReportPage | zinc table; report regions light | landing-v11 |
+| `/help` | StaticBinding `web_help`, plus the HelpPrefill island | zinc table | SP help.html, frame 18 (web states 1, 3-6) |
+| `/terms`, `/privacy` | StaticBinding `web_terms`, `web_privacy` | zinc table | SP terms-privacy.html, frame 19 |
+| not found and refused under (static) | StaticBinding `web_maxbld_error` miss; refused/page.tsx calls notFound() | zinc table | no v8 frame |
+| (static) error | StaticBinding `web_maxbld_error` error | zinc table | no v8 frame |
+| `/login`, `/signup`, `/reset-password`, `/set-password` | MaxbldAuthClient into the shared `LoginForm` `renderMaxbld` (src/components/auth/LoginForm.tsx:200-290): hand-written JSX, Tailwind zinc and amber-500, no explicit background (the dark comes from the Mantine body) | zinc | SP login.html (2), create-account.html (3), reset-password.html (4) |
+| `/terms-accept` | TermsAcceptClient.tsx: hand-written JSX, zinc | zinc | no frame of its own (frame 3 draws the box inline; D-2 b ruled a separate step) |
+| `/parcel-tool` (search), parcel-tool/not-found.tsx, parcel-tool/error.tsx | SearchBinding (Mantine parts), `WEB_SEARCH_LAYOUT` | zinc table | SP search.html state 5, replaced where they differ by the task-465 mock (RR-0487) |
+| `/parcel-tool/[parcelId]` | a stub: notFound() while `MAXBLD_WEB_LIVE` is false | draws nothing | the report, not this card |
+
+- **F8. Goldens.** A golden is a props tree that carries the class strings (src/tests/surfaces/surface-goldens.ts:92). Web goldens on the board that this card moves: web_landing 2, web_help 1, web_terms 1, web_privacy 1, web_maxbld_error 2, mobile_parcel_search `.web.json` 12. That is 19. The sign-in family has none (web_login is not converted, fe.50).
+- **F9. The footer.** footerNode.ts:10 has roles link, legal, line, copyright. "© MaxBLD" is in mobile_parcel_search.content.json:2. The F06 page tables use link and legal only.
+- **F10. Delete and keep today.**
+  - POST /api/user-profile/delete (src/app/api/user-profile/delete/route.ts:22-183) and /reactivate (reactivate/route.ts:26-end) hold their logic inline.
+  - Both authenticate with `getUserIdFromSession`, which is `getVerifiedUid`: a bearer token if the header is present, else the Supabase cookie; revocation-checked (get-user.ts:150-196, :214).
+  - Neither has an Origin or CSRF check.
+  - Neither path is in `MAXBLD_ROUTES` (src/lib/auth/host-policy.ts:39-59), so on maxbld.ca both are an empty 404 (src/middleware.ts:44-63).
+  - The 30 days is typed three times: `DELETION_WINDOW_DAYS = 30` (src/app/api/parcels/entitlement/route.ts:41), `daysElapsed >= 30` (reactivate/route.ts:61), and the sweep (migrations/233_pg_cron_maintenance_catalog.sql:47-48; hardened by 235).
+  - Delete is idempotent (:59) and schedules the Stripe cancel at period end (:122-144).
+  - The phone calls both (mobile/app/(app)/parcel-tool/delete-account.tsx; mobile/src/hooks/useKeepAccount.ts).
+- **F11. The phone's words** (scripts/surfaces/parcel_product/F01/surfaces/):
+  - mobile_parcel_account.content.json:14-19: "Delete account"; "This deletes your profile and Tracked Lots."; "Log back in within 30 days to keep it. After that it can't be undone."; "We couldn't delete your account. Try again."; "Keep my account".
+  - mobile_parcel_opening.content.json:18-20: "Keep your account?"; "It's set to be deleted on {date}."; "Keep my account".
+- **F12. Not in the repo.** No Inter font is loaded on the web (no next/font in src/app/layout.tsx or globals.css). No icon file under src/app. No house mark anywhere (search for house-mark, bpr-mark). "Finding the max build" is nowhere in src, mobile or scripts/surfaces: the approved loading animation is not built.
+- **F13. Privacy already promises web delete.** web_privacy.content.json:38: "Delete your account from Account. It is removed after 30 days." This is true on the web only after this card.
+- **F14. Queue rows.** MF-76 is DONE and names v9. MF-52's title holds delete; card 8 uses prereg-MF-52-2. The next free id is MF-100 (Q:5), and ~/Buildo-scratch/ids holds MF-95 to MF-99 only. No prereg or panel file for MF-100 exists.
+- **F15. McTest.** The web step `delete_account` (tests/e2e/scenarios.json:371-375) waits on MF-52.
+- **F16. Rule-list row.** The row `surface-contract-routes` (scripts/analysis/rule-lists.json:127-128) lists ten routes, none under user-profile. This card adds no API route (the web uses server actions), so the row does not move.
+
+#### 3. THE FRAMES
+
+#### Landing: landing-v11 against the built page
+The built page table is `pages.web_landing` in scripts/surfaces/_schema/static-page.json; its words are in web_landing.content.json.
+
+| Element or state | Artifact (v11) | Built today | This card |
+|---|---|---|---|
+| Page ground, type | paper #f4f1eb, Inter, warm ink | zinc-950, system font | Built: Daylight table; Inter loaded for the MaxBLD pages (operator item N2) |
+| Top bar | sticky, white, hairline; two-tone Max\|BLD; How it works, Pricing, Sign in; small amber Start free trial | same links, one-colour "MaxBLD", not sticky | Built: classes, sticky, two-tone wordmark (BLD in report-amber-ink, the task-322 precedent) |
+| Lockup | house mark + "Lot Intelligence", 28 px bold ink | small uppercase amber text, no mark | Built: type; the mark needs the icon part (N1) |
+| Headline | 64/68, weight 800, "possible!" in amber ink | same parts, smaller | Built: classes |
+| Sub line | "MaxBLD" branded and "the specific lot you enter" in bold ink (ruled, OQ:1039) | one plain sentence | Built: needs one emphasis role in the hero (N3) |
+| Main button | full-width amber, ink text, arrow | amber button, no arrow | Built: classes; arrow with N1 |
+| Trial terms | "1 month free · 10 reports · Card required", then "Then $9.99 / month, CAD, plus HST. Cancel any time." | "{n} reports · Card required · Cancel any time"; no length, no price line | Built: the length from `parcel_tool_trial_months` and the price from card 7's saved Basic amount; each left out if its read fails (fe.37) |
+| Fine print | under a hairline | present | Built: classes |
+| Sample frame | white card, radius 24, long shadow; bar "Sample report", status, Skip/Replay; amber progress line | a bordered scroll box; Skip is a link | Built: frame, bar label, status word from the shared loading view. Replay and the progress line go with Q1 |
+| Sample demo | animated scene (city, street, lot, by-law roll, each option built), the check wheel, the ready line | the shared loading state: the five citywide check lines, CSS paced | Q1 |
+| Hand-off | the cover becomes the report top; the report continues in the same frame; no View report; "Scroll the sample" pill | the demo, then a View report link to a second region below | Built: one frame, one arrival. The landing's loading view is sent without the View report link; the demo leaves and the sample enters on the same CSS pacing. The pill goes with Q1 |
+| Sample report | real lot A0175 figures, made-up address; summary top with the house mark | synthetic web_landing.sample.json through ReportPage | Not here: task-16 (LS.7). The report's own look is the report's cards |
+| Sample caption | "Sample report. Address and figures are illustrative." | same | Built: classes |
+| "Know the lot before the showing." | heading and lede left; one white card right with three rows (label, quoted question, line) | three columns | Built: layout by classes; the quote marks go into the content strings (fe.18) |
+| "Sized. Costed. Sourced." | a band; one sheet; heading cell; two large amber figures; five figures; number large, label small | a list of whole sentences | Built: the figure is drawn in two levels, the server value and the rest of its content template (no new role, no maths); band and sheet by classes |
+| Steps heading and three steps | numbered 1, 2, 3; h3; one line each | titles and lines, no numbers | Built: numbers from list order (decorative); classes |
+| Step 1 picture | a search pill showing the sample address | none | Built only with N4; the address is the sample's own |
+| Step 2 picture and title | the first three options (picture, Option n, name, Max build); "The Building Possibilities Report™" with "Report™" in amber | a picture slot that is empty (no image signer); title without ™ | Built: ™ added to the content (R-D2); the rows from the sample view's own first three options with N4; the pictures wait for the image signer, as today |
+| Step 3 picture | an alert card: "New", "Can you build bigger? Now up to 3,122 sq ft", "Approved nearby" | none | Not built: the artifact itself marks 3,122 "ILLUSTRATION ONLY ... no engine source" (src.html:39-40), and MF-46 decision 4 (a) makes it wait for the alert work (MF-59) |
+| Pricing heading and offer | "Try it on your next listing."; "**1 month free with 10 reports.** Then pick the plan that fits how many lots you run." | heading only | Built: the offer line, its two values read |
+| Four plan boxes | white cards, four across; the trial box ringed in amber with a filled button | dark boxes | Built: classes; four across on the landing (a table key apart from the plans page's two) |
+| Trial box | "1 month free", Card required, "10 reports", "Then Basic, $9.99 / month, CAD, plus HST. Cancel any time." | name, note, tick, link | Built with card 7's values |
+| Trial box "Extra reports need a paid plan." | present | absent | Not built: overage row (Q:352), as card 7 |
+| Basic and Pro boxes | price, "/ month", "CAD, plus HST", "Up to n reports a month" | name, Basic tick, link | Assumed from card 7 (prices; the Pro tick). This card adds what card 7 leaves |
+| Extra reports $0.99 lines, both boxes and the foot | present | absent | Not built: overage row, as card 7 |
+| Enterprise | "Call for a quote", "Contact us" to /contact | same words, link to /help#topic=enterprise | Kept: there is no /contact path |
+| Foot | "... approves nearby. Unused reports don't carry over." | first sentence only | Built: the second sentence (no rollover is ruled, OQ:1104) |
+| Tick marks | green checks | none | N1 |
+| Footer | a band; wordmark; Pricing, Terms, Privacy, Help & Support; legal; © MaxBLD | the shared footer: Terms of Service, Privacy Policy, Help & Support, legal | Built: band, wordmark, a Pricing link, © (existing role). The shared footer's link words stay ("this is a shared component") |
+| Favicon | the house mark | none | N1 |
+| Reduced motion | no motion; the report shown at once | already so | Kept |
+| Narrow screens (1080, 640, 360) | one column; the sample under the copy | md breakpoints | Built: classes |
+
+#### The other pages
+- **Help, frame 18** (help.html).
+  - Built: Daylight; the page header (wordmark and Log in, the hero wordmark and nav roles); ©.
+  - "Common questions" (four): not built. The answers are not written (SP/DECISIONS.md, "Help: answers not written").
+  - The contact form and its sent and failed states: not built. D-6 (a) ruled the contact a mailto, which is built.
+  - The signed-in header (Lookup, Tracked Lots, Account): not built. The page is public and reads no session.
+- **Terms and Privacy, frame 19.** Built: Daylight; the header; the "Contents" list as links to the page's own sections; "Back to contents" under each section (card 7's prose `link`); ©. The drafted legal text stays. Three new words from the mock: "Contents", "Back to contents", "Log in".
+- **Not found, refused, error.** No frame. Daylight from the one table; no other change.
+- **Log in, Create account, Reset and Set password (frames 2 to 4).** Built: Daylight classes in `renderMaxbld`; same words, links and states (acceptance 4). What the frames draw and the built form lacks is in Q2.
+- **Accept terms.** No frame. Daylight classes; the same one box.
+- **Web search and its not-found and error.** Token restyle by the task-322 map; the box, the list and the notices keep their structure (the task-465 design). The web top bar and Recent chips are not built: the lookup is off, RR-0180 defers the chips, and card 8 found an Account link moves shared phone files.
+- **Delete account, frame 17** (drawn for the app, seven states; dated in part by RR-0523 Q4 A). The web page is the phone's two-button page in the phone's words, drawn by the static page binding in Daylight under the web header.
+  - State 1 confirm: built. Title "Delete account"; the two sentences; "Delete account" (a form post); "Keep my account" (a link back to Account).
+  - The typed DELETE box and the Now choice: not built (RR-0523 Q4 A).
+  - States 2 and 3, the trial and plan-end lines: not built, as on the phone. "Your free trial ends now" is not what the server does: it cancels at period end.
+  - State 4 "Account scheduled for deletion": Q3.
+  - State 5 "Deleted now": not built (the 30-day kind only).
+  - State 6 "Keep your account?": built on the Account page for a person inside the 30 days, with the date and Keep my account and Log out.
+  - State 7 error: built, in the phone's words.
+- **Account, frame 15, web.** Card 8's page gains the "Delete account" link (the mock's `/account/delete`) in every state but pending deletion.
+
+#### 4. THE CHANGE, IN BUILD ORDER
+One mechanism. End state: each binding has ONE class table, and it is Daylight; the layout is light; no dark class and no look switch is left in the code.
+
+Reused, nothing rebuilt: `StaticBinding` and its page table; `SearchBinding`; `footerNode` (the copyright role); card 7's Daylight table, prose `link`, `mark` and `value`; card 8's `web_account`, its form-button `action`, `maxbldSignOutAction` and its account reads; `ReportView` and `ReportPage`; `AdminMantineProvider` (it already takes `scheme`); the report-* tokens; `formatDateDmyFixed`; the delete and keep logic.
+
+**Queue row.** One new row, by Spec 126 §0b item 1. MF-76 is DONE for v9; MF-52 is card 8's; MF-92 was the phone half. The id is the queue's next free one, MF-100 (Q:5), claimed with mkdir at build. Dated notes go on MF-76, MF-52, MF-86 and MF-92.
+
+**Commit 0, alone:** the first prereg and the panel record.
+**Commit 1, alone:** the second prereg, listing the new register row.
+**Commit 2, alone:** the new Spec 135 row, RULED by RR-0546: every MaxBLD web page draws from the one Daylight table; the page key `look` is retired. FE-59 gets a dated note, prior text kept.
+
+**Group A. The mechanism (colour only; no word and no structure moves).**
+- layout.tsx: `forceColorScheme="light"` and `scheme="light"`. Mantine's own text and controls then default to dark-on-light, and every page under the layout follows.
+- StaticBinding.tsx: `WEB_STATIC_LAYOUT` takes card 7's Daylight values. `WEB_DAYLIGHT_LAYOUT`, the mutable `let L`, the try/finally swap and the `LOOKS` read are deleted; `L` is a const again.
+- **The `look` key is removed.** It goes from static-page.schema.json and from the page rows of cards 7 and 8.
+  - Reason: a key with one legal value that every page must carry is a second way to be wrong. Once it is gone, a `look` of any value fails the schema, and there is no table to fall back to.
+  - Card 7's and card 8's page trees do not change, because the look was never in the tree; their goldens stay byte-identical, and that is asserted.
+- SearchBinding.tsx: `WEB_SEARCH_LAYOUT` values to report-* tokens by the task-322 map.
+- LoginForm.tsx (`renderMaxbld` only; the Buildo branch is untouched) and TermsAcceptClient.tsx: the class strings to report-* tokens.
+- globals.css: the tokens v11 uses and the theme lacks (`report-band`, the deep card shadow), beside their twins.
+- The 19 goldens are regenerated by the repo builders, never by hand.
+
+**Group B. The plain pages to their frames:** the header, Contents and Back to contents, ©. These are page-table rows and content keys only.
+
+**Group C. The landing to v11**, per the section 3 table: page-table rows, content keys, the values `trial_length` and `basic_price` (from card 7's reads), the two-level figure, the one-frame hand-off, the four-across key, the footer parts. Parts N1, N3 and N4 only with the operator's sentence.
+
+**Group D. Web delete.**
+- D1, a pure move, its own commit. NEW src/lib/auth/account-deletion.ts with `requestAccountDeletion(uid)` and `keepAccount(uid)`: the two routes' bodies moved unchanged, returning closed outcomes. It also holds `DELETION_WINDOW_DAYS`, the one home of the typed 30, read by the entitlement route, the keep check and card 8's account module. The two routes keep their auth and map each outcome to the same status and body as today.
+  - Reason for the file: a server action cannot call a route, and the logic must have one home.
+- D2. Two server actions in src/lib/supabase/maxbld-actions.ts, `maxbldDeleteAccountAction` and `maxbldKeepAccountAction`.
+  - Each takes no argument. The uid comes only from the server client's `getUser()` (revocation-checked, Spec 13 section 3.2), with the isUuid guard.
+  - Delete: call the lib, then sign out with scope `local` (card 8's reason: the phone keeps its session and its own Keep page), then redirect, last and outside any try.
+  - Keep: call the lib, refresh the page cache, redirect to `/account`.
+  - A failure returns to the page with a closed error code in the query.
+- D3. The pages.
+  - Card 8's form-button action list gains `delete_account` and `keep_account` (operator item N5).
+  - `web_account`: the Delete link in every state but pending deletion. The pending-deletion state gains the title "Keep your account?" and the Keep button while days remain. With the window passed, or no stored date, it shows the date line, if any, and Log out only.
+  - NEW surface `web_account_delete` (states static, error): descriptor, content, page rows; the mount src/app/(maxbld)/parcel-tool/account/delete/page.tsx, signed-in only. A pending-deletion person is sent to `/account`.
+  - One host-table row `/account/delete` (host-policy.ts is protected: owner y at push).
+  - The words are the phone's, copied under the same key names. One new sentence, for a failed keep, is his: draft "We couldn't keep your account. Try again."
+- D4. tests/e2e/scenarios.json: the web `delete_account` step re-owned to this row.
+
+**Group E. Docs.** Dated notes, prior text kept:
+- Spec 126 §11b.3 and §11b.4: the MaxBLD web layout is light; the new page.
+- Spec 117 §6.1: the web search palette is Daylight.
+- Spec 128 §4: the closed-list changes.
+- Spec 96 section 10 and Spec 95 §6.3 and §6.4: the web path; the logic's new home.
+- Generated: Spec 136, surface-rule-map.json, rule-lists-by-kind.md, the two 127 reports, the system map, census/web-product.json.
+- The queue row and the task file in the same commit as the work.
+
+New files and strings, each with its reason:
+- account-deletion.ts (one home).
+- The `web_account_delete` descriptor, content and mount (the approved second screen).
+- Three test files.
+- Content keys copied from the phone or the mocks.
+- One new sentence (keep failed).
+- No new component file unless N1 or N4 is approved.
+
+#### 5. TESTS FIRST
+Red today, and why:
+- T1 maxbld-web-pages.logic.test.ts: the parcel-tool layout forces light. Red: it forces dark. The existing dark pin at :202-206 is rewritten in the same commit.
+- T2 NEW src/tests/surfaces/web-daylight.logic.test.ts.
+  - No file among the two web bindings, src/app/(maxbld)/parcel-tool/**, and the MaxBLD branch of LoginForm contains `zinc-`, `bg-black`, `text-white`, `amber-500` or a dark scheme.
+  - No web golden of a MaxBLD page does either.
+  - The schema has no `look`, and a page carrying one is refused.
+  - Every class naming `report-` resolves to a key of globals.css.
+  - Red on all counts today. Planted: one `text-zinc-300` put back; a page with `look`.
+- T3 static-web-binding.ui.test.tsx and search-web-binding.ui.test.tsx: the screen class is `bg-report-page`; every control still 44 px. The dark-class assertions flip.
+- T4 the intended-colour proof for Group A.
+  - A helper strips every `className` value from a tree.
+  - For each of the 19 goldens, the stripped new golden equals the stripped copy of the old one, held for this commit as `*.pre.json` and deleted in Group B's first commit.
+  - The review also runs the mechanical check `git diff -U0 <base> -- 'src/tests/fixtures/surfaces/**/*.web.json'`: every changed line is a className line.
+  - A colour change passes both. A dropped node, a changed word or a changed href fails.
+  - Groups B and C then move structure in separate commits, where each diff is read against the section 3 table.
+- T5 card 7's and card 8's page goldens are byte-identical after `look` is removed.
+- T6 LoginForm.ui.test.tsx and maxbld-auth.logic.test.ts: the MaxBLD variant carries report-* classes; every string, link and state is the same as before (the existing assertions, unedited); the Buildo branch's markup is unchanged.
+- T7 web-landing.logic.test.ts and .ui.test.tsx.
+  - Every v11 element of section 3 that is built is present.
+  - A failed price or length read leaves its part out.
+  - The landing's loading view has no View report link.
+  - The sample region is one named region.
+  - The figure draws value and label from one template.
+  - Planted: a typed price; a second sample region.
+- T8 static-page.logic.test.ts: Help, Terms and Privacy carry the header, Contents and © rows; each Contents link names a section id that exists.
+- T9 NEW src/tests/account-deletion.infra.test.ts.
+  - The lib's outcomes: deleted, already deleted, no profile; kept, not deleted, window expired, not found.
+  - The Stripe failure marker.
+  - The window is the one constant.
+  - The actions: no session does nothing and redirects to `/login`; the uid is never taken from input; delete signs out with scope local and only after success; a thrown lib call signs nobody out; keep after the window changes nothing.
+  - The three existing route tests stay green unedited apart from a mock line if the import moves.
+- T10 the `web_account` and `web_account_delete` goldens.
+  - Delete link present in five states and absent in pending deletion.
+  - Keep present only with days remaining.
+  - No link to the plans in the pending-deletion state.
+  - The delete page's 30 days equals the constant.
+  - The words equal the phone's keys.
+- T11 host-policy.logic.test.ts: the `/account/delete` row, authenticated; no row for the two API paths.
+- The pinned counts of surface-conformance, surface-validate and converted-surfaces move, each red first.
+
+Red evidence is saved before the code. The full suite runs only through the push station.
+
+#### 6. SECURITY, PRIVACY AND FAILURE PATHS
+- **Delete and keep on the web are form posts to server actions.** There is no GET and no client fetch. A server action has the framework's same-origin check, and the cookie is SameSite lax. The two API routes stay off maxbld.ca. They are not reworked beyond the move in D1, so the phone's contract is unchanged.
+- **Signed out.** The page gate redirects to `/login`; the action re-checks and does nothing.
+- **Pending deletion.**
+  - Sign-in lands on Account (card 8 Q1 A), which shows the Keep page.
+  - The search page gives no entry (the gate reads the plan).
+  - The plans page shows card 7's one plain line.
+  - Checkout refuses (src/lib/stripe/parcel-checkout.ts:144-146) and the portal refuses (:282-289).
+  - So no purchase offer reaches a deleted account.
+  - The person is not signed out by force (Spec 96 section 10).
+- **Double press.** Delete is idempotent; keep on a kept account answers "not deleted" and returns to Account.
+- **Stripe down at delete.** The delete still succeeds and the debt is marked for the sweep (the existing behaviour, moved).
+- **Session revocation.** Other sessions of a deleted account stay live until expiry: the known gap recorded at delete/route.ts:146-173, unchanged.
+- **Logs.** uid and stage only; no email.
+- **Open point for the security seat.** The delete action has no rate limit; the routes have none either.
+- **Public pages.** They still set no cookie and read no session.
+
+#### 7. DB IMPACT
+None. No migration, no new column, no new statement. The delete and keep statements move file, so scripts/steps/_schema/src-sql-ledger.json moves. No parcels column is read, so consumer-registry.json and the pipeline specs' consumers lines do not move. The phone packages are untouched: no shared content word changes and nothing under mobile/ is edited; the close check is an empty diff under mobile/.
+
+#### 8. OPERATOR STEPS AND THE WALK
+- Before the build: the answers to Q1 to Q3; his sentence for each of N1 to N5 that he wants; the words of the keep-failed line.
+- At push: owner y for host-policy.ts.
+- The walk, on the preview at Host maxbld.ca, each page beside its artifact:
+  1. `/` against the Lot Intelligence artifact, wide and at phone width, with reduced motion on and off.
+  2. Help, Terms, Privacy.
+  3. Log in, Create account, Reset password, the set-password link, Accept terms.
+  4. A wrong address, for not found.
+  5. The search page, signed in.
+  6. Account, then Delete account, then log back in, then Keep my account.
+  7. A second test account left pending, to see the date.
+
+#### 9. NOT BUILT HERE, AND WHERE IT GOES
+- The animated sample: Q1.
+- The sample from one real lot: task-16.
+- The step 3 alert picture: MF-59.
+- The extra-report lines: the overage row (Q:352).
+- The option pictures in step 2: the image signer.
+- Help's common questions: when the answers are written.
+- The web top bar's Lookup and Tracked Lots: the live-switch row and MF-51.
+- The frames' extra sign-in states: Q2.
+- The trial and plan-end lines on the delete page: with the phone, a later card.
+- The app's pages: McApp cards.
+
+#### 10. RISKS
+- R1. This card sits on two unbuilt halves: card 7's pages and prices, and card 8 whole. Every cited line is re-read when the lane is cut.
+- R2. Mantine under the light scheme was not rendered here. A light-variant amber button may fail contrast (the F1 defect the landing fixed once), so buttons keep explicit report-* classes and T3 checks them.
+- R3. All web goldens move in one lane. The className-only proof (T4) keeps the colour commit reviewable.
+- R4. The move of the delete logic touches a money path. It is a pure move in its own commit with the three route tests unedited.
+- R5. Removing `look` right after card 7 added it means FE-59 is amended within a day. The register row says why.
+
+**Size, honestly.** About 55 files; 19 goldens re-stamped by colour only; about 14 changed in structure or new; 7 to 9 lane days. One card, five commit groups (A to E after the three alone commits). Group A can fold first and be walked alone.
+
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json, docs/reports/panels/MF-100.json, .cursor/MCFRONTEND-QUEUE.md, src/app/(maxbld)/parcel-tool/, src/components/surfaces/web/StaticBinding.tsx, src/components/surfaces/web/SearchBinding.tsx, src/components/surfaces/web/footerNode.ts, src/components/auth/LoginForm.tsx, src/app/globals.css, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, scripts/surfaces/platform_shared/F16/surfaces/, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-account.ts, src/lib/supabase/maxbld-actions.ts, src/lib/auth/account-deletion.ts, src/lib/auth/host-policy.ts, src/app/api/user-profile/delete/route.ts, src/app/api/user-profile/reactivate/route.ts, src/app/api/parcels/entitlement/route.ts, scripts/steps/_schema/src-sql-ledger.json, src/tests/surfaces/, src/tests/fixtures/surfaces/, src/tests/maxbld-web-pages.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/host-policy.logic.test.ts, src/tests/account-deletion.infra.test.ts, src/tests/user-profile-delete-stripe.infra.test.ts, src/tests/reactivate-stripe.infra.test.ts, src/tests/user-profiles.infra.test.ts, src/tests/parcels-entitlement.infra.test.ts, tests/e2e/scenarios.json, docs/specs/00-architecture/117_maxbld_brand.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/95_mobile_user_profiles.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md
+
+**Rule lists.** `rule-lists.mjs resolve --type build --letter 1-2` on this line, executed: eng-all, surface-136, step-132, mobile-90, mobile-98, mobile-99, plan-protocol, inc-1-2, ms-1-2. Unmatched: none.
+- The resolver refuses a Files line with a docs/reports/red-evidence/ path (no row matches it). The red evidence path is therefore not on the line; card 7's line has none either.
+- The resolver also refuses a build task without `--letter`.
+
+#### OPERATOR ITEMS (new parts, fe.31 and fe.46: each needs his own approving sentence)
+- N1. A closed icon list for the static page: the house mark (RR-0534 names it), arrow, tick, bell, search glass, chevron; and the favicon from the house mark. Reason: the binding refuses a raw svg, and the artifact uses these seven.
+- N2. Loading the Inter font on the MaxBLD web pages. Reason: the artifact and Spec 117 :165-171.
+- N3. One hero role for emphasised words in the sub line. Reason: his ruling at OQ:1039.
+- N4. One items role for a step picture built from existing text parts (the search pill; the three option rows). Reason: the artifact's steps 1 and 2.
+- N5. Two more values of card 8's form-button action list: `delete_account` and `keep_account`. Reason: delete and keep must be form posts.
+- Token deltas, as task-322 recorded them: `--wm` #b45309 drawn with report-amber-ink; new tokens `report-band` and the deep shadow.
+
+#### OPERATOR QUESTIONS
+- **Q1. The animated sample on the landing** (the scene, the wheel, the progress line, Replay, the scroll pill). It is in the artifact and is not built anywhere; the phone's loading animation is the same family and is also unbuilt.
+  - A: build its web part in this card, as a new component with his sentence; about 3 to 4 more days.
+  - B: it is built once, in the loading-animation card, as the shared part for phone and web, and the landing takes it there; this card ships the Daylight frame with one hand-off and names this as the one place the landing still differs.
+  - Recommend B. fe.07 and MF-46 decision 4 (a) say one shared part, and the animation's rules moved after v11 (RR-0517 to RR-0519, RR-0534).
+- **Q2. The sign-in pages.** Frames 2 to 4 draw things the built form lacks: a Show control on passwords; "At least 6 characters."; the email-not-confirmed line with Resend link; the check-your-email page's Resend and "Use a different email"; "Email confirmed"; "Link expired"; "Password saved"; Continue with Apple. Acceptance 4 says same states.
+  - A: this card moves the look only; the missing states are listed on the row for a named later card.
+  - B: also build here the ones that need no new server behaviour (Show, the hint line, the busy label).
+  - C: build all of them here; this adds auth actions and widens the security review; about 2 to 3 more days.
+  - Recommend B.
+- **Q3. After Delete account on the web.**
+  - A: the mock's page "Account scheduled for deletion. Log back in within 30 days to keep it. After that it can't be undone." with "Back to log in" (frame 17 state 4; one more public page state, no read).
+  - B: straight to Log in, as the phone does.
+  - Recommend A: the web person is signed out at that moment and should be told what happened (fe.54).
+
+#### UNVERIFIED
+- Card 7's remaining commits (the pages, the landing prices, the Pro tick, the value names) and all of card 8 (the `account` folder name, the action role, the account module) are assumed from their plans, not read as code.
+- The published artifact was not fetched. landing-v11/index.html is taken as its source on RR-0545's own measure.
+- No ruling names "v11". "W-1 a" was read only as cited inside landing-v11/src.html.
+- Only one screenshot was opened (landing-1280-full-final.png). The small-pages frames were read as text, not artwork.
+- The MF id (MF-100) and the new register row's id are the next free values on the page; both are claimed at build.
+- Whether SearchBinding's tree carries any colour prop beyond its class table was not traced. Mantine under the light scheme was not rendered.
+- Whether Apple sign-in is configured for the web was not checked.
+- Whether the web search goldens can be rebuilt without touching the phone's generated copy was read from the script header only.
+- Which census and descriptor evidence lines cite the two routes' line numbers was not listed.
+- The frame check file's own line numbers were not re-counted. Its verdicts on frames 2 to 4, 8, 15, 17, 18 and 19 were checked against the mocks' text.
+- Contrast of each token pair was not measured.
+
+STATUS: ready
+
+## Implementation Notes
+Dated note 2026-11-28 (M-246, prior text kept; RR-0548 · task-474 · Backlog; operator, verbatim: "Q1b Q2B Q3A")
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; operator, verbatim: "1-5 the with examples are much better. They are all approved")
+
+## References
+- decision:RR-0545 RR-0546 ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
+
+## Documents
+- (none)
+
+## Decisions in force (titles; the ones this task names carry the operator's words)
+- RR-0005 2026-11-18 · Operator direction: page-level lot information in increme
+- RR-0087 2026-11-15 morning: INC5 recapture commit 068a51af0, not push-ready
+- RR-0315 Plan: go on sections A and B; tasks added to Increment 1B
+- RR-0316 Plan: close check folded as built
+- RR-0317 Plan: review enforcement only
+- RR-0318 Plan: section E accepted
+- RR-0319 C2 failed compute: error screen with Try again, not counted
+- RR-0320 C3 legal line at the bottom of the phone search page
+- RR-0321 D13 semi page buttons 48 px is the operator ruling
+- RR-0322 C5 engine numbers to every paying user at once
+- RR-0323 D1 freshness compare left until stored records exist
+- RR-0324 Semi page cache write accepted as built
+- RR-0088 2026-11-15 morning: INC5 recapture commit 068a51af0, not push-ready
+- RR-0325 Phone keeps its 3 retries (reading)
+- RR-0326 Web search legal line at the bottom (reading)
+- RR-0327 Page structure to table-driven pages: the five items go ahead
+- RR-0328 The app is not in use, in development
+- RR-0329 Task 370 dropped from Increment 1B (reading of the answer)
+- RR-0330 Six-row table as put, including task-348 answered (reading)
+- RR-0331 Report meter stays in the lookup route
+- RR-0332 A McFix task may file under the McFrontend row that built what it fixes
+- RR-0333 A task is not complete until it works
+- RR-0334 Five reviewer-input items agreed, existing mechanisms first
+- RR-0092 2026-11-15 morning: INC5 recapture commit 068a51af0, not push-ready
+- RR-0335 Rule 3 two-commit close for lane build and fix tasks
+- RR-0336 Items 0 to 8 approved for task-399 and task-375
+- RR-0337 Two binding checks added to the existing tasks, full panel on them
+- RR-0338 Low-priority findings go to a review pile; Reality-Check and Integration on the additions
+- RR-0339 Hardening rounds are warranted and bounded
+- RR-0340 Four uncovered parts of the six steps go into the plans, with a second pass
+- RR-0341 Loading screen gives up after 60 seconds
+- RR-0342 Regression and Reality-Check seats in the lane protocol, by their written triggers
+- RR-0343 Compliance documents on a task are labelled as compliance
+- RR-0344 Reviews re-run; BUILT needs an output review; seats on plans
+- RR-0099 2026-11-15 morning: INC5 recapture commit 068a51af0, not push-ready
+- RR-0345 Pre-launch steps by hand for task-375 then scripted
+- RR-0346 The lane fixes and closes a grounder verifies the orchestrator routes
+- RR-0347 Reality-Check runs when it cannot be told that no figure changes
+- RR-0348 The tool-having seats run on the plan only
+- RR-0349 Starting shape compliance on plan and output
+- RR-0350 Build authorized tonight open questions grounded and taken as approved
+- RR-0351 The cross-read adversary pass is not needed
+- RR-0352 Design gaps 1 and 2 resolved now, the plan reviewed first
+- RR-0353 The 29 scorecards are resolved the right way
+- RR-0354 The spec wording on the cross-read adversary is changed
+- RR-0136 Operator: start Increment 1·A
+- RR-0355 Scorecard plan agreed, push as soon as possible, gaps in parallel
+- RR-0356 A plan for the output review of the built tasks, with a grounded recommendation
+- RR-0357 GO for the scorecards, given in the chat before the rehearsal
+- RR-0358 The scorecard rehearsal is waived if it gives no benefit
+- RR-0359 Nothing is folded before the grounder has ruled
+- RR-0360 CLAUDE.md loses the cross check; the wording 'stays available on request' is approved
+- RR-0361 Built tasks: ground the old findings and include them in a new pass; plan not approved
+- RR-0362 GO on the queue row for migration 334 so the push can be retried
+- RR-0363 The protocol shape: rules for the reviewer; plan review, grounding, fold, build, output review, grounding, fold; no review of paperwork
+- RR-0364 Medium and low findings recorded not fixed; paperwork tasks get a grounder check, no review
+- RR-0137 Operator: completeness, holistic and per-increment optimisation
+- RR-0365 Cut the task-423 plan to the five adjustments; panel review, ground, present with tasks ready
+- RR-0366 The tasks of the task-423 plan are pre-approved; output reviews limited to something reasonable
+- RR-0367 Paperwork yes; plan findings ruled once yes; fix-only re-review held; important medium findings are fixed
+- RR-0368 Go on step 1 of the rules sections: the check plus Spec 137, Spec 08 and the engineering standards
+- RR-0369 Output round 1 fixes mediums with highs and criticals; round 2 is highs and criticals only
+- RR-0370 Task-419 closing round approved on condition; station option C plus the one line; spec rules sections as later board tasks
+- RR-0371 Round caps: two rounds on the plan, then to the operator; three rounds on the output
+- RR-0372 Task-423 fix round; per-document form stays the default; joining decided by a three-run measure in task-427
+- RR-0373 RR-0372 is withdrawn: the operator did not approve it
+- RR-0374 Task-423 fix round approved (step 1); rules sections approved when they arrive (step 2)
+- RR-0139 Operator: push 6, re-sort, answer page
+- RR-0375 Task-423 closes if it is verified
+- RR-0376 Step 2 re-scoped: Spec 137 and Spec 08 left as they are; engineering standards rule list and handbook; a look at what front-end tasks attach beside Spec 136
+- RR-0377 RR-0376 is planning only: nothing starts on the step 2 re-scope
+- RR-0378 Review-inputs plan approved and running: handbook plus relevant engineering sections; fresh context; rules-checked line; tasks 427 and 425 removed
+- RR-0379 Step 1 runs in parallel; handbook rules are added over time
+- RR-0380 Plan 431 questions: surface specs dropped once the handbook holds the critical items; engineering sent by parts now; sections 8, 10, 12 to both sides; by-law tasks gain no engineering rules
+- RR-0381 Task-433: the lane reviews with a copy of the launch-commit compliance template (grounded fix approved)
+- RR-0382 Engineering standards get a dated note: UI library lines superseded by Spec 126 for the front end
+- RR-0383 Plan 431 question 3: tasks that edit the surface specs keep those specs attached
+- RR-0384 Task-430 scope approved: stop the handbook clipping, lines reflect their dated notes, add the 13 lines (item 9 a pointer)
+- RR-0140 Operator: faster pushes and GOs asked
+- RR-0385 McFix Final plan: Opus plans and builds, engineering seat, two rounds, validation without the operator, unbuilt gates withdrawn, tests are the focus
+- RR-0386 Task-367: gates parked, handbook tests start fresh; landing gates A and B is a later decision with its own card
+- RR-0387 McFixReborn: each built task gets its own output review and confirmed findings are fixed by ordinary fix tasks; no new infrastructure; old findings dropped
+- RR-0388 McFixReborn waits until the new tests are in place
+- RR-0389 The model conflict is resolved by updating the key specs and docs themselves
+- RR-0390 task-430 output review size: option A, one larger review message, tried once
+- RR-0391 a card to widen the security lens; McFixReborn next once these close
+- RR-0392 one push for all four; no other infrastructure beyond this
+- RR-0393 McFixReborn next, continued after tasks 424 and 386
+- RR-0394 security lens option A: API routes and library code
+- RR-0141 Operator: Q-LT-1
+- RR-0395 one small task adds the missing handbook lines before task-439 lands
+- RR-0396 the handbook task adds the R-22 line only; no seam sentence on fe.49
+- RR-0397 chain more pushes together: fewer, larger pushes
+- RR-0398 the one-list task writes one Files entry with a star (option A)
+- RR-0399 rule fe.36 is marked partly in the rule look
+- RR-0400 R-22 only was not a limit; what is best governs
+- RR-0401 investigate the typed 10 percent circulation text on the houseplex option
+- RR-0402 circulation text: option A, drop the percent; card opened
+- RR-0403 circulation text fix merged into task-442; no separate process for task-447
+- RR-0404 planner redirect approved: task-447 planner returns a section for task-442
+- RR-0143 Operator answer IMG-1: six lot-size bands
+- RR-0405 houseplex size basis wording: the basement, not shared stairs and halls
+- RR-0406 McFixReborn label on the tasks that process covers
+- RR-0407 next push as soon as possible; does not wait for task-442
+- RR-0408 McFixReborn in merged groups by shared files; map validated before anything proceeds
+- RR-0409 McFixReborn map: the three hand-written schema files are reviewed; a plan is needed for the oversized files
+- RR-0410 McFixReborn map: the script with no rule-list row is not reviewed
+- RR-0411 McFixReborn label stays on task 349; merged groups move forward
+- RR-0412 task 386 merged into McFixReborn; tasks 442 and 367 run once the push lands
+- RR-0413 task-367: the three handbook rows flip to RULED with their tests; the operator confirms the three rows
+- RR-0414 task 442 re-makes only its three changed lists; five McFixReborn map decisions
+- RR-0012 2026-11-15 morning: INC5 recapture commit 068a51af0, not push-ready
+- RR-0144 Operator answer PRG-1: purge rule
+- RR-0415 McFixReborn group reviews outside a lane: liked, to be grounded; tasks 442 and 367 to be running
+- RR-0416 Operator pre-approves removing lane work folders to free disk space
+- RR-0417 FE-51 tab switch may read RULED with its two named owned exceptions
+- RR-0418 Rule lists per task are cut down by turning lists off in the table
+- RR-0419 The rule-list table edit is approved as one task
+- RR-0421 Rule-list decisions 1 to 4: all four recommendations approved
+- RR-0420 Review-cost problems join the rule-list plan: plan, ground, then recommend
+- RR-0422 Review-cost task: Minimum package, decision 1 stays at a
+- RR-0423 Review-cost task: two small fixes added, plan approved, move forward
+- RR-0424 Task 448 also corrects the close check's refusal-message sentence
+- RR-0145 Operator answer TRK-1: tracked lots refresh
+- RR-0425 Push order: 442 and 367 first, task 448 later
+- RR-0426 Task 448: stale launch-script comment fixed; by-law pre-registrations unchanged
+- RR-0427 DONE record moves for the pushed tasks, as one batch
+- RR-0428 The seven pushed tasks stay BUILT; no review for the DONE word
+- RR-0429 Dated notes are kept short
+- RR-0430 The six unlabelled running tasks join McFixReborn
+- RR-0431 McFixReborn: each set of files reviewed once, output only
+- RR-0432 McFixReborn: fold the six first; progress in the orchestrator's table
+- RR-0433 The six fold as they are; the group review is their one output review
+- RR-0434 McFixReborn proceeds as per the status table
+- RR-0146 Operator answer PG-1: pushes and GOs
+- RR-0435 The orchestrator may do the merge edits and the test fix for the six
+- RR-0436 Option 1 confirmed for the remaining folds
+- RR-0437 Task 388 left out of the folds; nine paperwork notes approved
+- RR-0438 Task 349 D3: the public web report page is wired at launch
+- RR-0439 McFixReborn review calls: 120,000 characters; each list reads only its own files
+- RR-0440 plan to drop the planning and process lists from reviews
+- RR-0441 McFixReborn reading seats: reality check and integration run, code review dropped
+- RR-0442 the search opens a lot on an exact match
+- RR-0443 report limit: top-up or higher-subscription screen; questions grounded before they reach the operator; partial address = pick from close addresses
+- RR-0444 fold the McFixReborn findings
+- RR-0147 Operator answer NAME-1
+- RR-0445 limit and reactivate screens: mobile first, also on the web, follow the earlier process
+- RR-0446 several-lots map stays as built; no-plan page joins the limit-screen task
+- RR-0447 clean the board (label dead), review all tasks, then add the search-fix tasks
+- RR-0448 the search-fix cards are created as 8 merged tasks
+- RR-0450 queue rules and orchestrator note off for code reviews; step handbook for compute only; three questions replace the five principles
+- RR-0452 tooling plan approved; the three questions are not added
+- RR-0453 Real addresses stay in the task 449 test rows
+- RR-0454 No switch on exact match; task 14 after launch; limit and no-plan screens wait for the buying work
+- RR-0455 Task 452: web waits for switch-on; card split; spring is one card in Increment 1·C
+- RR-0456 Semi question page gets a time limit; a zero-second rate limit retries once
+- RR-0149 Increment 1·A tooling location
+- RR-0457 Output review shape agreed: code review, mechanical checks, one validating grounder; plan to follow
+- RR-0458 Output review shape applies to all cards; plan shown against the agreed actions as one small task
+- RR-0459 Smaller output review: no error-paths review at output; task created with label ProcessImprovement
+- RR-0460 Phone tests local first; inline report it link accepted; proof for new phone tests
+- RR-0461 Card 461 clean seat report: run a fresh integration seat
+- RR-0462 Phone checks quick plan approved; a dead card carries only the label dead
+- RR-0463 Task 458 haptic feedback moves to Increment 1C
+- RR-0464 Task 460: no separate security review at output; the validating grounder reads the sensitive files
+- RR-0465 task 455 (a confidence word per reading) moves to Increment 1·D beside task 76
+- RR-0466 task 452 limit screen keeps the notice box, first line emphasised, new wording
+- RR-0150 Infra freeze named list
+- RR-0467 task 452 line three is wording A; station runs on the fix commit before the review
+- RR-0468 task 452 failed-read notice on the limit screen: Something went wrong on our side. Please try again.
+- RR-0469 task 452 the limit screen's own code file WallBinding.tsx is confirmed
+- RR-0471 iPhone run: free Apple account, phone may reach the Mac on the home Wi-Fi, GO for a read-only test database check
+- RR-0472 GO: bring the local test database up to the current migrations
+- RR-0473 Yes: install CocoaPods and copy the Google settings file, local only
+- RR-0474 External drive left alone; tasks 463, 456 and 454 worked overnight
+- RR-0475 answers to the six morning questions
+- RR-0476 phone test next; two process questions asked
+- RR-0477 phone test now; batching rule adopted
+- RR-0152 Increment 1·A re-use and drops
+- RR-0478 sign-up allow-list entry confirmed (task-456)
+- RR-0479 brief lines and the batching line, without the lane process
+- RR-0480 phone test: onboarding flag for one test user on the local test database
+- RR-0481 phone test: report switch on locally, onboarding flag for the at-limit test user
+- RR-0482 phone walk findings: sort, rule, batch into larger cards; fold 454 and seed the test stack
+- RR-0483 search box the Google way, Enter wired, a card for the report counter
+- RR-0484 dev GO for the six task-454 settings rows
+- RR-0485 phone walk rulings: semi inside the search card, range check 1.C, no onboarding question, no report without pricing, loading animation always, Enter opens the lot
+- RR-0486 McFixV2: phone walk fixes go into five existing cards, relabelled; go given
+- RR-0487 task-465 search box mock approved — "465 Mock  approved" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2543)
+- RR-0154 Work pulling
+- RR-0488 dead label only for absorbed cards; pushed cards move on to done; phone walk a standing proof step; search proof split
+- RR-0489 search proof reduced to four steps: phone walk, one database read, pointer to passing tests, known gaps list
+- RR-0490 load failure: keep the built sentence; animation finishes before a failure shows; no-report screen with the address; give-up time pending a mock
+- RR-0491 loading screen endings mock approved, loading line centred
+- RR-0492 loading: a failure shows right away; lines stay on the ending screens for now; changes RR-0490 3 b
+- RR-0493 loading: 60 seconds is the failure limit; the label Checks for this lot is shown; no-report shows at once (as read)
+- RR-0494 loading: a lot with no report shows the no-report screen at once
+- RR-0495 search box: the type-more prompt line is dropped; a too-short entry on Enter shows No lot found
+- RR-0496 app first: the app tasks grouped as McApp (incl. saving a lot or report); McWeb pages; McLive and McNightlyTests proposed for later
+- RR-0497 loading plan: 1 A, 2 A, 3 A; saving a lot is McApp; no cloud database move until the increments are complete
+- RR-0156 Push 6 literal test
+- RR-0498 McApp and McWeb: Account first version yes; nightly tests later; card for plans, success and cancel pages; 8 db test failures onto the loose-ends card; paid test user to its limit on the test database
+- RR-0499 the MaxBLD app lives inside the one project (A); search page not converted to table rows; Expo upgrade yes
+- RR-0500 saving a lot builds now with McApp
+- RR-0501 Increment 1-C plan approved: McApp four cards first, then McWeb three with wiring; polish and later items to the last increment
+- RR-0502 review skip list: add the generated phone picture copies (card 465 blocker)
+- RR-0503 card 313 front door: no-plan user reaches search and sees the notice (1 A); start-up screen differences accepted (3 A)
+- RR-0504 stay with A: the MaxBLD app stays inside the one project
+- RR-0505 card 313: a deleted account reaches search with the no-plan notice until card 2 (A)
+- RR-0506 McApp: the phone icon logo joins card 313; card 469 order: build, station, review, grounder, fold, close
+- RR-0507 the phone icon is the approved House Mark with the MaxBLD brand name added at the top
+- RR-0157 Push 6 R-MD
+- RR-0508 phone icon: MaxBLD inside the square just above the house; BLD in the agreed colour
+- RR-0509 phone icon: the mark alone, no name inside (replaces RR-0507 and RR-0508)
+- RR-0510 card 313 title is stale; retitled to match RR-0499
+- RR-0511 Review process trimmed: plan folds critical and high only; round 2 narrowed; generic plan review off; security on security items
+- RR-0512 Fable is added as the planner; Opus stays the writer
+- RR-0513 Review-trim plan approved, with suggestions A, B and C added
+- RR-0514 Review-trim card 470: piece 2 deferred to task-414; mediums still fixed in the plan; contact files not personal data
+- RR-0515 Start Increment 1C (McApp card 1) while the second phone walk findings are sorted
+- RR-0516 Walk changes: no Continue on the semi question, no-report screen centred without checks, outside-Toronto message on Enter and when the city is typed
+- RR-0517 Mock v2: search page, suggestions and no-report accepted; loading keeps the approved animation, the wheel of checks and the late button — "that's not the approved animation- did you just make that up - look at previosu artifacts" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2681)
+- RR-0014 McSTORAGE-RULINGS.md:5
+- RR-0159 Push 6 recapture; 1·A panel scope
+- RR-0518 Loading animation stops on the cover with the live button, builds all options as a fixed set, button timing kept
+- RR-0519 Loading animation: counter never lands on a made-up number, real sizes on the cover; one animation for every lot — "Just one animation" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2693)
+- RR-0520 McApp card 1: the start-up page and the front-door gate approved as new components
+- RR-0521 The three sign-in navigation fixes move from McApp card 1 to McApp card 2
+- RR-0522 Lane guard accepts Fable for the planner
+- RR-0523 McApp card 2: no-plan page at the front door; delete by a second screen; no plan name; Q1 and Q3 to be mocked — "for q2 it belongs at the front door - why make them search first" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710)
+- RR-0524 McApp card 2: sign-in boxes on the sign-in page itself, no Back step
+- RR-0525 McApp card 2: four new button actions, the Account binding and the Delete account page approved
+- RR-0526 Docs-only fixes keep round 2; McApp card 2 Account binding file approved
+- RR-0527 Semi lots get their own loading animation; interior renovation zooms inside by a cut-away
+- RR-0161 Work pulling
+- RR-0528 Walk fixes split in two cards: search-page fixes, loading-animation work
+- RR-0529 McWeb checkout card: text boxes on the existing settings card, map saved automatically, manual drill closes it, retitle
+- RR-0530 File-list check: do it without its own process, or inside a bigger task
+- RR-0531 Start card 3 plan and walk-fix drafts; card 7 waits for checkout
+- RR-0532 Walk-fix cards: W1 A, W2 A, W4 B, W5 A, W6 B, W8 A, W9 yes; W3 the animation wheel with real numbers or none; W7 to be shown
+- RR-0533 Card 3: the earlier Tracked Lots mock is the design; the cut-down sketch is rejected — "this new version is missing most of the key items" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2752)
+- RR-0534 W7 A; the animation's end cover is the approved report's own top with the landing-page icon — "the covr the animation ends on is not the report we agreed on - this is very ugly" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2756)
+- RR-0535 Card 3: own table; new parts approved; report button reads Tracked; Q3 Q4 open
+- RR-0536 Card 3: the three added sentences approved
+- RR-0537 Tracked Lots row shows the favourite; heart is a report function next increment; CoA number for the favourite wanted
+- RR-0162 Answer ONE-1
+- RR-0538 Tracked Lots: largest option until a favourite; the number source left to the orchestrator's recommendation (A or C); \"View report\", branded
+- RR-0539 Recommendations accepted: fix card for the three history-read tests; \"Largest option: …\"; icon beside \"View report\"
+- RR-0541 McWeb card 7: existing Stripe prices; Daylight; page after purchase A; new parts approved — "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791)
+- RR-0542 Tracked Lots: empty size slot Not yet evaluated; Address not published; option names approved; largest option stands
+- RR-0543 Tracked Lots list source C (stored result only); task-265 planned now
+- RR-0544 answers on card 7, card 4, card 8, store on first open; larger cards — "1a 2 a - sotre on first open - just ensure this hasnt bee n built already Card 4 1a 2 yes 3 a Card 8 1A 2. a 3.b we also creating larger cards/tasks. This works better with out process so keep that in mind. 4a what are the major tasks remaining in McApp and McWeb? Let's me see the line-up per lane and the dependencies" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809)
+- RR-0545 the landing page is the MaxBLD Lot Intelligence artifact in Daylight — "Regarding the McWeb line-up ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2819)
+- RR-0546 McWeb card 9 with web account delete approved; card 8 form button approved; every web and app page is Daylight — "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824)
+- RR-0547 the form button on the web Account page approved; card 9 approved — "1. approved - form button on web Account page 2. approved 3. done." (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830)
+- RR-0548 McWeb card 9 answers Q1 B Q2 B Q3 A — "Q1b Q2B Q3A" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2835)
+- RR-0163 Answer ONE-2
+- RR-0549 McWeb card 9 five new parts approved — "1-5 the with examples are much better. They are all approved" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2840)
+- RR-0550 generated 127 surface reports exempt from the output review
+- RR-0551 cut McWeb card 8 lane now on card 7 unfolded branch
+- RR-0552 task-475 also adds a review-table row for the step scorecard reports
+- RR-0164 Answer ONE-4
+- RR-0165 Answer ONE-5
+- RR-0166 Answer ONE-12
+- RR-0167 Answer ONE-13
+- RR-0168 Answer ONE-21
+- RR-0169 Answer ONE-22
+- RR-0028 open-questions.md:1088
+- RR-0170 Answer ONE-35
+- RR-0172 Search lot map street name
+- RR-0174 Loading screen
+- RR-0176 Loading screen
+- RR-0178 MB-44 W timing
+- RR-0179 Load-failure page
+- RR-0180 Web recent-search chips — "3. This can stay defferred for now" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:789)
+- RR-0182 Search identification and semi wiring
+- RR-0184 Semi question page design
+- RR-0186 Inc6 protection window
+- RR-0044 2026-11-18 · Operator direction: page-level lot information in increme
+- RR-0188 Push 6 recapture
+- RR-0190 Enforcement
+- RR-0192 Operator oversight scope
+- RR-0193 McRecommendations
+- RR-0195 Push CHK.5/CHK.3
+- RR-0196 Push CHK.5/CHK.3
+- RR-0198 Push 6 recapture
+- RR-0200 Recommendation tracking tools
+- RR-0202 Backlog working board
+- RR-0203 Backlog working board
+- RR-0060 2026-11-15 morning: INC5 recapture commit 068a51af0, not push-ready
+- RR-0205 Backlog home of the plan
+- RR-0207 Backlog: use all features, bring content and process over, ensure use
+- RR-0208 Gates: assess necessity; Backlog to make the process followed and reviews validated
+- RR-0210 McLane is the lane policy name
+- RR-0212 Backlog plan v8 scope: loader + three gates
+- RR-0214 1·A not replaced; relevancy pass after the move
+- RR-0215 Images round 4 directions
+- RR-0217 Concept gallery scope
+- RR-0219 Backlog plan v8 approved
+- 2026-11-18 re-use ruling: drop INFRA.2 guard.mjs and CHK.4 (operator words)
+- RR-0080 2026-11-15 morning: INC5 recapture commit 068a51af0, not push-ready
+- Q-H2 drop the J5 storeys backfill chain (7.7-7.9, 7.23)
+- RR-0232 Open decisions: grounding and verified recommendation
+- RR-0233 Operator expertise scope
+- RR-0235 McLane brief: full context from milestone, reviews and decisions
+- RR-0242 One-command lane launch
+- RR-0248 Increment 1·A parallel lanes
+- RR-0264 Semi page placeholder in 1·B
+- RR-0270 Web search footer: once, approved
+- RR-0273 Shared footer component
+- RR-0271 LOAD.1 drives the report now, ST.P1 split
+- RR-0081 2026-11-15 morning: INC5 recapture commit 068a51af0, not push-ready
+- RR-0277 Search fuzzy matching reuses the permit address spec
+- RR-0278 Report meter counts on report production only
+- RR-0281 No clear-search button (A.11 not required)
+- RR-0282 Daylight restyle token substitutions stay as built
+- RR-0284 Lot map: two data reads allowed (C.5 footprint, C.7 card line)
+- RR-0299 SRCH.C12 support address is a placeholder until launch
+- RR-0300 1·B blockers as OPERATOR tasks
+- RR-0298 Status changes only by the launch script
+- RR-0301 task-341 approved: run tasks 121, 122, 123 now, then LOAD.1, LOAD.2, LOAD.4
+- RR-0302 Loose ends task per milestone
+- RR-0086 2026-11-15 morning: INC5 recapture commit 068a51af0, not push-ready
+- RR-0303 design-elements file: produce now if not a big job
+- RR-0306 task-342 answered: the proof tool does not wait for the design-fit check
+- RR-0307 task-340 answered: A.6 is built now from the existing entitlement read, compliant and researched first
+- RR-0308 Semi question mock approved (task-319)
+- RR-0309 Regenerated semi mock approved (task-319 stage 2)
+- RR-0310 A.6 reset date served as a Toronto-time label (task-320)
+- RR-0311 A.6 zero reports left still shows the line (task-352 question 1)
+- RR-0312 No plan: an error page with a way to sign up (task-352 question 2)
+- RR-0313 Search box says Enter a Toronto address (task-352 question 3)
+- RR-0314 Outside-Toronto notice stays
+
+## Milestone
+m-2 Increment 1·C Launch-shared parts [1-2]
+
+### Description
+
+Launch-shared (1-2): report page, search, public route parts
+
+### Problems
+- Customer report returns nothing (page:null until MB-44) (~/Buildo-scratch/plan-gen/out/finalplan.json:159) "Customer report returns nothing (page:null until MB-44)"
+- All-lot headline fill not built (MB-38); the 1,921 lots are the test cohort by design (~/Buildo-scratch/plan-gen/out/finalplan.json:166) "All-lot headline fill not built (MB-38); the 1,921 lots are the test cohort by design"
+- Search defects (E/W wrong lot, units, ranges): search page, not a scenario (~/Buildo-scratch/plan-gen/out/finalplan.json:173) "Search defects (E/W wrong lot, units, ranges): search page, not a scenario"
+
+### Project objectives
+- Objective: finish a completed project, a database that works and is ready (operator 2026-11-17) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "our objective is to finish a completed project ie a database that works and is ready"
+- The database exists to service the designed report, details and search page (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:635) "the database is created to service the existing report and details as clairfied in the McFrontend. This includes the search page"
+- A task that serves neither a designed element nor a supporting function is most likely not relevant (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:635) "If the ultimate numbers are not servicing this... or a supporting function the task most likely is not relevant or feeds old code"
+- Five principles, keep it simple, no scope creep (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:3) "standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep"
+- One plan only (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) "we need one plan - we can only execute one plan"
+
+### Increment objectives
+- Launch-shared work (search fixes, billing, account, tracked lots, landing, lawyer check, McTest harness) has its own home (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:37) "LAUNCH-SHARED home: work that serves the finished product but no single scenario"
+- What the customer sees: the report page parts every scenario shares (~/Buildo-scratch/lanes-20261117/req-elements/elements-by-inc.json:3579) "Report page parts shared by every scenario (header, lot facts, lot-size box, ads, footer)"
+- The launch list is MCFRONTEND-QUEUE.md line 498 (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:37) "McFrontend launch list MCFRONTEND-QUEUE.md:498"
+- Tracked lots (MF-51) and alert delivery (MF-59) are on the launch list (origin:.cursor/MCFRONTEND-QUEUE.md:498) "MF-51 and MF-59 live"
+
+### Deliverable
+- Done means the scenario works for a customer on a real lot on the real page (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:11) "An increment is done only when, on a real lot on the real page"
+- The nine parts: engine rows, storage as ruled, page section and binding, display text, public route, cost line, CoA per option, search hand-off, measured check (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:11) "(1) engine rows right (answer key); (2) stored as ruled"
+- Measured population: the designed element is populated, counted on the admin/tester page (~/Buildo-scratch/lanes-20261117/replan/SCENARIO-SLICES.md:44) "P12 Measured population"
+- Measurable check: LS.9: McTest lot sweep: L3a (fields the screen shows) now, L3b (stored headline value or closed not_evalua (~/Buildo-scratch/plan-gen/out/finalplan.json:104) "McTest lot sweep: L3a (fields the screen shows) now, L3b (stored headline value or closed not_evalua"
+- Measurable check: LS.12: Web live switch: flip MAXBLD_WEB_LIVE and the W4 live lookup together at launch, after MB-44 (gap S1 (~/Buildo-scratch/plan-gen/out/finalplan.json:144) "Web live switch: flip MAXBLD_WEB_LIVE and the W4 live lookup together at launch, after MB-44 (gap S1"
+- Problem closed at the end of this group: Customer report returns nothing (page:null until MB-44) (~/Buildo-scratch/plan-gen/out/finalplan.json:159) "Customer report returns nothing (page:null until MB-44)"
+- Problem closed at the end of this group: All-lot headline fill not built (MB-38); the 1,921 lots are the test cohort by design (~/Buildo-scratch/plan-gen/out/finalplan.json:166) "All-lot headline fill not built (MB-38); the 1,921 lots are the test cohort by design"
+- Problem closed at the end of this group: Search defects (E/W wrong lot, units, ranges): search page, not a scenario (~/Buildo-scratch/plan-gen/out/finalplan.json:173) "Search defects (E/W wrong lot, units, ranges): search page, not a scenario"
+
+### Specs
+- Spec 08 agents (11.8 McIncrement recipe, 11.9 ticket header): origin:docs/specs/00-architecture/08_agents.md (process every increment follows)
+- Spec 137 McQueue (status line, rules 1-12): origin:docs/specs/00-architecture/137_mcqueue.md (where each task lives and how its status is kept)
+- Spec 122 pipeline step optimization: origin:docs/specs/01-pipeline/122_pipeline_step_optimization.md (step standard (Airtight V3))
+- Spec 124 step standard policy and 124a appendix (Airtight V3 register rows): origin:docs/specs/01-pipeline/124_step_standard_policy.md (register rules every step change meets)
+- Spec 132 step standard handbook: origin:docs/specs/01-pipeline/132_step_standard_handbook.md (the Airtight V3 handbook)
+- Spec 133 by-law handbook: origin:docs/specs/01-pipeline/133_bylaw_handbook.md (by-law step rules)
+- PROTOCOL.md research and build protocol: ~/Buildo-scratch/panel-tools/PROTOCOL.md (lenses 1-9, design fit, operating rules)
+- PLAN-PROTOCOL.md scenario slices (done-definition, the 9 parts): ~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md (what done means for an increment)
+- McSTORAGE-RULINGS.md (ST-1..ST-8): ~/Buildo-scratch/mcbylaws/McSTORAGE-RULINGS.md (storage rulings)
+- SCENARIO-SLICES.md (section 0a re-cut, 0c checklist): ~/Buildo-scratch/lanes-20261117/replan/SCENARIO-SLICES.md (the nine slice parts per scenario)
+- MORNING-DECISIONS.md: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md (operator rulings, newest at the bottom)
+- ONE-SITTING.md (open questions, numbered): ~/Buildo-scratch/lanes-20261117/inc-plan/integrate/ONE-SITTING.md (every open ruling)
+- Spec 126 MaxBLD surface standard: origin:docs/specs/02-web-admin/126_maxbld_surface_standard.md (report bindings and display text rules)
+- Spec 135 McFrontend decisions register: origin:docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (FE rules for report elements)
+- Spec 136 McFrontend handbook: origin:docs/specs/02-web-admin/136_mcfrontend_handbook.md (front-end handbook)
+- MCFRONTEND-QUEUE.md (launch list at line 498): origin:.cursor/MCFRONTEND-QUEUE.md (front-end rows and launch list)
+- McFrontend phase1 open-questions.md (report rulings): ~/Buildo-scratch/mcfrontend/phase1/open-questions.md (dated report rulings)
+- REPORT-LAYOUT-BRIEF-v4.md (superseded where CHANGES.md differs): ~/Buildo-scratch/mcfrontend/fields/REPORT-LAYOUT-BRIEF-v4.md (B-sections per element)
+- MF-83 plan (Daylight colour ruling D-1): ~/Buildo-scratch/mcfrontend/MF-83/plan.md (colour entry and condition at line 219)
+- req-rulings/CHANGES.md (report element rulings after the brief): ~/Buildo-scratch/lanes-20261117/req-rulings/CHANGES.md (later rulings win over the brief)
+- elements-by-inc.json (per-scenario report element list): ~/Buildo-scratch/lanes-20261117/req-elements/elements-by-inc.json (what the customer must see)
+- LOT-VIEWS-RULE.md: ~/Buildo-scratch/mcfrontend/report-themes/LOT-VIEWS-RULE.md (lot view drawing rule)
+- Report Theme B · Daylight model (latest drawn mock; local report-themes/pub/B.html): https://claude.ai/artifact/LRAd9sbNHxyoDWhBcyZpyJ (latest drawn report; the current report = this mock + later rulings, base confirmed by the operator 2026-11-18)
+- Daylight B Report Colours: https://claude.ai/artifact/N91HBpVkcX24DRcCMNVX4p (report colour keys)
+- Fixed Image Candidates: https://claude.ai/artifact/RyQ7nMKmMXtdkzerixu8gQ (fixed option pictures)
+- inc-plan/1-2 (review, sitting, push contents): ~/Buildo-scratch/lanes-20261117/inc-plan/1-2/SITTING.md (the increment plan reviewed under the protocol)
+- gap-register REGISTER.md and SITTING.md: ~/Buildo-scratch/lanes-20261117/gap-register/SITTING.md (gap questions Q1-Q12)
+- SEARCH-AVAILABILITY.md (search design availability): ~/Buildo-scratch/lanes-20261117/avail-search/SEARCH-AVAILABILITY.md (search surfaces and what they need)
+- Spec 89 parcel cost model tool (search): origin:docs/specs/02-web-admin/89_parcel_cost_model_tool.md (search parser rules)
+- Spec 100 mobile parcel cost tool: origin:docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (mobile payload tiers)
+
+### Rulings
+- Increment order is 7 semi, 8 sixplex, 9 merged measure, 10 McProof (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:342) "7 is semit detached 8 is sixplex and 9 merger and 10 is McProof"
+- Launch means users on the live customer report, not tester preview (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:568) "LAUNCH = users on the live report"
+- McStorage ST-1..ST-8 approved as ruled (headline record per lot and option; detail on demand) (~/Buildo-scratch/mcbylaws/McSTORAGE-RULINGS.md:5) "ST- all y"
+- Colour ruling D-1 (2026-11-14): the built report must look like the Daylight B mock; this is a colour ruling, not a whole-layout approval (~/Buildo-scratch/mcfrontend/MF-83/plan.md:219) "the built report must look like the Daylight B mock"
+- Earlier approval: dark mock v21 (2026-11-10); superseded for colour, summary, gallery, lot views and See details sheets by the later theme and rulings (~/Buildo-scratch/mcfrontend/phase1/open-questions.md:866) "2026-11-10 mock v21: APPROVED (operator, verbatim)"
+- Theme ruled: Daylight B (light) with the summary at the top (~/Buildo-scratch/mcfrontend/phase1/open-questions.md:1094) "RULING: report theme = B Daylight model (with the options-at-a-glance summary)"
+- Report base confirmed by the operator: the published Report Theme B · Daylight model + the later rulings (CHANGES.md); identity of the published page vs pub/B.html being checked (REPORT-DELTA) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:665) "I have the artifact Report Theme b - Daylight  model"
+- Page-level rulings after the brief (theme, brand, summary, units switch, one lot-size box, one disclaimer) are in CHANGES.md (~/Buildo-scratch/lanes-20261117/req-rulings/CHANGES.md:1) "Report element rulings after the layout brief"
+- Theme: Daylight B (~/Buildo-scratch/mcfrontend/phase1/open-questions.md:1094) "RULING: report theme = B Daylight model"
+- Status word for a number with no stored row: Not yet estimated (amends the earlier label) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:592) "amend M-367 label to"
+- One short disclaimer everywhere (~/Buildo-scratch/mcfrontend/phase1/open-questions.md:1073) "2 one disclaimer everywhere: yes"
+- Open question 34 (ONE-SITTING.md): Storage D1 and D2 with gap Q12: name the wait a user may have on See details and after typing the house in (only (~/Buildo-scratch/lanes-20261117/inc-plan/integrate/ONE-SITTING.md:64) "Storage D1 and D2 with gap Q12: name the wait a user may have on See details and after typing the house in (only"
+- Open question 35 (ONE-SITTING.md): Gap Q2 (LS.11): W5 (choose your parcel) on the web: (b) defer until the web has a map ruling and keep the web live switc (~/Buildo-scratch/lanes-20261117/inc-plan/integrate/ONE-SITTING.md:65) "Gap Q2 (LS.11): W5 (choose your parcel) on the web: (b) defer until the web has a map ruling and keep the web live switc"
+- Open question 5 (ONE-SITTING.md): MB-44 order and the three dated notes W needs (RESOLVE R10, R11, R12), plus wiring What-we-checked into the route (gap Q (~/Buildo-scratch/lanes-20261117/inc-plan/integrate/ONE-SITTING.md:15) "MB-44 order and the three dated notes W needs (RESOLVE R10, R11, R12), plus wiring What-we-checked into the route (gap Q"
+
+### Register rulings of this group (operator words)
+- RR-0012 2026-11-15: Increment order is 7 semi, 8 sixplex, 9 merged measure, 10 McProof (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:342) "7 is semit detached 8 is sixplex and 9 merger and 10 is McProof"
+- RR-0014 undated: McStorage ST-1..ST-8 approved as ruled (headline record per lot and option; detail on demand) (~/Buildo-scratch/mcbylaws/McSTORAGE-RULINGS.md:5) "ST- all y"
+- RR-0137 2026-11-18: For increments 1b-10: all tasks present to fulfil each increment's objectives and deliverables (rulings most relevant, McStorage policy, compliance, project objectives; ensure relevancy); tasks optimised holistically, then within each increment, updated in the plan (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:729) "ensure all tasks are present to fufill the increments objectives and deliverables"
+- RR-0144 2026-11-18: Stored lot records are purged after 90 days unopened (operator answer PRG-1 a); tracked lots are never purged while tracked (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:738) "PRG-1 a (purge after 90 days unopened)"
+- RR-0145 2026-11-18: Tracked lots are refreshed in the background when the stamp moves (operator answer TRK-1 a) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:738) "TRK-1 a (background refresh of tracked lots when the stamp moves)"
+- RR-0154 2026-11-18: When a task completes the next ready task starts at once; a task blocked on an operator question goes to the answer page and work moves to the next unblocked task; nothing waits idle. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:754) "it should pull the next task as something completes or move to the next task if a question remains"
+- RR-0170 2026-11-18: W5 (choose your parcel) on the web: deferred; the web live switch stays off (ONE-35 b) (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:738) "ONE-35 b"
+- RR-0174 2026-11-18: Loading screen: the animation always runs its full set length (report_check_min_ms = 35,000 ms, default and maximum); the button to open the report shows when the lot's numbers are ready, at any time after the animation completes. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:779) "the animation still needs to be complete.. the button shows when its ready - anytime after the animation completes"
+- RR-0176 2026-11-18: Loading screen: the animation keeps its own length (23 s today, may change later) and always runs to completion; the button to open the report shows only when the report AND See details are loaded, however long that takes (no 35 s cap); the 35,000 ms setting change (LOAD.3) is not needed now. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:785) "yes that is correct"
+- RR-0180 2026-11-18: Web recent-search chips (E.6) stay deferred. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:789) "3. This can stay defferred for now"
+- RR-0190 2026-11-18: Lane launches need an authorized plan for any repo worktree they write; every register row is marked operator words or orchestrator reading and only operator words feed reviews as rulings; orchestrator replies that recommend or name a ruling must cite file:line, an RR id or UNVERIFIED (enforced by hooks). (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:813) "close the gap.  fix teh register"
+- RR-0192 2026-11-18: Questions come to the operator only on database structure, the frontend, the user experience and storage; everything else is decided under the six-criteria rule, reviewed and logged as a McRecommendation card for audit. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:819) "I dont provide oversight on questions beyond the databse strcuture, the frontend the user experience and storage"
+- RR-0193 2026-11-18: McRecommendations: every recommendation is a card in the repo decision log with customer / UX / space / DB-logic framing, options, rulings (operator words only), sources, research kept separate from the recommendation status (judgment only, reviewed, proven), five principles, what it serves, computed confidence and outcome. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:817) "the recommendation should be framed with an explanation that speaks to what I know"
+- RR-0202 2026-11-18: The increment plan moves into the repo queue rows (Spec 137); the Backlog board generated from them is the working board, showing per task its increment, decisions and research (review/run) IDs. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:837) "I need to be able to see the board and the categories and the decisions and the research ids for each"
+- RR-0203 2026-11-18: The move of the increment plan into the repo queues is done by a committed generator with --check, from a committed raw snapshot; nothing hand-copied. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:839) "use a generator"
+- RR-0205 2026-11-18: The increment plan lives in Backlog.md in the repo (milestones = increments, assignees = lanes, priority/ordinal, dependencies, decision and research refs per task); the operator organises on the board; queue rows stay and are linked by id; loaded once by an import script. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:843) "yes of course"
+- RR-0207 2026-11-19: Backlog: every feature is used; each increment's objectives, rulings, citations and storage objectives move over; the existing process (handbooks, Spec 08) is carried over; process documents are updated; the move is structured so the system is actually used. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:847) "Make sure opus actually uses the system"
+- RR-0208 2026-11-19: The board data exists in the artifact and the procedures in Spec 08; the failure is scratch work, made-up responses and wrong reviewer context; hence the gates and full Backlog use. Each new gate is assessed as necessary or not, with how to do it right. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:848) "determine if the new gates etc are necessary and how to do this right"
+- RR-0210 2026-11-19: The lane policy is named McLane in the Spec 08 and Spec 137 dated notes of the Backlog-home plan; McDecision is not adopted. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:852) "Let's stick with McLane for a name."
+- RR-0212 2026-11-19: The Backlog-home plan is the loader plus the three enforcement pieces, with Backlog's own browser as the board; the v7 board job, mirror synchroniser, import verifier and structural gate are dropped (simple, no scope creep). (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:867) "we needd the loader and the three gates"
+- RR-0215 2026-11-19: Images round 4: sets A and D only; every option and the corner/through lot variants; basement seen through the land; one rotation, one plane thickness, one palette across sets and options. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:857) "Set A and Set D were the best overall"
+- RR-0217 2026-11-19: Concept photo gallery: three concept photos per scenario, each a different idea; options 1 and 2 add the 1,500 / 3,000 / 5,000 sq ft sizes. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:861) "we need three each"
+- RR-0219 2026-11-19: Backlog-home plan v8 is authorized (PLAN LOCKED): loader + three gates + Backlog's browser; D1-D5, D7-D10 as recommended; every relevant spec note lands; every imported task carries all available information; the 1·A tasks are updated or removed against the plan through the panel. (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:871) "approved. ensure that all the relevant specs are updated and all the increment tasks with all the new information that can be given to the tasks"
+
+### Compliance codes in use
+- PAN: Panel lenses on every plan item: compliance, grounding, reality, options, regression, integration, surrounding work, then final check (~/Buildo-scratch/panel-tools/PROTOCOL.md:9)
+- FIVE: Five principles: standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:3)
+- SC: Simplicity guard: a task is added only if it fills one of the nine slice parts or one supporting function, with a source (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:25)
+- STAT: One status line per row, replaced in the same commit as the work (Spec 137 rules 1 and 3) (origin:docs/specs/00-architecture/137_mcqueue.md:45)
+- BLD: Build on the tip: red tests first, then code, through the real hooks (MCINC-4) (origin:docs/specs/00-architecture/08_agents.md:490)
+- HS: Hooks plus the full suite on the current origin tip before anything is called ready (MCINC-4) (origin:docs/specs/00-architecture/08_agents.md:490)
+- BYL: McBylaws process: by-law step conversion; queue row first; no code names a zone, scenario or regulation id (M-61) (origin:.cursor/MCBYLAWS-QUEUE.md:100)
+- STO: McStorage rulings ST-1..ST-8: headline record per (parcel, option); detail on demand; long form for bounded cohorts only (~/Buildo-scratch/mcbylaws/McSTORAGE-RULINGS.md:130)
+- DN: A ruling enters its row as a verbatim dated note, prior text kept (M-246; Spec 137 rule 10) (origin:docs/specs/00-architecture/137_mcqueue.md:109)
+- REN: Relay check: a claim that nothing covers it is checked by a grep of the full record and the search is quoted (~/Buildo-scratch/panel-tools/PROTOCOL.md:48)
+- RH: Rehearse every DB job on the local test stack, with the real hooks, before the go (MCINC-7; Spec 137 rule 9) (origin:docs/specs/00-architecture/08_agents.md:495)
+- GO: Operator-typed GO on dev, one DB job at a time (~/Buildo-scratch/lanes-20261117/inc-plan/integrate/ONE-SITTING.md:84)
+- ID: Claim every MF, FE, MB, migration, prereg round, D and M number in the ID ledger before use (MCINC-8) (origin:docs/specs/00-architecture/08_agents.md:496)
+- AV3: McDonald's Airtight V3: the step standard (Spec 122/124/132 path); no exception paths; calcs as data, switches, tests first (origin:docs/specs/01-pipeline/124_step_standard_policy.md:250)
+- FIT: Design-fit gate: every stored or built value maps to a designed McFrontend element or a named supporting function; every designed number bound, served, populated (~/Buildo-scratch/panel-tools/PROTOCOL.md:25)
+
+### Documents
+- Requirements: backlog/docs/increments/doc-3 - Increment-1-2-requirements.md
+- McFrontend elements: the Elements section of that doc (backlog/docs/increments/doc-3 - Increment-1-2-requirements.md#L20) and docs/reports/plan-import/raw/2026-11-19/elements-by-inc.json#1-2
+- McStorage policy for this increment: none in the snapshot (2026-11-19): doc-16 section 5 has no row for group 1-2; docs/reports/plan-import/raw/2026-11-19/storage-by-group.json has no key 1-2: none in the snapshot (2026-11-19)
+
+## Document sections
+Cap: 120 KB in total, 12 KB per block (document blocks below; an omitted block costs its notice against the total); a block that would pass the total is listed as omitted. Sections named in a link (#L<n>-<m> or a section title) are read; with none named, the first 12 KB.
+
+### Requirements: backlog/docs/increments/doc-3 - Increment-1-2-requirements.md (not readable: ENOENT; read it at Requirements: backlog/docs/increments/doc-3 - Increment-1-2-requirements.md)
+
+### McFrontend elements: the Elements section of that doc (backlog/docs/increments/doc-3 - Increment-1-2-requirements.md (not readable: ENOENT; read it at McFrontend elements: the Elements section of that doc (backlog/docs/increments/doc-3 - Increment-1-2-requirements.md)
+
+### McStorage policy for this increment: none in the snapshot (2026-11-19): doc-16 section 5 has no row for group 1-2; docs/reports/plan-import/raw/2026-11-19/storage-by-group.json has no key 1-2: none in the snapshot (2026-11-19) (not readable: ENOENT; read it at McStorage policy for this increment: none in the snapshot (2026-11-19): doc-16 section 5 has no row for group 1-2; docs/reports/plan-import/raw/2026-11-19/storage-by-group.json has no key 1-2: none in the snapshot (2026-11-19))
+
+## Decisions naming this task
+- RR-0487 task-465 search box mock approved (names RR-0487) — "465 Mock  approved" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2543)
+- RR-0517 Mock v2: search page, suggestions and no-report accepted; loading keeps the approved animation, the wheel of checks and the late button (names RR-0517) — "that's not the approved animation- did you just make that up - look at previosu artifacts" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2681)
+- RR-0519 Loading animation: counter never lands on a made-up number, real sizes on the cover; one animation for every lot (names RR-0519) — "Just one animation" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2693)
+- RR-0523 McApp card 2: no-plan page at the front door; delete by a second screen; no plan name; Q1 and Q3 to be mocked (names RR-0523) — "for q2 it belongs at the front door - why make them search first" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710)
+- RR-0533 Card 3: the earlier Tracked Lots mock is the design; the cut-down sketch is rejected (names RR-0533) — "this new version is missing most of the key items" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2752)
+- RR-0534 W7 A; the animation's end cover is the approved report's own top with the landing-page icon (names RR-0534) — "the covr the animation ends on is not the report we agreed on - this is very ugly" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2756)
+- RR-0541 McWeb card 7: existing Stripe prices; Daylight; page after purchase A; new parts approved (names RR-0541) — "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791)
+- RR-0544 answers on card 7, card 4, card 8, store on first open; larger cards (names RR-0544) — "1a 2 a - sotre on first open - just ensure this hasnt bee n built already Card 4 1a 2 yes 3 a Card 8 1A 2. a 3.b we also creating larger cards/tasks. This works better with out process so keep that in mind. 4a what are the major tasks remaining in McApp and McWeb? Let's me see the line-up per lane and the dependencies" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809)
+- RR-0545 the landing page is the MaxBLD Lot Intelligence artifact in Daylight (names RR-0545) — "Regarding the McWeb line-up ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2819)
+- RR-0546 McWeb card 9 with web account delete approved; card 8 form button approved; every web and app page is Daylight (names RR-0546) — "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824)
+- RR-0547 the form button on the web Account page approved; card 9 approved (names RR-0547) — "1. approved - form button on web Account page 2. approved 3. done." (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830)
+- RR-0548 McWeb card 9 answers Q1 B Q2 B Q3 A (names task-474, RR-0548) — "Q1b Q2B Q3A" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2835)
+- RR-0549 McWeb card 9 five new parts approved (names task-474, RR-0549) — "1-5 the with examples are much better. They are all approved" (/Users/brettpreston_macmini/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2840)
+- RR-0180 Web recent-search chips (names RR-0180) — "3. This can stay defferred for now" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:789)
+
+## Prior reviews and lane reports
+### task-474 (this task)
+- (none)
+### task-466 (dependency)
+- docs/reports/reviews/task-466/FINDINGS-PLAN.md
+- docs/reports/reviews/task-466/FOLD-CHECK.md
+- docs/reports/reviews/task-466/GROUNDER-PLAN.md
+- docs/reports/reviews/task-466/QUESTIONS-RULED.md
+- docs/reports/reviews/task-466/TRIAGE-PLAN.md
+- docs/reports/reviews/task-466/seat-integration-1.md
+- docs/reports/reviews/task-466/seat-reality-check-1.md
+- docs/reports/reviews/task-466/seat-regression-1.md
+### task-468 (dependency)
+- docs/reports/reviews/task-468/FINDINGS-PLAN.md
+- docs/reports/reviews/task-468/FOLD-CHECK.md
+- docs/reports/reviews/task-468/GROUNDER-PLAN.md
+- docs/reports/reviews/task-468/QUESTIONS-RULED.md
+- docs/reports/reviews/task-468/TRIAGE-PLAN.md
+- docs/reports/reviews/task-468/seat-integration-1.md
+- docs/reports/reviews/task-468/seat-reality-check-1.md
+- docs/reports/reviews/task-468/seat-regression-1.md
+- docs/reports/lanes/2026-11-26/BL-MCAPP271/REPORT.md (lane report naming task-468)
+
+## Dependencies
+- task-466 McWeb: plans, success and cancel pages (MF-86): the page after purchase directs people to the app; the landing plan boxes get their prices · status: RUNNING
+  final summary: (none yet)
+- task-468 McWeb: web sign-out and the web Account page (W8), wired · status: RUNNING
+  final summary: (none yet)
