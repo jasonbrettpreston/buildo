@@ -1,10 +1,11 @@
 ---
 id: TASK-468
 title: 'McWeb: web sign-out and the web Account page (W8), wired'
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-BL-MCWEB468'
 created_date: '2026-11-25T19:49:00Z'
-updated_date: '2026-11-28T15:23:00Z'
+updated_date: '2026-11-28T16:13:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -15,6 +16,16 @@ references:
   - docs/reports/reviews/task-468/seat-integration-1.md
   - docs/reports/reviews/task-468/seat-reality-check-1.md
   - docs/reports/reviews/task-468/seat-regression-1.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-1-2 backlog/docs/increments/doc-3 -
+    Increment-1-2-requirements.md
+  - >-
+    compliance:ms-1-2 backlog/milestones/m-2 -
+    increment-1·c-launch-shared-parts-[1-2].md
 type: build
 ordinal: 162210
 ---
@@ -60,7 +71,7 @@ Four things the brief did not expect:
 - **The portal action is already built** and refuses a deleted account (src/lib/stripe/parcel-checkout.ts:271-321; `openParcelPortal`, src/app/(maxbld)/parcel-tool/subscribe/actions.ts:42-52). No page calls it.
 - **No web sign-out exists anywhere**, Buildo or MaxBLD. And the library's sign-out default would also sign the phone out (F3).
 - **A signed-in web user has no way to reach an Account page.** The web search page has no Account link, and adding one moves shared phone files (F9, Q1).
-- New since card 7's plan: RR-0541 (MD:2790-2793, 2026-11-28) answered card 7's Q2 (Daylight), Q3 (page after purchase A) and Q4 (new parts approved) and replaced RR-0540 item 1. Card 7's schema and binding growth is BUILT on branch wf2/mcweb466 (commit 4a6d8cd90: plans role `action` with the closed `plan` key, prose roles `link` and `mark`, prose `value`, page key `look: daylight`; register row FE-59, commit 523856fe3); its plans, success and cancel pages, the /subscribe host rows, `choosePlan` and the return-address change are NOT built there yet. This card is cut only after card 7 folds onto the board; nothing here is conditional on a card 7 answer.
+- New since card 7's plan: RR-0541 (MD:2790-2793, 2026-11-28) answered card 7's Q2 (Daylight), Q3 (page after purchase A) and Q4 (new parts approved) and replaced RR-0540 item 1. Card 7's schema and binding growth is BUILT on branch wf2/mcweb466 (commit 4a6d8cd90: plans role `action` with the closed `plan` key, prose roles `link` and `mark`, prose `value`, page key `look: daylight`; register row FE-59, commit 523856fe3); its plans, success and cancel pages, the /subscribe host rows, `choosePlan` and the return-address change were not built when this plan was written and are built on its tip now (d51a29508). RR-0551 (MD:2849-2852, verbatim "do it !") cuts this card's lane now on that unfolded tip, accepting the rework risk; only the cut is set aside: this card still folds after card 7 and re-runs its checks on the folded tip; nothing here is conditional on a card 7 answer.
 
 ## 1. RULES QUOTED
 MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md. Q = .cursor/MCFRONTEND-QUEUE.md. HB = docs/specs/02-web-admin/136_mcfrontend_handbook.md. S126 = docs/specs/02-web-admin/126_maxbld_surface_standard.md. SP = ~/Buildo-scratch/mcfrontend/small-pages-v8/.
@@ -173,7 +184,7 @@ Frame 17 Delete account (delete-account.html, seven states, all app): the frame 
 Frame 16 Notifications, frame 7 Checkout return: not this card (MF-59; card 7).
 
 ## 4. THE CHANGE, IN BUILD ORDER
-Every code commit carries `Task: task-468` and `McFrontend-Task: MF-52`. The lane is cut after card 7 folds and re-reads every cited line.
+Every code commit carries `Task: task-468` and `McFrontend-Task: MF-52`. The lane is cut on card 7's tip wf2/mcweb466 (RR-0551), re-reads every cited line there, and re-reads them again on the folded tip.
 
 Reused, nothing rebuilt: `StaticBinding` and its page table; card 7's built `action` part (grown by one key, B3), prose roles `link` and `mark`, prose `value` and the `look` key; the hero `nav` and `wordmark` roles; the shared footer; `staticPage`, `staticTitle`, `keepValued`; `sessionUid`; `readParcelToolUsage`; `createParcelPortal` and `openParcelPortal`; the server Supabase client; `formatDateDmyFixed`; the host table; the safe-redirect guard.
 
@@ -223,9 +234,9 @@ Card 7, as built and as owed (RR-0541 answered its Q2, Q3 and Q4; nothing below 
 |---|---|---|
 | Page key `look: daylight` | Built (4a6d8cd90) | `web_account` declares it; no dark fallback (RR-0541, RR-0546) |
 | Prose role `link` | Built | Used for "Go to Account" and the plans link on the no-plan state; "Try again" on the failed state is the existing `retry` role, so every state keeps a drawn control |
-| Plans role `action` and `choosePlan` | The schema and binding are built; the mount side (`choosePlan` in subscribe/actions.ts) is not | B3 grows the same part by the closed key `act`: one code path |
-| The ruled line on "You already have a plan" (RR-0541 Q3) | Not built yet (card 7's pages) | "Go to Account" sits under it |
-| Card 7's pages, /subscribe host rows, `choosePlan` and the return-address change | Not built yet; this card is cut only after card 7 folds | If the cut tip lacks them the lane stops and tells the orchestrator; nothing is built against a guess |
+| Plans role `action` and `choosePlan` | The schema, the binding and the `choosePlan` mount side are built (d51a29508) | B3 grows the same part by the closed key `act`: one code path |
+| The ruled line on "You already have a plan" (RR-0541 Q3) | Read on the tip (card 7's pages, built there) | "Go to Account" sits under it |
+| Card 7's pages, /subscribe host rows, `choosePlan` and the return-address change | Built on the tip the lane is cut from, wf2/mcweb466 (d51a29508; RR-0551) | The lane reads them there; if card 7's review changes the shared button or page parts, the pieces built on them are redone, and this card re-runs its checks on the folded tip |
 | Plan name (`plan_key`) | Card 7's parcel-plans.ts has no plan-name map, and no usage read returns plan_key | maxbld-account.ts reads plan_key itself; the names are content keys |
 | Card 7 B5 (a no-plan person sent from search to /subscribe) | Unchanged | Untouched here |
 
@@ -319,7 +330,7 @@ The new SELECT in maxbld-account.ts moves scripts/steps/_schema/src-sql-ledger.j
 2. The form-button role is new render code in the one web page binding. A mistake there touches Help, Terms and the landing; the goldens of web_help, web_terms, web_privacy, web_landing and web_maxbld_error must stay byte-identical (T8), and card 7's pages change only by the B5 lines.
 3. After a plan change in the portal the page can show the old plan for some seconds.
 4. Q1 A changes where every MaxBLD web sign-in lands. It must be reverted by the row that turns the web lookup on; that row gets a dated line, and a test reds if the switch flips with the constant unchanged.
-5. Card 7's plan round is closed and its schema and binding are built, its pages are not. Expected merge conflicts after it folds: subscribe/actions.ts (`choosePlan` beside `openParcelPortal(flow)`), parcel-checkout.ts and its test (card 7's success and cancel addresses against the :267 return pin), the MAXBLD_ROUTES array and the host-policy tests, the converted, golden and string counts, and the static-page.schema.json comment; the lane re-reads card 7 as folded before the first commit.
+5. Card 7's plan round is closed and its schema, binding and pages are built on its unfolded tip, which this lane is cut from (RR-0551). Expected merge conflicts after it folds: subscribe/actions.ts (`choosePlan` beside `openParcelPortal(flow)`), parcel-checkout.ts and its test (card 7's success and cancel addresses against the :267 return pin), the MAXBLD_ROUTES array and the host-policy tests, the converted, golden and string counts, and the static-page.schema.json comment; the lane re-reads card 7 on the tip before the first commit and again as folded.
 6. The pins (converted count, golden count, string count) are not measured here.
 7. Size M to L: GUESS, about 2.5 lane-days, because card 7's schema and binding are already built and this card grows the part by one key; no measured basis (the nearest comparable is card 7's own estimate). Q3 B and Q1 A are ruled, so no extra days are carried.
 
@@ -441,4 +452,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0545 · task-468 · Backlog; o
 Dated note 2026-11-28 (M-246, prior text kept; RR-0546 · task-468 · Backlog; operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion")
 
 Dated note 2026-11-28 (M-246, prior text kept; RR-0547 · task-468 · Backlog; operator, verbatim: "1. approved - form button on web Account page 2. approved 3. done.")
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0551 · task-468 · Backlog; operator, verbatim: "do it !")
+
+2026-11-28 taken on the board at lane launch (lane BL-MCWEB468, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb468, branch wf2/mcweb468), RR-0240
 <!-- SECTION:NOTES:END -->
