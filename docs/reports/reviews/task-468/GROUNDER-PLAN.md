@@ -95,3 +95,4 @@ rg#6 CONFIRMED docs/reports/reviews/task-468/context-r1.md:224 "the action clear
 rg#7 CONFIRMED docs/reports/reviews/task-468/context-r1.md:320 "that the portal home lists invoices and payment methods under his portal configuration" LOW: true: payment_method_update needs the feature enabled in the saved portal configuration; a walk step is added; folded
 
 Plan: task-468 sha256:407778c039d4
+Plan: task-468 sha256:150a376daaff
