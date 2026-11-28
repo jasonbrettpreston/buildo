@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB468'
 created_date: '2026-11-25T19:49:00Z'
-updated_date: '2026-11-28T16:19:00Z'
+updated_date: '2026-11-28T16:24:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -460,4 +460,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0551 · task-468 · Backlog; o
 2026-11-28 merge (lane BL-MCWEB468; RR-0551, MD:2850 "do it !"): card 7 brought in by git merge wf2/mcweb466 (tip d51a29508), merge commit 76af6776d through the real hooks (related run 1336 passed, GATE OK, POLICY CHECKS OK); one conflict, the task-466 notes block (both sides appended notes), resolved by keeping both blocks in order (board side first), no other file edited. Verified on the tip: the /subscribe host rows, choosePlan, look daylight, prose link and mark, the plans action, register row FE-59, expected_count 38; current-checks clean (emit-mobile-surfaces --check, generate-surface-registry --check, rule-lists page --check).
 
 2026-11-28 commit 0 (lane BL-MCWEB468): prereg-MF-52-2.json (round 211, claimed in ~/Buildo-scratch/ids/round-211; no by-law path, nothing moves; rules[] FE-05, FE-18, FE-31, FE-36, FE-37, FE-54, FE-59 and FE-60; totals copied from prereg-MF-86-2.json, the newest prereg) and the panel record docs/reports/panels/MF-52.json rewritten for task-468 (the task-271 record kept as a note), committed alone and first (.cursor/MCBYLAWS-QUEUE.md:109). Departure from plan section 4 commit order (0a row, 0b prereg): the prereg comes first and already lists FE-60, then the row alone, then the work: the card 7 order (c559fe017, 0cd0d503a, 523856fe3), which the gate accepted; gate arm C reads the register and the prereg at the parent of the citing commit, so both are in place before B3. Ids claimed: round-211, FE-60.
+
+2026-11-28 B1 red (lane BL-MCWEB468): T1 sign-out part (src/tests/maxbld-account-actions.infra.test.ts) staged alone with the task file; the commit attempt is refused (red-B1.out in the lane folder).
+
+2026-11-28 B1 (lane BL-MCWEB468): maxbldSignOutAction in src/lib/supabase/maxbld-actions.ts: auth.signOut({ scope: 'local' }) (this browser only, F3), revalidatePath('/', 'layout'), redirect last outside try/catch to /login; a failed sign-out that leaves a session (or a re-read that throws) goes to /account?error=SIGN_OUT and logs. Spec 13 §3.3 dated note. T1 sign-out part red first (red-B1.out: typecheck refusal, no exported member maxbldSignOutAction).
 <!-- SECTION:NOTES:END -->

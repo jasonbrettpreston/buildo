@@ -12,6 +12,14 @@
 //   - the terms write is server-stamped and writes only while empty, never `onboarding_complete` (D-2 b; fold 7);
 //   - no `account_type` is written for MaxBLD (Spec 116 N4: left out, not faked; fold 5).
 // Errors are logged with a stage only (never the email); the page shows a content string chosen by the returned code.
+// task-468 (MF-52 · McWeb card 8; dated 2026-11-28): maxbldSignOutAction is the web Account page's Log out (the form button act sign_out, FE-60).
+// It ends THIS browser's session only (scope local: the library default is global, which would also sign the phone out, and Spec 126 A1 says
+// "an unexpected sign-out is a bug"), clears the page cache, then redirects to /login, last and outside any try/catch. A sign-out that fails
+// and leaves a session goes back to /account?error=SIGN_OUT (the page's one neutral line); a re-read that cannot see the session never claims
+// a sign-out. A form post, never a GET address (a link, an image or a prefetch cannot sign anyone out).
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { logError } from '@/lib/logger';
 import { pool } from '@/lib/db/client';
@@ -21,6 +29,8 @@ import { safeRedirectPath } from '@/lib/auth/safe-redirect';
 import { fromRecovery } from '@/lib/auth/maxbld-recovery';
 
 const TAG = '[auth/maxbld-actions]';
+const SIGNED_OUT_PATH = '/login';
+const SIGN_OUT_FAILED_PATH = '/account?error=SIGN_OUT';
 
 export type MaxbldCode = 'sent' | 'short' | 'expired' | 'required' | 'generic' | 'done';
 export interface MaxbldActionResult {
@@ -94,4 +104,40 @@ export async function maxbldAcceptTermsAction(agreed: boolean, redirect: string 
     logError(TAG, err, { stage: 'terms' });
     return { code: 'generic' };
   }
+}
+
+/** True unless the re-read shows no session; a re-read that throws counts as still signed in (never a sign-out it cannot see). */
+async function sessionRemains(supabase: SupabaseClient): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    return !error && data !== null && typeof data.claims.sub === 'string';
+  } catch (err) {
+    logError(TAG, err, { stage: 'sign-out-reread' });
+    return true;
+  }
+}
+
+/** Ends this browser's session only and returns where the visitor goes next. */
+async function signOutHere(): Promise<string> {
+  let supabase: SupabaseClient;
+  try {
+    supabase = await createClient();
+  } catch (err) {
+    logError(TAG, err, { stage: 'sign-out' });
+    return SIGN_OUT_FAILED_PATH;
+  }
+  try {
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (!error) return SIGNED_OUT_PATH;
+    logError(TAG, error, { stage: 'sign-out' });
+  } catch (err) {
+    logError(TAG, err, { stage: 'sign-out' });
+  }
+  return (await sessionRemains(supabase)) ? SIGN_OUT_FAILED_PATH : SIGNED_OUT_PATH;
+}
+
+export async function maxbldSignOutAction(): Promise<void> {
+  const next = await signOutHere();
+  revalidatePath('/', 'layout');
+  redirect(next);
 }
