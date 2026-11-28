@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T14:17:00Z'
+updated_date: '2026-11-28T14:28:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -376,4 +376,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0541 · task-466 · Backlog; o
 2026-11-28 taken on the board at lane launch (lane BL-MCWEB466, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb466, branch wf2/mcweb466), RR-0240
 
 2026-11-28 commit 0 (lane BL-MCWEB466): prereg-MF-86-1.json (round 209, claimed in ~/Buildo-scratch/ids/round-209; no by-law path, nothing moves; rules[] FE-05, FE-18, FE-31, FE-36, FE-37, FE-54; totals copied from prereg-MF-87-1.json, the newest prereg) and the panel record docs/reports/panels/MF-86.json, committed alone and first (.cursor/MCBYLAWS-QUEUE.md:109). Precondition RR-0531 (MD:2742-2744): task-71 is BUILT on the board (wf2/board 62d6e07c8) with its close review (docs/reports/lanes/2026-11-26/BL-MCWEB71/GROUNDER.md). Ids claimed: round-209, mig-336, S-098, S-099, S-100.
+
+2026-11-28 B1 (lane BL-MCWEB466): migration 336 (claimed ~/Buildo-scratch/ids/mig-336) inserts parcel_tool_price_display_basic and _pro in the 322 form (0, '""'::jsonb, ON CONFLICT DO NOTHING, comment-only DOWN; no seeded amount); text-settings.json gains the two amount keys (amount_of names the plan price id); control-panel.ts checkAmountPairs (an amount needs its id; a blank amount is a clear; an id change with a stored amount carries the amount again); the configs route checks each non-blank amount with one stripe.prices.retrieve before the audit write (a Stripe error is a 400 could not be checked, nothing saved); parcel-plans.ts readPlanDisplayPrices, formatPlanAmount, planAmountCents, stripePriceMismatch. Tests T1, T2, T3, T3b, T3c red first (red-B1.out typecheck refusal for T2/T3c, red-B1b.out related run 28 failed for T1/T3/T3b). Spec 20 and Spec 86 dated notes; logic-variables registry and SQL ledger regenerated. Not run on any database: the DB job (test-stack rehearsal, then the operator typed GO on dev) is the orchestrator's.
 <!-- SECTION:NOTES:END -->

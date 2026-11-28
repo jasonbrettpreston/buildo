@@ -3163,7 +3163,7 @@
     },
     "src/lib/stripe/parcel-plans.ts": {
       "class": "static",
-      "statements": 1,
+      "statements": 2,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
