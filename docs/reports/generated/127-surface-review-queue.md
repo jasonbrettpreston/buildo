@@ -1086,7 +1086,7 @@ Registry detail: [`S-072`](../../../docs/reports/generated/127-surface-registry.
 
 **1. What does it do, and for whom?**
 
-The lots you have chosen to keep an eye on. Each row shows the address, how much can be built there as of right, how much the Committee of Adjustment route could allow, and whether a CoA ruling has landed nearby recently — and taps through to the full lot report. Manage mode turns on a delete on every row; removing one is undoable from a toast, and the count at the top updates the moment it goes. Right now the data behind it is preview data, and the screen says so rather than passing sample rows off as your saved lots.
+The Tracked Lots tab of the MaxBLD phone app (task-269 McApp card 3 (PLAN-269-v6; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)), drawn from frame 14 of small pages v8 Daylight. The top bar reads "Tracked Lots" with Manage (Done in Manage) while there are rows. The count line reads "3 tracked lots · Toronto, ON" ("1 tracked lot · Toronto, ON" for one). Each row is one button that opens the lot's report: the address as a heading ("Address not published" for a lot with none), "Max build <size>" ("Max build Not yet evaluated" when no current stored record gives one), "Max CoA build Not yet evaluated" (no source yet), "Largest option: <name>" with the approved report mock's names "Detached House (Pitched Roof)", "Detached House (Flat Roof)" and "Houseplex (<n> Units)" (absent when there is no size), the latest nearby CoA approval ("<address> · <date>" on a green-dot pill, "None on record" or "Not checked for this lot"), then the report mark and "View report" with a chevron. Manage hides "View report" and the chevron and shows Remove on each row; Remove deletes at once (no undo) and shows "Removed <address>" with Dismiss, or "We couldn't remove <address>. Try again." on a failure. With no rows: "Toronto, ON", the lot drawing, "No tracked lots yet", the lead line and "Search an address". While the list loads, three grey row blocks; when it fails "We couldn’t load your tracked lots." and Try again; with no network and no saved list "You’re offline. Tracked Lots will load when you reconnect."
 
 **2. Which tables and columns, produced by which step?**
 
@@ -1098,7 +1098,7 @@ Calls 1: `/api/parcels/tracked` (idiom: hook)
 
 **4. What gate, role or entitlement stands in front of it?**
 
-session `entitled` — It inherits the tab gate; the tab tree does not mount unless subscription_status is trial/active/past_due/admin_managed, and the route will re-check server-side. · RLS class `A` · entitlement `lead_gen`
+session `entitled` — The route resolves the session (401) and then parcelToolAccess (403) for a no-plan or cancelled_pending_deletion account, before any parcel work; the tab draws inside the MaxBLD front door. · RLS class `B` · entitlement `parcel_tool`
 
 **5. What archetype, and why that one?**
 
@@ -1110,7 +1110,7 @@ Swept; none found.
 
 **7. Does it match its owning spec section?**
 
-Spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · anchors: `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4` · `docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype profile)` · `docs/specs/00-architecture/116_multi_product_architecture.md (OD5)` · `docs/specs/00-architecture/117_maxbld_brand.md §6.1`
+Spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · anchors: `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4` · `docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype profile)` · `docs/specs/00-architecture/116_multi_product_architecture.md (OD5)` · `docs/specs/00-architecture/117_maxbld_brand.md §6.1` · `docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39`
 
 **8. What is still unresearched?**
 
@@ -1118,7 +1118,7 @@ Nothing — every field is answered with a why and a citation.
 
 **9. What would removing it delete?**
 
-It is 1 of 4 entr(ies) in feature `F17`. Removing it deletes 2 owned component(s): `mobile/src/components/parcel/TrackedLotRow.tsx` · `mobile/src/components/parcel/TrackedLotsHeader.tsx`. Every table it touches is touched by something else, so removing it orphans none.
+It is 1 of 4 entr(ies) in feature `F17`. It owns no component. Every table it touches is touched by something else, so removing it orphans none.
 
 ---
 
@@ -4746,7 +4746,7 @@ Nothing — every field is answered with a why and a citation.
 
 **9. What would removing it delete?**
 
-It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 6 owned component(s): `mobile/src/components/surfaces/LotMapBinding.tsx` · `mobile/src/components/surfaces/SemiQuestionBinding.tsx` · `mobile/src/components/surfaces/PageTableBinding.tsx` · `mobile/src/components/surfaces/WallBinding.tsx` · `mobile/src/components/surfaces/OpeningBinding.tsx` · `mobile/src/components/surfaces/AccountBinding.tsx`. Every table it touches is touched by something else, so removing it orphans none.
+It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 7 owned component(s): `mobile/src/components/surfaces/LotMapBinding.tsx` · `mobile/src/components/surfaces/SemiQuestionBinding.tsx` · `mobile/src/components/surfaces/PageTableBinding.tsx` · `mobile/src/components/surfaces/WallBinding.tsx` · `mobile/src/components/surfaces/OpeningBinding.tsx` · `mobile/src/components/surfaces/AccountBinding.tsx` · `mobile/src/components/surfaces/TrackedBinding.tsx`. Every table it touches is touched by something else, so removing it orphans none.
 
 ---
 

@@ -15,12 +15,14 @@
 //      switch off no stored read is made.
 //   F  a stored read that throws for one lot of five: that lot sends null with one logError naming it; the answer is 200; the others keep values.
 //   A  a lot with no address sends address null and stays in the list.
-//   N  (with the phone commit, M5) every option id of pageOptions() has a name string in the Tracked Lots content file.
+//   N  every option id of pageOptions() has a name string (tracked.option_name_<id>) in the Tracked Lots content file (with the phone commit, M5).
 //   C  maxCoaBuild null in every case; no legacy key; the four nearby cases; date "14 Oct 2026".
 //   M  the meter: openReport never called; a parcel_tool caller sees a size only for a lot counted in the current report window: an at-limit user's
 //      uncounted lot, a lot counted in an earlier window and an uncounted lot tracked by POST each send null and get no stored read.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const live = vi.hoisted(() => ({ on: false }));
 vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
@@ -51,7 +53,7 @@ import { openReport } from '@/lib/entitlements';
 import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { GET, POST, DELETE } from '@/app/api/parcels/tracked/route';
-import type { StoredRow, LotStamp } from '@/lib/report-projection/project';
+import { pageOptions, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
 import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, type StoredParcelRow } from './factories';
 
 type Json = Record<string, unknown>;
@@ -299,8 +301,15 @@ describe('A no address', () => {
   });
 });
 
-// N (the names lock: every option id of pageOptions() has a name string in the Tracked Lots content file) lands with the phone commit, which
-// creates that content file (plan M5); the server commit has no content file to read.
+describe('N names lock', () => {
+  // Lands with the phone commit, which creates the content file (plan M5). The key is tracked.option_name_<id>: the content schema needs a dotted key
+  // (screen-data.schema.json content propertyNames), so the bare option_name_<id> of the server commit's note gains the page prefix.
+  it('every option id of pageOptions() has a name string in the Tracked Lots content file', () => {
+    const content = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json'), 'utf8')) as Record<string, unknown>;
+    expect(pageOptions().length).toBeGreaterThan(0);
+    for (const o of pageOptions()) expect([o.id, typeof content[`tracked.option_name_${o.id}`]]).toEqual([o.id, 'string']);
+  });
+});
 
 describe('C the CoA slot, legacy keys and the nearby approval', () => {
   it('maxCoaBuild is null and no legacy key is sent', async () => {

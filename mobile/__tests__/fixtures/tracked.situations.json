@@ -1,0 +1,406 @@
+{
+  "$comment": "task-269 McApp card 3 (PLAN-269-v6 M5, T5): the render situations of S-072 mobile_tracked_lots. goldens: one per declared state (the descriptor states), drawn by scripts/surfaces/tracked-golden-capture.ts; named: cases the tests render that carry no golden. The rows are the mock's (small pages v8 tracked-lots.html, frame 14); the sizes and dates are server display strings as GET /api/parcels/tracked sends them.",
+  "goldens": {
+    "loading": {
+      "state": "loading",
+      "situation": "loading"
+    },
+    "lots": {
+      "state": "hit",
+      "situation": "lots"
+    },
+    "edge_rows": {
+      "state": "partial",
+      "situation": "edge_rows"
+    },
+    "manage": {
+      "state": "static",
+      "situation": "manage"
+    },
+    "remove_failed": {
+      "state": "degraded",
+      "situation": "remove_failed"
+    },
+    "empty": {
+      "state": "empty",
+      "situation": "empty"
+    },
+    "error": {
+      "state": "error",
+      "situation": "error"
+    },
+    "offline": {
+      "state": "offline",
+      "situation": "offline"
+    }
+  },
+  "named": [
+    "manage_plain",
+    "one_lot",
+    "unknown_option",
+    "removed_no_address",
+    "remove_failed_address"
+  ],
+  "inputs": {
+    "loading": {
+      "kind": "loading",
+      "list": null,
+      "manage": false,
+      "notice": null
+    },
+    "lots": {
+      "kind": "list",
+      "list": {
+        "lots": [
+          {
+            "parcelId": "P-48",
+            "address": "48 Larchmere Avenue",
+            "optionId": "o1",
+            "optionUnits": null,
+            "maxBuild": "2,670 sq ft · 248 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "found",
+              "address": "42 Larchmere Ave",
+              "date": "14 Oct 2026"
+            }
+          },
+          {
+            "parcelId": "P-17",
+            "address": "17 Brindle Court",
+            "optionId": "o3",
+            "optionUnits": 4,
+            "maxBuild": "2,282 sq ft · 212 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "found",
+              "address": "23 Brindle Ct",
+              "date": "3 Mar 2026"
+            }
+          },
+          {
+            "parcelId": "P-9",
+            "address": "9 Oakhollow Crescent",
+            "optionId": "o2",
+            "optionUnits": null,
+            "maxBuild": "2,002 sq ft · 186 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            }
+          }
+        ],
+        "count": 3,
+        "jurisdiction": "Toronto, ON"
+      },
+      "manage": false,
+      "notice": null
+    },
+    "edge_rows": {
+      "kind": "list",
+      "list": {
+        "lots": [
+          {
+            "parcelId": "P-48",
+            "address": "48 Larchmere Avenue",
+            "optionId": "o1",
+            "optionUnits": null,
+            "maxBuild": "2,670 sq ft · 248 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "found",
+              "address": null,
+              "date": "2 Sep 2026"
+            }
+          },
+          {
+            "parcelId": "P-17",
+            "address": "17 Brindle Court",
+            "optionId": null,
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "not_evaluated",
+              "address": null,
+              "date": null
+            }
+          },
+          {
+            "parcelId": "P-9",
+            "address": null,
+            "optionId": null,
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            }
+          }
+        ],
+        "count": 3,
+        "jurisdiction": "Toronto, ON"
+      },
+      "manage": false,
+      "notice": null
+    },
+    "manage": {
+      "kind": "list",
+      "list": {
+        "lots": [
+          {
+            "parcelId": "P-17",
+            "address": "17 Brindle Court",
+            "optionId": "o3",
+            "optionUnits": 4,
+            "maxBuild": "2,282 sq ft · 212 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "found",
+              "address": "23 Brindle Ct",
+              "date": "3 Mar 2026"
+            }
+          },
+          {
+            "parcelId": "P-9",
+            "address": "9 Oakhollow Crescent",
+            "optionId": "o2",
+            "optionUnits": null,
+            "maxBuild": "2,002 sq ft · 186 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            }
+          }
+        ],
+        "count": 2,
+        "jurisdiction": "Toronto, ON"
+      },
+      "manage": true,
+      "notice": {
+        "kind": "removed",
+        "address": "48 Larchmere Avenue"
+      }
+    },
+    "remove_failed": {
+      "kind": "list",
+      "list": {
+        "lots": [
+          {
+            "parcelId": "P-9",
+            "address": null,
+            "optionId": null,
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            }
+          }
+        ],
+        "count": 1,
+        "jurisdiction": "Toronto, ON"
+      },
+      "manage": true,
+      "notice": {
+        "kind": "remove_failed",
+        "address": null
+      }
+    },
+    "empty": {
+      "kind": "empty",
+      "list": {
+        "lots": [],
+        "count": 0,
+        "jurisdiction": null
+      },
+      "manage": false,
+      "notice": null
+    },
+    "error": {
+      "kind": "error",
+      "list": null,
+      "manage": false,
+      "notice": null
+    },
+    "offline": {
+      "kind": "offline",
+      "list": null,
+      "manage": false,
+      "notice": null
+    },
+    "manage_plain": {
+      "kind": "list",
+      "list": {
+        "lots": [
+          {
+            "parcelId": "P-48",
+            "address": "48 Larchmere Avenue",
+            "optionId": "o1",
+            "optionUnits": null,
+            "maxBuild": "2,670 sq ft · 248 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "found",
+              "address": "42 Larchmere Ave",
+              "date": "14 Oct 2026"
+            }
+          },
+          {
+            "parcelId": "P-17",
+            "address": "17 Brindle Court",
+            "optionId": "o3",
+            "optionUnits": 4,
+            "maxBuild": "2,282 sq ft · 212 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "found",
+              "address": "23 Brindle Ct",
+              "date": "3 Mar 2026"
+            }
+          },
+          {
+            "parcelId": "P-9",
+            "address": "9 Oakhollow Crescent",
+            "optionId": "o2",
+            "optionUnits": null,
+            "maxBuild": "2,002 sq ft · 186 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            }
+          }
+        ],
+        "count": 3,
+        "jurisdiction": "Toronto, ON"
+      },
+      "manage": true,
+      "notice": null
+    },
+    "one_lot": {
+      "kind": "list",
+      "list": {
+        "lots": [
+          {
+            "parcelId": "P-17",
+            "address": "17 Brindle Court",
+            "optionId": "o3",
+            "optionUnits": 4,
+            "maxBuild": "2,282 sq ft · 212 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "found",
+              "address": "23 Brindle Ct",
+              "date": "3 Mar 2026"
+            }
+          }
+        ],
+        "count": 1,
+        "jurisdiction": "Toronto, ON"
+      },
+      "manage": false,
+      "notice": null
+    },
+    "unknown_option": {
+      "kind": "list",
+      "list": {
+        "lots": [
+          {
+            "parcelId": "P-48",
+            "address": "48 Larchmere Avenue",
+            "optionId": "o9",
+            "optionUnits": null,
+            "maxBuild": "2,670 sq ft · 248 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "found",
+              "address": "42 Larchmere Ave",
+              "date": "14 Oct 2026"
+            }
+          }
+        ],
+        "count": 1,
+        "jurisdiction": "Toronto, ON"
+      },
+      "manage": false,
+      "notice": null
+    },
+    "removed_no_address": {
+      "kind": "list",
+      "list": {
+        "lots": [
+          {
+            "parcelId": "P-48",
+            "address": "48 Larchmere Avenue",
+            "optionId": "o1",
+            "optionUnits": null,
+            "maxBuild": "2,670 sq ft · 248 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "found",
+              "address": "42 Larchmere Ave",
+              "date": "14 Oct 2026"
+            }
+          }
+        ],
+        "count": 1,
+        "jurisdiction": "Toronto, ON"
+      },
+      "manage": true,
+      "notice": {
+        "kind": "removed",
+        "address": null
+      }
+    },
+    "remove_failed_address": {
+      "kind": "list",
+      "list": {
+        "lots": [
+          {
+            "parcelId": "P-48",
+            "address": "48 Larchmere Avenue",
+            "optionId": "o1",
+            "optionUnits": null,
+            "maxBuild": "2,670 sq ft · 248 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "found",
+              "address": "42 Larchmere Ave",
+              "date": "14 Oct 2026"
+            }
+          },
+          {
+            "parcelId": "P-17",
+            "address": "17 Brindle Court",
+            "optionId": "o3",
+            "optionUnits": 4,
+            "maxBuild": "2,282 sq ft · 212 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "found",
+              "address": "23 Brindle Ct",
+              "date": "3 Mar 2026"
+            }
+          }
+        ],
+        "count": 2,
+        "jurisdiction": "Toronto, ON"
+      },
+      "manage": true,
+      "notice": {
+        "kind": "remove_failed",
+        "address": "48 Larchmere Avenue"
+      }
+    }
+  }
+}

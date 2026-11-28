@@ -219,7 +219,7 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 | `DETAIL` | SURFACE | 6 | 0 | 0 | 6 |
 | `FORM` | SURFACE | 6 | 1 | 7 | 14 |
 | `GATE` | SURFACE | 9 | 0 | 0 | 9 |
-| `LIST` | SURFACE | 9 | 7 | 7 | 23 |
+| `LIST` | SURFACE | 8 | 7 | 8 | 23 |
 | `MUTATION` | CONTRACT | 22 | 6 | 0 | 28 |
 | `QUERY` | CONTRACT | 34 | 2 | 0 | 36 |
 | `REPORT` | SURFACE | 2 | 5 | 0 | 7 |
@@ -264,9 +264,9 @@ Every open field is the literal string `UNRESEARCHED` in the census — never a 
 
 | Status | Count | Meaning |
 |---|---:|---|
-| exists | 129 | the code is in the tree today |
+| exists | 128 | the code is in the tree today |
 | new | 27 | specified, not built |
-| generated | 20 | will be rendered from descriptors, not hand-written |
+| generated | 21 | will be rendered from descriptors, not hand-written |
 
 ---
 
@@ -2035,23 +2035,23 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `S-072` · scope `parcel_product` · feature `F17` · build order 1173 · batch `B2` · review `unreviewed` — The Tracked Lots tab of the MaxBLD shelf, and the first surface of the tracked-lots feature module — its own table, its own contract, shared with nothing.
 
-**What it is.** The lots you have chosen to keep an eye on. Each row shows the address, how much can be built there as of right, how much the Committee of Adjustment route could allow, and whether a CoA ruling has landed nearby recently — and taps through to the full lot report. Manage mode turns on a delete on every row; removing one is undoable from a toast, and the count at the top updates the moment it goes. Right now the data behind it is preview data, and the screen says so rather than passing sample rows off as your saved lots.
+**What it is.** The Tracked Lots tab of the MaxBLD phone app (task-269 McApp card 3 (PLAN-269-v6; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)), drawn from frame 14 of small pages v8 Daylight. The top bar reads "Tracked Lots" with Manage (Done in Manage) while there are rows. The count line reads "3 tracked lots · Toronto, ON" ("1 tracked lot · Toronto, ON" for one). Each row is one button that opens the lot's report: the address as a heading ("Address not published" for a lot with none), "Max build <size>" ("Max build Not yet evaluated" when no current stored record gives one), "Max CoA build Not yet evaluated" (no source yet), "Largest option: <name>" with the approved report mock's names "Detached House (Pitched Roof)", "Detached House (Flat Roof)" and "Houseplex (<n> Units)" (absent when there is no size), the latest nearby CoA approval ("<address> · <date>" on a green-dot pill, "None on record" or "Not checked for this lot"), then the report mark and "View report" with a chevron. Manage hides "View report" and the chevron and shows Remove on each row; Remove deletes at once (no undo) and shows "Removed <address>" with Dismiss, or "We couldn't remove <address>. Try again." on a failure. With no rows: "Toronto, ON", the lot drawing, "No tracked lots yet", the lead line and "Search an address". While the list loads, three grey row blocks; when it fails "We couldn’t load your tracked lots." and Try again; with no network and no saved list "You’re offline. Tracked Lots will load when you reconnect."
 
-**What it reads and writes.** Every value will arrive through one contract, `/api/parcels/tracked`, which does not exist yet. Behind it: a new `user_tracked_lots` table holding only the fact that you tracked a parcel, joined to `parcels` for the envelope figures, plus a per-request derivation over `coa_applications` for the nearby-ruling flag. It holds no client store — manage mode and the single undoable removal live in component state. It emits **no analytics event**, so nothing it does is currently countable.
+**What it reads and writes.** It reads one contract, GET /api/parcels/tracked (contract_parcels_tracked), through useTrackedLots under the query key ['parcel-tracked'], parsed by a strict schema: every size, date and address is a server display string, the option id picks a content name and the unit count fills it (FE-05). The list is stored results only (RR-0543): the server reads the lot's stored report and never computes on load. Remove calls DELETE /api/parcels/tracked (contract_parcels_tracked_remove) with the body { parcel_id }; a 200 takes the row out of the cache at once and the list refetches. It emits **no analytics event**.
 
-**Under Spec 126.** **REBUILD** — its contract is unbuilt, so there is nothing to re-project until the route and its table exist. It renders through the LIST renderer (declared item archetype, pagination and recycling), reading by reference: `/api/parcels/tracked`. It owns two components — the row and the sticky header — declared in `owns.components[]`.
+**Under Spec 126.** **CONVERTED (task-269)** — LIST, a props tree hand-built by TrackedBinding.tsx (the report and lot map precedent; no screens row in static-page.json) and drawn by the shared SurfaceRenderer.tsx; mounted by the thin host tracked.tsx. The hand-built TrackedLotRow.tsx and TrackedLotsHeader.tsx are deleted. A converted surface owns no component (C-4); the binding is owned by binding_mobile_list.
 
-**kind** SURFACE · **archetype** `LIST` · **platforms** `mobile` · **status** exists · **lines** 723 · **shard** `mobile-product` · **researched** ✅ every field
+**kind** SURFACE · **archetype** `LIST` · **platforms** `mobile` · **status** generated · **lines** 0 · **shard** `mobile-product` · **researched** ✅ every field
 
-**Gate.** auth class **entitled** (It inherits the tab gate; the tab tree does not mount unless subscription_status is trial/active/past_due/admin_managed, and the route will re-check server-side.) · session **required** · entitlement subscription_status · flag none · device permission none
+**Gate.** auth class **entitled** (The route resolves the session (401) and then parcelToolAccess (403) for a no-plan or cancelled_pending_deletion account, before any parcel work; the tab draws inside the MaxBLD front door.) · session **required** · entitlement parcel_tool · flag none · device permission none
 
 **Calls.** `/api/parcels/tracked` — idiom: hook
 
-**Components owned.** `mobile/src/components/parcel/TrackedLotRow.tsx` · `mobile/src/components/parcel/TrackedLotsHeader.tsx`
+**Components owned.** —
 
 **Emits.** —
 
-**Render states seen in code.** `stub_notice` · `loading` · `list` · `empty` · `error` · `manage_mode` · `pending_removal`
+**Render states seen in code.** `loading` · `hit` · `partial` · `static` · `degraded` · `empty` · `error` · `offline`
 
 **Data lineage.**
 
@@ -2061,35 +2061,35 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 | Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
 |---|---|
-| `files` | `mobile/app/(app)/parcel-tool/tracked.tsx:1` · `mobile/src/lib/trackedLots.ts:1 — the pure logic this screen is a rendering of` · `mobile/src/hooks/useTrackedLots.ts:1 — the typed stub` |
-| `contracts` | `mobile/src/hooks/useTrackedLots.ts:97-116 — useTrackedLots (STUB; /api/parcels/tracked does not exist)` |
-| `tables` | ``user_tracked_lots` does not exist — see contract C-062` |
-| `gate` | `mobile/app/(app)/_layout.tsx:236-265` · `mobile/app/(app)/parcel-tool/_layout.tsx:55-61` |
-| `states` | `mobile/app/(app)/parcel-tool/tracked.tsx:121-187 — loading / error / empty / list branches` · `mobile/app/(app)/parcel-tool/tracked.tsx:190-234 — the undo toast` |
-| `emits` | `mobile/app/(app)/parcel-tool/tracked.tsx:1-217 — no track() call` |
-| `spec_refs` | `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4` · `docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype profile)` · `docs/specs/00-architecture/116_multi_product_architecture.md (OD5)` · `docs/specs/00-architecture/117_maxbld_brand.md §6.1` |
+| `files` | `mobile/app/(app)/parcel-tool/tracked.tsx` · `mobile/src/components/surfaces/TrackedBinding.tsx` · `mobile/src/lib/trackedLots.ts` · `mobile/src/hooks/useTrackedLots.ts` |
+| `contracts` | `mobile/src/hooks/useTrackedLots.ts — useTrackedLots (GET /api/parcels/tracked)` · `mobile/src/hooks/useTrackedLots.ts — useTrackedLotWrites (DELETE /api/parcels/tracked; POST is the report's Track this lot)` |
+| `tables` | `src/lib/parcels/tracked.ts — listTrackedLots (user_tracked_lots, migration 335, joined to parcels and coa_applications; the stored report through readStoredPage)` |
+| `gate` | `mobile/src/lib/appShell.ts — decideMaxbldGate` · `src/app/api/parcels/tracked/route.ts — parcelToolAccess (403)` |
+| `states` | `mobile/src/lib/trackedLots.ts — trackedKind` · `mobile/__tests__/fixtures/tracked.situations.json — goldens` |
+| `emits` | `mobile/app/(app)/parcel-tool/tracked.tsx — no track() call` |
+| `spec_refs` | `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4` · `docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype profile)` · `docs/specs/00-architecture/116_multi_product_architecture.md (OD5)` · `docs/specs/00-architecture/117_maxbld_brand.md §6.1` · `docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39` |
 
 <details><summary>21 category answers — 21 answered, 0 unresearched</summary>
 
 | # | Category | Answer (closed vocabulary) | Why / evidence |
 |---:|---|---|---|
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 2 | `inputs` | `contract` | One read of /api/parcels/tracked. No route param, no local input. — `mobile/src/hooks/useTrackedLots.ts:97-116` |
-| 3 | `outputs` | `optimistic_then_contract` | Removing a lot takes it out of the list immediately — so the header count updates at once — and parks it with its original index behind an undo toast. The DELETE fires only when the removal becomes final: the toast is dismissed, a second removal supersedes it, or the user leaves manage mode. Undo puts the row back where it was and no request is made at all. — `mobile/src/lib/trackedLots.ts:118-160 — removeLot / undoRemoval / commitRemoval`, `mobile/app/(app)/parcel-tool/tracked.tsx:70-100` |
-| 4 | `state` | `none` | No store. Manage mode and the single pending removal are component useState, which the state vocabulary has no value for; the list itself is server data. — `mobile/app/(app)/parcel-tool/tracked.tsx:50-58 — useState(manageMode) + useState(override)` |
-| 5 | `staleness` | `query_cache` | Declared for the shape it will have once the route exists: a keyed read under `['parcel-tracked']` in the shared query client. While the hook is a stub there is no cache entry at all. — `mobile/src/hooks/useTrackedLots.ts:97-116`, `mobile/src/lib/queryClient.ts:37-45` |
+| 2 | `inputs` | `contract` | One GET /api/parcels/tracked through useTrackedLots. No route param, no local input. — `mobile/src/hooks/useTrackedLots.ts — useTrackedLots` |
+| 3 | `outputs` | `contract_only` | Remove calls DELETE /api/parcels/tracked at once with no undo (D-9 a); a 200 removes the row from the cache and shows the Removed notice, then the list refetches; a failure keeps the row and shows the RR-0536 sentence. — `mobile/src/hooks/useTrackedLots.ts — useTrackedLotWrites`, `mobile/app/(app)/parcel-tool/tracked.tsx — remove_lot` |
+| 4 | `state` | `none` | No store. Manage and the one notice are component useState; the list itself is server data in the query cache. — `mobile/app/(app)/parcel-tool/tracked.tsx — useState(manage), useState(notice)` |
+| 5 | `staleness` | `query_cache` | A keyed read under ['parcel-tracked'] in the shared query client with the default stale time; persisted (it is not in persistFilter.ts NOT_PERSISTED), so a phone with no network draws the last list; with no saved list it shows the offline line. The cache is cleared at sign-out. — `mobile/src/hooks/useTrackedLots.ts — useTrackedLots`, `mobile/src/lib/persistFilter.ts` |
 | 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 8 | `checks` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 12 | `errors` | `inline` | A failed read renders the testID-tagged `tracked-lots-error` block with a retry instruction, distinct from the empty state. — `mobile/app/(app)/parcel-tool/tracked.tsx:136-146 — testID tracked-lots-error` |
-| 13 | `emits` | `none` | Nothing to emit yet. — `mobile/app/(app)/parcel-tool/tracked.tsx:1-52` |
-| 14 | `offers` | `none` | No sponsored placement is rendered. — `mobile/app/(app)/parcel-tool/tracked.tsx:1-52` |
-| 15 | `metering` | `none` | Nothing here is counted. The Spec 126 §7 usage ledger table does not exist (grep for usage_events in the introspected drizzle schema returns 0 hits), and the parcel product has no quota, credit or view counter of its own — no metering column, no ledger row, no consumption event. Measured 2026-09-16. — `src/lib/db/generated/schema.ts — no usage_events table (grep, 2026-09-16)`, `src/app/api/parcels/lookup/route.ts:113-119 — the only record of a lookup is a log line; it increments nothing` |
-| 16 | `config` | `none` | The surface has no tunable of its own. The one threshold in this feature — the window that makes a nearby CoA ruling "new" — belongs to the contract and is declared unregistered there. — `mobile/src/constants/parcelSearch.ts:98 — TRACKED_LOTS_HEX`, `contract C-062 config` |
-| 17 | `sharing` | `sole` | It is the only renderer of /api/parcels/tracked. — `mobile/src/hooks/useTrackedLots.ts:97-116` |
+| 12 | `errors` | `inline` | The read failing with no saved list draws the error line with Try again; a failed remove draws its own sentence above the rows and keeps the row. — `mobile/src/lib/trackedLots.ts — trackedKind`, `mobile/app/(app)/parcel-tool/tracked.tsx — remove_lot` |
+| 13 | `emits` | `none` | No client analytics on the page. — `mobile/app/(app)/parcel-tool/tracked.tsx` |
+| 14 | `offers` | `none` | No sponsored placement is rendered. — `mobile/src/components/surfaces/TrackedBinding.tsx` |
+| 15 | `metering` | `none` | The list counts nothing: the report meter stays in the lookup route (openReport), and a size shows only for a lot already counted in the caller's current report window (src/lib/entitlements/index.ts readCountedParcelRefs). — `src/lib/parcels/tracked.ts — listTrackedLots` |
+| 16 | `config` | `none` | No tunable of its own. — `mobile/src/components/surfaces/TrackedBinding.tsx` |
+| 17 | `sharing` | `sole` | It is the only renderer of the list; the report (S-001) reads the same query to draw Track this lot. — `mobile/src/hooks/useTrackedLots.ts` |
 | 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 19 | `deviations` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 20 | `limitations` | `UNRESEARCHED` | **UNRESEARCHED** |
@@ -2097,13 +2097,9 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 </details>
 
-**Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · files: `mobile/app/(app)/parcel-tool/tracked.tsx` · `mobile/src/components/parcel/TrackedLotRow.tsx` · `mobile/src/components/parcel/TrackedLotsHeader.tsx` · `mobile/src/lib/trackedLots.ts` · `mobile/src/hooks/useTrackedLots.ts`
+**Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · files: `mobile/app/(app)/parcel-tool/tracked.tsx` · `mobile/src/components/surfaces/TrackedBinding.tsx` · `mobile/src/lib/trackedLots.ts` · `mobile/src/hooks/useTrackedLots.ts`
 
-> ⚠️ ARCHETYPE: LIST, NOT REPORT. The brief that specified this surface said REPORT. The schema settles it: the REPORT `x-profile` in scripts/surfaces/_schema/surface.schema.json FORCES `outputs.answer` and `state.answer` to the constant "none". This surface REMOVES rows — a write, declared here as `optimistic_then_contract` — so REPORT is not merely a poor fit, it is schema-invalid and the generator would refuse it. LIST is also the right description: a scrollable collection with a declared per-item archetype, which is what `render.list` exists to carry.
-
-DATA. The contract C-062 and the `user_tracked_lots` table are DESIGNED, not built. The hook is a fixture-backed stub whose fixtures are parsed through the same boundary schema the real fetch will use, so a fixture cannot drift from the declared projection. The screen discloses the stub. No part of the lead-gen save machinery (`useSaveLead`, `admin_watchlist`, `/api/leads/save`) is reused — OD5.
-
-THE THREE FIGURES. Max Build = `parcels.max_buildable_gfa_sqm` (real). MAX COA BUILD = `parcels.max_newbuild_coa_gfa_sqm` (real). New Nearby CoA Ruling = NO COLUMN EXISTS; derivable from decided `coa_applications` in the parcel’s neighbourhood, declared nullable, rendered "—" while null. See `limitations` and the blocking check.
+> ⚠️ task-269 McApp card 3: S-072 converted from the hand-built stub (prior text kept as history: archetype LIST, not REPORT, because the screen removes rows); eight states, one golden each.
 
 <a id="s-086"></a>
 
@@ -7503,7 +7499,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Calls.** —
 
-**Components owned.** `mobile/src/components/surfaces/LotMapBinding.tsx` · `mobile/src/components/surfaces/SemiQuestionBinding.tsx` · `mobile/src/components/surfaces/PageTableBinding.tsx` · `mobile/src/components/surfaces/WallBinding.tsx` · `mobile/src/components/surfaces/OpeningBinding.tsx` · `mobile/src/components/surfaces/AccountBinding.tsx`
+**Components owned.** `mobile/src/components/surfaces/LotMapBinding.tsx` · `mobile/src/components/surfaces/SemiQuestionBinding.tsx` · `mobile/src/components/surfaces/PageTableBinding.tsx` · `mobile/src/components/surfaces/WallBinding.tsx` · `mobile/src/components/surfaces/OpeningBinding.tsx` · `mobile/src/components/surfaces/AccountBinding.tsx` · `mobile/src/components/surfaces/TrackedBinding.tsx`
 
 **Emits.** —
 
@@ -10269,7 +10265,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 
 Spec 128 **R-13**: every component file under `src/components/**` or `mobile/src/components/**` appears in exactly **one** surface's `owns.components[]`. A file claimed by two surfaces makes this generator throw; a file claimed by **none** is listed here. Review question 5 of §0.6.
 
-**This section must be empty.** It is asserted empty by `src/tests/surface-registry.infra.test.ts`. Today it is **not** — 11 of 79 component files have no declared owner, which is the measurement R-13 exists to retire, stated rather than hidden.
+**This section must be empty.** It is asserted empty by `src/tests/surface-registry.infra.test.ts`. Today it is **not** — 11 of 78 component files have no declared owner, which is the measurement R-13 exists to retire, stated rather than hidden.
 
 | Component file | Owner |
 |---|---|

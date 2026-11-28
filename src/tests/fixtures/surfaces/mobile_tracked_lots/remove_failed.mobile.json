@@ -1,0 +1,354 @@
+{
+  "surface": "mobile_tracked_lots",
+  "state": "degraded",
+  "target": "mobile",
+  "covers": [
+    "degraded"
+  ],
+  "situation": "remove_failed",
+  "props": {
+    "component": "SafeAreaView",
+    "props": {
+      "className": "flex-1 bg-report-page",
+      "edges": {
+        "top": "additive"
+      },
+      "testID": "parcel-tracked-screen"
+    },
+    "children": [
+      {
+        "component": "View",
+        "props": {
+          "key": "top",
+          "className": "min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4"
+        },
+        "children": [
+          {
+            "component": "Text",
+            "props": {
+              "key": "title",
+              "className": "flex-1 text-[22px] leading-[28px] font-bold text-report-ink",
+              "role": "header"
+            },
+            "children": [
+              {
+                "content": "tracked.title"
+              }
+            ]
+          },
+          {
+            "component": "Button",
+            "props": {
+              "key": "manage",
+              "testID": "parcel-tracked-manage",
+              "variant": "ghost",
+              "className": "min-h-[44px] -mr-3 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile",
+              "accessibilityRole": "button",
+              "accessibilityLabel": {
+                "content": "tracked.done"
+              },
+              "onPress": {
+                "action": "toggle_manage"
+              }
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "manage-text",
+                  "className": "text-[15px] leading-[20px] font-semibold text-report-ink underline"
+                },
+                "children": [
+                  {
+                    "content": "tracked.done"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "ScrollView",
+        "props": {
+          "key": "scroll",
+          "className": "flex-1",
+          "contentContainerStyle": {
+            "paddingBottom": 106,
+            "alignItems": "center"
+          }
+        },
+        "children": [
+          {
+            "component": "View",
+            "props": {
+              "key": "column",
+              "testID": "parcel-tracked-column",
+              "className": "w-full gap-6 px-4 pt-6",
+              "style": {
+                "maxWidth": 448
+              }
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "meta",
+                  "testID": "parcel-tracked-meta",
+                  "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft"
+                },
+                "children": [
+                  {
+                    "text": {
+                      "content": "tracked.meta_one"
+                    },
+                    "vars": {
+                      "jurisdiction": {
+                        "contract": "contract_parcels_tracked.jurisdiction"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "View",
+                "props": {
+                  "key": "notice",
+                  "testID": "parcel-tracked-notice",
+                  "className": "w-full flex-row items-center justify-between gap-3 rounded-xl border border-report-line bg-report-card py-1 pl-4 pr-1 shadow-report-card",
+                  "role": "alert"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "notice-text",
+                      "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "text": {
+                          "content": "tracked.remove_failed"
+                        },
+                        "vars": {
+                          "address": {
+                            "content": "tracked.address_not_published"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "key": "dismiss",
+                      "testID": "parcel-tracked-dismiss",
+                      "variant": "ghost",
+                      "className": "min-h-[44px] -mr-3 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile",
+                      "accessibilityRole": "button",
+                      "accessibilityLabel": {
+                        "content": "tracked.dismiss"
+                      },
+                      "onPress": {
+                        "action": "dismiss_notice"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "dismiss-text",
+                          "className": "text-[15px] leading-[20px] font-semibold text-report-ink underline"
+                        },
+                        "children": [
+                          {
+                            "content": "tracked.dismiss"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "View",
+                "props": {
+                  "key": "rows",
+                  "testID": "parcel-tracked-rows",
+                  "className": "w-full border-b border-report-line",
+                  "role": "list",
+                  "accessibilityLabel": {
+                    "content": "tracked.title"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "View",
+                    "props": {
+                      "key": "row-P-9",
+                      "testID": "parcel-tracked-row-0",
+                      "className": "w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3"
+                    },
+                    "children": [
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "text",
+                          "className": "min-w-0 flex-1 gap-1"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "address",
+                              "className": "text-[18px] leading-[24px] font-bold text-report-ink",
+                              "role": "header"
+                            },
+                            "children": [
+                              {
+                                "content": "tracked.address_not_published"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "max-build",
+                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "text": {
+                                  "content": "tracked.max_build"
+                                },
+                                "vars": {
+                                  "v": {
+                                    "content": "tracked.not_evaluated"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "max-coa",
+                              "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "text": {
+                                  "content": "tracked.max_coa"
+                                },
+                                "vars": {
+                                  "v": {
+                                    "content": "tracked.not_evaluated"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "component": "View",
+                            "props": {
+                              "key": "nearby",
+                              "className": "flex-row flex-wrap items-center gap-2"
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "nearby-label",
+                                  "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                                },
+                                "children": [
+                                  {
+                                    "content": "tracked.nearby_label"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "nearby-text",
+                                  "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                                },
+                                "children": [
+                                  {
+                                    "content": "tracked.nearby_none"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "key": "remove",
+                          "testID": "parcel-tracked-remove-0",
+                          "variant": "ghost",
+                          "className": "min-h-[44px] flex-row gap-1 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile",
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": {
+                            "text": {
+                              "content": "tracked.remove_label"
+                            },
+                            "vars": {
+                              "address": {
+                                "content": "tracked.address_not_published"
+                              }
+                            }
+                          },
+                          "onPress": {
+                            "action": "remove_lot",
+                            "parcelId": {
+                              "contract": "contract_parcels_tracked.lots.0.parcelId"
+                            }
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "remove-icon",
+                              "icon": "Trash2",
+                              "size": 18,
+                              "color": "#b3261e"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "remove-text",
+                              "className": "text-[15px] leading-[20px] font-semibold text-report-no",
+                              "importantForAccessibility": "no",
+                              "accessibilityElementsHidden": true
+                            },
+                            "children": [
+                              {
+                                "content": "tracked.remove"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fingerprint": {
+    "files": {
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json": "3a9aa2f7434ae976",
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json": "bdca79872ad5864c"
+    }
+  }
+}

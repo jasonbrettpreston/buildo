@@ -73,7 +73,9 @@ describe('V2.LIST round 2: the repo copy of the plan protocol', () => {
 type CensusEntry = { identity?: { id?: string }; programme?: { scope?: string }; evidence?: { files?: string[] } };
 const ATTACHED_SCOPES = ['parcel_product', 'parcel_admin'];
 // In-scope census entries that name no route file TODAY, by identity id, stated here so the skip is explicit: a route file added to one of them later makes this list stale and fails the test (the row then needs the new route).
-const EXPECTED_UNROUTED = ['contract_parcels_tracked']; // /api/parcels/tracked: its evidence names only the typed client stub mobile/src/hooks/useTrackedLots.ts, the route does not exist yet
+// Dated 2026-11-28 (task-269, McApp card 3; prior value ['contract_parcels_tracked'], whose evidence named only the typed client stub mobile/src/hooks/useTrackedLots.ts):
+// the server commit 4b1482035 built /api/parcels/tracked, so contract_parcels_tracked names src/app/api/parcels/tracked/route.ts and no in-scope entry is unrouted.
+const EXPECTED_UNROUTED: string[] = [];
 /** The route file of each census entry in the attached scopes: the first route.ts under src/app/api in evidence.files, its :line suffix removed; an entry naming none is skipped. */
 export const censusRoutes = (census: Record<string, CensusEntry>, scopes = ATTACHED_SCOPES): string[] => {
   const out = new Set<string>();
@@ -134,8 +136,10 @@ describe('V2.LIST round 5: an in-scope census entry with no route file is skippe
     expect(unroutedContracts({ ...base, n: noRoute })).not.toEqual([]);
     expect(unroutedContracts(base)).toEqual([]);
     const nowRouted: CensusEntry = { identity: { id: 'contract_parcels_tracked' }, programme: { scope: 'parcel_product' }, evidence: { files: ['src/app/api/parcels/tracked/route.ts:1'] } };
-    expect(unroutedContracts({ ...base, t: nowRouted })).not.toEqual(EXPECTED_UNROUTED);
-    expect(unroutedContracts({ ...base, t: { ...nowRouted, evidence: { files: ['mobile/x.ts:1'] } } })).toEqual(EXPECTED_UNROUTED);
+    // task-269 (dated 2026-11-28; prior lines compared these two with EXPECTED_UNROUTED, then ['contract_parcels_tracked']): the routed entry is not listed; the
+    // same entry naming only a phone file is listed.
+    expect(unroutedContracts({ ...base, t: nowRouted })).toEqual([]);
+    expect(unroutedContracts({ ...base, t: { ...nowRouted, evidence: { files: ['mobile/x.ts:1'] } } })).toEqual(['contract_parcels_tracked']);
     expect(unroutedContracts({ ...base, e: { identity: { id: 'contract_lead' }, programme: { scope: 'estate_other' }, evidence: { files: [] } } })).toEqual([]);
   });
 });

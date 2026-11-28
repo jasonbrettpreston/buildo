@@ -30,6 +30,12 @@
       "item": "mobile/src/components/surfaces/AccountBinding.tsx",
       "ruling": "MD:2026-11-26:2722",
       "quote": "approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)"
+    },
+    {
+      "rule": "chk3-new-component",
+      "item": "mobile/src/components/surfaces/TrackedBinding.tsx",
+      "ruling": "MD:2026-11-26:2760",
+      "quote": "Q0 A Q1 A Q2 A"
     }
   ]
 }

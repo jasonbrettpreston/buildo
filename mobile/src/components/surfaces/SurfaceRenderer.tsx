@@ -19,7 +19,7 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker, Polygon } from 'react-native-maps';
 import Svg, { Line as SvgLine, Polygon as SvgPolygon } from 'react-native-svg';
-import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, Info, Lock, MapPin, RefreshCw, Search, User, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, ChevronRight, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
 import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
 import { Button } from '@/vendor/rnr/components/ui/button';
 import { Icon } from '@/vendor/rnr/components/ui/icon';
@@ -27,8 +27,8 @@ import { Input } from '@/vendor/rnr/components/ui/input';
 import { Text } from '@/vendor/rnr/components/ui/text';
 
 export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine };
-/** The closed icon table (plan v3 §2.2). */
-export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info };
+/** The closed icon table (plan v3 §2.2). task-269 (PLAN-269-v6 M3; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761): + ChevronRight (the Tracked Lots row) and Trash2 (Remove). */
+export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2 };
 
 type Json = Record<string, unknown>;
 export type SurfaceActions = {
@@ -51,6 +51,12 @@ export type SurfaceActions = {
   delete_account?: () => void;
   keep_account?: () => void;
   open_page?: (page: 'help' | 'terms' | 'privacy') => void;
+  /** task-269 (PLAN-269-v6 M3; RR-0535, MORNING-DECISIONS.md:2761): the Tracked Lots actions (Manage and Done, Remove one lot, Dismiss the notice) and the
+   *  report's Track this lot. Optional like open_help: a host that draws none of them need not pass them; a tree naming one the host did not pass throws. */
+  toggle_manage?: () => void;
+  remove_lot?: (parcelId: string) => void;
+  dismiss_notice?: () => void;
+  save_lot?: () => void;
 };
 /** MF-48: the REPORT callbacks (ReportPageHost.tsx holds the UI state they change). */
 export type ReportActions = {
@@ -148,6 +154,14 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
       // task-271 M8: the page is one of the closed list; anything else throws (fail closed)
       if (a.page !== 'help' && a.page !== 'terms' && a.page !== 'privacy') throw new Error(`SurfaceRenderer: unknown page "${String(a.page)}"`);
       return () => act.open_page?.(a.page as 'help' | 'terms' | 'privacy');
+    case 'toggle_manage':
+      return () => act.toggle_manage?.();
+    case 'remove_lot':
+      return () => act.remove_lot?.(String(resolveValue(a.parcelId, ctx)));
+    case 'dismiss_notice':
+      return () => act.dismiss_notice?.();
+    case 'save_lot':
+      return () => act.save_lot?.();
     case 'toggle_panel':
       if (a.panel !== 'size' && a.panel !== 'cost') throw new Error(`SurfaceRenderer: unknown panel "${String(a.panel)}"`);
       return () => act.toggle_panel(String(a.option), a.panel as 'size' | 'cost');
