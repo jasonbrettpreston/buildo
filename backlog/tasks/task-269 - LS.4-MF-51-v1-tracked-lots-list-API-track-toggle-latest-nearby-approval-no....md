@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP269'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-28T13:44:00Z'
+updated_date: '2026-11-28T13:47:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -386,4 +386,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0542 · task-269 · Backlog; o
 Dated note 2026-11-28 (M-246, prior text kept; RR-0543 · task-269 · Backlog; operator, verbatim: "Why wouldnt we go with C.  Isn't that the plan?")
 
 2026-11-28 taken on the board at lane launch (lane BL-MCAPP269, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp269, branch wf2/mcapp269), RR-0240
+
+2026-11-28 (lane BL-MCAPP269, commit 0, plan section 4): prereg scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-1.json (round 208, claimed in ~/Buildo-scratch/ids/round-208; no by-law path, nothing moves; rules[] FE-05, FE-18, FE-31, FE-36, FE-38, FE-54) and the panel record docs/reports/panels/MF-51.json, committed alone. Migration 335 claimed in ~/Buildo-scratch/ids/mig-335. The MF-51 queue row exists (.cursor/MCFRONTEND-QUEUE.md:372), so no row is registered. McLane: RUNNING, commit 0 landed; next the migration and the red tests.
 <!-- SECTION:NOTES:END -->
