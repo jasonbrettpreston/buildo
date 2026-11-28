@@ -3,11 +3,11 @@ id: TASK-475
 title: >-
   McFixV2 review table: the two generated 127 surface reports are exempt from
   the output review (unblocks the output reviews of task-269 and task-466)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCFIX475'
 created_date: '2026-11-28T16:05:00Z'
-updated_date: '2026-11-28T17:08:00Z'
+updated_date: '2026-11-28T17:39:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -24,6 +24,9 @@ references:
   - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
   - compliance:inc-S backlog/docs/increments/doc-2 - Increment-S-requirements.md
   - compliance:ms-S backlog/milestones/m-1 - increment-1·b-search-[s].md
+  - docs/reports/lanes/2026-11-28/BL-MCFIX475/REPORT.md
+  - docs/reports/lanes/2026-11-28/BL-MCFIX475/GROUNDER.md
+  - docs/reports/lanes/2026-11-28/BL-MCFIX475/TRIAGE.md
 type: fix
 ordinal: 169210
 ---
@@ -297,3 +300,12 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0552 · task-475 · Backlog; o
 
 2026-11-28 output round 1 fix (grounder Cairn-Ground-O475, GROUNDER.md sha256 0249b73cb6c5: 3 CONFIRMED, 3 REJECTED): the three edits of FIXES-475.json applied as written, test file only (rule-lists-table.logic.test.ts): out-code-review#1 the pinned 49 becomes toBeGreaterThan(0); #3 the git ls-files status is asserted; #2 a nested counter-example docs/reports/generated/x-assessment.md is not matched by the row. Green is the hook related run of the fix commit (fix-green.out in the lane folder).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed: the review exempt list gains docs/reports/generated/127-surface-registry.md and 127-surface-review-queue.md, each named in $comment with generate-surface-registry.mjs --check (RR-0550); a new row step-scorecards matches docs/reports/*-assessment.md and attaches eng-all (RR-0552). Work dd7d8e901, round 1 fix b4b1b44cc (test only), station PASS on 33016cea2, folded to the board at 4ef22a58b.
+
+Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-11-28/BL-MCFIX475/GROUNDER.md; triage docs/reports/lanes/2026-11-28/BL-MCFIX475/TRIAGE.md
+out-code-review#1 MED fixed b4b1b44
+<!-- SECTION:FINAL_SUMMARY:END -->
