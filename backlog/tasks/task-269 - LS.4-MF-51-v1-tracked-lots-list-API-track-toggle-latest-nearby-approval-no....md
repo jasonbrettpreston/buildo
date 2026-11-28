@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP269'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-28T15:07:00Z'
+updated_date: '2026-11-28T15:31:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -414,4 +414,6 @@ McLane: RUNNING; server commit landed (sha in the lane report); the phone parts 
 2026-11-28 (lane BL-MCAPP269, commit B, plan M6, T8, M7): the report's top bar carries Track this lot once the page is drawn (backProps in ReportBinding.tsx, drawn by ReportPageHost.tsx; the route reads ['parcel-tracked'] and posts through useTrackedLotWrites; one post per press, a 200 reads Tracked and refreshes the list, a failure keeps Track this lot with "We couldn't track this lot. Try again."); three strings in mobile_parcel_detail.content.json; the report descriptor's outputs.why and sharing gain dated notes (the REPORT answer stays none) and S-072 sharing is shared with S-001. M7: dated notes in Specs 126 (A5), 97, 99 (section 4 B1 row for ['parcel-tracked']), 100 and 117 (section 6.3: the row mark and the one green); the MF-51 queue status line moves to RUNNING. D-90: mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx gains one jest.mock line. Departure: the Spec 136 fe.38 dated note is not written: Spec 136 is GENERATED (scripts/surfaces/generate-surface-handbook.mjs from surface-rule-map.json and the Spec 135 rows), neither of which is on the Files line; its content (both size slots read Not yet evaluated by RR-0542; the row shows both units together as the mock draws them) is in the Spec 100 and 126 notes. Red: red-phone-b.out (6 failed on the parked report code); green: phone-tests-green-b.out (541 passed) and this commit's hook run.
 
 2026-11-28 (lane BL-MCAPP269; orchestrator pre-approved decision D-90, extended 2026-11-28 after the station fail on a48bebfc5, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): the Files line gains mobile/__tests__/semiQuestionPage.behaviour.test.tsx (the one other phone suite that loads the report route without the mock; the whole phone run, phone-tests-all.out, found no other); it gains exactly one jest.mock line for @/hooks/useTrackedLots, because the report route now reads the tracked list (plan M6) and that hook loads the API client; no assertion changes.
+
+2026-11-28 (lane BL-MCAPP269; station fail on f5c85b8ff, run ~/Buildo-scratch/push-station/runs/f5c85b8ff-20261128-100940/): G3 fixed: src/tests/surfaces/surface-goldens.ts MOBILE_GOLDEN_TESTS had no entry for mobile_tracked_lots, so buildGoldens threw for the new converted surface (admin-media.golden 4 tests) and the exact surface-validate pin still read converted 20 (surface-validate.logic 1 test); the entry, the two convertedIds pins and the validator string move. G2 cause found, not fixed: migration 335 raises the migrations count 316 -> 317 in the scorecard row 1 of 29 step reports (measured: load_ravines, refresh_snapshot, enrich_parcels diff only in that row); regenerating them needs those report paths on the Files line (lane dir g2-report-paths.txt). G1 waits for the generated schema (user_tracked_lots is uncatalogued until db:generate).
 <!-- SECTION:NOTES:END -->
