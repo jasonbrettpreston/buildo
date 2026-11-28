@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB468'
 created_date: '2026-11-25T19:49:00Z'
-updated_date: '2026-11-28T16:53:00Z'
+updated_date: '2026-11-28T16:56:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -480,4 +480,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0551 · task-468 · Backlog; o
 2026-11-28 B5 red (lane BL-MCWEB468): the post-login pins (host-policy.logic: the fallback title, the callback lands on /account twice, the switch guard; maxbld-auth.logic: the terms action next and maxbldAfterSignIn three times) staged alone with the task file; the commit attempt is refused (red-B5.out).
 
 2026-11-28 B5 part 1 (lane BL-MCWEB468): MAXBLD_POST_LOGIN becomes '/account' while the web lookup is off (RR-0544 Q1 A), so every absent or refused MaxBLD redirect, the terms step and /auth/callback land on Account; requireParcelToolPage's two redirects and set-password's next stay on search (plan B5). A host-policy test reds when MAXBLD_WEB_LIVE is true while the constant is still /account. tests/e2e/scenarios.json: the web account step's route is /account (still waits, MF-79 second pass); the delete_account step is re-owned in words to McWeb card 9 (RR-0546), owner field kept MF-52 (the catalogue check needs a queue row id; card 9 has none yet). Red first (red-B5.out: related run 5 failed).
+
+2026-11-28 last work commit red (lane BL-MCWEB468): T2's return address pin (parcel-checkout.infra) staged alone with the task file; the commit attempt is refused (red-B6.out).
+
+2026-11-28 last work commit (lane BL-MCWEB468): the Customer Portal return_url moves from /parcel-tool to /account (parcel-checkout.ts), after the page exists (ac3a5eeb0); Spec 20 dated note. Spec 126 §11b.7 dated note on the W8 wiring (sign-in lands on Account while the web lookup is off, the portal returns to Account, Log out lands on Log in). Rows: the MF-52 status line replaced (RUNNING for task-468; next the station suite, the output review, the grounder, the owner y and the operator steps) with a dated note carrying RR-0496, RR-0501, RR-0544, RR-0546 and RR-0547 verbatim. T2 return pin red first (red-B6.out: related run 1 failed). Owed, outside the Files line: the card 7 rows of B5 (Go to Account under You already have a plan, the header Account link on the three plans pages, Cancel any time in Account > Manage plan.) need src/tests/surfaces/web-subscribe.logic.test.ts, whose exact link and content lists pin card 7's pages; reported to the orchestrator, not built.
 <!-- SECTION:NOTES:END -->

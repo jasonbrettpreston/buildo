@@ -264,10 +264,12 @@ describe('Stripe failures and the redirect guard', () => {
 });
 
 describe('the portal (K7, v1 fold 15)', () => {
-  it('opens the portal on the stored customer with the MaxBLD configuration and the fixed return url', async () => {
+  // task-468 T2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B2, the last work commit): the portal returns to the web Account page, which
+  // exists from ac3a5eeb0. Prior pin: return_url 'https://staging.maxbld.test/parcel-tool' (the search page, before the page existed).
+  it('opens the portal on the stored customer with the MaxBLD configuration and the fixed return url (the web Account page)', async () => {
     world({ profile: { email: null, stripe_customer_id: 'cus_old', account_deleted_at: null } });
     expect(await createParcelPortal(UID)).toEqual({ url: 'https://billing.stripe.com/p/session/x' });
-    expect(portalCreate).toHaveBeenCalledWith({ customer: 'cus_old', configuration: 'bpc_test', return_url: 'https://staging.maxbld.test/parcel-tool' });
+    expect(portalCreate).toHaveBeenCalledWith({ customer: 'cus_old', configuration: 'bpc_test', return_url: 'https://staging.maxbld.test/account' });
   });
   it.each([
     ['not signed in', null, {}, 'NOT_SIGNED_IN'],

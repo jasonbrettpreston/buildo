@@ -312,7 +312,8 @@ export async function createParcelPortal(uid: string | null, flow: PortalFlow = 
     const session = await stripe.billingPortal.sessions.create({
       customer: profile.stripe_customer_id,
       configuration,
-      return_url: `${base}/parcel-tool`,
+      // task-468 (MF-52; dated 2026-11-28): the portal returns to the web Account page (maxbld.ca /account). Prior value: `${base}/parcel-tool`.
+      return_url: `${base}/account`,
       ...(portalFlowOf(flow) === 'payment_method_update' ? { flow_data: { type: 'payment_method_update' as const } } : {}),
     });
     if (!isStripeUrl(session.url, PORTAL_HOST)) {
