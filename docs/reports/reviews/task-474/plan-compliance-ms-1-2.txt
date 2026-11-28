@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T16:42:21.982Z file_sha256=2edd1829afd1bc404272d86dcd579ae3b01968d3ca2a2349cdaffa34a2b10e94 prompt_sha256=1163537147db3321e2518c03291cd0f2f150eb784e9700fe34582cbe1bb67c0f
+🔍 Lens review of docs/reports/reviews/task-474/in-plan-compliance-ms-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0548 "Q1b Q2B Q3A" — PLAN-474-v1 §5 T6 "every string, link and state is the same as before (the existing assertions, unedited)" — Q2 B was answered by the operator as "also build Show, the hint line and the busy label on the sign-in pages"; no step in §4 builds them, T6 asserts the states are unchanged, and §9 still lists "The frames' extra sign-in states: Q2" as not built here — add a Group A/B step and tests for the Show control, the "At least 6 characters." hint and the busy label, rewrite T6 to assert the new states, and delete the Q2 line from §9
+BUG severity=HIGH — RR-0548 "Q1b Q2B Q3A" — Q3 A "with "Back to log in" (frame 17 state 4; one more public page state, no read)" against §4 D2 "then sign out with scope `local` (card 8's reason: the phone keeps its session and its own Keep page), then redirect" and D3 "the mount src/app/(maxbld)/parcel-tool/account/delete/page.tsx, signed-in only." — the approved scheduled-for-deletion page cannot render after the action signs the person out, so the state the operator chose is built dead — make state 4 render with no session read as Q3 A states, or redirect to /login carrying the message and drop the surface
+DEFER severity=MED — Acceptance #1 "every difference built or ruled" — PLAN-474-v1 §3 "Not built: overage row (Q:352), as card 7" (Extra reports $0.99 lines, both boxes and the foot; "Extra reports need a paid plan.") — these v11 differences are neither built nor ruled by any pasted ruling, a queue line is a destination, not a ruling — build the lines or paste the operator sentence that defers them onto the MF-100 row
+DEFER severity=MED — Acceptance #4 "Existing behaviour of each restyled page is unchanged (same words, same links, same states)" — PLAN-474-v1 §3 "Three new words from the mock: "Contents", "Back to contents", "Log in"." — Group B adds words and links to Terms and Privacy, which acceptance 4 forbids as written, and the plan never reconciles the two — state that acceptance 4 governs behaviour (targets, states, outcomes) and list the frame words and links as intentional under RR-0541 "All the mocks are approved"
+DEFER severity=MED — RR-0545 "ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page" — PLAN-474-v1 §UNVERIFIED "No ruling names "v11". "W-1 a" was read only as cited inside landing-v11/src.html." and "The published artifact was not fetched." — the frame check is pinned to landing-v11 while v10 is also Daylight and v9 is the one MF-76 names, so the approved Daylight artifact is inferred, not established — get one operator sentence naming the Daylight artifact before build and restate it on the MF-100 row
+DEFER severity=LOW — RR-0549 "1-5 the with examples are much better. They are all approved" — PLAN-474-v1 §4 "One new sentence, for a failed keep, is his: draft "We couldn't keep your account. Try again."" — the keep-failed string is a draft with no approving word, and the plan gates it only in §8 — keep it blocked until his sentence is recorded, as §8 already says
+MET — RR-0546 — src/app/(maxbld)/parcel-tool/layout.tsx:15-16 "forceColorScheme="dark" and scheme="dark"" — Group A forces light and reduces each binding to one Daylight table with the look key retired, so every page under the layout follows "All web is done in Daylight"
+MET — RR-0519 — PLAN-474-v1 §3 "the artifact itself marks 3,122 "ILLUSTRATION ONLY ... no engine source"" — no made-up figure is drawn on the landing
+MET — RR-0523 — PLAN-474-v1 §4 D3 "NEW surface `web_account_delete` (states static, error)" — delete stays a second screen, not an inline button
+MET — RR-0547 — PLAN-474-v1 §4 D2 "Two server actions in src/lib/supabase/maxbld-actions.ts, `maxbldDeleteAccountAction` and `maxbldKeepAccountAction`" — the web Account page acts by form button
+MET — RR-0180 — PLAN-474-v1 §3 "RR-0180 defers the chips" — the web Recent chips stay deferred
+MET — Acceptance #3 — PLAN-474-v1 §4 D3 "The pending-deletion state gains the title "Keep your account?" and the Keep button while days remain." — keep inside the 30 days exists on the web Account page per Spec 96 section 10
+MET — "Tracked lots (MF-51) and alert delivery (MF-59) are on the launch list" — PLAN-474-v1 §9 "The step 3 alert picture: MF-59." — the deferred element goes to the launch-list row that owns it
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 27   Unmet: 5
+Rules met: none
+
+---
+⏱  141812ms (141.8s)
+📊 Tokens — total: 40125, input: 17796, output: 22329, reasoning: 21122

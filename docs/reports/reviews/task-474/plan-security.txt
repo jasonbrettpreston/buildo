@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-11-28T16:42:21.965Z file_sha256=8bf507ba709eac6347e5d87d59e5af43f6d88dd5c100d1ec31b30a59e72046a1 prompt_sha256=56a5f3e040f432649c475213d7e470668d5371f1460194c50a1c172e1d99bac5
+🔍 Lens review of docs/reports/reviews/task-474/context-r1.md (model: deepseek-reasoner)
+
+Touches: auth (web account delete and keep, new server actions, sign-out), money (Stripe cancel at period end on delete, entitlement window), PII (account deletion, the pending-deletion page).
+
+DEFER severity=MED — Plan F10 "Neither has an Origin or CSRF check." — the moved delete and keep routes keep cookie-or-bearer auth with no origin check; if the Supabase auth cookie is ever issued SameSite=None (common when an OAuth callback needs the cookie on the return leg), any page can POST the victim's browser to /api/user-profile/delete and remove the account in one click — add a Sec-Fetch-Site or Origin check inside the lib in D1 while the body is being moved, so both the routes and the new server actions share it.
+DEFER severity=MED — Plan 6 "Other sessions of a deleted account stay live until expiry: the known gap recorded at delete/route.ts:146-173, unchanged." — a user who deletes after a compromise leaves the attacker's session live, and the new web keep path (same uid, no re-authentication) lets that session reverse the deletion inside 30 days and keep full access; revoke all sessions at delete (scope global) or require a fresh credential for keep on the web.
+DEFER severity=LOW — Plan 6 "The delete action has no rate limit; the routes have none either." — an authenticated caller can loop delete/keep form posts, each triggering the inline Stripe cancel-at-period-end call, so a single account can generate unbounded outbound Stripe requests; reuse the existing route limiter or add a per-uid throttle on the server action.
+DEFER severity=LOW — Plan D1 "NEW src/lib/auth/account-deletion.ts with `requestAccountDeletion(uid)` and `keepAccount(uid)`: the two routes' bodies moved unchanged" — the moved body carries the Stripe cancel, so the new module sits in the import graph of server actions, the entitlement route and card 8's account module; if any client component imports it, the Stripe secret and the deletion SQL reach the browser bundle — mark the file `import 'server-only'` and assert no client chunk contains it.
+REJECT — Plan D2 "Each takes no argument. The uid comes only from the server client's `getUser()` (revocation-checked, Spec 13 section 3.2), with the isUuid guard." — looks like the classic IDOR, a delete keyed by a request-supplied id — it is not, no id is accepted, the identity is the server session and the action cannot be pointed at another account.
+REJECT — Plan D2 "A failure returns to the page with a closed error code in the query." — looks like an open redirect or reflected input on the post-delete page — it is not, the code is a closed enum and the target is a fixed page, so nothing from the request reaches the location header or the markup.
+
+VERDICT: PASS on exploitability
+Surfaces touched: auth, money, PII
+
+---
+⏱  45830ms (45.8s)
+📊 Tokens — total: 39961, input: 33685, output: 6276, reasoning: 5628
