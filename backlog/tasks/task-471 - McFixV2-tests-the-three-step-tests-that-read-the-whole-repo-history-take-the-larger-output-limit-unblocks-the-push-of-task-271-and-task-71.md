@@ -3,16 +3,26 @@ id: TASK-471
 title: >-
   McFixV2 tests: the three step tests that read the whole repo history take the
   larger output limit (unblocks the push of task-271 and task-71)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-BL-MCFIX471'
 created_date: '2026-11-28T12:37:00Z'
-updated_date: '2026-11-28T12:41:00Z'
+updated_date: '2026-11-28T12:51:00Z'
 labels:
   - McFixV2
 milestone: m-1
 dependencies: []
 references:
   - decision:RR-0539 ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2783
+  - docs/reports/reviews/task-471/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-471/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-471/seat-integration-1.md
+  - docs/reports/reviews/task-471/seat-reality-check-1.md
+  - docs/reports/reviews/task-471/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-S backlog/docs/increments/doc-2 - Increment-S-requirements.md
+  - compliance:ms-S backlog/milestones/m-1 - increment-1·b-search-[s].md
 type: fix
 ordinal: 165210
 ---
@@ -20,7 +30,7 @@ ordinal: 165210
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Opened by the operator's ruling RR-0539 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2783, verbatim 'accepted - A. A small fix card through a lane: the three one-line changes, the full suite, then one push carrying the fix and both cards (my recommendation; it keeps the change under the hooks and the suite).'). Every push is blocked: three step tests read the whole repo history through a helper that uses the default 1 MB output limit of execFileSync and returns an empty string on overflow (src/tests/steps/assert_schema/violations.test.ts:204-210, read at :895; src/tests/steps/link_massing/violations.test.ts:361-367, read at :1255; src/tests/steps/load_ravines/violations.test.ts:334-340, read at :1118). The history list `git log --format=%H%x1f%s -- .` crossed 1,048,576 bytes on 2026-11-26 (measured 2026-11-28 on the board tip c086d5eb3: 1,050,525 bytes), so each test finds 0 peel commits and fails. Station fail records: ~/Buildo-scratch/push-station/fail/910105f58405579134bd791d062f8ce43ec20d92.fail and b857fd21877e92dc786108bbcc71c2123b4520d8.fail. Precedent for the change: src/tests/gate-five-words.infra.test.ts:177 passes maxBuffer: 64 * 1024 * 1024. Change: the same option on the helper in the three files, nothing else. Measured, for the planner to rule in or out against the ruling's "three": five more step test files carry the same helper text (compute_centroids, enrich_parcels, link_parcel_addresses, link_wsib, refresh_snapshot) but none of them reads the whole repo history, so none fails today; they are NOT in this card's Files line. Unblocks the one push that carries task-271 (McApp card 2) and task-71 (McWeb card 6).
+Opened by the operator's ruling RR-0539 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2783, verbatim 'accepted - A. A small fix card through a lane: the three one-line changes, the full suite, then one push carrying the fix and both cards (my recommendation; it keeps the change under the hooks and the suite).'). Every push is blocked: three step tests read the whole repo history through a helper that uses the default 1 MB output limit of execFileSync and returns an empty string on overflow (src/tests/steps/assert_schema/violations.test.ts:204-210, read at :895; src/tests/steps/link_massing/violations.test.ts:361-367, read at :1255; src/tests/steps/load_ravines/violations.test.ts:334-340, read at :1118). The history list `git log --format=%H%x1f%s -- .` crossed 1,048,576 bytes on 2026-11-26 (measured 2026-11-28 on the board tip c086d5eb3: 1,050,525 bytes), so each test finds 0 peel commits and fails. Station fail records: ~/Buildo-scratch/push-station/fail/910105f58405579134bd791d062f8ce43ec20d92.fail and b857fd21877e92dc786108bbcc71c2123b4520d8.fail. Precedent for the change: src/tests/gate-five-words.infra.test.ts:177 passes maxBuffer: 64 * 1024 * 1024. Change: the same option on the helper in the three files, nothing else. Measured, for the planner to rule in or out against the ruling's "three": five more step test files carry the same helper text (compute_centroids, enrich_parcels, link_parcel_addresses, link_wsib, refresh_snapshot) but none of them reads the whole repo history, so none fails today; they are NOT in this card's Files line. Unblocks the one push that carries task-271 (McApp card 2) and task-71 (McWeb card 6). Planned: PLAN-471-v1 (the Implementation Plan below).
 Files: src/tests/steps/assert_schema/violations.test.ts, src/tests/steps/link_massing/violations.test.ts, src/tests/steps/load_ravines/violations.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -51,7 +61,7 @@ Files: src/tests/steps/assert_schema/violations.test.ts, src/tests/steps/link_ma
 Planner: Cairn-Plan-471
 Plan id: PLAN-471-v1
 
-Head read: wf2/board c086d5eb37d516a3ca4a479a37a1b0b6e8526f4b (/Users/brettpreston_macmini/Buildo-wt-board). Read-only. I wrote no files and ran no tests, hooks or generators. I ran read-only git, `rule-lists.mjs resolve`, and one in-memory `node -e` that calls `execFileSync` on the history read with and without the larger limit.
+Head read: wf2/board c086d5eb37d516a3ca4a479a37a1b0b6e8526f4b (/Users/brettpreston_macmini/Buildo-wt-board). Read-only; the plan grounder re-read the cited lines at 767001070 (board records only since: this card and a board edit) and they hold; there the history list is 1,050,614 bytes and 5,254 lines, 89 bytes more than at c086d5eb3, the same overflow. I wrote no files and ran no tests, hooks or generators. I ran read-only git, `rule-lists.mjs resolve`, and one in-memory `node -e` that calls `execFileSync` on the history read with and without the larger limit.
 
 ## 1. Rules quoted first
 - **The ruling, RR-0539**, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2783: "accepted - A. A small fix card through a lane: the three one-line changes, the full suite, then one push carrying the fix and both cards (my recommendation; it keeps the change under the hooks and the suite)."
@@ -117,7 +127,7 @@ The value is the one at src/tests/gate-five-words.infra.test.ts:177 and :193. No
   - `firstCommitTime` documents "0 = never committed".
   - `git cat-file -t <sha>` on a missing commit must reach `toBe('commit')` with its designed message (link_massing :1081).
   - `git show <ref>:<path>` at link_massing :2099 does the same.
-- **Note, not a change:** the silent empty return hid this failure. The tests reported "0 peel commits" where the fact was "the read overflowed". Changing that is outside "the three one-line changes".
+- **Note, not a change:** the silent empty return hid this failure. The tests reported "0 peel commits" where the fact was "the read overflowed". Changing that is outside "the three one-line changes". Run in memory on 767001070: at 64 MB the same read would overflow again (ENOBUFS, caught, `''`), and a 60 s timeout is swallowed the same way (ETIMEDOUT, caught, `''`); the failure would be a red test with a wrong reason, never a false green. The 64 MB ceiling is about 15 years away at the measured growth of 12 KB a day (1,050,614 bytes now against 67,108,864), the read takes 90 ms against the 60 s bound, and splitting the catch is a multi-line edit in each of three files, so it is recorded on task-343 (step 12) and not made here (plan-error-paths#1 and #2).
 
 ## 4. Scope: the five other files are out
 The helper text is in eight files: the three above plus compute_centroids, enrich_parcels, link_parcel_addresses, link_wsib and refresh_snapshot (grep of the exact line). None of the five reads the whole history.
@@ -137,12 +147,13 @@ The helper text is in eight files: the three above plus compute_centroids, enric
 - **No new test.** The three existing "#154 Gate 3" tests are the lock. They are red today against this defect and go green on the change. A new test would exceed "the three one-line changes".
 - **Red before the change:** the builder runs the three files on the lane base before editing. Expected: exactly one failure per file, the #154 test, at the count assertion ("expected 0 to be greater than or equal to 3" for assert_schema and load_ravines; "at least peel 8a must exist" for link_massing). If any other test is red, stop and read it.
 - **Why the red is the defect and not something else:** the in-memory run in section 2 shows the overflow is the only thing between the tests and green. That covers the §11.3 "red at the designed assertion" point.
-- **Green after:** the same three files, 0 failures. Every other test in them is a survive-the-fix lock, green both ways.
+- **Green after:** the same three files, 0 failures, and each whole #154 test passes, the per-peel scope loop included (that loop never ran while the peel list was empty; run in memory on the three pilot-1 peels, assert_schema's allowed list finds no foreign file, and no peel of the three pilots touches its frozen step file). Every other test in them is a survive-the-fix lock, green both ways.
 - **Invocation:** the three files only, through the package script `test` with the three paths appended. The runner's name is not typed. The pre-commit hook also runs the runner's related mode on the staged files.
 - **Full suite:** only through the push station (`station.sh` header: "The ONLY route to a full suite and to a push"). Acceptance criterion 3 is met by the station pass on the board tip that holds this fix, task-271 (bcca1df05) and task-71 (d77535211). Both are already in the unpushed range.
 
 ## 6. Files line check
-- **Plain paths only:** the card has one `Files:` line with three plain paths, no globs, backticks or trailing prose. The parser (`filesEntries`, scripts/analysis/rule-lists.mjs:177-181) reads it as three entries.
+Files: src/tests/steps/assert_schema/violations.test.ts, src/tests/steps/link_massing/violations.test.ts, src/tests/steps/load_ravines/violations.test.ts
+- **Plain paths only:** the card's `Files:` line (the Description holds it, the plan repeats it identically on the line above) has three plain paths, no globs, backticks or trailing prose. The parser (`filesEntries`, scripts/analysis/rule-lists.mjs:177-181) reads it as three entries.
 - **Coverage:** scripts/hooks/check-task-files.mjs (header lines 2-10) always allows the task file, docs/reports/reviews/<task>/ and docs/reports/lanes/. Every commit this lane makes falls inside that:
   - The first commit is plan review evidence under docs/reports/reviews/task-471/ (precedents: 40997644b for task-469, 97e13d06d for task-470).
   - The work commit is the three test files plus the task file (precedent 1293cbf16).
@@ -155,27 +166,34 @@ The helper text is in eight files: the three above plus compute_centroids, enric
   - ms-S (the milestone objectives sections).
   - `exempt` and `unmatched` are both empty.
   - At the output review of a fix task, eng-all and plan-protocol are off (`output_off`, scripts/analysis/rule-lists.json:239).
-- **To know before launch:** the task-471 card file is untracked on the board checkout (`git status` shows `??`). The launch's board-commit step is what commits it (backlog-lane.mjs header, step 2).
+- **To know before launch:** the card file is tracked at 767001070 (`git ls-files` lists it, `git status` shows only the evidence folder docs/reports/reviews/task-471/ untracked), and the launch's dirty check skips paths under backlog/ (backlog-lane.mjs:84), so the folded card does not block it.
 
 ## 7. Order of work for the builder
 1. Record the plan on the card with the backlog CLI (Implementation Plan and a "Planned: PLAN-471-v1" line, as task-469 has). Then launch from the board: `node scripts/analysis/backlog-lane.mjs --task task-471 --lane <name>`. The plan review evidence is the lane's first commit.
-2. **Red.** In the lane worktree, before any edit:
+2. **Red.** In the lane worktree, before any edit, record `git log --format=%H%x1f%s -- . | wc -c` on the lane base and stop if it is under 1048576 (the tests would already be green and there would be no red to show; the lane base is the board head, backlog-lane.mjs:149, so at least 1,050,525 is expected; the station fail records were made on af9924543 in another worktree, so the red shown on the lane base is this card's evidence):
    `npm run test -- src/tests/steps/assert_schema/violations.test.ts src/tests/steps/link_massing/violations.test.ts src/tests/steps/load_ravines/violations.test.ts`
    Expect 3 failures, one "#154 Gate 3" per file. Keep the output for the card.
 3. Make the edit of section 3 on assert_schema :206, link_massing :363 and load_ravines :336.
 4. **Green.** Run the command of step 2 again. Expect 0 failures.
 5. Confirm the diff is exactly three changed lines: `git diff --stat` shows 3 files, 3 insertions, 3 deletions.
-6. Add the red and green evidence to the card with the backlog CLI. Commit the three files and the task file through the real hooks, with the trailer `Task: task-471`. Subject form: `fix(122_step_optimization): the three whole-history step tests take the 64 MB output limit`. UNVERIFIED: which scope name the commit hooks want.
+6. Add the red and green evidence to the card with the backlog CLI. Commit the three files and the task file through the real hooks, with the trailer `Task: task-471`. Subject form: `fix(122_pipeline_step_optimization): the three whole-history step tests take the 64 MB output limit`. The scope name is settled: scripts/hooks/validate-commit-msg.sh:24 accepts any `type(NN_name)` scope with no allow-list, and 122_pipeline_step_optimization is the real spec file (docs/specs/01-pipeline/122_pipeline_step_optimization.md) and the scope of earlier commits to these files (3965900e7, b6a39e4fa).
 7. Station suite on the work commit: `bash ~/Buildo-scratch/push-station/station.sh suite <lane worktree> wf1/mb-rulings`. Expect a pass file. The station needs a clean worktree, and HEAD must contain the origin/wf1/mb-rulings tip.
 8. Output review on the lane (the code-review lens, one small input), then the separate output grounder. Round 2 is skipped for a test-only fix with a later station pass (08_agents.md:366).
 9. Fold onto wf2/board, then close task-471 (records only).
 10. Station suite on the board tip: `bash ~/Buildo-scratch/push-station/station.sh suite ~/Buildo-wt-board wf1/mb-rulings`. This pass is acceptance criterion 3.
 11. The push is the operator's, from his terminal: `bash ~/Buildo-scratch/push-station/station.sh push ~/Buildo-wt-board wf1/mb-rulings`. One push carries the fix, task-271 and task-71.
-12. Add the one line of section 4 to task-343 with the backlog CLI.
+12. Add the one line of section 4 to task-343 with the backlog CLI, with one more sentence on the helper's silent `catch { return '' }`, which hides an overflow or a timeout as an empty read (section 3 note).
 
 ## 8. Open questions for the operator
-None. Three points are not verified:
+None. Two points are not verified:
 - The size of the `-SVOLATILE_KEYS` read on the golden harness file (bounded by arithmetic, section 2).
-- The commit scope name in step 6.
 - Whether the session guard lets the builder run step 2's command. The package script avoids the runner's name, but I did not run it.
+
+Plan review round 1: 8 folded, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder docs/reports/reviews/task-471/GROUNDER-PLAN.md; triage docs/reports/reviews/task-471/TRIAGE-PLAN.md
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-28 taken on the board at lane launch (lane BL-MCFIX471, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix471, branch wf2/mcfix471), RR-0240
+<!-- SECTION:NOTES:END -->
