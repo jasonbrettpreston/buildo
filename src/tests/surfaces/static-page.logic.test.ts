@@ -316,3 +316,58 @@ describe('task-271 the closed screens action list and the page field (PLAN-271-v
     expect([...EXPECTED, 'track']).not.toEqual(schema.$defs.action?.enum);
   });
 });
+
+// task-466 T4 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T4; RR-0541 "New parts. Approved", MORNING-DECISIONS.md:2791): the four new parts and the
+// Daylight look validate on a page built here (the plans pages themselves are pinned by T1 and T2 once they are in the table); each planted defect is
+// refused: an action with a free-text plan key, an action outside plans, a plan key on a link, a link without an href, a number in a part, an unknown look.
+describe('task-466 T4 the new parts and the Daylight look', () => {
+  const FOOT = { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] };
+  const page = (): Json => ({
+    look: 'daylight',
+    sections: [
+      { kind: 'prose', id: 'done', parts: [
+        { role: 'mark', content: 'done.mark' },
+        { role: 'title', content: 'done.title' },
+        { role: 'paragraph', content: 'done.reports', value: 'trial_reports' },
+        { role: 'item', content: 'done.plan', value: 'plan_name' },
+        { role: 'link', content: 'done.back', href: '/subscribe' },
+      ] },
+      { kind: 'plans', id: 'plans', parts: [
+        { role: 'name', content: 'plans.basic.name' },
+        { role: 'price', content: 'plans.basic.price', value: 'price_basic' },
+        { role: 'per', content: 'plans.per' },
+        { role: 'tax', content: 'plans.tax' },
+        { role: 'action', content: 'plans.basic.action', plan: 'basic' },
+      ] },
+      FOOT,
+    ],
+  });
+  const withPage = (p: Json): Json => { const t = clone(TABLE); t.pages.web_t4 = { static: p }; return t; };
+  it('a Daylight page with a mark, a link, prose values and a plan action validates', () => {
+    const t = withPage(page());
+    expect([validate(t), validate.errors ?? null]).toEqual([true, null]);
+  });
+  it('the closed lists: prose gains link and mark, plans gains action, the plan key is basic | pro, the look is daylight only', () => {
+    const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
+    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark']);
+    expect(roles('plans')).toEqual(['heading', 'intro', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
+    expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
+    expect(SCHEMA.$defs.page.properties.look).toEqual({ enum: ['daylight'] });
+  });
+  it('RED: each planted defect is refused', () => {
+    const plants: Array<[string, (p: Json) => void]> = [
+      ['an action with a free-text plan key', (p) => { p.sections[1].parts[4].plan = 'enterprise'; }],
+      ['an action with no plan key', (p) => { delete p.sections[1].parts[4].plan; }],
+      ['an action outside plans', (p) => { p.sections[0].parts.push({ role: 'action', content: 'x.y', plan: 'basic' }); }],
+      ['a plan key on a link', (p) => { p.sections[0].parts[4].plan = 'basic'; }],
+      ['an action with an href', (p) => { p.sections[1].parts[4].href = '/subscribe'; }],
+      ['a link without an href', (p) => { delete p.sections[0].parts[4].href; }],
+      ['a number in a part', (p) => { p.sections[0].parts[2].content = 9.99; }],
+      ['a number as a value name', (p) => { p.sections[0].parts[2].value = 10; }],
+      ['a mark without its glyph key', (p) => { delete p.sections[0].parts[0].content; }],
+      ['an unknown look', (p) => { p.look = 'dark'; }],
+      ['a typed amount', (p) => { p.sections[1].parts[1].text = '$9.99'; }],
+    ];
+    for (const [why, f] of plants) { const p = page(); f(p); expect([why, validate(withPage(p))]).toEqual([why, false]); }
+  });
+});
