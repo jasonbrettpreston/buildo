@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T14:56:54.514Z file_sha256=788b74d198d05e99e56ae5c668f16fdd776775747dcb6cd1af21150032ae6a1e prompt_sha256=8965e583d7eea5add63e391d59a31d90cb5fdb4b59952c91bbacd4023c71347d
+🔍 Lens review of docs/reports/reviews/task-468/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.31 "a new library, component kind or binding is an operator ruling first" — Plan, Operator answers "so the part is built as planned and the sentence is recorded before the fold." — the new `action` form-button part is scheduled for build before the operator's own approving sentence exists, on the strength of a bare "4a", which the plan itself calls "short of it" — hold B3 until the approved sentence is recorded and cited (check first whether RR-0541 "New parts. Approved" already serves as it), then build.
+BUG severity=HIGH — RR-0541 "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" — Plan §4 "Its Q2 (look), Q3 (page after purchase) and Q4 (new parts) are still open." and "If no or not landed: `web_account` is built in the dark look of Help and Terms" — the plan calls card 7's look, page-after-purchase and new-parts points open though the pasted ruling answers all three, and would ship the Account page dark against "Daylight only" — state Q2/Q3/Q4 as answered by RR-0541 and declare `web_account` daylight with no dark fallback.
+DEFER severity=MED — fe.09 "A separate decisions spec, 124a/69a form, with a Lock column that resolves." — Plan §4 B6 "a Spec 135 register row for the `action` role" — no lock file is named for the new register row, so its Lock column has nothing to resolve to — name the enforcing lock (e.g. src/tests/surfaces/static-web-binding.ui.test.tsx) in that row.
+DEFER severity=MED — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria" — Acceptance criteria "#1 A signed-in web user can sign out" — the plan's acceptance criteria carry no proof canaries a-f — add canaries a-f as acceptance criteria before the plan folds.
+DEFER severity=LOW — fe.37 "its values are content templates with one {value} slot filled on the server with a server-formatted string" — Plan §4 B4 "The count sentence has two numbers and the binding takes one slot (fe.37)." — the reused content template carries two named slots ({used}, {limit}) rather than one {value} slot, so the one-slot check may reject it — put the two-number fill behind a single {value} page-table template or record the two-slot reuse.
+MET — fe.50 — Plan §6 "Stripe-hosted (fe.50). The page sends a closed flow name and nothing else" — billing stays Stripe-hosted and hosted sign-in is reused.
+MET — fe.36 — Plan §6 "Sign-out is a POST server action, never a GET address" with redirect() last in B1/B4 — movement is by route, no view swapped by local state.
+MET — fe.54 — Plan §3 "Not in the mock, built here (fe.54)" table, seven states — plan read failure, billing failure and pending deletion each have a declared visible state.
+MET — fe.57 — Plan §5 T5 "every control is 44 px" — the 44 px floor is checked on the new form controls in the converted web goldens.
+REJECT — fe.48 — that the mock's plan name and three billing rows are copied from a Stitch export with no source — RR-0541 "All the mocks are approved" plus SP/DECISIONS:24 "Web: the three billing rows open the Stripe portal." are the sources.
+REJECT — RR-0523 "no plan name" — that showing the plan name on the web Account breaks the phone ruling — the later operator ruling for card 8 "Card 8 1A 2. a 3.b" answers Q2 A, and the later ruling governs.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 58   Unmet: 5
+Rules met: fe.05, fe.33, fe.36, fe.48, fe.50, fe.54, fe.56, fe.57
+
+---
+⏱  158809ms (158.8s)
+📊 Tokens — total: 51293, input: 22575, output: 28718, reasoning: 27776

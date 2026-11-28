@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T14:56:54.521Z file_sha256=d9ca603ba79fb3896c39db0f085f70818f16f0559b2b5419dcc47e40e45e3377 prompt_sha256=fbccb5b4cae62320255a7693aafec41f4902f8d81a95a1e68877e446446ee189
+🔍 Lens review of docs/reports/reviews/task-468/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol section 3 "Rulings: only when a search of the record finds none; the search is quoted." — plan section 1 "Its Q2 (look), Q3 (page after purchase) and Q4 (new parts) are still open. I do not re-ask them." — the record does rule them: RR-0541, which the pasted task notes show names task-468, "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved", is not quoted in RULES QUOTED, so the page look (Q2) and the form-button part (Q4) are planned as open rulings that already exist — add RR-0541 to section 1, mark Daylight and the new parts RULED, and delete the section 4 rows that wait on card 7 Q2 and Q4.
+
+BUG severity=HIGH — plan-protocol dated note 2026-11-20 item 4 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce" and "plus its separate grounder" — plan header "Nothing written; no test, hook, generator or model call run" under "STATUS: ready" — no lens-set verdict line and no grounder result appear anywhere in the material for this single lane task, so the plan-lock gate is claimed with an unreviewed plan — run the Spec 08 section 7 lens set and the grounder and paste their verdicts and PASS lines before the status reads ready.
+
+BUG severity=HIGH — plan-protocol section 4 "Output per increment: ~/Buildo-scratch/lanes-20261117/inc-plan/<inc>/seq-patch.json (delta only: new items with source, folds, removal candidates, status/dependsOn changes with reason) + SITTING.md + PASS lines." — plan Files line ends ".cursor/MCFRONTEND-QUEUE.md" and the plan never names an increment, and none of seq-patch.json, SITTING.md or PASS lines exists — nothing here can be applied to the one plan and the orchestrator has nothing to check — name the increment (or the "1-2 shared" home of section 5 item 2) and emit seq-patch.json, SITTING.md and the PASS lines.
+
+DEFER severity=MED — RR-0544 card 8 "Card 8 1A 2. a 3.b", as the plan reads it "Q2 A, the plan name and the sign-in email are shown read-only" — plan B4 "Reads, each with the session uid as its only parameter: `readParcelToolUsage`; one SELECT of `account_deleted_at` from user_profiles by primary key." — the sign-in email has no read in the declared reads and no line in T6, and F16 says "The sign-in email is not in any served read", so the email row rests on section 6's aside only — add the email read to B4's reads and pin the email row in T6.
+
+DEFER severity=MED — plan-protocol section 5 item 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — plan section 10 "Size M to L: about 2.5 lane-days if card 7's parts landed, 3 if this card builds the form button alone." — the estimate is neither MEASURED with a source nor labelled GUESS — label it GUESS with its basis (card 7 landed or not) or measure it from the lane records.
+
+DEFER severity=MED — plan-protocol section 2 step D "Lenses on the artifacts each build task will touch (file:line), red-first tests named, exact commands. | PASS lines" — plan section 5 "Red logs go in docs/reports/reviews/task-468/" and "The lane runs only the related tests through the commit hook" — T1 to T9 name files and assertions but no exact command is given and no PASS line shape is fixed — add the exact command per test file and the PASS lines the step D gate checks.
+
+MET — RR-0496 "signin/signout, Check-out/Account pages" — plan "B1. Sign-out (acceptance 1)." and "B4. The page." — sign-out and the web Account page are both planned.
+MET — RR-0501 "for McWeb also need to include wiring here" — plan "B5. Wiring (RR-0501)." — account/actions.ts, the host row and the post-login constant are the wiring.
+MET — RR-0544 card 8 "1A" — plan "Q1 A, sign-in lands on Account while the web lookup is off." with B5 `MAXBLD_POST_LOGIN` becomes `/account` — the landing answer is built into the change.
+MET — RR-0544 card 8 "3.b" — plan "web delete account is NOT built in this card ... a person pending deletion sees the date and Log out" and state unauthorized — the Q3 B answer is honoured.
+MET — plan-protocol section 5 item 2 "work that serves the finished product but no single scenario ... lives in increment \"1-2 shared\" or the Launch gate, from the gap register and the launch list only" — plan "The queue row exists: MF-52 ... (.cursor/MCFRONTEND-QUEUE.md:396)" — the source is the launch list row, not a fresh topic.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 6
+Rules met: none
+
+---
+⏱  73013ms (73.0s)
+📊 Tokens — total: 30611, input: 16845, output: 13766, reasoning: 12539

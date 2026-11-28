@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-11-28T14:56:54.523Z file_sha256=d16b8d34675659f46960f09f3895c6442e30375432f8d79895c6bdaeb994c07a prompt_sha256=5ef2aacb4df1e22a798b1c4708b08ac0db0de2c53c44e9f0aad27f1605211927
+🔍 Lens review of docs/reports/reviews/task-468/context-r1.md (model: deepseek-reasoner)
+
+Touches: money, auth, entitlements, PII.
+
+DEFER severity=MED — pasted plan §UNVERIFIED "whether a force-dynamic page sends no-store; whether the action's cache clear is enough for Back" — a second person on the same browser presses Back after the first signs out and the Account page's sign-in email, plan name and report counts can come from bfcache, because the only proof of no-store is a manual walk — assert Cache-Control: no-store on /account in the render smoke test and read the sign-out response header before the page ships.
+
+DEFER severity=LOW — pasted plan B1 "if the call throws, the action re-reads the session and, when one remains, returns to `/account?error=SIGN_OUT`" — a user whose Log out call throws lands back on the Account page under the billing-failure sentence, assumes the browser is signed out, and walks away from a shared machine with a live session — give SIGN_OUT its own line that says this browser is still signed in, so the failure cannot read as success.
+
+REJECT — pasted plan B2 "`openParcelPortal(flow)` passes the closed value through; an unknown value is treated as `home`" — a client-supplied flow on a billing action looks like an escalation or a price lever — flow is closed to two values that both open the caller's own portal, uid comes from the session, the customer id from the stored row, and unknown input falls to home.
+
+REJECT — pasted plan B4 "Reads, each with the session uid as its only parameter: `readParcelToolUsage`; one SELECT of `account_deleted_at` from user_profiles by primary key" — a read of another person's plan or deletion date by changing an id — no id or header is taken from the request, both reads bind the session uid only.
+
+REJECT — pasted plan §6 "The session cookie is sameSite lax (server.ts:31), so a cross-site form post carries no session" — a forged cross-site POST to the sign-out or portal action — the lax cookie is not sent on a cross-site POST and the action is never a GET address, so the worst case left is a forced sign-out, not a session or money change.
+
+REJECT — pasted plan §6 "`?error=` is used only when it is one of the six portal codes or SIGN_OUT; nothing is echoed" — a reflected value or an open redirect through the error parameter — the list is closed, nothing is echoed, and the redirect target is built from the returned code, not from the address.
+
+REJECT — pasted plan §6 "`local` only: the phone and other browsers stay signed in (F3)" — a token captured before Log out surviving the sign-out — local scope still revokes this browser's session on the server; only the ruled other sessions (the phone) survive, and no new session is minted.
+
+VERDICT: PASS on exploitability
+Surfaces touched: money, auth, entitlements, PII
+
+---
+⏱  73854ms (73.9s)
+📊 Tokens — total: 42484, input: 30110, output: 12374, reasoning: 11730

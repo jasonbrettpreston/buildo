@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T14:56:54.528Z file_sha256=b5cfa75222aa60641cd06e7a327ff699d062b48610082fa469ae62902b782b68 prompt_sha256=3559203bd626ae7229cc390ebf4c03d2944ca556145d799524322ed8a1435700
+🔍 Lens review of docs/reports/reviews/task-468/in-plan-compliance-inc-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0544 "Card 8 1A 2. a 3.b" — plan B4 "Reads, each with the session uid as its only parameter: `readParcelToolUsage`; one SELECT of `account_deleted_at` from user_profiles by primary key" and plan section 9 "Email and plan name: Q2." — Q2 a's sign-in email is never read and is written off as not built, so the answered clause has no plan step — add a sign-in email read (session uid only, from the authenticated user record) with its content key, its render row and a T6 assertion.
+
+BUG severity=HIGH — RR-0541 "All the mocks are approved. Daylight only." — plan section 4 "`web_account` is built in the dark look of Help and Terms" — the ruling names task-468 and fixes Daylight, yet the plan permits a dark Account page whenever card 7 has not landed — declare `look: daylight` on `web_account` unconditionally and build the light look inside this card if card 7 has not.
+
+DEFER severity=MED — RR-0544 "Card 8 1A 2. a 3.b" — plan B5 "Recommended: `MAXBLD_POST_LOGIN` becomes `/account` while the web lookup is off." and risk 7 "Q3 A adds about 1.5 days and two money routes" — Q1 and Q3 are still written as open options after the ruling settled them, leaving Q1 B (shared phone files) and a web delete build on the table — commit Q1 A and Q3 B in the build order and delete the Q3 A sizing and the "depends on Q3" cells.
+
+DEFER severity=MED — RR-0501 "for McWeb also need to include wiring here" — plan section 4 "the state 4 edit and the `/subscribe` link wait for card 7 and are listed as owed on task-466" — wiring the ruling names is handed to another card with no date or note in this plan — land the two links here or record a dated owed-note on task-466 in B6.
+
+DEFER severity=LOW — RR-0541 "New parts. Approved" (task-468 named) — plan preamble "fe.31 asks for his own approving sentence and \"4a\" is short of it" and section 8 "1. Answer Q1 to Q4." — the plan treats the approving sentence as outstanding and re-asks it, though the pasted ruling already approves new parts for this task — record RR-0541's "New parts. Approved" as the approving sentence in the MF-52 queue note and drop the re-ask.
+
+REJECT — RR-0523 "no plan name" — the change shows the plan name read-only on the web Account — RR-0523 was asked on the phone card and the later pasted RR-0544 "Card 8 1A 2. a" names the web plan line, and the plan states the divergence in section 3.
+
+REJECT — RR-0541 "All the mocks are approved." — the change omits the mock's header Lookup and Tracked Lots links, the Tracked Lots row and the Delete account link — each omission follows RR-0544 "3.b" (no web delete) or absent data (no saved-lots table, web lookup off), and section 3 tables every one with its reason.
+
+MET — Acceptance #1 "A signed-in web user can sign out" — plan B1 — `maxbldSignOutAction()` calls `auth.signOut({ scope: 'local' })` then `redirect('/login')` outside try/catch.
+MET — Acceptance #2 "shows the plan and reports used, with support links, wired to live data" — plan B4 — live reads of `readParcelToolUsage` plus the profile key, and the shared footer support links.
+MET — RR-0501 "for McWeb also need to include wiring here" — plan B3, B4, B5 — the four actions are passed to the mount as form posts and the e2e `account` row route becomes `/account`.
+MET — RR-0544 "3.b" — plan section 3 — a pending-deletion person sees "It's set to be deleted on {date}." and Log out, and no web Delete account is built.
+MET — Implementation Notes 2026-11-26 "the web no-plan and web Account pages are to use the same words" — plan B4 and T6 — phone sentences copied word for word under the same keys with a planted-word lock.
+MET — RR-0496 "signin/signout, Check-out/Account pages" — plan B1, B4 — the web sign-out action and the `web_account` surface are the two pages this ruling names.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 2
+Rules met: none
+
+---
+⏱  70028ms (70.0s)
+📊 Tokens — total: 27718, input: 14879, output: 12839, reasoning: 11768

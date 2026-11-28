@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-11-28T14:56:54.509Z file_sha256=e0e990b29bee65789a6d7322001202337ba1ec6b8636868d1b6de8085b68ac9d prompt_sha256=f514786ba651cfa7f08139f03305cb2feed79816450b08c64ff86dacf1fbefae
+🔍 Lens review of docs/reports/reviews/task-468/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 10.2 Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`." — Files line "scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json" — a frontend card plans at least eight edits under scripts/ (plus scripts/steps/_schema/src-sql-ledger.json and the prereg) and records no §10.2 position anywhere — add a section 7 line naming each scripts/ path with the owner's carve-out for the surface generator inputs, or move those edits to a non-frontend lane.
+
+DEFER severity=MED — 5.2 Test File Pattern "| `*.security.test.ts` | Negative/abuse — blocks malicious payloads and unauthorized users | Auth-guarded / externally-reachable surfaces |" — "T1 NEW src/tests/maxbld-account-actions.infra.test.ts (mocked server client and Stripe lib)" — no *.security.test.ts layer is planned although /account is auth-guarded and the sign-out action is reachable, and §5.2 marks that layer mandated for such surfaces — add the security layer (cross-site sign-out post, /account with no or foreign session, error-code probing) or record why the infra tests supersede it.
+
+DEFER severity=MED — 11 Plan Compliance Checklist, UI Component Created/Modified "- [ ] 375px viewport test in test plan" — NONE — the test plan T1 to T9 carries a 44 px assertion but no 375px viewport case for the new Account page, a checklist item the section calls not optional — add a 375px render and interaction case to T5 or T8.
+
+DEFER severity=MED — 13.5 Feature Flags (PostHog Flags) "Any new user-facing feature MUST be wrapped in a feature flag check at the route level." — "B4. The page. - NEW surface `web_account` in scripts/surfaces/parcel_product/F06/surfaces/" — the new /account route ships with no flag check and no rollout line — add the route-level flag check, or record the ruling that says this page is exempt.
+
+DEFER severity=LOW — 11 Cross-Layer Contracts Check "Any numeric threshold that crosses spec ↔ SQL ↔ Zod ↔ migration is sourced from `docs/specs/_contracts.json`, not duplicated as a literal across files (§12.10)" — "The deletion date is 30 days on, by `formatDateDmyFixed`, the typed 30 of the entitlement route (route.ts:42)." — the 30-day deletion window is re-typed in a second file instead of sourced once — export it as one shared constant (and add the contracts row if it crosses spec/SQL) and read it in both places.
+
+DEFER severity=LOW — 5.4 Test Data Seeding "To set up specific DB scenarios for testing or demos, create `scripts/seed-[scenario].js`. Define a JSON state object, insert it, and verify DB contents." — "log in with a no-plan account: \"This account has no active plan yet.\"" — the walk needs a no-plan and a pending-deletion account and the Files line names no seed script — add scripts/seed-mf52-account-scenarios.js that writes and verifies both states.
+
+DEFER severity=LOW — 5.1 Typed Factories Only "You MUST always import typed factories from `src/tests/factories.ts`." — "T1 NEW src/tests/maxbld-account-actions.infra.test.ts (mocked server client and Stripe lib)" — the test plan names module mocks but no typed factory for the usage and profile rows — state that every fixture in T1, T2, T3 and T6 comes from src/tests/factories.ts, extending it for any missing field.
+
+MET — 1.1 Mobile-First UI Mandate — "T5 ... every control is 44 px" — plans the 44px assertion for the new form controls.
+MET — 5.3 Red-Green Test Cycle — "Each is red on the lane's cut tip before its code." — every listed test is run failing first, red logs recorded per test.
+MET — 6.1 logError Mandate — "Every catch logs with `logError`; no page 500s on a failed read." — server-side error logging goes only through logError.
+MET — 4.3 Frontend Security (reflected XSS) — "`?error=` is used only when it is one of the six portal codes or SIGN_OUT; nothing is echoed." — the untrusted query param is rendered only through a closed list.
+MET — 4.1 Route Guarding — "one row, `{ path: '/account', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account' }`" — authorization is server-side (middleware row plus `sessionUid()` first in the mount).
+MET — 2.1 The Unhappy Path Test Mandate — "a throwing sign-out with a session still present goes to `/account?error=SIGN_OUT` and is logged" — a deep-layer forced failure is asserted at the top layer.
+
+REJECT — 3.2 Migration Rollback Safety — missing UP/DOWN migration — "7. DB IMPACT: None. No migration, no setting, no column.", so there is no schema change to reverse and no migration deliverable to write.
+REJECT — 4.4 API Design for Multi-App Consumption — no `{ data, error, meta }` envelope — no route under src/app/api/ is created; the work is server actions and a page, and §4.4 binds API routes.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 22   Unmet: 7
+
+---
+⏱  60084ms (60.1s)
+📊 Tokens — total: 37584, input: 26416, output: 11168, reasoning: 9883
