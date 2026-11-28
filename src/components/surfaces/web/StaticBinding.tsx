@@ -34,6 +34,13 @@
 // here, so the mark is a listed component); (4) a prose title, heading, paragraph or item may name `value` (FE-37, the one {value} slot);
 // (5) the page key `look: daylight`: the page is drawn with WEB_DAYLIGHT_LAYOUT (the report-* tokens) in place of the dark table, whole, the
 // screen class included; a page with no look is drawn exactly as before.
+// Dated 2026-11-28 (task-468, MF-52 · McWeb card 8; FE-60; RR-0547 "1. approved - form button on web Account page", MORNING-DECISIONS.md:2830):
+// the action part grows by one closed key. A prose action carries `act` (sign_out | manage_plan | payment_methods | invoices); a plans action keeps
+// `plan` (FE-59); exactly one, each in its own section kind, no other part carries either. An act is a Stack drawn as a form whose ONE submit
+// Button posts no field to the mount's server action of that name (signOut, managePlan, paymentMethods, invoices beside choosePlan: one closed
+// name list); a tree naming an action the mount did not pass throws. An act is drawn on a Daylight page only (RR-0546), so its two classes (the
+// quiet text button of Log out, the full-width row of the three billing acts, account.html:281 and :398-401) live in the Daylight table; the dark
+// table carries the same keys for its type only, and a page without the look that names an act throws.
 // Dated 2026-11-12 (MF-46 follow-up, McTest / next build): no 'use client' directive. The module has no hook and no state; the server mounts
 // call staticWebTree and render it, and a client boundary (error.tsx) imports it as a client module. With the directive, next build refused the
 // server call ("Attempted to call staticWebTree() from the server but staticWebTree is on the client").
@@ -49,7 +56,7 @@ import presentation from '../../../../scripts/surfaces/_schema/report-presentati
 
 export type StaticRef = { content: string } | { derived: string };
 export type StaticNode = { component: string; props: Record<string, unknown>; children: Array<StaticNode | StaticRef> };
-export type StaticPart = { role: string; content?: string; href?: string; value?: string; group?: string; topic?: string; plan?: string };
+export type StaticPart = { role: string; content?: string; href?: string; value?: string; group?: string; topic?: string; plan?: string; act?: string };
 export type StaticSection = { kind: string; id: string; parts: StaticPart[] };
 export type StaticPage = { sections: StaticSection[]; look?: string };
 
@@ -67,9 +74,14 @@ export const STATIC_KINDS: Readonly<Record<string, readonly string[]>> = Object.
 const HREF = new RegExp(schema.$defs.part.properties.href.pattern);
 const KEY = new RegExp(schema.$defs.part.properties.content.pattern);
 const SECTION_KEYS = ['kind', 'id', 'parts'];
-const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic', 'plan'];
+const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic', 'plan', 'act'];
 /** task-466: the closed plan keys of an action and the closed page looks (the schema; one home). */
 const PLAN_KEYS: readonly string[] = schema.$defs.part.properties.plan.enum;
+/** task-468: the closed acts of a prose action (the schema; one home) and the mount server action each posts to (one closed name list). */
+const ACTS: readonly string[] = schema.$defs.part.properties.act.enum;
+const ACT_ACTIONS: Readonly<Record<string, 'signOut' | 'managePlan' | 'paymentMethods' | 'invoices'>> = { sign_out: 'signOut', manage_plan: 'managePlan', payment_methods: 'paymentMethods', invoices: 'invoices' };
+const SUBMIT_ACTIONS = ['choosePlan', ...Object.values(ACT_ACTIONS)] as const;
+type SubmitAction = (typeof SUBMIT_ACTIONS)[number];
 const LOOKS: readonly string[] = schema.$defs.page.properties.look.enum;
 const VALUE = new RegExp(schema.$defs.part.properties.value.pattern);
 /** The roles that carry an href and the roles that carry no content key, read from the schema's part rules (one home). */
@@ -141,6 +153,10 @@ export const WEB_STATIC_LAYOUT = {
   mark: 'text-4xl leading-none text-emerald-400',
   form: 'mt-auto',
   action: 'w-full rounded-xl',
+  // task-468: the act parts are drawn on a Daylight page only (a page without the look that names an act throws); these keep the table's type.
+  actForm: 'w-full',
+  signOut: 'self-start rounded-xl text-zinc-300',
+  billingRow: 'w-full rounded-xl text-zinc-100',
 } as const;
 type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
 
@@ -204,6 +220,10 @@ export const WEB_DAYLIGHT_LAYOUT: Layout = {
   mark: 'text-4xl leading-none text-report-ok',
   form: 'mt-auto',
   action: 'w-full rounded-xl bg-report-amber text-report-count-ink',
+  // task-468 (account.html:281 "btn g", the tertiary Log out; :398-401 the full-width billing rows, without the chevron glyph: no part draws it).
+  actForm: 'w-full',
+  signOut: 'self-start rounded-xl text-report-muted',
+  billingRow: 'w-full rounded-xl border border-report-line bg-report-card text-report-ink',
 };
 /** The table of the page being built (set by staticWebTree for the length of one synchronous build, then restored). */
 let L: Layout = WEB_STATIC_LAYOUT;
@@ -229,7 +249,9 @@ const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
   if (p.value !== undefined && (typeof p.value !== 'string' || !VALUE.test(p.value))) fail(`${at}: value ${JSON.stringify(p.value)} is not a declared read name`);
   if (p.role === 'checked' ? p.group !== 'citywide' : p.group !== undefined) fail(`${at}: group ${JSON.stringify(p.group)} is not allowed here`);
   if (p.role === 'mailto' ? !TOPICS.includes(p.topic as string) || p.value !== MAILTO_READ : p.topic !== undefined) fail(`${at}: a mailto has a listed topic and the read ${MAILTO_READ}; no other part has a topic`);
-  if (p.role === 'action' ? !PLAN_KEYS.includes(p.plan as string) : p.plan !== undefined) fail(`${at}: an action carries a plan key of ${PLAN_KEYS.join(' | ')}; no other part has a plan key`);
+  // task-468 (FE-60): exactly one of plan (a plans section) or act (a prose section) on an action; neither anywhere else.
+  const actionOk = kind === 'plans' ? PLAN_KEYS.includes(p.plan as string) && p.act === undefined : ACTS.includes(p.act as string) && p.plan === undefined;
+  if (p.role === 'action' ? !actionOk : p.plan !== undefined || p.act !== undefined) fail(`${at}: an action carries a plan key of ${PLAN_KEYS.join(' | ')} in a plans section or an act of ${ACTS.join(' | ')} in a prose section, exactly one; no other part has a plan key or an act`);
   return p as StaticPart;
 };
 
@@ -253,7 +275,13 @@ const proseNode = (s: StaticSection): StaticNode => {
     else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: L.paragraph }));
     else if (p.role === 'link') kids.push(linkNode(p, key, 'light', 'amber', L.proseLink));
     else if (p.role === 'mark') kids.push(node('Text', { key, testID: 'static-mark', decorative: true, className: L.mark }, [txt(p)]));
-    else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
+    else if (p.role === 'action') {
+      // task-468 (FE-60): a form whose one submit button posts no field; bound by name to the mount's server action at render.
+      const quiet = p.act === 'sign_out';
+      kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: L.actForm }, [
+        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : 'default', color: quiet ? 'gray' : 'dark', className: quiet ? L.signOut : L.billingRow }, [txt(p)]),
+      ]));
+    } else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
     else kids.push(node('Button', { key, testID: 'static-retry', size: 'lg', variant: 'filled', color: 'amber', className: L.retry, onClick: { action: 'retry' } }, [txt(p)]));
   });
   return node('Stack', { key: s.id, testID: `static-${s.id}`, component: 'section', className: L.prose }, kids);
@@ -436,6 +464,8 @@ function buildTree(page: StaticPage): StaticNode {
   });
   // SEARCHFIX.3 (task-451): the landing is a page with a titled hero; a plain page's header hero keeps the narrow column.
   const landing = sections.some((s) => s.kind === 'hero' && s.parts.some((p) => p.role === 'title'));
+  // task-468 (RR-0546 "Every web or app page is in Dayligtht"): an act is drawn on a Daylight page only.
+  if (L !== WEB_DAYLIGHT_LAYOUT && sections.some((s) => s.parts.some((p) => p.act !== undefined))) fail('an act is drawn on a Daylight page only (look: daylight)');
   return node('Stack', { key: 'page', testID: 'static-page', component: 'main', className: L.screen }, [
     node('Stack', { key: 'column', className: landing ? L.wide : L.column }, sections.map((s) => (KIND_NODES[s.kind] as (x: StaticSection) => StaticNode)(s))),
   ]);
@@ -444,7 +474,15 @@ function buildTree(page: StaticPage): StaticNode {
 // ---- render half -------------------------------------------------------------------------------------------------------------------------------
 
 /** task-466: choosePlan is the plans page's server action (the form posts the closed plan key as FormData). */
-export type StaticActions = { retry: () => void; choosePlan: (form: FormData) => void | Promise<void> };
+/** task-468: signOut, managePlan, paymentMethods and invoices are the web Account page's server actions (the act forms post no field). */
+export type StaticActions = {
+  retry: () => void;
+  choosePlan: (form: FormData) => void | Promise<void>;
+  signOut: () => void | Promise<void>;
+  managePlan: () => void | Promise<void>;
+  paymentMethods: () => void | Promise<void>;
+  invoices: () => void | Promise<void>;
+};
 /** MF-76: the server's values (each a server-formatted string, FE-05) and the shared report views the landing embeds. */
 export type StaticValues = Record<string, string>;
 // MF-91: `footer` is the four shared footer strings the sample report's footer shows (the server sends them with the views; the sample throws without them).
@@ -513,10 +551,12 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
     case 'Stack': {
       if (p.submit !== undefined) {
         // task-466: the plan action's form, bound to the mount's server action; a missing action throws (never a dead button).
-        if (!isObj(p.submit) || p.submit.action !== 'choosePlan') return fail(`unknown action ${JSON.stringify(p.submit)}`);
-        const choose = ctx.actions.choosePlan ?? fail('no choosePlan action (the mount passes it)');
+        // task-468: the submit names one of the closed list (choosePlan and the four act actions), each the mount's function of that name.
+        const name: unknown = isObj(p.submit) ? p.submit.action : undefined;
+        if (typeof name !== 'string' || !(SUBMIT_ACTIONS as readonly string[]).includes(name)) return fail(`unknown action ${JSON.stringify(p.submit)}`);
+        const act = ctx.actions[name as SubmitAction] ?? fail(`no ${name} action (the mount passes it)`);
         // Mantine forwards a prop it does not name to the root element; the form action is passed that way (an intrinsic <form> is refused by C-8).
-        const formProps: Record<string, unknown> = { action: choose };
+        const formProps: Record<string, unknown> = { action: act };
         return <Stack key={k} {...base} component="form" {...formProps}>{kids}</Stack>;
       }
       if (p.label === undefined) return <Stack key={k} {...base} {...defined({ id: p.id, component: p.component })}>{kids}</Stack>;
@@ -552,6 +592,10 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
         // task-466: the plan action's one submit button; its name and value are the closed plan key the form posts (no click handler).
         if (typeof p.option !== 'string' || !PLAN_KEYS.includes(p.option)) return fail(`plan key ${JSON.stringify(p.option)} is not one of ${PLAN_KEYS.join(' | ')}`);
         return <Button key={k} {...base} {...look} type="submit" name="plan" value={p.option}>{kids}</Button>;
+      }
+      if (p.type === 'submit') {
+        // task-468: an act form's one submit button; it posts no field (no name, no value) and has no click handler.
+        return <Button key={k} {...base} {...look} type="submit">{kids}</Button>;
       }
       const click = handler(p.onClick, ctx);
       return <Button key={k} {...base} {...look} {...defined({ onClick: click })} disabled={click === undefined}>{kids}</Button>;

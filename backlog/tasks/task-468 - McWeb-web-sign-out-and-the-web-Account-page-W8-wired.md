@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB468'
 created_date: '2026-11-25T19:49:00Z'
-updated_date: '2026-11-28T16:27:00Z'
+updated_date: '2026-11-28T16:32:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -468,4 +468,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0551 · task-468 · Backlog; o
 2026-11-28 B2 red (lane BL-MCWEB468): T2 (parcel-checkout.infra) and T3 (parcel-checkout-actions.infra) staged alone with the task file; the commit attempt is refused (red-B2.out).
 
 2026-11-28 B2 (lane BL-MCWEB468): createParcelPortal(uid, flow = 'home') with the closed list PORTAL_FLOWS (home | payment_method_update) and portalFlowOf (anything else is home); payment_method_update sends flow_data { type: 'payment_method_update' } (checked in the installed stripe 22.1.0 types, BillingPortal SessionCreateParams.FlowData.Type: resolves that plan UNVERIFIED item); openParcelPortal(flow) forwards only the closed value. The return address stays /parcel-tool until the last work commit. The actions test mock keeps the real module's portalFlowOf (only the two Stripe-calling functions faked, the db faked). Spec 20 dated note; system map regenerated. T2, T3 red first (red-B2.out: typecheck refusal, 5 errors).
+
+2026-11-28 B3 red (lane BL-MCWEB468): T4 (static-page.logic, the act key block; card 7's prose roles pin moved with a dated comment) and T5 (static-web-binding.ui block (g)) staged alone with the task file; the commit attempt is refused (red-B3.out).
+
+2026-11-28 B3 (lane BL-MCWEB468): static-page.schema.json: part.act closed to sign_out | manage_plan | payment_methods | invoices; prose roles gain action; the action rule is exactly one of plan or act (oneOf), neither on any other role; prose items refuse plan, plans items refuse act. StaticBinding.tsx: PART_KEYS gains act; checkPart pairs plan with a plans section and act with a prose section and fails closed; a prose action is a form Stack with one submit Button (no name, no value, no click handler) whose submit names the mount action (closed list choosePlan, signOut, managePlan, paymentMethods, invoices); StaticActions gains the four; a missing action throws; an act on a page without look daylight throws (RR-0546); two Daylight classes (the quiet Log out, the full-width billing row; no chevron glyph, no part draws it), the dark table carries the same keys for its type. Spec 128 §4 dated note; Spec 136 and surface-rule-map.json regenerated (generate-surface-handbook.mjs --write); rule-lists-by-kind.md regenerated (rule-lists.mjs page --write). T4, T5 red first (red-B3.out: related run 9 failed); card 7's prose roles pin moved with a dated comment.
 <!-- SECTION:NOTES:END -->
