@@ -1,0 +1,15 @@
+# Plan triage: task-471 (one outcome line per CONFIRMED id; the fold is FOLD-471.json applied to the task; round 1: CRITICAL, HIGH and MED folded, LOW and NIT folded in a few words or piled)
+
+plan-error-paths#1 folded:"at 64 MB the same read would overflow again"
+plan-error-paths#2 folded:"a 60 s timeout is swallowed the same way"
+plan-error-paths#3 folded:"stop if it is under 1048576"
+in#1 folded:"122_pipeline_step_optimization is the real spec file"
+in#2 folded:"there the history list is 1,050,614 bytes and 5,254 lines"
+in#3 folded:"the card file is tracked at 767001070"
+in#4 pile:"Census holds: the three sites are the only whole-history reads of this form; no plan sentence is false"
+rc#1 folded:"the red shown on the lane base is this card's evidence"
+rc#2 pile:"Ceiling sensitive to later peel-named commits, not to this change; no plan sentence is false"
+rc#3 pile:"Arithmetic bound as the plan already states it; 5.7 percent of the limit, no plan sentence is false"
+rg#1 folded:"each whole #154 test passes, the per-peel scope loop included"
+rg#2 pile:"Same ceiling as rc#2, sensitive to later commits and not to this change; no plan sentence is false"
+rg#3 pile:"Unmeasured by guard, bounded by arithmetic at 5.5 percent of the limit; the plan already marks it UNVERIFIED"

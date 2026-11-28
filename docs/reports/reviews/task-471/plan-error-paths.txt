@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-11-28T12:41:39.785Z file_sha256=330110f22165d1862b74262f2fcb113a1fefcb0128f8148c7b20a2ef5649320c prompt_sha256=88163526fe5121c2099f5607a27b02a64999b250be1579fdceaec1956c60f603
+🔍 Lens review of docs/reports/reviews/task-471/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/steps/assert_schema/violations.test.ts:206 "return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 }).trim();" — the overflow path is raised, not removed: at 64 MB the call throws ENOBUFS again, the same catch returns '' and the tests read "0 peel commits", the identical wrong reason, so the defect recurs silently at the new ceiling — fix: in the catch, rethrow when err.code is 'ENOBUFS' (or the error is killed/timed out) with a "history read overflowed" message, and keep the '' return only for a plain non-zero exit so firstCommitTime and the cat-file toBe('commit') paths are untouched.
+
+DEFER severity=LOW — src/tests/steps/load_ravines/violations.test.ts:336 "timeout: 60_000" — a whole-history read that trips the 60 s bound throws, is swallowed to '' and surfaces as "at least peel 8a must exist" rather than a timeout, so on a cold object cache the red/green evidence differs run to run with no way to tell why — fix: split the catch as above and log the byte count and elapsed ms on every helper read so a timeout is visible on the first occurrence.
+
+DEFER severity=LOW — "**Red.** In the lane worktree, before any edit:" — the red is asserted from a worktree whose base need not be the board tip where 1,050,525 bytes was measured (c086d5eb3); if the lane base sits behind dbfda68df the read is under 1,048,576, the test is already green and criterion 2 has no evidence — fix: in step 2 also record `git log --format=%H%x1f%s -- . | wc -c` in the lane and stop if it is under 1048576 before claiming red or making the edit.
+
+REJECT — "With `maxBuffer: 64 * 1024 * 1024`, it returns 5,253 lines and 3 peel commits for each of pilots 1, 2 and 3." — a larger buffer could look like it returns a truncated history that still counts peels, giving a false green on the count assertions — handled: execFileSync throws ENOBUFS instead of truncating, the plan measured the throw with the current options and the full line count with the new one, so no partial list reaches the parser.
+
+VERDICT: PASS on error-path safety
+Paths walked: ENOBUFS overflow on the whole-history read, git non-zero exit (missing commit, missing ref via cat-file and show), 60 s timeout, empty output (0 peel commits), double run of the suite (no write, no counted event, so no dedup key needed), degrade-safety of the load-bearing '' return   Unguarded: 1
+
+---
+⏱  36242ms (36.2s)
+📊 Tokens — total: 24541, input: 19803, output: 4738, reasoning: 4088
