@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-28T16:42:00Z'
+updated_date: '2026-11-28T17:12:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -18,6 +18,11 @@ references:
   - >-
     decision:RR-0545 RR-0546
     ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
+  - docs/reports/reviews/task-474/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-474/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-474/seat-integration-1.md
+  - docs/reports/reviews/task-474/seat-reality-check-1.md
+  - docs/reports/reviews/task-474/seat-regression-1.md
 type: build
 ordinal: 168210
 ---
@@ -28,7 +33,7 @@ ordinal: 168210
 Opened by the operator's rulings RR-0545, RR-0546 and RR-0547 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, grep '^## RR-0545', '^## RR-0546'; verbatim "ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page"; "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion"). McWeb card 9, one larger card (RR-0544: larger cards work better with the process).
 What it brings: (1) the landing page on maxbld.ca matches the approved "MaxBLD Lot Intelligence" artifact in Daylight (source ~/Buildo-scratch/mcfrontend/landing-v11), checked frame by frame against the built page (MF-76 names landing v9; every difference found is listed and built, not only the colour); (2) the built web pages that draw dark today move to their approved Daylight designs (Small Pages v8, RR-0533): Help, Terms, Privacy, and, where the check finds them dark, the sign-in family (log in, create account, set and reset password, accept terms), the refused and not-found pages and the web search page; (3) web account delete on the web Account page (ruled out of card 8 by RR-0544 Q3 b and placed here by RR-0546), with Keep my account for a person inside the 30 days, per Spec 96 section 10 and the approved delete-account frame.
 Measured 2026-11-28 on wf2/board: src/components/surfaces/web/StaticBinding.tsx:78 and SearchBinding.tsx:68 paint bg-zinc-950; src/app/(maxbld)/parcel-tool/layout.tsx:15-16 forces the dark scheme. Card 7 (task-466) builds the Daylight look value of the static page binding; this card is cut after cards 7 and 8 fold. No dark look is planned, kept as a fallback or offered as an option.
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json, docs/reports/panels/MF-100.json, .cursor/MCFRONTEND-QUEUE.md, src/app/(maxbld)/parcel-tool/, src/components/surfaces/web/StaticBinding.tsx, src/components/surfaces/web/SearchBinding.tsx, src/components/surfaces/web/footerNode.ts, src/components/auth/LoginForm.tsx, src/app/globals.css, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, scripts/surfaces/platform_shared/F16/surfaces/, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-account.ts, src/lib/supabase/maxbld-actions.ts, src/lib/auth/account-deletion.ts, src/lib/auth/host-policy.ts, src/app/api/user-profile/delete/route.ts, src/app/api/user-profile/reactivate/route.ts, src/app/api/parcels/entitlement/route.ts, scripts/steps/_schema/src-sql-ledger.json, src/tests/surfaces/, src/tests/fixtures/surfaces/, src/tests/maxbld-web-pages.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/host-policy.logic.test.ts, src/tests/account-deletion.infra.test.ts, src/tests/user-profile-delete-stripe.infra.test.ts, src/tests/reactivate-stripe.infra.test.ts, src/tests/user-profiles.infra.test.ts, src/tests/parcels-entitlement.infra.test.ts, tests/e2e/scenarios.json, docs/specs/00-architecture/117_maxbld_brand.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/95_mobile_user_profiles.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json, docs/reports/panels/MF-100.json, .cursor/MCFRONTEND-QUEUE.md, src/app/(maxbld)/parcel-tool/, src/components/surfaces/web/StaticBinding.tsx, src/components/surfaces/web/SearchBinding.tsx, src/components/surfaces/web/footerNode.ts, src/components/auth/LoginForm.tsx, src/app/globals.css, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, scripts/surfaces/platform_shared/F16/surfaces/, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-account.ts, src/lib/supabase/maxbld-actions.ts, src/lib/auth/account-deletion.ts, src/lib/auth/host-policy.ts, src/app/api/user-profile/delete/route.ts, src/app/api/user-profile/reactivate/route.ts, src/app/api/parcels/entitlement/route.ts, scripts/steps/_schema/src-sql-ledger.json, src/tests/surfaces/, src/tests/fixtures/surfaces/, src/tests/maxbld-web-pages.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/host-policy.logic.test.ts, src/tests/account-deletion.infra.test.ts, src/tests/user-profile-delete-stripe.infra.test.ts, src/tests/reactivate-stripe.infra.test.ts, src/tests/user-profiles.infra.test.ts, src/tests/parcels-entitlement.infra.test.ts, tests/e2e/scenarios.json, docs/specs/00-architecture/117_maxbld_brand.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/95_mobile_user_profiles.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md, src/components/surfaces/web/staticIcons.tsx, src/tests/non-null-assertion-comment.logic.test.ts, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json, scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json, scripts/surfaces/_schema/census/mobile-product.json, src/tests/maxbld-account-actions.infra.test.ts, src/tests/maxbld-account.security.test.ts, src/tests/property/account-deletion-window.property.test.ts, src/app/(maxbld)/parcel-tool/icon.svg
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -57,6 +62,8 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scri
 
 <!-- SECTION:PLAN:BEGIN -->
 Operator answers (RR-0548, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, verbatim "Q1b Q2B Q3A"): Q1 B (the animated sample is built once as the shared part in the loading-animation card; this card ships the Daylight frame with one hand-off and names the difference), Q2 B (also build Show, the hint line and the busy label on the sign-in pages), Q3 A (the Account scheduled for deletion page). Parts N1 to N5 approved by RR-0549 (same file, verbatim "1-5 the with examples are much better. They are all approved"; shown on ~/Buildo-scratch/lanes-20261128/mcweb-474/see-it/card9-parts.html). The keep-failed sentence is a draft shown to the operator before the push.
+
+ROUND 1 FOLD (plan grounder Cairn-Ground-P474, board head e3c193391; card 7 re-read at d51a29508, card 8 at 054f6dc85, B5 part 1). RR-0549 is the fe.31 and fe.46 approving sentence for N1 to N5: all five are built here and none waits for a further sentence. RR-0548 Q2 B means Show on every password box plus the two hint lines "At least 6 characters." and "Must match the new password."; the busy label already exists in all four modes and is only restyled; the terms checkbox, Continue with Apple, Resend and the other frame states stay out (Q2 B: "the rest go to a named later card"). RR-0548 Q3 A means the public page "Account scheduled for deletion" at /account/deleted. Acceptance 4 is read as: targets, states and outcomes of each restyled page are unchanged; the words and links the approved frame draws (RR-0541 "All the mocks are approved", RR-0533: the v8 mock is the design, never a cut-down) and the three Q2 B additions are intended and listed in section 3. The keep-failed sentence stays a draft shown before the push (RR-0549 read-as, MD:2842).
 
 PLAN-474-v1 (planner Cairn-Plan-474, 2026-11-28). Card task-474, McWeb card 9, "MaxBLD web in Daylight". Planned read-only on /Users/brettpreston_macmini/Buildo-wt-board, branch wf2/board, tip 1efbdd0fe. Nothing written; no test, hook, generator or model call run; no env file opened.
 
@@ -100,6 +107,11 @@ MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md. Q = .cursor/MCFRONTE
 - Spec 126 §0b item 1, docs/specs/02-web-admin/126_maxbld_surface_standard.md:72: "Wider scope than the row is a new row, not a longer brief".
 - Spec 117 :165-171: Inter is the type of a brand-primary web surface (maxbld.ca).
 - MF-91, Q:719: "this is a shared component" (the footer).
+- RR-0548, MD:2837, read as: Q1 B (the animated sample is built once in the loading-animation card), Q2 B ("the sign-in pieces that need no new server behaviour (Show on passwords, the hint line, the busy label); the rest go to a named later card"), Q3 A ("the mock's 'Account scheduled for deletion' page with 'Back to log in'"). RR-0549, MD:2842, read as: "the fe.31 / fe.46 approving sentence for parts N1 to N5".
+- Q:352 (.cursor/MCFRONTEND-QUEUE.md:352, operator-accepted 2026-11-14): the MF-47 checkout row is "split from the overage row"; parcel_tool_overage_enabled ships 0.
+- Spec 117 :148, section 3.4: "Do not introduce a light-mode toggle for the brand-primary experience without a new spec"; RR-0546 is the later ruling that all web is Daylight. Spec 117 :160-171, section 4.1: the heading table is "proposed"; the approved parts page (card9-parts.html:3 and :19) loads Inter 400, 600, 700 and 800 and draws the headline at 800.
+- Next 15.5.15 compares a server action's Origin with its Host (node_modules/next/dist/server/app-render/action-handler.js:366-376). The auth cookie is `sameSite: 'lax'` (src/lib/supabase/server.ts:33, src/middleware.ts:119).
+- reactivate/route.ts:83: "NOT clear cancel_at_period_end" (RULED 2026-07-14, review_followups D3): a person who keeps the account inside the paid period keeps access to its end.
 
 ## 2. FACTS FOUND
 - **F1. v9, v10, v11.** All three are titled "MaxBLD Lot Intelligence".
@@ -121,8 +133,8 @@ MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md. Q = .cursor/MCFRONTE
   - A module-level `let L` is swapped inside `staticWebTree` by `page.look === 'daylight'`.
   - The schema has `look` as an enum of `daylight` only.
   - Prose roles `link` and `mark`, prose `value`, the plans `action`; register row FE-59.
-  - Its Daylight `boxes` key is `md:grid-cols-2` where the dark table has `md:grid-cols-4`; the landing needs four across.
-  - The plans, success and cancel pages and the landing prices are not on the branch yet.
+  - Its Daylight `boxes` key is `md:grid-cols-2` where the dark table has `md:grid-cols-4`. Both approved designs draw four boxes across on a wide screen: landing-v11/src.html:314 (`repeat(4,...)`, two at 1080 px and under at :348, one at 640 px and under at :377) and Small Pages frame 6, plans.html:158 (four from 900 px). Card 7 built two across, a miss against frame 6, so the one `boxes` key becomes four across, two at the 1080 breakpoint and one on a phone, for the landing and the plans page alike.
+  - Card 7's pages are on the branch (re-read at d51a29508): plans, success and cancel, and the landing price reads (`maxbld-landing.ts` LANDING_READS `trial_length`, `price_basic`, `price_pro`, `pro_reports`; content `plans.trial.length` and `plans.trial.then`). Card 8 on wf2/mcweb468 (054f6dc85) has `web_account` (S-101, `look: daylight`), `maxbld-account.ts`, `(static)/account/page.tsx` and `actions.ts`, FE-60 and MAXBLD_POST_LOGIN `/account`.
 - **F5. The Daylight tokens.** src/app/globals.css:88-123 holds the `--color-report-*` keys and `--shadow-report-card` in `@theme` (MF-83, Daylight B values). `ReportPage` and `ReportView` already use only these, so the landing sample is already light inside a dark page. Missing against v11's tokens (landing-v11/src.html:63-71):
   - `--band` #ebe5da: no token.
   - `--wm` #b45309: no token. The task-322 precedent maps it to report-amber-ink (docs/reports/reviews/task-322/context-2026-11-19.md:287, "OPERATOR item (token delta)").
@@ -149,7 +161,7 @@ MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md. Q = .cursor/MCFRONTE
   - Both authenticate with `getUserIdFromSession`, which is `getVerifiedUid`: a bearer token if the header is present, else the Supabase cookie; revocation-checked (get-user.ts:150-196, :214).
   - Neither has an Origin or CSRF check.
   - Neither path is in `MAXBLD_ROUTES` (src/lib/auth/host-policy.ts:39-59), so on maxbld.ca both are an empty 404 (src/middleware.ts:44-63).
-  - The 30 days is typed three times: `DELETION_WINDOW_DAYS = 30` (src/app/api/parcels/entitlement/route.ts:41), `daysElapsed >= 30` (reactivate/route.ts:61), and the sweep (migrations/233_pg_cron_maintenance_catalog.sql:47-48; hardened by 235).
+  - The 30 days is typed in four TypeScript files and the sweep: `DELETION_WINDOW_DAYS = 30` (src/app/api/parcels/entitlement/route.ts:41), `daysElapsed >= 30` (reactivate/route.ts:63), `Math.ceil(30 - daysElapsed)` (src/app/api/subscribe/portal-session/route.ts:66 and src/app/api/user-profile/route.ts:90), and the sweep (migrations/233_pg_cron_maintenance_catalog.sql:47-48; hardened by 235).
   - Delete is idempotent (:59) and schedules the Stripe cancel at period end (:122-144).
   - The phone calls both (mobile/app/(app)/parcel-tool/delete-account.tsx; mobile/src/hooks/useKeepAccount.ts).
 - **F11. The phone's words** (scripts/surfaces/parcel_product/F01/surfaces/):
@@ -168,55 +180,55 @@ The built page table is `pages.web_landing` in scripts/surfaces/_schema/static-p
 
 | Element or state | Artifact (v11) | Built today | This card |
 |---|---|---|---|
-| Page ground, type | paper #f4f1eb, Inter, warm ink | zinc-950, system font | Built: Daylight table; Inter loaded for the MaxBLD pages (operator item N2) |
-| Top bar | sticky, white, hairline; two-tone Max\|BLD; How it works, Pricing, Sign in; small amber Start free trial | same links, one-colour "MaxBLD", not sticky | Built: classes, sticky, two-tone wordmark (BLD in report-amber-ink, the task-322 precedent) |
-| Lockup | house mark + "Lot Intelligence", 28 px bold ink | small uppercase amber text, no mark | Built: type; the mark needs the icon part (N1) |
+| Page ground, type | paper #f4f1eb, Inter, warm ink | zinc-950, system font | Built: Daylight table; Inter at weights 400, 600, 700 and 800 (as the artifact and card9-parts.html:3 load it) through next/font/google, applied in the parcel-tool layout only (N2, approved by RR-0549) |
+| Top bar | sticky, white, hairline; two-tone Max\|BLD; How it works, Pricing, Sign in; small amber Start free trial | same links, one-colour "MaxBLD", not sticky | Built: classes, sticky, two-tone wordmark with BLD in the new token `report-wordmark` #b45309, the artifact's own colour: every wordmark is 19 px or larger at weight 800, which is large text, where WCAG asks 3:1 and #b45309 gives 4.45:1 on paper and 4.01:1 on the band (the task-322 map to report-amber-ink was for the phone's small marks) |
+| Lockup | house mark + "Lot Intelligence", 28 px bold ink | small uppercase amber text, no mark | Built: type and the house mark (N1, approved by RR-0549) |
 | Headline | 64/68, weight 800, "possible!" in amber ink | same parts, smaller | Built: classes |
-| Sub line | "MaxBLD" branded and "the specific lot you enter" in bold ink (ruled, OQ:1039) | one plain sentence | Built: needs one emphasis role in the hero (N3) |
-| Main button | full-width amber, ink text, arrow | amber button, no arrow | Built: classes; arrow with N1 |
-| Trial terms | "1 month free · 10 reports · Card required", then "Then $9.99 / month, CAD, plus HST. Cancel any time." | "{n} reports · Card required · Cancel any time"; no length, no price line | Built: the length from `parcel_tool_trial_months` and the price from card 7's saved Basic amount; each left out if its read fails (fe.37) |
+| Sub line | "MaxBLD" branded and "the specific lot you enter" in bold ink (ruled, OQ:1039) | one plain sentence | Built with the hero emphasis role (N3, RR-0549): the phrase in semibold ink (weight 600, src.html:127) and MaxBLD as the two-tone wordmark |
+| Main button | amber, ink text, arrow, min-width 300 px, full width on a phone (src.html:128-129, :360) | amber button, no arrow | Built: classes; the arrow icon (N1) |
+| Trial terms | "1 month free · 10 reports · Card required", then "Then $9.99 / month, CAD, plus HST. Cancel any time." | "{n} reports · Card required · Cancel any time"; no length, no price line | Built by card 7 (maxbld-landing.ts reads `trial_length`, `price_basic`, `price_pro`, `pro_reports`; content `plans.trial.length`, `plans.trial.then`); this card changes classes only, and a missing read leaves its part out as card 7 built it (fe.37) |
 | Fine print | under a hairline | present | Built: classes |
-| Sample frame | white card, radius 24, long shadow; bar "Sample report", status, Skip/Replay; amber progress line | a bordered scroll box; Skip is a link | Built: frame, bar label, status word from the shared loading view. Replay and the progress line go with Q1 |
-| Sample demo | animated scene (city, street, lot, by-law roll, each option built), the check wheel, the ready line | the shared loading state: the five citywide check lines, CSS paced | Q1 |
-| Hand-off | the cover becomes the report top; the report continues in the same frame; no View report; "Scroll the sample" pill | the demo, then a View report link to a second region below | Built: one frame, one arrival. The landing's loading view is sent without the View report link; the demo leaves and the sample enters on the same CSS pacing. The pill goes with Q1 |
+| Sample frame | white card, radius 24, long shadow; bar "Sample report", status, Skip/Replay; amber progress line | a bordered scroll box; Skip is a link | Built: frame, bar label, status word from the shared loading view. Replay and the progress line go with the shared animated part of the loading-animation card (RR-0548 Q1 B) |
+| Sample demo | animated scene (city, street, lot, by-law roll, each option built), the check wheel, the ready line | the shared loading state: the five citywide check lines, CSS paced | The loading-animation card builds it once for phone and web (RR-0548 Q1 B); the landing takes it there and stays different until then |
+| Hand-off | the cover becomes the report top; the report continues in the same frame; no View report; "Scroll the sample" pill | the demo, then a View report link to a second region below | Built: one frame, one arrival. The landing's loading view is sent without the View report link; the demo leaves and the sample enters on the same CSS pacing; the sample region is in the page from the first byte and the pacing only reveals it, Skip stays (the shared view's own link) and reduced motion shows the report at once, so a paused or failed pacing never leaves the page without its sample. The pill goes with the shared animated part (Q1 B) |
 | Sample report | real lot A0175 figures, made-up address; summary top with the house mark | synthetic web_landing.sample.json through ReportPage | Not here: task-16 (LS.7). The report's own look is the report's cards |
 | Sample caption | "Sample report. Address and figures are illustrative." | same | Built: classes |
 | "Know the lot before the showing." | heading and lede left; one white card right with three rows (label, quoted question, line) | three columns | Built: layout by classes; the quote marks go into the content strings (fe.18) |
 | "Sized. Costed. Sourced." | a band; one sheet; heading cell; two large amber figures; five figures; number large, label small | a list of whole sentences | Built: the figure is drawn in two levels, the server value and the rest of its content template (no new role, no maths); band and sheet by classes |
 | Steps heading and three steps | numbered 1, 2, 3; h3; one line each | titles and lines, no numbers | Built: numbers from list order (decorative); classes |
-| Step 1 picture | a search pill showing the sample address | none | Built only with N4; the address is the sample's own |
-| Step 2 picture and title | the first three options (picture, Option n, name, Max build); "The Building Possibilities Report™" with "Report™" in amber | a picture slot that is empty (no image signer); title without ™ | Built: ™ added to the content (R-D2); the rows from the sample view's own first three options with N4; the pictures wait for the image signer, as today |
+| Step 1 picture | a search pill showing the sample address | none | Built with N4 (RR-0549); the address is the sample's own |
+| Step 2 picture and title | the first three options (picture, Option n, name, Max build); "The Building Possibilities Report™" with "Report™" in amber | a picture slot that is empty (no image signer); title without ™ | Built: ™ added to the content (R-D2); the rows from the sample view's own first three options with N4; the pictures wait for the image signer (they have no source yet, fe.48, HB:175) and no empty picture slot is drawn |
 | Step 3 picture | an alert card: "New", "Can you build bigger? Now up to 3,122 sq ft", "Approved nearby" | none | Not built: the artifact itself marks 3,122 "ILLUSTRATION ONLY ... no engine source" (src.html:39-40), and MF-46 decision 4 (a) makes it wait for the alert work (MF-59) |
 | Pricing heading and offer | "Try it on your next listing."; "**1 month free with 10 reports.** Then pick the plan that fits how many lots you run." | heading only | Built: the offer line, its two values read |
-| Four plan boxes | white cards, four across; the trial box ringed in amber with a filled button | dark boxes | Built: classes; four across on the landing (a table key apart from the plans page's two) |
+| Four plan boxes | white cards, four across; the trial box ringed in amber with a filled button | dark boxes | Built: classes; the one `boxes` key, four across (two at 1080 px, one on a phone), for the landing and the plans page alike, because both approved designs draw four (landing-v11/src.html:314, plans.html:158); no per-section key and no new part |
 | Trial box | "1 month free", Card required, "10 reports", "Then Basic, $9.99 / month, CAD, plus HST. Cancel any time." | name, note, tick, link | Built with card 7's values |
-| Trial box "Extra reports need a paid plan." | present | absent | Not built: overage row (Q:352), as card 7 |
-| Basic and Pro boxes | price, "/ month", "CAD, plus HST", "Up to n reports a month" | name, Basic tick, link | Assumed from card 7 (prices; the Pro tick). This card adds what card 7 leaves |
-| Extra reports $0.99 lines, both boxes and the foot | present | absent | Not built: overage row, as card 7 |
-| Enterprise | "Call for a quote", "Contact us" to /contact | same words, link to /help#topic=enterprise | Kept: there is no /contact path |
+| Trial box "Extra reports need a paid plan." | present | absent | Not built: the overage row is OUT (Q:352, operator-accepted 2026-11-14, MF-47 "split from the overage row"; parcel_tool_overage_enabled ships 0): the lines would promise a charge nothing makes |
+| Basic and Pro boxes | price, "/ month", "CAD, plus HST", "Up to n reports a month" | name, Basic tick, link | Built by card 7 (`price_basic`, `price_pro`, the Pro tick); this card changes classes only |
+| Extra reports $0.99 lines, both boxes and the foot | present | absent | Not built: overage row OUT, as above (Q:352) |
+| Enterprise | "Call for a quote", "Contact us" to /contact | same words, link to /help#topic=enterprise | Kept: there is no /contact path; /help#topic=enterprise opens Help's Enterprise topic, whose mailto "Ask about the Enterprise plan" is web_help.content.json:9 |
 | Foot | "... approves nearby. Unused reports don't carry over." | first sentence only | Built: the second sentence (no rollover is ruled, OQ:1104) |
-| Tick marks | green checks | none | N1 |
-| Footer | a band; wordmark; Pricing, Terms, Privacy, Help & Support; legal; © MaxBLD | the shared footer: Terms of Service, Privacy Policy, Help & Support, legal | Built: band, wordmark, a Pricing link, © (existing role). The shared footer's link words stay ("this is a shared component") |
-| Favicon | the house mark | none | N1 |
+| Tick marks | green checks | none | Built: N1 (the tick icon, report-ok) |
+| Footer | a band; wordmark; Pricing, Terms, Privacy, Help & Support; legal; © MaxBLD | the shared footer: Terms of Service, Privacy Policy, Help & Support, legal | Built as landing page-row parts only: band, wordmark, a Pricing link, © from the static content. footerNode.ts, `FOOTER_TEXT_KEYS` and `FooterLayout` are unchanged: the footer is one shared component for the landing, search and report pages (MF-91, Q:719 "this is a shared component"), so its link words (Terms of Service, Privacy Policy, Help & Support) stay and the artifact's shorter words are a recorded difference; a test pins the search and report footers byte-identical |
+| Favicon | the house mark | none | Built: N1, one committed icon.svg behind one public host row (Group C) |
 | Reduced motion | no motion; the report shown at once | already so | Kept |
 | Narrow screens (1080, 640, 360) | one column; the sample under the copy | md breakpoints | Built: classes |
 
 ### The other pages
 - **Help, frame 18** (help.html).
   - Built: Daylight; the page header (wordmark and Log in, the hero wordmark and nav roles); ©.
-  - "Common questions" (four): not built. The answers are not written (SP/DECISIONS.md, "Help: answers not written").
+  - "Common questions" (four): not built. The answers are not written (SP/DECISIONS.md:48, "Help: answers not written"); fe.48 (HB:175) leaves out what has no source.
   - The contact form and its sent and failed states: not built. D-6 (a) ruled the contact a mailto, which is built.
-  - The signed-in header (Lookup, Tracked Lots, Account): not built. The page is public and reads no session.
-- **Terms and Privacy, frame 19.** Built: Daylight; the header; the "Contents" list as links to the page's own sections; "Back to contents" under each section (card 7's prose `link`); ©. The drafted legal text stays. Three new words from the mock: "Contents", "Back to contents", "Log in".
-- **Not found, refused, error.** No frame. Daylight from the one table; no other change.
-- **Log in, Create account, Reset and Set password (frames 2 to 4).** Built: Daylight classes in `renderMaxbld`; same words, links and states (acceptance 4). What the frames draw and the built form lacks is in Q2.
+  - The signed-in header (Lookup, Tracked Lots, Account): not built here. Lookup has no live page (MAXBLD_WEB_LIVE is false), Tracked Lots has no web page, and reading a session would make a public page dynamic (section 6: public pages read no session). Every visitor gets frame 18 state 4, the signed-out header with Log in; a signed-in visitor who presses Log in reaches the sign-in form (the /login page does not redirect), so there is no dead end. The header travels with the live-switch row and MF-51.
+- **Terms and Privacy, frame 19.** Built: Daylight; the header; the "Contents" list as links to the page's own sections; "Back to contents" under each section (card 7's prose `link`); ©. The drafted legal text stays. Three new words from the mock: "Contents", "Back to contents", "Log in". They are intended under acceptance 4's reading (header paragraph): the approved frame draws them (RR-0541, RR-0533).
+- **Not found, refused, error.** No v8 frame draws these pages; they keep their layout and take the one Daylight table, which is what "approved Daylight design" means for a page with no frame (RR-0546 "no confusion", RR-0541 "Daylight only"); no other change.
+- **Log in, Create account, Reset and Set password (frames 2 to 4).** Built: Daylight classes in `renderMaxbld`; same words, links and states (acceptance 4). Q2 B (RR-0548) adds only the Show control on every password box, the hint "At least 6 characters." under the new password (create account and reset) and "Must match the new password." under the confirm box (reset). The busy label already exists in all four modes (web_login.content.json:12, 22, 32, 41) and is only restyled. Out: the terms checkbox (MF-46 D-2 b, DECISIONS-v1.md:10-11: terms are their own step), Continue with Apple (DECISIONS-v1.md:66: the iOS app's), Resend, "Confirm your email first.", "Email confirmed", "Link expired" and "Password saved", which need new server behaviour ("the rest go to a named later card", listed on the MF-100 row).
 - **Accept terms.** No frame. Daylight classes; the same one box.
 - **Web search and its not-found and error.** Token restyle by the task-322 map; the box, the list and the notices keep their structure (the task-465 design). The web top bar and Recent chips are not built: the lookup is off, RR-0180 defers the chips, and card 8 found an Account link moves shared phone files.
 - **Delete account, frame 17** (drawn for the app, seven states; dated in part by RR-0523 Q4 A). The web page is the phone's two-button page in the phone's words, drawn by the static page binding in Daylight under the web header.
   - State 1 confirm: built. Title "Delete account"; the two sentences; "Delete account" (a form post); "Keep my account" (a link back to Account).
   - The typed DELETE box and the Now choice: not built (RR-0523 Q4 A).
   - States 2 and 3, the trial and plan-end lines: not built, as on the phone. "Your free trial ends now" is not what the server does: it cancels at period end.
-  - State 4 "Account scheduled for deletion": Q3.
+  - State 4 "Account scheduled for deletion": built (RR-0548 Q3 A), see D3.
   - State 5 "Deleted now": not built (the 30-day kind only).
   - State 6 "Keep your account?": built on the Account page for a person inside the 30 days, with the date and Keep my account and Log out.
   - State 7 error: built, in the phone's words.
@@ -227,77 +239,78 @@ One mechanism. End state: each binding has ONE class table, and it is Daylight; 
 
 Reused, nothing rebuilt: `StaticBinding` and its page table; `SearchBinding`; `footerNode` (the copyright role); card 7's Daylight table, prose `link`, `mark` and `value`; card 8's `web_account`, its form-button `action`, `maxbldSignOutAction` and its account reads; `ReportView` and `ReportPage`; `AdminMantineProvider` (it already takes `scheme`); the report-* tokens; `formatDateDmyFixed`; the delete and keep logic.
 
-**Queue row.** One new row, by Spec 126 §0b item 1. MF-76 is DONE for v9; MF-52 is card 8's; MF-92 was the phone half. The id is the queue's next free one, MF-100 (Q:5), claimed with mkdir at build. Dated notes go on MF-76, MF-52, MF-86 and MF-92.
+**Queue row.** One new row, by Spec 126 §0b item 1. MF-76 is DONE for v9; MF-52 is card 8's; MF-92 was the phone half. The id is the queue's next free one, MF-100 (Q:5), claimed with `mkdir ~/Buildo-scratch/ids/MF-100` before the cut, because the Files line holds the number; if another card takes it first, the cut re-points the three paths and the Next free id line in one edit. The row also lists what RR-0548 Q2 B left to a named later card (section 9). Dated notes go on MF-76, MF-52, MF-86 and MF-92.
 
 **Commit 0, alone:** the first prereg and the panel record.
 **Commit 1, alone:** the second prereg, listing the new register row.
-**Commit 2, alone:** the new Spec 135 row, RULED by RR-0546: every MaxBLD web page draws from the one Daylight table; the page key `look` is retired. FE-59 gets a dated note, prior text kept.
+**Commit 2, alone:** the Spec 135 rows, ids claimed with mkdir at build (card 8's tip says Next free id FE-61). One row RULED by RR-0546: every MaxBLD web page draws from the one Daylight table, the page key `look` is retired, Lock src/tests/surfaces/web-daylight.logic.test.ts (it must resolve). One row RULED by RR-0549 (the sentence of fe.31 and fe.46, verbatim): N1 to N5, each list closed (the icon list, the hero emphasis role, the items role, the two acts), its lock the part's own test. FE-59 gets a dated note (look retired; its lock static-web-binding.ui.test.tsx stays and is rewritten) and FE-60 a dated note (the act list is six: delete_account and keep_account), prior text kept. The Next free id line moves in the same commit.
 
 **Group A. The mechanism (colour only; no word and no structure moves).**
-- layout.tsx: `forceColorScheme="light"` and `scheme="light"`. Mantine's own text and controls then default to dark-on-light, and every page under the layout follows.
-- StaticBinding.tsx: `WEB_STATIC_LAYOUT` takes card 7's Daylight values. `WEB_DAYLIGHT_LAYOUT`, the mutable `let L`, the try/finally swap and the `LOOKS` read are deleted; `L` is a const again.
+- layout.tsx: `forceColorScheme="light"` and `scheme="light"`. Mantine's own text and controls then default to dark-on-light, and every page under the layout follows. Every MaxBLD page is under this one layout (login, signup, reset-password, set-password, terms-accept, the (static) home, help, terms, privacy and error pages, the search page), so no second scheme flip exists. Inter (next/font/google, weights 400, 600, 700, 800) is applied here by a wrapper class, never in src/app/layout.tsx, which Buildo shares. The admin layout src/app/(maxbld)/admin/layout.tsx is untouched.
+- StaticBinding.tsx: `WEB_STATIC_LAYOUT` takes card 7's Daylight values. `WEB_DAYLIGHT_LAYOUT`, the mutable `let L`, the try/finally swap and the `LOOKS` read are deleted; `L` is a const again. The `boxes` value is the four-across value, so the six web_plans goldens change by that one class string and nothing else. Card 8's throw "an act is drawn on a Daylight page only" (StaticBinding.tsx:468 on wf2/mcweb468) goes with the table: an act is drawn in a prose section only (FE-60). Step 0 of the lane: `git grep -n -E "look|WEB_DAYLIGHT_LAYOUT"` on the folded tip.
 - **The `look` key is removed.** It goes from static-page.schema.json and from the page rows of cards 7 and 8.
   - Reason: a key with one legal value that every page must carry is a second way to be wrong. Once it is gone, a `look` of any value fails the schema, and there is no table to fall back to.
-  - Card 7's and card 8's page trees do not change, because the look was never in the tree; their goldens stay byte-identical, and that is asserted.
-- SearchBinding.tsx: `WEB_SEARCH_LAYOUT` values to report-* tokens by the task-322 map.
-- LoginForm.tsx (`renderMaxbld` only; the Buildo branch is untouched) and TermsAcceptClient.tsx: the class strings to report-* tokens.
-- globals.css: the tokens v11 uses and the theme lacks (`report-band`, the deep card shadow), beside their twins.
+  - Card 7's and card 8's page trees do not change, because the look was never in the tree; their goldens stay byte-identical except the six web_plans `boxes` class strings, and that is asserted.
+- SearchBinding.tsx: `WEB_SEARCH_LAYOUT` values to report-* tokens by the task-322 map. The one non-class colour is the Loader's `color: 'yellow'` (SearchBinding.tsx:155), legible on paper and kept; T3 renders the binding under the light provider.
+- LoginForm.tsx (`renderMaxbld` only; the Buildo branch is untouched) and src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx: the class strings to report-* tokens. Q2 B (own commit, after the colour commit): the Show control, the two hint lines and their content keys under web_login (scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json); the Show state and the hints live inside `renderMaxbld`.
+- globals.css: the tokens v11 uses and the theme lacks, beside their twins: `report-band` #ebe5da, `report-wordmark` #b45309, `report-amber-hi` #fbbf24 (button hover), the deep card shadow and the small shadow (--sh-1). `--sage` is defined by the artifact and used by no row, so it is not added. No arbitrary hex and no amber-500 class (T2).
 - The 19 goldens are regenerated by the repo builders, never by hand.
 
 **Group B. The plain pages to their frames:** the header, Contents and Back to contents, ©. These are page-table rows and content keys only.
 
-**Group C. The landing to v11**, per the section 3 table: page-table rows, content keys, the values `trial_length` and `basic_price` (from card 7's reads), the two-level figure, the one-frame hand-off, the four-across key, the footer parts. Parts N1, N3 and N4 only with the operator's sentence.
+**Group C. The landing to v11**, per the section 3 table: page-table rows, content keys, the two-level figure, the one-frame hand-off, the footer parts. Card 7's reads (`trial_length`, `price_basic`, `price_pro`, `pro_reports`) are used as built and no value is added. Parts N1 to N5 are approved by RR-0549 and built here: N1 the closed icon list (house mark, arrow, tick, bell, search glass, chevron) in a new src/components/surfaces/web/staticIcons.tsx (inline svg by closed name; a raw svg in a page row stays refused) and the favicon, one committed src/app/(maxbld)/parcel-tool/icon.svg behind ONE public host row `/icon.svg` (exact, internal `/parcel-tool/icon.svg`) in host-policy.ts, pinned in host-policy.logic.test.ts, with the layout metadata linking `/icon.svg` (the matcher at src/middleware.ts:216-220 excludes only favicon.ico, so a Next-generated link to the internal path would be refused on maxbld.ca; a test resolves the emitted href through resolveHost and it does not touch Buildo); N2 Inter; N3 the hero emphasis role; N4 the items role for steps 1 and 2; N5 the two acts (Group D).
 
 **Group D. Web delete.**
-- D1, a pure move, its own commit. NEW src/lib/auth/account-deletion.ts with `requestAccountDeletion(uid)` and `keepAccount(uid)`: the two routes' bodies moved unchanged, returning closed outcomes. It also holds `DELETION_WINDOW_DAYS`, the one home of the typed 30, read by the entitlement route, the keep check and card 8's account module. The two routes keep their auth and map each outcome to the same status and body as today.
+- D1, a pure move, its own commit. NEW src/lib/auth/account-deletion.ts with `requestAccountDeletion(uid)` and `keepAccount(uid)`: the two routes' bodies moved unchanged, returning closed outcomes. It also holds `DELETION_WINDOW_DAYS` and one pure `daysRemaining` predicate, read by the entitlement route (comparison unchanged), the keep check (`>= 30`, unchanged) and card 8's account module (maxbld-account.ts); `subscribe/portal-session/route.ts:66` and `user-profile/route.ts:90` keep their typed `30 - daysElapsed` as recorded exceptions (not edited; T9 pins all four operators). No client file may import the module (a test greps the import graph; the `server-only` package is not installed here). The moved bodies keep the routes' `logError('[user-profile/delete]', ...)` tags; the two actions log with `logError('[maxbld/delete-account]' or '[maxbld/keep-account]', err, { uid, stage })`, uid and stage only. The known-gap comment (delete/route.ts:146-173, with its ban and unban revisit note) moves unchanged, and so does reactivate's rule not to clear cancel_at_period_end (reactivate/route.ts:83). The two routes keep their auth and map each outcome to the same status and body as today, each handler keeping its overarching try/catch around the lib call and the outcome mapping, logging with logError. `no_profile` of delete is reachable only by a race (the route inserts the row first, delete/route.ts:37), and keep answers the same body because the one interpolated statement, `PROFILE_SELECT_SQL` (reactivate/route.ts:24, read inside the transaction at :168), stays in the route and the lib runs it through an `inTxn(client)` callback the route passes (the web action passes none). That is why CLOSED_INTERPOLATED_SET (scripts/analysis/src-sql-ledger.mjs:82, which lists reactivate/route.ts and is pinned at src/tests/src-sql-ledger.logic.test.ts:233-241) does not move and neither file is edited: editing the .mjs would add two rule lists (agents-s5-1to3, agents-s7-s11) to this card, each needing a plan lens output. The move turns these red and the same commit fixes them: scripts/steps/_schema/src-sql-ledger.json is regenerated for the other moved statements (the lane checks the ledger class of each); the `rows[0]!` at reactivate/route.ts:52 gets a documented comment or a guard so the pin at src/tests/non-null-assertion-comment.logic.test.ts:56 moves down by one and the new file holds none; the evidence lines that cite the routes by line move with them: the descriptors contract_user_profile_delete, contract_user_profile_reactivate, shell_app_root, contract_parcels_entitlement and mobile_parcel_account, and census/contracts.json and census/mobile-product.json. The claude-only PII glob (scripts/lib/exec-policy.json `src/app/api/user-profile/**`, src/tests/deepseek-exec-pii-globs.infra.test.ts:49) is not extended: this lane's provider is claude (CLAUDE.md section 11: money, auth and PII), the glob guards the deepseek engine only, and exec-policy.json is not on this card's line.
   - Reason for the file: a server action cannot call a route, and the logic must have one home.
 - D2. Two server actions in src/lib/supabase/maxbld-actions.ts, `maxbldDeleteAccountAction` and `maxbldKeepAccountAction`.
-  - Each takes no argument. The uid comes only from the server client's `getUser()` (revocation-checked, Spec 13 section 3.2), with the isUuid guard.
-  - Delete: call the lib, then sign out with scope `local` (card 8's reason: the phone keeps its session and its own Keep page), then redirect, last and outside any try.
+  - Each takes no argument. The uid comes only from the server client's `getUser()` (revocation-checked, Spec 13 section 3.2), with the isUuid guard. It deliberately differs from card 8's claims-based `sessionUid()` (require-parcel-tool-page.ts:30), which suits a read and not a mutation; in dev mode the sentinel fails isUuid, so the action does nothing and redirects to `/login`.
+  - Delete: call the lib, then sign out with scope `local` (card 8's reason: the phone keeps its session and its own Keep page), then redirect to `/account/deleted` (the public page of RR-0548 Q3 A), last and outside any try. The sign-out is the person's own Delete press, as on the phone (delete-account.tsx:42), not a forced gate sign-out: Spec 96 section 10's "not signed out" forbids the gate's forcing, and a person who signs back in lands on Account (MAXBLD_POST_LOGIN, card 8 Q1 A), which shows Keep, so there is no loop.
   - Keep: call the lib, refresh the page cache, redirect to `/account`.
-  - A failure returns to the page with a closed error code in the query.
+  - A failure returns to the page with a closed error code in the query: `DELETE_FAILED` to the delete page (its error state, the phone's sentence) and `KEEP_FAILED` to Account (the pending-deletion state draws the keep-failed sentence above Keep); a code is read only from the closed list and never echoed as text.
 - D3. The pages.
-  - Card 8's form-button action list gains `delete_account` and `keep_account` (operator item N5).
-  - `web_account`: the Delete link in every state but pending deletion. The pending-deletion state gains the title "Keep your account?" and the Keep button while days remain. With the window passed, or no stored date, it shows the date line, if any, and Log out only.
-  - NEW surface `web_account_delete` (states static, error): descriptor, content, page rows; the mount src/app/(maxbld)/parcel-tool/account/delete/page.tsx, signed-in only. A pending-deletion person is sent to `/account`.
-  - One host-table row `/account/delete` (host-policy.ts is protected: owner y at push).
-  - The words are the phone's, copied under the same key names. One new sentence, for a failed keep, is his: draft "We couldn't keep your account. Try again."
+  - Card 8's `act` list (FE-60) gains `delete_account` and `keep_account` (N5, RR-0549): the schema enum, `ACT_ACTIONS`, `SUBMIT_ACTIONS`, `StaticActions`, the ctx lookup and bindings.json; Delete draws as the outlined billing row with the destructive text colour from a new `actDanger` class key (report-no) and Keep as the amber primary key the plan button uses, both keys in the one Daylight table.
+  - `web_account`: the Delete link in every state but pending deletion. The pending-deletion state gains the title "Keep your account?" and the Keep button whenever days remain or the stored date is missing (the server's window check decides, so a failed date read never hides a Keep the server would accept). With the window passed it shows the date line and Log out only, and the shared footer's Help & Support link is the way out if the sweep has not yet run.
+  - NEW surface `web_account_delete` (states static, error, scheduled): descriptor, content, page rows. `static` and `error` are the signed-in confirm page, mounted at src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx (under (static), so a read failure falls to web_maxbld_error); a pending-deletion person is sent to `/account`. `scheduled` is Q3 A's public page: title "Account scheduled for deletion", the phone's sentence "Log back in within 30 days to keep it. After that it can't be undone." and the link "Back to log in" to /login; it reads no session and no row, is mounted at src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx, and has its own golden.
+  - Two host-table rows (host-policy.ts is protected: owner y at push): `/account/delete` (exact, authenticated, internal `/parcel-tool/account/delete`) and `/account/deleted` (exact, public, internal `/parcel-tool/account/deleted`), plus the favicon row of Group C; host-policy.logic.test.ts pins the row classes and that the two API paths have no row.
+  - The words are the phone's, copied under the same key names. One new sentence, for a failed keep, is a draft shown to the operator before the push (RR-0549 read-as): draft "We couldn't keep your account. Try again." under the key `account.keep_failed`, one content file to change if he words it differently. The phone's strings and the new ones use the straight apostrophe, copied byte for byte.
 - D4. tests/e2e/scenarios.json: the web `delete_account` step re-owned to this row.
 
 **Group E. Docs.** Dated notes, prior text kept:
-- Spec 126 §11b.3 and §11b.4: the MaxBLD web layout is light; the new page.
-- Spec 117 §6.1: the web search palette is Daylight.
+- Spec 126 §11b.3, §11b.4 and §11b.7: the MaxBLD web layout is light; the new pages. fe.53 first: the lane reads the §11b.3 row of each page it changes and the §11b.7 amendments and records them read in its first note.
+- Spec 117 §3.4 (:148, "Do not introduce a light-mode toggle for the brand-primary experience without a new spec") and §6.1: dated notes quoting RR-0546 verbatim, prior text kept: the brand-primary web is Daylight, and the web search palette is Daylight; §4.1: Inter at 400, 600, 700 and 800 on the MaxBLD web (its table is "proposed"; the approved page card9-parts.html:3 and :19 loads and draws 800).
 - Spec 128 §4: the closed-list changes.
 - Spec 96 section 10 and Spec 95 §6.3 and §6.4: the web path; the logic's new home.
-- Generated: Spec 136, surface-rule-map.json, rule-lists-by-kind.md, the two 127 reports, the system map, census/web-product.json.
+- Generated: Spec 136, surface-rule-map.json, rule-lists-by-kind.md, the two 127 reports, the system map, census/web-product.json, each made by its own generator and never by hand; the lane names the existing drift test of each in its red evidence, and web-daylight.logic.test.ts pins the retired `look` key and the dark table absent.
 - The queue row and the task file in the same commit as the work.
 
 New files and strings, each with its reason:
 - account-deletion.ts (one home).
 - The `web_account_delete` descriptor, content and mount (the approved second screen).
-- Three test files.
+- Test files: web-daylight.logic.test.ts, account-deletion.infra.test.ts and account-deletion-window.property.test.ts (fast-check), and the edits named in T1 to T13.
 - Content keys copied from the phone or the mocks.
 - One new sentence (keep failed).
-- No new component file unless N1 or N4 is approved.
+- staticIcons.tsx (N1, RR-0549); no other new component file (N4 is a role of StaticBinding).
 
 ## 5. TESTS FIRST
 Red today, and why:
-- T1 maxbld-web-pages.logic.test.ts: the parcel-tool layout forces light. Red: it forces dark. The existing dark pin at :202-206 is rewritten in the same commit.
+- T1 maxbld-web-pages.logic.test.ts: the parcel-tool layout forces light. Red: it forces dark. The existing dark pin (now :215-220 on wf2/mcweb468; re-cited at the cut) is rewritten in the same commit, and the parcel-tool file-count pin (34 on 466 and 468) moves for card 8's files and again for account/delete/page.tsx, account/deleted/page.tsx and icon.svg, each red first.
 - T2 NEW src/tests/surfaces/web-daylight.logic.test.ts.
-  - No file among the two web bindings, src/app/(maxbld)/parcel-tool/**, and the MaxBLD branch of LoginForm contains `zinc-`, `bg-black`, `text-white`, `amber-500` or a dark scheme.
+  - No file among the two web bindings and src/app/(maxbld)/parcel-tool/** (which holds the sign-in pages and terms-accept/TermsAcceptClient.tsx), and no text of `renderMaxbld` (sliced by its function boundaries, because the shared file's Buildo branch legitimately holds `text-white`), contains `zinc-`, `bg-black`, `text-white`, `amber-500` or a dark scheme.
   - No web golden of a MaxBLD page does either.
   - The schema has no `look`, and a page carrying one is refused.
   - Every class naming `report-` resolves to a key of globals.css.
+  - The parcel-tool layout loads Inter at 400, 600, 700 and 800 and src/app/layout.tsx does not.
   - Red on all counts today. Planted: one `text-zinc-300` put back; a page with `look`.
-- T3 static-web-binding.ui.test.tsx and search-web-binding.ui.test.tsx: the screen class is `bg-report-page`; every control still 44 px. The dark-class assertions flip.
+- T3 static-web-binding.ui.test.tsx and search-web-binding.ui.test.tsx: the screen class is `bg-report-page`; every control still 44 px. The dark-class assertions flip, and the three `provided` helpers move to `scheme: 'light'` (static-web-binding.ui.test.tsx:44, search-web-binding.ui.test.tsx:29, web-subscribe.ui.test.tsx:30). The search binding is rendered under the light provider and asserted free of dark classes, the Loader colour included; each restyled page also gets a 375 px render beside the 360 px check.
 - T4 the intended-colour proof for Group A.
   - A helper strips every `className` value from a tree.
   - For each of the 19 goldens, the stripped new golden equals the stripped copy of the old one, held for this commit as `*.pre.json` and deleted in Group B's first commit.
   - The review also runs the mechanical check `git diff -U0 <base> -- 'src/tests/fixtures/surfaces/**/*.web.json'`: every changed line is a className line.
   - A colour change passes both. A dropped node, a changed word or a changed href fails.
   - Groups B and C then move structure in separate commits, where each diff is read against the section 3 table.
-- T5 card 7's and card 8's page goldens are byte-identical after `look` is removed.
-- T6 LoginForm.ui.test.tsx and maxbld-auth.logic.test.ts: the MaxBLD variant carries report-* classes; every string, link and state is the same as before (the existing assertions, unedited); the Buildo branch's markup is unchanged.
+- T5 card 7's and card 8's page goldens are byte-identical after `look` is removed, except the six web_plans goldens, whose only change is the `boxes` class string; `WEB_STATIC_LAYOUT` equals card 7's Daylight table on every other key.
+- T6 LoginForm.ui.test.tsx and maxbld-auth.logic.test.ts: the MaxBLD variant carries report-* classes; every string, link and state is the same as before (the existing assertions, unedited) except Q2 B's additions, which are asserted new: Show on every password box (aria-label "Show password", as the frames), "At least 6 characters." on create account and reset, "Must match the new password." on reset, the busy label unchanged. The Buildo branch's markup is pinned by a new byte-for-byte test of `renderToStaticMarkup(<LoginForm/>)`, written and shown green before the first edit.
 - T7 web-landing.logic.test.ts and .ui.test.tsx.
   - Every v11 element of section 3 that is built is present.
   - A failed price or length read leaves its part out.
@@ -305,11 +318,14 @@ Red today, and why:
   - The sample region is one named region.
   - The figure draws value and label from one template.
   - Planted: a typed price; a second sample region.
-- T8 static-page.logic.test.ts: Help, Terms and Privacy carry the header, Contents and © rows; each Contents link names a section id that exists.
+  - The step 1 and 2 pictures (N4), the arrow, tick and house mark draw; step 2 has no empty picture slot; the sample region is in the page from the first byte; the favicon row resolves.
+- T8 static-page.logic.test.ts: Help, Terms and Privacy carry the header, Contents and © rows; each Contents link names a section id that exists. Planted: a Contents link to an absent id; a page without the © row.
 - T9 NEW src/tests/account-deletion.infra.test.ts.
   - The lib's outcomes: deleted, already deleted, no profile; kept, not deleted, window expired, not found.
   - The Stripe failure marker.
-  - The window is the one constant.
+  - The window is the one constant in the files this card writes, and the four typed comparisons (entitlement, reactivate `>= 30`, the two `30 - daysElapsed`) keep their operators; planted: a lib with 29. One cancel call at delete however many presses, and a keep on a not-deleted account makes no Stripe call.
+  - A fast-check property in src/tests/property/account-deletion-window.property.test.ts: below 30 days keep is permitted, at 30 and above it expires, both boundaries included.
+  - Origin: the bar is Next's own Origin and Host check and the lax cookie (section 6); the test pins that next.config sets no `serverActions.allowedOrigins` and that the auth cookie is not SameSite none; a forged-Origin post through the framework is not claimed as tested.
   - The actions: no session does nothing and redirects to `/login`; the uid is never taken from input; delete signs out with scope local and only after success; a thrown lib call signs nobody out; keep after the window changes nothing.
   - The three existing route tests stay green unedited apart from a mock line if the import moves.
 - T10 the `web_account` and `web_account_delete` goldens.
@@ -317,14 +333,18 @@ Red today, and why:
   - Keep present only with days remaining.
   - No link to the plans in the pending-deletion state.
   - The delete page's 30 days equals the constant.
-  - The words equal the phone's keys.
-- T11 host-policy.logic.test.ts: the `/account/delete` row, authenticated; no row for the two API paths.
+  - The scheduled state (public, no read) has its golden; `web_account` pending deletion draws the keep-failed sentence for `KEEP_FAILED`; planted: a Keep shown past the window.
+  - The words equal the phone's keys, byte for byte.
+- T11 host-policy.logic.test.ts: the `/account/delete` row (authenticated), the `/account/deleted` row (public) and the `/icon.svg` row; no row for the two API paths; planted: a missing row.
 - The pinned counts of surface-conformance, surface-validate and converted-surfaces move, each red first.
+- T12 the tests that pin `look`, the dark fallback and the act throw are rewritten in the commit that removes them: static-web-binding.ui.test.tsx (:210-217 the `page(look)` helper, :297-312 the Daylight and no-look tests, :403 an act without the Daylight look throws), static-page.logic.test.ts (:331-334, :364 the look enum pin, :377 an unknown look, :390), web-subscribe.ui.test.tsx (:8, :71), site-footer.logic.test.ts (:17, :97-103), lines as on wf2/mcweb468 at 054f6dc85 and re-cited at the cut. Card 8's exclusion test (task-468 line 207: `account.delete`, `account.delete_page.*` and `account.back` must not be in the web copy) flips to require them.
+- T13 the search and report footers are byte-identical before and after (the shared builder is unchanged), taken before the edit.
+- Each test file is run on its own with the allowed single-file command of CLAUDE.md (Allowed Commands, "Run specific tests"), and each red log carries the PASS line of its test.
 
 Red evidence is saved before the code. The full suite runs only through the push station.
 
 ## 6. SECURITY, PRIVACY AND FAILURE PATHS
-- **Delete and keep on the web are form posts to server actions.** There is no GET and no client fetch. A server action has the framework's same-origin check, and the cookie is SameSite lax. The two API routes stay off maxbld.ca. They are not reworked beyond the move in D1, so the phone's contract is unchanged.
+- **Delete and keep on the web are form posts to server actions.** There is no GET and no client fetch. A server action has the framework's same-origin check (Next 15.5.15 compares Origin with Host, action-handler.js:366-376), the cookie is SameSite lax (server.ts:33, middleware.ts:119) and Delete is a second screen with a confirm button (RR-0523 Q4 A): that is the bar, recorded and not claimed as tested end to end. The routes get no Origin check, because the phone calls them with a bearer and no Origin. The two API routes stay off maxbld.ca. They are not reworked beyond the move in D1, so the phone's contract is unchanged.
 - **Signed out.** The page gate redirects to `/login`; the action re-checks and does nothing.
 - **Pending deletion.**
   - Sign-in lands on Account (card 8 Q1 A), which shows the Keep page.
@@ -332,19 +352,19 @@ Red evidence is saved before the code. The full suite runs only through the push
   - The plans page shows card 7's one plain line.
   - Checkout refuses (src/lib/stripe/parcel-checkout.ts:144-146) and the portal refuses (:282-289).
   - So no purchase offer reaches a deleted account.
-  - The person is not signed out by force (Spec 96 section 10).
+  - The gate never forces a sign-out (Spec 96 section 10); the person's own Delete press signs them out locally, as the phone does.
 - **Double press.** Delete is idempotent; keep on a kept account answers "not deleted" and returns to Account.
 - **Stripe down at delete.** The delete still succeeds and the debt is marked for the sweep (the existing behaviour, moved).
 - **Session revocation.** Other sessions of a deleted account stay live until expiry: the known gap recorded at delete/route.ts:146-173, unchanged.
 - **Logs.** uid and stage only; no email.
-- **Open point for the security seat.** The delete action has no rate limit; the routes have none either.
+- **Rate limit and sessions, recorded.** No throttle is added: the routes are the phone's contract (a 429 would change it) and wiring `withRateLimit` (src/lib/auth/rate-limit.ts) to them is a separate card; the bar is idempotence (T9 counts the Stripe calls). A compromised session that outlives a delete could also press Keep inside the 30 days; closing that needs ban and unban as a matched pair on the shared money and auth path, which no ruling names (124a :988), so it stays the recorded risk R7.
 - **Public pages.** They still set no cookie and read no session.
 
 ## 7. DB IMPACT
 None. No migration, no new column, no new statement. The delete and keep statements move file, so scripts/steps/_schema/src-sql-ledger.json moves. No parcels column is read, so consumer-registry.json and the pipeline specs' consumers lines do not move. The phone packages are untouched: no shared content word changes and nothing under mobile/ is edited; the close check is an empty diff under mobile/.
 
 ## 8. OPERATOR STEPS AND THE WALK
-- Before the build: the answers to Q1 to Q3; his sentence for each of N1 to N5 that he wants; the words of the keep-failed line.
+- Before the build: nothing is open. Q1 to Q3 are answered (RR-0548) and N1 to N5 approved (RR-0549). The keep-failed line is shown to him before the push.
 - At push: owner y for host-policy.ts.
 - The walk, on the preview at Host maxbld.ca, each page beside its artifact:
   1. `/` against the Lot Intelligence artifact, wide and at phone width, with reduced motion on and off.
@@ -354,18 +374,19 @@ None. No migration, no new column, no new statement. The delete and keep stateme
   5. The search page, signed in.
   6. Account, then Delete account, then log back in, then Keep my account.
   7. A second test account left pending, to see the date.
+  8. Delete account, then the public "Account scheduled for deletion" page and its Back to log in link; Show and the two hint lines on create account and reset password; the favicon in the tab and the page font.
 
 ## 9. NOT BUILT HERE, AND WHERE IT GOES
-- The animated sample: Q1.
+- The animated sample: the loading-animation card, once, as the shared phone and web part (RR-0548 Q1 B; the phone's loading screen is task-267 LOAD.2); the MF-100 row names it as the one place the landing still differs.
 - The sample from one real lot: task-16.
 - The step 3 alert picture: MF-59.
-- The extra-report lines: the overage row (Q:352).
-- The option pictures in step 2: the image signer.
-- Help's common questions: when the answers are written.
-- The web top bar's Lookup and Tracked Lots: the live-switch row and MF-51.
-- The frames' extra sign-in states: Q2.
+- The extra-report lines and "Extra reports need a paid plan.": the overage row (Q:352, operator-accepted 2026-11-14), because the lines would promise a charge nothing makes.
+- The option pictures in step 2: the image signer (no empty slot is drawn meanwhile).
+- Help's common questions: when the answers are written (fe.48; SP/DECISIONS.md:48).
+- The web top bar's Lookup and Tracked Lots, and the signed-in header of Help, Terms and Privacy: the live-switch row and MF-51.
+- The frames' extra sign-in states (terms checkbox, Continue with Apple, Resend, "Confirm your email first.", "Email confirmed", "Link expired", "Password saved"): a named later sign-in card, listed on the MF-100 row (RR-0548 Q2 B).
 - The trial and plan-end lines on the delete page: with the phone, a later card.
-- The app's pages: McApp cards.
+- The app's pages: the McApp cards (Spec 126 section 0b item 1: wider scope is a new row); RR-0546's standing rule binds each of them, and this card builds no app page.
 
 ## 10. RISKS
 - R1. This card sits on two unbuilt halves: card 7's pages and prices, and card 8 whole. Every cited line is re-read when the lane is cut.
@@ -373,52 +394,135 @@ None. No migration, no new column, no new statement. The delete and keep stateme
 - R3. All web goldens move in one lane. The className-only proof (T4) keeps the colour commit reviewable.
 - R4. The move of the delete logic touches a money path. It is a pure move in its own commit with the three route tests unedited.
 - R5. Removing `look` right after card 7 added it means FE-59 is amended within a day. The register row says why.
+- R6. Card 8 (B4 to B6) already adds `look: daylight` rows and tests for web_account and rewrites the post-login pins; the lane re-greps on the folded tip as step 0 and removes `look` in one commit with the table collapse. Card 8's B6 edits the same Spec 126, 128 and 135 notes and the same queue text, so the Next free id line is the merge conflict to expect.
+- R7. Delete does not end other sessions (the known gap) and Keep is by session alone: recorded, not closed (section 6).
+- R8. The favicon row and Inter are untried on the live host: resolveHost tests prove the row and the href, and the walk looks at the tab and the font.
 
-**Size, honestly.** About 55 files; 19 goldens re-stamped by colour only; about 14 changed in structure or new; 7 to 9 lane days. One card, five commit groups (A to E after the three alone commits). Group A can fold first and be walked alone.
+**Size, honestly.** The Files line has 64 entries (5 of them folders); the real change is likely 90 to 130 files, as card 7 (111 files, +10168/-431, 12 commits) and card 8 (119 files, +11735/-456) were. 19 goldens re-stamped by colour only plus the six web_plans `boxes` strings; the lane-day figure was never measured and is dropped. One card, six commit groups (A to E after the three alone commits, Q2 B its own commit). Group A can fold first and be walked alone.
 
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json, docs/reports/panels/MF-100.json, .cursor/MCFRONTEND-QUEUE.md, src/app/(maxbld)/parcel-tool/, src/components/surfaces/web/StaticBinding.tsx, src/components/surfaces/web/SearchBinding.tsx, src/components/surfaces/web/footerNode.ts, src/components/auth/LoginForm.tsx, src/app/globals.css, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, scripts/surfaces/platform_shared/F16/surfaces/, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-account.ts, src/lib/supabase/maxbld-actions.ts, src/lib/auth/account-deletion.ts, src/lib/auth/host-policy.ts, src/app/api/user-profile/delete/route.ts, src/app/api/user-profile/reactivate/route.ts, src/app/api/parcels/entitlement/route.ts, scripts/steps/_schema/src-sql-ledger.json, src/tests/surfaces/, src/tests/fixtures/surfaces/, src/tests/maxbld-web-pages.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/host-policy.logic.test.ts, src/tests/account-deletion.infra.test.ts, src/tests/user-profile-delete-stripe.infra.test.ts, src/tests/reactivate-stripe.infra.test.ts, src/tests/user-profiles.infra.test.ts, src/tests/parcels-entitlement.infra.test.ts, tests/e2e/scenarios.json, docs/specs/00-architecture/117_maxbld_brand.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/95_mobile_user_profiles.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json, docs/reports/panels/MF-100.json, .cursor/MCFRONTEND-QUEUE.md, src/app/(maxbld)/parcel-tool/, src/components/surfaces/web/StaticBinding.tsx, src/components/surfaces/web/SearchBinding.tsx, src/components/surfaces/web/footerNode.ts, src/components/auth/LoginForm.tsx, src/app/globals.css, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, scripts/surfaces/platform_shared/F16/surfaces/, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-account.ts, src/lib/supabase/maxbld-actions.ts, src/lib/auth/account-deletion.ts, src/lib/auth/host-policy.ts, src/app/api/user-profile/delete/route.ts, src/app/api/user-profile/reactivate/route.ts, src/app/api/parcels/entitlement/route.ts, scripts/steps/_schema/src-sql-ledger.json, src/tests/surfaces/, src/tests/fixtures/surfaces/, src/tests/maxbld-web-pages.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/host-policy.logic.test.ts, src/tests/account-deletion.infra.test.ts, src/tests/user-profile-delete-stripe.infra.test.ts, src/tests/reactivate-stripe.infra.test.ts, src/tests/user-profiles.infra.test.ts, src/tests/parcels-entitlement.infra.test.ts, tests/e2e/scenarios.json, docs/specs/00-architecture/117_maxbld_brand.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/95_mobile_user_profiles.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md, src/components/surfaces/web/staticIcons.tsx, src/tests/non-null-assertion-comment.logic.test.ts, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json, scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json, scripts/surfaces/_schema/census/mobile-product.json, src/tests/maxbld-account-actions.infra.test.ts, src/tests/maxbld-account.security.test.ts, src/tests/property/account-deletion-window.property.test.ts, src/app/(maxbld)/parcel-tool/icon.svg
 
 **Rule lists.** `rule-lists.mjs resolve --type build --letter 1-2` on this line, executed: eng-all, surface-136, step-132, mobile-90, mobile-98, mobile-99, plan-protocol, inc-1-2, ms-1-2. Unmatched: none.
 - The resolver refuses a Files line with a docs/reports/red-evidence/ path (no row matches it). The red evidence path is therefore not on the line; card 7's line has none either.
 - The resolver also refuses a build task without `--letter`.
 
-## OPERATOR ITEMS (new parts, fe.31 and fe.46: each needs his own approving sentence)
+## OPERATOR ITEMS (new parts, fe.31 and fe.46: APPROVED by RR-0549, MD:2842, one sentence for all five; nothing is asked again)
 - N1. A closed icon list for the static page: the house mark (RR-0534 names it), arrow, tick, bell, search glass, chevron; and the favicon from the house mark. Reason: the binding refuses a raw svg, and the artifact uses these seven.
-- N2. Loading the Inter font on the MaxBLD web pages. Reason: the artifact and Spec 117 :165-171.
+- N2. Loading the Inter font on the MaxBLD web pages. Reason: the artifact and Spec 117 :165-171. Built with next/font/google (Spec 117 section 4.1) at weights 400, 600, 700 and 800, in the parcel-tool layout.
 - N3. One hero role for emphasised words in the sub line. Reason: his ruling at OQ:1039.
 - N4. One items role for a step picture built from existing text parts (the search pill; the three option rows). Reason: the artifact's steps 1 and 2.
 - N5. Two more values of card 8's form-button action list: `delete_account` and `keep_account`. Reason: delete and keep must be form posts.
-- Token deltas, as task-322 recorded them: `--wm` #b45309 drawn with report-amber-ink; new tokens `report-band` and the deep shadow.
+- Token deltas (colour tokens in @theme beside their twins; no part, role or enum): `--wm` #b45309 becomes `report-wordmark`, for large text only (section 3); new tokens `report-band`, `report-amber-hi`, the deep and the small shadow.
 
 ## OPERATOR QUESTIONS
-- **Q1. The animated sample on the landing** (the scene, the wheel, the progress line, Replay, the scroll pill). It is in the artifact and is not built anywhere; the phone's loading animation is the same family and is also unbuilt.
+- **Q1. The animated sample on the landing (ANSWERED B, RR-0548)** (the scene, the wheel, the progress line, Replay, the scroll pill). It is in the artifact and is not built anywhere; the phone's loading animation is the same family and is also unbuilt.
   - A: build its web part in this card, as a new component with his sentence; about 3 to 4 more days.
   - B: it is built once, in the loading-animation card, as the shared part for phone and web, and the landing takes it there; this card ships the Daylight frame with one hand-off and names this as the one place the landing still differs.
   - Recommend B. fe.07 and MF-46 decision 4 (a) say one shared part, and the animation's rules moved after v11 (RR-0517 to RR-0519, RR-0534).
-- **Q2. The sign-in pages.** Frames 2 to 4 draw things the built form lacks: a Show control on passwords; "At least 6 characters."; the email-not-confirmed line with Resend link; the check-your-email page's Resend and "Use a different email"; "Email confirmed"; "Link expired"; "Password saved"; Continue with Apple. Acceptance 4 says same states.
+- **Q2. The sign-in pages (ANSWERED B, RR-0548).** Frames 2 to 4 draw things the built form lacks: a Show control on passwords; "At least 6 characters."; the email-not-confirmed line with Resend link; the check-your-email page's Resend and "Use a different email"; "Email confirmed"; "Link expired"; "Password saved"; Continue with Apple. Acceptance 4 says same states.
   - A: this card moves the look only; the missing states are listed on the row for a named later card.
   - B: also build here the ones that need no new server behaviour (Show, the hint line, the busy label).
   - C: build all of them here; this adds auth actions and widens the security review; about 2 to 3 more days.
   - Recommend B.
-- **Q3. After Delete account on the web.**
+- **Q3. After Delete account on the web (ANSWERED A, RR-0548).**
   - A: the mock's page "Account scheduled for deletion. Log back in within 30 days to keep it. After that it can't be undone." with "Back to log in" (frame 17 state 4; one more public page state, no read).
   - B: straight to Log in, as the phone does.
   - Recommend A: the web person is signed out at that moment and should be told what happened (fe.54).
 
 ## UNVERIFIED
-- Card 7's remaining commits (the pages, the landing prices, the Pro tick, the value names) and all of card 8 (the `account` folder name, the action role, the account module) are assumed from their plans, not read as code.
+- Re-read at the fold on the branches: card 7 at d51a29508 and card 8 at 054f6dc85 (through B5 part 1); card 8's B5 rest and B6 are not built yet.
 - The published artifact was not fetched. landing-v11/index.html is taken as its source on RR-0545's own measure.
 - No ruling names "v11". "W-1 a" was read only as cited inside landing-v11/src.html.
 - Only one screenshot was opened (landing-1280-full-final.png). The small-pages frames were read as text, not artwork.
 - The MF id (MF-100) and the new register row's id are the next free values on the page; both are claimed at build.
-- Whether SearchBinding's tree carries any colour prop beyond its class table was not traced. Mantine under the light scheme was not rendered.
-- Whether Apple sign-in is configured for the web was not checked.
+- SearchBinding's one non-class colour prop is the Loader `color: 'yellow'` (:155); Mantine under the light scheme is proved by T3, not rendered by hand.
+- Apple sign-in is the iOS app's by ruling (MF-46 DECISIONS-v1.md:66), so it is not configured for the web.
 - Whether the web search goldens can be rebuilt without touching the phone's generated copy was read from the script header only.
 - Which census and descriptor evidence lines cite the two routes' line numbers was not listed.
 - The frame check file's own line numbers were not re-counted. Its verdicts on frames 2 to 4, 8, 15, 17, 18 and 19 were checked against the mocks' text.
-- Contrast of each token pair was not measured.
+- Contrast, measured by the reality-check seat: ink on paper 15.24, t2 8.03, t3 5.61, amber-ink on white 6.26, the wordmark #b45309 4.45 on paper and 4.01 on the band (large text, 3:1).
 
 STATUS: ready
+
+Plan review round 1: 98 folded, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/reviews/task-474/GROUNDER-PLAN.md; triage docs/reports/reviews/task-474/TRIAGE-PLAN.md
+plan-compliance-inc-1-2#1 HIGH folded adds only the Show c
+plan-compliance-inc-1-2#2 HIGH folded is Q3 A's public pag
+plan-compliance-inc-1-2#4 MED folded through next/font/go
+plan-compliance-inc-1-2#5 MED folded Acceptance 4 is read
+plan-compliance-inc-1-2#6 MED folded the overage row is O
+plan-compliance-mobile-90#1 HIGH folded adds only the Show c
+plan-compliance-mobile-90#2 MED folded The search binding i
+plan-compliance-mobile-90#4 MED folded the footer is one sh
+plan-compliance-mobile-90#5 MED folded the overage row is O
+plan-compliance-mobile-90#6 HIGH folded RR-0549 is the fe.31
+plan-compliance-mobile-98#1 HIGH folded adds only the Show c
+plan-compliance-mobile-98#2 HIGH folded is Q3 A's public pag
+plan-compliance-mobile-98#3 HIGH folded RR-0549 is the fe.31
+plan-compliance-mobile-98#4 MED folded the lines would prom
+plan-compliance-mobile-98#5 MED folded fe.48 (HB:175) leave
+plan-compliance-mobile-98#6 MED folded this card builds no
+plan-compliance-mobile-99-p1#1 HIGH folded adds only the Show c
+plan-compliance-mobile-99-p1#2 HIGH folded are the signed-in co
+plan-compliance-mobile-99-p1#3 MED folded behind ONE public ho
+plan-compliance-mobile-99-p1#4 MED folded Kept: there is no /c
+plan-compliance-mobile-99-p1#5 MED folded Every visitor gets f
+plan-compliance-mobile-99-p1#6 MED folded (the public page of
+plan-compliance-mobile-99-p2#1 HIGH folded adds only the Show c
+plan-compliance-mobile-99-p2#2 HIGH folded is Q3 A's public pag
+plan-compliance-mobile-99-p2#3 HIGH folded Parts N1 to N5 are a
+plan-compliance-mobile-99-p2#4 MED folded the overage row is O
+plan-compliance-ms-1-2#1 HIGH folded adds only the Show c
+plan-compliance-ms-1-2#2 HIGH folded is Q3 A's public pag
+plan-compliance-ms-1-2#3 MED folded the lines would prom
+plan-compliance-ms-1-2#4 MED folded Acceptance 4 is read
+plan-compliance-plan-protocol#1 HIGH folded adds only the Show c
+plan-compliance-plan-protocol#2 HIGH folded is Q3 A's public pag
+plan-compliance-plan-protocol#3 MED folded the matcher at src/m
+plan-compliance-plan-protocol#4 MED folded no empty picture slo
+plan-compliance-plan-protocol#5 MED folded Before the build: no
+plan-compliance-step-132#1 MED folded Acceptance 4 is read
+plan-compliance-step-132#4 MED folded The known-gap commen
+plan-compliance-step-132#6 MED folded The search binding i
+plan-compliance-step-132#7 MED folded RR-0549 is the fe.31
+plan-compliance-step-132#8 MED folded the overage row is O
+plan-compliance-surface-136#1 MED folded no empty picture slo
+plan-compliance-surface-136#2 MED folded Acceptance 4 is read
+plan-compliance-surface-136#3 MED folded Planted: a Contents
+plan-compliance-surface-136#4 MED folded they keep their layo
+plan-compliance-surface-136#5 MED folded no per-section key a
+plan-compliance-surface-136#6 MED folded fe.53 first: the lan
+plan-engineering-eng-all#1 MED folded the two actions log
+plan-engineering-eng-all#2 MED folded each handler keeping
+plan-engineering-eng-all#3 MED folded No throttle is added
+plan-engineering-eng-all#5 MED folded A fast-check propert
+plan-engineering-eng-all#6 MED folded each made by its own
+plan-error-paths#2 MED folded a code is read only
+plan-error-paths#3 MED folded whenever days remain
+plan-error-paths#4 MED folded the sample region is
+plan-security#1 MED folded the bar is Next's ow
+plan-security#2 MED folded so it stays the reco
+plan-ux#1 MED folded Every visitor gets f
+plan-ux#2 HIGH folded (the pending-deletio
+plan-ux#3 MED folded the lines would prom
+plan-ux#4 MED folded fe.48 (HB:175) leave
+plan-ux#6 MED folded no empty picture slo
+in#1 HIGH folded are the signed-in co
+in#2 HIGH folded Card 7 built two acr
+in#3 HIGH folded does not move and ne
+in#4 MED folded The 30 days is typed
+in#5 MED folded in dev mode the sent
+in#6 MED folded the matcher at src/m
+in#7 MED folded the Spec 135 rows, i
+in#8 MED folded are rewritten in the
+in#9 MED folded Card 7's pages are o
+in#10 MED folded The Buildo branch's
+rc#1 MED folded The 30 days is typed
+rc#2 MED folded The busy label alrea
+rc#3 MED folded the real change is l
+rg#1 MED folded dated notes quoting
+rg#2 MED folded goes with the table:
+rg#3 MED folded that is the bar, rec
+rg#5 MED folded the search and repor
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
