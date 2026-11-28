@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T14:48:00Z'
+updated_date: '2026-11-28T15:08:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -388,4 +388,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0541 · task-466 · Backlog; o
 2026-11-28 (lane BL-MCWEB466; orchestrator pre-approved decision D-89, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md; the MF-76 prereg 2 form, 3f51060ac): the Files line gains scripts/analysis/bylaw-validation/coa-expected/prereg-MF-86-2.json, prereg 2 (round 210, claimed ~/Buildo-scratch/ids/round-210), whose rules gain FE-59, the register row the B2 commit lands; committed alone before the B2 commit; totals copied from prereg-MF-86-1.json.
 
 2026-11-28 B2 lands after prereg 2 (0cd0d503a, D-89): the B2 notes above went into the prereg 2 commit with the Files line change; this commit carries the B2 work they describe.
+
+2026-11-28 B3 (lane BL-MCWEB466): the three pages, each look daylight: web_plans S-098 (empty, partial, error, hit, degraded, unauthorized), web_checkout_success S-099 (hit, static, loading, miss), web_checkout_cancel S-100 (static): census rows, descriptors emitted by generate-surface-registry.mjs --emit-descriptors, content files, the page table, bindings.json mounts, converted-surfaces.json (expected_count 35 -> 38), STATIC_CONTENT entries, tidyPlans (per and tax go with a dropped price; a plan with no price id loses its box; keepValued keeps the look). src/lib/surfaces/maxbld-subscribe.ts: the declared reads, the state from the stored status first, the closed code table; the mounts under parcel-tool/subscribe (force-dynamic, the session first); choosePlan in actions.ts; host-policy.ts three authenticated rows (protected path: the owner's y at the push). 11 goldens written from the repo's golden builder (buildGoldens) by a one-shot lane script, no STATIC web capture tool existing; the plain pages' and landing goldens unchanged. Spec 126 §11b.7 W3 dated note; 127 reports and SQL ledger regenerated. Tests T6, T7, T8, T9 pins, T13, T14 red first (red-B3a.out typecheck refusal for T6, T7, T13, T14; red-B3b.out related run 18 failed for T8 and the T9 pins).
 <!-- SECTION:NOTES:END -->

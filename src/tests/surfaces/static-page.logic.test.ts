@@ -48,7 +48,8 @@ describe('T1 the page table against the contract', () => {
   it('validates (examined pages printed)', () => {
     expect([validate(TABLE), validate.errors ?? null]).toEqual([true, null]);
     // MF-76 (dated 2026-11-11): + web_landing static and degraded (5 -> 7).
-    expect(pagesOf().length).toBe(7);
+    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + web_plans (6 states), web_checkout_success (4), web_checkout_cancel (1): 7 -> 18.
+    expect(pagesOf().length).toBe(18);
   });
   it('RED: each planted defect is refused', () => {
     // SEARCHFIX.3 (task-451, dated 2026-11-24): web_help gains the header section first (H Q2), so its prose and footer move from [0], [1] to [1], [2].
@@ -175,7 +176,9 @@ describe('T4 every link is a public host-table route with a page behind it', () 
     const rel = internal.replace(/^\/parcel-tool/, '');
     return [path.join(ROOT, PAGES_ROOT, rel, 'page.tsx'), path.join(ROOT, PAGES_ROOT, '(static)', rel, 'page.tsx')].some((f) => fs.existsSync(f));
   };
-  const hrefsOf = (kind: string): string[] => [...new Set(pagesOf().filter(([id]) => id !== 'web_landing').flatMap(([, , p]) => p.sections.filter((s: Json) => s.kind === kind).flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
+  // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the plans pages' links are pinned by src/tests/surfaces/web-subscribe.logic.test.ts against the same host table, like the landing's.
+  const PLAIN_ONLY = new Set(['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel']);
+  const hrefsOf = (kind: string): string[] => [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.filter((s: Json) => s.kind === kind).flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
   it('each footer href is a public maxbld.ca row rewritten to an existing internal page under (static); none is scope D', () => {
     // MF-76 (dated 2026-11-11): the plain pages only; the landing's links (in-page anchors, /login, /signup with a plan, the help topic) are pinned
     // by src/tests/surfaces/web-landing.logic.test.ts T5 against the same host table.
@@ -189,7 +192,7 @@ describe('T4 every link is a public host-table route with a page behind it', () 
   });
   it('each header href is a public maxbld.ca row whose internal page exists; the plain pages hold no other link', () => {
     expect(hrefsOf('hero')).toEqual(['/', '/login']);
-    const all = [...new Set(pagesOf().filter(([id]) => id !== 'web_landing').flatMap(([, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
+    const all = [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
     expect(all).toEqual(['/', '/help', '/login', '/privacy', '/terms']);
     for (const h of hrefsOf('hero')) {
       const row = matchMaxbldRoute(h);

@@ -1,0 +1,23 @@
+{
+  "app.line": "Open the MaxBLD app on your phone and log in with the same account.",
+  "confirming.again": "Check again",
+  "confirming.body": "This takes a moment after checkout.",
+  "confirming.title": "We are confirming your plan",
+  "done.mark": "✓",
+  "footer.help": "Help & Support",
+  "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+  "footer.privacy": "Privacy Policy",
+  "footer.terms": "Terms of Service",
+  "miss.body": "We can’t find an active plan on this account.",
+  "miss.plans": "See the plans",
+  "miss.title": "No active plan",
+  "nav.home": "MaxBLD",
+  "plan.name": "Plan: {value}",
+  "plan.next": "Next billing date: {value}",
+  "plan.reports": "Reports this month: {value}",
+  "plan.title": "Your plan has started",
+  "trial.after": "After that you pay {value} + HST a month.",
+  "trial.ends": "Your free trial ends on {value}.",
+  "trial.reports": "You have {value} reports in your free trial.",
+  "trial.title": "Your trial has started"
+}
