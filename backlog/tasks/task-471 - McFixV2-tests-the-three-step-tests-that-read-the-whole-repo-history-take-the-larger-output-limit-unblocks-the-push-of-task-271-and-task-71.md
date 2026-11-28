@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX471'
 created_date: '2026-11-28T12:37:00Z'
-updated_date: '2026-11-28T12:53:00Z'
+updated_date: '2026-11-28T13:12:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -198,4 +198,6 @@ Plan review round 1: 8 folded, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder doc
 2026-11-28 taken on the board at lane launch (lane BL-MCFIX471, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix471, branch wf2/mcfix471), RR-0240
 
 2026-11-28 lane BL-MCFIX471 red (step 2): history list on lane base 22856feed is 1,050,795 bytes (over 1,048,576). Deviation: the plan's 'npm run test -- <3 paths>' was refused by lane-guard B6 ('a full suite from a session is not allowed'), so red on the lane base was shown by a read-only in-memory run of the helper's exact git call and the tests' peel filters (~/Buildo-scratch/lanes-20261128/BL-MCFIX471/red-repro.mjs): default limit -> ENOBUFS caught, 0 lines, pilots 1/2/3 = 0 peels; maxBuffer 64 MB -> 5,256 lines, 3/3/3 peels. The test-level red is the station fail record 910105f58 (af9924543): the three '#154 Gate 3' tests fail at 'expected 0 to be greater than or equal to 3' (assert_schema, load_ravines) and 'at least peel 8a must exist ...: expected 0 to be greater than or equal to 1' (link_massing). Step 3: one line each, assert_schema :206, link_massing :363, load_ravines :336; diff 3 files, 3 insertions, 3 deletions. Green: the pre-commit related run of this commit on the three files.
+
+2026-11-28 output review round 1 on 96746d68d (station PASS, pass file 96746d68dbd0...pass): code-review lens, unsplit (in-out-code-review.txt is the whole-range diff, 2,200 bytes), context-r3.md; 2 items: 1 MED DEFER (the silent catch, pre-existing), 1 REJECT (the repeated literal); listed in docs/reports/lanes/2026-11-28/BL-MCFIX471/FINDINGS.md with the open red-evidence point for the grounder; grounder owed.
 <!-- SECTION:NOTES:END -->
