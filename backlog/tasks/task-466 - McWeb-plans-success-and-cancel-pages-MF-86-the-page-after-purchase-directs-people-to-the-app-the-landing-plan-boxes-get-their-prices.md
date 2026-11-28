@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T15:24:00Z'
+updated_date: '2026-11-28T15:42:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -396,4 +396,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0541 · task-466 · Backlog; o
 2026-11-28 B5 wiring (lane BL-MCWEB466): the search mount src/app/(maxbld)/parcel-tool/page.tsx sends a signed-in person with no plan (the dev sentinel included) to /subscribe (PLANS_PATH); /subscribe does not call the gate, so there is no loop. WEB_UNAUTHORIZED_SITUATION and its goldens stay in maxbld-web.ts (the phone parity target), reachable by a direct render only. T11 red first (red-B5.out: related run 1 failed). The two return addresses move in the last work commit.
 
 2026-11-28 last work commit (lane BL-MCWEB466): the checkout success_url and cancel_url move from /parcel-tool to /subscribe/success and /subscribe/cancel (parcel-checkout.ts), after the pages exist; Spec 20 dated note. Rows: MF-86 status line replaced (RUNNING; next the station suite, the output review, the grounder, the DB job of migration 336 and the operator steps) with a dated note; MF-76 and MF-47 dated notes; the McTest checkout step owner MF-86, still waits (MF-79 second pass, MF-81 drill). T12 red first (red-B6.out: related run 1 failed).
+
+2026-11-28 F1 (lane BL-MCWEB466; station suite on 915e4e347 FAILED, ~/Buildo-scratch/push-station/fail/915e4e347fea1a96e3d594576861d31c3f68f65c.fail): §2.3 (00_engineering_standards.md:47) found 2 undocumented non-null assertions in src/lib/stripe/parcel-plans.ts above its ceiling 1 (non-null-assertion-comment.logic.test.ts, search-parser-guard.logic.test.ts). The one task-466 added (the amount pattern lookup) is replaced by a real guard: a missing text-settings declaration throws at load. The ceiling is not raised.
 <!-- SECTION:NOTES:END -->

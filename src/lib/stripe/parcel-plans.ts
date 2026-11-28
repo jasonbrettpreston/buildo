@@ -58,7 +58,10 @@ export const PLAN_AMOUNT_KEYS: Readonly<Record<PlanKey, string>> = {
   pro: 'parcel_tool_price_display_pro',
 };
 
-const AMOUNT_PATTERN = new RegExp((textSettings.keys as Record<string, { pattern: string }>)[PLAN_AMOUNT_KEYS.basic]!.pattern);
+const AMOUNT_DECL = (textSettings.keys as Record<string, { pattern: string } | undefined>)[PLAN_AMOUNT_KEYS.basic];
+// A missing declaration is a code fault in a committed file: fail at load, never read an amount against no pattern.
+if (AMOUNT_DECL === undefined) throw new Error(`parcel-plans: ${PLAN_AMOUNT_KEYS.basic} is not declared in src/lib/admin/text-settings.json`);
+const AMOUNT_PATTERN = new RegExp(AMOUNT_DECL.pattern);
 const CAD = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
 
 /** The amount in cents, or null unless the value is a stored amount ("9.99": the text-settings pattern, already trimmed by the save). */
