@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-28T16:05:00Z'
-updated_date: '2026-11-28T16:24:00Z'
+updated_date: '2026-11-28T16:25:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -19,6 +19,7 @@ ordinal: 169210
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Opened by the operator's ruling RR-0550 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, verbatim 'a' to option A: exempt the two generated reports from the review, as the generated goldens are). The output review of task-269 cannot start: `rule-lists.mjs lens-input` refuses docs/reports/generated/127-surface-registry.md (116,650 characters of diff) and docs/reports/generated/127-surface-review-queue.md (102,380) because a file cannot be split inside one lens input (scripts/analysis/rule-lists.mjs:439, bound 120,000 at :29); the close check demands every non-exempt changed path of the Files line in a chunk (scripts/hooks/check-lane-close.mjs:887-901, :124-126). Both files are written by scripts/violations/generate-surface-registry.mjs and its --check runs in the pre-commit hook. task-466 regenerates the same two files. Change: the `exempt` list of scripts/analysis/rule-lists.json (:232) gains the two paths, nothing else; tests pinned on the list move red first. Measured for the planner: the close check takes `exempt` from the BOARD ref and refuses a branch whose table differs from the board's (check-lane-close.mjs:785, :829, :844, :922-924), so the plan must say how the lanes of task-269 (wf2/mcapp269) and task-466 (wf2/mcweb466) come to carry the same table without a reset, stash or amend.
+Added by RR-0552 (same file, verbatim "A"): this card also adds ONE row to the table matching the step scorecard reports (docs/reports/*-assessment.md), because D-91 put 29 such paths on the Files lines of task-269 and task-466 and the close check resolves the Files line (check-lane-close.mjs:522; rule-lists.mjs:278 "matched by no row"). Plan: PLAN-475-v1 with ADDENDUM A.
 Files: scripts/analysis/rule-lists.json, src/tests/backlog/rule-lists-table.logic.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -176,6 +177,86 @@ UNVERIFIED:
 - The exact chunk count for 269 and the post-merge sizes.
 - Whether other open lane branches (dbj335, dbj336, others marked RUNNING) are due to close inside the window.
 - The 466 sizes are measured from its merge-base, not from its launch commit L.
+
+STATUS: ready
+
+PLAN-475-v1 ADDENDUM A (RR-0552)
+
+Head read: wf2/board 14015a6ba, unchanged since PLAN-475-v1. Read-only as before: read-only git, the `resolve` CLI, and in-memory node imports of `resolveTask`, `validateTable` and the glob matcher. No files written; no tests, hooks or generators run.
+
+Rule: RR-0552, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2854-2857, operator verbatim "A"; read as "task-475 carries both table changes: the two exempt paths (RR-0550) and one new row matching the step scorecard reports. Nothing else."
+
+## A1. The row
+Insert it after the `generated-127` row (rule-lists.json:177-182) and before `policy-reports` (:183-184), in the same form:
+
+```
+    {
+      "id": "step-scorecards",
+      "globs": ["docs/reports/*-assessment.md"],
+      "lists": ["eng-all"],
+      "why": "task-475 (RR-0552, MORNING-DECISIONS.md:2854): the step assessment reports at the top of docs/reports carry the generated validation scorecard (written by scripts/analysis/step-validate.mjs --write under Spec 124a Rule 13; found by file name, step-validate.mjs:1013); a card that refreshes the scorecards names them on its Files line and no row matched them, so the Files line was refused; like the other generated reports this row attaches eng-all only"
+    },
+```
+
+- **No `not` key.** Nothing needs excluding (see the match set below).
+- **What identifies a scorecard report.** There is no registry of paths. step-validate finds a step's report by file name: step-validate.mjs:1013 tests `^\d{4}-\d{2}-\d{2}-(pilot\d+|batch\d+-i\d+|batch\d+-p\d+-\d+)-.*-assessment\.md$`, and `writeScorecard` (:4777, called at :6410) writes the block into it.
+- **What the glob matches.** The matcher turns it into `/^docs\/reports\/[^/]*-assessment\.md$/` (one path segment). Run over the tracked files it matches 49, all at the top of docs/reports:
+  - the 42 named in the two lists (all 42 are tracked and all match);
+  - 7 more step assessment reports not refreshed this time: batch4-p1-1-permits, batch5-p1-1-assert-entity-tracing, batch5-p1-2-assert-network-health, batch5-p1-3-assert-staleness, batch5-p3-5-compute-phase-calibration, batch5-p4-4-link-coa, batch5-p5-1-classify-lifecycle-phase.
+- **Whether the 7 are right.** Yes: all 49 hold the heading "Validation scorecard (generated)" (49 of 49 by grep), so the 7 are the same kind of file and will need the row at the next refresh.
+- **What it does not match.** The other 88 top-level docs/reports files, and anything in a subfolder. No existing row matches a scorecard path today, so there is no overlap.
+- **A narrower glob is not possible.** The glob language has no digit class, so the pilot/batch shape cannot be expressed; `*-assessment.md` at one level is already exact on today's tree.
+- **Lists: `eng-all`, as on `generated-reports` and `generated-127`.**
+  - Output review: `eng-all` is in `output_off` (rule-lists.json:239), so no list is added there.
+  - Plan review: a card that names a scorecard gets `eng-all`, which both waiting cards already have.
+- **Load.** The scorecard diffs are in the review material because the Files line covers them; the row does not change that. In the saved task-269 diff they are 29 files, 25,842 characters in total, the largest 1,025. That is about a quarter of one chunk.
+
+## A2. Checks and tests the row moves
+- **validateTable** (rule-lists.mjs:126-160): run in memory on the board table plus the row plus the two exempt paths, it returns no problem lines (it returns none today either). The glob matches tracked paths, the id is unique, `eng-all` is defined, and `why` is present. The `kinds` self-check still resolves every kind.
+- **Row pins in tests:** none. No test in src/tests/backlog pins the row count or the list of row ids of the real table. The `toHaveLength` hits in rule-lists-table.logic.test.ts (:286) and rule-lists.logic.test.ts are about other things.
+- **Generated page:** unchanged. `renderPage` (rule-lists.mjs:550-575) is built only from `kinds`, and no kind's example Files line names a scorecard, so docs/reports/generated/rule-lists-by-kind.md does not regenerate and does not join the Files line.
+- **Spec text:** none to move. Spec 137:136 and :138 name row ids inside dated history notes of task-439 and task-448; they do not enumerate the rows. Spec 08 has no row list.
+- **Merge with the 269 lane:**
+  - Table: the row's hunk sits at about :183, 55 lines below the lane's hunk at :128 and 49 above `exempt` at :232.
+  - Test file: the new test goes after the `resolve` test that ends at :169 (see A4), below the lane's hunk that ends at :140.
+
+## A3. Proof it fixes the problem
+Run in memory: `resolveTask` on the board table, and on the board table plus the row and the two exempt paths; type build, letter 1-2. The task files were read with `git show <branch>:<file>`.
+
+| Task file read from | Table | Result |
+| --- | --- | --- |
+| wf2/mcapp269 (task-269) | today | refused: "Files path(s) matched by no row ...: docs/reports/2026-08-25-pilot1-assert-schema-assessment.md, ..." |
+| wf2/mcapp269 (task-269) | with the row | unmatched [], exempt 0; lists step-132, eng-all, surface-136, agents-s5-1to3, agents-s7-s11, mobile-90, mobile-98, mobile-99, plan-protocol, inc-1-2, ms-1-2 |
+| wf2/mcweb466 (task-466) | today | refused, same message |
+| wf2/mcweb466 (task-466) | with the row | unmatched [], exempt 0; lists surface-136, eng-all, step-132, plan-protocol, inc-1-2, ms-1-2 |
+| wf2/board (task-269, launch-side copy) | today and with the row | the same 11 lists as the lane copy with the row |
+| wf2/board (task-466, launch-side copy) | today and with the row | the same 6 lists as the lane copy with the row |
+
+- **No list is new for either card.** With the row, each lane copy resolves to exactly the lists its board copy resolves to today.
+- **So the row creates no new demand at close.**
+  - The close check asks for one plan compliance output per resolved list for a build task (check-lane-close.mjs:697-700). Both cards already have `eng-all` among their plan evidence lists.
+  - At output every one of these lists is off (`output_off`).
+  - The refusal at :522-523 (`r.error`) goes away.
+- **The lanes get the row by the same route as the exempt change:** the merge of wf2/board in PLAN-475-v1 section 6. The close check judges a lane by the table at its merge-base with the board, or by its own branch table for 269 if its launch Files line names the table (:922-926). After the merge both contain the row.
+
+## A4. Tests first for the row
+Same file, src/tests/backlog/rule-lists-table.logic.test.ts, inside the same `describe`, placed directly after the test that ends at :169. One new test in the form of the :163 test:
+- **Case 1 (red today):** `resolve --files docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md --type record --letter S` exits 0, with `exempt` equal to [] and lists `['eng-all', 'plan-protocol', 'inc-S', 'ms-S']`. Today the CLI exits 3 with "refused: Files path(s) matched by no row" (executed on 14015a6ba), so the red lands at the status assertion.
+- **Case 2 (green both ways, a survive-the-fix lock on the glob's width):** `docs/reports/review_followups.md` still resolves through its own row, and a top-level report that is not an assessment (for example docs/reports/2026-10-20-operator-queue-snapshot.md) is still refused with exit 3.
+- **Case 3 (red today):** the real table has a row whose globs match all 49 tracked `docs/reports/*-assessment.md` files and no tracked path outside the top level of docs/reports.
+- **Build order:** this test joins the red test commit of PLAN-475-v1 section 4. The row lands in the same work commit as the exempt edit.
+
+## A5. Files line and resolve for task-475
+The row lives in the table and its test lives in the same test file, so the line is unchanged.
+
+`resolve --type fix --letter S` on that line (run for PLAN-475-v1, and the row does not change it): agents-s5-1to3, agents-s7-s11, eng-all, plan-protocol, inc-S, ms-S; `exempt` [] and `unmatched` []. No generated file joins the commit.
+
+UNVERIFIED:
+- The exact list ids Case 1 should expect (`['eng-all', 'plan-protocol', 'inc-S', 'ms-S']`) are inferred from the :168 pattern and the row's list; I did not resolve a scorecard path against the patched table with type record, letter S. The builder confirms at red/green.
+- That `docs/reports/2026-10-20-operator-queue-snapshot.md` is matched by no row today (Case 2's refusal). Pick another top-level non-assessment report if a row matches it.
+- Whether task-269's launch Files line names the table (which decides branch table versus merge-base table at :924). Both hold the row after the merge, so the result is the same.
+- The letter: both cards are milestone m-2 and I used 1-2 as instructed; I did not read `milestoneLetter`.
+- The merge cleanliness points of PLAN-475-v1 remain unsimulated.
 
 STATUS: ready
 <!-- SECTION:PLAN:END -->
