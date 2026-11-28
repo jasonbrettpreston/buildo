@@ -3,14 +3,27 @@ id: TASK-475
 title: >-
   McFixV2 review table: the two generated 127 surface reports are exempt from
   the output review (unblocks the output reviews of task-269 and task-466)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-BL-MCFIX475'
 created_date: '2026-11-28T16:05:00Z'
-updated_date: '2026-11-28T16:25:00Z'
+updated_date: '2026-11-28T16:41:00Z'
 labels:
   - McFixV2
 milestone: m-1
 dependencies: []
+references:
+  - docs/reports/reviews/task-475/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-475/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-475/seat-integration-1.md
+  - docs/reports/reviews/task-475/seat-reality-check-1.md
+  - docs/reports/reviews/task-475/seat-regression-1.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-S backlog/docs/increments/doc-2 - Increment-S-requirements.md
+  - compliance:ms-S backlog/milestones/m-1 - increment-1·b-search-[s].md
 type: fix
 ordinal: 169210
 ---
@@ -77,9 +90,10 @@ Head read: wf2/board 14015a6ba (/Users/brettpreston_macmini/Buildo-wt-board), 14
 - **Briefs.** The exempt list is printed only into the launch brief's diff command as `':(exclude,glob)<g>'` arguments (backlog-lane.mjs:193). backlog-brief.mjs does not print it. The two waiting lanes' launch briefs therefore carry the old exclude list.
 
 **What keeps the two files proven (question 4)**
-- .husky/pre-commit:38 runs `node scripts/violations/generate-surface-registry.mjs --check` on every commit; src/tests/hooks-composition.infra.test.ts:332 locks that line.
+- .husky/pre-commit:38 runs `node scripts/violations/generate-surface-registry.mjs --check` on every commit made by `git commit`; src/tests/hooks-composition.infra.test.ts:332 locks that line. A conflict-free `git merge` makes its commit through the pre-merge-commit hook, not pre-commit (git help githooks, read), and .husky holds no pre-merge-commit hook, so that merge commit is not checked at commit; the push suite and the station suite on the merge tip cover it.
 - The generator's check arm (generate-surface-registry.mjs:1605-1621) compares the review queue (:1610) and the registry (:1615) with what the census generates, and exits 1 with DRIFT.
 - Standing proof in the push suite: src/tests/surface-registry.infra.test.ts:113 (registry byte-identical) and :294 (queue drift-locked).
+- **What the check proves and what it does not:** render equals census; census inputs stay in review. Each report is what the census generates; a wrong census row that generates a consistently wrong report passes the check. No census path (scripts/surfaces/_schema/census/*.json, bindings.json) is in an exempt glob (matcher run in memory on the list with the two paths added), so the inputs stay in the review material. The golden exemptions carry the same residual risk (c8efb23f5).
 - Red proof already exists: :246 "a tampered census makes --check fail". No new red-proof test is needed, unlike task-469.
 - scripts/analysis/gates/generated-docs.mjs:49 and :55 list both files with `has_check: true`.
 
@@ -104,11 +118,11 @@ Head read: wf2/board 14015a6ba (/Users/brettpreston_macmini/Buildo-wt-board), 14
    - :152 list gains the two paths.
    - :158 list gains `docs/reports/generated/rule-lists-by-kind.md`, `docs/reports/generated/122-vocabulary.md` and `docs/reports/generated/x/127-surface-registry.md`.
    - :174 filter becomes "every glob other than `docs/reports/lanes/**` and `docs/reports/reviews/**`"; :175 count becomes 12.
-   - :144 comment gains one dated clause (task-475, RR-0550).
+   - :144 comment gains one dated clause (task-475, RR-0550) that calls the two files generated reports, not goldens (the c8efb23f5 wording stays precise).
    - Keep every edit at or below :144. The 269 lane's hunk ends at :140, and adjacent hunks would conflict at its merge.
 2. **Table**, scripts/analysis/rule-lists.json:
    - :232 `exempt` gains the two literal paths at the END of the list.
-   - Two `$comment` lines after :19, one per path, in the existing form: "exempt docs/reports/generated/127-surface-registry.md: proved by generate-surface-registry.mjs --check (scripts/violations/generate-surface-registry.mjs: the file is rebuilt from the census and compared, DRIFT and exit 1 otherwise; run on every commit by .husky/pre-commit; standing proof src/tests/surface-registry.infra.test.ts, red proof its tampered-census canary) (task-475, RR-0550 MORNING-DECISIONS.md:2844)", and the same for the review queue.
+   - Two `$comment` lines after :19, one per path, in the existing form: "exempt docs/reports/generated/127-surface-registry.md: proved by generate-surface-registry.mjs --check (scripts/violations/generate-surface-registry.mjs: the file is rebuilt from the census and compared, DRIFT and exit 1 otherwise; run at commit by .husky/pre-commit and at push by the suite through src/tests/surface-registry.infra.test.ts, red proof its tampered-census canary; a clean merge commit skips pre-commit and is covered by the station suite on the merge tip) (task-475, RR-0550 MORNING-DECISIONS.md:2844)", and the same for the review queue.
    - One clause in the :9 comment naming the two generated reports, as 469 did for the phone copies.
    - Why the comment lines are inside "nothing else changes": the table's own rule (:9) requires them, and they are the 469 form (1293cbf16: table 7 lines, test, task file).
 3. Nothing else: no page, no spec, no hook, no tool.
@@ -119,14 +133,14 @@ Head read: wf2/board 14015a6ba (/Users/brettpreston_macmini/Buildo-wt-board), 14
   - The :170 test fails at `toBe(12)` (10 today).
 - **After the list edit but without the comment lines**, :176 `unnamed` returns the two paths, so the comment lines are forced by the test.
 - **Green** with the list and the comment lines.
-- **Survive-the-fix lock:** the three new not-exempt paths are green both ways. They would go red if someone used a `docs/reports/generated/**` glob.
+- **Survive-the-fix lock:** the three new not-exempt paths are green both ways. They would go red if someone used a `docs/reports/generated/**` glob. A rename or deletion of either file turns rule-lists.mjs validate red by design (rule-lists.mjs:153, run in memory with a ghost path: "exempt glob ... matches no tracked path"; rule-lists.logic.test.ts:18 runs validate in the suite).
 - **Invocation:** lane-guard B6 refused `npm run test -- <paths>` on task-471 (its Implementation Notes). So:
   - Red is shown by committing the test alone first through the hooks, if the pre-commit related run reports it. UNVERIFIED whether the hook lets a red test commit through; if not, the in-memory matcher run above on the lane base is the red evidence, as 471 did.
   - Green is the pre-commit related run of the work commit.
 - **Full suite:** only through the push station, on the work commit.
 
 ## 5. Risks
-- **A window on the board.** From the fold of the fix until a lane merges the board, :829 refuses that lane's close. This applies to every open lane branch, not only 269 and 466: check wf2/dbj335 and wf2/dbj336 (tasks 472, 473) before they close.
+- **A window on the board.** From the fold of the fix until a lane merges the board, :829 refuses that lane's close, loudly: the refusal names the key ("the exempt of this branch's table ... differs from the board's"), so a stalled close is seen at once. Four open lane branches have a table equal to the board's today and will differ after the fold (`git diff wf2/board wf2/<branch> -- scripts/analysis/rule-lists.json` is empty for each, run 2026-11-28 at board f83ee61fa): wf2/mcweb466, wf2/mcweb468, wf2/dbj335 (task 472, no commit of its own) and wf2/dbj336 (task 473, no commit of its own). wf2/mcapp269 differs only by its own row edit at :128, with `exempt` equal, and will differ in `exempt` too. Every one of the five merges wf2/board before it closes any task (step 6). The other worktree branches checked (mcapp271, mcapp313, mcweb71, mcfix267, mcfix465, mcfix469, mcfix470, mcfix471) are ancestors of the board, 0 commits ahead: no open work.
 - **The lanes' briefs print the old diff command.** The output-review diff must be re-made with the two new `':(exclude,glob)...'` arguments; the close check recomputes with the board's list either way (:900).
 - **Review of the exemption itself.** The fix lane's own review material is the table and test diff (small, one input).
 - **A proving-check claim in a comment line** is prose. The enforced part is that the check name appears; the facts behind it are cited in section 2.
@@ -142,18 +156,18 @@ What the merge does at close:
 - The merge-base becomes the board tip, so `table.exempt` equals the board's (:829 passes).
 - The launch commit L stays an ancestor (:873).
 - **269:** the L..HEAD diff of rule-lists.json and rule-lists-table.logic.test.ts now also holds the fix's hunks. Both are on 269's Files line, so they ride in 269's review material (small).
-- **466:** neither file is on its Files line, so nothing is added.
+- **466 and 468:** neither file is on its Files line (checked with coveredBy on the board and lane copies of both cards, 2026-11-28), so nothing is added.
 - **Station:** the merge commit is a new tip. The pass on 2c0d6d3c0 does not cover it; each lane needs a new station suite run on its merge tip (pass files are per sha, station.sh).
 
 Step list for the orchestrator:
 1. Record this plan on task-475 with the backlog CLI. Narrow the card's Files line to the line below (the two extra test files are not touched; leaving them is harmless but untrue).
 2. Plan review evidence, then launch: `node scripts/analysis/backlog-lane.mjs --task task-475 --lane BL-MCFIX475` (own worktree from the board head).
-3. Lane: test commit (red), work commit (table, test, task file; trailer `Task: task-475`), station suite on the work commit, output review (code-review lens), grounder.
+3. Lane: a test commit (red) only if the hook lets it through (.husky/pre-commit:56 and :85 pass a staged src or scripts test file to the related-tests run, which a red test fails; read, not run); otherwise the red is the in-memory run of section 4 on the lane base, written in the lane's Implementation Notes, and the test goes in the work commit. Work commit (table, test, task file; trailer `Task: task-475`), station suite on the work commit, output review (code-review lens), grounder.
 4. Fold the work and review records onto the board (merge commit). The lane does NOT close before this (:829).
 5. Lane closes (records only), then fold the close. This is the 469 order.
-6. In ~/Buildo-wt-mcapp269: `git merge wf2/board`, resolve the task-file conflict keeping both sides' notes, and commit the merge through the hooks. The same in ~/Buildo-wt-mcweb466.
+6. After the fold of the fix, five worktrees each run `git merge wf2/board` before they close any task: ~/Buildo-wt-mcapp269 and ~/Buildo-wt-mcweb466 (resolve the task-file conflict keeping both sides' notes and commit the merge through the hooks), ~/Buildo-wt-mcweb468 (it merged wf2/mcweb466 at 76af6776d, which carries the old table, and has commits beyond it, tip abcab6543 when last read; wf2/mcweb468 merges wf2/board itself, not through wf2/mcweb466), and ~/Buildo-wt-dbj335 and ~/Buildo-wt-dbj336 (0 commits ahead of the board, so the merge is a fast-forward). After each merge the lane runs `node scripts/analysis/rule-lists.mjs validate` (expect "rule-lists: ok") and `git diff wf2/board -- scripts/analysis/rule-lists.json`, which must be empty for 466, 468, dbj335 and dbj336 and show only 269's own row edit at about :128 for 269: :829 compares only the exempt key, so a hand-resolved merge that dropped the rows edit or a $comment line would otherwise pass it. Both commands exist; no new tool.
 7. Station suite on each merge tip, one at a time.
-8. Per lane, before the lens inputs: run backlog-brief for the next context-rN.md, then re-make the diff with the brief's command plus `':(exclude,glob)docs/reports/generated/127-surface-registry.md' ':(exclude,glob)docs/reports/generated/127-surface-review-queue.md'`, then lens-input, then the output reviews.
+8. Per lane, before the lens inputs: run backlog-brief for the next context-rN.md, then re-make the diff with the brief's command plus `':(exclude,glob)docs/reports/generated/127-surface-registry.md' ':(exclude,glob)docs/reports/generated/127-surface-review-queue.md'` appended after the existing exclude arguments (the brief is fixed at launch, backlog-lane.mjs:193, and backlog-brief.mjs holds no exclude list), echo the command and check that it holds both arguments before lens-input (a diff made with the old list brings the two files back and lens-input refuses them); the saved diff, not the brief, is what the close check compares with git diff of the paths it expects (check-lane-close.mjs:900-902). Then lens-input, then the output reviews.
 9. The push of the board (fix, then the lanes when folded) is the operator's, through the station.
 
 ## 7. Does lens-input then accept the task-269 material (question 3)
@@ -171,7 +185,7 @@ Files line check: `resolve --type fix --letter S` on that line attaches agents-s
 OPERATOR QUESTIONS: none.
 
 UNVERIFIED:
-- That the 269 merge is clean in rule-lists-table.logic.test.ts (its hunk ends at :140, the fix starts at :144) and in rule-lists.json (:128 against :9, :19-20, :232). Not simulated.
+- The 269 merge of the fix's real hunks is not run before the fix exists. Executed on 2026-11-28 at board f83ee61fa (board 8d20c0ef5 now, 4 commits since 14015a6ba, none under scripts or src): `git diff wf2/board...wf2/mcapp269 -U0` shows rule-lists.json line 128 only and the test file :76 and :137-140, clear of the fix at :9, :19-20, :232 and :144 and below; wf2/mcapp269 is 13 commits behind the board and wf2/mcweb466 10.
 - Whether the pre-commit hook lets a red test-only commit through, or the red must be shown in memory as on 471.
 - That the pre-commit generator checks pass on each lane's merged tree.
 - The exact chunk count for 269 and the post-merge sizes.
@@ -201,9 +215,9 @@ Insert it after the `generated-127` row (rule-lists.json:177-182) and before `po
 - **No `not` key.** Nothing needs excluding (see the match set below).
 - **What identifies a scorecard report.** There is no registry of paths. step-validate finds a step's report by file name: step-validate.mjs:1013 tests `^\d{4}-\d{2}-\d{2}-(pilot\d+|batch\d+-i\d+|batch\d+-p\d+-\d+)-.*-assessment\.md$`, and `writeScorecard` (:4777, called at :6410) writes the block into it.
 - **What the glob matches.** The matcher turns it into `/^docs\/reports\/[^/]*-assessment\.md$/` (one path segment). Run over the tracked files it matches 49, all at the top of docs/reports:
-  - the 42 named in the two lists (all 42 are tracked and all match);
-  - 7 more step assessment reports not refreshed this time: batch4-p1-1-permits, batch5-p1-1-assert-entity-tracing, batch5-p1-2-assert-network-health, batch5-p1-3-assert-staleness, batch5-p3-5-compute-phase-calibration, batch5-p4-4-link-coa, batch5-p5-1-classify-lifecycle-phase.
-- **Whether the 7 are right.** Yes: all 49 hold the heading "Validation scorecard (generated)" (49 of 49 by grep), so the 7 are the same kind of file and will need the row at the next refresh.
+  - the 29 named on the Files lines of task-269 and task-466 (the same 29 paths on both lane copies, read with filesEntries; all 29 tracked and all match);
+  - 20 more step assessment reports not on either Files line (git ls-files minus the 29; the plan first said 42 and 7, a miscount corrected on 2026-11-28), among them batch4-p1-1-permits, batch5-p1-1-assert-entity-tracing, batch5-p1-2-assert-network-health, batch5-p1-3-assert-staleness, batch5-p3-5-compute-phase-calibration, batch5-p4-4-link-coa and batch5-p5-1-classify-lifecycle-phase.
+- **Whether the other 20 are right.** Yes: all 49 hold the heading "Validation scorecard (generated)" (49 of 49 by grep, run again), so the 20 are the same kind of file and will need the row at the next refresh.
 - **What it does not match.** The other 88 top-level docs/reports files, and anything in a subfolder. No existing row matches a scorecard path today, so there is no overlap.
 - **A narrower glob is not possible.** The glob language has no digit class, so the pilot/batch shape cannot be expressed; `*-assessment.md` at one level is already exact on today's tree.
 - **Lists: `eng-all`, as on `generated-reports` and `generated-127`.**
@@ -252,17 +266,26 @@ The row lives in the table and its test lives in the same test file, so the line
 `resolve --type fix --letter S` on that line (run for PLAN-475-v1, and the row does not change it): agents-s5-1to3, agents-s7-s11, eng-all, plan-protocol, inc-S, ms-S; `exempt` [] and `unmatched` []. No generated file joins the commit.
 
 UNVERIFIED:
-- The exact list ids Case 1 should expect (`['eng-all', 'plan-protocol', 'inc-S', 'ms-S']`) are inferred from the :168 pattern and the row's list; I did not resolve a scorecard path against the patched table with type record, letter S. The builder confirms at red/green.
-- That `docs/reports/2026-10-20-operator-queue-snapshot.md` is matched by no row today (Case 2's refusal). Pick another top-level non-assessment report if a row matches it.
-- Whether task-269's launch Files line names the table (which decides branch table versus merge-base table at :924). Both hold the row after the merge, so the result is the same.
-- The letter: both cards are milestone m-2 and I used 1-2 as instructed; I did not read `milestoneLetter`.
-- The merge cleanliness points of PLAN-475-v1 remain unsimulated.
+- Executed on 2026-11-28 (resolveTask in memory on the board table plus the row): a scorecard path with type record, letter S resolves with `exempt` [] and `unmatched` [], lists `['eng-all', 'plan-protocol', 'inc-S', 'ms-S']`, the same for type fix; the builder still confirms at red/green.
+- Executed on 2026-11-28: docs/reports/2026-10-20-operator-queue-snapshot.md is tracked and `rule-lists.mjs resolve --files <it> --type record --letter S` exits 3 today with "matched by no row", and still does on the patched table; docs/reports/review_followups.md resolves with lists plan-protocol, inc-S, ms-S (exit 0).
+- Executed on 2026-11-28 (filesEntries and coveredBy): the board copy of task-269's Files line does not name the table and the lane copy does; tasks 466 and 468 name neither the table nor the test file in either copy. Both tables hold the row after the merge, so the result is the same at :924.
+- The letter: both cards are milestone m-2 and milestoneLetter returns 1-2 for m-2 (executed on 2026-11-28).
+- The merge cleanliness points of PLAN-475-v1: hunk positions checked as in the first UNVERIFIED list; the real merge is not run until the fix exists.
 
 STATUS: ready
+
+Plan review round 1: 12 folded, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder docs/reports/reviews/task-475/GROUNDER-PLAN.md; triage docs/reports/reviews/task-475/TRIAGE-PLAN.md
+plan-error-paths#1 MED folded Every one of the fiv
+plan-error-paths#2 MED folded a hand-resolved merg
+in#1 MED folded Four open lane branc
+rc#1 MED folded a clean merge commit
+rg#1 MED folded render equals census
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-11-28 (M-246, prior text kept; RR-0552 · task-475 · Backlog; operator, verbatim: "A")
+
+2026-11-28 taken on the board at lane launch (lane BL-MCFIX475, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix475, branch wf2/mcfix475), RR-0240
 <!-- SECTION:NOTES:END -->
