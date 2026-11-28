@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T16:42:21.967Z file_sha256=3a2f7145e814d6ec0586ed32259b6cbc90017763b29061e2408963c57dd45553 prompt_sha256=4bf311b28f5eb862ac2d8dc76ae8088f145b42c16ac5c8091ea216bdacad8641
+🔍 Lens review of docs/reports/reviews/task-474/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0548 "Q1b Q2B Q3A" — plan "The frames' extra sign-in states: Q2." and T6 "every string, link and state is the same as before (the existing assertions, unedited)" — Q2 B's three ruled additions (Show, the 6-character hint line, the busy label) have no build step in Groups A to E and section 9 still lists the whole sign-in state family as not built here, so the ruled answer is unmet — add a Group B step that builds Show, the hint and the busy label on the MaxBLD sign-in pages with tests, and remove that line from section 9.
+
+BUG severity=HIGH — RR-0548 "Q1b Q2B Q3A" — plan "then redirect, last and outside any try" and "A pending-deletion person is sent to `/account`." — Q3 A's approved page (the mock's "Account scheduled for deletion ... Back to log in", a public page state with no read) appears in no group: no surface, content, route or redirect target is named, and `web_account_delete` is signed-in only, so a just-signed-out person lands nowhere — name the Q3 A public page state and route, set it as the delete action's redirect target, and give it content rows and a test.
+
+BUG severity=HIGH — RR-0549 "1-5 the with examples are much better. They are all approved" — plan "Parts N1, N3 and N4 only with the operator's sentence." and section 8 "his sentence for each of N1 to N5 that he wants" — all five parts are already approved by a pasted ruling, yet three are gated on a further sentence, leaving the house mark, favicon, arrow, ticks, hero emphasis and step pictures unbuilt and acceptance #1's "every difference built" unclosable — treat N1 to N5 as approved now, move N1, N3 and N4 into Group C with their content and tests, and drop them from the pre-build operator steps.
+
+DEFER severity=MED — acceptance #1 "every difference built or ruled" — plan "Not built: overage row (Q:352), as card 7" — the trial box's "Extra reports need a paid plan." and the two $0.99 extra-report lines in the v11 frame are deferred to a queue row, not an operator ruling (the Enterprise row's "/help#topic=enterprise" substitution sits in the same position) — get a ruling for these deferrals on the row, or build the lines in Group C.
+
+DEFER severity=MED — acceptance #2 "Help, Terms, Privacy, ... are in their approved Daylight designs" — plan "The contact form and its sent and failed states: not built. D-6 (a) ruled the contact a mailto, which is built." — the D-6 ground is MF-46 decision 8, which is not in the pasted context (cannot see), and frame 18's Common questions and signed-in header are also absent, so Help is only partly in its approved design — paste the ruling that carries the Help content delta into the row, or build the missing blocks.
+
+DEFER severity=MED — RR-0546 "All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" — plan "The app's pages: McApp cards." — the ruling names app pages as well as web, and no pasted clause assigns the app pages to another card, so this card leaves them dark with the deferral unnamed — name the app-page Daylight work on the McApp queue row citing RR-0546.
+
+MET — mobile-98 §4.1 — plan "nothing under mobile/ is edited; the close check is an empty diff under mobile/" — the §8.1 to §8.5 test mandates are untouched and stay satisfied, no bridge, router arm or store changes.
+
+MET — mobile-98 §5 — plan "The full suite runs only through the push station." — the pre-push `mobile-typecheck` and `mobile-tests` steps and the no-lint position are unaffected.
+
+MET — RR-0545 — task description "source ~/Buildo-scratch/mcfrontend/landing-v11" and plan "The frame check is against landing-v11." — the landing is checked frame by frame against the named Daylight Lot Intelligence artifact, with every difference tabled.
+
+MET — RR-0547 — plan "Card 8's form-button action list gains `delete_account` and `keep_account`" — the approved form button is built on the web Account page, with the Delete link in every state but pending deletion.
+
+MET — RR-0548 Q1 B — plan "the demo leaves and the sample enters on the same CSS pacing" — the one hand-off ships and the animated sample difference is named and left to the loading-animation card, as ruled.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 5
+Rules met: none
+
+---
+⏱  92755ms (92.8s)
+📊 Tokens — total: 34346, input: 20318, output: 14028, reasoning: 12940

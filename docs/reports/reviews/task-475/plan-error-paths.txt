@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-11-28T16:15:00.301Z file_sha256=08f54afff433341f16c31980e7dd2d7705739053c87e6f94ffb805d5a0dc4c51 prompt_sha256=d199775ccf2091012f868ddfd70b1d5c72451641573cfaf970407f47ecbfbc47
+🔍 Lens review of docs/reports/reviews/task-475/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — check-lane-close.mjs:829 "refuses when the exempt of this branch's table ... differs from the board's" — between the fix fold and each lane's board merge every open lane that reaches close is refused, a retry loop with no bound, and the plan's only mitigation is the manual "check wf2/dbj335 and wf2/dbj336 (tasks 472, 473) before they close", so an already-closing lane is stalled with no detection — add a board-tip check to the lane launch or order the folds so no lane can reach close inside the window
+DEFER severity=MED — check-lane-close.mjs:785 "the keys that decide what is checked (base_ref, finished_statuses, protected_paths, exempt) come from the BOARD ref" — after the forced merge a hand resolution of rule-lists.json is compared only on exempt, so a dropped rows key (the 269 edit at :128) or a $comment line passes :829 silently, and the plan itself lists the merge as not simulated — add a post-merge assertion that the lane table equals the board table on every key, not only exempt
+DEFER severity=LOW — plan step 3 "Lane: test commit (red), work commit (table, test, task file...)" — the step orders a red commit that section 4 says the hook may refuse ("UNVERIFIED whether the hook lets a red test commit through"), and the fallback appears only in section 4, so execution stalls at step 3 — state step 3 as conditional with the in-memory red evidence as the branch
+DEFER severity=LOW — plan step 8 "re-make the diff with the brief's command plus ': (exclude,glob)docs/reports/generated/127-surface-registry.md' ..." — if the diff is rebuilt with the brief's old command the two large files return and rule-lists.mjs:439 refuses, and nothing verifies the excludes were passed, so a review round is wasted — have the step echo and check the exclude arguments before invoking lens-input
+DEFER severity=LOW — plan step 1 "Record this plan on task-475 with the backlog CLI" — no idempotency key is named for that write, so a retried invocation may append a second plan record (the CLI is not visible here) — ground the CLI's duplicate handling before step 1 is run twice
+DEFER severity=LOW — plan step 7 "Station suite on each merge tip, one at a time" — no bound or remediation is given when a merge tip fails the suite, so the lane stops with no stated retry or who is told — name the retry bound and the escalation
+REJECT — src/tests/backlog/rule-lists-table.logic.test.ts:174 "golden = t.exempt.filter((g) => !g.startsWith('docs/reports/'))" — looks like the two new docs/reports/ entries slip past the named-proving-check rule at rule-lists.json:9, but the plan rewrites the filter to the lanes/reviews prefixes and raises the count to 12, forcing the $comment lines — handled by step 1
+REJECT — .husky/pre-commit:38 "runs node scripts/violations/generate-surface-registry.mjs --check" — looks like exempting the two reviewed files leaves them unchecked when the hook is bypassed, but the push suite fails closed at the station (surface-registry.infra.test.ts:113 registry byte-identical, :294 queue drift-locked) — handled by the second gate
+
+VERDICT: PASS on error-path safety
+Paths walked: exempt-list resolution with a missing key (boardTable.exempt ?? []), board-ref vs branch table comparison, fix fold and lane close order, forced board merge into 269 and 466, other open lanes closing inside the window, red test-only commit through pre-commit, re-made diff into lens-input, generator --check gate plus push-suite proof, station suite on a merge tip, backlog CLI plan record
+Unguarded: 3
+
+---
+⏱  93457ms (93.5s)
+📊 Tokens — total: 36239, input: 19741, output: 16498, reasoning: 15624

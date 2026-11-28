@@ -141,22 +141,22 @@ describe('V2.LIST round 5: an in-scope census entry with no route file is skippe
 });
 
 // V2.LIST round 7 (task-406; operator, 2026-11-20, "you are probaley rebuilding stuff that already exists you do this all the time. 1-5 y", MORNING-DECISIONS.md:1520, item 3 put to him as "3. Exempt generated snapshots from review material. My recommendation: yes."):
-// the table's own exempt key lists the golden snapshot files that one existing check validates (and the generated phone copies of those goldens, which the generator's own --check proves: task-469, RR-0502). The review material is the task range minus matchesAny(exempt) (the close check and the launch brief); list resolution is NOT changed.
+// the table's own exempt key lists the golden snapshot files that one existing check validates (and the generated phone copies of those goldens, which the generator's own --check proves: task-469, RR-0502). The review material is the task range minus matchesAny(exempt) (the close check and the launch brief); list resolution is NOT changed. task-475 (RR-0550, MORNING-DECISIONS.md:2844): it also lists the two generated 127 surface reports (generated reports, not goldens), which generate-surface-registry.mjs --check proves.
 describe('V2.LIST round 7: golden snapshot files are exempt from the review material, each glob names the check that proves it', () => {
-  const CHECKS = ['goldenProblems', 'screenArm', 'report-page-capture.ts --check', 'emit-mobile-surfaces.mjs --check'];
+  const CHECKS = ['goldenProblems', 'screenArm', 'report-page-capture.ts --check', 'emit-mobile-surfaces.mjs --check', 'generate-surface-registry.mjs --check'];
   const raw = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as { exempt: string[]; $comment: string[] };
   const matcher = async () => (await import(path.join(ROOT, 'scripts/analysis/mcbylaws/paths.mjs'))) as { matchesAny: (globs: string[], p: string) => boolean };
   it('a real golden file of each folder is exempt (the surface folders, the report folder, the report-page captures and their mobile views)', async () => {
     const { matchesAny } = await matcher();
     const ex = raw().exempt;
-    for (const p of ['src/tests/fixtures/surfaces/report/v21.web.json', 'src/tests/fixtures/surfaces/report/v21.pdf.json', 'src/tests/fixtures/surfaces/web_landing/static.web.json', 'src/tests/fixtures/surfaces/admin_media/hit.web.json', 'src/tests/fixtures/surfaces/mobile_parcel_search/hit.mobile.json', 'src/tests/fixtures/surfaces/admin_media/hit.admin.json', 'src/tests/fixtures/report-page/v21.mobile.json', 'src/tests/fixtures/report-page/entered.pdf.json', 'src/tests/fixtures/report-page/entered.web.json', 'src/tests/fixtures/report-page/v21.admin.json', 'src/tests/fixtures/report-page/props/error.mobile.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_disambiguation_map.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json']) {
+    for (const p of ['src/tests/fixtures/surfaces/report/v21.web.json', 'src/tests/fixtures/surfaces/report/v21.pdf.json', 'src/tests/fixtures/surfaces/web_landing/static.web.json', 'src/tests/fixtures/surfaces/admin_media/hit.web.json', 'src/tests/fixtures/surfaces/mobile_parcel_search/hit.mobile.json', 'src/tests/fixtures/surfaces/admin_media/hit.admin.json', 'src/tests/fixtures/report-page/v21.mobile.json', 'src/tests/fixtures/report-page/entered.pdf.json', 'src/tests/fixtures/report-page/entered.web.json', 'src/tests/fixtures/report-page/v21.admin.json', 'src/tests/fixtures/report-page/props/error.mobile.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_disambiguation_map.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json', 'docs/reports/generated/127-surface-registry.md', 'docs/reports/generated/127-surface-review-queue.md']) {
       expect(matchesAny(ex, p), p).toBe(true);
     }
   });
   it('a code file, the manifest, a script or a nested golden-looking file is NOT exempt', async () => {
     const { matchesAny } = await matcher();
     const ex = raw().exempt;
-    for (const p of ['src/tests/fixtures/surfaces/x/evil.ts', 'src/tests/fixtures/report-page/run.mjs', 'src/tests/fixtures/surfaces/report/states.json', 'src/tests/fixtures/surfaces/x/y/a.mobile.json', 'src/tests/fixtures/report-page/props/notes.json', 'src/tests/fixtures/report-page/props/x/a.mobile.json', 'scripts/surfaces/report-page-capture.ts', 'mobile/src/generated/surfaces/mobile_parcel_search.json', 'mobile/__tests__/fixtures/surfaces/x/a.goldens.json', 'mobile/__tests__/fixtures/surfaces/notes.json', 'mobile/__tests__/fixtures/parcelSearch.situations.json', 'mobile/__tests__/parcelScreens.golden.test.ts']) {
+    for (const p of ['src/tests/fixtures/surfaces/x/evil.ts', 'src/tests/fixtures/report-page/run.mjs', 'src/tests/fixtures/surfaces/report/states.json', 'src/tests/fixtures/surfaces/x/y/a.mobile.json', 'src/tests/fixtures/report-page/props/notes.json', 'src/tests/fixtures/report-page/props/x/a.mobile.json', 'scripts/surfaces/report-page-capture.ts', 'mobile/src/generated/surfaces/mobile_parcel_search.json', 'mobile/__tests__/fixtures/surfaces/x/a.goldens.json', 'mobile/__tests__/fixtures/surfaces/notes.json', 'mobile/__tests__/fixtures/parcelSearch.situations.json', 'mobile/__tests__/parcelScreens.golden.test.ts', 'docs/reports/generated/rule-lists-by-kind.md', 'docs/reports/generated/122-vocabulary.md', 'docs/reports/generated/x/127-surface-registry.md']) {
       expect(matchesAny(ex, p), p).toBe(false);
     }
   });
@@ -167,12 +167,37 @@ describe('V2.LIST round 7: golden snapshot files are exempt from the review mate
     expect(j.exempt).toEqual([]);
     expect(j.lists.map((l) => l.id)).toEqual(['surface-136', 'eng-all', 'plan-protocol', 'inc-S', 'ms-S']);
   });
+  // task-475 (RR-0552, MORNING-DECISIONS.md:2854 "A"): one row matches the step scorecard reports (docs/reports/*-assessment.md, step-validate.mjs --write), so a Files line naming them resolves.
+  it('a step scorecard report resolves through its own row to eng-all; a top-level report that is not an assessment is still refused; the row matches every tracked assessment report and nothing outside the top of docs/reports', async () => {
+    const r = script(CLI, ['resolve', '--files', 'docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md', '--type', 'record', '--letter', 'S']);
+    expect(r.status, r.stderr).toBe(0);
+    const j = JSON.parse(r.stdout) as { exempt: string[]; lists: { id: string }[] };
+    expect(j.exempt).toEqual([]);
+    expect(j.lists.map((l) => l.id)).toEqual(['eng-all', 'plan-protocol', 'inc-S', 'ms-S']);
+    // survive-the-fix lock on the glob's width: a report with its own row keeps it; a top-level report that is not an assessment stays refused
+    const own = script(CLI, ['resolve', '--files', 'docs/reports/review_followups.md', '--type', 'record', '--letter', 'S']);
+    expect(own.status, own.stderr).toBe(0);
+    expect((JSON.parse(own.stdout) as { lists: { id: string }[] }).lists.map((l) => l.id)).toEqual(['plan-protocol', 'inc-S', 'ms-S']);
+    const other = script(CLI, ['resolve', '--files', 'docs/reports/2026-10-20-operator-queue-snapshot.md', '--type', 'record', '--letter', 'S']);
+    expect(other.status, other.stderr).toBe(3);
+    expect(other.stderr).toMatch(/matched by no row/);
+    const { matchesAny } = await matcher();
+    const ls = run('git', ['ls-files', 'docs/reports'], { cwd: ROOT });
+    expect(ls.status, ls.stderr).toBe(0);
+    const tracked = ls.stdout.split('\n').filter(Boolean);
+    const assessments = tracked.filter((p) => /^docs\/reports\/[^/]+-assessment\.md$/.test(p));
+    expect(assessments.length, 'tracked step scorecard reports').toBeGreaterThan(0);
+    const row = table().rows.find((x) => (x.globs ?? []).length > 0 && assessments.every((p) => matchesAny(x.globs ?? [], p)));
+    expect(row, 'a row matching every tracked assessment report').toBeDefined();
+    expect(tracked.filter((p) => matchesAny(row!.globs ?? [], p) && !/^docs\/reports\/[^/]+$/.test(p))).toEqual([]);
+    expect(matchesAny(row!.globs ?? [], 'docs/reports/generated/x-assessment.md')).toBe(false);
+  });
   it('every exempt glob beyond the lane and review records names its proving check in $comment (planted defect: a glob with no named check fails)', () => {
     const t = raw();
     const text = t.$comment.join('\n');
     const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const golden = t.exempt.filter((g) => !g.startsWith('docs/reports/'));
-    expect(golden.length).toBe(10);
+    const golden = t.exempt.filter((g) => g !== 'docs/reports/lanes/**' && g !== 'docs/reports/reviews/**');
+    expect(golden.length).toBe(12);
     const unnamed = (globs: string[], comment: string) => globs.filter((g) => !CHECKS.some((c) => new RegExp(esc(g) + '[^\\n]*proved by[^\\n]*' + esc(c)).test(comment)));
     expect(unnamed(golden, text)).toEqual([]);
     expect(unnamed([...golden, 'src/tests/fixtures/zzz/*.json'], text)).toEqual(['src/tests/fixtures/zzz/*.json']);

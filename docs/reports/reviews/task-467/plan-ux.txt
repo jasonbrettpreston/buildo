@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-11-28T17:13:47.332Z file_sha256=5d74c2ec701a2028998543812e32bd4646b986380958ca78b645655cbb03559a prompt_sha256=4ece8d5a6c8ae1bdc50cc607ac288c9833529f10b62d3f6e1a9008410b3b2b3b
+🔍 Lens review of docs/reports/reviews/task-467/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-467-v2 §7 "Then `git status` shows no tracked change and no file under mobile/ios was edited after prebuild. That is the \"no local patch\" proof." vs design "#1 The phone app builds and runs on the operator's phone from the project with no local patch" — the folder the proof must cover is invisible to the only method named, since "`mobile/ios` and `mobile/android` are ignored by git (mobile/.gitignore, `/ios`, `/android`)", so the operator can be shown a green proof while a hand patch still sits in the folder — fix: prove it from the ignored folder itself, copy the fresh prebuild's AppDelegate.swift and Info.plist to ~/Buildo-scratch and diff them against the built tree, plus a grep for "LOCAL TEST PATCH".
+
+BUG severity=HIGH — PLAN-467-v2 §5 "The orchestrator removes it before any build from the board; it is untracked, so no commit." vs design Description "remove the need for the hand patch" — the only build that runs on the operator's phone today depends on that folder, and the after-landing back-out, "reverting the lane's commits and reinstalling both phone installs from the old lockfile", restores packages but not the scene patch, so a revert leaves him with an app that crashes at launch exactly as on 2026-11-25 — fix: copy the board worktree's mobile/ios to ~/Buildo-scratch before removal and name that copy in the back-out.
+
+DEFER severity=MED — PLAN-467-v2 §3 commit 3 "BlurredFeedPlaceholder gets `BlurTargetView` if typecheck or the docs demand it." — the plan's own fact says "expo-blur needs a `BlurTargetView` wrapper" (SDK 55 line, with the use at BlurredFeedPlaceholder.tsx:14 and :46), yet the edit is left conditional on a type check, so the non-paying person's state, a blurred feed, can render blank or unblurred and a type check will not say so, design silent on blur — make the wrapper edit unconditional at hop 55 and look at the paywall state once, either in the simulator proof or the walk.
+
+DEFER severity=MED — PLAN-467-v2 §7 step 4 "He signs in (email, then Google, then Apple if he uses it), searches one address, opens a report, opens Tracked Lots (card 3), opens Account, signs out." — after a four-SDK jump with "expo/fetch the global fetch", the walk draws only happy paths: no empty Tracked Lots, no failed sign-in, no no-network search, so a regression in any of those states ships unseen and the ten minutes of walk certifies acceptance 1 on the easy states only — add those three checks to step 4 before sign-out.
+
+DEFER severity=MED — PLAN-467-v2 §7 step 2 "Orchestrator builds the same fresh worktree for the device and installs it. Expect 10 to 15 minutes; the first SDK 58 build may be longer." — a fresh worktree has no mobile/ios and no named signing team, and no step in the plan sets one, so the build the operator waits on can stop before he ever opens the app — name the team setting (personal team on the fresh worktree) as part of step 2 and record it with the build log.
+
+DEFER severity=LOW — PLAN-467-v2 §7 "With the phone (acceptance 1), operator, about 15 minutes of build then 10 minutes of walk." — the time is quoted to the person as if measured, while UNVERIFIED says "Build time on SDK 58: the 10 to 15 minutes is from the SDK 54 logs", so a longer first build reads as something going wrong — say the first SDK 58 build time is unmeasured and a longer wait is normal.
+
+REJECT — PLAN-467-v2 §2 "It still carries the old `shouldShowAlert` key at :67." — clearing this key looks like it could change whether the person sees a notification while the app is open — harmless, the handler already "returns false for every field (mobile/app/_layout.tsx:59-72)", so the key controls nothing he can see.
+
+VERDICT: FAIL on the person's experience
+States checked: app start, sign-in (email, Google, Apple), search, report, Tracked Lots, Account, sign out, lead feed, flight-card swipe, map, tab bar hide and return, all drawn by the walk; empty, error, offline, relaunch and foreground notification, not drawn   Dead ends found: 1
+
+---
+⏱  51066ms (51.1s)
+📊 Tokens — total: 36134, input: 24909, output: 11225, reasoning: 10208

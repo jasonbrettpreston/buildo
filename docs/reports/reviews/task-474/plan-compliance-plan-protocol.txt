@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T16:42:21.988Z file_sha256=1c33fb39a59f4b8f461e0e38676e073325308d8fd3ffa2d9e9e26b1185575068 prompt_sha256=bc7f1c2867212537d321c30dbeedd3f9bb5ffea79544ea7dde1f8bf5d9255084
+🔍 Lens review of docs/reports/reviews/task-474/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0548 (task-474 decisions) "Q1b Q2B Q3A" — PLAN-474-v1 §9 NOT BUILT "The frames' extra sign-in states: Q2." — Q2 B ordered Show, the hint line and the busy label built in this card, yet no group builds them and T6 locks the form as "every string, link and state is the same as before (the existing assertions, unedited)" — fix: add the Show control, "At least 6 characters." and the busy label to Group A with red tests in T6 and strike the section 9 line.
+
+BUG severity=HIGH — RR-0548 "Q1b Q2B Q3A" (plan's own restatement "Q3 A (the Account scheduled for deletion page)") — PLAN-474-v1 §4 D2 "then sign out with scope `local`, then redirect, last and outside any try" — the ruled scheduled-for-deletion page (frame 17 state 4, "Back to log in", a public state) is built by no group: D3's new page is "NEW surface `web_account_delete` (states static, error)" and "signed-in only", and the redirect target is unnamed — fix: name the redirect destination and add the state 4 public page with its golden and a T10 assertion.
+
+BUG severity=MED — RR-0549 "1-5 the with examples are much better. They are all approved" with Spec 117 :165-171 "Inter is the type of a brand-primary web surface (maxbld.ca)" — PLAN-474-v1 §2 F12 "No Inter font is loaded on the web (no next/font in src/app/layout.tsx or globals.css)" — N2 and N1's favicon have no build step: Groups A to C name no font load and no icon file, no test covers them, and the Files line carries no root layout nor src/app icon path — fix: add the Inter load and the favicon file to the Files line and to Group A/C with a test.
+
+BUG severity=MED — acceptance #1 "every frame checked and every difference built or ruled" — PLAN-474-v1 §3 "Sample report ... Not here: task-16 (LS.7)" — three found landing differences (the sample report from the real lot, the $0.99 extra-report lines, the step 2 option pictures) are deferred to other rows, and no pasted operator ruling covers them; only the animated sample is ruled by Q1 B — fix: obtain an operator ruling per deferral or bring them into this card.
+
+DEFER severity=MED — RR-0549 "1-5 the with examples are much better. They are all approved" — PLAN-474-v1 §8 "Before the build: the answers to Q1 to Q3; his sentence for each of N1 to N5 that he wants" — the plan still gates on answers and sentences already given in RR-0548 and RR-0549, and Group C says "Parts N1, N3 and N4 only with the operator's sentence", so an approved part can be dropped at the gate — fix: strike the answered items and the conditional from sections 4 and 8.
+
+DEFER severity=LOW — plan-protocol §2 step D "Lenses on the artifacts each build task will touch (file:line), red-first tests named, exact commands." — PLAN-474-v1 §5 "Red evidence is saved before the code. The full suite runs only through the push station." — T1 to T11 name files but no exact command per build step and no PASS line is produced — fix: put the exact command beside each red test and the step D PASS line.
+
+MET — RR-0545 — PLAN-474-v1 §2 F1 "The frame check is against landing-v11." — the landing is measured against the Daylight Lot Intelligence artifact, not v9.
+MET — RR-0546 — PLAN-474-v1 §4 D2 "Two server actions in src/lib/supabase/maxbld-actions.ts" — web account delete and keep exist on the web Account page.
+MET — RR-0547 — PLAN-474-v1 §4 D3 "Card 8's form-button action list gains `delete_account` and `keep_account`" — the approved form button carries delete and keep.
+MET — RR-0544 Q3 b — PLAN-474-v1 §4 D3 "`web_account`: the Delete link in every state but pending deletion" — delete is placed in card 9, not card 8.
+MET — RR-0523 Q4 A — PLAN-474-v1 §4 D3 "NEW surface `web_account_delete` (states static, error)" — the second screen, 30-day kind page.
+MET — acceptance #2 — PLAN-474-v1 §4 Group A "`WEB_DAYLIGHT_LAYOUT`, the mutable `let L`, the try/finally swap and the `LOOKS` read are deleted" — no dark table and no look switch remain on the web.
+MET — acceptance #4 — PLAN-474-v1 §5 T4 "For each of the 19 goldens, the stripped new golden equals the stripped copy of the old one" — restyled pages keep words, links and states.
+
+REJECT — RR-0545 "MaxBLD Lot Intelligence aritfact in teh Daylight mode" — accused of building from v11 rather than the operator-praised v9 — RR-0545 names Daylight and R-D1 "landing (v10+)" puts v10 and v11 in the Daylight line, so v11 is the ruled artifact.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 34   Unmet: 6
+Rules met: none
+
+---
+⏱  129369ms (129.4s)
+📊 Tokens — total: 39861, input: 19526, output: 20335, reasoning: 19095
