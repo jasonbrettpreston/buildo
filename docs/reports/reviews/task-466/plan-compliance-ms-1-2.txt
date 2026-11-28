@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T13:45:44.309Z file_sha256=f42630fed0c9e20e437c0cc8a0dd348a5d0f6c63ea3d51a06bd3558fc673a825 prompt_sha256=01e74248a3ad0d41870268cb891d6d99ee624b052c6af80d09b66575a88316f5
+🔍 Lens review of docs/reports/reviews/task-466/in-plan-compliance-ms-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0541 Q3 "the page after purchase directs to the app with the line \"Open the MaxBLD app on your phone and log in with the same account.\"" — Section 3, Frame 7 "Using the app? Log in with the same account." "Built; becomes the main line (RR-0496, Q3)" — the ruled sentence is not the text this plan puts on the success page; the plan keeps the mock's other sentence and section 4 says the Q3 line is "shown to him before the push", i.e. re-drafted after the operator already gave the exact words, so acceptance #2 is met with the wrong line — set the Q3 sentence verbatim as the main line on the success page and on plans State 4, and drop the walk-time approval for that line.
+
+BUG severity=HIGH — RR-0541 "All the mocks are approved" and acceptance #1 "The plans, success and cancel pages exist as designed in the approved small-pages mocks" — Section 3, Frame 6 "Not built: overage row (Q:352)", and section 9 "Overage lines ($0.99, the monthly limit, \"Extra reports need a paid plan\"): the overage row (Q:352)" — the plan drops three approved mock elements to a home that its own quote of Q:352 does not create, since Q:352 only says the plans, success and cancel pages are out of MF-47, so approved designed elements leave the page with no pasted ruling and RR-0443 "they need a screen with a top up or a higher subscription" is left unhoused — build the overage lines in this card, or cite a pasted ruling that names the overage row.
+
+DEFER severity=MED — RR-0541 "the plan button, the prose link button, the green check mark and the Daylight look value are approved" — Section 4 B2 "prose parts carry `value` like the landing kinds (`textNode`). No new role." — a fifth binding change is planned beyond the four new parts the operator approved, and the frame 7 value lines depend on it — have the operator name prose values in the same ruling, or render those values through the approved link and mark parts.
+
+DEFER severity=LOW — task description "the landing page's four plan boxes show their prices once the Stripe price ids exist" — Section 4 B4 "web_landing page rows: price, per and tax on Basic and Pro; the Pro tick; the trial box's length and \"Then Basic\" line" — three boxes are accounted for (trial, Basic, Pro) and the fourth box is never named, so acceptance #3 cannot be checked in full — name the fourth box and state whether it carries a price part or none by design.
+
+REJECT — RR-0312 "b. with no plan - it needs to an error page that inludes a way to sign up" — that B5's redirect from the search mount removes the no-plan error page this ruling asks for — the redirect lands on /subscribe, the plans page that carries the way to sign up, and RR-0523 Q2 "for q2 it belongs at the front door - why make them search first" rules against leaving the person on a search notice.
+
+MET — RR-0541 "Daylight only" — Section 4 B2 — the `look` key is closed to `daylight` and built from the existing report tokens, so no other look can be planned.
+MET — RR-0529 "1a 2a 3a 4a" — Section 4 B1 — the two amount keys go into text-settings.json with "The admin card draws them with no UI change", the ruled text boxes on the existing settings card.
+MET — RR-0501 "So we have four mega tasks for McApp - that looks good and three for McWeb." with the note "includes the wiring of its pages" — Section 4 B5 — the pages are wired from the search mount and the two return addresses move in the last commit.
+MET — increment objective "MF-51 and MF-59 live" — Section 9 — "Web Tracked Lots: MF-51" keeps tracked lots with its launch-list row instead of building it here.
+MET — project objective "we need one plan - we can only execute one plan" — "PLAN-466-v1 (planner Cairn-Plan-466, 2026-11-28" — one plan governs every commit, with no second plan opened.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 4
+Rules met: none
+
+---
+⏱  70982ms (71.0s)
+📊 Tokens — total: 30320, input: 12675, output: 17645, reasoning: 16645

@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T13:45:44.310Z file_sha256=a44e6da8723546cccf4930cd80a4f5d0874891d85ecd1552761d6801ad78b49e prompt_sha256=b9a7e30c972895493bd943728893e18365b2acd244a0ee2b1372dd61707e0ad1
+🔍 Lens review of docs/reports/reviews/task-466/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 "The plans, success and cancel pages exist as designed in the approved small-pages mocks" and RR-0541 "All the mocks are approved" — plan section 3 "'Extra reports {$0.99} each, billed monthly' (both boxes) and the foot paragraph on $0.99 and the monthly limit | Not built: overage row" — the extra-report and monthly-limit lines inside the approved plan boxes are dropped from this card, and no pasted ruling defers them (RR-0454 defers the RR-0443 top-up offer screen, not the line inside the box) — build the $0.99 per-extra-report line and the monthly-limit line in the plan boxes in this card, or get an operator ruling striking them.
+
+BUG severity=HIGH — RR-0541 Q3 "the page after purchase directs to the app with the line 'Open the MaxBLD app on your phone and log in with the same account.' and no Lookup button until the web tool is live, the same line on 'You already have a plan'" — plan frame 7 "'Using the app? Log in with the same account.' | Built; becomes the main line (RR-0496, Q3)" and section 4 "the Q3 line are shown to him before the push" — the ruled sentence is replaced by the mock's shorter line on both pages, and the wording is left open to a walk-time rewrite — build the Q3 sentence verbatim as the main line on the success page and on plans state 4.
+
+DEFER severity=MED — fe.31 "an element in a Stitch export or scratch mock with no source is left out and is not raised as a decision" — plan frame 6 "'See a sample report' | Built as a link to `/#sample` (new part: prose `link`); the frame's own note says 'no sample report', so he can strike it at the walk" — an element with no source is built, pointing at an anchor F12 says does not exist, and is raised as a decision — leave it out, or record a sourced destination before building it.
+
+DEFER severity=MED — fe.37 "each from a read declared in the page table and the page's server module" — plan B3 "static-page.json: the 11 page states ... NEW src/lib/surfaces/maxbld-subscribe.ts: the declared reads" — the reads behind the price, trial and usage parts for the three new pages are declared in the server module only, never in the page table — add each read to its page-table rows beside the states.
+
+DEFER severity=MED — RR-0531 "card 7 waits for checkout" — plan section 8 "1. Answer Q1 to Q4. 2. Owner y at the push" — the RR-0531 entry gate is in neither the operator steps nor the risks, while B5 and B1 build on parcel-checkout.ts and the existing Stripe price ids — record the gate as a precondition and say what "through its review" means for task-71/MF-47.
+
+DEFER severity=MED — Q:351 "Basic $9.99 a month for 10 reports, Pro $14.99 a month for 25" — plan F3 "price_1Ug7k8Dtu1H04835QqR19IT5, '$9.99 per month as shown'" with B1 "unless the price is active, CAD, monthly and the same amount" — the plan refuses any amount that differs from a sandbox Pro price its own table reads as $9.99 while the pasted ruling says $14.99, and never records which ruling governs or what the Pro box will show — state the reconciliation (RR-0541 Q1 existing prices, later ruling governs) and name the amount each box shows.
+
+DEFER severity=LOW — D-3 c "A check compares the stored amount with the Stripe Price and fails loudly on a mismatch." — plan B1 "before the audit write, for each amount in the payload, one `stripe.prices.retrieve` of that plan's id" — the compare runs only when an amount is in a save payload, so a stored amount that drifts after the save is never caught — add a named on-demand compare (admin card or a check step) that fails loudly on drift.
+
+REJECT — fe.31 "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" — the plan adds plans role `action`, prose `link`, prose `mark` and page key `look` — RR-0541 Q4 "the plan button, the prose link button, the green check mark and the Daylight look value are approved" rules all four by name.
+
+MET — fe.36 — plan B2 "prose role `link`: the existing `linkNode`, a Mantine Button as the Next Link" — moves use the router and the action redirects last, no view swapped by local state.
+MET — fe.54 — plan section 3 "web_plans: empty (first plan), partial (had a plan before), error (checkout did not open)" — every failure has a declared visible state.
+MET — fe.40 — plan B6 "the McTest `checkout` row (owner and waits text, still waits)" — the catalogue row keeps its owner and WAITS status.
+MET — fe.05 — plan B1 "It returns each plan's amount as server text ('$9.99', Intl en-CA CAD)" — prices come from one server-formatted source with no maths in the UI.
+MET — fe.49 — Files line names no lead path, lead feed or Spec 100 surface — the scope fence is untouched.
+MET — fe.13 — plan T4 "src/tests/surfaces/static-page.logic.test.ts: the new pages validate" and T9 move the surface-validate pins — the validator stays the first gate.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 74   Unmet: 7
+Rules met: fe.01, fe.05, fe.07, fe.13, fe.36, fe.40, fe.49, fe.54, fe.56, fe.57, fe.58
+
+---
+⏱  91788ms (91.8s)
+📊 Tokens — total: 43722, input: 20135, output: 23587, reasoning: 22236

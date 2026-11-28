@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP269'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-28T16:03:00Z'
+updated_date: '2026-11-28T16:05:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -424,4 +424,6 @@ McLane: RUNNING; server commit landed (sha in the lane report); the phone parts 
 2026-11-28 (lane BL-MCAPP269; orchestrator pre-approved decision D-92, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): src/tests/src-sql-ledger.logic.test.ts (already on the Files line) gains a dated pin: user_tracked_lots is uncatalogued until the witness catalog is recaptured (the MF-19 / SEMI-B / MF-83 precedent in that test). Owed as the follow-up of the DB job MF51-335, each a database read and not this lane's: the witness catalog recapture (docs/reports/witness/_catalog.json), then the pin returns to the two names; npm run db:docs (docs/specs/00-architecture/01_database_schema.md). Correction to the body of bd4cfbad8: it says 153 older backup tables in HEAD are gone on dev; the measured number is 172 (lane dir schema-diff.json); 11 are new.
 
 2026-11-28 (lane BL-MCAPP269, before the output review; station PASS on 2c0d6d3c0, ~/Buildo-scratch/push-station/pass/2c0d6d3c04eb317240e640b5e8bb7c847ac42aa4.pass): what the review should judge beyond the notes above. Departures recorded by the lane: (1) content keys tracked.option_name_o1..o3 (dotted, content schema); (2) contract whitelist written flat, wire shape unchanged; (3) S-072 owns no component (C-4), binding_mobile_list owns TrackedBinding.tsx, render.projection none; (4) mapping.mobile.LIST + Svg, SvgPolygon, SvgLine; (5) mock strings no golden draws left out (Your favourite, New, the dash); (6) each size line one template, the value not bold; (7) Search an address is router.navigate (fe.51), nav allow entry #12 removed; (8) one typed cast for the nested option-name template; (9) stale pins from the server commit fixed (descriptor count 174 -> 176, rule-lists-table, D-87); (10) the report descriptor's outputs.why and sharing gain dated notes, its REPORT answer stays none; (11) the Spec 136 fe.38 dated note is NOT written (Spec 136 is generated from surface-rule-map.json and the Spec 135 rows, off the Files line; open question to the orchestrator); (12) pins named in the plan that did not move: scenarios.json :358 and :502, non-null-assertion, policy-ledger gained a row. Also: migration 335 keeps the extra index idx_user_tracked_lots_parcel (precedent, no written rule) and the D-86 REVOKE; the generated schema is hand-followed from the dev introspect (bd4cfbad8: only user_tracked_lots taken; the older drift left out); 13 step scorecards whose fresh run also moved shared registry rows stay at HEAD (only the 29 one-row refreshes landed, D-91). Owed: the witness catalog recapture and npm run db:docs (DB reads, the DB job's follow-up), the operator's phone walk (plan section 8).
+
+Dated note 2026-11-28 (M-246, prior text kept; RR-0550 · task-269 · Backlog; operator, verbatim: "a")
 <!-- SECTION:NOTES:END -->

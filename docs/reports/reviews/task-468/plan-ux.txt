@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-11-28T14:56:54.554Z file_sha256=d16b8d34675659f46960f09f3895c6442e30375432f8d79895c6bdaeb994c07a prompt_sha256=472c65bb11fd6e294f144330ac3d7946ffa414e0bd8f125e513d77b3a561b843
+🔍 Lens review of docs/reports/reviews/task-468/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan section 4 B1 "returns to `/account?error=SIGN_OUT`" lands in the error state "draft \"We couldn't open billing. Try again.\"" because "the rest to error" — a person whose Log out failed reads that billing could not open, the wrong action, while still signed in — give SIGN_OUT its own operator-supplied sentence in that state before the push, or map it to a state that does not assert billing.
+
+BUG severity=HIGH — plan section 4 "Those three links are left out; the header Account link and the footer Help link remain. \"Try again\" is then not drawn and the failed state shows its sentence only" vs B5 "Account no-plan state links to `/subscribe`" — a no-plan person sees "This account has no active plan yet." with no way to reach the plans, and a failed count read shows "We couldn't load your plan." with no Try again — make the no-plan and failed states depend on a drawn control (card 7's `link` role, the existing `retry` handler, or a header nav entry) before the fold.
+
+BUG severity=HIGH — plan section 4 "admin_managed and any plan with no Stripe customer: the three billing rows are left out ... so NO_CUSTOMER is not reachable by a button" vs design "Web: the three billing rows open the Stripe portal." (SP/DECISIONS.md:24) — such a person sees a Plan heading with no Manage plan, Payment methods or Invoices and no sentence saying why, and cannot manage billing — record one operator sentence for this state before the fold, in the same slot as the billing-failed line.
+
+DEFER severity=MED — plan section 3 "State 7 banner \"Payment failed. Update your card. You keep access while we retry.\"" vs design ":78 B6 ... banner \"Payment failed. Update your card\"" — the person may read two sentences where the quoted approved line gives one — confirm the exact frame 15 string at account.html:394-446 and quote it in B4's new-strings list before the push.
+
+DEFER severity=MED — plan section 4 B4 "Reads ... `readParcelToolUsage`; one SELECT of `account_deleted_at`" vs approved "Q2 A, the plan name and the sign-in email are shown read-only" — with no served email read named, the person may see a Profile heading with no email in it — name the email's source (the verified session, per section 6) in B4's read list and its content keys before the fold.
+
+DEFER severity=MED — plan section 10 "3. After a plan change in the portal the page can show the old plan for some seconds." — a person returning from Stripe to Account sees the old plan and no confirmation that their card or plan changed, and may repeat the change — design silent on a confirmation and risk 3 records it, so acceptable if the walk notes it.
+
+DEFER severity=MED — plan section 3 "Plan lapsed, or counts unreadable | The Plan heading and the billing rows only; no count, never \"no active plan yet\"" — a lapsed person cannot tell a lapsed plan from a broken count read because no sentence names either — matches the phone's shared wording rule (task-271) and the design is silent, so record it for the copy pass.
+
+REJECT — plan section 3 "Header Lookup link | Not built here: the web lookup is off (F10)." — the Account header looks like it is missing two of the three top-bar links the mock draws — it matches the operator's Q1 A (sign-in lands on Account while the web lookup is off) and Tracked Lots is MF-51, so wordmark plus Account is the sanctioned part.
+
+VERDICT: FAIL on the person's experience
+States checked: first view Account (hit), partial (payment failed), miss (plan, no count), empty (no plan), degraded (plan read failed), unauthorized (pending deletion), error (billing did not open), sign-out failure (?error=SIGN_OUT), portal return, signed-out visitor to /account, Back after Log out, repeat visit after login, admin_managed or no Stripe customer   Dead ends found: 2
+
+---
+⏱  65128ms (65.1s)
+📊 Tokens — total: 41640, input: 30119, output: 11521, reasoning: 10607

@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T14:56:54.513Z file_sha256=c53c21c04667a1fbb732982d1012708d79ef2a00951a6255aafcf5d3fc34aa46 prompt_sha256=6da259344ae20c40edde8a4f37f91eb0731106a9fe0f1b2e6456bbdbf681ae0e
+🔍 Lens review of docs/reports/reviews/task-468/in-plan-compliance-ms-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0541 (pasted, names task-468) "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791) — material "The Daylight look | Card 7's Q2, unanswered" and "Its Q2, the `look: daylight` page key ... If no or not landed: `web_account` is built in the dark look of Help and Terms" — the pasted ruling fixes Daylight as the only approved look for these mocks, so the new Account page cannot be left able to ship in the dark look — fix: declare `look: daylight` in the `web_account` descriptor unconditionally, delete the dark fallback, cite RR-0541 (MD:2791) in section 1.
+
+BUG severity=HIGH — RR-0541 "All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791) — material "New since card 7's plan: RR-0540 (MD:2785, 2026-11-28) answered card 7's Q1 only. Its Q2 (look), Q3 (page after purchase) and Q4 (new parts) are still open." — the plan records as open the three questions a later pasted ruling (also naming task-468) answered, and the "Depends on card 7" table then leaves "Go to Account", the plans link and "Try again" out of the page as a live branch — fix: record RR-0541 (2026-11-28, MD:2791) as answering card 7's Q2, Q3 and Q4, and build those three links unconditionally.
+
+DEFER severity=MED — RR-0544 (pasted, task-468) "Card 8 1A 2. a 3.b we also creating larger cards/tasks. This works better with out process so keep that in mind. 4a what are the major tasks remaining in McApp and McWeb? Let's me see the line-up per lane and the dependencies" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809) — material "fe.31 asks for his own approving sentence and \"4a\" is short of it: asked once on 2026-11-28, so the part is built as planned and the sentence is recorded before the fold" and "1. Answer Q1 to Q4." — in the pasted verbatim "4a" opens a new question, so the new prose `action` role with four closed actions rests on an answer the plan itself calls short, and step 8.1 re-asks all four — fix: cite the recorded approving sentence (or RR-0541 "New parts. Approved") in section 1 and strike the Q1 to Q4 re-ask from step 8.1.
+
+DEFER severity=MED — RR-0544 "Card 8 1A 2. a 3.b" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809), read by the plan as Q2 A "show both on the web, read-only" — material "Reads, each with the session uid as its only parameter: `readParcelToolUsage`; one SELECT of `account_deleted_at` from user_profiles by primary key." and "new words only \"Plan\", \"Manage plan\", \"Payment methods\", \"Invoices\", the payment-failed sentence, the billing-failed line, and the plans link text" — with Q2 answered A, neither the plan name nor the sign-in email has a declared read or a content key, and both remain "Q2" conditionals in the section 3 table — fix: add `plan_key` and the session email to maxbld-account.ts's read list and add the Profile heading, the email row and the plan-name row to the content and page table.
+
+DEFER severity=LOW — RR-0544 "Card 8 1A 2. a 3.b" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809) as the plan states Q1 A, "sign-in lands on Account while the web lookup is off" — material "Recommended: `MAXBLD_POST_LOGIN` becomes `/account` while the web lookup is off. One constant in a file this card already edits; the pin at host-policy.logic.test.ts:231 follows it." and risk "4. Q1 A changes where every MaxBLD web sign-in lands. It must be reverted by the row that turns the web lookup on" — the ruling's condition ("while the web lookup is off") is met by a remembered revert, not by code, and a missed revert leaves acceptance 1 with no route from the search page (F9) — fix: guard the constant on MAXBLD_WEB_LIVE or add a test that reds when the flag flips with the constant unchanged.
+
+REJECT — card note 2026-11-26 shared wording — the new billing-failed sentence is accused of breaking "the web no-plan and web Account pages are to use the same words" — the phone has no portal-failure state for a sentence to be copied, T6's lock enforces identity on every shared key, and RR-0541 approved the mocks.
+
+MET — acceptance criterion 1 — material "NEW function `maxbldSignOutAction()` ... It calls the server client's `auth.signOut({ scope: 'local' })`, logs a failure with `logError`, clears the page cache for the layout, then `redirect('/login')` last and outside any try/catch." — sign-out is a POST action on the Account page, and Q1 A makes that page the post-login landing.
+
+MET — acceptance criterion 2 — material "`readParcelToolUsage` ... gives status, reportsUsed, reportsLimit, reportsLeft, reportsLimitReached, resetsOn, resetsOnDisplay" and "Footer: legal line, Terms of Service, Privacy Policy, Help & Support | Built as mocked, the shared footer." — plan and reports used come from live reads, support links sit in the shared footer.
+
+MET — increment objective "Tracked lots (MF-51) and alert delivery (MF-59) are on the launch list" — material "Tracked Lots count and header link: task-269, then MF-51" and "Notifications row: MF-59, task-270" — neither is rebuilt or duplicated here.
+
+MET — project objective "we need one plan - we can only execute one plan" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:652) — material "Plan id: PLAN-468-v1" — one plan, one lane, one queue row.
+
+MET — increment objective "LAUNCH-SHARED home" (~/Buildo-scratch/panel-tools/PLAN-PROTOCOL.md:37) — material "**The queue row exists: MF-52.**" and "docs/reports/panels/MF-52.json already exists" — the account and billing work is registered on the McFrontend queue row.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 4
+Rules met: none
+
+---
+⏱  129715ms (129.7s)
+📊 Tokens — total: 40134, input: 15115, output: 25019, reasoning: 23375

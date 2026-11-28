@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T13:45:44.311Z file_sha256=43d4adc9fcdb7d5db037d17cba4672bdb98bb98d1e9430a86699e11c87b374f4 prompt_sha256=12e20eb4265ea1b0774fc54e24fb88e47f8b43403578378fa9b1a932255baec0
+🔍 Lens review of docs/reports/reviews/task-466/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0541 Q3 "the page after purchase directs to the app with the line \"Open the MaxBLD app on your phone and log in with the same account.\"" — PLAN-466-v1 §3 frame 7 "| \"Using the app? Log in with the same account.\" | Built; becomes the main line (RR-0496, Q3) |" — the built line is the mock's sentence, not the ruled verbatim sentence, and the exact wording is pushed to the walk ("the three changed sentences of frame 7 and the Q3 line are shown to him before the push"); state 4 "You already have a plan" likewise records only "The page shows the use-the-app line (Q3)" with no text — fix: put the ruled sentence verbatim into the success content file and the state 4 content file and delete the walk-time wording step for these two lines.
+
+BUG severity=HIGH — AC #1 "The plans, success and cancel pages exist as designed in the approved small-pages mocks" — PLAN-466-v1 §3 frame 6 "\"Extra reports {$0.99} each, billed monthly\" (both boxes) and the foot paragraph on $0.99 and the monthly limit | Not built: overage row" — text the approved mock draws on the plans page is cut, and the cited authority Q:352 rules only that "the plans, success and cancel pages ... the landing's second plan number" are out of MF-47, not that the overage lines leave the plans page — fix: build the $0.99 line and the "Extra reports need a paid plan" line as the mock has them, or record an operator strike for that exact line with its own cited date and quote.
+
+DEFER severity=MED — RR-0531 "card 7 waits for checkout" — PLAN-466-v1 §4 B5 "the two return addresses in parcel-checkout.ts:251-252 become `${base}/subscribe/success` and `${base}/subscribe/cancel`" — the lane edits the checkout card's return addresses but nowhere records that checkout is through its review, the condition the pasted decisions list puts on this card — fix: add a line recording checkout's review PASS (its panel or check id) ahead of B5's last commit, or move that commit into checkout's lane.
+
+DEFER severity=MED — plan-protocol §4 step 3 "BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)" — PLAN-466-v1 §4 "Every code commit carries `Task: task-466` and `McFrontend-Task: MF-86`." — trailers and ids are given but there is no push list, so no push boundaries, contents, suite or gates per push, and the operator tty step is only "Owner y at the push" in section 8 — fix: add a push list naming each push, its commits, contents, suite command, gates and trailer set, in order.
+
+DEFER severity=MED — plan-protocol §5.5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — PLAN-466-v1 §10 "6. Size L: about three to four lane-days." — the estimate is neither labelled GUESS nor MEASURED with a source — fix: label it GUESS with its basis, or give the per-commit measured basis that produced three to four lane-days.
+
+DEFER severity=MED — dated note 2026-11-20 item 4 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — PLAN-466-v1 "Resolver, run on that line ...: lists surface-136, eng-all, step-132, plan-protocol, inc-1-2, ms-1-2; \"unmatched\": []; no error." — the plan records the rule-list resolution only and names neither the Spec 08 section 7 grounder nor any lens-set PASS line — fix: name the separate grounder (Spec 08 section 7 rules 5 and 7, 08_agents.md:339, :341) and add its PASS line to the plan's gates.
+
+DEFER severity=MED — RR-0541 "Daylight only." — PLAN-466-v1 §10 risk 3 "The Daylight classes sit under a forced-dark Mantine provider; the report page already does this, but the buttons' look is unproven until rendered." with §2 F9 "`screen: 'min-h-screen w-full bg-zinc-950'` (StaticBinding.tsx:78)" — no step says the `look` class table replaces the dark screen class on the three new pages, and no test asserts the daylight tokens — fix: state in B2 that the daylight class table replaces the zinc-950 screen class and add the token assertion to T5 and T9.
+
+DEFER severity=LOW — plan-protocol §5.3 "anything already ruled recorded not asked (search quoted)" — PLAN-466-v1 §8 "1. Answer Q1 to Q4." — the operator is asked four questions RR-0541 already answered, after the plan itself records those answers — fix: delete step 1 and record "ruled at RR-0541, MD:2791".
+
+MET — RR-0541 Q1 "use the existing stripe prices" — PLAN-466-v1 §4 B1 "It inserts two rows ... or nothing for an unset or malformed value. One read; no Stripe call on any page." — no new Stripe price is created, the existing price's amount is stored and checked.
+MET — Q4 new parts (plan button, prose link, green check, Daylight value) — PLAN-466-v1 §4 B2 "plans role `action` ... prose role `link`: ... prose role `mark`: ... page key `look`, closed to `daylight`" — exactly the four parts Q4 approved, each as a closed-list schema growth with a dated note, per Q:645 "schema's no code".
+MET — D-3 c "no live Stripe read on the page" — PLAN-466-v1 §4 B1 "src/app/api/admin/control-panel/configs/route.ts, the ruled check ... outside any lock." — the Stripe read sits on admin save only.
+MET — RR-0523 Q2 "it belongs at the front door - why make them search first" — PLAN-466-v1 §4 B5 "The search mount sends a signed-in person with no plan to `/subscribe`" — the no-plan person meets the plans, not a notice.
+MET — RR-0501 "for McWeb also need to include wiring here" — PLAN-466-v1 §4 B5 heading "B5. Wiring (RR-0501)." — the wiring is a named section with a test (T11).
+MET — plan-protocol §0 "Every new task carries its SOURCE" — PLAN-466-v1 §4 B1/B2/B4 — each commit cites its source (F1, D-3 c, D-1 a, acceptance 3).
+MET — AC #2 "The success page directs the buyer to the app" — PLAN-466-v1 §3 frame 7 "Built; becomes the main line (RR-0496, Q3)" — the app line is the page's main line, no Lookup button is built.
+MET — AC #3 "The landing plan boxes show prices" — PLAN-466-v1 §4 B4 "web_landing page rows: price, per and tax on Basic and Pro; the Pro tick" — the landing boxes get their price rows from the saved amounts.
+
+VERDICT: FAIL
+Clauses checked: 14   Unmet: 8
+Rules met: none
+
+---
+⏱  65359ms (65.4s)
+📊 Tokens — total: 30766, input: 14405, output: 16361, reasoning: 14641
