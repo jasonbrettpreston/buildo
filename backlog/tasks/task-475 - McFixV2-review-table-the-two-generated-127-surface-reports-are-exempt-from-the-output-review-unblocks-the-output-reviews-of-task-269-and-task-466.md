@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-28T16:05:00Z'
-updated_date: '2026-11-28T16:11:00Z'
+updated_date: '2026-11-28T16:24:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -179,3 +179,9 @@ UNVERIFIED:
 
 STATUS: ready
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-11-28 (M-246, prior text kept; RR-0552 · task-475 · Backlog; operator, verbatim: "A")
+<!-- SECTION:NOTES:END -->
