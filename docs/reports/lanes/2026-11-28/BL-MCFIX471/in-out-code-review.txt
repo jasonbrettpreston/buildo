@@ -1,0 +1,39 @@
+diff --git a/src/tests/steps/assert_schema/violations.test.ts b/src/tests/steps/assert_schema/violations.test.ts
+index 70b420b62c439304d8e04428546033fb7c4875c8..aadb1554b9927a9b366e86e87d5c3263ef824761 100644
+--- a/src/tests/steps/assert_schema/violations.test.ts
++++ b/src/tests/steps/assert_schema/violations.test.ts
+@@ -203,7 +203,7 @@ function probe(rel: string): { pools: number; clients: number; require_error: st
+ 
+ function git(args: string[]): string {
+   try {
+-    return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000 }).trim();
++    return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 }).trim();
+   } catch {
+     return '';
+   }
+diff --git a/src/tests/steps/link_massing/violations.test.ts b/src/tests/steps/link_massing/violations.test.ts
+index 21d870f9194fcee7162e4b96f80c6bc0fdc427ad..f448d630ce5a56dda654745dbe2a4f427cc06d76 100644
+--- a/src/tests/steps/link_massing/violations.test.ts
++++ b/src/tests/steps/link_massing/violations.test.ts
+@@ -360,7 +360,7 @@ function probe(rel: string): { pools: number; clients: number; require_error: st
+ 
+ function git(args: string[]): string {
+   try {
+-    return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000 }).trim();
++    return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 }).trim();
+   } catch {
+     return '';
+   }
+diff --git a/src/tests/steps/load_ravines/violations.test.ts b/src/tests/steps/load_ravines/violations.test.ts
+index 2333c0c8b60608caa7e51f873d9edde1f50919f4..59b3007cf876d5b9d51c5464e8db1a0f68937f9f 100644
+--- a/src/tests/steps/load_ravines/violations.test.ts
++++ b/src/tests/steps/load_ravines/violations.test.ts
+@@ -333,7 +333,7 @@ function probe(rel: string): { pools: number; clients: number; require_error: st
+ 
+ function git(args: string[]): string {
+   try {
+-    return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000 }).trim();
++    return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 }).trim();
+   } catch {
+     return '';
+   }

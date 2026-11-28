@@ -1,0 +1,15 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-28T13:11:36.344Z file_sha256=4102aef8831296aa5a9051faa469e8cc9e43a6f2fb00d1351727ca49a2e8552c prompt_sha256=df6c2879d387e714e710a4bd62fcae153fe4c4ba02e63370c99b889783db1c68
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCFIX471/in-out-code-review.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/steps/assert_schema/violations.test.ts:206 "+    return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 }).trim();" — the enclosing "  } catch {" still swallows everything and returns '', so the next overflow (over 64 MB), a missing repo or bad args again appear to the test as 0 peel commits instead of the real cause — in the catch, log the args and the error once (console.error) before returning '', so a future overflow names itself.
+
+REJECT — src/tests/steps/link_massing/violations.test.ts:363 "maxBuffer: 64 * 1024 * 1024" — looks like a magic literal repeated in three files with no shared constant — correct for this card: the ruling's scope is "the three one-line changes" matching the repo precedent at src/tests/gate-five-words.infra.test.ts:177, and the literal is identical in all three hunks, so no pattern break and no dead code is introduced.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none (PASS); the only open item is the deferred silent catch above, which is pre-existing and now lower risk, not a defect of this diff.
+
+---
+⏱  11248ms (11.2s)
+📊 Tokens — total: 5274, input: 3026, output: 2248, reasoning: 1946

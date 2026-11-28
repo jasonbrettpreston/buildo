@@ -203,7 +203,7 @@ function probe(rel: string): { pools: number; clients: number; require_error: st
 
 function git(args: string[]): string {
   try {
-    return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000 }).trim();
+    return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 }).trim();
   } catch {
     return '';
   }
