@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T15:21:00Z'
+updated_date: '2026-11-28T15:24:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -394,4 +394,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0541 · task-466 · Backlog; o
 2026-11-28 B4 (lane BL-MCWEB466): the landing plan boxes show their prices (acceptance 3): web_landing page rows (static, degraded) gain price, per and tax on Basic and Pro, the Pro allowance tick, the trial box length and the Then Basic line; content keys plans.price, plans.per, plans.tax, plans.pro.tick, plans.trial.length, plans.trial.then (no digit typed); maxbld-landing.ts LANDING_READS gain pro_reports, trial_length, price_basic, price_pro (the readers of maxbld-subscribe.ts, logged under the landing tag), tidyPlans after keepValued (a missing amount leaves the box without its three price lines); the census row and its descriptor amended; the two landing goldens rewritten from the golden builder. T10 red first (red-B4.out: related run 5 failed).
 
 2026-11-28 B5 wiring (lane BL-MCWEB466): the search mount src/app/(maxbld)/parcel-tool/page.tsx sends a signed-in person with no plan (the dev sentinel included) to /subscribe (PLANS_PATH); /subscribe does not call the gate, so there is no loop. WEB_UNAUTHORIZED_SITUATION and its goldens stay in maxbld-web.ts (the phone parity target), reachable by a direct render only. T11 red first (red-B5.out: related run 1 failed). The two return addresses move in the last work commit.
+
+2026-11-28 last work commit (lane BL-MCWEB466): the checkout success_url and cancel_url move from /parcel-tool to /subscribe/success and /subscribe/cancel (parcel-checkout.ts), after the pages exist; Spec 20 dated note. Rows: MF-86 status line replaced (RUNNING; next the station suite, the output review, the grounder, the DB job of migration 336 and the operator steps) with a dated note; MF-76 and MF-47 dated notes; the McTest checkout step owner MF-86, still waits (MF-79 second pass, MF-81 drill). T12 red first (red-B6.out: related run 1 failed).
 <!-- SECTION:NOTES:END -->
