@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX475'
 created_date: '2026-11-28T16:05:00Z'
-updated_date: '2026-11-28T16:41:00Z'
+updated_date: '2026-11-28T16:44:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -288,4 +288,8 @@ rg#1 MED folded render equals census
 Dated note 2026-11-28 (M-246, prior text kept; RR-0552 · task-475 · Backlog; operator, verbatim: "A")
 
 2026-11-28 taken on the board at lane launch (lane BL-MCFIX475, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix475, branch wf2/mcfix475), RR-0240
+
+2026-11-28 red attempt (PLAN-475-v1 step 3): test-only commit tried with src/tests/backlog/rule-lists-table.logic.test.ts and the task file staged; the pre-commit related run decides whether it lands (evidence red.out in the lane folder).
+
+2026-11-28 red (PLAN-475-v1 step 3, folded): the pre-commit related run refused the test-only commit (exit 1; 3 failed, 31 passed in src/tests/backlog/rule-lists-table.logic.test.ts): :153 docs/reports/generated/127-surface-registry.md expected false to be true; :173 the scorecard resolve exit 3 'matched by no row' (expected 0); :197 expected 10 to be 12. Evidence red.out in ~/Buildo-scratch/lanes-20261128/BL-MCFIX475. So the test and the table go in the one work commit. Table: exempt gains the two literal paths at the end; two $comment lines after :19 naming generate-surface-registry.mjs --check; one clause in the :9 comment; row step-scorecards (docs/reports/*-assessment.md, eng-all) after generated-127, before policy-reports. rule-lists.mjs validate: ok 58 lists, 24 rows.
 <!-- SECTION:NOTES:END -->
