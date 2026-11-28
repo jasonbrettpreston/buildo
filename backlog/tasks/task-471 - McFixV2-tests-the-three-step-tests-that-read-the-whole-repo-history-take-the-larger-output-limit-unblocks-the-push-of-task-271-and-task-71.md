@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX471'
 created_date: '2026-11-28T12:37:00Z'
-updated_date: '2026-11-28T12:51:00Z'
+updated_date: '2026-11-28T12:53:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -196,4 +196,6 @@ Plan review round 1: 8 folded, 0 task, 0 ruling, 0 wontfix, 5 pile; grounder doc
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-28 taken on the board at lane launch (lane BL-MCFIX471, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix471, branch wf2/mcfix471), RR-0240
+
+2026-11-28 lane BL-MCFIX471 red (step 2): history list on lane base 22856feed is 1,050,795 bytes (over 1,048,576). Deviation: the plan's 'npm run test -- <3 paths>' was refused by lane-guard B6 ('a full suite from a session is not allowed'), so red on the lane base was shown by a read-only in-memory run of the helper's exact git call and the tests' peel filters (~/Buildo-scratch/lanes-20261128/BL-MCFIX471/red-repro.mjs): default limit -> ENOBUFS caught, 0 lines, pilots 1/2/3 = 0 peels; maxBuffer 64 MB -> 5,256 lines, 3/3/3 peels. The test-level red is the station fail record 910105f58 (af9924543): the three '#154 Gate 3' tests fail at 'expected 0 to be greater than or equal to 3' (assert_schema, load_ravines) and 'at least peel 8a must exist ...: expected 0 to be greater than or equal to 1' (link_massing). Step 3: one line each, assert_schema :206, link_massing :363, load_ravines :336; diff 3 files, 3 insertions, 3 deletions. Green: the pre-commit related run of this commit on the three files.
 <!-- SECTION:NOTES:END -->
