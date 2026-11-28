@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP269'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-28T14:09:00Z'
+updated_date: '2026-11-28T14:27:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -402,4 +402,6 @@ Departures: (1) the step-1 count is run by the orchestrator, read-only (the lane
 McLane: RUNNING; server commit landed (sha in the lane report); the phone parts M1-M7 and T5-T9 are next; the DB job MF51-335 and the operator GO are owed.
 
 2026-11-28 (lane BL-MCAPP269; orchestrator pre-approved decision D-85, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md, precedent commit 263007eee): the Files line gains docs/specs/01-pipeline/55_source_parcels.md, 65_enrich_parcels.md, 67_maxbuild_bylaw_derivation.md and 78_optimal_lot_configuration.md, whose generated "consumers:" lines (npm run target-files) gain src/lib/parcels/tracked.ts; nothing else in them changes.
+
+2026-11-28 (lane BL-MCAPP269; orchestrator pre-approved decision D-86, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md; rehearsal finding of job MF51-335, T1 case (d), ~/Buildo-scratch/dbjobs/MF51-335/teststack/hooks-dbtests.log): migration 335 gains REVOKE ALL ON user_tracked_lots FROM anon, authenticated (the Supabase image grants both roles rights on every new public table; plan T1: no policy and no client grant, Class B). T1 is unchanged. The MF-51 queue row gains a dated note naming migration 335 (gate FAIL:Q:id-no-row:mig-335; scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs:285-323; the migration 334 fix, RR-0362). McLane: RUNNING; the DB lane re-pins MF51-335 on this commit; the phone parts continue.
 <!-- SECTION:NOTES:END -->

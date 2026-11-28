@@ -37,6 +37,11 @@ CREATE INDEX idx_user_tracked_lots_parcel
 
 ALTER TABLE user_tracked_lots ENABLE ROW LEVEL SECURITY;
 
+-- No client grant (Class B; task-269 plan T1: "no policy and no client grant (Class B ...)"). The Supabase image grants anon and authenticated
+-- rights on every new public table by default; the test-stack rehearsal of job MF51-335 found them (T1 case (d)). Pre-approved decision D-86
+-- (~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md, 2026-11-28): revoke them, so the grant state matches the plan. RLS with no policy already denies both.
+REVOKE ALL ON user_tracked_lots FROM anon, authenticated;
+
 COMMIT;
 
 -- DOWN — comment-only (lessons.md: migrate.js executes every uncommented line). Forward-fix is the normal path.
