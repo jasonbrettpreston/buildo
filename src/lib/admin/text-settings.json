@@ -1,5 +1,5 @@
 {
-  "$comment": "task-71 (McWeb card 6, MF-87; RR-0529 item 1 approves this text kind of admin setting). The admin settings whose value is free text checked by a pattern: the two MaxBLD plan price ids and the Stripe portal configuration id. Their rows come from migration 322 (JSON string, empty = unset) and are kept out of the seed (src/tests/migration-322-plan-checkout.infra.test.ts:84-86), whose kinds are closed. Read by src/lib/admin/control-panel.ts (checkTextSetting, applyConfigUpdate) and drawn by src/features/admin-controls/components/GlobalConfigCard.tsx. map_product: the save also writes the id into stripe_price_product_map as this product (RR-0529 item 2). Each pattern is anchored and passes nothing at 65 characters or more (the Zod bound is 64).",
+  "$comment": "task-71 (McWeb card 6, MF-87; RR-0529 item 1 approves this text kind of admin setting). The admin settings whose value is free text checked by a pattern: the two MaxBLD plan price ids, the Stripe portal configuration id and (task-466, MF-86 D-3 c; RR-0541) the two plan amounts. Their rows come from migrations 322 and 336 (JSON string, empty = unset) and are kept out of the seed (src/tests/migration-322-plan-checkout.infra.test.ts:84-86), whose kinds are closed. Read by src/lib/admin/control-panel.ts (checkTextSetting, applyConfigUpdate) and drawn by src/features/admin-controls/components/GlobalConfigCard.tsx. map_product: the save also writes the id into stripe_price_product_map as this product (RR-0529 item 2). amount_of: the plan amount is saved only with that price id set, an id change with a stored amount carries the amount again, and the configs route checks a non-blank amount against that Stripe price before the save (task-466). Each pattern is anchored and passes nothing at 65 characters or more (the Zod bound is 64).",
   "group": "MaxBLD Stripe",
   "keys": {
     "stripe_price_id_parcel_tool_basic": {
@@ -15,6 +15,16 @@
     "stripe_portal_configuration_id_parcel_tool": {
       "pattern": "^bpc_[A-Za-z0-9]{1,60}$",
       "expected": "expects a Stripe portal configuration id that starts bpc_"
+    },
+    "parcel_tool_price_display_basic": {
+      "pattern": "^[0-9]{1,4}\\.[0-9]{2}$",
+      "expected": "expects the monthly amount in dollars with two decimals, such as 9.99 (no $ sign)",
+      "amount_of": "stripe_price_id_parcel_tool_basic"
+    },
+    "parcel_tool_price_display_pro": {
+      "pattern": "^[0-9]{1,4}\\.[0-9]{2}$",
+      "expected": "expects the monthly amount in dollars with two decimals, such as 14.99 (no $ sign)",
+      "amount_of": "stripe_price_id_parcel_tool_pro"
     }
   }
 }

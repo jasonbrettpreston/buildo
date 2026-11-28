@@ -128,11 +128,13 @@ describe('(b) controls, the demo and the sample region', () => {
   });
 });
 
-describe('(c) plans without prices; pictures only when the server sends one', () => {
-  it('four boxes, no price, no "/ month", the declared plan links', async () => {
+// task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): prior case "four boxes, no price, no "/ month"" (MF-47's reader did not exist then).
+describe('(c) plans with the saved prices; pictures only when the server sends one', () => {
+  it('four boxes; Basic and Pro with the read price, "/ month" and "CAD, plus HST"; the trial box length and Then Basic line', async () => {
     const { html } = await render('static');
     expect(html.match(/data-testid="landing-plan-/g)).toHaveLength(4);
-    expect(html).not.toMatch(/\$|\/ month|CAD, plus HST|data-testid="landing-price"/);
+    expect(html.match(/data-testid="landing-price"/g)).toHaveLength(2);
+    for (const t of ['$9.99', '$14.99', '/ month', 'CAD, plus HST', '1 month free', 'Then Basic, $9.99 / month, CAD, plus HST.', 'Up to 40 reports a month']) expect(html).toContain(t);
     for (const t of ['Free trial', 'Basic', 'Pro', 'Enterprise', 'Call for a quote', 'Up to 25 reports a month']) expect(html).toContain(t);
   });
   it('the step picture and the scene are the report Picture when an image is sent, and absent from the page when not', async () => {

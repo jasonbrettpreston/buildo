@@ -3163,7 +3163,7 @@
     },
     "src/lib/stripe/parcel-plans.ts": {
       "class": "static",
-      "statements": 1,
+      "statements": 2,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
@@ -3208,6 +3208,26 @@
           "user_id"
         ]
       }
+    },
+    "src/lib/surfaces/maxbld-subscribe.ts": {
+      "class": "static",
+      "statements": 2,
+      "interpolated": 0,
+      "unparsed": [],
+      "skipped": 0,
+      "resolve_errors": 0,
+      "fingerprints": [
+        "5698bdadd4ff1017",
+        "f5730dce47400ed9"
+      ],
+      "reads": {
+        "entitlements": [
+          "plan_key",
+          "product",
+          "user_id"
+        ]
+      },
+      "writes": {}
     },
     "src/lib/surfaces/maxbld-support.ts": {
       "class": "static",

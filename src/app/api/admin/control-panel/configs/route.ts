@@ -37,6 +37,9 @@ import {
   ConfigValueRefusedError,
   TEXT_SETTING_KEYS,
 } from '@/lib/admin/control-panel';
+import { getStripeClient } from '@/lib/stripe/client';
+import { PLAN_KEYS } from '@/lib/entitlements';
+import { PLAN_AMOUNT_KEYS, PLAN_PRICE_KEYS, readPlanPriceIds, stripePriceMismatch, type PlanPriceIds } from '@/lib/stripe/parcel-plans';
 
 // Prevent Next.js and any CDN/proxy from caching admin config responses.
 // Config data must always reflect the current DB state — staleness is unsafe.
@@ -71,6 +74,40 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
     );
   }
 });
+
+/**
+ * task-466 (MF-86 D-3 c, ~/Buildo-scratch/mcfrontend/MF-86/plan.md:157-158: "A check compares the stored amount with the Stripe Price and fails
+ * loudly on a mismatch"; PLAN-466-v1 section 4 B1). For each NON-BLANK plan amount in the save: one stripe.prices.retrieve of that plan's id (the
+ * id carried in this save, else the stored id), outside any lock and before the audit write. Refused (ConfigValueRefusedError, the 400 below)
+ * unless the price is active, CAD, monthly and the same amount; a Stripe error (not configured, unreachable, timed out at the SDK's own default)
+ * is logged and refused as "could not be checked", nothing saved. An id-only save and a clear never reach Stripe. The check runs at save only:
+ * the page never reads Stripe (D-3 c), so a later edit of the price in Stripe is seen when the amount is saved again.
+ */
+async function checkPlanAmountsWithStripe(items: ReadonlyArray<{ key: string; jsonValue?: unknown }>): Promise<void> {
+  const inSave = new Map<string, string>();
+  for (const lv of items) if (TEXT_SETTING_KEYS.has(lv.key) && typeof lv.jsonValue === 'string') inSave.set(lv.key, lv.jsonValue.trim());
+  const checks = PLAN_KEYS.flatMap((plan) => {
+    const amount = inSave.get(PLAN_AMOUNT_KEYS[plan]);
+    return amount === undefined || amount === '' ? [] : [{ plan, amountKey: PLAN_AMOUNT_KEYS[plan], amount, idInSave: inSave.get(PLAN_PRICE_KEYS[plan]) }];
+  });
+  if (checks.length === 0) return;
+  let storedIds: PlanPriceIds | null = null;
+  for (const c of checks) {
+    if (c.idInSave === undefined && storedIds === null) storedIds = await readPlanPriceIds(pool);
+    const id = c.idInSave ?? storedIds?.[c.plan] ?? '';
+    // applyConfigUpdate refuses this pair again inside its transaction (the second guard, for callers that skip this route).
+    if (id === '') throw new ConfigValueRefusedError(c.amountKey, `set ${PLAN_PRICE_KEYS[c.plan]} first (an amount is saved with its plan's price id)`);
+    let price: Awaited<ReturnType<ReturnType<typeof getStripeClient>['prices']['retrieve']>>;
+    try {
+      price = await getStripeClient().prices.retrieve(id);
+    } catch (err) {
+      logError('[control-panel/configs]', err, { event: 'plan_amount_stripe_check_failed', key: c.amountKey });
+      throw new ConfigValueRefusedError(c.amountKey, 'could not be checked with Stripe; nothing was saved, try again later');
+    }
+    const reason = stripePriceMismatch(price, c.amount);
+    if (reason) throw new ConfigValueRefusedError(c.amountKey, reason);
+  }
+}
 
 /**
  * PUT /api/admin/control-panel/configs
@@ -113,6 +150,9 @@ export const PUT = withApiEnvelope(async function PUT(request: NextRequest) {
   }
 
   try {
+    // task-466: the plan amount check against Stripe, before the audit write (a refused amount writes no row).
+    await checkPlanAmountsWithStripe(parsed.data.logicVariables ?? []);
+
     // Audit BEFORE the apply. `applyConfigUpdate` opens and owns its OWN
     // transaction (`pool.connect()` + BEGIN inside control-panel.ts), so the
     // audit row cannot be enclosed by it without changing that module — out

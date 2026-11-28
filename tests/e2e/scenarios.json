@@ -321,9 +321,9 @@
         {
           "step": "checkout",
           "route": "/subscribe",
-          "owner": "MF-47",
+          "owner": "MF-86",
           "status": "waits",
-          "waits_on": "MF-47 (not built)"
+          "waits_on": "MF-79 second pass (the signed-in browser journey; needs the test stack and the Stripe test drill, MF-81); the pages are built by MF-86 (task-466, 2026-11-28)"
         },
         {
           "step": "search",

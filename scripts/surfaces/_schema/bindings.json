@@ -58,7 +58,10 @@
     { "surface": "web_privacy", "path": "src/app/(maxbld)/parcel-tool/(static)/privacy/page.tsx" },
     { "surface": "web_maxbld_error", "path": "src/app/(maxbld)/parcel-tool/(static)/error.tsx" },
     { "surface": "web_maxbld_error", "path": "src/app/(maxbld)/parcel-tool/(static)/not-found.tsx" },
-    { "surface": "web_landing", "path": "src/app/(maxbld)/parcel-tool/(static)/home/page.tsx" }
+    { "surface": "web_landing", "path": "src/app/(maxbld)/parcel-tool/(static)/home/page.tsx" },
+    { "surface": "web_plans", "path": "src/app/(maxbld)/parcel-tool/subscribe/page.tsx" },
+    { "surface": "web_checkout_success", "path": "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx" },
+    { "surface": "web_checkout_cancel", "path": "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx" }
   ],
   "providers": ["src/components/surfaces/web/AdminMantineProvider.tsx", "src/app/(maxbld)/admin/layout.tsx", "src/app/(maxbld)/parcel-tool/layout.tsx"],
   "promoted_entries": ["binding_web_form", "binding_web_list", "binding_web_search", "shared_mobile_surface_binding", "binding_mobile_report", "binding_mobile_list", "binding_web_static", "binding_web_report"],

@@ -48,7 +48,8 @@ describe('T1 the page table against the contract', () => {
   it('validates (examined pages printed)', () => {
     expect([validate(TABLE), validate.errors ?? null]).toEqual([true, null]);
     // MF-76 (dated 2026-11-11): + web_landing static and degraded (5 -> 7).
-    expect(pagesOf().length).toBe(7);
+    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + web_plans (6 states), web_checkout_success (4), web_checkout_cancel (1): 7 -> 18.
+    expect(pagesOf().length).toBe(18);
   });
   it('RED: each planted defect is refused', () => {
     // SEARCHFIX.3 (task-451, dated 2026-11-24): web_help gains the header section first (H Q2), so its prose and footer move from [0], [1] to [1], [2].
@@ -175,7 +176,9 @@ describe('T4 every link is a public host-table route with a page behind it', () 
     const rel = internal.replace(/^\/parcel-tool/, '');
     return [path.join(ROOT, PAGES_ROOT, rel, 'page.tsx'), path.join(ROOT, PAGES_ROOT, '(static)', rel, 'page.tsx')].some((f) => fs.existsSync(f));
   };
-  const hrefsOf = (kind: string): string[] => [...new Set(pagesOf().filter(([id]) => id !== 'web_landing').flatMap(([, , p]) => p.sections.filter((s: Json) => s.kind === kind).flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
+  // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the plans pages' links are pinned by src/tests/surfaces/web-subscribe.logic.test.ts against the same host table, like the landing's.
+  const PLAIN_ONLY = new Set(['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel']);
+  const hrefsOf = (kind: string): string[] => [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.filter((s: Json) => s.kind === kind).flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
   it('each footer href is a public maxbld.ca row rewritten to an existing internal page under (static); none is scope D', () => {
     // MF-76 (dated 2026-11-11): the plain pages only; the landing's links (in-page anchors, /login, /signup with a plan, the help topic) are pinned
     // by src/tests/surfaces/web-landing.logic.test.ts T5 against the same host table.
@@ -189,7 +192,7 @@ describe('T4 every link is a public host-table route with a page behind it', () 
   });
   it('each header href is a public maxbld.ca row whose internal page exists; the plain pages hold no other link', () => {
     expect(hrefsOf('hero')).toEqual(['/', '/login']);
-    const all = [...new Set(pagesOf().filter(([id]) => id !== 'web_landing').flatMap(([, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
+    const all = [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
     expect(all).toEqual(['/', '/help', '/login', '/privacy', '/terms']);
     for (const h of hrefsOf('hero')) {
       const row = matchMaxbldRoute(h);
@@ -314,5 +317,60 @@ describe('task-271 the closed screens action list and the page field (PLAN-271-v
   });
   it('RED (planted): a fifth, unknown action is caught', () => {
     expect([...EXPECTED, 'track']).not.toEqual(schema.$defs.action?.enum);
+  });
+});
+
+// task-466 T4 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T4; RR-0541 "New parts. Approved", MORNING-DECISIONS.md:2791): the four new parts and the
+// Daylight look validate on a page built here (the plans pages themselves are pinned by T1 and T2 once they are in the table); each planted defect is
+// refused: an action with a free-text plan key, an action outside plans, a plan key on a link, a link without an href, a number in a part, an unknown look.
+describe('task-466 T4 the new parts and the Daylight look', () => {
+  const FOOT = { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] };
+  const page = (): Json => ({
+    look: 'daylight',
+    sections: [
+      { kind: 'prose', id: 'done', parts: [
+        { role: 'mark', content: 'done.mark' },
+        { role: 'title', content: 'done.title' },
+        { role: 'paragraph', content: 'done.reports', value: 'trial_reports' },
+        { role: 'item', content: 'done.plan', value: 'plan_name' },
+        { role: 'link', content: 'done.back', href: '/subscribe' },
+      ] },
+      { kind: 'plans', id: 'plans', parts: [
+        { role: 'name', content: 'plans.basic.name' },
+        { role: 'price', content: 'plans.basic.price', value: 'price_basic' },
+        { role: 'per', content: 'plans.per' },
+        { role: 'tax', content: 'plans.tax' },
+        { role: 'action', content: 'plans.basic.action', plan: 'basic' },
+      ] },
+      FOOT,
+    ],
+  });
+  const withPage = (p: Json): Json => { const t = clone(TABLE); t.pages.web_t4 = { static: p }; return t; };
+  it('a Daylight page with a mark, a link, prose values and a plan action validates', () => {
+    const t = withPage(page());
+    expect([validate(t), validate.errors ?? null]).toEqual([true, null]);
+  });
+  it('the closed lists: prose gains link and mark, plans gains action, the plan key is basic | pro, the look is daylight only', () => {
+    const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
+    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark']);
+    expect(roles('plans')).toEqual(['heading', 'intro', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
+    expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
+    expect(SCHEMA.$defs.page.properties.look).toEqual({ enum: ['daylight'] });
+  });
+  it('RED: each planted defect is refused', () => {
+    const plants: Array<[string, (p: Json) => void]> = [
+      ['an action with a free-text plan key', (p) => { p.sections[1].parts[4].plan = 'enterprise'; }],
+      ['an action with no plan key', (p) => { delete p.sections[1].parts[4].plan; }],
+      ['an action outside plans', (p) => { p.sections[0].parts.push({ role: 'action', content: 'x.y', plan: 'basic' }); }],
+      ['a plan key on a link', (p) => { p.sections[0].parts[4].plan = 'basic'; }],
+      ['an action with an href', (p) => { p.sections[1].parts[4].href = '/subscribe'; }],
+      ['a link without an href', (p) => { delete p.sections[0].parts[4].href; }],
+      ['a number in a part', (p) => { p.sections[0].parts[2].content = 9.99; }],
+      ['a number as a value name', (p) => { p.sections[0].parts[2].value = 10; }],
+      ['a mark without its glyph key', (p) => { delete p.sections[0].parts[0].content; }],
+      ['an unknown look', (p) => { p.look = 'dark'; }],
+      ['a typed amount', (p) => { p.sections[1].parts[1].text = '$9.99'; }],
+    ];
+    for (const [why, f] of plants) { const p = page(); f(p); expect([why, validate(withPage(p))]).toEqual([why, false]); }
   });
 });
