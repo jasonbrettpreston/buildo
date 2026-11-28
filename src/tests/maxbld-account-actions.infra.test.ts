@@ -8,6 +8,10 @@
 //   (b) it lands on /login, the redirect last and outside any try/catch;
 //   (c) a sign-out that returns an error or throws, with a session still present, goes to /account?error=SIGN_OUT and logs; with none, /login;
 //   (d) the page cache is cleared before the redirect.
+// task-468 B4 (dated 2026-11-28): the three portal wrappers of the web Account page (src/app/(maxbld)/parcel-tool/(static)/account/actions.ts):
+//   (e) each passes its closed flow to openParcelPortal (Manage plan and Invoices the portal home, Payment methods the card-update flow);
+//   (f) a returned code redirects to /account?error=<CODE>, NOT_SIGNED_IN to sign-in with /account; the redirect last, outside any try/catch;
+//       no display text in the file; nothing is read from the form.
 // No DB, no network: the server client, the cache and the redirect are faked.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
@@ -20,8 +24,11 @@ vi.mock('next/navigation', () => ({ redirect: nav.redirect }));
 vi.mock('next/cache', () => ({ revalidatePath: nav.revalidatePath }));
 vi.mock('@/lib/logger', () => ({ logError: nav.logError, logInfo: vi.fn(), logWarn: vi.fn() }));
 vi.mock('@/lib/db/client', () => ({ pool: { query: vi.fn(() => { throw new Error('no DB in this test'); }) } }));
+const portal = vi.hoisted(() => ({ openParcelPortal: vi.fn() }));
+vi.mock('@/app/(maxbld)/parcel-tool/subscribe/actions', () => portal);
 
 import { maxbldSignOutAction } from '@/lib/supabase/maxbld-actions';
+import { invoices, managePlan, paymentMethods } from '@/app/(maxbld)/parcel-tool/(static)/account/actions';
 
 const ACTIONS_FILE = path.join(process.cwd(), 'src/lib/supabase/maxbld-actions.ts');
 const SESSION = { data: { claims: { sub: '11111111-2222-4333-8444-555555555555' } }, error: null };
@@ -86,5 +93,44 @@ describe('maxbldSignOutAction (web Log out)', () => {
     sb.signOut.mockRejectedValue(new Error('network'));
     sb.getClaims.mockRejectedValue(new Error('jwks'));
     await expect(maxbldSignOutAction()).rejects.toThrow('NEXT_REDIRECT /account?error=SIGN_OUT');
+  });
+});
+
+describe('the web Account portal wrappers (task-468 B4)', () => {
+  const WRAPPERS = [['managePlan', managePlan, 'home'], ['paymentMethods', paymentMethods, 'payment_method_update'], ['invoices', invoices, 'home']] as const;
+  it.each(WRAPPERS)('(e) %s passes its closed flow', async (_n, fn, flow) => {
+    portal.openParcelPortal.mockResolvedValue({ error: 'NO_CUSTOMER' });
+    await expect(fn()).rejects.toThrow('NEXT_REDIRECT /account?error=NO_CUSTOMER');
+    expect(portal.openParcelPortal).toHaveBeenCalledTimes(1);
+    expect(portal.openParcelPortal).toHaveBeenCalledWith(flow);
+  });
+  it.each(['ACCOUNT_PENDING_DELETION', 'NO_CUSTOMER', 'STRIPE_NOT_CONFIGURED', 'PORTAL_NOT_CONFIGURED', 'UNEXPECTED'])('(f) the code %s redirects to /account?error=<CODE>', async (code) => {
+    for (const [, fn] of WRAPPERS) {
+      portal.openParcelPortal.mockResolvedValue({ error: code });
+      await expect(fn()).rejects.toThrow(`NEXT_REDIRECT /account?error=${code}`);
+    }
+  });
+  it('(f) NOT_SIGNED_IN goes to sign-in with /account as the return path', async () => {
+    portal.openParcelPortal.mockResolvedValue({ error: 'NOT_SIGNED_IN' });
+    for (const [, fn] of WRAPPERS) await expect(fn()).rejects.toThrow('NEXT_REDIRECT /login?redirect=/account');
+  });
+  it('(f) a portal url is the lib redirect (openParcelPortal), never /account', async () => {
+    portal.openParcelPortal.mockImplementation(async () => nav.redirect('https://billing.stripe.com/p/session/x'));
+    await expect(managePlan()).rejects.toThrow('NEXT_REDIRECT https://billing.stripe.com/p/session/x');
+    expect(nav.redirect).toHaveBeenCalledTimes(1);
+  });
+  it("(f) 'use server' first; each wrapper's redirect is its last statement, outside any try/catch; no display text; no form field read", () => {
+    const src = fs.readFileSync(path.join(process.cwd(), 'src/app/(maxbld)/parcel-tool/(static)/account/actions.ts'), 'utf8');
+    expect(src.split('\n').find((l) => l.trim() !== '' && !l.startsWith('//'))).toBe("'use server';");
+    for (const [name] of WRAPPERS) {
+      const body = new RegExp(`export async function ${name}\\(\\): Promise<void> \\{([\\s\\S]*?)\\n\\}`).exec(src)?.[1] ?? '';
+      expect([name, body !== '']).toEqual([name, true]);
+      expect(body).not.toMatch(/\btry\b|\bcatch\b/);
+      const lines = body.trim().split('\n').map((l) => l.trim());
+      expect(lines[lines.length - 1]).toMatch(/^redirect\(/);
+    }
+    const code = src.replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, ''); // comments may quote the spec; the code holds no display text
+    expect(code).not.toMatch(/['"`][A-Z][a-z]+ [a-z]+ [a-z]+/);
+    expect(code).not.toMatch(/FormData|form\.get|headers\(/);
   });
 });

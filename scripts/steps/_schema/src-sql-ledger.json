@@ -3209,6 +3209,25 @@
         ]
       }
     },
+    "src/lib/surfaces/maxbld-account.ts": {
+      "class": "static",
+      "statements": 1,
+      "interpolated": 0,
+      "unparsed": [],
+      "skipped": 0,
+      "resolve_errors": 0,
+      "fingerprints": [
+        "23f0258255bbd311"
+      ],
+      "reads": {
+        "user_profiles": [
+          "account_deleted_at",
+          "stripe_customer_id",
+          "user_id"
+        ]
+      },
+      "writes": {}
+    },
     "src/lib/surfaces/maxbld-subscribe.ts": {
       "class": "static",
       "statements": 2,

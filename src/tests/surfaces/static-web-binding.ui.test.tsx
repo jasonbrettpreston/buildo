@@ -37,7 +37,8 @@ const GROOT = path.join(ROOT, 'src/tests/fixtures/surfaces');
 // MF-76 (dated 2026-11-11): the landing's goldens need its server values and report views; they are rendered by src/tests/surfaces/web-landing.ui.test.tsx
 // (the same render smoke, FE-33, with a fixture of the declared reads), so this file keeps the plain pages.
 // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the three plans pages need their server values and the plan action; they are rendered by src/tests/surfaces/web-subscribe.ui.test.tsx.
-const IDS = Object.keys(STATIC_CONTENT).filter((id) => !['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel'].includes(id));
+// task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): web_account needs its server values and the four act actions; its goldens are rendered in block (g) below.
+const IDS = Object.keys(STATIC_CONTENT).filter((id) => !['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account'].includes(id));
 const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id)).filter((f) => f.endsWith('.web.json')).sort()
   .map((f) => JSON.parse(fs.readFileSync(path.join(GROOT, id, f), 'utf8')) as Json));
 const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
@@ -419,5 +420,33 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
     const onLink = clone(page()) as unknown as Json;
     onLink.sections[3].parts[0].act = 'sign_out';
     expect(() => staticWebTree(onLink as unknown as StaticPage)).toThrow('a plan key');
+  });
+});
+
+describe('(g2) task-468 the web_account goldens render (T5, T8)', () => {
+  const dir = path.join(GROOT, 'web_account');
+  const goldens = (): Json[] => fs.readdirSync(dir).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Json);
+  const VALUES = { email: 'owner at example', plan_name: 'Basic', count_line: '4 of 10 reports used', reset_line: 'Your count resets on 9 Dec 2026.', deleted_line: "It's set to be deleted on 1 Dec 2026." };
+  const fn = async (): Promise<void> => undefined;
+  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn };
+  it('the seven goldens equal a fresh tree and render Daylight, every string present, no raw ref, Log out a form, every control 44 px', () => {
+    const gs = goldens();
+    expect(gs.map((g) => g.state)).toEqual(['degraded', 'empty', 'error', 'hit', 'miss', 'partial', 'unauthorized']);
+    for (const g of gs) {
+      const { page, content } = staticPage('web_account', g.state);
+      expect(staticWebTree(page)).toEqual(g.props);
+      const html = ssr(g.props as StaticNode, content, { values: VALUES, actions: ACTIONS });
+      for (const k of refsOf(g.props)) {
+        const text = (content[k] as string).replace('{value}', '');
+        expect([g.state, k, html.includes(text)]).toEqual([g.state, k, true]);
+      }
+      expect(html).not.toMatch(/\{"content"|\{value\}/);
+      expect(html).toMatch(/<main[^>]*class="[^"]*bg-report-page/);
+      expect(html).not.toContain('bg-zinc-950');
+      expect([g.state, /<form\b[^>]*data-testid="static-act-sign_out"/.test(html)]).toEqual([g.state, true]);
+      const buttons = (function walk(n: Json): Json[] { return [n, ...(n.children ?? []).flatMap((c: Json) => ('component' in c ? walk(c) : []))]; })(g.props).filter((n) => n.component === 'Button');
+      for (const b of buttons) expect([g.state, b.props.key, b.props.size]).toEqual([g.state, b.props.key, 'lg']);
+    }
+    expect(errors).toEqual([]);
   });
 });

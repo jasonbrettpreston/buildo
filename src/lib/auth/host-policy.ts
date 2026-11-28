@@ -55,6 +55,8 @@ export const MAXBLD_ROUTES: readonly MaxbldRoute[] = [
   { path: '/subscribe', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe' },
   { path: '/subscribe/success', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/success' },
   { path: '/subscribe/cancel', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/cancel' },
+  // W8 the web Account page (task-468, MF-52; dated 2026-11-28; Spec 126 §11b.7 W8): signed in only, rewritten to its page under (static).
+  { path: '/account', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account' },
   // The shared OAuth and email-link code exchange (public: it is how a visitor becomes signed in).
   { path: '/auth/callback', match: 'exact', routeClass: 'public' },
   // The routes the MaxBLD pages call.

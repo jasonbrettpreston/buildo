@@ -349,3 +349,26 @@ describe('host-policy: the plans pages (task-466)', () => {
     for (const p of PAGES) expect(MAXBLD_ROUTES.some((r) => r.path === p && r.routeClass === 'authenticated')).toBe(true);
   });
 });
+
+// task-468 (MF-52 · McWeb card 8; PLAN-468-v1 T7; dated 2026-11-28; Spec 126 §11b.7 W8): the web Account page. An authenticated exact maxbld.ca row
+// rewritten to its internal page; signed out the middleware sends the visitor to sign-in with /account as the return path, which the sign-in guard
+// keeps; a near miss is refused; on every other host /account is not a MaxBLD path and the internal page is refused.
+describe('host-policy: the web Account page (task-468)', () => {
+  const req = (host: string, p: string, cookie?: string): NextRequest => new NextRequest(`https://${host}${p}`, { headers: { host, ...(cookie ? { cookie } : {}) } });
+  it('/account is an authenticated exact row rewritten to /parcel-tool/account', () => {
+    expect(resolveHost('maxbld.ca', '/account')).toEqual({ kind: 'maxbld', route: { path: '/account', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account' }, internal: '/parcel-tool/account' });
+    for (const p of ['/account/x', '/accounts', '/Account', '/account/billing', '/account/delete']) expect([p, resolveHost('maxbld.ca', p).kind]).toEqual([p, 'refuse']);
+  });
+  it('signed out, maxbld.ca /account goes to /login with /account as the return path; with a session it is rewritten', async () => {
+    const out = await middleware(req('maxbld.ca', '/account'));
+    const loc = new URL(out.headers.get('location') ?? '');
+    expect([loc.host, loc.pathname, loc.searchParams.get('redirect')]).toEqual(['maxbld.ca', '/login', '/account']);
+    const inn = await middleware(req('maxbld.ca', '/account', 'sb-x-auth-token=v'));
+    expect(new URL(inn.headers.get('x-middleware-rewrite') ?? 'https://x.invalid/').pathname).toBe('/parcel-tool/account');
+  });
+  it('the sign-in guard keeps /account; on another host /account is not a MaxBLD path and the internal page is refused', async () => {
+    expect(safeRedirectPath('/account', { maxbld: true })).toBe('/account');
+    expect(resolveHost('buildo.com', '/account')).toEqual({ kind: 'buildo' });
+    expect((await middleware(req('buildo.com', '/parcel-tool/account'))).status).toBe(404);
+  });
+});

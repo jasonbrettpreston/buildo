@@ -37,7 +37,8 @@ describe('T7 (a) the committed goldens equal a fresh build', () => {
     // MF-76 (dated 2026-11-11; plan v3 §12 fold 14): the landing's 2 web goldens (static, degraded) join (49 -> 51).
     // Dated 2026-11-25 (task-465 McFixV2.1; prior pin 70): + the search typing state partial (golden suggest) web golden: 70 -> 71.
     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the 11 web goldens of web_plans, web_checkout_success and web_checkout_cancel (71 -> 82).
-    expect(fresh.size).toBe(82); // SRCH.A6 (task-320; dated 2026-11-19): 69 -> 70, the search state hit (golden reports_left) web golden; MF-19 plan v3 (2026-11-15): + the area form's 6 web goldens (63 -> 69); MF-76: + the landing's 2 web goldens
+    // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens of web_account (82 -> 89).
+    expect(fresh.size).toBe(89); // SRCH.A6 (task-320; dated 2026-11-19): 69 -> 70, the search state hit (golden reports_left) web golden; MF-19 plan v3 (2026-11-15): + the area form's 6 web goldens (63 -> 69); MF-76: + the landing's 2 web goldens
     for (const [p, text] of fresh) expect([p, fs.readFileSync(path.join(ROOT, p), 'utf8') === text]).toEqual([p, true]);
   });
   it('RED: a hand edit of one golden differs from the fresh build', () => {
@@ -71,7 +72,7 @@ describe('T7 (b) coverage', () => {
       // MF-76 (dated 2026-11-11): the MaxBLD landing.
       // task-452 SEARCHFIX.4 (dated 2026-11-24): + the wall (mobile only).
       // task-313 McApp card 1 (dated 2026-11-26): + the Opening (mobile only).
-      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
+      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
     for (const id of convertedIds(ROOT).filter((x) => JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, x)), 'utf8')).identity.platforms.includes('web'))) {
       const d: Json = JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, id)), 'utf8'));
       for (const s of d.states) {
