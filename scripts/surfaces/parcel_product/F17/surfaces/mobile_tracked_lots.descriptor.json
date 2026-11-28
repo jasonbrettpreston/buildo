@@ -289,12 +289,15 @@
     "retired": []
   },
   "sharing": {
-    "answer": "sole",
-    "why": "It is the only renderer of the list; the report (S-001) reads the same query to draw Track this lot.",
+    "answer": "shared",
+    "why": "It shares the list query ['parcel-tracked'] with the report (S-001), whose top bar draws Track this lot or Tracked from it and posts the add (contract_parcels_tracked_add).",
     "evidence": [
-      "mobile/src/hooks/useTrackedLots.ts"
+      "mobile/src/hooks/useTrackedLots.ts",
+      "mobile/app/(app)/parcel-tool/[parcelId].tsx"
     ],
-    "surfaces": []
+    "surfaces": [
+      "mobile_parcel_detail"
+    ]
   },
   "a11y": {
     "touch_target_min_px": 44,
