@@ -27,7 +27,8 @@ const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id))
 const VALUES = { trial_length: '1 month', trial_reports: '10', basic_reports: '10', pro_reports: '25', price_basic: '$9.99', price_pro: '$14.99', reports_limit: '10', period_end: '11 Dec 2026', plan_price: '$9.99', plan_name: 'Basic', next_billing: '11 Dec 2026' };
 const APP_LINE = 'Open the MaxBLD app on your phone and log in with the same account.'; // RR-0541 Q3, verbatim
 const choosePlan = async (_f: FormData): Promise<void> => undefined;
-const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
+// task-474 (FE-61, dated 2026-11-29): the provider is light, as the parcel-tool layout now forces (prior: scheme dark).
+const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'light', children: el });
 // task-468 (D-94; dated 2026-11-28; station fail ~/Buildo-scratch/push-station/fail/563b8019ea555cc66f2642a12b8089519618b887.fail, T14 :61): the html is
 // decoded by the whole table React escapes text with (escapeTextForBrowser, node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:688-717:
 // & < > " '), so every content string compares raw; the approved "Cancel any time in Account > Manage plan." (RR-0553) holds a ">". &amp; last, so an

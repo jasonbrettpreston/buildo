@@ -41,6 +41,12 @@
 // name list); a tree naming an action the mount did not pass throws. An act is drawn on a Daylight page only (RR-0546), so its two classes (the
 // quiet text button of Log out, the full-width row of the three billing acts, account.html:281 and :398-401) live in the Daylight table; the dark
 // table carries the same keys for its type only, and a page without the look that names an act throws.
+// Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-61, RR-0546 "All web is done in Daylight.  Every web or app page is in Dayligtht - no
+// confusion", MORNING-DECISIONS.md:2824; FE-60 dated note 2026-11-29): ONE class table, and it is Daylight. WEB_STATIC_LAYOUT takes card 7's
+// Daylight values (the report-* tokens of src/app/globals.css); the second table, the per-build swap and the page key `look` are retired, so a page
+// carrying `look` of any value throws and no dark table is left to fall back to. An act is drawn in a prose section of any page (the Daylight-only
+// throw went with the look). The one `boxes` key draws four boxes across above 1080 px, two down to 640 px and one on a phone, for the landing and
+// the plans page alike (landing-v11/src.html:314, :348, :377; Small Pages v8 plans.html:158).
 // Dated 2026-11-12 (MF-46 follow-up, McTest / next build): no 'use client' directive. The module has no hook and no state; the server mounts
 // call staticWebTree and render it, and a client boundary (error.tsx) imports it as a client module. With the directive, next build refused the
 // server call ("Attempted to call staticWebTree() from the server but staticWebTree is on the client").
@@ -58,7 +64,7 @@ export type StaticRef = { content: string } | { derived: string };
 export type StaticNode = { component: string; props: Record<string, unknown>; children: Array<StaticNode | StaticRef> };
 export type StaticPart = { role: string; content?: string; href?: string; value?: string; group?: string; topic?: string; plan?: string; act?: string };
 export type StaticSection = { kind: string; id: string; parts: StaticPart[] };
-export type StaticPage = { sections: StaticSection[]; look?: string };
+export type StaticPage = { sections: StaticSection[] };
 
 type Json = Record<string, unknown>;
 const isObj = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -75,14 +81,13 @@ const HREF = new RegExp(schema.$defs.part.properties.href.pattern);
 const KEY = new RegExp(schema.$defs.part.properties.content.pattern);
 const SECTION_KEYS = ['kind', 'id', 'parts'];
 const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic', 'plan', 'act'];
-/** task-466: the closed plan keys of an action and the closed page looks (the schema; one home). */
+/** task-466: the closed plan keys of an action (the schema; one home). */
 const PLAN_KEYS: readonly string[] = schema.$defs.part.properties.plan.enum;
 /** task-468: the closed acts of a prose action (the schema; one home) and the mount server action each posts to (one closed name list). */
 const ACTS: readonly string[] = schema.$defs.part.properties.act.enum;
 const ACT_ACTIONS: Readonly<Record<string, 'signOut' | 'managePlan' | 'paymentMethods' | 'invoices'>> = { sign_out: 'signOut', manage_plan: 'managePlan', payment_methods: 'paymentMethods', invoices: 'invoices' };
 const SUBMIT_ACTIONS = ['choosePlan', ...Object.values(ACT_ACTIONS)] as const;
 type SubmitAction = (typeof SUBMIT_ACTIONS)[number];
-const LOOKS: readonly string[] = schema.$defs.page.properties.look.enum;
 const VALUE = new RegExp(schema.$defs.part.properties.value.pattern);
 /** The roles that carry an href and the roles that carry no content key, read from the schema's part rules (one home). */
 const [LINK_RULE, BARE_RULE, , MAILTO_RULE] = schema.$defs.part.allOf;
@@ -95,77 +100,12 @@ const MAILTO_READ: string = (MAILTO_RULE?.then.properties as { value?: { const: 
 const CITYWIDE_KEYS: readonly string[] = Object.keys(presentation.states.checked.lines.citywide);
 const SLOT = '{value}';
 
-/** The web layout table: Tailwind class strings (full literals), dark, as the MaxBLD search page (Spec 117 §6.1 palette). */
-export const WEB_STATIC_LAYOUT = {
-  screen: 'min-h-screen w-full bg-zinc-950',
-  column: 'mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16',
-  prose: 'gap-4',
-  title: 'text-3xl font-bold tracking-tight text-zinc-100',
-  heading: 'mt-4 text-xl font-semibold text-zinc-100',
-  paragraph: 'text-base leading-7 text-zinc-300',
-  list: 'text-base leading-7 text-zinc-300',
-  item: 'text-base leading-7 text-zinc-300',
-  retry: 'mt-2 self-start rounded-xl',
-  mailto: 'self-start rounded-xl', // dated 2026-11-12 (MF-46 Help & Support contact)
-  footer: 'gap-3 border-t border-zinc-800 pt-6',
-  links: 'gap-2',
-  link: 'rounded-xl text-zinc-300',
-  legal: 'text-[13px] leading-[18px] font-normal text-zinc-400',
-  // MF-76: the landing (wider column; the report regions keep their own report-* colours).
-  wide: 'mx-auto w-full max-w-6xl gap-16 px-4 pt-4 pb-16',
-  hero: 'gap-10',
-  nav: 'justify-between gap-2',
-  navLinks: 'gap-1',
-  wordmark: 'rounded-xl text-lg font-extrabold text-zinc-100',
-  navLink: 'rounded-xl text-zinc-300',
-  heroGrid: 'grid gap-10 md:grid-cols-2 md:items-start',
-  heroCopy: 'gap-5',
-  tagline: 'text-sm font-semibold uppercase tracking-[.12em] text-amber-400',
-  h1: 'text-4xl font-extrabold tracking-tight text-zinc-100 md:text-5xl',
-  accent: 'text-amber-400',
-  sub: 'text-lg leading-7 text-zinc-300',
-  cta: 'self-start rounded-xl',
-  terms: 'text-sm leading-6 text-zinc-300',
-  term: 'text-sm leading-6 text-zinc-300',
-  media: 'gap-3',
-  sample: 'landing-sample max-h-[640px] overflow-y-auto rounded-[20px] border border-zinc-800 bg-report-page focus-visible:outline-2 focus-visible:outline-amber-400',
-  caption: 'text-[13px] leading-[18px] text-zinc-400',
-  section: 'gap-6 scroll-mt-20',
-  h2: 'text-3xl font-bold tracking-tight text-zinc-100',
-  lede: 'text-lg leading-7 text-zinc-300',
-  itemList: 'grid gap-6 md:grid-cols-3',
-  itemBox: 'gap-2',
-  itemLabel: 'text-sm font-semibold uppercase tracking-[.08em] text-zinc-400',
-  h3: 'text-xl font-semibold text-zinc-100',
-  itemText: 'text-base leading-7 text-zinc-300',
-  figureList: 'grid gap-4 text-zinc-100 md:grid-cols-2',
-  figure: 'text-xl font-semibold text-zinc-100',
-  boxes: 'grid gap-4 md:grid-cols-4',
-  box: 'gap-3 rounded-[20px] border border-zinc-800 bg-zinc-900 p-5',
-  price: 'text-3xl font-bold text-zinc-100',
-  per: 'text-base text-zinc-300',
-  tax: 'text-sm text-zinc-400',
-  note: 'text-sm text-zinc-400',
-  boxLink: 'mt-auto rounded-xl',
-  foot: 'text-base text-zinc-300',
-  // task-466: the new parts (prose link, mark, the plan action form and its button).
-  proseLink: 'self-start rounded-xl',
-  mark: 'text-4xl leading-none text-emerald-400',
-  form: 'mt-auto',
-  action: 'w-full rounded-xl',
-  // task-468: the act parts are drawn on a Daylight page only (a page without the look that names an act throws); these keep the table's type.
-  actForm: 'w-full',
-  signOut: 'self-start rounded-xl text-zinc-300',
-  billingRow: 'w-full rounded-xl text-zinc-100',
-} as const;
-type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
-
 /**
- * task-466 (RR-0541 "Daylight only"): the Daylight table, the same keys built from the report-* tokens of src/app/globals.css (the Daylight B values,
- * MF-83). It replaces the dark table WHOLE for a page with `look: daylight`, the screen included (bg-report-page, text-report-ink). Every text part
- * names a report-* text colour and every button its colours, because the parcel-tool layout forces Mantine's dark scheme (light default text).
+ * The web layout table: Tailwind class strings (full literals), Daylight (FE-61): the report-* tokens of src/app/globals.css (the Daylight B values,
+ * MF-83), the same values card 7 built as its Daylight table (task-466, RR-0541). Every text part names a report-* text colour and every button its
+ * colours, so a part never falls back to a library default. Prior text kept as text: "dark, as the MaxBLD search page (Spec 117 §6.1 palette)".
  */
-export const WEB_DAYLIGHT_LAYOUT: Layout = {
+export const WEB_STATIC_LAYOUT = {
   screen: 'min-h-screen w-full bg-report-page text-report-ink',
   column: 'mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16',
   prose: 'gap-4',
@@ -175,11 +115,12 @@ export const WEB_DAYLIGHT_LAYOUT: Layout = {
   list: 'text-base leading-7 text-report-muted',
   item: 'text-base leading-7 text-report-muted',
   retry: 'mt-2 self-start rounded-xl bg-report-amber text-report-count-ink',
-  mailto: 'self-start rounded-xl text-report-ink',
+  mailto: 'self-start rounded-xl text-report-ink', // dated 2026-11-12 (MF-46 Help & Support contact)
   footer: 'gap-3 border-t border-report-line pt-6',
   links: 'gap-2',
   link: 'rounded-xl text-report-muted',
   legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
+  // MF-76: the landing (wider column; the report regions keep their own report-* colours).
   wide: 'mx-auto w-full max-w-6xl gap-16 px-4 pt-4 pb-16',
   hero: 'gap-10',
   nav: 'justify-between gap-2',
@@ -208,7 +149,7 @@ export const WEB_DAYLIGHT_LAYOUT: Layout = {
   itemText: 'text-base leading-7 text-report-muted',
   figureList: 'grid gap-4 text-report-ink md:grid-cols-2',
   figure: 'text-xl font-semibold text-report-ink',
-  boxes: 'grid gap-4 md:grid-cols-2',
+  boxes: 'grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4',
   box: 'gap-3 rounded-[20px] border border-report-line bg-report-card p-5',
   price: 'text-3xl font-bold text-report-ink',
   per: 'text-base text-report-muted',
@@ -216,6 +157,7 @@ export const WEB_DAYLIGHT_LAYOUT: Layout = {
   note: 'text-sm text-report-soft',
   boxLink: 'mt-auto rounded-xl text-report-ink',
   foot: 'text-base text-report-muted',
+  // task-466: the new parts (prose link, mark, the plan action form and its button).
   proseLink: 'self-start rounded-xl bg-report-button text-report-ink',
   mark: 'text-4xl leading-none text-report-ok',
   form: 'mt-auto',
@@ -224,9 +166,10 @@ export const WEB_DAYLIGHT_LAYOUT: Layout = {
   actForm: 'w-full',
   signOut: 'self-start rounded-xl text-report-muted',
   billingRow: 'w-full rounded-xl border border-report-line bg-report-card text-report-ink',
-};
-/** The table of the page being built (set by staticWebTree for the length of one synchronous build, then restored). */
-let L: Layout = WEB_STATIC_LAYOUT;
+} as const;
+type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
+/** The one table (FE-61). */
+const L: Layout = WEB_STATIC_LAYOUT;
 
 const ref = (content: string): StaticRef => ({ content });
 const node = (component: string, props: Json, children: StaticNode['children'] = []): StaticNode => ({ component, props, children });
@@ -288,7 +231,7 @@ const proseNode = (s: StaticSection): StaticNode => {
 };
 
 // MF-91 (SRCH.FOOTER, task-332): the footer tree is the one shared builder (footerNode.ts), moved from here unchanged; this table is the static pages' layout.
-// task-466: read from the table of the page being built (the Daylight page draws the same footer with its own classes).
+// task-466: read from the one table (task-474, FE-61: there is no second table).
 const staticFooter = (): FooterLayout => ({ footer: L.footer, links: L.links, link: L.link, legal: L.legal, line: L.legal, copyright: L.legal });
 const footerOf = (s: StaticSection): StaticNode => footerNode(s, staticFooter(), 'static');
 
@@ -440,19 +383,8 @@ const KIND_NODES: Record<string, (s: StaticSection) => StaticNode> = { prose: pr
 
 /** The props tree of one page. Sections in table order; every shown text a content ref or a server value ref. */
 export function staticWebTree(page: StaticPage): StaticNode {
-  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections' && k !== 'look')) fail('a page is { sections: [...] } with at least one section');
-  // task-466: the closed look picks the table for this one synchronous build; the dark table is restored after it, so no other page sees it.
-  if (page.look !== undefined && !LOOKS.includes(page.look)) fail(`look ${JSON.stringify(page.look)} is not one of ${LOOKS.join(' | ')}`);
-  const prev = L;
-  L = page.look === 'daylight' ? WEB_DAYLIGHT_LAYOUT : WEB_STATIC_LAYOUT;
-  try {
-    return buildTree(page);
-  } finally {
-    L = prev;
-  }
-}
-
-function buildTree(page: StaticPage): StaticNode {
+  // task-474 (FE-61): a page is exactly { sections }; the retired key look, of any value, throws here.
+  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections')) fail('a page is { sections: [...] } with at least one section');
   const sections = page.sections.map((s, i): StaticSection => {
     const at = `section ${i}`;
     if (!isObj(s)) return fail(`${at}: not an object`);
@@ -464,8 +396,6 @@ function buildTree(page: StaticPage): StaticNode {
   });
   // SEARCHFIX.3 (task-451): the landing is a page with a titled hero; a plain page's header hero keeps the narrow column.
   const landing = sections.some((s) => s.kind === 'hero' && s.parts.some((p) => p.role === 'title'));
-  // task-468 (RR-0546 "Every web or app page is in Dayligtht"): an act is drawn on a Daylight page only.
-  if (L !== WEB_DAYLIGHT_LAYOUT && sections.some((s) => s.parts.some((p) => p.act !== undefined))) fail('an act is drawn on a Daylight page only (look: daylight)');
   return node('Stack', { key: 'page', testID: 'static-page', component: 'main', className: L.screen }, [
     node('Stack', { key: 'column', className: landing ? L.wide : L.column }, sections.map((s) => (KIND_NODES[s.kind] as (x: StaticSection) => StaticNode)(s))),
   ]);

@@ -214,11 +214,13 @@ describe('L the live switch and the fences', () => {
     expect([comp.test("import { ReportView } from '@/components/report/ReportView';"), comp.test("import { ReportPage } from '@/components/report/ReportPage';"),
       comp.test("import { T } from '@/components/report/ReportPageToggles';"), comp.test("import { X } from '@/components/report/ReportViewX';"), comp.test("import { X } from '@/components/report/Other';")]).toEqual([false, false, true, true, true]);
   });
-  // OUTPUT panel (regression 2): each provider layout carries its own forced scheme: the web pages dark, the admin pages light (MF-37 batch C-2).
-  it('the parcel-tool layout forces dark; the admin layout still forces light', () => {
+  // OUTPUT panel (regression 2): each provider layout carries its own forced scheme (MF-37 batch C-2).
+  // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 T1; FE-61; RR-0546 "Every web or app page is in Dayligtht - no confusion"): the web pages
+  // force the light scheme now; the prior pin read the web layout forced dark. The admin layout is untouched.
+  it('the parcel-tool layout forces light (Daylight, RR-0546); the admin layout still forces light', () => {
     const web = fs.readFileSync(path.join(DIR, 'layout.tsx'), 'utf8');
     const admin = fs.readFileSync(path.join(ROOT, 'src/app/(maxbld)/admin/layout.tsx'), 'utf8');
-    expect([/forceColorScheme="dark"/.test(web), /scheme="dark"/.test(web), /"light"/.test(web)]).toEqual([true, true, false]);
+    expect([/forceColorScheme="light"/.test(web), /scheme="light"/.test(web), /"dark"/.test(web)]).toEqual([true, true, false]);
     expect([/forceColorScheme="light"/.test(admin), /scheme="light"/.test(admin)]).toEqual([true, true]);
   });
   it('the web paths classify authenticated (route-guard fail-closed default; signed-out visitors go to /login)', () => {

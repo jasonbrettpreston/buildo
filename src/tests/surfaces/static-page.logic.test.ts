@@ -331,7 +331,6 @@ describe('task-271 the closed screens action list and the page field (PLAN-271-v
 describe('task-466 T4 the new parts and the Daylight look', () => {
   const FOOT = { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] };
   const page = (): Json => ({
-    look: 'daylight',
     sections: [
       { kind: 'prose', id: 'done', parts: [
         { role: 'mark', content: 'done.mark' },
@@ -351,17 +350,19 @@ describe('task-466 T4 the new parts and the Daylight look', () => {
     ],
   });
   const withPage = (p: Json): Json => { const t = clone(TABLE); t.pages.web_t4 = { static: p }; return t; };
-  it('a Daylight page with a mark, a link, prose values and a plan action validates', () => {
+  // task-474 (FE-61, dated 2026-11-29): the page key look is retired, so the page here carries none (prior: look daylight).
+  it('a page with a mark, a link, prose values and a plan action validates', () => {
     const t = withPage(page());
     expect([validate(t), validate.errors ?? null]).toEqual([true, null]);
   });
-  it('the closed lists: prose gains link and mark, plans gains action, the plan key is basic | pro, the look is daylight only', () => {
+  it('the closed lists: prose gains link and mark, plans gains action, the plan key is basic | pro; the page has no look (FE-61)', () => {
     const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
     // task-468 (FE-60, RR-0547; dated 2026-11-28): prose gains action (the act key), tested in the task-468 T4 block below. Prior pin: the eight roles without action.
     expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action']);
     expect(roles('plans')).toEqual(['heading', 'intro', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
     expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
-    expect(SCHEMA.$defs.page.properties.look).toEqual({ enum: ['daylight'] });
+    // task-474 (FE-61, dated 2026-11-29): prior pin read look { enum: ['daylight'] }; the key is retired.
+    expect(Object.keys(SCHEMA.$defs.page.properties)).toEqual(['sections']);
   });
   it('RED: each planted defect is refused', () => {
     const plants: Array<[string, (p: Json) => void]> = [
@@ -374,7 +375,8 @@ describe('task-466 T4 the new parts and the Daylight look', () => {
       ['a number in a part', (p) => { p.sections[0].parts[2].content = 9.99; }],
       ['a number as a value name', (p) => { p.sections[0].parts[2].value = 10; }],
       ['a mark without its glyph key', (p) => { delete p.sections[0].parts[0].content; }],
-      ['an unknown look', (p) => { p.look = 'dark'; }],
+      ['a look of any value (FE-61: the key is retired)', (p) => { p.look = 'daylight'; }],
+      ['a dark look', (p) => { p.look = 'dark'; }],
       ['a typed amount', (p) => { p.sections[1].parts[1].text = '$9.99'; }],
     ];
     for (const [why, f] of plants) { const p = page(); f(p); expect([why, validate(withPage(p))]).toEqual([why, false]); }
@@ -387,7 +389,6 @@ describe('task-466 T4 the new parts and the Daylight look', () => {
 describe('task-468 T4 the act key of the action part', () => {
   const FOOT = { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] };
   const page = (): Json => ({
-    look: 'daylight',
     sections: [
       { kind: 'prose', id: 'plan', parts: [
         { role: 'heading', content: 'account.plan_heading' },

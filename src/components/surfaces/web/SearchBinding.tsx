@@ -63,55 +63,59 @@ export type WebSituation = {
 /** The web base path of the parcel tool pages (Spec 126 §11b.3 dated note 2026-11-11: the app's route name, §11b.7 A2/A4). */
 export const WEB_BASE = '/parcel-tool';
 
-/** The web layout table: Tailwind class strings (full literals), the S-002 search page of Spec 117 §6.1 in the default palette. */
+/** The web layout table: Tailwind class strings (full literals), the S-002 search page of Spec 117 §6.1. Dated 2026-11-29 (task-474, MF-100 · McWeb
+ * card 9; FE-61; RR-0546 "Every web or app page is in Dayligtht - no confusion"; prior text kept as text: "in the default palette"): Daylight, the
+ * report-* tokens of src/app/globals.css by the task-322 token map (docs/reports/reviews/task-322/context-2026-11-19.md:270-290: page, card, ink,
+ * muted, soft, field, line, amber-ink, no; the checked card border is ink); the Retry button names its amber fill and ink text. Colour only: no
+ * key, word or structure moves. */
 export const WEB_SEARCH_LAYOUT = {
-  screen: 'min-h-screen w-full bg-zinc-950',
+  screen: 'min-h-screen w-full bg-report-page',
   column: 'mx-auto w-full max-w-md px-4 pb-24',
   header: 'items-center pt-10 pb-6',
-  wordmark: 'text-2xl font-bold tracking-tight text-zinc-100',
-  wordmarkAccent: 'text-2xl font-bold tracking-tight text-amber-500',
-  tagline: 'mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-zinc-400',
-  pill: 'flex-nowrap items-center gap-1 rounded-full border border-zinc-800 bg-zinc-900 py-1 pl-4 pr-1',
+  wordmark: 'text-2xl font-bold tracking-tight text-report-ink',
+  wordmarkAccent: 'text-2xl font-bold tracking-tight text-report-amber-ink',
+  tagline: 'mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft',
+  pill: 'flex-nowrap items-center gap-1 rounded-full border border-report-field bg-report-card py-1 pl-4 pr-1',
   // task-465: the box (the bar and the drop-down under a thin line), as the phone.
-  box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-zinc-800 bg-zinc-900',
+  box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card',
   bar: 'flex-nowrap items-center gap-2 py-1 pl-4 pr-1',
-  drop: 'w-full gap-0 border-t border-zinc-800',
-  row: 'h-auto w-full justify-start rounded-none border-t border-zinc-800 px-4 py-2',
-  rowText: 'text-[15px] font-medium text-zinc-100',
+  drop: 'w-full gap-0 border-t border-report-line',
+  row: 'h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2',
+  rowText: 'text-[15px] font-medium text-report-ink',
   msg: 'w-full gap-0 px-4 py-3',
-  msgTitle: 'text-[15px] font-normal text-zinc-100',
-  msgSub: 'text-[13px] font-normal text-zinc-400',
-  hint: 'border-t border-zinc-800 px-4 pt-2 pb-2 text-[12px] font-normal text-zinc-400',
+  msgTitle: 'text-[15px] font-normal text-report-ink',
+  msgSub: 'text-[13px] font-normal text-report-soft',
+  hint: 'border-t border-report-line px-4 pt-2 pb-2 text-[12px] font-normal text-report-soft',
   /** ph-no-capture: the analytics client never records the typed address (Spec 100 §2.8; MF-44 security S-7). */
   input: 'flex-1 ph-no-capture',
   // MF-91 (RR-0270): the legal sentence is in the footer, once (v8 .wfoot: the sentence, the links, the copyright); the line under the input is gone on the web.
-  footer: 'mt-auto w-full gap-3 border-t border-zinc-800 px-4 py-6',
+  footer: 'mt-auto w-full gap-3 border-t border-report-line px-4 py-6',
   footerLinks: 'gap-2',
-  footerLink: 'rounded-xl text-zinc-300',
-  footerLegal: 'text-[13px] leading-[18px] font-normal text-zinc-400',
-  footerCopyright: 'text-[13px] leading-[18px] font-normal text-zinc-400',
+  footerLink: 'rounded-xl text-report-muted',
+  footerLegal: 'text-[13px] leading-[18px] font-normal text-report-soft',
+  footerCopyright: 'text-[13px] leading-[18px] font-normal text-report-soft',
   /** SRCH.A6 (task-320): the reports-left line under the box (v8 .small). */
-  allowance: 'mt-3 text-center text-[13px] leading-[18px] font-normal text-zinc-400',
+  allowance: 'mt-3 text-center text-[13px] leading-[18px] font-normal text-report-soft',
   chipRow: 'mt-3 gap-2',
   chip: 'rounded-full font-mono text-xs font-normal',
   notice: 'mt-3 rounded-xl',
-  noticeText: 'text-xs font-normal text-red-400',
-  noticeTextNeutral: 'text-xs font-normal text-zinc-300',
-  retry: 'mt-2 rounded-xl',
+  noticeText: 'text-xs font-normal text-report-no',
+  noticeTextNeutral: 'text-xs font-normal text-report-muted',
+  retry: 'mt-2 rounded-xl bg-report-amber text-report-count-ink',
   listHeader: 'mt-4 items-center justify-between',
-  rail: 'font-mono text-[11px] font-normal uppercase tracking-widest text-zinc-400',
-  badge: 'font-mono text-[11px] font-normal uppercase tracking-widest text-amber-500',
-  card: 'mt-2 h-auto w-full justify-start rounded-xl border-zinc-800 bg-zinc-900 px-3 py-3',
-  cardChecked: 'mt-2 h-auto w-full justify-start rounded-xl border-amber-500 bg-zinc-900 px-3 py-3',
-  cardText: 'text-base font-normal text-zinc-100',
+  rail: 'font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft',
+  badge: 'font-mono text-[11px] font-normal uppercase tracking-widest text-report-amber-ink',
+  card: 'mt-2 h-auto w-full justify-start rounded-xl border-report-line bg-report-card px-3 py-3',
+  cardChecked: 'mt-2 h-auto w-full justify-start rounded-xl border-report-ink bg-report-card px-3 py-3',
+  cardText: 'text-base font-normal text-report-ink',
   // task-465 (O12): the typed part bold, the rest medium (prior: the differing part in amber).
-  segment: 'text-[15px] font-bold text-zinc-100',
-  segmentDiffers: 'text-[15px] font-medium text-zinc-100',
+  segment: 'text-[15px] font-bold text-report-ink',
+  segmentDiffers: 'text-[15px] font-medium text-report-ink',
   select: 'mt-4 w-full rounded-xl uppercase tracking-widest',
-  report: 'mt-2 self-center rounded-xl text-xs font-normal text-zinc-400 underline', // MF-46 follow-up (dated 2026-11-12)
-  refine: 'mt-3 text-center text-xs font-normal text-zinc-400',
-  miss: 'mt-10 text-center text-base font-normal text-zinc-400',
-  prompt: 'mt-10 text-center text-base font-normal text-zinc-500',
+  report: 'mt-2 self-center rounded-xl text-xs font-normal text-report-soft underline', // MF-46 follow-up (dated 2026-11-12)
+  refine: 'mt-3 text-center text-xs font-normal text-report-soft',
+  miss: 'mt-10 text-center text-base font-normal text-report-soft',
+  prompt: 'mt-10 text-center text-base font-normal text-report-soft',
 } as const;
 const L = WEB_SEARCH_LAYOUT;
 /** The Help & Support page: the public maxbld.ca row /help (src/lib/auth/host-policy.ts; the page table's footer link). */

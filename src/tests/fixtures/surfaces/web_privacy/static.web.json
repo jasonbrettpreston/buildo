@@ -11,7 +11,7 @@
       "key": "page",
       "testID": "static-page",
       "component": "main",
-      "className": "min-h-screen w-full bg-zinc-950"
+      "className": "min-h-screen w-full bg-report-page text-report-ink"
     },
     "children": [
       {
@@ -40,7 +40,7 @@
                   "size": "lg",
                   "variant": "subtle",
                   "color": "gray",
-                  "className": "rounded-xl text-lg font-extrabold text-zinc-100"
+                  "className": "rounded-xl text-lg font-extrabold text-report-ink"
                 },
                 "children": [
                   {
@@ -64,7 +64,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "rounded-xl text-zinc-300"
+                      "className": "rounded-xl text-report-muted"
                     },
                     "children": [
                       {
@@ -90,7 +90,7 @@
                 "props": {
                   "key": "privacy-0",
                   "testID": "static-title",
-                  "className": "text-3xl font-bold tracking-tight text-zinc-100"
+                  "className": "text-3xl font-bold tracking-tight text-report-ink"
                 },
                 "children": [
                   {
@@ -102,7 +102,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-1",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -115,7 +115,7 @@
                 "props": {
                   "key": "privacy-2",
                   "component": "h2",
-                  "className": "mt-4 text-xl font-semibold text-zinc-100"
+                  "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
                 "children": [
                   {
@@ -127,7 +127,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-3",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -139,14 +139,14 @@
                 "component": "List",
                 "props": {
                   "key": "privacy-4-list",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-4",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -158,7 +158,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-5",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -170,7 +170,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-6",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -184,7 +184,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-7",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -196,7 +196,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-8",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -208,7 +208,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-9",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -220,7 +220,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-10",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -232,7 +232,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-11",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -244,7 +244,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-12",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -256,14 +256,14 @@
                 "component": "List",
                 "props": {
                   "key": "privacy-13-list",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-13",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -275,7 +275,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-14",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -287,7 +287,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-15",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -299,7 +299,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-16",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -313,7 +313,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-17",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -325,7 +325,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-18",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -337,7 +337,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-19",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -350,7 +350,7 @@
                 "props": {
                   "key": "privacy-20",
                   "component": "h2",
-                  "className": "mt-4 text-xl font-semibold text-zinc-100"
+                  "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
                 "children": [
                   {
@@ -362,14 +362,14 @@
                 "component": "List",
                 "props": {
                   "key": "privacy-21-list",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-21",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -381,7 +381,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-22",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -393,7 +393,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-23",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -405,7 +405,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-24",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -420,7 +420,7 @@
                 "props": {
                   "key": "privacy-25",
                   "component": "h2",
-                  "className": "mt-4 text-xl font-semibold text-zinc-100"
+                  "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
                 "children": [
                   {
@@ -432,7 +432,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-26",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -444,14 +444,14 @@
                 "component": "List",
                 "props": {
                   "key": "privacy-27-list",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-27",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -463,7 +463,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-28",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -475,7 +475,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-29",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -487,7 +487,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-30",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -499,7 +499,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-31",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -514,7 +514,7 @@
                 "props": {
                   "key": "privacy-32",
                   "component": "h2",
-                  "className": "mt-4 text-xl font-semibold text-zinc-100"
+                  "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
                 "children": [
                   {
@@ -526,7 +526,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-33",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -538,14 +538,14 @@
                 "component": "List",
                 "props": {
                   "key": "privacy-34-list",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-34",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -557,7 +557,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-35",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -569,7 +569,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-36",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -581,7 +581,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-37",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -593,7 +593,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "privacy-38",
-                      "className": "text-base leading-7 text-zinc-300"
+                      "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
                       {
@@ -608,7 +608,7 @@
                 "props": {
                   "key": "privacy-39",
                   "component": "h2",
-                  "className": "mt-4 text-xl font-semibold text-zinc-100"
+                  "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
                 "children": [
                   {
@@ -620,7 +620,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-40",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -632,7 +632,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-41",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -644,7 +644,7 @@
                 "component": "Text",
                 "props": {
                   "key": "privacy-42",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -660,7 +660,7 @@
               "key": "footer",
               "testID": "static-footer",
               "component": "footer",
-              "className": "gap-3 border-t border-zinc-800 pt-6"
+              "className": "gap-3 border-t border-report-line pt-6"
             },
             "children": [
               {
@@ -679,7 +679,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "rounded-xl text-zinc-300"
+                      "className": "rounded-xl text-report-muted"
                     },
                     "children": [
                       {
@@ -696,7 +696,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "rounded-xl text-zinc-300"
+                      "className": "rounded-xl text-report-muted"
                     },
                     "children": [
                       {
@@ -713,7 +713,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "rounded-xl text-zinc-300"
+                      "className": "rounded-xl text-report-muted"
                     },
                     "children": [
                       {
@@ -728,7 +728,7 @@
                 "props": {
                   "key": "footer-legal-0",
                   "testID": "static-legal",
-                  "className": "text-[13px] leading-[18px] font-normal text-zinc-400"
+                  "className": "text-[13px] leading-[18px] font-normal text-report-soft"
                 },
                 "children": [
                   {

@@ -11,7 +11,7 @@
       "key": "page",
       "testID": "static-page",
       "component": "main",
-      "className": "min-h-screen w-full bg-zinc-950"
+      "className": "min-h-screen w-full bg-report-page text-report-ink"
     },
     "children": [
       {
@@ -48,7 +48,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "rounded-xl text-lg font-extrabold text-zinc-100"
+                      "className": "rounded-xl text-lg font-extrabold text-report-ink"
                     },
                     "children": [
                       {
@@ -72,7 +72,7 @@
                           "size": "lg",
                           "variant": "subtle",
                           "color": "gray",
-                          "className": "rounded-xl text-zinc-300"
+                          "className": "rounded-xl text-report-muted"
                         },
                         "children": [
                           {
@@ -89,7 +89,7 @@
                           "size": "lg",
                           "variant": "subtle",
                           "color": "gray",
-                          "className": "rounded-xl text-zinc-300"
+                          "className": "rounded-xl text-report-muted"
                         },
                         "children": [
                           {
@@ -106,7 +106,7 @@
                           "size": "lg",
                           "variant": "subtle",
                           "color": "gray",
-                          "className": "rounded-xl text-zinc-300"
+                          "className": "rounded-xl text-report-muted"
                         },
                         "children": [
                           {
@@ -123,7 +123,7 @@
                           "size": "lg",
                           "variant": "subtle",
                           "color": "gray",
-                          "className": "rounded-xl text-zinc-300"
+                          "className": "rounded-xl text-report-muted"
                         },
                         "children": [
                           {
@@ -153,7 +153,7 @@
                         "component": "Text",
                         "props": {
                           "key": "hero-5",
-                          "className": "text-sm font-semibold uppercase tracking-[.12em] text-amber-400"
+                          "className": "text-sm font-semibold uppercase tracking-[.12em] text-report-option-label"
                         },
                         "children": [
                           {
@@ -166,7 +166,7 @@
                         "props": {
                           "key": "hero-6",
                           "testID": "static-title",
-                          "className": "text-4xl font-extrabold tracking-tight text-zinc-100 md:text-5xl"
+                          "className": "text-4xl font-extrabold tracking-tight text-report-ink md:text-5xl"
                         },
                         "children": [
                           {
@@ -177,7 +177,7 @@
                             "props": {
                               "key": "hero-7",
                               "component": "span",
-                              "className": "text-amber-400"
+                              "className": "text-report-option-label"
                             },
                             "children": [
                               {
@@ -191,7 +191,7 @@
                         "component": "Text",
                         "props": {
                           "key": "hero-8",
-                          "className": "text-lg leading-7 text-zinc-300",
+                          "className": "text-lg leading-7 text-report-muted",
                           "value": {
                             "derived": "scenario_list"
                           }
@@ -211,7 +211,7 @@
                           "size": "lg",
                           "variant": "filled",
                           "color": "amber",
-                          "className": "self-start rounded-xl"
+                          "className": "self-start rounded-xl bg-report-amber text-report-count-ink"
                         },
                         "children": [
                           {
@@ -224,14 +224,14 @@
                         "props": {
                           "key": "hero-10-terms",
                           "testID": "landing-terms",
-                          "className": "text-sm leading-6 text-zinc-300"
+                          "className": "text-sm leading-6 text-report-muted"
                         },
                         "children": [
                           {
                             "component": "ListItem",
                             "props": {
                               "key": "hero-10",
-                              "className": "text-sm leading-6 text-zinc-300"
+                              "className": "text-sm leading-6 text-report-muted"
                             },
                             "children": [
                               {
@@ -255,7 +255,7 @@
                             "component": "ListItem",
                             "props": {
                               "key": "hero-11",
-                              "className": "text-sm leading-6 text-zinc-300"
+                              "className": "text-sm leading-6 text-report-muted"
                             },
                             "children": [
                               {
@@ -276,7 +276,7 @@
                             "component": "ListItem",
                             "props": {
                               "key": "hero-12",
-                              "className": "text-sm leading-6 text-zinc-300"
+                              "className": "text-sm leading-6 text-report-muted"
                             },
                             "children": [
                               {
@@ -300,7 +300,7 @@
                         "props": {
                           "key": "hero-13",
                           "testID": "static-legal",
-                          "className": "text-[13px] leading-[18px] font-normal text-zinc-400"
+                          "className": "text-[13px] leading-[18px] font-normal text-report-soft"
                         },
                         "children": [
                           {
@@ -350,7 +350,7 @@
                           "label": {
                             "content": "sample.region"
                           },
-                          "className": "landing-sample max-h-[640px] overflow-y-auto rounded-[20px] border border-zinc-800 bg-report-page focus-visible:outline-2 focus-visible:outline-amber-400"
+                          "className": "landing-sample max-h-[640px] overflow-y-auto rounded-[20px] border border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber"
                         },
                         "children": [
                           {
@@ -370,7 +370,7 @@
                         "props": {
                           "key": "hero-17",
                           "testID": "landing-caption",
-                          "className": "text-[13px] leading-[18px] text-zinc-400"
+                          "className": "text-[13px] leading-[18px] text-report-soft"
                         },
                         "children": [
                           {
@@ -399,7 +399,7 @@
                 "props": {
                   "key": "uses-0",
                   "component": "h2",
-                  "className": "text-3xl font-bold tracking-tight text-zinc-100"
+                  "className": "text-3xl font-bold tracking-tight text-report-ink"
                 },
                 "children": [
                   {
@@ -411,7 +411,7 @@
                 "component": "Text",
                 "props": {
                   "key": "uses-1",
-                  "className": "text-lg leading-7 text-zinc-300"
+                  "className": "text-lg leading-7 text-report-muted"
                 },
                 "children": [
                   {
@@ -444,7 +444,7 @@
                             "component": "Text",
                             "props": {
                               "key": "uses-2",
-                              "className": "text-sm font-semibold uppercase tracking-[.08em] text-zinc-400"
+                              "className": "text-sm font-semibold uppercase tracking-[.08em] text-report-soft"
                             },
                             "children": [
                               {
@@ -457,7 +457,7 @@
                             "props": {
                               "key": "uses-3",
                               "component": "h3",
-                              "className": "text-xl font-semibold text-zinc-100"
+                              "className": "text-xl font-semibold text-report-ink"
                             },
                             "children": [
                               {
@@ -469,7 +469,7 @@
                             "component": "Text",
                             "props": {
                               "key": "uses-4",
-                              "className": "text-base leading-7 text-zinc-300"
+                              "className": "text-base leading-7 text-report-muted"
                             },
                             "children": [
                               {
@@ -498,7 +498,7 @@
                             "component": "Text",
                             "props": {
                               "key": "uses-5",
-                              "className": "text-sm font-semibold uppercase tracking-[.08em] text-zinc-400"
+                              "className": "text-sm font-semibold uppercase tracking-[.08em] text-report-soft"
                             },
                             "children": [
                               {
@@ -511,7 +511,7 @@
                             "props": {
                               "key": "uses-6",
                               "component": "h3",
-                              "className": "text-xl font-semibold text-zinc-100"
+                              "className": "text-xl font-semibold text-report-ink"
                             },
                             "children": [
                               {
@@ -523,7 +523,7 @@
                             "component": "Text",
                             "props": {
                               "key": "uses-7",
-                              "className": "text-base leading-7 text-zinc-300"
+                              "className": "text-base leading-7 text-report-muted"
                             },
                             "children": [
                               {
@@ -552,7 +552,7 @@
                             "component": "Text",
                             "props": {
                               "key": "uses-8",
-                              "className": "text-sm font-semibold uppercase tracking-[.08em] text-zinc-400"
+                              "className": "text-sm font-semibold uppercase tracking-[.08em] text-report-soft"
                             },
                             "children": [
                               {
@@ -565,7 +565,7 @@
                             "props": {
                               "key": "uses-9",
                               "component": "h3",
-                              "className": "text-xl font-semibold text-zinc-100"
+                              "className": "text-xl font-semibold text-report-ink"
                             },
                             "children": [
                               {
@@ -577,7 +577,7 @@
                             "component": "Text",
                             "props": {
                               "key": "uses-10",
-                              "className": "text-base leading-7 text-zinc-300"
+                              "className": "text-base leading-7 text-report-muted"
                             },
                             "children": [
                               {
@@ -608,7 +608,7 @@
                 "props": {
                   "key": "trust-0",
                   "component": "h2",
-                  "className": "text-3xl font-bold tracking-tight text-zinc-100"
+                  "className": "text-3xl font-bold tracking-tight text-report-ink"
                 },
                 "children": [
                   {
@@ -621,14 +621,14 @@
                 "props": {
                   "key": "trust-list",
                   "testID": "landing-figures",
-                  "className": "grid gap-4 text-zinc-100 md:grid-cols-2"
+                  "className": "grid gap-4 text-report-ink md:grid-cols-2"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
                       "key": "trust-1",
-                      "className": "text-xl font-semibold text-zinc-100"
+                      "className": "text-xl font-semibold text-report-ink"
                     },
                     "children": [
                       {
@@ -652,7 +652,7 @@
                     "component": "ListItem",
                     "props": {
                       "key": "trust-2",
-                      "className": "text-xl font-semibold text-zinc-100"
+                      "className": "text-xl font-semibold text-report-ink"
                     },
                     "children": [
                       {
@@ -677,7 +677,7 @@
                     "props": {
                       "key": "trust-3-lots",
                       "testID": "landing-checked-lots",
-                      "className": "text-xl font-semibold text-zinc-100"
+                      "className": "text-xl font-semibold text-report-ink"
                     },
                     "children": [
                       {
@@ -690,7 +690,7 @@
                     "props": {
                       "key": "trust-3-regulations",
                       "testID": "landing-checked-regulations",
-                      "className": "text-xl font-semibold text-zinc-100"
+                      "className": "text-xl font-semibold text-report-ink"
                     },
                     "children": [
                       {
@@ -703,7 +703,7 @@
                     "props": {
                       "key": "trust-3-buildings",
                       "testID": "landing-checked-buildings",
-                      "className": "text-xl font-semibold text-zinc-100"
+                      "className": "text-xl font-semibold text-report-ink"
                     },
                     "children": [
                       {
@@ -716,7 +716,7 @@
                     "props": {
                       "key": "trust-3-builds",
                       "testID": "landing-checked-builds",
-                      "className": "text-xl font-semibold text-zinc-100"
+                      "className": "text-xl font-semibold text-report-ink"
                     },
                     "children": [
                       {
@@ -729,7 +729,7 @@
                     "props": {
                       "key": "trust-3-map_areas",
                       "testID": "landing-checked-map_areas",
-                      "className": "text-xl font-semibold text-zinc-100"
+                      "className": "text-xl font-semibold text-report-ink"
                     },
                     "children": [
                       {
@@ -756,7 +756,7 @@
                 "props": {
                   "key": "how-0",
                   "component": "h2",
-                  "className": "text-3xl font-bold tracking-tight text-zinc-100"
+                  "className": "text-3xl font-bold tracking-tight text-report-ink"
                 },
                 "children": [
                   {
@@ -790,7 +790,7 @@
                             "props": {
                               "key": "how-1",
                               "component": "h3",
-                              "className": "text-xl font-semibold text-zinc-100"
+                              "className": "text-xl font-semibold text-report-ink"
                             },
                             "children": [
                               {
@@ -802,7 +802,7 @@
                             "component": "Text",
                             "props": {
                               "key": "how-2",
-                              "className": "text-base leading-7 text-zinc-300"
+                              "className": "text-base leading-7 text-report-muted"
                             },
                             "children": [
                               {
@@ -832,7 +832,7 @@
                             "props": {
                               "key": "how-3",
                               "component": "h3",
-                              "className": "text-xl font-semibold text-zinc-100"
+                              "className": "text-xl font-semibold text-report-ink"
                             },
                             "children": [
                               {
@@ -844,7 +844,7 @@
                             "component": "Text",
                             "props": {
                               "key": "how-4",
-                              "className": "text-base leading-7 text-zinc-300"
+                              "className": "text-base leading-7 text-report-muted"
                             },
                             "children": [
                               {
@@ -885,7 +885,7 @@
                             "props": {
                               "key": "how-6",
                               "component": "h3",
-                              "className": "text-xl font-semibold text-zinc-100"
+                              "className": "text-xl font-semibold text-report-ink"
                             },
                             "children": [
                               {
@@ -897,7 +897,7 @@
                             "component": "Text",
                             "props": {
                               "key": "how-7",
-                              "className": "text-base leading-7 text-zinc-300"
+                              "className": "text-base leading-7 text-report-muted"
                             },
                             "children": [
                               {
@@ -928,7 +928,7 @@
                 "props": {
                   "key": "pricing-0",
                   "component": "h2",
-                  "className": "text-3xl font-bold tracking-tight text-zinc-100"
+                  "className": "text-3xl font-bold tracking-tight text-report-ink"
                 },
                 "children": [
                   {
@@ -941,7 +941,7 @@
                 "props": {
                   "key": "pricing-boxes",
                   "testID": "landing-plans",
-                  "className": "grid gap-4 md:grid-cols-4"
+                  "className": "grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4"
                 },
                 "children": [
                   {
@@ -949,7 +949,7 @@
                     "props": {
                       "key": "pricing-1-box",
                       "testID": "landing-plan-pricing-1",
-                      "className": "gap-3 rounded-[20px] border border-zinc-800 bg-zinc-900 p-5"
+                      "className": "gap-3 rounded-[20px] border border-report-line bg-report-card p-5"
                     },
                     "children": [
                       {
@@ -957,7 +957,7 @@
                         "props": {
                           "key": "pricing-1",
                           "component": "h3",
-                          "className": "text-xl font-semibold text-zinc-100"
+                          "className": "text-xl font-semibold text-report-ink"
                         },
                         "children": [
                           {
@@ -969,7 +969,7 @@
                         "component": "Text",
                         "props": {
                           "key": "pricing-2",
-                          "className": "text-sm text-zinc-400",
+                          "className": "text-sm text-report-soft",
                           "value": {
                             "derived": "trial_length"
                           }
@@ -984,7 +984,7 @@
                         "component": "Text",
                         "props": {
                           "key": "pricing-3",
-                          "className": "text-sm text-zinc-400"
+                          "className": "text-sm text-report-soft"
                         },
                         "children": [
                           {
@@ -996,7 +996,7 @@
                         "component": "Text",
                         "props": {
                           "key": "pricing-4",
-                          "className": "text-base leading-7 text-zinc-300",
+                          "className": "text-base leading-7 text-report-muted",
                           "value": {
                             "derived": "trial_reports"
                           }
@@ -1016,7 +1016,7 @@
                           "size": "lg",
                           "variant": "light",
                           "color": "amber",
-                          "className": "mt-auto rounded-xl"
+                          "className": "mt-auto rounded-xl text-report-ink"
                         },
                         "children": [
                           {
@@ -1028,7 +1028,7 @@
                         "component": "Text",
                         "props": {
                           "key": "pricing-6",
-                          "className": "text-sm text-zinc-400",
+                          "className": "text-sm text-report-soft",
                           "value": {
                             "derived": "price_basic"
                           }
@@ -1046,7 +1046,7 @@
                     "props": {
                       "key": "pricing-7-box",
                       "testID": "landing-plan-pricing-7",
-                      "className": "gap-3 rounded-[20px] border border-zinc-800 bg-zinc-900 p-5"
+                      "className": "gap-3 rounded-[20px] border border-report-line bg-report-card p-5"
                     },
                     "children": [
                       {
@@ -1054,7 +1054,7 @@
                         "props": {
                           "key": "pricing-7",
                           "component": "h3",
-                          "className": "text-xl font-semibold text-zinc-100"
+                          "className": "text-xl font-semibold text-report-ink"
                         },
                         "children": [
                           {
@@ -1067,7 +1067,7 @@
                         "props": {
                           "key": "pricing-8",
                           "testID": "landing-price",
-                          "className": "text-3xl font-bold text-zinc-100",
+                          "className": "text-3xl font-bold text-report-ink",
                           "value": {
                             "derived": "price_basic"
                           }
@@ -1082,7 +1082,7 @@
                         "component": "Text",
                         "props": {
                           "key": "pricing-9",
-                          "className": "text-base text-zinc-300"
+                          "className": "text-base text-report-muted"
                         },
                         "children": [
                           {
@@ -1095,7 +1095,7 @@
                         "props": {
                           "key": "pricing-10",
                           "testID": "landing-tax",
-                          "className": "text-sm text-zinc-400"
+                          "className": "text-sm text-report-soft"
                         },
                         "children": [
                           {
@@ -1107,7 +1107,7 @@
                         "component": "Text",
                         "props": {
                           "key": "pricing-11",
-                          "className": "text-base leading-7 text-zinc-300",
+                          "className": "text-base leading-7 text-report-muted",
                           "value": {
                             "derived": "plan_reports"
                           }
@@ -1127,7 +1127,7 @@
                           "size": "lg",
                           "variant": "light",
                           "color": "amber",
-                          "className": "mt-auto rounded-xl"
+                          "className": "mt-auto rounded-xl text-report-ink"
                         },
                         "children": [
                           {
@@ -1142,7 +1142,7 @@
                     "props": {
                       "key": "pricing-13-box",
                       "testID": "landing-plan-pricing-13",
-                      "className": "gap-3 rounded-[20px] border border-zinc-800 bg-zinc-900 p-5"
+                      "className": "gap-3 rounded-[20px] border border-report-line bg-report-card p-5"
                     },
                     "children": [
                       {
@@ -1150,7 +1150,7 @@
                         "props": {
                           "key": "pricing-13",
                           "component": "h3",
-                          "className": "text-xl font-semibold text-zinc-100"
+                          "className": "text-xl font-semibold text-report-ink"
                         },
                         "children": [
                           {
@@ -1163,7 +1163,7 @@
                         "props": {
                           "key": "pricing-14",
                           "testID": "landing-price",
-                          "className": "text-3xl font-bold text-zinc-100",
+                          "className": "text-3xl font-bold text-report-ink",
                           "value": {
                             "derived": "price_pro"
                           }
@@ -1178,7 +1178,7 @@
                         "component": "Text",
                         "props": {
                           "key": "pricing-15",
-                          "className": "text-base text-zinc-300"
+                          "className": "text-base text-report-muted"
                         },
                         "children": [
                           {
@@ -1191,7 +1191,7 @@
                         "props": {
                           "key": "pricing-16",
                           "testID": "landing-tax",
-                          "className": "text-sm text-zinc-400"
+                          "className": "text-sm text-report-soft"
                         },
                         "children": [
                           {
@@ -1203,7 +1203,7 @@
                         "component": "Text",
                         "props": {
                           "key": "pricing-17",
-                          "className": "text-base leading-7 text-zinc-300",
+                          "className": "text-base leading-7 text-report-muted",
                           "value": {
                             "derived": "pro_reports"
                           }
@@ -1223,7 +1223,7 @@
                           "size": "lg",
                           "variant": "light",
                           "color": "amber",
-                          "className": "mt-auto rounded-xl"
+                          "className": "mt-auto rounded-xl text-report-ink"
                         },
                         "children": [
                           {
@@ -1238,7 +1238,7 @@
                     "props": {
                       "key": "pricing-19-box",
                       "testID": "landing-plan-pricing-19",
-                      "className": "gap-3 rounded-[20px] border border-zinc-800 bg-zinc-900 p-5"
+                      "className": "gap-3 rounded-[20px] border border-report-line bg-report-card p-5"
                     },
                     "children": [
                       {
@@ -1246,7 +1246,7 @@
                         "props": {
                           "key": "pricing-19",
                           "component": "h3",
-                          "className": "text-xl font-semibold text-zinc-100"
+                          "className": "text-xl font-semibold text-report-ink"
                         },
                         "children": [
                           {
@@ -1258,7 +1258,7 @@
                         "component": "Text",
                         "props": {
                           "key": "pricing-20",
-                          "className": "text-sm text-zinc-400"
+                          "className": "text-sm text-report-soft"
                         },
                         "children": [
                           {
@@ -1275,7 +1275,7 @@
                           "size": "lg",
                           "variant": "light",
                           "color": "amber",
-                          "className": "mt-auto rounded-xl"
+                          "className": "mt-auto rounded-xl text-report-ink"
                         },
                         "children": [
                           {
@@ -1291,7 +1291,7 @@
                 "component": "Text",
                 "props": {
                   "key": "pricing-22",
-                  "className": "text-base text-zinc-300"
+                  "className": "text-base text-report-muted"
                 },
                 "children": [
                   {
@@ -1307,7 +1307,7 @@
               "key": "footer",
               "testID": "static-footer",
               "component": "footer",
-              "className": "gap-3 border-t border-zinc-800 pt-6"
+              "className": "gap-3 border-t border-report-line pt-6"
             },
             "children": [
               {
@@ -1326,7 +1326,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "rounded-xl text-zinc-300"
+                      "className": "rounded-xl text-report-muted"
                     },
                     "children": [
                       {
@@ -1343,7 +1343,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "rounded-xl text-zinc-300"
+                      "className": "rounded-xl text-report-muted"
                     },
                     "children": [
                       {
@@ -1360,7 +1360,7 @@
                       "size": "lg",
                       "variant": "subtle",
                       "color": "gray",
-                      "className": "rounded-xl text-zinc-300"
+                      "className": "rounded-xl text-report-muted"
                     },
                     "children": [
                       {
@@ -1375,7 +1375,7 @@
                 "props": {
                   "key": "footer-legal-0",
                   "testID": "static-legal",
-                  "className": "text-[13px] leading-[18px] font-normal text-zinc-400"
+                  "className": "text-[13px] leading-[18px] font-normal text-report-soft"
                 },
                 "children": [
                   {

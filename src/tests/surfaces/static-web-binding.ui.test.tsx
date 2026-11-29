@@ -5,8 +5,8 @@
 //            roles; a number throws), docs/specs/02-web-admin/33_web_admin_engineering_protocol.md section 9 (44 px).
 //
 // MF-46 stage C · the web STATIC render smoke (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 §12 fold 13; operator D-2 (a) 2026-11-11). Cases:
-//   (a) every committed STATIC web golden equals a fresh staticWebTree of its page and renders through the one provider (dark, as the parcel-tool
-//       layout): no throw, no console error, every content string it names present, no raw ref left, the footer links are real <a href> routes;
+//   (a) every committed STATIC web golden equals a fresh staticWebTree of its page and renders through the one provider (light, as the parcel-tool
+//       layout, dated 2026-11-29 task-474 FE-61; it read dark before): no throw, no console error, every content string it names present, no raw ref left, the footer links are real <a href> routes;
 //   (b) the error state's Try again runs the mount's retry (the boundary reset); with no retry given the button is disabled;
 //   (c) RED: an unknown component, a missing content key, a number as content, an unknown section kind, a role outside its kind, a link with no
 //       or an off-origin href, and an unknown action each throw.
@@ -19,7 +19,9 @@
 //       narrow column; RED: a title-less hero with any other part still throws.
 //   (g) dated 2026-11-28 (task-468, MF-52 · McWeb card 8; T5; FE-60, RR-0547 "1. approved - form button on web Account page", MORNING-DECISIONS.md:2830):
 //       an act part is a form with one submit button that posts no field, bound by name to the mount's server action; a missing action throws;
-//       an act needs the Daylight look; every control is lg (44 px); RED: a link drawn for an act, an act with a plan key.
+//       every control is lg (44 px); RED: a link drawn for an act, an act with a plan key. Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; PLAN-474-v1
+//       T3 and T12; FE-61, RR-0546 "Every web or app page is in Dayligtht - no confusion"): the page key look is retired: every page draws the one
+//       Daylight table, a page carrying look of any value throws, and an act is drawn in a prose section of any page (the Daylight-only throw is gone).
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,7 +43,7 @@ const GROOT = path.join(ROOT, 'src/tests/fixtures/surfaces');
 const IDS = Object.keys(STATIC_CONTENT).filter((id) => !['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account'].includes(id));
 const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id)).filter((f) => f.endsWith('.web.json')).sort()
   .map((f) => JSON.parse(fs.readFileSync(path.join(GROOT, id, f), 'utf8')) as Json));
-const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
+const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'light', children: el });
 const decode = (s: string): string => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 // MF-46 follow-up (dated 2026-11-12): a reserved test domain, joined at run time so no address is ever written into the repo (the inbox is a setting).
 const INBOX = ['support', 'example.invalid'].join('@');
@@ -213,8 +215,7 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
     'plans.basic.name': 'Basic', 'plans.basic.price': '{value}', 'plans.per': '/ month', 'plans.tax': 'CAD, plus HST', 'plans.basic.action': 'Choose Basic',
     'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
   };
-  const page = (look: 'daylight' | null = 'daylight'): StaticPage => ({
-    ...(look ? { look } : {}),
+  const page = (): StaticPage => ({
     sections: [
       { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
       { kind: 'prose', id: 'done', parts: [
@@ -302,12 +303,14 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
     expect(html).not.toContain('bg-zinc-950');
     expect(actionProblems(html)).toEqual([]);
   });
-  it('a page with no look is drawn with the dark table, as before (the plain pages are unchanged)', () => {
-    const tree = staticWebTree(page(null));
-    expect(String(tree.props.className)).toBe('min-h-screen w-full bg-zinc-950');
-    expect(nodes(tree).some((n) => String(n.props.className ?? '').includes('report-'))).toBe(false);
-    const help = staticPage('web_help', 'static');
-    expect(JSON.stringify(staticWebTree(help.page))).not.toContain('report-');
+  // task-474 (FE-61): the prior case read "a page with no look is drawn with the dark table"; the dark table is gone, so every page is Daylight.
+  it('every page draws the one Daylight table: the plain help page carries bg-report-page and report-* text colours, nothing of a dark class', () => {
+    const tree = staticWebTree(page());
+    expect(String(tree.props.className)).toBe('min-h-screen w-full bg-report-page text-report-ink');
+    const help = staticWebTree(staticPage('web_help', 'static').page);
+    expect(String(help.props.className)).toBe('min-h-screen w-full bg-report-page text-report-ink');
+    expect(daylightProblems(help)).toEqual([]);
+    expect(JSON.stringify(help)).not.toMatch(/zinc-|amber-500|text-white|bg-black/);
   });
   it('RED (planted): a link drawn for an action and a Daylight page drawn with bg-zinc-950 are caught; an unknown look and a plan key on a link throw', () => {
     const html = ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: { choosePlan } });
@@ -316,9 +319,12 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
     const dark = clone(staticWebTree(page()));
     dark.props.className = 'min-h-screen w-full bg-zinc-950';
     expect(daylightProblems(dark)).toEqual(expect.arrayContaining(['the screen is not bg-report-page']));
-    const look = clone(page()) as unknown as Json;
-    look.look = 'dark';
-    expect(() => staticWebTree(look as unknown as StaticPage)).toThrow('look "dark"');
+    // task-474 (FE-61): a page carrying look, of any value, is refused (the key is retired).
+    for (const v of ['dark', 'daylight']) {
+      const look = clone(page()) as unknown as Json;
+      look.look = v;
+      expect(() => staticWebTree(look as unknown as StaticPage)).toThrow('a page is { sections: [...] }');
+    }
     const onLink = clone(page()) as unknown as Json;
     onLink.sections[1].parts[3].plan = 'basic';
     expect(() => staticWebTree(onLink as unknown as StaticPage)).toThrow('a plan key');
@@ -335,8 +341,7 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
     'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
   };
   const ACTS = [['manage_plan', 'managePlan', 'Manage plan'], ['payment_methods', 'paymentMethods', 'Payment methods'], ['invoices', 'invoices', 'Invoices'], ['sign_out', 'signOut', 'Log out']] as const;
-  const page = (look: 'daylight' | null = 'daylight'): StaticPage => ({
-    ...(look ? { look } : {}),
+  const page = (): StaticPage => ({
     sections: [
       { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
       { kind: 'prose', id: 'plan', parts: [
@@ -401,8 +406,11 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
       expect(String(n.props.className)).toMatch(/\btext-report-[a-z-]+\b/);
     }
   });
-  it('an act on a page without the Daylight look throws (RR-0546: every web page is Daylight)', () => {
-    expect(() => staticWebTree(page(null))).toThrow('an act is drawn on a Daylight page only');
+  // task-474 (FE-61, FE-60 dated note 2026-11-29): the prior case read "an act on a page without the Daylight look throws"; every page is Daylight now.
+  it('an act is drawn in a prose section of any page; the act buttons carry the Daylight classes', () => {
+    const tree = staticWebTree(page());
+    expect(String(tree.props.className)).toContain('bg-report-page');
+    expect(JSON.stringify(tree)).not.toMatch(/zinc-/);
   });
   it('RED (planted): a link drawn for an act and a posted field are caught; an act with a plan key, an unknown act and an act in plans throw', () => {
     const html = ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: ACTIONS });

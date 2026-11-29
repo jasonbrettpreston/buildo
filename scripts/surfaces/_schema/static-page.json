@@ -1371,7 +1371,6 @@
   },
   "web_plans": {
    "empty": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -1552,7 +1551,6 @@
     ]
    },
    "partial": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -1704,7 +1702,6 @@
     ]
    },
    "error": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -1775,7 +1772,6 @@
     ]
    },
    "hit": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -1840,7 +1836,6 @@
     ]
    },
    "degraded": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -1900,7 +1895,6 @@
     ]
    },
    "unauthorized": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -1962,7 +1956,6 @@
   },
   "web_checkout_success": {
    "hit": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -2041,7 +2034,6 @@
     ]
    },
    "static": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -2120,7 +2112,6 @@
     ]
    },
    "loading": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -2185,7 +2176,6 @@
     ]
    },
    "miss": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -2252,7 +2242,6 @@
   },
   "web_checkout_cancel": {
    "static": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -2319,7 +2308,6 @@
   },
   "web_account": {
    "hit": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -2441,7 +2429,6 @@
     ]
    },
    "partial": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -2567,7 +2554,6 @@
     ]
    },
    "miss": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -2679,7 +2665,6 @@
     ]
    },
    "empty": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -2780,7 +2765,6 @@
     ]
    },
    "degraded": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -2856,7 +2840,6 @@
     ]
    },
    "unauthorized": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",
@@ -2928,7 +2911,6 @@
     ]
    },
    "error": {
-    "look": "daylight",
     "sections": [
      {
       "kind": "hero",

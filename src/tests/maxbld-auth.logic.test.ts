@@ -190,6 +190,15 @@ describe('the shared LoginForm, MaxBLD variant', () => {
     const h = renderToStaticMarkup(createElement(LoginForm, {}));
     expect(createHash('sha256').update(h).digest('hex')).toBe(BUILDO_LOGIN_SHA256);
   });
+  // task-474 (FE-61; RR-0546 "Every web or app page is in Dayligtht - no confusion"): the MaxBLD variant draws the Daylight tokens: the paper ground,
+  // ink text, the amber primary button with ink text, the report-* field edges; no dark class in any mode.
+  it('every MaxBLD mode draws the report-* Daylight classes and no dark class', () => {
+    for (const m of ['login', 'signup', 'reset', 'set'] as const) {
+      const h = html(m);
+      expect([m, /zinc-|amber-500|text-white|bg-black|red-400/.test(h)]).toEqual([m, false]);
+      expect([m, /<button type="submit"[^>]*class="[^"]*bg-report-amber[^"]*text-report-count-ink/.test(h), /text-report-ink/.test(h), /border-report-field/.test(h)]).toEqual([m, true, true, true]);
+    }
+  });
 });
 
 describe('the MaxBLD auth content', () => {

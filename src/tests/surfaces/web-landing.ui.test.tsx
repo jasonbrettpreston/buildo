@@ -31,7 +31,8 @@ const GDIR = path.join(ROOT, 'src/tests/fixtures/surfaces/web_landing');
 const golden = (state: string): Json => JSON.parse(fs.readFileSync(path.join(GDIR, `${state}.web.json`), 'utf8')) as Json;
 const CONTENT = STATIC_CONTENT.web_landing as Record<string, string>;
 const LEGAL = 'This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.';
-const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
+// task-474 (FE-61, dated 2026-11-29): the provider is light, as the parcel-tool layout now forces (prior: scheme dark).
+const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'light', children: el });
 const decode = (s: string): string => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 const ssr = (tree: StaticNode, values: StaticValues, report: StaticReport): string =>
   decode(renderToStaticMarkup(provided(h(StaticBinding, { tree, content: CONTENT, values, report }))));
@@ -160,7 +161,8 @@ describe('(d) RED: planted faults throw (the server leaves a failed part out; th
     expect(() => ssr(tree, values, noDemo)).toThrow('no demo view');
     const bare = JSON.parse(JSON.stringify(tree).replace(/,"value":\{"derived":"cost_sources"\}/, '')) as StaticNode;
     expect(() => ssr(bare, values, report)).toThrow('a {value} template without its value');
-    const extra = JSON.parse(JSON.stringify(tree).replace('"className":"text-sm font-semibold uppercase tracking-[.12em] text-amber-400"', '"className":"x","value":{"derived":"scenarios"}')) as StaticNode;
+    // task-474 (FE-61, dated 2026-11-29): the planted fault finds the tagline by its Daylight class (prior: text-amber-400 of the retired dark table).
+    const extra = JSON.parse(JSON.stringify(tree).replace('"className":"text-sm font-semibold uppercase tracking-[.12em] text-report-option-label"', '"className":"x","value":{"derived":"scenarios"}')) as StaticNode;
     expect(() => ssr(extra, values, report)).toThrow('a value fills a template with exactly one {value} slot');
   });
 });

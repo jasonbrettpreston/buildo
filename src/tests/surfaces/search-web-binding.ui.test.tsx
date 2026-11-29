@@ -26,7 +26,8 @@ const ROOT = process.cwd();
 const DIR = path.join(ROOT, 'src/tests/fixtures/surfaces/mobile_parcel_search');
 const SITUATIONS: Record<string, WebSituation> = JSON.parse(fs.readFileSync(path.join(ROOT, 'mobile/__tests__/fixtures/parcelSearch.situations.json'), 'utf8'));
 const GOLDENS = fs.readdirSync(DIR).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) as Json);
-const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
+// task-474 (FE-61, dated 2026-11-29): the provider is light, as the parcel-tool layout now forces (prior: scheme dark).
+const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'light', children: el });
 const decode = (s: string): string => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 const bind = (s: WebSituation, extra: Json = {}): ReactElement => h(SearchBinding, { tree: searchWebTree(s), content: C, data: searchWebData(s), ...extra });
 // task-450 AC4 (L5): the minimum length comes from the generated slice's setting (config.min_query_len), never a typed 3; the input description is a
@@ -98,6 +99,30 @@ describe('(a) every web golden renders with its situation', () => {
     const err = decode(renderToStaticMarkup(provided(bind(WEB_ERROR_SITUATION))));
     expect([err.includes(C['search.error'] as string), err.includes(C['search.retry.text'] as string)]).toEqual([true, true]);
     expect({ ...WEB_STATIC_SITUATION, recent: [] }).toEqual({ ...(SITUATIONS.static as WebSituation), recent: [] });
+    expect(errors).toEqual([]);
+  });
+});
+
+// task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 T3; FE-61, RR-0546 "Every web or app page is in Dayligtht - no confusion"): the web search
+// binding draws the one Daylight table: the screen is bg-report-page, no node of any golden names a dark class, and the render under the light
+// provider carries no dark class either (the Loader keeps its Mantine yellow, legible on paper). Every button stays lg (44 px).
+describe('(a2) task-474 the web search page is Daylight', () => {
+  const nodes = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodes(c as Json) : []))];
+  const DARK = /zinc-|amber-500|text-white|bg-black|red-400/;
+  it('every golden: the screen class is bg-report-page; no node names a dark class; every Button is lg', () => {
+    for (const g of GOLDENS) {
+      expect([g.state, String(g.props.props.className)]).toEqual([g.state, 'min-h-screen w-full bg-report-page']);
+      for (const n of nodes(g.props)) {
+        expect([g.state, n.props.key, DARK.test(String(n.props.className ?? ''))]).toEqual([g.state, n.props.key, false]);
+        if (n.component === 'Button') expect([g.state, n.props.key, n.props.size]).toEqual([g.state, n.props.key, 'lg']);
+      }
+    }
+  });
+  it('the render under the light provider carries bg-report-page and no dark class', () => {
+    for (const g of GOLDENS) {
+      const html = renderToStaticMarkup(provided(bind(SITUATIONS[g.situation] as WebSituation)));
+      expect([g.state, html.includes('bg-report-page'), DARK.test(html)]).toEqual([g.state, true, false]);
+    }
     expect(errors).toEqual([]);
   });
 });

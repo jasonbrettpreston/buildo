@@ -339,7 +339,8 @@ describe('(h) the declared reads, the links, the mount, web only', () => {
     const names = [...new Set(pagesOf().flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.value).map((x: Json) => x.value as string))))].sort();
     expect(names).toEqual([...ACCOUNT_READS].sort());
     expect(Object.keys(TABLE.pages.web_account).sort()).toEqual(['degraded', 'empty', 'error', 'hit', 'miss', 'partial', 'unauthorized']);
-    for (const p of pagesOf()) expect(p.look).toBe('daylight');
+    // task-474 (FE-61, dated 2026-11-29): the page key look is retired; prior pin read each state's look as daylight.
+    for (const p of pagesOf()) expect(Object.keys(p)).toEqual(['sections']);
   });
   it('every state draws Log out; no state draws a delete or keep control', () => {
     for (const [st, p] of Object.entries(TABLE.pages.web_account as Json)) {

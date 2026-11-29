@@ -195,12 +195,15 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     setMfaError('');
   }
 
+  // task-474 (MF-100 · McWeb card 9; FE-61; RR-0546 "Every web or app page is in Dayligtht - no confusion"; dated 2026-11-29): the MaxBLD screen
+  // draws the Daylight tokens (report-*; Small Pages v8 frames 2 to 4); same words, links and states. The Buildo screen below is unchanged (pinned
+  // byte for byte in src/tests/maxbld-auth.logic.test.ts).
   function renderMaxbld(v: LoginVariant) {
     const t = v.text;
-    const field = 'w-full min-h-[48px] px-3 rounded-xl bg-zinc-950 border border-zinc-500 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-500';
-    const label = 'block text-sm font-medium text-zinc-200 mb-2';
-    const primary = 'w-full min-h-[48px] rounded-xl bg-amber-500 text-zinc-950 font-bold hover:bg-amber-400 disabled:opacity-60';
-    const quiet = 'inline-flex min-h-[44px] items-center text-zinc-100 underline-offset-4 hover:underline';
+    const field = 'w-full min-h-[48px] px-3 rounded-xl bg-report-card border border-report-field text-report-ink focus:outline-none focus:ring-2 focus:ring-report-amber';
+    const label = 'block text-sm font-medium text-report-ink mb-2';
+    const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber/90 disabled:opacity-60';
+    const quiet = 'inline-flex min-h-[44px] items-center text-report-ink underline-offset-4 hover:underline';
     const KEYS: Record<LoginVariant['mode'], { title: AuthKey; submit: AuthKey; busy: AuthKey }> = {
       login: { title: 'login.title', submit: 'login.submit', busy: 'login.busy' },
       signup: { title: 'signup.title', submit: 'signup.submit', busy: 'signup.busy' },
@@ -210,8 +213,8 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     const k = KEYS[v.mode];
     const status = (title: string, body: string, href: string, link: string) => (
       <section aria-live="polite">
-        <h1 className="text-[22px]/[28px] font-bold text-zinc-100">{title}</h1>
-        <p className="mt-2 text-zinc-300">{body}</p>
+        <h1 className="text-[22px]/[28px] font-bold text-report-ink">{title}</h1>
+        <p className="mt-2 text-report-muted">{body}</p>
         <Link className={quiet} href={href}>{link}</Link>
       </section>
     );
@@ -223,9 +226,9 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     else
       body = (
         <>
-          <h1 className="text-[28px]/[34px] font-bold tracking-tight text-zinc-100">{t[k.title]}</h1>
-          {v.mode === 'signup' && <p className="mt-2 text-zinc-300">{t['signup.lead']}</p>}
-          {v.mode === 'reset' && <p className="mt-2 text-zinc-300">{t['reset.lead']}</p>}
+          <h1 className="text-[28px]/[34px] font-bold tracking-tight text-report-ink">{t[k.title]}</h1>
+          {v.mode === 'signup' && <p className="mt-2 text-report-muted">{t['signup.lead']}</p>}
+          {v.mode === 'reset' && <p className="mt-2 text-report-muted">{t['reset.lead']}</p>}
           <form onSubmit={handleMaxbldSubmit} className="mt-6 space-y-4">
             {v.mode === 'signup' && (
               <div>
@@ -252,20 +255,20 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
               </div>
             )}
             {v.mode === 'login' && <Link className={quiet} href="/reset-password">{t['login.forgot']}</Link>}
-            {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+            {error && <p role="alert" className="text-sm text-report-no">{error}</p>}
             <button type="submit" disabled={loading} className={primary}>
               {loading ? t[k.busy] : t[k.submit]}
             </button>
           </form>
           {(v.mode === 'login' || v.mode === 'signup') && (
             <>
-              <p className="my-4 text-center text-sm text-zinc-400">{t['or']}</p>
-              <button type="button" onClick={handleMaxbldGoogle} disabled={loading} className="w-full min-h-[48px] rounded-xl border border-zinc-600 bg-zinc-800 text-zinc-100 font-semibold hover:bg-zinc-700 disabled:opacity-60">
+              <p className="my-4 text-center text-sm text-report-soft">{t['or']}</p>
+              <button type="button" onClick={handleMaxbldGoogle} disabled={loading} className="w-full min-h-[48px] rounded-xl border border-report-button-border bg-report-button text-report-ink font-semibold hover:bg-report-tile disabled:opacity-60">
                 {t['google']}
               </button>
             </>
           )}
-          <p className="mt-6 text-sm text-zinc-300">
+          <p className="mt-6 text-sm text-report-muted">
             {v.mode === 'login' && (<>{t['login.create.prompt']} <Link className={quiet} href="/signup">{t['login.create.link']}</Link></>)}
             {v.mode === 'signup' && (<>{t['signup.login.prompt']} <Link className={quiet} href="/login">{t['signup.login.link']}</Link></>)}
             {v.mode === 'reset' && <Link className={quiet} href="/login">{t['back.login']}</Link>}
@@ -273,13 +276,13 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
         </>
       );
     return (
-      <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-zinc-100">
+      <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-report-ink">
         <p className="text-[24px]/[28px] font-extrabold tracking-tight" aria-label={`${t['wordmark.max']}${t['wordmark.bld']}`}>
-          {t['wordmark.max']}<span className="text-amber-500">{t['wordmark.bld']}</span>
+          {t['wordmark.max']}<span className="text-report-amber-ink">{t['wordmark.bld']}</span>
         </p>
-        <p className="mb-8 text-sm text-zinc-400">{t['tagline']}</p>
+        <p className="mb-8 text-sm text-report-soft">{t['tagline']}</p>
         {body}
-        <nav aria-label="Footer" className="mt-12 flex flex-wrap gap-x-4 text-sm text-zinc-400">
+        <nav aria-label="Footer" className="mt-12 flex flex-wrap gap-x-4 text-sm text-report-soft">
           <Link className={quiet} href="/terms">{t['footer.terms']}</Link>
           <Link className={quiet} href="/privacy">{t['footer.privacy']}</Link>
           <Link className={quiet} href="/help">{t['footer.help']}</Link>
