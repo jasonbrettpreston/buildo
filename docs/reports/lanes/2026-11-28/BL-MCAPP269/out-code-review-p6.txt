@@ -1,25 +1,27 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:35:57.213Z file_sha256=5858696eb35083640b34064129e41e2d99d95cf360ceb8bff09cf0955f751737 prompt_sha256=e809dec650d7b8141c4f07a7a1c0caad939ce4e242048723f938289be7fa38c6
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T02:05:00.271Z file_sha256=e7737de71127e3ced17d5beaf404a97d6ef0902ab8f27565d101811d1eace714 prompt_sha256=e149904fde2ca058c00a7184bd69c4fd1048bbbf59dfa10ff221ba79ce92b863
 🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p6.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json (sharing) "both through the one query key parcel-tracked" — the why now states two consumers, but the same block still carries "answer": "sole" and "surfaces": ["mobile_tracked_lots"], and x-draft "consumers": ["mobile_tracked_lots"] omits mobile_parcel_detail, while S-001's own row gained "mobile_tracked_lots" in sharing.surfaces; the contract and its consumer now declare opposite relations, which no lock can reconcile — set sharing.answer to "shared", add "mobile_parcel_detail" to sharing.surfaces and to x-draft.consumers, and cite the mobile hook in evidence.
+DEFER severity=MED — scripts/surfaces/_schema/census/contracts.json (contract_parcels_tracked inputs.field_whitelist) ""address"," — the whitelist names `address` once but the declared wire shape carries two distinct address keys (the lot's and `nearbyCoa: { status: found|none|not_evaluated, address|null, date|null }`), so the check that claims the response is "exactly the inputs.field_whitelist names" passes even if the nearby approval address is dropped from the route — name the two wire paths distinctly so the parity check can detect a missing one.
 
-BUG severity=MED — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json (identity.versioning.evidence) "src/app/api/parcels/tracked/types.ts:1" — the claim beside it is "the client parse is strict, so an added key ships in step with a client release", which only the mobile schema can prove; the diff deleted the one evidence line that named it ("mobile/src/hooks/useTrackedLots.ts:33-47") and replaced it with the server types file, so versioning now rests on a file that cannot support the claim — restore "mobile/src/hooks/useTrackedLots.ts — TrackedLotSchema" as the first evidence entry and keep types.ts as the server-side companion.
+DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json (contract_parcels_tracked limitations[0]) ""check_id": "contract_parcels_tracked__auth_class_parity"" — an a11y touch-target limitation is pinned to the auth-class-parity check, which says nothing about a11y (same in _add and _remove), so the gap is accounted to the wrong check — point the limitation at an a11y/deviation check or record it as a schema gap.
 
-DEFER severity=LOW — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json (sharing.evidence) "PLAN-269-v6 M1, M6" — every other evidence entry in this file names a file and line, and the header states the generator validates that each named file, function and const exists, so a plan label resolves to nothing — name src/hooks/useTrackedLots.ts and mobile/app/(app)/parcel-tool/[parcelId].tsx instead.
+DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json (contract_parcels_tracked_add errors.classes) ""src/app/api/parcels/tracked/route.ts:87 (code NOT_FOUND: no such lot)"" — the add descriptor declares 400 at :58/:61 and 404 at :87, but its errors.evidence arrays stop at :35, :41, :47, :90 and states carry only hit/unauthorized/error, so three declared classes have no evidence pointer — add the :58, :61 and :87 lines to errors.evidence and states.
 
-DEFER severity=LOW — scripts/surfaces/_schema/census/mobile-product.json (S-072 x-draft) "loc": 0, — the converted surface reports zero lines while x-draft.files names four files; a 0 reads as "no code measured" in census rollups and hides the real size of TrackedBinding.tsx plus tracked.tsx — fill the measured count or drop the key once x-draft.files is populated.
+DEFER severity=LOW — scripts/surfaces/_schema/census/jobs.json (user_tracked_lots inputs) ""src/tests/db/user-tracked-lots.db.test.ts (c)"" — case letter (c) is cited here for the offboarding cascade while the add check cites "user-tracked-lots.db.test.ts (b), (c)" for POST idempotence and the unknown-lot 404, so one of the two citations cannot be right — disambiguate the case letters.
 
-DEFER severity=NIT — scripts/surfaces/_schema/census/mobile-product.json (S-072 limitations) "check_id": "trackedlots_empty_size_not_evaluated" — both new limitations point at the same check id, so a failing check cannot be attributed to the missing-Coa-size limitation or to the stored-record-coverage limitation; give the second its own check id or merge the two limitations into one.
+DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json (contract_parcels_tracked inputs.tables[0].columns) ""favourite_scenario_key"," — the column is listed in the read set although the notes say "favourite_scenario_key ships unused" and the add's data_story says "no scenario key is read", so a declared-read column is dead until MF-55 — mark it as present-but-unread or drop it from the read set.
 
-REJECT — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json (identity.archetype) "archetype": "QUERY" — the file still documents 429 for "on GET, POST and DELETE" and a { parcel_id } body, which reads like a three-verb mutation contract — QUERY is correct here because the track and remove writes are declared separately as contract_parcels_tracked_add and contract_parcels_tracked_remove, and the rate bucket line describes the shared prefix, not this descriptor's verb set.
+DEFER severity=NIT — scripts/surfaces/_schema/census/contracts.json (contract_parcels_tracked sharing) ""answer": "sole"," — the why on the same object names two readers (S-072 and the report's Track this lot button), so the answer contradicts its own justification — make the answer match the two consumers or narrow the why.
 
-VERDICT: FAIL on code correctness
+REJECT — scripts/surfaces/_schema/census/contracts.json (a11y) ""touch_target_min_px": "UNRESEARCHED"," — looks like a required field left unfilled — the schema allows only UNRESEARCHED or an integer >= 44, and the limitation records the escalation rather than an invented value.
+
+REJECT — scripts/surfaces/_schema/census/contracts.json (contract_parcels_tracked inputs.field_whitelist) ""maxCoaBuild"," — looks like a dead always-null field — it is the declared empty CoA slot (RR-0542 "Not yet evaluated") that the shipped client binds, under additive-only versioning.
+
+VERDICT: PASS on code correctness
 Top 3 defects (if FAIL):
-- The contract's sharing block contradicts its own new why: "sole" and one surface against two named readers, with mobile_parcel_detail missing from sharing.surfaces and x-draft.consumers.
-- versioning.evidence now cites the server types.ts for a claim about the mobile client's strict parse, and the only line that named the client schema was deleted.
-- sharing.evidence names a plan label rather than a file, in a file whose generator validates named files and symbols.
+- none CRIT/HIGH; MED only: flat field_whitelist collapses two `address` keys so the parity check cannot detect a missing nearby approval address.
 
 ---
-⏱  74505ms (74.5s)
-📊 Tokens — total: 47853, input: 33413, output: 14440, reasoning: 13536
+⏱  54321ms (54.3s)
+📊 Tokens — total: 38719, input: 29423, output: 9296, reasoning: 8416

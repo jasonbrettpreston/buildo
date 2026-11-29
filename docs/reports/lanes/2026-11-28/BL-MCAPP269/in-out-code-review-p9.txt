@@ -1,143 +1,1131 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:51f9a6a9bfa62162aa9669cb2efc8498eec82bd55c71e2972b04ca2a2d469b18 part 1 of 1 chunk 9 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 9 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/surface-goldens.ts","src/tests/surfaces/surface-validate.logic.test.ts","supabase/tests/rls_class_b.test.sql"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:d52b9e56ef2fd7af2acda9fcf43dc8c16d175b5d1bf95450c0c106f2da63ba62 part 1 of 1 chunk 9 of 10
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 9 of 10 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json","scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json","scripts/surfaces/tracked-golden-capture.ts","src/app/api/parcels/tracked/route.ts","src/app/api/parcels/tracked/types.ts","src/lib/db/generated/relations.ts","src/lib/db/generated/schema.ts","src/lib/entitlements/index.ts","src/lib/parcels/tracked.ts","src/tests/backlog/rule-lists-table.logic.test.ts","src/tests/customer-report-read.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
-diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
-index 7b064269ec1baa5373326ff9fd9ac78d08264c81..a1fa874b9bc38e2537cfcadcdb5f144827cf0454 100644
---- a/src/tests/surfaces/surface-conformance.logic.test.ts
-+++ b/src/tests/surfaces/surface-conformance.logic.test.ts
-@@ -245,7 +245,8 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
-     // SEARCHFIX.4 (task-452; dated 2026-11-24; RR-0444 MD:2290, RR-0455 MD:2357-2358): + the wall S-096 mobile_parcel_wall (converted 17 -> 18, in scope 33 -> 34; 2 mobile goldens rate_limited and unauthorized, 100 -> 102; +7 strings in mobile_parcel_wall.content.json, 436 -> 443; the second screens row, S-page 1 -> 2 of 2); measured with surface-validate --check before and after.
-     // task-313 McApp card 1 (dated 2026-11-26): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35).
-     // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (19 -> 20, parked 9 -> 8; prior pin 'converted 19, ... parked 9').
--    expect(d.note).toBe('S-desc ok (examined 35 in scope: converted 20, pending 3, parked 8, report 4)'); // MF-19 plan v3 (2026-11-15): + report_lot_size_entry_area; MF-53: the map page converted; SEMI-B (dated 2026-11-13): + the one-question page
-+    // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): Tracked Lots S-072 converted (20 -> 21, parked 8 -> 7; prior pin 'converted 20, ... parked 8').
-+    expect(d.note).toBe('S-desc ok (examined 35 in scope: converted 21, pending 3, parked 7, report 4)'); // MF-19 plan v3 (2026-11-15): + report_lot_size_entry_area; MF-53: the map page converted; SEMI-B (dated 2026-11-13): + the one-question page
-     // MF-37 (dated 2026-11-09): converted was empty with waits MF-37 until this commit; the counts move with the three admin media surfaces.
-     // MF-58 (dated 2026-11-10; ruling 2026-11-10 items 16 and 5): the search page legal line joins as one content key (154 -> 155 strings);
-     // red evidence docs/reports/red-evidence/MF-58/legal-line-red.txt.
-@@ -267,7 +268,8 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
-     // SEARCHFIX.4 round 2 (task-452; dated 2026-11-24; RR-0468 MD:2426-2430, Spec 128 rule 12): + the wall's error state (1 mobile golden, 102 -> 103; +1 string wall.error, 443 -> 444); measured with surface-validate --check before and after.
-     // McFixV2.1 (task-465; dated 2026-11-25; RR-0483 MD:2523, RR-0487 MD:2543, RR-0495 MD:2578-2579): + the search typing state partial (golden suggest, 2 goldens, 103 -> 105); search content -5 keys (list.rail, list.badge, list.select, list.select.label, search.prompt) +3 (list.hint, search.miss.hint, search.outside_toronto.title), 444 -> 442 strings.
-     // task-313 McApp card 1 (dated 2026-11-26; PLAN-313-v1 M6, T9; RR-0499 "1a", RR-0503 3 A): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35; 3 mobile goldens loading, offline and error, 105 -> 108; +8 strings in mobile_parcel_opening.content.json, 442 -> 450; the third screens row, S-page 2 -> 3 of 3; S-golden owed unchanged, the new states are phone-only); measured with surface-validate --check after (the before numbers are task-465's above).
--    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (20 surfaces, 118 goldens)' }, { findings: [], note: 'S-sbind ok (20 surfaces, 479 strings)' }]); // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
-+    // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + S-072 mobile_tracked_lots (8 mobile goldens, 118 -> 126; +32 strings in mobile_tracked_lots.content.json, 479 -> 511); measured with surface-validate --check after (prior pin 20 surfaces, 118 goldens, 479 strings).
-+    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (21 surfaces, 126 goldens)' }, { findings: [], note: 'S-sbind ok (21 surfaces, 511 strings)' }]); // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
-   });
-   it('every row the manifest names (waits and each pending row) is an open McFrontend queue heading', () => {
-     const m = rj(path.join(REPO, SCHEMA, 'converted-surfaces.json'));
-@@ -401,7 +403,8 @@ describe('C-3 bindings.json integrity', () => {
-     // SEARCHFIX.4 (task-452; dated 2026-11-24): + WallBinding.tsx (after PageTableBinding.tsx) and the wall's two mounts, the search page and the report route (25 -> 27).
-     // task-313 McApp card 1 (dated 2026-11-26): + OpeningBinding.tsx (after WallBinding.tsx) and the Opening's one mount, the MaxBLD front door MaxbldAppGate.tsx (15 -> 16 modules, 27 -> 28 mounts).
-     // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): + AccountBinding.tsx and the Account's two mounts, account.tsx and delete-account.tsx (16 -> 17 modules, 28 -> 30 mounts; prior pin [16, 8, 28]).
--    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([17, 8, 30]); // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
-+    // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + TrackedBinding.tsx and the Tracked Lots mount tracked.tsx (17 -> 18 modules, 30 -> 31 mounts; prior pin [17, 8, 30]).
-+    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([18, 8, 31]); // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
-   });
-   it('RED (in memory): a glob as a path, a .ts module, a module under src/lib, an owner that does not own it, a promoted entry outside platform_shared', () => {
-     const owner = { identity: { owns: { components: [] } }, programme: { scope: 'parcel_admin' } };
-@@ -512,7 +515,8 @@ describe('C-7 schema closedness and the cutover (the closed render vocabulary gr
-     // MF-76 (dated 2026-11-11; plan v3 §12 fold 15): +1 SURFACE (web_buildo_landing, scope D: the old src/app/page.tsx knowledge; web_landing is repointed).
-     // SEARCHFIX.4 (task-452; dated 2026-11-24): +1 SURFACE (mobile_parcel_wall, S-096); found by the pre-commit related run, a pin the plan did not list.
-     // task-313 McApp card 1 (dated 2026-11-26): +1 SURFACE (mobile_parcel_opening, S-097); found by the pre-commit related run, a pin the plan did not list.
--    expect(all.length).toBe(174); // task-384 STD.REPORT-OWN (dated 2026-11-20): +1 SURFACE (binding_web_report, the owner of the web report renderer files). MF-19 plan v3 (2026-11-15): +1 SURFACE (report_lot_size_entry_area). SEMI-B (dated 2026-11-13): +1 SURFACE (mobile_parcel_semi_question). MF-19: +2 SURFACE (admin_lot_size_revert, report_lot_size_entry), +2 CONTRACT (contract_parcels_lot_size_entry, contract_admin_lot_size_revert). MF-53: +1 promoted binding entry (binding_mobile_list); MF-48: +1 promoted binding entry; MF-44: +1 promoted binding entry (binding_web_search); MF-45: +1 CONTRACT (contract_parcels_entitlement, operator 2026-11-11 "4. ... we have the tokens now"); MF-37: +3 SURFACE, +3 CONTRACT, +2 promoted binding entries (was 141 at MF-42); MF-35: +1 promoted binding entry (shared_mobile_surface_binding); MF-40: +2 SURFACE, +3 CONTRACT
-+    // task-269 McApp card 3 (dated 2026-11-28): +2 CONTRACT descriptors (contract_parcels_tracked_add C-072 and contract_parcels_tracked_remove C-073, server commit 4b1482035, whose related run did not reach this test); found by the pre-commit related run of the phone commit, a pin the plan did not list (prior pin 174).
-+    expect(all.length).toBe(176); // task-384 STD.REPORT-OWN (dated 2026-11-20): +1 SURFACE (binding_web_report, the owner of the web report renderer files). MF-19 plan v3 (2026-11-15): +1 SURFACE (report_lot_size_entry_area). SEMI-B (dated 2026-11-13): +1 SURFACE (mobile_parcel_semi_question). MF-19: +2 SURFACE (admin_lot_size_revert, report_lot_size_entry), +2 CONTRACT (contract_parcels_lot_size_entry, contract_admin_lot_size_revert). MF-53: +1 promoted binding entry (binding_mobile_list); MF-48: +1 promoted binding entry; MF-44: +1 promoted binding entry (binding_web_search); MF-45: +1 CONTRACT (contract_parcels_entitlement, operator 2026-11-11 "4. ... we have the tokens now"); MF-37: +3 SURFACE, +3 CONTRACT, +2 promoted binding entries (was 141 at MF-42); MF-35: +1 promoted binding entry (shared_mobile_surface_binding); MF-40: +2 SURFACE, +3 CONTRACT
-     expect(all.filter((f) => v(rj(f)).length > 0)).toEqual([]);
-     // MF-40 converted admin_placements; the non-generated FORM control is now binding_web_form (status new, no render.form).
-     // Regression guardian LOW-1 (MF-40 OUTPUT panel): binding_web_form is a platform_shared promoted binding entry, not a pending user-facing surface;
-@@ -820,8 +824,9 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
-     console.log(`C-8m: ${mods.length} mobile modules`);
-     // task-313 McApp card 1 (dated 2026-11-26): + OpeningBinding.tsx (no JSX) after WallBinding.tsx; found by the pre-commit related run.
-     // task-271 McApp card 2 (dated 2026-11-26): + AccountBinding.tsx (no JSX) after OpeningBinding.tsx.
-+    // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + TrackedBinding.tsx (no JSX) after AccountBinding.tsx.
-     // MF-48 (dated 2026-11-11): + ReportBinding.tsx (no JSX) and the host ReportPageHost.tsx (its own table, mapping.mobile.REPORT_HOST, host list). MF-53: + LotMapBinding.tsx (no JSX).
--    expect(mods.map((m: Json) => m.path)).toEqual(['mobile/src/components/surfaces/SurfaceRenderer.tsx', 'mobile/src/components/surfaces/SearchBinding.tsx', 'mobile/src/components/surfaces/LotMapBinding.tsx', 'mobile/src/components/surfaces/SemiQuestionBinding.tsx', 'mobile/src/components/surfaces/PageTableBinding.tsx', 'mobile/src/components/surfaces/WallBinding.tsx', 'mobile/src/components/surfaces/OpeningBinding.tsx', 'mobile/src/components/surfaces/AccountBinding.tsx', 'mobile/src/components/surfaces/ReportBinding.tsx', 'mobile/src/components/surfaces/ReportPageHost.tsx']); // SEARCHFIX.4 (task-452, dated 2026-11-24): + WallBinding.tsx (no JSX)
-+    expect(mods.map((m: Json) => m.path)).toEqual(['mobile/src/components/surfaces/SurfaceRenderer.tsx', 'mobile/src/components/surfaces/SearchBinding.tsx', 'mobile/src/components/surfaces/LotMapBinding.tsx', 'mobile/src/components/surfaces/SemiQuestionBinding.tsx', 'mobile/src/components/surfaces/PageTableBinding.tsx', 'mobile/src/components/surfaces/WallBinding.tsx', 'mobile/src/components/surfaces/OpeningBinding.tsx', 'mobile/src/components/surfaces/AccountBinding.tsx', 'mobile/src/components/surfaces/TrackedBinding.tsx', 'mobile/src/components/surfaces/ReportBinding.tsx', 'mobile/src/components/surfaces/ReportPageHost.tsx']); // SEARCHFIX.4 (task-452, dated 2026-11-24): + WallBinding.tsx (no JSX)
-     for (const m of mods) {
-       const host = MOBILE_HOSTS[m.path];
-       const allowed = [...new Set<string>(m.archetypes.flatMap((a: string) => B.mapping.mobile[host ? `${a}_HOST` : a] ?? []))];
-@@ -834,7 +839,8 @@ describe('C-8m the mobile closed table (MF-35; every element of a mobile binding
-     expect((B.mapping.mobile.REPORT as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['Svg', 'SvgPolygon', 'SvgLine']);
-     expect(B.mapping.mobile.REPORT).not.toContain('FlashList');
-     // MF-53: the LIST table adds exactly react-native-maps' three parts to the SEARCH parts it reuses, and no FlashList.
--    expect((B.mapping.mobile.LIST as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['MapView', 'Polygon', 'Marker']);
-+    // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + Svg, SvgPolygon and SvgLine (the report mark and the empty page's drawing; prior pin ['MapView', 'Polygon', 'Marker']).
-+    expect((B.mapping.mobile.LIST as string[]).filter((c) => !B.mapping.mobile.SEARCH.includes(c))).toEqual(['MapView', 'Polygon', 'Marker', 'Svg', 'SvgPolygon', 'SvgLine']);
-     expect(B.mapping.mobile.LIST).not.toContain('FlashList');
-   });
-   it('MF-53 RED (in memory): a map part taken from any other package is not an imported library part', () => {
-diff --git a/src/tests/surfaces/surface-goldens.ts b/src/tests/surfaces/surface-goldens.ts
-index e7f3b9b8235c928ee8c104dae93e0f036d83b035..37e33659f5b64fd3958f436f93c1488483ed01c6 100644
---- a/src/tests/surfaces/surface-goldens.ts
-+++ b/src/tests/surfaces/surface-goldens.ts
-@@ -50,6 +50,8 @@ export const MOBILE_GOLDEN_TESTS: Record<string, string> = {
-   mobile_parcel_opening: 'mobile/__tests__/openingScreens.golden.test.ts',
-   // task-271 McApp card 2 (dated 2026-11-26): the Account tab and the Delete account page; its goldens are written by scripts/surfaces/account-golden-capture.ts.
-   mobile_parcel_account: 'mobile/__tests__/accountScreens.golden.test.ts',
-+  // task-269 McApp card 3 (dated 2026-11-28): the Tracked Lots tab; its goldens are written by scripts/surfaces/tracked-golden-capture.ts.
-+  mobile_tracked_lots: 'mobile/__tests__/trackedScreens.golden.test.ts',
- };
- 
- /** A non-web target: the declared mobile golden test of `id`, else a throw (fail closed; never a silent skip). */
-diff --git a/src/tests/surfaces/surface-validate.logic.test.ts b/src/tests/surfaces/surface-validate.logic.test.ts
-index 6841da99a2551bfe1ad575d5ed0dab65cfa2e8b9..eb2ebfe42f5914501a7df5b684bda0d78c2810e8 100644
---- a/src/tests/surfaces/surface-validate.logic.test.ts
-+++ b/src/tests/surfaces/surface-validate.logic.test.ts
-@@ -94,7 +94,7 @@ describe('FE-13 surface-validate gate: real tree', () => {
-     // SEARCHFIX.4 round 2 (task-452; dated 2026-11-24; RR-0468 MD:2426-2430, Spec 128 rule 12): + the wall's error state (1 mobile golden, 102 -> 103; +1 string wall.error, 443 -> 444); measured with surface-validate --check before and after.
-     // McFixV2.1 (task-465; dated 2026-11-25; RR-0483 MD:2523, RR-0487 MD:2543, RR-0495 MD:2578-2579): + the search typing state partial (golden suggest, 2 goldens, 103 -> 105); search content -5 keys (list.rail, list.badge, list.select, list.select.label, search.prompt) +3 (list.hint, search.miss.hint, search.outside_toronto.title), 444 -> 442 strings.
-     // task-313 McApp card 1 (dated 2026-11-26; PLAN-313-v1 M6, T9; RR-0499 "1a", RR-0503 3 A): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35; 3 mobile goldens loading, offline and error, 105 -> 108; +8 strings in mobile_parcel_opening.content.json, 442 -> 450; the third screens row, S-page 2 -> 3 of 3; S-golden owed unchanged, the new states are phone-only); measured with surface-validate --check after (the before numbers are task-465's above).
--    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 35 in scope: converted 20, pending 3, parked 8, report 4) · S-screen ok (20 surfaces, 118 goldens) · S-sbind ok (20 surfaces, 479 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt)
-+    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 35 in scope: converted 21, pending 3, parked 7, report 4) · S-screen ok (21 surfaces, 126 goldens) · S-sbind ok (21 surfaces, 511 strings) · S-page ok (4 of 4 screens)\n'); // task-269 McApp card 3 (dated 2026-11-28): Tracked Lots S-072 converted (converted 20 -> 21, parked 8 -> 7; 8 goldens and 32 strings), measured with surface-validate --check // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt)
-     expect(r.stdout.startsWith('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · ')).toBe(true);
-     expect(r.stdout).toContain('S-desc ok (examined 35 in scope:');
-   });
-diff --git a/supabase/tests/rls_class_b.test.sql b/supabase/tests/rls_class_b.test.sql
-index 593f77d32084a1d325b913dea5686ee0fb3fa956..d4991ee82e586534f556686e69f1950d78c0c4e6 100644
---- a/supabase/tests/rls_class_b.test.sql
-+++ b/supabase/tests/rls_class_b.test.sql
-@@ -6,7 +6,7 @@
- 
- begin;
- create extension if not exists pgtap with schema extensions;
--select plan(6);
-+select plan(8);
- 
- -- ── §11 guard: every public table has RLS enabled ─────────────────────────
- -- Definitional, not enumerated: any future table that lands without
-@@ -39,6 +39,8 @@ grant select on permits to authenticated;
- grant insert on logic_variables to authenticated;
- -- MF-19 (migration 305; Spec 114 §2 dated note 2026-11-11): parcel_user_inputs is Class B (RLS on, no policy).
- grant select on parcel_user_inputs to authenticated;
-+-- MF-51 (migration 335; Spec 114 §2): user_tracked_lots is Class B (RLS on, no policy), as parcel_user_inputs.
-+grant select on user_tracked_lots to authenticated;
- 
- set local role authenticated;
- select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000aa', true);
-@@ -61,6 +63,11 @@ select results_eq(
-   ARRAY[0::bigint],
-   'negative: authenticated reads zero rows from parcel_user_inputs (MF-19, Class B)'
- );
-+select results_eq(
-+  $select count(*) from user_tracked_lots$,
-+  ARRAY[0::bigint],
-+  'negative: authenticated reads zero rows from user_tracked_lots (MF-51, Class B)'
-+);
- reset role;
- 
- -- MF-19: parcel_user_inputs carries no policy (Class B: RLS on, zero policies; the server owner connection is the only path).
-@@ -69,5 +76,11 @@ select is_empty(
-   'parcel_user_inputs has no RLS policy (MF-19, Class B)'
- );
- 
-+-- MF-51: user_tracked_lots carries no policy (Class B: RLS on, zero policies; the server owner connection, scoped by the session uid, is the only path).
-+select is_empty(
-+  $select policyname::text from pg_policies where tablename = 'user_tracked_lots'$,
-+  'user_tracked_lots has no RLS policy (MF-51, Class B)'
-+);
+diff --git a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json
+index 5c85f531bba23c1f9a043374c98cb57a51f02aa4..e7d56719f0016b0ccbc3e27b0b9ad5b348f052f0 100644
+--- a/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json
++++ b/scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json
+@@ -1,33 +1,35 @@
+ {
+   "kind": "SURFACE",
+-  "status": "exists",
++  "status": "generated",
+   "docs": {
+-    "purpose": "The lots you have chosen to keep an eye on. Each row shows the address, how much can be built there as of right, how much the Committee of Adjustment route could allow, and whether a CoA ruling has landed nearby recently — and taps through to the full lot report. Manage mode turns on a delete on every row; removing one is undoable from a toast, and the count at the top updates the moment it goes. Right now the data behind it is preview data, and the screen says so rather than passing sample rows off as your saved lots.",
+-    "data_story": "Every value will arrive through one contract, `/api/parcels/tracked`, which does not exist yet. Behind it: a new `user_tracked_lots` table holding only the fact that you tracked a parcel, joined to `parcels` for the envelope figures, plus a per-request derivation over `coa_applications` for the nearby-ruling flag. It holds no client store — manage mode and the single undoable removal live in component state. It emits **no analytics event**, so nothing it does is currently countable.",
+-    "under_126": "**REBUILD** — its contract is unbuilt, so there is nothing to re-project until the route and its table exist. It renders through the LIST renderer (declared item archetype, pagination and recycling), reading by reference: `/api/parcels/tracked`. It owns two components — the row and the sticky header — declared in `owns.components[]`."
++    "purpose": "The Tracked Lots tab of the MaxBLD phone app (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)), drawn from frame 14 of small pages v8 Daylight. The top bar reads \"Tracked Lots\" with Manage (Done in Manage) while there are rows. The count line reads \"3 tracked lots · Toronto, ON\" (\"1 tracked lot · Toronto, ON\" for one). Each row is one button that opens the lot's report: the address as a heading (\"Address not published\" for a lot with none), \"Max build <size>\" (\"Max build Not yet evaluated\" when no current stored record gives one), \"Max CoA build Not yet evaluated\" (no source yet), \"Largest option: <name>\" with the approved report mock's names \"Detached House (Pitched Roof)\", \"Detached House (Flat Roof)\" and \"Houseplex (<n> Units)\" (absent when there is no size), the latest nearby CoA approval (\"<address> · <date>\" on a green-dot pill, \"None on record\" or \"Not checked for this lot\"), then the report mark and \"View report\" with a chevron. Manage hides \"View report\" and the chevron and shows Remove on each row; Remove deletes at once (no undo) and shows \"Removed <address>\" with Dismiss, or \"We couldn't remove <address>. Try again.\" on a failure. With no rows: \"Toronto, ON\", the lot drawing, \"No tracked lots yet\", the lead line and \"Search an address\". While the list loads, three grey row blocks; when it fails \"We couldn’t load your tracked lots.\" and Try again; with no network and no saved list \"You’re offline. Tracked Lots will load when you reconnect.\"",
++    "data_story": "It reads one contract, GET /api/parcels/tracked (contract_parcels_tracked), through useTrackedLots under the query key ['parcel-tracked'], parsed by a strict schema: every size, date and address is a server display string, the option id picks a content name and the unit count fills it (FE-05). The list is stored results only (RR-0543): the server reads the lot's stored report and never computes on load. Remove calls DELETE /api/parcels/tracked (contract_parcels_tracked_remove) with the body { parcel_id }; a 200 takes the row out of the cache at once and the list refetches. It emits **no analytics event**.",
++    "under_126": "**CONVERTED (task-269)** — LIST, a props tree hand-built by TrackedBinding.tsx (the report and lot map precedent; no screens row in static-page.json) and drawn by the shared SurfaceRenderer.tsx; mounted by the thin host tracked.tsx. The hand-built TrackedLotRow.tsx and TrackedLotsHeader.tsx are deleted. A converted surface owns no component (C-4); the binding is owned by binding_mobile_list."
+   },
+   "evidence": {
+     "files": [
+-      "mobile/app/(app)/parcel-tool/tracked.tsx:1",
+-      "mobile/src/lib/trackedLots.ts:1 — the pure logic this screen is a rendering of",
+-      "mobile/src/hooks/useTrackedLots.ts:1 — the typed stub"
++      "mobile/app/(app)/parcel-tool/tracked.tsx",
++      "mobile/src/components/surfaces/TrackedBinding.tsx",
++      "mobile/src/lib/trackedLots.ts",
++      "mobile/src/hooks/useTrackedLots.ts"
+     ],
+     "contracts": [
+-      "mobile/src/hooks/useTrackedLots.ts:97-116 — useTrackedLots (STUB; /api/parcels/tracked does not exist)"
++      "mobile/src/hooks/useTrackedLots.ts — useTrackedLots (GET /api/parcels/tracked)",
++      "mobile/src/hooks/useTrackedLots.ts — useTrackedLotWrites (DELETE /api/parcels/tracked; POST is the report's Track this lot)"
+     ],
+     "tables": [
+-      "`user_tracked_lots` does not exist — see contract C-062"
++      "src/lib/parcels/tracked.ts — listTrackedLots (user_tracked_lots, migration 335, joined to parcels and coa_applications; the stored report through readStoredPage)"
+     ],
+     "gate": [
+-      "mobile/app/(app)/_layout.tsx:236-265",
+-      "mobile/app/(app)/parcel-tool/_layout.tsx:55-61"
++      "mobile/src/lib/appShell.ts — decideMaxbldGate",
++      "src/app/api/parcels/tracked/route.ts — parcelToolAccess (403)"
+     ],
+     "states": [
+-      "mobile/app/(app)/parcel-tool/tracked.tsx:121-187 — loading / error / empty / list branches",
+-      "mobile/app/(app)/parcel-tool/tracked.tsx:190-234 — the undo toast"
++      "mobile/src/lib/trackedLots.ts — trackedKind",
++      "mobile/__tests__/fixtures/tracked.situations.json — goldens"
+     ],
+     "emits": [
+-      "mobile/app/(app)/parcel-tool/tracked.tsx:1-217 — no track() call"
++      "mobile/app/(app)/parcel-tool/tracked.tsx — no track() call"
+     ]
+   },
+   "identity": {
+@@ -38,10 +40,7 @@
+       "mobile"
+     ],
+     "owns": {
+-      "components": [
+-        "mobile/src/components/parcel/TrackedLotRow.tsx",
+-        "mobile/src/components/parcel/TrackedLotsHeader.tsx"
+-      ]
++      "components": []
+     },
+     "owner": "unassigned (no CODEOWNERS file and no owner registry exists in the repo — measured 2026-09-16)",
+     "spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+@@ -49,23 +48,24 @@
+       "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4",
+       "docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype profile)",
+       "docs/specs/00-architecture/116_multi_product_architecture.md (OD5)",
+-      "docs/specs/00-architecture/117_maxbld_brand.md §6.1"
++      "docs/specs/00-architecture/117_maxbld_brand.md §6.1",
++      "docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39"
+     ],
+     "spec_version": "0-draft",
+     "versioning": {
+       "answer": "frozen",
+-      "why": "The client parses the response with a `.strict()` Zod schema, so an added key is a break, not an extension, until the app ships a schema that knows about it.",
++      "why": "The client parses the response with a .strict() Zod schema, so an added key (a legacy size such as maxBuildGfaSqm, fe.38) is a break, not an extension, until the app ships a schema that knows about it.",
+       "evidence": [
+-        "mobile/src/hooks/useTrackedLots.ts:33-47"
++        "mobile/src/hooks/useTrackedLots.ts — TrackedLotSchema"
+       ]
+     },
+     "ref": "S-072"
+   },
+   "inputs": {
+     "answer": "contract",
+-    "why": "One read of /api/parcels/tracked. No route param, no local input.",
++    "why": "One GET /api/parcels/tracked through useTrackedLots. No route param, no local input.",
+     "evidence": [
+-      "mobile/src/hooks/useTrackedLots.ts:97-116"
++      "mobile/src/hooks/useTrackedLots.ts — useTrackedLots"
+     ],
+     "contract_ref": [
+       "/api/parcels/tracked"
+@@ -74,22 +74,27 @@
+       "parcel-tracked"
+     ],
+     "field_whitelist": [
+-      "lots[].parcelId",
+-      "lots[].address",
+-      "lots[].maxBuildGfaSqm",
+-      "lots[].maxCoaBuildGfaSqm",
+-      "lots[].newNearbyCoaRuling",
+-      "lots[].jurisdiction",
+-      "lots[].trackedAt"
++      "lots",
++      "parcelId",
++      "address",
++      "optionId",
++      "optionUnits",
++      "maxBuild",
++      "maxCoaBuild",
++      "nearbyCoa",
++      "status",
++      "date",
++      "count",
++      "jurisdiction"
+     ],
+     "tables": []
+   },
+   "outputs": {
+-    "answer": "optimistic_then_contract",
+-    "why": "Removing a lot takes it out of the list immediately — so the header count updates at once — and parks it with its original index behind an undo toast. The DELETE fires only when the removal becomes final: the toast is dismissed, a second removal supersedes it, or the user leaves manage mode. Undo puts the row back where it was and no request is made at all.",
++    "answer": "contract_only",
++    "why": "Remove calls DELETE /api/parcels/tracked at once with no undo (D-9 a); a 200 removes the row from the cache and shows the Removed notice, then the list refetches; a failure keeps the row and shows the RR-0536 sentence.",
+     "evidence": [
+-      "mobile/src/lib/trackedLots.ts:118-160 — removeLot / undoRemoval / commitRemoval",
+-      "mobile/app/(app)/parcel-tool/tracked.tsx:70-100"
++      "mobile/src/hooks/useTrackedLots.ts — useTrackedLotWrites",
++      "mobile/app/(app)/parcel-tool/tracked.tsx — remove_lot"
+     ],
+     "contract_ref": [
+       "/api/parcels/tracked"
+@@ -98,89 +103,90 @@
+   },
+   "state": {
+     "answer": "none",
+-    "why": "No store. Manage mode and the single pending removal are component useState, which the state vocabulary has no value for; the list itself is server data.",
++    "why": "No store. Manage and the one notice are component useState; the list itself is server data in the query cache.",
+     "evidence": [
+-      "mobile/app/(app)/parcel-tool/tracked.tsx:50-58 — useState(manageMode) + useState(override)"
++      "mobile/app/(app)/parcel-tool/tracked.tsx — useState(manage), useState(notice)"
+     ],
+     "fields": []
+   },
+   "staleness": {
+     "answer": "query_cache",
+-    "why": "Declared for the shape it will have once the route exists: a keyed read under `['parcel-tracked']` in the shared query client. While the hook is a stub there is no cache entry at all.",
++    "why": "A keyed read under ['parcel-tracked'] in the shared query client with the default stale time; persisted (it is not in persistFilter.ts NOT_PERSISTED), so a phone with no network draws the last list; with no saved list it shows the offline line. The cache is cleared at sign-out.",
+     "evidence": [
+-      "mobile/src/hooks/useTrackedLots.ts:97-116",
+-      "mobile/src/lib/queryClient.ts:37-45"
++      "mobile/src/hooks/useTrackedLots.ts — useTrackedLots",
++      "mobile/src/lib/persistFilter.ts"
+     ],
+-    "offline": "blocked"
++    "offline": "cached_projection"
+   },
+   "guards": {
+     "session": {
+       "answer": "entitled",
+-      "why": "It inherits the tab gate; the tab tree does not mount unless subscription_status is trial/active/past_due/admin_managed, and the route will re-check server-side.",
++      "why": "The route resolves the session (401) and then parcelToolAccess (403) for a no-plan or cancelled_pending_deletion account, before any parcel work; the tab draws inside the MaxBLD front door.",
+       "evidence": [
+-        "mobile/app/(app)/_layout.tsx:236-265",
+-        "src/app/api/parcels/lookup/route.ts:47-60"
++        "src/app/api/parcels/tracked/route.ts — gate",
++        "mobile/src/lib/appShell.ts — decideMaxbldGate"
+       ]
+     },
+     "rls_class": {
+-      "answer": "A",
+-      "why": "It reads the user’s own rows in `user_tracked_lots`, whose policies are keyed on auth.uid() = user_id. The only class-A table in the parcel product.",
++      "answer": "B",
++      "why": "user_tracked_lots is RLS on with no policy (migration 335, Spec 114 §2); the server reads and writes as the table owner, every statement scoped by the session uid; a client role reads nothing.",
+       "evidence": [
+-        "contract C-062 inputs.tables[0] — the table definition and its RLS class"
++        "migrations/335_user_tracked_lots.sql",
++        "supabase/tests/rls_class_b.test.sql"
+       ]
+     },
+     "disclosure": "none",
+     "entitlement": {
+-      "product": "lead_gen",
++      "product": "parcel_tool",
+       "statuses": [
+         "trial",
+         "active",
+         "past_due",
+         "admin_managed"
+       ],
+-      "on_missing": "paywall"
++      "on_missing": "403"
+     },
+     "flag": "none",
+     "permission": "none",
+-    "rate_bucket": "parcels-tracked:{uid} — declared on C-062; not enforced until the route exists"
++    "rate_bucket": "parcels-tracked:{uid} — the setting parcel_entitlement_read_per_min, 60s window, on GET, POST and DELETE"
+   },
+   "render": {
+     "targets": [
+       "screen"
+     ],
+-    "projection": "list",
++    "projection": "none",
+     "breakpoints": "mobile_first",
+     "export": "none",
+     "list": {
+-      "item_archetype": "mobile/src/components/parcel/TrackedLotRow.tsx — address headline, Max Build, MAX COA BUILD, and the nearby-ruling badge; a trash affordance in manage mode",
++      "item_archetype": "mobile/src/components/surfaces/TrackedBinding.tsx row() — the address heading, Max build, Max CoA build, the option line, the nearby approval, the report mark and View report, and a chevron; in Manage a plain row with Remove",
+       "pagination": "none",
+-      "recycling": "FlatList with a stable parcelId keyExtractor — the tracked set is small and bounded by the user, not by scrolling"
++      "recycling": "none — a ScrollView; the tracked set is small and bounded by the user (panel-v2: ScrollView, no cap)"
+     }
+   },
+   "checks": [
+     {
+-      "id": "trackedlots_null_ruling_is_not_no",
+-      "kind": "contract_parse",
++      "id": "trackedlots_empty_size_not_evaluated",
++      "kind": "empty_state",
+       "severity": "FAIL",
+       "blocking": true,
+       "when": "pre",
+-      "why": "`newNearbyCoaRuling` has no backing column and nothing computes it. A `null` MUST render as \"—\". Rendering \"NO\" would tell someone deciding what to build that no ruling has landed near their lot when nobody has looked — a fabricated fact, in the one place it would be acted on. Blocking. Locked by mobile/__tests__/trackedLots.test.ts."
++      "why": "A size the list does not send reads \"Not yet evaluated\" in both size slots, never 0, a bare number or a dash (fe.38, fe.39, RR-0542 item 2 a); a size never shows without its option name (RR-0538 item 1). Locked by mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx and trackedScreens.golden.test.ts."
+     },
+     {
+-      "id": "trackedlots_undo_restores_position",
+-      "kind": "empty_state",
++      "id": "trackedlots_no_legacy_keys",
++      "kind": "contract_parse",
+       "severity": "FAIL",
+-      "blocking": false,
+-      "when": "post",
+-      "why": "A removal is optimistic and undoable: the row leaves the list at once (so the count is honest) and undo returns it to its ORIGINAL INDEX, not to the end. Locked by the \"delete then undo\" describe block."
++      "blocking": true,
++      "when": "pre",
++      "why": "The strict schema refuses a payload that still carries maxBuildGfaSqm or maxCoaBuildGfaSqm (EI-D1, fe.38), so no legacy value reaches a user. Locked by mobile/__tests__/useTrackedLots.test.ts and trackedLotRowLegacyHide.behaviour.test.tsx."
+     },
+     {
+-      "id": "trackedlots_stub_is_disclosed",
+-      "kind": "disclosure",
+-      "severity": "WARN",
+-      "blocking": false,
++      "id": "trackedlots_remove_at_once",
++      "kind": "error_state",
++      "severity": "FAIL",
++      "blocking": true,
+       "when": "post",
+-      "why": "While the contract is unbuilt the screen renders preview rows, and it says so on its face (testID `tracked-lots-stub-notice`). Showing sample lots without that line would be showing someone a saved-lot list that is not theirs. The retighten condition is machine-observable: the check flips to FAIL the day `useTrackedLots` stops returning `isStub: true`."
++      "why": "Remove is one DELETE at once with no undo (D-9 a): a 200 shows \"Removed <address>\"; a failure keeps the row and shows \"We couldn't remove <address>. Try again.\" (RR-0536). Locked by mobile/__tests__/trackedPage.behaviour.test.tsx."
+     },
+     {
+       "id": "trackedlots_empty_state",
+@@ -188,7 +194,7 @@
+       "severity": "FAIL",
+       "blocking": false,
+       "when": "post",
+-      "why": "Zero tracked lots renders the testID-tagged `tracked-lots-empty` invitation, never a blank screen."
++      "why": "Zero tracked lots draws the empty page (the drawing, \"No tracked lots yet\" and Search an address), never a blank screen."
+     }
+   ],
+   "invariants": "none",
+@@ -196,43 +202,52 @@
+   "states": [
+     {
+       "name": "loading",
+-      "golden": "none"
++      "golden": "loading"
+     },
+     {
+       "name": "hit",
+-      "golden": "none"
++      "golden": "lots"
++    },
++    {
++      "name": "partial",
++      "golden": "edge_rows"
++    },
++    {
++      "name": "static",
++      "golden": "manage"
++    },
++    {
++      "name": "degraded",
++      "golden": "remove_failed"
+     },
+     {
+       "name": "empty",
+-      "golden": "none"
++      "golden": "empty"
+     },
+     {
+       "name": "error",
+-      "golden": "none"
++      "golden": "error"
+     },
+     {
+       "name": "offline",
+-      "golden": "none"
+-    },
+-    {
+-      "name": "unauthorized",
+-      "golden": "none"
++      "golden": "offline"
+     }
+   ],
+   "errors": {
+     "answer": "inline",
+-    "why": "A failed read renders the testID-tagged `tracked-lots-error` block with a retry instruction, distinct from the empty state.",
++    "why": "The read failing with no saved list draws the error line with Try again; a failed remove draws its own sentence above the rows and keeps the row.",
+     "evidence": [
+-      "mobile/app/(app)/parcel-tool/tracked.tsx:136-146 — testID tracked-lots-error"
++      "mobile/src/lib/trackedLots.ts — trackedKind",
++      "mobile/app/(app)/parcel-tool/tracked.tsx — remove_lot"
+     ],
+     "classes": [
+       {
+         "class": "403",
+-        "ui": "Entitlement refusal — currently renders the generic load-failure block; a distinct state is a follow-up."
++        "ui": "No plan or an account in its deletion window: the front door draws the no-plan or Keep your account? page before this tab; a 403 reaching the tab draws the error line."
+       },
+       {
+         "class": "500",
+-        "ui": "Inline \"We couldn’t load your tracked lots.\" with a pull-to-refresh instruction."
++        "ui": "\"We couldn’t load your tracked lots.\" and Try again (state error); a failed DELETE: \"We couldn't remove <address>. Try again.\" (state degraded)."
+       }
+     ],
+     "no_retry": [
+@@ -242,9 +257,9 @@
+   },
+   "emits": {
+     "answer": "none",
+-    "why": "Nothing to emit yet.",
++    "why": "No client analytics on the page.",
+     "evidence": [
+-      "mobile/app/(app)/parcel-tool/tracked.tsx:1-52"
++      "mobile/app/(app)/parcel-tool/tracked.tsx"
+     ],
+     "analytics": [],
+     "ledger_events": [],
+@@ -254,34 +269,35 @@
+     "answer": "none",
+     "why": "No sponsored placement is rendered.",
+     "evidence": [
+-      "mobile/app/(app)/parcel-tool/tracked.tsx:1-52"
++      "mobile/src/components/surfaces/TrackedBinding.tsx"
+     ]
+   },
+   "metering": {
+     "answer": "none",
+-    "why": "Nothing here is counted. The Spec 126 §7 usage ledger table does not exist (grep for usage_events in the introspected drizzle schema returns 0 hits), and the parcel product has no quota, credit or view counter of its own — no metering column, no ledger row, no consumption event. Measured 2026-09-16.",
++    "why": "The list counts nothing: the report meter stays in the lookup route (openReport), and a size shows only for a lot already counted in the caller's current report window (src/lib/entitlements/index.ts readCountedParcelRefs).",
+     "evidence": [
+-      "src/lib/db/generated/schema.ts — no usage_events table (grep, 2026-09-16)",
+-      "src/app/api/parcels/lookup/route.ts:113-119 — the only record of a lookup is a log line; it increments nothing"
++      "src/lib/parcels/tracked.ts — listTrackedLots"
+     ]
+   },
+   "config": {
+     "answer": "none",
+-    "why": "The surface has no tunable of its own. The one threshold in this feature — the window that makes a nearby CoA ruling \"new\" — belongs to the contract and is declared unregistered there.",
++    "why": "No tunable of its own.",
+     "evidence": [
+-      "mobile/src/constants/parcelSearch.ts:98 — TRACKED_LOTS_HEX",
+-      "contract C-062 config"
++      "mobile/src/components/surfaces/TrackedBinding.tsx"
+     ],
+     "logic_variables": [],
+     "retired": []
+   },
+   "sharing": {
+-    "answer": "sole",
+-    "why": "It is the only renderer of /api/parcels/tracked.",
++    "answer": "shared",
++    "why": "It shares the list query ['parcel-tracked'] with the report (S-001), whose top bar draws Track this lot or Tracked from it and posts the add (contract_parcels_tracked_add).",
+     "evidence": [
+-      "mobile/src/hooks/useTrackedLots.ts:97-116"
++      "mobile/src/hooks/useTrackedLots.ts",
++      "mobile/app/(app)/parcel-tool/[parcelId].tsx"
+     ],
+-    "surfaces": []
++    "surfaces": [
++      "mobile_parcel_detail"
++    ]
+   },
+   "a11y": {
+     "touch_target_min_px": 44,
+@@ -295,50 +311,50 @@
+   },
+   "deviations": [
+     {
+-      "from": "Spec 126 §3.1 — a LIST surface reads a built contract",
+-      "why": "The screen is built and registered `status: exists`; its contract C-062 is `designed` and unbuilt, so the hook is a fixture-backed stub. Declared rather than hidden: the surface discloses the stub on screen, and the dashed edge to a `designed` contract is exactly what that status is for. The alternative — holding the screen back until the migration lands in another committer’s domain — would leave one of the three shelf tabs dead.",
+-      "adjudicated_by": "operator ruling 2026-09-16 — \"the screen reads through a typed client hook with a fixture-backed stub until the route exists\"",
+-      "date": "2026-09-16"
++      "from": "Spec 126 §11a.1 closed binding set: a client derivation picks the state and the option name",
++      "why": "trackedKind (mobile/src/lib/trackedLots.ts) maps the read to the states loading, list, empty, error and offline; optionNameKey (TrackedBinding.tsx) maps the served optionId to its content name and draws no option line and no size when the content file has none. One derived name, notice_address (TRACKED_DERIVED_NAMES): the address of the lot a notice names, which has left the list after a removal. Every drawn number and date is a served value.",
++      "adjudicated_by": "task-269 plan grounder (docs/reports/reviews/task-269/GROUNDER-PLAN.md; RR-0535, RR-0542)",
++      "date": "2026-11-28"
+     }
+   ],
+   "limitations": [
+     {
+-      "what": "The nearby-CoA-ruling field has no backing column anywhere and nothing derives it, so it can only ever be \"—\" until the route computes it. Two of the three figures are real columns; this one is a specification.",
+-      "measured": "src/lib/db/generated/schema.ts — `parcels.max_buildable_gfa_sqm` and `parcels.max_newbuild_coa_gfa_sqm` exist; no column expresses a recent nearby CoA decision (grep, 2026-09-16). `coa_applications.decision_date` + `.neighbourhood_id` are what a derivation would use.",
+-      "check_id": "trackedlots_null_ruling_is_not_no"
++      "what": "Max CoA build reads \"Not yet evaluated\" on every row: the report has no CoA size yet (L.5, task-258). The favourite line (MF-55) and the New mark (MF-59) are not drawn.",
++      "measured": "src/app/api/parcels/tracked/types.ts — maxCoaBuild: z.null()",
++      "check_id": "trackedlots_empty_size_not_evaluated"
+     },
+     {
+-      "what": "A 403 entitlement refusal renders the generic load-failure block rather than its own locked-out state, unlike S-002.",
+-      "measured": "mobile/app/(app)/parcel-tool/tracked.tsx:136-146 branches on `error` without classifying it.",
+-      "check_id": "trackedlots_empty_state"
++      "what": "Until task-265 stores records, only a lot with a current stored record shows a size (1,921 of 496,536 lots on the test database, 2026-11-28); with the live switch off every row reads \"Not yet evaluated\".",
++      "measured": "src/lib/parcels/tracked.ts — listTrackedLots (readStoredPage, pageForVerdict)",
++      "check_id": "trackedlots_empty_size_not_evaluated"
+     }
+   ],
+   "interpretation": "none",
+-  "notes": "ARCHETYPE: LIST, NOT REPORT. The brief that specified this surface said REPORT. The schema settles it: the REPORT `x-profile` in scripts/surfaces/_schema/surface.schema.json FORCES `outputs.answer` and `state.answer` to the constant \"none\". This surface REMOVES rows — a write, declared here as `optimistic_then_contract` — so REPORT is not merely a poor fit, it is schema-invalid and the generator would refuse it. LIST is also the right description: a scrollable collection with a declared per-item archetype, which is what `render.list` exists to carry.\n\nDATA. The contract C-062 and the `user_tracked_lots` table are DESIGNED, not built. The hook is a fixture-backed stub whose fixtures are parsed through the same boundary schema the real fetch will use, so a fixture cannot drift from the declared projection. The screen discloses the stub. No part of the lead-gen save machinery (`useSaveLead`, `admin_watchlist`, `/api/leads/save`) is reused — OD5.\n\nTHE THREE FIGURES. Max Build = `parcels.max_buildable_gfa_sqm` (real). MAX COA BUILD = `parcels.max_newbuild_coa_gfa_sqm` (real). New Nearby CoA Ruling = NO COLUMN EXISTS; derivable from decided `coa_applications` in the parcel’s neighbourhood, declared nullable, rendered \"—\" while null. See `limitations` and the blocking check.",
++  "notes": "task-269 McApp card 3: S-072 converted from the hand-built stub (prior text kept as history: archetype LIST, not REPORT, because the screen removes rows); eight states, one golden each.",
+   "x-draft": {
+     "shard": "mobile-product",
+     "files": [
+       "mobile/app/(app)/parcel-tool/tracked.tsx",
+-      "mobile/src/components/parcel/TrackedLotRow.tsx",
+-      "mobile/src/components/parcel/TrackedLotsHeader.tsx",
++      "mobile/src/components/surfaces/TrackedBinding.tsx",
+       "mobile/src/lib/trackedLots.ts",
+       "mobile/src/hooks/useTrackedLots.ts"
+     ],
+-    "loc": 723,
++    "loc": 0,
+     "call_idiom": "hook",
+     "stores": [],
+     "measured_states": [
+-      "stub_notice",
+       "loading",
+-      "list",
++      "hit",
++      "partial",
++      "static",
++      "degraded",
+       "empty",
+       "error",
+-      "manage_mode",
+-      "pending_removal"
++      "offline"
+     ],
+     "measured_gate": {
+       "session": "required",
+-      "entitlement": "subscription_status",
++      "entitlement": "parcel_tool",
+       "flag": "none",
+       "permission": "none"
+     }
+diff --git a/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json b/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json
+index e609385012321ff0de0c4747972407d95527351b..b700c0a91b01a199fd2a389aa28f8287b07f3367 100644
+--- a/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json
++++ b/scripts/surfaces/platform_shared/F14/surfaces/binding_mobile_list.descriptor.json
+@@ -35,7 +35,8 @@
+         "mobile/src/components/surfaces/PageTableBinding.tsx",
+         "mobile/src/components/surfaces/WallBinding.tsx",
+         "mobile/src/components/surfaces/OpeningBinding.tsx",
+-        "mobile/src/components/surfaces/AccountBinding.tsx"
++        "mobile/src/components/surfaces/AccountBinding.tsx",
++        "mobile/src/components/surfaces/TrackedBinding.tsx"
+       ]
+     },
+     "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
+diff --git a/scripts/surfaces/tracked-golden-capture.ts b/scripts/surfaces/tracked-golden-capture.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b54564198204b78e208eada25f61c91f8ec428fc
+--- /dev/null
++++ b/scripts/surfaces/tracked-golden-capture.ts
+@@ -0,0 +1,63 @@
++#!/usr/bin/env tsx
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.2 (one props golden per state per target; regenerated, never
++//            hand-edited), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-02 (generated, not hand-written).
++//
++// task-269 McApp card 3 (PLAN-269-v6 M5, surfaces and goldens) · writes or checks the mobile props goldens of S-072
++// `mobile_tracked_lots` (src/tests/fixtures/surfaces/mobile_tracked_lots/<golden>.mobile.json):
++// for each committed golden named in mobile/__tests__/fixtures/tracked.situations.json, the props tree trackedProps(situation) plus the descriptor/content
++// fingerprint SV-SCREEN checks. The mobile jest test (mobile/__tests__/trackedScreens.golden.test.ts) asserts the same equality. The account capture
++// (account-golden-capture.ts) on this surface. Run from the repo root with the mobile path aliases:
++//   node_modules/.bin/tsx --tsconfig mobile/tsconfig.json scripts/surfaces/tracked-golden-capture.ts --write | --check
++// Pure over committed files; no DB, no network. After a --write, run scripts/surfaces/emit-mobile-surfaces.mjs --write (the mobile copy).
++import fs from 'node:fs';
++import path from 'node:path';
++import { trackedProps, type TrackedSituation } from '../../mobile/src/components/surfaces/TrackedBinding';
++// @ts-expect-error plain ESM helper without types
++import { sha16 } from './report-checks.mjs';
 +
- select * from finish();
- rollback;
++const REPO = path.resolve(__dirname, '..', '..');
++const ID = 'mobile_tracked_lots';
++const DIR = path.join(REPO, 'src/tests/fixtures/surfaces', ID);
++const DESCRIPTOR = 'scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json';
++const CONTENT = 'scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json';
++
++const fixture = JSON.parse(fs.readFileSync(path.join(REPO, 'mobile/__tests__/fixtures/tracked.situations.json'), 'utf8')) as {
++  goldens: Record<string, { state: string; situation: string }>;
++  inputs: Record<string, TrackedSituation>;
++};
++
++function goldenText(name: string): string {
++  const g = fixture.goldens[name]!;
++  const s = fixture.inputs[g.situation];
++  if (!s) throw new Error(`tracked-golden-capture: no input ${g.situation}`);
++  const files = [CONTENT, DESCRIPTOR].sort();
++  const doc = {
++    surface: ID,
++    state: g.state,
++    target: 'mobile',
++    covers: [g.state],
++    situation: g.situation,
++    props: trackedProps(s),
++    fingerprint: { files: Object.fromEntries(files.map((f) => [f, sha16(path.join(REPO, f)) as string])) },
++  };
++  return `${JSON.stringify(doc, null, 2)}\n`;
++}
++
++function main(argv: string[]): void {
++  const names = Object.keys(fixture.goldens).sort();
++  const problems: string[] = [];
++  for (const n of names) {
++    const p = path.join(DIR, `${n}.mobile.json`);
++    const fresh = goldenText(n);
++    if (argv.includes('--write')) {
++      fs.mkdirSync(DIR, { recursive: true });
++      fs.writeFileSync(p, fresh);
++    } else if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== fresh) problems.push(`STALE ${path.relative(REPO, p)}`);
++  }
++  if (fs.existsSync(DIR)) for (const f of fs.readdirSync(DIR)) if (!names.includes(f.replace(/\.mobile\.json$/, ''))) problems.push(`STRAY ${f}`);
++  for (const l of problems) console.error(l);
++  console.log(argv.includes('--write') ? `wrote ${names.length} goldens` : problems.length ? `tracked goldens FAIL (${problems.length})` : `tracked goldens ok (${names.length})`);
++  if (problems.length) process.exitCode = 1;
++}
++
++main(process.argv.slice(2));
+diff --git a/src/app/api/parcels/tracked/route.ts b/src/app/api/parcels/tracked/route.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e82b41a7b0f1e6cc5f2ce33ac8d2bf6d0d98e7f7
+--- /dev/null
++++ b/src/app/api/parcels/tracked/route.ts
+@@ -0,0 +1,108 @@
++// 🔗 SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51); docs/specs/03-mobile/90_mobile_engineering_protocol.md §11
++//              (the auth call is the first call); docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 (the meter stays in the lookup route).
++//
++// GET, POST, DELETE /api/parcels/tracked — MF-51 (task-269, McApp card 3; PLAN-269-v6 S2; RR-0535 "Q0 A", own table). The lot-size route pattern:
++//   1. auth — getCurrentUserContext FIRST (401).
++//   2. the parcel-tool gate — parcelToolAccess on every verb (403 before any parcel work; a no-plan and a cancelled_pending_deletion account both 403).
++//   3. rate — the existing withRateLimit in its own bucket parcels-tracked:{uid}, a 60 s window, the limit from the existing setting
++//      parcel_entitlement_read_per_min (readSearchSettings().entitlement_per_min); never the parcels-entitlement bucket -> 429.
++//   4. the work — the list (src/lib/parcels/tracked.ts, stored results only, RR-0543), or the strict body { parcel_id } then add / remove.
++// POST and DELETE never touch the report meter. POST twice is one row; POST of an unknown lot is 404; DELETE of an absent row is 200.
++// Each handler sits in one try-catch that answers 500 without the raw error text (internalError logs it); one logInfo per call with uid, verb,
++// outcome and duration_ms (never a lot list).
++import type { NextRequest, NextResponse } from 'next/server';
++import { withApiEnvelope } from '@/lib/api/with-api-envelope';
++import { getCurrentUserContext } from '@/lib/auth/get-user-context';
++import { withRateLimit } from '@/lib/auth/rate-limit';
++import { pool } from '@/lib/db/client';
++import { ok, err } from '@/features/leads/api/envelope';
++import { badRequestZod, forbiddenSubscription, internalError, notFound, rateLimited, unauthorized } from '@/features/leads/api/error-mapping';
++import { readSearchSettings } from '@/lib/admin/parcel-lookup';
++import { logInfo } from '@/lib/logger';
++import { parcelToolAccess, type ParcelToolAccess } from '@/lib/parcels/tool-gate';
++import { addTrackedLot, listTrackedLots, removeTrackedLot } from '@/lib/parcels/tracked';
++import { TrackedListResponseSchema, TrackedLotBodySchema, TrackedWriteResponseSchema } from './types';
++
++const TAG = '[api/parcels-tracked]';
++const RATE_WINDOW_SEC = 60; // "a minute"; the count is the setting parcel_entitlement_read_per_min
++
++type Verb = 'GET' | 'POST' | 'DELETE';
++type Gate = { ok: true; uid: string; access: ParcelToolAccess; done: (outcome: string) => void } | { ok: false; res: NextResponse };
++
++/** Steps 1 to 3, in order. */
++async function gate(request: NextRequest, verb: Verb): Promise<Gate> {
++  const ctx = await getCurrentUserContext(request, pool, { needsTrade: false });
++  if (!ctx) return { ok: false, res: unauthorized() };
++  const t0 = Date.now();
++  const done = (outcome: string) => logInfo(TAG, 'tracked lots', { uid: ctx.uid, verb, outcome, duration_ms: Date.now() - t0 });
++  const access = await parcelToolAccess(pool, ctx);
++  if (access === null) {
++    done('forbidden');
++    return { ok: false, res: forbiddenSubscription() };
++  }
++  const limit = (await readSearchSettings(pool)).entitlement_per_min;
++  const rl = await withRateLimit(request, { key: `parcels-tracked:${ctx.uid}`, limit, windowSec: RATE_WINDOW_SEC });
++  if (!rl.allowed) {
++    done('rate_limited');
++    return { ok: false, res: rateLimited(rl.remaining, RATE_WINDOW_SEC) };
++  }
++  return { ok: true, uid: ctx.uid, access, done };
++}
++
++/** The strict body { parcel_id }. */
++async function parcelIdOf(request: NextRequest): Promise<{ ok: true; parcelId: string } | { ok: false; res: NextResponse }> {
++  let raw: unknown;
++  try {
++    raw = await request.json();
++  } catch {
++    return { ok: false, res: err('INVALID_JSON', 'Request body is not valid JSON', 400) };
++  }
++  const parsed = TrackedLotBodySchema.safeParse(raw);
++  return parsed.success ? { ok: true, parcelId: parsed.data.parcel_id } : { ok: false, res: badRequestZod(parsed.error) };
++}
++
++export const GET = withApiEnvelope(async function GET(request: NextRequest) {
++  try {
++    const g = await gate(request, 'GET');
++    if (!g.ok) return g.res;
++    const list = await listTrackedLots(pool, g.uid, { access: g.access });
++    g.done('listed');
++    return ok(TrackedListResponseSchema.parse(list));
++  } catch (cause) {
++    return internalError(cause, { route: 'GET /api/parcels/tracked' });
++  }
++});
++
++export const POST = withApiEnvelope(async function POST(request: NextRequest) {
++  try {
++    const g = await gate(request, 'POST');
++    if (!g.ok) return g.res;
++    const body = await parcelIdOf(request);
++    if (!body.ok) {
++      g.done('bad_request');
++      return body.res;
++    }
++    const outcome = await addTrackedLot(pool, g.uid, body.parcelId);
++    g.done(outcome);
++    if (outcome === 'not_found') return notFound('Lot not found');
++    return ok(TrackedWriteResponseSchema.parse({ parcelId: body.parcelId, tracked: true }));
++  } catch (cause) {
++    return internalError(cause, { route: 'POST /api/parcels/tracked' });
++  }
++});
++
++export const DELETE = withApiEnvelope(async function DELETE(request: NextRequest) {
++  try {
++    const g = await gate(request, 'DELETE');
++    if (!g.ok) return g.res;
++    const body = await parcelIdOf(request);
++    if (!body.ok) {
++      g.done('bad_request');
++      return body.res;
++    }
++    g.done(await removeTrackedLot(pool, g.uid, body.parcelId));
++    return ok(TrackedWriteResponseSchema.parse({ parcelId: body.parcelId, tracked: false }));
++  } catch (cause) {
++    return internalError(cause, { route: 'DELETE /api/parcels/tracked' });
++  }
++});
+diff --git a/src/app/api/parcels/tracked/types.ts b/src/app/api/parcels/tracked/types.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebdd399029034c7e3f3a279516da4de22875ddd1
+--- /dev/null
++++ b/src/app/api/parcels/tracked/types.ts
+@@ -0,0 +1,36 @@
++// 🔗 SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51); docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38
++//
++// MF-51 (task-269, PLAN-269-v6 S2) · request and response contract of GET, POST and DELETE /api/parcels/tracked (the sibling-route pattern of
++// /api/parcels/lot-size/types.ts). The bodies are .strict(): the parcel id only (no jurisdiction, no scenario key, no user id from a client).
++// The response is an explicit whitelist: no legacy size column (fe.38, EI-D1) and no key of the admin lineage ever leaves the server.
++import { z } from 'zod';
++
++/** parcels.parcel_id is VARCHAR(20) (migration 011). */
++const PARCEL_ID_MAX = 20;
++
++export const TrackedLotBodySchema = z.object({ parcel_id: z.string().trim().min(1).max(PARCEL_ID_MAX) }).strict();
++export type TrackedLotBody = z.infer<typeof TrackedLotBodySchema>;
++
++export const NearbyCoaSchema = z
++  .object({ status: z.enum(['found', 'none', 'not_evaluated']), address: z.string().min(1).nullable(), date: z.string().min(1).nullable() })
++  .strict();
++export const TrackedLotSchema = z
++  .object({
++    parcelId: z.string().min(1),
++    address: z.string().min(1).nullable(),
++    optionId: z.string().min(1).nullable(),
++    optionUnits: z.number().int().positive().nullable(),
++    maxBuild: z.string().min(1).nullable(),
++    maxCoaBuild: z.null(),
++    nearbyCoa: NearbyCoaSchema,
++  })
++  .strict()
++  .refine((l) => (l.optionId === null) === (l.maxBuild === null), { message: 'optionId and maxBuild are both null or both set' })
++  .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
++export const TrackedListResponseSchema = z
++  .object({ lots: z.array(TrackedLotSchema), count: z.number().int().nonnegative(), jurisdiction: z.string().min(1).nullable() })
++  .strict();
++export type TrackedListResponse = z.infer<typeof TrackedListResponseSchema>;
++
++export const TrackedWriteResponseSchema = z.object({ parcelId: z.string().min(1), tracked: z.boolean() }).strict();
++export type TrackedWriteResponse = z.infer<typeof TrackedWriteResponseSchema>;
+diff --git a/src/lib/db/generated/relations.ts b/src/lib/db/generated/relations.ts
+index 0782acb92e6b618e52cad110cf00c51ca10c3bbb..9333313660197629e8350daf0f040a4f6d26f17f 100644
+--- a/src/lib/db/generated/relations.ts
++++ b/src/lib/db/generated/relations.ts
+@@ -1,5 +1,5 @@
+ import { relations } from "drizzle-orm/relations";
+-import { usersInAuth, adminBackupCodes, usageEvents, trackedProjects, trades, tradeMappingRules, permits, permitParcels, parcels, productGroups, leadProducts, neighbourhoods, neighbourhoodStoreyNorms, costEstimates, bylawResolutionLots, permitTrades, neighbourhoodBuildNorms, adminAuditLog, entities, wsibRegistry, userProfiles, profiles, notifications, archetypeCostRates, parcelCostLines, adminWatchlist, notificationDispatches, permitHistory, syncRuns, entityProjects, leadViews, deviceTokens, subscribeNonces, entityContacts, buildingFootprints, parcelBuildings, leadTrades, permitPhaseTransitions, addressPoints, parcelAddressPoints, tradeProducts, suppliers, supplierTrades, supplierProducts, universalStreamCatalog, universalStreamTradeSignals, leadViewEvents, leadParcels, permitProducts, entitlements, parcelAbutments } from "./schema";
++import { usersInAuth, adminBackupCodes, usageEvents, trackedProjects, trades, tradeMappingRules, permits, permitParcels, parcels, productGroups, leadProducts, neighbourhoods, neighbourhoodStoreyNorms, costEstimates, bylawResolutionLots, permitTrades, neighbourhoodBuildNorms, adminAuditLog, entities, wsibRegistry, userProfiles, profiles, notifications, archetypeCostRates, parcelCostLines, adminWatchlist, notificationDispatches, permitHistory, syncRuns, entityProjects, leadViews, deviceTokens, subscribeNonces, entityContacts, buildingFootprints, parcelBuildings, leadTrades, permitPhaseTransitions, addressPoints, parcelAddressPoints, tradeProducts, suppliers, supplierTrades, supplierProducts, universalStreamCatalog, universalStreamTradeSignals, leadViewEvents, userTrackedLots, leadParcels, permitProducts, entitlements, parcelAbutments } from "./schema";
+ 
+ export const adminBackupCodesRelations = relations(adminBackupCodes, ({one}) => ({
+ 	usersInAuth: one(usersInAuth, {
+@@ -28,6 +28,7 @@ export const usersInAuthRelations = relations(usersInAuth, ({many}) => ({
+ 	deviceTokens: many(deviceTokens),
+ 	subscribeNonces: many(subscribeNonces),
+ 	leadViewEvents: many(leadViewEvents),
++	userTrackedLots: many(userTrackedLots),
+ 	entitlements: many(entitlements),
+ 	usageEvents: many(usageEvents),
+ }));
+@@ -86,6 +87,7 @@ export const parcelsRelations = relations(parcels, ({many}) => ({
+ 	bylawResolutionLots: many(bylawResolutionLots),
+ 	parcelBuildings: many(parcelBuildings),
+ 	parcelAddressPoints: many(parcelAddressPoints),
++	userTrackedLots: many(userTrackedLots),
+ 	leadParcels: many(leadParcels),
+ 	parcelAbutments_neighbourId: many(parcelAbutments, {
+ 		relationName: "parcelAbutments_neighbourId_parcels_id"
+@@ -397,6 +399,17 @@ export const leadViewEventsRelations = relations(leadViewEvents, ({one}) => ({
+ 	}),
+ }));
+ 
++export const userTrackedLotsRelations = relations(userTrackedLots, ({one}) => ({
++	parcel: one(parcels, {
++		fields: [userTrackedLots.parcelId],
++		references: [parcels.parcelId]
++	}),
++	usersInAuth: one(usersInAuth, {
++		fields: [userTrackedLots.userId],
++		references: [usersInAuth.id]
++	}),
++}));
++
+ export const leadParcelsRelations = relations(leadParcels, ({one}) => ({
+ 	parcel: one(parcels, {
+ 		fields: [leadParcels.parcelId],
+diff --git a/src/lib/db/generated/schema.ts b/src/lib/db/generated/schema.ts
+index 1a7a9f4075fd1d87f80847101c408699d8533476..665b5a18d2b67d17667a24e625997a2c32f3af89 100644
+--- a/src/lib/db/generated/schema.ts
++++ b/src/lib/db/generated/schema.ts
+@@ -3231,6 +3231,28 @@ export const leadParcelsCohortBak20261021T1334Z = pgTable("lead_parcels_cohort_b
+ 	primaryKey({ columns: [table.leadId, table.parcelId], name: "lead_parcels_cohort_bak_20261021t1334z_pkey"}),
+ ]);
+ 
++export const userTrackedLots = pgTable("user_tracked_lots", {
++	userId: uuid("user_id").notNull(),
++	parcelId: varchar("parcel_id", { length: 20 }).notNull(),
++	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
++	jurisdiction: text().default('Toronto, ON').notNull(),
++	favouriteScenarioKey: text("favourite_scenario_key"),
++}, (table) => [
++	index("idx_user_tracked_lots_parcel").using("btree", table.parcelId.asc().nullsLast().op("text_ops")),
++	index("idx_user_tracked_lots_user_created").using("btree", table.userId.asc().nullsLast().op("timestamptz_ops"), table.createdAt.desc().nullsFirst().op("timestamptz_ops")),
++	foreignKey({
++			columns: [table.parcelId],
++			foreignColumns: [parcels.parcelId],
++			name: "user_tracked_lots_parcel_id_fkey"
++		}).onDelete("cascade"),
++	foreignKey({
++			columns: [table.userId],
++			foreignColumns: [users.id],
++			name: "user_tracked_lots_user_id_fkey"
++		}).onDelete("cascade"),
++	primaryKey({ columns: [table.userId, table.parcelId], name: "user_tracked_lots_pkey"}),
++]);
++
+ export const leadParcels = pgTable("lead_parcels", {
+ 	leadId: text("lead_id").notNull(),
+ 	parcelId: integer("parcel_id").notNull(),
+diff --git a/src/lib/entitlements/index.ts b/src/lib/entitlements/index.ts
+index 4886526ef07e548d13d788e75bcde84056f9ee9a..8b4d3899b6c6a67fb70ab1c84bc1109a3bad2647 100644
+--- a/src/lib/entitlements/index.ts
++++ b/src/lib/entitlements/index.ts
+@@ -613,6 +613,31 @@ export async function openReport(db: Queryable, uid: string, parcelRef: string):
+   return { kind: 'counted', reportsUsed: u.reportsUsed + 1, ...base };
+ }
+ 
++/**
++ * MF-51 (task-269, PLAN-269-v6 S1; RR-0278, RR-0331, Spec 126 §11b.7): the lots already counted in the caller's CURRENT report window, read-only
++ * and unlocked. The Tracked Lots list shows a stored size only for these lots, so it never shows a number the report would refuse, and it never
++ * meters (openReport stays the lookup route's alone). The window is usageFor's (the same anchor, reportPeriod and event filter). No parcel_tool
++ * row, or a status outside ACTIVE_SUBSCRIPTION_STATUSES -> the empty set. Errors propagate (the caller decides).
++ */
++export async function readCountedParcelRefs(db: Queryable, uid: string): Promise<Set<string>> {
++  if (!isUuid(uid)) return new Set();
++  const res = await db.query<ParcelToolRow>(
++    `SELECT status, plan_key, current_period_end, created_at, now() AS now
++     FROM entitlements WHERE user_id = $1 AND product = 'parcel_tool'`,
++    [uid],
++  );
++  const row = res.rows[0];
++  if (!row || !ACTIVE_SUBSCRIPTION_STATUSES.has(row.status)) return new Set();
++  const { start, end } = reportPeriod(new Date(row.current_period_end ?? row.created_at), new Date(row.now));
++  const counted = await db.query<{ subject_key: string }>(
++    `SELECT DISTINCT subject_key FROM usage_events
++     WHERE user_id = $1 AND product = 'parcel_tool' AND event = 'property_view' AND subject_kind = 'parcel_ref'
++       AND occurred_at >= $2 AND occurred_at < $3`,
++    [uid, start, end],
++  );
++  return new Set(counted.rows.map((r) => String(r.subject_key)));
++}
++
+ /** The entitlement read contract (MF-45): every value server-computed (FE-05); a display, never a gate. */
+ export interface ParcelToolUsage {
+   status: EntitlementStatus | null;
+diff --git a/src/lib/parcels/tracked.ts b/src/lib/parcels/tracked.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e74372cbd406648b28e4ebcbadf90104f074a458
+--- /dev/null
++++ b/src/lib/parcels/tracked.ts
+@@ -0,0 +1,180 @@
++// SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51); docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7
++//            (the report meter stays in the lookup route, RR-0331); docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39; backlog/docs/doc-16
++//            (McStorage policy v2: "the list route and row bind the stored record"); docs/specs/00-architecture/114_rls_policy_catalog.md §2 (Class B).
++//
++// MF-51 (task-269, McApp card 3, "saving a lot"; PLAN-269-v6 S1) · the Tracked Lots list, add and remove, for the signed-in user only. Every statement
++// is bound to the session uid the route passes in (user_tracked_lots is Class B: RLS on, no policy; the owner connection is the only path).
++//
++// Source C (RR-0543, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2802): the list reads STORED results only and never computes on load. Per lot
++// it calls the one shared stored read (readStoredPage) and the one miss rule (pageForVerdict); only a current record gives a size. It imports no
++// compute entry and no meter: a size shows only when the live switch is on, the lot is already counted in the caller's current report window
++// (readCountedParcelRefs; the lead_gen_transitional arm is unmetered, as in the lookup route) and its stored record is current.
++// The row's option (RR-0538 "1 A", RR-0542 "Largest option"): the largest shown option with a computed size the report formatter accepts; a tie goes
++// to the earlier option in report order (pageOptions()). The size field of an option is the one its page part `<id>.size.value` binds (pageBindings()),
++// never a field name typed here. The lineage is admin-only: it is read here and never sent; the list sends the option id, its size string and its
++// stored unit count only. Fail closed on the name: an option that binds a unit count needs a computed whole count above zero, else the three fields
++// are null (fe.39 "never 0"). A lot whose stored read throws sends null for that lot (logError) and the list still answers.
++// Nearby approval (the old plan D-2 a, D-3 a, D-4 a): the newest approved or final-and-binding CoA decision in the lot's neighbourhood, decided and not
++// future-dated (the rule of fetchCoaProjects: same neighbourhood_id; the decision words normalised as normalizeCoaDecision does), one lateral join.
++// The add function is the call point task-265 (ST.P1, trigger 2) fills with the record write; nothing is written there now.
++import { NORMALIZED_APPROVED_DECISIONS, NORMALIZED_FINAL_AND_BINDING_DECISIONS } from '@/lib/classification/lifecycle-phase';
++import { readCountedParcelRefs, type Queryable } from '@/lib/entitlements';
++import { logError, logWarn } from '@/lib/logger';
++import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
++import { pageForVerdict } from '@/lib/parcels/report-page';
++import type { ParcelToolAccess } from '@/lib/parcels/tool-gate';
++import { lotAddress } from '@/lib/parcels/what-we-checked';
++import { formatPageRule } from '@/lib/report-projection/format';
++import { pageBindings, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
++import { readStoredPage } from '@/lib/report-projection/read-stored';
++import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
++
++const TAG = '[parcels/tracked]';
++/** The mock's row form, "2,670 sq ft · 248 m²" (format.ts area_sqft_m2_dot). */
++const ROW_RULE = 'area_sqft_m2_dot';
++/** The page field that carries an option's unit count (report-page.json o3.row.units binds unit_count). */
++const UNIT_COUNT_FIELD = 'unit_count';
++const COMPUTED = 'computed';
++const SHOWN = 'shown';
++/** The approved decision words, normalised (lifecycle-phase.ts), passed to the SQL as one array parameter. */
++export const APPROVED_DECISIONS: readonly string[] = Object.freeze([...NORMALIZED_APPROVED_DECISIONS, ...NORMALIZED_FINAL_AND_BINDING_DECISIONS]);
++
++export interface NearbyCoa { status: 'found' | 'none' | 'not_evaluated'; address: string | null; date: string | null }
++export interface TrackedLot {
++  parcelId: string;
++  address: string | null;
++  optionId: string | null;
++  optionUnits: number | null;
++  maxBuild: string | null;
++  maxCoaBuild: null;
++  nearbyCoa: NearbyCoa;
++}
++export interface TrackedList { lots: TrackedLot[]; count: number; jurisdiction: string | null }
++
++/** The caller's rows, newest first, with the lot's address parts, neighbourhood and its newest nearby approval. $1 = uid, $2 = APPROVED_DECISIONS. */
++export const TRACKED_LIST_SQL = `SELECT t.parcel_id, t.jurisdiction, t.favourite_scenario_key, p.address_number, p.linear_name_full, p.neighbourhood_id,
++       c.address AS coa_address, c.decision_date::text AS coa_date
++  FROM user_tracked_lots t
++  JOIN parcels p ON p.parcel_id = t.parcel_id
++  LEFT JOIN LATERAL (
++    SELECT a.address, a.decision_date
++      FROM coa_applications a
++     WHERE a.neighbourhood_id = p.neighbourhood_id
++       AND a.decision_date IS NOT NULL
++       AND a.decision_date <= CURRENT_DATE
++       AND lower(regexp_replace(btrim(a.decision), '\\s+', ' ', 'g')) = ANY($2::text[])
++     ORDER BY a.decision_date DESC, a.application_number DESC
++     LIMIT 1
++  ) c ON true
++ WHERE t.user_id = $1
++ ORDER BY t.created_at DESC, t.parcel_id`;
++const LOT_EXISTS_SQL = 'SELECT 1 FROM parcels WHERE parcel_id = $1';
++const ADD_SQL = 'INSERT INTO user_tracked_lots (user_id, parcel_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING parcel_id';
++const REMOVE_SQL = 'DELETE FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2';
++
++interface ListRow {
++  parcel_id: string;
++  jurisdiction: string;
++  favourite_scenario_key: string | null;
++  address_number: string | null;
++  linear_name_full: string | null;
++  neighbourhood_id: string | number | null;
++  coa_address: string | null;
++  coa_date: string | null;
++}
++
++interface OptionSize { id: string; building_type: string; sizeField: string; unitsField: string | null }
++/** Per option, in report order: the catalogue field its size part binds and, when it has one, the field its unit-count part binds. */
++const OPTION_SIZES: OptionSize[] = (() => {
++  const bindings = pageBindings();
++  return pageOptions().map((o) => {
++    const size = bindings.find((b) => b.key === `${o.id}.size.value` && b.source.kind === 'catalogue');
++    if (!size || size.source.kind !== 'catalogue') throw new Error(`MF-51: option ${o.id} has no catalogue size binding`);
++    const units = bindings.find((b) => b.section === o.id && b.field === UNIT_COUNT_FIELD && b.source.kind === 'catalogue');
++    return { id: o.id, building_type: o.building_type, sizeField: size.source.field_id, unitsField: units && units.source.kind === 'catalogue' ? units.source.field_id : null };
++  });
++})();
++
++const NO_SIZE = { optionId: null, optionUnits: null, maxBuild: null } as const;
++type Pick = { optionId: string | null; optionUnits: number | null; maxBuild: string | null };
++
++const computedValue = (lineage: Lineage, buildingType: string, fieldId: string): number | null => {
++  const f = lineage.fields.find((x) => x.building_type === buildingType && x.field_id === fieldId && x.status === COMPUTED);
++  return f && typeof f.value === 'number' && Number.isFinite(f.value) ? f.value : null;
++};
++
++/** The row's option from one lot's lineage (pure). `null` fields = no shown option with a size, or the picked option's count is not a whole number above zero. */
++export function pickRowOption(lineage: Lineage, parcelId: string): Pick {
++  let best: { o: OptionSize; m2: number; text: string } | null = null;
++  for (const o of OPTION_SIZES) {
++    if (lineage.options[o.id]?.shown_as !== SHOWN) continue;
++    const m2 = computedValue(lineage, o.building_type, o.sizeField);
++    if (m2 === null) continue;
++    const text = formatPageRule(ROW_RULE, m2, SQFT_PER_M2)?.value;
++    if (!text) continue;
++    if (best === null || m2 > best.m2) best = { o, m2, text }; // strictly larger: a tie keeps the earlier option
++  }
++  if (best === null) return { ...NO_SIZE };
++  if (best.o.unitsField === null) return { optionId: best.o.id, optionUnits: null, maxBuild: best.text };
++  const units = computedValue(lineage, best.o.building_type, best.o.unitsField);
++  if (units === null || !Number.isInteger(units) || units <= 0) {
++    logWarn(TAG, 'picked option has no usable unit count; row shows no size', { parcel_id: parcelId, option: best.o.id, units });
++    return { ...NO_SIZE };
++  }
++  return { optionId: best.o.id, optionUnits: units, maxBuild: best.text };
++}
++
++/** The nearby approval of one row (the decision date is a DATE: read at noon UTC so the Toronto label is that calendar day). */
++const nearbyOf = (r: ListRow): NearbyCoa => {
++  if (r.neighbourhood_id === null) return { status: 'not_evaluated', address: null, date: null };
++  if (r.coa_date === null) return { status: 'none', address: null, date: null };
++  const address = (r.coa_address ?? '').trim();
++  return { status: 'found', address: address === '' ? null : address, date: formatDateDmyFixed(new Date(`${r.coa_date}T12:00:00Z`)) };
++};
++
++/** One lot's size from its stored page, or no size (a miss, a stale record, or a gated lot). */
++async function storedSize(db: Queryable, parcelId: string): Promise<Pick> {
++  const stored = await readStoredPage(db, parcelId);
++  if (stored === null || pageForVerdict(stored) === null) return { ...NO_SIZE };
++  return pickRowOption(stored.lineage, parcelId);
++}
++
++/**
++ * The caller's Tracked Lots. A failure of the list query itself propagates (the route answers 500); a failing stored read costs only that lot its
++ * size. The stored reads run one after another in list order; none is made while the live switch is off or for a lot outside the caller's window.
++ */
++export async function listTrackedLots(db: Queryable, uid: string, opts: { access: ParcelToolAccess }): Promise<TrackedList> {
++  const rows = (await db.query<ListRow>(TRACKED_LIST_SQL, [uid, APPROVED_DECISIONS])).rows;
++  const counted = MAXBLD_WEB_LIVE && opts.access === 'parcel_tool' ? await readCountedParcelRefs(db, uid) : null;
++  const lots: TrackedLot[] = [];
++  for (const r of rows) {
++    let size: Pick = { ...NO_SIZE };
++    if (MAXBLD_WEB_LIVE && (counted === null || counted.has(r.parcel_id))) {
++      try {
++        size = await storedSize(db, r.parcel_id);
++      } catch (cause) {
++        logError(TAG, cause, { parcel_id: r.parcel_id, stage: 'stored_read' });
++      }
++    }
++    lots.push({ parcelId: r.parcel_id, address: lotAddress(r), ...size, maxCoaBuild: null, nearbyCoa: nearbyOf(r) });
++  }
++  return { lots, count: lots.length, jurisdiction: rows[0]?.jurisdiction ?? null };
++}
++
++/** Track a lot. 'already' = the row existed (ON CONFLICT DO NOTHING); 'not_found' = no such parcel, nothing written. Task-265 adds its record write here. */
++export async function addTrackedLot(db: Queryable, uid: string, parcelId: string): Promise<'added' | 'already' | 'not_found'> {
++  if ((await db.query(LOT_EXISTS_SQL, [parcelId])).rows.length === 0) return 'not_found';
++  try {
++    const r = await db.query(ADD_SQL, [uid, parcelId]);
++    return r.rows.length > 0 ? 'added' : 'already';
++  } catch (cause) {
++    if ((cause as { code?: string }).code === '23503') return 'not_found'; // the lot was deleted between the two statements
++    throw cause;
++  }
++}
++
++/** Stop tracking a lot. Only the caller's own row can match; an absent row is 'absent', not an error. */
++export async function removeTrackedLot(db: Queryable, uid: string, parcelId: string): Promise<'removed' | 'absent'> {
++  const r = await db.query(REMOVE_SQL, [uid, parcelId]);
++  return (r.rowCount ?? 0) > 0 ? 'removed' : 'absent';
++}
+diff --git a/src/tests/backlog/rule-lists-table.logic.test.ts b/src/tests/backlog/rule-lists-table.logic.test.ts
+index f15b6ac37f36b3481e5e5a91179be884a0a9f524..6064a6b13d34e8a29ae414a54fd381d30d6c0471 100644
+--- a/src/tests/backlog/rule-lists-table.logic.test.ts
++++ b/src/tests/backlog/rule-lists-table.logic.test.ts
+@@ -73,7 +73,9 @@ describe('V2.LIST round 2: the repo copy of the plan protocol', () => {
+ type CensusEntry = { identity?: { id?: string }; programme?: { scope?: string }; evidence?: { files?: string[] } };
+ const ATTACHED_SCOPES = ['parcel_product', 'parcel_admin'];
+ // In-scope census entries that name no route file TODAY, by identity id, stated here so the skip is explicit: a route file added to one of them later makes this list stale and fails the test (the row then needs the new route).
+-const EXPECTED_UNROUTED = ['contract_parcels_tracked']; // /api/parcels/tracked: its evidence names only the typed client stub mobile/src/hooks/useTrackedLots.ts, the route does not exist yet
++// Dated 2026-11-28 (task-269, McApp card 3; prior value ['contract_parcels_tracked'], whose evidence named only the typed client stub mobile/src/hooks/useTrackedLots.ts):
++// the server commit 4b1482035 built /api/parcels/tracked, so contract_parcels_tracked names src/app/api/parcels/tracked/route.ts and no in-scope entry is unrouted.
++const EXPECTED_UNROUTED: string[] = [];
+ /** The route file of each census entry in the attached scopes: the first route.ts under src/app/api in evidence.files, its :line suffix removed; an entry naming none is skipped. */
+ export const censusRoutes = (census: Record<string, CensusEntry>, scopes = ATTACHED_SCOPES): string[] => {
+   const out = new Set<string>();
+@@ -134,29 +136,31 @@ describe('V2.LIST round 5: an in-scope census entry with no route file is skippe
+     expect(unroutedContracts({ ...base, n: noRoute })).not.toEqual([]);
+     expect(unroutedContracts(base)).toEqual([]);
+     const nowRouted: CensusEntry = { identity: { id: 'contract_parcels_tracked' }, programme: { scope: 'parcel_product' }, evidence: { files: ['src/app/api/parcels/tracked/route.ts:1'] } };
+-    expect(unroutedContracts({ ...base, t: nowRouted })).not.toEqual(EXPECTED_UNROUTED);
+-    expect(unroutedContracts({ ...base, t: { ...nowRouted, evidence: { files: ['mobile/x.ts:1'] } } })).toEqual(EXPECTED_UNROUTED);
++    // task-269 (dated 2026-11-28; prior lines compared these two with EXPECTED_UNROUTED, then ['contract_parcels_tracked']): the routed entry is not listed; the
++    // same entry naming only a phone file is listed.
++    expect(unroutedContracts({ ...base, t: nowRouted })).toEqual([]);
++    expect(unroutedContracts({ ...base, t: { ...nowRouted, evidence: { files: ['mobile/x.ts:1'] } } })).toEqual(['contract_parcels_tracked']);
+     expect(unroutedContracts({ ...base, e: { identity: { id: 'contract_lead' }, programme: { scope: 'estate_other' }, evidence: { files: [] } } })).toEqual([]);
+   });
+ });
+ 
+ // V2.LIST round 7 (task-406; operator, 2026-11-20, "you are probaley rebuilding stuff that already exists you do this all the time. 1-5 y", MORNING-DECISIONS.md:1520, item 3 put to him as "3. Exempt generated snapshots from review material. My recommendation: yes."):
+-// the table's own exempt key lists the golden snapshot files that one existing check validates (and the generated phone copies of those goldens, which the generator's own --check proves: task-469, RR-0502). The review material is the task range minus matchesAny(exempt) (the close check and the launch brief); list resolution is NOT changed.
++// the table's own exempt key lists the golden snapshot files that one existing check validates (and the generated phone copies of those goldens, which the generator's own --check proves: task-469, RR-0502). The review material is the task range minus matchesAny(exempt) (the close check and the launch brief); list resolution is NOT changed. task-475 (RR-0550, MORNING-DECISIONS.md:2844): it also lists the two generated 127 surface reports (generated reports, not goldens), which generate-surface-registry.mjs --check proves.
+ describe('V2.LIST round 7: golden snapshot files are exempt from the review material, each glob names the check that proves it', () => {
+-  const CHECKS = ['goldenProblems', 'screenArm', 'report-page-capture.ts --check', 'emit-mobile-surfaces.mjs --check'];
++  const CHECKS = ['goldenProblems', 'screenArm', 'report-page-capture.ts --check', 'emit-mobile-surfaces.mjs --check', 'generate-surface-registry.mjs --check'];
+   const raw = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as { exempt: string[]; $comment: string[] };
+   const matcher = async () => (await import(path.join(ROOT, 'scripts/analysis/mcbylaws/paths.mjs'))) as { matchesAny: (globs: string[], p: string) => boolean };
+   it('a real golden file of each folder is exempt (the surface folders, the report folder, the report-page captures and their mobile views)', async () => {
+     const { matchesAny } = await matcher();
+     const ex = raw().exempt;
+-    for (const p of ['src/tests/fixtures/surfaces/report/v21.web.json', 'src/tests/fixtures/surfaces/report/v21.pdf.json', 'src/tests/fixtures/surfaces/web_landing/static.web.json', 'src/tests/fixtures/surfaces/admin_media/hit.web.json', 'src/tests/fixtures/surfaces/mobile_parcel_search/hit.mobile.json', 'src/tests/fixtures/surfaces/admin_media/hit.admin.json', 'src/tests/fixtures/report-page/v21.mobile.json', 'src/tests/fixtures/report-page/entered.pdf.json', 'src/tests/fixtures/report-page/entered.web.json', 'src/tests/fixtures/report-page/v21.admin.json', 'src/tests/fixtures/report-page/props/error.mobile.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_disambiguation_map.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json']) {
++    for (const p of ['src/tests/fixtures/surfaces/report/v21.web.json', 'src/tests/fixtures/surfaces/report/v21.pdf.json', 'src/tests/fixtures/surfaces/web_landing/static.web.json', 'src/tests/fixtures/surfaces/admin_media/hit.web.json', 'src/tests/fixtures/surfaces/mobile_parcel_search/hit.mobile.json', 'src/tests/fixtures/surfaces/admin_media/hit.admin.json', 'src/tests/fixtures/report-page/v21.mobile.json', 'src/tests/fixtures/report-page/entered.pdf.json', 'src/tests/fixtures/report-page/entered.web.json', 'src/tests/fixtures/report-page/v21.admin.json', 'src/tests/fixtures/report-page/props/error.mobile.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_disambiguation_map.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json', 'docs/reports/generated/127-surface-registry.md', 'docs/reports/generated/127-surface-review-queue.md']) {
+       expect(matchesAny(ex, p), p).toBe(true);
+     }
+   });
+   it('a code file, the manifest, a script or a nested golden-looking file is NOT exempt', async () => {
+     const { matchesAny } = await matcher();
+     const ex = raw().exempt;
+-    for (const p of ['src/tests/fixtures/surfaces/x/evil.ts', 'src/tests/fixtures/report-page/run.mjs', 'src/tests/fixtures/surfaces/report/states.json', 'src/tests/fixtures/surfaces/x/y/a.mobile.json', 'src/tests/fixtures/report-page/props/notes.json', 'src/tests/fixtures/report-page/props/x/a.mobile.json', 'scripts/surfaces/report-page-capture.ts', 'mobile/src/generated/surfaces/mobile_parcel_search.json', 'mobile/__tests__/fixtures/surfaces/x/a.goldens.json', 'mobile/__tests__/fixtures/surfaces/notes.json', 'mobile/__tests__/fixtures/parcelSearch.situations.json', 'mobile/__tests__/parcelScreens.golden.test.ts']) {
++    for (const p of ['src/tests/fixtures/surfaces/x/evil.ts', 'src/tests/fixtures/report-page/run.mjs', 'src/tests/fixtures/surfaces/report/states.json', 'src/tests/fixtures/surfaces/x/y/a.mobile.json', 'src/tests/fixtures/report-page/props/notes.json', 'src/tests/fixtures/report-page/props/x/a.mobile.json', 'scripts/surfaces/report-page-capture.ts', 'mobile/src/generated/surfaces/mobile_parcel_search.json', 'mobile/__tests__/fixtures/surfaces/x/a.goldens.json', 'mobile/__tests__/fixtures/surfaces/notes.json', 'mobile/__tests__/fixtures/parcelSearch.situations.json', 'mobile/__tests__/parcelScreens.golden.test.ts', 'docs/reports/generated/rule-lists-by-kind.md', 'docs/reports/generated/122-vocabulary.md', 'docs/reports/generated/x/127-surface-registry.md']) {
+       expect(matchesAny(ex, p), p).toBe(false);
+     }
+   });
+@@ -167,12 +171,37 @@ describe('V2.LIST round 7: golden snapshot files are exempt from the review mate
+     expect(j.exempt).toEqual([]);
+     expect(j.lists.map((l) => l.id)).toEqual(['surface-136', 'eng-all', 'plan-protocol', 'inc-S', 'ms-S']);
+   });
++  // task-475 (RR-0552, MORNING-DECISIONS.md:2854 "A"): one row matches the step scorecard reports (docs/reports/*-assessment.md, step-validate.mjs --write), so a Files line naming them resolves.
++  it('a step scorecard report resolves through its own row to eng-all; a top-level report that is not an assessment is still refused; the row matches every tracked assessment report and nothing outside the top of docs/reports', async () => {
++    const r = script(CLI, ['resolve', '--files', 'docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md', '--type', 'record', '--letter', 'S']);
++    expect(r.status, r.stderr).toBe(0);
++    const j = JSON.parse(r.stdout) as { exempt: string[]; lists: { id: string }[] };
++    expect(j.exempt).toEqual([]);
++    expect(j.lists.map((l) => l.id)).toEqual(['eng-all', 'plan-protocol', 'inc-S', 'ms-S']);
++    // survive-the-fix lock on the glob's width: a report with its own row keeps it; a top-level report that is not an assessment stays refused
++    const own = script(CLI, ['resolve', '--files', 'docs/reports/review_followups.md', '--type', 'record', '--letter', 'S']);
++    expect(own.status, own.stderr).toBe(0);
++    expect((JSON.parse(own.stdout) as { lists: { id: string }[] }).lists.map((l) => l.id)).toEqual(['plan-protocol', 'inc-S', 'ms-S']);
++    const other = script(CLI, ['resolve', '--files', 'docs/reports/2026-10-20-operator-queue-snapshot.md', '--type', 'record', '--letter', 'S']);
++    expect(other.status, other.stderr).toBe(3);
++    expect(other.stderr).toMatch(/matched by no row/);
++    const { matchesAny } = await matcher();
++    const ls = run('git', ['ls-files', 'docs/reports'], { cwd: ROOT });
++    expect(ls.status, ls.stderr).toBe(0);
++    const tracked = ls.stdout.split('\n').filter(Boolean);
++    const assessments = tracked.filter((p) => /^docs\/reports\/[^/]+-assessment\.md$/.test(p));
++    expect(assessments.length, 'tracked step scorecard reports').toBeGreaterThan(0);
++    const row = table().rows.find((x) => (x.globs ?? []).length > 0 && assessments.every((p) => matchesAny(x.globs ?? [], p)));
++    expect(row, 'a row matching every tracked assessment report').toBeDefined();
++    expect(tracked.filter((p) => matchesAny(row!.globs ?? [], p) && !/^docs\/reports\/[^/]+$/.test(p))).toEqual([]);
++    expect(matchesAny(row!.globs ?? [], 'docs/reports/generated/x-assessment.md')).toBe(false);
++  });
+   it('every exempt glob beyond the lane and review records names its proving check in $comment (planted defect: a glob with no named check fails)', () => {
+     const t = raw();
+     const text = t.$comment.join('\n');
+     const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+-    const golden = t.exempt.filter((g) => !g.startsWith('docs/reports/'));
+-    expect(golden.length).toBe(10);
++    const golden = t.exempt.filter((g) => g !== 'docs/reports/lanes/**' && g !== 'docs/reports/reviews/**');
++    expect(golden.length).toBe(12);
+     const unnamed = (globs: string[], comment: string) => globs.filter((g) => !CHECKS.some((c) => new RegExp(esc(g) + '[^\\n]*proved by[^\\n]*' + esc(c)).test(comment)));
+     expect(unnamed(golden, text)).toEqual([]);
+     expect(unnamed([...golden, 'src/tests/fixtures/zzz/*.json'], text)).toEqual(['src/tests/fixtures/zzz/*.json']);
+diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
+index 3996cf865dba1a8889123f562ebdf0dbe67709d3..f2fe89883984a1f46626a6d393987c8f758e36ff 100644
+--- a/src/tests/customer-report-read.logic.test.ts
++++ b/src/tests/customer-report-read.logic.test.ts
+@@ -14,7 +14,7 @@
+ //   T7 route       through the real lookup route: a current lot sends a page (compute never called); a stale lot computes (LOAD.1) and sends that page; a thrown compute is a 500; the switch off reads no lot table
+ //   T8 no legacy   no key outside the declared page fields, none inside `values` outside the declared bindings, no legacy column name anywhere
+ //   T9 parity      for the same scripted lot, W's page equals the admin preview's page (one resolver)
+-//   T10 importers  only the lookup route and the LOAD.1 compute entry import report-page.ts
++//   T10 importers  only the lookup route, the LOAD.1 compute entry and the Tracked Lots list (task-269) import report-page.ts
+ //   T11 fe.27      (task-442, FINAL.7 plan section 3 T2) a parcels column the page binds but the one static parcels read does not select fails at load
+ import fs from 'node:fs';
+ import os from 'node:os';
+@@ -398,7 +398,7 @@ describe('T9 parity: one resolver for the admin preview and the customer read',
+   });
+ });
+ 
+-describe('T10 importers: report-page.ts is server code, imported by the lookup flow file and the LOAD.1 compute entry only', () => {
++describe('T10 importers: report-page.ts is server code, imported by the lookup flow file, the LOAD.1 compute entry and the Tracked Lots list only', () => {
+   const walkIn = (root: string, d: string): string[] => (fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : walkIn(root, path.join(d, e.name))) : /\.(ts|tsx|js|mjs)$/.test(e.name) ? [path.join(d, e.name)] : [])) : []);
+   const IMPORTS = (src: string): boolean => /from '[^']*lib\/parcels\/report-page'/.test(src);
+   /** The real walk and filter over a tree root (the plant runs it on a planted tree). */
+@@ -406,7 +406,8 @@ describe('T10 importers: report-page.ts is server code, imported by the lookup f
+     const files = [...walkIn(root, 'src'), ...walkIn(root, 'mobile/src'), ...walkIn(root, 'mobile/app')].filter((f) => !f.startsWith('src/tests/') && f !== 'src/lib/parcels/report-page.ts');
+     return { n: files.length, list: files.filter((f) => IMPORTS(fs.readFileSync(path.join(root, f), 'utf8'))) };
+   };
+-  const EXPECTED = ['src/lib/parcels/lookup-flow.ts', 'src/lib/parcels/report-compute.ts']; // STD.ROUTE (task-383): the lookup flow file, not the route, reads the page; LOAD.1 (task-266): the compute entry applies the same miss rule (pageForVerdict), the one place
++  // task-269 (MF-51, PLAN-269-v6 section 5 T10): the Tracked Lots list reads the stored page through the same miss rule (pageForVerdict), so it is the third importer.
++  const EXPECTED = ['src/lib/parcels/lookup-flow.ts', 'src/lib/parcels/report-compute.ts', 'src/lib/parcels/tracked.ts']; // STD.ROUTE (task-383): the lookup flow file, not the route, reads the page; LOAD.1 (task-266): the compute entry applies the same miss rule (pageForVerdict), the one place
+   it('no component, mobile source or other lib file imports it; the non-test importers are the flow file and the compute entry', () => {
+     const r = pageImporters(ROOT);
+     expect(r.n).toBeGreaterThan(500);
 

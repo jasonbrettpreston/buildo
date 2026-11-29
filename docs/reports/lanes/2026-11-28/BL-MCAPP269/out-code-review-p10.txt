@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T02:05:00.269Z file_sha256=a80fae382ac567e3f04d26aff702a468792a0c9da7d8c1a8cb8b35e00754c848 prompt_sha256=625d2b0f3bad10a7e879f5cd5b7e71e4ef858365cce1df079f7dc11d87fdb67c
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p10.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/parcels-tracked.infra.test.ts "if (/SELECT 1 FROM parcels WHERE parcel_id = \$1/.test(text)) return { rows: byRef(params[0]) ? [{ '?column?': 1 }] : [], rowCount: byRef(params[0]) ? 1 : 0 };" — this branch is unreachable: the earlier, broader "if (/FROM parcels WHERE parcel_id/.test(text)) { const l = byRef(params[0]); ... return { rows: l ? [parcelRow(l)] : [] }; }" matches the same text and answers without a rowCount, so the POST existence check is served by the stored-read fixture, not the branch written for it — remove the SELECT 1 branch or move it above the general one (and keep the rowCount it promises)
+DEFER severity=MED — src/tests/parcels-tracked.infra.test.ts:78 "unitsStatus?: string; housePermitted?: string;" — the it.each row "[null, 'computed']" makes the callback parameter string | null, which is not assignable to unitsStatus?: string, so the fixture only compiles if the each args degrade; widen to "unitsStatus?: string | null" (units already accepts null)
+DEFER severity=LOW — src/tests/parcel-routes.security.test.ts "const TRACKED = ROUTES.slice(3);" — a magic ordinal into a security-test table: adding or reordering one entry in ROUTES silently retargets every it.each(TRACKED) case at the wrong handlers (or empties the table and throws at collection) — select by name, e.g. const TRACKED = ROUTES.filter(([n]) => n.includes('/api/parcels/tracked'))
+DEFER severity=NIT — src/tests/parcels-tracked.infra.test.ts "interface World { lots: Lot[]; access: 'parcel_tool' | 'lead_gen' | 'none' | 'cancelled'; counted: string[] | 'all' }" — 'lead_gen', 'none' and 'cancelled' are never assigned in this file, so the "world.access === 'cancelled'" arm of the first entitlements branch can never be taken (the cancelled case is covered in parcel-routes.security.test.ts) — narrow the union to 'parcel_tool' or add the cancelled case here
+DEFER severity=NIT — src/tests/db/user-tracked-lots.db.test.ts "afterAll(() => { expect(arms).toBe(5); });" — arms is incremented at the end of each test body, so any failing assertion before the increment also fails afterAll with a misleading "expected 4 to be 5" that obscures the real failure — count in a try/finally inside each test, or assert arms only when every test passed
+DEFER severity=NIT — src/tests/parcel-routes.security.test.ts "vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: null } as never);" — the as never cast defeats the return type, so a field the route starts reading (or one removed) is not caught here — build the value from the real context type instead of casting to never
+
+VERDICT: PASS on code correctness
+
+---
+⏱  126969ms (127.0s)
+📊 Tokens — total: 61169, input: 37080, output: 24089, reasoning: 23373

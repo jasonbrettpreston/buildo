@@ -1,23 +1,19 @@
 ◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:35:57.213Z file_sha256=1f50227da3aa8e288db520486e42a930bf6e1e55229b6554488c6946b690f3aa prompt_sha256=7210b25850a007846ad212080ef8beee92f30efaec052759d4824d4aa62b4545
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T02:05:00.262Z file_sha256=d263f68d45acdc1d87dee3b805c99fa49be7b26a417ccaa82148468fe3fecb92 prompt_sha256=baecbdca99b9428f97c65a7dddced9797299ae8c17913b580f57e4ec489ad57f
 🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — docs/reference/maxbld-report-field-inventory.md "| RF-4 | every whitelisted field is rendered or listed payload-only | FAIL | S-072 count; S-072 date; S-072 jurisdiction; S-072 lots; S-072 status |" — the S-072 whitelist now holds five response-envelope keys, none of which is a renderable field, so RF-4 can never pass and the same table reports payload-only 0 for keys that are exactly payload-only — fix: declare count, date, jurisdiction, lots and status in the descriptor's payload-only set (or whitelist the nested field paths), then regenerate the inventory.
-
-DEFER severity=MED — migrations/335_user_tracked_lots.sql:24 "  favourite_scenario_key  TEXT             NULL," — a column the file's own header says "nothing writes it in this card" and nothing in this change reads, so the migration lands dead schema ahead of MF-55 — fix: drop the column here and add it with the MF-55 writer, or name the reader/writer in the header.
-
-DEFER severity=MED — docs/reference/maxbld-report-field-inventory.json "-      \"formatter\": \"coaRulingLabel\"," — the only field using formatter `coaRulingLabel` and its render site `mobile/src/components/parcel/TrackedLotRow.tsx:101` are both removed, so if no other caller exists the export is now dead (cannot see mobile/src from here) — fix: grep coaRulingLabel and delete it with its test, or keep it with a dated note naming the remaining caller.
-
-DEFER severity=LOW — migrations/335_user_tracked_lots.sql:10 "-- WRITTEN, NOT APPLIED here: the test-stack rehearsal (Spec 08 section 11.8) and then the operator's typed GO apply it; then npm run db:generate." — the same change records 335 applied on dev (job MF51-335 PASS) and the generated schema hand-patched from the introspect, so the header's state and its db:generate instruction are stale for anyone reading the file alone — fix: rewrite the header to "applied on dev; schema hand-followed; db:docs/db:generate follow-ups owed".
-
-DEFER severity=LOW — migrations/335_user_tracked_lots.sql:23 "  jurisdiction            TEXT         NOT NULL DEFAULT 'Toronto, ON'," — every row is stamped with a constant municipality that no code derives from the parcel, so a lot outside Toronto is written with a wrong place that the count line then shows — fix: resolve the place from the parcel at insert, or leave the column nullable and read the parcel's jurisdiction.
-
-NIT — docs/reference/maxbld-report-field-inventory.md "**Rendered fields:** 0 () · **payload-only:** 0" — with zero fields the kind breakdown renders as empty parentheses, a malformed string in a generated artifact — fix: emit "0 (none 0)" or drop the parens when the field count is zero.
-
-REJECT — migrations/335_user_tracked_lots.sql:47 "Forward-fix is the normal path." — the DOWN block looks like dead commented-out code introduced by this diff — it is correct here: the same line records that migrate.js executes every uncommented line, so a commented rollback is the repo's form and not dead code.
+DEFER severity=MED — .cursor/MCFRONTEND-QUEUE.md "Status: RUNNING · since 2026-11-28 · expires 2026-12-05 · next: task-269 output review, then the operator GO for migration 335 on dev and the generated schema" — the live row line still defers to a GO that the two same-day notes below record as given and applied ("migration 335 is applied on dev (job MF51-335, c1-c4 PASS) and the generated schema follows it (bd4cfbad8)"; the earlier note says "NOT applied to any database"), so three states for one migration sit in one row — rewrite the "next:" to the open follow-ups only (witness catalog recapture, npm run db:docs) and leave the superseded note with an explicit "superseded by the 2026-11-28 D-92 note".
+DEFER severity=LOW — docs/reports/panels/MF-51.json "\"blockers\": [\"migration 335 on dev: the operator typed GO, after the test-stack rehearsal (Spec 08 section 11.8)\"]" — the panel record lists as a blocker what the queue note records as done (job MF51-335 c1-c4 PASS, applied on dev), and its verdict/seat "PLAN RULED; OUTPUT owed" / "DeepSeek output lens set (owed at output)" predate the output review round 1 and round 2 the implementation notes describe — empty the blockers array and move the verdict to "OUTPUT round 2" when the record is next touched.
+DEFER severity=LOW — docs/reports/policy/policy-ledger.json "\"ruling\": \"MD:2026-11-26:2760\"" — the same operator sentence (RR-0535, "Q0 A Q1 A Q2 A") is cited in Spec 114 and Spec 115 as MORNING-DECISIONS.md:2761 and dated 2026-11-28, while this new ledger row says 2026-11-26:2760, so one of the two citations points at the wrong line or date — align the ledger row with the date and line the spec notes use.
+DEFER severity=NIT — docs/reference/maxbld-report-field-inventory.md "**Rendered fields:** 0 () · **payload-only:** 0 · **constants on chains:** 0 named" — with zero rendered fields the generator emits an empty variant parenthetical, where the previous run printed a populated one ("1 (none 1)"); the detail paragraph should be omitted or print "(none)" when the list is empty — fix in the report-fields generator, not by hand-editing the generated file.
+DEFER severity=NIT — .cursor/MCFRONTEND-QUEUE.md "the Tracked Lots table is migration 335 (, id claimed in ~/Buildo-scratch/ids/mig-335, owner task-269)" — an opening parenthesis directly followed by a comma, in a note whose citations are meant to be exact and checkable — drop the stray "(" so the claim id reads "migration 335 (id claimed in ~/Buildo-scratch/ids/mig-335, owner task-269)".
+REJECT — docs/reports/generated/rule-lists-by-kind.md "| total | 9 lists | | 225,227 | 10 |" — a parts count of 10 over 9 lists looks like an arithmetic slip — it is correct: mobile-99 counts 2 parts, and the character column sums exactly (14,097+12,027+91,857+30,439+3,214+37,472+8,825+24,787+2,509 = 225,227), as does the web total (160,952).
 
 VERDICT: PASS on code correctness
 
+Top 3 defects (if FAIL):
+- none at CRIT or HIGH in this chunk; the above are record and generated-artifact consistency defects, deferred.
+
 ---
-⏱  55266ms (55.3s)
-📊 Tokens — total: 47646, input: 37287, output: 10359, reasoning: 9616
+⏱  37512ms (37.5s)
+📊 Tokens — total: 44094, input: 37403, output: 6691, reasoning: 5825

@@ -1,22 +1,25 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:35:57.219Z file_sha256=8c2008e96431013b72fc4014e1a1bb5b90f1ed8559bf43628a1529fbbf651143 prompt_sha256=e4efac338cf7c792adaaf050cc725dc814c3cb7f79f5c385bb303dd0f8be61fb
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T02:05:00.266Z file_sha256=aa078147904cbdcf8b6133bf79a69e34c7f6131c0c7eea702e2c76b6b66f75ca prompt_sha256=bcb1369519aa8d47b66fc73dc722d4ae14b360a7523c47f5fee7fcf81fbce957
 🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p4.txt (model: deepseek-reasoner)
 
-DEFER severity=LOW — mobile/src/lib/trackedLots.ts "if (read.data !== undefined) return read.data.lots.length > 0 ? 'list' : 'empty';" — once the first fetch settles, 'error' and 'offline' become unreachable: a failed refetch or a paused read with cached rows renders as a plain list and the failure is never shown — if cached data is meant to win, say so on the doc line; otherwise test fetchStatus 'paused' and status 'error' before the data branch.
+DEFER severity=MED — mobile/src/hooks/useTrackedLots.ts ".object({ status: z.enum(['found', 'none', 'not_evaluated']), address: z.string().min(1).nullable(), date: z.string().min(1).nullable() })" — the schema never ties status 'found' to a non-null date, yet TrackedNearbyCoa says found carries its date and the content template is "{address} · {date}", so a found row with a null date parses and draws an empty half line — add `.refine((n) => n.status !== 'found' || n.date !== null, { message: 'a found approval carries its date' })`, the same shape the TrackedLotSchema refinements already use
 
-DEFER severity=LOW — mobile/src/lib/trackedLots.ts "  maxCoaBuild: null;" — a literal-null field can hold nothing else, so every consumer's fallback for it is unconditional and the header line "every value is a server display string or a whole number" is false for this member — type it `string | null` so the "Not yet evaluated" branch stays live when L.5 lands, or keep the old TODO(contract) marker the deleted file carried.
+DEFER severity=MED — mobile/src/hooks/useTrackedLots.ts "    void refresh();" — the invalidate promise is dropped with no catch, so a rejection from logQueryInvalidate or invalidateQueries is neither logged nor surfaced, unlike the write failure three lines above that is captured — replace with "refresh().catch((err) => Sentry.captureException(err, { extra: { context: 'useTrackedLotWrites refresh' } }));" in both callbacks
 
-DEFER severity=NIT — mobile/src/lib/trackedLots.ts "  optionId: string | null;" — the doc line says the value is the report option o1, o2 or o3, a closed set, but it is typed as any string, so `option_name_9` typechecks and only the binding's runtime lookup catches it — add `export type TrackedOptionId = 'o1' | 'o2' | 'o3'` and use it here.
+DEFER severity=MED — mobile/src/lib/trackedLots.ts "return read.status === 'error' ? 'error' : 'loading';" — with enabled: !!accessToken a query that will never run reports status 'pending' and fetchStatus 'idle', which this fallback maps to 'loading', so a session whose token never restores sits on the skeleton with no settled state — map fetchStatus 'idle' to 'offline' (or add a distinct disabled kind) instead of falling through to 'loading'
 
-DEFER severity=NIT — mobile/src/lib/trackedLots.ts "  status: 'found' | 'none' | 'not_evaluated';" with "  date: string | null;" — the flat shape permits `{ status: 'found', date: null }`, an impossible state the row must then null-check — make it a discriminated union (found carries a non-null date, the other two carry nulls) so the row's formatting branch is checked by the compiler.
+DEFER severity=LOW — mobile/src/hooks/useTrackedLots.ts "    throw new ParcelLookupSchemaError('Tracked lots write response failed schema validation');" — the ZodError is discarded on the write path while fetchTrackedLots captures it, so the Sentry event raised by track and remove cannot name the field that failed — capture parsed.error before throwing, or pass it as the error cause
 
-DEFER severity=LOW — scripts/steps/_schema/consumer-registry.json "      \"consumer\": \"src/lib/parcels/tracked.ts\"," — nine keys are registered, all for coa_applications and parcels, while the ledger for the same file records reads of user_tracked_lots (created_at, favourite_scenario_key, jurisdiction, parcel_id, user_id) and writes of parcel_id, user_id — grounder: confirm a table the API writes itself needs no consumer key, otherwise the registry is short by seven entries.
+DEFER severity=LOW — mobile/src/lib/trackedLots.ts "return { ...list, lots, count: lots.length };" — TrackedListSchema validates count and lots.length independently, so a server count that differs from the array length is accepted and one remove silently rewrites the header count to the array length — pin the invariant with a refine on TrackedListSchema or use count: Math.max(0, list.count - 1)
+
+NIT — mobile/src/hooks/useTrackedLots.ts "  return parsed.data as TrackedList;" — the cast is redundant, the schema's inferred type already satisfies TrackedList, and as widens what a future divergence between schema and type would be allowed to pass — return parsed.data and let tsc enforce the assignability
+
+REJECT — mobile/src/hooks/useTrackedLots.ts "if (!parsed.success || parsed.data.parcelId !== parcelId || parsed.data.tracked !== tracked)" — parsed.data appears to be read after a failed parse — the short-circuit on !parsed.success narrows the discriminated union first, so parsed.data is only reached on a successful parse
+
+REJECT — mobile/src/hooks/useTrackedLots.ts "queryClient.setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withoutLot(prev, parcelId)));" — returning prev (undefined) looks like the removal is silently skipped — TanStack treats an undefined updater return as no change and an undefined cache means there is no list entry to remove, so nothing is lost
 
 VERDICT: PASS on code correctness
 
-Top 3 defects (if FAIL):
-- none
-
 ---
-⏱  52626ms (52.6s)
-📊 Tokens — total: 38178, input: 27898, output: 10280, reasoning: 9716
+⏱  111648ms (111.6s)
+📊 Tokens — total: 52026, input: 31354, output: 20672, reasoning: 19856

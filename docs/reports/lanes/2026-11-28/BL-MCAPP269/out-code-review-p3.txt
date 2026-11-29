@@ -1,20 +1,30 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:35:57.210Z file_sha256=276140016765af6d1601d1a753aebfaa6813c8446ab37fb9ba9531f8fc856c4c prompt_sha256=de841916ec564cef33957b272320032355f6a5c2fce23210465f0f3ce41a7eb1
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T02:05:00.265Z file_sha256=cfd2780117deac441a5cec81a6d3500f83e05c95707fd9cf26a29864bb2d16b7 prompt_sha256=753c47d093d2252ece24c071674b0f4daa8ec7a23c04a9278f730ec81669c3a6
 🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p3.txt (model: deepseek-reasoner)
 
-BUG/DEFER findings only (no CRIT/HIGH proven). Each rests on a quoted pasted line.
+BUG severity=HIGH — mobile/src/components/surfaces/TrackedBinding.tsx "const place = list.jurisdiction === null ? content('tracked.meta_empty') : contract('jurisdiction');" — the same key is drawn as the whole empty-page meta line in `empty()` ("node('Text', { key: 'meta', testID: testID('meta'), className: L.meta }, [content('tracked.meta_empty')])"), so with a null jurisdiction (a value the schema accepts, useTrackedLots.test.ts "jurisdiction: null") the list meta renders "3 tracked lots · <the empty-page line>" — give the missing place its own key (or draw no place when jurisdiction is null) and keep meta_empty for the empty page only
 
-DEFER severity=MED — `mobile/app/(app)/parcel-tool/tracked.tsx` "notice: kind === 'list' || kind === 'empty' ? notice : null }" — the `kind === 'empty'` arm is dead: `trackedProps` "case 'empty': return empty();" never draws a notice, so removing the last lot sets `{kind:'removed'}` that no tree renders (only `derived.notice_address` is populated) — drop `|| kind === 'empty'`, or add the notice node to `empty()` if a last-lot removal must confirm.
-DEFER severity=MED — `mobile/src/components/surfaces/SurfaceRenderer.tsx` "return () => act.toggle_manage?.();" — the new SurfaceActions doc claims "a tree naming one the host did not pass throws", but every new case uses optional call, so a host that omits `remove_lot`/`toggle_manage`/`save_lot` silently no-ops instead of failing closed — either make the comment match the `?.()` behaviour or throw when the action was not supplied.
-DEFER severity=LOW — `mobile/src/hooks/useTrackedLots.ts` "maxCoaBuild: z.null()," vs TrackedBinding "vars: { v: lot.maxCoaBuild === null ? NOT_EVALUATED : lotRef(i, 'maxCoaBuild') }" — the boundary schema pins `maxCoaBuild` to null but the binding codes a non-null branch; if `TrackedLot` mirrors the schema the false arm is unreachable (cannot see `@/lib/trackedLots` to confirm the type) — align the schema (`z.string().min(1).nullable()`) or delete the dead arm.
-DEFER severity=LOW — `mobile/src/constants/parcelSearch.ts` "value: 'text-[14px] leading-[20px] font-semibold text-report-ink'," — `value`, and likewise `chevron` and `removeIcon`, are added to `TRACKED_LOTS_LAYOUT` but never referenced by TrackedBinding (icons pass `color: H.icon`/`H.remove`; the size value is drawn in the line's weight per departure 5) — remove the three unused layout keys.
-DEFER severity=LOW — `mobile/src/components/surfaces/TrackedBinding.tsx` "export const TRACKED_DERIVED_NAMES = [/^notice_address$/];" — exported but referenced nowhere in the pasted file (the `notice` node hard-codes `{ derived: 'notice_address' }`) — either consume it to validate derived refs or drop the export (cannot see tests that may import it).
-DEFER severity=LOW — `mobile/app/(app)/parcel-tool/tracked.tsx` "push: (route: string) => (TAB_ROUTES.has(route) ? router.navigate(route as never) : router.push(route as never))," — `as never` is a blind escape that disables the typed-route check on both branches; it will compile even if `route` is not a valid Href — cast via the router's `Href` type (or narrow `TAB_ROUTES` to that type) so a bad route is a type error.
-DEFER severity=LOW — `mobile/src/constants/reportPage.ts` "track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line'," — `active:bg-report-line` has no `dark:active:` twin, whereas the neighbour `manage: '... active:bg-report-tile dark:active:bg-report-tile'` in parcelSearch.ts pairs every variant; pattern break against the stated button rule — add the dark twin or drop the `active:` variant.
-REJECT — `mobile/src/components/surfaces/TrackedBinding.tsx` "const nested = (text: Ref, vars: Record<string, Ref | Template>): Child => ({ text, vars }) as unknown as Child;" — double cast looks like a type hole — it is the one documented typed cast (departure 8) for a nested template the shared one-level `Child` cannot express, and `SurfaceRenderer.resolveValue` resolves a var recursively, so the runtime shape is correct.
+DEFER severity=MED — mobile/app/(app)/parcel-tool/tracked.tsx "notice: kind === 'list' || kind === 'empty' ? notice : null" — the `empty` arm is dead: trackedProps' empty branch returns `empty()` (meta, drawing, empty-head, search) and never draws `s.notice`, so removing the last lot drops the "Removed <address>" confirmation — either draw the notice in the empty branch or drop the `kind === 'empty'` arm
 
-VERDICT: PASS on code correctness
+DEFER severity=MED — mobile/app/(app)/parcel-tool/[parcelId].tsx ".catch(() => setSaveFailed(true))" (and tracked.tsx ".catch(() => setNotice({ kind: 'remove_failed', address: lot.address }))") — both catches discard the error object with no log or capture, so nothing at the call site records which parcel or lot failed if the hook does not log it — pass the error to the existing logger/Sentry before setting state
+
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/tracked.tsx "retry: () => { void refetch(); }" — the returned promise is discarded, so a rejecting refetch becomes an unhandled rejection with no log — attach a catch (or log inside the hook) rather than `void`
+
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/tracked.tsx "push: (route: string) => (TAB_ROUTES.has(route) ? router.navigate(route as never) : router.push(route as never))" — `as never` silences the typed-route union for any string a tree supplies, so a bad route string only fails at runtime — cast once to the router's Href type so the allowed routes stay checked
+
+DEFER severity=LOW — mobile/src/components/surfaces/SurfaceRenderer.tsx "a host that draws none of them need not pass them; a tree naming one the host did not pass throws." against "case 'remove_lot': return () => act.remove_lot?.(String(resolveValue(a.parcelId, ctx)));" — the comment promises fail-closed, but the four new actions silently no-op, so a host that forgets `remove_lot` produces a dead Remove button — either throw for a missing action or correct the comment
+
+DEFER severity=NIT — mobile/src/components/surfaces/TrackedBinding.tsx "const nested = (text: Ref, vars: Record<string, Ref | Template>): Child => ({ text, vars }) as unknown as Child;" — the double cast bypasses the one-level `Child` type rather than widening it; the departure is recorded, but the cast hides any later divergence between the two template shapes
+
+REJECT — mobile/src/components/surfaces/TrackedBinding.tsx "const sized = lot.maxBuild !== null && name !== null;" — gating a present `maxBuild` on the option name looks like it drops a real value — it is the approved rule (RR-0538 item 1, unknown_option golden "Max build Not yet evaluated ... no option line"): a number is never drawn without its option name
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- TrackedBinding countLine reuses `tracked.meta_empty` (the whole empty-page line) as the jurisdiction fragment, so a null jurisdiction corrupts the count line
+- tracked.tsx keeps a notice for kind 'empty', but trackedProps never draws a notice there, so the last removal shows no confirmation
+- the track and remove catches swallow their errors with no log, leaving failed writes untraceable
+</parameter>
 
 ---
-⏱  109531ms (109.5s)
-📊 Tokens — total: 58157, input: 33903, output: 24254, reasoning: 23273
+⏱  140574ms (140.6s)
+📊 Tokens — total: 61862, input: 34835, output: 27027, reasoning: 26080

@@ -1,8 +1,496 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:7602977b9498f16a5a5a98b602c7d119c38ef81012a28a93c08cbb6ea5a824c7 part 1 of 1 chunk 4 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/lib/trackedLots.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-1.json","scripts/analysis/rule-lists.json","scripts/steps/_schema/consumer-registry.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/bindings.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9cf3fa7633ff5270528ab91452d32420f49285fcd3b89314b5de573e567f333b part 1 of 1 chunk 4 of 10
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 10 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/constants/parcelSearch.ts","mobile/src/constants/reportPage.ts","mobile/src/generated/surfaces/mobile_parcel_detail.json","mobile/src/generated/surfaces/mobile_tracked_lots.json","mobile/src/hooks/useTrackedLots.ts","mobile/src/lib/trackedLots.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-1.json","scripts/analysis/rule-lists.json","scripts/steps/_schema/consumer-registry.json","scripts/steps/_schema/src-sql-ledger.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/src/constants/parcelSearch.ts b/mobile/src/constants/parcelSearch.ts
+index bb695ed681731668ec70d43f35781d005fefd9b0..0d61bf6916084c1f78788332731ae85ff8808155 100644
+--- a/mobile/src/constants/parcelSearch.ts
++++ b/mobile/src/constants/parcelSearch.ts
+@@ -74,29 +74,146 @@ export const PARCEL_SHELF_HEIGHT = 82;
+ /** Bottom padding is max(this, safe-area inset) — a device with no inset still gets breathing room. */
+ export const PARCEL_SHELF_MIN_BOTTOM_PAD = 24;
+ 
+-// ── S-072 Tracked Lots (Spec 117 §6.1) ──────────────────────────────────────
+-// A deeper, more layered set than the search surface, because this screen stacks a sticky header,
+-// a meta row and a scrolling list of cards — it needs two container levels where S-002 needed one.
+-// Every value is a surface-scoped shade of a Spec 117 §3.2 role; the amber primary is unchanged.
++// ── S-072 Tracked Lots (Spec 117 §6.1; small pages v8 Daylight, frame 14 tracked-lots.html) ────────────────────────────────────
++// Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M2, M2b; RR-0533 "this new version is missing most of the key items", RR-0535, RR-0539; prior text kept as
++// history: the dark S-072 hexes surface #131315, containerLow #1c1b1d, containerHigh #2a2a2c, outlineVariant #353437, primary #f59e0b, outline #a08e7a,
++// tertiary #56e5a9 and error #ffb4ab of the hand-built screen, retired with TrackedLotRow.tsx and TrackedLotsHeader.tsx): the converted page's layout table,
++// read by TrackedBinding.tsx. Data, not code: every class is a full literal of a Daylight report-* token of mobile/tailwind.config.js; the button rules of
++// PARCEL_SEARCH_LAYOUT hold (one min-h- token of 44 or 48 px; a dark: twin for every vendored variant class in use).
++export const TRACKED_LOTS_LAYOUT = {
++  screen: 'flex-1 bg-report-page',
++  scroll: 'flex-1',
++  /** mock .top: 56 px, the title on the left, Manage or Done at the right edge. */
++  top: 'min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4',
++  title: 'flex-1 text-[22px] leading-[28px] font-bold text-report-ink',
++  /** mock .btn.g.sm: a 44 px text button, 15/20 600, underlined. */
++  manage: 'min-h-[44px] -mr-3 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
++  manageText: 'text-[15px] leading-[20px] font-semibold text-report-ink underline',
++  /** mock .screen: 24 px top, 16 px sides, 24 px between groups. */
++  column: 'w-full gap-6 px-4 pt-6',
++  /** mock .sec-h: 12/16 600, uppercase, letter-spaced, soft. */
++  meta: 'text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft',
++  list: 'w-full border-b border-report-line',
++  /** mock .rows > a: a hairline above, 12 px top and bottom; the whole row is one button. */
++  row: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
++  /** mock .rows > div (Manage): the same row, not a button. */
++  rowStatic: 'w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3',
++  rowText: 'min-w-0 flex-1 gap-1',
++  /** mock .rows .ad: 18/24 bold. */
++  address: 'text-[18px] leading-[24px] font-bold text-report-ink',
++  /** mock .rows .m: 14/20 muted, the value in 600 ink. */
++  line: 'text-[14px] leading-[20px] font-normal text-report-muted',
++  value: 'text-[14px] leading-[20px] font-semibold text-report-ink',
++  nearby: 'flex-row flex-wrap items-center gap-2',
++  /** mock .vh: the label kept for the screen reader on the rows after the first. */
++  spokenOnly: 'absolute h-px w-px overflow-hidden opacity-0',
++  /** mock .dpill: the one green dot (#1a7340, DECISIONS item 11) and the 13/18 600 ink text on the tile. */
++  pill: 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px]',
++  pillDot: 'h-[7px] w-[7px] rounded-full bg-report-ok',
++  pillText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
++  chevron: 'mt-[2px] text-report-soft',
++  /** RR-0539 Q-B A (form A): the 24 px report mark, 8 px, "View report" 14 px 600 in the row's ink. */
++  viewReport: 'mt-1 flex-row items-center gap-2',
++  mark: 'h-[24px] w-[24px] overflow-hidden rounded-[5px] border border-report-line bg-report-card',
++  viewReportText: 'text-[14px] leading-[20px] font-semibold text-report-ink',
++  /** mock .btn.d.sm: Remove, a 44 px text button in the refused red. */
++  remove: 'min-h-[44px] flex-row gap-1 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
++  removeText: 'text-[15px] leading-[20px] font-semibold text-report-no',
++  removeIcon: 'text-report-no',
++  /** mock .banner.n: the notice on the card, the text and Dismiss on one line. */
++  notice: 'w-full flex-row items-center justify-between gap-3 rounded-xl border border-report-line bg-report-card py-1 pl-4 pr-1 shadow-report-card',
++  noticeText: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
++  /** mock .illus: the drawing on a rounded white card with the warm shadow. */
++  drawing: 'w-full overflow-hidden rounded-[20px] bg-report-card shadow-report-card',
++  emptyHead: 'w-full gap-2',
++  emptyTitle: 'text-[18px] leading-[24px] font-bold text-report-ink',
++  emptyBody: 'text-[16px] leading-[24px] font-normal text-report-muted',
++  /** mock .btn.p: the one amber action of the page, 48 px. */
++  primary: 'min-h-[48px] w-full rounded-xl',
++  primaryText: 'text-[16px] leading-[24px] font-bold text-report-ink',
++  /** mock state 7: three grey row blocks. */
++  skeleton: 'w-full gap-6',
++  skeletonRow: 'w-full gap-2',
++  barHead: 'h-[18px] w-[220px] rounded-md bg-report-line',
++  barLine: 'h-[14px] w-[170px] rounded-md bg-report-sky',
++  barLineLong: 'h-[14px] w-[190px] rounded-md bg-report-sky',
++  /** mock .err and .btn.s. */
++  error: 'text-[14px] leading-[20px] font-normal text-report-no',
++  retry: 'min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border',
++  retryText: 'text-[16px] leading-[24px] font-semibold text-report-ink',
++  /** mock .lead. */
++  offline: 'text-[16px] leading-[24px] font-normal text-report-muted',
++} as const;
++
++/** Sizes the parts take as numbers (icons, the mark, the drawing). */
++export const TRACKED_LOTS_SIZES = { icon: 18, mark: '24', markViewBox: '0 0 32 32', drawingViewBox: '0 0 358 196', drawingHeight: '196' } as const;
++
++/**
++ * Colour values for the parts that take a colour, not a class (the icons, the mark, the drawing). The report mark is the 24-47 px glyph house-mark-32.svg
++ * of the brand README (tracked-lots.html:12-37, "Do not recolour the mark"); its lot stroke #d98a00, lot fill and house shade #e6dfd2 have no phone token
++ * (PLAN-269-v6 section 2). The drawing is the mock's state 6 figure, its colours as drawn.
++ */
+ export const TRACKED_LOTS_HEX = {
+-  /** Screen + sticky header surface. */
+-  surface: '#131315',
+-  /** Container LOW — the card ground. */
+-  containerLow: '#1c1b1d',
+-  /** Container HIGH — pressed card, chip fills. */
+-  containerHigh: '#2a2a2c',
+-  /** Outline variant — card borders and dividers. */
+-  outlineVariant: '#353437',
+-  /** Primary — §3.2 `#f59e0b`, unchanged. The CoA max-build figure and the active affordances. */
+-  primary: '#f59e0b',
+-  /** Outline — a warm neutral for the mono meta row. */
+-  outline: '#a08e7a',
+-  /** Tertiary — the affirmative "new nearby ruling" badge. Reserved for a DEFINITE yes. */
+-  tertiary: '#56e5a9',
+-  /** Error — destructive affordances and the error state. */
+-  error: '#ffb4ab',
++  icon: '#655f55', // report-soft (mock .chev)
++  remove: '#b3261e', // report-no
++  ink: '#1d1b18', // report-ink
++  white: '#ffffff', // report-card
++  markLotFill: 'rgba(245,158,11,0.25)',
++  markLotStroke: '#d98a00',
++  markHouseShade: '#e6dfd2',
+ } as const;
+ 
++/** The report mark at 24-47 px (house-mark-32.svg), as four polygons on the white tile (the tile is the TRACKED_LOTS_LAYOUT.mark View). */
++export const TRACKED_REPORT_MARK = [
++  { key: 'mark-lot', points: '3,22 16,15.5 29,22 16,28.5', fill: TRACKED_LOTS_HEX.markLotFill, stroke: TRACKED_LOTS_HEX.markLotStroke, strokeWidth: '2' },
++  { key: 'mark-house', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: TRACKED_LOTS_HEX.white },
++  { key: 'mark-shade', points: '16,6.5 23,13 23,22.5 16,22.5', fill: TRACKED_LOTS_HEX.markHouseShade },
++  { key: 'mark-outline', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: 'none', stroke: TRACKED_LOTS_HEX.ink, strokeWidth: '1.5' },
++] as const;
++
++/** The empty state's drawing (tracked-lots.html state 6): every rect as four corners, the round shrubs as octagons, the road's dashed line. */
++export const TRACKED_EMPTY_DRAWING: readonly { key: string; points: string; fill: string; stroke?: string; strokeWidth?: string }[] = [
++  { key: 'ground-1', points: '0,0 358,0 358,196 0,196', fill: '#ede8de' },
++  { key: 'lot-1', points: '-14,18 34,18 34,146 -14,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-1', points: '-2,51 28,51 28,103 -2,103', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-1', points: '-5,46 25,46 25,98 -5,98', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-1', points: '-6.1,125 2.1,125 5,127.9 5,136.1 2.1,139 -6.1,139 -9,136.1 -9,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-2', points: '34,18 82,18 82,146 34,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-2', points: '45,55 77,55 77,120 45,120', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-2', points: '42,50 74,50 74,115 42,115', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-2', points: '63.31,124 72.69,124 76,127.31 76,136.69 72.69,140 63.31,140 60,136.69 60,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-3', points: '82,18 130,18 130,146 82,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-3', points: '92,59 126,59 126,119 92,119', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-3', points: '89,54 123,54 123,114 89,114', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-3', points: '88.73,123 99.27,123 103,126.73 103,137.27 99.27,141 88.73,141 85,137.27 85,126.73', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-4', points: '130,18 178,18 178,146 130,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-4', points: '141.5,51 172.5,51 172.5,106 141.5,106', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-4', points: '138.5,46 169.5,46 169.5,101 138.5,101', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-4', points: '159.9,125 168.1,125 171,127.9 171,136.1 168.1,139 159.9,139 157,136.1 157,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-5', points: '178,18 226,18 226,146 178,146', fill: '#fdfcf9', stroke: '#ddd5c7' },
++  { key: 'shrub-5', points: '185.31,124 194.69,124 198,127.31 198,136.69 194.69,140 185.31,140 182,136.69 182,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-6', points: '226,18 274,18 274,146 226,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-5', points: '238,59 268,59 268,122 238,122', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-5', points: '235,54 265,54 265,117 235,117', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-6', points: '254.73,123 265.27,123 269,126.73 269,137.27 265.27,141 254.73,141 251,137.27 251,126.73', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-7', points: '274,18 322,18 322,146 274,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-6', points: '285,51 317,51 317,109 285,109', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-6', points: '282,46 314,46 314,104 282,104', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-7', points: '281.9,125 290.1,125 293,127.9 293,136.1 290.1,139 281.9,139 279,136.1 279,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-8', points: '322,18 370,18 370,146 322,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-7', points: '332,55 366,55 366,108 332,108', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-7', points: '329,50 363,50 363,103 329,103', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-8', points: '351.31,124 360.69,124 364,127.31 364,136.69 360.69,140 351.31,140 348,136.69 348,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'ground-2', points: '0,150 358,150 358,156 0,156', fill: '#f4f1eb' },
++  { key: 'ground-3', points: '0,156 358,156 358,196 0,196', fill: '#e4ded3' },
++  { key: 'shadow-8', points: '189,55 221,55 221,115 189,115', fill: 'rgba(70,50,20,.12)' },
++  { key: 'this-house', points: '186,50 218,50 218,110 186,110', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shadow-9', points: '195,123 215,123 215,139 195,139', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-8', points: '192,118 212,118 212,134 192,134', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'this-lot-line', points: '178,18 226,18 226,146 178,146', fill: 'none', stroke: '#1d1b18',strokeWidth: '2.5' },
++];
++export const TRACKED_EMPTY_ROAD_LINE = { key: 'road-line', x1: '0', y1: '176', x2: '358', y2: '176', stroke: '#ffffff', strokeWidth: '2', strokeDasharray: '14 12' } as const;
++
+ export const PARCEL_SHELF_HEX = {
+   /** Screen ground behind the shelf — Spec 117 §6.1, the same `#0e0e10` as the search surface. */
+   screen: '#0e0e10',
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index d03de2f71d6ad680cb07075d667a11869dbca157..39e656cd3b9813c5a6e8520afe9e5c679a458a85 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -44,6 +44,13 @@ export const REPORT_PAGE_LAYOUT = {
+   // (the ready line and View report; the centred spinner and words, RR-0491's one change; the failure or no-report sentence and its button).
+   bar: 'min-h-[44px] flex-row items-center gap-[8px]',
+   barTitle: 'flex-1 text-[15px] leading-[20px] font-bold text-report-ink',
++  // task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot at the right of the bar (the report's
++  // outline button style, as Retry), Tracked once saved (disabled, muted), and the failed-save sentence under the bar in the refused red.
++  track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line',
++  trackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
++  tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100',
++  trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted',
++  trackFailed: 'px-[8px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
+   check: 'flex-1 gap-[18px] bg-report-page px-[16px] pb-[24px] pt-[20px]',
+   checkLabel: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-quiet',
+   checkLines: 'gap-[9px]',
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+index e94b4225740f98d6b035f12a237664778f33d19d..7f1fae8dfd663ff441c2585e906175388b86e64c 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 04f762332b82e538)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 5dc813885adb6ce1)",
+   "surface": "mobile_parcel_detail",
+   "config": {},
+   "content": {
+@@ -9,6 +9,9 @@
+     "retry.text": "Try again",
+     "back.text": "Back",
+     "back_to_search.text": "Back to search",
+-    "checks.label": "Checks for this lot"
++    "checks.label": "Checks for this lot",
++    "track.text": "Track this lot",
++    "tracked.text": "Tracked",
++    "track.failed": "We couldn't track this lot. Try again."
+   }
+ }
+diff --git a/mobile/src/generated/surfaces/mobile_tracked_lots.json b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b3a186a56e458f4a400842fc6e54a8c23edafbb
+--- /dev/null
++++ b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+@@ -0,0 +1,39 @@
++{
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 3eeaef6afeb48cfd)",
++  "surface": "mobile_tracked_lots",
++  "config": {},
++  "content": {
++    "tracked.title": "Tracked Lots",
++    "tracked.manage": "Manage",
++    "tracked.done": "Done",
++    "tracked.meta": "{n} tracked lots · {jurisdiction}",
++    "tracked.meta_one": "1 tracked lot · {jurisdiction}",
++    "tracked.meta_empty": "Toronto, ON",
++    "tracked.address_not_published": "Address not published",
++    "tracked.max_build": "Max build {v}",
++    "tracked.max_coa": "Max CoA build {v}",
++    "tracked.not_evaluated": "Not yet evaluated",
++    "tracked.largest": "Largest option: {v}",
++    "tracked.option_name_o1": "Detached House (Pitched Roof)",
++    "tracked.option_name_o2": "Detached House (Flat Roof)",
++    "tracked.option_name_o3": "Houseplex ({n} Units)",
++    "tracked.nearby_label": "Latest nearby CoA approval",
++    "tracked.nearby_found": "{address} · {date}",
++    "tracked.nearby_none": "None on record",
++    "tracked.nearby_not_checked": "Not checked for this lot",
++    "tracked.view_report": "View report",
++    "tracked.remove": "Remove",
++    "tracked.remove_label": "Remove {address}",
++    "tracked.removed": "Removed {address}",
++    "tracked.remove_failed": "We couldn't remove {address}. Try again.",
++    "tracked.dismiss": "Dismiss",
++    "tracked.empty_drawing": "Drawing of this lot and its block, built up as each check resolves",
++    "tracked.empty_title": "No tracked lots yet",
++    "tracked.empty_body": "Open a lot’s report and track it. It shows here with the latest nearby CoA approval.",
++    "tracked.empty_action": "Search an address",
++    "tracked.loading": "Loading",
++    "tracked.error": "We couldn’t load your tracked lots.",
++    "tracked.retry": "Try again",
++    "tracked.offline": "You’re offline. Tracked Lots will load when you reconnect."
++  }
++}
+diff --git a/mobile/src/hooks/useTrackedLots.ts b/mobile/src/hooks/useTrackedLots.ts
+index 3262e601b04cfcc31129f029c85db7291fa330e8..52e7bbbb63ecdd89071089de85e5466713bb78a6 100644
+--- a/mobile/src/hooks/useTrackedLots.ts
++++ b/mobile/src/hooks/useTrackedLots.ts
+@@ -1,136 +1,107 @@
+-// SPEC LINK: docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1 (query keys)
+-//            docs/specs/03-mobile/90_mobile_engineering_protocol.md §13 (Zod boundary)
+-//            docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype)
+-//            Surface S-072 `mobile_tracked_lots` · contract C-039 `contract_parcels_tracked`
++// SPEC LINK: docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1 (['parcel-tracked']), §6.5 (state from data and settled status), §7.2 (a non-trivial
++//            invalidate is logged), docs/specs/03-mobile/90_mobile_engineering_protocol.md §13 (Zod boundary)
++//            Surface S-072 `mobile_tracked_lots` · contracts contract_parcels_tracked, contract_parcels_tracked_add, contract_parcels_tracked_remove
+ //
+-// TanStack Query hooks for Tracked Lots. Query key `['parcel-tracked']` (Spec 99 §4).
+-//
+-// TODO(contract): `/api/parcels/tracked` DOES NOT EXIST YET.
+-// Neither does the `user_tracked_lots` table it reads. Both are declared in the contract
+-// descriptor C-039 (`scripts/surfaces/parcel_product/F17/contracts/`) and filed as the Backend
+-// follow-up — this is the Admin domain and migrations belong to another committer.
+-//
+-// So this hook is a FIXTURE-BACKED STUB. It is deliberately shaped so that switching it on is a
+-// one-function change:
+-//   * the exported types ARE the contract's declared projection
+-//   * `TrackedLotsResultSchema` is the boundary parse the real fetch will use, and the fixtures
+-//     are parsed through it, so a fixture that drifts from the contract fails here first
+-//   * `isStub` is returned and the screen SHOWS it, so nobody mistakes preview rows for their
+-//     own tracked lots
+-//
+-// It must NOT reuse the lead-gen save machinery (`useSaveLead`, `admin_watchlist`,
+-// `/api/leads/save`): MaxBLD is its own product and that coupling is exactly what OD5 forbids.
+-
+-import { useCallback, useMemo } from 'react';
++// Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M1; prior text kept as history: this file was a fixture-backed stub, with isStub and a no-op untrack,
++// "TODO(contract): /api/parcels/tracked DOES NOT EXIST YET"): the real reads and writes of Tracked Lots.
++//   useTrackedLots      GET /api/parcels/tracked under ['parcel-tracked'], parsed by a strict schema (the server whitelist,
++//                       src/app/api/parcels/tracked/types.ts): a drifted shape is an error, never drawn. Persisted like ['parcel-lookup'] (not in
++//                       persistFilter.ts NOT_PERSISTED), so a phone with no network can draw the last list; the cache is cleared at sign-out.
++//   useTrackedLotWrites POST (track) and DELETE (remove) with the body { parcel_id }. A 200 is the success signal: a removed lot leaves the cache at
++//                       once, then the list refetches (logged). A failure throws to the caller, which shows the RR-0536 sentence; a refetch that fails
++//                       afterwards is the list's own error state, never that sentence.
++// It does not reuse the lead-gen save machinery (useSaveLead, admin_watchlist, /api/leads/save): MaxBLD is its own product (OD5).
++import { useCallback } from 'react';
++import { useQuery, useQueryClient } from '@tanstack/react-query';
++import * as Sentry from '@sentry/react-native';
+ import { z } from 'zod';
+-import type { TrackedLot } from '@/lib/trackedLots';
++import { fetchWithAuth } from '@/lib/apiClient';
++import { logQueryInvalidate } from '@/lib/queryTelemetry';
++import { useAuthStore } from '@/store/authStore';
++import { ParcelLookupSchemaError, shouldRetryParcelLookup } from '@/hooks/useParcelLookup';
++import { TRACKED_QUERY_KEY, withoutLot, type TrackedList } from '@/lib/trackedLots';
++
++const NearbyCoaSchema = z
++  .object({ status: z.enum(['found', 'none', 'not_evaluated']), address: z.string().min(1).nullable(), date: z.string().min(1).nullable() })
++  .strict();
+ 
+-/**
+- * The contract's projection, as a boundary schema. `.strict()` on the row for the same reason the
+- * parcel lookup is strict: an unlisted key is a break, not an extension.
+- */
++/** One row, strict: an unlisted key (a legacy size such as maxBuildGfaSqm, fe.38, EI-D1) is a break, not an extension. */
+ export const TrackedLotSchema = z
+   .object({
+-    parcelId: z.string(),
+-    address: z.string(),
+-    maxBuildGfaSqm: z.number().nullable(),
+-    maxCoaBuildGfaSqm: z.number().nullable(),
+-    // DERIVED, no backing column today — nullable ON PURPOSE. See mobile/src/lib/trackedLots.ts.
+-    newNearbyCoaRuling: z.boolean().nullable(),
+-    jurisdiction: z.string(),
+-    trackedAt: z.string(),
++    parcelId: z.string().min(1),
++    address: z.string().min(1).nullable(),
++    optionId: z.string().min(1).nullable(),
++    optionUnits: z.number().int().positive().nullable(),
++    maxBuild: z.string().min(1).nullable(),
++    maxCoaBuild: z.null(),
++    nearbyCoa: NearbyCoaSchema,
+   })
+-  .strict();
++  .strict()
++  .refine((l) => (l.optionId === null) === (l.maxBuild === null), { message: 'optionId and maxBuild are both null or both set' })
++  .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
+ 
+-export const TrackedLotsResultSchema = z
+-  .object({ lots: z.array(TrackedLotSchema) })
++export const TrackedListSchema = z
++  .object({ lots: z.array(TrackedLotSchema), count: z.number().int().nonnegative(), jurisdiction: z.string().min(1).nullable() })
+   .strict();
+ 
+-export type TrackedLotsResult = z.infer<typeof TrackedLotsResultSchema>;
+-
+-/**
+- * Preview rows. Chosen to exercise every render branch the screen has, including the one that
+- * matters most: a lot whose `newNearbyCoaRuling` is UNKNOWN renders "—", never "NO".
+- */
+-const STUB_FIXTURE: TrackedLotsResult = {
+-  lots: [
+-    {
+-      parcelId: 'PREVIEW-1',
+-      address: '26 Hurlingham Cres',
+-      maxBuildGfaSqm: 412,
+-      maxCoaBuildGfaSqm: 631,
+-      newNearbyCoaRuling: true,
+-      jurisdiction: 'TORONTO, ON',
+-      trackedAt: '2026-09-14T15:04:00.000Z',
+-    },
+-    {
+-      parcelId: 'PREVIEW-2',
+-      address: '18 Wanless Ave',
+-      maxBuildGfaSqm: 288,
+-      maxCoaBuildGfaSqm: 402,
+-      newNearbyCoaRuling: false,
+-      jurisdiction: 'TORONTO, ON',
+-      trackedAt: '2026-09-12T11:20:00.000Z',
+-    },
+-    {
+-      parcelId: 'PREVIEW-3',
+-      address: '91 Glenforest Rd',
+-      maxBuildGfaSqm: null,
+-      // Both the envelope and the ruling are unresolved for this lot — the "—" path.
+-      maxCoaBuildGfaSqm: null,
+-      newNearbyCoaRuling: null,
+-      jurisdiction: 'TORONTO, ON',
+-      trackedAt: '2026-09-09T08:41:00.000Z',
+-    },
+-  ],
+-};
+-
+-export type UseTrackedLotsResult = {
+-  data: TrackedLotsResult | undefined;
+-  isLoading: boolean;
+-  error: Error | null;
+-  /** TRUE while the route does not exist. The screen renders a visible notice when set. */
+-  isStub: boolean;
+-};
++const TrackedWriteSchema = z.object({ parcelId: z.string().min(1), tracked: z.boolean() }).strict();
+ 
+-/**
+- * Read the signed-in user's tracked lots.
+- *
+- * TODO(contract): replace the fixture with
+- *   `const raw = await fetchWithAuth<{ data: unknown }>('/api/parcels/tracked')`
+- * parsed through `TrackedLotsResultSchema`, wrapped in `useQuery({ queryKey: ['parcel-tracked'] })`
+- * with the `shouldRetryParcelLookup` retry policy. Nothing else in this module changes.
+- */
+-export function useTrackedLots(): UseTrackedLotsResult {
+-  const data = useMemo(() => {
+-    // Parsed rather than returned raw: the fixtures are held to the same boundary contract as the
+-    // server will be, so they cannot quietly drift from the declared projection.
+-    const parsed = TrackedLotsResultSchema.safeParse(STUB_FIXTURE);
+-    return parsed.success ? parsed.data : { lots: [] };
+-  }, []);
++const PATH = '/api/parcels/tracked';
+ 
+-  return { data, isLoading: false, error: null, isStub: true };
++export async function fetchTrackedLots(): Promise<TrackedList> {
++  const raw = await fetchWithAuth<{ data: unknown }>(PATH);
++  const parsed = TrackedListSchema.safeParse(raw.data);
++  if (!parsed.success) {
++    Sentry.captureException(parsed.error, { extra: { context: 'useTrackedLots Zod parse' } });
++    throw new ParcelLookupSchemaError('Tracked lots response failed schema validation');
++  }
++  return parsed.data as TrackedList;
+ }
+ 
+-export type UseUntrackLotResult = {
+-  untrack: (parcelId: string) => Promise<void>;
+-  isStub: boolean;
+-};
++/** The caller's tracked lots. The page reads data, status and fetchStatus (trackedKind), never isFetching. */
++export function useTrackedLots() {
++  const accessToken = useAuthStore((s) => s.accessToken);
++  return useQuery({
++    queryKey: TRACKED_QUERY_KEY,
++    queryFn: fetchTrackedLots,
++    enabled: !!accessToken,
++    retry: shouldRetryParcelLookup,
++  });
++}
+ 
+-/**
+- * Stop tracking a lot.
+- *
+- * TODO(contract): `DELETE /api/parcels/tracked?parcelId=…`, then invalidate ['parcel-tracked'].
+- * Until the route exists this resolves without writing anything — the screen's optimistic removal
+- * and its undo are already correct, so wiring the call is the only remaining step.
+- */
+-export function useUntrackLot(): UseUntrackLotResult {
+-  const untrack = useCallback(async (_parcelId: string): Promise<void> => {
+-    // Intentionally a no-op while the route does not exist. Not swallowing an error: there is no
+-    // request to make yet, and pretending to have made one would be the fake.
+-    return Promise.resolve();
+-  }, []);
+-  return { untrack, isStub: true };
++async function write(method: 'POST' | 'DELETE', parcelId: string, tracked: boolean): Promise<void> {
++  const raw = await fetchWithAuth<{ data: unknown }>(PATH, { method, body: JSON.stringify({ parcel_id: parcelId }) });
++  const parsed = TrackedWriteSchema.safeParse(raw.data);
++  if (!parsed.success || parsed.data.parcelId !== parcelId || parsed.data.tracked !== tracked) {
++    throw new ParcelLookupSchemaError('Tracked lots write response failed schema validation');
++  }
+ }
+ 
+-export type { TrackedLot };
++/** Track (POST) and remove (DELETE). Each resolves on a 200 and throws otherwise (the error goes to Sentry, never the token). */
++export function useTrackedLotWrites(): { track: (parcelId: string) => Promise<void>; remove: (parcelId: string) => Promise<void> } {
++  const queryClient = useQueryClient();
++  const refresh = useCallback(async () => {
++    logQueryInvalidate('parcel-tracked');
++    await queryClient.invalidateQueries({ queryKey: TRACKED_QUERY_KEY });
++  }, [queryClient]);
++  const track = useCallback(async (parcelId: string) => {
++    try {
++      await write('POST', parcelId, true);
++    } catch (err) {
++      Sentry.captureException(err, { extra: { context: 'useTrackedLotWrites POST' } });
++      throw err;
++    }
++    void refresh();
++  }, [refresh]);
++  const remove = useCallback(async (parcelId: string) => {
++    try {
++      await write('DELETE', parcelId, false);
++    } catch (err) {
++      Sentry.captureException(err, { extra: { context: 'useTrackedLotWrites DELETE' } });
++      throw err;
++    }
++    queryClient.setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withoutLot(prev, parcelId)));
++    void refresh();
++  }, [queryClient, refresh]);
++  return { track, remove };
++}
 diff --git a/mobile/src/lib/trackedLots.ts b/mobile/src/lib/trackedLots.ts
 index 5e3c00a13fbf281320c4435a9f89d6a330997556..1d6ac94e59bf53c104883a465a3b2e9c5360d756 100644
 --- a/mobile/src/lib/trackedLots.ts
@@ -461,7 +949,7 @@ index d8a161bd18ad4b2469e9a44d5bdbb813be313234..bb8e5ea20b6d891a14247a5c2c48df5f
        "consumer": "src/lib/parcels/what-we-checked.ts",
        "producer": "coa",
 diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
-index 7145126c09e8236347ab531d5ce4e1fe3d1d19f4..81e240fac4ce7f96d29240b6e6399208e985ad17 100644
+index 7145126c09e8236347ab531d5ce4e1fe3d1d19f4..6fc96b71841b781240c183c0678913a7309403ba 100644
 --- a/scripts/steps/_schema/src-sql-ledger.json
 +++ b/scripts/steps/_schema/src-sql-ledger.json
 @@ -2117,13 +2117,14 @@
@@ -529,40 +1017,59 @@ index 7145126c09e8236347ab531d5ce4e1fe3d1d19f4..81e240fac4ce7f96d29240b6e6399208
      "src/lib/parcels/what-we-checked.ts": {
        "class": "static",
        "statements": 4,
-diff --git a/scripts/surfaces/_schema/bindings.json b/scripts/surfaces/_schema/bindings.json
-index 185fc3d2f73a1613762f4841524a57d2a77c4608..5eff9d81f8b00e76c3b3781c5bf85ec091b82f35 100644
---- a/scripts/surfaces/_schema/bindings.json
-+++ b/scripts/surfaces/_schema/bindings.json
-@@ -1,5 +1,5 @@
- {
--  "$comment": "MF-42 (FE-31; plan.min cut 5, P42-D9 a): the one data home of the binding boundary. libraries = the MaxBLD-new UI packages (one tier); they may be imported only by a listed binding module, a listed provider, a test file or the vendor dir. A converted surface's mount file (mounts[]) may import only a framework package (framework[]), a binding module or a project-internal path (mount_internal[], relative paths included), never a UI library or any other package. modules[] are exact .tsx files under the R-13 component roots, each owned by a promoted platform_shared census entry (promoted_entries[]). ref_kinds and non_display_keys judge golden props (SV-SBIND); widget_types judges render.form (SV-DESC). Shape: screen-data.schema.json#/definitions/bindings. Read by scripts/surfaces/screen-checks.mjs and the FE-31 and FE-05 locks. Dated note 2026-11-09 (MF-37; D-23, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): mapping.web is the closed list of JSX element names each web binding module may render per archetype (FE-31 C-8); RJSF's Mantine theme renders FileInput, NumberInput, TextInput, Select and the submit Button itself, so those names document what a FORM shows rather than JSX in our modules. touch_targets.web lists the Mantine size values that reach 44 px (FE-31 C-9), measured from @mantine/core 9.8.0: inputs and Button lg 50 px, xl 60 px; CloseButton and ActionIcon lg 34 px, xl 44 px. ref_kinds gains contract (FE-32): a golden value {\"contract\": \"<contract_id>.<field>\"} names a field of a CONTRACT descriptor's inputs.field_whitelist. Dated note 2026-11-09 (MF-37; operator \"a, 1-3 approved\"): the web library is Mantine 8.3.18 / mantine-datatable 8.3.13; the touch_targets values were re-measured on @mantine/core 8.3.18 styles.css (--button-height-lg and --input-height-lg 3.125rem, xl 3.75rem; --cb-size-xl and --ai-size-xl 2.75rem = 44 px) and are unchanged. Dated note 2026-11-10 (MF-35; the binding standard, Spec 126 §11b.2 dated note 2026-11-10 item (5); plan ~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md §2): the first mobile binding. modules gains mobile/src/components/surfaces/SurfaceRenderer.tsx and SearchBinding.tsx (archetype SEARCH, owner shared_mobile_surface_binding, promoted); mounts gains the search screen; mount_internal gains @/hooks/ and @/store/ (the screen reads the lookup hook and the recent-searches store); edges is the safe-area EdgeRecord {top: additive}, equal to the legacy edges [top] (an array of strings under a non-display key reads as display text to SV-SBIND); ref_kinds gains derived (P35-D14 a: a declared deviation with a closed list of names, checked by the mobile golden test); non_display_keys gains the React Native prop names that carry no display text (measured with SV-SBIND on the goldens). mapping.mobile.SEARCH is the closed component table of SurfaceRenderer.tsx: its COMPONENTS literal has exactly these keys, each an imported library part (FE-31 C-8 mobile half). touch_targets.mobile names the className token that reaches 44 px on Button and Input: NativeWind's rem is 14 here, so min-h-11 is 38.5 px and only min-h-[44px] is 44 (plan v2 F-A; FE-31 C-9 mobile half). Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 3 item 5 and S3): mapping.web.FORM gains Textarea and DateInput, which RJSF's Mantine theme renders for the offer form's textarea and date widgets (documentation of what a FORM shows, as for the other RJSF names; no Checkbox: trim 4). mounts gain the admin placements page files. MF-44 (dated 2026-11-11; operator \"01-a 0-2 b as long as they are complaint\"; Spec 126 §11b.5): + the web SEARCH module src/components/surfaces/web/SearchBinding.tsx (owner binding_web_search), mapping.web.SEARCH, the web search mounts (the page, its client mount, the not-found and error boundaries of src/app/(maxbld)/parcel-tool) and the parcel-tool provider layout. Dated note 2026-11-11 (MF-48; operator, verbatim: \"just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations\"; ~/Buildo-scratch/mcfrontend/MF-48/DECISIONS.md D-2 a, D-3 a, D-4 a; Spec 126 §11b.2 and §11b.4 dated notes 2026-11-11): the mobile REPORT binding. modules gains ReportBinding.tsx and ReportPageHost.tsx (archetype REPORT, owner binding_mobile_report, promoted); the shared renderer SurfaceRenderer.tsx lists SEARCH and REPORT (the one-archetype rule amended for the render half only). mapping.mobile.REPORT is the renderer's closed REPORT list (a subset of its SEARCH parts, so its COMPONENTS table is unchanged); mapping.mobile.REPORT_HOST is the host's table (FE-31 C-8m host list: the existing @gorhom/bottom-sheet and the shared renderer; libraries.mobile is not extended, a lane finding: seven Buildo-app files import the sheet). ref_kinds gains part ({\"part\": \"<section id>.<part index>.<role>\"} into MF-57's pageViewOf view; <id>.ad.value|disclosure). non_display_keys gains option and panel (the toggle_panel action's arguments) and pressBehavior (the sheet backdrop), measured on the MF-48 goldens and host. Dated note 2026-11-11 (MF-53; operator 2026-11-11, verbatim: \"\\\"choose your lot\\\" and \\\"address issues\\\" screens should be built now and we should only be using the new report obviosuly\"; plan ~/Buildo-scratch/mcfrontend/MF-53/plan.v4.md §3, §8 items 1-2): the first mobile LIST binding, for S-071 mobile_parcel_disambiguation_map (render.projection map). modules gains mobile/src/components/surfaces/LotMapBinding.tsx (archetype LIST, owner the new promoted entry binding_mobile_list, the MF-48 D-2 a form) and SurfaceRenderer.tsx (the render half, owner shared_mobile_surface_binding) renders SEARCH, REPORT and LIST; mapping.mobile.LIST is the closed table of the map page, adding react-native-maps' own MapView, Polygon and Marker (configured by props; no hand-built part). libraries.mobile is NOT extended with react-native-maps: two Buildo-app files import it (LeadMapPane.tsx, map.tsx), the MF-48 L-1 precedent; the renderer imports it as a layout part (FE-31 C-8m MOBILE_PARTS). mounts gains the map page; non_display_keys gains the react-native-maps prop names that carry no display text. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-4): mounts gain the admin lot-size page files (page, client mount, error boundary) of admin_lot_size_revert; report_lot_size_entry has no mount until the entry switch flips (D-6). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) \"1 y 2 y ...\" 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 fold 13; Spec 126 section 11b.5): + the first web STATIC module src/components/surfaces/web/StaticBinding.tsx (owner binding_web_static, promoted), mapping.web.STATIC (the closed list it renders: Stack, Group, Title, Text, List, ListItem and Button; a link is a Button rendered as the Next Link, a real route), and the mounts of the MaxBLD plain pages under src/app/(maxbld)/parcel-tool/(static)/ (Help & Support, Terms, Privacy, and the error and not-found boundaries of web_maxbld_error). No new library; non_display_keys unchanged. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 12, 13): mounts gains the landing (web_landing, parcel-tool/(static)/home/page.tsx; its errors reach the plain pages' boundary, already mounted). mapping.web.STATIC is unchanged: the landing kinds render with the same Mantine parts; the two report regions are the shared REPORT renderers (ReportView, its Picture, ReportPage), embedded by exact name and module as a named exception of the FE-31 C-8 lock (Spec 126 section 11b.1: REPORT keeps the landed renderer; FE-07), never a mapping entry. Server values are {\"derived\": <read>} refs (the existing kind, a closed list: the landing's declared reads). non_display_keys gains tabIndex (the sample region's keyboard stop, 0). Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ... Ensure the least amount of code and use schema's\"): non_display_keys gains topic (a mailto node's topic, one of the closed list in static-page.schema.json, never text); the mail address is a {\"derived\": \"support_inbox\"} ref (the existing kind). Dated note 2026-11-19 (task-353 SUITE.FIX-2): touch_targets.mobile.Button gains min-h-[48px] beside min-h-[44px] (Input stays min-h-[44px] only): the semi question page (SRCH.SEMI, task-319, MF-93) draws Continue and Try again at 48 px in the mock the operator approved (RR-0309, MORNING-DECISIONS.md:1199); the 44 px is a floor (Spec 126 line 351, Spec 128 line 265) and 48 reaches it; orchestrator decision under the pre-approved criteria, MORNING-DECISIONS.md:1227 (not an operator ruling). The check C-9m still requires exactly one min-h- token on the list; nothing under 44 is listed. Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · D13; operator, verbatim: \"3 a\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0321), his answer to option (a), 48 px as built, of the table put to him at :1398): the 48 px of Continue and Try again on the semi page is now the operator's ruling. The words \"orchestrator decision under the pre-approved criteria ... (not an operator ruling)\" in the 2026-11-19 note above were true when written and are superseded by this ruling for the 48 px; they are kept as written. No value of the list changes. Dated note 2026-11-20 (task-384 STD.REPORT-OWN, lane BL-REPORTOWN2; the item put to the operator at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1421, \"3. Leave the reports as components, and bring them under the existing checks (task 384).\", and his words at :1422, verbatim: \"approved [the five items pasted] - remember the app is not beign used - we are in development\"; resolved by a separate grounder under the delegation at :1476): module_roots gains src/components/report/ (a frontend glob, mcbylaws/protected-paths.json dated note of this date); modules gains ReportPage.tsx, ReportView.tsx and ReportPageToggles.tsx (archetype REPORT, owner the promoted entry binding_web_report), so FE-31 C-2b and C-8 judge the web REPORT renderer. It stays a component (Spec 126 section 11b.1: REPORT keeps the landed renderer): mapping.web gets no REPORT list, so its structural C-2b and C-8 findings are pinned per file and per kind in src/tests/surfaces/surface-conformance.logic.test.ts (REPORT_RENDERER_PIN, shrink-only, both directions). C-9 judges golden nodes, not files, and does not reach these three files. Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"): modules gains mobile/src/components/surfaces/PageTableBinding.tsx (archetype LIST, owner binding_mobile_list), the pure builder that draws the rows of a `screens` entry of static-page.json into the props tree SurfaceRenderer.tsx already draws; it renders only components of mapping.mobile.LIST and imports nothing. mapping, mounts and touch_targets are unchanged. Dated note 2026-11-25 (task-465 McFixV2.1; operator RR-0483, MORNING-DECISIONS.md:2523, verbatim: \"your typed search does not execute until you press enter or select an address\"; RR-0487 :2543 \"465 Mock  approved\"): non_display_keys gains onSubmitEditing (the mobile search field Enter key; the plan names it, step 4), the action data {\"action\": \"submit\"}, never display text. The web twin prop onSubmit is not listed: SV-SBIND does not judge an object value under a key it does not list (the plan adds it only if SV-SBIND asks). mapping, modules and touch_targets are unchanged. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): modules gains mobile/src/components/surfaces/AccountBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-073 mobile_parcel_account; mounts gain its two mounts, the Account tab (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (delete-account.tsx); non_display_keys gains page (the open_page action data, one of the closed list help, terms, privacy in static-page.schema.json, never text), keep and go (the target value names of Keep my account and Delete account, the push precedent of route). mapping and touch_targets are unchanged.",
-+  "$comment": "MF-42 (FE-31; plan.min cut 5, P42-D9 a): the one data home of the binding boundary. libraries = the MaxBLD-new UI packages (one tier); they may be imported only by a listed binding module, a listed provider, a test file or the vendor dir. A converted surface's mount file (mounts[]) may import only a framework package (framework[]), a binding module or a project-internal path (mount_internal[], relative paths included), never a UI library or any other package. modules[] are exact .tsx files under the R-13 component roots, each owned by a promoted platform_shared census entry (promoted_entries[]). ref_kinds and non_display_keys judge golden props (SV-SBIND); widget_types judges render.form (SV-DESC). Shape: screen-data.schema.json#/definitions/bindings. Read by scripts/surfaces/screen-checks.mjs and the FE-31 and FE-05 locks. Dated note 2026-11-09 (MF-37; D-23, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): mapping.web is the closed list of JSX element names each web binding module may render per archetype (FE-31 C-8); RJSF's Mantine theme renders FileInput, NumberInput, TextInput, Select and the submit Button itself, so those names document what a FORM shows rather than JSX in our modules. touch_targets.web lists the Mantine size values that reach 44 px (FE-31 C-9), measured from @mantine/core 9.8.0: inputs and Button lg 50 px, xl 60 px; CloseButton and ActionIcon lg 34 px, xl 44 px. ref_kinds gains contract (FE-32): a golden value {\"contract\": \"<contract_id>.<field>\"} names a field of a CONTRACT descriptor's inputs.field_whitelist. Dated note 2026-11-09 (MF-37; operator \"a, 1-3 approved\"): the web library is Mantine 8.3.18 / mantine-datatable 8.3.13; the touch_targets values were re-measured on @mantine/core 8.3.18 styles.css (--button-height-lg and --input-height-lg 3.125rem, xl 3.75rem; --cb-size-xl and --ai-size-xl 2.75rem = 44 px) and are unchanged. Dated note 2026-11-10 (MF-35; the binding standard, Spec 126 §11b.2 dated note 2026-11-10 item (5); plan ~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md §2): the first mobile binding. modules gains mobile/src/components/surfaces/SurfaceRenderer.tsx and SearchBinding.tsx (archetype SEARCH, owner shared_mobile_surface_binding, promoted); mounts gains the search screen; mount_internal gains @/hooks/ and @/store/ (the screen reads the lookup hook and the recent-searches store); edges is the safe-area EdgeRecord {top: additive}, equal to the legacy edges [top] (an array of strings under a non-display key reads as display text to SV-SBIND); ref_kinds gains derived (P35-D14 a: a declared deviation with a closed list of names, checked by the mobile golden test); non_display_keys gains the React Native prop names that carry no display text (measured with SV-SBIND on the goldens). mapping.mobile.SEARCH is the closed component table of SurfaceRenderer.tsx: its COMPONENTS literal has exactly these keys, each an imported library part (FE-31 C-8 mobile half). touch_targets.mobile names the className token that reaches 44 px on Button and Input: NativeWind's rem is 14 here, so min-h-11 is 38.5 px and only min-h-[44px] is 44 (plan v2 F-A; FE-31 C-9 mobile half). Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 3 item 5 and S3): mapping.web.FORM gains Textarea and DateInput, which RJSF's Mantine theme renders for the offer form's textarea and date widgets (documentation of what a FORM shows, as for the other RJSF names; no Checkbox: trim 4). mounts gain the admin placements page files. MF-44 (dated 2026-11-11; operator \"01-a 0-2 b as long as they are complaint\"; Spec 126 §11b.5): + the web SEARCH module src/components/surfaces/web/SearchBinding.tsx (owner binding_web_search), mapping.web.SEARCH, the web search mounts (the page, its client mount, the not-found and error boundaries of src/app/(maxbld)/parcel-tool) and the parcel-tool provider layout. Dated note 2026-11-11 (MF-48; operator, verbatim: \"just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations\"; ~/Buildo-scratch/mcfrontend/MF-48/DECISIONS.md D-2 a, D-3 a, D-4 a; Spec 126 §11b.2 and §11b.4 dated notes 2026-11-11): the mobile REPORT binding. modules gains ReportBinding.tsx and ReportPageHost.tsx (archetype REPORT, owner binding_mobile_report, promoted); the shared renderer SurfaceRenderer.tsx lists SEARCH and REPORT (the one-archetype rule amended for the render half only). mapping.mobile.REPORT is the renderer's closed REPORT list (a subset of its SEARCH parts, so its COMPONENTS table is unchanged); mapping.mobile.REPORT_HOST is the host's table (FE-31 C-8m host list: the existing @gorhom/bottom-sheet and the shared renderer; libraries.mobile is not extended, a lane finding: seven Buildo-app files import the sheet). ref_kinds gains part ({\"part\": \"<section id>.<part index>.<role>\"} into MF-57's pageViewOf view; <id>.ad.value|disclosure). non_display_keys gains option and panel (the toggle_panel action's arguments) and pressBehavior (the sheet backdrop), measured on the MF-48 goldens and host. Dated note 2026-11-11 (MF-53; operator 2026-11-11, verbatim: \"\\\"choose your lot\\\" and \\\"address issues\\\" screens should be built now and we should only be using the new report obviosuly\"; plan ~/Buildo-scratch/mcfrontend/MF-53/plan.v4.md §3, §8 items 1-2): the first mobile LIST binding, for S-071 mobile_parcel_disambiguation_map (render.projection map). modules gains mobile/src/components/surfaces/LotMapBinding.tsx (archetype LIST, owner the new promoted entry binding_mobile_list, the MF-48 D-2 a form) and SurfaceRenderer.tsx (the render half, owner shared_mobile_surface_binding) renders SEARCH, REPORT and LIST; mapping.mobile.LIST is the closed table of the map page, adding react-native-maps' own MapView, Polygon and Marker (configured by props; no hand-built part). libraries.mobile is NOT extended with react-native-maps: two Buildo-app files import it (LeadMapPane.tsx, map.tsx), the MF-48 L-1 precedent; the renderer imports it as a layout part (FE-31 C-8m MOBILE_PARTS). mounts gains the map page; non_display_keys gains the react-native-maps prop names that carry no display text. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-4): mounts gain the admin lot-size page files (page, client mount, error boundary) of admin_lot_size_revert; report_lot_size_entry has no mount until the entry switch flips (D-6). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) \"1 y 2 y ...\" 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 fold 13; Spec 126 section 11b.5): + the first web STATIC module src/components/surfaces/web/StaticBinding.tsx (owner binding_web_static, promoted), mapping.web.STATIC (the closed list it renders: Stack, Group, Title, Text, List, ListItem and Button; a link is a Button rendered as the Next Link, a real route), and the mounts of the MaxBLD plain pages under src/app/(maxbld)/parcel-tool/(static)/ (Help & Support, Terms, Privacy, and the error and not-found boundaries of web_maxbld_error). No new library; non_display_keys unchanged. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 12, 13): mounts gains the landing (web_landing, parcel-tool/(static)/home/page.tsx; its errors reach the plain pages' boundary, already mounted). mapping.web.STATIC is unchanged: the landing kinds render with the same Mantine parts; the two report regions are the shared REPORT renderers (ReportView, its Picture, ReportPage), embedded by exact name and module as a named exception of the FE-31 C-8 lock (Spec 126 section 11b.1: REPORT keeps the landed renderer; FE-07), never a mapping entry. Server values are {\"derived\": <read>} refs (the existing kind, a closed list: the landing's declared reads). non_display_keys gains tabIndex (the sample region's keyboard stop, 0). Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ... Ensure the least amount of code and use schema's\"): non_display_keys gains topic (a mailto node's topic, one of the closed list in static-page.schema.json, never text); the mail address is a {\"derived\": \"support_inbox\"} ref (the existing kind). Dated note 2026-11-19 (task-353 SUITE.FIX-2): touch_targets.mobile.Button gains min-h-[48px] beside min-h-[44px] (Input stays min-h-[44px] only): the semi question page (SRCH.SEMI, task-319, MF-93) draws Continue and Try again at 48 px in the mock the operator approved (RR-0309, MORNING-DECISIONS.md:1199); the 44 px is a floor (Spec 126 line 351, Spec 128 line 265) and 48 reaches it; orchestrator decision under the pre-approved criteria, MORNING-DECISIONS.md:1227 (not an operator ruling). The check C-9m still requires exactly one min-h- token on the list; nothing under 44 is listed. Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · D13; operator, verbatim: \"3 a\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0321), his answer to option (a), 48 px as built, of the table put to him at :1398): the 48 px of Continue and Try again on the semi page is now the operator's ruling. The words \"orchestrator decision under the pre-approved criteria ... (not an operator ruling)\" in the 2026-11-19 note above were true when written and are superseded by this ruling for the 48 px; they are kept as written. No value of the list changes. Dated note 2026-11-20 (task-384 STD.REPORT-OWN, lane BL-REPORTOWN2; the item put to the operator at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1421, \"3. Leave the reports as components, and bring them under the existing checks (task 384).\", and his words at :1422, verbatim: \"approved [the five items pasted] - remember the app is not beign used - we are in development\"; resolved by a separate grounder under the delegation at :1476): module_roots gains src/components/report/ (a frontend glob, mcbylaws/protected-paths.json dated note of this date); modules gains ReportPage.tsx, ReportView.tsx and ReportPageToggles.tsx (archetype REPORT, owner the promoted entry binding_web_report), so FE-31 C-2b and C-8 judge the web REPORT renderer. It stays a component (Spec 126 section 11b.1: REPORT keeps the landed renderer): mapping.web gets no REPORT list, so its structural C-2b and C-8 findings are pinned per file and per kind in src/tests/surfaces/surface-conformance.logic.test.ts (REPORT_RENDERER_PIN, shrink-only, both directions). C-9 judges golden nodes, not files, and does not reach these three files. Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"): modules gains mobile/src/components/surfaces/PageTableBinding.tsx (archetype LIST, owner binding_mobile_list), the pure builder that draws the rows of a `screens` entry of static-page.json into the props tree SurfaceRenderer.tsx already draws; it renders only components of mapping.mobile.LIST and imports nothing. mapping, mounts and touch_targets are unchanged. Dated note 2026-11-25 (task-465 McFixV2.1; operator RR-0483, MORNING-DECISIONS.md:2523, verbatim: \"your typed search does not execute until you press enter or select an address\"; RR-0487 :2543 \"465 Mock  approved\"): non_display_keys gains onSubmitEditing (the mobile search field Enter key; the plan names it, step 4), the action data {\"action\": \"submit\"}, never display text. The web twin prop onSubmit is not listed: SV-SBIND does not judge an object value under a key it does not list (the plan adds it only if SV-SBIND asks). mapping, modules and touch_targets are unchanged. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): modules gains mobile/src/components/surfaces/AccountBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-073 mobile_parcel_account; mounts gain its two mounts, the Account tab (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (delete-account.tsx); non_display_keys gains page (the open_page action data, one of the closed list help, terms, privacy in static-page.schema.json, never text), keep and go (the target value names of Keep my account and Delete account, the push precedent of route). mapping and touch_targets are unchanged. Dated note 2026-11-28 (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)): modules gains mobile/src/components/surfaces/TrackedBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-072 mobile_tracked_lots; mounts gain its mount, the Tracked Lots tab (mobile/app/(app)/parcel-tool/tracked.tsx); mapping.mobile.LIST gains Svg, SvgPolygon and SvgLine, the react-native-svg parts the renderer already maps for REPORT (the report mark beside View report, RR-0539 Q-B A, and the empty page's lot drawing, as frame 14 draws them). non_display_keys is unchanged (parcelId was already listed). touch_targets is unchanged.",
-   "libraries": {
-     "web": ["@mantine/core", "@mantine/hooks", "@mantine/dates", "@mantine/dropzone", "@mantine/carousel", "mantine-datatable", "@rjsf/core", "@rjsf/mantine", "@rjsf/utils", "@rjsf/validator-ajv8"],
-     "mobile": ["@rn-primitives/*"]
-@@ -22,6 +22,7 @@
-     { "path": "mobile/src/components/surfaces/WallBinding.tsx", "platform": "mobile", "archetypes": ["LIST"], "owner": "binding_mobile_list", "exports": ["WALL_SLICE", "WALL_FLAG_NAMES", "wallProps", "wallData"] },
-     { "path": "mobile/src/components/surfaces/OpeningBinding.tsx", "platform": "mobile", "archetypes": ["LIST"], "owner": "binding_mobile_list", "exports": ["OPENING_SLICE", "OPENING_FLAG_NAMES", "openingProps", "openingData"] },
-     { "path": "mobile/src/components/surfaces/AccountBinding.tsx", "platform": "mobile", "archetypes": ["LIST"], "owner": "binding_mobile_list", "exports": ["ACCOUNT_SLICE", "ACCOUNT_FLAG_NAMES", "accountKind", "accountProps", "accountData", "DELETE_ACCOUNT_ROUTE", "ACCOUNT_ROUTE"] },
-+    { "path": "mobile/src/components/surfaces/TrackedBinding.tsx", "platform": "mobile", "archetypes": ["LIST"], "owner": "binding_mobile_list", "exports": ["TRACKED_SLICE", "TRACKED_DERIVED_NAMES", "TRACKED_CONTRACT", "optionNameKey", "trackedProps", "trackedData"] },
-     { "path": "mobile/src/components/surfaces/ReportBinding.tsx", "platform": "mobile", "archetypes": ["REPORT"], "owner": "binding_mobile_report", "exports": ["reportProps", "lifecycleProps", "REPORT_UI_CLOSED", "UNSHOWN", "LIFECYCLE_CONTENT_KEYS"] },
-     { "path": "mobile/src/components/surfaces/ReportPageHost.tsx", "platform": "mobile", "archetypes": ["REPORT"], "owner": "binding_mobile_report", "exports": ["ReportPageHost", "REPORT_UI"] },
-     { "path": "src/components/report/ReportPage.tsx", "platform": "web", "archetypes": ["REPORT"], "owner": "binding_web_report", "exports": ["ReportPage"] },
-@@ -41,6 +42,7 @@
-     { "surface": "mobile_parcel_opening", "path": "mobile/src/components/parcel/MaxbldAppGate.tsx" },
-     { "surface": "mobile_parcel_account", "path": "mobile/app/(app)/parcel-tool/account.tsx" },
-     { "surface": "mobile_parcel_account", "path": "mobile/app/(app)/parcel-tool/delete-account.tsx" },
-+    { "surface": "mobile_tracked_lots", "path": "mobile/app/(app)/parcel-tool/tracked.tsx" },
-     { "surface": "admin_placements", "path": "src/app/(maxbld)/admin/placements/PlacementsPageClient.tsx" },
-     { "surface": "admin_offers", "path": "src/app/(maxbld)/admin/placements/PlacementsPageClient.tsx" },
-     { "surface": "admin_advertiser_entry", "path": "src/app/(maxbld)/admin/placements/PlacementsPageClient.tsx" },
-@@ -72,7 +74,7 @@
-     "mobile": {
-       "SEARCH": ["SafeAreaView", "ScrollView", "View", "Text", "Input", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator"],
-       "REPORT": ["ScrollView", "View", "Text", "Button", "Input", "ActivityIndicator", "SafeAreaView", "Svg", "SvgPolygon", "SvgLine"],
--      "LIST": ["SafeAreaView", "ScrollView", "View", "Text", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator", "MapView", "Polygon", "Marker"],
-+      "LIST": ["SafeAreaView", "ScrollView", "View", "Text", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator", "MapView", "Polygon", "Marker", "Svg", "SvgPolygon", "SvgLine"],
-       "REPORT_HOST": ["View", "SurfaceRenderer", "BottomSheet", "BottomSheetView", "BottomSheetBackdrop"]
-     }
-   },
+@@ -3163,7 +3206,7 @@
+     },
+     "src/lib/stripe/parcel-plans.ts": {
+       "class": "static",
+-      "statements": 1,
++      "statements": 2,
+       "interpolated": 0,
+       "unparsed": [],
+       "skipped": 0,
+@@ -3209,6 +3252,45 @@
+         ]
+       }
+     },
++    "src/lib/surfaces/maxbld-account.ts": {
++      "class": "static",
++      "statements": 1,
++      "interpolated": 0,
++      "unparsed": [],
++      "skipped": 0,
++      "resolve_errors": 0,
++      "fingerprints": [
++        "23f0258255bbd311"
++      ],
++      "reads": {
++        "user_profiles": [
++          "account_deleted_at",
++          "stripe_customer_id",
++          "user_id"
++        ]
++      },
++      "writes": {}
++    },
++    "src/lib/surfaces/maxbld-subscribe.ts": {
++      "class": "static",
++      "statements": 2,
++      "interpolated": 0,
++      "unparsed": [],
++      "skipped": 0,
++      "resolve_errors": 0,
++      "fingerprints": [
++        "5698bdadd4ff1017",
++        "f5730dce47400ed9"
++      ],
++      "reads": {
++        "entitlements": [
++          "plan_key",
++          "product",
++          "user_id"
++        ]
++      },
++      "writes": {}
++    },
+     "src/lib/surfaces/maxbld-support.ts": {
+       "class": "static",
+       "statements": 1,
 

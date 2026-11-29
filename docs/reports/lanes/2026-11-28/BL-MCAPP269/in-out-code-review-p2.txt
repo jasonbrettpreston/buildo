@@ -1,8 +1,190 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1dd3dfbbf419ae227743e2b0528e758443e502b688e82d199679c0b3330217da part 1 of 1 chunk 2 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/fixtures/tracked.situations.json","mobile/__tests__/reportChecked.behaviour.test.tsx","mobile/__tests__/reportPage.behaviour.test.tsx","mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx","mobile/__tests__/reportScreen.mount.behaviour.test.tsx","mobile/__tests__/reportScreens.golden.test.ts","mobile/__tests__/semiQuestionPage.behaviour.test.tsx","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx","mobile/__tests__/trackedLots.test.ts","mobile/__tests__/trackedPage.behaviour.test.tsx","mobile/__tests__/trackedScreens.golden.test.ts","mobile/__tests__/useTrackedLots.test.ts","mobile/app/(app)/parcel-tool/[parcelId].tsx"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:c73c6b1a6c767580908172b7bd657e30fff8c6d7ad029eb4070d7ae45be30117 part 1 of 1 chunk 2 of 10
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 10 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md","docs/specs/01-pipeline/78_optimal_lot_configuration.md","docs/specs/02-web-admin/126_maxbld_surface_standard.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md","docs/specs/03-mobile/99_mobile_state_architecture.md","migrations/335_user_tracked_lots.sql","mobile/__tests__/fixtures/tracked.situations.json","mobile/__tests__/reportChecked.behaviour.test.tsx","mobile/__tests__/reportPage.behaviour.test.tsx","mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx","mobile/__tests__/reportScreen.mount.behaviour.test.tsx","mobile/__tests__/reportScreens.golden.test.ts","mobile/__tests__/semiQuestionPage.behaviour.test.tsx","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx","mobile/__tests__/trackedLots.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md b/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md
+index 0de373e874058fcbfe805466c1a506027931e3f5..060640302c4cf8b1bf91e1f3dc5e3960c7f9aee9 100644
+--- a/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md
++++ b/docs/specs/01-pipeline/67_maxbuild_bylaw_derivation.md
+@@ -2481,7 +2481,7 @@ A Committee-of-Adjustment MaxBuild will derive from the §5 MaxBuild result, wit
+   - data (descriptor): `building_footprints` reads (migrations/023_building_footprints.sql); `bylaw_map_areas` reads (migrations/254_bylaw_map_areas_sixplex.sql); `coa_applications` reads (migrations/009_coa_applications.sql); `enrich_parcels_pass3_scope` writes (migrations/240_phase_b_massing_watermark_and_pass3_scope.sql); `neighbourhood_build_norms` reads (migrations/199_neighbourhood_build_norms.sql); `neighbourhood_storey_norms` reads (migrations/195_neighbourhood_storey_norms.sql); `neighbourhoods` reads (migrations/013_neighbourhoods.sql); `parcel_buildings` reads (migrations/024_parcel_buildings.sql); `parcels` reads+writes (migrations/011_parcels.sql); `permits` reads (migrations/001_permits.sql); `zoning_building_setback_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_bylaw_areas` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_height_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_lot_coverage_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_parking_zone_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_area_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_road_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_priority_retail_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_queenstw_eat_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_rooming_house_overlay` reads (migrations/164_zoning_bylaw_tables.sql)
+   - upstream: enrich_centreline · enrich_heritage · enrich_ravines · link_massing · load_zoning · massing · neighbourhoods · parcels
+   - downstream: assert_global_coverage · assert_parcel_sanity · compute_parcel_cost_estimates · link_massing · link_parcel_abutments
+-  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 1 column)
++  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 1 column)
+ <!-- /generated:target-files -->
+ - `scripts/lib/max-build.js` — as-built constants + generators (`SETBACK_DEFAULTS`, `COVERAGE_DEFAULTS`, `buildSetbackCase`, `buildCoverageCase`, `buildSideCountCase`, `MAX_BUILD_COLS`) — documented here, owned by Spec 65
+ - `scripts/seeds/logic_variables.json` — the max-build / zoning-pass tunables of §3.3
+diff --git a/docs/specs/01-pipeline/78_optimal_lot_configuration.md b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+index 9ff0b979a1f4753a6a3cb1bba54c9d05f72fe830..aa1f3e101ac78f5f6eab87bd74c769938a38d7af 100644
+--- a/docs/specs/01-pipeline/78_optimal_lot_configuration.md
++++ b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+@@ -1603,7 +1603,7 @@ Unsure DeepSeek items left open for the keying lane: a3 (status for "clause exis
+   - data (descriptor): `building_footprints` reads (migrations/023_building_footprints.sql); `bylaw_map_areas` reads (migrations/254_bylaw_map_areas_sixplex.sql); `coa_applications` reads (migrations/009_coa_applications.sql); `enrich_parcels_pass3_scope` writes (migrations/240_phase_b_massing_watermark_and_pass3_scope.sql); `neighbourhood_build_norms` reads (migrations/199_neighbourhood_build_norms.sql); `neighbourhood_storey_norms` reads (migrations/195_neighbourhood_storey_norms.sql); `neighbourhoods` reads (migrations/013_neighbourhoods.sql); `parcel_buildings` reads (migrations/024_parcel_buildings.sql); `parcels` reads+writes (migrations/011_parcels.sql); `permits` reads (migrations/001_permits.sql); `zoning_building_setback_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_bylaw_areas` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_height_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_lot_coverage_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_parking_zone_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_area_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_road_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_priority_retail_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_queenstw_eat_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_rooming_house_overlay` reads (migrations/164_zoning_bylaw_tables.sql)
+   - upstream: enrich_centreline · enrich_heritage · enrich_ravines · link_massing · load_zoning · massing · neighbourhoods · parcels
+   - downstream: assert_global_coverage · assert_parcel_sanity · compute_parcel_cost_estimates · link_massing · link_parcel_abutments
+-  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 1 column)
++  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 1 column)
+ <!-- /generated:target-files -->
+ - `scripts/load-permits.js` (occupancy ingest), `scripts/lib/build-norms.js` (NEW, pure),
+   `scripts/compute-build-norms.js` (NEW, Mutator), `scripts/manifest.json` (chain wiring),
+diff --git a/docs/specs/02-web-admin/126_maxbld_surface_standard.md b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+index f0ad5c2300fc6be9a296b48d7c51a689350c89e4..5a06b29df75366d7ef187d7b1d35f770f82d666c 100644
+--- a/docs/specs/02-web-admin/126_maxbld_surface_standard.md
++++ b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+@@ -1061,6 +1061,8 @@ Reading (record, same section): A = the report detail is the expanded card; B =
+ | A5 | Tracked Lots (saved reports) | `/(app)/parcel-tool/tracked` | the lots the customer tracks (the Save button on the Report adds one); a CoA update on a tracked lot sends an alert and marks the lot; today example rows, no API | MF-51 |
+ | A6 | Account | `/(app)/parcel-tool/account` | profile, plan and reports used; notification settings for the CoA alerts; delete account (app-store rule); support, Terms, Privacy, sign out; plan changes link to the web, no purchase in the app | MF-52 |
+ 
++> Dated note 2026-11-28 (task-269, McApp card 3; M-246, prior text kept; RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2760, operator, verbatim: "Q0 A Q1 A Q2 A"; RR-0542, :2796, "1. Use the detached2 a yes 2b yes 1 approved"; RR-0543, :2802, "Why wouldnt we go with C.  Isn't that the plan?"): A5 is built on the phone. "today example rows, no API" is superseded: Tracked Lots reads GET /api/parcels/tracked (the caller's own table user_tracked_lots, migration 335, Class B) and draws frame 14 of small pages v8 Daylight through the converted surface S-072 (its binding TrackedBinding.tsx and the shared renderer). The list reads stored results only and never computes on load. The row shows the largest shown option of the lot's current stored report, named with the approved report mock's names ("Detached House (Pitched Roof)", "Detached House (Flat Roof)", "Houseplex ({n} Units)"), "Not yet evaluated" in both size slots when there is no size, "Address not published" for a lot with none, the latest nearby CoA approval, and the report mark with "View report". Remove is one DELETE at once with no undo (D-9 a). "the Save button on the Report adds one" reads: the report's top bar carries "Track this lot", then "Tracked" (RR-0535 Q2 A). The alert and the New mark stay MF-59; the favourite stays MF-55. W7 (web) is unchanged.
++
+ > Dated note 2026-11-11 (M-246, prior text kept; MF-53 · McFrontend queue · lane E; operator, verbatim: ""choose your lot" and "address issues" screens should be built now and we should only be using the new report obviosuly"): row A3 is built by MF-53 (the stub is gone): one address over several lots shows the lots on a map with letters and cards (area, frontage, zoning) and opens the chosen lot through the same report route as a single match; an address found with no linked lot shows "No lot linked yet" with the pin and faint neighbouring lots; several such addresses the message only; more than 10 lots on one address "This address has many lots. Add a unit number or pick a nearby address."; an intersection "That looks like an intersection. Type a house number to see the lots." (the map version is MF-60). Nothing is selected at open. "Report incorrect lot match" arrives with MF-46. W5 stays MF-44 (a web map needs a web map library outside §11b.4).
+ 
+ **Web (maxbld.ca).**
+@@ -1078,6 +1080,12 @@ Reading (record, same section): A = the report detail is the expanded card; B =
+ | W9 | Terms, Privacy | not set | plain pages; the app stores need a privacy link and Stripe needs terms | MF-46 |
+ | W10 | Onboarding: builder or realtor | not set | optional, later; not in the first version | none (later) |
+ 
++> Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); RR-0496 (MD:2583): "Directing people to use the app after purchasing."): W3 is built for MaxBLD as three STATIC surfaces in the Daylight look, each an authenticated maxbld.ca host-table row rewritten to its page under `src/app/(maxbld)/parcel-tool/subscribe/`: `web_plans` (S-098, `/subscribe`: the free trial, Basic, Pro and Enterprise boxes with the amounts saved with the Stripe price ids, a plan button that opens the Stripe-hosted checkout; a plan holder sees "You already have a plan"), `web_checkout_success` (S-099, `/subscribe/success`, Stripe's success_url: the trial or plan has started and the line "Open the MaxBLD app on your phone and log in with the same account."; a confirming state until the webhook stores the row) and `web_checkout_cancel` (S-100, `/subscribe/cancel`, Stripe's cancel_url). The state comes from the stored row only (src/lib/surfaces/maxbld-subscribe.ts); the success page reads nothing from the URL. The old Buildo pages `src/app/subscribe/*` (scope D) are unchanged. Account, Manage plan and the portal button are card 8 (task-468); the Lookup button waits for the web live switch.
++
++> Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0544, operator, verbatim: "Card 8 1A 2. a 3.b" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809); RR-0547, verbatim: "1. approved - form button on web Account page 2. approved 3. done." (MORNING-DECISIONS.md:2830); RR-0546, verbatim: "All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" (MORNING-DECISIONS.md:2824)): the W8 row's route is now `/account`, an authenticated maxbld.ca host-table row rewritten to `src/app/(maxbld)/parcel-tool/(static)/account/page.tsx` (surface `web_account`, S-101, STATIC, Daylight). It shows the sign-in email and the plan name read-only (Q2 A), the reports used and the reset date in the phone Account's own words, Manage plan, Payment methods and Invoices (each a form post that opens the Stripe portal; left out without a stored Stripe customer, for a deleted account and for admin_managed), the payment-failed sentence for past_due (access kept), the no-plan state with a link to the plans page, and Log out (this browser only, `maxbldSignOutAction`). A person pending deletion sees the date line and Log out; web delete account and Keep my account are McWeb card 9 (Q3 B, RR-0546), so the page has no Delete link. Full name editing, Notifications, Tracked Lots and the extra-report limit rows are not built here. The table row text above is kept as written.
++
++> Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0544 Q1 A, verbatim: "Card 8 1A" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809); RR-0501, verbatim: "for McWeb also need to include wiring here" (MORNING-DECISIONS.md:2608)): the wiring of W8. While the web lookup is off (`MAXBLD_WEB_LIVE` false), the MaxBLD post-login target `MAXBLD_POST_LOGIN` (`src/lib/auth/host-policy.ts`) is `/account`, so a sign-in, the terms step and the email-link callback land on Account; the row that switches the web lookup on moves it back to the search page in the same change (`src/tests/host-policy.logic.test.ts` reds otherwise). The Stripe Customer Portal returns to `/account`. Log out lands on `/login`. The connections "Account -> Checkout (manage plan, web only)" and "Account -> Terms / Privacy / Support" are the billing posts and the footer links; the no-plan state links to the plans page `/subscribe`. The search page's top bar (Lookup, Tracked Lots, Account) waits for the row that switches the web lookup on.
++
+ **Admin pages that feed MaxBLD.**
+ 
+ | Id | Page | Route | What is special | Queue |
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index 6e7a0e9ff375af57da02c5a76dd1c865ba2f00f9..76a68bed6eb6d6af50987e2ee86f0f60819872ad 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -8,7 +8,7 @@
+ 
+ <!-- GENERATED by `node scripts/surfaces/generate-surface-handbook.mjs --write`. Do not edit by hand: `--check` and `src/tests/surfaces/handbook-rule-map.logic.test.ts` fail on a stale file. -->
+ 
+-v1 covers the 58 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
++v1 covers the 60 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
+ 
+ **"Comply with Spec 136"** means: for McFrontend work, read the lines that cover what you touch, then follow the register row each cites. Every line cites its binding rule id; the row in `docs/specs/02-web-admin/135_mcfrontend_decisions_register.md` is the authority, with its reasons, evidence and dated notes.
+ 
+@@ -25,7 +25,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ 
+ **What is generated.** Everything below, from the Spec 135 register table by `scripts/surfaces/generate-surface-handbook.mjs` (status and lock paths read by `scripts/analysis/mcbylaws/cite-parse.mjs` `parseRegisterRows`, the reader gate arm C uses). The rule map `scripts/surfaces/_schema/surface-rule-map.json` is generated from the same rows, not hand-written; `src/tests/surfaces/handbook-rule-map.logic.test.ts` (FE-10) locks that every register row has exactly one line and every line cites exactly one row.
+ 
+-**Rules rendered: 58**: 58 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
++**Rules rendered: 60**: 60 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
+ 
+ **Contents.** 1 Standard and policy pairs · 2 Rules · 3 History
+ 
+@@ -205,6 +205,12 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ - **fe.58** No Server Components on mobile. "React Native has no Server Components. Web is RSC on Vercel (max server side); mobile is a fetched projection plus build-time generation. Any Spec 125 mechanism assuming SSR must be re-specified for mobile before it is planned." (Spec 128 R-22, 128:224, ACCEPTED).
+   Status: OWED · lock owed: src/tests/surfaces/mobile-no-rsc.logic.test.ts
+ 
++- **fe.59** The static page contract grows for the plans, success and cancel pages, each a closed list: the plans role action (a form whose one submit button carries the closed plan key basic or pro to the mount's server action, no click handler), the prose roles link and mark (the decorative check mark, aria-hidden), a server value on a prose title, heading, paragraph or item (FE-37's one {value} slot), and the page key look closed to daylight (the Daylight class table whole, from the report-* tokens; a page with no look draws as before).
++  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx
++
++- **fe.60** The static page action part grows by one closed key for the web Account page: an action part carries exactly one of plan (basic or pro, in a plans section; FE-59 unchanged) or act (sign_out, manage_plan, payment_methods or invoices, in a prose section); no other role carries either. An act part is a form whose one submit button posts no field to the mount's server action of that name (no click handler, no input element, no href); a tree naming an action the mount did not pass fails closed. No new component, no new library.
++  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx
++
+ ## 3. History
+ 
+ Rows retired or struck. Listed only so old citations resolve. Nothing here is a rule you must follow.
+diff --git a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md b/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
+index 13ade0194d1351e63c532de7c48251f0d475df81..bf4b50f02b2d29a5b8458d7be014487b6c5efff0 100644
+--- a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
++++ b/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
+@@ -134,6 +134,8 @@ Everything else in `parcels` — zoning internals, bylaw fields, heritage/ravine
+ 
+ > Dated note 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0498 item 3, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2593, operator, verbatim: "3. y"; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."; RR-0525, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2718, operator, verbatim: "3 yes"; RR-0526, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2722, operator, verbatim: "approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)."): **the Account tab and the no-plan front door.** S-073 `mobile_parcel_account` is converted (LIST, the rows of screens.mobile_parcel_account, AccountBinding.tsx), mounted twice: the Account tab (plan and reports used from the served reportsUsed, reportsLimit and resetsOnDisplay; no plan name; Help & Support, Terms of Service, Privacy Policy, Log out, Delete account) and the Delete account page (two buttons, no typing, the existing 30-day POST /api/user-profile/delete). The Opening S-097 gains the no-plan page ("Welcome back", I've set up my plan, Account, Log out; no way to sign up, RR-0454 item 4) and Keep your account? (the served date, Keep my account, Log out). GET /api/parcels/entitlement answers 403 ACCOUNT_DELETED with account_deleted_at, days_remaining and deletes_on_display for an account in its deletion window. Notification settings, the plan change link and the portal come later (MF-59, task-466, task-71).
+ 
++> Dated note 2026-11-28 (task-269, McApp card 3; M-246, prior text kept; RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2760, operator, verbatim: "Q0 A Q1 A Q2 A"; RR-0542, :2796, "1. Use the detached2 a yes 2b yes 1 approved"; RR-0543, :2802, "Why wouldnt we go with C.  Isn't that the plan?"): the Tracked Lots tab (S-072) is converted. It reads GET /api/parcels/tracked under ['parcel-tracked'] (Spec 99 §4) and draws frame 14 of small pages v8 Daylight: the count line ("1 tracked lot" for one, RR-0536), rows that each open the lot's report, Manage with Remove ("Removed <address>" or "We couldn't remove <address>. Try again."), the empty page with the lot drawing and Search an address, loading, error and offline. The size of a row is the largest shown option of the lot's current stored report, read on the server and never computed on load (RR-0543); a lot with no current stored record reads "Not yet evaluated" in both size slots and has no option line (RR-0542), and its report, opened from the row, still works its numbers out. The report screen's top bar, once the page is drawn, carries "Track this lot"; a 200 reads "Tracked" (disabled; removal is in Manage only) and refreshes the list; a failure reads "We couldn't track this lot. Try again." (RR-0535 Q2 A, RR-0536). The hand-built row and header components are retired.
++
+ > Dated note 2026-11-26 (task-313, McApp card 1; M-246, prior text kept; operator RR-0499 "1a" own start-up screen, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2598; RR-0503 3 A, :2618): **the Opening** (S-097 `mobile_parcel_opening`, the third row of `screens` in `scripts/surfaces/_schema/static-page.json`, drawn by `OpeningBinding.tsx` through the shared renderer). The MaxBLD front door (`mobile/src/components/parcel/MaxbldAppGate.tsx`, the `(app)` layout of the MaxBLD build) draws it while the first entitlement read (`GET /api/parcels/entitlement`) has no answer: the plain wordmark "MaxBLD" and "Lot Intelligence"; "Connecting…" for the whole loading state; with no network "Can't reach MaxBLD" and Try again; when the read fails, or is still pending after `REPORT_GIVE_UP_MS`, "Something went wrong" and Try again. Then the Lookup tab, the parcel-tool Stack and its one shelf; the five-tab bar is not drawn in this build. The entitlement read is now also the front-door gate for offline and error (not for the plan). Three departures from the mock, accepted (RR-0503 3 A): Connecting… for the whole loading state, a plain wordmark, no Help & Support.
+ 
+ - **Main-menu entry:** a `parcel-tool` tab in `mobile/app/(app)/_layout.tsx` (the tab bar is the app's main menu; Spec 91 §2 convention). The tab hosts a nested Stack (`mobile/app/(app)/parcel-tool/_layout.tsx`) with `index` (search) → `[parcelId]` (detail).
+diff --git a/docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md b/docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md
+index 76e4ea9817167ca942a8cdf62fc888bfe7c5cb01..684886b49c257ad641fc0897a20d9f1ab09ee273 100644
+--- a/docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md
++++ b/docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md
+@@ -162,6 +162,8 @@ If the flight board item has been removed (user swipe-deleted it before tapping
+ 
+ > Dated note 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0498 item 3, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2593, operator, verbatim: "3. y"; RR-0523 item 4, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, "4. a"; RR-0525, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2718, operator, verbatim: "3 yes"): **the MaxBLD path.** In the MaxBLD phone app, Account has Log out (authStore.signOut) and Delete account, which opens a second page with two buttons and no typing ("This deletes your profile and Tracked Lots." / "Log back in within 30 days to keep it. After that it can't be undone."); Delete account calls the existing POST /api/user-profile/delete (the 30-day kind, unchanged), then signs out. Signing in again inside the 30 days shows Keep your account? at the front door, whose Keep my account calls the existing POST /api/user-profile/reactivate. RR-0505's gap is closed.
+ 
++> Dated note 2026-11-28 (task-269, McApp card 3; M-246, prior text kept; RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2760, operator, verbatim: "Q0 A Q1 A Q2 A"; RR-0542, :2796, "1. Use the detached2 a yes 2b yes 1 approved"; RR-0543, :2802, "Why wouldnt we go with C.  Isn't that the plan?"): Tracked Lots now exist (the table user_tracked_lots, migration 335). Delete account removes them at the 30-day sweep: user_tracked_lots.user_id cascades from auth.users, which the offboarding sweep deletes (Spec 115 offboarding_sweep_30day). The Delete account page keeps its approved words, "This deletes your profile and Tracked Lots.", with no count (RR-0525).
++
+ ### 3.1 Deletion Flow
+ 
+ **Entry point:** Settings → Account Actions → Delete Account
+diff --git a/docs/specs/03-mobile/99_mobile_state_architecture.md b/docs/specs/03-mobile/99_mobile_state_architecture.md
+index 7341daff23bd52a118d9550b2a8c2b6c90dbc8a9..21bde3846970c4e9f139ca698f8e63b4306caec6 100644
+--- a/docs/specs/03-mobile/99_mobile_state_architecture.md
++++ b/docs/specs/03-mobile/99_mobile_state_architecture.md
+@@ -239,6 +239,7 @@ const query = useQuery({
+ | `['parcel-lookup', parcelId]` | `useParcelLookup` (Spec 100) | the parcel detail; depends ONLY on `parcelId` (query-key hygiene — never on the search string) |
+ | `['parcel-checking', parcelId]` | `useParcelChecking` via `useReportScreen` (Spec 100; task-267 LOAD.2, dated 2026-11-25) | the report screen's fast read (`fast=1`): the stored page or the What we checked view; sent first at the pick, no retry; a page it finds is stored under `['parcel-lookup', parcelId]`; for this visit only, so not persisted (`mobile/src/lib/persistFilter.ts` NOT_PERSISTED) |
+ | `['parcel-entitlement']` | `useParcelEntitlement` (Spec 100; SRCH.A6, task-320) | the caller's plan and this month's report count ("N of M reports left until <date>"); a display, never a gate; the caller's own, so no parameter; not persisted across a restart (`mobile/src/lib/persistFilter.ts` NOT_PERSISTED). Dated 2026-11-26 (task-313, M-246, prior text kept): also read by the MaxBLD front door (`MaxbldAppGate`) for offline and error only, the one gate use of the read; the plan is still the server 403 Dated 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."): the sentences "a display, never a gate" and "offline and error only, the one gate use of the read; the plan is still the server 403" are superseded for the MaxBLD front door: the read's status also picks the no-plan page (status null or cancelled_pending_deletion) and its 403 ACCOUNT_DELETED picks Keep your account?; the server 403s stay the control. |
++| `['parcel-tracked']` | `useTrackedLots` (Spec 100; task-269, McApp card 3, dated 2026-11-28, M-246; RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2760) | the caller's Tracked Lots (GET /api/parcels/tracked), parsed by a strict schema; the caller's own, so no parameter, and cleared at sign-out with the rest of the cache; persisted (it is not in NOT_PERSISTED), so a phone with no network draws the last list. The page state comes from data presence and the settled status, never isFetching (§6.5). A track (POST) or remove (DELETE) that answers 200 updates the cache (a removed lot leaves it at once) and then invalidates the key (logged, §7.2). The report's top bar reads the same key to draw "Track this lot" or "Tracked". |
+ 
+ ### B2 — TanStack → Zustand (server-to-local hydration)
+ 
+diff --git a/migrations/335_user_tracked_lots.sql b/migrations/335_user_tracked_lots.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..fcd417f5b55561ed4b7e9db83e001fb64e2725a4
+--- /dev/null
++++ b/migrations/335_user_tracked_lots.sql
+@@ -0,0 +1,51 @@
++-- 335_user_tracked_lots.sql
++-- MF-51 (task-269, McApp card 3, "saving a lot"; PLAN-269-v6 section 4 D1): the Tracked Lots list of a signed-in MaxBLD user.
++--   1. Own table (RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2761, "Q0 A"): one row per (user, lot). user_id is a FK to
++--      auth.users ON DELETE CASCADE, so the offboarding sweep's DELETE FROM auth.users removes the user's rows (Spec 115 offboarding_sweep_30day);
++--      parcel_id is a FK to parcels(parcel_id) ON DELETE CASCADE (the lot key the app and the report use, parcels.parcel_id, UNIQUE NOT NULL).
++--      jurisdiction carries the count line's place ("3 tracked lots · Toronto, ON"); the POST never sets it, so it takes the column default.
++--      favourite_scenario_key is the place of the favourite (MF-55, next increment, RR-0537); nothing writes it in this card.
++--   2. Class B (Spec 114 section 2: a table is Class A only if it is on the closed list; the precedent is parcel_user_inputs, migration 305):
++--      RLS on, NO policy. Server-only through the owner connection, every statement scoped by the session uid; a client role reads nothing.
++--   3. The list read: the caller's rows, newest first (idx_user_tracked_lots_user_created).
++-- WRITTEN, NOT APPLIED here: the test-stack rehearsal (Spec 08 section 11.8) and then the operator's typed GO apply it; then npm run db:generate.
++--
++-- SPEC LINK: docs/specs/00-architecture/114_rls_policy_catalog.md section 2 (Class B), section 4
++-- SPEC LINK: docs/specs/00-architecture/115_scheduling.md offboarding_sweep_30day
++-- SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51)
++
++-- UP
++BEGIN;
++
++CREATE TABLE user_tracked_lots (
++  user_id                 UUID         NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
++  parcel_id               VARCHAR(20)  NOT NULL REFERENCES parcels(parcel_id) ON DELETE CASCADE,
++  created_at              TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
++  jurisdiction            TEXT         NOT NULL DEFAULT 'Toronto, ON',
++  favourite_scenario_key  TEXT             NULL,
++  PRIMARY KEY (user_id, parcel_id)
++);
++
++-- The list read: one user's rows, newest first.
++CREATE INDEX idx_user_tracked_lots_user_created
++  ON user_tracked_lots (user_id, created_at DESC);
++-- The parcels cascade looks rows up by lot. Precedent, not a written rule: migration 305:55 indexes the FK its delete action looks rows up by
++-- ("-- The erasure path: ON DELETE SET NULL looks rows up by author."), and migration 109:66-69 adds an FK only where an index already covers
++-- its lookups ("covers FK lookups ... No additional index needed"). The user_id FK is covered by the primary key prefix (user_id, parcel_id).
++CREATE INDEX idx_user_tracked_lots_parcel
++  ON user_tracked_lots (parcel_id);
++
++ALTER TABLE user_tracked_lots ENABLE ROW LEVEL SECURITY;
++
++-- No client grant (Class B; task-269 plan T1: "no policy and no client grant (Class B ...)"). The Supabase image grants anon and authenticated
++-- rights on every new public table by default; the test-stack rehearsal of job MF51-335 found them (T1 case (d)). Pre-approved decision D-86
++-- (~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md, 2026-11-28): revoke them, so the grant state matches the plan. RLS with no policy already denies both.
++REVOKE ALL ON user_tracked_lots FROM anon, authenticated;
++
++COMMIT;
++
++-- DOWN — comment-only (lessons.md: migrate.js executes every uncommented line). Forward-fix is the normal path.
++-- Runbook: dropping user_tracked_lots deletes every user's Tracked Lots (a human decision); export the table first.
++-- BEGIN;
++--   DROP TABLE IF EXISTS user_tracked_lots;
++-- COMMIT;
 diff --git a/mobile/__tests__/fixtures/tracked.situations.json b/mobile/__tests__/fixtures/tracked.situations.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..b272588f4beb2ccd50aca65496b0507cc3210b7e
@@ -963,466 +1145,4 @@ index b8b8c5b615a5594ad3d1ccb84ca1bf7543274600..2f429e7effdd1d9340c988d0e13b92e5
 +    expect(trackedLotRoute('a/b c')).toBe('/(app)/parcel-tool/a%2Fb%20c');
    });
  });
-diff --git a/mobile/__tests__/trackedPage.behaviour.test.tsx b/mobile/__tests__/trackedPage.behaviour.test.tsx
-new file mode 100644
-index 0000000000000000000000000000000000000000..1cf3f107f4ff6af52298361ae128681eefb55eaa
---- /dev/null
-+++ b/mobile/__tests__/trackedPage.behaviour.test.tsx
-@@ -0,0 +1,161 @@
-+// SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (Tracked Lots), docs/specs/03-mobile/98_mobile_testing_protocol.md (behaviour tests),
-+//            docs/specs/03-mobile/99_mobile_state_architecture.md §6.5 and §8.3 (the same render with isFetching true and false),
-+//            docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.36 (a row is a route), docs/specs/00_engineering_standards.md §1.1 (44 px targets).
-+//
-+// task-269 McApp card 3 (PLAN-269-v6 M2, M4, T6; RR-0536 :2766, RR-0538 :2775, RR-0539 :2780, RR-0542 :2795; D-9 a) · the Tracked Lots tab
-+// (mobile/app/(app)/parcel-tool/tracked.tsx), rendered with expo-router and the two tracked-lots hooks mocked: the row is one button that pushes the report
-+// route and ends with "View report" with the mark hidden from the screen reader; Manage hides View report and shows Remove; Remove calls DELETE once and
-+// shows "Removed <address>"; a failed remove keeps the row and shows the RR-0536 sentence; the no-address words; an unknown option id; Dismiss; "1 tracked
-+// lot"; the empty page's button; the same render with isFetching true and false in every state; Manage, Done, Dismiss and Remove 44 px high.
-+require('react-native-css-interop/test');
-+import * as React from 'react';
-+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-+
-+jest.mock('react-native-safe-area-context', () => {
-+  const { View } = jest.requireActual('react-native');
-+  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
-+});
-+const mockRouter = { push: jest.fn(), navigate: jest.fn(), back: jest.fn(), replace: jest.fn() };
-+jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
-+type Read = { data?: unknown; status: string; fetchStatus: string; isFetching: boolean; refetch: jest.Mock };
-+let mockRead: Read;
-+const mockRemove = jest.fn();
-+jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => mockRead, useTrackedLotWrites: () => ({ remove: mockRemove, track: jest.fn() }) }));
-+
-+const Tracked = require('../app/(app)/parcel-tool/tracked').default as React.ComponentType;
-+const fixture = require('./fixtures/tracked.situations.json') as { inputs: Record<string, { kind: string; list: unknown }> };
-+const listOf = (k: string) => fixture.inputs[k]!.list as { lots: Array<Record<string, unknown>>; count: number; jurisdiction: string | null };
-+
-+const READS: Record<string, Omit<Read, 'refetch' | 'isFetching'>> = {
-+  lots: { data: listOf('lots'), status: 'success', fetchStatus: 'idle' },
-+  edge_rows: { data: listOf('edge_rows'), status: 'success', fetchStatus: 'idle' },
-+  empty: { data: listOf('empty'), status: 'success', fetchStatus: 'idle' },
-+  loading: { data: undefined, status: 'pending', fetchStatus: 'fetching' },
-+  error: { data: undefined, status: 'error', fetchStatus: 'idle' },
-+  offline: { data: undefined, status: 'pending', fetchStatus: 'paused' },
-+};
-+const use = (k: string, isFetching = false) => { mockRead = { ...READS[k]!, isFetching, refetch: jest.fn(async () => undefined) }; };
-+
-+beforeEach(() => { mockRouter.push.mockClear(); mockRouter.navigate.mockClear(); mockRemove.mockReset(); use('lots'); });
-+
-+/** The host's 44 or 48 px floor: NativeWind keeps the class on the host in jest (no style is computed), so the class token is what is checked. */
-+const minHeight = (id: string): number => Number(/(?:^|\s)min-h-\[(\d+)px\]/.exec(String(screen.getByTestId(id).props.className ?? ''))?.[1] ?? 0);
-+const textOf = (v: unknown): string => (Array.isArray(v) ? v.map(textOf).join('') : typeof v === 'string' ? v : '');
-+const manage = () => fireEvent.press(screen.getByTestId('parcel-tracked-manage'));
-+
-+describe('the Tracked Lots tab (T6)', () => {
-+  it('a row is one button that pushes the report route (fe.36)', () => {
-+    render(<Tracked />);
-+    fireEvent.press(screen.getByTestId('parcel-tracked-row-1'));
-+    expect(mockRouter.push).toHaveBeenCalledWith('/(app)/parcel-tool/P-17');
-+  });
-+  it('the row reads the address as a heading, then the lines, then "View report"; the mark is hidden from the screen reader', () => {
-+    render(<Tracked />);
-+    const row = within(screen.getByTestId('parcel-tracked-row-0'));
-+    expect(textOf(row.getByRole('header').props.children)).toBe('48 Larchmere Avenue');
-+    const texts = row.getAllByText(/./).map((n) => textOf(n.props.children));
-+    expect(texts.at(-1)).toBe('View report');
-+    expect(texts).toContain('Largest option: Detached House (Pitched Roof)');
-+    const hidden = screen.getByTestId('parcel-tracked-row-0').findAll((n: { props: Record<string, unknown> }) => n.props.accessibilityElementsHidden === true && n.props.importantForAccessibility === 'no-hide-descendants');
-+    expect(hidden.length).toBeGreaterThan(0);
-+  });
-+  it('focus order: Manage, then the rows in order', () => {
-+    render(<Tracked />);
-+    const ids = screen.getAllByRole('button').map((b) => b.props.testID);
-+    expect(ids.slice(0, 4)).toEqual(['parcel-tracked-manage', 'parcel-tracked-row-0', 'parcel-tracked-row-1', 'parcel-tracked-row-2']);
-+  });
-+  it('Manage hides View report and the rows as links, shows Done and Remove; Done goes back', () => {
-+    render(<Tracked />);
-+    manage();
-+    expect(screen.queryByText('View report')).toBeNull();
-+    expect(screen.getByText('Done')).toBeTruthy();
-+    // the visible word Remove is hidden from the screen reader (the button's label is Remove <address>), so the buttons are counted
-+    expect(['parcel-tracked-remove-0', 'parcel-tracked-remove-1', 'parcel-tracked-remove-2'].map((id) => !!screen.queryByTestId(id))).toEqual([true, true, true]);
-+    fireEvent.press(screen.getByTestId('parcel-tracked-manage'));
-+    expect(screen.getAllByText('View report').length).toBe(3);
-+  });
-+  it('Remove calls DELETE once for the lot and shows "Removed <address>"; Dismiss clears it', async () => {
-+    mockRemove.mockResolvedValue(undefined);
-+    render(<Tracked />);
-+    manage();
-+    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-0')); });
-+    expect(mockRemove.mock.calls).toEqual([['P-48']]);
-+    expect(screen.getByText('Removed 48 Larchmere Avenue')).toBeTruthy();
-+    fireEvent.press(screen.getByTestId('parcel-tracked-dismiss'));
-+    expect(screen.queryByTestId('parcel-tracked-notice')).toBeNull();
-+  });
-+  it('a second press while a remove runs sends nothing more', async () => {
-+    let done: () => void = () => undefined;
-+    mockRemove.mockImplementation(() => new Promise<void>((r) => { done = r; }));
-+    render(<Tracked />);
-+    manage();
-+    fireEvent.press(screen.getByTestId('parcel-tracked-remove-0'));
-+    fireEvent.press(screen.getByTestId('parcel-tracked-remove-1'));
-+    await act(async () => { done(); });
-+    expect(mockRemove.mock.calls).toEqual([['P-48']]);
-+  });
-+  it('a failed remove keeps the row and shows the RR-0536 sentence', async () => {
-+    mockRemove.mockRejectedValue(new Error('500'));
-+    render(<Tracked />);
-+    manage();
-+    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-0')); });
-+    expect(screen.getByText("We couldn't remove 48 Larchmere Avenue. Try again.")).toBeTruthy();
-+    expect(screen.getByText('48 Larchmere Avenue')).toBeTruthy();
-+  });
-+  it('a lot with no address: "Remove Address not published", "Removed Address not published", and the failure sentence with it', async () => {
-+    use('edge_rows');
-+    mockRemove.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('500'));
-+    render(<Tracked />);
-+    manage();
-+    expect(screen.getByTestId('parcel-tracked-remove-2').props.accessibilityLabel).toBe('Remove Address not published');
-+    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-2')); });
-+    expect(screen.getByText('Removed Address not published')).toBeTruthy();
-+    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-2')); });
-+    expect(screen.getByText("We couldn't remove Address not published. Try again.")).toBeTruthy();
-+  });
-+  it('an option id with no content name shows Not yet evaluated and no option line', () => {
-+    const one = listOf('lots');
-+    mockRead = { ...READS.lots!, data: { ...one, lots: [{ ...one.lots[0], optionId: 'o9' }], count: 1 }, isFetching: false, refetch: jest.fn() };
-+    render(<Tracked />);
-+    expect(screen.getByText('Max build Not yet evaluated')).toBeTruthy();
-+    expect(screen.queryByText(/Largest option/)).toBeNull();
-+    expect(screen.getByText('1 tracked lot · Toronto, ON')).toBeTruthy();
-+  });
-+  it('the empty page: Search an address goes to the Lookup tab with navigate, not push (fe.51)', () => {
-+    use('empty');
-+    render(<Tracked />);
-+    expect(screen.getByText('No tracked lots yet')).toBeTruthy();
-+    fireEvent.press(screen.getByTestId('parcel-tracked-search'));
-+    expect(mockRouter.navigate).toHaveBeenCalledWith('/(app)/parcel-tool');
-+    expect(mockRouter.push).not.toHaveBeenCalled();
-+  });
-+  it('error: the line and Try again (refetch once); offline: the offline line', () => {
-+    use('error');
-+    render(<Tracked />);
-+    expect(screen.getByText('We couldn’t load your tracked lots.')).toBeTruthy();
-+    fireEvent.press(screen.getByTestId('parcel-tracked-retry'));
-+    expect(mockRead.refetch).toHaveBeenCalledTimes(1);
-+    use('offline');
-+    render(<Tracked />);
-+    expect(screen.getByText('You’re offline. Tracked Lots will load when you reconnect.')).toBeTruthy();
-+  });
-+  it('every state renders the same with isFetching true and false (Spec 99 §8.3)', () => {
-+    for (const k of Object.keys(READS)) {
-+      use(k, false);
-+      const a = JSON.stringify(render(<Tracked />).toJSON());
-+      use(k, true);
-+      const b = JSON.stringify(render(<Tracked />).toJSON());
-+      expect([k, a === b]).toEqual([k, true]);
-+    }
-+  });
-+  it('Manage, Done, Dismiss and Remove are at least 44 px high', async () => {
-+    mockRemove.mockResolvedValue(undefined);
-+    render(<Tracked />);
-+    expect(minHeight('parcel-tracked-manage')).toBeGreaterThanOrEqual(44);
-+    manage();
-+    expect(minHeight('parcel-tracked-manage')).toBeGreaterThanOrEqual(44);
-+    expect(minHeight('parcel-tracked-remove-0')).toBeGreaterThanOrEqual(44);
-+    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-0')); });
-+    expect(minHeight('parcel-tracked-dismiss')).toBeGreaterThanOrEqual(44);
-+  });
-+});
-diff --git a/mobile/__tests__/trackedScreens.golden.test.ts b/mobile/__tests__/trackedScreens.golden.test.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..7d5c15023ca82d07b43397d128c8fc946427b410
---- /dev/null
-+++ b/mobile/__tests__/trackedScreens.golden.test.ts
-@@ -0,0 +1,177 @@
-+/** @jest-environment node */
-+// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §0a principle 1 and §11b.2 (one props golden per state per target; refs only),
-+//            docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.31, fe.38, fe.39, fe.57.
-+//
-+// task-269 McApp card 3 (PLAN-269-v6 M2, M5, T5; RR-0536 :2766, RR-0538 :2775, RR-0539 :2780, RR-0542 :2795) · the mobile golden test of S-072
-+// `mobile_tracked_lots`, the Account golden test (accountScreens.golden.test.ts) on this surface: the committed goldens equal trackedProps(situation)
-+// exactly, one per declared state; every input is a golden or a named case; every content key is used by a golden; every component is in
-+// mapping.mobile.LIST; every Button is 44 px or more; no two siblings share a React key; every derived name is declared. The row rules: the lots golden
-+// shows per row, in order, the address, Max build, Max CoA build Not yet evaluated, Largest option, the nearby line and the mark with View report, one row
-+// reading "Largest option: Houseplex (4 Units)"; the edge rows show "Max build Not yet evaluated" with no option line and a heading "Address not published";
-+// Manage shows no View report and no chevron. The quoted words equal the content.
-+import fs from 'node:fs';
-+import path from 'node:path';
-+import { resolveValue } from '@/components/surfaces/SurfaceRenderer';
-+import { TRACKED_DERIVED_NAMES, TRACKED_SLICE, trackedData, trackedProps, type TrackedSituation } from '@/components/surfaces/TrackedBinding';
-+import type { PropsNode } from '@/components/surfaces/SearchBinding';
-+
-+type Json = Record<string, unknown>;
-+const MOBILE = path.resolve(__dirname, '..');
-+const REPO = path.resolve(MOBILE, '..');
-+const rj = (p: string): Json => JSON.parse(fs.readFileSync(p, 'utf8'));
-+const fixture = rj(path.join(__dirname, 'fixtures/tracked.situations.json')) as { goldens: Record<string, { state: string; situation: string }>; inputs: Record<string, TrackedSituation>; named: string[] };
-+const goldens = (rj(path.join(__dirname, 'fixtures/surfaces/mobile_tracked_lots.goldens.json')).goldens ?? {}) as Record<string, Json>;
-+const bindings = rj(path.join(REPO, 'scripts/surfaces/_schema/bindings.json')) as { mapping: { mobile: Record<string, string[]> } };
-+const descriptor = rj(path.join(REPO, 'scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json')) as { states: Array<{ name: string; golden: string }> };
-+
-+const situation = (name: string): TrackedSituation => {
-+  const i = fixture.inputs[name];
-+  if (!i) throw new Error(`no input ${name}`);
-+  return i;
-+};
-+const isNode = (v: unknown): v is PropsNode => typeof v === 'object' && v !== null && 'component' in v;
-+const nodes = (t: PropsNode): PropsNode[] => [t, ...t.children.filter(isNode).flatMap(nodes)];
-+const refs = (v: unknown, kind: string): string[] => {
-+  if (Array.isArray(v)) return v.flatMap((x) => refs(x, kind));
-+  if (typeof v !== 'object' || v === null) return [];
-+  const o = v as Json;
-+  if (Object.keys(o).length === 1 && kind in o) return [String(o[kind])];
-+  return Object.values(o).flatMap((x) => refs(x, kind));
-+};
-+const ALL = [...Object.values(fixture.goldens).map((g) => g.situation), ...fixture.named];
-+const C = TRACKED_SLICE.content;
-+
-+/** The text one node draws, resolved as the renderer resolves it (content, contract, derived refs and templates). */
-+const ctxOf = (s: TrackedSituation) => ({ content: C, data: trackedData(s), actions: {} as never });
-+const textOf = (n: PropsNode, s: TrackedSituation): string =>
-+  n.children.map((c) => (isNode(c) ? textOf(c, s) : String(resolveValue(c, ctxOf(s)) ?? ''))).join('');
-+const byTestID = (t: PropsNode, id: string) => nodes(t).find((n) => n.props.testID === id);
-+/** The drawn lines of one row, in order (the Text nodes under its text column; the spoken-only label is not drawn). */
-+const rowLines = (t: PropsNode, i: number, s: TrackedSituation): string[] => {
-+  const r = byTestID(t, `parcel-tracked-row-${i}`)!;
-+  return nodes(r).filter((n) => n.component === 'Text' && n.props.className !== 'absolute h-px w-px overflow-hidden opacity-0'
-+    && !nodes(r).some((p) => p.component === 'Text' && p !== n && p.children.includes(n))).map((n) => textOf(n, s));
-+};
-+
-+/** The layout rules on one tree: mapped components, keyed children, 44 px Buttons, declared derived names. */
-+export function trackedProblems(t: PropsNode): string[] {
-+  const out: string[] = [];
-+  const allowed = bindings.mapping.mobile.LIST!;
-+  const walk = (n: PropsNode, parent: PropsNode | null): void => {
-+    const at = String(n.props.key ?? n.props.testID ?? n.component);
-+    if (!allowed.includes(n.component)) out.push(`${at}: ${n.component} is not in mapping.mobile.LIST`);
-+    if (parent && n.props.key === undefined) out.push(`${at}: a child node without a key`);
-+    if (n.component === 'Button' && !String(n.props.className ?? '').split(/\s+/).some((c) => c === 'min-h-[44px]' || c === 'min-h-[48px]')) out.push(`${at}: Button without min-h-[44px] or min-h-[48px]`);
-+    for (const c of n.children) if (isNode(c)) walk(c, n);
-+  };
-+  walk(t, null);
-+  for (const name of refs(t, 'derived')) if (!TRACKED_DERIVED_NAMES.some((re) => re.test(name))) out.push(`derived name ${name} is not declared`);
-+  return out;
-+}
-+
-+export function duplicateSiblingKeys(t: PropsNode): string[] {
-+  const out: string[] = [];
-+  for (const n of nodes(t)) {
-+    const keys = n.children.filter(isNode).map((c) => String(c.props.key));
-+    for (const k of new Set(keys)) if (keys.filter((x) => x === k).length > 1) out.push(`${String(n.props.key ?? n.props.testID ?? n.component)}: key ${k} repeats`);
-+  }
-+  return out;
-+}
-+
-+describe('mobile_tracked_lots goldens (FE-31)', () => {
-+  const names = Object.keys(goldens);
-+  it('one committed golden per declared state, each equal to trackedProps(situation) exactly', () => {
-+    expect(names.sort()).toEqual(descriptor.states.map((s) => s.golden).sort());
-+    expect(names.length).toBe(8);
-+    for (const n of names) {
-+      const g = goldens[n] as { situation: string; props: PropsNode; target: string; surface: string; state: string };
-+      expect([n, g.surface, g.target, g.state, g.situation]).toEqual([n, 'mobile_tracked_lots', 'mobile', fixture.goldens[n]!.state, fixture.goldens[n]!.situation]);
-+      expect(trackedProps(situation(g.situation))).toStrictEqual(g.props);
-+    }
-+  });
-+  it('every input is a golden or a named case (both directions)', () => {
-+    expect(Object.keys(fixture.inputs).filter((k) => !ALL.includes(k))).toEqual([]);
-+    expect(ALL.filter((k) => !(k in fixture.inputs))).toEqual([]);
-+  });
-+  it('every content key is used by a committed golden, and every content ref names a key', () => {
-+    const used = new Set(Object.values(goldens).flatMap((g) => refs(g.props, 'content')));
-+    expect(Object.keys(C).filter((k) => !used.has(k))).toEqual([]);
-+    expect([...used].filter((k) => !(k in C))).toEqual([]);
-+  });
-+  it('the layout rules hold on every golden and named case; no two siblings share a React key', () => {
-+    for (const k of ALL) expect([k, trackedProblems(trackedProps(situation(k)))]).toEqual([k, []]);
-+    for (const k of ALL) expect([k, duplicateSiblingKeys(trackedProps(situation(k)))]).toEqual([k, []]);
-+  });
-+});
-+
-+describe('the Tracked Lots rows (T5)', () => {
-+  it('lots: per row, in order, the address, the two sizes, the option line and the nearby line, then View report', () => {
-+    const s = situation('lots');
-+    const t = trackedProps(s);
-+    expect(rowLines(t, 0, s)).toEqual(['48 Larchmere Avenue', 'Max build 2,670 sq ft · 248 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Pitched Roof)',
-+      'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'View report']);
-+    expect(rowLines(t, 1, s)).toEqual(['17 Brindle Court', 'Max build 2,282 sq ft · 212 m²', 'Max CoA build Not yet evaluated', 'Largest option: Houseplex (4 Units)',
-+      '23 Brindle Ct · 3 Mar 2026', 'View report']);
-+    expect(rowLines(t, 2, s)).toEqual(['9 Oakhollow Crescent', 'Max build 2,002 sq ft · 186 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Flat Roof)',
-+      'None on record', 'View report']);
-+    expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('3 tracked lots · Toronto, ON');
-+    // the mark sits before View report and is hidden from the screen reader; the chevron closes the row
-+    const r = byTestID(t, 'parcel-tracked-row-0')!;
-+    const mark = nodes(r).find((n) => n.props.key === 'mark')!;
-+    expect([mark.props.importantForAccessibility, mark.props.accessibilityElementsHidden]).toEqual(['no-hide-descendants', true]);
-+    expect(nodes(mark).filter((n) => n.component === 'SvgPolygon').length).toBe(4);
-+    expect(nodes(r).some((n) => n.component === 'Icon' && n.props.icon === 'ChevronRight')).toBe(true);
-+    expect(r.props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool/P-48' });
-+  });
-+  it('edge rows: no size reads Not yet evaluated with no option line; a null approval address and no address read Address not published', () => {
-+    const s = situation('edge_rows');
-+    const t = trackedProps(s);
-+    expect(rowLines(t, 0, s)).toEqual(['48 Larchmere Avenue', 'Max build 2,670 sq ft · 248 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Pitched Roof)',
-+      'Latest nearby CoA approval', 'Address not published · 2 Sep 2026', 'View report']);
-+    expect(rowLines(t, 1, s)).toEqual(['17 Brindle Court', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'Not checked for this lot', 'View report']);
-+    expect(rowLines(t, 2, s)).toEqual(['Address not published', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'None on record', 'View report']);
-+  });
-+  it('an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)', () => {
-+    const s = situation('unknown_option');
-+    expect(rowLines(trackedProps(s), 0, s)).toEqual(['48 Larchmere Avenue', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'Latest nearby CoA approval',
-+      '42 Larchmere Ave · 14 Oct 2026', 'View report']);
-+  });
-+  it('manage: Done, the Removed notice and Dismiss, Remove on each row, no View report and no chevron', () => {
-+    const s = situation('manage');
-+    const t = trackedProps(s);
-+    expect(textOf(byTestID(t, 'parcel-tracked-manage')!, s)).toBe('Done');
-+    expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe('Removed 48 Larchmere AvenueDismiss');
-+    expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('2 tracked lots · Toronto, ON');
-+    expect(refs(t, 'content')).not.toContain('tracked.view_report');
-+    expect(nodes(t).some((n) => n.props.icon === 'ChevronRight')).toBe(false);
-+    const rm = byTestID(t, 'parcel-tracked-remove-0')!;
-+    expect([resolveValue(rm.props.accessibilityLabel, ctxOf(s)), rm.props.onPress]).toEqual(['Remove 17 Brindle Court', { action: 'remove_lot', parcelId: { contract: 'contract_parcels_tracked.lots.0.parcelId' } }]);
-+  });
-+  it('remove failed for a lot with no address: the RR-0536 sentence with Address not published; one lot reads "1 tracked lot"', () => {
-+    const s = situation('remove_failed');
-+    const t = trackedProps(s);
-+    expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe("We couldn't remove Address not published. Try again.Dismiss");
-+    expect(byTestID(t, 'parcel-tracked-notice')!.props.role).toBe('alert');
-+    expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('1 tracked lot · Toronto, ON');
-+    expect(resolveValue(byTestID(t, 'parcel-tracked-remove-0')!.props.accessibilityLabel, ctxOf(s))).toBe('Remove Address not published');
-+  });
-+  it('the empty, loading, error and offline pages draw no Manage; the empty page has the drawing and Search an address', () => {
-+    for (const k of ['empty', 'loading', 'error', 'offline']) expect([k, !!byTestID(trackedProps(situation(k)), 'parcel-tracked-manage')]).toEqual([k, false]);
-+    const t = trackedProps(situation('empty'));
-+    expect(byTestID(t, 'parcel-tracked-search')!.props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool' });
-+    expect(nodes(byTestID(t, 'parcel-tracked-drawing')!).filter((n) => n.component === 'SvgPolygon').length).toBe(38);
-+  });
-+  it('no row text reads Your favourite (MF-55), New (MF-59), a dash or a 0 size', () => {
-+    for (const k of ALL) {
-+      const s = situation(k);
-+      const all = textOf(trackedProps(s), s);
-+      expect([k, /Your favourite|\bNew\b|—|Max build 0|Max CoA build 0/.test(all)]).toEqual([k, false]);
-+    }
-+  });
-+  it('the quoted words equal the content (RR-0536, RR-0538, RR-0539, RR-0542)', () => {
-+    expect([C['tracked.option_name_o1'], C['tracked.option_name_o2'], C['tracked.option_name_o3']]).toEqual(['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex ({n} Units)']);
-+    expect([C['tracked.not_evaluated'], C['tracked.address_not_published'], C['tracked.largest'], C['tracked.view_report']]).toEqual(['Not yet evaluated', 'Address not published', 'Largest option: {v}', 'View report']);
-+    expect([C['tracked.remove_failed'], C['tracked.meta_one']]).toEqual(["We couldn't remove {address}. Try again.", '1 tracked lot · {jurisdiction}']);
-+    expect(JSON.stringify(C)).not.toMatch(/http|www|\$|maxbld\.ca/);
-+  });
-+});
-diff --git a/mobile/__tests__/useTrackedLots.test.ts b/mobile/__tests__/useTrackedLots.test.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..20e52c1614b47c6fc544008d896482e6d8160245
---- /dev/null
-+++ b/mobile/__tests__/useTrackedLots.test.ts
-@@ -0,0 +1,56 @@
-+/** @jest-environment node */
-+// SPEC LINK: docs/specs/03-mobile/90_mobile_engineering_protocol.md §13 (Zod boundary), docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1,
-+//            docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38 (no legacy value reaches a user).
-+//
-+// task-269 McApp card 3 (PLAN-269-v6 M1, T7) · the boundary schema of GET /api/parcels/tracked on the phone, the server's whitelist
-+// (src/app/api/parcels/tracked/types.ts): strict; optionId and maxBuild both null or both strings; optionUnits null or a whole number above 0, and null when
-+// optionId is null; address a string or null; maxCoaBuild always null; a payload carrying a legacy key is refused. fetchTrackedLots parses the envelope's data.
-+jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
-+const mockFetch = jest.fn();
-+jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
-+jest.mock('@/store/authStore', () => ({ useAuthStore: jest.fn() }));
-+
-+import { TrackedListSchema, TrackedLotSchema, fetchTrackedLots } from '@/hooks/useTrackedLots';
-+
-+const row = (over: Record<string, unknown> = {}) => ({
-+  parcelId: 'P-17', address: '17 Brindle Court', optionId: 'o3', optionUnits: 4, maxBuild: '2,282 sq ft · 212 m²', maxCoaBuild: null,
-+  nearbyCoa: { status: 'found', address: '23 Brindle Ct', date: '3 Mar 2026' }, ...over,
-+});
-+const ok = (over: Record<string, unknown>) => TrackedLotSchema.safeParse(row(over)).success;
-+
-+describe('T7 the tracked-lots boundary schema', () => {
-+  it('a served row parses; a row with no size parses with the three fields null', () => {
-+    expect(ok({})).toBe(true);
-+    expect(ok({ optionId: null, optionUnits: null, maxBuild: null })).toBe(true);
-+  });
-+  it('optionId and maxBuild are both null or both strings', () => {
-+    expect(ok({ optionId: null })).toBe(false);
-+    expect(ok({ maxBuild: null })).toBe(false);
-+  });
-+  it('optionUnits is null or a whole number above 0, and null when optionId is null', () => {
-+    expect(ok({ optionUnits: 0 })).toBe(false);
-+    expect(ok({ optionUnits: 2.5 })).toBe(false);
-+    expect(ok({ optionUnits: null })).toBe(true);
-+    expect(ok({ optionId: null, maxBuild: null, optionUnits: 4 })).toBe(false);
-+  });
-+  it('address is a string or null, never empty; maxCoaBuild is always null', () => {
-+    expect(ok({ address: null })).toBe(true);
-+    expect(ok({ address: '' })).toBe(false);
-+    expect(ok({ maxCoaBuild: '3,122 sq ft · 290 m²' })).toBe(false);
-+  });
-+  it('EI-D1 (fe.38): a payload still carrying a legacy key is refused (strict)', () => {
-+    expect(ok({ maxBuildGfaSqm: 4123 })).toBe(false);
-+    expect(ok({ maxCoaBuildGfaSqm: 6317 })).toBe(false);
-+    expect(TrackedListSchema.safeParse({ lots: [], count: 0, jurisdiction: null, newNearbyCoaRuling: true }).success).toBe(false);
-+  });
-+  it('the nearby status is one of found, none and not_evaluated', () => {
-+    expect(ok({ nearbyCoa: { status: 'new', address: null, date: null } })).toBe(false);
-+  });
-+  it('fetchTrackedLots reads GET /api/parcels/tracked and returns the parsed data; a drifted shape throws', async () => {
-+    mockFetch.mockResolvedValueOnce({ data: { lots: [row()], count: 1, jurisdiction: 'Toronto, ON' } });
-+    await expect(fetchTrackedLots()).resolves.toEqual({ lots: [row()], count: 1, jurisdiction: 'Toronto, ON' });
-+    expect(mockFetch).toHaveBeenCalledWith('/api/parcels/tracked');
-+    mockFetch.mockResolvedValueOnce({ data: { lots: [row({ maxBuildGfaSqm: 4123 })], count: 1, jurisdiction: null } });
-+    await expect(fetchTrackedLots()).rejects.toThrow('Tracked lots response failed schema validation');
-+  });
-+});
-diff --git a/mobile/app/(app)/parcel-tool/[parcelId].tsx b/mobile/app/(app)/parcel-tool/[parcelId].tsx
-index 72e64820a8be466f9957df3fefa76c0b2bb0c3d7..a4631ada521dcfe8dd1b6448ffb9b1435db34705 100644
---- a/mobile/app/(app)/parcel-tool/[parcelId].tsx
-+++ b/mobile/app/(app)/parcel-tool/[parcelId].tsx
-@@ -10,13 +10,17 @@
- // route (the MF-53 rule, NAV-AUDIT #3). The old hand-built screen, its sponsor slot and its phone formatting are retired (MF-74 Q2 i).
- // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 7): the reads and the clock come from useReportScreen (the fast read first, then the report read);
- // the screen is reportScreenState over their stable signals (no isFetching); the wall stays the first branch while no page is shown.
--import React from 'react';
-+// task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot. The list query ['parcel-tracked'] says
-+// whether the lot is tracked already (it opens reading Tracked); a press posts once (a second press while it runs posts nothing); a 200 reads Tracked and
-+// refreshes the list; a failure leaves Track this lot with "We couldn't track this lot. Try again.".
-+import React, { useCallback, useRef, useState } from 'react';
- import { useLocalSearchParams } from 'expo-router';
- import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
- import { REPORT_SLICE, reportScreenState } from '@/components/surfaces/ReportBinding';
- import { useReportScreen } from '@/hooks/useParcelLookup';
- import { useGoBack, useSettledRedirect } from '@/hooks/useParcelPageHooks';
- import { useWallState } from '@/hooks/useWallState';
-+import { useTrackedLots, useTrackedLotWrites } from '@/hooks/useTrackedLots';
- import { needsSemiQuestion, semiQuestionRoute, SEMI_PARAM } from '@/lib/lotForm';
- 
- export default function ParcelReportScreen() {
-@@ -39,11 +43,26 @@ export default function ParcelReportScreen() {
-     gaveUp: r.gaveUp, answeredThisVisit: r.answeredThisVisit && !ask, opened: r.opened, linesFull: r.linesFull,
-   });
-   const onBack = useGoBack();
-+  const trackedList = useTrackedLots();
-+  const { track: postTrack } = useTrackedLotWrites();
-+  const [saved, setSaved] = useState(false);
-+  const [saveFailed, setSaveFailed] = useState(false);
-+  const saving = useRef(false);
-+  const onTrack = useCallback(() => {
-+    if (saving.current || !parcelId) return;
-+    saving.current = true;
-+    postTrack(parcelId)
-+      .then(() => { setSaved(true); setSaveFailed(false); })
-+      .catch(() => setSaveFailed(true))
-+      .finally(() => { saving.current = false; });
-+  }, [parcelId, postTrack]);
-+  const tracked = saved || (trackedList.data?.lots.some((l) => l.parcelId === parcelId) ?? false);
-   const waiting = view === null && wallKind === 'wait';
-   return (
-     <ReportPageHost
-       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
-       screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={r.address} onOpen={r.open}
-+      track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }}
-     />
-   );
- }
 
