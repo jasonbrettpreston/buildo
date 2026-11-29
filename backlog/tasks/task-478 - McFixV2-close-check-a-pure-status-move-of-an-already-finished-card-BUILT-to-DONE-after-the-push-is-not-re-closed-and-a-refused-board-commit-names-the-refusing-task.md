@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX478'
 created_date: '2026-11-29T15:08:00Z'
-updated_date: '2026-11-29T16:33:00Z'
+updated_date: '2026-11-29T16:39:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -266,4 +266,6 @@ regression#2 MED folded the whole notes bloc
 2026-11-29 round-1 fix (grounder Cairn-Ground-O478, grounder#1 CONFIRMED MED, FIXES.md): red first, the two test lines alone (the OTHER_CHANGES case 'whole-line Final Summary markers inside the notes' and a T8 true-direction line for a marker quoted inside a longer note line); commit attempt refused by the related run (fix-red.out in the lane folder).
 
 2026-11-29 fix red (fix-red.out): refused, 2 failed | 246 passed (248): the T4 case 'whole-line Final Summary markers inside the notes' (exit 0, expected 1) and T8 (its false loop: true, expected false; the new true-direction line sits after that loop, so its red-side run was not reached). Fix: one line in bodyRest of pureStatusMove, a whole-line section marker inside the notes returns null (full close).
+
+2026-11-29 merge of the task-477 close fold d3811394a (an ancestor of wf2/board; rule-lists.json unchanged from it to the board tip) into wf2/mcfix478 with a merge commit, after the fix 10569aceb and before the round-2 records, so the branch table equals the board's for the close. A first merge of the whole board tip (task-265 folds) was refused by the cite-arms gate (FAIL:C:no-task, no-mf-task, P:no-record; merge-commit.out) and backed out with git merge --abort as the orchestrator directed.
 <!-- SECTION:NOTES:END -->
