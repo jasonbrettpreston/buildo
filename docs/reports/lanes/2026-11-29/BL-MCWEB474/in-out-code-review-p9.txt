@@ -1,8 +1,238 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:36df8426b72d634b6cb7d6ab79c8bae9048e72ac2e517f32ad85c08791487005 part 1 of 1 chunk 9 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 9 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["tests/e2e/scenarios.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:b6178027c810c67799bf80d4fa242085b7e55ead8fc38f0482afe538100cdca9 part 1 of 1 chunk 9 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 9 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/web-landing.logic.test.ts","src/tests/surfaces/web-landing.ui.test.tsx","src/tests/surfaces/web-subscribe.logic.test.ts","src/tests/surfaces/web-subscribe.ui.test.tsx","tests/e2e/scenarios.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/surfaces/web-landing.logic.test.ts b/src/tests/surfaces/web-landing.logic.test.ts
+index 35e3f9673ae6c8bab7a42b89749d70be371588cd..56aa779f523ce141e8131b1ed5ed6b5dd1bea1c8 100644
+--- a/src/tests/surfaces/web-landing.logic.test.ts
++++ b/src/tests/surfaces/web-landing.logic.test.ts
+@@ -91,14 +91,15 @@ describe('T1 the contract (static page kinds, values as reads)', () => {
+   });
+   it('RED: the binding refuses an accent before its title, a price without per and tax, a per without a price, a part outside a box, a bad read', () => {
+     const page = (f: (p: Json) => void): (() => unknown) => { const p = clone(STATIC) as unknown as Json; f(p); return () => staticWebTree(p as StaticPage); };
++// task-474 (dated 2026-11-29; PLAN-474-v1 Group C): the plans section opens with the offer line (two emphasis and one intro), so each plant moves three parts down.
+     const plans = (p: Json): Json[] => p.sections[4].parts;
+     expect(page((p) => { const h = p.sections[0].parts; const t = h.findIndex((x: Json) => x.role === 'title'); [h[t], h[t + 1]] = [h[t + 1], h[t]]; })).toThrow('an accent follows the title');
+-    expect(page((p) => { plans(p).splice(2, 0, { role: 'price', content: 'plans.trial.name', value: 'trial_reports' }); })).toThrow('a price is followed by its per and tax parts');
+-    expect(page((p) => { plans(p).splice(2, 0, { role: 'per', content: 'plans.trial.name' }); })).toThrow('a per sits between its price and its tax');
+-    expect(page((p) => { plans(p).splice(1, 0, { role: 'tick', content: 'plans.trial.tick', value: 'trial_reports' }); })).toThrow('a tick outside a box');
++    expect(page((p) => { plans(p).splice(5, 0, { role: 'price', content: 'plans.trial.name', value: 'trial_reports' }); })).toThrow('a price is followed by its per and tax parts');
++    expect(page((p) => { plans(p).splice(5, 0, { role: 'per', content: 'plans.trial.name' }); })).toThrow('a per sits between its price and its tax');
++    expect(page((p) => { plans(p).splice(4, 0, { role: 'tick', content: 'plans.trial.tick', value: 'trial_reports' }); })).toThrow('a tick outside a box');
+     expect(page((p) => { p.sections[0].parts[8].value = 'Trial-Reports'; })).toThrow('is not a declared read name');
+     // The good order passes: price, per, tax.
+-    expect(page((p) => { plans(p).splice(2, 0, { role: 'price', content: 'plans.trial.tick', value: 'trial_reports' }, { role: 'per', content: 'plans.trial.name' }, { role: 'tax', content: 'plans.trial.note' }); })).not.toThrow();
++    expect(page((p) => { plans(p).splice(5, 0, { role: 'price', content: 'plans.trial.tick', value: 'trial_reports' }, { role: 'per', content: 'plans.trial.name' }, { role: 'tax', content: 'plans.trial.note' }); })).not.toThrow();
+   });
+ });
+ 
+@@ -255,7 +256,8 @@ describe('T4 pricing text', () => {
+       expect(pricingProblems(CONTENT, page)).toEqual([]);
+       const plans = page.sections.find((s) => s.kind === 'plans') as StaticPage['sections'][number];
+       expect(plans.parts.filter((p) => p.role === 'price').map((p) => p.value)).toEqual(['price_basic', 'price_pro']);
+-      expect(plans.parts.filter((p) => p.value === 'trial_length' || p.value === 'pro_reports').map((p) => p.value)).toEqual(['trial_length', 'pro_reports']);
++      // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + the offer line's trial_length.
++      expect(plans.parts.filter((p) => p.value === 'trial_length' || p.value === 'pro_reports').map((p) => p.value)).toEqual(['trial_length', 'trial_length', 'pro_reports']);
+       expect(plans.parts.some((p) => p.content === 'plans.trial.then' && p.value === 'price_basic')).toBe(true);
+     }
+     expect(Object.entries(CONTENT).filter(([, t]) => t !== LEGAL && /\d/.test(t.split('{value}').join(''))).map(([k]) => k)).toEqual([]); // the ruled disclaimer is exempt as an exact string (T2)
+@@ -279,7 +281,7 @@ describe('T4 pricing text', () => {
+   it('RED: "Plus GST", a typed "$29", a price with no tax line', () => {
+     const c = { ...CONTENT, 'plans.basic.price': '{value}', 'plans.basic.per': '/ month', 'plans.basic.tax': 'Plus GST', 'hero.term.card': 'From $29' };
+     const p = clone(STATIC);
+-    (p.sections[4] as Json).parts.splice(6, 0, { role: 'price', content: 'plans.basic.price', value: 'plan_reports' }, { role: 'per', content: 'plans.basic.per' }, { role: 'tax', content: 'plans.basic.tax' });
++    (p.sections[4] as Json).parts.splice(9, 0, { role: 'price', content: 'plans.basic.price', value: 'plan_reports' }, { role: 'per', content: 'plans.basic.per' }, { role: 'tax', content: 'plans.basic.tax' });
+     expect(pricingProblems(c, p)).toEqual([
+       'hero.term.card: price text outside the plans section and the hero post-trial line', 'hero.term.card: a typed price',
+       'plans.basic.tax: the tax words are "CAD, plus HST" (L-R4)',
+@@ -428,8 +430,9 @@ describe('T14 a reader that throws', () => {
+     const db = fixtureDb('throws');
+     const l = await readLanding(db);
+     expect(l.state).toBe('degraded');
+-    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'scenario_list', 'scenarios']);
+-    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources'].includes(p.value))).toEqual([]);
++    // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + sample_address, a committed-file value like the scenario list (FE-62 N4).
++    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'sample_address', 'scenario_list', 'scenarios']);
++    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources', 'sample_address'].includes(p.value))).toEqual([]);
+     expect(parts(l.page).filter((p) => p.role === 'per' || p.role === 'tax')).toEqual([]);
+     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): + the trial months and the saved amounts read (each logged once, its parts left out).
+     expect(err.mock.calls.map((c) => (c[2] as Json).read).sort()).toEqual(['citywide', 'plan_prices', 'report_limits', 'trial_months']);
+@@ -437,7 +440,8 @@ describe('T14 a reader that throws', () => {
+   });
+   it('RED: with the readers healthy the allowance parts and the citywide group are there', async () => {
+     const l = await readLanding(fixtureDb('ok'));
+-    expect([l.state, parts(l.page).filter((p) => p.value === 'trial_reports').length, parts(l.page).some((p) => p.role === 'checked')]).toEqual(['static', 2, true]);
++    // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + the offer line's trial_reports (prior: 2).
++    expect([l.state, parts(l.page).filter((p) => p.value === 'trial_reports').length, parts(l.page).some((p) => p.role === 'checked')]).toEqual(['static', 3, true]);
+   });
+ });
+ 
+diff --git a/src/tests/surfaces/web-landing.ui.test.tsx b/src/tests/surfaces/web-landing.ui.test.tsx
+index cb32993a3e61f4c92214b7acfda45e107c538a47..a055ecbbbf0071546b822eae4c5d114e180a5c36 100644
+--- a/src/tests/surfaces/web-landing.ui.test.tsx
++++ b/src/tests/surfaces/web-landing.ui.test.tsx
+@@ -24,6 +24,7 @@ import { StaticBinding, staticWebTree, type StaticNode, type StaticReport, type
+ import { readLanding } from '../../lib/surfaces/maxbld-landing';
+ import { STATIC_CONTENT, staticPage } from '../../lib/surfaces/maxbld-static';
+ import { fixtureDb } from './web-landing-fixture';
++import { StaticIcon } from '../../components/surfaces/web/staticIcons';
+ 
+ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- golden JSON
+ const ROOT = process.cwd();
+@@ -31,7 +32,8 @@ const GDIR = path.join(ROOT, 'src/tests/fixtures/surfaces/web_landing');
+ const golden = (state: string): Json => JSON.parse(fs.readFileSync(path.join(GDIR, `${state}.web.json`), 'utf8')) as Json;
+ const CONTENT = STATIC_CONTENT.web_landing as Record<string, string>;
+ const LEGAL = 'This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.';
+-const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
++// task-474 (FE-61, dated 2026-11-29): the provider is light, as the parcel-tool layout now forces (prior: scheme dark).
++const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'light', children: el });
+ const decode = (s: string): string => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+ const ssr = (tree: StaticNode, values: StaticValues, report: StaticReport): string =>
+   decode(renderToStaticMarkup(provided(h(StaticBinding, { tree, content: CONTENT, values, report }))));
+@@ -56,6 +58,9 @@ const refsOf = (n: unknown): string[] => {
+   return Object.values(o).flatMap(refsOf);
+ };
+ /** The landing html of one state, with the server values and views of the fixture (static: every read healthy; degraded: no stored row). */
++/** The visible text of an html string (tags removed, entities of the content kept raw as rendered). */
++const textOf = (html: string): string => html.replace(/<[^>]+>/g, '');
++
+ const render = async (state: 'static' | 'degraded'): Promise<{ html: string; values: StaticValues }> => {
+   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+   const l = await readLanding(fixtureDb(state === 'static' ? 'ok' : 'no_row'));
+@@ -83,7 +88,8 @@ describe('(a) the two goldens render (FE-33)', () => {
+     const { html, values } = await render(state);
+     for (const k of refsOf(golden(state).props)) {
+       const t = CONTENT[k] as string;
+-      for (const piece of t.split('{value}')) expect([k, html.includes(piece)]).toEqual([k, true]);
++      // task-474 (dated 2026-11-29): compared on the page text, because the two-tone wordmark and the sub line's spans put tags inside a string.
++      for (const piece of t.split('{value}')) expect([k, html.includes(piece) || textOf(html).includes(piece)]).toEqual([k, true]);
+     }
+     expect(html).not.toMatch(/\{"content"|\{"derived"|\{value\}/);
+     // One h1 for the landing; the embedded sample report keeps its own title h1 inside its named region (the shared ReportPage, never re-drawn).
+@@ -91,8 +97,10 @@ describe('(a) the two goldens render (FE-33)', () => {
+     expect(page.match(/<h1\b/g)).toHaveLength(1);
+     expect(html.match(/<h1\b/g)).toHaveLength(2);
+     expect(html.match(/<h1[^>]*>Show your clients what’s <span[^>]*>possible!<\/span><\/h1>/)).not.toBeNull();
+-    expect((html.match(/<h2\b[^>]*class="[^"]*text-3xl/g) ?? []).length).toBe(4); // uses, trust, how, pricing (the report's own h2s are inside the sample)
+-    expect(html).toContain(`Costed MaxBLD scenarios for the specific lot you enter: ${values.scenario_list}.`);
++    // task-474 (dated 2026-11-29): the trust heading is the sheet's first cell (its own class); prior pin: 4 h2s at text-3xl.
++    expect((html.match(/<h2\b[^>]*class="[^"]*text-3xl/g) ?? []).length).toBe(3); // uses, how, pricing (the report's own h2s are inside the sample)
++    expect((html.match(/<h2\b[^>]*class="[^"]*(?<!:)text-\[40px\]/g) ?? []).length).toBe(1); // trust
++    expect(textOf(html)).toContain(`Costed MaxBLD scenarios for the specific lot you enter: ${values.scenario_list}.`);
+     expect(html.split(LEGAL).length - 1).toBe(2 + 1); // the hero, the footer, and the report's own legal line inside the sample
+     expect(errors).toEqual([]);
+     if (state === 'static') for (const k of ['lots', 'regulations', 'buildings', 'builds', 'map_areas']) expect(html).toContain(values[`checked.citywide.${k}`] as string);
+@@ -159,8 +167,80 @@ describe('(d) RED: planted faults throw (the server leaves a failed part out; th
+     const { demo: _demo, ...noDemo } = report; // eslint-disable-line @typescript-eslint/no-unused-vars
+     expect(() => ssr(tree, values, noDemo)).toThrow('no demo view');
+     const bare = JSON.parse(JSON.stringify(tree).replace(/,"value":\{"derived":"cost_sources"\}/, '')) as StaticNode;
+-    expect(() => ssr(bare, values, report)).toThrow('a {value} template without its value');
+-    const extra = JSON.parse(JSON.stringify(tree).replace('"className":"text-sm font-semibold uppercase tracking-[.12em] text-amber-400"', '"className":"x","value":{"derived":"scenarios"}')) as StaticNode;
++    // task-474 (dated 2026-11-29): the cost sources figure is drawn in two levels, whose own check refuses a template without its value.
++    expect(() => ssr(bare, values, report)).toThrow('a two-level figure is a template with exactly one {value} slot and its value');
++    // task-474 (FE-61, dated 2026-11-29): the planted fault finds the tagline by its Daylight class (prior: text-amber-400 of the retired dark table).
++    const extra = JSON.parse(JSON.stringify(tree).replace('"className":"flex items-center gap-3 text-[28px] leading-8 font-bold tracking-tight text-report-ink"', '"className":"x","value":{"derived":"scenarios"}')) as StaticNode;
+     expect(() => ssr(extra, values, report)).toThrow('a value fills a template with exactly one {value} slot');
+   });
+ });
++
++// task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 section 3 "Landing: landing-v11 against the built page" and T7; RR-0545 "this is the key
++// approved landing page"; FE-62 N1, N3, N4, RR-0549): every built row of the frame table is present, drawn from the page table and content.
++describe('task-474 T7 the landing to the Lot Intelligence artifact', () => {
++  it('the top bar: two-tone wordmark (BLD in report-wordmark), the small Start free trial button before the headline, sticky', async () => {
++    const { html } = await render('static');
++    expect(html).toMatch(/<nav[^>]*class="[^"]*sticky[^"]*"/);
++    expect(html).toMatch(/Max<span[^>]*class="[^"]*text-report-wordmark[^"]*"[^>]*>BLD<\/span>/);
++    const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
++    expect(nav).toMatch(/<a (?=[^>]*href="\/signup")(?=[^>]*class="[^"]*bg-report-amber[^"]*hover:bg-report-amber-hi)[^>]*>/);
++    expect(html.indexOf('href="/signup"')).toBeLessThan(html.indexOf('<h1'));
++  });
++  it('N1: the house mark on the lockup, the arrow on the main button, a tick on every plan tick; the icons are decorative', async () => {
++    const { html } = await render('static');
++    expect(html).toMatch(/<svg[^>]*aria-hidden="true"[^>]*data-icon="house"[^>]*>[\s\S]*?<\/svg>Lot Intelligence/);
++    expect(html).toMatch(/Start free trial<svg[^>]*data-icon="arrow"/);
++    expect((html.match(/data-icon="tick"/g) ?? []).length).toBe(3); // the trial, Basic and Pro ticks
++    expect(html).not.toMatch(/<svg(?![^>]*aria-hidden="true")[^>]*data-icon/);
++  });
++  it('N3: the sub line is one paragraph; the lot phrase is semibold ink; MaxBLD is the two-tone wordmark', async () => {
++    const { html } = await render('static');
++    const sub = /<p[^>]*data-testid="landing-sub"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
++    expect(sub).toMatch(/<span[^>]*class="[^"]*font-semibold text-report-ink[^"]*"[^>]*>the specific lot you enter<\/span>/);
++    expect(sub).toMatch(/text-report-wordmark[^>]*>BLD</);
++  });
++  it('the trial terms are the artifact four in order: the length, the reports, Card required, the Then Basic line', async () => {
++    const { html, values } = await render('static');
++    const terms = /<ul[^>]*data-testid="landing-terms"[^>]*>([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
++    expect([...terms.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => textOf(m[1] as string))).toEqual([
++      `${values.trial_length} free`, `${values.trial_reports} reports`, 'Card required', `Then ${values.price_basic} / month, CAD, plus HST. Cancel any time.`,
++    ]);
++  });
++  it('the figure draws value and label from one template, in two levels', async () => {
++    const { html, values } = await render('static');
++    expect(html).toMatch(new RegExp(`<span[^>]*class="[^"]*text-\\[48px\\][^"]*"[^>]*>${values.cost_sources}</span><span[^>]*> cost sources researched</span>`));
++    expect(html).toMatch(/class="[^"]*bg-report-band/);
++  });
++  it('N4: step 1 is the search pill with the sample address; step 2 the first three option rows of the sample; steps are numbered by list order', async () => {
++    const { html, values } = await render('static');
++    expect(values.sample_address).toBe('24 Sample Avenue');
++    expect(html).toMatch(/data-testid="landing-pill"[\s\S]*?data-icon="search"[\s\S]*?24 Sample Avenue/);
++    const opts = /data-testid="landing-options"[^>]*>([\s\S]*?)<\/div><h3/.exec(html)?.[1] ?? '';
++    expect((opts.match(/shadow-report-small/g) ?? []).length).toBe(3);
++    expect(html).toMatch(/\[counter-increment:s\]/);
++    expect(textOf(html)).toContain('Get The Building Possibilities Report™');
++  });
++  it('one frame, one arrival: exactly one sample region, in the page from the first byte; the shared View report link is not drawn inside the frame', async () => {
++    const { html } = await render('static');
++    expect(html.match(/id="sample"/g)).toHaveLength(1);
++    const frame = html.indexOf('landing-frame');
++    expect(frame).toBeGreaterThan(-1);
++    expect(html.indexOf('data-block="checked-open"')).toBeGreaterThan(frame);
++    expect(html.indexOf('id="sample"')).toBeGreaterThan(frame);
++    const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
++    expect(css).toMatch(/\.landing-frame \[data-block="checked-open"\] \{ display: none; \}/);
++  });
++  it('the offer line: one paragraph, the length and the reports in semibold ink', async () => {
++    const { html, values } = await render('static');
++    const offer = /<p[^>]*data-testid="landing-offer"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
++    expect(textOf(offer)).toBe(`${values.trial_length} free with ${values.trial_reports} reports. Then pick the plan that fits how many lots you run.`);
++    expect((offer.match(/font-semibold text-report-ink/g) ?? []).length).toBe(2);
++  });
++  it('RED (planted): a second sample region throws; an unknown icon throws', () => {
++    const page = JSON.parse(JSON.stringify(staticPage('web_landing', 'static').page)) as ReturnType<typeof staticPage>['page'];
++    const hero = page.sections.find((s) => s.kind === 'hero') as { parts: Array<Record<string, string>> };
++    hero.parts.push({ role: 'sample', content: 'sample.region' });
++    expect(() => staticWebTree(page)).toThrow('a hero has one sample region');
++    expect(() => renderToStaticMarkup(h(StaticIcon, { name: 'star' }))).toThrow('staticIcons: unknown icon "star"');
++  });
++});
+diff --git a/src/tests/surfaces/web-subscribe.logic.test.ts b/src/tests/surfaces/web-subscribe.logic.test.ts
+index 92d30e8fea8f4942e3f3da7723f7b939538f5760..92c624a914a38855defb21c38c8d9a60b6c7e522 100644
+--- a/src/tests/surfaces/web-subscribe.logic.test.ts
++++ b/src/tests/surfaces/web-subscribe.logic.test.ts
+@@ -208,7 +208,7 @@ describe('(e) the page after checkout', () => {
+     prices.mockResolvedValue({ basic: null, pro: null });
+     const p = await readSuccess(db('basic') as never, UID);
+     // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): + nav.account, the header Account link. Prior pin: the list without it.
+-    expect(parts(p).map((x) => x.content)).toEqual(['nav.home', 'nav.account', 'done.mark', 'trial.title', 'trial.reports', 'app.line', 'footer.terms', 'footer.privacy', 'footer.help', 'footer.legal']);
++    expect(parts(p).map((x) => x.content)).toEqual(['nav.home', 'nav.account', 'done.mark', 'trial.title', 'trial.reports', 'app.line', 'footer.terms', 'footer.privacy', 'footer.help', 'footer.legal', 'footer.copyright']); // task-474 (dated 2026-11-29, T8): + the © row of the one footer
+   });
+   it('active: the plan name of the plan box, the allowance and the next billing date', async () => {
+     usage.mockResolvedValue(ROW('active', { reportsLimit: 25 }));
+diff --git a/src/tests/surfaces/web-subscribe.ui.test.tsx b/src/tests/surfaces/web-subscribe.ui.test.tsx
+index eb5de15ce55888fee9935749c1e2567f50151fb3..290a2665ee2ae5b5c55e6ab5b2fbb69ff85b104c 100644
+--- a/src/tests/surfaces/web-subscribe.ui.test.tsx
++++ b/src/tests/surfaces/web-subscribe.ui.test.tsx
+@@ -27,7 +27,8 @@ const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id))
+ const VALUES = { trial_length: '1 month', trial_reports: '10', basic_reports: '10', pro_reports: '25', price_basic: '$9.99', price_pro: '$14.99', reports_limit: '10', period_end: '11 Dec 2026', plan_price: '$9.99', plan_name: 'Basic', next_billing: '11 Dec 2026' };
+ const APP_LINE = 'Open the MaxBLD app on your phone and log in with the same account.'; // RR-0541 Q3, verbatim
+ const choosePlan = async (_f: FormData): Promise<void> => undefined;
+-const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
++// task-474 (FE-61, dated 2026-11-29): the provider is light, as the parcel-tool layout now forces (prior: scheme dark).
++const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'light', children: el });
+ // task-468 (D-94; dated 2026-11-28; station fail ~/Buildo-scratch/push-station/fail/563b8019ea555cc66f2642a12b8089519618b887.fail, T14 :61): the html is
+ // decoded by the whole table React escapes text with (escapeTextForBrowser, node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:688-717:
+ // & < > " '), so every content string compares raw; the approved "Cancel any time in Account > Manage plan." (RR-0553) holds a ">". &amp; last, so an
 diff --git a/tests/e2e/scenarios.json b/tests/e2e/scenarios.json
 index 0800a3d0cb1d239ef2bfc2d5d7cece42a7e5ef06..e4dd108188ed4869d548ce550dd124ef5cbeffc8 100644
 --- a/tests/e2e/scenarios.json

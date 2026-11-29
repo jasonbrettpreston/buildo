@@ -1,8 +1,160 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:39f336bd3bac4f50c15c0abb1b8568054b344b5555b94866ed23afadcc3d5417 part 1 of 1 chunk 5 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json","scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json","scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json","src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/page.tsx","src/app/(maxbld)/parcel-tool/icon.svg","src/app/(maxbld)/parcel-tool/layout.tsx","src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx","src/app/api/parcels/entitlement/route.ts","src/app/api/user-profile/delete/route.ts","src/app/api/user-profile/reactivate/route.ts","src/app/globals.css","src/components/auth/LoginForm.tsx"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:c9073340c446a83b5ba84bb2ca7171296456b5423217c4f1761c87e3eb3afb3b part 1 of 1 chunk 5 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_maxbld_error.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json","scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json","scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json","scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json","scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json","src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/page.tsx","src/app/(maxbld)/parcel-tool/icon.svg","src/app/(maxbld)/parcel-tool/layout.tsx","src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx","src/app/api/parcels/entitlement/route.ts","src/app/api/user-profile/delete/route.ts","src/app/api/user-profile/reactivate/route.ts","src/app/globals.css"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json
+index 558277d4f05a645845244f0282508cbbb26070d4..b6c716c7ed90a68fe0f48ef96deb7f479fe19940 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json
+@@ -2,22 +2,26 @@
+   "figures.cost_sources": "{value} cost sources researched",
+   "figures.heading": "Sized. Costed. Sourced.",
+   "figures.scenarios": "{value} build scenarios modelled",
++  "footer.copyright": "© MaxBLD",
+   "footer.help": "Help & Support",
+   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+   "footer.privacy": "Privacy Policy",
+   "footer.terms": "Terms of Service",
+   "hero.accent": "possible!",
++  "hero.after": "Then {value} / month, CAD, plus HST. Cancel any time.",
+   "hero.cta": "Start free trial",
+-  "hero.sub": "Costed MaxBLD scenarios for the specific lot you enter: {value}.",
++  "hero.sub.em": "the specific lot you enter",
++  "hero.sub.lead": "Costed MaxBLD scenarios for ",
++  "hero.sub.rest": ": {value}.",
+   "hero.tagline": "Lot Intelligence",
+-  "hero.term.cancel": "Cancel any time",
+   "hero.term.card": "Card required",
++  "hero.term.length": "{value} free",
+   "hero.term.reports": "{value} reports",
+   "hero.title": "Show your clients what’s ",
+   "how.1.text": "Just the street address.",
+   "how.1.title": "Enter a Toronto address",
+   "how.2.text": "Each option sized and costed.",
+-  "how.2.title": "Get The Building Possibilities Report",
++  "how.2.title": "Get The Building Possibilities Report™",
+   "how.3.text": "Track a lot. We flag nearby approvals and what they could add.",
+   "how.3.title": "Get alerts on new possibilities",
+   "how.heading": "From one address to costed options.",
+@@ -32,8 +36,11 @@
+   "plans.enterprise.link": "Contact us",
+   "plans.enterprise.name": "Enterprise",
+   "plans.enterprise.note": "Call for a quote",
+-  "plans.foot": "All plans include Tracked Lots and alerts when the Committee of Adjustment approves nearby.",
++  "plans.foot": "All plans include Tracked Lots and alerts when the Committee of Adjustment approves nearby. Unused reports don’t carry over.",
+   "plans.heading": "Try it on your next listing.",
++  "plans.offer.length": "{value} free with ",
++  "plans.offer.reports": "{value} reports.",
++  "plans.offer.rest": " Then pick the plan that fits how many lots you run.",
+   "plans.per": "/ month",
+   "plans.price": "{value}",
+   "plans.pro.link": "Choose Pro",
+@@ -50,13 +57,13 @@
+   "sample.region": "Sample report, made-up address, illustrative figures",
+   "uses.1.label": "Listing appointment",
+   "uses.1.text": "Show the max size and build cost.",
+-  "uses.1.title": "What could a buyer build here?",
++  "uses.1.title": "“What could a buyer build here?”",
+   "uses.2.label": "At a showing",
+   "uses.2.text": "Show what a variance could add.",
+-  "uses.2.title": "Could we build bigger here?",
++  "uses.2.title": "“Could we build bigger here?”",
+   "uses.3.label": "Comparing a shortlist",
+   "uses.3.text": "Run each lot. Compare the options.",
+-  "uses.3.title": "Which lot has the most potential?",
++  "uses.3.title": "“Which lot has the most potential?”",
+   "uses.heading": "Know the lot before the showing.",
+   "uses.lede": "A lot sells on what it could become."
+ }
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_maxbld_error.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_maxbld_error.content.json
+index 6318d80809e3c89ae5935b44eb33cd492c2ec443..7de35457828680cfa91c7295ba10741651b9d5ee 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_maxbld_error.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_maxbld_error.content.json
+@@ -2,6 +2,7 @@
+   "error.body": "This page could not be shown. Try again, or come back later.",
+   "error.retry": "Try again",
+   "error.title": "Something went wrong",
++  "footer.copyright": "© MaxBLD",
+   "footer.help": "Help & Support",
+   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+   "footer.privacy": "Privacy Policy",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json
+index ebc8909762e6c6c1633a13071a4aca6685419dce..678d47922483838dac62d8d63392b6a3fc5641ef 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json
+@@ -6,6 +6,7 @@
+   "error.help": "Still stuck? Help & Support",
+   "error.retry": "Try again",
+   "error.title": "Start your {value} free trial",
++  "footer.copyright": "© MaxBLD",
+   "footer.help": "Help & Support",
+   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+   "footer.privacy": "Privacy Policy",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
+index 82322ba55283d2b0e3db612915a21443ee1541d0..03404aaf564180c75b671067ccc932ad4a1b2a2e 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
+@@ -1,4 +1,7 @@
+ {
++  "contents.back": "Back to contents",
++  "contents.heading": "Contents",
++  "footer.copyright": "© MaxBLD",
+   "footer.help": "Help & Support",
+   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+   "footer.privacy": "Privacy Policy",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
+index 6f39587eca813562545fb041e5efe2665129351c..b7d83bff1a2023c683d46fcf79d2468d95e60357 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
+@@ -1,4 +1,7 @@
+ {
++  "contents.back": "Back to contents",
++  "contents.heading": "Contents",
++  "footer.copyright": "© MaxBLD",
+   "footer.help": "Help & Support",
+   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+   "footer.privacy": "Privacy Policy",
+diff --git a/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json b/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
+index d1766051df05abcb6a5bafebc4b7223e78363125..af258172be617db317a63b93461ad7d2936bb877 100644
+--- a/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
++++ b/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
+@@ -17,7 +17,7 @@
+     ],
+     "tables": [
+       "src/app/api/user-profile/route.ts:51",
+-      "src/app/api/user-profile/reactivate/route.ts:139-170"
++      "src/lib/auth/account-deletion.ts:274-304"
+     ],
+     "gate": [
+       "mobile/app/_layout.tsx:144-235",
+@@ -122,7 +122,7 @@
+         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+         "evidence": [
+           "src/app/api/user-profile/route.ts:51",
+-          "src/app/api/user-profile/reactivate/route.ts:139-158",
++          "src/lib/auth/account-deletion.ts:274-293",
+           "migrations/228_entitlements.sql:21-35",
+           "src/lib/entitlements/index.ts:68"
+         ]
+@@ -151,7 +151,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/03-mobile/95_mobile_user_profiles.md",
+         "evidence": [
+-          "src/app/api/user-profile/reactivate/route.ts:161",
++          "src/lib/auth/account-deletion.ts:295-302",
+           "src/lib/userProfile.schema.ts:85-122",
+           "migrations/230_rls_class_a_entitlements.sql:62-68"
+         ]
+@@ -168,7 +168,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+         "evidence": [
+-          "src/app/api/user-profile/reactivate/route.ts:139-158",
++          "src/lib/auth/account-deletion.ts:274-293",
+           "migrations/228_entitlements.sql:21-35",
+           "src/lib/entitlements/index.ts:68"
+         ]
 diff --git a/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json b/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json
 index fe3dae64bee80232fe585d0490aa6005ae69973d..672a92d6a87fd8dd18bc27009a4bd11b42aaac6c 100644
 --- a/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json
@@ -1042,131 +1194,4 @@ index 3169d46e87cb7f3cb423cd7b56b97682d8664847..e49201d4d3bf8663f69f95606a67657c
  /* MF-76 (Spec 126 11b.3 dated note 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.3, section 12 fold 9): the landing's
     sample region fades in when the processing demo ends, at the server's minimum --reveal (set only when the demo is shown). Opacity only, never
     display: the sample stays in the accessibility tree and keyboard-reachable; one run, never infinite. The hidden start comes only from fill-mode
-diff --git a/src/components/auth/LoginForm.tsx b/src/components/auth/LoginForm.tsx
-index 29bd5f8d5e2140de1e663f6e57dcc2cae6da2ec6..a6cf7a624e570255f0505818fd72e7ae7ef75411 100644
---- a/src/components/auth/LoginForm.tsx
-+++ b/src/components/auth/LoginForm.tsx
-@@ -63,6 +63,8 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
-   const [accountType, setAccountType] = useState<AccountType>('individual');
-   const [error, setError] = useState('');
-   const [loading, setLoading] = useState(false);
-+  // task-474 (RR-0548 Q2 B): which MaxBLD password boxes show their text (the Show control); unused by the Buildo screen.
-+  const [shown, setShown] = useState<Record<string, boolean>>({});
- 
-   // MFA step-up state. `mfaFactorId` non-null is what switches the form into
-   // the code-entry view. `mfaChallengeId` is re-fetched on every attempt
-@@ -195,12 +197,27 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
-     setMfaError('');
-   }
- 
-+  // task-474 (MF-100 · McWeb card 9; FE-61; RR-0546 "Every web or app page is in Dayligtht - no confusion"; dated 2026-11-29): the MaxBLD screen
-+  // draws the Daylight tokens (report-*; Small Pages v8 frames 2 to 4); same words, links and states. The Buildo screen below is unchanged (pinned
-+  // byte for byte in src/tests/maxbld-auth.logic.test.ts).
-   function renderMaxbld(v: LoginVariant) {
-     const t = v.text;
--    const field = 'w-full min-h-[48px] px-3 rounded-xl bg-zinc-950 border border-zinc-500 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-500';
--    const label = 'block text-sm font-medium text-zinc-200 mb-2';
--    const primary = 'w-full min-h-[48px] rounded-xl bg-amber-500 text-zinc-950 font-bold hover:bg-amber-400 disabled:opacity-60';
--    const quiet = 'inline-flex min-h-[44px] items-center text-zinc-100 underline-offset-4 hover:underline';
-+    const field = 'w-full min-h-[48px] px-3 rounded-xl bg-report-card border border-report-field text-report-ink focus:outline-none focus:ring-2 focus:ring-report-amber';
-+    const label = 'block text-sm font-medium text-report-ink mb-2';
-+    const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber-hi disabled:opacity-60';
-+    const quiet = 'inline-flex min-h-[44px] items-center text-report-ink underline-offset-4 hover:underline';
-+    // task-474 (RR-0548 Q2 B; Small Pages v8 login.html:267, create-account.html:268, reset-password.html:289-290): a password box with its Show
-+    // control (a type=button toggle of this box only, aria-pressed) and, where the frame draws one, its hint line under the box.
-+    const passwordBox = (id: string, text: string, value: string, set: (x: string) => void, autoComplete: string, hint?: string) => (
-+      <div>
-+        <label htmlFor={id} className={label}>{text}</label>
-+        <div className="relative">
-+          <input id={id} type={shown[id] === true ? 'text' : 'password'} autoComplete={autoComplete} required value={value} onChange={(e) => set(e.target.value)} className={`${field} pr-20`} {...(hint === undefined ? {} : { 'aria-describedby': `${id}-h` })} />
-+          <button type="button" aria-pressed={shown[id] === true} aria-label={t['password.show.label']} onClick={() => setShown((s) => ({ ...s, [id]: s[id] !== true }))} className="absolute inset-y-0 right-0 inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 text-sm font-semibold text-report-ink underline-offset-4 hover:underline">{t['password.show']}</button>
-+        </div>
-+        {hint !== undefined && <p id={`${id}-h`} className="mt-1 text-sm text-report-soft">{hint}</p>}
-+      </div>
-+    );
-     const KEYS: Record<LoginVariant['mode'], { title: AuthKey; submit: AuthKey; busy: AuthKey }> = {
-       login: { title: 'login.title', submit: 'login.submit', busy: 'login.busy' },
-       signup: { title: 'signup.title', submit: 'signup.submit', busy: 'signup.busy' },
-@@ -210,8 +227,8 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
-     const k = KEYS[v.mode];
-     const status = (title: string, body: string, href: string, link: string) => (
-       <section aria-live="polite">
--        <h1 className="text-[22px]/[28px] font-bold text-zinc-100">{title}</h1>
--        <p className="mt-2 text-zinc-300">{body}</p>
-+        <h1 className="text-[22px]/[28px] font-bold text-report-ink">{title}</h1>
-+        <p className="mt-2 text-report-muted">{body}</p>
-         <Link className={quiet} href={href}>{link}</Link>
-       </section>
-     );
-@@ -223,9 +240,9 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
-     else
-       body = (
-         <>
--          <h1 className="text-[28px]/[34px] font-bold tracking-tight text-zinc-100">{t[k.title]}</h1>
--          {v.mode === 'signup' && <p className="mt-2 text-zinc-300">{t['signup.lead']}</p>}
--          {v.mode === 'reset' && <p className="mt-2 text-zinc-300">{t['reset.lead']}</p>}
-+          <h1 className="text-[28px]/[34px] font-bold tracking-tight text-report-ink">{t[k.title]}</h1>
-+          {v.mode === 'signup' && <p className="mt-2 text-report-muted">{t['signup.lead']}</p>}
-+          {v.mode === 'reset' && <p className="mt-2 text-report-muted">{t['reset.lead']}</p>}
-           <form onSubmit={handleMaxbldSubmit} className="mt-6 space-y-4">
-             {v.mode === 'signup' && (
-               <div>
-@@ -239,33 +256,23 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
-                 <input id="mx-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
-               </div>
-             )}
--            {v.mode !== 'reset' && (
--              <div>
--                <label htmlFor="mx-password" className={label}>{v.mode === 'set' ? t['set.field.password'] : t['field.password']}</label>
--                <input id="mx-password" type="password" autoComplete={v.mode === 'login' ? 'current-password' : 'new-password'} required value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
--              </div>
--            )}
--            {v.mode === 'set' && (
--              <div>
--                <label htmlFor="mx-confirm" className={label}>{t['set.field.confirm']}</label>
--                <input id="mx-confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} className={field} />
--              </div>
--            )}
-+            {v.mode !== 'reset' && passwordBox('mx-password', v.mode === 'set' ? t['set.field.password'] : t['field.password'], password, setPassword, v.mode === 'login' ? 'current-password' : 'new-password', v.mode === 'login' ? undefined : t['password.hint'])}
-+            {v.mode === 'set' && passwordBox('mx-confirm', t['set.field.confirm'], confirm, setConfirm, 'new-password', t['set.mismatch'])}
-             {v.mode === 'login' && <Link className={quiet} href="/reset-password">{t['login.forgot']}</Link>}
--            {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-+            {error && <p role="alert" className="text-sm text-report-no">{error}</p>}
-             <button type="submit" disabled={loading} className={primary}>
-               {loading ? t[k.busy] : t[k.submit]}
-             </button>
-           </form>
-           {(v.mode === 'login' || v.mode === 'signup') && (
-             <>
--              <p className="my-4 text-center text-sm text-zinc-400">{t['or']}</p>
--              <button type="button" onClick={handleMaxbldGoogle} disabled={loading} className="w-full min-h-[48px] rounded-xl border border-zinc-600 bg-zinc-800 text-zinc-100 font-semibold hover:bg-zinc-700 disabled:opacity-60">
-+              <p className="my-4 text-center text-sm text-report-soft">{t['or']}</p>
-+              <button type="button" onClick={handleMaxbldGoogle} disabled={loading} className="w-full min-h-[48px] rounded-xl border border-report-button-border bg-report-button text-report-ink font-semibold hover:bg-report-tile disabled:opacity-60">
-                 {t['google']}
-               </button>
-             </>
-           )}
--          <p className="mt-6 text-sm text-zinc-300">
-+          <p className="mt-6 text-sm text-report-muted">
-             {v.mode === 'login' && (<>{t['login.create.prompt']} <Link className={quiet} href="/signup">{t['login.create.link']}</Link></>)}
-             {v.mode === 'signup' && (<>{t['signup.login.prompt']} <Link className={quiet} href="/login">{t['signup.login.link']}</Link></>)}
-             {v.mode === 'reset' && <Link className={quiet} href="/login">{t['back.login']}</Link>}
-@@ -273,13 +280,13 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
-         </>
-       );
-     return (
--      <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-zinc-100">
-+      <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-report-ink">
-         <p className="text-[24px]/[28px] font-extrabold tracking-tight" aria-label={`${t['wordmark.max']}${t['wordmark.bld']}`}>
--          {t['wordmark.max']}<span className="text-amber-500">{t['wordmark.bld']}</span>
-+          {t['wordmark.max']}<span className="text-report-amber-ink">{t['wordmark.bld']}</span>
-         </p>
--        <p className="mb-8 text-sm text-zinc-400">{t['tagline']}</p>
-+        <p className="mb-8 text-sm text-report-soft">{t['tagline']}</p>
-         {body}
--        <nav aria-label="Footer" className="mt-12 flex flex-wrap gap-x-4 text-sm text-zinc-400">
-+        <nav aria-label="Footer" className="mt-12 flex flex-wrap gap-x-4 text-sm text-report-soft">
-           <Link className={quiet} href="/terms">{t['footer.terms']}</Link>
-           <Link className={quiet} href="/privacy">{t['footer.privacy']}</Link>
-           <Link className={quiet} href="/help">{t['footer.help']}</Link>
 

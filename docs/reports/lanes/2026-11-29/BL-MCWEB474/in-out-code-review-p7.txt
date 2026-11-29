@@ -1,8 +1,207 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:a18aa24d9a57fbe1271e362b4fd14fc2e2d3eb32ef39d2a7f99de71041a7f546 part 1 of 1 chunk 7 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 7 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/surfaces/maxbld-landing.ts","src/lib/surfaces/maxbld-static.ts","src/lib/surfaces/web/theme.generated.json","src/tests/LoginForm.ui.test.tsx","src/tests/account-deletion.infra.test.ts","src/tests/host-policy.logic.test.ts","src/tests/maxbld-account-actions.infra.test.ts","src/tests/maxbld-auth.logic.test.ts","src/tests/maxbld-web-pages.logic.test.ts","src/tests/property/account-deletion-window.property.test.ts","src/tests/surfaces/admin-media.golden.test.ts","src/tests/surfaces/report-colours.logic.test.ts","src/tests/surfaces/search-web-binding.ui.test.tsx","src/tests/surfaces/site-footer.logic.test.ts","src/tests/surfaces/static-page.logic.test.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:81146acdc67409ed5f3f59e8aa9a432de3b2dc16e1cb149eea430e6344add1dc part 1 of 1 chunk 7 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 7 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/auth/host-policy.ts","src/lib/supabase/maxbld-actions.ts","src/lib/surfaces/maxbld-account.ts","src/lib/surfaces/maxbld-landing.ts","src/lib/surfaces/maxbld-static.ts","src/lib/surfaces/web/theme.generated.json","src/tests/LoginForm.ui.test.tsx","src/tests/account-deletion.infra.test.ts","src/tests/host-policy.logic.test.ts","src/tests/maxbld-account-actions.infra.test.ts","src/tests/maxbld-auth.logic.test.ts","src/tests/maxbld-web-pages.logic.test.ts","src/tests/property/account-deletion-window.property.test.ts","src/tests/surfaces/admin-media.golden.test.ts","src/tests/surfaces/report-colours.logic.test.ts","src/tests/surfaces/search-web-binding.ui.test.tsx","src/tests/surfaces/site-footer.logic.test.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/lib/auth/host-policy.ts b/src/lib/auth/host-policy.ts
+index 5d5ec53afceab795951e338646733c6e24d6bc8b..44833ec1bd934618300777a9020b9f0dfe746f30 100644
+--- a/src/lib/auth/host-policy.ts
++++ b/src/lib/auth/host-policy.ts
+@@ -51,12 +51,18 @@ export const MAXBLD_ROUTES: readonly MaxbldRoute[] = [
+   { path: '/help', match: 'exact', routeClass: 'public', internal: '/parcel-tool/help' },
+   { path: '/terms', match: 'exact', routeClass: 'public', internal: '/parcel-tool/terms' },
+   { path: '/privacy', match: 'exact', routeClass: 'public', internal: '/parcel-tool/privacy' },
++  // task-474 (MF-100, FE-62 N1; dated 2026-11-29): the favicon, the house mark (src/app/(maxbld)/parcel-tool/icon.svg), public; the MaxBLD layout links /icon.svg.
++  { path: '/icon.svg', match: 'exact', routeClass: 'public', internal: '/parcel-tool/icon.svg' },
+   // W3 the plans page and Stripe's return pages (task-466, MF-86; dated 2026-11-28; Spec 126 §11b.7 W3): signed in only, rewritten to their pages.
+   { path: '/subscribe', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe' },
+   { path: '/subscribe/success', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/success' },
+   { path: '/subscribe/cancel', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/cancel' },
+   // W8 the web Account page (task-468, MF-52; dated 2026-11-28; Spec 126 §11b.7 W8): signed in only, rewritten to its page under (static).
+   { path: '/account', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account' },
++  // task-474 (MF-100; dated 2026-11-29; RR-0546, RR-0548 Q3 A): the web delete page, signed in only; the page after Delete, public (the person is
++  // signed out at that moment and it reads no session and no row).
++  { path: '/account/delete', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account/delete' },
++  { path: '/account/deleted', match: 'exact', routeClass: 'public', internal: '/parcel-tool/account/deleted' },
+   // The shared OAuth and email-link code exchange (public: it is how a visitor becomes signed in).
+   { path: '/auth/callback', match: 'exact', routeClass: 'public' },
+   // The routes the MaxBLD pages call.
+diff --git a/src/lib/supabase/maxbld-actions.ts b/src/lib/supabase/maxbld-actions.ts
+index e84405a683baecb35846befb3e18d8b88191ea3d..ffdcc29452f34f2a0c0b8b1d2e97bc1131e094da 100644
+--- a/src/lib/supabase/maxbld-actions.ts
++++ b/src/lib/supabase/maxbld-actions.ts
+@@ -17,6 +17,13 @@
+ // "an unexpected sign-out is a bug"), clears the page cache, then redirects to /login, last and outside any try/catch. A sign-out that fails
+ // and leaves a session goes back to /account?error=SIGN_OUT (the page's one neutral line); a re-read that cannot see the session never claims
+ // a sign-out. A form post, never a GET address (a link, an image or a prefetch cannot sign anyone out).
++// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D2; dated 2026-11-29): maxbldDeleteAccountAction and maxbldKeepAccountAction are the
++// web Account page's Delete and Keep (the acts delete_account and keep_account). Each takes no argument: the uid comes only from the server
++// client's getUser() (revocation-checked, Spec 13 section 3.2) with the isUuid guard, so no session or the dev sentinel does nothing and goes to
++// /login. Delete calls the one home (src/lib/auth/account-deletion.ts), then signs out THIS browser (the person's own press, as on the phone;
++// Spec 96 section 10 forbids only a forced sign-out), then lands on the public /account/deleted. Keep calls the same lib with the uid alone and
++// lands on /account (past the window the lib changes nothing). A failure returns a closed code: DELETE_FAILED to /account/delete, KEEP_FAILED
++// to /account; logged with { uid, stage } only. Each redirect is last and outside any try/catch.
+ import { revalidatePath } from 'next/cache';
+ import { redirect } from 'next/navigation';
+ import type { SupabaseClient } from '@supabase/supabase-js';
+@@ -27,10 +34,18 @@ import { MAXBLD_ORIGIN } from '@/lib/auth/host-policy';
+ import { acceptTerms } from '@/lib/auth/maxbld-terms';
+ import { safeRedirectPath } from '@/lib/auth/safe-redirect';
+ import { fromRecovery } from '@/lib/auth/maxbld-recovery';
++import { keepAccount, requestAccountDeletion } from '@/lib/auth/account-deletion';
++import { isUuid } from '@/lib/entitlements';
+ 
+ const TAG = '[auth/maxbld-actions]';
+ const SIGNED_OUT_PATH = '/login';
+ const SIGN_OUT_FAILED_PATH = '/account?error=SIGN_OUT';
++const DELETE_TAG = '[maxbld/delete-account]';
++const KEEP_TAG = '[maxbld/keep-account]';
++const DELETED_PATH = '/account/deleted';
++const DELETE_FAILED_PATH = '/account/delete?error=DELETE_FAILED';
++const ACCOUNT_PATH = '/account';
++const KEEP_FAILED_PATH = '/account?error=KEEP_FAILED';
+ 
+ export type MaxbldCode = 'sent' | 'short' | 'expired' | 'required' | 'generic' | 'done';
+ export interface MaxbldActionResult {
+@@ -141,3 +156,59 @@ export async function maxbldSignOutAction(): Promise<void> {
+   revalidatePath('/', 'layout');
+   redirect(next);
+ }
++
++/** The signed-in person's id, revocation-checked (getUser); null without a session, on an auth error, or for an id that is not a uuid. */
++async function verifiedUid(tag: string): Promise<string | null> {
++  try {
++    const supabase = await createClient();
++    const { data, error } = await supabase.auth.getUser();
++    const id = !error && data.user ? data.user.id : null;
++    return id !== null && isUuid(id) ? id : null;
++  } catch (err) {
++    logError(tag, err, { stage: 'session' });
++    return null;
++  }
++}
++
++/** Schedules the account for deletion, then signs this browser out; returns where the visitor goes next. */
++async function deleteHere(): Promise<string> {
++  const uid = await verifiedUid(DELETE_TAG);
++  if (uid === null) return SIGNED_OUT_PATH;
++  try {
++    const outcome = await requestAccountDeletion(uid);
++    if (outcome === 'no_profile') {
++      logError(DELETE_TAG, new Error('no profile row'), { uid, stage: 'delete' });
++      return DELETE_FAILED_PATH;
++    }
++  } catch (err) {
++    logError(DELETE_TAG, err, { uid, stage: 'delete' });
++    return DELETE_FAILED_PATH;
++  }
++  return (await signOutHere()) === SIGNED_OUT_PATH ? DELETED_PATH : SIGN_OUT_FAILED_PATH;
++}
++
++/** Keeps the account inside the window; returns where the visitor goes next. */
++async function keepHere(): Promise<string> {
++  const uid = await verifiedUid(KEEP_TAG);
++  if (uid === null) return SIGNED_OUT_PATH;
++  try {
++    const outcome = await keepAccount(uid);
++    if (outcome.kind !== 'not_found') return ACCOUNT_PATH;
++    logError(KEEP_TAG, new Error('no profile row'), { uid, stage: 'keep' });
++  } catch (err) {
++    logError(KEEP_TAG, err, { uid, stage: 'keep' });
++  }
++  return KEEP_FAILED_PATH;
++}
++
++export async function maxbldDeleteAccountAction(): Promise<void> {
++  const next = await deleteHere();
++  revalidatePath('/', 'layout');
++  redirect(next);
++}
++
++export async function maxbldKeepAccountAction(): Promise<void> {
++  const next = await keepHere();
++  revalidatePath('/', 'layout');
++  redirect(next);
++}
+diff --git a/src/lib/surfaces/maxbld-account.ts b/src/lib/surfaces/maxbld-account.ts
+index 45ea3065277bd93d944a8823305e91bbb35bb395..54665f04772bf0e275db48ed8b131114e14ab061 100644
+--- a/src/lib/surfaces/maxbld-account.ts
++++ b/src/lib/surfaces/maxbld-account.ts
+@@ -16,6 +16,10 @@
+ // it is one of the six portal codes or SIGN_OUT (never echoed, never a redirect target). The three billing acts are left out unless the profile
+ // holds a Stripe customer, the account is not deleted and the plan is not admin_managed. A usage or profile read that throws, or an unknown status,
+ // is `degraded`; never a 500.
++// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D3; RR-0546, RR-0548 Q3 A; dated 2026-11-29): the pending-deletion state draws "Keep your
++// account?" and Keep whenever days remain or the stored date is missing (the server's window check decides: windowExpired of the one home), else the
++// date line and Log out only, titled Account; KEEP_FAILED draws the keep-failed sentence above Keep. The web delete page (web_account_delete):
++// readAccountDelete serves the confirm (static) or, for the closed DELETE_FAILED, its error state, and sends a pending-deletion person to /account.
+ import type { StaticPage, StaticValues } from '@/components/surfaces/web/StaticBinding';
+ import { termsAccepted } from '@/lib/auth/maxbld-terms';
+ import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
+@@ -29,9 +33,12 @@ import { keepValued, STATIC_CONTENT, staticPage } from '@/lib/surfaces/maxbld-st
+ import { PLANS, readPlanKey, type ServedPage } from '@/lib/surfaces/maxbld-subscribe';
+ import phoneAccount from '../../../scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json';
+ import phoneOpening from '../../../scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json';
++import { DELETION_WINDOW_DAYS, daysElapsedSince, windowExpired } from '@/lib/auth/account-deletion'; // task-474 (MF-100, D1): the one window constant (prior: typed here)
+ 
+ const TAG = '[maxbld-account]';
+ export const ACCOUNT = 'web_account';
++/** task-474: the web delete page and the public page after Delete. */
++export const ACCOUNT_DELETE = 'web_account_delete';
+ /** Where a signed-out visitor is sent, with this page as the return path (a host-table row, so safe-redirect keeps it). */
+ export const LOGIN_TO_ACCOUNT = '/login?redirect=/account';
+ /** Where a person with no recorded terms is sent first (MF-46 D-2 b), then back here. */
+@@ -40,7 +47,7 @@ export const TERMS_TO_ACCOUNT = '/terms-accept?redirect=/account';
+ export const ACCOUNT_READS = ['email', 'plan_name', 'count_line', 'reset_line', 'deleted_line'] as const;
+ 
+ export type AccountState = 'hit' | 'partial' | 'miss' | 'empty' | 'degraded' | 'unauthorized' | 'error';
+-export type AccountCode = PortalErrorCode | 'SIGN_OUT';
++export type AccountCode = PortalErrorCode | 'SIGN_OUT' | 'KEEP_FAILED';
+ 
+ /** The closed code -> state table (total over the portal codes and SIGN_OUT by its type). Every failed action is the one neutral line. */
+ export const ACCOUNT_CODE_STATE: Readonly<Record<AccountCode, AccountState | 'login'>> = {
+@@ -51,6 +58,7 @@ export const ACCOUNT_CODE_STATE: Readonly<Record<AccountCode, AccountState | 'lo
+   PORTAL_NOT_CONFIGURED: 'error',
+   UNEXPECTED: 'error',
+   SIGN_OUT: 'error',
++  KEEP_FAILED: 'error', // task-474: drawn as its own sentence in the pending-deletion state (the stored rows decide that state first)
+ };
+ 
+ /** The ?error= value as one of the closed codes, else undefined (exact match only; nothing else is read or echoed). */
+@@ -61,7 +69,6 @@ export function accountCode(raw: unknown): AccountCode | undefined {
+ 
+ const HOLDER = new Set(['trial', 'active', 'admin_managed']);
+ const BILLING_ACTS = new Set(['manage_plan', 'payment_methods', 'invoices']);
+-const DELETION_WINDOW_DAYS = 30; // the typed window of src/app/api/parcels/entitlement/route.ts (Spec 97 section 3)
+ const DAY_MS = 86_400_000;
+ const PHONE: Record<string, string> = { ...phoneAccount, ...phoneOpening };
+ 
+@@ -166,7 +173,11 @@ export async function readAccount(db: Queryable, uid: string, email: string | nu
+   if (state === 'unauthorized') {
+     const at = profile.deletedAt;
+     const v: StaticValues = at === null || Number.isNaN(at.getTime()) ? {} : { deleted_line: fillPhone('opening.deleted.text', { date: formatDateDmyFixed(new Date(at.getTime() + DELETION_WINDOW_DAYS * DAY_MS)) }) };
+-    return served(state, v, false);
++    // task-474: Keep while days remain or the date is unreadable (never hide a Keep the server would accept); past the window, Account and Log out.
++    const open = at === null || Number.isNaN(at.getTime()) || !windowExpired(daysElapsedSince(at));
++    const page = served(state, v, false);
++    const drop = open ? new Set(['account.title', ...(code === 'KEEP_FAILED' ? [] : ['account.keep_failed'])]) : new Set(['opening.deleted.title', 'account.keep_failed', 'opening.deleted.keep']);
++    return { ...page, page: { ...page.page, sections: page.page.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => p.content === undefined || !drop.has(p.content)) })) } };
+   }
+   if (state === 'degraded') return served(state, {}, false);
+   const planKey = await readPlanKey(db, uid);
+@@ -174,3 +185,12 @@ export async function readAccount(db: Queryable, uid: string, email: string | nu
+   if (name !== undefined) values.plan_name = name;
+   return served(state, values, profile.customer && usage.status !== 'admin_managed');
+ }
++
++/** task-474: the web delete page for one request. A pending-deletion person goes to /account (its Keep); DELETE_FAILED is the error state; any
++ *  other ?error= is the confirm. A failed profile read throws (the plain pages' error boundary shows web_maxbld_error). */
++export async function readAccountDelete(db: Queryable, uid: string, rawError: unknown): Promise<ServedPage | { redirect: string }> {
++  if (isUuid(uid) && (await readProfile(db, uid)).deletedAt !== null) return { redirect: '/account' };
++  const state = rawError === 'DELETE_FAILED' ? 'error' : 'static';
++  const { page, content } = staticPage(ACCOUNT_DELETE, state);
++  return { surface: ACCOUNT_DELETE, state, page, content, values: {} };
++}
 diff --git a/src/lib/surfaces/maxbld-landing.ts b/src/lib/surfaces/maxbld-landing.ts
 index a75c4ebdb22fbdbf31e593b840f3bfe948bc917b..3ff1dceee104d2dfb76ef095fa002239c6cbf480 100644
 --- a/src/lib/surfaces/maxbld-landing.ts
@@ -779,208 +978,6 @@ index 0797d800289fd30109b01dd124c666f7264fd37e..5f1e47c29b6ffb945b0535f05b4fe995
 +    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.web.json')).sort();
 +    expect(files).toHaveLength(12);
 +    expect(sha(files.map((f) => JSON.stringify(find(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).props))).join('\n'))).toBe('bb8b90b71c3027852d341102d77802c417a966907eeafab950ca5fbb57cfa81c');
-+  });
-+});
-diff --git a/src/tests/surfaces/static-page.logic.test.ts b/src/tests/surfaces/static-page.logic.test.ts
-index 0e4634d90ec977419e58433512462de03098d2d2..a2556387ab2af6012ed38602a89b37454442ce68 100644
---- a/src/tests/surfaces/static-page.logic.test.ts
-+++ b/src/tests/surfaces/static-page.logic.test.ts
-@@ -25,6 +25,7 @@ import Ajv2020Module from 'ajv/dist/2020.js';
- import { MAXBLD_ORIGIN, matchMaxbldRoute } from '@/lib/auth/host-policy';
- import { STATIC_CONTENT } from '@/lib/surfaces/maxbld-static';
- import { readSupportInbox, SUPPORT_INBOX_KEY } from '@/lib/surfaces/maxbld-support';
-+import { staticWebTree, type StaticPage } from '@/components/surfaces/web/StaticBinding';
- 
- type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON documents
- const ROOT = process.cwd();
-@@ -50,7 +51,8 @@ describe('T1 the page table against the contract', () => {
-     // MF-76 (dated 2026-11-11): + web_landing static and degraded (5 -> 7).
-     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + web_plans (6 states), web_checkout_success (4), web_checkout_cancel (1): 7 -> 18.
-     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account (7 states): 18 -> 25.
--    expect(pagesOf().length).toBe(25);
-+    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3): + the three states of web_account_delete (25 -> 28).
-+    expect(pagesOf().length).toBe(28);
-   });
-   it('RED: each planted defect is refused', () => {
-     // SEARCHFIX.3 (task-451, dated 2026-11-24): web_help gains the header section first (H Q2), so its prose and footer move from [0], [1] to [1], [2].
-@@ -157,7 +159,9 @@ describe('T3 one footer, one legal line', () => {
-   it('every page carries the same footer section; the texts are equal across the content files and equal the ruled short line', () => {
-     const footers = pagesOf().map(([, , p]) => JSON.stringify(footerOf(p)));
-     expect(new Set(footers).size).toBe(1);
--    expect(footerOf(TABLE.pages.web_help.static).parts.map((p: Json) => p.role)).toEqual(['link', 'link', 'link', 'legal']);
-+    // task-474 (dated 2026-11-29, PLAN-474-v1 T8; Small Pages v8 .wfoot ends "<span>© MaxBLD</span>", terms-privacy.html:268, help.html:276): the
-+    // one footer gains the copyright row last. Prior pin: ['link', 'link', 'link', 'legal'].
-+    expect(footerOf(TABLE.pages.web_help.static).parts.map((p: Json) => p.role)).toEqual(['link', 'link', 'link', 'legal', 'copyright']);
-     expect(problems(STATIC_CONTENT as Record<string, Record<string, string>>)).toEqual([]);
-   });
-   it('RED: one changed character of the legal line in one file fails', () => {
-@@ -179,7 +183,8 @@ describe('T4 every link is a public host-table route with a page behind it', ()
-   };
-   // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the plans pages' links are pinned by src/tests/surfaces/web-subscribe.logic.test.ts against the same host table, like the landing's.
-   // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account, whose links are pinned by src/tests/surfaces/web-account.logic.test.ts (h) against the same host table.
--  const PLAIN_ONLY = new Set(['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account']);
-+  // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3): + web_account_delete (its header Back goes to the signed-in /account; its links are pinned in web-account.logic (i)).
-+  const PLAIN_ONLY = new Set(['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account', 'web_account_delete']);
-   const hrefsOf = (kind: string): string[] => [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.filter((s: Json) => s.kind === kind).flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
-   it('each footer href is a public maxbld.ca row rewritten to an existing internal page under (static); none is scope D', () => {
-     // MF-76 (dated 2026-11-11): the plain pages only; the landing's links (in-page anchors, /login, /signup with a plan, the help topic) are pinned
-@@ -194,7 +199,10 @@ describe('T4 every link is a public host-table route with a page behind it', ()
-   });
-   it('each header href is a public maxbld.ca row whose internal page exists; the plain pages hold no other link', () => {
-     expect(hrefsOf('hero')).toEqual(['/', '/login']);
--    const all = [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
-+    // task-474 (dated 2026-11-29, PLAN-474-v1 T8): the Contents and Back to contents links of Terms and Privacy are in-page anchors of the page's own
-+    // path, pinned by the T8 frame case below; every other link is as before.
-+    const own: Record<string, string> = { web_terms: '/terms', web_privacy: '/privacy' };
-+    const all = [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([id, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href && !(own[id] !== undefined && (x.href as string).startsWith(`${own[id]}#`))).map((x: Json) => x.href as string))))].sort();
-     expect(all).toEqual(['/', '/help', '/login', '/privacy', '/terms']);
-     for (const h of hrefsOf('hero')) {
-       const row = matchMaxbldRoute(h);
-@@ -216,7 +224,8 @@ describe('T5 the plain pages are public (no gate)', () => {
-     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + account/page.tsx (its account/actions.ts is not a .tsx file). The Account page is NOT public: its host row is authenticated and it reads the session
-     // through src/lib/surfaces/maxbld-account.ts (accountSession); it never calls the plan gate (a person with no plan sees the no-plan state), so the
-     // check below still holds for it.
--    expect(files.sort()).toEqual(['account/page.tsx', 'error.tsx', 'help/HelpPrefill.tsx', 'help/page.tsx', 'home/page.tsx', 'not-found.tsx', 'privacy/page.tsx', 'refused/page.tsx', 'terms/page.tsx']);
-+    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3): + account/delete/page.tsx (authenticated row; it reads the session through accountSession and never calls the plan gate) and account/deleted/page.tsx (public, no read).
-+    expect(files.sort()).toEqual(['account/delete/page.tsx', 'account/deleted/page.tsx', 'account/page.tsx', 'error.tsx', 'help/HelpPrefill.tsx', 'help/page.tsx', 'home/page.tsx', 'not-found.tsx', 'privacy/page.tsx', 'refused/page.tsx', 'terms/page.tsx']);
-     for (const f of files) expect([f, gateImports(fs.readFileSync(path.join(ROOT, MOUNTS, f), 'utf8'))]).toEqual([f, []]);
-   });
-   it('RED: a planted gate import is caught', () => {
-@@ -331,7 +340,6 @@ describe('task-271 the closed screens action list and the page field (PLAN-271-v
- describe('task-466 T4 the new parts and the Daylight look', () => {
-   const FOOT = { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] };
-   const page = (): Json => ({
--    look: 'daylight',
-     sections: [
-       { kind: 'prose', id: 'done', parts: [
-         { role: 'mark', content: 'done.mark' },
-@@ -351,17 +359,20 @@ describe('task-466 T4 the new parts and the Daylight look', () => {
-     ],
-   });
-   const withPage = (p: Json): Json => { const t = clone(TABLE); t.pages.web_t4 = { static: p }; return t; };
--  it('a Daylight page with a mark, a link, prose values and a plan action validates', () => {
-+  // task-474 (FE-61, dated 2026-11-29): the page key look is retired, so the page here carries none (prior: look daylight).
-+  it('a page with a mark, a link, prose values and a plan action validates', () => {
-     const t = withPage(page());
-     expect([validate(t), validate.errors ?? null]).toEqual([true, null]);
-   });
--  it('the closed lists: prose gains link and mark, plans gains action, the plan key is basic | pro, the look is daylight only', () => {
-+  it('the closed lists: prose gains link and mark, plans gains action, the plan key is basic | pro; the page has no look (FE-61)', () => {
-     const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
-     // task-468 (FE-60, RR-0547; dated 2026-11-28): prose gains action (the act key), tested in the task-468 T4 block below. Prior pin: the eight roles without action.
-     expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action']);
--    expect(roles('plans')).toEqual(['heading', 'intro', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
-+    // task-474 (FE-62 N3, RR-0549; dated 2026-11-29): plans gains emphasis after intro (the offer line). Prior pin: the list without emphasis.
-+    expect(roles('plans')).toEqual(['heading', 'intro', 'emphasis', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
-     expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
--    expect(SCHEMA.$defs.page.properties.look).toEqual({ enum: ['daylight'] });
-+    // task-474 (FE-61, dated 2026-11-29): prior pin read look { enum: ['daylight'] }; the key is retired.
-+    expect(Object.keys(SCHEMA.$defs.page.properties)).toEqual(['sections']);
-   });
-   it('RED: each planted defect is refused', () => {
-     const plants: Array<[string, (p: Json) => void]> = [
-@@ -374,7 +385,8 @@ describe('task-466 T4 the new parts and the Daylight look', () => {
-       ['a number in a part', (p) => { p.sections[0].parts[2].content = 9.99; }],
-       ['a number as a value name', (p) => { p.sections[0].parts[2].value = 10; }],
-       ['a mark without its glyph key', (p) => { delete p.sections[0].parts[0].content; }],
--      ['an unknown look', (p) => { p.look = 'dark'; }],
-+      ['a look of any value (FE-61: the key is retired)', (p) => { p.look = 'daylight'; }],
-+      ['a dark look', (p) => { p.look = 'dark'; }],
-       ['a typed amount', (p) => { p.sections[1].parts[1].text = '$9.99'; }],
-     ];
-     for (const [why, f] of plants) { const p = page(); f(p); expect([why, validate(withPage(p))]).toEqual([why, false]); }
-@@ -387,7 +399,6 @@ describe('task-466 T4 the new parts and the Daylight look', () => {
- describe('task-468 T4 the act key of the action part', () => {
-   const FOOT = { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] };
-   const page = (): Json => ({
--    look: 'daylight',
-     sections: [
-       { kind: 'prose', id: 'plan', parts: [
-         { role: 'heading', content: 'account.plan_heading' },
-@@ -411,8 +422,10 @@ describe('task-468 T4 the act key of the action part', () => {
-   it('the closed lists: prose gains action; the act list is the four; the plan list is unchanged', () => {
-     const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
-     expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action']);
--    expect(roles('plans')).toEqual(['heading', 'intro', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
--    expect(SCHEMA.$defs.part.properties.act).toEqual({ enum: ['sign_out', 'manage_plan', 'payment_methods', 'invoices'] });
-+    // task-474 (FE-62 N3, RR-0549; dated 2026-11-29): plans gains emphasis after intro (the offer line). Prior pin: the list without emphasis.
-+    expect(roles('plans')).toEqual(['heading', 'intro', 'emphasis', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
-+    // task-474 (N5, RR-0549; dated 2026-11-29): + delete_account, keep_account; prior pin the four of card 8.
-+    expect(SCHEMA.$defs.part.properties.act).toEqual({ enum: ['sign_out', 'manage_plan', 'payment_methods', 'invoices', 'delete_account', 'keep_account'] });
-     expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
-   });
-   it('RED: each planted defect is refused', () => {
-@@ -421,7 +434,7 @@ describe('task-468 T4 the act key of the action part', () => {
-       ['an action with neither', (p) => { delete p.sections[0].parts[2].act; }],
-       ['a plan action in a prose section', (p) => { p.sections[0].parts[2] = { role: 'action', content: 'x.y', plan: 'basic' }; }],
-       ['an act in a plans section', (p) => { p.sections[1].parts[1] = { role: 'action', content: 'x.y', act: 'sign_out' }; }],
--      ['an act outside the four', (p) => { p.sections[0].parts[5].act = 'delete_account'; }],
-+      ['an act outside the six', (p) => { p.sections[0].parts[5].act = 'reactivate'; }], // task-474 (dated 2026-11-29): delete_account and keep_account join the list (N5, RR-0549); prior plant 'an act outside the four' used delete_account
-       ['an act on a paragraph', (p) => { p.sections[0].parts[1].act = 'sign_out'; }],
-       ['an act on a footer link', (p) => { p.sections[2].parts[0].act = 'sign_out'; }],
-       ['an act action with an href', (p) => { p.sections[0].parts[5].href = '/login'; }],
-@@ -431,3 +444,63 @@ describe('task-468 T4 the act key of the action part', () => {
-     for (const [why, f] of plants) { const p = page(); f(p); expect([why, validate(withPage(p))]).toEqual([why, false]); }
-   });
- });
-+
-+// task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 section 3 "The other pages" and T8; RR-0546 "All web is done in Daylight", RR-0533 the v8 mock
-+// is the design, RR-0541 "All the mocks are approved"): Help (frame 18) and Terms and Privacy (frame 19) carry the header (MaxBLD home and Log in,
-+// terms-privacy.html:262), the © row of the one footer (terms-privacy.html:268), and Terms and Privacy the Contents list (terms-privacy.html:265-266,
-+// each entry a link to its section) and "Back to contents" under each section (terms-privacy.html:267). A Contents entry is the section's own
-+// heading key (no new wording); a section is a prose section with an id, the anchor the entry names.
-+describe('task-474 T8 the plain pages to frames 18 and 19', () => {
-+  const PATHS: Record<string, string> = { web_terms: '/terms', web_privacy: '/privacy' };
-+  const frameProblems = (table: Json, content: Record<string, Record<string, string>>): string[] => {
-+    const out: string[] = [];
-+    for (const id of ['web_help', 'web_terms', 'web_privacy']) {
-+      const p = table.pages[id].static as Json;
-+      const top = p.sections[0];
-+      if (top?.kind !== 'hero' || JSON.stringify(top.parts) !== JSON.stringify([{ role: 'wordmark', content: 'nav.home', href: '/' }, { role: 'nav', content: 'nav.sign_in', href: '/login' }])) out.push(`${id}: no header (MaxBLD home, Log in)`);
-+      const foot = footerOf(p);
-+      if (JSON.stringify(foot?.parts.at(-1)) !== JSON.stringify({ role: 'copyright', content: 'footer.copyright' })) out.push(`${id}: no © row last in the footer`);
-+      if (content[id]?.['footer.copyright'] !== '© MaxBLD') out.push(`${id}: footer.copyright is not "© MaxBLD"`);
-+    }
-+    for (const [id, own] of Object.entries(PATHS)) {
-+      const p = table.pages[id].static as Json;
-+      const ids = p.sections.map((s: Json) => s.id as string);
-+      if (new Set(ids).size !== ids.length) out.push(`${id}: a section id repeats`);
-+      const numbered = p.sections.filter((s: Json) => s.kind === 'prose' && s.parts[0]?.role === 'heading' && s.id !== 'contents');
-+      const toc = p.sections.find((s: Json) => s.id === 'contents');
-+      if (toc === undefined || toc.kind !== 'prose') { out.push(`${id}: no Contents section`); continue; }
-+      if (JSON.stringify(toc.parts[0]) !== JSON.stringify({ role: 'heading', content: 'contents.heading' })) out.push(`${id}: the Contents heading is not first`);
-+      const entries = toc.parts.slice(1) as Json[];
-+      for (const e of entries) {
-+        const target = typeof e.href === 'string' && e.href.startsWith(`${own}#`) ? e.href.slice(own.length + 1) : null;
-+        const sec = p.sections.find((s: Json) => s.id === target);
-+        if (e.role !== 'link' || sec === undefined) out.push(`${id}: Contents entry ${JSON.stringify(e.href)} names no section of the page`);
-+        else if (sec.parts[0]?.content !== e.content) out.push(`${id}: Contents entry ${e.href} is not its section's heading`);
-+      }
-+      if (JSON.stringify(entries.map((e) => e.href)) !== JSON.stringify(numbered.map((s: Json) => `${own}#${s.id}`))) out.push(`${id}: Contents does not list every section in order`);
-+      for (const s of numbered) if (JSON.stringify(s.parts.at(-1)) !== JSON.stringify({ role: 'link', content: 'contents.back', href: `${own}#contents` })) out.push(`${id}: section ${s.id} does not end with Back to contents`);
-+      if (content[id]?.['contents.heading'] !== 'Contents' || content[id]?.['contents.back'] !== 'Back to contents') out.push(`${id}: the two Contents words are not the mock's`);
-+    }
-+    return out;
-+  };
-+  it('Help, Terms and Privacy carry the header, the © row and (Terms, Privacy) the Contents list with Back to contents; every entry names a section that exists', () => {
-+    expect(frameProblems(TABLE, STATIC_CONTENT as Record<string, Record<string, string>>)).toEqual([]);
-+    expect(validate(TABLE)).toBe(true);
-+  });
-+  it('a prose section is drawn with its id (the anchor a Contents entry names)', () => {
-+    const tree = staticWebTree(TABLE.pages.web_terms.static as StaticPage);
-+    const ids: string[] = [];
-+    const walk = (n: Json): void => { if (n.props?.component === 'section' && typeof n.props.id === 'string') ids.push(n.props.id); for (const c of n.children ?? []) if (c && typeof c === 'object' && 'component' in c) walk(c); };
-+    walk(tree as unknown as Json);
-+    expect(ids).toEqual(expect.arrayContaining(['terms', 'contents', ...(TABLE.pages.web_terms.static.sections as Json[]).filter((s) => s.kind === 'prose').map((s) => s.id as string)]));
-+  });
-+  it('RED (planted): a Contents link to an absent id and a page without the © row are each caught', () => {
-+    const t1 = clone(TABLE);
-+    const toc = (t1.pages.web_terms.static.sections as Json[]).find((s) => s.id === 'contents') as Json;
-+    toc.parts[1].href = '/terms#nowhere';
-+    expect(frameProblems(t1, STATIC_CONTENT as Record<string, Record<string, string>>)).toContain('web_terms: Contents entry "/terms#nowhere" names no section of the page');
-+    const t2 = clone(TABLE);
-+    footerOf(t2.pages.web_help.static).parts.pop();
-+    expect(frameProblems(t2, STATIC_CONTENT as Record<string, Record<string, string>>)).toContain('web_help: no © row last in the footer');
 +  });
 +});
 

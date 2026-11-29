@@ -1,25 +1,23 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:54:54.044Z file_sha256=6ee12e54c9978c04cc26d384d3467fb29c9136ff4f8f113f211c809ed36c388f prompt_sha256=42536eb050be3bf4fb960cfdd4ed419f61273ee1152193ba905b0d8964f9fbd1
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T17:27:43.189Z file_sha256=2c4f9916c2254c9f9ec0d806ef75813f71d3fce65c0e2d8ff59ef6ef43f3bd7a prompt_sha256=7541e9c73182080374ecdb9bd215d627ff611423961a7fe65011cbe95025a7f1
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p8.txt (model: deepseek-reasoner)
 
-DEFER severity=LOW — src/tests/surfaces/web-daylight.logic.test.ts:39 "const end = t.indexOf('\n  async function ', start + 1);" — the slice ends only at the next *async* function, so a plain `function` sibling (the Buildo renderer the header comment says keeps its own classes) is swallowed into the scanned text and the dark-class lock can fail on legitimate Buildo classes — fix: end at the next top-level function with `/\n  (?:async )?function /` (or a brace match) and assert the slice holds no Buildo signature — the header claims "sliced by its function boundaries", the code does not do that.
+BUG severity=HIGH — src/tests/surfaces/static-page.logic.test.ts:486 "if (n.props?.component === 'section' && typeof n.props.id === 'string') ids.push(n.props.id);" — the walk reads component off `props`, but this same file's node walker proves the node shape is `{ component, props, children }` ("n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))" and "n.props.testID"), so `n.props.component` is undefined, `ids` stays empty, and the `expect(ids).toEqual(expect.arrayContaining([...]))` fails; cannot see StaticBinding but the internal helper is decisive — fix: test `n.component === 'section'` and read `n.props.id`.
 
-DEFER severity=LOW — src/tests/surfaces/web-account.logic.test.ts:344 "const cases: Array<[unknown, Profile, unknown]> = [" — the third element (the portal code) is typed `unknown` and handed unchanged to "readAccount(db(prof) as never, UID, EMAIL, code)"; if that parameter is a string the call is a TS2345 under tsc (cannot see the signature) — fix: type the tuple `[unknown, Profile, string | undefined]`.
+DEFER severity=MED — src/tests/surfaces/web-daylight.logic.test.ts:40 "const end = t.indexOf('\n  async function ', start + 1);" — the header comment says slice to "the next function at the same indent", but the code stops only at the next *async* function, so a sync sibling (the Buildo render noted to "keep its own classes") is swallowed into the MaxBLD slice and its dark classes would fail the check — fix: match the next `\n  (async )?function ` at the two-space indent.
 
-DEFER severity=LOW — src/tests/surfaces/web-account.logic.test.ts:126 "const p = served(await readAccount(db({ stripe_customer_id: 'cus_1', account_deleted_at: '2026-11-01T12:00:00Z' }) as never, UID, EMAIL, 'KEEP_FAILED'));" — this case never stubs the usage read while the sibling test ten lines above does ("usage.mockResolvedValue(ROW('active'));"), so it depends on whatever the shared beforeEach left on the mock — fix: stub usage inside the fake-timer block like its sibling.
+DEFER severity=LOW — src/tests/surfaces/static-page.logic.test.ts:480 "const ids = p.sections.map((s: Json) => s.id as string);" with "if (new Set(ids).size !== ids.length)" — sections that carry no `id` (a hero, the footer) all map to `undefined`, so two id-less sections emit a false "a section id repeats" — fix: filter to defined ids before the duplicate check.
 
-DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx:61 "/** The landing html of one state, with the server values and views of the fixture (static: every read healthy; degraded: no stored row). */" — the diff inserts `textOf` directly under this comment, so it now documents `textOf` and leaves `const render = async (state...)` undocumented — fix: move the comment back onto `render`.
+DEFER severity=NIT — src/tests/surfaces/web-account.logic.test.ts:469 "expect(pub).not.toMatch(/supabase|@\/lib\/db|accountSession|sessionUid|searchParams|cookies|headers/);" — the bare `headers`/`cookies` alternatives match a comment or word in the file, so a page that reads nothing can still fail the "reads no session" check — fix: anchor to import/usage shapes such as `from '@/lib/supabase` or `headers()`.
 
-DEFER severity=NIT — src/tests/surfaces/web-daylight.logic.test.ts:26 "import schema from '../../../scripts/surfaces/_schema/static-page.schema.json';" — every neighbouring surface test reads schema and table JSON off disk (web-account: "const TABLE = rj('scripts/surfaces/_schema/static-page.json');", static-web-binding: "JSON.parse(fs.readFileSync(path.join(GROOT, id, f), 'utf8'))"), so this static import is a pattern break that needs resolveJsonModule and bypasses the file's own `read()` — fix: `JSON.parse(read('scripts/surfaces/_schema/static-page.schema.json'))`.
+REJECT — src/tests/surfaces/static-page.logic.test.ts:201 "const own: Record<string, string> = { web_terms: '/terms', web_privacy: '/privacy' };" — excluding `/terms#...` and `/privacy#...` from the `all` link list looks like it hides broken anchors — correct, because T8's frameProblems separately requires every Contents entry to name an existing section id.
 
-DEFER severity=NIT — src/tests/surfaces/static-web-binding.ui.test.tsx:324 "it('RED (planted): a link drawn for an action and a Daylight page drawn with bg-zinc-950 are caught; an unknown look and a plan key on a link throw', () => {" — the body now loops `['dark', 'daylight']` and refuses look of any value, so "an unknown look" misdescribes the case — fix: retitle to "a page carrying look of any value, and a plan key on a link, throw".
-
-DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx:238 "expect(html.match(/id=\"sample\"/g)).toHaveLength(1);" — `String.match` returns null when the id is absent, so a regression here surfaces as a TypeError on `.length` instead of the intended assertion message — fix: `(html.match(/id="sample"/g) ?? [])`.
-
-DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx:246 "const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');" — the same file defines "const ROOT = process.cwd();" and every other read goes through ROOT/GDIR, this one repeats the base inline — fix: `path.join(ROOT, 'src/app/globals.css')`.
-
-VERDICT: PASS on code correctness
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- The T8 section-id walk reads `n.props.component` instead of `n.component`, leaving `ids` empty and the new prose-id test red.
+- The renderMaxbld slice stops at the next async function, not the next function, so a sync Buildo sibling leaks into the MaxBLD scan.
+- The section-id duplicate check treats multiple id-less sections as a repeat, a possible false positive.
 
 ---
-⏱  187795ms (187.8s)
-📊 Tokens — total: 70806, input: 36036, output: 34770, reasoning: 33804
+⏱  166202ms (166.2s)
+📊 Tokens — total: 68872, input: 35635, output: 33237, reasoning: 32525

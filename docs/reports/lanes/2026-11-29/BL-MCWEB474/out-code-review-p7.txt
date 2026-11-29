@@ -1,16 +1,25 @@
-◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:54:54.046Z file_sha256=ee25be85af633287cfb4060f623735a44d879c2fccfa182b15b3733afb995f53 prompt_sha256=73f6a421e6640a5a6bb98b3980f02a7fc92c25b1ff0655cccaa596a01ac5952f
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T17:27:43.188Z file_sha256=9f776feb4b0640cfaeff13c98035d4f45cea4fea82fbb61e604b04dc027320cb prompt_sha256=bdbdd507ee14df43064435583568018765a8e2990f465340c210dfb9f4111350
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p7.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — src/lib/surfaces/maxbld-landing.ts:166 "const sub = ['hero.sub.lead', 'hero.sub.em', 'hero.sub.rest'].map((k) => String(c[k])).join('');" — a missing or renamed content key silently becomes the literal word "undefined" in the page description meta, because String(undefined) never throws and nothing logs — assert the three keys resolve to strings (throw a named error, or logError and fall back to hero.sub) before joining.
-DEFER severity=LOW — src/lib/surfaces/maxbld-landing.ts:73 "sample_address: sample.address," — no import or local binding of `sample` is visible in this chunk (cannot see the top of the file) and `.address` is unchecked — grounder to confirm the committed sample JSON import and that the field is a string.
-DEFER severity=LOW — src/tests/host-policy.logic.test.ts "expect(without.find((r: MaxbldRoute) => r.path === '/icon.svg')).toBeUndefined();" — the assertion is a tautology, the array was just filtered to exclude that path so it can never fail, leaving the planted RED case resting on the length check alone — drop it, or assert against a table actually handed to matchMaxbldRoute.
-DEFER severity=NIT — src/tests/account-deletion.infra.test.ts:46 "expect(await keepAccount(UID)).toEqual({ kind: 'kept', profile: null });" — the case title two lines up says "none gives a null profile", contradicting this last assertion — rename the title or split the null-profile case out.
-DEFER severity=LOW — src/tests/LoginForm.ui.test.tsx "fireEvent.click(first!);" — two new non-null assertions plus "document.getElementById('mx-password') as HTMLInputElement" land in a repo whose src/tests/non-null-assertion-comment.logic.test.ts pin is described as a ceiling only task-441 edits, and I cannot see whether that pin counts this file — run the pin (grounder), or guard the destructured values instead of asserting non-null.
-REJECT — src/tests/surfaces/report-colours.logic.test.ts "expect(ratio(w.wordmark!, w.page!)).toBeGreaterThanOrEqual(3);" — the non-null assertions look like they hide a missing key — the earlier assertion in the same describe pins Object.keys(w) to Object.keys(MAP) with each value set, so w.wordmark is defined when this line runs.
+DEFER severity=MED — src/lib/supabase/maxbld-actions.ts:165 "const id = !error && data.user ? data.user.id : null;" — a getUser() that resolves with an auth error (network, 5xx, not only an expired JWT) is dropped with no log and no distinction from "no session", so a broken auth service sends every Delete and Keep press to /login silently — log the resolved error before returning null, e.g. `if (error) logError(tag, error, { stage: 'session' });`
+
+DEFER severity=MED — src/lib/surfaces/maxbld-account.ts:179 "const drop = open ? new Set(['account.title', ...(code === 'KEEP_FAILED' ? [] : ['account.keep_failed'])]) : new Set(['opening.deleted.title', 'account.keep_failed', 'opening.deleted.keep']);" — the only code given a sentence in the pending-deletion state is KEEP_FAILED, so the SIGN_OUT path of the delete action ("return (await signOutHere()) === SIGNED_OUT_PATH ? DELETED_PATH : SIGN_OUT_FAILED_PATH;") lands on /account?error=SIGN_OUT where the stored rows pick the pending state and nothing explains the failed sign-out — add a SIGN_OUT part to the pending state or land on /account/deleted with the failure surfaced and logged
+
+DEFER severity=MED — src/lib/surfaces/maxbld-account.ts:37 "import { DELETION_WINDOW_DAYS, daysElapsedSince, windowExpired } from '@/lib/auth/account-deletion';" — this pulls the stripe client and the pg pool into every importer of maxbld-account, and the new server-only guard only checks direct importers of account-deletion, so a client component importing maxbld-account for ACCOUNT_CODE_STATE or accountCode would drag server code into the browser bundle with no test to catch it — either keep the three window helpers in a dependency-free module or extend the (d) walk to maxbld-account's importers
+
+DEFER severity=LOW — src/lib/surfaces/maxbld-landing.ts:166 "const sub = ['hero.sub.lead', 'hero.sub.em', 'hero.sub.rest'].map((k) => String(c[k])).join('');" — a missing content key now becomes the literal "undefined" inside the page description, silently, with no guard and no log (three keys instead of one widens the old hole) — keep only string values and fail loudly, e.g. throw a named error naming the missing key
+
+DEFER severity=LOW — src/tests/LoginForm.ui.test.tsx:44 "const pw = document.getElementById('mx-password') as HTMLInputElement;" — the cast hides a possible null, so a changed id kills the test at `pw.type` with a TypeError instead of a readable assertion — use screen.getByLabelText or assert `instanceof HTMLInputElement` before reading type
+
+DEFER severity=LOW — src/tests/account-deletion.infra.test.ts:128 "const clientImporters = (list: Array<[string, string]>): string[] => list.filter(([, t]) => /^\s*['"]use client['"]/.test(t) && /auth\/account-deletion['"]/.test(t)).map(([f]) => f);" — the directive regex is anchored at offset 0 with no leading-comment allowance, so a client module whose 'use client' follows a licence or header comment escapes the server-only guard — allow leading comments, e.g. `/^\s*(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/\s*)*['"]use client['"]/`
+
+DEFER severity=NIT — src/tests/host-policy.logic.test.ts:414 "expect(without.find((r: MaxbldRoute) => r.path === '/icon.svg')).toBeUndefined();" — this planted RED case only re-filters the same array and never calls matchMaxbldRoute or resolveHost, so it cannot detect the defect it names — resolve a request against the filtered table instead, or drop the case since the first test already covers the row
+
+REJECT — src/lib/supabase/maxbld-actions.ts:196 "if (outcome.kind !== 'not_found') return ACCOUNT_PATH;" — looks like a window_expired keep is sent to a success page — the same /account page is where the lib's non-change is reflected (past the window it draws the date line and Log out only, per the readAccount drop set), so no false success is claimed and the redirect is correct
 
 VERDICT: PASS on code correctness
 
 ---
-⏱  157628ms (157.6s)
-📊 Tokens — total: 64447, input: 34267, output: 30180, reasoning: 29620
+⏱  158543ms (158.5s)
+📊 Tokens — total: 61753, input: 33114, output: 28639, reasoning: 27621

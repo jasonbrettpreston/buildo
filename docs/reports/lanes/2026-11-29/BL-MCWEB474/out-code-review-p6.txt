@@ -1,24 +1,25 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:54:54.051Z file_sha256=634e956bd091b9a9de77db881043c8eb9ae5a922e8a1e906f625fb32190259a0 prompt_sha256=42199f3655ffbb2cb93dde61396333bee71a92913b4e4d799101a7508ce252ef
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T17:27:43.188Z file_sha256=4f32e0c732df7161ebaf4e20594dfcc59a58a42b68cef316cdcf0d8be6cd0d66 prompt_sha256=dae36dee652899175bb0af637baaac0db368975b5ae14f18ce9df21204fe60d6
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p6.txt (model: deepseek-reasoner)
 
-BUG/DEFER/REJECT findings only, each quoting the line it rests on.
+BUG severity=HIGH — src/components/surfaces/web/StaticBinding.tsx:577 "if (more.length || typeof tpl !== 'string' || tpl.split(SLOT).length !== 2 || !isObj(p.value)) return fail('a two-level figure is a template with exactly one {value} slot and its value');" and "const v = valueOf(p.value.derived, ctx.values);" — the same part's `value` is read here as a wrapper object with `.derived`, while the N4 pill three lines earlier reads it as a plain read name, "node('Text', { key: `${key}-t`, component: 'span', className: L.pillText }, [derived(p.value)])", and checkPart types it as a string, "if (p.value !== undefined && (typeof p.value !== 'string' || !VALUE.test(p.value))) fail(...)"; one of the two is therefore wrong, and if it is this one every figure in the landing's figures band throws `fail` at render (or the pill renders undefined) — read the value one way in both places, e.g. `valueOf(p.value, ctx.values)` with no `isObj` guard (or `derived` on both), and let the T7 two-level case pin it.
 
-DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx (figuresNode) "return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.band }, [...head, list]);" — this diff deleted the only write to `head` ("if (p.role === 'heading') { if (list.children.length) fail(...); head.push(headNode(p, key)); }" became a push into `list.children`), so `[...head, list]` is always `[list]` and `head` is a dead local — drop the `const head: StaticNode[] = []` declaration and spread `list` alone, or keep the heading in `head` as before.
+DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx:379 "return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.band }, [...head, list]);" — the heading now pushes into `list.children` ("list.children.push(node('ListItem', { key: `${key}-head`, className: L.figureHead }, ...))"), so no branch fills `head` any more and `[...head, list]` is always `[list]` — drop `head` and pass `[list]`, or delete the array.
 
-DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx (optionRows) "const rows: Array<Record<string, string>> = [];" — the row type promises every key is a present string, yet the very next lines read "<Text className={L.optionTitle}>{r.title ?? ''}</Text>" and "[r.max, r.value, r.unit].filter((x) => x !== undefined && x !== '')", so the declared type contradicts the use (a missing `item.max`/`item.unit` part yields `undefined`) — type the rows as `Array<Partial<Record<'label' | 'title' | 'max' | 'value' | 'unit', string>>>` and the `?? ''`/`!== undefined` guards stop lying.
+DEFER severity=NIT — src/components/surfaces/web/StaticBinding.tsx:384 "/** items: the heading and lede, then items; an item starts at a label, or at a title not right after a label. */" — the condition below now also starts an item at a visual, "if (p.role === 'label' || p.role === 'visual' || (p.role === 'title' && prev !== 'label' && prev !== 'visual'))", so the doc contradicts the code — restate it as the header note does (a label, a visual, or a title that follows neither).
 
-DEFER severity=NIT — src/components/surfaces/web/StaticBinding.tsx (heroNode) "if (p.role !== 'caption' && p.role !== 'sample') sample = null;" — since the one-sample guard moved to "if (media.some((m) => m.props.id === 'sample')) fail(...)", `sample` is written here and then only read by "media.push(sample)" on the line that assigns it, so this reset and the nullable `let sample` are vestigial — make it a `const sample = node(...)` inside the sample branch.
+DEFER severity=NIT — src/lib/auth/account-deletion.ts:10 "/** Whole days elapsed since the deletion stamp (a fraction; the comparison is the caller's, unchanged). */" — the sentence calls the value whole days and then a fraction, and the exported name promises whole days while the body returns a fractional count "(nowMs - deletedAt.getTime()) / DAY_MS" — say it returns days as a fraction, or floor it and drop the "fraction" clause so the name and the doc agree.
 
-DEFER severity=NIT — src/components/surfaces/web/StaticBinding.tsx (heroNode) "if (run === null) { run = node('Text', { key: `${key}-run`, testID: 'landing-sub', className: L.sub }); copy.push(run); }" — a hero whose sub line is interrupted by a non-sub/emphasis part (for example a cta) starts a second run and emits a second node with the same `data-testid="landing-sub"` (keys differ, ids do not) — derive the testID from the run index or pin one run per hero.
+REJECT — src/components/surfaces/web/StaticBinding.tsx:560 "const BRAND = /\b([A-Z][a-z]+)([A-Z]{2,})\b/g;" — a module-level global regex looks like a `lastIndex` bug waiting for the second call — it is correct: it is only ever used through "for (const m of c.matchAll(BRAND))", and `matchAll` clones the regex, so `lastIndex` on `BRAND` is never advanced between renders.
 
-DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx (twoLevels) "if (more.length || typeof tpl !== 'string' || tpl.split(SLOT).length !== 2 || !isObj(p.value)) return fail('a two-level figure is a template with exactly one {value} slot and its value');" — this requires the figure node's `value` prop to be an object because the next line reads "const v = valueOf(p.value.derived, ctx.values);", while `checkPart` treats a part's `value` as a plain read-name string ("if (p.value !== undefined && (typeof p.value !== 'string' || !VALUE.test(p.value))) fail(...)") and the shared call site reads "const raw = filled(n.children.map(...), p.value, ctx.values);" — I cannot see `textNode` in this chunk, so confirm it stores `value: derived(p.value)` on the node; if it spreads the part unchanged, every figure throws at render.
+REJECT — src/components/surfaces/web/staticIcons.tsx:26 "const p = PATHS[name as StaticIconName];" — an unchecked `as` cast on an arbitrary string looks like it can index a missing key — it is correct: the line above, "if (!Object.hasOwn(PATHS, name)) throw new Error(...)", throws before the cast, so `p` is always one of the six entries.
 
-VERDICT: PASS on code correctness
-
+VERDICT: FAIL on code correctness
 Top 3 defects (if FAIL):
-- none at CRIT or HIGH; the four items above are dead code and type-honesty at LOW/NIT
+- twoLevels and the N4 pill read a part's `value` two incompatible ways; one of them throws on every two-level figure or renders an empty pill
+- `head` in figuresNode is dead after the heading moved into the list; `[...head, list]` is always a one-element array
+- the itemsNode doc comment no longer matches the item-start condition (`visual` was added)
 
 ---
-⏱  227719ms (227.7s)
-📊 Tokens — total: 78061, input: 35032, output: 43029, reasoning: 42149
+⏱  141932ms (141.9s)
+📊 Tokens — total: 60838, input: 34642, output: 26196, reasoning: 25230

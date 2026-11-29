@@ -1,19 +1,24 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:54:54.045Z file_sha256=07e89a73a0e844a4d22872e1e9e8e04718a8e66338632de7cdf615c720c20fa1 prompt_sha256=a8766854a2ecde3e7ed5f8b17aff1b59d11230a8604371def2fe8ac710f3f961
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T17:27:43.190Z file_sha256=fe6ccc99acab2e5582ea3dd49a34cad6b315bebabf136b86a642a34ecd6799e3 prompt_sha256=18c0f827077e8ff73c4f7ced202fa2ea4d45120c4ba9842e54315d9056cd530d
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p5.txt (model: deepseek-reasoner)
 
-DEFER severity=LOW — scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json "measured": "The handler returns 404 at src/lib/auth/account-deletion.ts:48; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline." — the pasted delete route has no 404 path: the profile-missing outcome is mapped to "{ status: 500 }" and every other outcome to 200, so both the known_gap and the ":48 (404)" envelope evidence assert a status this contract never returns — cite the no_profile 500 branch instead, or drop the gap.
+DEFER severity=MED — src/app/api/user-profile/delete/route.ts:25 "if (outcome === 'no_profile') {" — only one outcome is discriminated, so every other value (including any failure outcome a later edit adds to the closed set) falls through to the "return NextResponse.json({ data: { ok: true }, error: null, meta: null });" 200 at :33, reporting a failed deletion as success with no exhaustiveness error from TS — fix: switch on the outcome (or add `const never: never = outcome` after the last arm) so a new kind is a compile error rather than a silent 200.
 
-DEFER severity=LOW — src/app/api/parcels/entitlement/route.ts "import { DELETION_WINDOW_DAYS } from '@/lib/auth/account-deletion'; // task-474 (MF-100, D1): the one window constant (prior: typed here)" — a hot read route now pulls the whole account-deletion module, which itself imports @/lib/stripe/client, @/lib/entitlements and @/lib/db/client, for one number, so a module-scope failure in that graph takes the entitlement route down — move DELETION_WINDOW_DAYS to a leaf module (e.g. src/lib/auth/deletion-window.ts) and import it from both call sites.
+DEFER severity=MED — src/app/(maxbld)/parcel-tool/icon.svg:1 "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 28 28\">" with the same diff adding src/app/(maxbld)/parcel-tool/layout.tsx "export const metadata: Metadata = { icons: { icon: '/icon.svg' } };" — Next file-based icon metadata in the same segment has priority over config metadata, so the explicit `/icon.svg` entry is likely never emitted and the generated href is the internal `/parcel-tool/icon.svg` URL the layout comment itself calls out ("the internal path would meet the authenticated /parcel-tool prefix row on maxbld.ca"), i.e. the declaration is dead or the wrong href wins — fix: render a page under the layout, read the emitted <head>, and keep only the declaration that actually wins.
 
-DEFER severity=NIT — src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx "const { page, content } = staticPage('web_account_delete', 'unauthorized');" — the surface id is a bare literal here and again in staticTitle, while the sibling mount imports ACCOUNT_DELETE for the same surface — import ACCOUNT_DELETE and pass it, so a rename cannot leave the public page and its metadata on a stale id.
+DEFER severity=LOW — src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx:15 "const { page, content } = staticPage('web_account_delete', 'unauthorized');" — the sibling delete page imports the surface id as ACCOUNT_DELETE ("import { ACCOUNT_DELETE, accountSession, readAccountDelete } from '@/lib/surfaces/maxbld-account';"), so this file hard-codes the same id twice ("staticTitle('web_account_delete', 'unauthorized')") and drifts silently on a rename — fix: import ACCOUNT_DELETE and pass it to both calls.
 
-DEFER severity=NIT — src/app/api/user-profile/reactivate/route.ts "if (outcome.kind === 'not_found') {" — the two routes over the same new lib consume two different result shapes, an object with "kind" here and a bare string in "if (outcome === 'no_profile') {" in the delete route, so neither reads as the house pattern — return the object form from both lib functions.
+DEFER severity=LOW — src/app/api/user-profile/delete/route.ts:26 "// Logged in the lib (event data_inconsistency), as before." — this route's only remaining 500 path now logs nothing in the file; the assertion rests on src/lib/auth/account-deletion.ts, which is not in this chunk, cannot see it — fix: confirm the lib logs with the '[user-profile/delete]' tag and event data_inconsistency (the tag changed location, so existing log-based monitoring must still match), else put the logError back at the call site.
 
-REJECT — src/app/api/user-profile/delete/route.ts "// Logged in the lib (event data_inconsistency), as before." — the no_profile branch lost its logError and looks like a swallowed error and a silent 500, but the whole body including that log moved unchanged into requestAccountDeletion, which the route now calls on the line above, so no visibility was dropped in this file.
+DEFER severity=LOW — src/app/api/user-profile/reactivate/route.ts:60 "return NextResponse.json({ data: outcome.profile, error: null, meta: null });" — the response body is now whatever the caller-supplied callback returned ("const full = await client.query<Record<string, unknown>>(PROFILE_SELECT_SQL, [uid]); return full.rows[0] ?? null;"), which is a stale row (account_deleted_at still set) unless keepAccount invokes that callback after its UPDATEs, inside the same transaction; cannot see src/lib/auth/account-deletion.ts — fix: pin with the infra test that the returned profile has account_deleted_at null after a successful keep.
 
 VERDICT: PASS on code correctness
 
+Top 3 defects (if FAIL):
+- none blocking; the outcome check in delete/route.ts is non-exhaustive and defaults to a 200 ok
+- the layout's icons metadata may be dead against the co-located icon.svg
+- the reactivate response profile must be proven to be read post-UPDATE
+
 ---
-⏱  146333ms (146.3s)
-📊 Tokens — total: 60317, input: 33397, output: 26920, reasoning: 26334
+⏱  101584ms (101.6s)
+📊 Tokens — total: 52057, input: 33875, output: 18182, reasoning: 17356

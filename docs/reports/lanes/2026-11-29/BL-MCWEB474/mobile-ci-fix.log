@@ -1,0 +1,106 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+------------------------------|---------|----------|---------|---------|-------------------------------------------------------------------------------------------------
+File                          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                                               
+------------------------------|---------|----------|---------|---------|-------------------------------------------------------------------------------------------------
+All files                     |   82.09 |       80 |      83 |   82.17 |                                                                                                 
+ app/(app)                    |   30.63 |    34.17 |   14.28 |      34 |                                                                                                 
+  [lead].tsx                  |   83.33 |    46.01 |      50 |    90.9 | 70,110-139                                                                                      
+  _layout.tsx                 |    5.33 |     4.44 |    4.54 |    5.97 | 67-275                                                                                          
+ app/(app)/parcel-tool        |   95.49 |    94.16 |   88.88 |   97.57 |                                                                                                 
+  [parcelId].tsx              |     100 |      100 |     100 |     100 |                                                                                                 
+  account.tsx                 |   93.33 |      100 |    87.5 |     100 |                                                                                                 
+  delete-account.tsx          |   93.75 |    83.33 |   85.71 |     100 | 29                                                                                              
+  disambiguate.tsx            |   88.88 |       50 |      75 |   88.23 | 41-42                                                                                           
+  index.tsx                   |   96.66 |    93.33 |   93.75 |   98.03 | 143                                                                                             
+  semi-question.tsx           |   96.66 |       92 |   85.71 |   95.74 | 87-88                                                                                           
+  tracked.tsx                 |   93.75 |    92.85 |    92.3 |     100 | 45                                                                                              
+ app/(auth)                   |   30.84 |    24.82 |   39.13 |   32.29 |                                                                                                 
+  sign-in.tsx                 |   30.84 |    24.82 |   39.13 |   32.29 | 135-136,150-196,215-221,233-234,238-292,298-358,377-379,389-412,418-448,460-462,554-556,597-676 
+ src/components/parcel        |   98.55 |     92.1 |   94.11 |     100 |                                                                                                 
+  MaxbldAppGate.tsx           |   98.55 |     92.1 |   94.11 |     100 | 78-82,132                                                                                       
+ src/components/surfaces      |   98.02 |    95.41 |   97.14 |   99.07 |                                                                                                 
+  AccountBinding.tsx          |     100 |      100 |     100 |     100 |                                                                                                 
+  LotMapBinding.tsx           |   98.63 |    98.43 |     100 |     100 | 146                                                                                             
+  OpeningBinding.tsx          |     100 |       90 |     100 |     100 | 71                                                                                              
+  PageTableBinding.tsx        |   98.41 |    96.87 |     100 |     100 | 110,116                                                                                         
+  ReportBinding.tsx           |   99.56 |    94.78 |     100 |     100 | 80,88,90-93,134,266,329-335,373-377                                                             
+  ReportPageHost.tsx          |   88.67 |    94.59 |   77.27 |   94.59 | 37,62                                                                                           
+  SearchBinding.tsx           |     100 |    96.15 |     100 |     100 | 173-177                                                                                         
+  SemiQuestionBinding.tsx     |     100 |      100 |     100 |     100 |                                                                                                 
+  SurfaceRenderer.tsx         |   96.74 |    93.85 |   96.96 |   96.34 | 175-178                                                                                         
+  TrackedBinding.tsx          |   98.41 |    94.82 |     100 |     100 | 84,151,236                                                                                      
+  WallBinding.tsx             |     100 |      100 |     100 |     100 |                                                                                                 
+ src/constants                |     100 |      100 |     100 |     100 |                                                                                                 
+  contracts.ts                |     100 |      100 |     100 |     100 |                                                                                                 
+  lotMap.ts                   |     100 |      100 |     100 |     100 |                                                                                                 
+  parcelSearch.ts             |     100 |      100 |     100 |     100 |                                                                                                 
+  reportPage.ts               |     100 |      100 |     100 |     100 |                                                                                                 
+ src/hooks                    |   86.47 |    87.57 |   78.26 |   90.12 |                                                                                                 
+  useFlightJobDetail.ts       |   69.23 |    71.42 |      50 |      75 | 77-80                                                                                           
+  useKeepAccount.ts           |   95.23 |       50 |     100 |     100 | 21                                                                                              
+  useLeadDetail.ts            |   69.23 |    71.42 |      50 |      75 | 79-82                                                                                           
+  useParcelLookup.ts          |   89.86 |     92.1 |    82.6 |   94.73 | 144,256-258,297-298                                                                             
+  useParcelPageHooks.ts       |     100 |      100 |     100 |     100 |                                                                                                 
+  usePatchProfile.ts          |   83.33 |    83.33 |   83.33 |   83.33 | 87-88                                                                                           
+  useTrackedLots.ts           |   71.79 |    72.72 |   63.63 |   75.67 | 63-64,76,97-104                                                                                 
+  useWallState.ts             |   93.75 |      100 |      80 |     100 |                                                                                                 
+ src/lib                      |   91.69 |    89.96 |   91.17 |   92.59 |                                                                                                 
+  analytics.ts                |   97.72 |       95 |     100 |   97.29 | 29                                                                                              
+  apiClient.ts                |   87.03 |    81.66 |      40 |   93.75 | 43-44,130                                                                                       
+  appShell.ts                 |     100 |      100 |     100 |     100 |                                                                                                 
+  appleAuth.ts                |     100 |      100 |     100 |     100 |                                                                                                 
+  confirmEmail.ts             |     100 |    91.66 |     100 |     100 | 71,125                                                                                          
+  errors.ts                   |     100 |      100 |     100 |     100 |                                                                                                 
+  featureFlags.ts             |     100 |      100 |     100 |     100 |                                                                                                 
+  jwtClaims.ts                |     100 |      100 |     100 |     100 |                                                                                                 
+  leadDetailFormat.ts         |     100 |      100 |     100 |     100 |                                                                                                 
+  lotForm.ts                  |     100 |      100 |     100 |     100 |                                                                                                 
+  lotMap.ts                   |   95.45 |    97.01 |     100 |   96.42 | 104                                                                                             
+  maxbldHelp.ts               |     100 |      100 |     100 |     100 |                                                                                                 
+  mmkvPersister.ts            |    12.9 |        0 |       0 |   14.28 | 25-34,39-74                                                                                     
+  parcelCostFormat.ts         |   90.24 |    84.21 |     100 |     100 | 80,88-96                                                                                        
+  parcelSearchCore.ts         |     100 |    95.65 |     100 |     100 | 59                                                                                              
+  parcelSearchMatch.ts        |   97.87 |    95.13 |   94.44 |   98.61 | 142                                                                                             
+  persistFilter.ts            |     100 |      100 |     100 |     100 |                                                                                                 
+  queryTelemetry.ts           |     100 |      100 |     100 |     100 |                                                                                                 
+  schemas.ts                  |     100 |      100 |     100 |     100 |                                                                                                 
+  semiQuestion.ts             |     100 |      100 |     100 |     100 |                                                                                                 
+  sliceConfig.ts              |     100 |      100 |     100 |     100 |                                                                                                 
+  supabaseErrors.ts           |   63.63 |    63.63 |     100 |   63.63 | 17,21-23,31                                                                                     
+  trackedLots.ts              |     100 |      100 |     100 |     100 |                                                                                                 
+ src/lib/auth                 |   97.72 |    96.49 |     100 |   97.14 |                                                                                                 
+  decideAuthGateRoute.ts      |   97.72 |    96.49 |     100 |   97.14 | 168                                                                                             
+ src/lib/debug                |   15.09 |     5.55 |      25 |   13.68 |                                                                                                 
+  stateDebug.ts               |   15.09 |     5.55 |      25 |   13.68 | 43-64,69-121,159-174,184-194,207-222,239-248                                                    
+ src/lib/onboarding           |   78.26 |    85.18 |   83.33 |   76.74 |                                                                                                 
+  getResumePath.ts            |   91.66 |    92.85 |     100 |      90 | 82                                                                                              
+  snapCoord.ts                |      50 |    66.66 |   66.66 |      50 | 44,54-65                                                                                        
+  tradeData.ts                |     100 |      100 |     100 |     100 |                                                                                                 
+ src/store                    |   82.94 |    88.88 |   80.51 |   81.95 |                                                                                                 
+  authStore.ts                |   88.88 |       95 |   83.33 |    88.7 | 38,49-50,148-149,195-196                                                                        
+  filterStore.ts              |   85.36 |    95.83 |   73.33 |   83.78 | 20,31-32,74-76                                                                                  
+  flightBoardSeenStore.ts     |   82.35 |      100 |    87.5 |      80 | 26,37-38                                                                                        
+  notificationStore.ts        |      50 |      100 |      40 |      50 | 15-16                                                                                           
+  onboardingStore.ts          |   83.33 |       75 |   88.88 |   83.33 | 16,27-28                                                                                        
+  paywallStore.ts             |     100 |      100 |     100 |     100 |                                                                                                 
+  recentSearchesStore.ts      |   86.36 |      100 |    87.5 |   84.21 | 23,34-35                                                                                        
+  userProfileStore.ts         |   73.33 |    78.57 |      80 |   68.57 | 25,36-37,125-152                                                                                
+ src/vendor/rnr/components/ui |   94.73 |    68.42 |    87.5 |   94.73 |                                                                                                 
+  alert.tsx                   |      75 |       50 |   66.66 |      75 | 50                                                                                              
+  button.tsx                  |     100 |      100 |     100 |     100 |                                                                                                 
+  icon.tsx                    |     100 |      100 |     100 |     100 |                                                                                                 
+  input.tsx                   |     100 |      100 |     100 |     100 |                                                                                                 
+  text.tsx                    |     100 |     62.5 |     100 |     100 | 78-83                                                                                           
+ src/vendor/rnr/lib           |     100 |      100 |     100 |     100 |                                                                                                 
+  utils.ts                    |     100 |      100 |     100 |     100 |                                                                                                 
+------------------------------|---------|----------|---------|---------|-------------------------------------------------------------------------------------------------
+
+Test Suites: 70 passed, 70 total
+Tests:       1121 passed, 1121 total
+Snapshots:   0 total
+Time:        5.252 s, estimated 10 s
+Ran all test suites.

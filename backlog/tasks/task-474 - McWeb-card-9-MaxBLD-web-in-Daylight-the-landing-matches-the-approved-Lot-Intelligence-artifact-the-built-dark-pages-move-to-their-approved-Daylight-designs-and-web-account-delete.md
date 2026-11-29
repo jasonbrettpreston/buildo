@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T17:27:00Z'
+updated_date: '2026-11-29T17:31:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -601,6 +601,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 (orchestrator decision D-98 under the six criteria, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md, last section): the card goes back to RUNNING for a test-only fix. The push-station suite on 9415f2870 failed at the phone tests, 2 of 1121 (~/Buildo-scratch/push-station/runs/9415f2870-20261129-122217/mobile-tests.log): mobile/__tests__/accountScreens.golden.test.ts reads DELETION_WINDOW_DAYS from src/app/api/parcels/entitlement/route.ts, which D1 (c3df174d0) moved to src/lib/auth/account-deletion.ts; mobile/__tests__/reportScreens.golden.test.ts pins 35 report token names in mobile/tailwind.config.js, and D-95 added five (40). Both test files join both Files lines.
 
 2026-11-29 D-98 test-only fix (lane BL-MCWEB474): mobile/__tests__/accountScreens.golden.test.ts reads DELETION_WINDOW_DAYS from src/lib/auth/account-deletion.ts (the same regex with export allowed) and asserts the value is defined; mobile/__tests__/reportScreens.golden.test.ts pins 40 report colour keys, naming the five D-95 added (report-band, report-wordmark, report-amber-hi, report-small, report-deep). Searched mobile/__tests__ and src/tests for other readers of the moved constant, of entitlement/route.ts and of tailwind.config.js counts: none other stale (the web suite passed at the station). Phone suite npm run test:ci in mobile: 70 of 70 suites, 1121 of 1121 tests (was 2 failed); phone typecheck rc=0.
+
+2026-11-29 output review round 3 (lane BL-MCWEB474; D-98): context-r5.md; the code-review lens on 9 lens-input chunks of the whole task diff at 2ad688a01 under the same names; 43 findings (3 HIGH, 10 MED, 20 LOW, 10 NIT) in docs/reports/lanes/2026-11-29/BL-MCWEB474/FINDINGS.md. Grounder owed (round 3).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

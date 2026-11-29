@@ -1,14 +1,24 @@
 ◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:54:54.051Z file_sha256=2763144ccf6e20cd7dfd81dae1f75aacdf1aae31f0c5f386f8ef8a4aadff62cb prompt_sha256=dd4da2b404fad9662ddea047f2f96e918e64a293bcbe69307ae665922b52c978
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T17:27:43.190Z file_sha256=a9ae2b1e7feca026d00b62aa8a3c8abf813d552aea78e3d727738e646eead276 prompt_sha256=209fe7202c29bb41049fd030edcdd2647e6cd84f69526537a2c585225fb8673d
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p9.txt (model: deepseek-reasoner)
 
-REJECT — tests/e2e/scenarios.json:372 `"route": "/account/delete"` — the route turning from the placeholder `account (W8, not set)` into a concrete path could read as skipping the /account page where the link lives — it is correct because the step names the delete page MF-100 mounts, and the signed-in journey that starts at /account is the MF-79 dependency named on the next line.
-REJECT — tests/e2e/scenarios.json:373 `"owner": "MF-100"` — a card id in an owner field looks like a wrong variable — it is correct because the catalogue lock (src/tests/mctest/catalogue.infra.test.ts:49) requires every owner to be a queue row and MF-100 is one, as the re-own is recorded in the lane note.
-REJECT — tests/e2e/scenarios.json:374 `"status": "waits"` — the status not flipping to runnable after MF-100 builds the pages looks stale — it is correct because the blocker moved, not cleared: `waits_on` now names MF-79, the same second pass the account step waits on.
-REJECT — tests/e2e/scenarios.json:376 `},` with no comma change — the edited block could have broken the array — the diff touches only string values on lines 372, 373 and 375, so the surrounding `},` and `],` punctuation is unchanged and the document stays valid JSON.
+DEFER severity=LOW — src/tests/surfaces/web-landing.ui.test.tsx:~61 "/** The visible text of an html string (tags removed, entities of the content kept raw as rendered). */" — the new helper was inserted directly under the existing JSDoc, so `render`'s documentation now documents `const textOf` and `render` is left undocumented — move `textOf` above the old JSDoc or below `render` so each comment sits on its own declaration.
+
+DEFER severity=LOW — src/tests/surfaces/web-landing.ui.test.tsx:~211 "expect(html).toMatch(new RegExp(\`<span[^>]*class=\"[^\"]*text-\\[48px\\][^\"]*\"[^>]*>${values.cost_sources}</span>" — the fixture value is interpolated into a RegExp unescaped, so a metachar in `cost_sources` (a comma, a paren, a dot) either breaks the match or matches the wrong span, use a literal `expect(textOf(html)).toContain(\`${values.cost_sources} cost sources researched\`)` or escape the value.
+
+DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx:~241 "const hero = page.sections.find((s) => s.kind === 'hero') as { parts: Array<Record<string, string>> };" — the cast erases `undefined` from `find`, so if the hero kind is ever renamed the plant throws a TypeError ("cannot read properties of undefined") instead of the asserted 'a hero has one sample region' — assert the find result first (`expect(hero).toBeDefined()`) before pushing.
+
+DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx:~91 "for (const piece of t.split('{value}')) expect([k, html.includes(piece) || textOf(html).includes(piece)]).toEqual([k, true]);" — `textOf(html)` re-runs a full-page tag strip for every piece of every content key, hoist it to one `const text = textOf(html)` above the loop.
+
+DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx:~230 "const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');" — the file already pins the root once ("const ROOT = process.cwd();") and its neighbours read through it ("const GDIR = path.join(ROOT, 'src/tests/fixtures/surfaces/web_landing');"), so use `ROOT` here too for one source of the working directory.
+
+REJECT — src/tests/surfaces/web-landing.logic.test.ts:94 "expect(page((p) => { plans(p).splice(5, 0, { role: 'price', content: 'plans.trial.name', value: 'trial_reports' }); })).toThrow('a price is followed by its per and tax parts');" — the index bump 2 to 5 looks like an off-by-one against the stated three-part insertion — it is correct: the same +3 shift is applied to every plant (2 to 5, 2 to 5, 1 to 4, 2 to 5, and 6 to 9 in the T4 case), so each plant keeps its prior position relative to the parts.
 
 VERDICT: PASS on code correctness
 
+Top 3 defects (if FAIL):
+- none blocking; the four DEFERs above are the only defects found.
+
 ---
-⏱  10610ms (10.6s)
-📊 Tokens — total: 11440, input: 9680, output: 1760, reasoning: 1435
+⏱  66599ms (66.6s)
+📊 Tokens — total: 29569, input: 17190, output: 12379, reasoning: 11593
