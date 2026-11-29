@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T15:26:00Z'
+updated_date: '2026-11-29T15:33:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -565,4 +565,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 (operator ruling RR-0566, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, last section): src/lib/surfaces/web/theme.generated.json joins the Files line, the generated web theme of src/app/globals.css (scripts/surfaces/emit-web-theme.mjs; surface-conformance.logic.test.ts C-11 requires it fresh after the D3 tokens). Operator, verbatim: "yes the lane can't commit it. - My recommendation: yes. It is the same kind of edit as adding mobile/tailwind.config.js under D-95, which went through without a refusal."
 
 2026-11-29 Group C (lane BL-MCWEB474): the landing to landing-v11 per PLAN-474-v1 section 3 (top bar, lockup with the house mark, headline, the N3 sub line, the arrow on the main button, the four trial terms, the fine print, one frame for the demo and the sample with the shared View report not drawn there, the split uses section, the figures band and sheet in two levels, numbered steps with the N4 pill and option rows, the offer line, ticks), the two-tone wordmark on every page, staticIcons.tsx (N1), the favicon and its host row /icon.svg, theme.generated.json regenerated (RR-0566). Not built and recorded (D14): the frame bar label, the trial box ring and filled button, the landing footer's wordmark, Pricing link and band.
+
+2026-11-29 Group D1 red (lane BL-MCWEB474): src/tests/account-deletion.infra.test.ts (T9 lib part: the closed outcomes, the Stripe marker, one cancel per account, no Stripe call on a keep of a kept account, one window constant and the four typed comparisons with a planted 29, no client importer) and src/tests/property/account-deletion-window.property.test.ts (fast-check: open below 30 days, closed at 30 and above) staged alone with the move set aside; refused attempt red-d1.out.
+
+2026-11-29 Group D1 (lane BL-MCWEB474): the pure move. NEW src/lib/auth/account-deletion.ts holds requestAccountDeletion and keepAccount, the two routes' bodies moved unchanged (same statements, order, log tags, the KNOWN GAP note, the rule not to clear cancel_at_period_end), DELETION_WINDOW_DAYS, daysElapsedSince and windowExpired (exactly the old daysElapsed >= 30); the routes keep their auth, try/catch and responses, every outcome mapped to the same status and body; the reactivate route keeps PROFILE_SELECT_SQL and runs it through the inTxn callback (CLOSED_INTERPOLATED_SET unchanged). The entitlement route and maxbld-account.ts read the one constant. src-sql-ledger.json regenerated; the descriptor and census evidence lines that cite the two routes by line remapped by their cited text to the new route or lib lines (contract_user_profile_delete, contract_user_profile_reactivate, shell_app_root, contract_parcels_entitlement, mobile_parcel_account, census contracts.json and mobile-product.json); the surface registry regenerated. Departure D17: the non-null pin of src/tests/non-null-assertion-comment.logic.test.ts is a ceiling whose header says only task-441 edits the list; the route now holds 0 of its 1 and the new file holds none, so the pin is not edited.
 <!-- SECTION:NOTES:END -->

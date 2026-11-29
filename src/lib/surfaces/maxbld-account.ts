@@ -29,6 +29,7 @@ import { keepValued, STATIC_CONTENT, staticPage } from '@/lib/surfaces/maxbld-st
 import { PLANS, readPlanKey, type ServedPage } from '@/lib/surfaces/maxbld-subscribe';
 import phoneAccount from '../../../scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json';
 import phoneOpening from '../../../scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json';
+import { DELETION_WINDOW_DAYS } from '@/lib/auth/account-deletion'; // task-474 (MF-100, D1): the one window constant (prior: typed here)
 
 const TAG = '[maxbld-account]';
 export const ACCOUNT = 'web_account';
@@ -61,7 +62,6 @@ export function accountCode(raw: unknown): AccountCode | undefined {
 
 const HOLDER = new Set(['trial', 'active', 'admin_managed']);
 const BILLING_ACTS = new Set(['manage_plan', 'payment_methods', 'invoices']);
-const DELETION_WINDOW_DAYS = 30; // the typed window of src/app/api/parcels/entitlement/route.ts (Spec 97 section 3)
 const DAY_MS = 86_400_000;
 const PHONE: Record<string, string> = { ...phoneAccount, ...phoneOpening };
 

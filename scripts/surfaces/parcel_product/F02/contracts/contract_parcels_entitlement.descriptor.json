@@ -97,7 +97,7 @@
         "owner_spec": "docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md",
         "evidence": [
           "src/app/api/parcels/entitlement/route.ts:66-69",
-          "src/app/api/user-profile/delete/route.ts:48-89 (the writer of account_deleted_at)"
+          "src/lib/auth/account-deletion.ts:57-98 (the writer of account_deleted_at)"
         ]
       },
       {

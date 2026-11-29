@@ -35,10 +35,10 @@ import { readParcelToolUsage } from '@/lib/entitlements';
 import { logInfo } from '@/lib/logger';
 import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 import { ParcelToolEntitlementResponseSchema } from './types';
+import { DELETION_WINDOW_DAYS } from '@/lib/auth/account-deletion'; // task-474 (MF-100, D1): the one window constant (prior: typed here)
 
 const TAG = '[api/parcel-entitlement]';
 const RATE_WINDOW_SEC = 60; // "a minute"; the count is a setting (task-454)
-const DELETION_WINDOW_DAYS = 30; // task-271: the typed window of user-profile/route.ts and reactivate/route.ts (Spec 97 section 3)
 const DAY_MS = 86_400_000;
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' } as const;
 
