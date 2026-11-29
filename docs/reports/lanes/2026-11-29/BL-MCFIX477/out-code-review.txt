@@ -1,0 +1,13 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T15:30:34.635Z file_sha256=29fc08c5f64baa585acfff8fc1b3d9e39728399d006b608ffef161fb900cfc86 prompt_sha256=a63f6bcc4e3c42e764e7bcab9547ab7e4de11db06786c033b029cf2f68a3b2f1
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCFIX477/in-out-code-review.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/backlog/rule-lists-table.logic.test.ts:214 "y.split(/^  (?=[a-z-]+:$)/m).some((j) => /working-directory: mobile$/m.test(j) && /^\s*- run: npm ci\b/m.test(j))" — the job splitter only breaks on keys matching [a-z-]+, so a job id containing a digit, underscore or uppercase is never a split point and that job's body merges with the next, letting `working-directory: mobile` from one job and `- run: npm ci` from another satisfy the same chunk (a false pass) — widen the class to [A-Za-z0-9_-]+: or parse the jobs mapping instead of the line heuristic.
+
+REJECT — src/tests/backlog/rule-lists-table.logic.test.ts:206 "expect(golden.length).toBe(13);" — 13 looks like it should be unchanged at 12 after adding only one glob — correct because the old exempt array held 14 entries, minus the two non-golden `docs/reports/lanes/**` and `docs/reports/reviews/**` = 12, plus the new `mobile/package-lock.json` = 13.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  95650ms (95.7s)
+📊 Tokens — total: 24625, input: 7565, output: 17060, reasoning: 16776
