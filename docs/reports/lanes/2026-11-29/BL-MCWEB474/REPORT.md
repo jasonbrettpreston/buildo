@@ -152,3 +152,13 @@ STATUS: ready-for-grounder
 - Current-checks at f353836bf all rc=0 (current-checks-f353836bf.txt).
 
 STATUS: ready-for-grounder-r2
+
+## Round 2 ruled (grounder Cairn-Ground-O474)
+- 40 ids: 23 CONFIRMED (10 LOW, 13 NIT, all pile), 17 REJECTED; p4#1 and p4#2 REJECTED (D24 stands); no fix owed. GROUNDER.md (730a94e7e062) and TRIAGE.md (41e90ae2a7c3) copied byte for byte into the lane folder; --outcomes: checked 23 ids.
+
+## Walk list (final, per the grounder SUMMARY.md)
+- The landing beside the artifact (its three owed details absent: task-479), narrow widths, View report hidden inside the frame, Inter, the favicon link, the sign-in pages.
+- Account, then Delete, then the public page after Delete, then log back in, then Keep: the pending page within the window and, on a second account, past it.
+- The keep-failed sentence "We couldn't keep your account. Try again." shown to the operator (force a failed Keep).
+- Known and owed to task-479, not to be re-reported: the landing frame bar, the marked trial box, the landing footer band, the red Delete account link, the phone pages not yet Daylight.
+- Station: the full suite and the phone golden test (not run by the lane).

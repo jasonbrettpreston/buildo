@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T16:59:00Z'
+updated_date: '2026-11-29T17:07:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -602,4 +602,6 @@ out-code-review-p3#1 MED fixed a42ea18ad
 out-code-review-p3#2 MED fixed a42ea18ad
 g474#2 MED fixed a42ea18ad
 g474#1 MED fixed 434e44659
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 23 pile; grounder docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
