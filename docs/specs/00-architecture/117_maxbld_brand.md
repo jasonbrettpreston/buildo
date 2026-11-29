@@ -149,6 +149,8 @@ Both real surfaces (mobile, Spec 74 web tokens) are dark-mode-only today — the
 
 > Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0546, operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824)): the brand-primary web on maxbld.ca is Daylight, light only, with no toggle: the sentence above ("Do not introduce a light-mode toggle for the brand-primary experience without a new spec") is satisfied by the operator's ruling, which replaces the dark default for every MaxBLD web and app page rather than adding a toggle. A dark MaxBLD page is a defect, never an option.
 
+> Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0567, operator, verbatim: "follo-up card approved for card 9, 2. same follow up card - add it 3 3. add this to the follow card as well 4. yes add it - approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2932)): the scope of the note above. The MaxBLD web is done in Daylight by card 9 (task-474). The phone's remaining pages are not yet Daylight and are owed to the follow-up card task-479; RR-0545 and RR-0546 are unchanged (every web and app page is Daylight), so a phone page still dark is a gap owed to task-479, not an option.
+
 ### 3.5 WCAG AA contrast requirements
 
 - **Primary-on-dark:** amber `#F59E0B` text/icons on `#1C1F26`–`#272B33` backgrounds — already verified passing by the Spec 74 April 2026 audit (`docs/specs/archive/74_lead_feed_design.md` §3, `--text-primary` 13.3:1, `--text-secondary` 8.4:1, `--text-tertiary` 5.6:1).
