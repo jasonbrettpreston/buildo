@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.661Z file_sha256=8f818bdb1b14d90c3f575fa906a288677c2fe733187e41b67f21414a11912163 prompt_sha256=cb7d54dce37dec43d8deb13f3b8bd676012e9c6c269e4f4d1346e84ace8ea079
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-inc-1-2-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — RR-0547 "1. approved - form button on web Account page 2. approved 3. done." — task-474 plan, section 1 rules quoted: "RR-0547, MD:2830: "2. approved" (card 9 with web account delete)." — the plan quotes the operator ruling as its item 2 only and credits the Account form-button approval to RR-0549 N5, so the pasted sentence that approves the form button itself never appears in the plan's quoted rules — quote RR-0547 in full ("1. approved - form button on web Account page 2. approved 3. done.") and cite item 1 on D3's act list beside N5.
+
+DEFER severity=MED — RR-0547 "1. approved - form button on web Account page 2. approved 3. done." — task-474 plan, Group D: "NEW surface `web_account_delete` (states static, error, scheduled)" and Group A: "Inter (next/font/google, weights 400, 600, 700, 800) is applied here by a wrapper class" and Group C: "one committed src/app/(maxbld)/parcel-tool/icon.svg behind ONE public host row `/icon.svg`" — the only pasted ruling names the web Account form button and card 9's approval; the public /account/deleted page, the web font and the favicon host row rest on RR-0548 Q3 A and RR-0549 N1/N2, quoted only inside the material under review and not pasted, so their authorisation cannot be seen — paste RR-0548 and RR-0549 verbatim with the packet, or drop those three parts.
+
+DEFER severity=MED — inc-1-2 "Launch-shared: no report elements of its own (the page parts are listed under increment 1; search under S)" — task-474 plan, F7 table: "| `/` | StaticBinding, page table `web_landing` (static, degraded); embeds ReportView and ReportPage | zinc table; report regions light | landing-v11 |" and "- **Web search and its not-found and error.** Token restyle by the task-322 map" — the pasted spec assigns the landing page parts to increment 1 and search to S and gives 1-2 no elements of its own, while the card rewrites both surfaces; no pasted clause moves them into 1-2 — record the increment-1 and S row deltas this card moves, or cite the ruling that assigns the landing and search page parts to 1-2.
+
+DEFER severity=LOW — inc-1-2 "Built or ready in this group: MF-47 checkout, MF-87, MF-52, MF-59 and similar launch rows are listed under McFrontend ready." — task-474 plan, section 4: "The id is the queue's next free one, MF-100 (Q:5), claimed with `mkdir ~/Buildo-scratch/ids/MF-100` before the cut" — the pasted spec names this group's rows as MF-47, MF-87, MF-52 and MF-59; the plan opens a new row MF-100 instead, and no pasted clause names MF-100 — cite the pasted row the card rests on, or the ruling that opens a new row, in the queue-row paragraph.
+
+MET — RR-0547 "1. approved - form button on web Account page" — task-474 plan, Group D: "Card 8's `act` list (FE-60) gains `delete_account` and `keep_account` (N5, RR-0549)" with "Two server actions in src/lib/supabase/maxbld-actions.ts" — the Account page's delete and keep are built as form-post actions, not links.
+
+MET — inc-1-2 "No report elements of its own." — task-474 plan, section 7: "None. No migration, no new column, no new statement." — the change adds no report element and leaves the report's own rendering alone.
+
+MET — task-472 "every DB job is rehearsed on the test stack before the go; the dev run is the operator's own typed GO and is never run by a lane" — task-474 plan, section 7 "None. No migration, no new column, no new statement." and section 8 ("At push: owner y for host-policy.ts") — the card carries no migration job and proposes no dev run, so the rehearsal/GO clause is not triggered.
+
+REJECT — task-472 "Record-only card: no repo file changes" — accused of adding a repo file — the added file is task-474's own card under backlog/tasks, not a work product of record-only task-472.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 11   Unmet: 0
+Rules met: none
+
+---
+⏱  73641ms (73.6s)
+📊 Tokens — total: 40235, input: 25677, output: 14558, reasoning: 13487

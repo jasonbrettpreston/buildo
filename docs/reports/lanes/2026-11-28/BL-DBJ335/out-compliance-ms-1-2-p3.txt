@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.715Z file_sha256=e38b170a8c49ca24fb77510f618d63e0c5c186e10e760bb1ec44a6e5448a7db9 prompt_sha256=53c80b4fc074013e3c39e1df0fba68141e96f9d6dc22329ca45d7623e4c6e086
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-ms-1-2-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-271 shared-wording note, 2026-11-26 "The phone Account and no-plan page text ... and the web no-plan and web Account pages are to use the same words." — task-468 plan "Verdict: no separate web no-plan page is built." and "so the shared-wording lock does not cover it" — the clause is unmet for the no-plan surface: the plan refuses a web no-plan page and explicitly excludes card 7's plans page, the one page a no-plan web person lands on, from the wording lock, so the mandated shared words have no web home — fix: either send a no-plan web visitor to the web_account no-plan state (which T6 locks to the phone's words) or extend T6's shared-wording lock over the plans page no-plan copy before lock
+
+BUG severity=MED — RR-0547, pasted "the form button on the web Account page approved; card 9 approved" — task-468 plan "the form button with its four closed actions (Log out, Manage plan, Payment methods, Invoices)" and "`payment_method_update` adds Stripe's `flow_data`" — the approving sentence names a form button on the Account page, no pasted clause names Payment methods, Invoices or a new Stripe portal flow, so B2's change to the money file (parcel-checkout.ts, subscribe/actions.ts) is behaviour added on an unstated expansion of the ruling — fix: put the four action names and the payment-method-update flow into a ruling sentence first, or build only Log out and Manage plan
+
+BUG severity=MED — task-472 clause "the dev run is the operator's own typed GO and is never run by a lane" — task-472 note "his typed GO: OPERATOR-GO MF51-335; RR-0547, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2829-2832, verbatim \"3. done.\"" — the evidence cited for the dev-run GO is the ruling the pasted context defines as the web Account form-button and card 9 approval, so the GO the clause requires is not recorded where it can be checked against its own line — fix: record the operator's GO sentence with its own MD file:line (or strike the RR-0547 citation and cite the queue line that carries OPERATOR-GO)
+
+BUG severity=MED — pasted task-472 note "job.log:76 \"10:07:56 c2 PASS: 335_user_tracked_lots.sql applied\"" — task-468 plan F16 "Saved lots have no table yet (no migration names user_tracked_lots; task-269 is WAITS)" — the plan's stated premise contradicts the pasted record that migration 335 is built and applied on dev, and section 9 defers the Account Tracked Lots row on that premise — fix: correct F16 against the folded tree and restate whether the Tracked Lots row is now buildable here or still MF-51
+
+DEFER severity=MED — objective "keep it simple; no scope creep" — task-468 plan "One new neutral line for both, wording his and shown before the push (draft \"That didn't work. Try again.\")" with section 8 "4. Read the new sentences before the push." — new user-facing copy ships on a pre-push read, not on a ruling, so the copy is named by nothing pasted — rationale: bounded to one line and one surface, if the read is treated as a gate it can be settled before merge
+
+DEFER severity=LOW — launch-shared objective "Launch-shared work (search fixes, billing, account, tracked lots, landing, lawyer check, McTest harness) has its own home" — task-468 plan "`MAXBLD_POST_LOGIN` becomes `/account` while the web lookup is off" — this changes where every MaxBLD web sign-in lands, and the ruling it rests on (RR-0544 Q1 A) is not in the pasted context, so its compliance cannot be seen here — rationale: reversible by one constant, and the plan already carries risk 4 asking for the revert row
+
+DEFER severity=LOW — objective "A task that serves neither a designed element nor a supporting function is most likely not relevant" — task-473 "for migration 336 (two logic_variables rows: parcel_tool_price_display_basic and parcel_tool_price_display_pro)" — the new card creates database objects that no pasted clause names, and the increment objectives name only MF-51 and MF-59 as live launch items — rationale: it is record-only and rehearsed, and card 7 owns the plans page it serves, so the blast radius is the test stack
+
+MET — ms-1-2 Launch-shared home "account" — task-468 "B4. The page." "NEW surface `web_account`" — the Account page is built as launch-shared work in m-2, not inside a single scenario
+MET — ms-1-2 "Tracked lots (MF-51) ... on the launch list" — task-472 description "queue row MF-51" — the saved-lots DB job is the launch-list MF-51 work
+MET — task-472 clause "every DB job is rehearsed on the test stack before the go" — task-472 note "Test-stack rehearsal PASSED 14:51 UTC: c1-c3 rc 0, db:generate rc 0, step-validate rc 0, gate --ci rc 0, T1 5/5, r-restore rc 0 fingerprint equal to c1"
+MET — task-472 clause "never run by a lane" — task-472 note "No lane ran anything on dev."
+MET — objective "a database that works and is ready" — task-472 note "job.log:108 \"10:07:57 c3 PASS: the post state matches\""
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 3
+Rules met: none
+
+---
+⏱  70819ms (70.8s)
+📊 Tokens — total: 37636, input: 24226, output: 13410, reasoning: 12100
