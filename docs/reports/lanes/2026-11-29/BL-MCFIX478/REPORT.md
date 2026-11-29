@@ -1,0 +1,45 @@
+# REPORT: BL-MCFIX478 (task-478, stage 1)
+
+Status line (Spec 137 rule 3): BL-MCFIX478 lane · task-478 work landed (1bd4604f8), output review round 1 done, grounder owed; task stays RUNNING.
+
+## Operator-only steps
+None for this lane. The fold onto wf2/board and the station push are the usual ones. After the fold, the plan's section 8 proof (three `backlog task edit N -s DONE --append-notes ...` on the board, then the board job) is the orchestrator's.
+
+## Commits (branch wf2/mcfix478, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix478)
+- 1bd4604f8 fix(08_agents): task-478 work commit (scripts/hooks/check-lane-close.mjs, scripts/board/board-commit.zsh, the two test files, the task notes, docs/reports/reviews/task-478/context-r2.md). Landed through the real hooks.
+- records commit (this report): docs/reports/lanes/2026-11-29/BL-MCFIX478/ (TASK, in-out-code-review.txt, out-code-review.txt, FINDINGS.md, REPORT.md), docs/reports/reviews/task-478/context-r3.md, task notes.
+
+## What changed (exactly the plan as folded)
+- Part (a): `export function pureStatusMove({ headText, stagedText, finished })` above check(); one skip line after the equal-status skip with the backlog-only and board-ancestry conditions (`staged.every(p => p.startsWith('backlog/')) && boardRef && git merge-base --is-ancestor HEAD <boardRef>`); one clause in the header comment.
+- Part (b): board-commit.zsh line 15 became two lines with the array named LN (never L): the WARN line carries every `check-lane-close:` line joined by ` | `, else the last three lines.
+- Checked by hand before the commit: pureStatusMove is true on CLI-written files (pinned backlog 1.55.3, notes appended and notes created, with and without a Description) and on the board copies of task-269, task-466 and task-468 (HEAD of /Users/brettpreston_macmini/Buildo-wt-board) with a simulated DONE edit.
+
+## Red and green (through the pre-commit related run; never the runner directly)
+- Red: lane folder red.out (sha256 9f0c2d27fd64...): commit attempt with only the two test files and the task file staged, refused, 9 failed | 243 passed (252). Red: T1, T2, T3, T8, T9, T10, T11, T12c, T12d. Green both ways (lock tests, as planned): T4 (22 cases), T5, T6, T7, T12a, T12b.
+- Green: work commit 1bd4604f8, related run 363 passed (363), 3 files (green.out, sha256 06bd459a4468...).
+- Refused attempts kept in the lane folder: red-attempt1-rpc-timeout.out, green-attempt1-rpc-timeout.out, green-attempt2-T8.out.
+
+## Current-checks on 1bd4604f8
+emit-mobile-surfaces --check "surfaces ok (8 surfaces, 55 goldens)"; generate-surface-registry --check "clean — no drift (180 rows, 180 descriptors)"; rule-lists page --check "docs/reports/generated/rule-lists-by-kind.md is current".
+
+## Output review round 1
+- Lens: code review only (every rule list is output_off; no compliance or engineering file made). Context docs/reports/reviews/task-478/context-r3.md (written by backlog-brief.mjs before the round; sha256 0d3a23b86dd1...), five --section entries as the brief words them.
+- docs/reports/lanes/2026-11-29/BL-MCFIX478/out-code-review.txt sha256:fcb01f27e2a0 findings:3 (input in-out-code-review.txt sha256 60b8ab5fd967..., the whole-change diff from the launch commit d8bd63643 to HEAD over the four Files paths, the brief's exact command).
+- Findings: out-code-review#1 DEFER LOW (board-commit.zsh filter anchored at line start), #2 DEFER LOW (board-jobs harness has no husky trailer after the hook), #3 DEFER NIT (a cast in T9). No CRITICAL, HIGH or MED, so no fix round by the round rule (LOW and NIT are recorded, not fixed). The lane does not rule on them: FINDINGS.md lists them; GROUNDER.md is owed from a separate grounder.
+
+## Departures
+1. Test shape: T4 and T12 are one test per case (not one loop test), and the task-478 describe has a beforeEach that waits one timer turn: two commit runs stopped on the test worker's 60 s report-channel timeout after a long run of synchronous scenarios (red-attempt1-rpc-timeout.out, green-attempt1-rpc-timeout.out). Same assertions.
+2. Part (a) notes-block removal: the block is removed with the blank lines on both sides and replaced by one blank-line separator, and the bodies are compared with leading and trailing newlines trimmed (the plan's regex took only the newlines before the block). Both real CLI shapes compare equal; the comparison outside the block is otherwise byte for byte.
+3. Part (a) placement count: section markers are counted as whole lines only (green-attempt2-T8.out: T8 "marker inside a longer line in the plan, unchanged" was false when the count read markers inside longer lines). This is the plan's own wording ("A marker inside a longer line is ordinary text and is compared").
+4. T6 (b) passes the context file text explicitly (ctx: CTX_FILE) because the type of the scenario options does not allow ctx: undefined; same staged path.
+5. T12 (e) (ATTACK 9 stays refused) is carried as the T4 case "assignee dropped (ATTACK 9 shape)"; the existing ATTACK 9 test is unchanged and green.
+
+## UNVERIFIED
+- That the real board edit of task-269, task-466 and task-468 changes no other line (simulated only; the plan's section 8 run after the fold proves it).
+- That the real hook's refusal lines start at column 0 in board-commit's captured output (fail() writes "check-lane-close: " first, check-lane-close.mjs:53; not run through husky here; finding #1 and #2 are on this).
+- scripts/board/board-ff.zsh is not touched; whether BOARD-STATUS-6421.txt carries the reason is the operator's open question (not in this card).
+
+## Close note
+Not closed. After the grounder rules: TRIAGE.md, the Final Summary block, the close commit. If task-477 folds a rule-table change onto wf2/board first, this branch must merge wf2/board with a merge commit before the close.
+
+STATUS: ready-for-grounder

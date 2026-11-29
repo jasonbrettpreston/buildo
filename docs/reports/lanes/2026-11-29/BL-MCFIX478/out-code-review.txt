@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:17:21.896Z file_sha256=60b8ab5fd967467e37c6d8d7ba7ae0b9b1b8abfc2d44dda936a4c9810256aa58 prompt_sha256=f65758768b1e990ad6c215045d22aff1137bf4159ed573d2832bbd9690390f62
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCFIX478/in-out-code-review.txt (model: deepseek-reasoner)
+
+BUG/DEFER lines only, each with a quote.
+
+```
+DEFER severity=LOW — scripts/board/board-commit.zsh:15 "CL=(${(M)LN:#check-lane-close:*})" — the filter matches only lines whose first character is "c"; the hook's real stderr banner is not in this diff, and both board-commit tests inject the string themselves ("echo 'check-lane-close: task-9: the reason' >&2"), so a different banner or an indented continuation line silently degrades to the raw tail and the refusing reason is lost, without any error — widen to "${(M)LN:#*check-lane-close:*}" (or grep -c) and keep the tail as a logged fallback, and confirm once against a real refused board commit.
+DEFER severity=LOW — src/tests/backlog/board-jobs.logic.test.ts "git(p.local, 'config', 'core.hooksPath', hooks);" together with "expect(last).toMatch(/ WARN commit refused: .*hook-x: refused: the why$/);" — the harness repoints core.hooksPath at a bare hook, so nothing (husky's own "commit-msg script failed" trailer) is printed after the hook; in the real repo that trailer lands last, so the anchored "$" assertion does not model the production log it is meant to pin — assert the reason is contained, not terminal, or keep husky in the loop for one case.
+DEFER severity=NIT — src/tests/backlog/check-lane-close.logic.test.ts ".find((f) => f.toLowerCase().startsWith(`${id} `)) as string" — the cast hides string | undefined, so a task file that mk() named differently turns into "path.join(..., undefined)" TypeError instead of a readable failure — capture the result and throw "task file not found for " + id when it is undefined.
+REJECT — scripts/hooks/check-lane-close.mjs "} catch { return false; }" — looks like a swallowed error with no log — correct here: every unreadable input must fall through to the existing full close (the caller only continues on true), the function's contract says "it never throws", and any other behaviour would let an unparsed card skip its close; nothing is lost silently because false changes nothing.
+VERDICT: PASS on code correctness
+```
+
+---
+⏱  161015ms (161.0s)
+📊 Tokens — total: 38249, input: 10316, output: 27933, reasoning: 27419

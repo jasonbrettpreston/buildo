@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX478'
 created_date: '2026-11-29T15:08:00Z'
-updated_date: '2026-11-29T16:04:00Z'
+updated_date: '2026-11-29T16:21:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -25,6 +25,7 @@ references:
   - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
   - compliance:inc-S backlog/docs/increments/doc-2 - Increment-S-requirements.md
   - compliance:ms-S backlog/milestones/m-1 - increment-1·b-search-[s].md
+  - docs/reports/lanes/2026-11-29/BL-MCFIX478/REPORT.md
 type: fix
 ordinal: 172210
 ---
@@ -255,4 +256,10 @@ regression#2 MED folded the whole notes bloc
 2026-11-29 red (lane folder red.out): commit attempt with only the tests and the task file staged was refused by the pre-commit related run, 9 failed | 243 passed (252): T1, T2, T3, T8, T9, T10, T11, T12c, T12d red; T4 (22 cases), T5, T6, T7, T12a, T12b green both ways as planned. A first attempt (red-attempt1-rpc-timeout.out) stopped on a worker report-channel timeout because T4 ran 22 synchronous scenarios in one test; T4 and T12 were split into one test per case (departure: test shape only).
 
 2026-11-29 departure (part a): the notes block is removed with the blank lines on both sides and replaced by one blank-line separator, and the body is compared with leading and trailing newlines trimmed (the plan's regex took only the newlines before the block); the CLI places the created section before the next heading with its blank line after it, so both forms compare equal. Checked on CLI-written files (pinned 1.55.3) and on the board copies of task-269, task-466 and task-468 with a simulated DONE edit: true.
+
+2026-11-29 green: work commit 1bd4604f8 landed through the real hooks; pre-commit related run 363 passed (363), 3 files (green.out in the lane folder). Two earlier work-commit attempts were refused and are kept: green-attempt1-rpc-timeout.out (the worker report channel timed out after a long run of synchronous scenarios; fixed by one timer turn before each task-478 test, test shape only) and green-attempt2-T8.out (T8 'a marker inside a longer line in the plan, unchanged' was false: the placement count read markers inside longer lines; fixed by counting whole-line section markers only, as the plan words it: a marker inside a longer line is ordinary text and is compared).
+
+2026-11-29 current-checks on 1bd4604f8: emit-mobile-surfaces --check 'surfaces ok (8 surfaces, 55 goldens)'; generate-surface-registry --check 'clean, no drift (180 rows, 180 descriptors)'; rule-lists page --check 'is current'.
+
+2026-11-29 output review round 1: out-code-review.txt sha256:fcb01f27e2a0 findings:3 (out-code-review#1 DEFER LOW, #2 DEFER LOW, #3 DEFER NIT); FINDINGS.md in docs/reports/lanes/2026-11-29/BL-MCFIX478; grounder owed (task stays RUNNING).
 <!-- SECTION:NOTES:END -->
