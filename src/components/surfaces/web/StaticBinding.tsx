@@ -41,6 +41,8 @@
 // name list); a tree naming an action the mount did not pass throws. An act is drawn on a Daylight page only (RR-0546), so its two classes (the
 // quiet text button of Log out, the full-width row of the three billing acts, account.html:281 and :398-401) live in the Daylight table; the dark
 // table carries the same keys for its type only, and a page without the look that names an act throws.
+// Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; N5, RR-0549): the act list of the note above gains delete_account (deleteAccount, the delete
+// page) and keep_account (keepAccount, the pending-deletion Account page): Delete draws with actDanger, Keep with the amber action key.
 // Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-61, RR-0546 "All web is done in Daylight.  Every web or app page is in Dayligtht - no
 // confusion", MORNING-DECISIONS.md:2824; FE-60 dated note 2026-11-29): ONE class table, and it is Daylight. WEB_STATIC_LAYOUT takes card 7's
 // Daylight values (the report-* tokens of src/app/globals.css); the second table, the per-build swap and the page key `look` are retired, so a page
