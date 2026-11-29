@@ -196,7 +196,7 @@ function AuthGate() {
             reason: 'auth_gate_routing_effect',
           });
         }
-        router.replace(decision.to);
+        router.replace(decision.to as never);
         if (decision.sideEffect === 'registerPushToken') {
           void registerPushToken().catch((err) => {
             Sentry.captureException(err, {

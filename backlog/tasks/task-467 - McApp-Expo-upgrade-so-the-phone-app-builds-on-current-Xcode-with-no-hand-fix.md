@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T14:35:00Z'
+updated_date: '2026-11-29T14:36:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -368,4 +368,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 2026-11-29 commit 1 (lane BL-MCAPP467): the MF-101 row in .cursor/MCFRONTEND-QUEUE.md (Next free id MF-102 by dated note), prereg-MF-101-1.json (round 214, claimed in ~/Buildo-scratch/ids/round-214; no by-law path; rules[] FE-05, FE-18, FE-31, FE-36; totals copied from prereg-MF-52-2.json, the newest prereg on the branch) and the panel record docs/reports/panels/MF-101.json. Base measured: 70 phone suites / 1121 tests pass, statements 82.09%; card 3 is on the base as fold 92fab6e9d.
 
 2026-11-29 commit 2 (red): T1 mobile/__tests__/expoSdkPins.test.ts and T2 mobile/__tests__/nativeProjectConfig.test.ts red on the SDK 54 base; T3 mobile/__tests__/notificationHandler.behaviour.test.tsx and T4 mobile/__tests__/flightCardSwipe.ui.test.tsx green on the base and red under their plants (T3: shouldShowBanner true in app/_layout.tsx; T4: the Remove action not calling onRemove; both restored). Red evidence under docs/reports/reviews/task-467/ (red-base-T1-T4.out, red-plant-T3.out, red-plant-T4.out); the phone typecheck with the generated route types present is red with 8 TS2345 (red-typecheck-routetypes.out, RR-0561). Dated notes in Spec 90 section 4 and Spec 98 section 5 (RR-0544); docs/reports/generated/rule-lists-by-kind.md regenerated (the two spec sizes).
+
+2026-11-29 commit 2a (RR-0561): the 8 router calls the generated route types refuse take the cast the repo already uses (as never, as at mobile/app/(app)/parcel-tool/account.tsx:36): app/(app)/parcel-tool/_layout.tsx:48, disambiguate.tsx:38, index.tsx:93, semi-question.tsx:82, app/_layout.tsx:199, src/hooks/useParcelPageHooks.ts:22 and :30, src/hooks/useWallState.ts:28 (under mobile/). The lane's own run listed exactly these 8, none beyond. Phone typecheck exit 0 with the generated types present and exit 0 with them moved away (green-2a-typecheck-with-routetypes.out, green-2a-typecheck-without-routetypes.out). Phone suite after the casts: 74 suites, 72 pass; the 2 red are T1 and T2 (red until hop 58).
 <!-- SECTION:NOTES:END -->
