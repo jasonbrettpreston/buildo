@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX478'
 created_date: '2026-11-29T15:08:00Z'
-updated_date: '2026-11-29T16:39:00Z'
+updated_date: '2026-11-29T16:40:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -269,3 +269,10 @@ regression#2 MED folded the whole notes bloc
 
 2026-11-29 merge of the task-477 close fold d3811394a (an ancestor of wf2/board; rule-lists.json unchanged from it to the board tip) into wf2/mcfix478 with a merge commit, after the fix 10569aceb and before the round-2 records, so the branch table equals the board's for the close. A first merge of the whole board tip (task-265 folds) was refused by the cite-arms gate (FAIL:C:no-task, no-mf-task, P:no-record; merge-commit.out) and backed out with git merge --abort as the orchestrator directed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r1/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r1/TRIAGE-r1-as-committed.md
+grounder#1 MED fixed 10569ac
+<!-- SECTION:FINAL_SUMMARY:END -->
