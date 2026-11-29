@@ -3,11 +3,11 @@ id: TASK-472
 title: >-
   McApp card 3 DB job MF51-335: build and rehearse migration 335 (saved lots
   table) on the test stack; dev run waits for the operator's typed GO
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-DBJ335'
 created_date: '2026-11-28T14:16:00Z'
-updated_date: '2026-11-29T00:27:00Z'
+updated_date: '2026-11-29T00:30:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -21,6 +21,8 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-11-28/BL-DBJ335/GROUNDER.md
+  - docs/reports/lanes/2026-11-28/BL-DBJ335/TRIAGE.md
 type: record
 ordinal: 166210
 ---
@@ -33,22 +35,22 @@ DB job for task-269 (McApp card 3, saved lots; queue row MF-51): build job folde
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Job folder MF51-335 built from the shared parts, blocks hash-pinned, pin commit f68480cde (first pinned on 4b1482035, re-pinned 2026-11-28 under D-86; blocks digest dfc7960bba92)
-- [ ] #2 Rehearsal on the test stack passes end to end with hooks rc 0 and T1 green; REHEARSAL.pass written; test stack restored (r-restore)
-- [ ] #3 RUN.md gives the operator's dev commands; nothing is run on dev by a lane
+- [x] #1 Job folder MF51-335 built from the shared parts, blocks hash-pinned, pin commit f68480cde (first pinned on 4b1482035, re-pinned 2026-11-28 under D-86; blocks digest dfc7960bba92)
+- [x] #2 Rehearsal on the test stack passes end to end with hooks rc 0 and T1 green; REHEARSAL.pass written; test stack restored (r-restore)
+- [x] #3 RUN.md gives the operator's dev commands; nothing is run on dev by a lane
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
 - [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
 - [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
@@ -69,3 +71,15 @@ DB job for task-269 (McApp card 3, saved lots; queue row MF-51): build job folde
 
 2026-11-28 BL-DBJ335: output review round 1 corrections (grounder Cairn-Ground-O472, docs/reports/lanes/2026-11-28/BL-DBJ335/GROUNDER.md). (a) AC #1 now names the pin the job stands on, f68480cde with blocks digest dfc7960bba92; the first pin 4b1482035 failed the rehearsal and the re-pin is the orchestrator's pre-approved D-86 (~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md:488, REVOKE ALL ON user_tracked_lots FROM anon, authenticated). (b) The typed GO of the dev run is at ~/Buildo-scratch/dbjobs/MF51-335/dev/job.log:45 (10:07:56, go: OPERATOR-GO MF51-335); RR-0547 names the run at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2832 (3 he ran job MF51-335 on dev); no lane ran anything on dev. (c) The db:generate owed after c4 is done outside this lane's range: the diff handed over is ~/Buildo-scratch/dbjobs/MF51-335/teststack/generated-schema.diff (5824 lines, sha256 988101505eed, evidence only); lane BL-MCAPP269 hand-followed src/lib/db/generated/schema.ts and relations.ts from the operator's dev introspect in bd4cfbad8 (branch wf2/mcapp269, 2026-11-28 10:44:46 -0500, user_tracked_lots at schema.ts:3234); the introspect was the operator's run, db:generate only reads dev, so AC #3 holds. (d) Correction to the review note above: where it reads task-265, 268/269, 466 read task-265, 269, 466 (task-268 is not in the range); prior text kept.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Record task (DB job MF51-335, migration 335 user_tracked_lots, McApp card 3 / MF-51). Job folder ~/Buildo-scratch/dbjobs/MF51-335 built in the MF19-324 form from _common and _gen, pinned on f68480cde (first pin 4b1482035 failed the rehearsal at the gate and T1 case d; re-pinned under D-86), blocks digest dfc7960bba92. Test-stack rehearsal PASS: c1-c3 rc 0, db:generate rc 0, step-validate rc 0, gate --ci rc 0, T1 5/5, r-restore rc 0 with the fingerprint equal to c1; REHEARSAL.pass and RUN.md written. Dev run by the operator's typed GO (dev/job.log:45 OPERATOR-GO MF51-335; RR-0547, MORNING-DECISIONS.md:2829-2832): c1, c2 (Done: 1 applied), c3 PASS at 2026-11-28 10:07; no lane ran anything on dev. The dev introspect for the generated schema is in BL-MCAPP269's bd4cfbad8. Principles served: accuracy (rehearsed end to end before the dev go), observability (every PRE and POST check logged in job.log), standardization (the existing job form and blocks, byte-equal to _common), keep it simple (no new tool).
+
+Review round 1: 8 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder docs/reports/lanes/2026-11-28/BL-DBJ335/GROUNDER.md; triage docs/reports/lanes/2026-11-28/BL-DBJ335/TRIAGE.md
+out-compliance-inc-1-2-p1#1 HIGH fixed d017cf246
+out-compliance-inc-1-2-p3#1 HIGH fixed d017cf246
+out-compliance-inc-1-2-p1#3 MED fixed d017cf246
+out-compliance-ms-1-2-p1#3 MED fixed d017cf246
+<!-- SECTION:FINAL_SUMMARY:END -->
