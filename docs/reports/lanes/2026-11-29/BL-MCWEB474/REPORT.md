@@ -181,3 +181,9 @@ STATUS: done (BUILT at 9415f2870)
 - Current-checks at 2ad688a01 all rc=0 (current-checks-2ad688a01.txt). Next close: the Review round 3 line goes in the closing commit itself.
 
 STATUS: ready-for-grounder-r3
+
+## Round 3 ruled (grounder Cairn-Ground-O474)
+- 43 ids: 29 CONFIRMED (1 MED, 11 LOW, 17 NIT), 14 REJECTED; the three lens HIGHs REJECTED; the D-98 fix verified test-only, no further stale pin found. GROUNDER.md (2a3f3dcb2582) and TRIAGE.md (4db3e2870c70) copied byte for byte; --outcomes: checked 29 ids.
+- The one MED, out-code-review-p1#1 (the MF-100 queue row line "FE rows owned: FE-61, FE-62 (landed alone by this card)." breaks the form mcbylaws-queue-check.mjs:178 reads), takes ruling:RR-0385; not fixed in this lane: the orchestrator fixes that line in the board commit that flips MF-100 to DONE (~/Buildo-scratch/plan-gen/COMMITMENTS.md).
+- Station failure recap: 9415f2870 failed 2 of 1121 phone tests (D-98); fixed test-only in 2ad688a01; phone suite 1121 of 1121.
+- UNVERIFIED (grounder): the whole web suite on this tip (station only); the rendered pages (walk).

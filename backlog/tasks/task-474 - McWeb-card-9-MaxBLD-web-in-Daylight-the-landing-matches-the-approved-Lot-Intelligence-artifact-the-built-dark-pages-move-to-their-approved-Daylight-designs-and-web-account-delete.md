@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T17:31:00Z'
+updated_date: '2026-11-29T17:41:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -603,6 +603,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 D-98 test-only fix (lane BL-MCWEB474): mobile/__tests__/accountScreens.golden.test.ts reads DELETION_WINDOW_DAYS from src/lib/auth/account-deletion.ts (the same regex with export allowed) and asserts the value is defined; mobile/__tests__/reportScreens.golden.test.ts pins 40 report colour keys, naming the five D-95 added (report-band, report-wordmark, report-amber-hi, report-small, report-deep). Searched mobile/__tests__ and src/tests for other readers of the moved constant, of entitlement/route.ts and of tailwind.config.js counts: none other stale (the web suite passed at the station). Phone suite npm run test:ci in mobile: 70 of 70 suites, 1121 of 1121 tests (was 2 failed); phone typecheck rc=0.
 
 2026-11-29 output review round 3 (lane BL-MCWEB474; D-98): context-r5.md; the code-review lens on 9 lens-input chunks of the whole task diff at 2ad688a01 under the same names; 43 findings (3 HIGH, 10 MED, 20 LOW, 10 NIT) in docs/reports/lanes/2026-11-29/BL-MCWEB474/FINDINGS.md. Grounder owed (round 3).
+
+2026-11-29 round 3 ruled (grounder Cairn-Ground-O474): 29 CONFIRMED (1 MED, 11 LOW, 17 NIT), 14 REJECTED; GROUNDER.md and TRIAGE.md recorded byte for byte; check-lane-close --outcomes: checked 29 ids. out-code-review-p1#1 (MED, the MF-100 queue row FE line form read by mcbylaws-queue-check.mjs:178) takes ruling:RR-0385 and is fixed by the orchestrator in the board commit that flips MF-100 to DONE.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
