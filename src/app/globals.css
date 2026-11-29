@@ -194,6 +194,12 @@
   .report-check-verb, .report-check-skip { display: none; }
 }
 
+/* task-474 (MF-100; PLAN-474-v1 section 3 Hand-off, R-D3 "one hand-off": the report must not arrive twice): in the landing's one frame the demo is
+   followed by the sample itself, so the shared loading view's "View report" link is not drawn there (display none: out of the page and the tab
+   order). Skip stays. The shared view is unchanged everywhere else (src/components/report/ReportView.tsx is not this card's file). Locked by
+   src/tests/surfaces/web-landing.logic.test.ts (task-474 T7). */
+.landing-frame [data-block="checked-open"] { display: none; }
+
 /* MF-76 (Spec 126 11b.3 dated note 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.3, section 12 fold 9): the landing's
    sample region fades in when the processing demo ends, at the server's minimum --reveal (set only when the demo is shown). Opacity only, never
    display: the sample stays in the accessibility tree and keyboard-reachable; one run, never infinite. The hidden start comes only from fill-mode

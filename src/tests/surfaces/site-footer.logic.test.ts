@@ -10,6 +10,7 @@
 //   T5 the four footer strings of the F01 content file equal the static pages' and the login page's wording;
 //   RED planted defects: an unknown role, a link with no href, a layout with no class, a missing footer text key each throw a named error.
 import { describe, expect, it } from 'vitest';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { FOOTER_TEXT_KEYS, footerNode, pickFooterText, type FooterLayout, type FooterNode } from '../../components/surfaces/web/footerNode';
@@ -136,5 +137,20 @@ describe('RED: planted defects are loud', () => {
   it('control: a valid section builds one footer node with consecutive links in one group', () => {
     const n = footerNode(sec([{ role: 'line', content: 'a' }, { role: 'link', content: 'b', href: '/b' }, { role: 'link', content: 'c', href: '/c' }, { role: 'copyright', content: 'd' }]), L, 'p') as FooterNode;
     expect(n.children.map((c: FooterNode | { content: string }) => (c as FooterNode).props.testID)).toEqual(['p-line', undefined, 'p-copyright']);
+  });
+});
+
+// task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 T13; MF-91 "this is a shared component", MCFRONTEND-QUEUE.md:719): the landing's footer
+// parts are page-table rows only; the one shared builder and the search page's footer stay byte for byte as they were before Group C. The two
+// hashes were taken on the tree at 8be0a902a, before the Group C edit (footerNode.ts unchanged since MF-91; the 12 web search goldens' footer node).
+describe('task-474 T13 the shared footer is unchanged by the landing', () => {
+  const sha = (s: string | Buffer): string => crypto.createHash('sha256').update(s).digest('hex');
+  it('footerNode.ts and the footer node of every web search golden equal their pins', () => {
+    expect(sha(fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/footerNode.ts')))).toBe('0616454096dafd6540f12b45df2e2e2a6647c8cc1adfce8a246dd6293a6fd1f1');
+    const dir = path.join(process.cwd(), 'src/tests/fixtures/surfaces/mobile_parcel_search');
+    const find = (n: Json): Json | null => { if (!n || typeof n !== 'object') return null; if (n.props?.component === 'footer') return n; for (const k of (n.children ?? []) as Json[]) { const r = find(k); if (r) return r; } return null; };
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.web.json')).sort();
+    expect(files).toHaveLength(12);
+    expect(sha(files.map((f) => JSON.stringify(find(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).props))).join('\n'))).toBe('bb8b90b71c3027852d341102d77802c417a966907eeafab950ca5fbb57cfa81c');
   });
 });

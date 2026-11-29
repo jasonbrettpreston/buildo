@@ -91,14 +91,15 @@ describe('T1 the contract (static page kinds, values as reads)', () => {
   });
   it('RED: the binding refuses an accent before its title, a price without per and tax, a per without a price, a part outside a box, a bad read', () => {
     const page = (f: (p: Json) => void): (() => unknown) => { const p = clone(STATIC) as unknown as Json; f(p); return () => staticWebTree(p as StaticPage); };
+// task-474 (dated 2026-11-29; PLAN-474-v1 Group C): the plans section opens with the offer line (two emphasis and one intro), so each plant moves three parts down.
     const plans = (p: Json): Json[] => p.sections[4].parts;
     expect(page((p) => { const h = p.sections[0].parts; const t = h.findIndex((x: Json) => x.role === 'title'); [h[t], h[t + 1]] = [h[t + 1], h[t]]; })).toThrow('an accent follows the title');
-    expect(page((p) => { plans(p).splice(2, 0, { role: 'price', content: 'plans.trial.name', value: 'trial_reports' }); })).toThrow('a price is followed by its per and tax parts');
-    expect(page((p) => { plans(p).splice(2, 0, { role: 'per', content: 'plans.trial.name' }); })).toThrow('a per sits between its price and its tax');
-    expect(page((p) => { plans(p).splice(1, 0, { role: 'tick', content: 'plans.trial.tick', value: 'trial_reports' }); })).toThrow('a tick outside a box');
+    expect(page((p) => { plans(p).splice(5, 0, { role: 'price', content: 'plans.trial.name', value: 'trial_reports' }); })).toThrow('a price is followed by its per and tax parts');
+    expect(page((p) => { plans(p).splice(5, 0, { role: 'per', content: 'plans.trial.name' }); })).toThrow('a per sits between its price and its tax');
+    expect(page((p) => { plans(p).splice(4, 0, { role: 'tick', content: 'plans.trial.tick', value: 'trial_reports' }); })).toThrow('a tick outside a box');
     expect(page((p) => { p.sections[0].parts[8].value = 'Trial-Reports'; })).toThrow('is not a declared read name');
     // The good order passes: price, per, tax.
-    expect(page((p) => { plans(p).splice(2, 0, { role: 'price', content: 'plans.trial.tick', value: 'trial_reports' }, { role: 'per', content: 'plans.trial.name' }, { role: 'tax', content: 'plans.trial.note' }); })).not.toThrow();
+    expect(page((p) => { plans(p).splice(5, 0, { role: 'price', content: 'plans.trial.tick', value: 'trial_reports' }, { role: 'per', content: 'plans.trial.name' }, { role: 'tax', content: 'plans.trial.note' }); })).not.toThrow();
   });
 });
 
@@ -255,7 +256,8 @@ describe('T4 pricing text', () => {
       expect(pricingProblems(CONTENT, page)).toEqual([]);
       const plans = page.sections.find((s) => s.kind === 'plans') as StaticPage['sections'][number];
       expect(plans.parts.filter((p) => p.role === 'price').map((p) => p.value)).toEqual(['price_basic', 'price_pro']);
-      expect(plans.parts.filter((p) => p.value === 'trial_length' || p.value === 'pro_reports').map((p) => p.value)).toEqual(['trial_length', 'pro_reports']);
+      // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + the offer line's trial_length.
+      expect(plans.parts.filter((p) => p.value === 'trial_length' || p.value === 'pro_reports').map((p) => p.value)).toEqual(['trial_length', 'trial_length', 'pro_reports']);
       expect(plans.parts.some((p) => p.content === 'plans.trial.then' && p.value === 'price_basic')).toBe(true);
     }
     expect(Object.entries(CONTENT).filter(([, t]) => t !== LEGAL && /\d/.test(t.split('{value}').join(''))).map(([k]) => k)).toEqual([]); // the ruled disclaimer is exempt as an exact string (T2)
@@ -279,7 +281,7 @@ describe('T4 pricing text', () => {
   it('RED: "Plus GST", a typed "$29", a price with no tax line', () => {
     const c = { ...CONTENT, 'plans.basic.price': '{value}', 'plans.basic.per': '/ month', 'plans.basic.tax': 'Plus GST', 'hero.term.card': 'From $29' };
     const p = clone(STATIC);
-    (p.sections[4] as Json).parts.splice(6, 0, { role: 'price', content: 'plans.basic.price', value: 'plan_reports' }, { role: 'per', content: 'plans.basic.per' }, { role: 'tax', content: 'plans.basic.tax' });
+    (p.sections[4] as Json).parts.splice(9, 0, { role: 'price', content: 'plans.basic.price', value: 'plan_reports' }, { role: 'per', content: 'plans.basic.per' }, { role: 'tax', content: 'plans.basic.tax' });
     expect(pricingProblems(c, p)).toEqual([
       'hero.term.card: price text outside the plans section and the hero post-trial line', 'hero.term.card: a typed price',
       'plans.basic.tax: the tax words are "CAD, plus HST" (L-R4)',
@@ -428,8 +430,9 @@ describe('T14 a reader that throws', () => {
     const db = fixtureDb('throws');
     const l = await readLanding(db);
     expect(l.state).toBe('degraded');
-    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'scenario_list', 'scenarios']);
-    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources'].includes(p.value))).toEqual([]);
+    // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + sample_address, a committed-file value like the scenario list (FE-62 N4).
+    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'sample_address', 'scenario_list', 'scenarios']);
+    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources', 'sample_address'].includes(p.value))).toEqual([]);
     expect(parts(l.page).filter((p) => p.role === 'per' || p.role === 'tax')).toEqual([]);
     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): + the trial months and the saved amounts read (each logged once, its parts left out).
     expect(err.mock.calls.map((c) => (c[2] as Json).read).sort()).toEqual(['citywide', 'plan_prices', 'report_limits', 'trial_months']);
@@ -437,7 +440,8 @@ describe('T14 a reader that throws', () => {
   });
   it('RED: with the readers healthy the allowance parts and the citywide group are there', async () => {
     const l = await readLanding(fixtureDb('ok'));
-    expect([l.state, parts(l.page).filter((p) => p.value === 'trial_reports').length, parts(l.page).some((p) => p.role === 'checked')]).toEqual(['static', 2, true]);
+    // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + the offer line's trial_reports (prior: 2).
+    expect([l.state, parts(l.page).filter((p) => p.value === 'trial_reports').length, parts(l.page).some((p) => p.role === 'checked')]).toEqual(['static', 3, true]);
   });
 });
 

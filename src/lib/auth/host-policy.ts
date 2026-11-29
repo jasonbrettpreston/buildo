@@ -51,6 +51,8 @@ export const MAXBLD_ROUTES: readonly MaxbldRoute[] = [
   { path: '/help', match: 'exact', routeClass: 'public', internal: '/parcel-tool/help' },
   { path: '/terms', match: 'exact', routeClass: 'public', internal: '/parcel-tool/terms' },
   { path: '/privacy', match: 'exact', routeClass: 'public', internal: '/parcel-tool/privacy' },
+  // task-474 (MF-100, FE-62 N1; dated 2026-11-29): the favicon, the house mark (src/app/(maxbld)/parcel-tool/icon.svg), public; the MaxBLD layout links /icon.svg.
+  { path: '/icon.svg', match: 'exact', routeClass: 'public', internal: '/parcel-tool/icon.svg' },
   // W3 the plans page and Stripe's return pages (task-466, MF-86; dated 2026-11-28; Spec 126 §11b.7 W3): signed in only, rewritten to their pages.
   { path: '/subscribe', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe' },
   { path: '/subscribe/success', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/success' },

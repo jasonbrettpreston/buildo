@@ -188,7 +188,8 @@ describe('(e) the plain pages carry the header links (SEARCHFIX.3 H Q2, H Q4; ta
     const html = ssr(staticWebTree(page), content, { actions: { retry: () => undefined } });
     const header = /<header\b[^>]*>([\s\S]*?)<\/header>/.exec(html);
     expect(header).not.toBeNull();
-    expect(header![1]).toMatch(/<a\b[^>]*href="\/"[^>]*>[\s\S]*?MaxBLD[\s\S]*?<\/a>/);
+    // task-474 (dated 2026-11-29; FE-61 dated note; v8 help.html "Max<b>BLD</b>"): the wordmark is two-tone, BLD in report-wordmark. Prior pin: the plain text MaxBLD inside the link.
+    expect(header![1]).toMatch(/<a\b[^>]*href="\/"[^>]*>[\s\S]*?Max<span[^>]*text-report-wordmark[^>]*>BLD<\/span>[\s\S]*?<\/a>/);
     expect(header![1]).toMatch(/<a\b[^>]*href="\/login"[^>]*>[\s\S]*?Log in[\s\S]*?<\/a>/);
     expect([content['nav.home'], content['nav.sign_in']]).toEqual(['MaxBLD', 'Log in']);
     expect(html.indexOf('<header')).toBeLessThan(html.indexOf('data-testid="static-footer"'));

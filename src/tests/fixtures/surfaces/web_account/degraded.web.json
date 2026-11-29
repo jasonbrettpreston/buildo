@@ -40,7 +40,8 @@
                   "size": "lg",
                   "variant": "subtle",
                   "color": "gray",
-                  "className": "rounded-xl text-lg font-extrabold text-report-ink"
+                  "className": "rounded-xl text-lg font-extrabold tracking-tight text-report-ink",
+                  "brand": true
                 },
                 "children": [
                   {

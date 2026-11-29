@@ -53,7 +53,9 @@ export const SAMPLE_HREF = '/#sample';
 const SLOT = '{value}';
 
 /** The declared server reads of the landing (the page table's `value` names plus the citywide lines). */
-export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro'] as const;
+// task-474 (MF-100, FE-62 N4): + sample_address, the sample's own made-up address (web_landing.sample.json, the address the demo already shows), read
+// from the committed file like the scenario list: the step 1 search pill.
+export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro', 'sample_address'] as const;
 
 const fmt = (n: number): string => n.toLocaleString('en-CA');
 
@@ -68,6 +70,7 @@ export function fileValues(): StaticValues {
     scenario_list: scenarioList(),
     scenarios: fmt(scenarios.scenarios.length),
     cost_sources: fmt(costSources.sources.length),
+    sample_address: sample.address,
   };
 }
 
@@ -156,8 +159,10 @@ export async function readLanding(db: Queryable): Promise<Landing> {
   return { state, page: landingPage(state, values, report), content, values, report };
 }
 
-/** The document metadata from content: the wordmark and the tagline ("MaxBLD Lot Intelligence"); the description is the hero sub line. */
+/** The document metadata from content: the wordmark and the tagline ("MaxBLD Lot Intelligence"); the description is the hero sub line (task-474:
+ * its three parts, joined in page order). */
 export function landingMetadata(): { title: string; description: string } {
   const c = content as Record<string, string>;
-  return { title: `${c['nav.home']} ${c['hero.tagline']}`, description: String(c['hero.sub']).replace(SLOT, () => scenarioList()) };
+  const sub = ['hero.sub.lead', 'hero.sub.em', 'hero.sub.rest'].map((k) => String(c[k])).join('');
+  return { title: `${c['nav.home']} ${c['hero.tagline']}`, description: sub.replace(SLOT, () => scenarioList()) };
 }

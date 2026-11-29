@@ -208,7 +208,7 @@ describe('(e) the page after checkout', () => {
     prices.mockResolvedValue({ basic: null, pro: null });
     const p = await readSuccess(db('basic') as never, UID);
     // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): + nav.account, the header Account link. Prior pin: the list without it.
-    expect(parts(p).map((x) => x.content)).toEqual(['nav.home', 'nav.account', 'done.mark', 'trial.title', 'trial.reports', 'app.line', 'footer.terms', 'footer.privacy', 'footer.help', 'footer.legal']);
+    expect(parts(p).map((x) => x.content)).toEqual(['nav.home', 'nav.account', 'done.mark', 'trial.title', 'trial.reports', 'app.line', 'footer.terms', 'footer.privacy', 'footer.help', 'footer.legal', 'footer.copyright']); // task-474 (dated 2026-11-29, T8): + the © row of the one footer
   });
   it('active: the plan name of the plan box, the allowance and the next billing date', async () => {
     usage.mockResolvedValue(ROW('active', { reportsLimit: 25 }));

@@ -392,3 +392,25 @@ describe('host-policy: the post-login target follows the web lookup switch (task
     expect(targetProblems(true, '/parcel-tool')).toEqual([]);
   });
 });
+
+// task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 Group C N1 and T11; FE-62 N1, RR-0549): the favicon. One committed house mark
+// (src/app/(maxbld)/parcel-tool/icon.svg) behind ONE public exact row /icon.svg; the MaxBLD layout links /icon.svg (the middleware matcher excludes
+// only favicon.ico, so a link to the internal path would meet the authenticated /parcel-tool prefix row on maxbld.ca). Buildo is untouched.
+describe('task-474 T11 the favicon row', () => {
+  it('/icon.svg is a public exact row rewritten to the committed icon; the layout links it; buildo.com does not serve it', () => {
+    const row = matchMaxbldRoute('/icon.svg');
+    expect([row?.path, row?.match, row?.routeClass, row?.internal]).toEqual(['/icon.svg', 'exact', 'public', '/parcel-tool/icon.svg']);
+    const d = resolveHost('maxbld.ca', '/icon.svg');
+    expect(d).toMatchObject({ kind: 'maxbld', internal: '/parcel-tool/icon.svg' });
+    expect(resolveHost('buildo.com', '/icon.svg').kind).toBe('buildo');
+    return import('node:fs').then((fs) => {
+      expect(fs.readFileSync('src/app/(maxbld)/parcel-tool/icon.svg', 'utf8')).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 28 28">/);
+      expect(fs.readFileSync('src/app/(maxbld)/parcel-tool/layout.tsx', 'utf8')).toMatch(/icons: \{ icon: '\/icon\.svg' \}/);
+    });
+  });
+  it('RED (planted): a table without the row serves no /icon.svg on maxbld.ca', () => {
+    const without = MAXBLD_ROUTES.filter((r) => r.path !== '/icon.svg');
+    expect(without.length).toBe(MAXBLD_ROUTES.length - 1);
+    expect(without.find((r: MaxbldRoute) => r.path === '/icon.svg')).toBeUndefined();
+  });
+});

@@ -48,6 +48,15 @@
 // throw went with the look). The one `boxes` key draws four boxes across above 1080 px, two down to 640 px and one on a phone, for the landing and
 // the plans page alike (landing-v11/src.html:314, :348, :377; Small Pages v8 plans.html:158). Group B (PLAN-474-v1 T8): a prose section carries
 // its id (the anchor of a Contents entry and of Back to contents, terms-privacy.html:265-267), and the footer kind takes the shared copyright row.
+// Group C (PLAN-474-v1 section 3 "Landing: landing-v11 against the built page"; FE-62 N1, N3, N4, RR-0549): the landing draws as the approved Lot
+// Intelligence artifact (landing-v11/src.html). (1) N1: an `Icon` node names one icon of the closed list (staticIcons.tsx); the tagline carries the
+// house mark, the main link the arrow, a plan tick the tick, the step 1 pill the search glass. (2) The wordmark is two-tone on every page: the trailing capitals of
+// its content word ("MaxBLD") in report-wordmark (large text only); the sub line's first span draws MaxBLD the same way. (3) N3: consecutive sub and emphasis parts (hero) or intro and emphasis parts (plans) draw as ONE
+// paragraph of spans, each with its own {value}; an emphasis span is semibold ink (OQ:1039). (4) A cta before the title is the top bar's small
+// button. (5) N4: an items part `visual` is the step picture: with a value, the search pill showing it; without one, the first three option rows of
+// the sample report (the server's sample view, as sent: no maths); an item starts at a label, a visual, or a title that follows neither. (6) The
+// figure is drawn in two levels from its one template: the server value large, the rest of the template small. (7) An items section with a lede is
+// the split layout (heading and lede left, the items as one card right); one without is the numbered steps (numbers from list order, CSS counters).
 // Dated 2026-11-12 (MF-46 follow-up, McTest / next build): no 'use client' directive. The module has no hook and no state; the server mounts
 // call staticWebTree and render it, and a client boundary (error.tsx) imports it as a client module. With the directive, next build refused the
 // server call ("Attempted to call staticWebTree() from the server but staticWebTree is on the client").
@@ -57,6 +66,7 @@ import { Button, Group, List, ListItem, Stack, Text, Title } from '@mantine/core
 import { Picture, ReportView } from '@/components/report/ReportView';
 import { ReportPage } from '@/components/report/ReportPage';
 import { footerNode, type FooterLayout, type FooterText } from '@/components/surfaces/web/footerNode';
+import { StaticIcon } from '@/components/surfaces/web/staticIcons';
 import type { PageView, ReportView as LoadingView, ViewImage } from '@/lib/surfaces/report/core';
 import schema from '../../../../scripts/surfaces/_schema/static-page.schema.json';
 import presentation from '../../../../scripts/surfaces/_schema/report-presentation.json';
@@ -126,30 +136,61 @@ export const WEB_STATIC_LAYOUT = {
   hero: 'gap-10',
   nav: 'justify-between gap-2',
   navLinks: 'gap-1',
-  wordmark: 'rounded-xl text-lg font-extrabold text-report-ink',
+  wordmark: 'rounded-xl text-lg font-extrabold tracking-tight text-report-ink',
+  wordmarkBld: 'text-report-wordmark', // task-474: BLD of the two-tone wordmark (artifact --wm, large text only)
+  topBar: 'sticky top-0 z-10 -mx-4 min-h-16 justify-between gap-2 border-b border-report-line bg-report-card/95 px-4 backdrop-blur', // task-474 (src.html:108-109)
+  navCta: 'rounded-xl bg-report-amber text-report-count-ink hover:bg-report-amber-hi', // task-474: the top bar's Start free trial (src.html:408)
   navLink: 'rounded-xl text-report-muted',
   heroGrid: 'grid gap-10 md:grid-cols-2 md:items-start',
   heroCopy: 'gap-5',
-  tagline: 'text-sm font-semibold uppercase tracking-[.12em] text-report-option-label',
-  h1: 'text-4xl font-extrabold tracking-tight text-report-ink md:text-5xl',
-  accent: 'text-report-option-label',
-  sub: 'text-lg leading-7 text-report-muted',
-  cta: 'self-start rounded-xl bg-report-amber text-report-count-ink',
-  terms: 'text-sm leading-6 text-report-muted',
-  term: 'text-sm leading-6 text-report-muted',
-  media: 'gap-3',
-  sample: 'landing-sample max-h-[640px] overflow-y-auto rounded-[20px] border border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
-  caption: 'text-[13px] leading-[18px] text-report-soft',
+  tagline: 'flex items-center gap-3 text-[28px] leading-8 font-bold tracking-tight text-report-ink', // task-474: the lockup (src.html:122-123)
+  taglineIcon: 'h-7 w-7 flex-none text-report-wordmark',
+  h1: 'max-w-[11ch] text-5xl font-extrabold tracking-tight text-report-ink md:text-[64px] md:leading-[68px]', // task-474 (src.html:124)
+  accent: 'text-report-amber-ink',
+  sub: 'max-w-[36ch] text-xl leading-8 text-report-muted', // task-474 (src.html:126-127)
+  emphasis: 'font-semibold text-report-ink',
+  brand: 'font-extrabold tracking-tight text-report-ink',
+  cta: 'min-w-[300px] self-start rounded-xl bg-report-amber text-report-count-ink hover:bg-report-amber-hi max-[640px]:w-full', // task-474 (src.html:128-129, :360)
+  ctaIcon: 'ml-2 h-5 w-5',
+  terms: 'flex flex-wrap gap-x-3 gap-y-1 text-sm leading-5 text-report-muted', // task-474 (src.html:130-133)
+  term: 'text-sm leading-5 text-report-muted first:font-semibold first:text-report-ink last:basis-full',
+  fine: 'border-t border-report-button-border pt-4 text-[15px] leading-[22px] text-report-muted', // task-474: the fine print under a hairline (src.html:134)
+  media: 'landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep', // task-474: one frame (src.html:137)
+  sample: 'landing-sample max-h-[640px] overflow-y-auto border-t border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
+  caption: 'px-4 py-3 text-[13px] leading-[18px] text-report-soft',
   section: 'gap-6 scroll-mt-20',
-  h2: 'text-3xl font-bold tracking-tight text-report-ink',
+  h2: 'text-3xl font-extrabold tracking-tight text-report-ink md:text-[40px] md:leading-[44px]',
+  // task-474: the split section (src.html:256-262) and the numbered steps (src.html:277-288).
+  split: 'grid gap-10 scroll-mt-20 md:grid-cols-[5fr_7fr] md:items-start',
+  splitHead: 'gap-3',
+  usesList: 'divide-y divide-report-line rounded-[24px] bg-report-card px-8 py-2 shadow-report-card',
+  usesItem: 'grid gap-1 py-6 md:grid-cols-[180px_1fr]',
+  usesLabel: 'text-sm font-semibold text-report-soft md:row-span-2',
+  usesTitle: 'text-[22px] leading-[30px] font-bold text-report-ink',
+  steps: 'grid gap-8 [counter-reset:s] md:grid-cols-3',
+  step: 'flex flex-col gap-3 [counter-increment:s] before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:font-bold before:text-report-amber-ink before:content-[counter(s)]',
+  pill: 'min-h-[52px] w-full max-w-[300px] flex-nowrap items-center gap-2 rounded-full bg-report-card px-4 shadow-report-card ring-1 ring-report-field',
+  pillIcon: 'h-5 w-5 flex-none text-report-muted',
+  pillText: 'min-w-0 flex-1 truncate text-base text-report-ink',
+  options: 'gap-2',
+  optionRow: 'gap-1 rounded-xl bg-report-card p-3 shadow-report-small ring-1 ring-report-line',
+  optionLabel: 'text-xs font-semibold uppercase tracking-[.08em] text-report-amber-ink',
+  optionTitle: 'text-sm font-semibold text-report-ink',
+  optionMax: 'text-sm text-report-muted',
   lede: 'text-lg leading-7 text-report-muted',
   itemList: 'grid gap-6 md:grid-cols-3',
   itemBox: 'gap-2',
   itemLabel: 'text-sm font-semibold uppercase tracking-[.08em] text-report-soft',
   h3: 'text-xl font-semibold text-report-ink',
   itemText: 'text-base leading-7 text-report-muted',
-  figureList: 'grid gap-4 text-report-ink md:grid-cols-2',
-  figure: 'text-xl font-semibold text-report-ink',
+  // task-474: the band and its one sheet (src.html:265-273); the figure in two levels.
+  band: 'mx-[calc(50%-50vw)] scroll-mt-20 bg-report-band px-[calc(50vw-50%)] py-16',
+  figureList: 'grid gap-px overflow-hidden rounded-[24px] bg-report-line text-report-ink shadow-report-card sm:grid-cols-2 lg:grid-cols-4',
+  figureHead: 'flex min-h-[176px] flex-col justify-end bg-report-tile p-6 sm:col-span-2',
+  figureH2: 'text-[40px] leading-[44px] font-extrabold tracking-tight text-report-ink',
+  figure: 'flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink',
+  figureValue: 'block text-[48px] leading-[52px] font-bold tracking-tight text-report-amber-ink',
+  figureLabel: 'block text-[15px] leading-[22px] font-normal text-report-muted',
   boxes: 'grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4',
   box: 'gap-3 rounded-[20px] border border-report-line bg-report-card p-5',
   price: 'text-3xl font-bold text-report-ink',
@@ -158,6 +199,9 @@ export const WEB_STATIC_LAYOUT = {
   note: 'text-sm text-report-soft',
   boxLink: 'mt-auto rounded-xl text-report-ink',
   foot: 'text-base text-report-muted',
+  offer: 'max-w-[40ch] text-[19px] leading-[30px] text-report-muted', // task-474 (src.html:312-313)
+  tick: 'flex-nowrap items-start gap-2',
+  tickIcon: 'mt-1 h-5 w-5 flex-none text-report-ok',
   // task-466: the new parts (prose link, mark, the plan action form and its button).
   proseLink: 'self-start rounded-xl bg-report-button text-report-ink',
   mark: 'text-4xl leading-none text-report-ok',
@@ -183,12 +227,18 @@ const textNode = (p: StaticPart, props: Json): StaticNode => node('Text', { ...p
 const linkNode = (p: StaticPart, key: string, variant: string, color: string, className: string): StaticNode =>
   node('Button', { key, testID: `static-link-${p.href}`, href: p.href, size: 'lg', variant, color, className }, [txt(p)]);
 
+/** task-474 (FE-62 N1): a decorative icon of the closed list (staticIcons.tsx). */
+const icon = (name: string, key: string, className: string): StaticNode => node('Icon', { key, name, className });
+/** task-474 (FE-62 N3): one paragraph of spans from consecutive run parts (sub or intro, and emphasis); each span fills its own {value}. */
+const runSpan = (p: StaticPart, key: string, brand: boolean): StaticNode => textNode(p, { key, component: 'span', ...(p.role === 'emphasis' ? { className: L.emphasis } : {}), ...(brand ? { brand: true } : {}) });
+
 const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
   if (!isObj(p)) return fail(`${at}: a part is not an object`);
   for (const k of Object.keys(p)) if (!PART_KEYS.includes(k)) fail(`${at}: unknown key "${k}"`);
   if (typeof p.role !== 'string' || !(STATIC_KINDS[kind] ?? []).includes(p.role)) fail(`${at}: role ${JSON.stringify(p.role)} is not a ${kind} role`);
   const bare = BARE_ROLES.includes(p.role as string);
-  if (bare ? p.content !== undefined || p.value !== undefined : typeof p.content !== 'string' || !KEY.test(p.content)) fail(`${at}: content ${JSON.stringify(p.content)} is not a content key (a value is never typed into a page)`);
+  const visual = p.role === 'visual'; // task-474 (FE-62 N4): no content key; an optional value (the pill)
+  if (bare ? p.content !== undefined || p.value !== undefined : visual ? p.content !== undefined : typeof p.content !== 'string' || !KEY.test(p.content)) fail(`${at}: content ${JSON.stringify(p.content)} is not a content key (a value is never typed into a page)`);
   if (LINK_ROLES.includes(p.role as string) ? typeof p.href !== 'string' || !HREF.test(p.href) : p.href !== undefined) fail(`${at}: href ${JSON.stringify(p.href)} is not allowed here`);
   if (p.value !== undefined && (typeof p.value !== 'string' || !VALUE.test(p.value))) fail(`${at}: value ${JSON.stringify(p.value)} is not a declared read name`);
   if (p.role === 'checked' ? p.group !== 'citywide' : p.group !== undefined) fail(`${at}: group ${JSON.stringify(p.group)} is not allowed here`);
@@ -249,26 +299,33 @@ const heroNode = (s: StaticSection): StaticNode => {
   let title: StaticNode | null = null;
   let terms: StaticNode | null = null;
   let sample: StaticNode | null = null;
+  let run: StaticNode | null = null;
   s.parts.forEach((p, i) => {
     const key = `${s.id}-${i}`;
     if (p.role !== 'term') terms = null;
+    if (p.role !== 'sub' && p.role !== 'emphasis') run = null;
     if (p.role !== 'caption' && p.role !== 'sample') sample = null;
-    if (p.role === 'wordmark') nav.push(linkNode(p, key, 'subtle', 'gray', L.wordmark));
+    if (p.role === 'wordmark') { const w = linkNode(p, key, 'subtle', 'gray', L.wordmark); w.props.brand = true; nav.push(w); } // task-474: two-tone
     else if (p.role === 'nav') links.push(linkNode(p, key, 'subtle', 'gray', L.navLink));
-    else if (p.role === 'tagline') copy.push(textNode(p, { key, className: L.tagline }));
+    else if (p.role === 'cta' && title === null) links.push(linkNode(p, key, 'filled', 'amber', L.navCta)); // task-474: the top bar's button
+    else if (p.role === 'tagline') copy.push(node('Text', { key, className: L.tagline }, [icon('house', `${key}-i`, L.taglineIcon), txt(p)]));
     else if (p.role === 'title') { title = node('Title', { key, testID: 'static-title', className: L.h1 }, [txt(p)]); copy.push(title); }
     else if (p.role === 'accent') {
       if (title === null) fail(`${s.id}: an accent follows the title`);
       (title as StaticNode).children.push(node('Text', { key, component: 'span', className: L.accent }, [txt(p)]));
-    } else if (p.role === 'sub') copy.push(textNode(p, { key, className: L.sub }));
-    else if (p.role === 'cta') copy.push(linkNode(p, key, 'filled', 'amber', L.cta));
+    } else if (p.role === 'sub' || p.role === 'emphasis') {
+      // task-474 (FE-62 N3): the sub line is one paragraph of spans; its first span draws MaxBLD as the two-tone wordmark.
+      if (run === null) { run = node('Text', { key: `${key}-run`, testID: 'landing-sub', className: L.sub }); copy.push(run); }
+      (run as StaticNode).children.push(runSpan(p, key, (run as StaticNode).children.length === 0));
+    } else if (p.role === 'cta') copy.push(node('Button', { key, testID: `static-link-${p.href}`, href: p.href, size: 'lg', variant: 'filled', color: 'amber', className: L.cta }, [txt(p), icon('arrow', `${key}-i`, L.ctaIcon)]));
     else if (p.role === 'term') {
       if (terms === null) { terms = node('List', { key: `${key}-terms`, testID: 'landing-terms', className: L.terms }); copy.push(terms); }
       (terms as StaticNode).children.push(node('ListItem', { key, className: L.term }, [textNode(p, { key: `${key}-t`, component: 'span' })]));
-    } else if (p.role === 'legal') copy.push(textNode(p, { key, testID: 'static-legal', className: L.legal }));
+    } else if (p.role === 'legal') copy.push(textNode(p, { key, testID: 'static-legal', className: L.fine }));
     else if (p.role === 'scene') media.push(node('Picture', { key, testID: 'landing-scene', image: derived('scene') }));
     else if (p.role === 'demo') media.push(node('ReportView', { key, testID: 'landing-demo', view: derived('demo') }));
     else if (p.role === 'sample') {
+      if (media.some((m) => m.props.id === 'sample')) fail(`${s.id}: a hero has one sample region`); // task-474: one frame, one arrival (R-D3)
       sample = node('Stack', { key, id: 'sample', testID: 'landing-sample', component: 'section', tabIndex: 0, label: txt(p), className: L.sample }, [node('ReportPage', { key: `${key}-page`, view: derived('sample') })]);
       media.push(sample);
     } else {
@@ -283,7 +340,7 @@ const heroNode = (s: StaticSection): StaticNode => {
   }
   if (title === null) fail(`${s.id}: a hero has a title`);
   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'header', className: L.hero }, [
-    node('Group', { key: `${s.id}-nav`, component: 'nav', className: L.nav }, [...nav, node('Group', { key: `${s.id}-links`, className: L.navLinks }, links)]),
+    node('Group', { key: `${s.id}-nav`, component: 'nav', className: L.topBar }, [...nav, node('Group', { key: `${s.id}-links`, className: L.navLinks }, links)]),
     node('Group', { key: `${s.id}-grid`, className: L.heroGrid }, [
       node('Stack', { key: `${s.id}-copy`, className: L.heroCopy }, copy),
       node('Stack', { key: `${s.id}-media`, className: L.media }, media),
@@ -301,17 +358,20 @@ const figuresNode = (s: StaticSection): StaticNode => {
   const list = node('List', { key: `${s.id}-list`, testID: 'landing-figures', className: L.figureList });
   s.parts.forEach((p, i) => {
     const key = `${s.id}-${i}`;
-    if (p.role === 'heading') { if (list.children.length) fail(`${s.id}: the heading comes first`); head.push(headNode(p, key)); }
-    else if (p.role === 'figure') list.children.push(node('ListItem', { key, className: L.figure }, [textNode(p, { key: `${key}-t`, component: 'span' })]));
+    // task-474: the heading is the sheet's first cell; a figure is drawn in two levels (value large, the rest of its template small).
+    if (p.role === 'heading') { if (list.children.length) fail(`${s.id}: the heading comes first`); list.children.push(node('ListItem', { key: `${key}-head`, className: L.figureHead }, [textNode(p, { key, component: 'h2', className: L.figureH2 })])); }
+    else if (p.role === 'figure') list.children.push(node('ListItem', { key, className: L.figure }, [textNode(p, { key: `${key}-t`, component: 'span', levels: true })]));
     else for (const k of CITYWIDE_KEYS) list.children.push(node('ListItem', { key: `${key}-${k}`, testID: `landing-checked-${k}`, className: L.figure }, [derived(`checked.${p.group}.${k}`)]));
   });
-  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, list]);
+  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.band }, [...head, list]);
 };
 
 /** items: the heading and lede, then items; an item starts at a label, or at a title not right after a label. */
 const itemsNode = (s: StaticSection): StaticNode => {
   const head: StaticNode[] = [];
-  const list = node('List', { key: `${s.id}-list`, testID: `landing-${s.id}-items`, className: L.itemList });
+  // task-474: a section with a lede is the split layout (one card of rows); one without is the numbered steps.
+  const split = s.parts.some((p) => p.role === 'lede');
+  const list = node('List', { key: `${s.id}-list`, testID: `landing-${s.id}-items`, className: split ? L.usesList : L.steps });
   let item: StaticNode | null = null;
   let prev = '';
   s.parts.forEach((p, i) => {
@@ -320,19 +380,25 @@ const itemsNode = (s: StaticSection): StaticNode => {
       if (item !== null) fail(`${s.id}: the heading and lede come before the items`);
       head.push(headNode(p, key));
     } else {
-      if (p.role === 'label' || (p.role === 'title' && prev !== 'label')) {
-        item = node('Stack', { key: `${key}-item`, className: L.itemBox });
-        list.children.push(node('ListItem', { key: `${key}-li` }, [item]));
+      if (p.role === 'label' || p.role === 'visual' || (p.role === 'title' && prev !== 'label' && prev !== 'visual')) {
+        item = node('Stack', { key: `${key}-item`, className: split ? L.usesItem : L.itemBox });
+        list.children.push(node('ListItem', { key: `${key}-li`, ...(split ? {} : { className: L.step }) }, [item]));
       }
       if (item === null) fail(`${s.id}: a ${p.role} outside an item`);
       const box = item as StaticNode;
-      if (p.role === 'label') box.children.push(textNode(p, { key, className: L.itemLabel }));
-      else if (p.role === 'title') box.children.push(textNode(p, { key, component: 'h3', className: L.h3 }));
+      if (p.role === 'label') box.children.push(textNode(p, { key, className: split ? L.usesLabel : L.itemLabel }));
+      else if (p.role === 'title') box.children.push(textNode(p, { key, component: 'h3', className: split ? L.usesTitle : L.h3 }));
+      else if (p.role === 'visual') box.children.push(p.value === undefined
+        // FE-62 N4: the first three option rows of the sample report, drawn at render from the server's sample view.
+        ? node('Stack', { key, testID: 'landing-options', options: derived('sample'), className: L.options })
+        // FE-62 N4: the search pill showing the server value (the sample's own address).
+        : node('Group', { key, testID: 'landing-pill', className: L.pill }, [icon('search', `${key}-i`, L.pillIcon), node('Text', { key: `${key}-t`, component: 'span', className: L.pillText }, [derived(p.value)])]));
       else if (p.role === 'text') box.children.push(textNode(p, { key, className: L.itemText }));
       else box.children.push(node('Picture', { key, testID: 'landing-picture', image: derived('picture') }));
     }
     prev = p.role;
   });
+  if (split) return node('Group', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.split }, [node('Stack', { key: `${s.id}-head`, className: L.splitHead }, head), list]);
   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, list]);
 };
 
@@ -343,6 +409,7 @@ const plansNode = (s: StaticSection): StaticNode => {
   const boxes = node('Group', { key: `${s.id}-boxes`, testID: 'landing-plans', className: L.boxes });
   const foot: StaticNode[] = [];
   let box: StaticNode | null = null;
+  let offer: StaticNode | null = null;
   let before = '';
   const order = (role: string): void => {
     if (before === 'price' && role !== 'per') fail(`${s.id}: a price is followed by its per and tax parts`);
@@ -354,9 +421,15 @@ const plansNode = (s: StaticSection): StaticNode => {
   s.parts.forEach((p, i) => {
     const key = `${s.id}-${i}`;
     order(p.role);
-    if (p.role === 'heading' || p.role === 'intro') {
+    if (p.role !== 'intro' && p.role !== 'emphasis') offer = null;
+    if (p.role === 'heading' || p.role === 'intro' || p.role === 'emphasis') {
       if (box !== null) fail(`${s.id}: the heading and intro come before the boxes`);
-      head.push(headNode(p, key));
+      if (p.role === 'heading') head.push(headNode(p, key));
+      else {
+        // task-474 (FE-62 N3): the offer line is one paragraph of spans (src.html:518).
+        if (offer === null) { offer = node('Text', { key: `${key}-run`, testID: 'landing-offer', className: L.offer }); head.push(offer); }
+        (offer as StaticNode).children.push(runSpan(p, key, false));
+      }
       return;
     }
     if (p.role === 'foot') { foot.push(textNode(p, { key, className: L.foot })); return; }
@@ -368,7 +441,7 @@ const plansNode = (s: StaticSection): StaticNode => {
     else if (p.role === 'price') b.children.push(textNode(p, { key, testID: 'landing-price', className: L.price }));
     else if (p.role === 'per') b.children.push(textNode(p, { key, className: L.per }));
     else if (p.role === 'tax') b.children.push(textNode(p, { key, testID: 'landing-tax', className: L.tax }));
-    else if (p.role === 'tick') b.children.push(textNode(p, { key, className: L.itemText }));
+    else if (p.role === 'tick') b.children.push(node('Group', { key: `${key}-g`, className: L.tick }, [icon('tick', `${key}-i`, L.tickIcon), textNode(p, { key, className: L.itemText })]));
     else if (p.role === 'note') b.children.push(textNode(p, { key, className: L.note }));
     else if (p.role === 'action') {
       // task-466 (D-1 a): a form whose one submit button carries the closed plan key; bound to the mount's choosePlan at render.
@@ -472,15 +545,75 @@ const reportOf = <K extends keyof StaticReport>(ref: unknown, name: K, report: S
 
 const footerOf2 = (report: StaticReport): FooterText => report.footer ?? fail('no footer text (the server leaves this part out)');
 
+/** task-474: the two-tone wordmark (Small Pages v8 and landing-v11 draw "Max<b>BLD</b>"). In a string child, a word made of a capitalised part and a
+ * trailing run of capitals (the content's "MaxBLD") is drawn with that run in report-wordmark; the words come from content as before (FE-18), and a
+ * string with no such word is drawn as it is. */
+const BRAND = /\b([A-Z][a-z]+)([A-Z]{2,})\b/g;
+const brandOf = (c: ReactNode, key: string): ReactNode[] => {
+  if (typeof c !== 'string') return [c];
+  const out: ReactNode[] = [];
+  let at = 0;
+  for (const m of c.matchAll(BRAND)) {
+    if (m.index > at) out.push(c.slice(at, m.index));
+    out.push(<Text key={`${key}-${m.index}`} component="span" inherit className={L.brand}>{m[1]}<Text component="span" inherit className={L.wordmarkBld}>{m[2]}</Text></Text>);
+    at = m.index + m[0].length;
+  }
+  if (at < c.length) out.push(c.slice(at));
+  return out;
+};
+
+/** task-474: the figure in two levels from its one template: the server value (large), then the rest of the template (small). */
+const twoLevels = (n: StaticNode, ctx: Ctx): ReactNode => {
+  const p = n.props;
+  const [tpl, ...more] = n.children.map((c) => resolveStaticRef(c, ctx.content, ctx.values));
+  if (more.length || typeof tpl !== 'string' || tpl.split(SLOT).length !== 2 || !isObj(p.value)) return fail('a two-level figure is a template with exactly one {value} slot and its value');
+  const v = valueOf(p.value.derived, ctx.values);
+  return (
+    <Text key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className, component: p.component })}>
+      <Text component="span" inherit className={L.figureValue}>{v}</Text>
+      <Text component="span" inherit className={L.figureLabel}>{tpl.replace(SLOT, '')}</Text>
+    </Text>
+  );
+};
+
+/** task-474 (FE-62 N4): the first three option rows of the sample report, from the server's sample view as sent (label, name, the max build
+ * line): the summary section's item parts, a row at each item.label. No sample view throws (the server leaves the part out). */
+const OPTION_ROWS = 3;
+const optionRows = (n: StaticNode, ctx: Ctx): ReactNode => {
+  const p = n.props;
+  const view = reportOf(p.options, 'sample', ctx.report);
+  const rows: Array<Record<string, string>> = [];
+  for (const part of view.sections.find((s) => s.kind === 'summary')?.parts ?? []) {
+    if (part.role === 'item.label') rows.push({});
+    const row = rows[rows.length - 1];
+    if (row !== undefined && part.role.startsWith('item.')) row[part.role.slice('item.'.length)] = part.text;
+  }
+  if (rows.length === 0) return fail('the sample view has no summary items');
+  return (
+    <Stack key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className })}>
+      {rows.slice(0, OPTION_ROWS).map((r, i) => (
+        <Stack key={`${String(p.key)}-${i}`} className={L.optionRow}>
+          <Text className={L.optionLabel}>{r.label ?? ''}</Text>
+          <Text className={L.optionTitle}>{r.title ?? ''}</Text>
+          <Text className={L.optionMax}>{[r.max, r.value, r.unit].filter((x) => x !== undefined && x !== '').join(' ')}</Text>
+        </Stack>
+      ))}
+    </Stack>
+  );
+};
+
 /** One tree node -> its mapped Mantine part. Every element below is a listed library component (bindings.json mapping.web.STATIC) or, by exact
  * name and module, one of the shared REPORT renderers (MF-76; Spec 126 §11b.1, FE-07). */
 function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
   const p = n.props;
-  const kids = filled(n.children.map((c) => (isObj(c) && 'component' in c ? renderStaticNode(c as StaticNode, ctx) : resolveStaticRef(c, ctx.content, ctx.values))), p.value, ctx.values);
+  if (n.component === 'Text' && p.levels === true) return twoLevels(n, ctx);
+  const raw = filled(n.children.map((c) => (isObj(c) && 'component' in c ? renderStaticNode(c as StaticNode, ctx) : resolveStaticRef(c, ctx.content, ctx.values))), p.value, ctx.values);
+  const kids = p.brand === true ? raw.flatMap((c, i) => brandOf(c, `${String(p.key)}-b${i}`)) : raw; // task-474: the two-tone wordmark
   const k = p.key as string | undefined; // React keys are passed by name, never spread
   const base = defined({ 'data-testid': p.testID, className: p.className });
   switch (n.component) {
     case 'Stack': {
+      if (p.options !== undefined) return optionRows(n, ctx);
       if (p.submit !== undefined) {
         // task-466: the plan action's form, bound to the mount's server action; a missing action throws (never a dead button).
         // task-468: the submit names one of the closed list (choosePlan and the four act actions), each the mount's function of that name.
@@ -532,6 +665,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
       const click = handler(p.onClick, ctx);
       return <Button key={k} {...base} {...look} {...defined({ onClick: click })} disabled={click === undefined}>{kids}</Button>;
     }
+    case 'Icon':
+      return <StaticIcon key={k} name={String(p.name)} className={typeof p.className === 'string' ? p.className : undefined} />;
     case 'ReportView':
       return <ReportView key={k} view={reportOf(p.view, 'demo', ctx.report)} />;
     case 'ReportPage':

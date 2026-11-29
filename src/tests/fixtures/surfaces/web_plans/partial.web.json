@@ -40,7 +40,8 @@
                   "size": "lg",
                   "variant": "subtle",
                   "color": "gray",
-                  "className": "rounded-xl text-lg font-extrabold text-report-ink"
+                  "className": "rounded-xl text-lg font-extrabold tracking-tight text-report-ink",
+                  "brand": true
                 },
                 "children": [
                   {
@@ -194,17 +195,35 @@
                         ]
                       },
                       {
-                        "component": "Text",
+                        "component": "Group",
                         "props": {
-                          "key": "boxes-4",
-                          "className": "text-base leading-7 text-report-muted",
-                          "value": {
-                            "derived": "basic_reports"
-                          }
+                          "key": "boxes-4-g",
+                          "className": "flex-nowrap items-start gap-2"
                         },
                         "children": [
                           {
-                            "content": "plans.basic.reports"
+                            "component": "Icon",
+                            "props": {
+                              "key": "boxes-4-i",
+                              "name": "tick",
+                              "className": "mt-1 h-5 w-5 flex-none text-report-ok"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "boxes-4",
+                              "className": "text-base leading-7 text-report-muted",
+                              "value": {
+                                "derived": "basic_reports"
+                              }
+                            },
+                            "children": [
+                              {
+                                "content": "plans.basic.reports"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -306,17 +325,35 @@
                         ]
                       },
                       {
-                        "component": "Text",
+                        "component": "Group",
                         "props": {
-                          "key": "boxes-10",
-                          "className": "text-base leading-7 text-report-muted",
-                          "value": {
-                            "derived": "pro_reports"
-                          }
+                          "key": "boxes-10-g",
+                          "className": "flex-nowrap items-start gap-2"
                         },
                         "children": [
                           {
-                            "content": "plans.pro.reports"
+                            "component": "Icon",
+                            "props": {
+                              "key": "boxes-10-i",
+                              "name": "tick",
+                              "className": "mt-1 h-5 w-5 flex-none text-report-ok"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "boxes-10",
+                              "className": "text-base leading-7 text-report-muted",
+                              "value": {
+                                "derived": "pro_reports"
+                              }
+                            },
+                            "children": [
+                              {
+                                "content": "plans.pro.reports"
+                              }
+                            ]
                           }
                         ]
                       },

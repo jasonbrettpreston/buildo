@@ -24,6 +24,7 @@ import { StaticBinding, staticWebTree, type StaticNode, type StaticReport, type 
 import { readLanding } from '../../lib/surfaces/maxbld-landing';
 import { STATIC_CONTENT, staticPage } from '../../lib/surfaces/maxbld-static';
 import { fixtureDb } from './web-landing-fixture';
+import { StaticIcon } from '../../components/surfaces/web/staticIcons';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- golden JSON
 const ROOT = process.cwd();
@@ -57,6 +58,9 @@ const refsOf = (n: unknown): string[] => {
   return Object.values(o).flatMap(refsOf);
 };
 /** The landing html of one state, with the server values and views of the fixture (static: every read healthy; degraded: no stored row). */
+/** The visible text of an html string (tags removed, entities of the content kept raw as rendered). */
+const textOf = (html: string): string => html.replace(/<[^>]+>/g, '');
+
 const render = async (state: 'static' | 'degraded'): Promise<{ html: string; values: StaticValues }> => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   const l = await readLanding(fixtureDb(state === 'static' ? 'ok' : 'no_row'));
@@ -84,7 +88,8 @@ describe('(a) the two goldens render (FE-33)', () => {
     const { html, values } = await render(state);
     for (const k of refsOf(golden(state).props)) {
       const t = CONTENT[k] as string;
-      for (const piece of t.split('{value}')) expect([k, html.includes(piece)]).toEqual([k, true]);
+      // task-474 (dated 2026-11-29): compared on the page text, because the two-tone wordmark and the sub line's spans put tags inside a string.
+      for (const piece of t.split('{value}')) expect([k, html.includes(piece) || textOf(html).includes(piece)]).toEqual([k, true]);
     }
     expect(html).not.toMatch(/\{"content"|\{"derived"|\{value\}/);
     // One h1 for the landing; the embedded sample report keeps its own title h1 inside its named region (the shared ReportPage, never re-drawn).
@@ -92,8 +97,10 @@ describe('(a) the two goldens render (FE-33)', () => {
     expect(page.match(/<h1\b/g)).toHaveLength(1);
     expect(html.match(/<h1\b/g)).toHaveLength(2);
     expect(html.match(/<h1[^>]*>Show your clients what’s <span[^>]*>possible!<\/span><\/h1>/)).not.toBeNull();
-    expect((html.match(/<h2\b[^>]*class="[^"]*text-3xl/g) ?? []).length).toBe(4); // uses, trust, how, pricing (the report's own h2s are inside the sample)
-    expect(html).toContain(`Costed MaxBLD scenarios for the specific lot you enter: ${values.scenario_list}.`);
+    // task-474 (dated 2026-11-29): the trust heading is the sheet's first cell (its own class); prior pin: 4 h2s at text-3xl.
+    expect((html.match(/<h2\b[^>]*class="[^"]*text-3xl/g) ?? []).length).toBe(3); // uses, how, pricing (the report's own h2s are inside the sample)
+    expect((html.match(/<h2\b[^>]*class="[^"]*(?<!:)text-\[40px\]/g) ?? []).length).toBe(1); // trust
+    expect(textOf(html)).toContain(`Costed MaxBLD scenarios for the specific lot you enter: ${values.scenario_list}.`);
     expect(html.split(LEGAL).length - 1).toBe(2 + 1); // the hero, the footer, and the report's own legal line inside the sample
     expect(errors).toEqual([]);
     if (state === 'static') for (const k of ['lots', 'regulations', 'buildings', 'builds', 'map_areas']) expect(html).toContain(values[`checked.citywide.${k}`] as string);
@@ -160,9 +167,80 @@ describe('(d) RED: planted faults throw (the server leaves a failed part out; th
     const { demo: _demo, ...noDemo } = report; // eslint-disable-line @typescript-eslint/no-unused-vars
     expect(() => ssr(tree, values, noDemo)).toThrow('no demo view');
     const bare = JSON.parse(JSON.stringify(tree).replace(/,"value":\{"derived":"cost_sources"\}/, '')) as StaticNode;
-    expect(() => ssr(bare, values, report)).toThrow('a {value} template without its value');
+    // task-474 (dated 2026-11-29): the cost sources figure is drawn in two levels, whose own check refuses a template without its value.
+    expect(() => ssr(bare, values, report)).toThrow('a two-level figure is a template with exactly one {value} slot and its value');
     // task-474 (FE-61, dated 2026-11-29): the planted fault finds the tagline by its Daylight class (prior: text-amber-400 of the retired dark table).
-    const extra = JSON.parse(JSON.stringify(tree).replace('"className":"text-sm font-semibold uppercase tracking-[.12em] text-report-option-label"', '"className":"x","value":{"derived":"scenarios"}')) as StaticNode;
+    const extra = JSON.parse(JSON.stringify(tree).replace('"className":"flex items-center gap-3 text-[28px] leading-8 font-bold tracking-tight text-report-ink"', '"className":"x","value":{"derived":"scenarios"}')) as StaticNode;
     expect(() => ssr(extra, values, report)).toThrow('a value fills a template with exactly one {value} slot');
+  });
+});
+
+// task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 section 3 "Landing: landing-v11 against the built page" and T7; RR-0545 "this is the key
+// approved landing page"; FE-62 N1, N3, N4, RR-0549): every built row of the frame table is present, drawn from the page table and content.
+describe('task-474 T7 the landing to the Lot Intelligence artifact', () => {
+  it('the top bar: two-tone wordmark (BLD in report-wordmark), the small Start free trial button before the headline, sticky', async () => {
+    const { html } = await render('static');
+    expect(html).toMatch(/<nav[^>]*class="[^"]*sticky[^"]*"/);
+    expect(html).toMatch(/Max<span[^>]*class="[^"]*text-report-wordmark[^"]*"[^>]*>BLD<\/span>/);
+    const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
+    expect(nav).toMatch(/<a (?=[^>]*href="\/signup")(?=[^>]*class="[^"]*bg-report-amber[^"]*hover:bg-report-amber-hi)[^>]*>/);
+    expect(html.indexOf('href="/signup"')).toBeLessThan(html.indexOf('<h1'));
+  });
+  it('N1: the house mark on the lockup, the arrow on the main button, a tick on every plan tick; the icons are decorative', async () => {
+    const { html } = await render('static');
+    expect(html).toMatch(/<svg[^>]*aria-hidden="true"[^>]*data-icon="house"[^>]*>[\s\S]*?<\/svg>Lot Intelligence/);
+    expect(html).toMatch(/Start free trial<svg[^>]*data-icon="arrow"/);
+    expect((html.match(/data-icon="tick"/g) ?? []).length).toBe(3); // the trial, Basic and Pro ticks
+    expect(html).not.toMatch(/<svg(?![^>]*aria-hidden="true")[^>]*data-icon/);
+  });
+  it('N3: the sub line is one paragraph; the lot phrase is semibold ink; MaxBLD is the two-tone wordmark', async () => {
+    const { html } = await render('static');
+    const sub = /<p[^>]*data-testid="landing-sub"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+    expect(sub).toMatch(/<span[^>]*class="[^"]*font-semibold text-report-ink[^"]*"[^>]*>the specific lot you enter<\/span>/);
+    expect(sub).toMatch(/text-report-wordmark[^>]*>BLD</);
+  });
+  it('the trial terms are the artifact four in order: the length, the reports, Card required, the Then Basic line', async () => {
+    const { html, values } = await render('static');
+    const terms = /<ul[^>]*data-testid="landing-terms"[^>]*>([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
+    expect([...terms.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => textOf(m[1] as string))).toEqual([
+      `${values.trial_length} free`, `${values.trial_reports} reports`, 'Card required', `Then ${values.price_basic} / month, CAD, plus HST. Cancel any time.`,
+    ]);
+  });
+  it('the figure draws value and label from one template, in two levels', async () => {
+    const { html, values } = await render('static');
+    expect(html).toMatch(new RegExp(`<span[^>]*class="[^"]*text-\\[48px\\][^"]*"[^>]*>${values.cost_sources}</span><span[^>]*> cost sources researched</span>`));
+    expect(html).toMatch(/class="[^"]*bg-report-band/);
+  });
+  it('N4: step 1 is the search pill with the sample address; step 2 the first three option rows of the sample; steps are numbered by list order', async () => {
+    const { html, values } = await render('static');
+    expect(values.sample_address).toBe('24 Sample Avenue');
+    expect(html).toMatch(/data-testid="landing-pill"[\s\S]*?data-icon="search"[\s\S]*?24 Sample Avenue/);
+    const opts = /data-testid="landing-options"[^>]*>([\s\S]*?)<\/div><h3/.exec(html)?.[1] ?? '';
+    expect((opts.match(/shadow-report-small/g) ?? []).length).toBe(3);
+    expect(html).toMatch(/\[counter-increment:s\]/);
+    expect(textOf(html)).toContain('Get The Building Possibilities Report™');
+  });
+  it('one frame, one arrival: exactly one sample region, in the page from the first byte; the shared View report link is not drawn inside the frame', async () => {
+    const { html } = await render('static');
+    expect(html.match(/id="sample"/g)).toHaveLength(1);
+    const frame = html.indexOf('landing-frame');
+    expect(frame).toBeGreaterThan(-1);
+    expect(html.indexOf('data-block="checked-open"')).toBeGreaterThan(frame);
+    expect(html.indexOf('id="sample"')).toBeGreaterThan(frame);
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
+    expect(css).toMatch(/\.landing-frame \[data-block="checked-open"\] \{ display: none; \}/);
+  });
+  it('the offer line: one paragraph, the length and the reports in semibold ink', async () => {
+    const { html, values } = await render('static');
+    const offer = /<p[^>]*data-testid="landing-offer"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+    expect(textOf(offer)).toBe(`${values.trial_length} free with ${values.trial_reports} reports. Then pick the plan that fits how many lots you run.`);
+    expect((offer.match(/font-semibold text-report-ink/g) ?? []).length).toBe(2);
+  });
+  it('RED (planted): a second sample region throws; an unknown icon throws', () => {
+    const page = JSON.parse(JSON.stringify(staticPage('web_landing', 'static').page)) as ReturnType<typeof staticPage>['page'];
+    const hero = page.sections.find((s) => s.kind === 'hero') as { parts: Array<Record<string, string>> };
+    hero.parts.push({ role: 'sample', content: 'sample.region' });
+    expect(() => staticWebTree(page)).toThrow('a hero has one sample region');
+    expect(() => renderToStaticMarkup(h(StaticIcon, { name: 'star' }))).toThrow('staticIcons: unknown icon "star"');
   });
 });

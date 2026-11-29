@@ -10,11 +10,16 @@
 // Mantine's own text and controls default to ink on paper on every page under this layout (the sign-in pages, terms-accept, the plain pages, the
 // landing and the search page); the wrapper paints the paper ground and the ink text (report-page, report-ink) and carries the Inter class
 // (FE-62 N2, RR-0549: next/font/google at 400, 600, 700 and 800, as the approved artifact loads it), here only: src/app/layout.tsx is Buildo's.
+// Dated 2026-11-29 (task-474 Group C; FE-62 N1): the favicon is the house mark, linked at /icon.svg (a public host-table row rewritten to the committed
+// src/app/(maxbld)/parcel-tool/icon.svg; the internal path would meet the authenticated /parcel-tool prefix row on maxbld.ca).
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import '@mantine/core/styles.layer.css';
 import { ColorSchemeScript } from '@mantine/core';
 import { Inter } from 'next/font/google';
 import { AdminMantineProvider } from '@/components/surfaces/web/AdminMantineProvider';
+
+export const metadata: Metadata = { icons: { icon: '/icon.svg' } };
 
 const inter = Inter({ subsets: ['latin'], weight: ['400', '600', '700', '800'], display: 'swap' });
 
