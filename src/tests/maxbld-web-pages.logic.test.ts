@@ -198,7 +198,10 @@ describe('L the live switch and the fences', () => {
     // cancel/page.tsx (found by the walk) and their server module src/lib/surfaces/maxbld-subscribe.ts (added to the list: stored reads, never a
     // lookup or a meter). Prior pin 30.
     all.push(path.join(ROOT, 'src/lib/surfaces/maxbld-subscribe.ts'));
-    expect(all.length).toBe(34);
+    // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): 34 -> 37, the Account mount (static)/account/page.tsx and its actions.ts (found by the walk) and their server module
+    // src/lib/surfaces/maxbld-account.ts (added to the list: stored reads, never a lookup or a meter). Prior pin 34.
+    all.push(path.join(ROOT, 'src/lib/surfaces/maxbld-account.ts'));
+    expect(all.length).toBe(37);
     for (const f of all) for (const [re, why] of BANNED) expect([path.relative(ROOT, f), why, re.test(fs.readFileSync(f, 'utf8'))]).toEqual([path.relative(ROOT, f), why, false]);
   });
   it('RED: each banned form is caught in a planted text', () => {

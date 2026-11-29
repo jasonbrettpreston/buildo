@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:42:57.678Z file_sha256=8150996334de6bee6e35ed3ffb57fb7130ae8d35c9551d804701c76b16123b94 prompt_sha256=3a6be8a2d15617a628576f56e1781d0cbd5cfba0ee80e67d328a3016e0e8c262
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB468/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/surfaces/_schema/census/web-product.json web_account.config.why "Unreadable limits: the counts are null and the page reads miss (no count line)." — the same limits read yields two different states: config says unreadable limits give miss, while web_account.errors.why says "A usage or profile read that throws, or an unknown status, is the degraded state (Try again)" — pin one contract: name which read returns nulls (miss) and which throws (degraded), or the golden for the failing read pins the wrong state.
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/web-product.json web_checkout_cancel.guards.session.why "It does not call requireParcelToolPage: the state comes from the stored row." — copy-paste from the sibling descriptors: this surface declares "It reads no contract and no table: the page and its strings are committed files." and config "none", so there is no stored row to take a state from — rewrite the sentence to say the cancel page needs only the session check.
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/web-product.json web_checkout_cancel.errors.evidence "src/lib/surfaces/maxbld-subscribe.ts" — the cancel surface reads nothing (inputs answer none, config answer none, staleness evidence is the page alone), so this is a dead evidence reference to a module the page never imports — cite only src/app/(maxbld)/parcel-tool/error.tsx and drop maxbld-subscribe.ts.
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/web-product.json web_account.sharing.evidence "src/app/(maxbld)/parcel-tool/subscribe/page.tsx" — wrong file: this is the plans page of task-466, not the Account page; every sibling in this diff cites its own route — use src/app/(maxbld)/parcel-tool/(static)/account/page.tsx.
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/web-product.json web_landing.config.why "It reads the three allowances, the trial length, the two saved plan amounts and the report pace" with config.evidence still "src/lib/surfaces/maxbld-landing.ts" — the same hunk adds "src/lib/surfaces/maxbld-subscribe.ts" to the inputs.table evidence for logic_variables but leaves the two new price-display entries' config evidence pointing only at maxbld-landing.ts, so the entry that parses the amounts is not named as evidence — add src/lib/surfaces/maxbld-subscribe.ts to web_landing.config.evidence.
+
+DEFER severity=LOW — scripts/surfaces/_schema/bindings.json mounts "{ \"surface\": \"web_plans\", \"path\": \"src/app/(maxbld)/parcel-tool/subscribe/page.tsx\" }," (and the success and cancel rows) — three new mounts land with no dated note in the $comment, while every prior mount addition has one and the fourth added here does: "Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0547, MORNING-DECISIONS.md:2830): mounts gain the web Account page" — add the task-466/MF-86 note for the three subscribe mounts so the one data home still records each change.
+
+REJECT — scripts/surfaces/_schema/census/web-product.json (tail of the added objects) "   }" followed by " ]" — the last new object's closing brace shows as an unchanged context line, which reads like a brace mismatch after four appended objects — it is the pre-existing final object's closing line reused verbatim, and each appended object ends with its own "  }," (the last via that line), so the array remains valid JSON.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  53949ms (53.9s)
+📊 Tokens — total: 44444, input: 33394, output: 11050, reasoning: 10202

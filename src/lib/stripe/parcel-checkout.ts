@@ -60,6 +60,14 @@ export type PortalErrorCode =
   | 'PORTAL_NOT_CONFIGURED'
   | 'UNEXPECTED';
 export type CheckoutResult = { url: string } | { error: CheckoutErrorCode };
+/** task-468 (MF-52 · McWeb card 8): the portal flows the web Account page opens, a closed list. 'home' is the portal home (plan, invoices);
+ *  'payment_method_update' is Stripe's card-update flow (BillingPortal SessionCreateParams.FlowData.Type). Anything else is 'home'. */
+export const PORTAL_FLOWS = ['home', 'payment_method_update'] as const;
+export type PortalFlow = (typeof PORTAL_FLOWS)[number];
+/** The closed flow for any value: one of PORTAL_FLOWS, else 'home'. */
+export function portalFlowOf(value: unknown): PortalFlow {
+  return value === 'payment_method_update' ? 'payment_method_update' : 'home';
+}
 export type PortalResult = { url: string } | { error: PortalErrorCode };
 
 // resolvePriceProduct / getEntitlementStatus take a pg-shaped Queryable ({ query } -> { rows }); the app's `query` helper returns bare rows.
@@ -270,7 +278,7 @@ export async function createParcelCheckout(uid: string | null, planKey: string, 
 }
 
 /** Opens the Stripe Customer Portal for the signed-in user with the MaxBLD configuration (Buildo's default portal is untouched). */
-export async function createParcelPortal(uid: string | null): Promise<PortalResult> {
+export async function createParcelPortal(uid: string | null, flow: PortalFlow = 'home'): Promise<PortalResult> {
   if (uid === null || !isUuid(uid)) return { error: 'NOT_SIGNED_IN' };
   let stage = 'stripe_client';
   try {
@@ -304,13 +312,15 @@ export async function createParcelPortal(uid: string | null): Promise<PortalResu
     const session = await stripe.billingPortal.sessions.create({
       customer: profile.stripe_customer_id,
       configuration,
-      return_url: `${base}/parcel-tool`,
+      // task-468 (MF-52; dated 2026-11-28): the portal returns to the web Account page (maxbld.ca /account). Prior value: `${base}/parcel-tool`.
+      return_url: `${base}/account`,
+      ...(portalFlowOf(flow) === 'payment_method_update' ? { flow_data: { type: 'payment_method_update' as const } } : {}),
     });
     if (!isStripeUrl(session.url, PORTAL_HOST)) {
       logError(TAG, new Error('Stripe portal session without a usable url'), { event: 'portal_url_invalid', uid });
       return { error: 'UNEXPECTED' };
     }
-    logInfo(TAG, 'portal_created', { uid });
+    logInfo(TAG, 'portal_created', { uid, flow: portalFlowOf(flow) });
     return { url: session.url };
   } catch (cause) {
     if (cause instanceof StripeNotConfiguredError) {

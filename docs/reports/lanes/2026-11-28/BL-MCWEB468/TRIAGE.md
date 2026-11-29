@@ -1,0 +1,13 @@
+# TRIAGE BL-MCWEB468 (task-468), ROUND 1 (grounder Cairn-Ground-O468): 12 CONFIRMED (1 MED, 8 LOW, 3 NIT): the MED fixed in the test-only fix commit 4e205f29d, the 11 LOW and NIT recorded; 16 REJECTED (11 on card 7's own text, handed to Cairn-Ground-O466); no round 2 when only test paths change after the round-1 binding and a STATION.pass of the fix tip is committed (ROUND2 testOnlySkip).
+out-code-review-p5#1 fixed:4e205f29d src/tests/maxbld-account.security.test.ts
+out-code-review-p1#2 pile:"the Q3 letter is cited to RR-0546 instead of RR-0544 in one dated spec note that quotes RR-0544 verbatim beside it; a spec edit would void the round-1 binding for a pointer letter, LOW is recorded (RR-0385 round 1)"
+out-code-review-p2#4 pile:"web_account sharing.evidence names the plans page; the answer none is right and nothing reads the path; a descriptor and census edit would void the round-1 binding, LOW is recorded (RR-0385 round 1)"
+out-code-review-p4#3 pile:"the login branch is unreachable at run time but is the type narrowing before served(); dropping it fails typecheck, LOW is recorded (RR-0385 round 1)"
+out-code-review-p4#4 pile:"string replace fills one occurrence; the three phone templates hold one slot each and are pinned by the count-line test, latent only, LOW is recorded (RR-0385 round 1)"
+out-code-review-p4#6 pile:"PORTAL_FLOWS and the portalFlowOf ternary list the same two flows; the boundary normalisation is needed for a use server argument, a money-file tidy outside TEST_ROOT, NIT is recorded (RR-0385 round 1)"
+out-code-review-p5#2 pile:"the try and catch regex also reads comments but the action body holds none today, so the lock is exact now and errs safe, LOW is recorded (RR-0385 round 1)"
+out-code-review-p5#3 pile:"openParcelPortal is not reset between tests but every test sets its own result and the lens says none relies on the default, LOW is recorded (RR-0385 round 1)"
+out-code-review-p5#5 pile:"a content key that is only the value slot gives an empty needle in the render check; the filled lines are pinned by the web-account logic test and a raw slot is refused, LOW is recorded (RR-0385 round 1)"
+out-code-review-p5#6 pile:"the any alias with its lint waiver in the security test is style only, a wrong prop path fails loudly, NIT is recorded (RR-0385 round 1)"
+out-code-review-p6#2 pile:"the content cast is wider than the type but every part of the seven web_account states carries a content key, so no undefined hides today, LOW is recorded (RR-0385 round 1)"
+out-code-review-p6#4 pile:"two dated comments in the surface-validate test are in the wrong order (576 to 581 above 552 to 576); no assertion depends on it, NIT is recorded (RR-0385 round 1)"

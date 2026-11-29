@@ -264,10 +264,12 @@ describe('Stripe failures and the redirect guard', () => {
 });
 
 describe('the portal (K7, v1 fold 15)', () => {
-  it('opens the portal on the stored customer with the MaxBLD configuration and the fixed return url', async () => {
+  // task-468 T2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B2, the last work commit): the portal returns to the web Account page, which
+  // exists from ac3a5eeb0. Prior pin: return_url 'https://staging.maxbld.test/parcel-tool' (the search page, before the page existed).
+  it('opens the portal on the stored customer with the MaxBLD configuration and the fixed return url (the web Account page)', async () => {
     world({ profile: { email: null, stripe_customer_id: 'cus_old', account_deleted_at: null } });
     expect(await createParcelPortal(UID)).toEqual({ url: 'https://billing.stripe.com/p/session/x' });
-    expect(portalCreate).toHaveBeenCalledWith({ customer: 'cus_old', configuration: 'bpc_test', return_url: 'https://staging.maxbld.test/parcel-tool' });
+    expect(portalCreate).toHaveBeenCalledWith({ customer: 'cus_old', configuration: 'bpc_test', return_url: 'https://staging.maxbld.test/account' });
   });
   it.each([
     ['not signed in', null, {}, 'NOT_SIGNED_IN'],
@@ -280,6 +282,24 @@ describe('the portal (K7, v1 fold 15)', () => {
   ])('%s -> %s, no Stripe call', async (_l, uid, w, code) => {
     world(w as World);
     expect(await createParcelPortal(uid as string | null)).toEqual({ error: code });
+    expect(portalCreate).not.toHaveBeenCalled();
+  });
+  // task-468 T2 (MF-52 · McWeb card 8; PLAN-468-v1 B2): the portal takes a closed flow. 'home' (the default) opens the portal home and sends no
+  // flow_data; 'payment_method_update' sends Stripe's card-update flow (stripe 22.1.0 BillingPortal SessionCreateParams.FlowData.Type); any other
+  // value is treated as 'home'. The deleted-account refusals above stay before any Stripe call for every flow.
+  it('task-468 T2: the payment_method_update flow sends Stripe flow_data; home sends none; an unknown flow is home', async () => {
+    world({ profile: { email: null, stripe_customer_id: 'cus_old', account_deleted_at: null } });
+    expect(await createParcelPortal(UID, 'payment_method_update')).toEqual({ url: 'https://billing.stripe.com/p/session/x' });
+    expect(portalCreate).toHaveBeenLastCalledWith(expect.objectContaining({ customer: 'cus_old', configuration: 'bpc_test', flow_data: { type: 'payment_method_update' } }));
+    for (const flow of ['home', 'subscription_cancel', '', '__proto__'] as string[]) {
+      world({ profile: { email: null, stripe_customer_id: 'cus_old', account_deleted_at: null } });
+      expect(await createParcelPortal(UID, flow as 'home')).toEqual({ url: 'https://billing.stripe.com/p/session/x' });
+      expect(portalCreate.mock.lastCall?.[0]).not.toHaveProperty('flow_data');
+    }
+  });
+  it('task-468 T2: a deleted account is refused before Stripe on the card-update flow too', async () => {
+    world({ profile: { email: null, stripe_customer_id: 'cus_old', account_deleted_at: '2026-11-01T00:00:00Z' } });
+    expect(await createParcelPortal(UID, 'payment_method_update')).toEqual({ error: 'ACCOUNT_PENDING_DELETION' });
     expect(portalCreate).not.toHaveBeenCalled();
   });
   it('a portal url on any other host is an error', async () => {

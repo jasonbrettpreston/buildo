@@ -54,7 +54,25 @@
                   "key": "top-links",
                   "className": "gap-1"
                 },
-                "children": []
+                "children": [
+                  {
+                    "component": "Button",
+                    "props": {
+                      "key": "top-1",
+                      "testID": "static-link-/account",
+                      "href": "/account",
+                      "size": "lg",
+                      "variant": "subtle",
+                      "color": "gray",
+                      "className": "rounded-xl text-report-muted"
+                    },
+                    "children": [
+                      {
+                        "content": "nav.account"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -401,6 +419,18 @@
                     "content": "plans.foot"
                   }
                 ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "boxes-16",
+                  "className": "text-base text-report-muted"
+                },
+                "children": [
+                  {
+                    "content": "plans.cancel"
+                  }
+                ]
               }
             ]
           },
@@ -522,7 +552,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json": "2768d1e3d510af11",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json": "0ddb45fdeba32dab",
       "scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json": "1833ee0d57841952"
     }
   }

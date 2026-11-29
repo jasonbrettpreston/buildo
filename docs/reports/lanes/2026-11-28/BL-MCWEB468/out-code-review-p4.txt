@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:42:57.679Z file_sha256=304998927dd95978ea44c7e837cec40ed2c2dfa36c16c36cb1ad37bfb5d0193a prompt_sha256=5e4e94019109f12349198fda8bbde613fb55461cddbb48f905ed703eae058265
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB468/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/lib/surfaces/maxbld-account.ts "const planKey = await readPlanKey(db, uid);" — this third read sits outside the try/catch that guards readParcelToolUsage and readProfile a few lines up, so a failing plan-name read is neither logged nor turned into the degraded state, and it breaks the function's own contract ("/** The web Account page for one request; ... Reads never throw out of here. */") — move readPlanKey into the guarded `Promise.all` (or wrap it, `logError(TAG, err, { read: 'plan_key', uid })`, and leave plan_name out).
+
+DEFER severity=MED — src/components/surfaces/web/StaticBinding.tsx "let L: Layout = WEB_STATIC_LAYOUT;" — the page table is now mutable module state swapped around each build, so staticWebTree is non-reentrant: any await introduced in a section builder, or two builds interleaving, leaks one page's look into another page's footer/screen classes — pass the table (or `page.look`) into buildTree and thread it through the builders instead of a module-level `let`.
+
+DEFER severity=LOW — src/lib/surfaces/maxbld-account.ts "if (state === 'login') return { redirect: LOGIN_TO_ACCOUNT };" — unreachable in readAccount: accountStateOf only yields 'login' for ACCOUNT_CODE_STATE.NOT_SIGNED_IN, and that code already returned `{ redirect: LOGIN_TO_ACCOUNT }` earlier in the same function — drop the branch or narrow AccountState so 'login' cannot reach this line.
+
+DEFER severity=LOW — src/lib/surfaces/maxbld-account.ts "return Object.entries(slots).reduce((s, [k, v]) => s.replace(`{${k}}`, () => v), t);" — a string-pattern replace rewrites only the first occurrence, so a phone template that repeats a slot (e.g. "{used} of {limit}, {used} left") renders a literal placeholder silently — use a global replace (`s.replaceAll`) so every slot is filled or the fill fails loudly.
+
+DEFER severity=LOW — src/lib/surfaces/maxbld-account.ts "const name = planKey === null ? undefined : STATIC_CONTENT[PLANS]?.[`plans.${planKey}.name`];" — the optional chain hides a missing PLANS content entry or a missing `plans.<key>.name` as a silent omission with no log, unlike the neighbouring committed-file path where fillPhone throws — drop the `?.` and log (or throw) when PLANS or the key is absent.
+
+DEFER severity=NIT — src/lib/stripe/parcel-checkout.ts "return value === 'payment_method_update' ? 'payment_method_update' : 'home';" — the closed list exists twice (PORTAL_FLOWS array and this ternary), and callers re-normalise an already-typed value (`createParcelPortal(await sessionUid(), portalFlowOf(flow))` then `portalFlowOf(flow)` twice inside createParcelPortal) — derive the ternary from PORTAL_FLOWS and normalise once at the boundary.
+
+DEFER severity=NIT — src/lib/supabase/maxbld-actions.ts "const supabase = await createClient();" — the local is typed as the bare "SupabaseClient" ("let supabase: SupabaseClient;"), which discards the client's database generics for one call that needs none; annotating with the return type of createClient would keep the file consistent with every other supabase call site.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- readPlanKey is awaited outside the try/catch and is not logged, so a DB failure escapes readAccount and contradicts the "reads never throw / degraded, never a 500" contract.
+- The Daylight look lives in a module-level mutable `L` mutated around each build, making staticWebTree non-reentrant and one future await away from cross-page class leakage.
+- The unreachable `state === 'login'` branch in readAccount duplicates the earlier NOT_SIGNED_IN redirect and misleads a reader into thinking a signed-out state can be rendered.
+
+---
+⏱  198387ms (198.4s)
+📊 Tokens — total: 75779, input: 34333, output: 41446, reasoning: 40527

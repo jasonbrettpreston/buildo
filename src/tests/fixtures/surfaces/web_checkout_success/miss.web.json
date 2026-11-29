@@ -54,7 +54,25 @@
                   "key": "top-links",
                   "className": "gap-1"
                 },
-                "children": []
+                "children": [
+                  {
+                    "component": "Button",
+                    "props": {
+                      "key": "top-1",
+                      "testID": "static-link-/account",
+                      "href": "/account",
+                      "size": "lg",
+                      "variant": "subtle",
+                      "color": "gray",
+                      "className": "rounded-xl text-report-muted"
+                    },
+                    "children": [
+                      {
+                        "content": "nav.account"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -201,7 +219,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json": "f7632582422a0736",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json": "b820df24241b0f08",
       "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json": "f46a58584f2e26a9"
     }
   }

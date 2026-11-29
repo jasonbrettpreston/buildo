@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:42:57.674Z file_sha256=5cee26cf4e086c5c9a99457e478f1a5fbd3d86dcec14b066c42dec76d03db719 prompt_sha256=5f8c254003328a4b6f1877785ef39eae2000599ab48570a4f07833548f62bc0b
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB468/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/surfaces/_schema/static-page.json:3 "$comment" (landing paragraph) "The plan prices, the trial length, the Pro allowance and the post-trial line are not in the page until their readers exist (MF-47 Stripe price reader and parcel_tool_trial_months, MF-45 Pro limit): no typed value." while the same page's plans box (the one whose CTA is "content": "plans.trial.link", "href": "/signup") now adds "value": "price_basic", "value": "trial_length", "value": "trial_length" and "value": "pro_reports" — if these are the landing's two states, the added values either are not declared reads of maxbld-landing.ts (part dropped or validate fails) or the $comment is now stale — reconcile the $comment and confirm the landing declares price_basic, price_pro, trial_length and pro_reports before drawing those parts.
+
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.json (web_plans error) "role": "title", "content": "error.title", "value": "trial_length" — a title part filled with the trial length reads like a copied value; per FE-05 a value part's content must be a template with exactly one {value} slot or the part is left out/thrown on — confirm web_plans error.title carries exactly one {value} slot, otherwise drop "value".
+
+NIT — scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json "\"nav.account\": \"Account\"" (last line, after "trial.title") and web_checkout_cancel.content.json "\"nav.home\": \"MaxBLD\", \"nav.account\": ..." put nav.account after/among unrelated keys, while web_account.content.json is sorted ("nav.account" then "nav.home") — pick one key order across the three new content files so the appended key matches the neighbour.
+
+REJECT — scripts/surfaces/_schema/static-page.schema.json:111 "\"not\": { \"type\": \"object\", \"properties\": { \"plan\": true }, \"required\": [\"plan\"] }" — with \"action\" present in both the prose and the plans role enums this looks like it forbids plan on every action part (and the twin at :617 forbids act), which would make any plan/act action unsatisfiable — it is correct: this enum lists only prose roles (title/heading/paragraph/item/retry/mailto/link/mark/action), so the not is scoped to the prose-kind parts schema and the plans-kind one is scoped to plans parts; a plans action keeps plan and a prose action keeps act.
+
+VERDICT: PASS on code correctness (no confirmed defect in the visible schema or data; the schema is internally consistent, and every content key referenced by the visible web_account, web_checkout_success and web_checkout_cancel pages resolves to its content file; remaining items are DEFER/NIT).
+
+Top 3 defects (if FAIL): none (verdict PASS; see DEFER items for follow-up).
+
+---
+⏱  149197ms (149.2s)
+📊 Tokens — total: 66157, input: 34022, output: 32135, reasoning: 31456
