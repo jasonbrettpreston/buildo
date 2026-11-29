@@ -96,7 +96,8 @@ const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic', 'plan',
 const PLAN_KEYS: readonly string[] = schema.$defs.part.properties.plan.enum;
 /** task-468: the closed acts of a prose action (the schema; one home) and the mount server action each posts to (one closed name list). */
 const ACTS: readonly string[] = schema.$defs.part.properties.act.enum;
-const ACT_ACTIONS: Readonly<Record<string, 'signOut' | 'managePlan' | 'paymentMethods' | 'invoices'>> = { sign_out: 'signOut', manage_plan: 'managePlan', payment_methods: 'paymentMethods', invoices: 'invoices' };
+// task-474 (MF-100, N5, RR-0549; dated 2026-11-29): + delete_account (the delete page) and keep_account (the pending-deletion Account page).
+const ACT_ACTIONS: Readonly<Record<string, 'signOut' | 'managePlan' | 'paymentMethods' | 'invoices' | 'deleteAccount' | 'keepAccount'>> = { sign_out: 'signOut', manage_plan: 'managePlan', payment_methods: 'paymentMethods', invoices: 'invoices', delete_account: 'deleteAccount', keep_account: 'keepAccount' };
 const SUBMIT_ACTIONS = ['choosePlan', ...Object.values(ACT_ACTIONS)] as const;
 type SubmitAction = (typeof SUBMIT_ACTIONS)[number];
 const VALUE = new RegExp(schema.$defs.part.properties.value.pattern);
@@ -211,6 +212,8 @@ export const WEB_STATIC_LAYOUT = {
   actForm: 'w-full',
   signOut: 'self-start rounded-xl text-report-muted',
   billingRow: 'w-full rounded-xl border border-report-line bg-report-card text-report-ink',
+  // task-474 (N5; delete-account.html .btn.d, color var(--err)): Delete is the outlined row in the destructive colour; Keep uses `action` (the amber primary).
+  actDanger: 'w-full rounded-xl border border-report-line bg-report-card text-report-no',
 } as const;
 type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
 /** The one table (FE-61). */
@@ -272,8 +275,9 @@ const proseNode = (s: StaticSection): StaticNode => {
     else if (p.role === 'action') {
       // task-468 (FE-60): a form whose one submit button posts no field; bound by name to the mount's server action at render.
       const quiet = p.act === 'sign_out';
+      const cls = quiet ? L.signOut : p.act === 'delete_account' ? L.actDanger : p.act === 'keep_account' ? L.action : L.billingRow; // task-474 (N5)
       kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: L.actForm }, [
-        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : 'default', color: quiet ? 'gray' : 'dark', className: quiet ? L.signOut : L.billingRow }, [txt(p)]),
+        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls }, [txt(p)]),
       ]));
     } else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
     else kids.push(node('Button', { key, testID: 'static-retry', size: 'lg', variant: 'filled', color: 'amber', className: L.retry, onClick: { action: 'retry' } }, [txt(p)]));
@@ -487,6 +491,9 @@ export type StaticActions = {
   managePlan: () => void | Promise<void>;
   paymentMethods: () => void | Promise<void>;
   invoices: () => void | Promise<void>;
+  /** task-474: the web delete page's Delete and the pending-deletion Account page's Keep (the act forms post no field). */
+  deleteAccount: () => void | Promise<void>;
+  keepAccount: () => void | Promise<void>;
 };
 /** MF-76: the server's values (each a server-formatted string, FE-05) and the shared report views the landing embeds. */
 export type StaticValues = Record<string, string>;

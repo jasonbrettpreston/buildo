@@ -1,0 +1,16 @@
+{
+  "account.back": "Back",
+  "account.delete": "Delete account",
+  "account.delete_page.failed": "We couldn't delete your account. Try again.",
+  "account.delete_page.keep": "Keep my account",
+  "account.delete_page.what": "This deletes your profile and Tracked Lots.",
+  "account.delete_page.window": "Log back in within 30 days to keep it. After that it can't be undone.",
+  "account.scheduled.title": "Account scheduled for deletion",
+  "back.login": "Back to log in",
+  "footer.copyright": "© MaxBLD",
+  "footer.help": "Help & Support",
+  "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+  "footer.privacy": "Privacy Policy",
+  "footer.terms": "Terms of Service",
+  "nav.home": "MaxBLD"
+}

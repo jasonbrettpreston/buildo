@@ -360,7 +360,8 @@ describe('host-policy: the web Account page (task-468)', () => {
   const req = (host: string, p: string, cookie?: string): NextRequest => new NextRequest(`https://${host}${p}`, { headers: { host, ...(cookie ? { cookie } : {}) } });
   it('/account is an authenticated exact row rewritten to /parcel-tool/account', () => {
     expect(resolveHost('maxbld.ca', '/account')).toEqual({ kind: 'maxbld', route: { path: '/account', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account' }, internal: '/parcel-tool/account' });
-    for (const p of ['/account/x', '/accounts', '/Account', '/account/billing', '/account/delete']) expect([p, resolveHost('maxbld.ca', p).kind]).toEqual([p, 'refuse']);
+    // task-474 (dated 2026-11-29): '/account/delete' is a row now (below); prior list ended with it.
+    for (const p of ['/account/x', '/accounts', '/Account', '/account/billing']) expect([p, resolveHost('maxbld.ca', p).kind]).toEqual([p, 'refuse']);
   });
   it('signed out, maxbld.ca /account goes to /login with /account as the return path; with a session it is rewritten', async () => {
     const out = await middleware(req('maxbld.ca', '/account'));
@@ -412,5 +413,27 @@ describe('task-474 T11 the favicon row', () => {
     const without = MAXBLD_ROUTES.filter((r) => r.path !== '/icon.svg');
     expect(without.length).toBe(MAXBLD_ROUTES.length - 1);
     expect(without.find((r: MaxbldRoute) => r.path === '/icon.svg')).toBeUndefined();
+  });
+});
+
+// task-474 (MF-100 · McWeb card 9; PLAN-474-v1 T11; dated 2026-11-29; RR-0548 Q3 A): the web delete page is signed in only; the page after Delete is
+// public (the person is signed out at that moment). Neither API path has a maxbld.ca row (the web posts a server action, never the phone's route).
+describe('host-policy: the web delete pages (task-474)', () => {
+  const ROWS = [
+    { path: '/account/delete', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account/delete' },
+    { path: '/account/deleted', match: 'exact', routeClass: 'public', internal: '/parcel-tool/account/deleted' },
+  ];
+  it('the two rows, exact, with their classes; a near miss is refused', () => {
+    for (const r of ROWS) expect(resolveHost('maxbld.ca', r.path)).toEqual({ kind: 'maxbld', route: r, internal: r.internal });
+    for (const p of ['/account/delete/x', '/account/deletes', '/account/Deleted']) expect([p, resolveHost('maxbld.ca', p).kind]).toEqual([p, 'refuse']);
+  });
+  it('no row for the two API paths', () => {
+    for (const p of ['/api/user-profile/delete', '/api/user-profile/reactivate']) expect([p, matchMaxbldRoute(p)]).toEqual([p, null]);
+  });
+  it('RED (planted): a missing row is caught', () => {
+    const present = (rows: ReadonlyArray<{ path: string }>): string[] => ROWS.map((r) => r.path).filter((p) => !rows.some((x) => x.path === p));
+    expect(present(ROWS)).toEqual([]);
+    expect(present(ROWS.slice(1))).toEqual(['/account/delete']);
+    expect(ROWS.map((r) => matchMaxbldRoute(r.path)?.routeClass)).toEqual(['authenticated', 'public']);
   });
 });

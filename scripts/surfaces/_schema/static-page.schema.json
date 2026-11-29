@@ -210,7 +210,9 @@
             "sign_out",
             "manage_plan",
             "payment_methods",
-            "invoices"
+            "invoices",
+            "delete_account",
+            "keep_account"
           ]
         }
       },

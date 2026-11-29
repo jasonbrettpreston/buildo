@@ -12,7 +12,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBinding';
 import { pool } from '@/lib/db/client';
-import { maxbldSignOutAction } from '@/lib/supabase/maxbld-actions';
+import { maxbldKeepAccountAction, maxbldSignOutAction } from '@/lib/supabase/maxbld-actions';
 import { ACCOUNT, accountSession, readAccount, readSessionEmail } from '@/lib/surfaces/maxbld-account';
 import { staticTitle } from '@/lib/surfaces/maxbld-static';
 import { invoices, managePlan, paymentMethods } from './actions';
@@ -26,5 +26,5 @@ export default async function MaxbldAccountPage({ searchParams }: { searchParams
   const [{ error }, email] = await Promise.all([searchParams, readSessionEmail()]);
   const served = await readAccount(pool, session.uid, email, error);
   if ('redirect' in served) redirect(served.redirect);
-  return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} actions={{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices }} />;
+  return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} actions={{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices, keepAccount: maxbldKeepAccountAction }} />;
 }

@@ -15,6 +15,7 @@ import plans from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_pla
 import checkoutSuccess from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json';
 import checkoutCancel from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.content.json';
 import account from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json';
+import accountDelete from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.content.json';
 import type { StaticPage, StaticPart, StaticValues } from '@/components/surfaces/web/StaticBinding';
 
 /** The STATIC web surfaces and their content files (one per surface, beside its descriptor). */
@@ -30,6 +31,8 @@ export const STATIC_CONTENT: Readonly<Record<string, Record<string, string>>> = 
   web_checkout_cancel: checkoutCancel,
   // task-468 (MF-52, dated 2026-11-28): the web Account page; filled on the server (maxbld-account.ts).
   web_account: account,
+  // task-474 (MF-100, dated 2026-11-29): the web delete page (static, error) and the public page after Delete (scheduled).
+  web_account_delete: accountDelete,
 };
 
 const PAGES = pages.pages as Record<string, Record<string, StaticPage>>;

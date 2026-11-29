@@ -16,6 +16,10 @@
 // it is one of the six portal codes or SIGN_OUT (never echoed, never a redirect target). The three billing acts are left out unless the profile
 // holds a Stripe customer, the account is not deleted and the plan is not admin_managed. A usage or profile read that throws, or an unknown status,
 // is `degraded`; never a 500.
+// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D3; RR-0546, RR-0548 Q3 A; dated 2026-11-29): the pending-deletion state draws "Keep your
+// account?" and Keep whenever days remain or the stored date is missing (the server's window check decides: windowExpired of the one home), else the
+// date line and Log out only, titled Account; KEEP_FAILED draws the keep-failed sentence above Keep. The web delete page (web_account_delete):
+// readAccountDelete serves the confirm (static) or, for the closed DELETE_FAILED, its error state, and sends a pending-deletion person to /account.
 import type { StaticPage, StaticValues } from '@/components/surfaces/web/StaticBinding';
 import { termsAccepted } from '@/lib/auth/maxbld-terms';
 import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
@@ -29,10 +33,12 @@ import { keepValued, STATIC_CONTENT, staticPage } from '@/lib/surfaces/maxbld-st
 import { PLANS, readPlanKey, type ServedPage } from '@/lib/surfaces/maxbld-subscribe';
 import phoneAccount from '../../../scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json';
 import phoneOpening from '../../../scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json';
-import { DELETION_WINDOW_DAYS } from '@/lib/auth/account-deletion'; // task-474 (MF-100, D1): the one window constant (prior: typed here)
+import { DELETION_WINDOW_DAYS, daysElapsedSince, windowExpired } from '@/lib/auth/account-deletion'; // task-474 (MF-100, D1): the one window constant (prior: typed here)
 
 const TAG = '[maxbld-account]';
 export const ACCOUNT = 'web_account';
+/** task-474: the web delete page and the public page after Delete. */
+export const ACCOUNT_DELETE = 'web_account_delete';
 /** Where a signed-out visitor is sent, with this page as the return path (a host-table row, so safe-redirect keeps it). */
 export const LOGIN_TO_ACCOUNT = '/login?redirect=/account';
 /** Where a person with no recorded terms is sent first (MF-46 D-2 b), then back here. */
@@ -41,7 +47,7 @@ export const TERMS_TO_ACCOUNT = '/terms-accept?redirect=/account';
 export const ACCOUNT_READS = ['email', 'plan_name', 'count_line', 'reset_line', 'deleted_line'] as const;
 
 export type AccountState = 'hit' | 'partial' | 'miss' | 'empty' | 'degraded' | 'unauthorized' | 'error';
-export type AccountCode = PortalErrorCode | 'SIGN_OUT';
+export type AccountCode = PortalErrorCode | 'SIGN_OUT' | 'KEEP_FAILED';
 
 /** The closed code -> state table (total over the portal codes and SIGN_OUT by its type). Every failed action is the one neutral line. */
 export const ACCOUNT_CODE_STATE: Readonly<Record<AccountCode, AccountState | 'login'>> = {
@@ -52,6 +58,7 @@ export const ACCOUNT_CODE_STATE: Readonly<Record<AccountCode, AccountState | 'lo
   PORTAL_NOT_CONFIGURED: 'error',
   UNEXPECTED: 'error',
   SIGN_OUT: 'error',
+  KEEP_FAILED: 'error', // task-474: drawn as its own sentence in the pending-deletion state (the stored rows decide that state first)
 };
 
 /** The ?error= value as one of the closed codes, else undefined (exact match only; nothing else is read or echoed). */
@@ -166,11 +173,24 @@ export async function readAccount(db: Queryable, uid: string, email: string | nu
   if (state === 'unauthorized') {
     const at = profile.deletedAt;
     const v: StaticValues = at === null || Number.isNaN(at.getTime()) ? {} : { deleted_line: fillPhone('opening.deleted.text', { date: formatDateDmyFixed(new Date(at.getTime() + DELETION_WINDOW_DAYS * DAY_MS)) }) };
-    return served(state, v, false);
+    // task-474: Keep while days remain or the date is unreadable (never hide a Keep the server would accept); past the window, Account and Log out.
+    const open = at === null || Number.isNaN(at.getTime()) || !windowExpired(daysElapsedSince(at));
+    const page = served(state, v, false);
+    const drop = open ? new Set(['account.title', ...(code === 'KEEP_FAILED' ? [] : ['account.keep_failed'])]) : new Set(['opening.deleted.title', 'account.keep_failed', 'opening.deleted.keep']);
+    return { ...page, page: { ...page.page, sections: page.page.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => p.content === undefined || !drop.has(p.content)) })) } };
   }
   if (state === 'degraded') return served(state, {}, false);
   const planKey = await readPlanKey(db, uid);
   const name = planKey === null ? undefined : STATIC_CONTENT[PLANS]?.[`plans.${planKey}.name`];
   if (name !== undefined) values.plan_name = name;
   return served(state, values, profile.customer && usage.status !== 'admin_managed');
+}
+
+/** task-474: the web delete page for one request. A pending-deletion person goes to /account (its Keep); DELETE_FAILED is the error state; any
+ *  other ?error= is the confirm. A failed profile read throws (the plain pages' error boundary shows web_maxbld_error). */
+export async function readAccountDelete(db: Queryable, uid: string, rawError: unknown): Promise<ServedPage | { redirect: string }> {
+  if (isUuid(uid) && (await readProfile(db, uid)).deletedAt !== null) return { redirect: '/account' };
+  const state = rawError === 'DELETE_FAILED' ? 'error' : 'static';
+  const { page, content } = staticPage(ACCOUNT_DELETE, state);
+  return { surface: ACCOUNT_DELETE, state, page, content, values: {} };
 }

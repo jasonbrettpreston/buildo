@@ -17,7 +17,7 @@ This is the **reviewable projection of the surface census** — the application 
 
 It is **not** a design document and it is **not** a plan. It is an inventory you can argue with. Each entry states what something is, who it is for, what it reads and writes, and what happens to it under the Spec 126 surface standard — so that the argument happens **here**, before anything is built, rather than in a code review six weeks later.
 
-There are **101 surfaces, 73 contracts and 6 jobs** in it today.
+There are **102 surfaces, 73 contracts and 6 jobs** in it today.
 
 ### 0.2 Why it exists
 
@@ -205,10 +205,10 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 
 | Kind | Count |
 |---|---:|
-| SURFACE | 101 |
+| SURFACE | 102 |
 | CONTRACT | 73 |
 | JOB | 6 |
-| **Total** | **180** |
+| **Total** | **181** |
 
 ### 2.1 By archetype
 
@@ -227,25 +227,25 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 | `SEARCH` | SURFACE | 3 | 2 | 1 | 6 |
 | `SHELL` | SURFACE | 6 | 0 | 0 | 6 |
 | `SLOT` | SURFACE | 0 | 1 | 0 | 1 |
-| `STATIC` | SURFACE | 5 | 1 | 9 | 15 |
+| `STATIC` | SURFACE | 5 | 1 | 10 | 16 |
 | `WEBHOOK` | CONTRACT | 1 | 0 | 0 | 1 |
 | `WIZARD_STEP` | SURFACE | 9 | 0 | 0 | 9 |
 
 ### 2.2 Research progress
 
-**37 of 180 rows fully researched · 143 still open · 446 unresearched fields in total.**
+**38 of 181 rows fully researched · 143 still open · 446 unresearched fields in total.**
 
 Every open field is the literal string `UNRESEARCHED` in the census — never a blank and never a guess — so the number below is a count of real work, not an estimate.
 
 | Shard | Rows | Fully researched | Rows with an open field | Unresearched fields |
 |---|---:|---:|---:|---:|
 | `mobile-product.json` | 43 | 13 | 30 | 63 |
-| `web-product.json` | 26 | 15 | 11 | 92 |
+| `web-product.json` | 27 | 16 | 11 | 92 |
 | `admin-existing.json` | 15 | 0 | 15 | 74 |
 | `admin-new.json` | 17 | 9 | 8 | 15 |
 | `contracts.json` | 73 | 0 | 73 | 171 |
 | `jobs.json` | 6 | 0 | 6 | 31 |
-| **total** | **180** | **37** | **143** | **446** |
+| **total** | **181** | **38** | **143** | **446** |
 
 **What is left, grouped by REASON.** Every remaining field is open for one of a small number of reasons, and they are not equally actionable — three are lookups a researcher can finish, and one is an escalation that needed a ruling.
 
@@ -266,7 +266,7 @@ Every open field is the literal string `UNRESEARCHED` in the census — never a 
 |---|---:|---|
 | exists | 128 | the code is in the tree today |
 | new | 27 | specified, not built |
-| generated | 25 | will be rendered from descriptors, not hand-written |
+| generated | 26 | will be rendered from descriptors, not hand-written |
 
 ---
 
@@ -276,11 +276,11 @@ A reader opening this document sees 137 entries and cannot tell the parcel cost 
 
 | § | Scope | Rows | Researched | Tables reached | Governed by Spec 126? |
 |---|---|---:|---:|---:|---|
-| **A** | `parcel_product` | 27 | 21 (78%) | 13 | yes |
+| **A** | `parcel_product` | 28 | 22 (79%) | 13 | yes |
 | **B** | `parcel_admin` | 26 | 9 (35%) | 21 | yes |
 | **C** | `platform_shared` | 80 | 7 (9%) | 43 | yes |
 | **D** | `estate_other` | 47 | 0 (0%) | 42 | **no** — inventory + seam only (R-03) |
-| | **total** | **180** | **37** | | |
+| | **total** | **181** | **38** | | |
 
 **The pilot is [`S-001`](#s-001) `mobile_parcel_detail`** — The full story of one building lot, assembled for a homeowner or buyer. It is the one surface in the estate marked `programme.pilot: true`.
 
@@ -320,7 +320,7 @@ The path from a customer tapping a screen to the pipeline step that built what t
 
 One line per entry in scopes A, B and C, organised **scope → type → build order**. `build_order` is derived, not chosen: scope rank × 1000 + feature rank × 10 + kind rank, where the kind rank puts **tables before contracts before surfaces before admin** — it answers *"what must exist before this can be built"*. Follow an id to its detail in §3.
 
-**§A `parcel_product` (27)**
+**§A `parcel_product` (28)**
 
 | id | type | name | archetype | feature | build | researched | detail |
 |---|---|---|---|---|---:|---:|---|
@@ -344,6 +344,7 @@ One line per entry in scopes A, B and C, organised **scope → type → build or
 | [`S-099`](#s-099) | surface | `web_checkout_success` | `STATIC` | `F06` web-front-door | 1066 | 100% | [detail](#s-099) |
 | [`S-100`](#s-100) | surface | `web_checkout_cancel` | `STATIC` | `F06` web-front-door | 1067 | 100% | [detail](#s-100) |
 | [`S-101`](#s-101) | surface | `web_account` | `STATIC` | `F06` web-front-door | 1068 | 100% | [detail](#s-101) |
+| [`S-102`](#s-102) | surface | `web_account_delete` | `STATIC` | `F06` web-front-door | 1069 | 100% | [detail](#s-102) |
 | [`C-062`](#c-062) | contract | `contract_parcels_tracked` | `QUERY` | `F17` tracked-lots | 1172 | 97% | [detail](#c-062) |
 | [`C-072`](#c-072) | contract | `contract_parcels_tracked_add` | `MUTATION` | `F17` tracked-lots | 1172 | 97% | [detail](#c-072) |
 | [`C-073`](#c-073) | contract | `contract_parcels_tracked_remove` | `MUTATION` | `F17` tracked-lots | 1172 | 97% | [detail](#c-073) |
@@ -535,7 +536,7 @@ Spec 125 §2 recommends building schemas **by feature, so a feature can be remov
 | **F03** pdf-export | `parcel_product` | [`S-009`](#s-009) | 0 | 2 | 1 descriptor(s), and would orphan 1 table(s): `pdf_exports` |
 | **F04** sponsor-placements | `parcel_product` | [`S-003`](#s-003) · [`S-006`](#s-006) · [`S-013`](#s-013) · [`S-017`](#s-017) · [`C-066`](#c-066) · [`C-067`](#c-067) · [`C-068`](#c-068) · [`S-081`](#s-081) · [`S-080`](#s-080) | 3 | 5 | 9 descriptor(s), 3 contract(s), and would orphan 3 table(s): `advertisers` · `placements` · `offers` |
 | **F05** metering-entitlement | `parcel_product` | — | 0 | 0 | **nothing — the feature is specified and nothing implements it yet.** That is the finding, not an error. |
-| **F06** web-front-door | `parcel_product` | [`S-005`](#s-005) · [`S-088`](#s-088) · [`S-089`](#s-089) · [`S-090`](#s-090) · [`S-091`](#s-091) · [`S-098`](#s-098) · [`S-099`](#s-099) · [`S-100`](#s-100) · [`S-101`](#s-101) | 0 | 5 | 9 descriptor(s), and would orphan no table — every table it touches is shared |
+| **F06** web-front-door | `parcel_product` | [`S-005`](#s-005) · [`S-088`](#s-088) · [`S-089`](#s-089) · [`S-090`](#s-090) · [`S-091`](#s-091) · [`S-098`](#s-098) · [`S-099`](#s-099) · [`S-100`](#s-100) · [`S-101`](#s-101) · [`S-102`](#s-102) | 0 | 5 | 10 descriptor(s), and would orphan no table — every table it touches is shared |
 | **F07** app-outputs-materialisation | `parcel_admin` | [`S-010`](#s-010) · [`S-015`](#s-015) | 0 | 4 | 2 descriptor(s), and would orphan 1 table(s): `app_outputs` |
 | **F08** admin-parcel-operations | `parcel_admin` | [`S-084`](#s-084) · [`C-071`](#c-071) · [`C-002`](#c-002) · [`S-012`](#s-012) · [`S-074`](#s-074) · [`S-075`](#s-075) · [`S-076`](#s-076) · [`C-063`](#c-063) · [`C-064`](#c-064) · [`C-065`](#c-065) | 5 | 8 | 10 descriptor(s), 5 contract(s), and would orphan 1 table(s): `media_assets` |
 | **F09** surface-registry-drift | `parcel_admin` | [`S-007`](#s-007) · [`S-008`](#s-008) · [`S-011`](#s-011) · [`S-014`](#s-014) · [`S-016`](#s-016) | 0 | 5 | 5 descriptor(s), and would orphan 4 table(s): `contract_descriptors` · `surface_descriptors` · `pg_policies` · `archetype_registry` |
@@ -605,7 +606,7 @@ Where the **measured** behaviour contradicts what a MaxBLD user would reasonably
 
 The estate shares one repository; it does not share one programme. Sections A–C are what **Spec 126 governs**. Section D is the other product — inventoried so a shared contract or an orphan is visible, and deliberately rendered in one line each rather than in full (Spec 126 §2; the fence is Spec 128 R-03).
 
-### §A `parcel_product` — the MaxBLD parcel cost tool (27)
+### §A `parcel_product` — the MaxBLD parcel cost tool (28)
 
 **This is the programme.** The surfaces, contracts and jobs a customer of the parcel tool touches, plus the five business requirements that hang off them: the metered lookup, the PDF sent to a client, the ad placements, and the Vercel web front door. Governed by Spec 100 and Spec 126; batched first by Spec 127 §4.4.
 
@@ -2118,6 +2119,80 @@ _No table is reached by this entry — every value it shows arrives through a co
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/(maxbld)/parcel-tool/(static)/account/page.tsx` · `src/app/(maxbld)/parcel-tool/(static)/account/actions.ts` · `src/lib/surfaces/maxbld-account.ts`
 
 > ⚠️ task-468 (MF-52 · McWeb card 8; PLAN-468-v1 sections 3 and 4 B4; RR-0544 (MORNING-DECISIONS.md:2809): "Card 8 1A 2. a 3.b"; RR-0547 (:2830): "1. approved - form button on web Account page 2. approved 3. done."; RR-0546 (:2824): "All web is done in Daylight.").
+
+<a id="s-102"></a>
+
+###### `S-102` `web_account_delete`
+
+**Programme.** `S-102` · scope `parcel_product` · feature `F06` · build order 1069 · batch `B2` · review `unreviewed` — The MaxBLD web delete page (Spec 126 §11b.7 W8; RR-0546 "1 yes and add teh account delete"): Delete account and the public page after it.
+
+**What it is.** The MaxBLD web delete page on maxbld.ca /account/delete (Spec 126 W8, Daylight): Delete account, the two sentences of the phone (what is deleted, the 30-day window), the Delete account button (a form post) and Keep my account (a link back to Account); and the public page after Delete at /account/deleted: Account scheduled for deletion, the window sentence and Back to log in.
+
+**What it reads and writes.** This surface reaches **no API contract**: every word is a content key of its own content file (the phone Account words, copied byte for byte), laid out by its page in the static page table. Its one read is the profile deletion date (readProfile in maxbld-account.ts), only to send a person already pending deletion to /account; the page after Delete reads nothing.
+
+**Under Spec 126.** **CONVERTED** (task-474, MF-100): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), Daylight. It owns no component.
+
+**kind** SURFACE · **archetype** `STATIC` · **platforms** `web` · **status** generated · **shard** `web-product` · **researched** ✅ every field
+
+**Gate.** auth class **authenticated** (The confirm is signed in only on maxbld.ca: the authenticated row /account/delete → /parcel-tool/account/delete; the page reads the session first (accountSession) and sends a signed-out visitor to sign-in. The page after Delete is the public row /account/deleted (the person is signed out at that moment) and reads no session.)
+
+**Calls.** —
+
+**Components owned.** —
+
+**Emits.** —
+
+**Render states seen in code.** `static` · `error` · `unauthorized`
+
+**Data lineage.**
+
+| | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
+|---|---|---|---|---|---|---|
+| reads | `user_profiles` | `user_id` · `account_deleted_at` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+
+**Evidence.**
+
+| Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
+|---|---|
+| `files` | `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` · `src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx` · `scripts/surfaces/_schema/static-page.json` |
+| `contracts` | `none — the page calls no API route; its one read runs on the server in src/lib/surfaces/maxbld-account.ts (readAccountDelete)` |
+| `tables` | `user_profiles — user_id, account_deleted_at (read); the Delete action writes through src/lib/auth/account-deletion.ts` |
+| `gate` | `src/lib/auth/host-policy.ts — the authenticated row /account/delete → /parcel-tool/account/delete and the public row /account/deleted → /parcel-tool/account/deleted` |
+| `states` | `scripts/surfaces/_schema/static-page.json — pages.web_account_delete` |
+| `emits` | `none` |
+| `spec_refs` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W8 (the web Account page; the delete page, task-474)` · `docs/specs/03-mobile/96_mobile_subscription.md §10 (the 30-day window; a pending-deletion person is not signed out by a gate)` |
+
+<details><summary>21 category answers — 21 answered, 0 unresearched</summary>
+
+| # | Category | Answer (closed vocabulary) | Why / evidence |
+|---:|---|---|---|
+| 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 2 | `inputs` | `app_outputs` | Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the profile deletion date of the session uid, read only to send a pending-deletion person to /account; the page after Delete reads nothing. — `src/lib/surfaces/maxbld-account.ts` |
+| 3 | `outputs` | `none` | It writes nothing itself: Delete account posts to the server action maxbldDeleteAccountAction (src/lib/supabase/maxbld-actions.ts), which calls requestAccountDeletion of src/lib/auth/account-deletion.ts, signs this browser out and lands on /account/deleted. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx`, `src/lib/supabase/maxbld-actions.ts` |
+| 4 | `state` | `none` | No store and no local state. — `src/components/surfaces/web/StaticBinding.tsx` |
+| 5 | `staleness` | `live` | The confirm is rendered per request (force-dynamic): the deletion date is read on every request. The page after Delete is the committed page row alone. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
+| 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 8 | `checks` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 12 | `errors` | `boundary` | DELETE_FAILED (the action could not schedule the deletion) is the error state, the phone sentence; a profile read that throws reaches the plain pages error boundary (web_maxbld_error). — `src/lib/surfaces/maxbld-account.ts`, `src/app/(maxbld)/parcel-tool/(static)/error.tsx` |
+| 13 | `emits` | `none` | It calls no captureEvent and writes no ledger row. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
+| 14 | `offers` | `none` | It renders no sponsored placement. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
+| 15 | `metering` | `none` | No usage_events write and no quota. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
+| 16 | `config` | `none` | It reads no logic variable; the 30-day window is the typed constant of src/lib/auth/account-deletion.ts, pinned equal to the sentence. — `src/lib/auth/account-deletion.ts — DELETION_WINDOW_DAYS` |
+| 17 | `sharing` | `none` | It renders no contract. — `src/app/(maxbld)/parcel-tool/subscribe/page.tsx` |
+| 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 19 | `deviations` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 20 | `limitations` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 21 | `interpretation` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+
+</details>
+
+**Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` · `src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx` · `src/lib/surfaces/maxbld-account.ts`
+
+> ⚠️ task-474 (MF-100 · McWeb card 9; PLAN-474-v1 Group D, D3; RR-0546 (MORNING-DECISIONS.md:2824): "1 yes and add teh account delete"; RR-0548 Q3 A: the public page after Delete).
 
 <a id="c-062"></a>
 
@@ -10534,7 +10609,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 | `trades` | `id` · `slug` · `name` · `icon` · `color` · `sort_order` · `created_at` · `kind` · `seq` · `cost_basis` | `mobile_lead_feed` · `mobile_map` · `web_dashboard` · `web_permit_detail` · `admin_data_quality` · `admin_flight_center` · `admin_lead_feed` · `admin_lead_feed_inspector` · `admin_market_metrics` · `contract_admin_leads_inspect_id` · `contract_admin_leads_test_feed` · `contract_admin_leads_watchlist` · `contract_admin_market_metrics` · `contract_admin_rules` · `contract_admin_stats` · `contract_admin_suppliers_leads` · `contract_admin_sync` · `contract_leads_feed` · `contract_permits` · `contract_permits_geo` · `contract_permits_id` · `contract_sync` | — |
 | `universal_stream_catalog` | `seq` · `source_row_num` · `lifecycle_group` · `group_label` · `lifecycle_block` · `block_label` · `lifecycle_stage` · `stage_label` · `source` · `status` · `phase` · `bid_value` · `loop_marker` · `group_color` · `group_icon` · `block_color` · `block_icon` · `stage_color` · `stage_icon` · `rows_count` | `admin_flight_center` · `admin_lead_feed_inspector` · `contract_admin_leads_inspect_id` | — |
 | `usage_events` | `event_id` · `user_id` · `session_id` · `product` · `event` · `subject_kind` · `subject_key` · `occurred_at` · `meta` | `web_plans` · `web_checkout_success` · `web_account` · `admin_export_audit` · `admin_ledger_visualiser` · `admin_surface_registry` · `advertiser_self_metrics` · `contract_parcels_entitlement` · `contract_parcels_tracked` | `contract_parcels_lookup` |
-| `user_profiles` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `mobile_flight_board` · `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_paywall` · `shell_app_root` · `shell_app_tabs` · `web_subscribe` · `web_subscribe_success` · `web_account` · `admin_lead_feed_inspector` · `admin_notifications` · `admin_user_detail` · `admin_users` · `contract_admin_notifications` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_events` · `contract_admin_users_uid_subscription_reconcile` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_parcels_lookup` · `contract_parcels_entitlement` · `contract_subscribe_exchange` · `contract_subscribe_portal_session` · `contract_subscribe_session` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` · `job_offboarding_sweep_30day` | `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_lead_filter_sheet` · `shell_app_root` · `admin_user_detail` · `admin_users` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_subscribe_exchange` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` |
+| `user_profiles` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `mobile_flight_board` · `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_paywall` · `shell_app_root` · `shell_app_tabs` · `web_subscribe` · `web_subscribe_success` · `web_account` · `web_account_delete` · `admin_lead_feed_inspector` · `admin_notifications` · `admin_user_detail` · `admin_users` · `contract_admin_notifications` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_events` · `contract_admin_users_uid_subscription_reconcile` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_parcels_lookup` · `contract_parcels_entitlement` · `contract_subscribe_exchange` · `contract_subscribe_portal_session` · `contract_subscribe_session` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` · `job_offboarding_sweep_30day` | `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_lead_filter_sheet` · `shell_app_root` · `admin_user_detail` · `admin_users` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_subscribe_exchange` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` |
 | `user_tracked_lots` | `user_id` · `parcel_id` · `created_at` · `jurisdiction` · `favourite_scenario_key` | `contract_parcels_tracked` | `contract_parcels_tracked_add` · `contract_parcels_tracked_remove` · `job_offboarding_sweep_30day` |
 | `wsib_registry` | `id` · `legal_name` · `trade_name` · `legal_name_normalized` · `trade_name_normalized` · `mailing_address` · `predominant_class` · `naics_code` · `naics_description` · `subclass` · `subclass_description` · `business_size` · `match_confidence` · `matched_at` · `first_seen_at` · `last_seen_at` · `linked_entity_id` · `primary_phone` · `primary_email` · `website` · `last_enriched_at` · `is_gta` | `mobile_lead_feed` · `admin_data_quality` · `admin_lead_feed` · `contract_admin_builders` · `contract_admin_leads_test_feed` · `contract_admin_stats` · `contract_entities_id` · `contract_leads_feed` | — |
 
@@ -10608,4 +10683,4 @@ Spec 128 **R-13**: every component file under `src/components/**` or `mobile/src
 
 ---
 
-*Generated from 180 census rows and 273 introspected tables. Nothing in this file is hand-written; correct it by correcting `scripts/surfaces/_schema/surface-census.json` and regenerating.*
+*Generated from 181 census rows and 273 introspected tables. Nothing in this file is hand-written; correct it by correcting `scripts/surfaces/_schema/surface-census.json` and regenerating.*

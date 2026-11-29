@@ -363,6 +363,35 @@
           {
             "component": "Stack",
             "props": {
+              "key": "delete",
+              "testID": "static-delete",
+              "id": "delete",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "key": "delete-0",
+                  "testID": "static-link-/account/delete",
+                  "href": "/account/delete",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "account.delete"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
               "key": "footer",
               "testID": "static-footer",
               "component": "footer",
@@ -463,7 +492,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "e6afc6034d3fd692",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "3e9b08604806ee50",
       "scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json": "915c57a665343a71"
     }
   }

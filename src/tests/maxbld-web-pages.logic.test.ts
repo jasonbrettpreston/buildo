@@ -201,7 +201,8 @@ describe('L the live switch and the fences', () => {
     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): 34 -> 37, the Account mount (static)/account/page.tsx and its actions.ts (found by the walk) and their server module
     // src/lib/surfaces/maxbld-account.ts (added to the list: stored reads, never a lookup or a meter). Prior pin 34.
     all.push(path.join(ROOT, 'src/lib/surfaces/maxbld-account.ts'));
-    expect(all.length).toBe(37);
+    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): 37 -> 40, the favicon parcel-tool/icon.svg (Group C, 724f59e8a, which left this pin at 37) and the two mounts (static)/account/delete/page.tsx and (static)/account/deleted/page.tsx (found by the walk). Prior pin 37.
+    expect(all.length).toBe(40);
     for (const f of all) for (const [re, why] of BANNED) expect([path.relative(ROOT, f), why, re.test(fs.readFileSync(f, 'utf8'))]).toEqual([path.relative(ROOT, f), why, false]);
   });
   it('RED: each banned form is caught in a planted text', () => {

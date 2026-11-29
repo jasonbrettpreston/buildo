@@ -2740,6 +2740,17 @@
       ]
      },
      {
+      "kind": "prose",
+      "id": "delete",
+      "parts": [
+       {
+        "role": "link",
+        "content": "account.delete",
+        "href": "/account/delete"
+       }
+      ]
+     },
+     {
       "kind": "footer",
       "id": "footer",
       "parts": [
@@ -2869,6 +2880,17 @@
       ]
      },
      {
+      "kind": "prose",
+      "id": "delete",
+      "parts": [
+       {
+        "role": "link",
+        "content": "account.delete",
+        "href": "/account/delete"
+       }
+      ]
+     },
+     {
       "kind": "footer",
       "id": "footer",
       "parts": [
@@ -2984,6 +3006,17 @@
       ]
      },
      {
+      "kind": "prose",
+      "id": "delete",
+      "parts": [
+       {
+        "role": "link",
+        "content": "account.delete",
+        "href": "/account/delete"
+       }
+      ]
+     },
+     {
       "kind": "footer",
       "id": "footer",
       "parts": [
@@ -3088,6 +3121,17 @@
       ]
      },
      {
+      "kind": "prose",
+      "id": "delete",
+      "parts": [
+       {
+        "role": "link",
+        "content": "account.delete",
+        "href": "/account/delete"
+       }
+      ]
+     },
+     {
       "kind": "footer",
       "id": "footer",
       "parts": [
@@ -3167,6 +3211,17 @@
       ]
      },
      {
+      "kind": "prose",
+      "id": "delete",
+      "parts": [
+       {
+        "role": "link",
+        "content": "account.delete",
+        "href": "/account/delete"
+       }
+      ]
+     },
+     {
       "kind": "footer",
       "id": "footer",
       "parts": [
@@ -3224,9 +3279,22 @@
         "content": "account.title"
        },
        {
+        "role": "title",
+        "content": "opening.deleted.title"
+       },
+       {
         "role": "paragraph",
         "content": "account.deleted",
         "value": "deleted_line"
+       },
+       {
+        "role": "paragraph",
+        "content": "account.keep_failed"
+       },
+       {
+        "role": "action",
+        "content": "opening.deleted.keep",
+        "act": "keep_account"
        }
       ]
      },
@@ -3367,6 +3435,240 @@
         "role": "action",
         "content": "account.sign_out",
         "act": "sign_out"
+       }
+      ]
+     },
+     {
+      "kind": "prose",
+      "id": "delete",
+      "parts": [
+       {
+        "role": "link",
+        "content": "account.delete",
+        "href": "/account/delete"
+       }
+      ]
+     },
+     {
+      "kind": "footer",
+      "id": "footer",
+      "parts": [
+       {
+        "role": "link",
+        "content": "footer.terms",
+        "href": "/terms"
+       },
+       {
+        "role": "link",
+        "content": "footer.privacy",
+        "href": "/privacy"
+       },
+       {
+        "role": "link",
+        "content": "footer.help",
+        "href": "/help"
+       },
+       {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
+        "role": "copyright",
+        "content": "footer.copyright"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "web_account_delete": {
+   "static": {
+    "sections": [
+     {
+      "kind": "hero",
+      "id": "top",
+      "parts": [
+       {
+        "role": "wordmark",
+        "content": "nav.home",
+        "href": "/"
+       },
+       {
+        "role": "nav",
+        "content": "account.back",
+        "href": "/account"
+       }
+      ]
+     },
+     {
+      "kind": "prose",
+      "id": "delete",
+      "parts": [
+       {
+        "role": "title",
+        "content": "account.delete"
+       },
+       {
+        "role": "paragraph",
+        "content": "account.delete_page.what"
+       },
+       {
+        "role": "paragraph",
+        "content": "account.delete_page.window"
+       },
+       {
+        "role": "action",
+        "content": "account.delete",
+        "act": "delete_account"
+       },
+       {
+        "role": "link",
+        "content": "account.delete_page.keep",
+        "href": "/account"
+       }
+      ]
+     },
+     {
+      "kind": "footer",
+      "id": "footer",
+      "parts": [
+       {
+        "role": "link",
+        "content": "footer.terms",
+        "href": "/terms"
+       },
+       {
+        "role": "link",
+        "content": "footer.privacy",
+        "href": "/privacy"
+       },
+       {
+        "role": "link",
+        "content": "footer.help",
+        "href": "/help"
+       },
+       {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
+        "role": "copyright",
+        "content": "footer.copyright"
+       }
+      ]
+     }
+    ]
+   },
+   "error": {
+    "sections": [
+     {
+      "kind": "hero",
+      "id": "top",
+      "parts": [
+       {
+        "role": "wordmark",
+        "content": "nav.home",
+        "href": "/"
+       },
+       {
+        "role": "nav",
+        "content": "account.back",
+        "href": "/account"
+       }
+      ]
+     },
+     {
+      "kind": "prose",
+      "id": "delete",
+      "parts": [
+       {
+        "role": "title",
+        "content": "account.delete"
+       },
+       {
+        "role": "paragraph",
+        "content": "account.delete_page.failed"
+       },
+       {
+        "role": "paragraph",
+        "content": "account.delete_page.what"
+       },
+       {
+        "role": "paragraph",
+        "content": "account.delete_page.window"
+       },
+       {
+        "role": "action",
+        "content": "account.delete",
+        "act": "delete_account"
+       },
+       {
+        "role": "link",
+        "content": "account.delete_page.keep",
+        "href": "/account"
+       }
+      ]
+     },
+     {
+      "kind": "footer",
+      "id": "footer",
+      "parts": [
+       {
+        "role": "link",
+        "content": "footer.terms",
+        "href": "/terms"
+       },
+       {
+        "role": "link",
+        "content": "footer.privacy",
+        "href": "/privacy"
+       },
+       {
+        "role": "link",
+        "content": "footer.help",
+        "href": "/help"
+       },
+       {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
+        "role": "copyright",
+        "content": "footer.copyright"
+       }
+      ]
+     }
+    ]
+   },
+   "unauthorized": {
+    "sections": [
+     {
+      "kind": "hero",
+      "id": "top",
+      "parts": [
+       {
+        "role": "wordmark",
+        "content": "nav.home",
+        "href": "/"
+       }
+      ]
+     },
+     {
+      "kind": "prose",
+      "id": "scheduled",
+      "parts": [
+       {
+        "role": "title",
+        "content": "account.scheduled.title"
+       },
+       {
+        "role": "paragraph",
+        "content": "account.delete_page.window"
+       },
+       {
+        "role": "link",
+        "content": "back.login",
+        "href": "/login"
        }
       ]
      },

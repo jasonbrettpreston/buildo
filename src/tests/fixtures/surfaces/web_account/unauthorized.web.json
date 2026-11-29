@@ -101,9 +101,22 @@
                 ]
               },
               {
-                "component": "Text",
+                "component": "Title",
                 "props": {
                   "key": "account-1",
+                  "testID": "static-title",
+                  "className": "text-3xl font-bold tracking-tight text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "opening.deleted.title"
+                  }
+                ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "account-2",
                   "className": "text-base leading-7 text-report-muted",
                   "value": {
                     "derived": "deleted_line"
@@ -112,6 +125,49 @@
                 "children": [
                   {
                     "content": "account.deleted"
+                  }
+                ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "account-3",
+                  "className": "text-base leading-7 text-report-muted"
+                },
+                "children": [
+                  {
+                    "content": "account.keep_failed"
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "key": "account-4",
+                  "testID": "static-act-keep_account",
+                  "component": "form",
+                  "submit": {
+                    "action": "keepAccount"
+                  },
+                  "className": "w-full"
+                },
+                "children": [
+                  {
+                    "component": "Button",
+                    "props": {
+                      "key": "account-4-b",
+                      "testID": "static-act-keep_account-button",
+                      "type": "submit",
+                      "size": "lg",
+                      "variant": "filled",
+                      "color": "amber",
+                      "className": "w-full rounded-xl bg-report-amber text-report-count-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "opening.deleted.keep"
+                      }
+                    ]
                   }
                 ]
               }
@@ -263,7 +319,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "e6afc6034d3fd692",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "3e9b08604806ee50",
       "scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json": "915c57a665343a71"
     }
   }

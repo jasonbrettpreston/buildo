@@ -51,7 +51,8 @@ describe('T1 the page table against the contract', () => {
     // MF-76 (dated 2026-11-11): + web_landing static and degraded (5 -> 7).
     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + web_plans (6 states), web_checkout_success (4), web_checkout_cancel (1): 7 -> 18.
     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account (7 states): 18 -> 25.
-    expect(pagesOf().length).toBe(25);
+    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3): + the three states of web_account_delete (25 -> 28).
+    expect(pagesOf().length).toBe(28);
   });
   it('RED: each planted defect is refused', () => {
     // SEARCHFIX.3 (task-451, dated 2026-11-24): web_help gains the header section first (H Q2), so its prose and footer move from [0], [1] to [1], [2].
@@ -182,7 +183,8 @@ describe('T4 every link is a public host-table route with a page behind it', () 
   };
   // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the plans pages' links are pinned by src/tests/surfaces/web-subscribe.logic.test.ts against the same host table, like the landing's.
   // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account, whose links are pinned by src/tests/surfaces/web-account.logic.test.ts (h) against the same host table.
-  const PLAIN_ONLY = new Set(['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account']);
+  // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3): + web_account_delete (its header Back goes to the signed-in /account; its links are pinned in web-account.logic (i)).
+  const PLAIN_ONLY = new Set(['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account', 'web_account_delete']);
   const hrefsOf = (kind: string): string[] => [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.filter((s: Json) => s.kind === kind).flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
   it('each footer href is a public maxbld.ca row rewritten to an existing internal page under (static); none is scope D', () => {
     // MF-76 (dated 2026-11-11): the plain pages only; the landing's links (in-page anchors, /login, /signup with a plan, the help topic) are pinned
@@ -222,7 +224,8 @@ describe('T5 the plain pages are public (no gate)', () => {
     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + account/page.tsx (its account/actions.ts is not a .tsx file). The Account page is NOT public: its host row is authenticated and it reads the session
     // through src/lib/surfaces/maxbld-account.ts (accountSession); it never calls the plan gate (a person with no plan sees the no-plan state), so the
     // check below still holds for it.
-    expect(files.sort()).toEqual(['account/page.tsx', 'error.tsx', 'help/HelpPrefill.tsx', 'help/page.tsx', 'home/page.tsx', 'not-found.tsx', 'privacy/page.tsx', 'refused/page.tsx', 'terms/page.tsx']);
+    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3): + account/delete/page.tsx (authenticated row; it reads the session through accountSession and never calls the plan gate) and account/deleted/page.tsx (public, no read).
+    expect(files.sort()).toEqual(['account/delete/page.tsx', 'account/deleted/page.tsx', 'account/page.tsx', 'error.tsx', 'help/HelpPrefill.tsx', 'help/page.tsx', 'home/page.tsx', 'not-found.tsx', 'privacy/page.tsx', 'refused/page.tsx', 'terms/page.tsx']);
     for (const f of files) expect([f, gateImports(fs.readFileSync(path.join(ROOT, MOUNTS, f), 'utf8'))]).toEqual([f, []]);
   });
   it('RED: a planted gate import is caught', () => {
@@ -421,7 +424,8 @@ describe('task-468 T4 the act key of the action part', () => {
     expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action']);
     // task-474 (FE-62 N3, RR-0549; dated 2026-11-29): plans gains emphasis after intro (the offer line). Prior pin: the list without emphasis.
     expect(roles('plans')).toEqual(['heading', 'intro', 'emphasis', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
-    expect(SCHEMA.$defs.part.properties.act).toEqual({ enum: ['sign_out', 'manage_plan', 'payment_methods', 'invoices'] });
+    // task-474 (N5, RR-0549; dated 2026-11-29): + delete_account, keep_account; prior pin the four of card 8.
+    expect(SCHEMA.$defs.part.properties.act).toEqual({ enum: ['sign_out', 'manage_plan', 'payment_methods', 'invoices', 'delete_account', 'keep_account'] });
     expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
   });
   it('RED: each planted defect is refused', () => {
@@ -430,7 +434,7 @@ describe('task-468 T4 the act key of the action part', () => {
       ['an action with neither', (p) => { delete p.sections[0].parts[2].act; }],
       ['a plan action in a prose section', (p) => { p.sections[0].parts[2] = { role: 'action', content: 'x.y', plan: 'basic' }; }],
       ['an act in a plans section', (p) => { p.sections[1].parts[1] = { role: 'action', content: 'x.y', act: 'sign_out' }; }],
-      ['an act outside the four', (p) => { p.sections[0].parts[5].act = 'delete_account'; }],
+      ['an act outside the six', (p) => { p.sections[0].parts[5].act = 'reactivate'; }], // task-474 (dated 2026-11-29): delete_account and keep_account join the list (N5, RR-0549); prior plant 'an act outside the four' used delete_account
       ['an act on a paragraph', (p) => { p.sections[0].parts[1].act = 'sign_out'; }],
       ['an act on a footer link', (p) => { p.sections[2].parts[0].act = 'sign_out'; }],
       ['an act action with an href', (p) => { p.sections[0].parts[5].href = '/login'; }],

@@ -59,6 +59,10 @@ export const MAXBLD_ROUTES: readonly MaxbldRoute[] = [
   { path: '/subscribe/cancel', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/cancel' },
   // W8 the web Account page (task-468, MF-52; dated 2026-11-28; Spec 126 §11b.7 W8): signed in only, rewritten to its page under (static).
   { path: '/account', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account' },
+  // task-474 (MF-100; dated 2026-11-29; RR-0546, RR-0548 Q3 A): the web delete page, signed in only; the page after Delete, public (the person is
+  // signed out at that moment and it reads no session and no row).
+  { path: '/account/delete', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account/delete' },
+  { path: '/account/deleted', match: 'exact', routeClass: 'public', internal: '/parcel-tool/account/deleted' },
   // The shared OAuth and email-link code exchange (public: it is how a visitor becomes signed in).
   { path: '/auth/callback', match: 'exact', routeClass: 'public' },
   // The routes the MaxBLD pages call.

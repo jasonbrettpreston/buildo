@@ -40,7 +40,8 @@ const GROOT = path.join(ROOT, 'src/tests/fixtures/surfaces');
 // (the same render smoke, FE-33, with a fixture of the declared reads), so this file keeps the plain pages.
 // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the three plans pages need their server values and the plan action; they are rendered by src/tests/surfaces/web-subscribe.ui.test.tsx.
 // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): web_account needs its server values and the four act actions; its goldens are rendered in block (g) below.
-const IDS = Object.keys(STATIC_CONTENT).filter((id) => !['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account'].includes(id));
+// task-474 (dated 2026-11-29): + web_account_delete (its goldens render in (g3)).
+const IDS = Object.keys(STATIC_CONTENT).filter((id) => !['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account', 'web_account_delete'].includes(id));
 const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id)).filter((f) => f.endsWith('.web.json')).sort()
   .map((f) => JSON.parse(fs.readFileSync(path.join(GROOT, id, f), 'utf8')) as Json));
 const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'light', children: el });
@@ -338,10 +339,12 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
 describe('(g) task-468 the act form buttons (FE-60)', () => {
   const CONTENT: Record<string, string> = {
     'account.title': 'Account', 'account.count': '{value}', 'account.manage_plan': 'Manage plan', 'account.payment_methods': 'Payment methods',
-    'account.invoices': 'Invoices', 'account.logout': 'Log out', 'plans.basic.name': 'Basic', 'plans.basic.action': 'Choose Basic',
+    'account.invoices': 'Invoices', 'account.logout': 'Log out', 'account.delete_account': 'Delete account', 'account.keep_account': 'Keep my account', 'plans.basic.name': 'Basic', 'plans.basic.action': 'Choose Basic',
     'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
   };
-  const ACTS = [['manage_plan', 'managePlan', 'Manage plan'], ['payment_methods', 'paymentMethods', 'Payment methods'], ['invoices', 'invoices', 'Invoices'], ['sign_out', 'signOut', 'Log out']] as const;
+  const ACTS = [['manage_plan', 'managePlan', 'Manage plan'], ['payment_methods', 'paymentMethods', 'Payment methods'], ['invoices', 'invoices', 'Invoices'], ['sign_out', 'signOut', 'Log out'],
+    // task-474 (MF-100, N5, RR-0549; dated 2026-11-29): + the two acts of web delete; prior list the four of card 8.
+    ['delete_account', 'deleteAccount', 'Delete account'], ['keep_account', 'keepAccount', 'Keep my account']] as const;
   const page = (): StaticPage => ({
     sections: [
       { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
@@ -356,7 +359,7 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
   } as unknown as StaticPage);
   const VALUES = { count_line: '4 of 10 reports used' };
   const fn = async (): Promise<void> => undefined;
-  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, choosePlan: async (_f: FormData): Promise<void> => undefined };
+  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, deleteAccount: fn, keepAccount: fn, choosePlan: async (_f: FormData): Promise<void> => undefined };
   const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
   /** The act check on the html: one form per act, one submit button, no field posted (no name, no value, no input), no click handler, never a link. */
   const actProblems = (html: string, act: string): string[] => {
@@ -407,6 +410,15 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
       expect(String(n.props.className)).toMatch(/\btext-report-[a-z-]+\b/);
     }
   });
+  it('task-474 (N5): Delete is the outlined row in the destructive colour (actDanger, report-no); Keep is the amber primary of the plan button', () => {
+    const tree = staticWebTree(page());
+    const cls = (act: string): string => String(nodes(tree).find((n) => n.props.testID === `static-act-${act}-button`)?.props.className);
+    expect(cls('delete_account')).toMatch(/\bborder\b/);
+    expect(cls('delete_account')).toMatch(/\btext-report-no\b/);
+    expect(cls('delete_account')).not.toMatch(/\btext-report-ink\b/);
+    expect(cls('keep_account')).toMatch(/\bbg-report-amber\b/);
+    expect(cls('keep_account')).toBe(String(nodes(tree).find((n) => n.props.testID === 'static-choose-basic')?.props.className));
+  });
   // task-474 (FE-61, FE-60 dated note 2026-11-29): the prior case read "an act on a page without the Daylight look throws"; every page is Daylight now.
   it('an act is drawn in a prose section of any page; the act buttons carry the Daylight classes', () => {
     const tree = staticWebTree(page());
@@ -421,7 +433,7 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
     both.sections[1].parts[2].plan = 'basic';
     expect(() => staticWebTree(both as unknown as StaticPage)).toThrow('a plan key');
     const unknown = clone(page()) as unknown as Json;
-    unknown.sections[1].parts[2].act = 'delete_account';
+    unknown.sections[1].parts[2].act = 'reactivate'; // task-474 (dated 2026-11-29): delete_account is in the list now; prior plant 'delete_account'
     expect(() => staticWebTree(unknown as unknown as StaticPage)).toThrow('an act of');
     const inPlans = clone(page()) as unknown as Json;
     inPlans.sections[2].parts[1] = { role: 'action', content: 'plans.basic.action', act: 'sign_out' };
@@ -437,7 +449,7 @@ describe('(g2) task-468 the web_account goldens render (T5, T8)', () => {
   const goldens = (): Json[] => fs.readdirSync(dir).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Json);
   const VALUES = { email: 'owner at example', plan_name: 'Basic', count_line: '4 of 10 reports used', reset_line: 'Your count resets on 9 Dec 2026.', deleted_line: "It's set to be deleted on 1 Dec 2026." };
   const fn = async (): Promise<void> => undefined;
-  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn };
+  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, keepAccount: fn }; // task-474: + keepAccount (the pending-deletion Keep)
   it('the seven goldens equal a fresh tree and render Daylight, every string present, no raw ref, Log out a form, every control 44 px', () => {
     const gs = goldens();
     expect(gs.map((g) => g.state)).toEqual(['degraded', 'empty', 'error', 'hit', 'miss', 'partial', 'unauthorized']);
@@ -455,6 +467,25 @@ describe('(g2) task-468 the web_account goldens render (T5, T8)', () => {
       expect([g.state, /<form\b[^>]*data-testid="static-act-sign_out"/.test(html)]).toEqual([g.state, true]);
       const buttons = (function walk(n: Json): Json[] { return [n, ...(n.children ?? []).flatMap((c: Json) => ('component' in c ? walk(c) : []))]; })(g.props).filter((n) => n.component === 'Button');
       for (const b of buttons) expect([g.state, b.props.key, b.props.size]).toEqual([g.state, b.props.key, 'lg']);
+    }
+    expect(errors).toEqual([]);
+  });
+});
+
+describe('(g3) task-474 the web_account_delete goldens render (T10)', () => {
+  const dir = path.join(GROOT, 'web_account_delete');
+  const goldens = (): Json[] => fs.readdirSync(dir).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Json);
+  const fn = async (): Promise<void> => undefined;
+  it('the three goldens equal a fresh tree and render Daylight, every string present; Delete is a form in static and error, the page after Delete (unauthorized) has none', () => {
+    const gs = goldens();
+    expect(gs.map((g) => g.state)).toEqual(['error', 'static', 'unauthorized']);
+    for (const g of gs) {
+      const { page, content } = staticPage('web_account_delete', g.state);
+      expect(staticWebTree(page)).toEqual(g.props);
+      const html = ssr(g.props as StaticNode, content, { values: {}, actions: { deleteAccount: fn } });
+      for (const k of refsOf(g.props)) expect([g.state, k, html.includes(content[k] as string)]).toEqual([g.state, k, true]);
+      expect(html).toMatch(/<main[^>]*class="[^"]*bg-report-page/);
+      expect([g.state, /<form\b[^>]*data-testid="static-act-delete_account"/.test(html)]).toEqual([g.state, g.state !== 'unauthorized']);
     }
     expect(errors).toEqual([]);
   });

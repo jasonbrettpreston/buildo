@@ -18,6 +18,11 @@
 //   (g) every read binds the session uid as its only parameter; the gate: no session to sign-in, no terms to the terms step, both with /account;
 //   (h) the declared reads equal the page table's value names; every link is a host-table row with a page; the mount exports force-dynamic and reads
 //       the session first; web only; the content file has no http, www, $ or digit.
+// task-474 T10 (MF-100 · McWeb card 9; PLAN-474-v1 Group D, D3; RR-0546, RR-0548 Q3 A, RR-0549 N5; dated 2026-11-29): the Delete account link in every
+// state but pending deletion; the pending-deletion state draws "Keep your account?" and Keep whenever days remain or the stored date is missing, and
+// the date line and Log out only past the window (planted: a Keep shown past the window); KEEP_FAILED draws the keep-failed sentence there; no link
+// to the plans while pending; the web_account_delete page (static, error, and unauthorized: the page after Delete) in the phone's words byte for byte, its 30 days equal to the one
+// constant; the page after Delete reads no session and no row. The prior pins of card 8 that excluded delete and keep are flipped (dated below).
 // Fixtures are inline (the card 7 web-subscribe.logic pattern): src/tests/factories.ts is not on the card's Files line.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
@@ -37,7 +42,7 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 
 import {
-  ACCOUNT_CODE_STATE, ACCOUNT_READS, accountCode, accountRedirect, accountSession, LOGIN_TO_ACCOUNT, readAccount, readSessionEmail, TERMS_TO_ACCOUNT,
+  ACCOUNT_DELETE, ACCOUNT_CODE_STATE, ACCOUNT_READS, readAccountDelete, accountCode, accountRedirect, accountSession, LOGIN_TO_ACCOUNT, readAccount, readSessionEmail, TERMS_TO_ACCOUNT,
 } from '@/lib/surfaces/maxbld-account';
 import type { ServedPage } from '@/lib/surfaces/maxbld-subscribe';
 import { matchMaxbldRoute } from '@/lib/auth/host-policy';
@@ -49,6 +54,8 @@ const TABLE = rj('scripts/surfaces/_schema/static-page.json');
 const WEB = rj('scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json') as Record<string, string>;
 const PHONE = rj('scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json') as Record<string, string>;
 const OPENING = rj('scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json') as Record<string, string>;
+const DEL = rj('scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.content.json') as Record<string, string>;
+const LOGIN = rj('scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json') as Record<string, string>;
 const UID = '11111111-2222-4333-8444-555555555555';
 const OTHER = '99999999-2222-4333-8444-555555555555';
 // A reserved test domain, joined at run time so no address is ever written into the repo.
@@ -100,19 +107,65 @@ describe('(a) the state of each stored status, no row, a deleted profile and a t
     expect(keys(p)).not.toContain('account.no_plan.text');
     expect(keys(p)).not.toContain('account.count');
   });
-  it('a deleted profile reads unauthorized whatever the status, with the date line of the phone and Log out only; no billing row, no keep', async () => {
-    usage.mockResolvedValue(ROW('active'));
-    const p = served(await readAccount(db({ stripe_customer_id: 'cus_1', account_deleted_at: '2026-11-01T12:00:00Z' }) as never, UID, EMAIL, undefined));
-    expect(p.state).toBe('unauthorized');
-    expect(acts(p)).toEqual(['sign_out']);
-    expect(p.values.deleted_line).toBe(OPENING['opening.deleted.text']?.replace('{date}', '1 Dec 2026'));
-    expect(JSON.stringify(p.page)).not.toMatch(/keep_account|delete_account|delete_page|"account\.delete"/);
+  // task-474 (D3, dated 2026-11-29): the two cases below read "Log out only; no keep" and "Log out alone" under card 8; Keep is drawn now.
+  it('a deleted profile inside the window reads unauthorized whatever the status: "Keep your account?", the date line, Keep and Log out; no billing row, no Delete', async () => {
+    vi.useFakeTimers({ now: new Date('2026-11-29T12:00:00Z'), toFake: ['Date'] });
+    try {
+      usage.mockResolvedValue(ROW('active'));
+      const p = served(await readAccount(db({ stripe_customer_id: 'cus_1', account_deleted_at: '2026-11-01T12:00:00Z' }) as never, UID, EMAIL, undefined));
+      expect(p.state).toBe('unauthorized');
+      expect(acts(p)).toEqual(['keep_account', 'sign_out']);
+      expect(p.values.deleted_line).toBe(OPENING['opening.deleted.text']?.replace('{date}', '1 Dec 2026'));
+      expect(keys(p).filter((k) => /title$/.test(k))).toEqual(['opening.deleted.title']);
+      expect(keys(p)).not.toContain('account.keep_failed');
+      expect(keys(p)).not.toContain('account.delete');
+    } finally { vi.useRealTimers(); }
   });
-  it('a pending-deletion status with no account_deleted_at: no date sentence, Log out alone', async () => {
+  it('past the window: the date line and Log out only, titled Account; RED (planted): a Keep shown past the window is caught', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z'), toFake: ['Date'] });
+    try {
+      const p = served(await readAccount(db({ stripe_customer_id: 'cus_1', account_deleted_at: '2026-11-01T12:00:00Z' }) as never, UID, EMAIL, 'KEEP_FAILED'));
+      const keepPast = (x: ServedPage): boolean => acts(x).includes('keep_account');
+      expect([p.state, keepPast(p), acts(p)]).toEqual(['unauthorized', false, ['sign_out']]);
+      expect(keys(p).filter((k) => /title$/.test(k))).toEqual(['account.title']);
+      expect(keys(p)).not.toContain('account.keep_failed');
+      const planted = { ...p, page: { ...p.page, sections: [...p.page.sections, { kind: 'prose', id: 'x', parts: [{ role: 'action', content: 'opening.deleted.keep', act: 'keep_account' }] }] } } as unknown as ServedPage;
+      expect(keepPast(planted)).toBe(true);
+    } finally { vi.useRealTimers(); }
+  });
+  it('a pending-deletion status with no account_deleted_at: no date sentence; Keep is drawn (the server window check decides) and Log out', async () => {
     usage.mockResolvedValue({ status: 'cancelled_pending_deletion', ...NO_COUNTS });
     const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
-    expect([p.state, p.values.deleted_line, acts(p)]).toEqual(['unauthorized', undefined, ['sign_out']]);
+    expect([p.state, p.values.deleted_line, acts(p)]).toEqual(['unauthorized', undefined, ['keep_account', 'sign_out']]);
     expect(keys(p)).not.toContain('account.deleted');
+  });
+  it('KEEP_FAILED draws the keep-failed sentence above Keep in the pending-deletion state only; no link to the plans while pending', async () => {
+    usage.mockResolvedValue({ status: 'cancelled_pending_deletion', ...NO_COUNTS });
+    const p = served(await readAccount(db() as never, UID, EMAIL, 'KEEP_FAILED'));
+    const k = keys(p);
+    expect(k).toContain('account.keep_failed');
+    expect(k.indexOf('account.keep_failed')).toBeLessThan(k.indexOf('opening.deleted.keep'));
+    expect(parts(p).filter((x) => x.href === '/subscribe')).toEqual([]);
+    expect(WEB['account.keep_failed']).toBe("We couldn't keep your account. Try again.");
+    expect(accountCode('KEEP_FAILED')).toBe('KEEP_FAILED');
+  });
+  it('the Delete account link to /account/delete in every state but pending deletion', async () => {
+    const del = (x: ServedPage): number => parts(x).filter((y) => y.role === 'link' && y.href === '/account/delete' && y.content === 'account.delete').length;
+    const cases: Array<[unknown, Profile, unknown]> = [
+      [ROW('active'), undefined as unknown as Profile, undefined], [ROW('past_due'), undefined as unknown as Profile, undefined],
+      [{ status: 'expired', ...NO_COUNTS }, undefined as unknown as Profile, undefined], [{ status: null, ...NO_COUNTS }, undefined as unknown as Profile, undefined],
+      [ROW('active'), undefined as unknown as Profile, 'SIGN_OUT'], [ROW('something_new'), undefined as unknown as Profile, undefined],
+    ];
+    const states: string[] = [];
+    for (const [u, prof, code] of cases) {
+      usage.mockResolvedValue(u);
+      const p = served(await readAccount(db(prof) as never, UID, EMAIL, code));
+      states.push(p.state);
+      expect([p.state, del(p)]).toEqual([p.state, 1]);
+    }
+    expect(states.sort()).toEqual(['degraded', 'empty', 'error', 'hit', 'miss', 'partial']);
+    usage.mockResolvedValue({ status: 'cancelled_pending_deletion', ...NO_COUNTS });
+    expect(del(served(await readAccount(db() as never, UID, EMAIL, undefined)))).toBe(0);
   });
   it('a usage read that throws, or a profile read that throws, is degraded: the failed line, Try again and Log out; never a 500, logged', async () => {
     usage.mockRejectedValue(new Error('db down'));
@@ -247,15 +300,22 @@ describe('(e) the shared-wording lock and the excluded phone keys', () => {
   it('every key web_account shares with the phone Account and opening has the same text, and the shared set is the ruled one', () => {
     expect(sharedProblems(WEB)).toEqual([]);
     expect(Object.keys(WEB).filter((k) => Object.hasOwn(PHONE, k) || Object.hasOwn(OPENING, k)).sort()).toEqual(
-      ['account.failed.text', 'account.no_plan.text', 'account.retry', 'account.sign_out', 'account.title'],
+      // task-474 (dated 2026-11-29): + account.delete, opening.deleted.title, opening.deleted.keep; prior set the five of card 8.
+      ['account.delete', 'account.failed.text', 'account.no_plan.text', 'account.retry', 'account.sign_out', 'account.title', 'opening.deleted.keep', 'opening.deleted.title'],
     );
   });
   it('RED (planted): one changed word is caught', () => {
     expect(sharedProblems({ ...WEB, 'account.sign_out': 'Sign out' })).toEqual(['account.sign_out: "Sign out" is not the phone\'s "Log out"']);
   });
-  it('the excluded phone keys are absent (delete, the delete page, back, "managed on the web")', () => {
-    expect(Object.keys(WEB).filter((k) => k === 'account.delete' || k.startsWith('account.delete_page.') || k === 'account.back' || k === 'account.plan.managed')).toEqual([]);
-    expect(Object.values(WEB).join('\n')).not.toMatch(/managed on the web|Delete account|Keep my account/);
+  // task-474 (dated 2026-11-29; T12): card 8's exclusion flips: delete, the delete page and back are required now (the delete page holds the page's
+  // words); only "managed on the web" stays out. Prior case: "the excluded phone keys are absent (delete, the delete page, back, ...)".
+  it('the delete words are required, in the phone\'s words byte for byte; "managed on the web" stays out', () => {
+    expect(WEB['account.delete']).toBe(PHONE['account.delete']);
+    const pageKeys = ['account.delete', 'account.back', 'account.delete_page.what', 'account.delete_page.window', 'account.delete_page.failed', 'account.delete_page.keep'];
+    for (const k of pageKeys) expect([k, DEL[k]]).toEqual([k, PHONE[k]]);
+    expect(sharedProblems(DEL)).toEqual([]);
+    expect(Object.keys({ ...WEB, ...DEL }).filter((k) => k === 'account.plan.managed')).toEqual([]);
+    expect(Object.values({ ...WEB, ...DEL }).join('\n')).not.toMatch(/managed on the web/);
   });
   it('the content file has no http, www, $ or digit (the shared footer keeps the ruled legal line L-R3, pinned in static-page.logic T3)', () => {
     expect(Object.entries(WEB).filter(([k, v]) => !k.startsWith('footer.') && /http|www|\$|\d/.test(v))).toEqual([]);
@@ -270,12 +330,12 @@ describe('(f) the closed code table and the neutral line', () => {
     const block = /export type PortalErrorCode =([\s\S]*?);/.exec(src)?.[1] ?? '';
     return [...block.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1] as string);
   };
-  const totalProblems = (table: Record<string, string>): string[] => [...unionCodes(), 'SIGN_OUT'].filter((c) => !Object.hasOwn(table, c)).map((c) => `no state for ${c}`);
+  const totalProblems = (table: Record<string, string>): string[] => [...unionCodes(), 'SIGN_OUT', 'KEEP_FAILED'].filter((c) => !Object.hasOwn(table, c)).map((c) => `no state for ${c}`);
   it('the table is total over the six portal codes and SIGN_OUT, with the planned states', () => {
     expect(unionCodes().sort()).toEqual([...CODES].sort());
     expect(totalProblems(ACCOUNT_CODE_STATE)).toEqual([]);
     expect(ACCOUNT_CODE_STATE).toEqual({
-      NOT_SIGNED_IN: 'login', ACCOUNT_PENDING_DELETION: 'unauthorized', NO_CUSTOMER: 'error', STRIPE_NOT_CONFIGURED: 'error', PORTAL_NOT_CONFIGURED: 'error', UNEXPECTED: 'error', SIGN_OUT: 'error',
+      NOT_SIGNED_IN: 'login', ACCOUNT_PENDING_DELETION: 'unauthorized', NO_CUSTOMER: 'error', STRIPE_NOT_CONFIGURED: 'error', PORTAL_NOT_CONFIGURED: 'error', UNEXPECTED: 'error', SIGN_OUT: 'error', KEEP_FAILED: 'error', // task-474: + KEEP_FAILED (drawn in the pending-deletion state)
     });
   });
   it('RED (planted): a table with one code dropped is caught', () => {
@@ -342,11 +402,14 @@ describe('(h) the declared reads, the links, the mount, web only', () => {
     // task-474 (FE-61, dated 2026-11-29): the page key look is retired; prior pin read each state's look as daylight.
     for (const p of pagesOf()) expect(Object.keys(p)).toEqual(['sections']);
   });
-  it('every state draws Log out; no state draws a delete or keep control', () => {
+  // task-474 (dated 2026-11-29): prior case "no state draws a delete or keep control"; now Keep only in unauthorized, Delete in the other six.
+  it('every state draws Log out; Keep only in the pending-deletion state; the Delete link in the other six; no delete act on the Account page', () => {
     for (const [st, p] of Object.entries(TABLE.pages.web_account as Json)) {
       const ps = (p as Json).sections.flatMap((s: Json) => s.parts);
       expect([st, ps.filter((x: Json) => x.act === 'sign_out').length]).toEqual([st, 1]);
-      expect(JSON.stringify(p)).not.toMatch(/keep_account|delete_account|delete_page|"account\.delete"/);
+      expect([st, ps.filter((x: Json) => x.act === 'keep_account').length]).toEqual([st, st === 'unauthorized' ? 1 : 0]);
+      expect([st, ps.filter((x: Json) => x.href === '/account/delete').length]).toEqual([st, st === 'unauthorized' ? 0 : 1]);
+      expect([st, ps.filter((x: Json) => x.act === 'delete_account').length]).toEqual([st, 0]);
     }
   });
   it('every link is a maxbld.ca host-table row whose internal page exists', () => {
@@ -356,7 +419,7 @@ describe('(h) the declared reads, the links, the mount, web only', () => {
       return [path.join(ROOT, PAGES_ROOT, rel, 'page.tsx'), path.join(ROOT, PAGES_ROOT, '(static)', rel, 'page.tsx')].some((f) => fs.existsSync(f));
     };
     const hrefs = [...new Set(pagesOf().flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
-    expect(hrefs).toEqual(['/', '/account', '/help', '/privacy', '/subscribe', '/terms']);
+    expect(hrefs).toEqual(['/', '/account', '/account/delete', '/help', '/privacy', '/subscribe', '/terms']); // task-474: + /account/delete
     for (const h of hrefs) {
       const row = matchMaxbldRoute(h);
       expect([h, typeof row?.internal === 'string' && pageExists(row.internal)]).toEqual([h, true]);
@@ -368,9 +431,67 @@ describe('(h) the declared reads, the links, the mount, web only', () => {
     // The session and the terms gate come first (accountSession: sessionUid, then accountRedirect), before any read.
     expect(text).toMatch(/const session = await accountSession\(pool\);\n\s*if \('redirect' in session\) redirect\(session\.redirect\);/);
     expect(text.indexOf('accountSession(pool)')).toBeLessThan(text.indexOf('readAccount('));
-    expect(text).toMatch(/actions=\{\{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices \}\}/);
+    expect(text).toMatch(/actions=\{\{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices, keepAccount: maxbldKeepAccountAction \}\}/); // task-474: + Keep
   });
   it('web only: the descriptor targets the web', () => {
     expect(rj('scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json').identity.platforms).toEqual(['web']);
+  });
+});
+
+describe('(i) task-474 the web_account_delete page (D3, T10)', () => {
+  const pages = (): Record<string, Json> => TABLE.pages.web_account_delete as Record<string, Json>;
+  const ps = (st: string): Json[] => (pages()[st] as Json).sections.flatMap((s: Json) => s.parts);
+  it('three states: static and error (the confirm), unauthorized (the public page after Delete: the closed state name of a signed-out visitor; the plan named it scheduled)', () => {
+    expect(Object.keys(pages()).sort()).toEqual(['error', 'static', 'unauthorized']);
+    expect(ACCOUNT_DELETE).toBe('web_account_delete');
+  });
+  it('the confirm: title, the two sentences, Delete (a form post) and Keep my account (a link back to Account); error adds the failed sentence', () => {
+    for (const st of ['static', 'error']) {
+      const k = ps(st).map((x) => x.content);
+      expect([st, ps(st).filter((x) => x.role === 'action').map((x) => x.act)]).toEqual([st, ['delete_account']]);
+      expect([st, ps(st).filter((x) => x.content === 'account.delete_page.keep').map((x) => [x.role, x.href])]).toEqual([st, [['link', '/account']]]);
+      expect(k).toEqual(expect.arrayContaining(['account.delete', 'account.delete_page.what', 'account.delete_page.window']));
+      expect([st, k.includes('account.delete_page.failed')]).toEqual([st, st === 'error']);
+    }
+  });
+  it('unauthorized (after Delete): the title, the window sentence and Back to log in to /login; no act and no value', () => {
+    const p = ps('unauthorized');
+    expect(p.filter((x) => x.role === 'action')).toEqual([]);
+    expect(p.filter((x) => x.value !== undefined)).toEqual([]);
+    expect(DEL['account.scheduled.title']).toBe('Account scheduled for deletion');
+    expect(DEL['back.login']).toBe(LOGIN['back.login']);
+    expect(p.filter((x) => x.content === 'back.login').map((x) => x.href)).toEqual(['/login']);
+    expect(p.map((x) => x.content)).toContain('account.delete_page.window');
+  });
+  it('the 30 days of the window sentence equal the one constant', async () => {
+    const { DELETION_WINDOW_DAYS } = await import('@/lib/auth/account-deletion');
+    expect(DEL['account.delete_page.window']?.match(/\d+/g)).toEqual([String(DELETION_WINDOW_DAYS)]);
+  });
+  it('readAccountDelete: the confirm for a person not pending; DELETE_FAILED the error state; a pending person is sent to /account', async () => {
+    const a = await readAccountDelete(db() as never, UID, undefined);
+    expect('redirect' in a ? a : [a.surface, a.state]).toEqual(['web_account_delete', 'static']);
+    const b = await readAccountDelete(db() as never, UID, 'DELETE_FAILED');
+    expect('redirect' in b ? b : b.state).toBe('error');
+    const c = await readAccountDelete(db() as never, UID, 'Anything else');
+    expect('redirect' in c ? c : c.state).toBe('static');
+    expect(await readAccountDelete(db({ stripe_customer_id: null, account_deleted_at: '2026-11-01T12:00:00Z' }) as never, UID, undefined)).toEqual({ redirect: '/account' });
+  });
+  it('the mounts: the confirm reads the session first and passes Delete only; the page after Delete reads no session and no row', () => {
+    const conf = fs.readFileSync(path.join(ROOT, 'src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx'), 'utf8');
+    expect(conf).toMatch(/export const dynamic = 'force-dynamic';/);
+    expect(conf.indexOf('accountSession(pool)')).toBeGreaterThan(-1);
+    expect(conf.indexOf('accountSession(pool)')).toBeLessThan(conf.indexOf('readAccountDelete('));
+    expect(conf).toMatch(/actions=\{\{ deleteAccount: maxbldDeleteAccountAction \}\}/);
+    const pub = fs.readFileSync(path.join(ROOT, 'src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx'), 'utf8');
+    expect(pub).not.toMatch(/supabase|@\/lib\/db|accountSession|sessionUid|searchParams|cookies|headers/);
+    expect(pub).toMatch(/staticPage\('web_account_delete', 'unauthorized'\)/);
+    expect(pub).not.toMatch(/maxbld-account/);
+  });
+  it('every link of the page is a maxbld.ca host-table row; web only; no http, www, $ or digit beyond the window', () => {
+    const hrefs = [...new Set(Object.keys(pages()).flatMap((st) => ps(st).filter((x) => x.href).map((x) => x.href as string)))].sort();
+    expect(hrefs).toEqual(['/', '/account', '/help', '/login', '/privacy', '/terms']);
+    for (const h of hrefs) expect([h, matchMaxbldRoute(h) !== null]).toEqual([h, true]);
+    expect(rj('scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json').identity.platforms).toEqual(['web']);
+    expect(Object.entries(DEL).filter(([k, v]) => !k.startsWith('footer.') && k !== 'account.delete_page.window' && /http|www|\$|\d/.test(v))).toEqual([]);
   });
 });
