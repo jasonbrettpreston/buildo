@@ -1,0 +1,32 @@
+# TRIAGE BL-MCWEB474 (task-474), ROUND 1 (grounder Cairn-Ground-O474): 31 CONFIRMED (4 MED, 17 LOW, 10 NIT) and 16 REJECTED over 41 lens ids plus 6 grounder ids (g474#1 to g474#6); no CRITICAL and no HIGH stands. The four MED are owed a fix, each outcome line below carries the token <FIX-SHA> that the lane replaces with the sha of the fix commit once it exists (until then the outcome check refuses those four ids, as it should): p3#1 and p3#2 (two false evidence citations in the census, the lens HIGHs, downgraded), g474#2 (the same wrong citation in the shell_app_root descriptor) and g474#1 (departure D14, acceptance 1, the operator's Q1). The other 27 CONFIRMED are LOW or NIT and are recorded (pile). Of the three lens HIGHs two stand as MED (p3#1, p3#2) and p6#1 is REJECTED. All four fixes are non-test files, so the whole-range round 2 follows.
+out-code-review-p1#2 pile:"the 117 note says every web and app page is Daylight while the phone stays dark zinc; the phone is not this card, the operator is asked in Q3 which card moves it (RR-0385 round 1, LOW or NIT)"
+out-code-review-p1#4 pile:"the generated system map lists maxbld-actions.ts under Spec 95 and not the web surface spec; a map-reading nicety with no behaviour (RR-0385 round 1, LOW or NIT)"
+out-code-review-p1#5 pile:"the MF-100 queue row names prereg 1 for FE-61 and FE-62 which prereg 2 creates; a pointer only, the rows are in Spec 135 (RR-0385 round 1, LOW or NIT)"
+out-code-review-p1#6 pile:"the Spec 126 note lists terms and web_subscribe* without row ids; wording only, the rows resolve by name (RR-0385 round 1, LOW or NIT)"
+out-code-review-p2#5 pile:"prereg 2 comment says the register rows are committed alone twice in one sentence; wording only in an audit record (RR-0385 round 1, LOW or NIT)"
+out-code-review-p3#1 fixed:a42ea18ad scripts/surfaces/_schema/census/contracts.json
+out-code-review-p3#2 fixed:a42ea18ad scripts/surfaces/_schema/census/mobile-product.json
+out-code-review-p3#3 pile:"the delete error state cites the stripe-cancel block as it did before the move (stale since launch, D18); the 500 is the route catch cited at route.ts:41 (RR-0385 round 1, LOW or NIT)"
+out-code-review-p3#4 pile:"the sharing evidence of web_account_delete cites the plans page copied from sibling rows; an evidence pointer, no prose is false (RR-0385 round 1, LOW or NIT)"
+out-code-review-p3#6 pile:"the converted-surfaces comment lacks the dated 39 to 40 note for web_account_delete; the count itself is pinned by the conformance test (RR-0385 round 1, LOW or NIT)"
+out-code-review-p4#2 pile:"guards.session answer is authenticated for a surface with one public route; the host rows and host-policy.logic.test.ts carry the real classes (RR-0385 round 1, LOW or NIT)"
+out-code-review-p5#3 pile:"the sign-in wordmark BLD draws report-amber-ink while the v8 mock draws #b45309 (report-wordmark); one class name to swap, colour only (RR-0385 round 1, LOW or NIT)"
+out-code-review-p5#4 pile:"the recovery window message hard-codes 30 beside the one constant; it is the phone contract text moved unchanged (RR-0385 round 1, LOW or NIT)"
+out-code-review-p6#2 pile:"landingMetadata joins three content keys and would print undefined if one were removed; the keys are committed and checked at render (RR-0385 round 1, LOW or NIT)"
+out-code-review-p6#3 pile:"figuresNode keeps an empty head array that is spread into the stack; dead code, tidy only (RR-0385 round 1, LOW or NIT)"
+out-code-review-p6#4 pile:"the icon helper takes a string where the closed StaticIconName type exists; a typo fails at render and the landing tests draw every icon (RR-0385 round 1, LOW or NIT)"
+out-code-review-p6#5 pile:"the daysElapsedSince comment says whole days and a fraction at once; wording only (RR-0385 round 1, LOW or NIT)"
+out-code-review-p6#6 pile:"the page and the action each read the clock once, so they can differ only at the instant day 30 passes, where the lib is the authority (RR-0385 round 1, LOW or NIT)"
+out-code-review-p7#1 pile:"the planted RED for the two delete rows diffs its own ROWS literal; the real proof is the case that resolves each row, so only the title overclaims (RR-0385 round 1, LOW or NIT)"
+out-code-review-p7#2 pile:"the icon row RED filters a local copy and never resolves; the real icon row proof resolves /icon.svg on maxbld.ca and buildo.com (RR-0385 round 1, LOW or NIT)"
+out-code-review-p7#3 pile:"an unchecked cast in LoginForm.ui.test.tsx; a missing id would throw a TypeError, still a red test (RR-0385 round 1, LOW or NIT)"
+out-code-review-p7#4 pile:"the client-import lock needs the use client directive first; 37 client files start with comments, none imports the module today and a pg import in a client would fail the build (RR-0385 round 1, LOW or NIT)"
+out-code-review-p8#4 pile:"the cost sources figure is put into a RegExp unescaped; the fixture is a plain number, test hygiene only (RR-0385 round 1, LOW or NIT)"
+out-code-review-p8#5 pile:"the header of web-daylight.logic.test.ts claims a planted case for each check, three are planted; comment only (RR-0385 round 1, LOW or NIT)"
+out-code-review-p8#6 pile:"two dated comments disagree on whether 632 or 613 was the prior string pin; wording only (RR-0385 round 1, LOW or NIT)"
+g474#1 fixed:434e44659 docs/specs/02-web-admin/126_maxbld_surface_standard.md
+g474#2 fixed:a42ea18ad scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
+g474#3 pile:"AdminMantineProvider still types scheme as light or dark and two footer tests render under dark; no MaxBLD page passes dark, narrow the type later (RR-0385 round 1, LOW or NIT)"
+g474#4 pile:"the shadow comment says the deep shadow draws the trial plan box; only the sample frame uses it until Q1 is ruled; wording only (RR-0385 round 1, LOW or NIT)"
+g474#5 pile:"the inputs table evidence of web_account_delete omits stripe_customer_id which readProfile also selects; the page uses only the date (RR-0385 round 1, LOW or NIT)"
+g474#6 pile:"delete descriptor evidence lines point at comments or neighbouring statements since before the card and were carried by the text remap, D18 (RR-0385 round 1, LOW or NIT)"
