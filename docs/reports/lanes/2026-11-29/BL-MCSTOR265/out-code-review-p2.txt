@@ -1,26 +1,28 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T15:12:57.291Z file_sha256=20cacc306245e8ab7d78e7cc5d2ea3c56a7572f686b4e8cad3c6fb5eb7b290ca prompt_sha256=9f4451f31c5e8268d460b5bea28dc3eac9c661bdf55c99aed08bf283336f19f6
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T15:35:21.963Z file_sha256=c253174873147d68aafc44d3ec45dfcae5337b05d89d0e61067b0cd0f8c7a1e1 prompt_sha256=63ddc190897463e6fb644e70b10f072fb548c17f263049f8f44bc3bc4eca2229
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCSTOR265/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — src/lib/report-projection/read-stored.ts "WHERE u.parcel_id = $1 AND u.input_key = 'lot_area'" with "const inputs = await readRecordInputs(db, lot.id);" — the owner-entry read keys parcel_user_inputs by parcels.id (integer) while the owner entry is written under the parcel ref ("ensureLotRecord(body.parcel_id, 'owner_input')"), so if parcel_user_inputs.parcel_id is the varchar reference (migration 305 is not in this chunk, cannot see its column type) the subquery silently never matches, input_stamp is always null and an owner entry never makes a record stale, see the grounder for 305 — Fix: key the subquery through parcels (u.parcel_id = (SELECT parcel_id FROM parcels WHERE id = $1)) or pass the ref, matching how the route writes the entry.
+DEFER severity=MED — src/app/api/parcels/lot-size/route.ts "const record = await ensureLotRecord(body.parcel_id, 'owner_input');" — this await sits inside the try whose catch maps to LotSizeRefusal/500, so a rejection after the insert committed answers 500 for a stored entry, the retry then answers 409 LOT_SIZE_ALREADY_ENTERED, and the 'stored' log line is never emitted; the no-throw property lives only in the header comment — wrap the call in its own try/catch that logs record 'failed' and still returns ok with the stored lot_size.
 
-DEFER severity=MED — src/lib/parcels/report-record.ts "if (o.pending === null) return o.source === 'stored' ? 'current' : 'none';" with "pending: buildPendingRecord(computed)" — a lot whose page was computed but whose record was refused for a null stamp part comes back as 'none', identical to nothing to store, so a systematic stamp gap (a null evaluator_version, disagreeing rows) logs nothing and the lot recomputes on every open — Fix: log a warn with parcel_pk and trigger when source is 'computed' and pending is null, or have buildPendingRecord name the refused part.
+DEFER severity=MED — src/app/api/parcels/lookup/route.ts:138 "if (pendingRecord !== null) record = meter === 'counted' || meter === 'already_counted' || meter === 'unmetered' ? await writeLotRecord(pendingRecord) : 'skipped';" — the awaited write runs inside the outer try after the meter already counted, so a rejected write 500s a page that was produced and charged and the user loses it; the same reliance appears at tracked/route.ts "const record = await storeTrackedRecord(pool, g.uid, body.parcelId, { access: g.access });" — catch locally and log 'failed' so the response still answers.
 
-DEFER severity=LOW — src/lib/parcels/report-record.ts "if (!opts.compute || (verdict === 'not_stored' && not_stored_reason === 'no_layer2_stamp')) return NOTHING;" — not_stored_reason is a widened string ("not_stored_reason: null as string | null" in project.ts), so this literal is unchecked and a different producer literal silently disables the no-stamp guard, making every unstamped lot pay a compute read — Fix: type not_stored_reason as a shared literal union and import the literal instead of retyping it.
+DEFER severity=LOW — src/app/api/parcels/lookup/route.ts "//   limit_reached, not_entitled, semi_pending, not_evaluated or not_produced: a refused open stores nothing" — the guard keys on pendingRecord (a compute ran), not on the served page, so a computed lot whose pageForVerdict returned null can still be written when meter is 'unmetered' — also require response.page !== null before writing.
 
-DEFER severity=LOW — src/lib/report-projection/settings-sha.ts "for (const s of ((catalogue as { settings?: Array<{ id: string }> }).settings ?? []))" — a renamed or absent settings key hashes an empty logic-variable set instead of failing closed, which makes every stored record read out of date and recomputed forever — Fix: throw when catalogue.settings is not a non-empty array.
+DEFER severity=LOW — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json "src/lib/report-projection/read-stored.ts:60-73" — this evidence line still points at readStoredPage over parcel_maxbld_scenarios while the same hunk adds readStoredRecord:166 and the data_story says the record table, so the list cites the read it replaced (same leftover in scripts/surfaces/_schema/census/contracts.json) — replace the 60-73 entry with the record read.
 
-DEFER severity=LOW — src/lib/report-projection/settings-sha.ts "export async function readCurrentSettingsSha(db: unknown): Promise<string>" — an unknown handle is forwarded to resolveConfig, so a wrong pool or client compiles, while every neighbouring read types its handle as Queryable — Fix: declare a local minimal query handle interface (read-stored.ts imports this module, so Queryable cannot be imported back) and have resolveConfig take the same.
+DEFER severity=NIT — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json "src/lib/report-projection/read-stored.ts:166 (readStoredRecord, ST.P1)" — duplicates "src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)" added in the same hunk to the same evidence.tables array, and the same duplicate lands in census/contracts.json — keep one entry.
 
-DEFER severity=NIT — src/lib/parcels/report-record.ts "const NOTHING: LotOutcome = Object.freeze({ response: null, source: 'none', computeMs: null, pending: null }) as LotOutcome;" — an unchecked cast on a literal that already satisfies the interface, so a later required field added to LotOutcome will not be caught here — Fix: drop the "as LotOutcome" and keep the annotation.
+DEFER severity=NIT — src/lib/parcels/report-compute.ts "const inputs = await readRecordInputs(pool, lot.id);" — it runs before the guard "if (!row || Number(row.id) !== lot.id || !row.parcel || !row.lot) return null;", so every miss pays an extra DB round trip for inputs it discards — move the read below the row check.
+
+REJECT — src/app/api/parcels/lookup/route.ts:159 "record, // ST.P1: written, unchanged, failed (a write ran), skipped (the meter refused or did not count) or none (nothing computed)," — looks like the record outcome should be returned to the client — it is log-only, which is correct because the dated note states the change adds no response key.
+
+REJECT — src/lib/parcels/lookup-flow.ts "let pageResponse: Record<string, unknown> | null = null;" — looks like a leftover duplicate of the removed inline declaration — there is exactly one declaration and both the held/findOnly guard and mobilePageView read the same variable.
 
 VERDICT: PASS on code correctness
 
 Top 3 defects (if FAIL):
-- Confirm parcel_user_inputs.parcel_id's column type in migration 305; the record input read uses parcels.id while the owner entry is written under the parcel ref.
-- A computed lot with a refused record returns and logs 'none', indistinguishable from nothing to store, with no log line.
-- not_stored_reason is an untyped string, so the no_layer2_stamp compute guard rests on an unchecked literal.
+- none at CRIT or HIGH; the two MED items above (a record write after a committed insert or a counted open would turn a success into a 500) are deferrable and rest on the writers' documented never-throws behavior.
 
 ---
-⏱  232281ms (232.3s)
-📊 Tokens — total: 75412, input: 33754, output: 41658, reasoning: 40797
+⏱  127568ms (127.6s)
+📊 Tokens — total: 55594, input: 32283, output: 23311, reasoning: 22380

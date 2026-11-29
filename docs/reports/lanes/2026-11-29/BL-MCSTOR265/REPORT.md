@@ -41,3 +41,17 @@
 - out-code-review-p3.txt sha256 d11eb01f862d12e9a28e73f713bd6e4fff581d647c47c22711d1e385156b041a: 4 (MED 1, LOW 3)
 - out-code-review-p4.txt sha256 6505bbe574ddfb68eaeb01c03152ab1a55a911351857c25e030c3e2d69ac80cf: 4 (MED 1, LOW 3)
 - Total 14: CRITICAL 0, HIGH 0, MED 4, LOW 9, NIT 1. FINDINGS.md from rule-lists findings. Not ruled, not fixed: the grounder is owed.
+
+## Round 1 grounder and fix (Cairn-Ground-O265)
+- D-96: both Files lines gain docs/reference/maxbld-report-field-inventory.json and .md, through the backlog CLI (files-line-d96.cjs, execFileSync of backlog task edit --description/--plan; diff: the two Files lines only), with a dated note.
+- 4fa169ce0 fix g265#1: the held contract_parcels_tracked descriptor (wip copy) with evidence repointed to read-stored.ts:166-180 (readStoredRecord, verified at HEAD), its census row, report-fields --write, generate-surface-registry --write. Red fix-red.out (report-fields --check exit 1, DRIFT); green fix-green.out (report-fields, registry, emit-mobile-surfaces, rule-lists page: all rc 0). Hooks rc 0.
+- Not changed (minimum only, as FIXES.md says): inputs.evidence in that descriptor still lists "src/lib/report-projection/read-stored.ts:60-73" (line 74) beside the new :166 pointer; g265#2 sentence and the p3#1 test (optional) not done.
+- f1c? see git log: round 1 grounder records commit (GROUNDER.md byte for byte, TRIAGE.md with <FIX-SHA> -> 4fa169ce0; check-lane-close --outcomes: checked 15 ids, rc 0); then the Review round 1 line commit.
+
+## Output review round 2 (whole range, grounder owed)
+- context-r4.md (backlog-brief rc 0). Diff: the brief's command plus the two D-96 paths (make-diff-r2.sh), base e78fc5d53, 79 paths, 342,723 bytes. lens-input rc 0, 4 chunks, same names (old in-/out- files removed first). 4 lens calls rc 0 (r2/run-lenses.sh).
+- out-code-review-p1.txt b955b9ff15042623af0f47c5f6940bc17a0dc490a82f4ad281fd3530defaf7c3: 4 (MED 1, LOW 2, NIT 1)
+- out-code-review-p2.txt 8fd00de837a5b127aad07f264fe606ad8a607a82402f896922afd765cc5636f4: 6 (MED 2, LOW 2, NIT 2)
+- out-code-review-p3.txt 860b6551717173dbf51beb6c842eb1a84ad6e11b07b2a4a93b834541bca09cd7: 4 (MED 1, LOW 2, NIT 1)
+- out-code-review-p4.txt e642cc9349d3549a73560a6a58f5d59bde09238e0f9c6678365e15c9be694703: 7 (MED 1, LOW 4, NIT 2)
+- Total 21: CRITICAL 0, HIGH 0, MED 5, LOW 10, NIT 6. Not ruled, not fixed. GROUNDER.md and TRIAGE.md in the folder are still round 1's until the round-2 grounder replaces them.
