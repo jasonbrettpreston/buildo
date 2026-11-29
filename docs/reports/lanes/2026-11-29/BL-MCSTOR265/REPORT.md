@@ -55,3 +55,7 @@
 - out-code-review-p3.txt 860b6551717173dbf51beb6c842eb1a84ad6e11b07b2a4a93b834541bca09cd7: 4 (MED 1, LOW 2, NIT 1)
 - out-code-review-p4.txt e642cc9349d3549a73560a6a58f5d59bde09238e0f9c6678365e15c9be694703: 7 (MED 1, LOW 4, NIT 2)
 - Total 21: CRITICAL 0, HIGH 0, MED 5, LOW 10, NIT 6. Not ruled, not fixed. GROUNDER.md and TRIAGE.md in the folder are still round 1's until the round-2 grounder replaces them.
+
+## Round 2 grounder and close
+- Round-2 grounder Cairn-Ground-O265: 21 ids, 11 CONFIRMED (4 LOW, 7 NIT, all pile), 10 REJECTED; no CRITICAL, HIGH or MED; no fix. GROUNDER.md (sha256 86ee1baadcea) and TRIAGE.md (ad8b62efe8d5) copied byte for byte over the folder copies; check-lane-close --outcomes: checked 11 ids, rc 0.
+- Closing commit sets BUILT (records only). Owed after BUILT: the DB rehearsal on the test stack by a separate DB lane; the operator's typed GO for migration 337 (task-274); the live switch stays false; the growth ceiling HELD for the operator; the db test and the pgTAP file never run; npm run sql:lint not run (sqlfluff absent); schema.ts and relations.ts after the dev GO.

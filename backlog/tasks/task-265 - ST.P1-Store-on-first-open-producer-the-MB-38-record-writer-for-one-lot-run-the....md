@@ -3,11 +3,11 @@ id: TASK-265
 title: >-
   ST.P1 Store-on-first-open producer (the MB-38 record writer): for one lot, run
   the...
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCSTOR265'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T15:39:00Z'
+updated_date: '2026-11-29T15:45:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -41,6 +41,8 @@ references:
     Increment-L-requirements.md
   - compliance:ms-L backlog/milestones/m-13 - launch-gate-[l].md
   - docs/reports/lanes/2026-11-29/BL-MCSTOR265/REPORT.md
+  - docs/reports/lanes/2026-11-29/BL-MCSTOR265/GROUNDER.md
+  - docs/reports/lanes/2026-11-29/BL-MCSTOR265/TRIAGE.md
 documentation:
   - backlog/docs/increments/doc-14 - Increment-L-requirements.md
 priority: low
@@ -66,14 +68,14 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-48-4.json, docs/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
-- [ ] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
-- [ ] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
-- [ ] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
-- [ ] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
-- [ ] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
-- [ ] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+- [x] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- [x] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- [x] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- [x] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- [x] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- [x] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- [x] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -434,4 +436,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0555 · task-265 · Backlog; o
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 14 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCSTOR265/grounder-r1/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCSTOR265/grounder-r1/TRIAGE-r1-as-committed.md
 g265#1 MED fixed 4fa169ce0
+
+What landed (lane BL-MCSTOR265, branch wf2/mcstor265): commits 0 5f60f01eb (prereg-MB-38-1, round 216) and 0cfb9c533 (prereg-MF-48-4, round 217), each alone; the work commit 9c0afbaa1 (migration 337 parcel_report_records written, not applied; the one-lot writer src/lib/parcels/report-record.ts; the record read and its stamp check; the three call sites: the lookup route after its meter, the track POST, the owner lot-size entry; CHK.5 enforced; the generated files, descriptors, goldens, 29 scorecards and spec notes); the round 1 fix 4fa169ce0 (g265#1, the contract_parcels_tracked descriptor, D-96). Every commit through the real hooks, none bypassed. Red: red.out (38 failed) and red2.out (57 failed) in the lane dir; green: the work commit related run 1729 passed, 44 skipped. Acceptance evidence: #1 the two commits 0; #2 and #4 plan section 5 and plan review round 1 (docs/reports/reviews/task-265/GROUNDER-PLAN.md); #3 the brief write scope; #5 docs/reports/reviews/task-265/FOLD-CHECK.md; #6 red.out, red2.out, green 9c0afbaa1; #7 docs/reports/panels/task-265.json in 9c0afbaa1; #8 the MF-48 and MB-38 queue rows exist.
+Still owed after BUILT: the DB rehearsal of migration 337 on the test stack by a separate DB lane (REHEARSAL.pass); the operator's typed GO for migration 337 on dev (task-274, L.5b); the live switch MAXBLD_WEB_LIVE stays false; the growth ceiling (doc-16 open point 1) is HELD for the operator; the db test src/tests/db/parcel-report-records.db.test.ts and the pgTAP file supabase/tests/rls_class_b.test.sql never ran; npm run sql:lint was not run (sqlfluff not installed); schema.ts and relations.ts follow the dev GO (plan step 9).
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 11 pile; grounder docs/reports/lanes/2026-11-29/BL-MCSTOR265/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCSTOR265/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
