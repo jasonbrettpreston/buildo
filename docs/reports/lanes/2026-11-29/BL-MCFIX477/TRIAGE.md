@@ -1,0 +1,2 @@
+# TRIAGE BL-MCFIX477 (task-477), ROUND 1 (grounder Cairn-Ground-O477): 1 CONFIRMED (1 LOW), piled; 0 REJECTED; no fix commit and no round 2 owed (the one finding is LOW).
+out-code-review#1 pile:"LOW and a hypothetical: the three real job ids of mobile-ci.yml are all lowercase and hyphen, so the splitter reads each job alone today; a later job id with a digit or underscore would weaken the pin, and widening the class is a one-line follow-up outside the one-glob card (RR-0558, RR-0565)"

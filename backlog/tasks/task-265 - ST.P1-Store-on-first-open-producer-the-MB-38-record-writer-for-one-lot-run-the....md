@@ -3,11 +3,11 @@ id: TASK-265
 title: >-
   ST.P1 Store-on-first-open producer (the MB-38 record writer): for one lot, run
   the...
-status: LATER
+status: RUNNING
 assignee:
-  - '@lane-R'
+  - '@lane-BL-MCSTOR265'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T14:15:00Z'
+updated_date: '2026-11-29T14:26:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -26,6 +26,20 @@ references:
   - docs/reports/reviews/task-265/seat-integration-1.md
   - docs/reports/reviews/task-265/seat-reality-check-1.md
   - docs/reports/reviews/task-265/seat-regression-1.md
+  - compliance:bylaw-133 docs/specs/01-pipeline/133_bylaw_handbook.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-L backlog/docs/increments/doc-14 -
+    Increment-L-requirements.md
+  - compliance:ms-L backlog/milestones/m-13 - launch-gate-[l].md
 documentation:
   - backlog/docs/increments/doc-14 - Increment-L-requirements.md
 priority: low
@@ -390,4 +404,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0543 · task-265 · Backlog; o
 Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-265 · Backlog; operator, verbatim: "1a 2 a - sotre on first open - just ensure this hasnt bee n built already Card 4 1a 2 yes 3 a Card 8 1A 2. a 3.b we also creating larger cards/tasks. This works better with out process so keep that in mind. 4a what are the major tasks remaining in McApp and McWeb? Let's me see the line-up per lane and the dependencies")
 
 Dated note 2026-11-28 (M-246, prior text kept; RR-0555 · task-265 · Backlog; operator, verbatim: "A")
+
+2026-11-29 taken on the board at lane launch (lane BL-MCSTOR265, worktree /Users/brettpreston_macmini/Buildo-wt-mcstor265, branch wf2/mcstor265), RR-0240
 <!-- SECTION:NOTES:END -->
