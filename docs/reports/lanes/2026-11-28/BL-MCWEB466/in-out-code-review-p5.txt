@@ -1,0 +1,1134 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:b23e74ada46a6a023b61f2d71764a75ec3278c338c9d46dec563a6655cc16cf3 part 1 of 1 chunk 5 of 6
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 6 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/control-panel.ui.test.tsx","src/tests/db/text-settings.db.test.ts","src/tests/host-policy.logic.test.ts","src/tests/maxbld-web-pages.logic.test.ts","src/tests/migration-maxbld-plan-display-prices.infra.test.ts","src/tests/parcel-checkout.infra.test.ts","src/tests/subscribe.security.test.ts","src/tests/surfaces/admin-media.golden.test.ts","src/tests/surfaces/static-page.logic.test.ts","src/tests/surfaces/static-web-binding.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/surface-validate.logic.test.ts","src/tests/surfaces/web-landing-fixture.ts","src/tests/surfaces/web-landing.logic.test.ts","src/tests/surfaces/web-landing.ui.test.tsx","src/tests/surfaces/web-subscribe.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/control-panel.ui.test.tsx b/src/tests/control-panel.ui.test.tsx
+index 8652c8a60234797ec7b3bcd349b75eb77cfcb9ec..e0072df764ff9a11e0996f45ac74d57842c3012f 100644
+--- a/src/tests/control-panel.ui.test.tsx
++++ b/src/tests/control-panel.ui.test.tsx
+@@ -325,7 +325,7 @@ describe('Touch target sizes — mobile (375px) compliance', () => {
+     const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
+     const { container } = render(<GlobalConfigCard variables={TEXT_ROWS()} />);
+     const inputs = container.querySelectorAll('input[type="text"]');
+-    expect(inputs.length).toBe(3);
++    expect(inputs.length).toBe(5);
+     for (const input of Array.from(inputs)) expect(input.className).toMatch(/\bmin-h-11\b/);
+   });
+ });
+@@ -338,6 +338,8 @@ function TEXT_ROWS(): LogicVariableRow[] {
+     { key: 'stripe_price_id_parcel_tool_basic', value: 0, jsonValue: 'price_test_b1', description: 'Basic price id', updatedAt: '' },
+     { key: 'stripe_price_id_parcel_tool_pro', value: 0, jsonValue: '', description: 'Pro price id', updatedAt: '' },
+     { key: 'stripe_portal_configuration_id_parcel_tool', value: 0, jsonValue: 'bpc_test1', description: 'Portal id', updatedAt: '' },
++    { key: 'parcel_tool_price_display_basic', value: 0, jsonValue: '9.99', description: 'Basic amount', updatedAt: '' },
++    { key: 'parcel_tool_price_display_pro', value: 0, jsonValue: '', description: 'Pro amount', updatedAt: '' },
+   ];
+ }
+ 
+@@ -346,7 +348,8 @@ describe('GlobalConfigCard — MaxBLD Stripe text settings', () => {
+     mockStoreState = makeDefaultStore();
+   });
+ 
+-  it('draws three text inputs, aria-label the key, the key as the visible capitals label, the stored value', async () => {
++  // task-466 T3b (MF-86 D-3 c): the two plan amounts join the group with no UI change (the card draws every key of text-settings.json).
++  it('draws five text inputs, aria-label the key, the key as the visible capitals label, the stored value', async () => {
+     const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
+     const { container } = render(<GlobalConfigCard variables={TEXT_ROWS()} />);
+     expect(screen.getByText('MaxBLD Stripe')).toBeDefined();
+@@ -374,7 +377,7 @@ describe('GlobalConfigCard — MaxBLD Stripe text settings', () => {
+     const textHeading = screen.getByText('MaxBLD Stripe');
+     expect(groupHeading.compareDocumentPosition(textHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+     expect(textHeading.closest('section')).toBeNull();
+-    expect(container.querySelectorAll('input[type="text"]').length).toBe(3);
++    expect(container.querySelectorAll('input[type="text"]').length).toBe(5);
+   });
+ 
+   it('typing calls updateDraftLogicVar(key, null, text)', async () => {
+@@ -392,7 +395,7 @@ describe('GlobalConfigCard — MaxBLD Stripe text settings', () => {
+     expect(container.querySelector('input[aria-label="stripe_portal_configuration_id_parcel_tool"]')).toBeNull();
+     const lines = screen.getAllByText(/stripe_portal_configuration_id_parcel_tool.*missing from this database/);
+     expect(lines).toHaveLength(1);
+-    expect(container.querySelectorAll('input[type="text"]').length).toBe(2);
++    expect(container.querySelectorAll('input[type="text"]').length).toBe(4);
+   });
+ });
+ 
+diff --git a/src/tests/db/text-settings.db.test.ts b/src/tests/db/text-settings.db.test.ts
+index a3e2e8c593a28fbcc499cfccf8fa053bec0d93b3..a742297c2bb56690b087e588cc3d4a8fa3e5e32a 100644
+--- a/src/tests/db/text-settings.db.test.ts
++++ b/src/tests/db/text-settings.db.test.ts
+@@ -5,18 +5,22 @@
+ // disposable testcontainer (every migration applied by the harness). applyConfigUpdate opens and commits its OWN transaction, so the saves here
+ // really commit: the three text keys and the map row are read in beforeAll and written back in afterAll, because
+ // src/tests/db/mf47-checkout.db.test.ts:83 asserts the Stripe keys are empty strings in the shared container. Fake ids only.
++// task-466 T3c (MF-86 D-3 c): the two plan amount rows (migration 336) join the saved and restored keys; a saved amount is read back by
++// readPlanDisplayPrices as server text. The Stripe check runs in the route, not here (applyConfigUpdate never calls Stripe).
+ import type { Pool } from 'pg';
+ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+ import { dbAvailable, getTestPool } from './setup-testcontainer';
+ import { applyConfigUpdate, ConfigValueRefusedError } from '@/lib/admin/control-panel';
+-import { readPlanPriceIds } from '@/lib/stripe/parcel-plans';
++import { readPlanPriceIds, readPlanDisplayPrices } from '@/lib/stripe/parcel-plans';
+ import { resolvePriceProduct, _resetPriceProductMapCacheForTests } from '@/lib/entitlements';
+ 
+ const BASIC = 'stripe_price_id_parcel_tool_basic';
+ const PRO = 'stripe_price_id_parcel_tool_pro';
+ const PORTAL = 'stripe_portal_configuration_id_parcel_tool';
+ const MAP = 'stripe_price_product_map';
+-const KEYS = [BASIC, PRO, PORTAL, MAP];
++const AMT_BASIC = 'parcel_tool_price_display_basic';
++const AMT_PRO = 'parcel_tool_price_display_pro';
++const KEYS = [BASIC, PRO, PORTAL, MAP, AMT_BASIC, AMT_PRO];
+ 
+ const readRows = async (pool: Pool): Promise<Record<string, string>> => {
+   const r = await pool.query<{ variable_key: string; t: string }>(
+@@ -50,7 +54,7 @@ describe.skipIf(!dbAvailable())('task-71 T8: a text-setting save reaches the che
+     expect(await readRows(pool)).toEqual(original);
+   });
+   beforeEach(async () => {
+-    await pool.query("UPDATE logic_variables SET variable_value_json = '\"\"'::jsonb WHERE variable_key = ANY($1::text[])", [[BASIC, PRO, PORTAL]]);
++    await pool.query("UPDATE logic_variables SET variable_value_json = '\"\"'::jsonb WHERE variable_key = ANY($1::text[])", [[BASIC, PRO, PORTAL, AMT_BASIC, AMT_PRO]]);
+     await pool.query("UPDATE logic_variables SET variable_value_json = '{}'::jsonb WHERE variable_key = $1", [MAP]);
+     _resetPriceProductMapCacheForTests();
+   });
+@@ -84,4 +88,11 @@ describe.skipIf(!dbAvailable())('task-71 T8: a text-setting save reaches the che
+     expect(err).toBeInstanceOf(ConfigValueRefusedError);
+     expect(await readRows(pool)).toEqual(before);
+   });
++
++  it('task-466 T3c: a saved amount is read back as "$9.99"; a clear reads back as nothing', async () => {
++    await save(pool, [[BASIC, 'price_t8basic1'], [AMT_BASIC, '9.99']]);
++    expect(await readPlanDisplayPrices(pool)).toEqual({ basic: '$9.99', pro: null });
++    await save(pool, [[AMT_BASIC, '']]);
++    expect(await readPlanDisplayPrices(pool)).toEqual({ basic: null, pro: null });
++  });
+ });
+diff --git a/src/tests/host-policy.logic.test.ts b/src/tests/host-policy.logic.test.ts
+index 079b23fbc6cb28551471bfd4846f573cda43ba95..67f846bc8ce29a2ecd8784988b7542e77e211609 100644
+--- a/src/tests/host-policy.logic.test.ts
++++ b/src/tests/host-policy.logic.test.ts
+@@ -36,12 +36,15 @@ import { safeRedirectPath } from '@/lib/auth/safe-redirect';
+ import { middleware } from '@/middleware';
+ 
+ // The scope-D paths of the programme card (:51, :137) plus the scope B/C paths that are not MaxBLD rows. Each is refused on maxbld.ca.
++// Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; PLAN-466-v1 T8; RR-0541): '/subscribe' and '/subscribe/success' left this list: on maxbld.ca they
++// are the plans page and the page after checkout (authenticated rows), pinned in the task-466 block below. On every other host they are still the
++// Buildo pages (the OTHER_HOSTS case keeps /subscribe).
+ // Dated 2026-11-11 (MF-76; plan v3 §3.1, §12 fold 11; operator D-1 (a)): '/' left this list: on maxbld.ca it is the landing row (public, rewritten to
+ // /parcel-tool/home), pinned in the MF-76 block below. On every other host '/' is still the Buildo page (the OTHER_HOSTS case keeps it).
+ const NOT_MAXBLD = [
+   '/dashboard', '/dashboard/leads', '/permits/x', '/builders', '/builders/1', '/api/permits', '/api/permits/1', '/api/builders',
+-  '/api/coa', '/api/trades', '/api/quality', '/api/leads', '/api/products', '/admin', '/admin/media', '/api/admin/stats', '/subscribe',
+-  '/subscribe/success', '/api/subscribe/exchange', '/api/webhooks/stripe', '/api/user-profile', '/api/sync', '/api/auth/x',
++  '/api/coa', '/api/trades', '/api/quality', '/api/leads', '/api/products', '/admin', '/admin/media', '/api/admin/stats',
++  '/api/subscribe/exchange', '/api/webhooks/stripe', '/api/user-profile', '/api/sync', '/api/auth/x',
+   '/parcel-toolx', '/api/parcels', '/api/parcels/lookupx', '/robots.txtx', '/zzz',
+ ];
+ // Hosts that are NOT maxbld.ca (lookalikes included): Buildo behaviour.
+@@ -311,3 +314,38 @@ describe('host-policy: the landing (MF-76)', () => {
+     expect(MAXBLD_ROUTES.find((r) => r.path === '/')?.routeClass).toBe('public');
+   });
+ });
++
++// task-466 (MF-86 · McWeb card 7; PLAN-466-v1 T8; dated 2026-11-28; Spec 126 §11b.7 W3): the plans page and Stripe's two return pages. Each is an
++// authenticated maxbld.ca row rewritten to its internal page; signed out the middleware sends the visitor to sign-in with the page as the return
++// path; a near miss is refused; on every other host /subscribe is still the Buildo page and the internal pages are refused.
++describe('host-policy: the plans pages (task-466)', () => {
++  const PAGES = ['/subscribe', '/subscribe/success', '/subscribe/cancel'];
++  const req = (host: string, p: string, cookie?: string): NextRequest => new NextRequest(`https://${host}${p}`, { headers: { host, ...(cookie ? { cookie } : {}) } });
++  it.each(PAGES)('%s is an authenticated exact row rewritten to /parcel-tool%s', (p) => {
++    expect(resolveHost('maxbld.ca', p)).toEqual({ kind: 'maxbld', route: { path: p, match: 'exact', routeClass: 'authenticated', internal: `/parcel-tool${p}` }, internal: `/parcel-tool${p}` });
++    expect(resolveHost('maxbld.ca', `${p}/x`).kind).toBe('refuse');
++  });
++  it('a near miss is refused; /subscribe/x is not a row (only the two named pages below /subscribe)', () => {
++    expect(resolveHost('maxbld.ca', '/subscribex').kind).toBe('refuse');
++    expect(resolveHost('maxbld.ca', '/subscribe/x').kind).toBe('refuse');
++    expect(resolveHost('maxbld.ca', '/Subscribe').kind).toBe('refuse');
++  });
++  it.each(PAGES)('maxbld.ca %s signed out goes to /login on maxbld.ca with the page as the return path', async (p) => {
++    const res = await middleware(req('maxbld.ca', p));
++    expect(res.status).toBeGreaterThanOrEqual(300);
++    const loc = new URL(res.headers.get('location') ?? '');
++    expect([loc.host, loc.pathname, loc.searchParams.get('redirect')]).toEqual(['maxbld.ca', '/login', p]);
++  });
++  it.each(PAGES)('maxbld.ca %s with a session is rewritten to its internal page', async (p) => {
++    const res = await middleware(req('maxbld.ca', p, 'sb-x-auth-token=v'));
++    expect(res.status).toBe(200);
++    expect(new URL(res.headers.get('x-middleware-rewrite') ?? 'https://x.invalid/').pathname).toBe(`/parcel-tool${p}`);
++  });
++  it("buildo.com /subscribe is Buildo's own page (unchanged) and buildo.com refuses the internal pages", async () => {
++    expect(resolveHost('buildo.com', '/subscribe')).toEqual({ kind: 'buildo' });
++    for (const p of PAGES) expect((await middleware(req('buildo.com', `/parcel-tool${p}`))).status).toBe(404);
++  });
++  it('each page is an authenticated host-table row, so the sign-in return path keeps it', () => {
++    for (const p of PAGES) expect(MAXBLD_ROUTES.some((r) => r.path === p && r.routeClass === 'authenticated')).toBe(true);
++  });
++});
+diff --git a/src/tests/maxbld-web-pages.logic.test.ts b/src/tests/maxbld-web-pages.logic.test.ts
+index 5d87214473a23da006134869f7ad72f48bab627d..9bc74330f42754e84bd008c7d385aff4c3b849bc 100644
+--- a/src/tests/maxbld-web-pages.logic.test.ts
++++ b/src/tests/maxbld-web-pages.logic.test.ts
+@@ -121,11 +121,20 @@ describe('R2 the fail-closed tripwire past the switch', () => {
+ });
+ 
+ describe('S the search page', () => {
+-  it('a plan holder gets the idle page, anyone else the unauthorized state', async () => {
++  // task-466 (MF-86 · McWeb card 7; dated 2026-11-28; PLAN-466-v1 B5, T11; RR-0501 "for McWeb also need to include wiring here", RR-0312 (b),
++  // RR-0454 item 4, RR-0523 Q2): a signed-in person with no plan is sent to the plans page /subscribe, which is the way to sign up those rulings
++  // asked for. Prior case: "anyone else the unauthorized state" (the dev sentinel, auth.dev = true, expected WEB_UNAUTHORIZED_SITUATION); the
++  // web unauthorized state and its goldens stay (the parity target of the phone's no-plan screen), reachable by a direct render only.
++  it('a plan holder gets the idle page; anyone else (the dev sentinel, or a uuid with no plan) is redirected to /subscribe', async () => {
+     const { default: Page } = await import('@/app/(maxbld)/parcel-tool/page');
+     auth.dev = true;
+-    const el = (await Page()) as { props: { situation: unknown } };
+-    expect(el.props.situation).toEqual(WEB_UNAUTHORIZED_SITUATION);
++    await expect(Page()).rejects.toThrow('NEXT_REDIRECT /subscribe');
++    expect(WEB_UNAUTHORIZED_SITUATION).toBeDefined();
++    vi.resetModules();
++    vi.doMock('@/lib/auth/require-parcel-tool-page', () => ({ requireParcelToolPage: async () => ({ uid: UID, entitled: false }) }));
++    const { default: PageNo } = await import('@/app/(maxbld)/parcel-tool/page');
++    await expect(PageNo()).rejects.toThrow('NEXT_REDIRECT /subscribe');
++    vi.doUnmock('@/lib/auth/require-parcel-tool-page');
+     vi.resetModules();
+     vi.doMock('@/lib/auth/require-parcel-tool-page', () => ({ requireParcelToolPage: async () => ({ uid: UID, entitled: true }) }));
+     const { default: Page2 } = await import('@/app/(maxbld)/parcel-tool/page');
+@@ -185,7 +194,11 @@ describe('L the live switch and the fences', () => {
+     all.push(path.join(ROOT, 'src/lib/surfaces/maxbld-support.ts'));
+     // MF-47 (dated 2026-11-14): 29 -> 30, the checkout and portal server actions parcel-tool/subscribe/actions.ts (found by the walk; they call the
+     // Stripe lib, never a lookup or a meter).
+-    expect(all.length).toBe(30);
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9): 30 -> 34, the three page mounts parcel-tool/subscribe/page.tsx, success/page.tsx and
++    // cancel/page.tsx (found by the walk) and their server module src/lib/surfaces/maxbld-subscribe.ts (added to the list: stored reads, never a
++    // lookup or a meter). Prior pin 30.
++    all.push(path.join(ROOT, 'src/lib/surfaces/maxbld-subscribe.ts'));
++    expect(all.length).toBe(34);
+     for (const f of all) for (const [re, why] of BANNED) expect([path.relative(ROOT, f), why, re.test(fs.readFileSync(f, 'utf8'))]).toEqual([path.relative(ROOT, f), why, false]);
+   });
+   it('RED: each banned form is caught in a planted text', () => {
+diff --git a/src/tests/migration-maxbld-plan-display-prices.infra.test.ts b/src/tests/migration-maxbld-plan-display-prices.infra.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..ed85158187d463f741c70978e27ba02e2f9363a8
+--- /dev/null
++++ b/src/tests/migration-maxbld-plan-display-prices.infra.test.ts
+@@ -0,0 +1,61 @@
++// 🔗 SPEC LINK: docs/specs/02-web-admin/20_stripe_web_checkout.md §2 (dated note 2026-11-28: the plan amounts saved with the price ids; task-466, MF-86)
++//             docs/specs/02-web-admin/86_control_panel.md §5 (dated note 2026-11-28: the two amount settings of the MaxBLD Stripe group)
++//             docs/specs/02-web-admin/128_surface_standard_policy.md §2 rule 3 (every tunable is a registered setting)
++//
++// task-466 T1 (PLAN-466-v1 section 4 B1, MF-86 D-3 c: "the price shows from a DB setting saved with the Stripe price ids") · reads
++// migrations/336_maxbld_plan_display_prices.sql as text (no DB; the live proof is the orchestrator's rehearsal on the test stack):
++//   (a) two rows, parcel_tool_price_display_basic and parcel_tool_price_display_pro, in the migration 322 form (322:67-70): variable_value 0,
++//       variable_value_json '""'::jsonb, never in the seed, ON CONFLICT DO NOTHING, no seeded amount (RR-0541 Q1: the amounts are what the
++//       operator saves with the ids and the admin save checks against Stripe);
++//   (b) the DOWN block is comment-only (migrate.js runs every uncommented line, 322:75);
++//   (c) the logic-variable registry doc names both keys (scripts/generate-logic-vars-docs.mjs reads migrations/*.sql).
++// Each RED plant is an in-memory copy of the text, never a file edit.
++import { describe, it, expect } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import seed from '../../scripts/seeds/logic_variables.json';
++
++const FILE = 'migrations/336_maxbld_plan_display_prices.sql';
++const sql = (): string => fs.readFileSync(path.join(process.cwd(), FILE), 'utf8');
++const upOf = (s: string): string => (s.split(/^--\s*DOWN/m)[0] ?? '').split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
++const downOf = (s: string): string => (s.split(/^--\s*DOWN/m)[1] ?? '').split('\n').slice(1).join('\n');
++const KEYS = ['parcel_tool_price_display_basic', 'parcel_tool_price_display_pro'] as const;
++
++describe('(a) the two amount rows, in the migration 322 form', () => {
++  it.each(KEYS)('%s: variable_value 0 and an empty JSONB string, not in the seed', (k) => {
++    expect(upOf(sql())).toMatch(new RegExp(`\\('${k}',\\s*0,\\s*'""'::jsonb`));
++    expect((seed as Record<string, unknown>)[k]).toBeUndefined();
++  });
++  it('one INSERT, ON CONFLICT (variable_key) DO NOTHING (an operator save survives a re-run), inside one transaction', () => {
++    const up = upOf(sql());
++    expect((up.match(/INSERT INTO logic_variables/g) ?? []).length).toBe(1);
++    expect(up).toMatch(/ON CONFLICT \(variable_key\) DO NOTHING/);
++    expect(up).toMatch(/^BEGIN;/m);
++    expect(up).toMatch(/^COMMIT;/m);
++  });
++  it('no amount and no Stripe id is typed in the migration (the amounts are saved by the operator and checked at save)', () => {
++    const up = upOf(sql());
++    expect(up).not.toMatch(/'"\$?\d+\.\d{2}"'/);
++    expect(up).not.toMatch(/\b(price|prod|bpc)_[A-Za-z0-9]{6,}/);
++  });
++  it('RED plant: a seeded amount is caught', () => {
++    const planted = upOf(sql().replace(`('${KEYS[1]}', 0, '""'::jsonb`, `('${KEYS[1]}', 0, '"14.99"'::jsonb`));
++    expect(planted).toMatch(/'"\$?\d+\.\d{2}"'/);
++  });
++  it('touches no table or column (two settings rows only)', () => {
++    expect(upOf(sql())).not.toMatch(/\b(ALTER|CREATE|DROP|UPDATE|DELETE)\b/);
++  });
++});
++
++describe('(b) the DOWN is comment-only', () => {
++  it('a DOWN block exists and has no uncommented line', () => {
++    expect(sql()).toMatch(/^--\s*DOWN/m);
++    expect(downOf(sql()).split('\n').filter((l) => l.trim() !== '' && !/^\s*--/.test(l))).toEqual([]);
++  });
++});
++
++describe('(c) the registry doc is current for the two keys', () => {
++  it.each(KEYS)('%s is named in docs/reference/logic-variables-registry.md', (k) => {
++    expect(fs.readFileSync(path.join(process.cwd(), 'docs/reference/logic-variables-registry.md'), 'utf8')).toContain(k);
++  });
++});
+diff --git a/src/tests/parcel-checkout.infra.test.ts b/src/tests/parcel-checkout.infra.test.ts
+index 79c836f094dee5d3f65a41766c4f5d41fc95756e..5196ebd63f7b497112411ade20ae5216cd90d411 100644
+--- a/src/tests/parcel-checkout.infra.test.ts
++++ b/src/tests/parcel-checkout.infra.test.ts
+@@ -215,8 +215,11 @@ describe('the session parameters', () => {
+   it('success and cancel return to the fixed base (env), never a request value', async () => {
+     world();
+     await createParcelCheckout(UID, 'basic', NOW);
+-    expect(sessionArgs().success_url).toBe('https://staging.maxbld.test/parcel-tool');
+-    expect(sessionArgs().cancel_url).toBe('https://staging.maxbld.test/parcel-tool');
++    // task-466 (MF-86 · McWeb card 7; dated 2026-11-28; PLAN-466-v1 B5, T12): Stripe returns to the two pages built for it, the page after checkout
++    // and the cancel page (they exist from 911d9bd25). Prior pin: both '/parcel-tool' (the search page, before the pages existed).
++    expect(sessionArgs().success_url).toBe('https://staging.maxbld.test/subscribe/success');
++    expect(sessionArgs().cancel_url).toBe('https://staging.maxbld.test/subscribe/cancel');
++    expect(String(sessionArgs().success_url)).not.toMatch(/CHECKOUT_SESSION_ID|session_id/);
+   });
+   it('a missing base in a non-production environment fails loud (no session)', async () => {
+     world();
+diff --git a/src/tests/subscribe.security.test.ts b/src/tests/subscribe.security.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..aedc30c9d8553da3d9f1cac6a9cba26cdba56715
+--- /dev/null
++++ b/src/tests/subscribe.security.test.ts
+@@ -0,0 +1,103 @@
++// SPEC LINK: docs/specs/00_engineering_standards.md §5.2 (an auth-guarded, externally reachable page has a security test), docs/specs/02-web-admin/126_maxbld_surface_standard.md
++//            §11b.7 W3 (dated note 2026-11-28, MF-86), docs/specs/00-architecture/13_authentication.md §3.5 (the middleware is presence-only; each page
++//            reads the session itself), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-54.
++//
++// task-466 T13 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T13 and section 6) · the three pages /subscribe, /subscribe/success, /subscribe/cancel:
++//   (a) signed out (or a session that expired while the buyer was at Stripe) each goes to sign-in with the page as the return path, at the
++//       middleware and again at the page itself (the second line), and no read runs;
++//   (b) hostile ?error= values (script text, very long, encoded, a line break, a known code in another case, an array) fall to the stored state and
++//       are never echoed into the page, its content or its values;
++//   (c) the plans form carries one field, the closed plan key, and the page after checkout reads nothing from the URL.
++// No DB, no Stripe, no network.
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import { NextRequest } from 'next/server';
++
++const UID = '11111111-2222-3333-4444-555555555555';
++const { session, usage, redirect } = vi.hoisted(() => ({
++  session: vi.fn<() => Promise<string | null>>(),
++  usage: vi.fn(),
++  redirect: vi.fn((to: string): never => { throw new Error(`NEXT_REDIRECT ${to}`); }),
++}));
++// The middleware's session refresh needs the Supabase settings; it is faked as in src/tests/host-policy.logic.test.ts (no session cookie: signed out).
++vi.mock('@/lib/supabase/middleware', async () => { const { NextResponse } = await import('next/server'); return { updateSession: vi.fn(async () => NextResponse.next()) }; });
++vi.mock('next/navigation', async (orig) => ({ ...(await orig<typeof import('next/navigation')>()), redirect }));
++vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logInfo: vi.fn(), logWarn: vi.fn() }));
++vi.mock('@/lib/auth/require-parcel-tool-page', () => ({ sessionUid: session }));
++vi.mock('@/lib/db/client', () => ({ pool: { query: vi.fn(async (sql: string) => (/FROM logic_variables/.test(sql) ? { rows: [{ variable_value: 1 }] } : { rows: [{ plan_key: 'basic' }] })) } }));
++vi.mock('@/lib/entitlements', async (orig) => ({ ...(await orig<typeof import('@/lib/entitlements')>()), readParcelToolUsage: usage, readReportLimits: vi.fn(async () => ({ trial: 10, plan: 10, pro: 25 })) }));
++vi.mock('@/lib/stripe/parcel-plans', async (orig) => ({
++  ...(await orig<typeof import('@/lib/stripe/parcel-plans')>()),
++  readPlanPriceIds: vi.fn(async () => ({ basic: 'price_b1', pro: 'price_p1' })),
++  readPlanDisplayPrices: vi.fn(async () => ({ basic: '$9.99', pro: '$14.99' })),
++}));
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- element props
++const ROW = (status: string | null): Json => ({ status, reportsUsed: 0, reportsLimit: 10, reportsLeft: 10, reportsLimitReached: false, resetsOn: null, resetsOnDisplay: null });
++const params = (error?: unknown) => ({ searchParams: Promise.resolve(error === undefined ? {} : { error }) as Promise<Record<string, string | string[] | undefined>> });
++const plansPage = async () => (await import('@/app/(maxbld)/parcel-tool/subscribe/page')).default;
++const successPage = async () => (await import('@/app/(maxbld)/parcel-tool/subscribe/success/page')).default;
++const cancelPage = async () => (await import('@/app/(maxbld)/parcel-tool/subscribe/cancel/page')).default;
++
++beforeEach(() => {
++  vi.clearAllMocks();
++  session.mockResolvedValue(UID);
++  usage.mockResolvedValue(ROW(null));
++});
++
++describe('(a) signed out, or the session expired at Stripe', () => {
++  const req = (p: string): NextRequest => new NextRequest(`https://maxbld.ca${p}`, { headers: { host: 'maxbld.ca' } });
++  it.each(['/subscribe', '/subscribe/success', '/subscribe/cancel'])('the middleware sends maxbld.ca %s to /login with the page as the return path', async (p) => {
++    const { middleware } = await import('@/middleware');
++    const res = await middleware(req(p));
++    const loc = new URL(res.headers.get('location') ?? 'https://x.invalid/');
++    expect([res.status >= 300 && res.status < 400, loc.pathname, loc.searchParams.get('redirect')]).toEqual([true, '/login', p]);
++  });
++  it('each page reads the session first: with none it redirects to sign-in and reads nothing', async () => {
++    session.mockResolvedValue(null);
++    await expect((await plansPage())(params('TRY_AGAIN'))).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe');
++    await expect((await successPage())()).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe/success');
++    await expect((await cancelPage())()).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe/cancel');
++    expect(usage).not.toHaveBeenCalled();
++  });
++});
++
++describe('(b) hostile ?error= values fall to the stored state and are never echoed', () => {
++  const HOSTILE: unknown[] = ['<script>alert(1)</script>', 'x'.repeat(10000), 'TRY%5FAGAIN', '%3Cscript%3E', 'TRY_AGAIN\r\nSet-Cookie: a=b', 'try_again', 'Try_Again', ['TRY_AGAIN', 'UNEXPECTED'], 'constructor', 'javascript:alert(1)'];
++  it.each(HOSTILE.map((h) => [h]))('%#: no row reads the first-plan page; the value appears nowhere in what is rendered', async (h) => {
++    const el = (await (await plansPage())(params(h))) as { props: Json };
++    const text = JSON.stringify(el.props);
++    expect(JSON.stringify(el.props.tree)).toContain('plans.lead.trial'); // the empty state (first plan)
++    for (const s of (Array.isArray(h) ? h : [h]) as string[]) expect(text.includes(String(s).slice(0, 40))).toBe(false);
++  });
++  it('a stored plan holder reads "You already have a plan" whatever ?error= says', async () => {
++    usage.mockResolvedValue(ROW('active'));
++    for (const h of ['ACCOUNT_PENDING_DELETION', 'TRY_AGAIN', '<b>x</b>']) {
++      const el = (await (await plansPage())(params(h))) as { props: Json };
++      expect(JSON.stringify(el.props.tree)).toContain('hit.title');
++    }
++  });
++});
++
++describe('(c) the one form field and no URL read after checkout', () => {
++  it('the plans tree draws every action as a form whose one button carries name plan and a closed key', async () => {
++    const el = (await (await plansPage())(params())) as { props: Json };
++    const nodes: Json[] = [];
++    const walk = (n: Json): void => { nodes.push(n); for (const c of n.children ?? []) if (c && typeof c === 'object' && 'component' in c) walk(c as Json); };
++    walk(el.props.tree);
++    const forms = nodes.filter((n) => n.props?.component === 'form');
++    expect(forms.length).toBe(3);
++    for (const f of forms) {
++      const buttons = (f.children as Json[]).filter((c) => c.component === 'Button');
++      expect(buttons.length).toBe(1);
++      expect([buttons[0]!.props.name, buttons[0]!.props.type, ['basic', 'pro'].includes(buttons[0]!.props.option)]).toEqual(['plan', 'submit', true]);
++    }
++    expect(typeof el.props.actions.choosePlan).toBe('function');
++  });
++  it('the page after checkout takes no props from the URL (no searchParams, no session id)', async () => {
++    const Page = await successPage();
++    expect(Page.length).toBe(0);
++    usage.mockResolvedValue(ROW('trial'));
++    const el = (await Page()) as { props: Json };
++    expect(JSON.stringify(el.props.tree)).toContain('trial.title');
++  });
++});
+diff --git a/src/tests/surfaces/admin-media.golden.test.ts b/src/tests/surfaces/admin-media.golden.test.ts
+index 6ab3cb576094e146facf0bfef6c4c190a3168f54..5f90eb2707df2bcc5ca8e23d78d53f2a31713e81 100644
+--- a/src/tests/surfaces/admin-media.golden.test.ts
++++ b/src/tests/surfaces/admin-media.golden.test.ts
+@@ -36,7 +36,8 @@ describe('T7 (a) the committed goldens equal a fresh build', () => {
+     // MF-46 stage C (restacked onto 34520a43b, dated 2026-11-11): the first web STATIC surfaces web_help, web_terms, web_privacy, web_maxbld_error (+4 converted) and the binding binding_web_static join. 56 -> 61 goldens.
+     // MF-76 (dated 2026-11-11; plan v3 §12 fold 14): the landing's 2 web goldens (static, degraded) join (49 -> 51).
+     // Dated 2026-11-25 (task-465 McFixV2.1; prior pin 70): + the search typing state partial (golden suggest) web golden: 70 -> 71.
+-    expect(fresh.size).toBe(71); // SRCH.A6 (task-320; dated 2026-11-19): 69 -> 70, the search state hit (golden reports_left) web golden; MF-19 plan v3 (2026-11-15): + the area form's 6 web goldens (63 -> 69); MF-76: + the landing's 2 web goldens
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the 11 web goldens of web_plans, web_checkout_success and web_checkout_cancel (71 -> 82).
++    expect(fresh.size).toBe(82); // SRCH.A6 (task-320; dated 2026-11-19): 69 -> 70, the search state hit (golden reports_left) web golden; MF-19 plan v3 (2026-11-15): + the area form's 6 web goldens (63 -> 69); MF-76: + the landing's 2 web goldens
+     for (const [p, text] of fresh) expect([p, fs.readFileSync(path.join(ROOT, p), 'utf8') === text]).toEqual([p, true]);
+   });
+   it('RED: a hand edit of one golden differs from the fresh build', () => {
+@@ -70,7 +71,7 @@ describe('T7 (b) coverage', () => {
+       // MF-76 (dated 2026-11-11): the MaxBLD landing.
+       // task-452 SEARCHFIX.4 (dated 2026-11-24): + the wall (mobile only).
+       // task-313 McApp card 1 (dated 2026-11-26): + the Opening (mobile only).
+-      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
++      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
+     for (const id of convertedIds(ROOT).filter((x) => JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, x)), 'utf8')).identity.platforms.includes('web'))) {
+       const d: Json = JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, id)), 'utf8'));
+       for (const s of d.states) {
+diff --git a/src/tests/surfaces/static-page.logic.test.ts b/src/tests/surfaces/static-page.logic.test.ts
+index 6f25a665ec4cf0a4cc3007d647ae2bd4b2fbc05b..e9798b2163e03bb39146b7745bd9824d032dd3f9 100644
+--- a/src/tests/surfaces/static-page.logic.test.ts
++++ b/src/tests/surfaces/static-page.logic.test.ts
+@@ -48,7 +48,8 @@ describe('T1 the page table against the contract', () => {
+   it('validates (examined pages printed)', () => {
+     expect([validate(TABLE), validate.errors ?? null]).toEqual([true, null]);
+     // MF-76 (dated 2026-11-11): + web_landing static and degraded (5 -> 7).
+-    expect(pagesOf().length).toBe(7);
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + web_plans (6 states), web_checkout_success (4), web_checkout_cancel (1): 7 -> 18.
++    expect(pagesOf().length).toBe(18);
+   });
+   it('RED: each planted defect is refused', () => {
+     // SEARCHFIX.3 (task-451, dated 2026-11-24): web_help gains the header section first (H Q2), so its prose and footer move from [0], [1] to [1], [2].
+@@ -175,7 +176,9 @@ describe('T4 every link is a public host-table route with a page behind it', ()
+     const rel = internal.replace(/^\/parcel-tool/, '');
+     return [path.join(ROOT, PAGES_ROOT, rel, 'page.tsx'), path.join(ROOT, PAGES_ROOT, '(static)', rel, 'page.tsx')].some((f) => fs.existsSync(f));
+   };
+-  const hrefsOf = (kind: string): string[] => [...new Set(pagesOf().filter(([id]) => id !== 'web_landing').flatMap(([, , p]) => p.sections.filter((s: Json) => s.kind === kind).flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
++  // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the plans pages' links are pinned by src/tests/surfaces/web-subscribe.logic.test.ts against the same host table, like the landing's.
++  const PLAIN_ONLY = new Set(['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel']);
++  const hrefsOf = (kind: string): string[] => [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.filter((s: Json) => s.kind === kind).flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
+   it('each footer href is a public maxbld.ca row rewritten to an existing internal page under (static); none is scope D', () => {
+     // MF-76 (dated 2026-11-11): the plain pages only; the landing's links (in-page anchors, /login, /signup with a plan, the help topic) are pinned
+     // by src/tests/surfaces/web-landing.logic.test.ts T5 against the same host table.
+@@ -189,7 +192,7 @@ describe('T4 every link is a public host-table route with a page behind it', ()
+   });
+   it('each header href is a public maxbld.ca row whose internal page exists; the plain pages hold no other link', () => {
+     expect(hrefsOf('hero')).toEqual(['/', '/login']);
+-    const all = [...new Set(pagesOf().filter(([id]) => id !== 'web_landing').flatMap(([, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
++    const all = [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
+     expect(all).toEqual(['/', '/help', '/login', '/privacy', '/terms']);
+     for (const h of hrefsOf('hero')) {
+       const row = matchMaxbldRoute(h);
+@@ -316,3 +319,58 @@ describe('task-271 the closed screens action list and the page field (PLAN-271-v
+     expect([...EXPECTED, 'track']).not.toEqual(schema.$defs.action?.enum);
+   });
+ });
++
++// task-466 T4 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T4; RR-0541 "New parts. Approved", MORNING-DECISIONS.md:2791): the four new parts and the
++// Daylight look validate on a page built here (the plans pages themselves are pinned by T1 and T2 once they are in the table); each planted defect is
++// refused: an action with a free-text plan key, an action outside plans, a plan key on a link, a link without an href, a number in a part, an unknown look.
++describe('task-466 T4 the new parts and the Daylight look', () => {
++  const FOOT = { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] };
++  const page = (): Json => ({
++    look: 'daylight',
++    sections: [
++      { kind: 'prose', id: 'done', parts: [
++        { role: 'mark', content: 'done.mark' },
++        { role: 'title', content: 'done.title' },
++        { role: 'paragraph', content: 'done.reports', value: 'trial_reports' },
++        { role: 'item', content: 'done.plan', value: 'plan_name' },
++        { role: 'link', content: 'done.back', href: '/subscribe' },
++      ] },
++      { kind: 'plans', id: 'plans', parts: [
++        { role: 'name', content: 'plans.basic.name' },
++        { role: 'price', content: 'plans.basic.price', value: 'price_basic' },
++        { role: 'per', content: 'plans.per' },
++        { role: 'tax', content: 'plans.tax' },
++        { role: 'action', content: 'plans.basic.action', plan: 'basic' },
++      ] },
++      FOOT,
++    ],
++  });
++  const withPage = (p: Json): Json => { const t = clone(TABLE); t.pages.web_t4 = { static: p }; return t; };
++  it('a Daylight page with a mark, a link, prose values and a plan action validates', () => {
++    const t = withPage(page());
++    expect([validate(t), validate.errors ?? null]).toEqual([true, null]);
++  });
++  it('the closed lists: prose gains link and mark, plans gains action, the plan key is basic | pro, the look is daylight only', () => {
++    const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
++    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark']);
++    expect(roles('plans')).toEqual(['heading', 'intro', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
++    expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
++    expect(SCHEMA.$defs.page.properties.look).toEqual({ enum: ['daylight'] });
++  });
++  it('RED: each planted defect is refused', () => {
++    const plants: Array<[string, (p: Json) => void]> = [
++      ['an action with a free-text plan key', (p) => { p.sections[1].parts[4].plan = 'enterprise'; }],
++      ['an action with no plan key', (p) => { delete p.sections[1].parts[4].plan; }],
++      ['an action outside plans', (p) => { p.sections[0].parts.push({ role: 'action', content: 'x.y', plan: 'basic' }); }],
++      ['a plan key on a link', (p) => { p.sections[0].parts[4].plan = 'basic'; }],
++      ['an action with an href', (p) => { p.sections[1].parts[4].href = '/subscribe'; }],
++      ['a link without an href', (p) => { delete p.sections[0].parts[4].href; }],
++      ['a number in a part', (p) => { p.sections[0].parts[2].content = 9.99; }],
++      ['a number as a value name', (p) => { p.sections[0].parts[2].value = 10; }],
++      ['a mark without its glyph key', (p) => { delete p.sections[0].parts[0].content; }],
++      ['an unknown look', (p) => { p.look = 'dark'; }],
++      ['a typed amount', (p) => { p.sections[1].parts[1].text = '$9.99'; }],
++    ];
++    for (const [why, f] of plants) { const p = page(); f(p); expect([why, validate(withPage(p))]).toEqual([why, false]); }
++  });
++});
+diff --git a/src/tests/surfaces/static-web-binding.ui.test.tsx b/src/tests/surfaces/static-web-binding.ui.test.tsx
+index 02be1560ecbcd160192b4cdaf8f75348622b7dbb..7fa0b9bf2599af5855c8f807ecc976e7d8884a7e 100644
+--- a/src/tests/surfaces/static-web-binding.ui.test.tsx
++++ b/src/tests/surfaces/static-web-binding.ui.test.tsx
+@@ -33,7 +33,8 @@ const ROOT = process.cwd();
+ const GROOT = path.join(ROOT, 'src/tests/fixtures/surfaces');
+ // MF-76 (dated 2026-11-11): the landing's goldens need its server values and report views; they are rendered by src/tests/surfaces/web-landing.ui.test.tsx
+ // (the same render smoke, FE-33, with a fixture of the declared reads), so this file keeps the plain pages.
+-const IDS = Object.keys(STATIC_CONTENT).filter((id) => id !== 'web_landing');
++// task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the three plans pages need their server values and the plan action; they are rendered by src/tests/surfaces/web-subscribe.ui.test.tsx.
++const IDS = Object.keys(STATIC_CONTENT).filter((id) => !['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel'].includes(id));
+ const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id)).filter((f) => f.endsWith('.web.json')).sort()
+   .map((f) => JSON.parse(fs.readFileSync(path.join(GROOT, id, f), 'utf8')) as Json));
+ const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
+@@ -129,7 +130,8 @@ describe('(c) RED: planted defects throw', () => {
+     expect(plant((p) => { p.sections[1].parts[1].content = 9.99; })).toThrow('is not a content key');
+     // MF-76 (dated 2026-11-11): hero is a landing kind now; the planted unknown kind is one no row has added.
+     expect(plant((p) => { p.sections[1].kind = 'banner'; })).toThrow('unknown section kind "banner"');
+-    expect(plant((p) => { p.sections[1].parts[1].role = 'link'; p.sections[1].parts[1].href = '/help'; })).toThrow('role "link" is not a prose role');
++    // task-466 (dated 2026-11-28; RR-0541 "New parts. Approved"): `link` is a prose role now, so the planted role outside its kind is `cta` (a hero role).
++    expect(plant((p) => { p.sections[1].parts[1].role = 'cta'; p.sections[1].parts[1].href = '/help'; })).toThrow('role "cta" is not a prose role');
+     expect(plant((p) => { delete p.sections[2].parts[0].href; })).toThrow('href undefined is not allowed here');
+     expect(plant((p) => { p.sections[2].parts[0].href = '//evil.com'; })).toThrow('href "//evil.com" is not allowed here');
+     expect(plant((p) => { p.sections[2].parts[0].href = 'https://evil.com'; })).toThrow('is not allowed here');
+@@ -195,3 +197,129 @@ describe('(e) the plain pages carry the header links (SEARCHFIX.3 H Q2, H Q4; ta
+     expect(() => staticWebTree(page)).toThrow('a hero has a title');
+   });
+ });
++
++// task-466 T5 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T5; RR-0541 "Daylight only ... New parts. Approved", MORNING-DECISIONS.md:2791): the four
++// new parts and the Daylight look, on a page built here (the plans pages render in web-subscribe.ui.test.tsx). `action` is a form whose one submit
++// button carries the closed plan key (name plan, value basic) to the mount's choosePlan, with no click handler; `link` is a real link; the mark is
++// aria-hidden; a prose value fills its one slot; every control is lg (44 px); a Daylight page draws the report tokens on its screen and on every text
++// part, and nothing of the dark table; a page with no look is drawn as before (the plain pages' goldens of (a) are unchanged).
++describe('(f) task-466 the new parts and the Daylight look', () => {
++  const CONTENT: Record<string, string> = {
++    'done.mark': '✓', 'done.title': 'Your trial has started', 'done.reports': 'You have {value} reports in your free trial.', 'done.back': 'Back to plans',
++    'plans.basic.name': 'Basic', 'plans.basic.price': '{value}', 'plans.per': '/ month', 'plans.tax': 'CAD, plus HST', 'plans.basic.action': 'Choose Basic',
++    'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
++  };
++  const page = (look: 'daylight' | null = 'daylight'): StaticPage => ({
++    ...(look ? { look } : {}),
++    sections: [
++      { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
++      { kind: 'prose', id: 'done', parts: [
++        { role: 'mark', content: 'done.mark' },
++        { role: 'title', content: 'done.title' },
++        { role: 'paragraph', content: 'done.reports', value: 'trial_reports' },
++        { role: 'link', content: 'done.back', href: '/subscribe' },
++      ] },
++      { kind: 'plans', id: 'plans', parts: [
++        { role: 'name', content: 'plans.basic.name' },
++        { role: 'price', content: 'plans.basic.price', value: 'price_basic' },
++        { role: 'per', content: 'plans.per' },
++        { role: 'tax', content: 'plans.tax' },
++        { role: 'action', content: 'plans.basic.action', plan: 'basic' },
++      ] },
++      { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] },
++    ],
++  } as unknown as StaticPage);
++  const VALUES = { trial_reports: '10', price_basic: '$9.99' };
++  const choosePlan = async (_f: FormData): Promise<void> => undefined;
++  const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
++  /** The Daylight check: the screen carries the page token; every text-bearing node carries a report-* text colour; nothing of the dark table. */
++  const daylightProblems = (tree: StaticNode): string[] => {
++    const out: string[] = [];
++    if (!String(tree.props.className).includes('bg-report-page')) out.push('the screen is not bg-report-page');
++    for (const n of nodes(tree)) {
++      const cls = String(n.props.className ?? '');
++      if (/zinc|bg-zinc-950/.test(cls)) out.push(`${n.component} ${String(n.props.key)}: a dark class "${cls}"`);
++      if (['Text', 'Title', 'ListItem', 'Button'].includes(n.component) && !/\btext-report-[a-z-]+\b/.test(cls)) out.push(`${n.component} ${String(n.props.key)}: no report-* text colour`);
++    }
++    return out;
++  };
++  /** The action check on the html: one form per action, its one submit button named plan with the key; no onclick; never a link. */
++  const actionProblems = (html: string): string[] => {
++    const out: string[] = [];
++    const form = /<form\b[^>]*data-testid="static-action-basic"[^>]*>([\s\S]*?)<\/form>/.exec(html);
++    if (!form) return ['no form for the action'];
++    const buttons = form[1]!.match(/<button\b[^>]*>/g) ?? [];
++    if (buttons.length !== 1) out.push(`${buttons.length} buttons in the form`);
++    if (!/type="submit"/.test(buttons[0] ?? '') || !/name="plan"/.test(buttons[0] ?? '') || !/value="basic"/.test(buttons[0] ?? '')) out.push('the button does not submit plan=basic');
++    if (/onclick/i.test(form[0])) out.push('a click handler on the action');
++    if (/<a\b/.test(form[1]!)) out.push('a link drawn for an action');
++    return out;
++  };
++
++  it('action: a form with one submit button carrying plan=basic, no click handler; bound to the mount choosePlan', () => {
++    const tree = staticWebTree(page());
++    const form = nodes(tree).find((n) => n.props.testID === 'static-action-basic');
++    expect(form?.props.submit).toEqual({ action: 'choosePlan' });
++    render(provided(h(StaticBinding, { tree, content: CONTENT, values: VALUES, actions: { choosePlan } })));
++    const el = screen.getByTestId('static-action-basic');
++    expect(el.tagName).toBe('FORM');
++    const buttons = el.querySelectorAll('button');
++    expect(buttons).toHaveLength(1);
++    expect([buttons[0]!.getAttribute('type'), buttons[0]!.getAttribute('name'), buttons[0]!.getAttribute('value'), buttons[0]!.textContent]).toEqual(['submit', 'plan', 'basic', 'Choose Basic']);
++    expect(el.querySelectorAll('input')).toHaveLength(0);
++    expect(errors).toEqual([]);
++  });
++  it('action without the mount choosePlan throws at render (never a dead button)', () => {
++    expect(() => ssr(staticWebTree(page()), CONTENT, { values: VALUES })).toThrow('StaticBinding: no choosePlan action');
++  });
++  it('link is a real <a href>; the mark is aria-hidden; a prose value fills its one slot', () => {
++    render(provided(h(StaticBinding, { tree: staticWebTree(page()), content: CONTENT, values: VALUES, actions: { choosePlan } })));
++    const link = screen.getByText('Back to plans').closest('a');
++    expect(link?.getAttribute('href')).toBe('/subscribe');
++    const mark = screen.getByTestId('static-mark');
++    expect(mark.getAttribute('aria-hidden')).toBe('true');
++    expect(screen.getByText('You have 10 reports in your free trial.')).toBeDefined();
++    expect(screen.getByText('$9.99')).toBeDefined();
++  });
++  it('a prose value without its server value throws (the server leaves the part out); a prose value is never a number', () => {
++    expect(() => ssr(staticWebTree(page()), CONTENT, { values: { price_basic: '$9.99' }, actions: { choosePlan } })).toThrow('no server value "trial_reports"');
++    const p = clone(page()) as unknown as Json;
++    p.sections[1].parts[2].value = 10;
++    expect(() => staticWebTree(p as unknown as StaticPage)).toThrow('is not a declared read name');
++  });
++  it('every control is lg (44 px: bindings.json touch_targets.web.Button)', () => {
++    for (const n of nodes(staticWebTree(page())).filter((x) => x.component === 'Button')) expect([n.props.key, n.props.size]).toEqual([n.props.key, 'lg']);
++  });
++  it('the Daylight page: the report tokens on the screen and on every text part, nothing of the dark table; html carries bg-report-page', () => {
++    const tree = staticWebTree(page());
++    expect(daylightProblems(tree)).toEqual([]);
++    const html = ssr(tree, CONTENT, { values: VALUES, actions: { choosePlan } });
++    expect(html).toMatch(/<main[^>]*class="[^"]*bg-report-page/);
++    expect(html).not.toContain('bg-zinc-950');
++    expect(actionProblems(html)).toEqual([]);
++  });
++  it('a page with no look is drawn with the dark table, as before (the plain pages are unchanged)', () => {
++    const tree = staticWebTree(page(null));
++    expect(String(tree.props.className)).toBe('min-h-screen w-full bg-zinc-950');
++    expect(nodes(tree).some((n) => String(n.props.className ?? '').includes('report-'))).toBe(false);
++    const help = staticPage('web_help', 'static');
++    expect(JSON.stringify(staticWebTree(help.page))).not.toContain('report-');
++  });
++  it('RED (planted): a link drawn for an action and a Daylight page drawn with bg-zinc-950 are caught; an unknown look and a plan key on a link throw', () => {
++    const html = ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: { choosePlan } });
++    const planted = html.replace(/(<form\b[^>]*data-testid="static-action-basic"[^>]*>)/, '$1<a href="/signup?plan=basic">Choose Basic</a>');
++    expect(actionProblems(planted)).toContain('a link drawn for an action');
++    const dark = clone(staticWebTree(page()));
++    dark.props.className = 'min-h-screen w-full bg-zinc-950';
++    expect(daylightProblems(dark)).toEqual(expect.arrayContaining(['the screen is not bg-report-page']));
++    const look = clone(page()) as unknown as Json;
++    look.look = 'dark';
++    expect(() => staticWebTree(look as unknown as StaticPage)).toThrow('look "dark"');
++    const onLink = clone(page()) as unknown as Json;
++    onLink.sections[1].parts[3].plan = 'basic';
++    expect(() => staticWebTree(onLink as unknown as StaticPage)).toThrow('a plan key');
++    const free = clone(page()) as unknown as Json;
++    free.sections[2].parts[4].plan = 'enterprise';
++    expect(() => staticWebTree(free as unknown as StaticPage)).toThrow('a plan key');
++  });
++});
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index 7b064269ec1baa5373326ff9fd9ac78d08264c81..24476afd2402d7b479ab9d8c0af2d2ce6fa330e1 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -245,7 +245,8 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
+     // SEARCHFIX.4 (task-452; dated 2026-11-24; RR-0444 MD:2290, RR-0455 MD:2357-2358): + the wall S-096 mobile_parcel_wall (converted 17 -> 18, in scope 33 -> 34; 2 mobile goldens rate_limited and unauthorized, 100 -> 102; +7 strings in mobile_parcel_wall.content.json, 436 -> 443; the second screens row, S-page 1 -> 2 of 2); measured with surface-validate --check before and after.
+     // task-313 McApp card 1 (dated 2026-11-26): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35).
+     // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (19 -> 20, parked 9 -> 8; prior pin 'converted 19, ... parked 9').
+-    expect(d.note).toBe('S-desc ok (examined 35 in scope: converted 20, pending 3, parked 8, report 4)'); // MF-19 plan v3 (2026-11-15): + report_lot_size_entry_area; MF-53: the map page converted; SEMI-B (dated 2026-11-13): + the one-question page
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + web_plans S-098, web_checkout_success S-099, web_checkout_cancel S-100 (converted 20 -> 23, in scope 35 -> 38); prior pin 'examined 35 in scope: converted 20'.
++    expect(d.note).toBe('S-desc ok (examined 38 in scope: converted 23, pending 3, parked 8, report 4)'); // MF-19 plan v3 (2026-11-15): + report_lot_size_entry_area; MF-53: the map page converted; SEMI-B (dated 2026-11-13): + the one-question page
+     // MF-37 (dated 2026-11-09): converted was empty with waits MF-37 until this commit; the counts move with the three admin media surfaces.
+     // MF-58 (dated 2026-11-10; ruling 2026-11-10 items 16 and 5): the search page legal line joins as one content key (154 -> 155 strings);
+     // red evidence docs/reports/red-evidence/MF-58/legal-line-red.txt.
+@@ -267,7 +268,7 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
+     // SEARCHFIX.4 round 2 (task-452; dated 2026-11-24; RR-0468 MD:2426-2430, Spec 128 rule 12): + the wall's error state (1 mobile golden, 102 -> 103; +1 string wall.error, 443 -> 444); measured with surface-validate --check before and after.
+     // McFixV2.1 (task-465; dated 2026-11-25; RR-0483 MD:2523, RR-0487 MD:2543, RR-0495 MD:2578-2579): + the search typing state partial (golden suggest, 2 goldens, 103 -> 105); search content -5 keys (list.rail, list.badge, list.select, list.select.label, search.prompt) +3 (list.hint, search.miss.hint, search.outside_toronto.title), 444 -> 442 strings.
+     // task-313 McApp card 1 (dated 2026-11-26; PLAN-313-v1 M6, T9; RR-0499 "1a", RR-0503 3 A): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35; 3 mobile goldens loading, offline and error, 105 -> 108; +8 strings in mobile_parcel_opening.content.json, 442 -> 450; the third screens row, S-page 2 -> 3 of 3; S-golden owed unchanged, the new states are phone-only); measured with surface-validate --check after (the before numbers are task-465's above).
+-    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (20 surfaces, 118 goldens)' }, { findings: [], note: 'S-sbind ok (20 surfaces, 479 strings)' }]); // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
++    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (23 surfaces, 129 goldens)' }, { findings: [], note: 'S-sbind ok (23 surfaces, 552 strings)' }]); // task-466 B4 (dated 2026-11-28): + 6 landing price strings (546 -> 552); task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + 11 web goldens and 67 content strings of the three pages (prior 20 surfaces, 118 goldens, 479 strings). // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
+   });
+   it('every row the manifest names (waits and each pending row) is an open McFrontend queue heading', () => {
+     const m = rj(path.join(REPO, SCHEMA, 'converted-surfaces.json'));
+@@ -401,7 +402,7 @@ describe('C-3 bindings.json integrity', () => {
+     // SEARCHFIX.4 (task-452; dated 2026-11-24): + WallBinding.tsx (after PageTableBinding.tsx) and the wall's two mounts, the search page and the report route (25 -> 27).
+     // task-313 McApp card 1 (dated 2026-11-26): + OpeningBinding.tsx (after WallBinding.tsx) and the Opening's one mount, the MaxBLD front door MaxbldAppGate.tsx (15 -> 16 modules, 27 -> 28 mounts).
+     // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): + AccountBinding.tsx and the Account's two mounts, account.tsx and delete-account.tsx (16 -> 17 modules, 28 -> 30 mounts; prior pin [16, 8, 28]).
+-    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([17, 8, 30]); // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
++    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([17, 8, 33]); // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three page mounts (30 -> 33). // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
+   });
+   it('RED (in memory): a glob as a path, a .ts module, a module under src/lib, an owner that does not own it, a promoted entry outside platform_shared', () => {
+     const owner = { identity: { owns: { components: [] } }, programme: { scope: 'parcel_admin' } };
+@@ -512,7 +513,7 @@ describe('C-7 schema closedness and the cutover (the closed render vocabulary gr
+     // MF-76 (dated 2026-11-11; plan v3 §12 fold 15): +1 SURFACE (web_buildo_landing, scope D: the old src/app/page.tsx knowledge; web_landing is repointed).
+     // SEARCHFIX.4 (task-452; dated 2026-11-24): +1 SURFACE (mobile_parcel_wall, S-096); found by the pre-commit related run, a pin the plan did not list.
+     // task-313 McApp card 1 (dated 2026-11-26): +1 SURFACE (mobile_parcel_opening, S-097); found by the pre-commit related run, a pin the plan did not list.
+-    expect(all.length).toBe(174); // task-384 STD.REPORT-OWN (dated 2026-11-20): +1 SURFACE (binding_web_report, the owner of the web report renderer files). MF-19 plan v3 (2026-11-15): +1 SURFACE (report_lot_size_entry_area). SEMI-B (dated 2026-11-13): +1 SURFACE (mobile_parcel_semi_question). MF-19: +2 SURFACE (admin_lot_size_revert, report_lot_size_entry), +2 CONTRACT (contract_parcels_lot_size_entry, contract_admin_lot_size_revert). MF-53: +1 promoted binding entry (binding_mobile_list); MF-48: +1 promoted binding entry; MF-44: +1 promoted binding entry (binding_web_search); MF-45: +1 CONTRACT (contract_parcels_entitlement, operator 2026-11-11 "4. ... we have the tokens now"); MF-37: +3 SURFACE, +3 CONTRACT, +2 promoted binding entries (was 141 at MF-42); MF-35: +1 promoted binding entry (shared_mobile_surface_binding); MF-40: +2 SURFACE, +3 CONTRACT
++    expect(all.length).toBe(177); // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three SURFACE descriptors (174 -> 177). // task-384 STD.REPORT-OWN (dated 2026-11-20): +1 SURFACE (binding_web_report, the owner of the web report renderer files). MF-19 plan v3 (2026-11-15): +1 SURFACE (report_lot_size_entry_area). SEMI-B (dated 2026-11-13): +1 SURFACE (mobile_parcel_semi_question). MF-19: +2 SURFACE (admin_lot_size_revert, report_lot_size_entry), +2 CONTRACT (contract_parcels_lot_size_entry, contract_admin_lot_size_revert). MF-53: +1 promoted binding entry (binding_mobile_list); MF-48: +1 promoted binding entry; MF-44: +1 promoted binding entry (binding_web_search); MF-45: +1 CONTRACT (contract_parcels_entitlement, operator 2026-11-11 "4. ... we have the tokens now"); MF-37: +3 SURFACE, +3 CONTRACT, +2 promoted binding entries (was 141 at MF-42); MF-35: +1 promoted binding entry (shared_mobile_surface_binding); MF-40: +2 SURFACE, +3 CONTRACT
+     expect(all.filter((f) => v(rj(f)).length > 0)).toEqual([]);
+     // MF-40 converted admin_placements; the non-generated FORM control is now binding_web_form (status new, no render.form).
+     // Regression guardian LOW-1 (MF-40 OUTPUT panel): binding_web_form is a platform_shared promoted binding entry, not a pending user-facing surface;
+diff --git a/src/tests/surfaces/surface-validate.logic.test.ts b/src/tests/surfaces/surface-validate.logic.test.ts
+index 6841da99a2551bfe1ad575d5ed0dab65cfa2e8b9..40d45cc9e65f801ca0f99aa92eb15a58995e0cce 100644
+--- a/src/tests/surfaces/surface-validate.logic.test.ts
++++ b/src/tests/surfaces/surface-validate.logic.test.ts
+@@ -94,9 +94,10 @@ describe('FE-13 surface-validate gate: real tree', () => {
+     // SEARCHFIX.4 round 2 (task-452; dated 2026-11-24; RR-0468 MD:2426-2430, Spec 128 rule 12): + the wall's error state (1 mobile golden, 102 -> 103; +1 string wall.error, 443 -> 444); measured with surface-validate --check before and after.
+     // McFixV2.1 (task-465; dated 2026-11-25; RR-0483 MD:2523, RR-0487 MD:2543, RR-0495 MD:2578-2579): + the search typing state partial (golden suggest, 2 goldens, 103 -> 105); search content -5 keys (list.rail, list.badge, list.select, list.select.label, search.prompt) +3 (list.hint, search.miss.hint, search.outside_toronto.title), 444 -> 442 strings.
+     // task-313 McApp card 1 (dated 2026-11-26; PLAN-313-v1 M6, T9; RR-0499 "1a", RR-0503 3 A): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35; 3 mobile goldens loading, offline and error, 105 -> 108; +8 strings in mobile_parcel_opening.content.json, 442 -> 450; the third screens row, S-page 2 -> 3 of 3; S-golden owed unchanged, the new states are phone-only); measured with surface-validate --check after (the before numbers are task-465's above).
+-    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 35 in scope: converted 20, pending 3, parked 8, report 4) · S-screen ok (20 surfaces, 118 goldens) · S-sbind ok (20 surfaces, 479 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt)
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three plans pages (converted 20 -> 23, in scope 35 -> 38, 118 -> 129 goldens, 479 -> 546 strings; B4: + 6 landing price strings, 546 -> 552); measured with surface-validate --check after.
++    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 38 in scope: converted 23, pending 3, parked 8, report 4) · S-screen ok (23 surfaces, 129 goldens) · S-sbind ok (23 surfaces, 552 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt)
+     expect(r.stdout.startsWith('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · ')).toBe(true);
+-    expect(r.stdout).toContain('S-desc ok (examined 35 in scope:');
++    expect(r.stdout).toContain('S-desc ok (examined 38 in scope:'); // task-466 (dated 2026-11-28): 35 -> 38, the three plans pages
+   });
+ 
+   it('MF-42: a missing screen-checks.mjs gives four unavailable lines, the REPORT arms still report, exit 1 (no stack)', () => {
+diff --git a/src/tests/surfaces/web-landing-fixture.ts b/src/tests/surfaces/web-landing-fixture.ts
+index 4a6afc78536b3788786a0304189c302fa11e5bc3..74c54a6a11d43b6ba869a23d3946ed953c147569 100644
+--- a/src/tests/surfaces/web-landing-fixture.ts
++++ b/src/tests/surfaces/web-landing-fixture.ts
+@@ -14,10 +14,13 @@ export const FIXTURE_ROW = {
+   zoning_layer_version: '2026-10-01', permits_last_seen_at: '2026-11-10', coa_last_seen_at: '2026-11-09',
+ };
+ export const FIXTURE_LIMITS = { parcel_tool_report_limit_trial: 20, parcel_tool_report_limit_plan: 25, parcel_tool_report_limit_pro: 40 };
++// task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): the trial length and the two saved plan amounts (JSON strings, the migration 336 form). Test amounts only.
++export const FIXTURE_TRIAL_MONTHS = 1;
++export const FIXTURE_PRICES = { parcel_tool_price_display_basic: '9.99', parcel_tool_price_display_pro: '14.99' };
+ export const FIXTURE_PACE = { [REPORT_CHECK_KEYS.minMs]: 23000, [REPORT_CHECK_KEYS.skipAfterMs]: 0, [REPORT_CHECK_KEYS.readyHoldMs]: 1500 };
+ 
+ /** A Queryable over the fixture; `calls` records each SQL text (the read count of T14). */
+-export function fixtureDb(mode: FixtureMode, opts: { pace?: Record<string, number | undefined>; paceThrows?: boolean } = {}): Queryable & { calls: string[] } {
++export function fixtureDb(mode: FixtureMode, opts: { pace?: Record<string, number | undefined>; paceThrows?: boolean; prices?: Record<string, string> } = {}): Queryable & { calls: string[] } {
+   const calls: string[] = [];
+   const query = async (sql: string, params?: unknown[]): Promise<{ rows: unknown[] }> => {
+     calls.push(sql);
+@@ -26,6 +29,12 @@ export function fixtureDb(mode: FixtureMode, opts: { pace?: Record<string, numbe
+       if (mode === 'no_row') return { rows: [] };
+       return { rows: [mode === 'zero' ? { ...FIXTURE_ROW, map_areas_total: 0 } : FIXTURE_ROW] };
+     }
++    if (/FROM logic_variables WHERE variable_key = \$1/.test(sql)) return { rows: params?.[0] === 'parcel_tool_trial_months' ? [{ variable_value: String(FIXTURE_TRIAL_MONTHS) }] : [] };
++    if (/SELECT variable_key, variable_value_json FROM logic_variables/.test(sql)) {
++      const keys = (params?.[0] ?? []) as string[];
++      const json: Record<string, string> = { ...FIXTURE_PRICES, ...(opts.prices ?? {}) };
++      return { rows: keys.filter((k) => k in json).map((k) => ({ variable_key: k, variable_value_json: json[k] })) };
++    }
+     if (/FROM logic_variables/.test(sql)) {
+       const keys = (params?.[0] ?? []) as string[];
+       if (opts.paceThrows && keys.includes(REPORT_CHECK_KEYS.minMs)) throw new Error('fixture: the pace read failed');
+diff --git a/src/tests/surfaces/web-landing.logic.test.ts b/src/tests/surfaces/web-landing.logic.test.ts
+index e8bbc805c08ee8f6147f90741d458d82c5c9bcd5..35e3f9673ae6c8bab7a42b89749d70be371588cd 100644
+--- a/src/tests/surfaces/web-landing.logic.test.ts
++++ b/src/tests/surfaces/web-landing.logic.test.ts
+@@ -13,8 +13,9 @@
+ //   T3  one source: the citywide figures are MF-62's templates filled from the stored row (and equal the demo's lines), the rules count is
+ //       universe.lock.json, the scenario count and list come from one declaration whose rows exist in the increments table, the cost sources are
+ //       the Spec 88 table's names, the allowances are the settings; a missing row or a zero leaves the whole group out; RED for each;
+-//   T4  pricing text: no price anywhere until the MF-47 reader exists; a price is always followed by "/ month" and "CAD, plus HST"; RED: "Plus GST",
+-//       a typed "$29";
++//   T4  pricing text: a price is always followed by "/ month" and "CAD, plus HST"; RED: "Plus GST", a typed "$29";
++//       task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): the Basic and Pro boxes show the amounts saved with the Stripe price ids (a server read, never typed),
++//       the trial box its length and the "Then Basic" line, Pro its allowance; a missing amount leaves that box without its three price lines.
+ //   T5  links: every href is a public host-table row with a page behind it, an anchor that exists, or a declared plan key; RED: /contact, a plan
+ //       not declared;
+ //   T7  the disclaimer: verbatim in the hero and the footer, from one key; RED: one changed character;
+@@ -37,6 +38,7 @@ import { REPORT_CHECK_KEYS } from '@/lib/parcels/report-check-pace';
+ import { citywideTexts, fileValues, LANDING_READS, landingMetadata, readCitywide, readLanding, scenarioList } from '@/lib/surfaces/maxbld-landing';
+ import { captureLandingSample, LANDING_SAMPLE } from '../../../scripts/surfaces/report-page-capture';
+ import { FIXTURE_LIMITS, FIXTURE_ROW, fixtureDb } from './web-landing-fixture';
++import { tidyPlans } from '@/lib/surfaces/maxbld-static';
+ 
+ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON documents
+ const ROOT = process.cwd();
+@@ -226,6 +228,8 @@ describe('T3 one source per number', () => {
+   it('the allowances are the settings (migration 303 keys), server-formatted', async () => {
+     const l = await readLanding(fixtureDb('ok'));
+     expect([l.values.trial_reports, l.values.plan_reports]).toEqual([String(FIXTURE_LIMITS.parcel_tool_report_limit_trial), String(FIXTURE_LIMITS.parcel_tool_report_limit_plan)]);
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): + the Pro allowance, the trial length and the two amounts.
++    expect([l.values.pro_reports, l.values.trial_length, l.values.price_basic, l.values.price_pro]).toEqual([String(FIXTURE_LIMITS.parcel_tool_report_limit_pro), '1 month', '$9.99', '$14.99']);
+   });
+ });
+ 
+@@ -245,10 +249,32 @@ export const pricingProblems = (content: Record<string, string>, page: StaticPag
+   return out;
+ };
+ describe('T4 pricing text', () => {
+-  it('no price is shown until the MF-47 Stripe reader exists (no typed price, no price part, no post-trial line)', () => {
+-    expect(pricingProblems(CONTENT, STATIC)).toEqual([]);
+-    expect(parts(STATIC).filter((p) => ['price', 'per', 'tax'].includes(p.role as string))).toEqual([]);
+-    expect(Object.keys(CONTENT).filter((k) => /price|after/.test(k))).toEqual([]);
++  // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): prior case "no price is shown until the MF-47 Stripe reader exists" (the reader is readPlanDisplayPrices now).
++  it('Basic and Pro each show a server-read price with "/ month" and "CAD, plus HST"; the trial box its length and the Then Basic line; no amount typed', () => {
++    for (const page of [STATIC, DEGRADED]) {
++      expect(pricingProblems(CONTENT, page)).toEqual([]);
++      const plans = page.sections.find((s) => s.kind === 'plans') as StaticPage['sections'][number];
++      expect(plans.parts.filter((p) => p.role === 'price').map((p) => p.value)).toEqual(['price_basic', 'price_pro']);
++      expect(plans.parts.filter((p) => p.value === 'trial_length' || p.value === 'pro_reports').map((p) => p.value)).toEqual(['trial_length', 'pro_reports']);
++      expect(plans.parts.some((p) => p.content === 'plans.trial.then' && p.value === 'price_basic')).toBe(true);
++    }
++    expect(Object.entries(CONTENT).filter(([, t]) => t !== LEGAL && /\d/.test(t.split('{value}').join(''))).map(([k]) => k)).toEqual([]); // the ruled disclaimer is exempt as an exact string (T2)
++  });
++  it('a missing amount leaves that box without its price, per and tax (and the trial box without its Then Basic line), never a throw', async () => {
++    const l = await readLanding(fixtureDb('ok', { prices: { parcel_tool_price_display_pro: '' } }));
++    const plans = l.page.sections.find((s) => s.kind === 'plans') as StaticPage['sections'][number];
++    expect(plans.parts.filter((p) => p.role === 'price').map((p) => p.value)).toEqual(['price_basic']);
++    expect(plans.parts.filter((p) => p.role === 'per' || p.role === 'tax')).toHaveLength(2);
++    expect(plans.parts.filter((p) => p.role === 'name')).toHaveLength(4);
++    expect(() => staticWebTree(l.page)).not.toThrow();
++    const none = await readLanding(fixtureDb('ok', { prices: { parcel_tool_price_display_basic: '9.9', parcel_tool_price_display_pro: '' } }));
++    const p2 = none.page.sections.find((s) => s.kind === 'plans') as StaticPage['sections'][number];
++    expect(p2.parts.filter((p) => ['price', 'per', 'tax'].includes(p.role) || p.content === 'plans.trial.then')).toEqual([]);
++    expect(tidyPlans(none.page)).toEqual(none.page);
++  });
++  it('RED (planted): a digit in a price content key is caught', () => {
++    const c = { ...CONTENT, 'plans.price': '$9.99' };
++    expect(pricingProblems(c, STATIC)).toContain('plans.price: a typed price');
+   });
+   it('RED: "Plus GST", a typed "$29", a price with no tax line', () => {
+     const c = { ...CONTENT, 'plans.basic.price': '{value}', 'plans.basic.per': '/ month', 'plans.basic.tax': 'Plus GST', 'hero.term.card': 'From $29' };
+@@ -403,8 +429,10 @@ describe('T14 a reader that throws', () => {
+     const l = await readLanding(db);
+     expect(l.state).toBe('degraded');
+     expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'scenario_list', 'scenarios']);
+-    expect(parts(l.page).filter((p) => p.value === 'trial_reports' || p.value === 'plan_reports')).toEqual([]);
+-    expect(err.mock.calls.map((c) => (c[2] as Json).read).sort()).toEqual(['citywide', 'report_limits']);
++    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources'].includes(p.value))).toEqual([]);
++    expect(parts(l.page).filter((p) => p.role === 'per' || p.role === 'tax')).toEqual([]);
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): + the trial months and the saved amounts read (each logged once, its parts left out).
++    expect(err.mock.calls.map((c) => (c[2] as Json).read).sort()).toEqual(['citywide', 'plan_prices', 'report_limits', 'trial_months']);
+     expect(() => staticWebTree(l.page)).not.toThrow();
+   });
+   it('RED: with the readers healthy the allowance parts and the citywide group are there', async () => {
+diff --git a/src/tests/surfaces/web-landing.ui.test.tsx b/src/tests/surfaces/web-landing.ui.test.tsx
+index 867041a392c7486847392c7e66726575bbf6e4d7..cb32993a3e61f4c92214b7acfda45e107c538a47 100644
+--- a/src/tests/surfaces/web-landing.ui.test.tsx
++++ b/src/tests/surfaces/web-landing.ui.test.tsx
+@@ -128,11 +128,13 @@ describe('(b) controls, the demo and the sample region', () => {
+   });
+ });
+ 
+-describe('(c) plans without prices; pictures only when the server sends one', () => {
+-  it('four boxes, no price, no "/ month", the declared plan links', async () => {
++// task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): prior case "four boxes, no price, no "/ month"" (MF-47's reader did not exist then).
++describe('(c) plans with the saved prices; pictures only when the server sends one', () => {
++  it('four boxes; Basic and Pro with the read price, "/ month" and "CAD, plus HST"; the trial box length and Then Basic line', async () => {
+     const { html } = await render('static');
+     expect(html.match(/data-testid="landing-plan-/g)).toHaveLength(4);
+-    expect(html).not.toMatch(/\$|\/ month|CAD, plus HST|data-testid="landing-price"/);
++    expect(html.match(/data-testid="landing-price"/g)).toHaveLength(2);
++    for (const t of ['$9.99', '$14.99', '/ month', 'CAD, plus HST', '1 month free', 'Then Basic, $9.99 / month, CAD, plus HST.', 'Up to 40 reports a month']) expect(html).toContain(t);
+     for (const t of ['Free trial', 'Basic', 'Pro', 'Enterprise', 'Call for a quote', 'Up to 25 reports a month']) expect(html).toContain(t);
+   });
+   it('the step picture and the scene are the report Picture when an image is sent, and absent from the page when not', async () => {
+diff --git a/src/tests/surfaces/web-subscribe.logic.test.ts b/src/tests/surfaces/web-subscribe.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d987c5ac59af0fa461dc1c2c416bfb077cc16138
+--- /dev/null
++++ b/src/tests/surfaces/web-subscribe.logic.test.ts
+@@ -0,0 +1,262 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86: the plans, success and cancel pages),
++//            docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++//            FE-05 (the server formats every value), FE-37 (declared reads; a failed read leaves its part out), FE-54 (a visible state for every
++//            failure), FE-59.
++//
++// task-466 T6 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T6; RR-0541, MORNING-DECISIONS.md:2791) · src/lib/surfaces/maxbld-subscribe.ts, the reads
++// mocked (no DB): (a) the state of each stored status and of no row, on both pages; (b) the closed code table is total over the nine checkout codes
++// and the stored status always wins over ?error=; an unknown ?error= falls to the stored state and is never echoed; (c) a read that throws gives
++// degraded or miss, never an offer; (d) a missing amount drops its price, per and tax and keeps the box; a plan with no price id loses its box;
++// both unset is degraded; (e) the success lines: a trial with no date drops the end-date line, admin_managed drops the next billing date,
++// past_due reads the plan-started state; (f) the declared reads equal the page table's value names; every link is a host-table row with a page;
++// each mount exports force-dynamic; web only, and no purchase link in the app. RED (planted): one code dropped from the table; a failed read
++// falling to the offer.
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const { usage, limits, priceIds, prices } = vi.hoisted(() => ({ usage: vi.fn(), limits: vi.fn(), priceIds: vi.fn(), prices: vi.fn() }));
++vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logInfo: vi.fn(), logWarn: vi.fn() }));
++vi.mock('@/lib/entitlements', async (orig) => ({ ...(await orig<typeof import('@/lib/entitlements')>()), readParcelToolUsage: usage, readReportLimits: limits }));
++vi.mock('@/lib/stripe/parcel-plans', async (orig) => ({ ...(await orig<typeof import('@/lib/stripe/parcel-plans')>()), readPlanPriceIds: priceIds, readPlanDisplayPrices: prices }));
++
++import { CODE_STATE, checkoutCode, PLANS_READS, plansStateOf, readPlans, readSuccess, SUCCESS_READS, successStateOf, cancelPage, type ServedPage } from '@/lib/surfaces/maxbld-subscribe';
++import { matchMaxbldRoute } from '@/lib/auth/host-policy';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON documents
++const ROOT = process.cwd();
++const rj = (p: string): Json => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
++const TABLE = rj('scripts/surfaces/_schema/static-page.json');
++const UID = '11111111-2222-3333-4444-555555555555';
++const IDS = { basic: 'price_b1', pro: 'price_p1' };
++const ROW = (status: string | null, extra: Json = {}): Json => ({ status, reportsUsed: 0, reportsLimit: 10, reportsLeft: 10, reportsLimitReached: false, resetsOn: '2026-12-11T05:00:00Z', resetsOnDisplay: '11 Dec 2026', ...extra });
++/** A db stand-in for the two direct reads of the module: the trial months and the plan key. */
++const db = (planKey: string | null = 'basic', months: unknown = 1, fail = false) => ({
++  query: vi.fn(async (sql: string) => {
++    if (fail) throw new Error('db down');
++    if (/FROM logic_variables/.test(sql)) return { rows: [{ variable_value: months }], rowCount: 1 };
++    if (/SELECT plan_key FROM entitlements/.test(sql)) return { rows: planKey === null ? [] : [{ plan_key: planKey }], rowCount: 1 };
++    throw new Error(`unexpected SQL ${sql}`);
++  }),
++});
++const parts = (p: ServedPage): Json[] => p.page.sections.flatMap((s) => s.parts as Json[]);
++const roles = (p: ServedPage, role: string): Json[] => parts(p).filter((x) => x.role === role);
++const served = (r: Awaited<ReturnType<typeof readPlans>>): ServedPage => { if ('redirect' in r) throw new Error(`redirect ${r.redirect}`); return r; };
++
++beforeEach(() => {
++  vi.clearAllMocks();
++  usage.mockResolvedValue(ROW(null));
++  limits.mockResolvedValue({ trial: 10, plan: 10, pro: 25 });
++  priceIds.mockResolvedValue(IDS);
++  prices.mockResolvedValue({ basic: '$9.99', pro: '$14.99' });
++});
++
++describe('(a) the state of each stored status and of no row', () => {
++  it.each([
++    [null, 'empty', 'loading'], ['expired', 'partial', 'miss'], ['trial', 'hit', 'hit'], ['active', 'hit', 'static'], ['past_due', 'hit', 'static'],
++    ['admin_managed', 'hit', 'static'], ['cancelled_pending_deletion', 'unauthorized', 'miss'], ['something_new', 'degraded', 'miss'],
++  ])('status %s: plans %s, after checkout %s', async (status, plans, success) => {
++    expect(plansStateOf(status, undefined, IDS)).toBe(plans);
++    expect(successStateOf(status)).toBe(success);
++    usage.mockResolvedValue(ROW(status));
++    expect(served(await readPlans(db() as never, UID, undefined)).state).toBe(plans);
++    expect((await readSuccess(db() as never, UID)).state).toBe(success);
++  });
++  it('the cancel page is the one static state and reads nothing', () => {
++    expect(cancelPage().state).toBe('static');
++    expect(usage).not.toHaveBeenCalled();
++  });
++});
++
++describe('(b) the closed code table; the stored status wins', () => {
++  const CODES = ['NOT_SIGNED_IN', 'INVALID_PLAN', 'ACCOUNT_PENDING_DELETION', 'ALREADY_SUBSCRIBED', 'STRIPE_NOT_CONFIGURED', 'STRIPE_PRICE_NOT_CONFIGURED', 'STRIPE_PRICE_NOT_MAPPED', 'TRY_AGAIN', 'UNEXPECTED'];
++  /** The nine codes of the CheckoutErrorCode union, read from its source (one home, parcel-checkout.ts:45-54). */
++  const unionCodes = (): string[] => {
++    const src = fs.readFileSync(path.join(ROOT, 'src/lib/stripe/parcel-checkout.ts'), 'utf8');
++    const block = /export type CheckoutErrorCode =([\s\S]*?);/.exec(src)?.[1] ?? '';
++    return [...block.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1] as string);
++  };
++  const totalProblems = (table: Record<string, string>): string[] => unionCodes().filter((c) => !Object.hasOwn(table, c)).map((c) => `no state for ${c}`);
++  it('the table is total over the nine codes of CheckoutErrorCode, with the ruled states', () => {
++    expect(unionCodes().sort()).toEqual([...CODES].sort());
++    expect(totalProblems(CODE_STATE)).toEqual([]);
++    expect(CODE_STATE).toEqual({
++      NOT_SIGNED_IN: 'login', INVALID_PLAN: 'degraded', ACCOUNT_PENDING_DELETION: 'unauthorized', ALREADY_SUBSCRIBED: 'hit', STRIPE_NOT_CONFIGURED: 'degraded',
++      STRIPE_PRICE_NOT_CONFIGURED: 'degraded', STRIPE_PRICE_NOT_MAPPED: 'degraded', TRY_AGAIN: 'error', UNEXPECTED: 'error',
++    });
++  });
++  it('RED (planted): a table with one code dropped is caught', () => {
++    const { TRY_AGAIN: _drop, ...short } = CODE_STATE;
++    expect(totalProblems(short)).toEqual(['no state for TRY_AGAIN']);
++  });
++  it('a code is read only as an exact closed value; anything else is undefined and never echoed', () => {
++    for (const c of CODES) expect(checkoutCode(c)).toBe(c);
++    for (const bad of ['try_again', 'TRY_AGAIN ', '<script>alert(1)</script>', 'A'.repeat(5000), 'TRY%5FAGAIN', 'TRY_AGAIN\nX', ['TRY_AGAIN'], undefined, 7, 'toString', '__proto__']) expect(checkoutCode(bad)).toBeUndefined();
++  });
++  it('no row: the code picks the state (TRY_AGAIN error, ALREADY_SUBSCRIBED hit, NOT_SIGNED_IN the sign-in redirect); an unknown value falls to the stored state', async () => {
++    expect(served(await readPlans(db() as never, UID, 'TRY_AGAIN')).state).toBe('error');
++    expect(served(await readPlans(db() as never, UID, 'ALREADY_SUBSCRIBED')).state).toBe('hit');
++    expect(served(await readPlans(db() as never, UID, 'STRIPE_PRICE_NOT_MAPPED')).state).toBe('degraded');
++    expect(await readPlans(db() as never, UID, 'NOT_SIGNED_IN')).toEqual({ redirect: '/login?redirect=/subscribe' });
++    const odd = served(await readPlans(db() as never, UID, '<b>hi</b>'));
++    expect(odd.state).toBe('empty');
++    expect(JSON.stringify(odd)).not.toContain('<b>hi</b>');
++  });
++  it('a stored plan holder with ?error=ACCOUNT_PENDING_DELETION still reads hit; a stored pending deletion with ?error=TRY_AGAIN still reads unauthorized', async () => {
++    usage.mockResolvedValue(ROW('active'));
++    expect(served(await readPlans(db() as never, UID, 'ACCOUNT_PENDING_DELETION')).state).toBe('hit');
++    usage.mockResolvedValue(ROW('cancelled_pending_deletion'));
++    expect(served(await readPlans(db() as never, UID, 'TRY_AGAIN')).state).toBe('unauthorized');
++  });
++  it('the hit and unauthorized pages carry no action and no link but the footer and header', async () => {
++    usage.mockResolvedValue(ROW('trial'));
++    const hit = served(await readPlans(db() as never, UID, undefined));
++    expect(roles(hit, 'action')).toEqual([]);
++    expect(parts(hit).filter((p) => p.href !== undefined).map((p) => p.href)).toEqual(['/', '/terms', '/privacy', '/help']);
++  });
++});
++
++describe('(c) a read that throws: degraded or miss, never an offer', () => {
++  const offerProblems = (p: ServedPage): string[] => (roles(p, 'action').length > 0 ? [`${p.surface} ${p.state}: an offer drawn`] : []);
++  it('the status read throws: the plans page is degraded and the page after checkout is miss', async () => {
++    usage.mockRejectedValue(new Error('db down'));
++    const plans = served(await readPlans(db() as never, UID, undefined));
++    expect([plans.state, offerProblems(plans)]).toEqual(['degraded', []]);
++    expect((await readSuccess(db() as never, UID)).state).toBe('miss');
++  });
++  it('the price id read throws: degraded, no offer', async () => {
++    priceIds.mockRejectedValue(new Error('db down'));
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect([p.state, offerProblems(p)]).toEqual(['degraded', []]);
++  });
++  it('RED (planted): a failed read falling to the offer is caught', () => {
++    const fake = { surface: 'web_plans', state: 'empty', page: { sections: [{ kind: 'plans', id: 'boxes', parts: [{ role: 'action', content: 'x.y', plan: 'basic' }] }] }, content: {}, values: {} } as unknown as ServedPage;
++    expect(offerProblems(fake)).toEqual(['web_plans empty: an offer drawn']);
++  });
++  it('the trial months, the allowances and the amounts each failing leave only their own parts out', async () => {
++    limits.mockRejectedValue(new Error('limits'));
++    prices.mockRejectedValue(new Error('prices'));
++    const p = served(await readPlans(db('basic', 99) as never, UID, undefined));
++    expect(p.state).toBe('empty');
++    expect(roles(p, 'price')).toEqual([]);
++    expect(roles(p, 'per')).toEqual([]);
++    expect(roles(p, 'tax')).toEqual([]);
++    expect(parts(p).filter((x) => x.value !== undefined)).toEqual([]);
++    expect(roles(p, 'action').map((x) => x.plan)).toEqual(['basic', 'basic', 'pro']);
++  });
++});
++
++describe('(d) the boxes: a missing amount, a missing price id', () => {
++  const box = (p: ServedPage, name: string): string[] => {
++    const all = parts(p);
++    const i = all.findIndex((x) => x.content === name);
++    if (i < 0) return [];
++    const j = all.findIndex((x, k) => k > i && (x.role === 'name' || x.role === 'foot'));
++    return all.slice(i, j < 0 ? undefined : j).map((x) => x.role);
++  };
++  it('both amounts: Basic and Pro each draw name, price, per, tax, tick and action; the values are the server text', async () => {
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect(box(p, 'plans.basic.name')).toEqual(['name', 'price', 'per', 'tax', 'tick', 'action']);
++    expect(box(p, 'plans.pro.name')).toEqual(['name', 'price', 'per', 'tax', 'tick', 'action']);
++    expect([p.values.price_basic, p.values.price_pro, p.values.trial_length, p.values.trial_reports, p.values.pro_reports]).toEqual(['$9.99', '$14.99', '1 month', '10', '25']);
++  });
++  it('a missing Pro amount drops its price, per and tax together and keeps the box', async () => {
++    prices.mockResolvedValue({ basic: '$9.99', pro: null });
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect(box(p, 'plans.pro.name')).toEqual(['name', 'tick', 'action']);
++    expect(box(p, 'plans.basic.name')).toEqual(['name', 'price', 'per', 'tax', 'tick', 'action']);
++  });
++  it('a missing Basic amount also drops the trial box line "Then Basic, ..." and keeps the trial box', async () => {
++    prices.mockResolvedValue({ basic: null, pro: '$14.99' });
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect(box(p, 'plans.trial.name')).toEqual(['name', 'note', 'tick', 'note', 'action']);
++  });
++  it('a plan with no price id loses its whole box (the trial box goes with Basic); both unset is degraded', async () => {
++    priceIds.mockResolvedValue({ basic: 'price_b1', pro: '' });
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect(box(p, 'plans.pro.name')).toEqual([]);
++    expect(roles(p, 'action').map((x) => x.plan)).toEqual(['basic', 'basic']);
++    priceIds.mockResolvedValue({ basic: '', pro: 'price_p1' });
++    const q = served(await readPlans(db() as never, UID, undefined));
++    expect([box(q, 'plans.trial.name'), box(q, 'plans.basic.name'), roles(q, 'action').map((x) => x.plan)]).toEqual([[], [], ['pro']]);
++    priceIds.mockResolvedValue({ basic: '', pro: '' });
++    expect(served(await readPlans(db() as never, UID, undefined)).state).toBe('degraded');
++  });
++  it('had a plan before (expired): no trial box, Basic first', async () => {
++    usage.mockResolvedValue(ROW('expired'));
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect(box(p, 'plans.trial.name')).toEqual([]);
++    expect(roles(p, 'name')[0]?.content).toBe('plans.basic.name');
++  });
++});
++
++describe('(e) the page after checkout', () => {
++  it('a trial: the allowance, the end date and the plan amount; the use-the-app line', async () => {
++    usage.mockResolvedValue(ROW('trial'));
++    const p = await readSuccess(db('basic') as never, UID);
++    expect(p.values).toEqual({ reports_limit: '10', period_end: '11 Dec 2026', plan_price: '$9.99' });
++    expect(parts(p).map((x) => x.content)).toContain('app.line');
++  });
++  it('a trial row with no date value drops the end-date line; no amount drops the price line', async () => {
++    usage.mockResolvedValue(ROW('trial', { resetsOnDisplay: null }));
++    prices.mockResolvedValue({ basic: null, pro: null });
++    const p = await readSuccess(db('basic') as never, UID);
++    expect(parts(p).map((x) => x.content)).toEqual(['nav.home', 'done.mark', 'trial.title', 'trial.reports', 'app.line', 'footer.terms', 'footer.privacy', 'footer.help', 'footer.legal']);
++  });
++  it('active: the plan name of the plan box, the allowance and the next billing date', async () => {
++    usage.mockResolvedValue(ROW('active', { reportsLimit: 25 }));
++    const p = await readSuccess(db('pro') as never, UID);
++    expect(p.state).toBe('static');
++    expect(p.values).toEqual({ reports_limit: '25', plan_name: 'Pro', next_billing: '11 Dec 2026' });
++  });
++  it('admin_managed drops the next billing date; past_due reads the plan-started state with no extra copy', async () => {
++    usage.mockResolvedValue(ROW('admin_managed'));
++    const a = await readSuccess(db('pro') as never, UID);
++    expect([a.state, a.values.next_billing]).toEqual(['static', undefined]);
++    usage.mockResolvedValue(ROW('past_due'));
++    const b = await readSuccess(db('basic') as never, UID);
++    expect([b.state, b.values.next_billing, parts(b).length]).toEqual(['static', '11 Dec 2026', parts(a).length + 1]);
++  });
++  it('a plan key read that throws leaves the plan name and the amount out, never a 500', async () => {
++    usage.mockResolvedValue(ROW('active'));
++    const p = await readSuccess(db('basic', 1, true) as never, UID);
++    expect([p.state, p.values.plan_name]).toEqual(['static', undefined]);
++  });
++  it('the page reads nothing from the URL: readSuccess takes the db and the uid only', () => {
++    expect(readSuccess.length).toBe(2);
++  });
++});
++
++describe('(f) the declared reads, the links, the mounts, web only', () => {
++  const valuesOf = (id: string): string[] => [...new Set(Object.values(TABLE.pages[id] as Json).flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.value).map((x: Json) => x.value as string))))].sort();
++  it('PLANS_READS and SUCCESS_READS equal the page table value names (FE-37: one declaration each side)', () => {
++    expect(valuesOf('web_plans')).toEqual([...PLANS_READS].sort());
++    expect(valuesOf('web_checkout_success')).toEqual([...SUCCESS_READS].sort());
++    expect(valuesOf('web_checkout_cancel')).toEqual([]);
++  });
++  it('every link of the three pages is a maxbld.ca host-table row whose internal page exists', () => {
++    const PAGES_ROOT = 'src/app/(maxbld)/parcel-tool';
++    const pageExists = (internal: string): boolean => {
++      const rel = internal.replace(/^\/parcel-tool/, '');
++      return [path.join(ROOT, PAGES_ROOT, rel, 'page.tsx'), path.join(ROOT, PAGES_ROOT, '(static)', rel, 'page.tsx')].some((f) => fs.existsSync(f));
++    };
++    const hrefs = [...new Set(['web_plans', 'web_checkout_success', 'web_checkout_cancel'].flatMap((id) => Object.values(TABLE.pages[id] as Json).flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string)))))].sort();
++    expect(hrefs).toEqual(['/', '/#sample', '/help', '/help#topic=enterprise', '/privacy', '/subscribe', '/subscribe/success', '/terms']);
++    for (const h of hrefs) {
++      const row = matchMaxbldRoute(h.replace(/#.*$/, ''));
++      expect([h, typeof row?.internal === 'string' && pageExists(row.internal)]).toEqual([h, true]);
++    }
++  });
++  it('each mount exports force-dynamic and reads the session first', () => {
++    for (const f of ['page.tsx', 'success/page.tsx', 'cancel/page.tsx']) {
++      const text = fs.readFileSync(path.join(ROOT, 'src/app/(maxbld)/parcel-tool/subscribe', f), 'utf8');
++      expect([f, /export const dynamic = 'force-dynamic';/.test(text), /const uid = await sessionUid\(\);\n\s*if \(!uid\) redirect\(/.test(text)]).toEqual([f, true, true]);
++    }
++  });
++  it('web only: no mobile target, and no purchase link or checkout path anywhere in the app', () => {
++    for (const id of ['web_plans', 'web_checkout_success', 'web_checkout_cancel']) expect(rj(`scripts/surfaces/parcel_product/F06/surfaces/${id}.descriptor.json`).identity.platforms).toEqual(['web']);
++    const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name === 'node_modules' || e.name.startsWith('.') ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
++    const hits = [...walk(path.join(ROOT, 'mobile/app')), ...walk(path.join(ROOT, 'mobile/src'))].filter((f) => /\.(tsx?|json)$/.test(f) && /['"`/]subscribe(?:\/success|\/cancel)?['"`?]|checkout\.stripe\.com/.test(fs.readFileSync(f, 'utf8')));
++    expect(hits.map((f) => path.relative(ROOT, f))).toEqual([]);
++  });
++});
+

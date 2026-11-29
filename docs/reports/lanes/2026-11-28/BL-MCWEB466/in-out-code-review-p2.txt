@@ -1,0 +1,1376 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:bb54e6b7beaddc76406e07a98714e2f1df3b000401f2a5955caf72fc7fbf4988 part 1 of 1 chunk 2 of 6
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 6 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/02-web-admin/20_stripe_web_checkout.md","docs/specs/02-web-admin/86_control_panel.md","migrations/336_maxbld_plan_display_prices.sql","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-86-1.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-86-2.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/bindings.json","scripts/surfaces/_schema/census/web-product.json","scripts/surfaces/_schema/converted-surfaces.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/02-web-admin/20_stripe_web_checkout.md b/docs/specs/02-web-admin/20_stripe_web_checkout.md
+index 64eeeb86bd9b7d95d5fa56b2642bea6cfc2d4953..7d9a37932c794fe1399e0b9e52c5de2eabbfb97c 100644
+--- a/docs/specs/02-web-admin/20_stripe_web_checkout.md
++++ b/docs/specs/02-web-admin/20_stripe_web_checkout.md
+@@ -29,6 +29,10 @@ v1 charges **one price** for every self-serve subscriber, seeded as the `stripe_
+ 
+ > Dated note 2026-11-26 (M-246, prior text kept; task-71 · MF-87 · McWeb card 6; RR-0529, operator, verbatim: "\"1a 2a 3a 4a\"," (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2734)): the MaxBLD ids are saved in the admin page, Control Panel group "MaxBLD Stripe": the two plan price ids (`stripe_price_id_parcel_tool_basic`, `_pro`, each `price_...`) and the portal configuration id (`stripe_portal_configuration_id_parcel_tool`, `bpc_...`). The save writes the price-to-product map line of each price id itself (Spec 86 §5 dated note 2026-11-26), so the dated note of 2026-11-14 above ("set by SQL until a ruling") is met for these three ids. A product id (`prod_...`), a secret key or a signing secret is refused and never stored. The card closes on the manual Stripe test-mode drill (`docs/runbook/stripe_webhook_smoke.md` section 2; RR-0529 item 3).
+ 
++> Dated note 2026-11-28 (M-246, prior text kept; task-466 · MF-86 · McWeb card 7; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); MF-86 plan D-3 c, approved at .cursor/MCFRONTEND-QUEUE.md:644): each MaxBLD plan's monthly **amount** is a setting saved with its price id in the same admin group (`parcel_tool_price_display_basic`, `_pro`; migration 336; no seeded amount: the amounts are whatever the existing Stripe prices hold). The web pages show it as server text (src/lib/stripe/parcel-plans.ts, readPlanDisplayPrices, "$9.99" en-CA CAD) and never read Stripe (D-3 c); the admin save retrieves the plan's Stripe price and refuses unless it is active, CAD, monthly and the same amount (Spec 86 section 5, dated note 2026-11-28).
++
++> Dated note 2026-11-28 (M-246, prior text kept; task-466 · MF-86 · McWeb card 7; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); RR-0496 (MD:2583): "Directing people to use the app after purchasing."): the MaxBLD checkout session returns to `/subscribe/success` (the page after checkout: the trial or plan has started, and the line sending the buyer to the app) and `/subscribe/cancel` (no charge was made), both on the MaxBLD checkout base; before this note both were `/parcel-tool`. No session id is put in the return address: the page reads the stored entitlement row only, and shows a confirming state until the webhook has stored it. The plans page `/subscribe` posts the closed plan key to the checkout action (choosePlan -> startParcelCheckout).
++
+ > **SUPERSEDED — role-tiered pricing (`stripe_price_id_trade/_realtor/_manufacturer`).** The original design varied price by `account_preset`. That matrix was never built and the enum it keyed on is UX/billing-only (Spec 95 §2.5.1). It returns as v-next only if role pricing becomes a real product requirement; until then a single `stripe_price_id_default` is the ratified ruling.
+ 
+ ## 3. The Secure Handoff (Nonce Exchange)
+diff --git a/docs/specs/02-web-admin/86_control_panel.md b/docs/specs/02-web-admin/86_control_panel.md
+index 13d0b65fec06dab514acd87156163640b1aab6f5..a935aa7abb2f9ca543fa32a00e144e97ae7ee066 100644
+--- a/docs/specs/02-web-admin/86_control_panel.md
++++ b/docs/specs/02-web-admin/86_control_panel.md
+@@ -140,6 +140,8 @@ Create a single React page (or tabbed view) in the Admin dashboard with four dis
+ ### Phase 3: Global Platform Logic View
+ 
+ > Dated note 2026-11-26 (M-246, prior text kept; task-71 · MF-87; RR-0529 item 1, operator, verbatim: "\"1a 2a 3a 4a\"," (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2734), which also approves this new kind): a third kind of setting, the **text setting**: free text checked by an anchored pattern, declared as data in `src/lib/admin/text-settings.json` (group "MaxBLD Stripe": `stripe_price_id_parcel_tool_basic`, `stripe_price_id_parcel_tool_pro`, `stripe_portal_configuration_id_parcel_tool`). The rows come from migration 322 (a JSON string; empty = unset) and stay out of the seed. `GlobalConfigCard` draws them after the seed groups as plain text inputs (44 px, `min-h-11`); a missing row shows one line naming its key. The value is trimmed and checked on the server (`checkTextSetting`) in the route and again in `applyConfigUpdate`; saving a price id also writes `stripe_price_product_map` (the id as `parcel_tool`, the replaced id removed) in the same transaction, the rows read `FOR UPDATE` first (RR-0529 item 2).
++
++> Dated note 2026-11-28 (M-246, prior text kept; task-466 · MF-86 · McWeb card 7; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); MF-86 plan D-3 c, approved at .cursor/MCFRONTEND-QUEUE.md:644): the group "MaxBLD Stripe" gains two text settings, the **plan amounts** `parcel_tool_price_display_basic` and `parcel_tool_price_display_pro` (pattern `^[0-9]{1,4}\.[0-9]{2}$`, dollars with two decimals, no $ sign; rows by migration 336, empty = unset). Each declares `amount_of`, its plan's price id key, in src/lib/admin/text-settings.json; no new kind of setting and no UI change (the card draws every declared key).
+ **Objective:** Build the UI for the universal `logic_variables` (15 at Phase 3 authoring time; 451 as of WF2 "ADMIN-1 ratchet to zero", 2026-09-09; **CORRECTED 2026-09-21 (batch-2 row 2.4 cutover, R-AN's spirit)** — the live count is carried by the generated `docs/reference/logic-variables-registry.md` and is not retyped here or above; the 19 `compute_parcel_cost_*` keys this cutover adds join the EXISTING **Cost Tuning**, **Source Ingestion** and **Data Quality Thresholds** admin groups — no new group is created (FOLD-I7) — see §1 note). **WF3 S0.1 (2026-09-21):** `max_build_lot_min_sqm` / `max_build_lot_max_sqm` (the promoted `LOT_MIN_SQM`/`LOT_MAX_SQM` literals, Spec 65 §4 MB-2) join the EXISTING **Spatial & Massing** group — no new group, same FOLD-I7 pattern; regenerate via `npm run logic-var-groups` + `npm run logic-vars-docs`. **WF3 S0.3 (2026-09-21):** `parcel_sanity_onlot_share_rd_min` / `parcel_sanity_onlot_share_attached_min` (the `existing_structure_onlot_share_low` validate_only invariant's zone-aware floors, Spec 43 step #25) originally joined **Spatial & Massing** — **RETIRED at the slice-0 output-panel peel (2026-09-22, finding O1):** the invariant's `sql` never actually consumed either value (a `source:"invariant"` entry's `sql` runs verbatim, no runtime config-substitution seam exists for it, unlike `kind:"distribution"`'s `ctx.config` thread), so the two declared variables were dead — removed rather than kept declared-but-unused; 0.90/0.50 now live as documented literals in the invariant's own SQL. **WF3 S0.2 (2026-09-21/22):** `product_scope_max_existing_gfa_sqm` (the residual product-scope cut, Spec 88 §2.1, Spec 43 step #23) joins **Spatial & Massing** — no new group, the 19th `compute_parcel_cost_*`-adjacent key this WF3 programme adds (the FOLD-I7 pattern continues).
+ 
+ - [ ] **Create Layout Shell:** Implement the main Tabs component to switch between Global, Trade, and Matrix views.
+@@ -212,6 +214,8 @@ Applied inside `applyConfigUpdate`'s existing single transaction with enumerated
+ 
+ > Dated note 2026-11-26 (M-246, prior text kept; task-71 · MF-87 · McWeb card 6; RR-0529, operator, verbatim: "\"1a 2a 3a 4a\"," (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2734)): a refused **text-setting** value answers **400** with the message `<key>: <reason>` (the reason names the expected form and never repeats the value), both when the route checks it before the audit write and when `applyConfigUpdate` refuses it inside the transaction (`ConfigValueRefusedError`: the second check, a missing row, or a price-to-product map refusal; rolled back). Every other throw, the closed-list refusal included, stays the fixed 500. The audit row is unchanged: keys only, never a value.
+ 
++> Dated note 2026-11-28 (M-246, prior text kept; task-466 · MF-86 · McWeb card 7; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); MF-86 plan D-3 c, approved at .cursor/MCFRONTEND-QUEUE.md:644): the save of a non-blank **plan amount** (`parcel_tool_price_display_basic`, `_pro`) is checked against Stripe in the PUT route, after the text check and before the audit write: one `stripe.prices.retrieve` of that plan's price id (the id carried in the same save, else the stored id), outside any lock. Refused with **400** `<key>: <reason>` naming what Stripe holds unless the price is active, CAD, monthly and the same amount; a Stripe error (not configured, unreachable, timed out) is logged and refused as `<key>: could not be checked with Stripe ...`, nothing saved. An id-only save and a clear never call Stripe. Inside the transaction (src/lib/admin/control-panel.ts, checkAmountPairs) an amount is refused unless its plan's price id is set, and a save that changes a price id while an amount is stored must carry the amount again (400 naming the id key). The check runs at save only; the page never reads Stripe.
++
+ **Audit, replay and concurrency are the inherited precedent, not a new contract for pricing specifically:** one audit row per PUT naming the REQUESTED section keys, written BEFORE the mutation on the bare pool (the route's `section_keys` is `Object.keys(parsed.data)`, so pricing sections are captured automatically, no route change needed) — a replay of an identical PUT therefore writes 0 UPDATE rows and 1 audit row, same as every other section. No concurrency token exists anywhere in this route; last-writer-wins, unchanged.
+ 
+ ---
+diff --git a/migrations/336_maxbld_plan_display_prices.sql b/migrations/336_maxbld_plan_display_prices.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..0f0050271805722a43aab19fbab0ad5f28647d57
+--- /dev/null
++++ b/migrations/336_maxbld_plan_display_prices.sql
+@@ -0,0 +1,28 @@
++-- MF-86 (task-466, McWeb card 7; PLAN-466-v1 section 4 B1; MF-86 plan D-3 c, approved at .cursor/MCFRONTEND-QUEUE.md:644): the two plan amounts the
++-- web plans page and the landing show, saved by the operator with the Stripe price ids. Ledger claim: ~/Buildo-scratch/ids/mig-336.
++--   D-3 c (~/Buildo-scratch/mcfrontend/MF-86/plan.md:157-158): the price shows from a DB setting saved with the Stripe price ids; no live Stripe read on
++--   the page; a check compares the stored amount with the Stripe Price and fails loudly on a mismatch (the admin save, configs route). Migration 322
++--   inserted the id settings only (322:60-70), so the amount rows are their own migration with a claimed number, as D-3 c names.
++--   Two rows, the migration 322 / 219 form: variable_value 0, variable_value_json an empty JSONB string (empty = unset; the page leaves the price
++--   out), migration-only and never in the seed (the text kind, src/lib/admin/text-settings.json). No amount is seeded: the amounts are whatever the
++--   sandbox or live Stripe price holds, saved by the operator and checked at save (RR-0541, MORNING-DECISIONS.md:2791, "use the existing stripe prices").
++-- Idempotent: ON CONFLICT (variable_key) DO NOTHING. Re-running changes nothing. No table or column changes; schema.ts does not move.
++-- WRITTEN, NOT APPLIED here: the orchestrator's DB job rehearses it on the test stack with the real hooks, then the operator's typed GO on dev.
++--
++-- SPEC LINK: docs/specs/02-web-admin/20_stripe_web_checkout.md section 2 (dated note 2026-11-28: the plan amounts)
++-- SPEC LINK: docs/specs/02-web-admin/86_control_panel.md section 5 (dated note 2026-11-28: the two amount settings)
++
++-- UP
++BEGIN;
++
++INSERT INTO logic_variables (variable_key, variable_value, variable_value_json, description) VALUES
++  ('parcel_tool_price_display_basic', 0, '""'::jsonb, 'MF-86 (task-466; D-3 c, .cursor/MCFRONTEND-QUEUE.md:644; RR-0541): the monthly amount of the MaxBLD Basic plan in dollars with two decimals (for example 9.99, no $ sign), shown on the web plans page and the landing as server text. JSONB string; empty = unset (the page leaves the price, per and tax lines out). Saved in the admin group MaxBLD Stripe only with the Basic price id set (stripe_price_id_parcel_tool_basic); the save retrieves that Stripe price and refuses unless it is active, CAD, monthly and the same amount. Inserted by migration 336. CONSUMED by src/lib/stripe/parcel-plans.ts (readPlanDisplayPrices) and src/app/api/admin/control-panel/configs/route.ts (the save check).'),
++  ('parcel_tool_price_display_pro', 0, '""'::jsonb, 'MF-86 (task-466; D-3 c, .cursor/MCFRONTEND-QUEUE.md:644; RR-0541): the monthly amount of the MaxBLD Pro plan in dollars with two decimals (for example 14.99, no $ sign), shown on the web plans page and the landing as server text. JSONB string; empty = unset (the page leaves the price, per and tax lines out). Saved in the admin group MaxBLD Stripe only with the Pro price id set (stripe_price_id_parcel_tool_pro); the save retrieves that Stripe price and refuses unless it is active, CAD, monthly and the same amount. Inserted by migration 336. CONSUMED by src/lib/stripe/parcel-plans.ts (readPlanDisplayPrices) and src/app/api/admin/control-panel/configs/route.ts (the save check).')
++ON CONFLICT (variable_key) DO NOTHING;
++
++COMMIT;
++
++-- DOWN — comment-only (lessons.md: migrate.js executes every uncommented line). Forward-fix is the normal path.
++-- BEGIN;
++--   DELETE FROM logic_variables WHERE variable_key IN ('parcel_tool_price_display_basic', 'parcel_tool_price_display_pro');
++-- COMMIT;
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-86-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-86-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9730a4e529bc35dd1939872f577e6aaa3153f9a2
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-86-1.json
+@@ -0,0 +1,116 @@
++{
++ "$comment": "Pre-registration, task MF-86 (McWeb card 7, the web plans, success and cancel pages; the landing plan boxes get their saved prices; task-466; lane BL-MCWEB466; RR-0541, RR-0496, RR-0498 item 5, RR-0501), prereg 1, committed alone and first, before the MF-86 work commits (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine path is touched, so every total below is the unchanged MF-87 prereg total (prereg-MF-87-1.json, the newest prereg). rules[] holds RULED register rows only (Spec 135): FE-05, FE-18, FE-31, FE-36, FE-37, FE-54. The operator rulings the plan rests on are listed in `rulings`; the expected test names are listed in `expected_tests` (plan section 5). In-file round 209 (claimed in ~/Buildo-scratch/ids/round-209).",
++ "schema": "coa-round-prereg-v1",
++ "round": 209,
++ "task": "MF-86",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-31",
++  "FE-36",
++  "FE-37",
++  "FE-54"
++ ],
++ "rulings": [
++  "RR-0541 (MD:2791 \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\")",
++  "RR-0496 (MD:2583)",
++  "RR-0498 (MD:2593 \"5. y\")",
++  "RR-0501 (MD:2608)",
++  "RR-0531 (MD:2742-2744 \"reco accepted\")",
++  "MF-86 D-1 to D-5 (.cursor/MCFRONTEND-QUEUE.md:644-645)"
++ ],
++ "plan_ref": "backlog task-466 Implementation Plan (PLAN-466-v1 as folded after plan review round 1, sections 1, 4 and 5); docs/reports/reviews/task-466/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "src/tests/migration-maxbld-plan-display-prices.infra.test.ts (T1)",
++  "src/tests/control-panel-text-var.logic.test.ts (T2)",
++  "src/tests/control-panel.api.infra.test.ts (T3)",
++  "src/tests/control-panel.ui.test.tsx (T3b)",
++  "src/tests/db/text-settings.db.test.ts (T3c)",
++  "src/tests/surfaces/static-page.logic.test.ts (T4)",
++  "src/tests/surfaces/static-web-binding.ui.test.tsx (T5)",
++  "src/tests/surfaces/web-subscribe.logic.test.ts (T6)",
++  "src/tests/choose-plan-action.infra.test.ts (T7)",
++  "src/tests/host-policy.logic.test.ts (T8)",
++  "src/tests/fixtures/surfaces/ goldens and the count pins (T9)",
++  "src/tests/surfaces/web-landing.logic.test.ts and web-landing.ui.test.tsx (T10)",
++  "src/tests/maxbld-web-pages.logic.test.ts (T11)",
++  "src/tests/parcel-checkout.infra.test.ts (T12)",
++  "src/tests/subscribe.security.test.ts (T13)",
++  "src/tests/surfaces/web-subscribe.ui.test.tsx (T14)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-86-2.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-86-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fbad80a1ebda7986dbf98f5437362f25e8477ea0
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-86-2.json
+@@ -0,0 +1,118 @@
++{
++ "$comment": "Pre-registration, task MF-86 (McWeb card 7; task-466; lane BL-MCWEB466), prereg 2, superseding prereg 1 (round 209, kept in history; the MF-76 prereg 2 form, 3f51060ac): rules gain FE-59, the Spec 135 register row the B2 commit lands (the static page contract growth for the plans pages: the plan action, the prose link and mark, prose values, the Daylight look; RULED by RR-0541, MORNING-DECISIONS.md:2791); pre-approved decision D-89 (~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md). Committed alone directly before the B2 commit. Pre-registered by-law moves: none; no by-law, cost or engine path is touched, so every total below is copied from prereg-MF-86-1.json, the newest prereg on this branch. rules[] holds RULED register rows only (Spec 135). In-file round 210 (claimed in ~/Buildo-scratch/ids/round-210).",
++ "schema": "coa-round-prereg-v1",
++ "round": 210,
++ "task": "MF-86",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-31",
++  "FE-36",
++  "FE-37",
++  "FE-54",
++  "FE-59"
++ ],
++ "rulings": [
++  "RR-0541 (MD:2791 \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\")",
++  "RR-0496 (MD:2583)",
++  "RR-0498 (MD:2593 \"5. y\")",
++  "RR-0501 (MD:2608)",
++  "RR-0531 (MD:2742-2744 \"reco accepted\")",
++  "MF-86 D-1 to D-5 (.cursor/MCFRONTEND-QUEUE.md:644-645)",
++  "D-89 (~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md: prereg 2 adds FE-59)"
++ ],
++ "plan_ref": "backlog task-466 Implementation Plan (PLAN-466-v1 as folded after plan review round 1, sections 1, 4 and 5); docs/reports/reviews/task-466/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "src/tests/migration-maxbld-plan-display-prices.infra.test.ts (T1)",
++  "src/tests/control-panel-text-var.logic.test.ts (T2)",
++  "src/tests/control-panel.api.infra.test.ts (T3)",
++  "src/tests/control-panel.ui.test.tsx (T3b)",
++  "src/tests/db/text-settings.db.test.ts (T3c)",
++  "src/tests/surfaces/static-page.logic.test.ts (T4)",
++  "src/tests/surfaces/static-web-binding.ui.test.tsx (T5)",
++  "src/tests/surfaces/web-subscribe.logic.test.ts (T6)",
++  "src/tests/choose-plan-action.infra.test.ts (T7)",
++  "src/tests/host-policy.logic.test.ts (T8)",
++  "src/tests/fixtures/surfaces/ goldens and the count pins (T9)",
++  "src/tests/surfaces/web-landing.logic.test.ts and web-landing.ui.test.tsx (T10)",
++  "src/tests/maxbld-web-pages.logic.test.ts (T11)",
++  "src/tests/parcel-checkout.infra.test.ts (T12)",
++  "src/tests/subscribe.security.test.ts (T13)",
++  "src/tests/surfaces/web-subscribe.ui.test.tsx (T14)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 7145126c09e8236347ab531d5ce4e1fe3d1d19f4..1d307b53b21c802d801f089e6b8eaced2d21d6d6 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -3163,7 +3163,7 @@
+     },
+     "src/lib/stripe/parcel-plans.ts": {
+       "class": "static",
+-      "statements": 1,
++      "statements": 2,
+       "interpolated": 0,
+       "unparsed": [],
+       "skipped": 0,
+@@ -3209,6 +3209,26 @@
+         ]
+       }
+     },
++    "src/lib/surfaces/maxbld-subscribe.ts": {
++      "class": "static",
++      "statements": 2,
++      "interpolated": 0,
++      "unparsed": [],
++      "skipped": 0,
++      "resolve_errors": 0,
++      "fingerprints": [
++        "5698bdadd4ff1017",
++        "f5730dce47400ed9"
++      ],
++      "reads": {
++        "entitlements": [
++          "plan_key",
++          "product",
++          "user_id"
++        ]
++      },
++      "writes": {}
++    },
+     "src/lib/surfaces/maxbld-support.ts": {
+       "class": "static",
+       "statements": 1,
+diff --git a/scripts/surfaces/_schema/bindings.json b/scripts/surfaces/_schema/bindings.json
+index 185fc3d2f73a1613762f4841524a57d2a77c4608..91816b1eb2ad2394f9b4bbb8d67c42ff8963e5b1 100644
+--- a/scripts/surfaces/_schema/bindings.json
++++ b/scripts/surfaces/_schema/bindings.json
+@@ -58,7 +58,10 @@
+     { "surface": "web_privacy", "path": "src/app/(maxbld)/parcel-tool/(static)/privacy/page.tsx" },
+     { "surface": "web_maxbld_error", "path": "src/app/(maxbld)/parcel-tool/(static)/error.tsx" },
+     { "surface": "web_maxbld_error", "path": "src/app/(maxbld)/parcel-tool/(static)/not-found.tsx" },
+-    { "surface": "web_landing", "path": "src/app/(maxbld)/parcel-tool/(static)/home/page.tsx" }
++    { "surface": "web_landing", "path": "src/app/(maxbld)/parcel-tool/(static)/home/page.tsx" },
++    { "surface": "web_plans", "path": "src/app/(maxbld)/parcel-tool/subscribe/page.tsx" },
++    { "surface": "web_checkout_success", "path": "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx" },
++    { "surface": "web_checkout_cancel", "path": "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx" }
+   ],
+   "providers": ["src/components/surfaces/web/AdminMantineProvider.tsx", "src/app/(maxbld)/admin/layout.tsx", "src/app/(maxbld)/parcel-tool/layout.tsx"],
+   "promoted_entries": ["binding_web_form", "binding_web_list", "binding_web_search", "shared_mobile_surface_binding", "binding_mobile_report", "binding_mobile_list", "binding_web_static", "binding_web_report"],
+diff --git a/scripts/surfaces/_schema/census/web-product.json b/scripts/surfaces/_schema/census/web-product.json
+index cc00eccdcdc609e8a4602b95fe4124b8469e7fbc..1356ecf853e86a040a27d3c2f91aabce76779162 100644
+--- a/scripts/surfaces/_schema/census/web-product.json
++++ b/scripts/surfaces/_schema/census/web-product.json
+@@ -1701,7 +1701,7 @@
+     "status": "generated",
+     "docs": {
+       "purpose": "The MaxBLD landing on maxbld.ca /: the pitch to real estate agents (Spec 126 §11b.7 item 7), the build scenarios the report covers, the trust figures from data, the four plan boxes, the processing demo and a sample report on a made-up address. Every word is content; every number is read on the server.",
+-      "data_story": "The page and its strings are committed files (the static page table and web_landing.content.json). Its values are declared server reads (Spec 128 §4 dated note 2026-11-11, FE-37): the stored citywide row of data_quality_snapshots (MF-62 producer and templates), the two allowances in logic_variables, the report pace settings, and three committed declarations (the scenarios, the cost sources, the synthetic sample tree). The plan prices and the trial length come from MF-47 when it lands; until then they are not shown.",
++      "data_story": "The page and its strings are committed files (the static page table and web_landing.content.json). Its values are declared server reads (Spec 128 §4 dated note 2026-11-11, FE-37): the stored citywide row of data_quality_snapshots (MF-62 producer and templates), the two allowances in logic_variables, the report pace settings, and three committed declarations (the scenarios, the cost sources, the synthetic sample tree). Dated 2026-11-28 (task-466, MF-86; D-3 c; RR-0541): the Basic and Pro prices are the amounts saved with the Stripe price ids (readPlanDisplayPrices, migration 336; no Stripe read on the page), and the trial length, the Pro allowance and the \"Then Basic\" line are declared reads too; a missing amount leaves that box without its price lines.",
+       "under_126": "**CONVERTED** (MF-76): descriptor + content + the one web STATIC binding with the landing kinds (Spec 126 §11b.1); the two report regions are the shared REPORT renderers (ReportView, ReportPage), never re-drawn. It owns no component."
+     },
+     "evidence": {
+@@ -1786,13 +1786,15 @@
+           "table": "logic_variables",
+           "columns": [
+             "variable_key",
+-            "variable_value"
++            "variable_value",
++            "variable_value_json"
+           ],
+           "producing_steps": "none",
+           "chain_position": "n/a",
+           "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
+           "evidence": [
+-            "src/lib/surfaces/maxbld-landing.ts"
++            "src/lib/surfaces/maxbld-landing.ts",
++            "src/lib/surfaces/maxbld-subscribe.ts"
+           ]
+         }
+       ]
+@@ -1924,7 +1926,7 @@
+     },
+     "config": {
+       "answer": "logic_variables",
+-      "why": "It reads the two allowances and the report pace (each validated against its seed bounds; a bad value leaves its part out).",
++      "why": "It reads the three allowances, the trial length, the two saved plan amounts and the report pace (each validated; a bad value leaves its part out).",
+       "evidence": [
+         "src/lib/surfaces/maxbld-landing.ts"
+       ],
+@@ -1939,6 +1941,26 @@
+           "on_invalid": "fail",
+           "why": "As above, the Basic allowance part."
+         },
++        {
++          "name": "parcel_tool_report_limit_pro",
++          "on_invalid": "fail",
++          "why": "As above, the Pro allowance part (task-466)."
++        },
++        {
++          "name": "parcel_tool_trial_months",
++          "on_invalid": "fail",
++          "why": "A value outside its seed bounds leaves the trial length part out (task-466)."
++        },
++        {
++          "name": "parcel_tool_price_display_basic",
++          "on_invalid": "fail",
++          "why": "Unset or malformed: the Basic price, per and tax lines and the trial box Then Basic line are left out (task-466)."
++        },
++        {
++          "name": "parcel_tool_price_display_pro",
++          "on_invalid": "fail",
++          "why": "Unset or malformed: the Pro price, per and tax lines are left out (task-466)."
++        },
+         {
+           "name": "report_check_min_ms",
+           "on_invalid": "fail",
+@@ -6562,5 +6584,911 @@
+         "status": "unreviewed"
+       }
+     }
++  },
++  {
++    "kind": "SURFACE",
++    "status": "generated",
++    "docs": {
++      "purpose": "The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder \"You already have a plan\" and the line sending them to the app.",
++      "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status of the row (the state), the trial length, the allowances, the price ids and the amounts saved with them (migration 336). No Stripe read on the page (D-3 c).",
++      "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
++    },
++    "evidence": {
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx",
++        "src/app/(maxbld)/parcel-tool/subscribe/actions.ts",
++        "scripts/surfaces/_schema/static-page.json"
++      ],
++      "contracts": [
++        "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "tables": [
++        "entitlements — user_id, product, status, plan_key, current_period_end, created_at",
++        "usage_events — user_id, product, event, occurred_at",
++        "logic_variables — variable_key, variable_value, variable_value_json"
++      ],
++      "gate": [
++        "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe"
++      ],
++      "states": [
++        "scripts/surfaces/_schema/static-page.json — pages.web_plans"
++      ],
++      "emits": [
++        "none"
++      ]
++    },
++    "identity": {
++      "id": "web_plans",
++      "route": "src/app/(maxbld)/parcel-tool/subscribe/page.tsx",
++      "archetype": "STATIC",
++      "platforms": [
++        "web"
++      ],
++      "owns": {
++        "components": []
++      },
++      "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
++      "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++      "spec_refs": [
++        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86) — the plans, success and cancel pages",
++        "docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the plan action, the prose link and mark, prose values, the Daylight look)"
++      ],
++      "spec_version": "0-draft",
++      "versioning": {
++        "answer": "none",
++        "why": "Nothing consumes it: a leaf page from content.",
++        "evidence": [
++          "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++        ]
++      },
++      "ref": "S-098"
++    },
++    "inputs": {
++      "answer": "app_outputs",
++      "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and the settings declared under config; every value is formatted on the server.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "contract_ref": [],
++      "query_key": [],
++      "field_whitelist": [],
++      "tables": [
++        {
++          "table": "entitlements",
++          "columns": [
++            "user_id",
++            "product",
++            "status",
++            "plan_key",
++            "current_period_end",
++            "created_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/entitlements/index.ts — readParcelToolUsage",
++            "src/lib/surfaces/maxbld-subscribe.ts"
++          ]
++        },
++        {
++          "table": "usage_events",
++          "columns": [
++            "user_id",
++            "product",
++            "event",
++            "occurred_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/entitlements/index.ts — readParcelToolUsage (this month counts)"
++          ]
++        },
++        {
++          "table": "logic_variables",
++          "columns": [
++            "variable_key",
++            "variable_value",
++            "variable_value_json"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
++          "evidence": [
++            "src/lib/surfaces/maxbld-subscribe.ts"
++          ]
++        }
++      ]
++    },
++    "outputs": {
++      "answer": "none",
++      "why": "It writes nothing itself: a plan button posts the closed plan key to the existing checkout action (choosePlan, startParcelCheckout), which owns its writes.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ],
++      "contract_ref": [],
++      "tables": []
++    },
++    "state": {
++      "answer": "none",
++      "why": "No store and no local state.",
++      "evidence": [
++        "src/components/surfaces/web/StaticBinding.tsx"
++      ],
++      "fields": []
++    },
++    "staleness": {
++      "answer": "live",
++      "why": "Rendered per request (force-dynamic): the stored status, the settings and the amounts are read on every request.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ],
++      "offline": "none"
++    },
++    "guards": {
++      "session": {
++        "answer": "authenticated",
++        "why": "Signed in only on maxbld.ca: the authenticated row /subscribe → /parcel-tool/subscribe; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
++        "evidence": [
++          "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe",
++          "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
++          "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
++        ]
++      },
++      "rls_class": {
++        "answer": "B",
++        "why": "entitlements is read as the table owner through the server pool on the server; no client read. The uid comes from the session cookie only.",
++        "evidence": [
++          "src/lib/entitlements/index.ts — readParcelToolUsage",
++          "src/lib/surfaces/maxbld-subscribe.ts"
++        ]
++      },
++      "disclosure": "none",
++      "entitlement": "none",
++      "flag": "none",
++      "permission": "none",
++      "rate_bucket": "none"
++    },
++    "render": {
++      "targets": [
++        "screen"
++      ],
++      "projection": "none",
++      "breakpoints": "mobile_first",
++      "export": "none"
++    },
++    "checks": [
++      {
++        "id": "web_plans_auth_class_parity",
++        "kind": "auth_class_parity",
++        "severity": "FAIL",
++        "blocking": true,
++        "when": "pre",
++        "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe → /parcel-tool/subscribe); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
++      },
++      {
++        "id": "web_plans_footer_parity",
++        "kind": "render_target_parity",
++        "severity": "FAIL",
++        "blocking": false,
++        "when": "post",
++        "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
++      }
++    ],
++    "invariants": "none",
++    "plausibility": "none",
++    "states": [
++      {
++        "name": "empty",
++        "golden": "empty"
++      },
++      {
++        "name": "partial",
++        "golden": "partial"
++      },
++      {
++        "name": "error",
++        "golden": "error"
++      },
++      {
++        "name": "hit",
++        "golden": "hit"
++      },
++      {
++        "name": "degraded",
++        "golden": "degraded"
++      },
++      {
++        "name": "unauthorized",
++        "golden": "unauthorized"
++      }
++    ],
++    "errors": {
++      "answer": "boundary",
++      "why": "A status read that throws, an unknown status or both price ids unset is the degraded state; any other read that throws leaves its parts out (logged), never a 500; a defect in a committed file reaches the parcel-tool error boundary.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts",
++        "src/app/(maxbld)/parcel-tool/error.tsx"
++      ]
++    },
++    "emits": {
++      "answer": "none",
++      "why": "It calls no captureEvent and writes no ledger row.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ],
++      "analytics": [],
++      "ledger_events": [],
++      "breadcrumbs": []
++    },
++    "offers": {
++      "answer": "none",
++      "why": "It renders no sponsored placement.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ]
++    },
++    "metering": {
++      "answer": "none",
++      "why": "No usage_events write and no quota.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ]
++    },
++    "config": {
++      "answer": "logic_variables",
++      "why": "It reads the trial length, the three allowances, the two Stripe price ids and the two saved plan amounts (each validated; a bad value leaves its part out, both ids unset is the degraded state).",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "logic_variables": [
++        {
++          "name": "parcel_tool_trial_months",
++          "on_invalid": "fail",
++          "why": "A value outside its seed bounds leaves the trial length parts out."
++        },
++        {
++          "name": "parcel_tool_report_limit_trial",
++          "on_invalid": "fail",
++          "why": "readReportLimits throws on a missing or out-of-bounds value; the allowance parts are left out."
++        },
++        {
++          "name": "parcel_tool_report_limit_plan",
++          "on_invalid": "fail",
++          "why": "As above, the Basic allowance part."
++        },
++        {
++          "name": "parcel_tool_report_limit_pro",
++          "on_invalid": "fail",
++          "why": "As above, the Pro allowance part."
++        },
++        {
++          "name": "stripe_price_id_parcel_tool_basic",
++          "on_invalid": "fail",
++          "why": "Unset: the Basic box and the trial box are left out (both unset: the degraded state)."
++        },
++        {
++          "name": "stripe_price_id_parcel_tool_pro",
++          "on_invalid": "fail",
++          "why": "Unset: the Pro box is left out."
++        },
++        {
++          "name": "parcel_tool_price_display_basic",
++          "on_invalid": "fail",
++          "why": "Unset or malformed: the Basic price, per and tax lines and the trial box line after it are left out."
++        },
++        {
++          "name": "parcel_tool_price_display_pro",
++          "on_invalid": "fail",
++          "why": "Unset or malformed: the Pro price, per and tax lines are left out."
++        }
++      ],
++      "retired": []
++    },
++    "sharing": {
++      "answer": "none",
++      "why": "It renders no contract.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ],
++      "surfaces": []
++    },
++    "a11y": {
++      "touch_target_min_px": 44,
++      "labels": "complete",
++      "dark_mode": "hardcoded",
++      "reduced_motion": "none",
++      "i18n": "none",
++      "safe_area": "none"
++    },
++    "deviations": "none",
++    "limitations": [],
++    "interpretation": "none",
++    "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++    "x-draft": {
++      "shard": "web-product",
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx",
++        "src/app/(maxbld)/parcel-tool/subscribe/actions.ts",
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "measured_states": [
++        "empty",
++        "partial",
++        "error",
++        "hit",
++        "degraded",
++        "unauthorized"
++      ]
++    },
++    "programme": {
++      "scope": "parcel_product",
++      "phase": "B2",
++      "why": "The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.",
++      "feature": "F06",
++      "build_order": 1065,
++      "leakage": "none",
++      "product_questions": "none",
++      "review": {
++        "status": "unreviewed"
++      }
++    }
++  },
++  {
++    "kind": "SURFACE",
++    "status": "generated",
++    "docs": {
++      "purpose": "The page after a MaxBLD purchase on maxbld.ca /subscribe/success (Stripe's success_url, Daylight): the trial or plan has started, its allowance and dates, and the line sending the buyer to the app (RR-0496, RR-0541 Q3); while the webhook has not stored the row, a confirming state with Check again.",
++      "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file. Its values are declared server reads of the stored row only (nothing is read from the URL): the status, the allowance, the period end as a Toronto date, the plan key and its saved amount.",
++      "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
++    },
++    "evidence": {
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx",
++        "scripts/surfaces/_schema/static-page.json"
++      ],
++      "contracts": [
++        "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "tables": [
++        "entitlements — user_id, product, status, plan_key, current_period_end, created_at",
++        "usage_events — user_id, product, event, occurred_at",
++        "logic_variables — variable_key, variable_value, variable_value_json"
++      ],
++      "gate": [
++        "src/lib/auth/host-policy.ts — the authenticated row /subscribe/success → /parcel-tool/subscribe/success"
++      ],
++      "states": [
++        "scripts/surfaces/_schema/static-page.json — pages.web_checkout_success"
++      ],
++      "emits": [
++        "none"
++      ]
++    },
++    "identity": {
++      "id": "web_checkout_success",
++      "route": "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx",
++      "archetype": "STATIC",
++      "platforms": [
++        "web"
++      ],
++      "owns": {
++        "components": []
++      },
++      "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
++      "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++      "spec_refs": [
++        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86) — the plans, success and cancel pages",
++        "docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the plan action, the prose link and mark, prose values, the Daylight look)"
++      ],
++      "spec_version": "0-draft",
++      "versioning": {
++        "answer": "none",
++        "why": "Nothing consumes it: a leaf page from content.",
++        "evidence": [
++          "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++        ]
++      },
++      "ref": "S-099"
++    },
++    "inputs": {
++      "answer": "app_outputs",
++      "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and the settings declared under config; nothing from the URL.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "contract_ref": [],
++      "query_key": [],
++      "field_whitelist": [],
++      "tables": [
++        {
++          "table": "entitlements",
++          "columns": [
++            "user_id",
++            "product",
++            "status",
++            "plan_key",
++            "current_period_end",
++            "created_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/entitlements/index.ts — readParcelToolUsage",
++            "src/lib/surfaces/maxbld-subscribe.ts"
++          ]
++        },
++        {
++          "table": "usage_events",
++          "columns": [
++            "user_id",
++            "product",
++            "event",
++            "occurred_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/entitlements/index.ts — readParcelToolUsage (this month counts)"
++          ]
++        },
++        {
++          "table": "logic_variables",
++          "columns": [
++            "variable_key",
++            "variable_value",
++            "variable_value_json"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
++          "evidence": [
++            "src/lib/surfaces/maxbld-subscribe.ts"
++          ]
++        }
++      ]
++    },
++    "outputs": {
++      "answer": "none",
++      "why": "It writes nothing.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ],
++      "contract_ref": [],
++      "tables": []
++    },
++    "state": {
++      "answer": "none",
++      "why": "No store and no local state.",
++      "evidence": [
++        "src/components/surfaces/web/StaticBinding.tsx"
++      ],
++      "fields": []
++    },
++    "staleness": {
++      "answer": "live",
++      "why": "Rendered per request (force-dynamic): Check again reads the stored row again.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ],
++      "offline": "none"
++    },
++    "guards": {
++      "session": {
++        "answer": "authenticated",
++        "why": "Signed in only on maxbld.ca: the authenticated row /subscribe/success → /parcel-tool/subscribe/success; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
++        "evidence": [
++          "src/lib/auth/host-policy.ts — the authenticated row /subscribe/success → /parcel-tool/subscribe/success",
++          "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
++          "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
++        ]
++      },
++      "rls_class": {
++        "answer": "B",
++        "why": "entitlements is read as the table owner through the server pool on the server; no client read. The uid comes from the session cookie only.",
++        "evidence": [
++          "src/lib/entitlements/index.ts — readParcelToolUsage",
++          "src/lib/surfaces/maxbld-subscribe.ts"
++        ]
++      },
++      "disclosure": "none",
++      "entitlement": "none",
++      "flag": "none",
++      "permission": "none",
++      "rate_bucket": "none"
++    },
++    "render": {
++      "targets": [
++        "screen"
++      ],
++      "projection": "none",
++      "breakpoints": "mobile_first",
++      "export": "none"
++    },
++    "checks": [
++      {
++        "id": "web_checkout_success_auth_class_parity",
++        "kind": "auth_class_parity",
++        "severity": "FAIL",
++        "blocking": true,
++        "when": "pre",
++        "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe/success → /parcel-tool/subscribe/success); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
++      },
++      {
++        "id": "web_checkout_success_footer_parity",
++        "kind": "render_target_parity",
++        "severity": "FAIL",
++        "blocking": false,
++        "when": "post",
++        "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
++      }
++    ],
++    "invariants": "none",
++    "plausibility": "none",
++    "states": [
++      {
++        "name": "hit",
++        "golden": "hit"
++      },
++      {
++        "name": "static",
++        "golden": "static"
++      },
++      {
++        "name": "loading",
++        "golden": "loading"
++      },
++      {
++        "name": "miss",
++        "golden": "miss"
++      }
++    ],
++    "errors": {
++      "answer": "boundary",
++      "why": "A status read that throws is the miss state; any other read that throws leaves its line out (logged), never a 500; a defect in a committed file reaches the parcel-tool error boundary.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts",
++        "src/app/(maxbld)/parcel-tool/error.tsx"
++      ]
++    },
++    "emits": {
++      "answer": "none",
++      "why": "It calls no captureEvent and writes no ledger row.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ],
++      "analytics": [],
++      "ledger_events": [],
++      "breadcrumbs": []
++    },
++    "offers": {
++      "answer": "none",
++      "why": "It renders no sponsored placement.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ]
++    },
++    "metering": {
++      "answer": "none",
++      "why": "No usage_events write and no quota.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ]
++    },
++    "config": {
++      "answer": "logic_variables",
++      "why": "It reads the plan allowances (through readParcelToolUsage) and the two saved plan amounts; a bad value leaves its part out.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "logic_variables": [
++        {
++          "name": "parcel_tool_report_limit_trial",
++          "on_invalid": "fail",
++          "why": "A limits read that fails leaves the allowance line out."
++        },
++        {
++          "name": "parcel_tool_report_limit_plan",
++          "on_invalid": "fail",
++          "why": "As above."
++        },
++        {
++          "name": "parcel_tool_report_limit_pro",
++          "on_invalid": "fail",
++          "why": "As above."
++        },
++        {
++          "name": "parcel_tool_price_display_basic",
++          "on_invalid": "fail",
++          "why": "Unset or malformed: the after-the-trial price line is left out."
++        },
++        {
++          "name": "parcel_tool_price_display_pro",
++          "on_invalid": "fail",
++          "why": "As above, for a Pro trial."
++        }
++      ],
++      "retired": []
++    },
++    "sharing": {
++      "answer": "none",
++      "why": "It renders no contract.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ],
++      "surfaces": []
++    },
++    "a11y": {
++      "touch_target_min_px": 44,
++      "labels": "complete",
++      "dark_mode": "hardcoded",
++      "reduced_motion": "none",
++      "i18n": "none",
++      "safe_area": "none"
++    },
++    "deviations": "none",
++    "limitations": [],
++    "interpretation": "none",
++    "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++    "x-draft": {
++      "shard": "web-product",
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx",
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "measured_states": [
++        "hit",
++        "static",
++        "loading",
++        "miss"
++      ]
++    },
++    "programme": {
++      "scope": "parcel_product",
++      "phase": "B2",
++      "why": "The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.",
++      "feature": "F06",
++      "build_order": 1066,
++      "leakage": "none",
++      "product_questions": "none",
++      "review": {
++        "status": "unreviewed"
++      }
++    }
++  },
++  {
++    "kind": "SURFACE",
++    "status": "generated",
++    "docs": {
++      "purpose": "The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans.",
++      "data_story": "This surface reaches **no API contract at all**: every word is a content key of its own content file, laid out by its page in the static page table.",
++      "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
++    },
++    "evidence": {
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx",
++        "scripts/surfaces/_schema/static-page.json"
++      ],
++      "contracts": [
++        "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "tables": [
++        "none"
++      ],
++      "gate": [
++        "src/lib/auth/host-policy.ts — the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel"
++      ],
++      "states": [
++        "scripts/surfaces/_schema/static-page.json — pages.web_checkout_cancel"
++      ],
++      "emits": [
++        "none"
++      ]
++    },
++    "identity": {
++      "id": "web_checkout_cancel",
++      "route": "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx",
++      "archetype": "STATIC",
++      "platforms": [
++        "web"
++      ],
++      "owns": {
++        "components": []
++      },
++      "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
++      "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++      "spec_refs": [
++        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86) — the plans, success and cancel pages",
++        "docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the plan action, the prose link and mark, prose values, the Daylight look)"
++      ],
++      "spec_version": "0-draft",
++      "versioning": {
++        "answer": "none",
++        "why": "Nothing consumes it: a leaf page from content.",
++        "evidence": [
++          "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++        ]
++      },
++      "ref": "S-100"
++    },
++    "inputs": {
++      "answer": "none",
++      "why": "It reads no contract and no table: the page and its strings are committed files.",
++      "evidence": [
++        "scripts/surfaces/_schema/static-page.json"
++      ],
++      "contract_ref": [],
++      "query_key": [],
++      "field_whitelist": [],
++      "tables": []
++    },
++    "outputs": {
++      "answer": "none",
++      "why": "It writes nothing.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "contract_ref": [],
++      "tables": []
++    },
++    "state": {
++      "answer": "none",
++      "why": "No store and no local state.",
++      "evidence": [
++        "src/components/surfaces/web/StaticBinding.tsx"
++      ],
++      "fields": []
++    },
++    "staleness": {
++      "answer": "live",
++      "why": "Rendered per request (force-dynamic); its content changes only when its content file is redeployed.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "offline": "none"
++    },
++    "guards": {
++      "session": {
++        "answer": "authenticated",
++        "why": "Signed in only on maxbld.ca: the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
++        "evidence": [
++          "src/lib/auth/host-policy.ts — the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel",
++          "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
++          "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
++        ]
++      },
++      "rls_class": {
++        "answer": "none",
++        "why": "It reaches no table.",
++        "evidence": [
++          "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++        ]
++      },
++      "disclosure": "none",
++      "entitlement": "none",
++      "flag": "none",
++      "permission": "none",
++      "rate_bucket": "none"
++    },
++    "render": {
++      "targets": [
++        "screen"
++      ],
++      "projection": "none",
++      "breakpoints": "mobile_first",
++      "export": "none"
++    },
++    "checks": [
++      {
++        "id": "web_checkout_cancel_auth_class_parity",
++        "kind": "auth_class_parity",
++        "severity": "FAIL",
++        "blocking": true,
++        "when": "pre",
++        "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
++      },
++      {
++        "id": "web_checkout_cancel_footer_parity",
++        "kind": "render_target_parity",
++        "severity": "FAIL",
++        "blocking": false,
++        "when": "post",
++        "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
++      }
++    ],
++    "invariants": "none",
++    "plausibility": "none",
++    "states": [
++      {
++        "name": "static",
++        "golden": "static"
++      }
++    ],
++    "errors": {
++      "answer": "boundary",
++      "why": "No read: a defect in a committed file reaches the parcel-tool error boundary.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts",
++        "src/app/(maxbld)/parcel-tool/error.tsx"
++      ]
++    },
++    "emits": {
++      "answer": "none",
++      "why": "It calls no captureEvent and writes no ledger row.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "analytics": [],
++      "ledger_events": [],
++      "breadcrumbs": []
++    },
++    "offers": {
++      "answer": "none",
++      "why": "It renders no sponsored placement.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ]
++    },
++    "metering": {
++      "answer": "none",
++      "why": "No usage_events write and no quota.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ]
++    },
++    "config": {
++      "answer": "none",
++      "why": "No tunable.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "logic_variables": [],
++      "retired": []
++    },
++    "sharing": {
++      "answer": "none",
++      "why": "It renders no contract.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "surfaces": []
++    },
++    "a11y": {
++      "touch_target_min_px": 44,
++      "labels": "complete",
++      "dark_mode": "hardcoded",
++      "reduced_motion": "none",
++      "i18n": "none",
++      "safe_area": "none"
++    },
++    "deviations": "none",
++    "limitations": [],
++    "interpretation": "none",
++    "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++    "x-draft": {
++      "shard": "web-product",
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "measured_states": [
++        "static"
++      ]
++    },
++    "programme": {
++      "scope": "parcel_product",
++      "phase": "B2",
++      "why": "The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.",
++      "feature": "F06",
++      "build_order": 1067,
++      "leakage": "none",
++      "product_questions": "none",
++      "review": {
++        "status": "unreviewed"
++      }
++    }
+   }
+ ]
+diff --git a/scripts/surfaces/_schema/converted-surfaces.json b/scripts/surfaces/_schema/converted-surfaces.json
+index 1c1a28062b10281f84b6be9185740686307c27c4..d60a31caeccf57486401a19e19b771c043cdc5c6 100644
+--- a/scripts/surfaces/_schema/converted-surfaces.json
++++ b/scripts/surfaces/_schema/converted-surfaces.json
+@@ -1,10 +1,10 @@
+ {
+-  "$comment": "MF-42 (FE-31, P42-D5 a, P42-D8): the converted manifest. Every in-scope SURFACE descriptor (kind SURFACE, programme.scope in scope.programme_scopes) is in exactly one list; REPORT archetypes only in report. converted lists surfaces rendered from descriptors (status generated); pending_conversion names the queue row that converts each; parked and report are declared, not derived. waits is required while converted is empty and names the open row that converts the first surface; the lock (surface-conformance.logic.test.ts C-1) checks each named row is an open queue heading. Shape: screen-data.schema.json#/definitions/manifest. Read by scripts/surfaces/screen-checks.mjs (SV-DESC). overlay_sponsor_slot (Spec 126 11b.3: through MF-20) is listed under parked, not pending: MF-20 is DONE (MF-20@7b152d7e1) and rendered the ad slots through the REPORT path, while this SLOT descriptor stays status exists; a pending entry naming a DONE row is the stale state the C-1 queue check refuses (measured at build, ffb6b0610). Parked until a row converts it; operator confirmation owed (MF-42 hand-back). Dated note 2026-11-09 (prior text kept; operator, verbatim: \"yes\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md, \"Operator answers 2026-11-09 (push 14/15 items)\"): confirmed: the sponsor slot and the report ad slot are one slot. overlay_sponsor_slot stays parked. mobile/src/components/parcel/SponsorSlot.tsx (rendered at mobile/app/(app)/parcel-tool/[parcelId].tsx:227) is retired when the mobile parcel report screen converts to the report renderer, and the MF-20 ad slot replaces it there. No new row, no code. Dated note 2026-11-09 (MF-37; prior text kept): the first three converted surfaces are admin_media, admin_media_upload and admin_media_delete; waits is removed now that converted is not empty, and expected_count moves 20 -> 23 (the three new parcel_admin SURFACE rows). Dated note 2026-11-10 (MF-35; prior text kept): mobile_parcel_search is converted (the MaxBLD search page and its inline address list); mobile_parcel_disambiguation_map stays pending and its row moves MF-35 -> MF-53 (the map page row; queue notes on MF-35 and MF-53 of this date), so the C-1 queue check names an open row when MF-35 flips DONE. expected_count is unchanged: the promoted binding entry shared_mobile_surface_binding is platform_shared, outside the programme scopes. Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 5): admin_placements (the offer FORM), admin_offers (LIST) and admin_advertiser_entry (FORM) are converted; admin_placements leaves pending_conversion, and expected_count moves 23 -> 25 (the two new parcel_admin SURFACE rows). Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): admin_lot_size_revert (FORM, the audited admin revert, D-4) and report_lot_size_entry (FORM, the user lot-size entry, declared and goldened; its mount in the report sheet waits for the entry switch flip, D-6) are converted; expected_count moves 25 -> 27 (one parcel_admin and one parcel_product SURFACE row). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) and round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 13, 16, 22): the MaxBLD plain pages web_help, web_terms and web_privacy and their error and not-found page web_maxbld_error are converted (the first web STATIC surfaces, through binding_web_static); expected_count moves 25 -> 29 (the four new parcel_product SURFACE rows). web_landing stays pending: the v9 landing is its own row (MF-76, D-1 (a)); its row field still names MF-46 until the queue owner moves it. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 14 and 15): web_landing is converted (the MaxBLD landing on maxbld.ca, through binding_web_static with the landing kinds) and leaves pending_conversion (its row field named MF-46; the landing is MF-76). expected_count is unchanged by MF-76 (31 after the restack onto 34520a43b, which brought MF-19 and MF-53): the former web_landing knowledge (src/app/page.tsx, the Buildo lead-gen page) moved to its own scope-D descriptor web_buildo_landing (estate_other), outside the programme scopes. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): mobile_parcel_account (S-073, the Account tab and the Delete account page) is converted (LIST, the rows of screens.mobile_parcel_account) and leaves parked; expected_count is unchanged (35).",
++  "$comment": "MF-42 (FE-31, P42-D5 a, P42-D8): the converted manifest. Every in-scope SURFACE descriptor (kind SURFACE, programme.scope in scope.programme_scopes) is in exactly one list; REPORT archetypes only in report. converted lists surfaces rendered from descriptors (status generated); pending_conversion names the queue row that converts each; parked and report are declared, not derived. waits is required while converted is empty and names the open row that converts the first surface; the lock (surface-conformance.logic.test.ts C-1) checks each named row is an open queue heading. Shape: screen-data.schema.json#/definitions/manifest. Read by scripts/surfaces/screen-checks.mjs (SV-DESC). overlay_sponsor_slot (Spec 126 11b.3: through MF-20) is listed under parked, not pending: MF-20 is DONE (MF-20@7b152d7e1) and rendered the ad slots through the REPORT path, while this SLOT descriptor stays status exists; a pending entry naming a DONE row is the stale state the C-1 queue check refuses (measured at build, ffb6b0610). Parked until a row converts it; operator confirmation owed (MF-42 hand-back). Dated note 2026-11-09 (prior text kept; operator, verbatim: \"yes\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md, \"Operator answers 2026-11-09 (push 14/15 items)\"): confirmed: the sponsor slot and the report ad slot are one slot. overlay_sponsor_slot stays parked. mobile/src/components/parcel/SponsorSlot.tsx (rendered at mobile/app/(app)/parcel-tool/[parcelId].tsx:227) is retired when the mobile parcel report screen converts to the report renderer, and the MF-20 ad slot replaces it there. No new row, no code. Dated note 2026-11-09 (MF-37; prior text kept): the first three converted surfaces are admin_media, admin_media_upload and admin_media_delete; waits is removed now that converted is not empty, and expected_count moves 20 -> 23 (the three new parcel_admin SURFACE rows). Dated note 2026-11-10 (MF-35; prior text kept): mobile_parcel_search is converted (the MaxBLD search page and its inline address list); mobile_parcel_disambiguation_map stays pending and its row moves MF-35 -> MF-53 (the map page row; queue notes on MF-35 and MF-53 of this date), so the C-1 queue check names an open row when MF-35 flips DONE. expected_count is unchanged: the promoted binding entry shared_mobile_surface_binding is platform_shared, outside the programme scopes. Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 5): admin_placements (the offer FORM), admin_offers (LIST) and admin_advertiser_entry (FORM) are converted; admin_placements leaves pending_conversion, and expected_count moves 23 -> 25 (the two new parcel_admin SURFACE rows). Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): admin_lot_size_revert (FORM, the audited admin revert, D-4) and report_lot_size_entry (FORM, the user lot-size entry, declared and goldened; its mount in the report sheet waits for the entry switch flip, D-6) are converted; expected_count moves 25 -> 27 (one parcel_admin and one parcel_product SURFACE row). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) and round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 13, 16, 22): the MaxBLD plain pages web_help, web_terms and web_privacy and their error and not-found page web_maxbld_error are converted (the first web STATIC surfaces, through binding_web_static); expected_count moves 25 -> 29 (the four new parcel_product SURFACE rows). web_landing stays pending: the v9 landing is its own row (MF-76, D-1 (a)); its row field still names MF-46 until the queue owner moves it. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 14 and 15): web_landing is converted (the MaxBLD landing on maxbld.ca, through binding_web_static with the landing kinds) and leaves pending_conversion (its row field named MF-46; the landing is MF-76). expected_count is unchanged by MF-76 (31 after the restack onto 34520a43b, which brought MF-19 and MF-53): the former web_landing knowledge (src/app/page.tsx, the Buildo lead-gen page) moved to its own scope-D descriptor web_buildo_landing (estate_other), outside the programme scopes. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): mobile_parcel_account (S-073, the Account tab and the Delete account page) is converted (LIST, the rows of screens.mobile_parcel_account) and leaves parked; expected_count is unchanged (35). Dated note 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541): web_plans (S-098), web_checkout_success (S-099) and web_checkout_cancel (S-100) are new parcel_product SURFACE rows, converted at birth (descriptor + content + the web STATIC binding); expected_count moves 35 -> 38.",
+   "scope": {
+     "programme_scopes": ["parcel_product", "parcel_admin"],
+-    "expected_count": 35
++    "expected_count": 38
+   },
+-  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account"],
++  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "web_plans", "web_checkout_success", "web_checkout_cancel", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account"],
+   "pending_conversion": [
+     { "id": "admin_surface_registry", "row": "MF-30" },
+     { "id": "admin_drift_status", "row": "MF-30" },
+

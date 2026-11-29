@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T16:05:00Z'
+updated_date: '2026-11-29T00:36:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -408,4 +408,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0545 · task-466 · Backlog; o
 Dated note 2026-11-28 (M-246, prior text kept; RR-0546 · task-466 · Backlog; operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion")
 
 Dated note 2026-11-28 (M-246, prior text kept; RR-0550 · task-466 · Backlog; operator, verbatim: "a")
+
+2026-11-28 output review round 1 (lane BL-MCWEB466), what the reviewer must know. Departures from the plan, as built: (1) the check mark is an aria-hidden Mantine Text whose glyph is a content key, not an inline SVG (C-8 refuses an intrinsic element in a binding module, surface-conformance.logic.test.ts:591); (2) the plan key is not a hidden input: the action is a Stack drawn as a form whose one submit Button carries name=plan, value basic|pro (React posts the submitter in the FormData); (3) read names basic_reports and pro_reports replace plan_reports; the success page reads reports_limit, period_end, plan_price, plan_name and next_billing (PLANS_READS and SUCCESS_READS pinned against the page table); (4) changed words to show the operator before the push: "Start your {1 month} free trial", "Plans are not available", "Your account is being deleted", "We are confirming your plan" / "This takes a moment after checkout.", "No active plan"; the trial length is formatted with Intl unit month; (5) no STATIC web capture tool exists: the 14 goldens were written by the repo builder buildGoldens (src/tests/surfaces/surface-goldens.ts) from a one-shot lane script. Pre-approved decisions naming this card: D-88 (rule-lists-by-kind.md joins the Files line), D-89 (prereg-MF-86-2.json, FE-59), D-91 (the 29 step scorecard reports, row 1 migrations count 316 -> 317); D-93 and D-94 belong to task-468 (card 8) and are not in this range. Rulings: RR-0541 replaces RR-0540 item 1 (no new Stripe price; the existing sandbox prices; Daylight only; page after purchase A, a line sending people to the app; the four new parts approved); RR-0544, RR-0545, RR-0546 (every web and app page Daylight), RR-0550 (the generated 127-* reports are exempt from this review). Migration 336 ran on dev by the operator's typed GO (~/Buildo-scratch/dbjobs/MF86-336/dev/job.log, 2026-11-28 09:47: c1, c2, c3 PASS, "Done: 1 applied"). Owed (operator): the owner's y at the push for src/lib/auth/host-policy.ts (a protected path); saving each plan's amount in admin group "MaxBLD Stripe" (a wrong amount is refused naming what Stripe holds); the walk; reading the changed words; the open questions (sandbox price pair; Daylight restyle of the already-built dark pages). T3c (src/tests/db/text-settings.db.test.ts) runs only under test:db.
 <!-- SECTION:NOTES:END -->
