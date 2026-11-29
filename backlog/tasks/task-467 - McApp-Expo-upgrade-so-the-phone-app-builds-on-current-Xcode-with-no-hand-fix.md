@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T14:24:00Z'
+updated_date: '2026-11-29T14:29:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -364,4 +364,6 @@ rg#7 MED folded no installed or Test
 Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; operator, verbatim: "1a 2 a - sotre on first open - just ensure this hasnt bee n built already Card 4 1a 2 yes 3 a Card 8 1A 2. a 3.b we also creating larger cards/tasks. This works better with out process so keep that in mind. 4a what are the major tasks remaining in McApp and McWeb? Let's me see the line-up per lane and the dependencies")
 
 2026-11-29 taken on the board at lane launch (lane BL-MCAPP467, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp467, branch wf2/mcapp467), RR-0240
+
+2026-11-29 commit 1 (lane BL-MCAPP467): the MF-101 row in .cursor/MCFRONTEND-QUEUE.md (Next free id MF-102 by dated note), prereg-MF-101-1.json (round 214, claimed in ~/Buildo-scratch/ids/round-214; no by-law path; rules[] FE-05, FE-18, FE-31, FE-36; totals copied from prereg-MF-52-2.json, the newest prereg on the branch) and the panel record docs/reports/panels/MF-101.json. Base measured: 70 phone suites / 1121 tests pass, statements 82.09%; card 3 is on the base as fold 92fab6e9d.
 <!-- SECTION:NOTES:END -->
