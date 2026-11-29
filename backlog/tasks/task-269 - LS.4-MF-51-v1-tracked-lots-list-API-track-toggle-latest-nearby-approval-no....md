@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP269'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T00:38:00Z'
+updated_date: '2026-11-29T01:03:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -428,4 +428,6 @@ McLane: RUNNING; server commit landed (sha in the lane report); the phone parts 
 Dated note 2026-11-28 (M-246, prior text kept; RR-0550 · task-269 · Backlog; operator, verbatim: "a")
 
 2026-11-28 (lane BL-MCAPP269, output review round 1 on b8ee5c8d3, station PASS on that sha): lens code-review (DeepSeek, deepseek-review.js review, context docs/reports/reviews/task-269/context-r4.md from backlog-brief round 4) on the whole task range bade22736..HEAD, 113 paths, the board table's 14 exempt globs left out (incl. the two 127 reports, RR-0550); lens-input cut the diff into 9 chunks (in-out-code-review-p1..p9.txt). 49 findings (HIGH 1, MED 12, LOW 26, NIT 10; BUG 5, DEFER 44), listed in docs/reports/lanes/2026-11-28/BL-MCAPP269/FINDINGS.md. The lane does not rule them: grounder owed (a separate seat writes GROUNDER.md). Status stays RUNNING.
+
+2026-11-28 (lane BL-MCAPP269, round 1 fix, grounder Cairn-Ground-O269; ids out-code-review-p9#1, out-code-review-p9#2, g269#1): supabase/tests/rls_class_b.test.sql: the two user_tracked_lots statements get their doubled dollar quotes back (the file did not parse), the default-deny read is seeded with one owner row so 0 means RLS and not an empty table, and the policy probe is scoped to schemaname public. Test-only. Evidence without a database: libpg-query parseSync of the file, before: syntax error at or near "$"; after: parsed OK, 24 statements. Owed: the pgTAP run on the test stack (supabase test db), the orchestrator's or the DB lane's.
 <!-- SECTION:NOTES:END -->
