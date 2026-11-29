@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP269'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T01:55:00Z'
+updated_date: '2026-11-29T02:03:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -432,4 +432,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0550 · task-269 · Backlog; o
 2026-11-28 (lane BL-MCAPP269, round 1 fix, grounder Cairn-Ground-O269; ids out-code-review-p9#1, out-code-review-p9#2, g269#1): supabase/tests/rls_class_b.test.sql: the two user_tracked_lots statements get their doubled dollar quotes back (the file did not parse), the default-deny read is seeded with one owner row so 0 means RLS and not an empty table, and the policy probe is scoped to schemaname public. Test-only. Evidence without a database: libpg-query parseSync of the file, before: syntax error at or near "$"; after: parsed OK, 24 statements. Owed: the pgTAP run on the test stack (supabase test db), the orchestrator's or the DB lane's.
 
 2026-11-28 (lane BL-MCAPP269; orchestrator decision option A): merge of wf2/board a99a48fa6 (task-466 card 7 with migration 336, task-468 card 8). Eight conflicts resolved by generation, union or measure on the merged tree: 127-surface-registry.md and 127-surface-review-queue.md (generate-surface-registry.mjs, 180 rows), rule-lists-by-kind.md (rule-lists.mjs page --write), bindings.json and converted-surfaces.json ($comment: both appended notes; converted: union, 25), admin-media.golden.test.ts (union of the id lists, 13), surface-conformance and surface-validate pins (measured: S-desc examined 39, converted 25, parked 7; 25 surfaces, 144 goldens, 613 strings; bindings [18, 8, 35]; 180 descriptors). The D-91 scorecard refresh to 318 follows in its own commit; output review round 2 follows (RR-0385).
+
+2026-11-28 (lane BL-MCAPP269; D-91, second card to fold): the 29 step scorecard reports move row 1 from migrations count=317 to 318 (migrations 335 and 336 in one tree), each by node scripts/analysis/step-validate.mjs --step=<slug> --fast --write (no --all, no database); numstat 1/1 in all 29; the paths are already on the Files line. Migration 336 is data only (an INSERT into logic_variables), so no schema hand-follow; src-sql-ledger --check fresh.
 <!-- SECTION:NOTES:END -->
