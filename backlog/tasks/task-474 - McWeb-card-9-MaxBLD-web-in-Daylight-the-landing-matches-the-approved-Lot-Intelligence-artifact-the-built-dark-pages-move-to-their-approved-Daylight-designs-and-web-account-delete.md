@@ -4,7 +4,7 @@ title: >-
   McWeb card 9: MaxBLD web in Daylight: the landing matches the approved Lot
   Intelligence artifact, the built dark pages move to their approved Daylight
   designs, and web account delete
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
@@ -617,4 +617,7 @@ g474#2 MED fixed a42ea18ad
 g474#1 MED fixed 434e44659
 
 Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 23 pile; grounder docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
+
+Review round 3: 0 fixed, 0 task, 1 ruling, 0 wontfix, 28 pile; grounder docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
+out-code-review-p1#1 MED ruling RR-0385
 <!-- SECTION:FINAL_SUMMARY:END -->
