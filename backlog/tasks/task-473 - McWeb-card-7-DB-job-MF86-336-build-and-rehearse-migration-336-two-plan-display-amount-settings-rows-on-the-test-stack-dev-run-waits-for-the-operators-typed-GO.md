@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-DBJ336'
 created_date: '2026-11-28T14:31:00Z'
-updated_date: '2026-11-28T14:31:00Z'
+updated_date: '2026-11-29T00:07:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -57,4 +57,10 @@ DB job for task-466 (McWeb card 7; queue row MF-86): build job folder ~/Buildo-s
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-28 taken on the board at lane launch (lane BL-DBJ336, worktree /Users/brettpreston_macmini/Buildo-wt-dbj336, branch wf2/dbj336), RR-0240
+
+2026-11-28 BL-DBJ336: job folder ~/Buildo-scratch/dbjobs/MF86-336 built (build336.zsh = _gen/build.zsh build() body for 336), blocks digest db12c93e107a, pin dec69974e, migration blob 0f0050271805; job tree ~/Buildo-wt-dbj-336 detached at the pin; test-stack rehearsal starting (JOB_TARGET=teststack).
+
+2026-11-28 BL-DBJ336: test-stack rehearsal PASS (REHEARSAL.pass blocks_sha256 db12c93e107a, 14:36:03Z): c1-c3 rc 0, step-validate --staged rc 0, gate.mjs --ci --base af9924543 rc 0, text-settings.db.test.ts 5/5, r-restore rc 0 fingerprint equal to c1; RUN.md written with the operator's dev commands; nothing run on dev. Status: dev run waits for the operator's typed GO.
+
+2026-11-28 BL-DBJ336: dev run of job MF86-336 recorded from ~/Buildo-scratch/dbjobs/MF86-336/dev/job.log (sha256 c277e3df4cd8, 09:47:43-09:47:45 EST = 14:47Z, GO token OPERATOR-GO MF86-336 on the dblock line; a lane ran nothing on dev): "c1 PASS: preconditions, locks, copies" (applied_092/316/322 = 1, mig_336_unapplied 0, new_keys_absent 0, id_keys_present 2, lv copy 916 rows); "c2 PASS: 336_maxbld_plan_display_prices.sql applied" (~/Buildo-scratch/dbjobs/MF86-336/dev/c2-mig.out sha256 fc5afbcdba06: "Done: 1 applied, 0 skipped (already applied)", mig_recorded 1); "c3 PASS: the post state matches" (new_keys_present 2, new_rows equal the pinned descriptions, mig_checksum_is_pin ce8537c24688, seedcheck 2/2, logic_variables rows 918 = 916 + 2, fingerprint field 2 equal); c4 ran: SUITE.lock released, "job MF86-336-dev closed", "dblock released". Migration 336 is on dev.
 <!-- SECTION:NOTES:END -->
