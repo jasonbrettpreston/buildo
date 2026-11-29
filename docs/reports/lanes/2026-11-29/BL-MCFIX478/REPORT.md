@@ -43,3 +43,13 @@ emit-mobile-surfaces --check "surfaces ok (8 surfaces, 55 goldens)"; generate-su
 Not closed. After the grounder rules: TRIAGE.md, the Final Summary block, the close commit. If task-477 folds a rule-table change onto wf2/board first, this branch must merge wf2/board with a merge commit before the close.
 
 STATUS: ready-for-grounder
+
+## Round 1 fix and round 2 (added 2026-11-29)
+Grounder Cairn-Ground-O478 ruled round 1: 4 ids; out-code-review#1 and #2 REJECTED, #3 CONFIRMED NIT (pile), grounder#1 CONFIRMED MED (fixed). Round-1 files kept outside the folder: ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r1/GROUNDER.md (sha256 036ecca3eae8) and TRIAGE-r1-as-committed.md (<FIX-SHA> = 10569aceb; sha256 e964acaa7f51; check-lane-close --outcomes on a copy: checked 2 ids, rc 0).
+- Fix red (fix-red.out): refused, 2 failed | 246 passed (248): the new T4 case and T8 (its false loop). The new T8 true-direction line was NOT reached in the red run (it sits after the failing loop); its red side is unproven, for the grounder to rule.
+- Fix green: 10569aceb, 359 passed (359), 2 files (fix-green.out).
+- Merge: the whole board tip was refused by the cite-arms gate (task-265 MB/MF folds; merge-commit.out) and backed out with git merge --abort as the orchestrator directed; then 911824a34 merges the task-477 close fold d3811394a (table change; rule-lists.json equal to the board tip).
+- 1b1b10024: the Final Summary gains the Review round 1 line and "grounder#1 MED fixed 10569ac", in a commit of its own.
+- Round 2 (same names): context-r4.md; out-code-review.txt over the whole range; findings in FINDINGS.md. Current-checks on the branch head all clean.
+
+STATUS: ready-for-grounder-r2

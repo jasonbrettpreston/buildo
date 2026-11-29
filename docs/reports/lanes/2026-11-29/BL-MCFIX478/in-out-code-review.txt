@@ -11,7 +11,7 @@ index 8caaa5aeb898c125c14b91a07e4a8c493d909b19..7af692b7a95041ac6def56b3ce65aa3c
 +[ $RC -eq 0 ] || warn "commit refused: ${(j: | :)CL}"
  exit 0
 diff --git a/scripts/hooks/check-lane-close.mjs b/scripts/hooks/check-lane-close.mjs
-index 513f9a65c9ae1e93bedbf90858d250d5452b74d4..744ef52b2acae6908e689bd775be0e2cad335f11 100644
+index 513f9a65c9ae1e93bedbf90858d250d5452b74d4..44a4127ac6858e9e0e692884d493120c79278b41 100644
 --- a/scripts/hooks/check-lane-close.mjs
 +++ b/scripts/hooks/check-lane-close.mjs
 @@ -2,7 +2,9 @@
@@ -25,7 +25,7 @@ index 513f9a65c9ae1e93bedbf90858d250d5452b74d4..744ef52b2acae6908e689bd775be0e2c
  // For each such task:
  //  * who: a build, fix or check task must hold an @lane-<name> assignee in the commit, and may not have dropped it in the closing commit; another type with no lane assignee is exempt
  //    unless the commit changes code (src, scripts, mobile, migrations);
-@@ -774,6 +776,36 @@ function planGateInner(i) {
+@@ -774,6 +776,37 @@ function planGateInner(i) {
    return { errors, lists: r.lists.length, findings, line };
  }
  const entriesOf = (taskText) => filesEntries(taskText) ?? [];
@@ -50,6 +50,7 @@ index 513f9a65c9ae1e93bedbf90858d250d5452b74d4..744ef52b2acae6908e689bd775be0e2c
 +      const bi = ls.flatMap((l, i) => (l === NB ? [i] : [])); const ei = ls.flatMap((l, i) => (l === NE ? [i] : []));
 +      if (bi.length === 0 && ei.length === 0) return body.replace(/^\n+|\n+$/g, '');
 +      if (bi.length !== 1 || ei.length !== 1 || ei[0] < bi[0]) return null;
++      if (ls.slice(bi[0] + 1, ei[0]).some((l) => MARK.test(l))) return null; // a whole-line section marker inside the notes could shadow a section the close reads first-match (the notes come before the Final Summary)
 +      // the block lies between two sections: the lines before it open as many section markers as they close
 +      const marks = ls.slice(0, bi[0]).filter((l) => MARK.test(l)); const opens = marks.filter((x) => x.endsWith(':BEGIN -->')).length;
 +      if (opens * 2 !== marks.length) return null;
@@ -62,7 +63,7 @@ index 513f9a65c9ae1e93bedbf90858d250d5452b74d4..744ef52b2acae6908e689bd775be0e2c
  
  function check(msgFile) {
    if (!msgFile) return fail(['usage: check-lane-close.mjs <commit-msg-file>']);
-@@ -812,6 +844,8 @@ function check(msgFile) {
+@@ -812,6 +845,8 @@ function check(msgFile) {
      if (was.status !== 0 && f.startsWith('backlog/archive/tasks/')) was = git(['show', `HEAD:backlog/tasks/${path.basename(f)}`]);
      const headFm = was.status === 0 ? parseFM(was.stdout).fm : {};
      if (was.status === 0 && String(headFm.status ?? '').toUpperCase() === status) continue;
@@ -106,7 +107,7 @@ index f43d3c9260f8a9a472ee794bdceef19d1ac60438..24ac423d74f024ef3f2b27f1f03a44bc
 +  });
 +});
 diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts
-index 2e5b6c8a9e4772a14c39dd21b06d0c8cb2e5a3c3..029dcd5ef812b58b9d558453fe05a4c6eb6c6456 100644
+index 2e5b6c8a9e4772a14c39dd21b06d0c8cb2e5a3c3..ecaab32e00952b7606e5eedd9e1e541c20bbe78f 100644
 --- a/src/tests/backlog/check-lane-close.logic.test.ts
 +++ b/src/tests/backlog/check-lane-close.logic.test.ts
 @@ -5,12 +5,12 @@
@@ -124,7 +125,7 @@ index 2e5b6c8a9e4772a14c39dd21b06d0c8cb2e5a3c3..029dcd5ef812b58b9d558453fe05a4c6
  
  const TASK = 'backlog/tasks/task-7 - Lane work.md';
  const OTHER = 'backlog/tasks/task-8 - Other work.md';
-@@ -1551,3 +1551,160 @@ describe('task-470 T4 (piece A, RR-0513 A): the review file form is checked at t
+@@ -1551,3 +1551,162 @@ describe('task-470 T4 (piece A, RR-0513 A): the review file form is checked at t
      refused(scenario({ ...LENS, status: 'RUNNING', mutate: (l) => { good = String(l['out-code-review-p1.txt']); return badP1(l); }, afterStage: (d) => fs.writeFileSync(path.join(d, LD, 'out-code-review-p1.txt'), good) }), RE);
    });
  });
@@ -168,6 +169,7 @@ index 2e5b6c8a9e4772a14c39dd21b06d0c8cb2e5a3c3..029dcd5ef812b58b9d558453fe05a4c6
 +    ['status line in the body', (t) => t.replace('\nprose\n', '\nprose\nstatus: DONE\n')],
 +    ['second BEGIN marker', (t) => t.replace(`${NB}\n`, `${NB}\n${NB}\n`)],
 +    ['END above BEGIN', (t) => t.replace(`${NB}\n`, `${NE}\n`).replace(new RegExp(`\\n${esc(NE)}\\n\\n## Final`), `\n${NB}\n\n## Final`)],
++    ['whole-line Final Summary markers inside the notes', (t) => t.replace(`\n${NE}`, `\n<!-- SECTION:FINAL_SUMMARY:BEGIN -->\nReview round 1: fake\n<!-- SECTION:FINAL_SUMMARY:END -->\n${NE}`)],
 +    ['END moved below the Final Summary', (t) => t.replace(`\n${NE}\n`, '\n').replace('<!-- SECTION:FINAL_SUMMARY:END -->\n', `<!-- SECTION:FINAL_SUMMARY:END -->\n${NE}\n`)],
 +  ];
 +  const MOVED: [string, (t: string) => string][] = [
@@ -232,6 +234,7 @@ index 2e5b6c8a9e4772a14c39dd21b06d0c8cb2e5a3c3..029dcd5ef812b58b9d558453fe05a4c6
 +    expect(p(HEADTXT, done(HEADTXT, 'RUNNING'))).toBe(false);
 +    expect(p('no front matter\n', 'no front matter\n')).toBe(false);
 +    expect(p('', '')).toBe(false);
++    expect(p(HEADTXT, done(HEADTXT, 'DONE').replace('pushed (origin', `see ${NB} here, pushed (origin`))).toBe(true);
 +    const inline = (t: string) => t.replace('plan line', `plan line ${NB} inline`);
 +    expect(p(inline(HEADTXT), inline(done(HEADTXT, 'DONE')))).toBe(true);
 +    expect(p(inline(HEADTXT), inline(done(HEADTXT, 'DONE')).replace('inline', 'inline changed'))).toBe(false);
