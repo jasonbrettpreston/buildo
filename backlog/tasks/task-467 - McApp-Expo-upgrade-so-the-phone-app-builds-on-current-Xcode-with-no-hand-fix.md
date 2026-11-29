@@ -1,10 +1,11 @@
 ---
 id: TASK-467
 title: 'McApp: Expo upgrade so the phone app builds on current Xcode with no hand fix'
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T14:13:00Z'
+updated_date: '2026-11-29T14:24:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -15,6 +16,18 @@ references:
   - docs/reports/reviews/task-467/seat-integration-1.md
   - docs/reports/reviews/task-467/seat-reality-check-1.md
   - docs/reports/reviews/task-467/seat-regression-1.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-1-2 backlog/docs/increments/doc-3 -
+    Increment-1-2-requirements.md
+  - >-
+    compliance:ms-1-2 backlog/milestones/m-2 -
+    increment-1·c-launch-shared-parts-[1-2].md
 type: build
 ordinal: 161210
 ---
@@ -349,4 +362,6 @@ rg#7 MED folded no installed or Test
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): McApp card 4 of 4 (Expo upgrade).
 
 Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; operator, verbatim: "1a 2 a - sotre on first open - just ensure this hasnt bee n built already Card 4 1a 2 yes 3 a Card 8 1A 2. a 3.b we also creating larger cards/tasks. This works better with out process so keep that in mind. 4a what are the major tasks remaining in McApp and McWeb? Let's me see the line-up per lane and the dependencies")
+
+2026-11-29 taken on the board at lane launch (lane BL-MCAPP467, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp467, branch wf2/mcapp467), RR-0240
 <!-- SECTION:NOTES:END -->
