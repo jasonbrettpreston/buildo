@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T14:01:56.953Z file_sha256=4d7bff311578e949046f237beb964864fe046bdfb027155448662f24122bd30d prompt_sha256=3a122c3812f5d7777758c2e7c0775f4b23706726e3ee3d012bfbe780beaa9db4
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ336/in-out-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task description clause "The dev run is the operator's own typed GO and is never run by a lane." — task file note "GO token OPERATOR-GO MF86-336 on the dblock line; a lane ran nothing on dev" — the operator's typed words are nowhere quoted in the material, the authorization for a write to the dev DB rests entirely on the lane's own sentence, and per the walk rule a clause satisfied only by a comment is UNMET — paste the operator's typed GO verbatim with its dblock/transcript line and time into the note.
+
+DEFER severity=MED — acceptance criterion "#3 RUN.md gives the operator's dev commands" — task file note "RUN.md written with the operator's dev commands" — RUN.md carries no path and no sha256 although every other artifact in the same note is cited with path plus digest, so the dev commands are asserted, not shown, and cannot be seen here — cite the RUN.md path and sha256 and quote the command lines it gives.
+
+DEFER severity=MED — dated note 2026-11-20 (single lane task takes the Spec 08 section 7 lens set plus its separate grounder) "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce ... plus its separate grounder" — task file note "job MF86-336-dev closed" — the note records the job close but no lens-set or grounder verdict line, so the binding ruling has no quotable support in the material — append the check-lane-close output, lens ids and grounder verdict, to the note.
+
+DEFER severity=LOW — acceptance criteria "#1 ... #2 ... #3" all recorded as met by the same note, while the header still reads "status: RUNNING" — task file "status: RUNNING" — a reader cannot tell which close condition is still open after "Migration 336 is on dev" — add one line naming the remaining step before close or move the card to its close status.
+
+REJECT — task description "Record-only card: no repo file changes; no new tool." — the change is accused of touching a repo file — the single touched path is the backlog task record itself, which is the record of the card, not a source change, and no tool was added.
+
+MET — task description "pinned on the lane's commit dec69974e" — task file note "blocks digest db12c93e107a, pin dec69974e, migration blob 0f0050271805", the pin matches the named commit.
+MET — acceptance criterion "#1 Job folder MF86-336 built from the shared parts, blocks hash-pinned" — task file note "blocks digest db12c93e107a" and "REHEARSAL.pass blocks_sha256 db12c93e107a", the two digests agree.
+MET — acceptance criterion "#2 Rehearsal ... then r-restore and REHEARSAL.pass" — task file note "REHEARSAL.pass blocks_sha256 db12c93e107a, 14:36:03Z" and "r-restore rc 0 fingerprint equal to c1".
+MET — acceptance criterion "#2 ... the database test green" — task file note "text-settings.db.test.ts 5/5".
+MET — task description "rehearse it end to end on the local test stack with the real hooks" — task file note "step-validate --staged rc 0, gate.mjs --ci --base af9924543 rc 0", hooks run with rc 0.
+MET — dated note 2026-11-20 "the board is the plan" (Spec 137) — the change writes only the board task file and creates no new plan document.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 11   Unmet: 1
+Rules met: none
+
+---
+⏱  39486ms (39.5s)
+📊 Tokens — total: 12464, input: 5778, output: 6686, reasoning: 5853

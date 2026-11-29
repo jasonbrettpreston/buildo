@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T14:01:56.956Z file_sha256=65761c9d8a30aedc4628b1ad756eb777c837ac84c5c414f52c5e56036fda3415 prompt_sha256=46af34741bb7acfe10cff02719b15a4bbc20e7c77ad55a914ebcc87e42f56cd6
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ336/in-out-compliance-inc-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Description, record-only rule "Record-only card: no repo file changes; no new tool." — diff header "diff --git a/backlog/tasks/task-473 - McWeb-card-7-DB-job-MF86-336-...md b/backlog/tasks/task-473 - McWeb-card-7-DB-job-MF86-336-...md" — the change writes to a git-tracked repo file, which the clause's words forbid without carving out the card itself, so the clause as pasted is not satisfied by this diff — amend the clause to "no product/source repo file changes, card notes excepted" or move the dev-run record out of the tracked tree.
+
+DEFER severity=MED — Description "migration 336 (two logic_variables rows: parcel_tool_price_display_basic and parcel_tool_price_display_pro)" — task-473 "new_keys_present 2, new_rows equal the pinned descriptions, ... logic_variables rows 918 = 916 + 2" — the record proves a count of two keys but never names the two keys the clause names, so the named-rows clause rests on "pinned descriptions" the card does not reproduce — name both keys in the note or in RUN.md and cite the migration blob 0f0050271805 line that creates them.
+
+DEFER severity=LOW — Acceptance criterion #1 "blocks hash-pinned" — task-473 "blocks digest db12c93e107a" (and "REHEARSAL.pass blocks_sha256 db12c93e107a") — the pin is recorded only as a 12-hex prefix, so the pin cannot be re-verified from the card alone — record the full 64-hex digest next to the prefix.
+
+DEFER severity=LOW — Description "rehearse it end to end on the local test stack with the real hooks, including the card's database test src/tests/db/text-settings.db.test.ts" — task-473 "text-settings.db.test.ts 5/5" — the hooks claim rests on "step-validate --staged rc 0, gate.mjs --ci --base af9924543 rc 0" with no test-count or name for the hook suite, so "the real hooks" is asserted not shown — cite the hook file the job runs, as c2 is cited by "336_maxbld_plan_display_prices.sql applied".
+
+MET — Acceptance criterion #1 (job folder from shared parts, pin dec69974e) — task-473 "job folder ~/Buildo-scratch/dbjobs/MF86-336 built (build336.zsh = _gen/build.zsh build() body for 336), blocks digest db12c93e107a, pin dec69974e, migration blob 0f0050271805; job tree ~/Buildo-wt-dbj-336 detached at the pin"
+MET — Acceptance criterion #2 (rehearsal end to end, hooks rc 0, db test green) — task-473 "c1-c3 rc 0, step-validate --staged rc 0, gate.mjs --ci --base af9924543 rc 0, text-settings.db.test.ts 5/5"
+MET — Description "then r-restore and REHEARSAL.pass" — task-473 "r-restore rc 0 fingerprint equal to c1" and "REHEARSAL.pass blocks_sha256 db12c93e107a, 14:36:03Z"
+MET — Description "The dev run is the operator's own typed GO and is never run by a lane" — task-473 "GO token OPERATOR-GO MF86-336 on the dblock line; a lane ran nothing on dev"
+MET — Acceptance criterion #3 (RUN.md gives the operator's dev commands) — task-473 "RUN.md written with the operator's dev commands; nothing run on dev"
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 10   Unmet: 1
+Rules met: none
+
+---
+⏱  28648ms (28.6s)
+📊 Tokens — total: 8960, input: 3812, output: 5148, reasoning: 4273
