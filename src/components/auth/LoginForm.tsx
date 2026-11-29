@@ -63,6 +63,8 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
   const [accountType, setAccountType] = useState<AccountType>('individual');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  // task-474 (RR-0548 Q2 B): which MaxBLD password boxes show their text (the Show control); unused by the Buildo screen.
+  const [shown, setShown] = useState<Record<string, boolean>>({});
 
   // MFA step-up state. `mfaFactorId` non-null is what switches the form into
   // the code-entry view. `mfaChallengeId` is re-fetched on every attempt
@@ -204,6 +206,18 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     const label = 'block text-sm font-medium text-report-ink mb-2';
     const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber/90 disabled:opacity-60';
     const quiet = 'inline-flex min-h-[44px] items-center text-report-ink underline-offset-4 hover:underline';
+    // task-474 (RR-0548 Q2 B; Small Pages v8 login.html:267, create-account.html:268, reset-password.html:289-290): a password box with its Show
+    // control (a type=button toggle of this box only, aria-pressed) and, where the frame draws one, its hint line under the box.
+    const passwordBox = (id: string, text: string, value: string, set: (x: string) => void, autoComplete: string, hint?: string) => (
+      <div>
+        <label htmlFor={id} className={label}>{text}</label>
+        <div className="relative">
+          <input id={id} type={shown[id] === true ? 'text' : 'password'} autoComplete={autoComplete} required value={value} onChange={(e) => set(e.target.value)} className={`${field} pr-20`} {...(hint === undefined ? {} : { 'aria-describedby': `${id}-h` })} />
+          <button type="button" aria-pressed={shown[id] === true} aria-label={t['password.show.label']} onClick={() => setShown((s) => ({ ...s, [id]: s[id] !== true }))} className="absolute inset-y-0 right-0 inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 text-sm font-semibold text-report-ink underline-offset-4 hover:underline">{t['password.show']}</button>
+        </div>
+        {hint !== undefined && <p id={`${id}-h`} className="mt-1 text-sm text-report-soft">{hint}</p>}
+      </div>
+    );
     const KEYS: Record<LoginVariant['mode'], { title: AuthKey; submit: AuthKey; busy: AuthKey }> = {
       login: { title: 'login.title', submit: 'login.submit', busy: 'login.busy' },
       signup: { title: 'signup.title', submit: 'signup.submit', busy: 'signup.busy' },
@@ -242,18 +256,8 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
                 <input id="mx-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
               </div>
             )}
-            {v.mode !== 'reset' && (
-              <div>
-                <label htmlFor="mx-password" className={label}>{v.mode === 'set' ? t['set.field.password'] : t['field.password']}</label>
-                <input id="mx-password" type="password" autoComplete={v.mode === 'login' ? 'current-password' : 'new-password'} required value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
-              </div>
-            )}
-            {v.mode === 'set' && (
-              <div>
-                <label htmlFor="mx-confirm" className={label}>{t['set.field.confirm']}</label>
-                <input id="mx-confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} className={field} />
-              </div>
-            )}
+            {v.mode !== 'reset' && passwordBox('mx-password', v.mode === 'set' ? t['set.field.password'] : t['field.password'], password, setPassword, v.mode === 'login' ? 'current-password' : 'new-password', v.mode === 'login' ? undefined : t['password.hint'])}
+            {v.mode === 'set' && passwordBox('mx-confirm', t['set.field.confirm'], confirm, setConfirm, 'new-password', t['set.mismatch'])}
             {v.mode === 'login' && <Link className={quiet} href="/reset-password">{t['login.forgot']}</Link>}
             {error && <p role="alert" className="text-sm text-report-no">{error}</p>}
             <button type="submit" disabled={loading} className={primary}>

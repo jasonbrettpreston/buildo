@@ -8,6 +8,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /** task-474 T6: sha256 of renderToStaticMarkup(<LoginForm/>) (the Buildo screen) on the file before card 9's first edit. */
 const BUILDO_LOGIN_SHA256 = '03f898f9427251f087e02af18840d2a8e5fe40c5ace3f5acf57b0cff6a9066f5';
@@ -175,9 +177,29 @@ describe('the shared LoginForm, MaxBLD variant', () => {
   it('every link the variant renders is a maxbld.ca host-table path (no dead link, no scope D)', () => {
     for (const m of ['login', 'signup', 'reset', 'set'] as const) for (const href of hrefs(html(m))) expect([m, href, tablePaths.has(href) || href === '/parcel-tool']).toEqual([m, href, true]);
   });
-  it('the only <button>s are the submit and Google (moves between routes are links)', () => {
+  // task-474 (RR-0548 Q2 B, dated 2026-11-29; prior title kept as text: "the only <button>s are the submit and Google"): the Show control of the
+  // password box joins them; it is a type=button toggle, never a move between routes.
+  it('the only <button>s are Show on the password box, the submit and Google (moves between routes are links)', () => {
     const buttons = [...html('login').matchAll(/<button[^>]*>([^<]*)</g)].map((m) => m[1]);
-    expect(buttons).toEqual([AUTH_TEXT['login.submit'], AUTH_TEXT.google]);
+    expect(buttons).toEqual([AUTH_TEXT['password.show'], AUTH_TEXT['login.submit'], AUTH_TEXT.google]);
+  });
+  // task-474 McWeb card 9 (PLAN-474-v1 T6; RR-0548, operator, verbatim: "Q1b Q2B Q3A"; read as Q2 B: Show on passwords, the hint line, the busy
+  // label; Small Pages v8 frames 2 to 4, login.html:267, create-account.html:268, reset-password.html:289-290): Show on every password box
+  // (type button, aria-label "Show password", aria-pressed false at first), "At least 6 characters." under the new password of create account and
+  // set password, "Must match the new password." under the confirm box; the busy label keys unchanged. Nothing else is added (no Resend, no
+  // terms box, no Apple: task-476 and MF-46 D-2 b).
+  it('Show on every password box, the two hint lines where the frames draw them, nothing else new', () => {
+    const show = (h: string): string[] => [...h.matchAll(/<button type="button" aria-pressed="false" aria-label="([^"]+)"[^>]*>([^<]*)</g)].map((m) => `${m[1]}|${m[2]}`);
+    const one = `${AUTH_TEXT['password.show.label']}|${AUTH_TEXT['password.show']}`;
+    expect([AUTH_TEXT['password.show'], AUTH_TEXT['password.show.label'], AUTH_TEXT['password.hint'], AUTH_TEXT['set.mismatch']]).toEqual(['Show', 'Show password', 'At least 6 characters.', 'Must match the new password.']);
+    expect([show(html('login')), show(html('signup')), show(html('reset')), show(html('set'))]).toEqual([[one], [one], [], [one, one]]);
+    const hints = (h: string): string[] => [...h.matchAll(/<p id="(mx-[a-z]+)-h"[^>]*>([^<]*)</g)].map((m) => `${m[1]}|${m[2]}`);
+    expect([hints(html('login')), hints(html('signup')), hints(html('reset')), hints(html('set'))]).toEqual([
+      [], ['mx-password|At least 6 characters.'], [], ['mx-password|At least 6 characters.', 'mx-confirm|Must match the new password.'],
+    ]);
+    expect(html('signup')).toMatch(/<input id="mx-password"[^>]*aria-describedby="mx-password-h"/);
+    expect(html('set')).toMatch(/<input id="mx-confirm"[^>]*aria-describedby="mx-confirm-h"/);
+    expect(html('login')).not.toMatch(/Resend|Continue with Apple|<input[^>]*type="checkbox"/);
   });
   it('without a variant the Buildo screen still renders its own copy (Buildo title, no MaxBLD strings); LoginForm.ui.test.tsx pins the rest', () => {
     const h = renderToStaticMarkup(createElement(LoginForm, {}));
@@ -202,9 +224,14 @@ describe('the shared LoginForm, MaxBLD variant', () => {
 });
 
 describe('the MaxBLD auth content', () => {
+  it('task-474: the hint names the GoTrue minimum password length exactly (supabase/config.toml), its only digit', () => {
+    const min = /^minimum_password_length\s*=\s*(\d+)/m.exec(readFileSync(join(process.cwd(), 'supabase/config.toml'), 'utf8'))?.[1];
+    expect([min, AUTH_TEXT['password.hint']]).toEqual(['6', `At least ${min} characters.`]);
+  });
   it('has no digit, no banned claim word, and no address or name', () => {
     for (const [k, v] of Object.entries(AUTH_TEXT)) {
-      expect([k, /\d/.test(v)]).toEqual([k, false]);
+      // task-474 (RR-0548 Q2 B, dated 2026-11-29): the one named exception is password.hint, whose digit is the GoTrue minimum (pinned below).
+      expect([k, k !== 'password.hint' && /\d/.test(v)]).toEqual([k, false]);
       expect([k, /\b(AI|satellite|guarantee|every scenario|updated)\b/i.test(v)]).toEqual([k, false]);
       expect([k, /@/.test(v)]).toEqual([k, false]);
     }

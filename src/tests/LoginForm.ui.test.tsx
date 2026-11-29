@@ -34,6 +34,24 @@ vi.mock('@/lib/supabase/browser', () => ({
 }));
 
 import { LoginForm } from '@/components/auth/LoginForm';
+import { AUTH_TEXT } from '@/lib/surfaces/maxbld-auth';
+
+// task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 T6; RR-0548 Q2 B): the MaxBLD Show control toggles its own password box only, between
+// hidden and shown, and says so (aria-pressed); the submit and the other box are untouched.
+describe('<LoginForm> MaxBLD variant: Show on the password boxes', () => {
+  it('Show reveals its own box and Show again hides it; aria-pressed follows', () => {
+    render(<LoginForm variant={{ mode: 'set', text: AUTH_TEXT, afterSignIn: '/parcel-tool' }} />);
+    const [first, second] = screen.getAllByRole('button', { name: AUTH_TEXT['password.show.label'] });
+    const pw = document.getElementById('mx-password') as HTMLInputElement;
+    const confirm = document.getElementById('mx-confirm') as HTMLInputElement;
+    expect([pw.type, confirm.type, first!.getAttribute('aria-pressed')]).toEqual(['password', 'password', 'false']);
+    fireEvent.click(first!);
+    expect([pw.type, confirm.type, first!.getAttribute('aria-pressed'), second!.getAttribute('aria-pressed')]).toEqual(['text', 'password', 'true', 'false']);
+    fireEvent.click(first!);
+    expect([pw.type, first!.getAttribute('aria-pressed')]).toEqual(['password', 'false']);
+    expect(first!.getAttribute('type')).toBe('button');
+  });
+});
 
 async function fillAndSubmitPassword() {
   fireEvent.change(screen.getByLabelText(/^Email$/i), { target: { value: 'admin@example.com' } });
