@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX478'
 created_date: '2026-11-29T15:08:00Z'
-updated_date: '2026-11-29T15:46:00Z'
+updated_date: '2026-11-29T16:04:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -249,4 +249,10 @@ regression#2 MED folded the whole notes bloc
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-29 taken on the board at lane launch (lane BL-MCFIX478, worktree /Users/brettpreston_macmini/Buildo-wt-mcfix478, branch wf2/mcfix478), RR-0240
+
+2026-11-29 red: tests T1-T12 added first (check-lane-close.logic.test.ts task-478 block, board-jobs.logic.test.ts T10/T11); commit attempt with only the tests and the task file staged (red.out in the lane folder).
+
+2026-11-29 red (lane folder red.out): commit attempt with only the tests and the task file staged was refused by the pre-commit related run, 9 failed | 243 passed (252): T1, T2, T3, T8, T9, T10, T11, T12c, T12d red; T4 (22 cases), T5, T6, T7, T12a, T12b green both ways as planned. A first attempt (red-attempt1-rpc-timeout.out) stopped on a worker report-channel timeout because T4 ran 22 synchronous scenarios in one test; T4 and T12 were split into one test per case (departure: test shape only).
+
+2026-11-29 departure (part a): the notes block is removed with the blank lines on both sides and replaced by one blank-line separator, and the body is compared with leading and trailing newlines trimmed (the plan's regex took only the newlines before the block); the CLI places the created section before the next heading with its blank line after it, so both forms compare equal. Checked on CLI-written files (pinned 1.55.3) and on the board copies of task-269, task-466 and task-468 with a simulated DONE edit: true.
 <!-- SECTION:NOTES:END -->

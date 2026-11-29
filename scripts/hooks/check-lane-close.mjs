@@ -2,7 +2,9 @@
 // COMPLY.2 close check (task-366; Spec 08 section 7 rule 4 and section 5.3, 08_agents.md: "every DeepSeek finding is adjudicated by a tool-having grounder", rejections carry
 // reasons; operator 2026-11-20, see scripts/analysis/rule-lists.json $comment; "If you can trick the gate - whats the point"). Wired as one line in .husky/commit-msg after
 // check-task-files; argv[2] is the commit message file. It runs for EVERY staged task file (backlog/tasks/task-N - ....md) whose status moves, in the index, to a finished status
-// (table finished_statuses: BUILT, DONE, MERGED), whatever the commit message or its Task: trailers say (a wrong trailer, no trailer or the board's auto-commit does not avoid it).
+// (table finished_statuses: BUILT, DONE, MERGED), whatever the commit message or its Task: trailers say (a wrong trailer, no trailer or the board's auto-commit does not avoid it);
+// a task already finished at HEAD whose staged copy differs only in the status (to another finished word), updated_date and the notes, in a commit that stages only backlog/ paths and
+// whose HEAD is an ancestor of the board ref, is no move (task-478, RR-0565); the skip trusts that HEAD's finished status was closed.
 // For each such task:
 //  * who: a build, fix or check task must hold an @lane-<name> assignee in the commit, and may not have dropped it in the closing commit; another type with no lane assignee is exempt
 //    unless the commit changes code (src, scripts, mobile, migrations);
@@ -774,6 +776,36 @@ function planGateInner(i) {
   return { errors, lists: r.lists.length, findings, line };
 }
 const entriesOf = (taskText) => filesEntries(taskText) ?? [];
+/**
+ * task-478 (RR-0565): true only when HEAD's copy of a task file is already in a finished status and the staged copy differs from it only in the status line (to a finished word),
+ * the updated_date line and the Implementation Notes block (created or changed). Anything it cannot read is false (the full close runs: fail closed); it never throws.
+ */
+export function pureStatusMove({ headText, stagedText, finished }) {
+  try {
+    const NB = '<!-- SECTION:NOTES:BEGIN -->';
+    const NE = '<!-- SECTION:NOTES:END -->';
+    const split = (t) => { const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(String(t ?? '')); return m ? { fm: m[1], body: m[2] } : null; };
+    const a = split(headText); const b = split(stagedText);
+    if (!a || !b) return false;
+    const fmRest = (fm) => { const ls = fm.split('\n'); if (ls.filter((l) => /^status:/.test(l)).length !== 1 || ls.filter((l) => /^updated_date:/.test(l)).length > 1) return null; return ls.filter((l) => !/^(status|updated_date):/.test(l)).join('\n'); };
+    const ra = fmRest(a.fm); const rb = fmRest(b.fm);
+    if (ra === null || rb === null || ra !== rb) return false;
+    for (const t of [headText, stagedText]) if (!finished.has(String(parseFM(t).fm.status ?? '').toUpperCase())) return false;
+    const MARK = /^<!-- [A-Z_:]+:(BEGIN|END) -->$/; // a section marker is a whole line; a marker inside a longer line is ordinary text and is compared
+    const bodyRest = (body) => {
+      const ls = body.split('\n');
+      const bi = ls.flatMap((l, i) => (l === NB ? [i] : [])); const ei = ls.flatMap((l, i) => (l === NE ? [i] : []));
+      if (bi.length === 0 && ei.length === 0) return body.replace(/^\n+|\n+$/g, '');
+      if (bi.length !== 1 || ei.length !== 1 || ei[0] < bi[0]) return null;
+      // the block lies between two sections: the lines before it open as many section markers as they close
+      const marks = ls.slice(0, bi[0]).filter((l) => MARK.test(l)); const opens = marks.filter((x) => x.endsWith(':BEGIN -->')).length;
+      if (opens * 2 !== marks.length) return null;
+      return body.replace(new RegExp(`\\n*(?:^## Implementation Notes\\n+)?^${esc(NB)}$[\\s\\S]*?^${esc(NE)}$\\n*`, 'm'), '\n\n').replace(/^\n+|\n+$/g, '');
+    };
+    const xa = bodyRest(a.body); const xb = bodyRest(b.body);
+    return xa !== null && xb !== null && xa === xb;
+  } catch { return false; }
+}
 
 function check(msgFile) {
   if (!msgFile) return fail(['usage: check-lane-close.mjs <commit-msg-file>']);
@@ -812,6 +844,8 @@ function check(msgFile) {
     if (was.status !== 0 && f.startsWith('backlog/archive/tasks/')) was = git(['show', `HEAD:backlog/tasks/${path.basename(f)}`]);
     const headFm = was.status === 0 ? parseFM(was.stdout).fm : {};
     if (was.status === 0 && String(headFm.status ?? '').toUpperCase() === status) continue;
+    // task-478 (RR-0565): a card already finished at HEAD whose staged copy changes only the status (to another finished word), updated_date and the notes is no move; a commit that stages any path outside backlog/, or whose HEAD is not an ancestor of the board ref, keeps the full close (a fix after a review still voids the round)
+    if (was.status === 0 && staged.every((p) => p.startsWith('backlog/')) && boardRef && git(['merge-base', '--is-ancestor', 'HEAD', boardRef]).status === 0 && pureStatusMove({ headText: was.stdout, stagedText: now.stdout, finished })) continue;
     moves.push({ f, now: now.stdout, fm, headFm, status, headText: was.status === 0 ? was.stdout : '' });
   }
   // task-470 piece A (RR-0513 A): a commit that moves no task has the form of its staged lane out files checked (never in a merge: those were checked on their own branches); removing this call is the switch off

@@ -5,12 +5,12 @@
 // review tool's REVIEW header (compliance outputs bound to the committed input and to the sha256 of the rule list text), and a GROUNDER.md from an agent that is not the lane or any
 // assignee (names compared normalised), a Ruled line per lens output, and a verdict with a quote that is really on the cited line. Each ATTACK test below is an attack a separate grounder
 // found got through the first version; each logs the refusal line it gets (console.log "ATTACK n: ...").
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createRequire } from 'node:module';
-import { ROOT, run, script, tmp } from './helpers';
+import { ROOT, backlog, makeProject, mk, run, script, tmp } from './helpers';
 
 const TASK = 'backlog/tasks/task-7 - Lane work.md';
 const OTHER = 'backlog/tasks/task-8 - Other work.md';
@@ -1549,5 +1549,162 @@ describe('task-470 T4 (piece A, RR-0513 A): the review file form is checked at t
     refused(scenario({ status: 'RUNNING', ctx: false }), /no committed review context file docs\/reports\/reviews\/task-7\/context-rN\.md/);
     let good = '';
     refused(scenario({ ...LENS, status: 'RUNNING', mutate: (l) => { good = String(l['out-code-review-p1.txt']); return badP1(l); }, afterStage: (d) => fs.writeFileSync(path.join(d, LD, 'out-code-review-p1.txt'), good) }), RE);
+  });
+});
+
+// task-478 (RR-0565, MORNING-DECISIONS.md:2921 "let's add the done-mark problem"): a card already finished at HEAD whose staged copy changes only the status (to another finished word),
+// updated_date and the Implementation Notes is no move, in a commit that stages only backlog/ paths and whose HEAD is an ancestor of the board ref; anything else keeps the full close.
+describe('task-478 (RR-0565): a pure status move of an already finished card', () => {
+  // every scenario is synchronous: one timer turn before each test lets the worker's report channel answer (two commit runs stopped on its 60 s timeout)
+  beforeEach(() => new Promise<void>((r) => { setTimeout(r, 0); }));
+  const NB = '<!-- SECTION:NOTES:BEGIN -->';
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const NE = '<!-- SECTION:NOTES:END -->';
+  const FS = (lines: string) => `\n## Final Summary\n\n<!-- SECTION:FINAL_SUMMARY:BEGIN -->\n${lines}\n<!-- SECTION:FINAL_SUMMARY:END -->\n`;
+  const ROUND1 = 'Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder x; triage y';
+  const head0 = (status: string) => `${taskText({ status }).replace(`\nstatus: ${status}\n`, `\nstatus: ${status}\nupdated_date: '2026-11-29 09:00'\n`)}\n## Acceptance Criteria\n<!-- AC:BEGIN -->\n- [ ] #1 one\n<!-- AC:END -->\n\n## Implementation Plan\n\n<!-- SECTION:PLAN:BEGIN -->\nplan line\n<!-- SECTION:PLAN:END -->\n`;
+  const NOTES = `\n## Implementation Notes\n\n${NB}\nfirst note\n${NE}\n`;
+  const headTxt = (status = 'BUILT') => `${head0(status)}${NOTES}${FS(ROUND1)}`;
+  const HEADTXT = headTxt();
+  const done = (t: string, word: string) => t.replace(/^status: \w+$/m, `status: ${word}`).replace(/^updated_date: .*$/m, "updated_date: '2026-11-29 10:00'").replace(`\n${NE}`, `\n\npushed (origin/wf1/mb-rulings abc1234).\n${NE}`);
+  const BOARD_MSG = 'docs(137_mcqueue): board edits 2026-11-29 10:00\n';
+  const unstageLanes = (d: string) => { run('git', ['reset', '-q', '--', 'docs/reports/lanes'], { cwd: d }); };
+  const pure = (o: Opts) => scenario({ laneWork: { [TASK]: HEADTXT }, folded: true, msg: BOARD_MSG, mutate: () => ({}), ctx: false, refs: false, afterStage: unstageLanes, ...o });
+  // the notes block moved (holding a Review round 2 line) into another section
+  const moved = (t: string, anchor: string) => { const blk = `${NB}\nReview round 2: 1 fixed\n${NE}`; return done(t, 'DONE').replace(`\n## Implementation Notes\n\n${NB}\nfirst note\n\npushed (origin/wf1/mb-rulings abc1234).\n${NE}\n`, '').replace(anchor, `${anchor}\n${blk}`); };
+  const OTHER_CHANGES: [string, (t: string) => string][] = [
+    ['title', (t) => t.replace('title: Lane work', 'title: Lane work two')],
+    ['assignee added', (t) => t.replace("  - '@lane-BL-COMPLY2'", "  - '@lane-BL-COMPLY2'\n  - '@someone'")],
+    ['assignee dropped (ATTACK 9 shape)', (t) => t.replace("assignee:\n  - '@lane-BL-COMPLY2'", 'assignee: []')],
+    ['type', (t) => t.replace('type: build', 'type: fix')],
+    ['milestone', (t) => t.replace('milestone: m-0', 'milestone: m-1')],
+    ['references added', (t) => t.replace('\nmilestone:', '\nreferences:\n  - docs/x.md\nmilestone:')],
+    ['labels added', (t) => t.replace('\nmilestone:', '\nlabels:\n  - x\nmilestone:')],
+    ['dependencies added', (t) => t.replace('\nmilestone:', '\ndependencies:\n  - task-1\nmilestone:')],
+    ['Files line', (t) => t.replace('Files: src/a.ts', 'Files: src/a.ts, src/b.ts')],
+    ['Description sentence', (t) => t.replace('\nprose\n', '\nprose changed\n')],
+    ['AC ticked', (t) => t.replace('- [ ] #1 one', '- [x] #1 one')],
+    ['plan line', (t) => t.replace('plan line', 'plan line changed')],
+    ['Review round 2 added', (t) => t.replace(ROUND1, `${ROUND1}\nReview round 2: 1 fixed`)],
+    ['Final Summary text', (t) => t.replace(ROUND1, ROUND1.replace('0 pile', '1 pile'))],
+    ['second status line', (t) => t.replace('\ntitle:', '\nstatus: DONE\ntitle:')],
+    ['status line in the body', (t) => t.replace('\nprose\n', '\nprose\nstatus: DONE\n')],
+    ['second BEGIN marker', (t) => t.replace(`${NB}\n`, `${NB}\n${NB}\n`)],
+    ['END above BEGIN', (t) => t.replace(`${NB}\n`, `${NE}\n`).replace(new RegExp(`\\n${esc(NE)}\\n\\n## Final`), `\n${NB}\n\n## Final`)],
+    ['END moved below the Final Summary', (t) => t.replace(`\n${NE}\n`, '\n').replace('<!-- SECTION:FINAL_SUMMARY:END -->\n', `<!-- SECTION:FINAL_SUMMARY:END -->\n${NE}\n`)],
+  ];
+  const MOVED: [string, (t: string) => string][] = [
+    ['notes block inside the Final Summary', (t) => moved(t, '<!-- SECTION:FINAL_SUMMARY:BEGIN -->')],
+    ['notes block inside the Description', (t) => moved(t, '<!-- SECTION:DESCRIPTION:BEGIN -->')],
+    ['notes block inside the plan', (t) => moved(t, '<!-- SECTION:PLAN:BEGIN -->')],
+  ];
+  type M = { pureStatusMove?: (i: { headText: string; stagedText: string; finished: Set<string> }) => boolean };
+  const FIN = new Set(['BUILT', 'DONE', 'MERGED']);
+
+  it('T1: a folded BUILT card goes DONE with one note and passes (the board edit of task-466, task-468, task-269)', () => {
+    const r = pure({ taskFileText: done(HEADTXT, 'DONE') });
+    expect(r.status, r.stderr).toBe(0);
+  });
+  it('T2: the DONE edit creates the notes section (CLI form, before the Final Summary) and adds updated_date; passes', () => {
+    const h = `${head0('BUILT').replace(/^updated_date: .*\n/m, '')}${FS(ROUND1)}`;
+    const s = h.replace('status: BUILT', "status: DONE\nupdated_date: '2026-11-29 10:00'").replace('\n## Final Summary', `\n## Implementation Notes\n\n${NB}\npushed\n${NE}\n\n## Final Summary`);
+    const r = pure({ laneWork: { [TASK]: h }, taskFileText: s });
+    expect(r.status, r.stderr).toBe(0);
+  });
+  it('T3: finished to finished in other words (BUILT to MERGED, DONE to BUILT) passes', () => {
+    const a = pure({ taskFileText: done(HEADTXT, 'MERGED') });
+    expect(a.status, a.stderr).toBe(0);
+    const b = pure({ laneWork: { [TASK]: headTxt('DONE') }, taskFileText: done(headTxt('DONE'), 'BUILT') });
+    expect(b.status, b.stderr).toBe(0);
+  });
+  // one test per case: each scenario is synchronous, and one long synchronous test stalls the worker's report channel
+  for (const [name, f] of [...OTHER_CHANGES, ...MOVED]) it(`T4 ATTACK 52: any other difference keeps the full close: ${name}`, () => {
+    const r = pure({ taskFileText: f(done(HEADTXT, 'DONE')) });
+    expect(r.status, `${name}: ${r.stderr}`).toBe(1);
+    console.log(`ATTACK 52 (${name}): REFUSED: ${(r.stderr.split('\n')[0] ?? '').slice(0, 200)}`);
+  });
+  it('T5 ATTACK 53: a move from a status that is not finished keeps the full close (RUNNING to DONE, RUNNING to BUILT)', () => {
+    for (const word of ['DONE', 'BUILT']) refused(pure({ laneWork: { [TASK]: headTxt('RUNNING') }, taskFileText: done(headTxt('RUNNING'), word) }), /task-7/, 53);
+  });
+  it('T6 ATTACK 54: a pure DONE in a commit that stages a path outside backlog/ keeps the full close', () => {
+    refused(pure({ taskFileText: done(HEADTXT, 'DONE'), staged: { 'src/a.ts': `${AFILE}// fix after review\n` } }), /task-7|outside/, 54);
+    refused(pure({ taskFileText: done(HEADTXT, 'DONE'), ctx: CTX_FILE }), /task-7/, 54);
+    refused(pure({ taskFileText: done(HEADTXT, 'DONE'), staged: { '.husky/commit-msg': '#!/bin/sh\n' } }), /this commit changes protected path\(s\) \(\.husky\/commit-msg/, 54);
+  });
+  it('T7 ATTACK 55: out and back in two commits: BUILT to RUNNING with a body edit is no move, then RUNNING to DONE is a full close', () => {
+    const edited = headTxt('RUNNING').replace('\nprose\n', '\nprose edited\n');
+    const c1 = pure({ taskFileText: edited });
+    expect(c1.status, c1.stderr).toBe(0);
+    refused(pure({ laneWork: { [TASK]: edited }, taskFileText: done(edited, 'DONE') }), /task-7/, 55);
+  });
+  it('T8: pureStatusMove on literal texts', async () => {
+    const m = (await import('../../../scripts/hooks/check-lane-close.mjs')) as M;
+    expect(typeof m.pureStatusMove).toBe('function');
+    const p = (h: string, s: string) => m.pureStatusMove!({ headText: h, stagedText: s, finished: FIN });
+    expect(p(HEADTXT, done(HEADTXT, 'DONE'))).toBe(true);
+    expect(p(HEADTXT, HEADTXT.replace('status: BUILT', 'status: DONE'))).toBe(true);
+    expect(p(HEADTXT, HEADTXT.replace('status: BUILT', 'status: DONE').replace(/^updated_date: .*$/m, "updated_date: '2026-11-30 01:00'"))).toBe(true);
+    const noDate = HEADTXT.replace(/^updated_date: .*\n/m, '');
+    expect(p(noDate, done(HEADTXT, 'DONE'))).toBe(true);
+    const noNotes = `${head0('BUILT')}${FS(ROUND1)}`;
+    expect(p(noNotes, noNotes.replace('status: BUILT', 'status: DONE').replace('\n## Final Summary', `\n## Implementation Notes\n\n${NB}\npushed\n${NE}\n\n## Final Summary`))).toBe(true);
+    for (const w of ['DONE', 'MERGED']) expect(p(HEADTXT, done(HEADTXT, w))).toBe(true);
+    expect(p(headTxt('DONE'), done(headTxt('DONE'), 'BUILT'))).toBe(true);
+    for (const [name, f] of [...OTHER_CHANGES, ...MOVED]) expect(p(HEADTXT, f(done(HEADTXT, 'DONE'))), name).toBe(false);
+    expect(p(headTxt('RUNNING'), done(headTxt('RUNNING'), 'DONE'))).toBe(false);
+    expect(p(HEADTXT, done(HEADTXT, 'RUNNING'))).toBe(false);
+    expect(p('no front matter\n', 'no front matter\n')).toBe(false);
+    expect(p('', '')).toBe(false);
+    const inline = (t: string) => t.replace('plan line', `plan line ${NB} inline`);
+    expect(p(inline(HEADTXT), inline(done(HEADTXT, 'DONE')))).toBe(true);
+    expect(p(inline(HEADTXT), inline(done(HEADTXT, 'DONE')).replace('inline', 'inline changed'))).toBe(false);
+  });
+  it('T9: the real CLI DONE edit (pinned backlog) passes; a DONE edit with --final-summary or --check-ac does not', async () => {
+    const m = (await import('../../../scripts/hooks/check-lane-close.mjs')) as M;
+    expect(typeof m.pureStatusMove).toBe('function');
+    const d = makeProject();
+    const fileOf = (id: string) => path.join(d, 'backlog/tasks', fs.readdirSync(path.join(d, 'backlog/tasks')).find((f) => f.toLowerCase().startsWith(`${id} `)) as string);
+    const ed = (id: string, args: string[]) => { const r = backlog(d, ['task', 'edit', id, ...args]); expect(r.status, r.stderr).toBe(0); return fs.readFileSync(fileOf(id), 'utf8'); };
+    const p = (h: string, s: string) => m.pureStatusMove!({ headText: h, stagedText: s, finished: FIN });
+    const t1 = mk(d, 'One', ['-d', 'desc text', '--ac', 'one']);
+    const A = ed(t1, ['-s', 'BUILT', '--plan', 'P', '--final-summary', 'Review round 1: x', '--append-notes', 'first']);
+    const B = ed(t1, ['-s', 'DONE', '--append-notes', 'pushed (origin/wf1/mb-rulings abc1234).']);
+    expect(p(A, B)).toBe(true);
+    // the changed lines are only the status line, the updated_date line and notes lines
+    const al = A.split('\n'); const bl = B.split('\n');
+    const changed = bl.filter((l) => !al.includes(l));
+    for (const l of changed) expect(l, `changed line: ${l}`).toMatch(/^(status: DONE|updated_date: .*|pushed \(origin\/wf1\/mb-rulings abc1234\)\.|)$/);
+    for (const l of al.filter((x) => !bl.includes(x))) expect(l, `removed line: ${l}`).toMatch(/^(status: BUILT|updated_date: .*)$/);
+    const t2 = mk(d, 'Two', ['-d', 'desc two']);
+    const C = ed(t2, ['-s', 'BUILT', '--final-summary', 'Review round 1: y']);
+    expect(C).not.toContain(NB);
+    const D = ed(t2, ['-s', 'DONE', '--append-notes', 'pushed']);
+    expect(D).toContain(NB);
+    expect(p(C, D)).toBe(true);
+    const t3 = mk(d, 'Three', ['-d', 'desc three', '--ac', 'one']);
+    const E = ed(t3, ['-s', 'BUILT', '--final-summary', 'Review round 1: z', '--append-notes', 'first']);
+    expect(p(E, ed(t3, ['-s', 'DONE', '--final-summary', 'other']))).toBe(false);
+    const t4 = mk(d, 'Four', ['-d', 'desc four', '--ac', 'one']);
+    const F = ed(t4, ['-s', 'BUILT', '--final-summary', 'Review round 1: w', '--append-notes', 'first']);
+    expect(p(F, ed(t4, ['-s', 'DONE', '--check-ac', '1']))).toBe(false);
+  });
+  it('T12a ATTACK 56: HEAD ahead of the board ref (a lane branch) keeps the full close; folded, it passes (T1)', () => {
+    refused(pure({ folded: false, taskFileText: done(HEADTXT, 'DONE') }), /task-7/, 56);
+  });
+  it('T12b ATTACK 56: one pure DONE and one real move in the same commit is refused', () => {
+    const other = scenario({ laneWork: { [TASK]: HEADTXT }, folded: true, msg: BOARD_MSG, mutate: () => ({}), ctx: false, refs: false, afterStage: unstageLanes, otherTask: true, staged: { [OTHER]: taskText({ id: 'TASK-8', status: 'BUILT' }) }, taskFileText: done(HEADTXT, 'DONE') });
+    expect(other.status, other.stderr).toBe(1);
+    console.log(`ATTACK 56 (b): REFUSED: ${(other.stderr.split('\n')[0] ?? '').slice(0, 200)}`);
+  });
+  it('T12c ATTACK 56: a merge staging the pure DONE passes as a plain commit does; with a body line changed it is refused', () => {
+    const mg = pure({ mergeHead: 'other', taskFileText: done(HEADTXT, 'DONE') });
+    expect(mg.status, mg.stderr).toBe(0);
+    refused(pure({ mergeHead: 'other', taskFileText: done(HEADTXT, 'DONE').replace('\nprose\n', '\nprose x\n') }), /task-7/, 56);
+  });
+  it('T12d ATTACK 56: the archive path: a pure DONE passes, a body change is refused', () => {
+    const arch = 'backlog/archive/tasks/task-7 - Lane work.md';
+    const ar = pure({ finalTaskPath: arch, taskFileText: done(HEADTXT, 'DONE') });
+    expect(ar.status, ar.stderr).toBe(0);
+    refused(pure({ finalTaskPath: arch, taskFileText: done(HEADTXT, 'DONE').replace('\nprose\n', '\nprose x\n') }), /task-7/, 56);
   });
 });

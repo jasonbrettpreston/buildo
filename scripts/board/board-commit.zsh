@@ -12,5 +12,6 @@ mkdir -p $R/.board; cd $R || exit 0
 git add backlog || warn "git add failed"
 OUT=$(git -c core.quotepath=false commit -q -m "docs(137_mcqueue): board edits $(date '+%Y-%m-%d %H:%M')" 2>&1); RC=$?
 print -r -- "$(now) commit rc=$RC\n$OUT" >> $L
-[ $RC -eq 0 ] || warn "commit refused: ${${(f)OUT}[1,3]}"
+LN=(${(f)OUT}); CL=(${(M)LN:#check-lane-close:*}); (( $#CL )) || CL=(${LN[$(( $#LN > 3 ? $#LN - 2 : 1 )),-1]})
+[ $RC -eq 0 ] || warn "commit refused: ${(j: | :)CL}"
 exit 0
