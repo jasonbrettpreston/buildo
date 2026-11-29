@@ -1,0 +1,778 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:4db8182be14d30a7e28f76bcefb2ac93a7e518d14926170062ec9972bd5f43b7 part 1 of 1 chunk 3 of 8
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/census/contracts.json","scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/_schema/census/web-product.json","scripts/surfaces/_schema/converted-surfaces.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/_schema/census/contracts.json b/scripts/surfaces/_schema/census/contracts.json
+index accb5c16e545e31075490160f04d48ac21c1a9ad..7e37940b5e587b96166ce802ba8d2277ac64e4cb 100644
+--- a/scripts/surfaces/_schema/census/contracts.json
++++ b/scripts/surfaces/_schema/census/contracts.json
+@@ -23052,7 +23052,7 @@
+           "owner_spec": "docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md",
+           "evidence": [
+             "src/app/api/parcels/entitlement/route.ts:66-69",
+-            "src/app/api/user-profile/delete/route.ts:48-89 (the writer of account_deleted_at)"
++            "src/lib/auth/account-deletion.ts:57-98 (the writer of account_deleted_at)"
+           ]
+         },
+         {
+@@ -30232,27 +30232,27 @@
+         "src/app/api/user-profile/delete/route.ts:1"
+       ],
+       "contracts": [
+-        "src/app/api/user-profile/delete/route.ts:22 (POST export)",
++        "src/app/api/user-profile/delete/route.ts:14 (POST export)",
+         "src/lib/api/with-api-envelope.ts:27-52"
+       ],
+       "tables": [
+-        "src/app/api/user-profile/delete/route.ts:32-35",
+-        "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
+-        "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
+-        "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
++        "src/lib/auth/account-deletion.ts:41-44",
++        "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
++        "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
++        "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
+         "src/lib/db/generated/schema.ts — every table named here is present in the introspected drizzle schema"
+       ],
+       "gate": [
+         "src/lib/auth/route-guard.ts — fail-closed default — no arm matches '/api/user-profile'",
+         "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path → \"authenticated\"",
+-        "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++        "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+       ],
+       "states": [
+-        "hit: src/app/api/user-profile/delete/route.ts:127",
+-        "hit (already deleted, no-op): src/app/api/user-profile/delete/route.ts:45-47",
+-        "unauthorized: src/app/api/user-profile/delete/route.ts:24-29",
+-        "miss: src/app/api/user-profile/delete/route.ts:37-42",
+-        "error: src/app/api/user-profile/delete/route.ts:128-134"
++        "hit: src/lib/auth/account-deletion.ts:131",
++        "hit (already deleted, no-op): src/lib/auth/account-deletion.ts:54-56",
++        "unauthorized: src/app/api/user-profile/delete/route.ts:16-21",
++        "miss: src/lib/auth/account-deletion.ts:46-51",
++        "error: src/lib/auth/account-deletion.ts:132-138"
+       ],
+       "emits": [
+         "src/app/api/user-profile/delete/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+@@ -30288,7 +30288,7 @@
+       "answer": "app_outputs",
+       "why": "It reads 1 table(s) directly; none is written by a pipeline step — they are written by API routes, jobs or migration seeds — but the input is still the database, not another contract.",
+       "evidence": [
+-        "src/app/api/user-profile/delete/route.ts:32-35",
++        "src/lib/auth/account-deletion.ts:41-44",
+         "docs/specs/00-architecture/00_system_map.md:80",
+         "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+       ],
+@@ -30308,7 +30308,7 @@
+           "chain_position": "n/a",
+           "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+           "evidence": [
+-            "src/app/api/user-profile/delete/route.ts:32-35",
++            "src/lib/auth/account-deletion.ts:41-44",
+             "docs/specs/00-architecture/00_system_map.md:80",
+             "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+           ]
+@@ -30319,11 +30319,11 @@
+       "answer": "contract_only",
+       "why": "This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile.",
+       "evidence": [
+-        "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
++        "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
+         "migrations/228_entitlements.sql:21",
+         "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-        "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
+-        "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
++        "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
++        "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
+         "docs/specs/00-architecture/00_system_map.md:80",
+         "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+       ],
+@@ -30339,7 +30339,7 @@
+           "chain_position": "n/a",
+           "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+           "evidence": [
+-            "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
++            "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
+             "migrations/228_entitlements.sql:21",
+             "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+           ]
+@@ -30355,8 +30355,8 @@
+           "chain_position": "n/a",
+           "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+           "evidence": [
+-            "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
+-            "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
++            "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
++            "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
+             "docs/specs/00-architecture/00_system_map.md:80",
+             "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+           ]
+@@ -30367,7 +30367,7 @@
+       "answer": "server_only",
+       "why": "A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself.",
+       "evidence": [
+-        "src/app/api/user-profile/delete/route.ts:22 (POST export)",
++        "src/app/api/user-profile/delete/route.ts:14 (POST export)",
+         "src/lib/api/with-api-envelope.ts:27-52"
+       ],
+       "fields": []
+@@ -30376,7 +30376,7 @@
+       "answer": "live",
+       "why": "Every read runs against the base tables on each request — there is no cache layer between the handler and the database.",
+       "evidence": [
+-        "src/app/api/user-profile/delete/route.ts:32-35",
++        "src/lib/auth/account-deletion.ts:41-44",
+         "docs/specs/00-architecture/00_system_map.md:80",
+         "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+       ],
+@@ -30388,7 +30388,7 @@
+         "why": "classifyRoute(\"/api/user-profile/delete\") returns \"authenticated\" (executed 2026-09-15); the handler re-verifies the caller in-process.",
+         "evidence": [
+           "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path",
+-          "getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++          "getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+         ]
+       },
+       "rls_class": {
+@@ -30421,7 +30421,7 @@
+         "severity": "FAIL",
+         "blocking": true,
+         "when": "pre",
+-        "why": "guards.session must equal classifyRoute(\"/api/user-profile/delete\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates). Locked by user-profile-delete-stripe.infra.test.ts, user-profiles.infra.test.ts."
++        "why": "guards.session must equal classifyRoute(\"/api/user-profile/delete\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates). Locked by user-profile-delete-stripe.infra.test.ts, user-profiles.infra.test.ts."
+       },
+       {
+         "id": "contract_user_profile_delete__error_envelope",
+@@ -30437,7 +30437,7 @@
+         "severity": "FAIL",
+         "blocking": false,
+         "when": "post",
+-        "why": "The response is an explicit pick-by-name of 1 field(s) (src/app/api/user-profile/delete/route.ts:46 (idempotent early return), src/app/api/user-profile/delete/route.ts:127 (normal success)), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
++        "why": "The response is an explicit pick-by-name of 1 field(s) (src/lib/auth/account-deletion.ts:55 (idempotent early return), src/lib/auth/account-deletion.ts:131 (normal success)), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
+       },
+       {
+         "id": "contract_user_profile_delete__schema_declared",
+@@ -30473,23 +30473,23 @@
+       "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape.",
+       "evidence": [
+         "src/lib/api/with-api-envelope.ts:27-52",
+-        "src/app/api/user-profile/delete/route.ts:26",
+-        "src/app/api/user-profile/delete/route.ts:39",
+-        "src/app/api/user-profile/delete/route.ts:46",
+-        "src/app/api/user-profile/delete/route.ts:127",
+-        "src/app/api/user-profile/delete/route.ts:131",
+-        "src/app/api/user-profile/delete/route.ts:26 (401)",
+-        "src/app/api/user-profile/delete/route.ts:39 (404)",
+-        "src/app/api/user-profile/delete/route.ts:131 (500)"
++        "src/app/api/user-profile/delete/route.ts:18",
++        "src/lib/auth/account-deletion.ts:48",
++        "src/lib/auth/account-deletion.ts:55",
++        "src/lib/auth/account-deletion.ts:131",
++        "src/app/api/user-profile/delete/route.ts:41",
++        "src/app/api/user-profile/delete/route.ts:18 (401)",
++        "src/lib/auth/account-deletion.ts:48 (404)",
++        "src/app/api/user-profile/delete/route.ts:41 (500)"
+       ],
+       "classes": [
+         {
+           "class": "401",
+-          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:26 (code UNAUTHORIZED)"
++          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:18 (code UNAUTHORIZED)"
+         },
+         {
+           "class": "500",
+-          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:131 (code INTERNAL_ERROR)"
++          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:41 (code INTERNAL_ERROR)"
+         }
+       ]
+     },
+@@ -30553,7 +30553,7 @@
+       },
+       {
+         "what": "error classes outside the closed set are not representable: 404",
+-        "measured": "The handler returns 404 at src/app/api/user-profile/delete/route.ts:39; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
++        "measured": "The handler returns 404 at src/lib/auth/account-deletion.ts:48; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
+         "check_id": "contract_user_profile_delete__error_envelope"
+       },
+       {
+@@ -30608,32 +30608,32 @@
+         "src/app/api/user-profile/reactivate/route.ts:1"
+       ],
+       "contracts": [
+-        "src/app/api/user-profile/reactivate/route.ts:26 (POST export)",
++        "src/app/api/user-profile/reactivate/route.ts:24 (POST export)",
+         "src/lib/api/with-api-envelope.ts:27-52"
+       ],
+       "tables": [
+-        "src/app/api/user-profile/reactivate/route.ts:41-43",
+-        "src/app/api/user-profile/reactivate/route.ts:24 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + :120-122; executed at :168",
++        "src/lib/auth/account-deletion.ts:190-192",
++        "src/app/api/user-profile/reactivate/route.ts:22 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + src/lib/auth/account-deletion.ts:255-257; executed at :37",
+         "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+         "src/lib/userProfile.schema.ts:122",
+-        "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
+-        "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/app/api/user-profile/reactivate/route.ts:101",
+-        "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/app/api/user-profile/reactivate/route.ts:135 with status 'admin_managed'",
+-        "src/app/api/user-profile/reactivate/route.ts:138-143 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
+-        "src/app/api/user-profile/reactivate/route.ts:151-156 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
+-        "src/app/api/user-profile/reactivate/route.ts:160-167 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
++        "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
++        "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/lib/auth/account-deletion.ts:236",
++        "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/lib/auth/account-deletion.ts:270 with status 'admin_managed'",
++        "src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
++        "src/lib/auth/account-deletion.ts:286-291 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
++        "src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
+         "src/lib/db/generated/schema.ts — every table named here is present in the introspected drizzle schema"
+       ],
+       "gate": [
+         "src/lib/auth/route-guard.ts — fail-closed default — no arm matches '/api/user-profile'",
+         "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path → \"authenticated\"",
+-        "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:27; null -> 401 at :28-33 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++        "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:25; null -> 401 at :26-31 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+       ],
+       "states": [
+-        "hit: src/app/api/user-profile/reactivate/route.ts:172",
+-        "unauthorized: src/app/api/user-profile/reactivate/route.ts:28-33",
+-        "miss: src/app/api/user-profile/reactivate/route.ts:45-50 (no profile row -> 404)",
+-        "error: src/app/api/user-profile/reactivate/route.ts:54-59 (400 NOT_DELETED), :63-68 (400 RECOVERY_WINDOW_EXPIRED), :173-179 (500)"
++        "hit: src/app/api/user-profile/reactivate/route.ts:60",
++        "unauthorized: src/app/api/user-profile/reactivate/route.ts:26-31",
++        "miss: src/app/api/user-profile/reactivate/route.ts:41-46 (no profile row -> 404)",
++        "error: src/app/api/user-profile/reactivate/route.ts:47-52 (400 NOT_DELETED), :53-58 (400 RECOVERY_WINDOW_EXPIRED), :61-67 (500)"
+       ],
+       "emits": [
+         "src/app/api/user-profile/reactivate/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+@@ -30672,14 +30672,14 @@
+       "evidence": [
+         "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+         "src/lib/userProfile.schema.ts:122",
+-        "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
++        "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
+         "migrations/228_entitlements.sql:21",
+         "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-        "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/app/api/user-profile/reactivate/route.ts:101",
++        "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/lib/auth/account-deletion.ts:236",
+         "docs/specs/00-architecture/00_system_map.md:94",
+         "docs/reference/data-lineage-map.md:646 — table present, no pipeline producer listed",
+         "docs/reference/data-lineage-map.md — no `## `logic_variables`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-        "src/app/api/user-profile/reactivate/route.ts:41-43"
++        "src/lib/auth/account-deletion.ts:190-192"
+       ],
+       "contract_ref": [],
+       "query_key": [],
+@@ -30726,7 +30726,7 @@
+           "evidence": [
+             "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+             "src/lib/userProfile.schema.ts:122",
+-            "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
++            "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
+             "migrations/228_entitlements.sql:21",
+             "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+           ]
+@@ -30740,7 +30740,7 @@
+           "chain_position": "n/a",
+           "owner_spec": "docs/specs/02-web-admin/86_control_panel.md",
+           "evidence": [
+-            "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/app/api/user-profile/reactivate/route.ts:101",
++            "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/lib/auth/account-deletion.ts:236",
+             "docs/specs/00-architecture/00_system_map.md:94",
+             "docs/reference/data-lineage-map.md:646 — table present, no pipeline producer listed",
+             "docs/reference/data-lineage-map.md — no `## `logic_variables`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+@@ -30781,8 +30781,8 @@
+           "chain_position": "n/a",
+           "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+           "evidence": [
+-            "src/app/api/user-profile/reactivate/route.ts:41-43",
+-            "src/app/api/user-profile/reactivate/route.ts:24 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + :120-122; executed at :168",
++            "src/lib/auth/account-deletion.ts:190-192",
++            "src/app/api/user-profile/reactivate/route.ts:22 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + src/lib/auth/account-deletion.ts:255-257; executed at :37",
+             "docs/specs/00-architecture/00_system_map.md:80",
+             "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+           ]
+@@ -30793,12 +30793,12 @@
+       "answer": "contract_only",
+       "why": "This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile.",
+       "evidence": [
+-        "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/app/api/user-profile/reactivate/route.ts:135 with status 'admin_managed'",
+-        "src/app/api/user-profile/reactivate/route.ts:138-143 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
+-        "src/app/api/user-profile/reactivate/route.ts:151-156 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
++        "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/lib/auth/account-deletion.ts:270 with status 'admin_managed'",
++        "src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
++        "src/lib/auth/account-deletion.ts:286-291 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
+         "migrations/228_entitlements.sql:21",
+         "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-        "src/app/api/user-profile/reactivate/route.ts:160-167 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
++        "src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
+         "docs/specs/00-architecture/00_system_map.md:80",
+         "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+       ],
+@@ -30818,9 +30818,9 @@
+           "chain_position": "n/a",
+           "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+           "evidence": [
+-            "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/app/api/user-profile/reactivate/route.ts:135 with status 'admin_managed'",
+-            "src/app/api/user-profile/reactivate/route.ts:138-143 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
+-            "src/app/api/user-profile/reactivate/route.ts:151-156 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
++            "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/lib/auth/account-deletion.ts:270 with status 'admin_managed'",
++            "src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
++            "src/lib/auth/account-deletion.ts:286-291 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
+             "migrations/228_entitlements.sql:21",
+             "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+           ]
+@@ -30836,7 +30836,7 @@
+           "chain_position": "n/a",
+           "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+           "evidence": [
+-            "src/app/api/user-profile/reactivate/route.ts:160-167 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
++            "src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
+             "docs/specs/00-architecture/00_system_map.md:80",
+             "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+           ]
+@@ -30847,7 +30847,7 @@
+       "answer": "server_only",
+       "why": "A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself.",
+       "evidence": [
+-        "src/app/api/user-profile/reactivate/route.ts:26 (POST export)",
++        "src/app/api/user-profile/reactivate/route.ts:24 (POST export)",
+         "src/lib/api/with-api-envelope.ts:27-52"
+       ],
+       "fields": []
+@@ -30858,7 +30858,7 @@
+       "evidence": [
+         "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+         "src/lib/userProfile.schema.ts:122",
+-        "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
++        "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
+         "migrations/228_entitlements.sql:21"
+       ],
+       "offline": "none"
+@@ -30869,7 +30869,7 @@
+         "why": "classifyRoute(\"/api/user-profile/reactivate\") returns \"authenticated\" (executed 2026-09-15); the handler re-verifies the caller in-process.",
+         "evidence": [
+           "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path",
+-          "getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:27; null -> 401 at :28-33 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++          "getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:25; null -> 401 at :26-31 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+         ]
+       },
+       "rls_class": {
+@@ -30903,7 +30903,7 @@
+         "severity": "FAIL",
+         "blocking": true,
+         "when": "pre",
+-        "why": "guards.session must equal classifyRoute(\"/api/user-profile/reactivate\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:27; null -> 401 at :28-33 (deleg). Locked by reactivate-stripe.infra.test.ts, user-profiles.infra.test.ts."
++        "why": "guards.session must equal classifyRoute(\"/api/user-profile/reactivate\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:25; null -> 401 at :26-31 (deleg). Locked by reactivate-stripe.infra.test.ts, user-profiles.infra.test.ts."
+       },
+       {
+         "id": "contract_user_profile_reactivate__error_envelope",
+@@ -30919,7 +30919,7 @@
+         "severity": "FAIL",
+         "blocking": false,
+         "when": "post",
+-        "why": "The response is an explicit pick-by-name of 28 field(s) (src/app/api/user-profile/reactivate/route.ts:24 (same CLIENT_SAFE_JOINED_SELECT as /api/user-profile), src/lib/userProfile.schema.ts:85-112, :120-122, src/app/api/user-profile/reactivate/route.ts:168, :172), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
++        "why": "The response is an explicit pick-by-name of 28 field(s) (src/app/api/user-profile/reactivate/route.ts:22 (same CLIENT_SAFE_JOINED_SELECT as /api/user-profile), src/lib/userProfile.schema.ts:85-112, src/lib/auth/account-deletion.ts:255-257, src/app/api/user-profile/reactivate/route.ts:37, :172), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
+       },
+       {
+         "id": "contract_user_profile_reactivate__schema_declared",
+@@ -30955,28 +30955,28 @@
+       "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape.",
+       "evidence": [
+         "src/lib/api/with-api-envelope.ts:27-52",
+-        "src/app/api/user-profile/reactivate/route.ts:30",
+-        "src/app/api/user-profile/reactivate/route.ts:47",
+-        "src/app/api/user-profile/reactivate/route.ts:56",
+-        "src/app/api/user-profile/reactivate/route.ts:172",
+-        "src/app/api/user-profile/reactivate/route.ts:176",
+-        "src/app/api/user-profile/reactivate/route.ts:30 (401)",
+-        "src/app/api/user-profile/reactivate/route.ts:47 (404)",
+-        "src/app/api/user-profile/reactivate/route.ts:56 (400)",
+-        "src/app/api/user-profile/reactivate/route.ts:65 (400)"
++        "src/app/api/user-profile/reactivate/route.ts:28",
++        "src/app/api/user-profile/reactivate/route.ts:43",
++        "src/app/api/user-profile/reactivate/route.ts:49",
++        "src/app/api/user-profile/reactivate/route.ts:60",
++        "src/app/api/user-profile/reactivate/route.ts:64",
++        "src/app/api/user-profile/reactivate/route.ts:28 (401)",
++        "src/app/api/user-profile/reactivate/route.ts:43 (404)",
++        "src/app/api/user-profile/reactivate/route.ts:49 (400)",
++        "src/app/api/user-profile/reactivate/route.ts:55 (400)"
+       ],
+       "classes": [
+         {
+           "class": "401",
+-          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:30 (code UNAUTHORIZED)"
++          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:28 (code UNAUTHORIZED)"
+         },
+         {
+           "class": "400",
+-          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:56 (code NOT_DELETED)"
++          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:49 (code NOT_DELETED)"
+         },
+         {
+           "class": "500",
+-          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:176 (code INTERNAL_ERROR)"
++          "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:64 (code INTERNAL_ERROR)"
+         }
+       ]
+     },
+@@ -31010,7 +31010,7 @@
+       "answer": "logic_variables",
+       "why": "It consumes 1 operator-editable tunable(s) from the logic_variables table rather than a literal in code.",
+       "evidence": [
+-        "src/lib/entitlements/index.ts:308 (read); reached from src/app/api/user-profile/reactivate/route.ts:101",
++        "src/lib/entitlements/index.ts:308 (read); reached from src/lib/auth/account-deletion.ts:236",
+         "migrations/092_control_panel.sql:27"
+       ],
+       "logic_variables": [
+@@ -31049,7 +31049,7 @@
+       },
+       {
+         "what": "error classes outside the closed set are not representable: 404",
+-        "measured": "The handler returns 404 at src/app/api/user-profile/reactivate/route.ts:47; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
++        "measured": "The handler returns 404 at src/app/api/user-profile/reactivate/route.ts:43; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
+         "check_id": "contract_user_profile_reactivate__error_envelope"
+       }
+     ],
+diff --git a/scripts/surfaces/_schema/census/mobile-product.json b/scripts/surfaces/_schema/census/mobile-product.json
+index 97f52b5ab47ba546093595695c0732c08a13f9c3..1d00a629ec27524485d77a252c35e1471b2f2304 100644
+--- a/scripts/surfaces/_schema/census/mobile-product.json
++++ b/scripts/surfaces/_schema/census/mobile-product.json
+@@ -5989,7 +5989,7 @@
+         "why": "It is drawn inside the (app) group of a signed-in person behind the MaxBLD front door; with no plan the front door still lets Account and Delete account draw (App Store 5.1.1(v)); a deleted account is held at Keep your account?. The server routes check the session.",
+         "evidence": [
+           "mobile/src/lib/appShell.ts — decideMaxbldGate",
+-          "src/app/api/user-profile/delete/route.ts:22"
++          "src/app/api/user-profile/delete/route.ts:14"
+         ]
+       },
+       "rls_class": {
+@@ -6152,7 +6152,7 @@
+       },
+       {
+         "what": "Saved lots do not exist yet; their removal on delete is task-269. Other sessions are not revoked at delete (the parcel routes refuse them).",
+-        "measured": "src/app/api/user-profile/delete/route.ts:146-173",
++        "measured": "src/lib/auth/account-deletion.ts:150-177",
+         "check_id": "mobile_parcel_account_delete_once"
+       }
+     ],
+@@ -13080,7 +13080,7 @@
+       ],
+       "tables": [
+         "src/app/api/user-profile/route.ts:51",
+-        "src/app/api/user-profile/reactivate/route.ts:139-170"
++        "src/lib/auth/account-deletion.ts:274-304"
+       ],
+       "gate": [
+         "mobile/app/_layout.tsx:144-235",
+@@ -13185,7 +13185,7 @@
+           "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+           "evidence": [
+             "src/app/api/user-profile/route.ts:51",
+-            "src/app/api/user-profile/reactivate/route.ts:139-158",
++            "src/lib/auth/account-deletion.ts:274-293",
+             "migrations/228_entitlements.sql:21-35",
+             "src/lib/entitlements/index.ts:68"
+           ]
+@@ -13214,7 +13214,7 @@
+           "chain_position": "n/a",
+           "owner_spec": "docs/specs/03-mobile/95_mobile_user_profiles.md",
+           "evidence": [
+-            "src/app/api/user-profile/reactivate/route.ts:161",
++            "src/lib/auth/account-deletion.ts:85",
+             "src/lib/userProfile.schema.ts:85-122",
+             "migrations/230_rls_class_a_entitlements.sql:62-68"
+           ]
+@@ -13231,7 +13231,7 @@
+           "chain_position": "n/a",
+           "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+           "evidence": [
+-            "src/app/api/user-profile/reactivate/route.ts:139-158",
++            "src/lib/auth/account-deletion.ts:274-293",
+             "migrations/228_entitlements.sql:21-35",
+             "src/lib/entitlements/index.ts:68"
+           ]
+diff --git a/scripts/surfaces/_schema/census/web-product.json b/scripts/surfaces/_schema/census/web-product.json
+index 7e17987c78cea48ad68b920fabf9b449c92bdeb7..a5ba77daf728abda594c078b3fc9b4457cad3b88 100644
+--- a/scripts/surfaces/_schema/census/web-product.json
++++ b/scripts/surfaces/_schema/census/web-product.json
+@@ -7840,5 +7840,263 @@
+         "status": "unreviewed"
+       }
+     }
++  },
++  {
++    "kind": "SURFACE",
++    "status": "generated",
++    "docs": {
++      "purpose": "The MaxBLD web delete page on maxbld.ca /account/delete (Spec 126 W8, Daylight): Delete account, the two sentences of the phone (what is deleted, the 30-day window), the Delete account button (a form post) and Keep my account (a link back to Account); and the public page after Delete at /account/deleted: Account scheduled for deletion, the window sentence and Back to log in.",
++      "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file (the phone Account words, copied byte for byte), laid out by its page in the static page table. Its one read is the profile deletion date (readProfile in maxbld-account.ts), only to send a person already pending deletion to /account; the page after Delete reads nothing.",
++      "under_126": "**CONVERTED** (task-474, MF-100): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), Daylight. It owns no component."
++    },
++    "evidence": {
++      "files": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx",
++        "src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx",
++        "scripts/surfaces/_schema/static-page.json"
++      ],
++      "contracts": [
++        "none — the page calls no API route; its one read runs on the server in src/lib/surfaces/maxbld-account.ts (readAccountDelete)"
++      ],
++      "tables": [
++        "user_profiles — user_id, account_deleted_at (read); the Delete action writes through src/lib/auth/account-deletion.ts"
++      ],
++      "gate": [
++        "src/lib/auth/host-policy.ts — the authenticated row /account/delete → /parcel-tool/account/delete and the public row /account/deleted → /parcel-tool/account/deleted"
++      ],
++      "states": [
++        "scripts/surfaces/_schema/static-page.json — pages.web_account_delete"
++      ],
++      "emits": [
++        "none"
++      ]
++    },
++    "identity": {
++      "id": "web_account_delete",
++      "route": "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx",
++      "archetype": "STATIC",
++      "platforms": [
++        "web"
++      ],
++      "owns": {
++        "components": []
++      },
++      "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
++      "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++      "spec_refs": [
++        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W8 (the web Account page; the delete page, task-474)",
++        "docs/specs/03-mobile/96_mobile_subscription.md §10 (the 30-day window; a pending-deletion person is not signed out by a gate)"
++      ],
++      "spec_version": "0-draft",
++      "versioning": {
++        "answer": "none",
++        "why": "Nothing consumes it: a leaf page from content.",
++        "evidence": [
++          "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
++        ]
++      },
++      "ref": "S-102"
++    },
++    "inputs": {
++      "answer": "app_outputs",
++      "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the profile deletion date of the session uid, read only to send a pending-deletion person to /account; the page after Delete reads nothing.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-account.ts"
++      ],
++      "contract_ref": [],
++      "query_key": [],
++      "field_whitelist": [],
++      "tables": [
++        {
++          "table": "user_profiles",
++          "columns": [
++            "user_id",
++            "account_deleted_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/surfaces/maxbld-account.ts — readProfile (readAccountDelete)"
++          ]
++        }
++      ]
++    },
++    "outputs": {
++      "answer": "none",
++      "why": "It writes nothing itself: Delete account posts to the server action maxbldDeleteAccountAction (src/lib/supabase/maxbld-actions.ts), which calls requestAccountDeletion of src/lib/auth/account-deletion.ts, signs this browser out and lands on /account/deleted.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx",
++        "src/lib/supabase/maxbld-actions.ts"
++      ],
++      "contract_ref": [],
++      "tables": []
++    },
++    "state": {
++      "answer": "none",
++      "why": "No store and no local state.",
++      "evidence": [
++        "src/components/surfaces/web/StaticBinding.tsx"
++      ],
++      "fields": []
++    },
++    "staleness": {
++      "answer": "live",
++      "why": "The confirm is rendered per request (force-dynamic): the deletion date is read on every request. The page after Delete is the committed page row alone.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
++      ],
++      "offline": "none"
++    },
++    "guards": {
++      "session": {
++        "answer": "authenticated",
++        "why": "The confirm is signed in only on maxbld.ca: the authenticated row /account/delete → /parcel-tool/account/delete; the page reads the session first (accountSession) and sends a signed-out visitor to sign-in. The page after Delete is the public row /account/deleted (the person is signed out at that moment) and reads no session.",
++        "evidence": [
++          "src/lib/auth/host-policy.ts — the authenticated row /account/delete and the public row /account/deleted",
++          "src/tests/host-policy.logic.test.ts — the two rows and their classes"
++        ]
++      },
++      "rls_class": {
++        "answer": "B",
++        "why": "user_profiles is read as the table owner through the server pool on the server; no client read. The uid comes from the session cookie (accountSession), never from input.",
++        "evidence": [
++          "src/lib/surfaces/maxbld-account.ts"
++        ]
++      },
++      "disclosure": "none",
++      "entitlement": "none",
++      "flag": "none",
++      "permission": "none",
++      "rate_bucket": "none"
++    },
++    "render": {
++      "targets": [
++        "screen"
++      ],
++      "projection": "none",
++      "breakpoints": "mobile_first",
++      "export": "none"
++    },
++    "checks": [
++      {
++        "id": "web_account_delete_auth_class_parity",
++        "kind": "auth_class_parity",
++        "severity": "FAIL",
++        "blocking": true,
++        "when": "pre",
++        "why": "Spec 128 R-18: guards.session authenticated equals the host table class of the confirm (the authenticated row /account/delete → /parcel-tool/account/delete)."
++      },
++      {
++        "id": "web_account_delete_footer_parity",
++        "kind": "render_target_parity",
++        "severity": "FAIL",
++        "blocking": false,
++        "when": "post",
++        "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
++      }
++    ],
++    "invariants": "none",
++    "plausibility": "none",
++    "states": [
++      {
++        "name": "static",
++        "golden": "static"
++      },
++      {
++        "name": "error",
++        "golden": "error"
++      },
++      {
++        "name": "unauthorized",
++        "golden": "unauthorized"
++      }
++    ],
++    "errors": {
++      "answer": "boundary",
++      "why": "DELETE_FAILED (the action could not schedule the deletion) is the error state, the phone sentence; a profile read that throws reaches the plain pages error boundary (web_maxbld_error).",
++      "evidence": [
++        "src/lib/surfaces/maxbld-account.ts",
++        "src/app/(maxbld)/parcel-tool/(static)/error.tsx"
++      ]
++    },
++    "emits": {
++      "answer": "none",
++      "why": "It calls no captureEvent and writes no ledger row.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
++      ],
++      "analytics": [],
++      "ledger_events": [],
++      "breadcrumbs": []
++    },
++    "offers": {
++      "answer": "none",
++      "why": "It renders no sponsored placement.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
++      ]
++    },
++    "metering": {
++      "answer": "none",
++      "why": "No usage_events write and no quota.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
++      ]
++    },
++    "config": {
++      "answer": "none",
++      "why": "It reads no logic variable; the 30-day window is the typed constant of src/lib/auth/account-deletion.ts, pinned equal to the sentence.",
++      "evidence": [
++        "src/lib/auth/account-deletion.ts — DELETION_WINDOW_DAYS"
++      ],
++      "logic_variables": [],
++      "retired": []
++    },
++    "sharing": {
++      "answer": "none",
++      "why": "It renders no contract.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ],
++      "surfaces": []
++    },
++    "a11y": {
++      "touch_target_min_px": 44,
++      "labels": "complete",
++      "dark_mode": "hardcoded",
++      "reduced_motion": "none",
++      "i18n": "none",
++      "safe_area": "none"
++    },
++    "deviations": "none",
++    "limitations": [],
++    "interpretation": "none",
++    "notes": "task-474 (MF-100 · McWeb card 9; PLAN-474-v1 Group D, D3; RR-0546 (MORNING-DECISIONS.md:2824): \"1 yes and add teh account delete\"; RR-0548 Q3 A: the public page after Delete).",
++    "x-draft": {
++      "shard": "web-product",
++      "files": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx",
++        "src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx",
++        "src/lib/surfaces/maxbld-account.ts"
++      ],
++      "measured_states": [
++        "static",
++        "error",
++        "unauthorized"
++      ]
++    },
++    "programme": {
++      "scope": "parcel_product",
++      "phase": "B2",
++      "why": "The MaxBLD web delete page (Spec 126 §11b.7 W8; RR-0546 \"1 yes and add teh account delete\"): Delete account and the public page after it.",
++      "feature": "F06",
++      "build_order": 1069,
++      "leakage": "none",
++      "product_questions": "none",
++      "review": {
++        "status": "unreviewed"
++      }
++    }
+   }
+ ]
+diff --git a/scripts/surfaces/_schema/converted-surfaces.json b/scripts/surfaces/_schema/converted-surfaces.json
+index 453cf68dce3629051bce79ebe7753a8490ff57fd..990d1ab3ccb235834f51411253bb50911cfd5729 100644
+--- a/scripts/surfaces/_schema/converted-surfaces.json
++++ b/scripts/surfaces/_schema/converted-surfaces.json
+@@ -2,9 +2,9 @@
+   "$comment": "MF-42 (FE-31, P42-D5 a, P42-D8): the converted manifest. Every in-scope SURFACE descriptor (kind SURFACE, programme.scope in scope.programme_scopes) is in exactly one list; REPORT archetypes only in report. converted lists surfaces rendered from descriptors (status generated); pending_conversion names the queue row that converts each; parked and report are declared, not derived. waits is required while converted is empty and names the open row that converts the first surface; the lock (surface-conformance.logic.test.ts C-1) checks each named row is an open queue heading. Shape: screen-data.schema.json#/definitions/manifest. Read by scripts/surfaces/screen-checks.mjs (SV-DESC). overlay_sponsor_slot (Spec 126 11b.3: through MF-20) is listed under parked, not pending: MF-20 is DONE (MF-20@7b152d7e1) and rendered the ad slots through the REPORT path, while this SLOT descriptor stays status exists; a pending entry naming a DONE row is the stale state the C-1 queue check refuses (measured at build, ffb6b0610). Parked until a row converts it; operator confirmation owed (MF-42 hand-back). Dated note 2026-11-09 (prior text kept; operator, verbatim: \"yes\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md, \"Operator answers 2026-11-09 (push 14/15 items)\"): confirmed: the sponsor slot and the report ad slot are one slot. overlay_sponsor_slot stays parked. mobile/src/components/parcel/SponsorSlot.tsx (rendered at mobile/app/(app)/parcel-tool/[parcelId].tsx:227) is retired when the mobile parcel report screen converts to the report renderer, and the MF-20 ad slot replaces it there. No new row, no code. Dated note 2026-11-09 (MF-37; prior text kept): the first three converted surfaces are admin_media, admin_media_upload and admin_media_delete; waits is removed now that converted is not empty, and expected_count moves 20 -> 23 (the three new parcel_admin SURFACE rows). Dated note 2026-11-10 (MF-35; prior text kept): mobile_parcel_search is converted (the MaxBLD search page and its inline address list); mobile_parcel_disambiguation_map stays pending and its row moves MF-35 -> MF-53 (the map page row; queue notes on MF-35 and MF-53 of this date), so the C-1 queue check names an open row when MF-35 flips DONE. expected_count is unchanged: the promoted binding entry shared_mobile_surface_binding is platform_shared, outside the programme scopes. Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 5): admin_placements (the offer FORM), admin_offers (LIST) and admin_advertiser_entry (FORM) are converted; admin_placements leaves pending_conversion, and expected_count moves 23 -> 25 (the two new parcel_admin SURFACE rows). Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): admin_lot_size_revert (FORM, the audited admin revert, D-4) and report_lot_size_entry (FORM, the user lot-size entry, declared and goldened; its mount in the report sheet waits for the entry switch flip, D-6) are converted; expected_count moves 25 -> 27 (one parcel_admin and one parcel_product SURFACE row). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) and round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 13, 16, 22): the MaxBLD plain pages web_help, web_terms and web_privacy and their error and not-found page web_maxbld_error are converted (the first web STATIC surfaces, through binding_web_static); expected_count moves 25 -> 29 (the four new parcel_product SURFACE rows). web_landing stays pending: the v9 landing is its own row (MF-76, D-1 (a)); its row field still names MF-46 until the queue owner moves it. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 14 and 15): web_landing is converted (the MaxBLD landing on maxbld.ca, through binding_web_static with the landing kinds) and leaves pending_conversion (its row field named MF-46; the landing is MF-76). expected_count is unchanged by MF-76 (31 after the restack onto 34520a43b, which brought MF-19 and MF-53): the former web_landing knowledge (src/app/page.tsx, the Buildo lead-gen page) moved to its own scope-D descriptor web_buildo_landing (estate_other), outside the programme scopes. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): mobile_parcel_account (S-073, the Account tab and the Delete account page) is converted (LIST, the rows of screens.mobile_parcel_account) and leaves parked; expected_count is unchanged (35). Dated note 2026-11-28 (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)): mobile_tracked_lots (S-072, the Tracked Lots tab) is converted (LIST, the tree of TrackedBinding.tsx) and leaves parked; expected_count is unchanged (35). Dated note 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541): web_plans (S-098), web_checkout_success (S-099) and web_checkout_cancel (S-100) are new parcel_product SURFACE rows, converted at birth (descriptor + content + the web STATIC binding); expected_count moves 35 -> 38. Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0547, RR-0544): web_account (S-101, the web Account page at maxbld.ca /account) is a new parcel_product SURFACE row, converted at birth (descriptor + content + the web STATIC binding); expected_count moves 38 -> 39.",
+   "scope": {
+     "programme_scopes": ["parcel_product", "parcel_admin"],
+-    "expected_count": 39
++    "expected_count": 40
+   },
+-  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "web_plans", "web_checkout_success", "web_checkout_cancel", "web_account", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account", "mobile_tracked_lots"],
++  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "web_plans", "web_checkout_success", "web_checkout_cancel", "web_account", "web_account_delete", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account", "mobile_tracked_lots"],
+   "pending_conversion": [
+     { "id": "admin_surface_registry", "row": "MF-30" },
+     { "id": "admin_drift_status", "row": "MF-30" },
+

@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:14:17.278Z file_sha256=151ef387c9dbba74517c7cfb797c919d63d3bff4cd366d24238b18780577733a prompt_sha256=949c1bb3e44a5b9c18fcc35196cbaabe76fe183ae2f3205f0001da2708ffe24f
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json "readProfile (readAccountDelete)" — the surface names its one read two ways (docs.data_story says "readProfile in maxbld-account.ts", inputs.evidence says "readProfile (readAccountDelete)"); I cannot see the module, so one of the two names is wrong and the evidence does not identify the function — fix to the one exported name and use it in both places.
+
+DEFER severity=MED — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json "The page after Delete is the public row /account/deleted (the person is signed out at that moment) and reads no session." — guards.session.answer is "authenticated" for a surface that also owns a public route, and the one auth_class_parity check names only the confirm row, so a consumer reading guards.session gets a value that is false for /account/deleted — scope the authenticated answer to the confirm route or give the public page its own row/check.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json "opening.deleted.title": "Keep your account?" — keys in the phone opening page's `opening.` namespace enter a file whose every other key is `account.`, `footer.` or `nav.` (neighbour "account.keep_failed"), duplicating the mobile keep strings — rename to account.keep.title / account.keep.cta, or read the phone keys from one home.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json "id": "web_account_delete_footer_parity" — a footer/legal-line parity check filed under "kind": "render_target_parity", so a runner that dispatches on check kind will not run it as a footer check; I cannot see the closed kind list or the sibling web_account descriptor — give it the footer/content parity kind its neighbour uses.
+
+REJECT — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.content.json "account.delete": "Delete account" — one key used as the prose title and as the form button label looks like a copied key — the page row needs the same words in both roles (role title and role action, act delete_account), so one key is correct.
+
+REJECT — scripts/surfaces/_schema/static-page.json "role": "title", "content": "opening.deleted.title" — a second title plus an unconditional keep act and the keep-failed line in the pending-deletion section look like both branches drawing at once — the D3 note makes StaticBinding hide them on windowExpired of the one constant, and its T10 plants Keep past the window, so the row carries both branches deliberately.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL): none, no CRIT or HIGH finding; the two MED items are descriptor metadata that the grounder should confirm against src/lib/surfaces/maxbld-account.ts and the host table.
+
+---
+⏱  120371ms (120.4s)
+📊 Tokens — total: 54670, input: 33763, output: 20907, reasoning: 20233

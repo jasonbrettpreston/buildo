@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:14:17.277Z file_sha256=d67e7edb60d7b0b9c8847f4989c776d2e0050c4bc0242c477da18d87a0153f7f prompt_sha256=20d94ef0d080f5284aa7d61e09acb3f91910cc73369bda750d8e903f4a98dd17
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+REJECT — src/app/api/user-profile/delete/route.ts "if (outcome === 'no_profile') {" — looks like an object result compared to a bare string, while the sibling route compares "outcome.kind === 'not_found'" (reactivate/route.ts) — correct if requestAccountDeletion returns a bare literal union; if it returned an object the strict comparison would not typecheck, so the two shapes are only an inconsistency to confirm, not a bug
+
+DEFER severity=MED — src/app/api/user-profile/delete/route.ts "const outcome = await requestAccountDeletion(uid);" — the delete-time Stripe cancel, its `stripe_cancel_failed_at` marker UPDATE and the orphan-subscription log all left this file and src/lib/auth/account-deletion.ts is not in this chunk, so cannot see that the failure path still writes the marker and logs stage stripe_cancel and stripe_cancel_no_customer with uid — the grounder should confirm the marker write and both log call sites survive the move, otherwise the runbook sweep loses its only trail
+
+DEFER severity=MED — src/app/api/user-profile/delete/route.ts "// Logged in the lib (event data_inconsistency), as before." — a comment asserts a behaviour that now lives in a file not under review, and the route's own catch logs only `logError('[user-profile/delete]', err, { uid })`, so a no_profile outcome reaches the client as a bare 500 with the event name unproven here — confirm the lib keeps event data_inconsistency and the uid field, since the descriptor's error check cites that outcome
+
+DEFER severity=MED — src/components/auth/LoginForm.tsx "{t['wordmark.max']}<span className=\"text-report-amber-ink\">{t['wordmark.bld']}</span>" against src/app/globals.css "--color-report-wordmark: #b45309; /* BLD of the wordmark, large text only" — two different tokens name the same BLD colour and this diff adds only report-wordmark, so if report-amber-ink is not already a token the span inherits ink and the two-tone mark silently disappears — use text-report-wordmark, or have the grounder confirm report-amber-ink exists in the generated theme
+
+DEFER severity=LOW — src/app/api/user-profile/reactivate/route.ts "{ code: 'RECOVERY_WINDOW_EXPIRED', message: '30-day recovery window has passed' }" — the window now lives in one constant (DELETION_WINDOW_DAYS, imported by the entitlement route from the same lib) but this message still hard-codes 30, so the text and the comparison in windowExpired can drift apart — derive the number from DELETION_WINDOW_DAYS in the message
+
+REJECT — src/components/auth/LoginForm.tsx "passwordBox('mx-confirm', t['set.field.confirm'], confirm, setConfirm, 'new-password', t['set.mismatch'])" — drawing the mismatch string as an always-on hint under the confirm box looks like a permanent error before either field is typed — the content file rules it: "The confirm hint reuses set.mismatch.", so the text is the approved hint, not a state bug
+
+VERDICT: PASS on code correctness
+
+---
+⏱  81927ms (81.9s)
+📊 Tokens — total: 47142, input: 32852, output: 14290, reasoning: 13582

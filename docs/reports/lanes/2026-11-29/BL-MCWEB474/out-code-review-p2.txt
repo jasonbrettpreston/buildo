@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:14:17.279Z file_sha256=317727b064e7514e3bf17ba206fdda06e4b9b56f03bda3b38830c5944a1f5864 prompt_sha256=197b549444803073f48731f8050547fb4fbf697bcf9b04ea01a118c0d3ddd7d1
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json "\"We couldn't keep your account. Try again.\"\"\")"," — the tail has two escaped quotes and then a bare quote, so the JSON string closes before `)`, leaving `)` and the next `"` outside any string and the file is not parseable JSON (same tail in prereg-MF-100-1.json) — fix: end the value `...Try again.\"\")"` so the parenthesis stays inside the string.
+
+DEFER severity=MED — scripts/steps/_schema/src-sql-ledger.json "\"statements\": 0," with "\"interpolated\": 1," and "\"reads\": {}" / "\"writes\": {}" — the reactivate route is now recorded as touching zero statements and zero tables while the plan note says it "keeps PROFILE_SELECT_SQL and runs it through the inTxn callback"; statements 0 with interpolated 1 and class "interpolated" cannot all be true — fix: rerun the ledger generator on the landed route and reconcile class, statements, interpolated, fingerprints, reads and writes (if the SQL moved, interpolated must be 0; if it stayed, its fingerprint and the entitlements/user_profiles reads must stay).
+
+DEFER severity=LOW — scripts/steps/_schema/src-sql-ledger.json "\"src/app/api/user-profile/delete/route.ts\": {" — the whole entry is deleted while the route file still exists and keeps its auth, try/catch and responses, so any consumer walking ledger rows per route now sees that route as unmapped — confirm the ledger is defined as SQL-bearing files only (then removal is correct) and that no every-route-has-a-row check reads it.
+
+DEFER severity=LOW — scripts/surfaces/_schema/bindings.json "\"surface\": \"web_account_delete\"" on both "parcel-tool/(static)/account/delete/page.tsx" and "parcel-tool/(static)/account/deleted/page.tsx" — one surface key now binds an authenticated page and a public page with no read; if a check keys mounts by surface name only one path is judged — confirm the mount consumer iterates the array (the mobile_parcel_account two-mount precedent suggests it does), otherwise split the public page into its own surface.
+
+DEFER severity=NIT — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json "\"the two Spec 135 register rows committed alone next. Committed alone directly before that commit.\"" — the sentence is duplicated and self-referential inside the field that is the audit record of commit order — fix: state once that the two rows are committed alone directly before the Group A commit.
+
+REJECT — mobile/tailwind.config.js "\"report-band\": \"#ebe5da\"," (with report-wordmark, report-amber-hi, report-small, report-deep) — looks like dead code, the comment itself says "no phone page uses them" — correct because the tokens are required data, not code: the plan note records "report-colours.logic.test.ts:13 requires a twin per --color-report-* key" and D3 lists mobile/tailwind.config.js in the Files line, so the unused keys are a lock-driven twin set.
+
+VERDICT: FAIL on code correctness
+
+Top 3 defects (if FAIL):
+- prereg-MF-100-2.json RR-0556 line: the escape sequence closes the JSON string before `)`, so the prereg file does not parse
+- src-sql-ledger.json reactivate route: statements 0, interpolated 1, class interpolated and empty reads/writes contradict each other and the claim that PROFILE_SELECT_SQL stays
+- src-sql-ledger.json: the delete route entry is dropped entirely while the route file remains, leaving that route unmapped for any per-route ledger reader
+
+---
+⏱  113657ms (113.7s)
+📊 Tokens — total: 54181, input: 34465, output: 19716, reasoning: 18867

@@ -1,0 +1,1263 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:69adcd340a1bc7802ae926da672475c3315f5c656f7969630dc9bf41cd412526 part 1 of 1 chunk 6 of 8
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/components/surfaces/web/SearchBinding.tsx","src/components/surfaces/web/StaticBinding.tsx","src/components/surfaces/web/staticIcons.tsx","src/lib/auth/account-deletion.ts","src/lib/auth/host-policy.ts","src/lib/supabase/maxbld-actions.ts","src/lib/surfaces/maxbld-account.ts","src/lib/surfaces/maxbld-landing.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/components/surfaces/web/SearchBinding.tsx b/src/components/surfaces/web/SearchBinding.tsx
+index 27b699de10ed2470c15f4f84def7d51260fbbd61..f8d82981b3f375e027ddd59ada812e298c52c151 100644
+--- a/src/components/surfaces/web/SearchBinding.tsx
++++ b/src/components/surfaces/web/SearchBinding.tsx
+@@ -63,55 +63,59 @@ export type WebSituation = {
+ /** The web base path of the parcel tool pages (Spec 126 §11b.3 dated note 2026-11-11: the app's route name, §11b.7 A2/A4). */
+ export const WEB_BASE = '/parcel-tool';
+ 
+-/** The web layout table: Tailwind class strings (full literals), the S-002 search page of Spec 117 §6.1 in the default palette. */
++/** The web layout table: Tailwind class strings (full literals), the S-002 search page of Spec 117 §6.1. Dated 2026-11-29 (task-474, MF-100 · McWeb
++ * card 9; FE-61; RR-0546 "Every web or app page is in Dayligtht - no confusion"; prior text kept as text: "in the default palette"): Daylight, the
++ * report-* tokens of src/app/globals.css by the task-322 token map (docs/reports/reviews/task-322/context-2026-11-19.md:270-290: page, card, ink,
++ * muted, soft, field, line, amber-ink, no; the checked card border is ink); the Retry button names its amber fill and ink text. Colour only: no
++ * key, word or structure moves. */
+ export const WEB_SEARCH_LAYOUT = {
+-  screen: 'min-h-screen w-full bg-zinc-950',
++  screen: 'min-h-screen w-full bg-report-page',
+   column: 'mx-auto w-full max-w-md px-4 pb-24',
+   header: 'items-center pt-10 pb-6',
+-  wordmark: 'text-2xl font-bold tracking-tight text-zinc-100',
+-  wordmarkAccent: 'text-2xl font-bold tracking-tight text-amber-500',
+-  tagline: 'mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-zinc-400',
+-  pill: 'flex-nowrap items-center gap-1 rounded-full border border-zinc-800 bg-zinc-900 py-1 pl-4 pr-1',
++  wordmark: 'text-2xl font-bold tracking-tight text-report-ink',
++  wordmarkAccent: 'text-2xl font-bold tracking-tight text-report-amber-ink',
++  tagline: 'mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft',
++  pill: 'flex-nowrap items-center gap-1 rounded-full border border-report-field bg-report-card py-1 pl-4 pr-1',
+   // task-465: the box (the bar and the drop-down under a thin line), as the phone.
+-  box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-zinc-800 bg-zinc-900',
++  box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card',
+   bar: 'flex-nowrap items-center gap-2 py-1 pl-4 pr-1',
+-  drop: 'w-full gap-0 border-t border-zinc-800',
+-  row: 'h-auto w-full justify-start rounded-none border-t border-zinc-800 px-4 py-2',
+-  rowText: 'text-[15px] font-medium text-zinc-100',
++  drop: 'w-full gap-0 border-t border-report-line',
++  row: 'h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2',
++  rowText: 'text-[15px] font-medium text-report-ink',
+   msg: 'w-full gap-0 px-4 py-3',
+-  msgTitle: 'text-[15px] font-normal text-zinc-100',
+-  msgSub: 'text-[13px] font-normal text-zinc-400',
+-  hint: 'border-t border-zinc-800 px-4 pt-2 pb-2 text-[12px] font-normal text-zinc-400',
++  msgTitle: 'text-[15px] font-normal text-report-ink',
++  msgSub: 'text-[13px] font-normal text-report-soft',
++  hint: 'border-t border-report-line px-4 pt-2 pb-2 text-[12px] font-normal text-report-soft',
+   /** ph-no-capture: the analytics client never records the typed address (Spec 100 §2.8; MF-44 security S-7). */
+   input: 'flex-1 ph-no-capture',
+   // MF-91 (RR-0270): the legal sentence is in the footer, once (v8 .wfoot: the sentence, the links, the copyright); the line under the input is gone on the web.
+-  footer: 'mt-auto w-full gap-3 border-t border-zinc-800 px-4 py-6',
++  footer: 'mt-auto w-full gap-3 border-t border-report-line px-4 py-6',
+   footerLinks: 'gap-2',
+-  footerLink: 'rounded-xl text-zinc-300',
+-  footerLegal: 'text-[13px] leading-[18px] font-normal text-zinc-400',
+-  footerCopyright: 'text-[13px] leading-[18px] font-normal text-zinc-400',
++  footerLink: 'rounded-xl text-report-muted',
++  footerLegal: 'text-[13px] leading-[18px] font-normal text-report-soft',
++  footerCopyright: 'text-[13px] leading-[18px] font-normal text-report-soft',
+   /** SRCH.A6 (task-320): the reports-left line under the box (v8 .small). */
+-  allowance: 'mt-3 text-center text-[13px] leading-[18px] font-normal text-zinc-400',
++  allowance: 'mt-3 text-center text-[13px] leading-[18px] font-normal text-report-soft',
+   chipRow: 'mt-3 gap-2',
+   chip: 'rounded-full font-mono text-xs font-normal',
+   notice: 'mt-3 rounded-xl',
+-  noticeText: 'text-xs font-normal text-red-400',
+-  noticeTextNeutral: 'text-xs font-normal text-zinc-300',
+-  retry: 'mt-2 rounded-xl',
++  noticeText: 'text-xs font-normal text-report-no',
++  noticeTextNeutral: 'text-xs font-normal text-report-muted',
++  retry: 'mt-2 rounded-xl bg-report-amber text-report-count-ink',
+   listHeader: 'mt-4 items-center justify-between',
+-  rail: 'font-mono text-[11px] font-normal uppercase tracking-widest text-zinc-400',
+-  badge: 'font-mono text-[11px] font-normal uppercase tracking-widest text-amber-500',
+-  card: 'mt-2 h-auto w-full justify-start rounded-xl border-zinc-800 bg-zinc-900 px-3 py-3',
+-  cardChecked: 'mt-2 h-auto w-full justify-start rounded-xl border-amber-500 bg-zinc-900 px-3 py-3',
+-  cardText: 'text-base font-normal text-zinc-100',
++  rail: 'font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft',
++  badge: 'font-mono text-[11px] font-normal uppercase tracking-widest text-report-amber-ink',
++  card: 'mt-2 h-auto w-full justify-start rounded-xl border-report-line bg-report-card px-3 py-3',
++  cardChecked: 'mt-2 h-auto w-full justify-start rounded-xl border-report-ink bg-report-card px-3 py-3',
++  cardText: 'text-base font-normal text-report-ink',
+   // task-465 (O12): the typed part bold, the rest medium (prior: the differing part in amber).
+-  segment: 'text-[15px] font-bold text-zinc-100',
+-  segmentDiffers: 'text-[15px] font-medium text-zinc-100',
++  segment: 'text-[15px] font-bold text-report-ink',
++  segmentDiffers: 'text-[15px] font-medium text-report-ink',
+   select: 'mt-4 w-full rounded-xl uppercase tracking-widest',
+-  report: 'mt-2 self-center rounded-xl text-xs font-normal text-zinc-400 underline', // MF-46 follow-up (dated 2026-11-12)
+-  refine: 'mt-3 text-center text-xs font-normal text-zinc-400',
+-  miss: 'mt-10 text-center text-base font-normal text-zinc-400',
+-  prompt: 'mt-10 text-center text-base font-normal text-zinc-500',
++  report: 'mt-2 self-center rounded-xl text-xs font-normal text-report-soft underline', // MF-46 follow-up (dated 2026-11-12)
++  refine: 'mt-3 text-center text-xs font-normal text-report-soft',
++  miss: 'mt-10 text-center text-base font-normal text-report-soft',
++  prompt: 'mt-10 text-center text-base font-normal text-report-soft',
+ } as const;
+ const L = WEB_SEARCH_LAYOUT;
+ /** The Help & Support page: the public maxbld.ca row /help (src/lib/auth/host-policy.ts; the page table's footer link). */
+diff --git a/src/components/surfaces/web/StaticBinding.tsx b/src/components/surfaces/web/StaticBinding.tsx
+index a61069d95363149b5002c3d5a1f67ff99160326c..a097fbf4dd138f25d5a42a2c5ad34b47954a3895 100644
+--- a/src/components/surfaces/web/StaticBinding.tsx
++++ b/src/components/surfaces/web/StaticBinding.tsx
+@@ -41,6 +41,24 @@
+ // name list); a tree naming an action the mount did not pass throws. An act is drawn on a Daylight page only (RR-0546), so its two classes (the
+ // quiet text button of Log out, the full-width row of the three billing acts, account.html:281 and :398-401) live in the Daylight table; the dark
+ // table carries the same keys for its type only, and a page without the look that names an act throws.
++// Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; N5, RR-0549): the act list of the note above gains delete_account (deleteAccount, the delete
++// page) and keep_account (keepAccount, the pending-deletion Account page): Delete draws with actDanger, Keep with the amber action key.
++// Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-61, RR-0546 "All web is done in Daylight.  Every web or app page is in Dayligtht - no
++// confusion", MORNING-DECISIONS.md:2824; FE-60 dated note 2026-11-29): ONE class table, and it is Daylight. WEB_STATIC_LAYOUT takes card 7's
++// Daylight values (the report-* tokens of src/app/globals.css); the second table, the per-build swap and the page key `look` are retired, so a page
++// carrying `look` of any value throws and no dark table is left to fall back to. An act is drawn in a prose section of any page (the Daylight-only
++// throw went with the look). The one `boxes` key draws four boxes across above 1080 px, two down to 640 px and one on a phone, for the landing and
++// the plans page alike (landing-v11/src.html:314, :348, :377; Small Pages v8 plans.html:158). Group B (PLAN-474-v1 T8): a prose section carries
++// its id (the anchor of a Contents entry and of Back to contents, terms-privacy.html:265-267), and the footer kind takes the shared copyright row.
++// Group C (PLAN-474-v1 section 3 "Landing: landing-v11 against the built page"; FE-62 N1, N3, N4, RR-0549): the landing draws as the approved Lot
++// Intelligence artifact (landing-v11/src.html). (1) N1: an `Icon` node names one icon of the closed list (staticIcons.tsx); the tagline carries the
++// house mark, the main link the arrow, a plan tick the tick, the step 1 pill the search glass. (2) The wordmark is two-tone on every page: the trailing capitals of
++// its content word ("MaxBLD") in report-wordmark (large text only); the sub line's first span draws MaxBLD the same way. (3) N3: consecutive sub and emphasis parts (hero) or intro and emphasis parts (plans) draw as ONE
++// paragraph of spans, each with its own {value}; an emphasis span is semibold ink (OQ:1039). (4) A cta before the title is the top bar's small
++// button. (5) N4: an items part `visual` is the step picture: with a value, the search pill showing it; without one, the first three option rows of
++// the sample report (the server's sample view, as sent: no maths); an item starts at a label, a visual, or a title that follows neither. (6) The
++// figure is drawn in two levels from its one template: the server value large, the rest of the template small. (7) An items section with a lede is
++// the split layout (heading and lede left, the items as one card right); one without is the numbered steps (numbers from list order, CSS counters).
+ // Dated 2026-11-12 (MF-46 follow-up, McTest / next build): no 'use client' directive. The module has no hook and no state; the server mounts
+ // call staticWebTree and render it, and a client boundary (error.tsx) imports it as a client module. With the directive, next build refused the
+ // server call ("Attempted to call staticWebTree() from the server but staticWebTree is on the client").
+@@ -50,6 +68,7 @@ import { Button, Group, List, ListItem, Stack, Text, Title } from '@mantine/core
+ import { Picture, ReportView } from '@/components/report/ReportView';
+ import { ReportPage } from '@/components/report/ReportPage';
+ import { footerNode, type FooterLayout, type FooterText } from '@/components/surfaces/web/footerNode';
++import { StaticIcon } from '@/components/surfaces/web/staticIcons';
+ import type { PageView, ReportView as LoadingView, ViewImage } from '@/lib/surfaces/report/core';
+ import schema from '../../../../scripts/surfaces/_schema/static-page.schema.json';
+ import presentation from '../../../../scripts/surfaces/_schema/report-presentation.json';
+@@ -58,7 +77,7 @@ export type StaticRef = { content: string } | { derived: string };
+ export type StaticNode = { component: string; props: Record<string, unknown>; children: Array<StaticNode | StaticRef> };
+ export type StaticPart = { role: string; content?: string; href?: string; value?: string; group?: string; topic?: string; plan?: string; act?: string };
+ export type StaticSection = { kind: string; id: string; parts: StaticPart[] };
+-export type StaticPage = { sections: StaticSection[]; look?: string };
++export type StaticPage = { sections: StaticSection[] };
+ 
+ type Json = Record<string, unknown>;
+ const isObj = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
+@@ -75,14 +94,14 @@ const HREF = new RegExp(schema.$defs.part.properties.href.pattern);
+ const KEY = new RegExp(schema.$defs.part.properties.content.pattern);
+ const SECTION_KEYS = ['kind', 'id', 'parts'];
+ const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic', 'plan', 'act'];
+-/** task-466: the closed plan keys of an action and the closed page looks (the schema; one home). */
++/** task-466: the closed plan keys of an action (the schema; one home). */
+ const PLAN_KEYS: readonly string[] = schema.$defs.part.properties.plan.enum;
+ /** task-468: the closed acts of a prose action (the schema; one home) and the mount server action each posts to (one closed name list). */
+ const ACTS: readonly string[] = schema.$defs.part.properties.act.enum;
+-const ACT_ACTIONS: Readonly<Record<string, 'signOut' | 'managePlan' | 'paymentMethods' | 'invoices'>> = { sign_out: 'signOut', manage_plan: 'managePlan', payment_methods: 'paymentMethods', invoices: 'invoices' };
++// task-474 (MF-100, N5, RR-0549; dated 2026-11-29): + delete_account (the delete page) and keep_account (the pending-deletion Account page).
++const ACT_ACTIONS: Readonly<Record<string, 'signOut' | 'managePlan' | 'paymentMethods' | 'invoices' | 'deleteAccount' | 'keepAccount'>> = { sign_out: 'signOut', manage_plan: 'managePlan', payment_methods: 'paymentMethods', invoices: 'invoices', delete_account: 'deleteAccount', keep_account: 'keepAccount' };
+ const SUBMIT_ACTIONS = ['choosePlan', ...Object.values(ACT_ACTIONS)] as const;
+ type SubmitAction = (typeof SUBMIT_ACTIONS)[number];
+-const LOOKS: readonly string[] = schema.$defs.page.properties.look.enum;
+ const VALUE = new RegExp(schema.$defs.part.properties.value.pattern);
+ /** The roles that carry an href and the roles that carry no content key, read from the schema's part rules (one home). */
+ const [LINK_RULE, BARE_RULE, , MAILTO_RULE] = schema.$defs.part.allOf;
+@@ -95,77 +114,12 @@ const MAILTO_READ: string = (MAILTO_RULE?.then.properties as { value?: { const:
+ const CITYWIDE_KEYS: readonly string[] = Object.keys(presentation.states.checked.lines.citywide);
+ const SLOT = '{value}';
+ 
+-/** The web layout table: Tailwind class strings (full literals), dark, as the MaxBLD search page (Spec 117 §6.1 palette). */
+-export const WEB_STATIC_LAYOUT = {
+-  screen: 'min-h-screen w-full bg-zinc-950',
+-  column: 'mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16',
+-  prose: 'gap-4',
+-  title: 'text-3xl font-bold tracking-tight text-zinc-100',
+-  heading: 'mt-4 text-xl font-semibold text-zinc-100',
+-  paragraph: 'text-base leading-7 text-zinc-300',
+-  list: 'text-base leading-7 text-zinc-300',
+-  item: 'text-base leading-7 text-zinc-300',
+-  retry: 'mt-2 self-start rounded-xl',
+-  mailto: 'self-start rounded-xl', // dated 2026-11-12 (MF-46 Help & Support contact)
+-  footer: 'gap-3 border-t border-zinc-800 pt-6',
+-  links: 'gap-2',
+-  link: 'rounded-xl text-zinc-300',
+-  legal: 'text-[13px] leading-[18px] font-normal text-zinc-400',
+-  // MF-76: the landing (wider column; the report regions keep their own report-* colours).
+-  wide: 'mx-auto w-full max-w-6xl gap-16 px-4 pt-4 pb-16',
+-  hero: 'gap-10',
+-  nav: 'justify-between gap-2',
+-  navLinks: 'gap-1',
+-  wordmark: 'rounded-xl text-lg font-extrabold text-zinc-100',
+-  navLink: 'rounded-xl text-zinc-300',
+-  heroGrid: 'grid gap-10 md:grid-cols-2 md:items-start',
+-  heroCopy: 'gap-5',
+-  tagline: 'text-sm font-semibold uppercase tracking-[.12em] text-amber-400',
+-  h1: 'text-4xl font-extrabold tracking-tight text-zinc-100 md:text-5xl',
+-  accent: 'text-amber-400',
+-  sub: 'text-lg leading-7 text-zinc-300',
+-  cta: 'self-start rounded-xl',
+-  terms: 'text-sm leading-6 text-zinc-300',
+-  term: 'text-sm leading-6 text-zinc-300',
+-  media: 'gap-3',
+-  sample: 'landing-sample max-h-[640px] overflow-y-auto rounded-[20px] border border-zinc-800 bg-report-page focus-visible:outline-2 focus-visible:outline-amber-400',
+-  caption: 'text-[13px] leading-[18px] text-zinc-400',
+-  section: 'gap-6 scroll-mt-20',
+-  h2: 'text-3xl font-bold tracking-tight text-zinc-100',
+-  lede: 'text-lg leading-7 text-zinc-300',
+-  itemList: 'grid gap-6 md:grid-cols-3',
+-  itemBox: 'gap-2',
+-  itemLabel: 'text-sm font-semibold uppercase tracking-[.08em] text-zinc-400',
+-  h3: 'text-xl font-semibold text-zinc-100',
+-  itemText: 'text-base leading-7 text-zinc-300',
+-  figureList: 'grid gap-4 text-zinc-100 md:grid-cols-2',
+-  figure: 'text-xl font-semibold text-zinc-100',
+-  boxes: 'grid gap-4 md:grid-cols-4',
+-  box: 'gap-3 rounded-[20px] border border-zinc-800 bg-zinc-900 p-5',
+-  price: 'text-3xl font-bold text-zinc-100',
+-  per: 'text-base text-zinc-300',
+-  tax: 'text-sm text-zinc-400',
+-  note: 'text-sm text-zinc-400',
+-  boxLink: 'mt-auto rounded-xl',
+-  foot: 'text-base text-zinc-300',
+-  // task-466: the new parts (prose link, mark, the plan action form and its button).
+-  proseLink: 'self-start rounded-xl',
+-  mark: 'text-4xl leading-none text-emerald-400',
+-  form: 'mt-auto',
+-  action: 'w-full rounded-xl',
+-  // task-468: the act parts are drawn on a Daylight page only (a page without the look that names an act throws); these keep the table's type.
+-  actForm: 'w-full',
+-  signOut: 'self-start rounded-xl text-zinc-300',
+-  billingRow: 'w-full rounded-xl text-zinc-100',
+-} as const;
+-type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
+-
+ /**
+- * task-466 (RR-0541 "Daylight only"): the Daylight table, the same keys built from the report-* tokens of src/app/globals.css (the Daylight B values,
+- * MF-83). It replaces the dark table WHOLE for a page with `look: daylight`, the screen included (bg-report-page, text-report-ink). Every text part
+- * names a report-* text colour and every button its colours, because the parcel-tool layout forces Mantine's dark scheme (light default text).
++ * The web layout table: Tailwind class strings (full literals), Daylight (FE-61): the report-* tokens of src/app/globals.css (the Daylight B values,
++ * MF-83), the same values card 7 built as its Daylight table (task-466, RR-0541). Every text part names a report-* text colour and every button its
++ * colours, so a part never falls back to a library default. Prior text kept as text: "dark, as the MaxBLD search page (Spec 117 §6.1 palette)".
+  */
+-export const WEB_DAYLIGHT_LAYOUT: Layout = {
++export const WEB_STATIC_LAYOUT = {
+   screen: 'min-h-screen w-full bg-report-page text-report-ink',
+   column: 'mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16',
+   prose: 'gap-4',
+@@ -175,40 +129,72 @@ export const WEB_DAYLIGHT_LAYOUT: Layout = {
+   list: 'text-base leading-7 text-report-muted',
+   item: 'text-base leading-7 text-report-muted',
+   retry: 'mt-2 self-start rounded-xl bg-report-amber text-report-count-ink',
+-  mailto: 'self-start rounded-xl text-report-ink',
++  mailto: 'self-start rounded-xl text-report-ink', // dated 2026-11-12 (MF-46 Help & Support contact)
+   footer: 'gap-3 border-t border-report-line pt-6',
+   links: 'gap-2',
+   link: 'rounded-xl text-report-muted',
+   legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
++  // MF-76: the landing (wider column; the report regions keep their own report-* colours).
+   wide: 'mx-auto w-full max-w-6xl gap-16 px-4 pt-4 pb-16',
+   hero: 'gap-10',
+   nav: 'justify-between gap-2',
+   navLinks: 'gap-1',
+-  wordmark: 'rounded-xl text-lg font-extrabold text-report-ink',
++  wordmark: 'rounded-xl text-lg font-extrabold tracking-tight text-report-ink',
++  wordmarkBld: 'text-report-wordmark', // task-474: BLD of the two-tone wordmark (artifact --wm, large text only)
++  topBar: 'sticky top-0 z-10 -mx-4 min-h-16 justify-between gap-2 border-b border-report-line bg-report-card/95 px-4 backdrop-blur', // task-474 (src.html:108-109)
++  navCta: 'rounded-xl bg-report-amber text-report-count-ink hover:bg-report-amber-hi', // task-474: the top bar's Start free trial (src.html:408)
+   navLink: 'rounded-xl text-report-muted',
+   heroGrid: 'grid gap-10 md:grid-cols-2 md:items-start',
+   heroCopy: 'gap-5',
+-  tagline: 'text-sm font-semibold uppercase tracking-[.12em] text-report-option-label',
+-  h1: 'text-4xl font-extrabold tracking-tight text-report-ink md:text-5xl',
+-  accent: 'text-report-option-label',
+-  sub: 'text-lg leading-7 text-report-muted',
+-  cta: 'self-start rounded-xl bg-report-amber text-report-count-ink',
+-  terms: 'text-sm leading-6 text-report-muted',
+-  term: 'text-sm leading-6 text-report-muted',
+-  media: 'gap-3',
+-  sample: 'landing-sample max-h-[640px] overflow-y-auto rounded-[20px] border border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
+-  caption: 'text-[13px] leading-[18px] text-report-soft',
++  tagline: 'flex items-center gap-3 text-[28px] leading-8 font-bold tracking-tight text-report-ink', // task-474: the lockup (src.html:122-123)
++  taglineIcon: 'h-7 w-7 flex-none text-report-wordmark',
++  h1: 'max-w-[11ch] text-5xl font-extrabold tracking-tight text-report-ink md:text-[64px] md:leading-[68px]', // task-474 (src.html:124)
++  accent: 'text-report-amber-ink',
++  sub: 'max-w-[36ch] text-xl leading-8 text-report-muted', // task-474 (src.html:126-127)
++  emphasis: 'font-semibold text-report-ink',
++  brand: 'font-extrabold tracking-tight text-report-ink',
++  cta: 'min-w-[300px] self-start rounded-xl bg-report-amber text-report-count-ink hover:bg-report-amber-hi max-[640px]:w-full', // task-474 (src.html:128-129, :360)
++  ctaIcon: 'ml-2 h-5 w-5',
++  terms: 'flex flex-wrap gap-x-3 gap-y-1 text-sm leading-5 text-report-muted', // task-474 (src.html:130-133)
++  term: 'text-sm leading-5 text-report-muted first:font-semibold first:text-report-ink last:basis-full',
++  fine: 'border-t border-report-button-border pt-4 text-[15px] leading-[22px] text-report-muted', // task-474: the fine print under a hairline (src.html:134)
++  media: 'landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep', // task-474: one frame (src.html:137)
++  sample: 'landing-sample max-h-[640px] overflow-y-auto border-t border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
++  caption: 'px-4 py-3 text-[13px] leading-[18px] text-report-soft',
+   section: 'gap-6 scroll-mt-20',
+-  h2: 'text-3xl font-bold tracking-tight text-report-ink',
++  h2: 'text-3xl font-extrabold tracking-tight text-report-ink md:text-[40px] md:leading-[44px]',
++  // task-474: the split section (src.html:256-262) and the numbered steps (src.html:277-288).
++  split: 'grid gap-10 scroll-mt-20 md:grid-cols-[5fr_7fr] md:items-start',
++  splitHead: 'gap-3',
++  usesList: 'divide-y divide-report-line rounded-[24px] bg-report-card px-8 py-2 shadow-report-card',
++  usesItem: 'grid gap-1 py-6 md:grid-cols-[180px_1fr]',
++  usesLabel: 'text-sm font-semibold text-report-soft md:row-span-2',
++  usesTitle: 'text-[22px] leading-[30px] font-bold text-report-ink',
++  steps: 'grid gap-8 [counter-reset:s] md:grid-cols-3',
++  step: 'flex flex-col gap-3 [counter-increment:s] before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:font-bold before:text-report-amber-ink before:content-[counter(s)]',
++  pill: 'min-h-[52px] w-full max-w-[300px] flex-nowrap items-center gap-2 rounded-full bg-report-card px-4 shadow-report-card ring-1 ring-report-field',
++  pillIcon: 'h-5 w-5 flex-none text-report-muted',
++  pillText: 'min-w-0 flex-1 truncate text-base text-report-ink',
++  options: 'gap-2',
++  optionRow: 'gap-1 rounded-xl bg-report-card p-3 shadow-report-small ring-1 ring-report-line',
++  optionLabel: 'text-xs font-semibold uppercase tracking-[.08em] text-report-amber-ink',
++  optionTitle: 'text-sm font-semibold text-report-ink',
++  optionMax: 'text-sm text-report-muted',
+   lede: 'text-lg leading-7 text-report-muted',
+   itemList: 'grid gap-6 md:grid-cols-3',
+   itemBox: 'gap-2',
+   itemLabel: 'text-sm font-semibold uppercase tracking-[.08em] text-report-soft',
+   h3: 'text-xl font-semibold text-report-ink',
+   itemText: 'text-base leading-7 text-report-muted',
+-  figureList: 'grid gap-4 text-report-ink md:grid-cols-2',
+-  figure: 'text-xl font-semibold text-report-ink',
+-  boxes: 'grid gap-4 md:grid-cols-2',
++  // task-474: the band and its one sheet (src.html:265-273); the figure in two levels.
++  band: 'mx-[calc(50%-50vw)] scroll-mt-20 bg-report-band px-[calc(50vw-50%)] py-16',
++  figureList: 'grid gap-px overflow-hidden rounded-[24px] bg-report-line text-report-ink shadow-report-card sm:grid-cols-2 lg:grid-cols-4',
++  figureHead: 'flex min-h-[176px] flex-col justify-end bg-report-tile p-6 sm:col-span-2',
++  figureH2: 'text-[40px] leading-[44px] font-extrabold tracking-tight text-report-ink',
++  figure: 'flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink',
++  figureValue: 'block text-[48px] leading-[52px] font-bold tracking-tight text-report-amber-ink',
++  figureLabel: 'block text-[15px] leading-[22px] font-normal text-report-muted',
++  boxes: 'grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4',
+   box: 'gap-3 rounded-[20px] border border-report-line bg-report-card p-5',
+   price: 'text-3xl font-bold text-report-ink',
+   per: 'text-base text-report-muted',
+@@ -216,6 +202,10 @@ export const WEB_DAYLIGHT_LAYOUT: Layout = {
+   note: 'text-sm text-report-soft',
+   boxLink: 'mt-auto rounded-xl text-report-ink',
+   foot: 'text-base text-report-muted',
++  offer: 'max-w-[40ch] text-[19px] leading-[30px] text-report-muted', // task-474 (src.html:312-313)
++  tick: 'flex-nowrap items-start gap-2',
++  tickIcon: 'mt-1 h-5 w-5 flex-none text-report-ok',
++  // task-466: the new parts (prose link, mark, the plan action form and its button).
+   proseLink: 'self-start rounded-xl bg-report-button text-report-ink',
+   mark: 'text-4xl leading-none text-report-ok',
+   form: 'mt-auto',
+@@ -224,9 +214,12 @@ export const WEB_DAYLIGHT_LAYOUT: Layout = {
+   actForm: 'w-full',
+   signOut: 'self-start rounded-xl text-report-muted',
+   billingRow: 'w-full rounded-xl border border-report-line bg-report-card text-report-ink',
+-};
+-/** The table of the page being built (set by staticWebTree for the length of one synchronous build, then restored). */
+-let L: Layout = WEB_STATIC_LAYOUT;
++  // task-474 (N5; delete-account.html .btn.d, color var(--err)): Delete is the outlined row in the destructive colour; Keep uses `action` (the amber primary).
++  actDanger: 'w-full rounded-xl border border-report-line bg-report-card text-report-no',
++} as const;
++type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
++/** The one table (FE-61). */
++const L: Layout = WEB_STATIC_LAYOUT;
+ 
+ const ref = (content: string): StaticRef => ({ content });
+ const node = (component: string, props: Json, children: StaticNode['children'] = []): StaticNode => ({ component, props, children });
+@@ -239,12 +232,18 @@ const textNode = (p: StaticPart, props: Json): StaticNode => node('Text', { ...p
+ const linkNode = (p: StaticPart, key: string, variant: string, color: string, className: string): StaticNode =>
+   node('Button', { key, testID: `static-link-${p.href}`, href: p.href, size: 'lg', variant, color, className }, [txt(p)]);
+ 
++/** task-474 (FE-62 N1): a decorative icon of the closed list (staticIcons.tsx). */
++const icon = (name: string, key: string, className: string): StaticNode => node('Icon', { key, name, className });
++/** task-474 (FE-62 N3): one paragraph of spans from consecutive run parts (sub or intro, and emphasis); each span fills its own {value}. */
++const runSpan = (p: StaticPart, key: string, brand: boolean): StaticNode => textNode(p, { key, component: 'span', ...(p.role === 'emphasis' ? { className: L.emphasis } : {}), ...(brand ? { brand: true } : {}) });
++
+ const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
+   if (!isObj(p)) return fail(`${at}: a part is not an object`);
+   for (const k of Object.keys(p)) if (!PART_KEYS.includes(k)) fail(`${at}: unknown key "${k}"`);
+   if (typeof p.role !== 'string' || !(STATIC_KINDS[kind] ?? []).includes(p.role)) fail(`${at}: role ${JSON.stringify(p.role)} is not a ${kind} role`);
+   const bare = BARE_ROLES.includes(p.role as string);
+-  if (bare ? p.content !== undefined || p.value !== undefined : typeof p.content !== 'string' || !KEY.test(p.content)) fail(`${at}: content ${JSON.stringify(p.content)} is not a content key (a value is never typed into a page)`);
++  const visual = p.role === 'visual'; // task-474 (FE-62 N4): no content key; an optional value (the pill)
++  if (bare ? p.content !== undefined || p.value !== undefined : visual ? p.content !== undefined : typeof p.content !== 'string' || !KEY.test(p.content)) fail(`${at}: content ${JSON.stringify(p.content)} is not a content key (a value is never typed into a page)`);
+   if (LINK_ROLES.includes(p.role as string) ? typeof p.href !== 'string' || !HREF.test(p.href) : p.href !== undefined) fail(`${at}: href ${JSON.stringify(p.href)} is not allowed here`);
+   if (p.value !== undefined && (typeof p.value !== 'string' || !VALUE.test(p.value))) fail(`${at}: value ${JSON.stringify(p.value)} is not a declared read name`);
+   if (p.role === 'checked' ? p.group !== 'citywide' : p.group !== undefined) fail(`${at}: group ${JSON.stringify(p.group)} is not allowed here`);
+@@ -278,17 +277,19 @@ const proseNode = (s: StaticSection): StaticNode => {
+     else if (p.role === 'action') {
+       // task-468 (FE-60): a form whose one submit button posts no field; bound by name to the mount's server action at render.
+       const quiet = p.act === 'sign_out';
++      const cls = quiet ? L.signOut : p.act === 'delete_account' ? L.actDanger : p.act === 'keep_account' ? L.action : L.billingRow; // task-474 (N5)
+       kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: L.actForm }, [
+-        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : 'default', color: quiet ? 'gray' : 'dark', className: quiet ? L.signOut : L.billingRow }, [txt(p)]),
++        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls }, [txt(p)]),
+       ]));
+     } else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
+     else kids.push(node('Button', { key, testID: 'static-retry', size: 'lg', variant: 'filled', color: 'amber', className: L.retry, onClick: { action: 'retry' } }, [txt(p)]));
+   });
+-  return node('Stack', { key: s.id, testID: `static-${s.id}`, component: 'section', className: L.prose }, kids);
++  // task-474 (FE-61 dated note; terms-privacy.html:265-267): a prose section carries its id, the anchor a Contents entry and Back to contents name.
++  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.prose }, kids);
+ };
+ 
+ // MF-91 (SRCH.FOOTER, task-332): the footer tree is the one shared builder (footerNode.ts), moved from here unchanged; this table is the static pages' layout.
+-// task-466: read from the table of the page being built (the Daylight page draws the same footer with its own classes).
++// task-466: read from the one table (task-474, FE-61: there is no second table).
+ const staticFooter = (): FooterLayout => ({ footer: L.footer, links: L.links, link: L.link, legal: L.legal, line: L.legal, copyright: L.legal });
+ const footerOf = (s: StaticSection): StaticNode => footerNode(s, staticFooter(), 'static');
+ 
+@@ -304,26 +305,33 @@ const heroNode = (s: StaticSection): StaticNode => {
+   let title: StaticNode | null = null;
+   let terms: StaticNode | null = null;
+   let sample: StaticNode | null = null;
++  let run: StaticNode | null = null;
+   s.parts.forEach((p, i) => {
+     const key = `${s.id}-${i}`;
+     if (p.role !== 'term') terms = null;
++    if (p.role !== 'sub' && p.role !== 'emphasis') run = null;
+     if (p.role !== 'caption' && p.role !== 'sample') sample = null;
+-    if (p.role === 'wordmark') nav.push(linkNode(p, key, 'subtle', 'gray', L.wordmark));
++    if (p.role === 'wordmark') { const w = linkNode(p, key, 'subtle', 'gray', L.wordmark); w.props.brand = true; nav.push(w); } // task-474: two-tone
+     else if (p.role === 'nav') links.push(linkNode(p, key, 'subtle', 'gray', L.navLink));
+-    else if (p.role === 'tagline') copy.push(textNode(p, { key, className: L.tagline }));
++    else if (p.role === 'cta' && title === null) links.push(linkNode(p, key, 'filled', 'amber', L.navCta)); // task-474: the top bar's button
++    else if (p.role === 'tagline') copy.push(node('Text', { key, className: L.tagline }, [icon('house', `${key}-i`, L.taglineIcon), txt(p)]));
+     else if (p.role === 'title') { title = node('Title', { key, testID: 'static-title', className: L.h1 }, [txt(p)]); copy.push(title); }
+     else if (p.role === 'accent') {
+       if (title === null) fail(`${s.id}: an accent follows the title`);
+       (title as StaticNode).children.push(node('Text', { key, component: 'span', className: L.accent }, [txt(p)]));
+-    } else if (p.role === 'sub') copy.push(textNode(p, { key, className: L.sub }));
+-    else if (p.role === 'cta') copy.push(linkNode(p, key, 'filled', 'amber', L.cta));
++    } else if (p.role === 'sub' || p.role === 'emphasis') {
++      // task-474 (FE-62 N3): the sub line is one paragraph of spans; its first span draws MaxBLD as the two-tone wordmark.
++      if (run === null) { run = node('Text', { key: `${key}-run`, testID: 'landing-sub', className: L.sub }); copy.push(run); }
++      (run as StaticNode).children.push(runSpan(p, key, (run as StaticNode).children.length === 0));
++    } else if (p.role === 'cta') copy.push(node('Button', { key, testID: `static-link-${p.href}`, href: p.href, size: 'lg', variant: 'filled', color: 'amber', className: L.cta }, [txt(p), icon('arrow', `${key}-i`, L.ctaIcon)]));
+     else if (p.role === 'term') {
+       if (terms === null) { terms = node('List', { key: `${key}-terms`, testID: 'landing-terms', className: L.terms }); copy.push(terms); }
+       (terms as StaticNode).children.push(node('ListItem', { key, className: L.term }, [textNode(p, { key: `${key}-t`, component: 'span' })]));
+-    } else if (p.role === 'legal') copy.push(textNode(p, { key, testID: 'static-legal', className: L.legal }));
++    } else if (p.role === 'legal') copy.push(textNode(p, { key, testID: 'static-legal', className: L.fine }));
+     else if (p.role === 'scene') media.push(node('Picture', { key, testID: 'landing-scene', image: derived('scene') }));
+     else if (p.role === 'demo') media.push(node('ReportView', { key, testID: 'landing-demo', view: derived('demo') }));
+     else if (p.role === 'sample') {
++      if (media.some((m) => m.props.id === 'sample')) fail(`${s.id}: a hero has one sample region`); // task-474: one frame, one arrival (R-D3)
+       sample = node('Stack', { key, id: 'sample', testID: 'landing-sample', component: 'section', tabIndex: 0, label: txt(p), className: L.sample }, [node('ReportPage', { key: `${key}-page`, view: derived('sample') })]);
+       media.push(sample);
+     } else {
+@@ -338,7 +346,7 @@ const heroNode = (s: StaticSection): StaticNode => {
+   }
+   if (title === null) fail(`${s.id}: a hero has a title`);
+   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'header', className: L.hero }, [
+-    node('Group', { key: `${s.id}-nav`, component: 'nav', className: L.nav }, [...nav, node('Group', { key: `${s.id}-links`, className: L.navLinks }, links)]),
++    node('Group', { key: `${s.id}-nav`, component: 'nav', className: L.topBar }, [...nav, node('Group', { key: `${s.id}-links`, className: L.navLinks }, links)]),
+     node('Group', { key: `${s.id}-grid`, className: L.heroGrid }, [
+       node('Stack', { key: `${s.id}-copy`, className: L.heroCopy }, copy),
+       node('Stack', { key: `${s.id}-media`, className: L.media }, media),
+@@ -356,17 +364,20 @@ const figuresNode = (s: StaticSection): StaticNode => {
+   const list = node('List', { key: `${s.id}-list`, testID: 'landing-figures', className: L.figureList });
+   s.parts.forEach((p, i) => {
+     const key = `${s.id}-${i}`;
+-    if (p.role === 'heading') { if (list.children.length) fail(`${s.id}: the heading comes first`); head.push(headNode(p, key)); }
+-    else if (p.role === 'figure') list.children.push(node('ListItem', { key, className: L.figure }, [textNode(p, { key: `${key}-t`, component: 'span' })]));
++    // task-474: the heading is the sheet's first cell; a figure is drawn in two levels (value large, the rest of its template small).
++    if (p.role === 'heading') { if (list.children.length) fail(`${s.id}: the heading comes first`); list.children.push(node('ListItem', { key: `${key}-head`, className: L.figureHead }, [textNode(p, { key, component: 'h2', className: L.figureH2 })])); }
++    else if (p.role === 'figure') list.children.push(node('ListItem', { key, className: L.figure }, [textNode(p, { key: `${key}-t`, component: 'span', levels: true })]));
+     else for (const k of CITYWIDE_KEYS) list.children.push(node('ListItem', { key: `${key}-${k}`, testID: `landing-checked-${k}`, className: L.figure }, [derived(`checked.${p.group}.${k}`)]));
+   });
+-  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, list]);
++  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.band }, [...head, list]);
+ };
+ 
+ /** items: the heading and lede, then items; an item starts at a label, or at a title not right after a label. */
+ const itemsNode = (s: StaticSection): StaticNode => {
+   const head: StaticNode[] = [];
+-  const list = node('List', { key: `${s.id}-list`, testID: `landing-${s.id}-items`, className: L.itemList });
++  // task-474: a section with a lede is the split layout (one card of rows); one without is the numbered steps.
++  const split = s.parts.some((p) => p.role === 'lede');
++  const list = node('List', { key: `${s.id}-list`, testID: `landing-${s.id}-items`, className: split ? L.usesList : L.steps });
+   let item: StaticNode | null = null;
+   let prev = '';
+   s.parts.forEach((p, i) => {
+@@ -375,19 +386,25 @@ const itemsNode = (s: StaticSection): StaticNode => {
+       if (item !== null) fail(`${s.id}: the heading and lede come before the items`);
+       head.push(headNode(p, key));
+     } else {
+-      if (p.role === 'label' || (p.role === 'title' && prev !== 'label')) {
+-        item = node('Stack', { key: `${key}-item`, className: L.itemBox });
+-        list.children.push(node('ListItem', { key: `${key}-li` }, [item]));
++      if (p.role === 'label' || p.role === 'visual' || (p.role === 'title' && prev !== 'label' && prev !== 'visual')) {
++        item = node('Stack', { key: `${key}-item`, className: split ? L.usesItem : L.itemBox });
++        list.children.push(node('ListItem', { key: `${key}-li`, ...(split ? {} : { className: L.step }) }, [item]));
+       }
+       if (item === null) fail(`${s.id}: a ${p.role} outside an item`);
+       const box = item as StaticNode;
+-      if (p.role === 'label') box.children.push(textNode(p, { key, className: L.itemLabel }));
+-      else if (p.role === 'title') box.children.push(textNode(p, { key, component: 'h3', className: L.h3 }));
++      if (p.role === 'label') box.children.push(textNode(p, { key, className: split ? L.usesLabel : L.itemLabel }));
++      else if (p.role === 'title') box.children.push(textNode(p, { key, component: 'h3', className: split ? L.usesTitle : L.h3 }));
++      else if (p.role === 'visual') box.children.push(p.value === undefined
++        // FE-62 N4: the first three option rows of the sample report, drawn at render from the server's sample view.
++        ? node('Stack', { key, testID: 'landing-options', options: derived('sample'), className: L.options })
++        // FE-62 N4: the search pill showing the server value (the sample's own address).
++        : node('Group', { key, testID: 'landing-pill', className: L.pill }, [icon('search', `${key}-i`, L.pillIcon), node('Text', { key: `${key}-t`, component: 'span', className: L.pillText }, [derived(p.value)])]));
+       else if (p.role === 'text') box.children.push(textNode(p, { key, className: L.itemText }));
+       else box.children.push(node('Picture', { key, testID: 'landing-picture', image: derived('picture') }));
+     }
+     prev = p.role;
+   });
++  if (split) return node('Group', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.split }, [node('Stack', { key: `${s.id}-head`, className: L.splitHead }, head), list]);
+   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, list]);
+ };
+ 
+@@ -398,6 +415,7 @@ const plansNode = (s: StaticSection): StaticNode => {
+   const boxes = node('Group', { key: `${s.id}-boxes`, testID: 'landing-plans', className: L.boxes });
+   const foot: StaticNode[] = [];
+   let box: StaticNode | null = null;
++  let offer: StaticNode | null = null;
+   let before = '';
+   const order = (role: string): void => {
+     if (before === 'price' && role !== 'per') fail(`${s.id}: a price is followed by its per and tax parts`);
+@@ -409,9 +427,15 @@ const plansNode = (s: StaticSection): StaticNode => {
+   s.parts.forEach((p, i) => {
+     const key = `${s.id}-${i}`;
+     order(p.role);
+-    if (p.role === 'heading' || p.role === 'intro') {
++    if (p.role !== 'intro' && p.role !== 'emphasis') offer = null;
++    if (p.role === 'heading' || p.role === 'intro' || p.role === 'emphasis') {
+       if (box !== null) fail(`${s.id}: the heading and intro come before the boxes`);
+-      head.push(headNode(p, key));
++      if (p.role === 'heading') head.push(headNode(p, key));
++      else {
++        // task-474 (FE-62 N3): the offer line is one paragraph of spans (src.html:518).
++        if (offer === null) { offer = node('Text', { key: `${key}-run`, testID: 'landing-offer', className: L.offer }); head.push(offer); }
++        (offer as StaticNode).children.push(runSpan(p, key, false));
++      }
+       return;
+     }
+     if (p.role === 'foot') { foot.push(textNode(p, { key, className: L.foot })); return; }
+@@ -423,7 +447,7 @@ const plansNode = (s: StaticSection): StaticNode => {
+     else if (p.role === 'price') b.children.push(textNode(p, { key, testID: 'landing-price', className: L.price }));
+     else if (p.role === 'per') b.children.push(textNode(p, { key, className: L.per }));
+     else if (p.role === 'tax') b.children.push(textNode(p, { key, testID: 'landing-tax', className: L.tax }));
+-    else if (p.role === 'tick') b.children.push(textNode(p, { key, className: L.itemText }));
++    else if (p.role === 'tick') b.children.push(node('Group', { key: `${key}-g`, className: L.tick }, [icon('tick', `${key}-i`, L.tickIcon), textNode(p, { key, className: L.itemText })]));
+     else if (p.role === 'note') b.children.push(textNode(p, { key, className: L.note }));
+     else if (p.role === 'action') {
+       // task-466 (D-1 a): a form whose one submit button carries the closed plan key; bound to the mount's choosePlan at render.
+@@ -440,19 +464,8 @@ const KIND_NODES: Record<string, (s: StaticSection) => StaticNode> = { prose: pr
+ 
+ /** The props tree of one page. Sections in table order; every shown text a content ref or a server value ref. */
+ export function staticWebTree(page: StaticPage): StaticNode {
+-  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections' && k !== 'look')) fail('a page is { sections: [...] } with at least one section');
+-  // task-466: the closed look picks the table for this one synchronous build; the dark table is restored after it, so no other page sees it.
+-  if (page.look !== undefined && !LOOKS.includes(page.look)) fail(`look ${JSON.stringify(page.look)} is not one of ${LOOKS.join(' | ')}`);
+-  const prev = L;
+-  L = page.look === 'daylight' ? WEB_DAYLIGHT_LAYOUT : WEB_STATIC_LAYOUT;
+-  try {
+-    return buildTree(page);
+-  } finally {
+-    L = prev;
+-  }
+-}
+-
+-function buildTree(page: StaticPage): StaticNode {
++  // task-474 (FE-61): a page is exactly { sections }; the retired key look, of any value, throws here.
++  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections')) fail('a page is { sections: [...] } with at least one section');
+   const sections = page.sections.map((s, i): StaticSection => {
+     const at = `section ${i}`;
+     if (!isObj(s)) return fail(`${at}: not an object`);
+@@ -464,8 +477,6 @@ function buildTree(page: StaticPage): StaticNode {
+   });
+   // SEARCHFIX.3 (task-451): the landing is a page with a titled hero; a plain page's header hero keeps the narrow column.
+   const landing = sections.some((s) => s.kind === 'hero' && s.parts.some((p) => p.role === 'title'));
+-  // task-468 (RR-0546 "Every web or app page is in Dayligtht"): an act is drawn on a Daylight page only.
+-  if (L !== WEB_DAYLIGHT_LAYOUT && sections.some((s) => s.parts.some((p) => p.act !== undefined))) fail('an act is drawn on a Daylight page only (look: daylight)');
+   return node('Stack', { key: 'page', testID: 'static-page', component: 'main', className: L.screen }, [
+     node('Stack', { key: 'column', className: landing ? L.wide : L.column }, sections.map((s) => (KIND_NODES[s.kind] as (x: StaticSection) => StaticNode)(s))),
+   ]);
+@@ -482,6 +493,9 @@ export type StaticActions = {
+   managePlan: () => void | Promise<void>;
+   paymentMethods: () => void | Promise<void>;
+   invoices: () => void | Promise<void>;
++  /** task-474: the web delete page's Delete and the pending-deletion Account page's Keep (the act forms post no field). */
++  deleteAccount: () => void | Promise<void>;
++  keepAccount: () => void | Promise<void>;
+ };
+ /** MF-76: the server's values (each a server-formatted string, FE-05) and the shared report views the landing embeds. */
+ export type StaticValues = Record<string, string>;
+@@ -540,15 +554,75 @@ const reportOf = <K extends keyof StaticReport>(ref: unknown, name: K, report: S
+ 
+ const footerOf2 = (report: StaticReport): FooterText => report.footer ?? fail('no footer text (the server leaves this part out)');
+ 
++/** task-474: the two-tone wordmark (Small Pages v8 and landing-v11 draw "Max<b>BLD</b>"). In a string child, a word made of a capitalised part and a
++ * trailing run of capitals (the content's "MaxBLD") is drawn with that run in report-wordmark; the words come from content as before (FE-18), and a
++ * string with no such word is drawn as it is. */
++const BRAND = /\b([A-Z][a-z]+)([A-Z]{2,})\b/g;
++const brandOf = (c: ReactNode, key: string): ReactNode[] => {
++  if (typeof c !== 'string') return [c];
++  const out: ReactNode[] = [];
++  let at = 0;
++  for (const m of c.matchAll(BRAND)) {
++    if (m.index > at) out.push(c.slice(at, m.index));
++    out.push(<Text key={`${key}-${m.index}`} component="span" inherit className={L.brand}>{m[1]}<Text component="span" inherit className={L.wordmarkBld}>{m[2]}</Text></Text>);
++    at = m.index + m[0].length;
++  }
++  if (at < c.length) out.push(c.slice(at));
++  return out;
++};
++
++/** task-474: the figure in two levels from its one template: the server value (large), then the rest of the template (small). */
++const twoLevels = (n: StaticNode, ctx: Ctx): ReactNode => {
++  const p = n.props;
++  const [tpl, ...more] = n.children.map((c) => resolveStaticRef(c, ctx.content, ctx.values));
++  if (more.length || typeof tpl !== 'string' || tpl.split(SLOT).length !== 2 || !isObj(p.value)) return fail('a two-level figure is a template with exactly one {value} slot and its value');
++  const v = valueOf(p.value.derived, ctx.values);
++  return (
++    <Text key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className, component: p.component })}>
++      <Text component="span" inherit className={L.figureValue}>{v}</Text>
++      <Text component="span" inherit className={L.figureLabel}>{tpl.replace(SLOT, '')}</Text>
++    </Text>
++  );
++};
++
++/** task-474 (FE-62 N4): the first three option rows of the sample report, from the server's sample view as sent (label, name, the max build
++ * line): the summary section's item parts, a row at each item.label. No sample view throws (the server leaves the part out). */
++const OPTION_ROWS = 3;
++const optionRows = (n: StaticNode, ctx: Ctx): ReactNode => {
++  const p = n.props;
++  const view = reportOf(p.options, 'sample', ctx.report);
++  const rows: Array<Record<string, string>> = [];
++  for (const part of view.sections.find((s) => s.kind === 'summary')?.parts ?? []) {
++    if (part.role === 'item.label') rows.push({});
++    const row = rows[rows.length - 1];
++    if (row !== undefined && part.role.startsWith('item.')) row[part.role.slice('item.'.length)] = part.text;
++  }
++  if (rows.length === 0) return fail('the sample view has no summary items');
++  return (
++    <Stack key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className })}>
++      {rows.slice(0, OPTION_ROWS).map((r, i) => (
++        <Stack key={`${String(p.key)}-${i}`} className={L.optionRow}>
++          <Text className={L.optionLabel}>{r.label ?? ''}</Text>
++          <Text className={L.optionTitle}>{r.title ?? ''}</Text>
++          <Text className={L.optionMax}>{[r.max, r.value, r.unit].filter((x) => x !== undefined && x !== '').join(' ')}</Text>
++        </Stack>
++      ))}
++    </Stack>
++  );
++};
++
+ /** One tree node -> its mapped Mantine part. Every element below is a listed library component (bindings.json mapping.web.STATIC) or, by exact
+  * name and module, one of the shared REPORT renderers (MF-76; Spec 126 §11b.1, FE-07). */
+ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
+   const p = n.props;
+-  const kids = filled(n.children.map((c) => (isObj(c) && 'component' in c ? renderStaticNode(c as StaticNode, ctx) : resolveStaticRef(c, ctx.content, ctx.values))), p.value, ctx.values);
++  if (n.component === 'Text' && p.levels === true) return twoLevels(n, ctx);
++  const raw = filled(n.children.map((c) => (isObj(c) && 'component' in c ? renderStaticNode(c as StaticNode, ctx) : resolveStaticRef(c, ctx.content, ctx.values))), p.value, ctx.values);
++  const kids = p.brand === true ? raw.flatMap((c, i) => brandOf(c, `${String(p.key)}-b${i}`)) : raw; // task-474: the two-tone wordmark
+   const k = p.key as string | undefined; // React keys are passed by name, never spread
+   const base = defined({ 'data-testid': p.testID, className: p.className });
+   switch (n.component) {
+     case 'Stack': {
++      if (p.options !== undefined) return optionRows(n, ctx);
+       if (p.submit !== undefined) {
+         // task-466: the plan action's form, bound to the mount's server action; a missing action throws (never a dead button).
+         // task-468: the submit names one of the closed list (choosePlan and the four act actions), each the mount's function of that name.
+@@ -600,6 +674,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
+       const click = handler(p.onClick, ctx);
+       return <Button key={k} {...base} {...look} {...defined({ onClick: click })} disabled={click === undefined}>{kids}</Button>;
+     }
++    case 'Icon':
++      return <StaticIcon key={k} name={String(p.name)} className={typeof p.className === 'string' ? p.className : undefined} />;
+     case 'ReportView':
+       return <ReportView key={k} view={reportOf(p.view, 'demo', ctx.report)} />;
+     case 'ReportPage':
+diff --git a/src/components/surfaces/web/staticIcons.tsx b/src/components/surfaces/web/staticIcons.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..02e3c807b78f0f455a09ea9166211a853aee723c
+--- /dev/null
++++ b/src/components/surfaces/web/staticIcons.tsx
+@@ -0,0 +1,35 @@
++// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-62 (parts N1 to N5; N1 the closed icon list), FE-34 (closed names;
++//            an unknown name throws), docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.2 (refs only; the page names an icon, never draws one).
++//
++// task-474 (MF-100 · McWeb card 9; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved",
++// ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2842) · N1: the closed icon list of the web static page. The shapes are the approved Lot
++// Intelligence artifact's own (~/Buildo-scratch/mcfrontend/landing-v11/src.html: the house mark :417, the arrow :421, the tick :521, the bell :508,
++// the search glass :503, the chevron :463), drawn in currentColor so the caller's report-* text class colours them. Every icon is decorative
++// (aria-hidden): its meaning is the text beside it. A page row never carries an svg; the binding names an icon from this list and an unknown name
++// throws (nothing is skipped silently). This module is the one place a static-page svg is drawn (the binding itself renders listed parts only, C-8).
++import type { ReactElement } from 'react';
++
++const PATHS = {
++  house: { box: '0 0 28 28', width: 2, d: ['M7 20V12l7-5 7 5v8'], rect: true },
++  arrow: { box: '0 0 20 20', width: 2, d: ['M4 10h12M11 5l5 5-5 5'], rect: false },
++  tick: { box: '0 0 24 24', width: 3, d: ['M5 12l5 5L20 7'], rect: false },
++  bell: { box: '0 0 20 20', width: 1.6, d: ['M5 8a5 5 0 0 1 10 0c0 5 2 6 2 6H3s2-1 2-6M8.5 17a1.7 1.7 0 0 0 3 0'], rect: false },
++  search: { box: '0 0 24 24', width: 1.75, d: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-3.5-3.5'], rect: false },
++  chevron: { box: '0 0 16 16', width: 1.75, d: ['M3 6l5 5 5-5'], rect: false },
++} as const;
++
++export type StaticIconName = keyof typeof PATHS;
++/** The closed list (FE-62 N1). */
++export const STATIC_ICON_NAMES = Object.keys(PATHS) as StaticIconName[];
++
++/** One decorative icon by its closed name; an unknown name throws. */
++export function StaticIcon({ name, className }: { name: string; className?: string | undefined }): ReactElement {
++  if (!Object.hasOwn(PATHS, name)) throw new Error(`staticIcons: unknown icon "${name}" (the closed list is ${STATIC_ICON_NAMES.join(', ')})`);
++  const p = PATHS[name as StaticIconName];
++  return (
++    <svg viewBox={p.box} fill="none" stroke="currentColor" strokeWidth={p.width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-icon={name} className={className}>
++      {p.rect ? <rect x="1" y="1" width="26" height="26" rx="6" /> : null}
++      {p.d.map((d) => <path key={d} d={d} />)}
++    </svg>
++  );
++}
+diff --git a/src/lib/auth/account-deletion.ts b/src/lib/auth/account-deletion.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..5d56eea59c8cd1eec1fb5ea3ac7b09f7edb5905b
+--- /dev/null
++++ b/src/lib/auth/account-deletion.ts
+@@ -0,0 +1,308 @@
++// SPEC LINK: docs/specs/03-mobile/95_mobile_user_profiles.md §6.3 Deletion, §6.4 Reactivation; docs/specs/03-mobile/96_mobile_subscription.md §10
++//            (the 30-day window; a pending-deletion person is not signed out); docs/specs/02-web-admin/20_stripe_web_checkout.md §6 (delete-time cancel).
++//
++// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D1; RR-0546 "1 yes and add teh account delete", MORNING-DECISIONS.md:2824) · the ONE home
++// of account deletion and keep. The bodies of POST /api/user-profile/delete and POST /api/user-profile/reactivate moved here UNCHANGED (a pure
++// move: same statements, same order, same log tags), so the phone's routes and the web's server actions call one implementation. Each returns a
++// closed outcome; the routes map each outcome to the same status and body as before. Server only: no client file imports this module (pinned by
++// src/tests/account-deletion.infra.test.ts). The one interpolated statement of keep (the client-safe profile select) stays in the reactivate route
++// and runs through the inTxn callback it passes (scripts/analysis/src-sql-ledger.mjs CLOSED_INTERPOLATED_SET is unchanged).
++import type { PoolClient } from 'pg';
++import { query, pool, withTransaction } from '@/lib/db/client';
++import { logError } from '@/lib/logger';
++import { markAllEntitlementsCancelledPendingDeletion, upsertEntitlementStatus, isUuid, type Product } from '@/lib/entitlements';
++// cancelAllStripeSubscriptions (period-end, P26-26D) is the SHARED helper in
++// @/lib/stripe/client so the delete-time cancel and the admin retry-cancel
++// route stay byte-identical. Delete-time semantics: schedule
++// cancel_at_period_end for every live sub (the deleter keeps the paid period;
++// billing stops at period end — Spec 20 §6). Stripe fires
++// customer.subscription.updated now and .deleted LATER at period end; the
++// webhook's `IS DISTINCT FROM 'cancelled_pending_deletion'` fence keeps both
++// from overwriting the deletion state. Reactivation within the 30-day window
++// restores the LIVE Stripe status (WF3 2026-07-14): if the period-end sub is
++// still live it lands 'active'/'past_due', else 'expired' — see
++// keepAccount below + Spec 95 §6.4.
++import { cancelAllStripeSubscriptions, getStripeClient, deriveEffectiveStripeStatusByProduct, type StripeManagedStatus } from '@/lib/stripe/client';
++
++/** The recovery window in days (Spec 97 section 3; typed, not a setting). The keep check below is `daysElapsed >= DELETION_WINDOW_DAYS`. */
++export const DELETION_WINDOW_DAYS = 30;
++const DAY_MS = 86_400_000;
++
++/** Whole days elapsed since the deletion stamp (a fraction; the comparison is the caller's, unchanged). */
++export const daysElapsedSince = (deletedAt: Date, nowMs: number = Date.now()): number => (nowMs - deletedAt.getTime()) / DAY_MS;
++/** The window has passed: exactly the reactivate route's `daysElapsed >= 30`. */
++export const windowExpired = (daysElapsed: number): boolean => daysElapsed >= DELETION_WINDOW_DAYS;
++
++export type DeleteOutcome = 'deleted' | 'already_deleted' | 'no_profile';
++export type KeepOutcome<P> = { kind: 'kept'; profile: P | null } | { kind: 'not_found' } | { kind: 'not_deleted' } | { kind: 'window_expired' };
++
++/** Schedules the account for deletion (moved unchanged from POST /api/user-profile/delete). Throws on a database failure (the caller logs it). */
++export async function requestAccountDeletion(uid: string): Promise<DeleteOutcome> {
++  // Create-if-missing (WF3 2026-11-11, MF-52 D-1 a; the pattern at
++  // user-profile/route.ts:141). Sign-up creates only a `profiles` row
++  // (migration 226:35-45), so a user who never hit PATCH /api/user-profile
++  // has no user_profiles row. The old 404 here meant that user could not
++  // delete their account in the app (App Store 5.1.1(v)).
++  await query(`INSERT INTO user_profiles (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`, [uid]);
++
++  // Entitlements swap (`.cursor/phase1_plan.md` Item 4 W5): deletion is
++  // account-level — account_deleted_at on user_profiles PLUS a fan-out to
++  // EVERY entitlement row the user has (no product filter, deliberately:
++  // 'cancelled_pending_deletion' must block re-subscribe on all products).
++  // Both writes commit together or not at all (fold: withTransaction added
++  // this phase — a mid-write failure must not leave a deleted account with
++  // live entitlements, or vice versa). The row is read FOR UPDATE inside the
++  // same transaction (panel security F6), so the idempotency check, the
++  // stored Stripe customer and the write all use one locked row.
++  const outcome = await withTransaction(async (client) => {
++    const locked = await client.query<{ account_deleted_at: string | null; stripe_customer_id: string | null }>(
++      `SELECT account_deleted_at, stripe_customer_id FROM user_profiles WHERE user_id = $1 FOR UPDATE`,
++      [uid],
++    );
++    const row = locked.rows[0];
++    if (!row) return { kind: 'no_profile' as const };
++
++    // Idempotency: already deleted → 200
++    if (row.account_deleted_at) return { kind: 'already_deleted' as const };
++
++    // A subscription with no stored customer (panel security F1): checkout
++    // could create a Stripe Customer it failed to store, so the cancel below
++    // has nothing to call. Mark the debt with the existing
++    // stripe_cancel_failed_at marker so the operator sweep
++    // (docs/runbook/stripe_cancel_failed_sweep.md) cancels it by hand.
++    let orphanSubscriptionId: string | null = null;
++    if (!row.stripe_customer_id) {
++      const subs = await client.query<{ stripe_subscription_id: string }>(
++        `SELECT stripe_subscription_id FROM entitlements
++         WHERE user_id = $1 AND stripe_subscription_id IS NOT NULL
++         LIMIT 1`,
++        [uid],
++      );
++      orphanSubscriptionId = subs.rows[0]?.stripe_subscription_id ?? null;
++    }
++
++    await client.query(
++      `UPDATE user_profiles
++       SET account_deleted_at = NOW(),
++           stripe_cancel_failed_at = CASE WHEN $2 THEN NOW() ELSE stripe_cancel_failed_at END,
++           updated_at = NOW()
++       WHERE user_id = $1`,
++      [uid, orphanSubscriptionId !== null],
++    );
++    await markAllEntitlementsCancelledPendingDeletion(client, uid);
++    return {
++      kind: 'deleted' as const,
++      stripeCustomerId: row.stripe_customer_id,
++      orphanSubscriptionId,
++    };
++  });
++
++  if (outcome.kind === 'no_profile') {
++    // The insert above ran, so a missing row here is data corruption (same
++    // handling as subscribe/session's no_profile branch).
++    logError('[user-profile/delete]', new Error('No user_profiles row after create-if-missing'), {
++      event: 'data_inconsistency',
++      uid,
++    });
++    return 'no_profile';
++  }
++  if (outcome.kind === 'already_deleted') return 'already_deleted';
++
++  if (outcome.orphanSubscriptionId) {
++    logError('[user-profile/delete]', new Error('Subscription has no stored Stripe customer; cancel marked for the operator sweep'), {
++      uid,
++      stage: 'stripe_cancel_no_customer',
++      stripe_subscription_id: outcome.orphanSubscriptionId,
++    });
++  }
++
++  // Delete-time Stripe cancel (P26-26D): schedule cancel_at_period_end for
++  // every live subscription (user ruling 2026-07-12 — deleter keeps the paid
++  // period; billing stops at period end). Loud-non-fatal: a Stripe outage must not block the
++  // user's right to delete — the failure is logged AND durably marked in
++  // stripe_cancel_failed_at so the operator sweep
++  // (docs/runbook/stripe_cancel_failed_sweep.md) retries it. Without the
++  // marker, a swallowed failure means a deleted user keeps getting billed.
++  const stripeCustomerId = outcome.stripeCustomerId;
++  if (stripeCustomerId) {
++    try {
++      await cancelAllStripeSubscriptions(stripeCustomerId);
++    } catch (stripeErr) {
++      logError('[user-profile/delete]', stripeErr, {
++        uid,
++        stage: 'stripe_cancel',
++        stripe_customer_id: stripeCustomerId,
++      });
++      try {
++        await query(
++          `UPDATE user_profiles SET stripe_cancel_failed_at = NOW(), updated_at = NOW()
++           WHERE user_id = $1`,
++          [uid],
++        );
++      } catch (markerErr) {
++        // Even the marker write failed — the logError above is the last
++        // line of visibility; the sweep also cross-checks Stripe directly.
++        logError('[user-profile/delete]', markerErr, { uid, stage: 'stripe_cancel_marker' });
++      }
++    }
++  }
++
++  // KNOWN GAP, intentionally NOT implemented as a ban — flagged for
++  // Security sign-off rather than shipped as a guess (P1-G5 Admin-SDK-
++  // successor site for Firebase's `revokeRefreshTokens`).
++  //
++  // `@supabase/supabase-js`'s GoTrueAdminApi (confirmed via source read of
++  // this installed version) has NO "invalidate all existing sessions for
++  // a user id, without blocking future sign-in" method:
++  //   - `admin.signOut(jwt, scope)` takes the USER'S OWN live JWT (which
++  //     this server-side deletion flow does not have), not a uid — it
++  //     cannot be called here at all.
++  //   - `admin.updateUserById(uid, { ban_duration })` is the closest
++  //     primitive but is semantically WRONG for this call site: it blocks
++  //     the account from EVER signing in again until unbanned, which
++  //     directly conflicts with this route's own 30-day reactivation
++  //     window (`user-profile/reactivate/route.ts` restores the account
++  //     — banning here with no matching unban on that path would
++  //     permanently lock out every reactivated user, a worse regression
++  //     than leaving the existing session live for its natural ~1hr
++  //     expiry).
++  // Net effect: a deleted user's already-issued access token remains
++  // valid until its own natural expiry (unchanged Supabase default ~1hr)
++  // instead of being force-revoked immediately. DB state
++  // (`account_deleted_at`) is authoritative and already gates every
++  // route that matters; this is a narrower blast radius than the
++  // Firebase-era immediate revocation, not a correctness bug in the
++  // deletion itself. Revisit if/when a wave touches
++  // `user-profile/reactivate/route.ts` and can implement ban+unban as a
++  // matched pair.
++
++    return 'deleted';
++}
++
++/** Keeps an account inside the window (moved unchanged from POST /api/user-profile/reactivate). `inTxn` runs inside the restore transaction (the
++ * route's client-safe profile select); the web action passes none. Throws on a database failure (the caller logs it). */
++export async function keepAccount<P>(uid: string, inTxn?: (client: PoolClient) => Promise<P | null>): Promise<KeepOutcome<P>> {
++  const rows = await query<{
++    account_deleted_at: string | null;
++    account_preset: string | null;
++    stripe_customer_id: string | null;
++  }>(
++    `SELECT account_deleted_at, account_preset, stripe_customer_id FROM user_profiles WHERE user_id = $1`,
++    [uid],
++  );
++
++  const first = rows[0];
++  if (first === undefined) return { kind: 'not_found' };
++
++  const { account_deleted_at, account_preset, stripe_customer_id } = first;
++
++  if (!account_deleted_at) return { kind: 'not_deleted' };
++
++  const deletedAt = new Date(account_deleted_at);
++  const daysElapsed = daysElapsedSince(deletedAt);
++  if (windowExpired(daysElapsed)) return { kind: 'window_expired' };
++
++  // Determine the per-product statuses to restore.
++  //  - Manufacturer is a comp/admin_managed account, independent of Stripe —
++  //    it must NEVER see the consumer paywall, so it skips the Stripe read.
++  //    admin_managed is restored on lead_gen specifically (the only product
++  //    a manufacturer account holds in the single-product window — plan
++  //    Item 4 W4's stated assumption); any OTHER product's row still falls
++  //    through the catch-all below so nothing stays deletion-stuck.
++  //  - Everyone else: because delete now schedules PERIOD-END cancel (the
++  //    2026-07-12 ruling), subs stay LIVE until period end. A user who
++  //    reactivates within that already-paid window should get each product's
++  //    real live status back (RULED 2026-07-14 — review_followups D3), not
++  //    be forced to re-subscribe. deriveEffectiveStripeStatusByProduct is
++  //    the money-loop SSOT (shared with the admin reconcile route). We do
++  //    NOT clear cancel_at_period_end — access lasts the remaining paid
++  //    period, then lapses to 'expired' via the period-end `.deleted`
++  //    webhook unless the user re-subscribes.
++  //  - LOUD-NON-FATAL: a Stripe outage / unconfigured key must never block
++  //    reactivation — fall back to the expired catch-all and log. The
++  //    account is restored either way; a subsequent webhook or admin
++  //    reconcile corrects the status. (Stripe I/O happens BEFORE the
++  //    transaction — §R9, never hold a txn across network calls.)
++  let restoredByProduct = new Map<Product, StripeManagedStatus>();
++  const isManufacturer = account_preset === 'manufacturer';
++  if (!isManufacturer && stripe_customer_id) {
++    try {
++      const stripe = getStripeClient();
++      const subs = await stripe.subscriptions.list({
++        customer: stripe_customer_id,
++        status: 'all',
++        limit: 100,
++      });
++      restoredByProduct = await deriveEffectiveStripeStatusByProduct(pool, subs.data);
++    } catch (stripeErr) {
++      logError('[user-profile/reactivate] live Stripe status read failed; defaulting to expired', stripeErr, {
++        uid,
++      });
++      restoredByProduct = new Map();
++    }
++  }
++
++  // Stripe bookkeeping on reactivation (P26 review + WF3 2026-07-14 round-2):
++  //   - stripe_cancel_failed_at = NULL: retire any moot delete-time cancel
++  //     debt (the user is staying). Known edge: if the delete-time cancel
++  //     itself FAILED, the sub was never scheduled to cancel, so clearing the
++  //     marker leaves a fully-live sub — benign (favors the user; nothing left
++  //     to retry-cancel once reactivated). Spec 95 §6.4 Known Failure Modes
++  //     (Regression Guardian F3).
++  //   - last_stripe_event_at = NOW() on every touched entitlement row:
++  //     RE-STAMP the out-of-order watermark to the reactivation instant — do
++  //     NOT clear it to NULL. On the live-restore path the customer/sub ids
++  //     are UNCHANGED, so the superseded-subscription fence passes for every
++  //     event and the watermark is the ONLY guard against a stale/delayed
++  //     same-subscription event (e.g. an already-resolved
++  //     invoice.payment_failed) downgrading the freshly-restored status.
++  //     NULL would DISABLE it (`last_stripe_event_at IS NULL OR ... <` is
++  //     unconditionally true — Regression Guardian). NOW() keeps it
++  //     forward-only: the genuine future period-end `.deleted`
++  //     (created > now) still applies; stale events are rejected. Applied to
++  //     the catch-all too, for the same reason (judgment call — the plan's
++  //     catch-all SQL omitted it, but the fence rationale is identical).
++  const updated = await withTransaction(async (client) => {
++    // isUuid guard: pre-229 dev uid shapes cannot key an entitlements row
++    // (UUID FK) — the account-level restore below still applies.
++    if (isUuid(uid)) {
++      if (isManufacturer) {
++        await upsertEntitlementStatus(client, uid, 'lead_gen', 'admin_managed');
++      } else {
++        for (const [product, status] of restoredByProduct) {
++          await client.query(
++            `UPDATE entitlements
++             SET status = $3, last_stripe_event_at = NOW(), updated_at = NOW()
++             WHERE user_id = $1 AND product = $2`,
++            [uid, product, status],
++          );
++        }
++      }
++      // Catch-all: any product with no live Stripe subscription found leaves
++      // the deletion state as 'expired' — nothing stays stuck (plan Item 4
++      // W4). Ordering matters: the per-product restores above have already
++      // moved their rows OFF 'cancelled_pending_deletion', so this only
++      // touches the genuinely unrestored rows.
++      await client.query(
++        `UPDATE entitlements
++         SET status = 'expired', last_stripe_event_at = NOW(), updated_at = NOW()
++         WHERE user_id = $1 AND status = 'cancelled_pending_deletion'`,
++        [uid],
++      );
++    }
++    // P24-24A — the response returns only the client-safe column list,
++    // matching the /api/user-profile GET+PATCH convention.
++    await client.query(
++      `UPDATE user_profiles
++       SET account_deleted_at = NULL,
++           stripe_cancel_failed_at = NULL,
++           updated_at = NOW()
++       WHERE user_id = $1`,
++      [uid],
++    );
++    return inTxn ? inTxn(client) : null;
++  });
++
++
++  return { kind: 'kept', profile: updated };
++}
+diff --git a/src/lib/auth/host-policy.ts b/src/lib/auth/host-policy.ts
+index 5d5ec53afceab795951e338646733c6e24d6bc8b..44833ec1bd934618300777a9020b9f0dfe746f30 100644
+--- a/src/lib/auth/host-policy.ts
++++ b/src/lib/auth/host-policy.ts
+@@ -51,12 +51,18 @@ export const MAXBLD_ROUTES: readonly MaxbldRoute[] = [
+   { path: '/help', match: 'exact', routeClass: 'public', internal: '/parcel-tool/help' },
+   { path: '/terms', match: 'exact', routeClass: 'public', internal: '/parcel-tool/terms' },
+   { path: '/privacy', match: 'exact', routeClass: 'public', internal: '/parcel-tool/privacy' },
++  // task-474 (MF-100, FE-62 N1; dated 2026-11-29): the favicon, the house mark (src/app/(maxbld)/parcel-tool/icon.svg), public; the MaxBLD layout links /icon.svg.
++  { path: '/icon.svg', match: 'exact', routeClass: 'public', internal: '/parcel-tool/icon.svg' },
+   // W3 the plans page and Stripe's return pages (task-466, MF-86; dated 2026-11-28; Spec 126 §11b.7 W3): signed in only, rewritten to their pages.
+   { path: '/subscribe', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe' },
+   { path: '/subscribe/success', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/success' },
+   { path: '/subscribe/cancel', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/cancel' },
+   // W8 the web Account page (task-468, MF-52; dated 2026-11-28; Spec 126 §11b.7 W8): signed in only, rewritten to its page under (static).
+   { path: '/account', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account' },
++  // task-474 (MF-100; dated 2026-11-29; RR-0546, RR-0548 Q3 A): the web delete page, signed in only; the page after Delete, public (the person is
++  // signed out at that moment and it reads no session and no row).
++  { path: '/account/delete', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account/delete' },
++  { path: '/account/deleted', match: 'exact', routeClass: 'public', internal: '/parcel-tool/account/deleted' },
+   // The shared OAuth and email-link code exchange (public: it is how a visitor becomes signed in).
+   { path: '/auth/callback', match: 'exact', routeClass: 'public' },
+   // The routes the MaxBLD pages call.
+diff --git a/src/lib/supabase/maxbld-actions.ts b/src/lib/supabase/maxbld-actions.ts
+index e84405a683baecb35846befb3e18d8b88191ea3d..ffdcc29452f34f2a0c0b8b1d2e97bc1131e094da 100644
+--- a/src/lib/supabase/maxbld-actions.ts
++++ b/src/lib/supabase/maxbld-actions.ts
+@@ -17,6 +17,13 @@
+ // "an unexpected sign-out is a bug"), clears the page cache, then redirects to /login, last and outside any try/catch. A sign-out that fails
+ // and leaves a session goes back to /account?error=SIGN_OUT (the page's one neutral line); a re-read that cannot see the session never claims
+ // a sign-out. A form post, never a GET address (a link, an image or a prefetch cannot sign anyone out).
++// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D2; dated 2026-11-29): maxbldDeleteAccountAction and maxbldKeepAccountAction are the
++// web Account page's Delete and Keep (the acts delete_account and keep_account). Each takes no argument: the uid comes only from the server
++// client's getUser() (revocation-checked, Spec 13 section 3.2) with the isUuid guard, so no session or the dev sentinel does nothing and goes to
++// /login. Delete calls the one home (src/lib/auth/account-deletion.ts), then signs out THIS browser (the person's own press, as on the phone;
++// Spec 96 section 10 forbids only a forced sign-out), then lands on the public /account/deleted. Keep calls the same lib with the uid alone and
++// lands on /account (past the window the lib changes nothing). A failure returns a closed code: DELETE_FAILED to /account/delete, KEEP_FAILED
++// to /account; logged with { uid, stage } only. Each redirect is last and outside any try/catch.
+ import { revalidatePath } from 'next/cache';
+ import { redirect } from 'next/navigation';
+ import type { SupabaseClient } from '@supabase/supabase-js';
+@@ -27,10 +34,18 @@ import { MAXBLD_ORIGIN } from '@/lib/auth/host-policy';
+ import { acceptTerms } from '@/lib/auth/maxbld-terms';
+ import { safeRedirectPath } from '@/lib/auth/safe-redirect';
+ import { fromRecovery } from '@/lib/auth/maxbld-recovery';
++import { keepAccount, requestAccountDeletion } from '@/lib/auth/account-deletion';
++import { isUuid } from '@/lib/entitlements';
+ 
+ const TAG = '[auth/maxbld-actions]';
+ const SIGNED_OUT_PATH = '/login';
+ const SIGN_OUT_FAILED_PATH = '/account?error=SIGN_OUT';
++const DELETE_TAG = '[maxbld/delete-account]';
++const KEEP_TAG = '[maxbld/keep-account]';
++const DELETED_PATH = '/account/deleted';
++const DELETE_FAILED_PATH = '/account/delete?error=DELETE_FAILED';
++const ACCOUNT_PATH = '/account';
++const KEEP_FAILED_PATH = '/account?error=KEEP_FAILED';
+ 
+ export type MaxbldCode = 'sent' | 'short' | 'expired' | 'required' | 'generic' | 'done';
+ export interface MaxbldActionResult {
+@@ -141,3 +156,59 @@ export async function maxbldSignOutAction(): Promise<void> {
+   revalidatePath('/', 'layout');
+   redirect(next);
+ }
++
++/** The signed-in person's id, revocation-checked (getUser); null without a session, on an auth error, or for an id that is not a uuid. */
++async function verifiedUid(tag: string): Promise<string | null> {
++  try {
++    const supabase = await createClient();
++    const { data, error } = await supabase.auth.getUser();
++    const id = !error && data.user ? data.user.id : null;
++    return id !== null && isUuid(id) ? id : null;
++  } catch (err) {
++    logError(tag, err, { stage: 'session' });
++    return null;
++  }
++}
++
++/** Schedules the account for deletion, then signs this browser out; returns where the visitor goes next. */
++async function deleteHere(): Promise<string> {
++  const uid = await verifiedUid(DELETE_TAG);
++  if (uid === null) return SIGNED_OUT_PATH;
++  try {
++    const outcome = await requestAccountDeletion(uid);
++    if (outcome === 'no_profile') {
++      logError(DELETE_TAG, new Error('no profile row'), { uid, stage: 'delete' });
++      return DELETE_FAILED_PATH;
++    }
++  } catch (err) {
++    logError(DELETE_TAG, err, { uid, stage: 'delete' });
++    return DELETE_FAILED_PATH;
++  }
++  return (await signOutHere()) === SIGNED_OUT_PATH ? DELETED_PATH : SIGN_OUT_FAILED_PATH;
++}
++
++/** Keeps the account inside the window; returns where the visitor goes next. */
++async function keepHere(): Promise<string> {
++  const uid = await verifiedUid(KEEP_TAG);
++  if (uid === null) return SIGNED_OUT_PATH;
++  try {
++    const outcome = await keepAccount(uid);
++    if (outcome.kind !== 'not_found') return ACCOUNT_PATH;
++    logError(KEEP_TAG, new Error('no profile row'), { uid, stage: 'keep' });
++  } catch (err) {
++    logError(KEEP_TAG, err, { uid, stage: 'keep' });
++  }
++  return KEEP_FAILED_PATH;
++}
++
++export async function maxbldDeleteAccountAction(): Promise<void> {
++  const next = await deleteHere();
++  revalidatePath('/', 'layout');
++  redirect(next);
++}
++
++export async function maxbldKeepAccountAction(): Promise<void> {
++  const next = await keepHere();
++  revalidatePath('/', 'layout');
++  redirect(next);
++}
+diff --git a/src/lib/surfaces/maxbld-account.ts b/src/lib/surfaces/maxbld-account.ts
+index 45ea3065277bd93d944a8823305e91bbb35bb395..54665f04772bf0e275db48ed8b131114e14ab061 100644
+--- a/src/lib/surfaces/maxbld-account.ts
++++ b/src/lib/surfaces/maxbld-account.ts
+@@ -16,6 +16,10 @@
+ // it is one of the six portal codes or SIGN_OUT (never echoed, never a redirect target). The three billing acts are left out unless the profile
+ // holds a Stripe customer, the account is not deleted and the plan is not admin_managed. A usage or profile read that throws, or an unknown status,
+ // is `degraded`; never a 500.
++// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D3; RR-0546, RR-0548 Q3 A; dated 2026-11-29): the pending-deletion state draws "Keep your
++// account?" and Keep whenever days remain or the stored date is missing (the server's window check decides: windowExpired of the one home), else the
++// date line and Log out only, titled Account; KEEP_FAILED draws the keep-failed sentence above Keep. The web delete page (web_account_delete):
++// readAccountDelete serves the confirm (static) or, for the closed DELETE_FAILED, its error state, and sends a pending-deletion person to /account.
+ import type { StaticPage, StaticValues } from '@/components/surfaces/web/StaticBinding';
+ import { termsAccepted } from '@/lib/auth/maxbld-terms';
+ import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
+@@ -29,9 +33,12 @@ import { keepValued, STATIC_CONTENT, staticPage } from '@/lib/surfaces/maxbld-st
+ import { PLANS, readPlanKey, type ServedPage } from '@/lib/surfaces/maxbld-subscribe';
+ import phoneAccount from '../../../scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json';
+ import phoneOpening from '../../../scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json';
++import { DELETION_WINDOW_DAYS, daysElapsedSince, windowExpired } from '@/lib/auth/account-deletion'; // task-474 (MF-100, D1): the one window constant (prior: typed here)
+ 
+ const TAG = '[maxbld-account]';
+ export const ACCOUNT = 'web_account';
++/** task-474: the web delete page and the public page after Delete. */
++export const ACCOUNT_DELETE = 'web_account_delete';
+ /** Where a signed-out visitor is sent, with this page as the return path (a host-table row, so safe-redirect keeps it). */
+ export const LOGIN_TO_ACCOUNT = '/login?redirect=/account';
+ /** Where a person with no recorded terms is sent first (MF-46 D-2 b), then back here. */
+@@ -40,7 +47,7 @@ export const TERMS_TO_ACCOUNT = '/terms-accept?redirect=/account';
+ export const ACCOUNT_READS = ['email', 'plan_name', 'count_line', 'reset_line', 'deleted_line'] as const;
+ 
+ export type AccountState = 'hit' | 'partial' | 'miss' | 'empty' | 'degraded' | 'unauthorized' | 'error';
+-export type AccountCode = PortalErrorCode | 'SIGN_OUT';
++export type AccountCode = PortalErrorCode | 'SIGN_OUT' | 'KEEP_FAILED';
+ 
+ /** The closed code -> state table (total over the portal codes and SIGN_OUT by its type). Every failed action is the one neutral line. */
+ export const ACCOUNT_CODE_STATE: Readonly<Record<AccountCode, AccountState | 'login'>> = {
+@@ -51,6 +58,7 @@ export const ACCOUNT_CODE_STATE: Readonly<Record<AccountCode, AccountState | 'lo
+   PORTAL_NOT_CONFIGURED: 'error',
+   UNEXPECTED: 'error',
+   SIGN_OUT: 'error',
++  KEEP_FAILED: 'error', // task-474: drawn as its own sentence in the pending-deletion state (the stored rows decide that state first)
+ };
+ 
+ /** The ?error= value as one of the closed codes, else undefined (exact match only; nothing else is read or echoed). */
+@@ -61,7 +69,6 @@ export function accountCode(raw: unknown): AccountCode | undefined {
+ 
+ const HOLDER = new Set(['trial', 'active', 'admin_managed']);
+ const BILLING_ACTS = new Set(['manage_plan', 'payment_methods', 'invoices']);
+-const DELETION_WINDOW_DAYS = 30; // the typed window of src/app/api/parcels/entitlement/route.ts (Spec 97 section 3)
+ const DAY_MS = 86_400_000;
+ const PHONE: Record<string, string> = { ...phoneAccount, ...phoneOpening };
+ 
+@@ -166,7 +173,11 @@ export async function readAccount(db: Queryable, uid: string, email: string | nu
+   if (state === 'unauthorized') {
+     const at = profile.deletedAt;
+     const v: StaticValues = at === null || Number.isNaN(at.getTime()) ? {} : { deleted_line: fillPhone('opening.deleted.text', { date: formatDateDmyFixed(new Date(at.getTime() + DELETION_WINDOW_DAYS * DAY_MS)) }) };
+-    return served(state, v, false);
++    // task-474: Keep while days remain or the date is unreadable (never hide a Keep the server would accept); past the window, Account and Log out.
++    const open = at === null || Number.isNaN(at.getTime()) || !windowExpired(daysElapsedSince(at));
++    const page = served(state, v, false);
++    const drop = open ? new Set(['account.title', ...(code === 'KEEP_FAILED' ? [] : ['account.keep_failed'])]) : new Set(['opening.deleted.title', 'account.keep_failed', 'opening.deleted.keep']);
++    return { ...page, page: { ...page.page, sections: page.page.sections.map((s) => ({ ...s, parts: s.parts.filter((p) => p.content === undefined || !drop.has(p.content)) })) } };
+   }
+   if (state === 'degraded') return served(state, {}, false);
+   const planKey = await readPlanKey(db, uid);
+@@ -174,3 +185,12 @@ export async function readAccount(db: Queryable, uid: string, email: string | nu
+   if (name !== undefined) values.plan_name = name;
+   return served(state, values, profile.customer && usage.status !== 'admin_managed');
+ }
++
++/** task-474: the web delete page for one request. A pending-deletion person goes to /account (its Keep); DELETE_FAILED is the error state; any
++ *  other ?error= is the confirm. A failed profile read throws (the plain pages' error boundary shows web_maxbld_error). */
++export async function readAccountDelete(db: Queryable, uid: string, rawError: unknown): Promise<ServedPage | { redirect: string }> {
++  if (isUuid(uid) && (await readProfile(db, uid)).deletedAt !== null) return { redirect: '/account' };
++  const state = rawError === 'DELETE_FAILED' ? 'error' : 'static';
++  const { page, content } = staticPage(ACCOUNT_DELETE, state);
++  return { surface: ACCOUNT_DELETE, state, page, content, values: {} };
++}
+diff --git a/src/lib/surfaces/maxbld-landing.ts b/src/lib/surfaces/maxbld-landing.ts
+index a75c4ebdb22fbdbf31e593b840f3bfe948bc917b..3ff1dceee104d2dfb76ef095fa002239c6cbf480 100644
+--- a/src/lib/surfaces/maxbld-landing.ts
++++ b/src/lib/surfaces/maxbld-landing.ts
+@@ -53,7 +53,9 @@ export const SAMPLE_HREF = '/#sample';
+ const SLOT = '{value}';
+ 
+ /** The declared server reads of the landing (the page table's `value` names plus the citywide lines). */
+-export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro'] as const;
++// task-474 (MF-100, FE-62 N4): + sample_address, the sample's own made-up address (web_landing.sample.json, the address the demo already shows), read
++// from the committed file like the scenario list: the step 1 search pill.
++export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro', 'sample_address'] as const;
+ 
+ const fmt = (n: number): string => n.toLocaleString('en-CA');
+ 
+@@ -68,6 +70,7 @@ export function fileValues(): StaticValues {
+     scenario_list: scenarioList(),
+     scenarios: fmt(scenarios.scenarios.length),
+     cost_sources: fmt(costSources.sources.length),
++    sample_address: sample.address,
+   };
+ }
+ 
+@@ -156,8 +159,10 @@ export async function readLanding(db: Queryable): Promise<Landing> {
+   return { state, page: landingPage(state, values, report), content, values, report };
+ }
+ 
+-/** The document metadata from content: the wordmark and the tagline ("MaxBLD Lot Intelligence"); the description is the hero sub line. */
++/** The document metadata from content: the wordmark and the tagline ("MaxBLD Lot Intelligence"); the description is the hero sub line (task-474:
++ * its three parts, joined in page order). */
+ export function landingMetadata(): { title: string; description: string } {
+   const c = content as Record<string, string>;
+-  return { title: `${c['nav.home']} ${c['hero.tagline']}`, description: String(c['hero.sub']).replace(SLOT, () => scenarioList()) };
++  const sub = ['hero.sub.lead', 'hero.sub.em', 'hero.sub.rest'].map((k) => String(c[k])).join('');
++  return { title: `${c['nav.home']} ${c['hero.tagline']}`, description: sub.replace(SLOT, () => scenarioList()) };
+ }
+

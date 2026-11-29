@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T16:10:00Z'
+updated_date: '2026-11-29T16:18:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -37,6 +37,7 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-11-29/BL-MCWEB474/REPORT.md
 type: build
 ordinal: 168210
 ---
@@ -583,4 +584,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 Group D4 (lane BL-MCWEB474): tests/e2e/scenarios.json, the web delete_account step re-owned from MF-52 to MF-100 with route /account/delete; it still waits on the MF-79 second pass (the signed-in browser journey), as the account step does. No red test: the catalogue lock (src/tests/mctest/catalogue.infra.test.ts:49) already requires every owner to be a queue row, and MF-100 is one.
 
 2026-11-29 Group E (lane BL-MCWEB474): dated notes, prior text kept: Spec 126 §11b.3 (fe.53: the rows read are web_landing, web_login, terms and web_subscribe*, the §11b.7 amendments read are the W3 note of MF-86 and the two W8 notes of MF-52; one Daylight table, look retired, the new surface), §11b.4 (no new library; the tokens with their phone twins, D-95; Inter through next/font; the inline icon list) and §11b.7 (web account delete: the link, Keep, the two pages); Spec 117 §3.4 (RR-0546 verbatim: Daylight, no toggle), §4.1 (Inter 400, 600, 700, 800 on the MaxBLD web) and §6.1 (the web search palette is Daylight); Spec 128 §4 (the closed-list changes: look removed, the two acts, the emphasis and visual roles, the icon list, KEEP_FAILED, the closed state name unauthorized); Spec 96 §10 (the web path, the window constant's home); Spec 95 Steps 3a and 3b (the one home and the web actions; the plan's §6.3 and §6.4 are not headings of Spec 95, so the note sits under Steps 3a and 3b). Queue: dated notes on MF-76, MF-52, MF-86 and MF-92; the MF-100 status line replaced. StaticBinding header note for the two acts. Generators: the system map regenerated (npm run system-map; its drift test system-map.infra.test.ts); Spec 136 handbook, the surface registry and the 127 reports and the rule-lists page checked current by their own --check.
+
+2026-11-29 output review round 1 (lane BL-MCWEB474): context-r3.md; the code-review lens on 8 lens-input chunks of the whole task diff, 41 findings (3 HIGH, 10 MED, 22 LOW, 5 NIT), outputs and inputs in docs/reports/lanes/2026-11-29/BL-MCWEB474 with TASK and FINDINGS.md. Grounder owed.
 <!-- SECTION:NOTES:END -->
