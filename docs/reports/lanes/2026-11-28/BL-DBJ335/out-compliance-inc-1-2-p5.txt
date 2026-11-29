@@ -1,0 +1,13 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.686Z file_sha256=fab2cb99e2d4b6571f754b80bf5addae9e2ccdfacb58bac56c631e85f23880c5 prompt_sha256=844de6f9a47ca04150f468736697ee99a8d64b01952b7001cbffc81dfeb05574
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-inc-1-2-p5.txt (model: deepseek-reasoner)
+
+REJECT — task-472 card — the diff does not build MF51-335 or rehearse migration 335 — task-472 is a different task pasted in context, and it names no clause governing scripts/analysis/rule-lists.json or task-475.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 0   Unmet: 0
+Rules met: none
+
+---
+⏱  56398ms (56.4s)
+📊 Tokens — total: 31044, input: 20328, output: 10716, reasoning: 10630

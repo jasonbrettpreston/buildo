@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.650Z file_sha256=59ff0e165a6300a0c796809b4ae6d3c8235da7578e66f765bc732a034556b921 prompt_sha256=a673fddb4aee5e1fbcf52a71162ea3fa7785b09a2e279ccce97fc6db99f1e481
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-inc-1-2-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 "Job folder MF51-335 built from the shared parts, blocks hash-pinned, pin commit 4b1482035" — task-472 notes "re-pinned on f68480cde (D-86 REVOKE; MF-51 row names migration 335); blocks digest dfc7960bba92" — both hashes AC #1 asserts (pin 4b1482035, earlier digest 627da509d320) are stale and no criterion was amended, so AC #1 as written is not satisfied — amend AC #1 through the backlog CLI to the re-pin (commit f68480cde and digest dfc7960bba92) with a dated note, or revert the pin.
+
+BUG severity=HIGH — card description "the dev run is the operator's own typed GO and is never run by a lane" — task-472 notes "dev run of job MF51-335 done by the operator (his typed GO: OPERATOR-GO MF51-335; RR-0547, .../MORNING-DECISIONS.md:2829-2832, verbatim \"3. done.\")" — the pasted ruling RR-0547 reads "1. approved - form button on web Account page 2. approved 3. done." and the record this change adds for it (decision-328) describes "The operator's approving sentence (fe.31) for the card 8 form button ... McWeb card 9 ... approved", naming neither task-472, MF51-335, migration 335 nor a dev run, so the typed GO the dev mutation rests on is not evidenced in either the pasted ruling or the change — record the GO verbatim against MF51-335 (a note on decision-328 or a new decision) before the card reaches DONE.
+
+DEFER severity=MED — card description "outputs are the job folder, REHEARSAL.pass, the rehearsal logs and the generated-schema diff handed to lane BL-MCAPP269" — task-472 notes "Owed after c4 (RUN.md:32): npm run db:generate from the dev DB and its commit (lane BL-MCAPP269)." — the schema diff and its handoff to BL-MCAPP269 are owed, not evidenced, against the card's closed list of outputs — record the generated diff and the lane's receipt in the notes before DONE.
+
+DEFER severity=MED — card description "Record-only card: no repo file changes" — diff adds "backlog/decisions/decision-325 ... decision-335" (11 new files) plus edits to backlog/tasks/task-265, task-269, task-466 — this change writes 14 repo paths and contains none of the card's own outside-repo artifacts (job folder, REHEARSAL.pass, RUN.md, schema diff), so either these records belong to the board sweep and not this card, or the record-only clause is breached — say in the notes which board step owns those files and keep the card's deliverable outside the repo.
+
+DEFER severity=LOW — card description "No new tool: the existing job blocks are used unchanged" — task-472 notes "new _gen/j335.zsh, snap335.sql, restore335.sql; build335.zsh = build.zsh build() body for 335 only" — three new scripts appear under _gen with no line stating they are per-job output of the one existing model (MF19-324) rather than a new tool — add one line naming the shared part each file was generated from.
+
+MET — AC #2 "Rehearsal on the test stack passes end to end with hooks rc 0 and T1 green; REHEARSAL.pass written; test stack restored (r-restore)" — task-472 notes "Test-stack rehearsal PASSED 14:51 UTC: c1-c3 rc 0, db:generate rc 0, step-validate rc 0, gate --ci rc 0, T1 5/5, r-restore rc 0 fingerprint equal to c1; REHEARSAL.pass and RUN.md written" — satisfied.
+
+MET — card description "includes the card's database test T1 (src/tests/db/user-tracked-lots.db.test.ts) and db:generate, then r-restore and REHEARSAL.pass" — task-472 notes "db:generate rc 0 ... T1 5/5, r-restore rc 0 fingerprint equal to c1" — the named test, generator and restore all ran in the rehearsal.
+
+MET — AC #3 "RUN.md gives the operator's dev commands; nothing is run on dev by a lane" — task-472 notes "RUN.md written in ~/Buildo-scratch/dbjobs/MF51-335" and "No lane ran anything on dev." — satisfied.
+
+MET — rule "every DB job is rehearsed on the test stack before the go" — diff PLAN-265-v2 "The DB job is built by a separate DB lane in the standard form ... a rehearsal on the test stack that leaves REHEARSAL.pass, then the operator's typed GO token on dev. The lane never runs it on dev." — the plan for the next DB job this change schedules restates the rule exactly.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 11   Unmet: 3
+Rules met: none
+
+---
+⏱  69165ms (69.2s)
+📊 Tokens — total: 33084, input: 19529, output: 13555, reasoning: 12397

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-DBJ335'
 created_date: '2026-11-28T14:16:00Z'
-updated_date: '2026-11-29T00:07:00Z'
+updated_date: '2026-11-29T00:11:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -64,4 +64,6 @@ DB job for task-269 (McApp card 3, saved lots; queue row MF-51): build job folde
 2026-11-28 BL-DBJ335: re-pinned on f68480cde (D-86 REVOKE; MF-51 row names migration 335); blocks digest dfc7960bba92; POST adds client_grants 0 and client_privs f,f. Test-stack rehearsal PASSED 14:51 UTC: c1-c3 rc 0, db:generate rc 0, step-validate rc 0, gate --ci rc 0, T1 5/5, r-restore rc 0 fingerprint equal to c1; REHEARSAL.pass and RUN.md written in ~/Buildo-scratch/dbjobs/MF51-335. Dev run waits for the operator's typed GO.
 
 2026-11-28 BL-DBJ335: dev run of job MF51-335 done by the operator (his typed GO: OPERATOR-GO MF51-335; RR-0547, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2829-2832, verbatim "3. done."). Log ~/Buildo-scratch/dbjobs/MF51-335/dev/job.log: a first c1 at 10:05:59 local was REFUSED (SUITE.lock held; nothing written); the re-run: job.log:49 "10:07:56 c1 PASS: preconditions, locks, copies"; job.log:68 "Done: 1 applied, 0 skipped"; job.log:76 "10:07:56 c2 PASS: 335_user_tracked_lots.sql applied"; job.log:108 "10:07:57 c3 PASS: the post state matches" (client_grants 0, client_privs anon:f,f|authenticated:f,f, policies 0, rows 0, ledger checksum = pin); c4 released SUITE.lock and the dblock. No lane ran anything on dev. Owed after c4 (RUN.md:32): npm run db:generate from the dev DB and its commit (lane BL-MCAPP269).
+
+2026-11-28 output review round 1 on e5626635f: compliance lens once per rule list (plan-protocol, inc-1-2, ms-1-2), each split by lens-input into p1-p5 (diff 327,547 bytes from launch commit 62d6e07c8; after the fast-forward to wf2/board df10623a1 the range also carries the board's commits for task-265, 268/269, 466, 467, 468, 473, 474, 475, decisions 325-335 and rule-lists.json), context-r2.md; 15 outputs, 66 items (rule-lists.mjs findings), listed in docs/reports/lanes/2026-11-28/BL-DBJ335/FINDINGS.md; not ruled by the lane; grounder owed.
 <!-- SECTION:NOTES:END -->

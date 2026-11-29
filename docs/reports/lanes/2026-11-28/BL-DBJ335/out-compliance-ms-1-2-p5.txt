@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.712Z file_sha256=9b9823b2676b74af15974499ad05e573ede3f418c1b932c7dbbe443e4fcf293d prompt_sha256=89c5ae710f5eb5da86a535f410794db478773da6b88f8413f9607b5df3af224f
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-ms-1-2-p5.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — Increment objectives "Launch-shared work (search fixes, billing, account, tracked lots, landing, lawyer check, McTest harness) has its own home" / "LAUNCH-SHARED home: work that serves the finished product but no single scenario" — task-475 "milestone: m-1" and "- McFixV2" — the change serves no single scenario (it unblocks 269, 466 and per the plan 468) yet is filed in m-1 McFixV2, not the launch-shared home — record one line why a rule-table fix belongs to McFixV2, or move the card to the launch-shared milestone.
+
+DEFER severity=LOW — Project objectives "keep it simple; no scope creep" — rule-lists.json "+      \"globs\": [\"docs/reports/*-assessment.md\"]," versus the plan "20 more step assessment reports not on either Files line" — one class-wide glob attaches eng-all to all 49 tracked scorecards, 20 beyond what the two waiting cards named, so any future card naming one of the 20 gains a list — keep the class-wide row but state the 49/20 width in the card Description, not only in ADDENDUM A.
+
+DEFER severity=LOW — Project objectives "accuracy, understandability" — rule-lists.json "+    \"V2.LIST (task-406, round 7; ...): the `exempt` key ... also lists the golden snapshot files that one existing check validates (and the generated phone copies of those goldens, ...; and the two generated 127 surface reports, the registry and the review queue, ...)\"" while the test comment says "the two generated 127 surface reports (generated reports, not goldens)" — the table's own note reads as if the two new entries were goldens — carry the "generated reports, not goldens" clause into the :9 comment so the table alone stays accurate.
+
+DEFER severity=LOW — Increment objectives "Tracked lots (MF-51) and alert delivery (MF-59) are on the launch list ... \"MF-51 and MF-59 live\"" — task-475 title "unblocks the output reviews of task-269 and task-466" — the card names only task ids and never MF-51 or MCFRONTEND-QUEUE.md:498, so the launch-list relevance is inferable only from task-269 — add one line naming task-269 as MF-51 saved lots on the launch list.
+
+MET — Project objectives "our objective is to finish a completed project ie a database that works and is ready" — scripts/analysis/rule-lists.json "\"exempt\": [... \"docs/reports/generated/127-surface-registry.md\", \"docs/reports/generated/127-surface-review-queue.md\"]" — the change touches only the review table and its test, no schema, migration or generated page.
+MET — Project objectives "we need one plan - we can only execute one plan" — task-475 "Plan: PLAN-475-v1 with ADDENDUM A." with a single "Plan review round 1: 12 folded" — one plan body, one addendum, one review round.
+MET — Project objectives "A task that serves neither a designed element nor a supporting function is most likely not relevant" — task-475 "unblocks the output reviews of task-269 and task-466" — the change is a supporting function (review plumbing), adds no product behaviour.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 9   Unmet: 0
+Rules met: none
+
+---
+⏱  60897ms (60.9s)
+📊 Tokens — total: 31913, input: 20564, output: 11349, reasoning: 10574
