@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T14:45:00Z'
+updated_date: '2026-11-29T14:50:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -547,4 +547,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 Q2 B red (lane BL-MCWEB474): maxbld-auth.logic.test.ts (Show on every password box, the two hint lines, nothing else new) and LoginForm.ui.test.tsx (the toggle) staged alone; refused attempt saved as red-q2b.out.
 
 2026-11-29 Q2 B (lane BL-MCWEB474): Show on every MaxBLD password box (password.show "Show", password.show.label "Show password", a type=button toggle with aria-pressed), the hint password.hint "At least 6 characters." under the new password of create account and set password, set.mismatch reused under the confirm box; the busy labels unchanged. Departure for the grounder: the auth content test refuses any digit; password.hint is its one named exception, and a new case pins its digit to supabase/config.toml minimum_password_length = 6, so the hint cannot drift from the GoTrue setting.
+
+2026-11-29 Group B first commit (lane BL-MCWEB474): the 37 src/tests/fixtures/surfaces/*/*.web.pre.json copies and src/tests/surfaces/web-daylight-colour-only.logic.test.ts deleted (T4 and T5 held them for the Group A colour commit only, PLAN-474-v1 T4: "deleted in Group B's first commit"); Group B and C move structure, each diff read against the section 3 table.
 <!-- SECTION:NOTES:END -->
