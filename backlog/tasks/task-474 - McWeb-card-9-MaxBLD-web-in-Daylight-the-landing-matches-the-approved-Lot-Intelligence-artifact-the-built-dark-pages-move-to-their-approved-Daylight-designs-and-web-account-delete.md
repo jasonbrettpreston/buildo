@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T16:18:00Z'
+updated_date: '2026-11-29T16:37:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -586,4 +586,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 Group E (lane BL-MCWEB474): dated notes, prior text kept: Spec 126 §11b.3 (fe.53: the rows read are web_landing, web_login, terms and web_subscribe*, the §11b.7 amendments read are the W3 note of MF-86 and the two W8 notes of MF-52; one Daylight table, look retired, the new surface), §11b.4 (no new library; the tokens with their phone twins, D-95; Inter through next/font; the inline icon list) and §11b.7 (web account delete: the link, Keep, the two pages); Spec 117 §3.4 (RR-0546 verbatim: Daylight, no toggle), §4.1 (Inter 400, 600, 700, 800 on the MaxBLD web) and §6.1 (the web search palette is Daylight); Spec 128 §4 (the closed-list changes: look removed, the two acts, the emphasis and visual roles, the icon list, KEEP_FAILED, the closed state name unauthorized); Spec 96 §10 (the web path, the window constant's home); Spec 95 Steps 3a and 3b (the one home and the web actions; the plan's §6.3 and §6.4 are not headings of Spec 95, so the note sits under Steps 3a and 3b). Queue: dated notes on MF-76, MF-52, MF-86 and MF-92; the MF-100 status line replaced. StaticBinding header note for the two acts. Generators: the system map regenerated (npm run system-map; its drift test system-map.infra.test.ts); Spec 136 handbook, the surface registry and the 127 reports and the rule-lists page checked current by their own --check.
 
 2026-11-29 output review round 1 (lane BL-MCWEB474): context-r3.md; the code-review lens on 8 lens-input chunks of the whole task diff, 41 findings (3 HIGH, 10 MED, 22 LOW, 5 NIT), outputs and inputs in docs/reports/lanes/2026-11-29/BL-MCWEB474 with TASK and FINDINGS.md. Grounder owed.
+
+2026-11-29 round-1 fix (lane BL-MCWEB474; grounder Cairn-Ground-O474 FIXES.md Groups 1 and 2, the MEDs p3#1, p3#2, g474#2): the reactivate contract's response citation reads reactivate/route.ts:37, :60 (the response return at HEAD; was :172) in contract_user_profile_reactivate.descriptor.json and its census row in census/contracts.json; the keep write is cited at src/lib/auth/account-deletion.ts:295-302 (the UPDATE user_profiles SET account_deleted_at = NULL of keepAccount; was :85, the delete write) in shell_app_root.descriptor.json and its census row in census/mobile-product.json. Red: the descriptors alone, generate-surface-registry --check named both as descriptor drift (red-r1fix.out); green: the census rows, --write, the check clean (181 rows); current-checks green.
 <!-- SECTION:NOTES:END -->

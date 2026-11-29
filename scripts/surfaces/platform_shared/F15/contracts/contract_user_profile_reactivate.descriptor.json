@@ -322,7 +322,7 @@
       "severity": "FAIL",
       "blocking": false,
       "when": "post",
-      "why": "The response is an explicit pick-by-name of 28 field(s) (src/app/api/user-profile/reactivate/route.ts:22 (same CLIENT_SAFE_JOINED_SELECT as /api/user-profile), src/lib/userProfile.schema.ts:85-112, src/lib/auth/account-deletion.ts:255-257, src/app/api/user-profile/reactivate/route.ts:37, :172), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
+      "why": "The response is an explicit pick-by-name of 28 field(s) (src/app/api/user-profile/reactivate/route.ts:22 (same CLIENT_SAFE_JOINED_SELECT as /api/user-profile), src/lib/userProfile.schema.ts:85-112, src/lib/auth/account-deletion.ts:255-257, src/app/api/user-profile/reactivate/route.ts:37, :60), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
     },
     {
       "id": "contract_user_profile_reactivate__schema_declared",

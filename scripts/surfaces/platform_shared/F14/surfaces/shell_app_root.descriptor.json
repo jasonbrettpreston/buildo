@@ -151,7 +151,7 @@
         "chain_position": "n/a",
         "owner_spec": "docs/specs/03-mobile/95_mobile_user_profiles.md",
         "evidence": [
-          "src/lib/auth/account-deletion.ts:85",
+          "src/lib/auth/account-deletion.ts:295-302",
           "src/lib/userProfile.schema.ts:85-122",
           "migrations/230_rls_class_a_entitlements.sql:62-68"
         ]
