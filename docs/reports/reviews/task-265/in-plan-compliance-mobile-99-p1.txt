@@ -1,4 +1,4 @@
-LIST mobile-99 sha256:719bb5eba7d0e83f085b1395e14d1797904b632c9dcb95fdab653e0a3b499139 material sha256:9c7a469c7b54fbc0523b263e0493a19d0e7080e47c4af6103232123d7603e86d part 1 of 2
+LIST mobile-99 sha256:4491c09175e827a748f77ef836d3e667911a25c979fd2669d45eef69957818e1 material sha256:9c7a469c7b54fbc0523b263e0493a19d0e7080e47c4af6103232123d7603e86d part 1 of 2
 RULE LIST mobile-99 (docs/specs/03-mobile/99_mobile_state_architecture.md, whole file), part 1 of 2. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
 
 # Spec 99 — Mobile State Architecture & Ownership Protocol
@@ -246,6 +246,7 @@ const query = useQuery({
 | `['parcel-lookup', parcelId]` | `useParcelLookup` (Spec 100) | the parcel detail; depends ONLY on `parcelId` (query-key hygiene — never on the search string) |
 | `['parcel-checking', parcelId]` | `useParcelChecking` via `useReportScreen` (Spec 100; task-267 LOAD.2, dated 2026-11-25) | the report screen's fast read (`fast=1`): the stored page or the What we checked view; sent first at the pick, no retry; a page it finds is stored under `['parcel-lookup', parcelId]`; for this visit only, so not persisted (`mobile/src/lib/persistFilter.ts` NOT_PERSISTED) |
 | `['parcel-entitlement']` | `useParcelEntitlement` (Spec 100; SRCH.A6, task-320) | the caller's plan and this month's report count ("N of M reports left until <date>"); a display, never a gate; the caller's own, so no parameter; not persisted across a restart (`mobile/src/lib/persistFilter.ts` NOT_PERSISTED). Dated 2026-11-26 (task-313, M-246, prior text kept): also read by the MaxBLD front door (`MaxbldAppGate`) for offline and error only, the one gate use of the read; the plan is still the server 403 Dated 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."): the sentences "a display, never a gate" and "offline and error only, the one gate use of the read; the plan is still the server 403" are superseded for the MaxBLD front door: the read's status also picks the no-plan page (status null or cancelled_pending_deletion) and its 403 ACCOUNT_DELETED picks Keep your account?; the server 403s stay the control. |
+| `['parcel-tracked']` | `useTrackedLots` (Spec 100; task-269, McApp card 3, dated 2026-11-28, M-246; RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2760) | the caller's Tracked Lots (GET /api/parcels/tracked), parsed by a strict schema; the caller's own, so no parameter, and cleared at sign-out with the rest of the cache; persisted (it is not in NOT_PERSISTED), so a phone with no network draws the last list. The page state comes from data presence and the settled status, never isFetching (§6.5). A track (POST) or remove (DELETE) that answers 200 updates the cache (a removed lot leaves it at once) and then invalidates the key (logged, §7.2). The report's top bar reads the same key to draw "Track this lot" or "Tracked". |
 
 ### B2 — TanStack → Zustand (server-to-local hydration)
 
@@ -698,49 +699,6 @@ If the user abandons between SMS-success and OTP-entry, the attempted has no out
 **Apple `ERR_REQUEST_CANCELED` exception:** Apple sign-in's user-cancellation is handled BEFORE the `auth_method_failed` track call (sign-in.tsx around line 285). User-cancelled attempts deliberately produce no outcome event because cancellation is not a "failure" — the user actively chose not to authenticate. PostHog dashboards should treat Apple-cancelled the same as phone-abandoned.
 
 **Enforcement (§8.8 — see §8 Test Mandates):** the `mobile/__tests__/spec99.mandates.lint.test.ts` test greps `sign-in.tsx` for each method's `auth_method_attempted/succeeded/failed` triple. A regression that removes any outcome event from sign-in.tsx fails CI.
-
----
-
-
-## 8. Test Mandates
-
-### 8.1 Idempotency tests for every bridge
-
-Each bridge in §4 MUST have a Jest test asserting that calling it twice with identical input produces zero observable mutations on the second call. Pattern:
-
-> **B6 carve-out (added with §4 B6, 2026-05-05):** B6 is a one-shot 401-retry interceptor — by design, two consecutive 401s with identical input fire `getIdToken(true)` on each call (Firebase deduplicates the network refresh internally; the per-request `isRetry` guard limits each call chain to exactly one retry). The B1-B5 idempotency mandate does NOT apply to B6 in the hydration-equality sense. B6's test contract is enforced separately by the §4.B6 rules (exactly-once retry per call chain via `isRetry`; identical-token short-circuit at the Firebase SDK layer).
-
-```ts
-it('hydrate is idempotent — second call with same profile produces no notify', () => {
-  const listener = jest.fn();
-  useFilterStore.subscribe(listener);
-  useFilterStore.getState().hydrate(profile);
-  useFilterStore.getState().hydrate(profile);
-  expect(listener).toHaveBeenCalledTimes(1);  // not 2
-});
-```
-
-### 8.2 Router branch coverage
-
-Each branch in §5.3 (5 + 4.5 manufacturer = 6 branches) MUST have a Jest test verifying its specific (segments + profile + error) input combination produces the correct `router.replace` call. Pattern: `mobile/__tests__/authGate.test.ts` (to be created in WF2).
-
-### 8.3 Gate-stability tests
-
-Each render gate condition (per §6.5) MUST have a test asserting that toggling `isFetching` does NOT flip the gate. Pattern: render the layout twice (once with isFetching=true, once with =false) — both must produce the same JSX.
-
-### 8.4 The stateDebug hub as CI regression guard
-
-**Prerequisite:** §9.5 ✅ done (commit `af52c75` promoted `loopDetector.ts` → `stateDebug.ts` with `__DEV__` guards).
-
-`stateDebug.dumpDiagnostics()` is permitted in CI integration tests as an assertion — `expect(maxRendersPerSecond).toBeLessThan(20)`. **Not yet actionable as written:** `dumpDiagnostics()` returns a `string` (human-readable snapshot), not a structured object. Tracked as **§9.5b** (NEW followup): add a `getDiagnosticsSnapshot(): { renders: Array<{tag, total, last1s}>, effects: Array<...> }` accessor for parse-free CI assertions (Gemini WF3-§9.5 review #4).
-
-### 8.5 Store-enumeration test (§B5 reset coverage)
-
-A vitest at `mobile/__tests__/storeReset.coverage.test.ts` MUST glob `mobile/src/store/*.ts`, parse each file for `export const use<Name>Store = create<...>(`, and assert that `signOut()` in `mobile/src/store/authStore.ts` calls `use<Name>Store.getState().reset()` for every discovered store (or that the store is explicitly excluded with a `// signOut-exempt: <reason>` comment). Adding a store without a reset call OR exemption fails CI.
-
-### 8.6 Schema-vs-matrix drift check
-
-A pre-commit script `mobile/scripts/check-spec99-matrix.mjs` MUST parse the Zod object keys from `mobile/src/lib/userProfile.schema.ts` and the §3.1 markdown table, asserting setEqual (every server field has exactly one §3.1 row). A future migration that adds a new server field without a §3.1 row fails the check. Pattern matches existing `scripts/ai-env-check.mjs`.
 
 ---
 

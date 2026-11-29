@@ -20,4 +20,18 @@ Basis: ~/Buildo-wt-board, branch wf2/board, head a28f5d34d (the board has moved 
 
 Verdict: PASS
 
-Plan: task-265 sha256:b78ee06c5b96
+
+## Fold check, refresh 2026-11-29 (Cairn-Ground-P265b)
+
+Run read-only in memory with planGateErrors (scripts/hooks/check-lane-close.mjs), fed the way scripts/analysis/backlog-lane.mjs feeds it: lane BL-MCSTOR265, the folder and the card from disk (the real gate reads the folder at HEAD, so the folder must be committed before the launch), the rule-list table and facts from the board.
+
+(1) PASS. FOLD.json (10 pairs): each new text is on the card exactly once; after all new texts are removed no old text remains.
+(2) PASS. Both Files lines of the card are identical, 97 entries, and equal FILES-LINE.txt.
+(3) PASS. Our 19 verdict lines are in GROUNDER-PLAN.md word for word (one line, mobile-99-p1#3, with its quote moved from TRIAGE-PLAN.md:69 to :59 because the triage file lost lines); the re-issued rg#3 (Spec 100 :143) is present word for word.
+(4) PASS. The three Ruled lines (surface-136 4cb486f74297 findings:7, mobile-99-p1 4559e270eb0a findings:6, mobile-99-p2 4442d10a3bf1 findings:6) equal the files on disk.
+(5) PASS. After FOLD2.json no old line of the three files remains: GROUNDER-PLAN.md holds only our 19 lines for them, TRIAGE-PLAN.md only surface-136#1 and #4, the card only the two new outcome lines and the round line "Plan review round 1: 109 folded, 0 task, 0 ruling, 0 wontfix, 1 pile".
+(6) PASS. planGateErrors in simulation (quote of mobile-99-p1#3 corrected, FOLD2.json applied, both last Plan lines set to the new hash) returns 0 errors: 12 lists, 147 findings. Before the corrections it returned 4: the quote of mobile-99-p1#3 not on TRIAGE-PLAN.md:69; the card lacking 3 required lines (round line and the 2 new outcome lines); the stale last Plan line of GROUNDER-PLAN.md; the stale last Plan line of FOLD-CHECK.md.
+
+Verdict: PASS
+
+Plan: task-265 sha256:5522143fd4c5

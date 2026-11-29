@@ -47,16 +47,6 @@ plan-compliance-mobile-98#3 folded:Only the fields the page table binds, plus pe
 plan-compliance-mobile-98#4 folded:no engine brief is written, so write_scope (Spec 08:144) does not apply
 plan-compliance-mobile-98#6 folded:No customer is sent a report before it is closed
 plan-compliance-mobile-98#7 folded:on the database the lane names before the walk
-plan-compliance-mobile-99-p1#1 folded:Trigger 3 (owner input): the existing owner lot-size entry
-plan-compliance-mobile-99-p1#2 folded:The dev GO is task-274 (L.5b), typed after this card's rehearsal passes
-plan-compliance-mobile-99-p1#3 folded:So the record stores only what a designed element binds or a named function needs
-plan-compliance-mobile-99-p1#4 folded:computed_at is the time of the compute, not of the last open
-plan-compliance-mobile-99-p1#5 folded:No policy-ledger row is needed: chk5-producer fires only
-plan-compliance-mobile-99-p2#1 folded:Trigger 3 (owner input): the existing owner lot-size entry
-plan-compliance-mobile-99-p2#2 folded:The dev GO is task-274 (L.5b), typed after this card's rehearsal passes
-plan-compliance-mobile-99-p2#3 folded:Only the fields the page table binds, plus permitted, are stored
-plan-compliance-mobile-99-p2#4 folded:no engine brief is written, so write_scope (Spec 08:144) does not apply
-plan-compliance-mobile-99-p2#5 folded:a dated note on the MF-48 row names this card's descriptor text edits
 plan-compliance-ms-L#1 folded:Trigger 3 (owner input): the existing owner lot-size entry
 plan-compliance-ms-L#2 folded:the OUTPUT panel record docs/reports/panels/task-265.json
 plan-compliance-ms-L#3 folded:no engine brief is written, so write_scope (Spec 08:144) does not apply
@@ -75,9 +65,6 @@ plan-compliance-step-132#2 folded:The dev GO is task-274 (L.5b), typed after thi
 plan-compliance-step-132#3 folded:no engine brief is written, so write_scope (Spec 08:144) does not apply
 plan-compliance-step-132#5 folded:Only the fields the page table binds, plus permitted, are stored
 plan-compliance-step-132#6 folded:the OUTPUT panel record docs/reports/panels/task-265.json
-plan-compliance-surface-136#4 folded:an entry is stored only when the core returned it (a switched-off row yields none, fe.30)
-plan-compliance-surface-136#5 folded:the pointer rule fe.53 (HB:190) is met by this citation
-plan-compliance-surface-136#6 folded:one defect planted per lock
 plan-engineering-eng-all#2 folded:typed makeReportRecordRow in src/tests/factories.ts
 plan-engineering-eng-all#3 folded:an over-limit lookup stores nothing
 plan-engineering-eng-all#5 folded:npm run sql:lint (package.json:36)
@@ -121,3 +108,5 @@ rg#5 folded:No policy-ledger row is needed: chk5-producer fires only
 rg#6 folded:Record size, derived by the grounder from the plan's own figures
 rg#7 folded:only on the test stack, inside a transaction that rolls back
 rg#8 folded:logError with tag and stage record_write, the parcel id and the outcome only
+plan-compliance-surface-136#1 folded:parcel_pk INTEGER NOT NULL, FK parcels(id) ON DELETE CASCADE
+plan-compliance-surface-136#4 folded:the eight mobile_tracked_lots props goldens
