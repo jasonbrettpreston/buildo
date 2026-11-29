@@ -1,0 +1,34 @@
+{
+  "task": "MB-38",
+  "item": "The McStorage record table and its producer, store on first open (task-265, ST.P1): migration 337 parcel_report_records (created empty, Class B), the one-lot writer src/lib/parcels/report-record.ts (read the current record, else compute and write ONE record per (parcel, option) with its stamp after the meter), called at the search pick, on track and on owner input; no all-lot fill (A-MB38).",
+  "class": "E",
+  "stage": 8,
+  "date": "2026-11-29",
+  "head": "prereg 1 (round 216); commits 0, work",
+  "cards": [
+    "Operator, verbatim (RR-0271, MD:1061): \"2. y\".",
+    "Operator, verbatim (RR-0543, MD:2802): \"Why wouldnt we go with C.  Isn't that the plan?\".",
+    "Operator, verbatim (RR-0544, MD:2809): \"2 a - sotre on first open - just ensure this hasnt bee n built already\".",
+    "Operator, verbatim (RR-0555, MD:2870): \"A\"."
+  ],
+  "plan": "PLAN-265-v2 on the task-265 card (Implementation Plan, Plan hash 5522143fd4c5), reviewed by the repo review tool on docs/reports/reviews/task-265/context-r1.md (plan lens set and three seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-265/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 5 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-11-29/BL-MCSTOR265/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "migration 337 on dev: the operator's typed GO (task-274, L.5b), after the test-stack rehearsal by a separate DB lane (Spec 08 section 11.8)"
+  ],
+  "followups": [
+    "the growth ceiling (doc-16 open point 1): HELD for the operator, put with the 500-record measure at L.5a (task-273); the live switch stays off before he names it",
+    "price at open: ST.C1 (task-277)",
+    "the stamp check's remaining scope: ST.P2 (task-272)",
+    "purge and the last-opened mark: ST.P4 (task-291); background refresh TRK-1 a"
+  ],
+  "evidence": "docs/reports/lanes/2026-11-29/BL-MCSTOR265/",
+  "notes": []
+}
