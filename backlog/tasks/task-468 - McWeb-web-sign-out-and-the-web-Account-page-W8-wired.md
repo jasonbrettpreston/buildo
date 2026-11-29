@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB468'
 created_date: '2026-11-25T19:49:00Z'
-updated_date: '2026-11-28T17:19:00Z'
+updated_date: '2026-11-29T00:46:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -494,4 +494,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0551 · task-468 · Backlog; o
 2026-11-28 (lane BL-MCWEB468; orchestrator pre-approved decision D-94, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md; precedent D-93): the Files line gains src/tests/surfaces/web-subscribe.ui.test.tsx, card 7's render test: the station suite on 563b8019e failed in it (~/Buildo-scratch/push-station/fail/563b8019ea555cc66f2642a12b8089519618b887.fail, T14 :61, web_plans empty plans.cancel), because its decode helper reverses only three of the five characters React escapes, so the approved sentence "Cancel any time in Account > Manage plan." (RR-0553, wording fixed) is not found in the html. No other path is added.
 
 2026-11-28 fix (lane BL-MCWEB468; D-94): the station suite on 563b8019e failed 1 of 28,796 (~/Buildo-scratch/push-station/fail/563b8019ea555cc66f2642a12b8089519618b887.fail; web-subscribe.ui T14 :61, web_plans empty plans.cancel): cause confirmed by reading: React writes > in text as &gt; (escapeTextForBrowser, node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:688-717), and the test's decode helper reversed only ' " and &. The helper now reverses the whole table (& < > " '), &amp; last, so every content key compares raw; the wording (RR-0553) is unchanged. Red: the station fail record. Same pattern, not widened (no string of theirs holds < or > today; & ' " are already decoded): the decode copies in static-web-binding.ui, web-landing.ui and search-web-binding.ui; web_account's strings hold none of < > (its golden render (g2) passed in B4).
+
+2026-11-28 output review round 1 (lane BL-MCWEB468): the code-review lens (DeepSeek, the brief's lens set; no compliance lens, every list output_off; no security lens at output, task-460, RR-0464: the grounder reads the sign-in, money and account files) on the whole task range 6d35e85cb..43d1a4efd (station pass on 43d1a4efd; 53 paths on the Files line, the board table's exempt paths left out, the two generated 127 reports among them, RR-0550; card 7's changes on the shared paths are in the range by its merges, as the close check expects), cut by rule-lists.mjs lens-input into 6 chunks; context docs/reports/reviews/task-468/context-r3.md. 28 findings (HIGH 1, MED 5, LOW 17, NIT 5) in docs/reports/lanes/2026-11-28/BL-MCWEB468/FINDINGS.md. Grounder owed; the lane does not rule.
 <!-- SECTION:NOTES:END -->

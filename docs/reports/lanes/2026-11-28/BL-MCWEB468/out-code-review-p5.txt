@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:42:57.681Z file_sha256=8c5f161b4a5b49a956b383c598be2f238ea10153e9ae77786729458a86bd65ef prompt_sha256=4fde9df5e1e252974f836bb433ab7eaf61aae1287a21b2c8436b079f8102cc12
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB468/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+BUG severity=MED — src/tests/maxbld-account.security.test.ts:88 "expect(text).not.toContain(String(Array.isArray(bad) ? '\u0000' : bad).slice(0, 40));" — for the `['SIGN_OUT']` case the needle is a NUL char that can never appear in the tree, so a page that echoed the array error would still pass; the array branch of the "hostile ?error=" check is untested — compare against the array's own value, e.g. `expect(text).not.toContain(String((bad as unknown[])[0] ?? '').slice(0, 40))`, or assert the array case separately.
+
+DEFER severity=LOW — src/tests/maxbld-account-actions.infra.test.ts:68 "expect(body).not.toMatch(/\btry\b|\bcatch\b/);" — this matches the words inside comments as well as code, so a doc comment saying "outside any try/catch" inside the action body reds the lock while a real `try {` is caught by the same regex — strip comments from `body` first, or match `\btry\s*\{|\bcatch\s*\(`.
+
+DEFER severity=LOW — src/tests/maxbld-account-actions.infra.test.ts:38 "vi.clearAllMocks();" "sb.signOut.mockReset();" — `clearAllMocks` clears calls only, so `portal.openParcelPortal`'s implementation from the previous test survives into the next one (today no test relies on the default, because each sets its own) — add `portal.openParcelPortal.mockReset();` to `beforeEach`.
+
+DEFER severity=LOW — src/tests/maxbld-web-pages.logic.test.ts:131 "expect(WEB_UNAUTHORIZED_SITUATION).toBeDefined();" — a constant is never undefined, so this assertion can never fail; it exists only to keep the import alive after the page stopped rendering the unauthorized state, which is exactly the dead reference the import should be removed for — drop the import and this line, or assert the state via a direct render.
+
+DEFER severity=LOW — src/tests/surfaces/static-web-binding.ui.test.tsx (g2) "const text = (content[k] as string).replace('{value}', '');" — when a content key is exactly `{value}` the needle is `''` and `expect([g.state, k, html.includes(text)]).toEqual([g.state, k, true])` passes for any html, so a key whose whole text is substituted is never checked, and `.replace` drops only the first placeholder — split on `{value}` and require every non-empty fragment in the html.
+
+DEFER severity=NIT — src/tests/maxbld-account.security.test.ts:36 "type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- element props" — the file opens an `any` escape hatch and then casts element props through it ("(el as { props: Json })"), so a wrong prop path in (c)/(d) fails as a TypeError on undefined rather than a typed check — type the minimal shape the page returns (`{ props: { tree: { props: { testID: string } }, values: unknown } }`) instead of `Record<string, any>`.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none at CRIT/HIGH; the items above are deferred test-signal gaps, not wrong production code.
+
+---
+⏱  138950ms (138.9s)
+📊 Tokens — total: 68721, input: 35743, output: 32978, reasoning: 32203

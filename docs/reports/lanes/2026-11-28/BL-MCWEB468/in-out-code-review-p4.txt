@@ -1,0 +1,1673 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:4975c57d027adab73b15b1aca2dd69d4314560e0442d148ed7c87698b4f80d58 part 1 of 1 chunk 4 of 6
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 6 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json","src/app/(maxbld)/parcel-tool/(static)/account/actions.ts","src/app/(maxbld)/parcel-tool/(static)/account/page.tsx","src/app/(maxbld)/parcel-tool/subscribe/actions.ts","src/components/surfaces/web/StaticBinding.tsx","src/lib/auth/host-policy.ts","src/lib/stripe/parcel-checkout.ts","src/lib/supabase/maxbld-actions.ts","src/lib/surfaces/maxbld-account.ts","src/lib/surfaces/maxbld-static.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json b/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..13d6d1cefa3c97b5277bd419b7b7fd212edd877e
+--- /dev/null
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json
+@@ -0,0 +1,324 @@
++{
++  "kind": "SURFACE",
++  "status": "generated",
++  "docs": {
++    "purpose": "The page after a MaxBLD purchase on maxbld.ca /subscribe/success (Stripe's success_url, Daylight): the trial or plan has started, its allowance and dates, and the line sending the buyer to the app (RR-0496, RR-0541 Q3); while the webhook has not stored the row, a confirming state with Check again.",
++    "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file. Its values are declared server reads of the stored row only (nothing is read from the URL): the status, the allowance, the period end as a Toronto date, the plan key and its saved amount.",
++    "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
++  },
++  "evidence": {
++    "files": [
++      "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx",
++      "scripts/surfaces/_schema/static-page.json"
++    ],
++    "contracts": [
++      "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts"
++    ],
++    "tables": [
++      "entitlements — user_id, product, status, plan_key, current_period_end, created_at",
++      "usage_events — user_id, product, event, occurred_at",
++      "logic_variables — variable_key, variable_value, variable_value_json"
++    ],
++    "gate": [
++      "src/lib/auth/host-policy.ts — the authenticated row /subscribe/success → /parcel-tool/subscribe/success"
++    ],
++    "states": [
++      "scripts/surfaces/_schema/static-page.json — pages.web_checkout_success"
++    ],
++    "emits": [
++      "none"
++    ]
++  },
++  "identity": {
++    "id": "web_checkout_success",
++    "route": "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx",
++    "archetype": "STATIC",
++    "platforms": [
++      "web"
++    ],
++    "owns": {
++      "components": []
++    },
++    "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
++    "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++    "spec_refs": [
++      "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86) — the plans, success and cancel pages",
++      "docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the plan action, the prose link and mark, prose values, the Daylight look)"
++    ],
++    "spec_version": "0-draft",
++    "versioning": {
++      "answer": "none",
++      "why": "Nothing consumes it: a leaf page from content.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ]
++    },
++    "ref": "S-099"
++  },
++  "inputs": {
++    "answer": "app_outputs",
++    "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and the settings declared under config; nothing from the URL.",
++    "evidence": [
++      "src/lib/surfaces/maxbld-subscribe.ts"
++    ],
++    "contract_ref": [],
++    "query_key": [],
++    "field_whitelist": [],
++    "tables": [
++      {
++        "table": "entitlements",
++        "columns": [
++          "user_id",
++          "product",
++          "status",
++          "plan_key",
++          "current_period_end",
++          "created_at"
++        ],
++        "producing_steps": "none",
++        "chain_position": "n/a",
++        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++        "evidence": [
++          "src/lib/entitlements/index.ts — readParcelToolUsage",
++          "src/lib/surfaces/maxbld-subscribe.ts"
++        ]
++      },
++      {
++        "table": "usage_events",
++        "columns": [
++          "user_id",
++          "product",
++          "event",
++          "occurred_at"
++        ],
++        "producing_steps": "none",
++        "chain_position": "n/a",
++        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++        "evidence": [
++          "src/lib/entitlements/index.ts — readParcelToolUsage (this month counts)"
++        ]
++      },
++      {
++        "table": "logic_variables",
++        "columns": [
++          "variable_key",
++          "variable_value",
++          "variable_value_json"
++        ],
++        "producing_steps": "none",
++        "chain_position": "n/a",
++        "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
++        "evidence": [
++          "src/lib/surfaces/maxbld-subscribe.ts"
++        ]
++      }
++    ]
++  },
++  "outputs": {
++    "answer": "none",
++    "why": "It writes nothing.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++    ],
++    "contract_ref": [],
++    "tables": []
++  },
++  "state": {
++    "answer": "none",
++    "why": "No store and no local state.",
++    "evidence": [
++      "src/components/surfaces/web/StaticBinding.tsx"
++    ],
++    "fields": []
++  },
++  "staleness": {
++    "answer": "live",
++    "why": "Rendered per request (force-dynamic): Check again reads the stored row again.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++    ],
++    "offline": "none"
++  },
++  "guards": {
++    "session": {
++      "answer": "authenticated",
++      "why": "Signed in only on maxbld.ca: the authenticated row /subscribe/success → /parcel-tool/subscribe/success; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
++      "evidence": [
++        "src/lib/auth/host-policy.ts — the authenticated row /subscribe/success → /parcel-tool/subscribe/success",
++        "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
++        "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
++      ]
++    },
++    "rls_class": {
++      "answer": "B",
++      "why": "entitlements is read as the table owner through the server pool on the server; no client read. The uid comes from the session cookie only.",
++      "evidence": [
++        "src/lib/entitlements/index.ts — readParcelToolUsage",
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ]
++    },
++    "disclosure": "none",
++    "entitlement": "none",
++    "flag": "none",
++    "permission": "none",
++    "rate_bucket": "none"
++  },
++  "render": {
++    "targets": [
++      "screen"
++    ],
++    "projection": "none",
++    "breakpoints": "mobile_first",
++    "export": "none"
++  },
++  "checks": [
++    {
++      "id": "web_checkout_success_auth_class_parity",
++      "kind": "auth_class_parity",
++      "severity": "FAIL",
++      "blocking": true,
++      "when": "pre",
++      "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe/success → /parcel-tool/subscribe/success); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
++    },
++    {
++      "id": "web_checkout_success_footer_parity",
++      "kind": "render_target_parity",
++      "severity": "FAIL",
++      "blocking": false,
++      "when": "post",
++      "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
++    }
++  ],
++  "invariants": "none",
++  "plausibility": "none",
++  "states": [
++    {
++      "name": "hit",
++      "golden": "hit"
++    },
++    {
++      "name": "static",
++      "golden": "static"
++    },
++    {
++      "name": "loading",
++      "golden": "loading"
++    },
++    {
++      "name": "miss",
++      "golden": "miss"
++    }
++  ],
++  "errors": {
++    "answer": "boundary",
++    "why": "A status read that throws is the miss state; any other read that throws leaves its line out (logged), never a 500; a defect in a committed file reaches the parcel-tool error boundary.",
++    "evidence": [
++      "src/lib/surfaces/maxbld-subscribe.ts",
++      "src/app/(maxbld)/parcel-tool/error.tsx"
++    ]
++  },
++  "emits": {
++    "answer": "none",
++    "why": "It calls no captureEvent and writes no ledger row.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++    ],
++    "analytics": [],
++    "ledger_events": [],
++    "breadcrumbs": []
++  },
++  "offers": {
++    "answer": "none",
++    "why": "It renders no sponsored placement.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++    ]
++  },
++  "metering": {
++    "answer": "none",
++    "why": "No usage_events write and no quota.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++    ]
++  },
++  "config": {
++    "answer": "logic_variables",
++    "why": "It reads the plan allowances (through readParcelToolUsage) and the two saved plan amounts; a bad value leaves its part out.",
++    "evidence": [
++      "src/lib/surfaces/maxbld-subscribe.ts"
++    ],
++    "logic_variables": [
++      {
++        "name": "parcel_tool_report_limit_trial",
++        "on_invalid": "fail",
++        "why": "A limits read that fails leaves the allowance line out."
++      },
++      {
++        "name": "parcel_tool_report_limit_plan",
++        "on_invalid": "fail",
++        "why": "As above."
++      },
++      {
++        "name": "parcel_tool_report_limit_pro",
++        "on_invalid": "fail",
++        "why": "As above."
++      },
++      {
++        "name": "parcel_tool_price_display_basic",
++        "on_invalid": "fail",
++        "why": "Unset or malformed: the after-the-trial price line is left out."
++      },
++      {
++        "name": "parcel_tool_price_display_pro",
++        "on_invalid": "fail",
++        "why": "As above, for a Pro trial."
++      }
++    ],
++    "retired": []
++  },
++  "sharing": {
++    "answer": "none",
++    "why": "It renders no contract.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++    ],
++    "surfaces": []
++  },
++  "a11y": {
++    "touch_target_min_px": 44,
++    "labels": "complete",
++    "dark_mode": "hardcoded",
++    "reduced_motion": "none",
++    "i18n": "none",
++    "safe_area": "none"
++  },
++  "deviations": "none",
++  "limitations": [],
++  "interpretation": "none",
++  "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++  "x-draft": {
++    "shard": "web-product",
++    "files": [
++      "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx",
++      "src/lib/surfaces/maxbld-subscribe.ts"
++    ],
++    "measured_states": [
++      "hit",
++      "static",
++      "loading",
++      "miss"
++    ]
++  },
++  "programme": {
++    "scope": "parcel_product",
++    "phase": "B2",
++    "why": "The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.",
++    "feature": "F06",
++    "build_order": 1066,
++    "leakage": "none",
++    "product_questions": "none",
++    "review": {
++      "status": "unreviewed"
++    }
++  }
++}
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json
+index 2aa001d35a24a987980a37bf83a9cbd6e3eed001..558277d4f05a645845244f0282508cbbb26070d4 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json
+@@ -34,11 +34,17 @@
+   "plans.enterprise.note": "Call for a quote",
+   "plans.foot": "All plans include Tracked Lots and alerts when the Committee of Adjustment approves nearby.",
+   "plans.heading": "Try it on your next listing.",
++  "plans.per": "/ month",
++  "plans.price": "{value}",
+   "plans.pro.link": "Choose Pro",
+   "plans.pro.name": "Pro",
++  "plans.pro.tick": "Up to {value} reports a month",
++  "plans.tax": "CAD, plus HST",
++  "plans.trial.length": "{value} free",
+   "plans.trial.link": "Start free trial",
+   "plans.trial.name": "Free trial",
+   "plans.trial.note": "Card required",
++  "plans.trial.then": "Then Basic, {value} / month, CAD, plus HST. Cancel any time.",
+   "plans.trial.tick": "{value} reports",
+   "sample.caption": "Sample report. Address and figures are illustrative.",
+   "sample.region": "Sample report, made-up address, illustrative figures",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.descriptor.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.descriptor.json
+index b85863f56fc5d41e688bead8d5043ae21b2381e6..29f023221dd6b1d0702fd4386f4f2ea200706fe7 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.descriptor.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.descriptor.json
+@@ -3,7 +3,7 @@
+   "status": "generated",
+   "docs": {
+     "purpose": "The MaxBLD landing on maxbld.ca /: the pitch to real estate agents (Spec 126 §11b.7 item 7), the build scenarios the report covers, the trust figures from data, the four plan boxes, the processing demo and a sample report on a made-up address. Every word is content; every number is read on the server.",
+-    "data_story": "The page and its strings are committed files (the static page table and web_landing.content.json). Its values are declared server reads (Spec 128 §4 dated note 2026-11-11, FE-37): the stored citywide row of data_quality_snapshots (MF-62 producer and templates), the two allowances in logic_variables, the report pace settings, and three committed declarations (the scenarios, the cost sources, the synthetic sample tree). The plan prices and the trial length come from MF-47 when it lands; until then they are not shown.",
++    "data_story": "The page and its strings are committed files (the static page table and web_landing.content.json). Its values are declared server reads (Spec 128 §4 dated note 2026-11-11, FE-37): the stored citywide row of data_quality_snapshots (MF-62 producer and templates), the two allowances in logic_variables, the report pace settings, and three committed declarations (the scenarios, the cost sources, the synthetic sample tree). Dated 2026-11-28 (task-466, MF-86; D-3 c; RR-0541): the Basic and Pro prices are the amounts saved with the Stripe price ids (readPlanDisplayPrices, migration 336; no Stripe read on the page), and the trial length, the Pro allowance and the \"Then Basic\" line are declared reads too; a missing amount leaves that box without its price lines.",
+     "under_126": "**CONVERTED** (MF-76): descriptor + content + the one web STATIC binding with the landing kinds (Spec 126 §11b.1); the two report regions are the shared REPORT renderers (ReportView, ReportPage), never re-drawn. It owns no component."
+   },
+   "evidence": {
+@@ -88,13 +88,15 @@
+         "table": "logic_variables",
+         "columns": [
+           "variable_key",
+-          "variable_value"
++          "variable_value",
++          "variable_value_json"
+         ],
+         "producing_steps": "none",
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
+         "evidence": [
+-          "src/lib/surfaces/maxbld-landing.ts"
++          "src/lib/surfaces/maxbld-landing.ts",
++          "src/lib/surfaces/maxbld-subscribe.ts"
+         ]
+       }
+     ]
+@@ -226,7 +228,7 @@
+   },
+   "config": {
+     "answer": "logic_variables",
+-    "why": "It reads the two allowances and the report pace (each validated against its seed bounds; a bad value leaves its part out).",
++    "why": "It reads the three allowances, the trial length, the two saved plan amounts and the report pace (each validated; a bad value leaves its part out).",
+     "evidence": [
+       "src/lib/surfaces/maxbld-landing.ts"
+     ],
+@@ -241,6 +243,26 @@
+         "on_invalid": "fail",
+         "why": "As above, the Basic allowance part."
+       },
++      {
++        "name": "parcel_tool_report_limit_pro",
++        "on_invalid": "fail",
++        "why": "As above, the Pro allowance part (task-466)."
++      },
++      {
++        "name": "parcel_tool_trial_months",
++        "on_invalid": "fail",
++        "why": "A value outside its seed bounds leaves the trial length part out (task-466)."
++      },
++      {
++        "name": "parcel_tool_price_display_basic",
++        "on_invalid": "fail",
++        "why": "Unset or malformed: the Basic price, per and tax lines and the trial box Then Basic line are left out (task-466)."
++      },
++      {
++        "name": "parcel_tool_price_display_pro",
++        "on_invalid": "fail",
++        "why": "Unset or malformed: the Pro price, per and tax lines are left out (task-466)."
++      },
+       {
+         "name": "report_check_min_ms",
+         "on_invalid": "fail",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebc8909762e6c6c1633a13071a4aca6685419dce
+--- /dev/null
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json
+@@ -0,0 +1,43 @@
++{
++  "app.line": "Open the MaxBLD app on your phone and log in with the same account.",
++  "degraded.body": "The plans can’t be shown right now. Please come back later.",
++  "degraded.title": "Plans are not available",
++  "error.body": "We couldn’t open checkout. Check your connection and try again.",
++  "error.help": "Still stuck? Help & Support",
++  "error.retry": "Try again",
++  "error.title": "Start your {value} free trial",
++  "footer.help": "Help & Support",
++  "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
++  "footer.privacy": "Privacy Policy",
++  "footer.terms": "Terms of Service",
++  "hit.title": "You already have a plan",
++  "nav.home": "MaxBLD",
++  "pending.body": "A plan can’t be started while the account is being deleted.",
++  "pending.title": "Your account is being deleted",
++  "plans.basic.action": "Choose Basic",
++  "plans.basic.name": "Basic",
++  "plans.basic.reports": "Up to {value} reports a month",
++  "plans.enterprise.link": "Contact us",
++  "plans.enterprise.name": "Enterprise",
++  "plans.enterprise.note": "Call for a quote",
++  "plans.foot": "All plans include Tracked Lots and alerts when the Committee of Adjustment approves nearby. Unused reports don’t carry over.",
++  "plans.lead.again": "Card required on Stripe’s secure page. Cancel any time.",
++  "plans.lead.trial": "Start with {value} free. Cancel any time.",
++  "plans.per": "/ month",
++  "plans.price": "{value}",
++  "plans.pro.action": "Choose Pro",
++  "plans.pro.name": "Pro",
++  "plans.pro.reports": "Up to {value} reports a month",
++  "plans.sample": "See a sample report",
++  "plans.tax": "CAD, plus HST",
++  "plans.title": "Choose your plan",
++  "plans.trial.action": "Start free trial",
++  "plans.trial.card": "Card required, no charge today",
++  "plans.trial.length": "{value} free",
++  "plans.trial.name": "Free trial",
++  "plans.trial.reports": "{value} reports",
++  "plans.trial.then": "Then Basic, {value} / month, CAD, plus HST. Cancel any time.",
++  "nav.account": "Account",
++  "hit.account": "Go to Account",
++  "plans.cancel": "Cancel any time in Account > Manage plan."
++}
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json b/scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..217bbd48e21a490b8a259823ce4f00c9727e4bbf
+--- /dev/null
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json
+@@ -0,0 +1,351 @@
++{
++  "kind": "SURFACE",
++  "status": "generated",
++  "docs": {
++    "purpose": "The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder \"You already have a plan\" and the line sending them to the app.",
++    "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status of the row (the state), the trial length, the allowances, the price ids and the amounts saved with them (migration 336). No Stripe read on the page (D-3 c).",
++    "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
++  },
++  "evidence": {
++    "files": [
++      "src/app/(maxbld)/parcel-tool/subscribe/page.tsx",
++      "src/app/(maxbld)/parcel-tool/subscribe/actions.ts",
++      "scripts/surfaces/_schema/static-page.json"
++    ],
++    "contracts": [
++      "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts"
++    ],
++    "tables": [
++      "entitlements — user_id, product, status, plan_key, current_period_end, created_at",
++      "usage_events — user_id, product, event, occurred_at",
++      "logic_variables — variable_key, variable_value, variable_value_json"
++    ],
++    "gate": [
++      "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe"
++    ],
++    "states": [
++      "scripts/surfaces/_schema/static-page.json — pages.web_plans"
++    ],
++    "emits": [
++      "none"
++    ]
++  },
++  "identity": {
++    "id": "web_plans",
++    "route": "src/app/(maxbld)/parcel-tool/subscribe/page.tsx",
++    "archetype": "STATIC",
++    "platforms": [
++      "web"
++    ],
++    "owns": {
++      "components": []
++    },
++    "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
++    "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++    "spec_refs": [
++      "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86) — the plans, success and cancel pages",
++      "docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the plan action, the prose link and mark, prose values, the Daylight look)"
++    ],
++    "spec_version": "0-draft",
++    "versioning": {
++      "answer": "none",
++      "why": "Nothing consumes it: a leaf page from content.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ]
++    },
++    "ref": "S-098"
++  },
++  "inputs": {
++    "answer": "app_outputs",
++    "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and the settings declared under config; every value is formatted on the server.",
++    "evidence": [
++      "src/lib/surfaces/maxbld-subscribe.ts"
++    ],
++    "contract_ref": [],
++    "query_key": [],
++    "field_whitelist": [],
++    "tables": [
++      {
++        "table": "entitlements",
++        "columns": [
++          "user_id",
++          "product",
++          "status",
++          "plan_key",
++          "current_period_end",
++          "created_at"
++        ],
++        "producing_steps": "none",
++        "chain_position": "n/a",
++        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++        "evidence": [
++          "src/lib/entitlements/index.ts — readParcelToolUsage",
++          "src/lib/surfaces/maxbld-subscribe.ts"
++        ]
++      },
++      {
++        "table": "usage_events",
++        "columns": [
++          "user_id",
++          "product",
++          "event",
++          "occurred_at"
++        ],
++        "producing_steps": "none",
++        "chain_position": "n/a",
++        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++        "evidence": [
++          "src/lib/entitlements/index.ts — readParcelToolUsage (this month counts)"
++        ]
++      },
++      {
++        "table": "logic_variables",
++        "columns": [
++          "variable_key",
++          "variable_value",
++          "variable_value_json"
++        ],
++        "producing_steps": "none",
++        "chain_position": "n/a",
++        "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
++        "evidence": [
++          "src/lib/surfaces/maxbld-subscribe.ts"
++        ]
++      }
++    ]
++  },
++  "outputs": {
++    "answer": "none",
++    "why": "It writes nothing itself: a plan button posts the closed plan key to the existing checkout action (choosePlan, startParcelCheckout), which owns its writes.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++    ],
++    "contract_ref": [],
++    "tables": []
++  },
++  "state": {
++    "answer": "none",
++    "why": "No store and no local state.",
++    "evidence": [
++      "src/components/surfaces/web/StaticBinding.tsx"
++    ],
++    "fields": []
++  },
++  "staleness": {
++    "answer": "live",
++    "why": "Rendered per request (force-dynamic): the stored status, the settings and the amounts are read on every request.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++    ],
++    "offline": "none"
++  },
++  "guards": {
++    "session": {
++      "answer": "authenticated",
++      "why": "Signed in only on maxbld.ca: the authenticated row /subscribe → /parcel-tool/subscribe; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
++      "evidence": [
++        "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe",
++        "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
++        "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
++      ]
++    },
++    "rls_class": {
++      "answer": "B",
++      "why": "entitlements is read as the table owner through the server pool on the server; no client read. The uid comes from the session cookie only.",
++      "evidence": [
++        "src/lib/entitlements/index.ts — readParcelToolUsage",
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ]
++    },
++    "disclosure": "none",
++    "entitlement": "none",
++    "flag": "none",
++    "permission": "none",
++    "rate_bucket": "none"
++  },
++  "render": {
++    "targets": [
++      "screen"
++    ],
++    "projection": "none",
++    "breakpoints": "mobile_first",
++    "export": "none"
++  },
++  "checks": [
++    {
++      "id": "web_plans_auth_class_parity",
++      "kind": "auth_class_parity",
++      "severity": "FAIL",
++      "blocking": true,
++      "when": "pre",
++      "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe → /parcel-tool/subscribe); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
++    },
++    {
++      "id": "web_plans_footer_parity",
++      "kind": "render_target_parity",
++      "severity": "FAIL",
++      "blocking": false,
++      "when": "post",
++      "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
++    }
++  ],
++  "invariants": "none",
++  "plausibility": "none",
++  "states": [
++    {
++      "name": "empty",
++      "golden": "empty"
++    },
++    {
++      "name": "partial",
++      "golden": "partial"
++    },
++    {
++      "name": "error",
++      "golden": "error"
++    },
++    {
++      "name": "hit",
++      "golden": "hit"
++    },
++    {
++      "name": "degraded",
++      "golden": "degraded"
++    },
++    {
++      "name": "unauthorized",
++      "golden": "unauthorized"
++    }
++  ],
++  "errors": {
++    "answer": "boundary",
++    "why": "A status read that throws, an unknown status or both price ids unset is the degraded state; any other read that throws leaves its parts out (logged), never a 500; a defect in a committed file reaches the parcel-tool error boundary.",
++    "evidence": [
++      "src/lib/surfaces/maxbld-subscribe.ts",
++      "src/app/(maxbld)/parcel-tool/error.tsx"
++    ]
++  },
++  "emits": {
++    "answer": "none",
++    "why": "It calls no captureEvent and writes no ledger row.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++    ],
++    "analytics": [],
++    "ledger_events": [],
++    "breadcrumbs": []
++  },
++  "offers": {
++    "answer": "none",
++    "why": "It renders no sponsored placement.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++    ]
++  },
++  "metering": {
++    "answer": "none",
++    "why": "No usage_events write and no quota.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++    ]
++  },
++  "config": {
++    "answer": "logic_variables",
++    "why": "It reads the trial length, the three allowances, the two Stripe price ids and the two saved plan amounts (each validated; a bad value leaves its part out, both ids unset is the degraded state).",
++    "evidence": [
++      "src/lib/surfaces/maxbld-subscribe.ts"
++    ],
++    "logic_variables": [
++      {
++        "name": "parcel_tool_trial_months",
++        "on_invalid": "fail",
++        "why": "A value outside its seed bounds leaves the trial length parts out."
++      },
++      {
++        "name": "parcel_tool_report_limit_trial",
++        "on_invalid": "fail",
++        "why": "readReportLimits throws on a missing or out-of-bounds value; the allowance parts are left out."
++      },
++      {
++        "name": "parcel_tool_report_limit_plan",
++        "on_invalid": "fail",
++        "why": "As above, the Basic allowance part."
++      },
++      {
++        "name": "parcel_tool_report_limit_pro",
++        "on_invalid": "fail",
++        "why": "As above, the Pro allowance part."
++      },
++      {
++        "name": "stripe_price_id_parcel_tool_basic",
++        "on_invalid": "fail",
++        "why": "Unset: the Basic box and the trial box are left out (both unset: the degraded state)."
++      },
++      {
++        "name": "stripe_price_id_parcel_tool_pro",
++        "on_invalid": "fail",
++        "why": "Unset: the Pro box is left out."
++      },
++      {
++        "name": "parcel_tool_price_display_basic",
++        "on_invalid": "fail",
++        "why": "Unset or malformed: the Basic price, per and tax lines and the trial box line after it are left out."
++      },
++      {
++        "name": "parcel_tool_price_display_pro",
++        "on_invalid": "fail",
++        "why": "Unset or malformed: the Pro price, per and tax lines are left out."
++      }
++    ],
++    "retired": []
++  },
++  "sharing": {
++    "answer": "none",
++    "why": "It renders no contract.",
++    "evidence": [
++      "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++    ],
++    "surfaces": []
++  },
++  "a11y": {
++    "touch_target_min_px": 44,
++    "labels": "complete",
++    "dark_mode": "hardcoded",
++    "reduced_motion": "none",
++    "i18n": "none",
++    "safe_area": "none"
++  },
++  "deviations": "none",
++  "limitations": [],
++  "interpretation": "none",
++  "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++  "x-draft": {
++    "shard": "web-product",
++    "files": [
++      "src/app/(maxbld)/parcel-tool/subscribe/page.tsx",
++      "src/app/(maxbld)/parcel-tool/subscribe/actions.ts",
++      "src/lib/surfaces/maxbld-subscribe.ts"
++    ],
++    "measured_states": [
++      "empty",
++      "partial",
++      "error",
++      "hit",
++      "degraded",
++      "unauthorized"
++    ]
++  },
++  "programme": {
++    "scope": "parcel_product",
++    "phase": "B2",
++    "why": "The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.",
++    "feature": "F06",
++    "build_order": 1065,
++    "leakage": "none",
++    "product_questions": "none",
++    "review": {
++      "status": "unreviewed"
++    }
++  }
++}
+diff --git a/src/app/(maxbld)/parcel-tool/(static)/account/actions.ts b/src/app/(maxbld)/parcel-tool/(static)/account/actions.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..52d69a2a77a86e4ccee93058c04841a44bbec8ab
+--- /dev/null
++++ b/src/app/(maxbld)/parcel-tool/(static)/account/actions.ts
+@@ -0,0 +1,35 @@
++'use server';
++
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W8 ("Manage plan opens the Stripe portal directly"),
++//            docs/specs/02-web-admin/20_stripe_web_checkout.md (dated note 2026-11-28: the portal flow),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-31 (a mount file holds no display text), FE-36, FE-60.
++//
++// task-468 (MF-52 · McWeb card 8; PLAN-468-v1 B4) · the three billing posts of the web Account page (the act forms manage_plan, payment_methods,
++// invoices). Thin wrappers over openParcelPortal (subscribe/actions.ts; its lib holds the logic, the session and the refusals): each passes its
++// closed flow (Manage plan and Invoices the portal home, Payment methods Stripe's card-update flow; Stripe has no invoices-only page) and reads no
++// form field. On a portal url openParcelPortal redirects; on a returned closed code the page is shown again with that code
++// (/account?error=<CODE>, NOT_SIGNED_IN to sign-in with /account as the return path). The redirect is last, outside any try/catch.
++import { redirect } from 'next/navigation';
++import { openParcelPortal } from '@/app/(maxbld)/parcel-tool/subscribe/actions';
++import { LOGIN_TO_ACCOUNT } from '@/lib/surfaces/maxbld-account';
++import type { PortalErrorCode } from '@/lib/stripe/parcel-checkout';
++
++const backTo = (code: PortalErrorCode): string => (code === 'NOT_SIGNED_IN' ? LOGIN_TO_ACCOUNT : `/account?error=${code}`);
++
++/** Manage plan: the portal home (plan change and cancel, under the saved portal configuration). */
++export async function managePlan(): Promise<void> {
++  const result = await openParcelPortal('home');
++  redirect(backTo(result.error));
++}
++
++/** Payment methods: Stripe's card-update flow. */
++export async function paymentMethods(): Promise<void> {
++  const result = await openParcelPortal('payment_method_update');
++  redirect(backTo(result.error));
++}
++
++/** Invoices: the portal home, where Stripe lists the invoices. */
++export async function invoices(): Promise<void> {
++  const result = await openParcelPortal('home');
++  redirect(backTo(result.error));
++}
+diff --git a/src/app/(maxbld)/parcel-tool/(static)/account/page.tsx b/src/app/(maxbld)/parcel-tool/(static)/account/page.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..546744970cfe282a55711fa3d1f5a8f017c52f18
+--- /dev/null
++++ b/src/app/(maxbld)/parcel-tool/(static)/account/page.tsx
+@@ -0,0 +1,30 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b (mount file), 11b.7 W8 (/account; dated note 2026-11-28, MF-52),
++//            docs/specs/02-web-admin/33_web_admin_engineering_protocol.md section 8 (a server page gates itself first),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-31 (a mount file holds no display text), FE-37, FE-60.
++//
++// task-468 (MF-52 · McWeb card 8) · the MaxBLD web Account page (mount file of web_account, archetype STATIC, Daylight). Signed in only: maxbld.ca
++// /account is an authenticated host-table row rewritten here (src/lib/auth/host-policy.ts). The session is read first and then the terms
++// (accountSession: a signed-out visitor goes to sign-in with /account as the return path; a person with no recorded terms to the terms step, so
++// billing is never reachable before terms, MF-46 D-2 b). It does not call the plan gate: a person with no plan sees the no-plan state. The state and
++// values come from the server (maxbld-account.ts); ?error= is used only when it is one of the closed codes. Log out and the three billing buttons
++// post to their server actions. In the (static) group, so a failure reaches the plain pages' error boundary. Per user, never cached.
++import type { Metadata } from 'next';
++import { redirect } from 'next/navigation';
++import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBinding';
++import { pool } from '@/lib/db/client';
++import { maxbldSignOutAction } from '@/lib/supabase/maxbld-actions';
++import { ACCOUNT, accountSession, readAccount, readSessionEmail } from '@/lib/surfaces/maxbld-account';
++import { staticTitle } from '@/lib/surfaces/maxbld-static';
++import { invoices, managePlan, paymentMethods } from './actions';
++
++export const metadata: Metadata = { title: staticTitle(ACCOUNT, 'hit') };
++export const dynamic = 'force-dynamic';
++
++export default async function MaxbldAccountPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
++  const session = await accountSession(pool);
++  if ('redirect' in session) redirect(session.redirect);
++  const [{ error }, email] = await Promise.all([searchParams, readSessionEmail()]);
++  const served = await readAccount(pool, session.uid, email, error);
++  if ('redirect' in served) redirect(served.redirect);
++  return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} actions={{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices }} />;
++}
+diff --git a/src/app/(maxbld)/parcel-tool/subscribe/actions.ts b/src/app/(maxbld)/parcel-tool/subscribe/actions.ts
+index 25534258a9ef484572be694038dae0fede2b5931..0db68258a2f86eefefb404c232cbd74691016330 100644
+--- a/src/app/(maxbld)/parcel-tool/subscribe/actions.ts
++++ b/src/app/(maxbld)/parcel-tool/subscribe/actions.ts
+@@ -6,17 +6,24 @@
+ //
+ // MF-47 · the two MaxBLD server actions: start a checkout for a plan, open the Customer Portal. Thin wrappers over src/lib/stripe/parcel-checkout.ts
+ // (all the logic and its tests live there): the session from the verified cookie (never a request value), the closed result code returned, and
+-// redirect() called LAST, outside every try/catch (it throws NEXT_REDIRECT). No page imports them yet (the plans page is a separate ruled row);
+-// the return url is the existing /parcel-tool page. The plan key arrives from the client, so it is coerced to a string and validated in the lib.
++// redirect() called LAST, outside every try/catch (it throws NEXT_REDIRECT). The plan key arrives from the client, so it is coerced to a string and
++// validated in the lib.
++// task-466 (MF-86 · McWeb card 7; dated 2026-11-28): choosePlan is the plans page's form action (the plan action of the static page contract,
++// D-1 a). It reads the closed plan key from the form only (never the Host, never another field), starts checkout and, on a returned closed code,
++// redirects to /subscribe?error=<CODE> (NOT_SIGNED_IN to sign-in with /subscribe as the return path); the redirect is last, outside any try/catch.
++// The framework's server-action origin check applies.
+ import { redirect } from 'next/navigation';
+ import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
+ import { logError } from '@/lib/logger';
++import { LOGIN_TO_PLANS } from '@/lib/surfaces/maxbld-subscribe';
+ import {
+   createParcelCheckout,
+   createParcelPortal,
++  portalFlowOf,
+   type CheckoutErrorCode,
+   type CheckoutResult,
+   type PortalErrorCode,
++  type PortalFlow,
+   type PortalResult,
+ } from '@/lib/stripe/parcel-checkout';
+ 
+@@ -35,11 +42,19 @@ export async function startParcelCheckout(planKey: string): Promise<{ error: Che
+   redirect(result.url);
+ }
+ 
+-/** Opens the MaxBLD Customer Portal; returns a closed error code, or never returns (redirects). */
+-export async function openParcelPortal(): Promise<{ error: PortalErrorCode }> {
++/** The plans page's form action: the closed plan key from the form; a returned code redirects to the plans page with that code. */
++export async function choosePlan(form: FormData): Promise<void> {
++  const plan = form.get('plan');
++  const result = await startParcelCheckout(typeof plan === 'string' ? plan : '');
++  redirect(result.error === 'NOT_SIGNED_IN' ? LOGIN_TO_PLANS : `/subscribe?error=${result.error}`);
++}
++
++/** Opens the MaxBLD Customer Portal on a closed flow (task-468: 'home' or 'payment_method_update'; any other value is 'home'); returns a
++ *  closed error code, or never returns (redirects). */
++export async function openParcelPortal(flow: PortalFlow = 'home'): Promise<{ error: PortalErrorCode }> {
+   let result: PortalResult;
+   try {
+-    result = await createParcelPortal(await sessionUid());
++    result = await createParcelPortal(await sessionUid(), portalFlowOf(flow));
+   } catch (cause) {
+     logError(TAG, cause, { event: 'portal_action_failed' });
+     return { error: 'UNEXPECTED' };
+diff --git a/src/components/surfaces/web/StaticBinding.tsx b/src/components/surfaces/web/StaticBinding.tsx
+index f78f281672e08e7093164c90e2be36a49820458a..a61069d95363149b5002c3d5a1f67ff99160326c 100644
+--- a/src/components/surfaces/web/StaticBinding.tsx
++++ b/src/components/surfaces/web/StaticBinding.tsx
+@@ -27,6 +27,20 @@
+ // Dated 2026-11-12 (MF-46 follow-up, Help & Support contact; operator "All recommendations accepted ... use schema's"; DECISIONS-v1 D-6 (a)): the
+ // prose role mailto. The node carries {derived: support_inbox} under `mailto` and its topic; the render is a real link (a Mantine Button as `a`)
+ // to mailto:<inbox>?subject=<the encoded label> with data-topic, where the help page's prefill island adds the body from the URL fragment.
++// Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541 "Daylight only ... New parts. Approved", MORNING-DECISIONS.md:2791; Spec 128 §4 dated
++// note 2026-11-28): (1) the plans role `action`: a Stack drawn as a form whose ONE submit Button carries the closed plan key (name plan, value
++// basic | pro) to the mount's `choosePlan` (the retry pattern, D-1 a); no click handler, no other input; (2) the prose role `link`: the existing link
++// node; (3) the prose role `mark`: the decorative check mark, a Text whose glyph is a content key, aria-hidden (C-8 refuses an intrinsic <svg>
++// here, so the mark is a listed component); (4) a prose title, heading, paragraph or item may name `value` (FE-37, the one {value} slot);
++// (5) the page key `look: daylight`: the page is drawn with WEB_DAYLIGHT_LAYOUT (the report-* tokens) in place of the dark table, whole, the
++// screen class included; a page with no look is drawn exactly as before.
++// Dated 2026-11-28 (task-468, MF-52 · McWeb card 8; FE-60; RR-0547 "1. approved - form button on web Account page", MORNING-DECISIONS.md:2830):
++// the action part grows by one closed key. A prose action carries `act` (sign_out | manage_plan | payment_methods | invoices); a plans action keeps
++// `plan` (FE-59); exactly one, each in its own section kind, no other part carries either. An act is a Stack drawn as a form whose ONE submit
++// Button posts no field to the mount's server action of that name (signOut, managePlan, paymentMethods, invoices beside choosePlan: one closed
++// name list); a tree naming an action the mount did not pass throws. An act is drawn on a Daylight page only (RR-0546), so its two classes (the
++// quiet text button of Log out, the full-width row of the three billing acts, account.html:281 and :398-401) live in the Daylight table; the dark
++// table carries the same keys for its type only, and a page without the look that names an act throws.
+ // Dated 2026-11-12 (MF-46 follow-up, McTest / next build): no 'use client' directive. The module has no hook and no state; the server mounts
+ // call staticWebTree and render it, and a client boundary (error.tsx) imports it as a client module. With the directive, next build refused the
+ // server call ("Attempted to call staticWebTree() from the server but staticWebTree is on the client").
+@@ -42,9 +56,9 @@ import presentation from '../../../../scripts/surfaces/_schema/report-presentati
+ 
+ export type StaticRef = { content: string } | { derived: string };
+ export type StaticNode = { component: string; props: Record<string, unknown>; children: Array<StaticNode | StaticRef> };
+-export type StaticPart = { role: string; content?: string; href?: string; value?: string; group?: string; topic?: string };
++export type StaticPart = { role: string; content?: string; href?: string; value?: string; group?: string; topic?: string; plan?: string; act?: string };
+ export type StaticSection = { kind: string; id: string; parts: StaticPart[] };
+-export type StaticPage = { sections: StaticSection[] };
++export type StaticPage = { sections: StaticSection[]; look?: string };
+ 
+ type Json = Record<string, unknown>;
+ const isObj = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
+@@ -60,7 +74,15 @@ export const STATIC_KINDS: Readonly<Record<string, readonly string[]>> = Object.
+ const HREF = new RegExp(schema.$defs.part.properties.href.pattern);
+ const KEY = new RegExp(schema.$defs.part.properties.content.pattern);
+ const SECTION_KEYS = ['kind', 'id', 'parts'];
+-const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic'];
++const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic', 'plan', 'act'];
++/** task-466: the closed plan keys of an action and the closed page looks (the schema; one home). */
++const PLAN_KEYS: readonly string[] = schema.$defs.part.properties.plan.enum;
++/** task-468: the closed acts of a prose action (the schema; one home) and the mount server action each posts to (one closed name list). */
++const ACTS: readonly string[] = schema.$defs.part.properties.act.enum;
++const ACT_ACTIONS: Readonly<Record<string, 'signOut' | 'managePlan' | 'paymentMethods' | 'invoices'>> = { sign_out: 'signOut', manage_plan: 'managePlan', payment_methods: 'paymentMethods', invoices: 'invoices' };
++const SUBMIT_ACTIONS = ['choosePlan', ...Object.values(ACT_ACTIONS)] as const;
++type SubmitAction = (typeof SUBMIT_ACTIONS)[number];
++const LOOKS: readonly string[] = schema.$defs.page.properties.look.enum;
+ const VALUE = new RegExp(schema.$defs.part.properties.value.pattern);
+ /** The roles that carry an href and the roles that carry no content key, read from the schema's part rules (one home). */
+ const [LINK_RULE, BARE_RULE, , MAILTO_RULE] = schema.$defs.part.allOf;
+@@ -126,8 +148,85 @@ export const WEB_STATIC_LAYOUT = {
+   note: 'text-sm text-zinc-400',
+   boxLink: 'mt-auto rounded-xl',
+   foot: 'text-base text-zinc-300',
++  // task-466: the new parts (prose link, mark, the plan action form and its button).
++  proseLink: 'self-start rounded-xl',
++  mark: 'text-4xl leading-none text-emerald-400',
++  form: 'mt-auto',
++  action: 'w-full rounded-xl',
++  // task-468: the act parts are drawn on a Daylight page only (a page without the look that names an act throws); these keep the table's type.
++  actForm: 'w-full',
++  signOut: 'self-start rounded-xl text-zinc-300',
++  billingRow: 'w-full rounded-xl text-zinc-100',
+ } as const;
+-const L = WEB_STATIC_LAYOUT;
++type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
++
++/**
++ * task-466 (RR-0541 "Daylight only"): the Daylight table, the same keys built from the report-* tokens of src/app/globals.css (the Daylight B values,
++ * MF-83). It replaces the dark table WHOLE for a page with `look: daylight`, the screen included (bg-report-page, text-report-ink). Every text part
++ * names a report-* text colour and every button its colours, because the parcel-tool layout forces Mantine's dark scheme (light default text).
++ */
++export const WEB_DAYLIGHT_LAYOUT: Layout = {
++  screen: 'min-h-screen w-full bg-report-page text-report-ink',
++  column: 'mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16',
++  prose: 'gap-4',
++  title: 'text-3xl font-bold tracking-tight text-report-ink',
++  heading: 'mt-4 text-xl font-semibold text-report-ink',
++  paragraph: 'text-base leading-7 text-report-muted',
++  list: 'text-base leading-7 text-report-muted',
++  item: 'text-base leading-7 text-report-muted',
++  retry: 'mt-2 self-start rounded-xl bg-report-amber text-report-count-ink',
++  mailto: 'self-start rounded-xl text-report-ink',
++  footer: 'gap-3 border-t border-report-line pt-6',
++  links: 'gap-2',
++  link: 'rounded-xl text-report-muted',
++  legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
++  wide: 'mx-auto w-full max-w-6xl gap-16 px-4 pt-4 pb-16',
++  hero: 'gap-10',
++  nav: 'justify-between gap-2',
++  navLinks: 'gap-1',
++  wordmark: 'rounded-xl text-lg font-extrabold text-report-ink',
++  navLink: 'rounded-xl text-report-muted',
++  heroGrid: 'grid gap-10 md:grid-cols-2 md:items-start',
++  heroCopy: 'gap-5',
++  tagline: 'text-sm font-semibold uppercase tracking-[.12em] text-report-option-label',
++  h1: 'text-4xl font-extrabold tracking-tight text-report-ink md:text-5xl',
++  accent: 'text-report-option-label',
++  sub: 'text-lg leading-7 text-report-muted',
++  cta: 'self-start rounded-xl bg-report-amber text-report-count-ink',
++  terms: 'text-sm leading-6 text-report-muted',
++  term: 'text-sm leading-6 text-report-muted',
++  media: 'gap-3',
++  sample: 'landing-sample max-h-[640px] overflow-y-auto rounded-[20px] border border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
++  caption: 'text-[13px] leading-[18px] text-report-soft',
++  section: 'gap-6 scroll-mt-20',
++  h2: 'text-3xl font-bold tracking-tight text-report-ink',
++  lede: 'text-lg leading-7 text-report-muted',
++  itemList: 'grid gap-6 md:grid-cols-3',
++  itemBox: 'gap-2',
++  itemLabel: 'text-sm font-semibold uppercase tracking-[.08em] text-report-soft',
++  h3: 'text-xl font-semibold text-report-ink',
++  itemText: 'text-base leading-7 text-report-muted',
++  figureList: 'grid gap-4 text-report-ink md:grid-cols-2',
++  figure: 'text-xl font-semibold text-report-ink',
++  boxes: 'grid gap-4 md:grid-cols-2',
++  box: 'gap-3 rounded-[20px] border border-report-line bg-report-card p-5',
++  price: 'text-3xl font-bold text-report-ink',
++  per: 'text-base text-report-muted',
++  tax: 'text-sm text-report-soft',
++  note: 'text-sm text-report-soft',
++  boxLink: 'mt-auto rounded-xl text-report-ink',
++  foot: 'text-base text-report-muted',
++  proseLink: 'self-start rounded-xl bg-report-button text-report-ink',
++  mark: 'text-4xl leading-none text-report-ok',
++  form: 'mt-auto',
++  action: 'w-full rounded-xl bg-report-amber text-report-count-ink',
++  // task-468 (account.html:281 "btn g", the tertiary Log out; :398-401 the full-width billing rows, without the chevron glyph: no part draws it).
++  actForm: 'w-full',
++  signOut: 'self-start rounded-xl text-report-muted',
++  billingRow: 'w-full rounded-xl border border-report-line bg-report-card text-report-ink',
++};
++/** The table of the page being built (set by staticWebTree for the length of one synchronous build, then restored). */
++let L: Layout = WEB_STATIC_LAYOUT;
+ 
+ const ref = (content: string): StaticRef => ({ content });
+ const node = (component: string, props: Json, children: StaticNode['children'] = []): StaticNode => ({ component, props, children });
+@@ -150,9 +249,16 @@ const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
+   if (p.value !== undefined && (typeof p.value !== 'string' || !VALUE.test(p.value))) fail(`${at}: value ${JSON.stringify(p.value)} is not a declared read name`);
+   if (p.role === 'checked' ? p.group !== 'citywide' : p.group !== undefined) fail(`${at}: group ${JSON.stringify(p.group)} is not allowed here`);
+   if (p.role === 'mailto' ? !TOPICS.includes(p.topic as string) || p.value !== MAILTO_READ : p.topic !== undefined) fail(`${at}: a mailto has a listed topic and the read ${MAILTO_READ}; no other part has a topic`);
++  // task-468 (FE-60): exactly one of plan (a plans section) or act (a prose section) on an action; neither anywhere else.
++  const actionOk = kind === 'plans' ? PLAN_KEYS.includes(p.plan as string) && p.act === undefined : ACTS.includes(p.act as string) && p.plan === undefined;
++  if (p.role === 'action' ? !actionOk : p.plan !== undefined || p.act !== undefined) fail(`${at}: an action carries a plan key of ${PLAN_KEYS.join(' | ')} in a plans section or an act of ${ACTS.join(' | ')} in a prose section, exactly one; no other part has a plan key or an act`);
+   return p as StaticPart;
+ };
+ 
++/** A content node that may name a server value (task-466: prose parts too; FE-37, one {value} slot). */
++const valued = (p: StaticPart, component: string, props: Json): StaticNode =>
++  node(component, { ...props, ...(p.value === undefined ? {} : { value: derived(p.value) }) }, [txt(p)]);
++
+ const proseNode = (s: StaticSection): StaticNode => {
+   const kids: StaticNode[] = [];
+   let list: StaticNode | null = null;
+@@ -160,22 +266,31 @@ const proseNode = (s: StaticSection): StaticNode => {
+     const key = `${s.id}-${i}`;
+     if (p.role === 'item') {
+       if (list === null) { list = node('List', { key: `${key}-list`, className: L.list }); kids.push(list); }
+-      list.children.push(node('ListItem', { key, className: L.item }, [txt(p)]));
++      list.children.push(valued(p, 'ListItem', { key, className: L.item }));
+       return;
+     }
+     list = null;
+-    if (p.role === 'title') kids.push(node('Title', { key, testID: 'static-title', className: L.title }, [txt(p)]));
+-    else if (p.role === 'heading') kids.push(node('Text', { key, component: 'h2', className: L.heading }, [txt(p)]));
+-    else if (p.role === 'paragraph') kids.push(node('Text', { key, className: L.paragraph }, [txt(p)]));
+-    else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
++    if (p.role === 'title') kids.push(valued(p, 'Title', { key, testID: 'static-title', className: L.title }));
++    else if (p.role === 'heading') kids.push(valued(p, 'Text', { key, component: 'h2', className: L.heading }));
++    else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: L.paragraph }));
++    else if (p.role === 'link') kids.push(linkNode(p, key, 'light', 'amber', L.proseLink));
++    else if (p.role === 'mark') kids.push(node('Text', { key, testID: 'static-mark', decorative: true, className: L.mark }, [txt(p)]));
++    else if (p.role === 'action') {
++      // task-468 (FE-60): a form whose one submit button posts no field; bound by name to the mount's server action at render.
++      const quiet = p.act === 'sign_out';
++      kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: L.actForm }, [
++        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : 'default', color: quiet ? 'gray' : 'dark', className: quiet ? L.signOut : L.billingRow }, [txt(p)]),
++      ]));
++    } else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
+     else kids.push(node('Button', { key, testID: 'static-retry', size: 'lg', variant: 'filled', color: 'amber', className: L.retry, onClick: { action: 'retry' } }, [txt(p)]));
+   });
+   return node('Stack', { key: s.id, testID: `static-${s.id}`, component: 'section', className: L.prose }, kids);
+ };
+ 
+ // MF-91 (SRCH.FOOTER, task-332): the footer tree is the one shared builder (footerNode.ts), moved from here unchanged; this table is the static pages' layout.
+-const STATIC_FOOTER: FooterLayout = { footer: L.footer, links: L.links, link: L.link, legal: L.legal, line: L.legal, copyright: L.legal };
+-const footerOf = (s: StaticSection): StaticNode => footerNode(s, STATIC_FOOTER, 'static');
++// task-466: read from the table of the page being built (the Daylight page draws the same footer with its own classes).
++const staticFooter = (): FooterLayout => ({ footer: L.footer, links: L.links, link: L.link, legal: L.legal, line: L.legal, copyright: L.legal });
++const footerOf = (s: StaticSection): StaticNode => footerNode(s, staticFooter(), 'static');
+ 
+ // ---- MF-76: the landing kinds ------------------------------------------------------------------------------------------------------------------
+ 
+@@ -310,7 +425,12 @@ const plansNode = (s: StaticSection): StaticNode => {
+     else if (p.role === 'tax') b.children.push(textNode(p, { key, testID: 'landing-tax', className: L.tax }));
+     else if (p.role === 'tick') b.children.push(textNode(p, { key, className: L.itemText }));
+     else if (p.role === 'note') b.children.push(textNode(p, { key, className: L.note }));
+-    else b.children.push(linkNode(p, key, 'light', 'amber', L.boxLink));
++    else if (p.role === 'action') {
++      // task-466 (D-1 a): a form whose one submit button carries the closed plan key; bound to the mount's choosePlan at render.
++      b.children.push(node('Stack', { key, testID: `static-action-${p.plan}`, component: 'form', submit: { action: 'choosePlan' }, className: L.form }, [
++        node('Button', { key: `${key}-b`, testID: `static-choose-${p.plan}`, type: 'submit', name: 'plan', option: p.plan, size: 'lg', variant: 'filled', color: 'amber', className: L.action }, [txt(p)]),
++      ]));
++    } else b.children.push(linkNode(p, key, 'light', 'amber', L.boxLink));
+   });
+   order('');
+   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, boxes, ...foot]);
+@@ -320,7 +440,19 @@ const KIND_NODES: Record<string, (s: StaticSection) => StaticNode> = { prose: pr
+ 
+ /** The props tree of one page. Sections in table order; every shown text a content ref or a server value ref. */
+ export function staticWebTree(page: StaticPage): StaticNode {
+-  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections')) fail('a page is { sections: [...] } with at least one section');
++  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections' && k !== 'look')) fail('a page is { sections: [...] } with at least one section');
++  // task-466: the closed look picks the table for this one synchronous build; the dark table is restored after it, so no other page sees it.
++  if (page.look !== undefined && !LOOKS.includes(page.look)) fail(`look ${JSON.stringify(page.look)} is not one of ${LOOKS.join(' | ')}`);
++  const prev = L;
++  L = page.look === 'daylight' ? WEB_DAYLIGHT_LAYOUT : WEB_STATIC_LAYOUT;
++  try {
++    return buildTree(page);
++  } finally {
++    L = prev;
++  }
++}
++
++function buildTree(page: StaticPage): StaticNode {
+   const sections = page.sections.map((s, i): StaticSection => {
+     const at = `section ${i}`;
+     if (!isObj(s)) return fail(`${at}: not an object`);
+@@ -332,6 +464,8 @@ export function staticWebTree(page: StaticPage): StaticNode {
+   });
+   // SEARCHFIX.3 (task-451): the landing is a page with a titled hero; a plain page's header hero keeps the narrow column.
+   const landing = sections.some((s) => s.kind === 'hero' && s.parts.some((p) => p.role === 'title'));
++  // task-468 (RR-0546 "Every web or app page is in Dayligtht"): an act is drawn on a Daylight page only.
++  if (L !== WEB_DAYLIGHT_LAYOUT && sections.some((s) => s.parts.some((p) => p.act !== undefined))) fail('an act is drawn on a Daylight page only (look: daylight)');
+   return node('Stack', { key: 'page', testID: 'static-page', component: 'main', className: L.screen }, [
+     node('Stack', { key: 'column', className: landing ? L.wide : L.column }, sections.map((s) => (KIND_NODES[s.kind] as (x: StaticSection) => StaticNode)(s))),
+   ]);
+@@ -339,7 +473,16 @@ export function staticWebTree(page: StaticPage): StaticNode {
+ 
+ // ---- render half -------------------------------------------------------------------------------------------------------------------------------
+ 
+-export type StaticActions = { retry: () => void };
++/** task-466: choosePlan is the plans page's server action (the form posts the closed plan key as FormData). */
++/** task-468: signOut, managePlan, paymentMethods and invoices are the web Account page's server actions (the act forms post no field). */
++export type StaticActions = {
++  retry: () => void;
++  choosePlan: (form: FormData) => void | Promise<void>;
++  signOut: () => void | Promise<void>;
++  managePlan: () => void | Promise<void>;
++  paymentMethods: () => void | Promise<void>;
++  invoices: () => void | Promise<void>;
++};
+ /** MF-76: the server's values (each a server-formatted string, FE-05) and the shared report views the landing embeds. */
+ export type StaticValues = Record<string, string>;
+ // MF-91: `footer` is the four shared footer strings the sample report's footer shows (the server sends them with the views; the sample throws without them).
+@@ -406,6 +549,16 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
+   const base = defined({ 'data-testid': p.testID, className: p.className });
+   switch (n.component) {
+     case 'Stack': {
++      if (p.submit !== undefined) {
++        // task-466: the plan action's form, bound to the mount's server action; a missing action throws (never a dead button).
++        // task-468: the submit names one of the closed list (choosePlan and the four act actions), each the mount's function of that name.
++        const name: unknown = isObj(p.submit) ? p.submit.action : undefined;
++        if (typeof name !== 'string' || !(SUBMIT_ACTIONS as readonly string[]).includes(name)) return fail(`unknown action ${JSON.stringify(p.submit)}`);
++        const act = ctx.actions[name as SubmitAction] ?? fail(`no ${name} action (the mount passes it)`);
++        // Mantine forwards a prop it does not name to the root element; the form action is passed that way (an intrinsic <form> is refused by C-8).
++        const formProps: Record<string, unknown> = { action: act };
++        return <Stack key={k} {...base} component="form" {...formProps}>{kids}</Stack>;
++      }
+       if (p.label === undefined) return <Stack key={k} {...base} {...defined({ id: p.id, component: p.component })}>{kids}</Stack>;
+       // MF-76: the sample region: named, keyboard-reachable (WCAG 2.1.1); it fades in by opacity when the demo ends (--reveal, the server's minimum).
+       const ms = ctx.report.demo?.checked?.min_ms;
+@@ -417,7 +570,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
+     case 'Title':
+       return <Title key={k} {...base}>{kids}</Title>;
+     case 'Text':
+-      return <Text key={k} {...base} {...defined({ component: p.component })}>{kids}</Text>;
++      // task-466: the decorative mark is hidden from assistive technology (its meaning is the title beside it).
++      return <Text key={k} {...base} {...defined({ component: p.component, 'aria-hidden': p.decorative === true ? 'true' : undefined })}>{kids}</Text>;
+     case 'List':
+       return <List key={k} {...base}>{kids}</List>;
+     case 'ListItem':
+@@ -434,6 +588,15 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
+         if (typeof p.href !== 'string' || !HREF.test(p.href)) return fail(`href ${JSON.stringify(p.href)} is not a same-origin path`);
+         return <Button key={k} {...base} {...look} component={Link} href={p.href}>{kids}</Button>;
+       }
++      if (p.option !== undefined) {
++        // task-466: the plan action's one submit button; its name and value are the closed plan key the form posts (no click handler).
++        if (typeof p.option !== 'string' || !PLAN_KEYS.includes(p.option)) return fail(`plan key ${JSON.stringify(p.option)} is not one of ${PLAN_KEYS.join(' | ')}`);
++        return <Button key={k} {...base} {...look} type="submit" name="plan" value={p.option}>{kids}</Button>;
++      }
++      if (p.type === 'submit') {
++        // task-468: an act form's one submit button; it posts no field (no name, no value) and has no click handler.
++        return <Button key={k} {...base} {...look} type="submit">{kids}</Button>;
++      }
+       const click = handler(p.onClick, ctx);
+       return <Button key={k} {...base} {...look} {...defined({ onClick: click })} disabled={click === undefined}>{kids}</Button>;
+     }
+diff --git a/src/lib/auth/host-policy.ts b/src/lib/auth/host-policy.ts
+index db7a478df6d7ada6ddd3a069692ebcab2ddc76e4..5d5ec53afceab795951e338646733c6e24d6bc8b 100644
+--- a/src/lib/auth/host-policy.ts
++++ b/src/lib/auth/host-policy.ts
+@@ -51,6 +51,12 @@ export const MAXBLD_ROUTES: readonly MaxbldRoute[] = [
+   { path: '/help', match: 'exact', routeClass: 'public', internal: '/parcel-tool/help' },
+   { path: '/terms', match: 'exact', routeClass: 'public', internal: '/parcel-tool/terms' },
+   { path: '/privacy', match: 'exact', routeClass: 'public', internal: '/parcel-tool/privacy' },
++  // W3 the plans page and Stripe's return pages (task-466, MF-86; dated 2026-11-28; Spec 126 §11b.7 W3): signed in only, rewritten to their pages.
++  { path: '/subscribe', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe' },
++  { path: '/subscribe/success', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/success' },
++  { path: '/subscribe/cancel', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/cancel' },
++  // W8 the web Account page (task-468, MF-52; dated 2026-11-28; Spec 126 §11b.7 W8): signed in only, rewritten to its page under (static).
++  { path: '/account', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account' },
+   // The shared OAuth and email-link code exchange (public: it is how a visitor becomes signed in).
+   { path: '/auth/callback', match: 'exact', routeClass: 'public' },
+   // The routes the MaxBLD pages call.
+@@ -118,5 +124,9 @@ export function resolveHost(
+   return underPrefix(foldPath(pathname), MAXBLD_INTERNAL_PREFIX) ? { kind: 'refuse' } : { kind: 'buildo' };
+ }
+ 
+-/** The MaxBLD branch of the post-login target: a path on the host table, else the MaxBLD search page; never `/dashboard`. */
+-export const MAXBLD_POST_LOGIN = '/parcel-tool';
++/** The MaxBLD branch of the post-login target: a path on the host table, else the MaxBLD search page; never `/dashboard`.
++ * task-468 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off
++ * (MAXBLD_WEB_LIVE false, src/lib/surfaces/maxbld-web.ts) the fallback is the web Account page, so a signed-in person lands where they can see their
++ * plan and sign out; the row that switches the web lookup on moves it back to '/parcel-tool' in the same change (src/tests/host-policy.logic.test.ts
++ * reds otherwise). Prior value: '/parcel-tool'. */
++export const MAXBLD_POST_LOGIN = '/account';
+diff --git a/src/lib/stripe/parcel-checkout.ts b/src/lib/stripe/parcel-checkout.ts
+index 87a620e6df5fdfffadac1dc3a60fd95a60793b92..465d2107cef5ed1e10c5e21703dce5506a4093c9 100644
+--- a/src/lib/stripe/parcel-checkout.ts
++++ b/src/lib/stripe/parcel-checkout.ts
+@@ -60,6 +60,14 @@ export type PortalErrorCode =
+   | 'PORTAL_NOT_CONFIGURED'
+   | 'UNEXPECTED';
+ export type CheckoutResult = { url: string } | { error: CheckoutErrorCode };
++/** task-468 (MF-52 · McWeb card 8): the portal flows the web Account page opens, a closed list. 'home' is the portal home (plan, invoices);
++ *  'payment_method_update' is Stripe's card-update flow (BillingPortal SessionCreateParams.FlowData.Type). Anything else is 'home'. */
++export const PORTAL_FLOWS = ['home', 'payment_method_update'] as const;
++export type PortalFlow = (typeof PORTAL_FLOWS)[number];
++/** The closed flow for any value: one of PORTAL_FLOWS, else 'home'. */
++export function portalFlowOf(value: unknown): PortalFlow {
++  return value === 'payment_method_update' ? 'payment_method_update' : 'home';
++}
+ export type PortalResult = { url: string } | { error: PortalErrorCode };
+ 
+ // resolvePriceProduct / getEntitlementStatus take a pg-shaped Queryable ({ query } -> { rows }); the app's `query` helper returns bare rows.
+@@ -248,8 +256,10 @@ export async function createParcelCheckout(uid: string | null, planKey: string,
+       ...(g.taxOn
+         ? { automatic_tax: { enabled: true }, customer_update: { address: 'auto' as const }, billing_address_collection: 'required' as const }
+         : {}),
+-      success_url: `${base}/parcel-tool`,
+-      cancel_url: `${base}/parcel-tool`,
++      // task-466 (MF-86; dated 2026-11-28): Stripe returns to the page after checkout and the cancel page (no session id in the address: the
++      // page reads the stored row only). Prior value: both `${base}/parcel-tool`, before the pages existed.
++      success_url: `${base}/subscribe/success`,
++      cancel_url: `${base}/subscribe/cancel`,
+     });
+     if (!isStripeUrl(session.url, CHECKOUT_HOST)) {
+       logError(TAG, new Error('Stripe session without a usable checkout url'), { event: 'session_url_invalid', uid, session_id: session.id });
+@@ -268,7 +278,7 @@ export async function createParcelCheckout(uid: string | null, planKey: string,
+ }
+ 
+ /** Opens the Stripe Customer Portal for the signed-in user with the MaxBLD configuration (Buildo's default portal is untouched). */
+-export async function createParcelPortal(uid: string | null): Promise<PortalResult> {
++export async function createParcelPortal(uid: string | null, flow: PortalFlow = 'home'): Promise<PortalResult> {
+   if (uid === null || !isUuid(uid)) return { error: 'NOT_SIGNED_IN' };
+   let stage = 'stripe_client';
+   try {
+@@ -302,13 +312,15 @@ export async function createParcelPortal(uid: string | null): Promise<PortalResu
+     const session = await stripe.billingPortal.sessions.create({
+       customer: profile.stripe_customer_id,
+       configuration,
+-      return_url: `${base}/parcel-tool`,
++      // task-468 (MF-52; dated 2026-11-28): the portal returns to the web Account page (maxbld.ca /account). Prior value: `${base}/parcel-tool`.
++      return_url: `${base}/account`,
++      ...(portalFlowOf(flow) === 'payment_method_update' ? { flow_data: { type: 'payment_method_update' as const } } : {}),
+     });
+     if (!isStripeUrl(session.url, PORTAL_HOST)) {
+       logError(TAG, new Error('Stripe portal session without a usable url'), { event: 'portal_url_invalid', uid });
+       return { error: 'UNEXPECTED' };
+     }
+-    logInfo(TAG, 'portal_created', { uid });
++    logInfo(TAG, 'portal_created', { uid, flow: portalFlowOf(flow) });
+     return { url: session.url };
+   } catch (cause) {
+     if (cause instanceof StripeNotConfiguredError) {
+diff --git a/src/lib/supabase/maxbld-actions.ts b/src/lib/supabase/maxbld-actions.ts
+index 03b343e599d1509d2d784fb4c717313f020ff282..e84405a683baecb35846befb3e18d8b88191ea3d 100644
+--- a/src/lib/supabase/maxbld-actions.ts
++++ b/src/lib/supabase/maxbld-actions.ts
+@@ -12,6 +12,14 @@
+ //   - the terms write is server-stamped and writes only while empty, never `onboarding_complete` (D-2 b; fold 7);
+ //   - no `account_type` is written for MaxBLD (Spec 116 N4: left out, not faked; fold 5).
+ // Errors are logged with a stage only (never the email); the page shows a content string chosen by the returned code.
++// task-468 (MF-52 · McWeb card 8; dated 2026-11-28): maxbldSignOutAction is the web Account page's Log out (the form button act sign_out, FE-60).
++// It ends THIS browser's session only (scope local: the library default is global, which would also sign the phone out, and Spec 126 A1 says
++// "an unexpected sign-out is a bug"), clears the page cache, then redirects to /login, last and outside any try/catch. A sign-out that fails
++// and leaves a session goes back to /account?error=SIGN_OUT (the page's one neutral line); a re-read that cannot see the session never claims
++// a sign-out. A form post, never a GET address (a link, an image or a prefetch cannot sign anyone out).
++import { revalidatePath } from 'next/cache';
++import { redirect } from 'next/navigation';
++import type { SupabaseClient } from '@supabase/supabase-js';
+ import { createClient } from '@/lib/supabase/server';
+ import { logError } from '@/lib/logger';
+ import { pool } from '@/lib/db/client';
+@@ -21,6 +29,8 @@ import { safeRedirectPath } from '@/lib/auth/safe-redirect';
+ import { fromRecovery } from '@/lib/auth/maxbld-recovery';
+ 
+ const TAG = '[auth/maxbld-actions]';
++const SIGNED_OUT_PATH = '/login';
++const SIGN_OUT_FAILED_PATH = '/account?error=SIGN_OUT';
+ 
+ export type MaxbldCode = 'sent' | 'short' | 'expired' | 'required' | 'generic' | 'done';
+ export interface MaxbldActionResult {
+@@ -95,3 +105,39 @@ export async function maxbldAcceptTermsAction(agreed: boolean, redirect: string
+     return { code: 'generic' };
+   }
+ }
++
++/** True unless the re-read shows no session; a re-read that throws counts as still signed in (never a sign-out it cannot see). */
++async function sessionRemains(supabase: SupabaseClient): Promise<boolean> {
++  try {
++    const { data, error } = await supabase.auth.getClaims();
++    return !error && data !== null && typeof data.claims.sub === 'string';
++  } catch (err) {
++    logError(TAG, err, { stage: 'sign-out-reread' });
++    return true;
++  }
++}
++
++/** Ends this browser's session only and returns where the visitor goes next. */
++async function signOutHere(): Promise<string> {
++  let supabase: SupabaseClient;
++  try {
++    supabase = await createClient();
++  } catch (err) {
++    logError(TAG, err, { stage: 'sign-out' });
++    return SIGN_OUT_FAILED_PATH;
++  }
++  try {
++    const { error } = await supabase.auth.signOut({ scope: 'local' });
++    if (!error) return SIGNED_OUT_PATH;
++    logError(TAG, error, { stage: 'sign-out' });
++  } catch (err) {
++    logError(TAG, err, { stage: 'sign-out' });
++  }
++  return (await sessionRemains(supabase)) ? SIGN_OUT_FAILED_PATH : SIGNED_OUT_PATH;
++}
++
++export async function maxbldSignOutAction(): Promise<void> {
++  const next = await signOutHere();
++  revalidatePath('/', 'layout');
++  redirect(next);
++}
+diff --git a/src/lib/surfaces/maxbld-account.ts b/src/lib/surfaces/maxbld-account.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..45ea3065277bd93d944a8823305e91bbb35bb395
+--- /dev/null
++++ b/src/lib/surfaces/maxbld-account.ts
+@@ -0,0 +1,176 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W8 (dated note 2026-11-28, MF-52: the web Account page at /account),
++//            docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated notes 2026-11-11 and 2026-11-28: a STATIC page reads declared stored
++//            values on the server; the act key, FE-60), docs/specs/02-web-admin/33_web_admin_engineering_protocol.md §8 (a server page gates itself
++//            first), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (the server formats every value), FE-37, FE-54.
++//
++// task-468 (MF-52 · McWeb card 8; PLAN-468-v1 sections 3 and 4 B4; RR-0544 Q1 A, Q2 A, Q3 B, MORNING-DECISIONS.md:2809; RR-0547, :2830). The server
++// half of the web Account page (web_account). The page and its strings are committed files (static-page.json, web_account.content.json); the
++// values are the DECLARED reads below, each a server-formatted string (FE-05), never a typed number or word:
++//   email          the sign-in email from the verified session claims (one getClaims call here); null, empty, not a string or dev mode leaves
++//                  the Profile row and heading out. Shown to its owner only and never passed to a logger.
++//   plan_name      the plans page's own word for the closed plan key of the row (web_plans plans.<key>.name; readPlanKey, one home);
++//   count_line,    the phone Account templates (mobile_parcel_account.content.json account.plan.used and account.plan.resets) filled from
++//   reset_line     readParcelToolUsage, so the web and the phone say the same thing in the same words (one home for the wording);
++//   deleted_line   the phone template opening.deleted.text filled with account_deleted_at + 30 days (the typed window of the entitlement route).
++// The state comes from the STORED rows first: a deleted profile or a pending-deletion status is always `unauthorized`; ?error= is used only when
++// it is one of the six portal codes or SIGN_OUT (never echoed, never a redirect target). The three billing acts are left out unless the profile
++// holds a Stripe customer, the account is not deleted and the plan is not admin_managed. A usage or profile read that throws, or an unknown status,
++// is `degraded`; never a 500.
++import type { StaticPage, StaticValues } from '@/components/surfaces/web/StaticBinding';
++import { termsAccepted } from '@/lib/auth/maxbld-terms';
++import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
++import { isDevMode } from '@/lib/auth/route-guard';
++import { isUuid, readParcelToolUsage, type Queryable } from '@/lib/entitlements';
++import { logError } from '@/lib/logger';
++import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
++import type { PortalErrorCode } from '@/lib/stripe/parcel-checkout';
++import { createClient } from '@/lib/supabase/server';
++import { keepValued, STATIC_CONTENT, staticPage } from '@/lib/surfaces/maxbld-static';
++import { PLANS, readPlanKey, type ServedPage } from '@/lib/surfaces/maxbld-subscribe';
++import phoneAccount from '../../../scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json';
++import phoneOpening from '../../../scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json';
++
++const TAG = '[maxbld-account]';
++export const ACCOUNT = 'web_account';
++/** Where a signed-out visitor is sent, with this page as the return path (a host-table row, so safe-redirect keeps it). */
++export const LOGIN_TO_ACCOUNT = '/login?redirect=/account';
++/** Where a person with no recorded terms is sent first (MF-46 D-2 b), then back here. */
++export const TERMS_TO_ACCOUNT = '/terms-accept?redirect=/account';
++/** The declared server reads of the page (T6 checks this list equals the page table's `value` names). */
++export const ACCOUNT_READS = ['email', 'plan_name', 'count_line', 'reset_line', 'deleted_line'] as const;
++
++export type AccountState = 'hit' | 'partial' | 'miss' | 'empty' | 'degraded' | 'unauthorized' | 'error';
++export type AccountCode = PortalErrorCode | 'SIGN_OUT';
++
++/** The closed code -> state table (total over the portal codes and SIGN_OUT by its type). Every failed action is the one neutral line. */
++export const ACCOUNT_CODE_STATE: Readonly<Record<AccountCode, AccountState | 'login'>> = {
++  NOT_SIGNED_IN: 'login',
++  ACCOUNT_PENDING_DELETION: 'unauthorized',
++  NO_CUSTOMER: 'error',
++  STRIPE_NOT_CONFIGURED: 'error',
++  PORTAL_NOT_CONFIGURED: 'error',
++  UNEXPECTED: 'error',
++  SIGN_OUT: 'error',
++};
++
++/** The ?error= value as one of the closed codes, else undefined (exact match only; nothing else is read or echoed). */
++export function accountCode(raw: unknown): AccountCode | undefined {
++  const v = Array.isArray(raw) ? undefined : raw;
++  return typeof v === 'string' && Object.hasOwn(ACCOUNT_CODE_STATE, v) ? (v as AccountCode) : undefined;
++}
++
++const HOLDER = new Set(['trial', 'active', 'admin_managed']);
++const BILLING_ACTS = new Set(['manage_plan', 'payment_methods', 'invoices']);
++const DELETION_WINDOW_DAYS = 30; // the typed window of src/app/api/parcels/entitlement/route.ts (Spec 97 section 3)
++const DAY_MS = 86_400_000;
++const PHONE: Record<string, string> = { ...phoneAccount, ...phoneOpening };
++
++/** A phone template with its named slots filled ({used}, {limit}, {date}); a template the phone file lacks throws (a committed file is wrong). */
++const fillPhone = (key: string, slots: Record<string, string>): string => {
++  const t = PHONE[key];
++  if (t === undefined) throw new Error(`maxbld-account: no phone template ${key}`);
++  return Object.entries(slots).reduce((s, [k, v]) => s.replace(`{${k}}`, () => v), t);
++};
++const fmt = (n: number): string => n.toLocaleString('en-CA');
++
++/** The page state from the stored rows first, then the closed code; `login` only for the closed NOT_SIGNED_IN code. */
++export function accountStateOf(status: string | null, deleted: boolean, counted: boolean, code: AccountCode | undefined): AccountState | 'login' {
++  if (deleted || status === 'cancelled_pending_deletion') return 'unauthorized';
++  if (code !== undefined) return ACCOUNT_CODE_STATE[code];
++  if (status === null) return 'empty';
++  if (status === 'past_due') return 'partial';
++  if (HOLDER.has(status)) return counted ? 'hit' : 'miss';
++  return status === 'expired' ? 'miss' : 'degraded'; // an unknown status: never a plan line
++}
++
++/** The sign-in email from the verified session claims, or null (dev mode, no session, no email, a blank value or a throw: logged without it). */
++export async function readSessionEmail(): Promise<string | null> {
++  if (isDevMode()) return null;
++  try {
++    const supabase = await createClient();
++    const { data, error } = await supabase.auth.getClaims();
++    const email: unknown = !error && data ? (data.claims as Record<string, unknown>).email : undefined;
++    return typeof email === 'string' && email.trim() !== '' ? email.trim() : null;
++  } catch (err) {
++    logError(TAG, err, { read: 'session_email' });
++    return null;
++  }
++}
++
++/** The gate after the session read: no uid -> sign-in; a real uid with no recorded terms -> the terms step; else null. A terms read that throws
++ *  is thrown (fail closed: the plain pages' error boundary shows the error state; nothing is rendered unchecked). */
++export async function accountRedirect(db: Queryable, uid: string | null): Promise<string | null> {
++  if (uid === null) return LOGIN_TO_ACCOUNT;
++  if (!isUuid(uid)) return null; // the dev sentinel: no terms row to read
++  try {
++    return (await termsAccepted(db, uid)) ? null : TERMS_TO_ACCOUNT;
++  } catch (err) {
++    logError(TAG, err, { read: 'terms', uid });
++    throw err;
++  }
++}
++
++/** The page gate, first in the mount: the session uid, then the terms; `{ redirect }` for a signed-out visitor or missing terms. */
++export async function accountSession(db: Queryable): Promise<{ uid: string } | { redirect: string }> {
++  const uid = await sessionUid();
++  const to = await accountRedirect(db, uid);
++  if (to !== null || uid === null) return { redirect: to ?? LOGIN_TO_ACCOUNT };
++  return { uid };
++}
++
++type Profile = { customer: boolean; deletedAt: Date | null };
++
++/** The profile row of the uid: a stored Stripe customer and the deletion time (no row: neither). Throws on a failed read (the caller degrades). */
++async function readProfile(db: Queryable, uid: string): Promise<Profile> {
++  const res = await db.query<{ stripe_customer_id: string | null; account_deleted_at: string | Date | null }>(
++    `SELECT stripe_customer_id, account_deleted_at FROM user_profiles WHERE user_id = $1`,
++    [uid],
++  );
++  const row = res.rows[0];
++  return { customer: typeof row?.stripe_customer_id === 'string' && row.stripe_customer_id !== '', deletedAt: row?.account_deleted_at ? new Date(row.account_deleted_at) : null };
++}
++
++/** The page of one state with its values; parts naming an absent value are left out, then the billing acts and the Profile by their rules. */
++const served = (state: AccountState, values: StaticValues, billing: boolean): ServedPage => {
++  const { page, content } = staticPage(ACCOUNT, state);
++  const kept = keepValued(page, values);
++  const shaped: StaticPage = {
++    ...kept,
++    sections: kept.sections
++      .filter((s) => s.id !== 'profile' || values.email !== undefined)
++      .map((s) => ({ ...s, parts: s.parts.filter((p) => billing || p.act === undefined || !BILLING_ACTS.has(p.act)) }))
++      .filter((s) => s.parts.length > 0),
++  };
++  return { surface: ACCOUNT, state, page: shaped, content, values };
++};
++
++/** The web Account page for one request; `{ redirect }` only for the closed NOT_SIGNED_IN code. Reads never throw out of here. */
++export async function readAccount(db: Queryable, uid: string, email: string | null, rawError: unknown): Promise<ServedPage | { redirect: string }> {
++  const code = accountCode(rawError);
++  if (code === 'NOT_SIGNED_IN') return { redirect: LOGIN_TO_ACCOUNT };
++  if (!isUuid(uid)) return served('empty', {}, false); // the dev sentinel: no read
++  let usage: Awaited<ReturnType<typeof readParcelToolUsage>>;
++  let profile: Profile;
++  try {
++    [usage, profile] = await Promise.all([readParcelToolUsage(db, uid), readProfile(db, uid)]);
++  } catch (err) {
++    logError(TAG, err, { read: 'account', uid });
++    return served('degraded', {}, false);
++  }
++  const values: StaticValues = {};
++  if (email !== null) values.email = email;
++  if (usage.reportsUsed !== null && usage.reportsLimit !== null) values.count_line = fillPhone('account.plan.used', { used: fmt(usage.reportsUsed), limit: fmt(usage.reportsLimit) });
++  if (usage.resetsOnDisplay) values.reset_line = fillPhone('account.plan.resets', { date: usage.resetsOnDisplay });
++  const state = accountStateOf(usage.status, profile.deletedAt !== null, values.count_line !== undefined, code);
++  if (state === 'login') return { redirect: LOGIN_TO_ACCOUNT };
++  if (state === 'unauthorized') {
++    const at = profile.deletedAt;
++    const v: StaticValues = at === null || Number.isNaN(at.getTime()) ? {} : { deleted_line: fillPhone('opening.deleted.text', { date: formatDateDmyFixed(new Date(at.getTime() + DELETION_WINDOW_DAYS * DAY_MS)) }) };
++    return served(state, v, false);
++  }
++  if (state === 'degraded') return served(state, {}, false);
++  const planKey = await readPlanKey(db, uid);
++  const name = planKey === null ? undefined : STATIC_CONTENT[PLANS]?.[`plans.${planKey}.name`];
++  if (name !== undefined) values.plan_name = name;
++  return served(state, values, profile.customer && usage.status !== 'admin_managed');
++}
+diff --git a/src/lib/surfaces/maxbld-static.ts b/src/lib/surfaces/maxbld-static.ts
+index deef514f3185c705a3e4b460941c9f358e2fa2f5..06fae7e834bb5078366f3827236f200f86a90453 100644
+--- a/src/lib/surfaces/maxbld-static.ts
++++ b/src/lib/surfaces/maxbld-static.ts
+@@ -11,6 +11,10 @@ import terms from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_ter
+ import privacy from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json';
+ import maxbldError from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_maxbld_error.content.json';
+ import landing from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json';
++import plans from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json';
++import checkoutSuccess from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json';
++import checkoutCancel from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.content.json';
++import account from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json';
+ import type { StaticPage, StaticPart, StaticValues } from '@/components/surfaces/web/StaticBinding';
+ 
+ /** The STATIC web surfaces and their content files (one per surface, beside its descriptor). */
+@@ -20,6 +24,12 @@ export const STATIC_CONTENT: Readonly<Record<string, Record<string, string>>> =
+   web_privacy: privacy,
+   web_maxbld_error: maxbldError,
+   web_landing: landing, // MF-76 (dated 2026-11-11): the landing; its page is filled on the server (maxbld-landing.ts)
++  // task-466 (MF-86, dated 2026-11-28): the plans, success and cancel pages; filled on the server (maxbld-subscribe.ts).
++  web_plans: plans,
++  web_checkout_success: checkoutSuccess,
++  web_checkout_cancel: checkoutCancel,
++  // task-468 (MF-52, dated 2026-11-28): the web Account page; filled on the server (maxbld-account.ts).
++  web_account: account,
+ };
+ 
+ const PAGES = pages.pages as Record<string, Record<string, StaticPage>>;
+@@ -45,5 +55,41 @@ export function staticTitle(surface: string, state: string): string {
+  * and a section left with no parts too; `keep` adds a surface's own rule for the parts that name no value (the landing's report regions). */
+ export function keepValued(page: StaticPage, values: StaticValues, keep: (p: StaticPart) => boolean = () => true): StaticPage {
+   const kept = (p: StaticPart): boolean => (p.value === undefined ? keep(p) : Object.hasOwn(values, p.value));
+-  return { sections: page.sections.map((s) => ({ ...s, parts: s.parts.filter(kept) })).filter((s) => s.parts.length > 0) };
++  // task-466 (dated 2026-11-28): the page's other keys (look) are kept; a page with no look is unchanged.
++  return { ...page, sections: page.sections.map((s) => ({ ...s, parts: s.parts.filter(kept) })).filter((s) => s.parts.length > 0) };
++}
++
++/**
++ * task-466 (MF-86, PLAN-466-v1 section 4 B2; dated 2026-11-28): the plans sections after keepValued. A per or tax whose price was left out goes with
++ * it (the binding draws a price only with its per and tax, Competition Act s.74.01(1.1), and throws on a per or tax alone), and a whole plan box
++ * (from its name to the next name or the foot) is left out when it holds an action for a plan in `drop` (a plan with no Stripe price id). Every
++ * other section is unchanged; a section left with no parts is left out.
++ */
++export function tidyPlans(page: StaticPage, drop: readonly string[] = []): StaticPage {
++  const tidy = (parts: StaticPart[]): StaticPart[] => {
++    const boxes: StaticPart[][] = [];
++    const head: StaticPart[] = [];
++    const tail: StaticPart[] = [];
++    for (const p of parts) {
++      if (p.role === 'foot') tail.push(p);
++      else if (p.role === 'name') boxes.push([p]);
++      else if (boxes.length === 0) head.push(p);
++      else (boxes[boxes.length - 1] as StaticPart[]).push(p);
++    }
++    const kept: StaticPart[] = [...head];
++    for (const b of boxes) {
++      if (b.some((p) => p.role === 'action' && drop.includes(p.plan as string))) continue;
++      for (const p of b) {
++        const prev = kept[kept.length - 1]?.role;
++        if (p.role === 'per' && prev !== 'price') continue;
++        if (p.role === 'tax' && prev !== 'per') continue;
++        kept.push(p);
++      }
++    }
++    return [...kept, ...tail];
++  };
++  return {
++    ...page,
++    sections: page.sections.map((s) => (s.kind === 'plans' ? { ...s, parts: tidy(s.parts) } : s)).filter((s) => s.parts.length > 0),
++  };
+ }
+

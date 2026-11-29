@@ -1,0 +1,859 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:e1bf7ddc1370d13aba60876c4cf4dce96b4027eb1d811f3c0849496d3efc7486 part 1 of 1 chunk 6 of 6
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 6 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/surface-validate.logic.test.ts","src/tests/surfaces/web-account.logic.test.ts","src/tests/surfaces/web-subscribe.logic.test.ts","src/tests/surfaces/web-subscribe.ui.test.tsx","tests/e2e/scenarios.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/surfaces/surface-validate.logic.test.ts b/src/tests/surfaces/surface-validate.logic.test.ts
+index 6841da99a2551bfe1ad575d5ed0dab65cfa2e8b9..6f0fd17e799b2ad5ec787b27737c66fc51f5786e 100644
+--- a/src/tests/surfaces/surface-validate.logic.test.ts
++++ b/src/tests/surfaces/surface-validate.logic.test.ts
+@@ -94,9 +94,12 @@ describe('FE-13 surface-validate gate: real tree', () => {
+     // SEARCHFIX.4 round 2 (task-452; dated 2026-11-24; RR-0468 MD:2426-2430, Spec 128 rule 12): + the wall's error state (1 mobile golden, 102 -> 103; +1 string wall.error, 443 -> 444); measured with surface-validate --check before and after.
+     // McFixV2.1 (task-465; dated 2026-11-25; RR-0483 MD:2523, RR-0487 MD:2543, RR-0495 MD:2578-2579): + the search typing state partial (golden suggest, 2 goldens, 103 -> 105); search content -5 keys (list.rail, list.badge, list.select, list.select.label, search.prompt) +3 (list.hint, search.miss.hint, search.outside_toronto.title), 444 -> 442 strings.
+     // task-313 McApp card 1 (dated 2026-11-26; PLAN-313-v1 M6, T9; RR-0499 "1a", RR-0503 3 A): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35; 3 mobile goldens loading, offline and error, 105 -> 108; +8 strings in mobile_parcel_opening.content.json, 442 -> 450; the third screens row, S-page 2 -> 3 of 3; S-golden owed unchanged, the new states are phone-only); measured with surface-validate --check after (the before numbers are task-465's above).
+-    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 35 in scope: converted 20, pending 3, parked 8, report 4) · S-screen ok (20 surfaces, 118 goldens) · S-sbind ok (20 surfaces, 479 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt)
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three plans pages (converted 20 -> 23, in scope 35 -> 38, 118 -> 129 goldens, 479 -> 546 strings; B4: + 6 landing price strings, 546 -> 552); measured with surface-validate --check after.
++    // task-468 B5 part 2 (dated 2026-11-28; D-93): + 5 strings of the card 7 rows (576 -> 581).
++    // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account (converted 23 -> 24, in scope 38 -> 39, 129 -> 136 goldens, 552 -> 576 strings).
++    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 39 in scope: converted 24, pending 3, parked 8, report 4) · S-screen ok (24 surfaces, 136 goldens) · S-sbind ok (24 surfaces, 581 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt)
+     expect(r.stdout.startsWith('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · ')).toBe(true);
+-    expect(r.stdout).toContain('S-desc ok (examined 35 in scope:');
++    expect(r.stdout).toContain('S-desc ok (examined 39 in scope:'); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): 38 -> 39, web_account // task-466 (dated 2026-11-28): 35 -> 38, the three plans pages
+   });
+ 
+   it('MF-42: a missing screen-checks.mjs gives four unavailable lines, the REPORT arms still report, exit 1 (no stack)', () => {
+diff --git a/src/tests/surfaces/web-account.logic.test.ts b/src/tests/surfaces/web-account.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..8bc2c0bfa7618dfa8b754cb6f17186d7a4a1943e
+--- /dev/null
++++ b/src/tests/surfaces/web-account.logic.test.ts
+@@ -0,0 +1,375 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W8 (A6 for the browser; Manage plan opens the Stripe portal directly),
++//            docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated notes 2026-11-11 and 2026-11-28: a STATIC page reads declared stored
++//            values on the server), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (the server formats every value), FE-18, FE-37
++//            (declared reads; a failed read leaves its part out), FE-54 (a visible state for every failure), FE-60.
++//
++// task-468 T6 (MF-52 · McWeb card 8; PLAN-468-v1 section 5 T6; RR-0544 Q2 A "2. a", Q3 B; RR-0547; MORNING-DECISIONS.md:2809, :2830) ·
++// src/lib/surfaces/maxbld-account.ts, the reads mocked (no DB):
++//   (a) the state of each stored status, of no row, of a deleted profile and of a thrown read; a pending deletion with no date shows Log out alone;
++//   (b) the billing rows: none without a stored Stripe customer, for a deleted account or for admin_managed; past_due with no customer shows the
++//       banner sentence alone;
++//   (c) the Profile: the sign-in email only to its owner; a null, empty or absent email leaves the row and the heading out; the email is never in
++//       a logger call; the dev sentinel gives the empty state with no read;
++//   (d) the plan name is the plans page's own word for the closed plan key; the count and reset lines are the phone templates filled on the server;
++//   (e) the shared-wording lock: every key web_account shares with the phone Account and opening content has the same text; the excluded phone keys
++//       are absent; RED (planted) one changed word;
++//   (f) the closed code table is total over the six portal codes and SIGN_OUT; SIGN_OUT and a portal code draw the same neutral line, which names
++//       neither billing nor sign-out; an unknown ?error= falls to the stored state and is never echoed;
++//   (g) every read binds the session uid as its only parameter; the gate: no session to sign-in, no terms to the terms step, both with /account;
++//   (h) the declared reads equal the page table's value names; every link is a host-table row with a page; the mount exports force-dynamic and reads
++//       the session first; web only; the content file has no http, www, $ or digit.
++// Fixtures are inline (the card 7 web-subscribe.logic pattern): src/tests/factories.ts is not on the card's Files line.
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const { usage, log, auth } = vi.hoisted(() => ({
++  usage: vi.fn(),
++  log: { logError: vi.fn(), logInfo: vi.fn(), logWarn: vi.fn() },
++  auth: { dev: false, claims: null as null | Record<string, unknown>, throws: false },
++}));
++vi.mock('@/lib/logger', () => log);
++vi.mock('@/lib/db/client', () => ({ pool: { query: vi.fn(() => { throw new Error('no DB in this test'); }) } }));
++vi.mock('@/lib/entitlements', async (orig) => ({ ...(await orig<typeof import('@/lib/entitlements')>()), readParcelToolUsage: usage }));
++vi.mock('@/lib/auth/route-guard', async (orig) => ({ ...(await orig<typeof import('@/lib/auth/route-guard')>()), isDevMode: () => auth.dev }));
++vi.mock('@/lib/supabase/server', () => ({
++  createClient: async () => ({ auth: { getClaims: async () => { if (auth.throws) throw new Error('jwks'); return { data: auth.claims ? { claims: auth.claims } : null, error: null }; } } }),
++}));
++
++import {
++  ACCOUNT_CODE_STATE, ACCOUNT_READS, accountCode, accountRedirect, accountSession, LOGIN_TO_ACCOUNT, readAccount, readSessionEmail, TERMS_TO_ACCOUNT,
++} from '@/lib/surfaces/maxbld-account';
++import type { ServedPage } from '@/lib/surfaces/maxbld-subscribe';
++import { matchMaxbldRoute } from '@/lib/auth/host-policy';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON documents
++const ROOT = process.cwd();
++const rj = (p: string): Json => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
++const TABLE = rj('scripts/surfaces/_schema/static-page.json');
++const WEB = rj('scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json') as Record<string, string>;
++const PHONE = rj('scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json') as Record<string, string>;
++const OPENING = rj('scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json') as Record<string, string>;
++const UID = '11111111-2222-4333-8444-555555555555';
++const OTHER = '99999999-2222-4333-8444-555555555555';
++// A reserved test domain, joined at run time so no address is ever written into the repo.
++const EMAIL = ['owner', 'example.invalid'].join('@');
++const ROW = (status: string | null, extra: Json = {}): Json => ({ status, reportsUsed: 4, reportsLimit: 10, reportsLeft: 6, reportsLimitReached: false, resetsOn: '2026-12-09T05:00:00Z', resetsOnDisplay: '9 Dec 2026', ...extra });
++const NO_COUNTS = { reportsUsed: null, reportsLimit: null, reportsLeft: null, reportsLimitReached: null, resetsOn: null, resetsOnDisplay: null };
++type Profile = { stripe_customer_id: string | null; account_deleted_at: string | null } | null;
++/** A db stand-in for the two direct reads of the module: the profile row and the plan key. */
++const db = (profile: Profile = { stripe_customer_id: 'cus_1', account_deleted_at: null }, planKey: string | null = 'basic', fail: 'profile' | 'plan' | null = null) => ({
++  query: vi.fn(async (sql: string, params: unknown[]) => {
++    if (/FROM user_profiles/.test(sql)) {
++      if (fail === 'profile') throw new Error('db down');
++      return { rows: profile === null ? [] : [profile], rowCount: profile === null ? 0 : 1, params };
++    }
++    if (/SELECT plan_key FROM entitlements/.test(sql)) {
++      if (fail === 'plan') throw new Error('db down');
++      return { rows: planKey === null ? [] : [{ plan_key: planKey }], rowCount: 1 };
++    }
++    throw new Error(`unexpected SQL ${sql}`);
++  }),
++});
++const served = (r: Awaited<ReturnType<typeof readAccount>>): ServedPage => { if ('redirect' in r) throw new Error(`redirect ${r.redirect}`); return r; };
++const parts = (p: ServedPage): Json[] => p.page.sections.flatMap((s) => s.parts as Json[]);
++const acts = (p: ServedPage): string[] => parts(p).filter((x) => x.role === 'action').map((x) => x.act as string);
++const keys = (p: ServedPage): string[] => parts(p).map((x) => x.content as string);
++const BILLING = ['manage_plan', 'payment_methods', 'invoices'];
++
++beforeEach(() => {
++  vi.clearAllMocks();
++  usage.mockResolvedValue(ROW('active'));
++  auth.dev = false;
++  auth.claims = null;
++  auth.throws = false;
++});
++
++describe('(a) the state of each stored status, no row, a deleted profile and a thrown read', () => {
++  it.each([
++    ['trial', 'hit'], ['active', 'hit'], ['admin_managed', 'hit'], ['past_due', 'partial'], ['expired', 'miss'], [null, 'empty'],
++    ['cancelled_pending_deletion', 'unauthorized'], ['something_new', 'degraded'],
++  ])('status %s reads %s', async (status, state) => {
++    usage.mockResolvedValue(status === 'expired' || status === null || status === 'cancelled_pending_deletion' ? { status, ...NO_COUNTS } : ROW(status));
++    expect(served(await readAccount(db() as never, UID, EMAIL, undefined)).state).toBe(state);
++  });
++  it('an active plan whose counts are unreadable reads miss: the plan heading and the billing rows, never "no active plan yet"', async () => {
++    usage.mockResolvedValue({ status: 'active', ...NO_COUNTS });
++    const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
++    expect(p.state).toBe('miss');
++    expect(acts(p)).toEqual([...BILLING, 'sign_out']);
++    expect(keys(p)).not.toContain('account.no_plan.text');
++    expect(keys(p)).not.toContain('account.count');
++  });
++  it('a deleted profile reads unauthorized whatever the status, with the date line of the phone and Log out only; no billing row, no keep', async () => {
++    usage.mockResolvedValue(ROW('active'));
++    const p = served(await readAccount(db({ stripe_customer_id: 'cus_1', account_deleted_at: '2026-11-01T12:00:00Z' }) as never, UID, EMAIL, undefined));
++    expect(p.state).toBe('unauthorized');
++    expect(acts(p)).toEqual(['sign_out']);
++    expect(p.values.deleted_line).toBe(OPENING['opening.deleted.text']?.replace('{date}', '1 Dec 2026'));
++    expect(JSON.stringify(p.page)).not.toMatch(/keep_account|delete_account|delete_page|"account\.delete"/);
++  });
++  it('a pending-deletion status with no account_deleted_at: no date sentence, Log out alone', async () => {
++    usage.mockResolvedValue({ status: 'cancelled_pending_deletion', ...NO_COUNTS });
++    const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
++    expect([p.state, p.values.deleted_line, acts(p)]).toEqual(['unauthorized', undefined, ['sign_out']]);
++    expect(keys(p)).not.toContain('account.deleted');
++  });
++  it('a usage read that throws, or a profile read that throws, is degraded: the failed line, Try again and Log out; never a 500, logged', async () => {
++    usage.mockRejectedValue(new Error('db down'));
++    const a = served(await readAccount(db() as never, UID, EMAIL, undefined));
++    expect([a.state, acts(a)]).toEqual(['degraded', ['sign_out']]);
++    expect(keys(a)).toEqual(expect.arrayContaining(['account.failed.text', 'account.retry']));
++    usage.mockResolvedValue(ROW('active'));
++    const b = served(await readAccount(db(undefined, 'basic', 'profile') as never, UID, EMAIL, undefined));
++    expect(b.state).toBe('degraded');
++    expect(log.logError).toHaveBeenCalled();
++  });
++  it('a plan key read that throws leaves only the plan name out', async () => {
++    const p = served(await readAccount(db(undefined, 'basic', 'plan') as never, UID, EMAIL, undefined));
++    expect([p.state, p.values.plan_name, p.values.count_line !== undefined]).toEqual(['hit', undefined, true]);
++  });
++});
++
++describe('(b) the billing rows', () => {
++  it('a stored Stripe customer: Manage plan, Payment methods and Invoices, then Log out', async () => {
++    expect(acts(served(await readAccount(db() as never, UID, EMAIL, undefined)))).toEqual([...BILLING, 'sign_out']);
++  });
++  it.each([
++    ['no stored customer', { stripe_customer_id: null, account_deleted_at: null }, 'active'],
++    ['no profile row', null, 'active'],
++    ['admin_managed', { stripe_customer_id: 'cus_1', account_deleted_at: null }, 'admin_managed'],
++    ['a deleted account', { stripe_customer_id: 'cus_1', account_deleted_at: '2026-11-01T12:00:00Z' }, 'active'],
++  ])('%s: no billing row', async (_l, profile, status) => {
++    usage.mockResolvedValue(ROW(status));
++    expect(acts(served(await readAccount(db(profile as Profile) as never, UID, EMAIL, undefined))).filter((a) => BILLING.includes(a))).toEqual([]);
++  });
++  it('admin_managed shows the plan name and the counts and no added sentence', async () => {
++    usage.mockResolvedValue(ROW('admin_managed'));
++    const p = served(await readAccount(db(undefined, 'pro') as never, UID, EMAIL, undefined));
++    expect([p.state, p.values.plan_name, p.values.count_line]).toEqual(['hit', 'Pro', PHONE['account.plan.used']?.replace('{used}', '4').replace('{limit}', '10')]);
++  });
++  it('past_due: the payment-failed sentence and its Payment methods button with a customer; without one the sentence alone', async () => {
++    usage.mockResolvedValue(ROW('past_due'));
++    const a = served(await readAccount(db() as never, UID, EMAIL, undefined));
++    expect(a.state).toBe('partial');
++    expect(keys(a)).toContain('account.payment_failed');
++    expect(acts(a)).toEqual(['payment_methods', 'manage_plan', 'invoices', 'sign_out']);
++    const b = served(await readAccount(db({ stripe_customer_id: null, account_deleted_at: null }) as never, UID, EMAIL, undefined));
++    expect(keys(b)).toContain('account.payment_failed');
++    expect(acts(b)).toEqual(['sign_out']);
++  });
++});
++
++describe('(c) the Profile: the sign-in email', () => {
++  it('the email shows on the Profile row of its owner', async () => {
++    const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
++    expect(p.values.email).toBe(EMAIL);
++    expect(keys(p)).toEqual(expect.arrayContaining(['account.profile_heading', 'account.email']));
++  });
++  it('a null email leaves the row and the Profile heading out', async () => {
++    const p = served(await readAccount(db() as never, UID, null, undefined));
++    expect(keys(p)).not.toContain('account.email');
++    expect(keys(p)).not.toContain('account.profile_heading');
++    expect(p.page.sections.map((s) => s.id)).not.toContain('profile');
++  });
++  it('readSessionEmail: the verified claim only; absent, empty, not a string, a phone sign-in, a throw or dev mode give null', async () => {
++    auth.claims = { sub: UID, email: EMAIL };
++    expect(await readSessionEmail()).toBe(EMAIL);
++    for (const c of [{ sub: UID }, { sub: UID, email: '' }, { sub: UID, email: '   ' }, { sub: UID, email: 7 }, { sub: UID, phone: '+15550000000' }, null]) {
++      auth.claims = c as Record<string, unknown> | null;
++      expect(await readSessionEmail()).toBeNull();
++    }
++    auth.claims = { sub: UID, email: EMAIL };
++    auth.throws = true;
++    expect(await readSessionEmail()).toBeNull();
++    auth.throws = false;
++    auth.dev = true;
++    expect(await readSessionEmail()).toBeNull();
++  });
++  it('the email is never in a logger call (a planted email, every logger call searched, a failing read included)', async () => {
++    await readAccount(db(undefined, 'basic', 'plan') as never, UID, EMAIL, 'SIGN_OUT');
++    usage.mockRejectedValue(new Error(`failed for ${EMAIL}`));
++    await readAccount(db() as never, UID, EMAIL, undefined);
++    auth.claims = { sub: UID, email: EMAIL };
++    auth.throws = true;
++    await readSessionEmail();
++    const calls = JSON.stringify([...log.logError.mock.calls, ...log.logInfo.mock.calls, ...log.logWarn.mock.calls].map((c) => c.map((x) => (x instanceof Error ? 'Error' : x))));
++    expect(calls).not.toContain(EMAIL);
++    expect(log.logError).toHaveBeenCalled();
++  });
++  it('the dev sentinel (not a uuid) is the empty state with no read', async () => {
++    const d = db();
++    const p = served(await readAccount(d as never, 'dev-user', null, undefined));
++    expect(p.state).toBe('empty');
++    expect(d.query).not.toHaveBeenCalled();
++    expect(usage).not.toHaveBeenCalled();
++  });
++  it('one user never sees another: the values come from the reads of the uid passed, the email from the caller', async () => {
++    const d = db();
++    await readAccount(d as never, OTHER, null, undefined);
++    expect(usage).toHaveBeenCalledWith(d, OTHER);
++    for (const c of d.query.mock.calls) expect(c[1]).toEqual([OTHER]);
++  });
++});
++
++describe('(d) the plan name and the two count lines', () => {
++  it('the plan name is the plans page word for the closed plan key; no other key gives a name; no capital typed in code', async () => {
++    const plans = rj('scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json') as Record<string, string>;
++    expect(served(await readAccount(db(undefined, 'basic') as never, UID, EMAIL, undefined)).values.plan_name).toBe(plans['plans.basic.name']);
++    expect(served(await readAccount(db(undefined, 'pro') as never, UID, EMAIL, undefined)).values.plan_name).toBe(plans['plans.pro.name']);
++    for (const k of ['enterprise', null, 'BASIC', '__proto__']) expect(served(await readAccount(db(undefined, k) as never, UID, EMAIL, undefined)).values.plan_name).toBeUndefined();
++    const src = fs.readFileSync(path.join(ROOT, 'src/lib/surfaces/maxbld-account.ts'), 'utf8');
++    expect(src).not.toMatch(/['"`](Basic|Pro)['"`]|toUpperCase|charAt\(0\)/);
++  });
++  it('the count line equals the phone template filled with the same numbers; the reset line the phone reset template', async () => {
++    usage.mockResolvedValue(ROW('trial', { reportsUsed: 1234, reportsLimit: 2500 }));
++    const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
++    expect(p.values.count_line).toBe(PHONE['account.plan.used']?.replace('{used}', '1,234').replace('{limit}', '2,500'));
++    expect(p.values.reset_line).toBe(PHONE['account.plan.resets']?.replace('{date}', '9 Dec 2026'));
++  });
++  it('no reset date: the reset line is left out; the count line stays', async () => {
++    usage.mockResolvedValue(ROW('active', { resetsOnDisplay: null }));
++    const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
++    expect([p.values.reset_line, keys(p).includes('account.reset'), keys(p).includes('account.count')]).toEqual([undefined, false, true]);
++  });
++  it('no word is typed in the module: every display string comes from a content file', () => {
++    const src = fs.readFileSync(path.join(ROOT, 'src/lib/surfaces/maxbld-account.ts'), 'utf8').replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, '');
++    expect(src).not.toMatch(/['"`][A-Z][a-z]+ [a-z]+ [a-z]+/);
++    expect(src).not.toMatch(/reports used|resets on|set to be deleted/);
++  });
++});
++
++describe('(e) the shared-wording lock and the excluded phone keys', () => {
++  const sharedProblems = (web: Record<string, string>): string[] => {
++    const phone = { ...PHONE, ...OPENING };
++    return Object.keys(web).filter((k) => Object.hasOwn(phone, k) && phone[k] !== web[k]).map((k) => `${k}: "${web[k]}" is not the phone's "${phone[k]}"`);
++  };
++  it('every key web_account shares with the phone Account and opening has the same text, and the shared set is the ruled one', () => {
++    expect(sharedProblems(WEB)).toEqual([]);
++    expect(Object.keys(WEB).filter((k) => Object.hasOwn(PHONE, k) || Object.hasOwn(OPENING, k)).sort()).toEqual(
++      ['account.failed.text', 'account.no_plan.text', 'account.retry', 'account.sign_out', 'account.title'],
++    );
++  });
++  it('RED (planted): one changed word is caught', () => {
++    expect(sharedProblems({ ...WEB, 'account.sign_out': 'Sign out' })).toEqual(['account.sign_out: "Sign out" is not the phone\'s "Log out"']);
++  });
++  it('the excluded phone keys are absent (delete, the delete page, back, "managed on the web")', () => {
++    expect(Object.keys(WEB).filter((k) => k === 'account.delete' || k.startsWith('account.delete_page.') || k === 'account.back' || k === 'account.plan.managed')).toEqual([]);
++    expect(Object.values(WEB).join('\n')).not.toMatch(/managed on the web|Delete account|Keep my account/);
++  });
++  it('the content file has no http, www, $ or digit (the shared footer keeps the ruled legal line L-R3, pinned in static-page.logic T3)', () => {
++    expect(Object.entries(WEB).filter(([k, v]) => !k.startsWith('footer.') && /http|www|\$|\d/.test(v))).toEqual([]);
++  });
++});
++
++describe('(f) the closed code table and the neutral line', () => {
++  const CODES = ['NOT_SIGNED_IN', 'ACCOUNT_PENDING_DELETION', 'NO_CUSTOMER', 'STRIPE_NOT_CONFIGURED', 'PORTAL_NOT_CONFIGURED', 'UNEXPECTED'];
++  /** The six codes of the PortalErrorCode union, read from its source (one home, parcel-checkout.ts). */
++  const unionCodes = (): string[] => {
++    const src = fs.readFileSync(path.join(ROOT, 'src/lib/stripe/parcel-checkout.ts'), 'utf8');
++    const block = /export type PortalErrorCode =([\s\S]*?);/.exec(src)?.[1] ?? '';
++    return [...block.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1] as string);
++  };
++  const totalProblems = (table: Record<string, string>): string[] => [...unionCodes(), 'SIGN_OUT'].filter((c) => !Object.hasOwn(table, c)).map((c) => `no state for ${c}`);
++  it('the table is total over the six portal codes and SIGN_OUT, with the planned states', () => {
++    expect(unionCodes().sort()).toEqual([...CODES].sort());
++    expect(totalProblems(ACCOUNT_CODE_STATE)).toEqual([]);
++    expect(ACCOUNT_CODE_STATE).toEqual({
++      NOT_SIGNED_IN: 'login', ACCOUNT_PENDING_DELETION: 'unauthorized', NO_CUSTOMER: 'error', STRIPE_NOT_CONFIGURED: 'error', PORTAL_NOT_CONFIGURED: 'error', UNEXPECTED: 'error', SIGN_OUT: 'error',
++    });
++  });
++  it('RED (planted): a table with one code dropped is caught', () => {
++    const { SIGN_OUT: _drop, ...short } = ACCOUNT_CODE_STATE;
++    expect(totalProblems(short)).toEqual(['no state for SIGN_OUT']);
++  });
++  it('SIGN_OUT and a portal code draw the same neutral line; it names neither billing nor sign-out; Log out is still there', async () => {
++    const a = served(await readAccount(db() as never, UID, EMAIL, 'SIGN_OUT'));
++    const b = served(await readAccount(db() as never, UID, EMAIL, 'PORTAL_NOT_CONFIGURED'));
++    expect([a.state, b.state]).toEqual(['error', 'error']);
++    expect(keys(a)).toContain('account.action_failed');
++    expect(keys(a)).toEqual(keys(b));
++    expect(WEB['account.action_failed']).not.toMatch(/bill|plan|portal|stripe|card|sign|log|out/i);
++    expect(acts(a)).toContain('sign_out');
++  });
++  it('NOT_SIGNED_IN sends to sign-in with /account; ACCOUNT_PENDING_DELETION reads unauthorized', async () => {
++    expect(await readAccount(db() as never, UID, EMAIL, 'NOT_SIGNED_IN')).toEqual({ redirect: LOGIN_TO_ACCOUNT });
++    expect(served(await readAccount(db() as never, UID, EMAIL, 'ACCOUNT_PENDING_DELETION')).state).toBe('unauthorized');
++  });
++  it('a code is read only as an exact closed value; anything else falls to the stored state and is never echoed', async () => {
++    for (const c of [...CODES, 'SIGN_OUT']) expect(accountCode(c)).toBe(c);
++    for (const bad of ['sign_out', 'SIGN_OUT ', '<script>x</script>', 'A'.repeat(5000), ['SIGN_OUT'], undefined, 7, 'toString', '__proto__', 'https://evil.example']) expect(accountCode(bad)).toBeUndefined();
++    const p = served(await readAccount(db() as never, UID, EMAIL, '<b>hi</b>'));
++    expect(p.state).toBe('hit');
++    expect(JSON.stringify(p)).not.toContain('<b>hi</b>');
++  });
++});
++
++describe('(g) the reads bind the session uid only; the gate', () => {
++  it('every direct read binds the uid as its only parameter', async () => {
++    const d = db();
++    await readAccount(d as never, UID, EMAIL, undefined);
++    expect(d.query.mock.calls.length).toBeGreaterThanOrEqual(2);
++    for (const c of d.query.mock.calls) expect(c[1]).toEqual([UID]);
++    expect(usage).toHaveBeenCalledWith(d, UID);
++  });
++  it('no session: sign-in with /account; no recorded terms: the terms step with /account; terms recorded: no redirect; dev sentinel: no terms read', async () => {
++    const terms = (accepted: boolean) => ({ query: vi.fn(async () => ({ rows: accepted ? [{ tos_accepted_at: '2026-11-01T00:00:00Z' }] : [{ tos_accepted_at: null }] })) });
++    expect(await accountRedirect(terms(true) as never, null)).toBe(LOGIN_TO_ACCOUNT);
++    expect(await accountRedirect(terms(false) as never, UID)).toBe(TERMS_TO_ACCOUNT);
++    expect(await accountRedirect(terms(true) as never, UID)).toBeNull();
++    const t = terms(false);
++    expect(await accountRedirect(t as never, 'dev-user')).toBeNull();
++    expect(t.query).not.toHaveBeenCalled();
++    expect([LOGIN_TO_ACCOUNT, TERMS_TO_ACCOUNT]).toEqual(['/login?redirect=/account', '/terms-accept?redirect=/account']);
++  });
++  it('accountSession: the session uid first (signed out: sign-in with /account), then the terms gate', async () => {
++    const accepted = { query: vi.fn(async (_sql: string, _params: unknown[]) => ({ rows: [{ tos_accepted_at: '2026-11-01T00:00:00Z' }] })) };
++    auth.claims = null;
++    expect(await accountSession(accepted as never)).toEqual({ redirect: LOGIN_TO_ACCOUNT });
++    expect(accepted.query).not.toHaveBeenCalled();
++    auth.claims = { sub: UID };
++    expect(await accountSession(accepted as never)).toEqual({ uid: UID });
++    expect(accepted.query.mock.calls[0]?.[1]).toEqual([UID]);
++  });
++});
++
++describe('(h) the declared reads, the links, the mount, web only', () => {
++  const pagesOf = (): Json[] => Object.values(TABLE.pages.web_account as Json);
++  it('ACCOUNT_READS equals the page table value names; the seven planned states', () => {
++    const names = [...new Set(pagesOf().flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.value).map((x: Json) => x.value as string))))].sort();
++    expect(names).toEqual([...ACCOUNT_READS].sort());
++    expect(Object.keys(TABLE.pages.web_account).sort()).toEqual(['degraded', 'empty', 'error', 'hit', 'miss', 'partial', 'unauthorized']);
++    for (const p of pagesOf()) expect(p.look).toBe('daylight');
++  });
++  it('every state draws Log out; no state draws a delete or keep control', () => {
++    for (const [st, p] of Object.entries(TABLE.pages.web_account as Json)) {
++      const ps = (p as Json).sections.flatMap((s: Json) => s.parts);
++      expect([st, ps.filter((x: Json) => x.act === 'sign_out').length]).toEqual([st, 1]);
++      expect(JSON.stringify(p)).not.toMatch(/keep_account|delete_account|delete_page|"account\.delete"/);
++    }
++  });
++  it('every link is a maxbld.ca host-table row whose internal page exists', () => {
++    const PAGES_ROOT = 'src/app/(maxbld)/parcel-tool';
++    const pageExists = (internal: string): boolean => {
++      const rel = internal.replace(/^\/parcel-tool/, '');
++      return [path.join(ROOT, PAGES_ROOT, rel, 'page.tsx'), path.join(ROOT, PAGES_ROOT, '(static)', rel, 'page.tsx')].some((f) => fs.existsSync(f));
++    };
++    const hrefs = [...new Set(pagesOf().flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
++    expect(hrefs).toEqual(['/', '/account', '/help', '/privacy', '/subscribe', '/terms']);
++    for (const h of hrefs) {
++      const row = matchMaxbldRoute(h);
++      expect([h, typeof row?.internal === 'string' && pageExists(row.internal)]).toEqual([h, true]);
++    }
++  });
++  it('the mount exports force-dynamic, reads the session first, then the gate; it passes the four actions', () => {
++    const text = fs.readFileSync(path.join(ROOT, 'src/app/(maxbld)/parcel-tool/(static)/account/page.tsx'), 'utf8');
++    expect(text).toMatch(/export const dynamic = 'force-dynamic';/);
++    // The session and the terms gate come first (accountSession: sessionUid, then accountRedirect), before any read.
++    expect(text).toMatch(/const session = await accountSession\(pool\);\n\s*if \('redirect' in session\) redirect\(session\.redirect\);/);
++    expect(text.indexOf('accountSession(pool)')).toBeLessThan(text.indexOf('readAccount('));
++    expect(text).toMatch(/actions=\{\{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices \}\}/);
++  });
++  it('web only: the descriptor targets the web', () => {
++    expect(rj('scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json').identity.platforms).toEqual(['web']);
++  });
++});
+diff --git a/src/tests/surfaces/web-subscribe.logic.test.ts b/src/tests/surfaces/web-subscribe.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..92d30e8fea8f4942e3f3da7723f7b939538f5760
+--- /dev/null
++++ b/src/tests/surfaces/web-subscribe.logic.test.ts
+@@ -0,0 +1,292 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86: the plans, success and cancel pages),
++//            docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++//            FE-05 (the server formats every value), FE-37 (declared reads; a failed read leaves its part out), FE-54 (a visible state for every
++//            failure), FE-59.
++//
++// task-466 T6 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T6; RR-0541, MORNING-DECISIONS.md:2791) · src/lib/surfaces/maxbld-subscribe.ts, the reads
++// mocked (no DB): (a) the state of each stored status and of no row, on both pages; (b) the closed code table is total over the nine checkout codes
++// and the stored status always wins over ?error=; an unknown ?error= falls to the stored state and is never echoed; (c) a read that throws gives
++// degraded or miss, never an offer; (d) a missing amount drops its price, per and tax and keeps the box; a plan with no price id loses its box;
++// both unset is degraded; (e) the success lines: a trial with no date drops the end-date line, admin_managed drops the next billing date,
++// past_due reads the plan-started state; (f) the declared reads equal the page table's value names; every link is a host-table row with a page;
++// each mount exports force-dynamic; web only, and no purchase link in the app. RED (planted): one code dropped from the table; a failed read
++// falling to the offer.
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const { usage, limits, priceIds, prices } = vi.hoisted(() => ({ usage: vi.fn(), limits: vi.fn(), priceIds: vi.fn(), prices: vi.fn() }));
++vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logInfo: vi.fn(), logWarn: vi.fn() }));
++vi.mock('@/lib/entitlements', async (orig) => ({ ...(await orig<typeof import('@/lib/entitlements')>()), readParcelToolUsage: usage, readReportLimits: limits }));
++vi.mock('@/lib/stripe/parcel-plans', async (orig) => ({ ...(await orig<typeof import('@/lib/stripe/parcel-plans')>()), readPlanPriceIds: priceIds, readPlanDisplayPrices: prices }));
++
++import { CODE_STATE, checkoutCode, PLANS_READS, plansStateOf, readPlans, readSuccess, SUCCESS_READS, successStateOf, cancelPage, type ServedPage } from '@/lib/surfaces/maxbld-subscribe';
++import { matchMaxbldRoute } from '@/lib/auth/host-policy';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON documents
++const ROOT = process.cwd();
++const rj = (p: string): Json => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
++const TABLE = rj('scripts/surfaces/_schema/static-page.json');
++const UID = '11111111-2222-3333-4444-555555555555';
++const IDS = { basic: 'price_b1', pro: 'price_p1' };
++const ROW = (status: string | null, extra: Json = {}): Json => ({ status, reportsUsed: 0, reportsLimit: 10, reportsLeft: 10, reportsLimitReached: false, resetsOn: '2026-12-11T05:00:00Z', resetsOnDisplay: '11 Dec 2026', ...extra });
++/** A db stand-in for the two direct reads of the module: the trial months and the plan key. */
++const db = (planKey: string | null = 'basic', months: unknown = 1, fail = false) => ({
++  query: vi.fn(async (sql: string) => {
++    if (fail) throw new Error('db down');
++    if (/FROM logic_variables/.test(sql)) return { rows: [{ variable_value: months }], rowCount: 1 };
++    if (/SELECT plan_key FROM entitlements/.test(sql)) return { rows: planKey === null ? [] : [{ plan_key: planKey }], rowCount: 1 };
++    throw new Error(`unexpected SQL ${sql}`);
++  }),
++});
++const parts = (p: ServedPage): Json[] => p.page.sections.flatMap((s) => s.parts as Json[]);
++const roles = (p: ServedPage, role: string): Json[] => parts(p).filter((x) => x.role === role);
++const served = (r: Awaited<ReturnType<typeof readPlans>>): ServedPage => { if ('redirect' in r) throw new Error(`redirect ${r.redirect}`); return r; };
++
++beforeEach(() => {
++  vi.clearAllMocks();
++  usage.mockResolvedValue(ROW(null));
++  limits.mockResolvedValue({ trial: 10, plan: 10, pro: 25 });
++  priceIds.mockResolvedValue(IDS);
++  prices.mockResolvedValue({ basic: '$9.99', pro: '$14.99' });
++});
++
++describe('(a) the state of each stored status and of no row', () => {
++  it.each([
++    [null, 'empty', 'loading'], ['expired', 'partial', 'miss'], ['trial', 'hit', 'hit'], ['active', 'hit', 'static'], ['past_due', 'hit', 'static'],
++    ['admin_managed', 'hit', 'static'], ['cancelled_pending_deletion', 'unauthorized', 'miss'], ['something_new', 'degraded', 'miss'],
++  ])('status %s: plans %s, after checkout %s', async (status, plans, success) => {
++    expect(plansStateOf(status, undefined, IDS)).toBe(plans);
++    expect(successStateOf(status)).toBe(success);
++    usage.mockResolvedValue(ROW(status));
++    expect(served(await readPlans(db() as never, UID, undefined)).state).toBe(plans);
++    expect((await readSuccess(db() as never, UID)).state).toBe(success);
++  });
++  it('the cancel page is the one static state and reads nothing', () => {
++    expect(cancelPage().state).toBe('static');
++    expect(usage).not.toHaveBeenCalled();
++  });
++});
++
++describe('(b) the closed code table; the stored status wins', () => {
++  const CODES = ['NOT_SIGNED_IN', 'INVALID_PLAN', 'ACCOUNT_PENDING_DELETION', 'ALREADY_SUBSCRIBED', 'STRIPE_NOT_CONFIGURED', 'STRIPE_PRICE_NOT_CONFIGURED', 'STRIPE_PRICE_NOT_MAPPED', 'TRY_AGAIN', 'UNEXPECTED'];
++  /** The nine codes of the CheckoutErrorCode union, read from its source (one home, parcel-checkout.ts:45-54). */
++  const unionCodes = (): string[] => {
++    const src = fs.readFileSync(path.join(ROOT, 'src/lib/stripe/parcel-checkout.ts'), 'utf8');
++    const block = /export type CheckoutErrorCode =([\s\S]*?);/.exec(src)?.[1] ?? '';
++    return [...block.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1] as string);
++  };
++  const totalProblems = (table: Record<string, string>): string[] => unionCodes().filter((c) => !Object.hasOwn(table, c)).map((c) => `no state for ${c}`);
++  it('the table is total over the nine codes of CheckoutErrorCode, with the ruled states', () => {
++    expect(unionCodes().sort()).toEqual([...CODES].sort());
++    expect(totalProblems(CODE_STATE)).toEqual([]);
++    expect(CODE_STATE).toEqual({
++      NOT_SIGNED_IN: 'login', INVALID_PLAN: 'degraded', ACCOUNT_PENDING_DELETION: 'unauthorized', ALREADY_SUBSCRIBED: 'hit', STRIPE_NOT_CONFIGURED: 'degraded',
++      STRIPE_PRICE_NOT_CONFIGURED: 'degraded', STRIPE_PRICE_NOT_MAPPED: 'degraded', TRY_AGAIN: 'error', UNEXPECTED: 'error',
++    });
++  });
++  it('RED (planted): a table with one code dropped is caught', () => {
++    const { TRY_AGAIN: _drop, ...short } = CODE_STATE;
++    expect(totalProblems(short)).toEqual(['no state for TRY_AGAIN']);
++  });
++  it('a code is read only as an exact closed value; anything else is undefined and never echoed', () => {
++    for (const c of CODES) expect(checkoutCode(c)).toBe(c);
++    for (const bad of ['try_again', 'TRY_AGAIN ', '<script>alert(1)</script>', 'A'.repeat(5000), 'TRY%5FAGAIN', 'TRY_AGAIN\nX', ['TRY_AGAIN'], undefined, 7, 'toString', '__proto__']) expect(checkoutCode(bad)).toBeUndefined();
++  });
++  it('no row: the code picks the state (TRY_AGAIN error, ALREADY_SUBSCRIBED hit, NOT_SIGNED_IN the sign-in redirect); an unknown value falls to the stored state', async () => {
++    expect(served(await readPlans(db() as never, UID, 'TRY_AGAIN')).state).toBe('error');
++    expect(served(await readPlans(db() as never, UID, 'ALREADY_SUBSCRIBED')).state).toBe('hit');
++    expect(served(await readPlans(db() as never, UID, 'STRIPE_PRICE_NOT_MAPPED')).state).toBe('degraded');
++    expect(await readPlans(db() as never, UID, 'NOT_SIGNED_IN')).toEqual({ redirect: '/login?redirect=/subscribe' });
++    const odd = served(await readPlans(db() as never, UID, '<b>hi</b>'));
++    expect(odd.state).toBe('empty');
++    expect(JSON.stringify(odd)).not.toContain('<b>hi</b>');
++  });
++  it('a stored plan holder with ?error=ACCOUNT_PENDING_DELETION still reads hit; a stored pending deletion with ?error=TRY_AGAIN still reads unauthorized', async () => {
++    usage.mockResolvedValue(ROW('active'));
++    expect(served(await readPlans(db() as never, UID, 'ACCOUNT_PENDING_DELETION')).state).toBe('hit');
++    usage.mockResolvedValue(ROW('cancelled_pending_deletion'));
++    expect(served(await readPlans(db() as never, UID, 'TRY_AGAIN')).state).toBe('unauthorized');
++  });
++  // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): the header gains the Account link on every plans page, and the hit page "Go to Account" under "You already have a plan" (plans.html:304).
++  // Prior title and pin: '... no link but the footer and header', ['/', '/terms', '/privacy', '/help'].
++  it('the hit and unauthorized pages carry no action; their links are the header (MaxBLD, Account), Go to Account on hit, and the footer', async () => {
++    usage.mockResolvedValue(ROW('trial'));
++    const hit = served(await readPlans(db() as never, UID, undefined));
++    expect(roles(hit, 'action')).toEqual([]);
++    expect(parts(hit).filter((p) => p.href !== undefined).map((p) => p.href)).toEqual(['/', '/account', '/account', '/terms', '/privacy', '/help']);
++    expect(roles(hit, 'link').map((p) => p.content)).toEqual(['hit.account', 'footer.terms', 'footer.privacy', 'footer.help']);
++    usage.mockResolvedValue(ROW('cancelled_pending_deletion'));
++    const pending = served(await readPlans(db() as never, UID, undefined));
++    expect(parts(pending).filter((p) => p.href !== undefined).map((p) => p.href)).toEqual(['/', '/account', '/terms', '/privacy', '/help']);
++  });
++});
++
++describe('(c) a read that throws: degraded or miss, never an offer', () => {
++  const offerProblems = (p: ServedPage): string[] => (roles(p, 'action').length > 0 ? [`${p.surface} ${p.state}: an offer drawn`] : []);
++  it('the status read throws: the plans page is degraded and the page after checkout is miss', async () => {
++    usage.mockRejectedValue(new Error('db down'));
++    const plans = served(await readPlans(db() as never, UID, undefined));
++    expect([plans.state, offerProblems(plans)]).toEqual(['degraded', []]);
++    expect((await readSuccess(db() as never, UID)).state).toBe('miss');
++  });
++  it('the price id read throws: degraded, no offer', async () => {
++    priceIds.mockRejectedValue(new Error('db down'));
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect([p.state, offerProblems(p)]).toEqual(['degraded', []]);
++  });
++  it('RED (planted): a failed read falling to the offer is caught', () => {
++    const fake = { surface: 'web_plans', state: 'empty', page: { sections: [{ kind: 'plans', id: 'boxes', parts: [{ role: 'action', content: 'x.y', plan: 'basic' }] }] }, content: {}, values: {} } as unknown as ServedPage;
++    expect(offerProblems(fake)).toEqual(['web_plans empty: an offer drawn']);
++  });
++  it('the trial months, the allowances and the amounts each failing leave only their own parts out', async () => {
++    limits.mockRejectedValue(new Error('limits'));
++    prices.mockRejectedValue(new Error('prices'));
++    const p = served(await readPlans(db('basic', 99) as never, UID, undefined));
++    expect(p.state).toBe('empty');
++    expect(roles(p, 'price')).toEqual([]);
++    expect(roles(p, 'per')).toEqual([]);
++    expect(roles(p, 'tax')).toEqual([]);
++    expect(parts(p).filter((x) => x.value !== undefined)).toEqual([]);
++    expect(roles(p, 'action').map((x) => x.plan)).toEqual(['basic', 'basic', 'pro']);
++  });
++});
++
++describe('(d) the boxes: a missing amount, a missing price id', () => {
++  const box = (p: ServedPage, name: string): string[] => {
++    const all = parts(p);
++    const i = all.findIndex((x) => x.content === name);
++    if (i < 0) return [];
++    const j = all.findIndex((x, k) => k > i && (x.role === 'name' || x.role === 'foot'));
++    return all.slice(i, j < 0 ? undefined : j).map((x) => x.role);
++  };
++  it('both amounts: Basic and Pro each draw name, price, per, tax, tick and action; the values are the server text', async () => {
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect(box(p, 'plans.basic.name')).toEqual(['name', 'price', 'per', 'tax', 'tick', 'action']);
++    expect(box(p, 'plans.pro.name')).toEqual(['name', 'price', 'per', 'tax', 'tick', 'action']);
++    expect([p.values.price_basic, p.values.price_pro, p.values.trial_length, p.values.trial_reports, p.values.pro_reports]).toEqual(['$9.99', '$14.99', '1 month', '10', '25']);
++  });
++  it('a missing Pro amount drops its price, per and tax together and keeps the box', async () => {
++    prices.mockResolvedValue({ basic: '$9.99', pro: null });
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect(box(p, 'plans.pro.name')).toEqual(['name', 'tick', 'action']);
++    expect(box(p, 'plans.basic.name')).toEqual(['name', 'price', 'per', 'tax', 'tick', 'action']);
++  });
++  it('a missing Basic amount also drops the trial box line "Then Basic, ..." and keeps the trial box', async () => {
++    prices.mockResolvedValue({ basic: null, pro: '$14.99' });
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect(box(p, 'plans.trial.name')).toEqual(['name', 'note', 'tick', 'note', 'action']);
++  });
++  it('a plan with no price id loses its whole box (the trial box goes with Basic); both unset is degraded', async () => {
++    priceIds.mockResolvedValue({ basic: 'price_b1', pro: '' });
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect(box(p, 'plans.pro.name')).toEqual([]);
++    expect(roles(p, 'action').map((x) => x.plan)).toEqual(['basic', 'basic']);
++    priceIds.mockResolvedValue({ basic: '', pro: 'price_p1' });
++    const q = served(await readPlans(db() as never, UID, undefined));
++    expect([box(q, 'plans.trial.name'), box(q, 'plans.basic.name'), roles(q, 'action').map((x) => x.plan)]).toEqual([[], [], ['pro']]);
++    priceIds.mockResolvedValue({ basic: '', pro: '' });
++    expect(served(await readPlans(db() as never, UID, undefined)).state).toBe('degraded');
++  });
++  it('had a plan before (expired): no trial box, Basic first', async () => {
++    usage.mockResolvedValue(ROW('expired'));
++    const p = served(await readPlans(db() as never, UID, undefined));
++    expect(box(p, 'plans.trial.name')).toEqual([]);
++    expect(roles(p, 'name')[0]?.content).toBe('plans.basic.name');
++  });
++});
++
++describe('(e) the page after checkout', () => {
++  it('a trial: the allowance, the end date and the plan amount; the use-the-app line', async () => {
++    usage.mockResolvedValue(ROW('trial'));
++    const p = await readSuccess(db('basic') as never, UID);
++    expect(p.values).toEqual({ reports_limit: '10', period_end: '11 Dec 2026', plan_price: '$9.99' });
++    expect(parts(p).map((x) => x.content)).toContain('app.line');
++  });
++  it('a trial row with no date value drops the end-date line; no amount drops the price line', async () => {
++    usage.mockResolvedValue(ROW('trial', { resetsOnDisplay: null }));
++    prices.mockResolvedValue({ basic: null, pro: null });
++    const p = await readSuccess(db('basic') as never, UID);
++    // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): + nav.account, the header Account link. Prior pin: the list without it.
++    expect(parts(p).map((x) => x.content)).toEqual(['nav.home', 'nav.account', 'done.mark', 'trial.title', 'trial.reports', 'app.line', 'footer.terms', 'footer.privacy', 'footer.help', 'footer.legal']);
++  });
++  it('active: the plan name of the plan box, the allowance and the next billing date', async () => {
++    usage.mockResolvedValue(ROW('active', { reportsLimit: 25 }));
++    const p = await readSuccess(db('pro') as never, UID);
++    expect(p.state).toBe('static');
++    expect(p.values).toEqual({ reports_limit: '25', plan_name: 'Pro', next_billing: '11 Dec 2026' });
++  });
++  it('admin_managed drops the next billing date; past_due reads the plan-started state with no extra copy', async () => {
++    usage.mockResolvedValue(ROW('admin_managed'));
++    const a = await readSuccess(db('pro') as never, UID);
++    expect([a.state, a.values.next_billing]).toEqual(['static', undefined]);
++    usage.mockResolvedValue(ROW('past_due'));
++    const b = await readSuccess(db('basic') as never, UID);
++    expect([b.state, b.values.next_billing, parts(b).length]).toEqual(['static', '11 Dec 2026', parts(a).length + 1]);
++  });
++  it('a plan key read that throws leaves the plan name and the amount out, never a 500', async () => {
++    usage.mockResolvedValue(ROW('active'));
++    const p = await readSuccess(db('basic', 1, true) as never, UID);
++    expect([p.state, p.values.plan_name]).toEqual(['static', undefined]);
++  });
++  it('the page reads nothing from the URL: readSuccess takes the db and the uid only', () => {
++    expect(readSuccess.length).toBe(2);
++  });
++});
++
++describe('(f) the declared reads, the links, the mounts, web only', () => {
++  const valuesOf = (id: string): string[] => [...new Set(Object.values(TABLE.pages[id] as Json).flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.value).map((x: Json) => x.value as string))))].sort();
++  it('PLANS_READS and SUCCESS_READS equal the page table value names (FE-37: one declaration each side)', () => {
++    expect(valuesOf('web_plans')).toEqual([...PLANS_READS].sort());
++    expect(valuesOf('web_checkout_success')).toEqual([...SUCCESS_READS].sort());
++    expect(valuesOf('web_checkout_cancel')).toEqual([]);
++  });
++  it('every link of the three pages is a maxbld.ca host-table row whose internal page exists', () => {
++    const PAGES_ROOT = 'src/app/(maxbld)/parcel-tool';
++    const pageExists = (internal: string): boolean => {
++      const rel = internal.replace(/^\/parcel-tool/, '');
++      return [path.join(ROOT, PAGES_ROOT, rel, 'page.tsx'), path.join(ROOT, PAGES_ROOT, '(static)', rel, 'page.tsx')].some((f) => fs.existsSync(f));
++    };
++    const hrefs = [...new Set(['web_plans', 'web_checkout_success', 'web_checkout_cancel'].flatMap((id) => Object.values(TABLE.pages[id] as Json).flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string)))))].sort();
++    // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): + '/account' (the header Account link and Go to Account). Prior pin: the list without it.
++    expect(hrefs).toEqual(['/', '/#sample', '/account', '/help', '/help#topic=enterprise', '/privacy', '/subscribe', '/subscribe/success', '/terms']);
++    for (const h of hrefs) {
++      const row = matchMaxbldRoute(h.replace(/#.*$/, ''));
++      expect([h, typeof row?.internal === 'string' && pageExists(row.internal)]).toEqual([h, true]);
++    }
++  });
++  it('each mount exports force-dynamic and reads the session first', () => {
++    for (const f of ['page.tsx', 'success/page.tsx', 'cancel/page.tsx']) {
++      const text = fs.readFileSync(path.join(ROOT, 'src/app/(maxbld)/parcel-tool/subscribe', f), 'utf8');
++      expect([f, /export const dynamic = 'force-dynamic';/.test(text), /const uid = await sessionUid\(\);\n\s*if \(!uid\) redirect\(/.test(text)]).toEqual([f, true, true]);
++    }
++  });
++  it('web only: no mobile target, and no purchase link or checkout path anywhere in the app', () => {
++    for (const id of ['web_plans', 'web_checkout_success', 'web_checkout_cancel']) expect(rj(`scripts/surfaces/parcel_product/F06/surfaces/${id}.descriptor.json`).identity.platforms).toEqual(['web']);
++    const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name === 'node_modules' || e.name.startsWith('.') ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
++    const hits = [...walk(path.join(ROOT, 'mobile/app')), ...walk(path.join(ROOT, 'mobile/src'))].filter((f) => /\.(tsx?|json)$/.test(f) && /['"`/]subscribe(?:\/success|\/cancel)?['"`?]|checkout\.stripe\.com/.test(fs.readFileSync(f, 'utf8')));
++    expect(hits.map((f) => path.relative(ROOT, f))).toEqual([]);
++  });
++});
++
++// task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): the three rows card 7 left to card 8. Every plans page draws the header Account link; the first-plan and had-a-plan pages draw
++// "Cancel any time in Account > Manage plan." after the plans foot (plans.html:269); the ruled hit line replaces "Manage it in Account." (RR-0541 Q3),
++// which is not built.
++describe('task-468 the Account rows on the plans pages', () => {
++  const pagesOf = (id: string): Array<[string, Json]> => Object.entries(TABLE.pages[id] as Json);
++  it('every state of the three pages draws the header Account link to /account', () => {
++    for (const id of ['web_plans', 'web_checkout_success', 'web_checkout_cancel']) for (const [st, p] of pagesOf(id)) {
++      const top = (p as Json).sections[0];
++      expect([id, st, top.kind, top.parts.map((x: Json) => [x.role, x.href])]).toEqual([id, st, 'hero', [['wordmark', '/'], ['nav', '/account']]]);
++    }
++  });
++  it('the plans foot carries the cancel line on the first-plan and had-a-plan pages; no page says "Manage it in Account."', async () => {
++    for (const st of ['empty', 'partial']) {
++      const foots = (TABLE.pages.web_plans[st] as Json).sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.role === 'foot').map((x: Json) => x.content));
++      expect([st, foots]).toEqual([st, ['plans.foot', 'plans.cancel']]);
++    }
++    const content = rj('scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json') as Record<string, string>;
++    expect([content['plans.cancel'], content['hit.account']]).toEqual(['Cancel any time in Account > Manage plan.', 'Go to Account']);
++    expect(Object.values(content).join('\n')).not.toContain('Manage it in Account.');
++  });
++});
+diff --git a/src/tests/surfaces/web-subscribe.ui.test.tsx b/src/tests/surfaces/web-subscribe.ui.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb5de15ce55888fee9935749c1e2567f50151fb3
+--- /dev/null
++++ b/src/tests/surfaces/web-subscribe.ui.test.tsx
+@@ -0,0 +1,112 @@
++// @vitest-environment jsdom
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.5 (render smoke of every STATIC golden), §11b.7 W3 (dated note 2026-11-28, MF-86),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-33 (every displayed string from content), FE-59 (the Daylight look and the
++//            plan action), docs/specs/02-web-admin/33_web_admin_engineering_protocol.md section 9 (44 px).
++//
++// task-466 T14 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T14; RR-0541 "Daylight only", "Page after purchase A") · each of the 11 committed goldens of
++// web_plans, web_checkout_success and web_checkout_cancel equals a fresh tree of its page and renders through the real binding inside the parcel-tool
++// provider (forced dark, as the layout): no throw, no console error, every content string present, no raw ref; the Daylight screen (bg-report-page,
++// no dark screen class) and a report-* text colour on every text part and button; every control lg (44 px); each plan button a form submit; the
++// operator's line "Open the MaxBLD app on your phone and log in with the same account." verbatim on the three pages that direct the buyer to the app.
++// The values are test fixtures (never the operator's amounts).
++import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import { createElement as h, type ReactElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { cleanup } from '@testing-library/react';
++import { AdminMantineProvider } from '../../components/surfaces/web/AdminMantineProvider';
++import { StaticBinding, staticWebTree, type StaticNode } from '../../components/surfaces/web/StaticBinding';
++import { staticPage } from '../../lib/surfaces/maxbld-static';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- golden JSON
++const ROOT = process.cwd();
++const GROOT = path.join(ROOT, 'src/tests/fixtures/surfaces');
++const IDS = ['web_plans', 'web_checkout_success', 'web_checkout_cancel'];
++const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id)).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(GROOT, id, f), 'utf8')) as Json));
++const VALUES = { trial_length: '1 month', trial_reports: '10', basic_reports: '10', pro_reports: '25', price_basic: '$9.99', price_pro: '$14.99', reports_limit: '10', period_end: '11 Dec 2026', plan_price: '$9.99', plan_name: 'Basic', next_billing: '11 Dec 2026' };
++const APP_LINE = 'Open the MaxBLD app on your phone and log in with the same account.'; // RR-0541 Q3, verbatim
++const choosePlan = async (_f: FormData): Promise<void> => undefined;
++const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
++// task-468 (D-94; dated 2026-11-28; station fail ~/Buildo-scratch/push-station/fail/563b8019ea555cc66f2642a12b8089519618b887.fail, T14 :61): the html is
++// decoded by the whole table React escapes text with (escapeTextForBrowser, node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:688-717:
++// & < > " '), so every content string compares raw; the approved "Cancel any time in Account > Manage plan." (RR-0553) holds a ">". &amp; last, so an
++// escaped entity in the text is decoded once. Prior helper: only ' " and &.
++const decode = (s: string): string => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
++const ssr = (tree: StaticNode, content: Record<string, string>): string => decode(renderToStaticMarkup(provided(h(StaticBinding, { tree, content, values: VALUES, actions: { choosePlan } }))));
++const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
++const refsOf = (n: unknown): string[] => {
++  if (Array.isArray(n)) return n.flatMap(refsOf);
++  if (n === null || typeof n !== 'object') return [];
++  const o = n as Json;
++  if (Object.keys(o).length === 1 && typeof o.content === 'string') return [o.content];
++  return Object.values(o).flatMap(refsOf);
++};
++
++beforeAll(() => {
++  Object.defineProperty(window, 'matchMedia', { writable: true, value: (q: string) => ({ matches: false, media: q, onchange: null, addListener: () => undefined, removeListener: () => undefined, addEventListener: () => undefined, removeEventListener: () => undefined, dispatchEvent: () => false }) });
++});
++let errors: string[] = [];
++beforeEach(() => { errors = []; vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errors.push(a.map(String).join(' ')); }); });
++afterEach(() => { vi.restoreAllMocks(); cleanup(); });
++
++describe('task-466 T14 the plans, success and cancel pages render', () => {
++  it('11 goldens: equal to a fresh tree, rendered, every string present, no raw ref, no console error', () => {
++    expect(GOLDENS.map((g) => `${g.surface}/${g.state}`)).toEqual([
++      'web_plans/degraded', 'web_plans/empty', 'web_plans/error', 'web_plans/hit', 'web_plans/partial', 'web_plans/unauthorized',
++      'web_checkout_success/hit', 'web_checkout_success/loading', 'web_checkout_success/miss', 'web_checkout_success/static', 'web_checkout_cancel/static',
++    ]);
++    for (const g of GOLDENS) {
++      const { page, content } = staticPage(g.surface, g.state);
++      expect(staticWebTree(page)).toEqual(g.props);
++      const html = ssr(g.props as StaticNode, content);
++      for (const k of refsOf(g.props)) {
++        const [before, after] = String(content[k]).split('{value}') as [string, string | undefined];
++        expect([g.surface, g.state, k, html.includes(before) && (after === undefined || html.includes(after))]).toEqual([g.surface, g.state, k, true]);
++      }
++      expect(html).not.toMatch(/\{"content"|\{value\}/);
++      const main = /<main\b[^>]*data-testid="static-page"[^>]*>/.exec(html)?.[0] ?? '';
++      expect([g.surface, g.state, /class="[^"]*\bbg-report-page\b/.test(main)]).toEqual([g.surface, g.state, true]);
++      expect(html).not.toContain('bg-zinc-950');
++      expect(html.match(/<h1\b/g)).toHaveLength(1);
++    }
++    expect(errors).toEqual([]);
++  });
++  it('the Daylight look: every text part and button names a report-* text colour; nothing of the dark table', () => {
++    for (const g of GOLDENS) {
++      for (const n of nodes(g.props as StaticNode)) {
++        const cls = String(n.props.className ?? '');
++        expect([g.surface, g.state, n.props.key, /zinc/.test(cls)]).toEqual([g.surface, g.state, n.props.key, false]);
++        if (['Text', 'Title', 'ListItem', 'Button'].includes(n.component)) expect([g.surface, g.state, n.props.key, /\btext-report-[a-z-]+\b/.test(cls)]).toEqual([g.surface, g.state, n.props.key, true]);
++      }
++    }
++  });
++  it('every control is lg (44 px); each plan button submits the closed key inside its own form', () => {
++    for (const g of GOLDENS) for (const n of nodes(g.props as StaticNode).filter((x) => x.component === 'Button')) expect([g.surface, g.state, n.props.key, n.props.size]).toEqual([g.surface, g.state, n.props.key, 'lg']);
++    const empty = GOLDENS.find((g) => g.surface === 'web_plans' && g.state === 'empty')!;
++    const html = ssr(empty.props as StaticNode, staticPage('web_plans', 'empty').content);
++    const forms = [...html.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)].map((m) => m[1] as string);
++    expect(forms.length).toBe(3);
++    for (const f of forms) {
++      expect(f.match(/<button\b/g)).toHaveLength(1);
++      expect(f).toMatch(/<button\b[^>]*type="submit"[^>]*name="plan"[^>]*value="(basic|pro)"|<button\b[^>]*name="plan"[^>]*value="(basic|pro)"[^>]*type="submit"|<button\b[^>]*value="(basic|pro)"[^>]*name="plan"/);
++      expect(f).not.toMatch(/<a\b|<input\b/);
++    }
++    expect(html).toContain('$9.99');
++    expect(html).toContain('$14.99');
++  });
++  it('the use-the-app line, verbatim, on the trial, plan-started and already-have-a-plan pages; no Lookup button', () => {
++    for (const [id, st] of [['web_checkout_success', 'hit'], ['web_checkout_success', 'static'], ['web_plans', 'hit']] as const) {
++      const g = GOLDENS.find((x) => x.surface === id && x.state === st)!;
++      const html = ssr(g.props as StaticNode, staticPage(id, st).content);
++      expect([id, st, html.includes(APP_LINE)]).toEqual([id, st, true]);
++      expect(html).not.toMatch(/href="\/parcel-tool"|Go to Lookup/);
++    }
++  });
++  it('the success page lines: one value each, the mark decorative', () => {
++    const g = GOLDENS.find((x) => x.surface === 'web_checkout_success' && x.state === 'hit')!;
++    const html = ssr(g.props as StaticNode, staticPage('web_checkout_success', 'hit').content);
++    for (const line of ['You have 10 reports in your free trial.', 'Your free trial ends on 11 Dec 2026.', 'After that you pay $9.99 + HST a month.']) expect(html).toContain(line);
++    expect(html).toMatch(/<p[^>]*aria-hidden="true"[^>]*data-testid="static-mark"|<p[^>]*data-testid="static-mark"[^>]*aria-hidden="true"/);
++  });
++});
+diff --git a/tests/e2e/scenarios.json b/tests/e2e/scenarios.json
+index 20e3f1023ad1305af1c19a3c964131835b455738..0800a3d0cb1d239ef2bfc2d5d7cece42a7e5ef06 100644
+--- a/tests/e2e/scenarios.json
++++ b/tests/e2e/scenarios.json
+@@ -321,9 +321,9 @@
+         {
+           "step": "checkout",
+           "route": "/subscribe",
+-          "owner": "MF-47",
++          "owner": "MF-86",
+           "status": "waits",
+-          "waits_on": "MF-47 (not built)"
++          "waits_on": "MF-79 second pass (the signed-in browser journey; needs the test stack and the Stripe test drill, MF-81); the pages are built by MF-86 (task-466, 2026-11-28)"
+         },
+         {
+           "step": "search",
+@@ -362,17 +362,17 @@
+         },
+         {
+           "step": "account",
+-          "route": "account (W8, not set)",
++          "route": "/account",
+           "owner": "MF-52",
+           "status": "waits",
+-          "waits_on": "MF-52 (not built)"
++          "waits_on": "MF-79 second pass (the signed-in browser journey; the nightly harness is later, RR-0498 item 4); the page is built by MF-52 (task-468, 2026-11-28)"
+         },
+         {
+           "step": "delete_account",
+           "route": "account (W8, not set)",
+           "owner": "MF-52",
+           "status": "waits",
+-          "waits_on": "MF-52 (not built)"
++          "waits_on": "McWeb card 9 \"MaxBLD web in Daylight\" (RR-0546: web account delete joins that card; not cut yet); the web Account page of task-468 has no Delete link (RR-0544 Q3 B)"
+         }
+       ],
+       "host": "maxbld.ca"
+
