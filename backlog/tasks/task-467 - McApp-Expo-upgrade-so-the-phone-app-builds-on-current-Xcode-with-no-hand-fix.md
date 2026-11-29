@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T14:50:00Z'
+updated_date: '2026-11-29T14:56:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -376,4 +376,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 2026-11-29 commit 4 (hop 56): expo 56.0.24; @react-navigation/bottom-tabs removed, the BottomTabBar import and its test mock move to expo-router/js-tabs (the codemod's own mapping, read from expo-codemod 58.0.2; running the codemod was refused by the session permission check); @react-native/jest-preset added here (^0.85.3), because jest-expo 56 refuses to load without it (RR-0544 '2 yes'); TypeScript 6 fixes: tsconfig types jest and node, nativewind-env.d.ts declares *.css, LeadMapPane.tsx absoluteFill; npm dedupe hoisted @expo/config-plugins for the google-signin plugin. Typecheck 0 with and 0 without the route types; suite 74 suites, 72 pass (T1, T2 red); statements 77.71%; emit-mobile-surfaces --check ok.
 
 2026-11-29 commit 5 (hop 57): expo 57.0.34; the SDK 57 table values (react-native 0.86.3, reanimated 4.5.1, worklets 0.10.1, gesture-handler ~2.32.0, expo-router ~57.0.32); jest and @types/jest restored after expo install --fix; @react-native/jest-preset ^0.86.3; no code change. Typecheck 0 with and 0 without the route types; suite 74 suites, 72 pass (T1, T2 red); emit-mobile-surfaces --check ok.
+
+2026-11-29 commit 6 (hop 58): expo 58.1.0 and the plan's final table (react 19.3.0, react-native 0.88.1, gesture-handler ~3.3.0, reanimated 4.7.1, worklets 0.13.0, sentry ~8.28.1, typescript ~6.0.3, babel-preset-expo ~58.0.27, @react-native/jest-preset ^0.88.1); FlightCard on ReanimatedSwipeable (T4 red at hop 58 with the old import, red-hop58-T4-before-move.out; green after, with a ReanimatedSwipeable stand-in in the test); three strict-type fixes (app/_layout.tsx handleUrl, SearchPermitsSheet ListEmptyComponent, maxbldHelp.test.ts); Mobile CI Node 22 in three jobs; safe-start floor 22. Clean npm ci --legacy-peer-deps exit 0; typecheck 0 with and 0 without the route types; 74 suites / 1131 tests pass (T1-T4 green); listTests unchanged (74); root golden captures ok; emit-mobile-surfaces --check ok; expo export --platform ios exit 0 (green-hop58-checks.out).
 <!-- SECTION:NOTES:END -->

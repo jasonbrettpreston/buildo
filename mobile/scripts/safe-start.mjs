@@ -45,7 +45,7 @@ function runQuiet(cmd, options = {}) {
 
 check('Node version', () => {
   const v = process.versions.node.split('.').map(Number);
-  if (v[0] < 18) throw new Error(`Node ${process.versions.node} — Expo SDK 54 requires Node 18+`);
+  if (v[0] < 22) throw new Error(`Node ${process.versions.node} — Expo SDK 58 requires Node 22+`);
   return `v${process.versions.node}`;
 });
 

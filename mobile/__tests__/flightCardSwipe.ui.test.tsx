@@ -4,7 +4,8 @@
 // task-467 McApp card 4 (PLAN-467-v2 section 4, T4): FlightCard (the lead app's flight board card) renders at a 375 px width inside its swipe
 // wrapper, and the swipe action's Remove button fires onRemove. react-native-gesture-handler 3.3.0 has no root Swipeable export, so at hop 58 the
 // card moves to ReanimatedSwipeable; this test is green on SDK 54 with Swipeable, red at hop 58 until the move, green after. The real gesture-handler
-// is used with its own jest setup; reanimated (its native worklets part is absent under jest), react-native-mmkv and the haptics are mocked.
+// is used with its own jest setup on SDK 54; reanimated (its native worklets part is absent under jest), react-native-mmkv and the haptics are mocked;
+// on SDK 58 ReanimatedSwipeable is stood in for (below).
 require('react-native-gesture-handler/jestSetup');
 require('react-native-css-interop/test');
 import * as React from 'react';
@@ -26,6 +27,20 @@ jest.mock('react-native-reanimated', () => {
     runOnJS: (f: unknown) => f,
     Easing: { out: id, inOut: id, ease: undefined, cubic: undefined },
   };
+});
+// SDK 58 (task-467 hop 58): the card's ReanimatedSwipeable needs the native worklets runtime, which jest does not have, so it is
+// stood in for by a wrapper that draws the card and its right actions and hands them the methods object (close). On SDK 54 the
+// card used the root Swipeable and this stand-in was not read.
+const mockClose = jest.fn();
+jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
+  const R = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
+  const Swipeable = R.forwardRef((props: { children?: unknown; renderRightActions?: (p: unknown, t: unknown, m: unknown) => unknown }, ref: unknown) => {
+    const methods = { close: mockClose, openLeft: jest.fn(), openRight: jest.fn(), reset: jest.fn() };
+    R.useImperativeHandle(ref, () => methods);
+    return R.createElement(View, null, props.children, props.renderRightActions?.({ value: 0 }, { value: 0 }, methods));
+  });
+  return { __esModule: true, default: Swipeable };
 });
 jest.mock('react-native-mmkv', () => ({ createMMKV: () => ({ getBoolean: () => true, set: jest.fn() }) }));
 const mockHeavy = jest.fn();

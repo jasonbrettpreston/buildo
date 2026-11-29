@@ -364,7 +364,7 @@ function EmailConfirmLinkCatcher() {
   trackRender('EmailConfirmLinkCatcher');
   const router = useRouter();
   useEffect(() => {
-    const handleUrl = (url: string | null) => {
+    const handleUrl = (url: string | null | undefined) => {
       if (!url) return;
       const parsed = parseConfirmDeepLink(url);
       if (!parsed) return;

@@ -1,0 +1,43 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/flightCardSwipe.ui.test.tsx
+
+FAIL __tests__/flightCardSwipe.ui.test.tsx
+  ● FlightCard swipe wrapper (task-467 T4) › renders its content at 375 px and the swipe action Remove fires onRemove
+
+    TypeError: Cannot read properties of undefined (reading 'displayName')
+
+      117 |   return (
+      118 |     <Animated.View style={hintStyle}>
+    > 119 |       <Swipeable
+          |       ^
+      120 |         ref={swipeRef}
+      121 |         renderRightActions={renderRightActions}
+      122 |         rightThreshold={80}
+
+      at displayName (node_modules/react-native-css-interop/src/runtime/third-party-libs/react-native-safe-area-context.native.tsx:22:21)
+      at node_modules/react-native-css-interop/src/runtime/wrap-jsx.ts:21:39
+      at FlightCard (src/components/feed/FlightCard.tsx:119:7)
+      at Object.react_stack_bottom_frame (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:16690:20)
+      at renderWithHooks (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:5126:22)
+      at updateFunctionComponent (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7302:19)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8851:18)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14142:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13986:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13967:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13153:39)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3124:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:960:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at renderWithAct (node_modules/@testing-library/react-native/src/render-act.ts:13:11)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:69:33)
+      at renderInternal (node_modules/@testing-library/react-native/src/render.tsx:44:10)
+      at Object.<anonymous> (__tests__/flightCardSwipe.ui.test.tsx:68:11)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        0.914 s, estimated 1 s
+Ran all test suites matching __tests__/flightCardSwipe.ui.test.tsx.

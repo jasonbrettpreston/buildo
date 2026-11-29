@@ -25,7 +25,7 @@ describe('maxbldHelp', () => {
   });
   it('openHelp opens that URL in the in-app browser sheet and does not leave the app through Linking', async () => {
     open.mockResolvedValue({ type: 'dismiss' });
-    const link = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const link = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await openHelp('address_match', '1 Main St');
     expect(open).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledWith('https://maxbld.ca/help#topic=address_match&q=1%20Main%20St');

@@ -151,7 +151,7 @@ export function SearchPermitsSheet({ visible, onClose }: Props) {
               <Text className="text-zinc-600 text-xs text-center mt-8 font-mono">
                 Type 2+ characters to search
               </Text>
-            ) : null
+            ) : undefined
           }
           contentContainerStyle={{ paddingBottom: 40 }}
         />
