@@ -1,5 +1,5 @@
 {
-  "_note": "Data the policy checks read (docs: scripts/analysis/policy-checks.mjs). chk5_tables: the McStorage record tables CHK.5 enforces, each { name, producers[globs], stamp_columns[], read_guard[], verified, verified_source }. It is EMPTY on purpose: the all-lot headline table was replaced by the 2026-11-18 ruling (MORNING-DECISIONS.md:704) and its opened-lot successor has no name yet, so CHK.5 prints WAITS. Add the entry when that table's migration is claimed, with verified:true and a verified_source read from the schema; the producers must include the step, the TRK-1 a background refresh and the PRG-1 a purge (MORNING-DECISIONS.md:738). chk3_component_globs and chk3_binding_sources_path are the CHK.3 roots (nothing new without a ruling: an added file under a root, a new package.json dependency key, any change to the binding-sources file); a root added here widens the check and needs a ruling and a re-measure. A producer or table added here needs a policy-ledger row with a dated-note ruling id.",
+  "_note": "Data the policy checks read (docs: scripts/analysis/policy-checks.mjs). chk5_tables: the McStorage record tables CHK.5 enforces, each { name, producers[globs], stamp_columns[], read_guard[], verified, verified_source }. It is EMPTY on purpose: the all-lot headline table was replaced by the 2026-11-18 ruling (MORNING-DECISIONS.md:704) and its opened-lot successor has no name yet, so CHK.5 prints WAITS. Add the entry when that table's migration is claimed, with verified:true and a verified_source read from the schema; the producers must include the step, the TRK-1 a background refresh and the PRG-1 a purge (MORNING-DECISIONS.md:738). chk3_component_globs and chk3_binding_sources_path are the CHK.3 roots (nothing new without a ruling: an added file under a root, a new package.json dependency key, any change to the binding-sources file); a root added here widens the check and needs a ruling and a re-measure. A producer or table added here needs a policy-ledger row with a dated-note ruling id. Dated note 2026-11-29 (task-265 ST.P1, lane BL-MCSTOR265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; prior text kept above): chk5_tables now names the opened-lot record table parcel_report_records, verified from its schema source migrations/337_parcel_report_records.sql (re-pointed to src/lib/db/generated/schema.ts when the generated schema follows the dev GO). Its producer is src/lib/parcels/report-record.ts, the request-path writer the ruling MORNING-DECISIONS.md:704 names (first open, track, owner input); the pipeline step does not write this table. The TRK-1 a background refresh and the PRG-1 a purge do not exist yet; each joins the producers list in its own card. No policy-ledger row is added: chk5-producer fires only for a write outside the named producers (scripts/analysis/policy-checks/chk5-mcstorage.mjs:5-6). read_guard names recordStampsOf (src/lib/report-projection/read-stored.ts), the record read's stamp check.",
   "chk3_component_globs": [
     "src/components/report/**",
     "src/components/search/**",
@@ -7,7 +7,26 @@
     "mobile/src/constants/report*"
   ],
   "chk3_binding_sources_path": "scripts/surfaces/_schema/binding-sources.json",
-  "chk5_tables": [],
+  "chk5_tables": [
+    {
+      "name": "parcel_report_records",
+      "producers": [
+        "src/lib/parcels/report-record.ts"
+      ],
+      "stamp_columns": [
+        "layer2_table_version",
+        "layer2_evaluator_version",
+        "settings_sha",
+        "catalogue_sha",
+        "switchboard_sha"
+      ],
+      "read_guard": [
+        "recordStampsOf"
+      ],
+      "verified": true,
+      "verified_source": "migrations/337_parcel_report_records.sql"
+    }
+  ],
   "chk5_replaced_tables": [
     "parcel_maxbld_scenarios"
   ]

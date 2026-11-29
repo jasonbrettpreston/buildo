@@ -22031,7 +22031,7 @@
     "status": "exists",
     "docs": {
       "purpose": "Lets a paying subscriber search for a property by address, or pick a specific close match, and see the estimated construction costs and nearby neighbourhood build activity for that property.",
-      "data_story": "It reads 7 tables through inputs.tables — `parcels`, `address_points`, `parcel_address_points`, `coa_applications`, `user_profiles`, `entitlements` and `logic_variables` — and besides them `usage_events` (the meter) and (MB-44 W, task-123, only while the web live switch is on; it is off) the stored report rows `parcel_maxbld_scenarios` and the Layer 2 stamps `bylaw_resolution_lot_stamps` — and writes one: a `usage_events` row (`property_view`) for each new lot a `parcel_tool` holder opens in the billing month (MF-45). Its response is an explicit pick-by-name projection of the 95 names in inputs.field_whitelist, so a column added to a table upstream does not leak into the client by accident. It is called from 1 place: `mobile/src/hooks/useParcelLookup.ts`. Dated 2026-11-11 (MF-53): every response also names its `resolution`; for multi_parcel and unlinked only, a `map` block (lot outlines from parcels.geom, area by the report rule area_sqft_m2_dot from lot_size_sqm, frontage by len1 from frontage_m, zoning_zn_string, centroid_lat/lng, the address pin from address_points.latitude/longitude, a start view, and on unlinked the neighbour outlines within the logic-variable radius). The map is not metered. Dated 2026-11-12 (MF-48 Stage B; operator \"Ball y\", B-3 a; Spec 100 §3.2 dated note): a hit also carries `page`, the mobile report page view built on the server by MF-57's core (pageViewOf(buildPage(response))) from the lot's producer response (src/lib/parcels/report-page.ts); it is null for every lot until MB-44 serves a producer, absent of meaning on candidates, a miss or a dangling id (null), and .strict() at every level (target, layout, sections, parts, ad). \"It reads no table today and changes no meter.\" Corrected 2026-11-20 (M-246, FIX.SPECS · task-376; the prior sentence is kept in quotation marks; operator, verbatim, 2026-11-19, RR-0278, decision-81, MORNING-DECISIONS.md:1082: \"it shouldn't count the report unless the report is produced. I should only be charged a report if I find the address and lot I'm looking for and a report is produced\"): the first half stopped being true with the dated notes of 2026-11-19 below (the stored reads of MB-44 W and the one-lot compute of LOAD.1, both behind the web live switch), and the second half with the report-produced meter: a parcel_tool hit counts one report only when its `page` is produced; a hit with no `page` (candidates, a miss, a map, a dangling id, an unsure lot held before its semi question, a lot with no stored or computed page) counts nothing (logged not_produced, semi_pending or not_evaluated). The held page and the `semi=answered` request key are the design of task-360 and task-319, not an operator ruling: RR-0278 does not rule the semi flag. See Spec 100 section 3.2 dated note 2026-11-20. Dated 2026-11-19 (LOAD.1, task-266, M-246): while the web live switch is on (it is off), a hit whose stored page is missing or stale is computed in memory by the Layer 3 step's own core (src/lib/parcels/report-compute.ts), which reads for that one lot, besides the stored tables above, the Layer 2 results `bylaw_resolution_results` and `bylaw_resolution_option_results`, the lookups `bylaw_resolution_units` and `bylaw_resolution_texts`, `parcel_abutments`, `parcel_maxbld_population`, the lot geometry and street columns of `parcels`, and the validated step settings of `logic_variables`; it writes nothing (the record write is ST.P1), adds no response key, and a lot with no Layer 2 stamp stays a miss. Dated 2026-11-24 (SEARCHFIX.1, task-449; operator, verbatim, RR-0442, MORNING-DECISIONS.md:2276: \"It should open on an exact match and we have a different process for address mistakes\"; RR-0443 c, :2284: \"What happens with a partial address? Similar to an address mistake they need to select from the available addresses that are close\"): exact match opens; a typeahead, a street type or direction conflict, a unit, letter or dash form, and a mistype list. A lot opens (`unique`) on the exact read, or on a one-row typeahead that is the typed address in full; every other one-row leftover is `text_candidates`. No `resolution` value is added and the meter is unchanged. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): the q form only finds the lot: it sends page null and runs neither the stored read nor the compute; the report is read or computed once, on the parcelId read the pick opens. The fast read (the request flag fast=1, parcelId only, never with semi; the semi=answered precedent) sends the stored page if there is one, else whatWeChecked: the What we checked view of the lot (readWhatWeChecked, built by MF-57's core into ViewChecked, href null), else nothing; it never computes.",
+      "data_story": "It reads 7 tables through inputs.tables — `parcels`, `address_points`, `parcel_address_points`, `coa_applications`, `user_profiles`, `entitlements` and `logic_variables` — and besides them `usage_events` (the meter) and (MB-44 W, task-123, only while the web live switch is on; it is off) the stored report rows `parcel_maxbld_scenarios` and the Layer 2 stamps `bylaw_resolution_lot_stamps` — and writes one: a `usage_events` row (`property_view`) for each new lot a `parcel_tool` holder opens in the billing month (MF-45). Its response is an explicit pick-by-name projection of the 95 names in inputs.field_whitelist, so a column added to a table upstream does not leak into the client by accident. It is called from 1 place: `mobile/src/hooks/useParcelLookup.ts`. Dated 2026-11-11 (MF-53): every response also names its `resolution`; for multi_parcel and unlinked only, a `map` block (lot outlines from parcels.geom, area by the report rule area_sqft_m2_dot from lot_size_sqm, frontage by len1 from frontage_m, zoning_zn_string, centroid_lat/lng, the address pin from address_points.latitude/longitude, a start view, and on unlinked the neighbour outlines within the logic-variable radius). The map is not metered. Dated 2026-11-12 (MF-48 Stage B; operator \"Ball y\", B-3 a; Spec 100 §3.2 dated note): a hit also carries `page`, the mobile report page view built on the server by MF-57's core (pageViewOf(buildPage(response))) from the lot's producer response (src/lib/parcels/report-page.ts); it is null for every lot until MB-44 serves a producer, absent of meaning on candidates, a miss or a dangling id (null), and .strict() at every level (target, layout, sections, parts, ad). \"It reads no table today and changes no meter.\" Corrected 2026-11-20 (M-246, FIX.SPECS · task-376; the prior sentence is kept in quotation marks; operator, verbatim, 2026-11-19, RR-0278, decision-81, MORNING-DECISIONS.md:1082: \"it shouldn't count the report unless the report is produced. I should only be charged a report if I find the address and lot I'm looking for and a report is produced\"): the first half stopped being true with the dated notes of 2026-11-19 below (the stored reads of MB-44 W and the one-lot compute of LOAD.1, both behind the web live switch), and the second half with the report-produced meter: a parcel_tool hit counts one report only when its `page` is produced; a hit with no `page` (candidates, a miss, a map, a dangling id, an unsure lot held before its semi question, a lot with no stored or computed page) counts nothing (logged not_produced, semi_pending or not_evaluated). The held page and the `semi=answered` request key are the design of task-360 and task-319, not an operator ruling: RR-0278 does not rule the semi flag. See Spec 100 section 3.2 dated note 2026-11-20. Dated 2026-11-19 (LOAD.1, task-266, M-246): while the web live switch is on (it is off), a hit whose stored page is missing or stale is computed in memory by the Layer 3 step's own core (src/lib/parcels/report-compute.ts), which reads for that one lot, besides the stored tables above, the Layer 2 results `bylaw_resolution_results` and `bylaw_resolution_option_results`, the lookups `bylaw_resolution_units` and `bylaw_resolution_texts`, `parcel_abutments`, `parcel_maxbld_population`, the lot geometry and street columns of `parcels`, and the validated step settings of `logic_variables`; it writes nothing (the record write is ST.P1), adds no response key, and a lot with no Layer 2 stamp stays a miss. Dated 2026-11-24 (SEARCHFIX.1, task-449; operator, verbatim, RR-0442, MORNING-DECISIONS.md:2276: \"It should open on an exact match and we have a different process for address mistakes\"; RR-0443 c, :2284: \"What happens with a partial address? Similar to an address mistake they need to select from the available addresses that are close\"): exact match opens; a typeahead, a street type or direction conflict, a unit, letter or dash form, and a mistype list. A lot opens (`unique`) on the exact read, or on a one-row typeahead that is the typed address in full; every other one-row leftover is `text_candidates`. No `resolution` value is added and the meter is unchanged. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): the q form only finds the lot: it sends page null and runs neither the stored read nor the compute; the report is read or computed once, on the parcelId read the pick opens. The fast read (the request flag fast=1, parcelId only, never with semi; the semi=answered precedent) sends the stored page if there is one, else whatWeChecked: the What we checked view of the lot (readWhatWeChecked, built by MF-57's core into ViewChecked, href null), else nothing; it never computes. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is now read from the record table `parcel_report_records` (migration 337; src/lib/report-projection/read-stored.ts readStoredRecord, with the current settings sha from the step's own config read, src/lib/report-projection/settings-sha.ts), no longer from `parcel_maxbld_scenarios`; a record is served only when its whole stamp is current. On a miss the one-lot compute runs (src/lib/parcels/report-record.ts readOrComputeLot) and the route writes that lot's record (writeLotRecord, one transaction, one row per drawn option) only AFTER the meter answers counted, already_counted or unmetered: a refused or uncounted open stores nothing (RR-0278). So it writes two tables: the `usage_events` row and the lot's `parcel_report_records` rows. A store is not a use: the meter is unchanged. The fast read (fast=1) still never computes or writes. All of it only while the web live switch is on; it is off.",
       "under_126": "Becomes a **CONTRACT descriptor** of archetype `QUERY`. It declares its `database.reads[]` with named columns, its response projection as an explicit whitelist, its auth class, its rate bucket and its staleness — and `outputs.writes` is forced to `\"none\"`. Its `consumers[]` becomes the edge list of the fan-out graph — the join nothing in this estate holds today."
     },
     "evidence": {
@@ -22540,7 +22540,7 @@
     },
     "outputs": {
       "answer": "contract_only",
-      "why": "This route IS the mutation contract: it writes 1 table(s) synchronously (the usage_events property_view row through openReport; the user_profiles insert of getCurrentUserContext runs only in dev mode for dev-user, src/lib/auth/get-user-context.ts:84) inside the request and returns the result — there is no optimistic client-side flip to reconcile.",
+      "why": "This route IS the mutation contract: it writes 2 table(s) synchronously (the usage_events property_view row through openReport, and after the meter the lot's parcel_report_records rows, ST.P1; the user_profiles insert of getCurrentUserContext runs only in dev mode for dev-user, src/lib/auth/get-user-context.ts:84) inside the request and returns the result — there is no optimistic client-side flip to reconcile. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): it also writes the lot's parcel_report_records rows after the meter (src/app/api/parcels/lookup/route.ts:138, src/lib/parcels/report-record.ts:167), never on limit_reached, not_entitled, semi_pending, not_evaluated or not_produced.",
       "evidence": [
         "src/app/api/parcels/lookup/route.ts:102-114",
         "src/lib/entitlements/index.ts:590-609"
@@ -22564,6 +22564,32 @@
           "evidence": [
             "src/lib/entitlements/index.ts:590-609",
             "migrations/303_parcel_tool_entitlement_usage.sql"
+          ]
+        },
+        {
+          "table": "parcel_report_records",
+          "columns": [
+            "parcel_pk",
+            "option_key",
+            "layer2_table_version",
+            "layer2_evaluator_version",
+            "settings_sha",
+            "catalogue_sha",
+            "switchboard_sha",
+            "building_types_sha",
+            "shape_sha",
+            "input_stamp",
+            "fields",
+            "content_sha",
+            "computed_at"
+          ],
+          "producing_steps": "none",
+          "chain_position": "n/a",
+          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+          "evidence": [
+            "src/lib/parcels/report-record.ts:45 (UPSERT_SQL)",
+            "src/app/api/parcels/lookup/route.ts:138",
+            "migrations/337_parcel_report_records.sql"
           ]
         }
       ]
@@ -23381,7 +23407,7 @@
     "status": "exists",
     "docs": {
       "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line.",
-      "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters.",
+      "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters.",
       "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a)."
     },
     "evidence": {
@@ -23396,9 +23422,10 @@
       ],
       "tables": [
         "src/lib/parcels/tracked.ts:55-70 (TRACKED_LIST_SQL)",
-        "src/lib/report-projection/read-stored.ts:60-73 (readStoredPage)",
+        "src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)",
         "src/lib/entitlements/index.ts:622 (readCountedParcelRefs)",
-        "migrations/335_user_tracked_lots.sql"
+        "migrations/335_user_tracked_lots.sql",
+        "src/lib/report-projection/read-stored.ts:166 (readStoredRecord, ST.P1)"
       ],
       "gate": [
         "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
@@ -23445,11 +23472,12 @@
     },
     "inputs": {
       "answer": "app_outputs",
-      "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window.",
+      "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is the record table parcel_report_records (src/lib/report-projection/read-stored.ts:166 readStoredRecord), not parcel_maxbld_scenarios.",
       "evidence": [
         "src/lib/parcels/tracked.ts:55-70",
         "src/lib/report-projection/read-stored.ts:60-73",
-        "src/lib/entitlements/index.ts:622"
+        "src/lib/entitlements/index.ts:622",
+        "src/lib/report-projection/read-stored.ts:166 (readStoredRecord)"
       ],
       "contract_ref": [],
       "query_key": [
@@ -23559,6 +23587,30 @@
           "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
           "evidence": [
             "src/lib/entitlements/index.ts:622 (readCountedParcelRefs, read-only)"
+          ]
+        },
+        {
+          "table": "parcel_report_records",
+          "columns": [
+            "option_key",
+            "layer2_table_version",
+            "layer2_evaluator_version",
+            "settings_sha",
+            "catalogue_sha",
+            "switchboard_sha",
+            "building_types_sha",
+            "shape_sha",
+            "input_stamp",
+            "fields",
+            "content_sha"
+          ],
+          "producing_steps": "none",
+          "chain_position": "n/a",
+          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+          "evidence": [
+            "src/lib/report-projection/read-stored.ts:42 (RECORD_SQL)",
+            "src/lib/parcels/tracked.ts:153 (listTrackedLots)",
+            "migrations/337_parcel_report_records.sql"
           ]
         }
       ]
@@ -23846,7 +23898,7 @@
     "status": "exists",
     "docs": {
       "purpose": "Tracks one lot for the signed-in MaxBLD user: the report's Track this lot button (RR-0535 Q2 A) adds the lot to their Tracked Lots.",
-      "data_story": "It checks the lot exists in `parcels` (404 if not) and inserts one `user_tracked_lots` row (user, lot) with ON CONFLICT DO NOTHING, so POST twice is one row and both answer 200. The jurisdiction takes its column default; no scenario key is read. It is the call point task-265 (ST.P1, trigger 2) fills with the stored-record write; nothing else is written now.",
+      "data_story": "It checks the lot exists in `parcels` (404 if not) and inserts one `user_tracked_lots` row (user, lot) with ON CONFLICT DO NOTHING, so POST twice is one row and both answer 200. The jurisdiction takes its column default; no scenario key is read. It is the call point task-265 (ST.P1, trigger 2) fills with the stored-record write; nothing else is written now. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): after the row is inserted or found, the POST calls storeTrackedRecord (src/lib/parcels/tracked.ts:197; src/app/api/parcels/tracked/route.ts:93), which makes the lot's record current (ensureLotRecord) only while the live switch is on and only for a lot already counted in the caller's current report window; any other lot is inserted and nothing is computed or stored. A failed store is logged and the POST still answers 200. The meter is never touched.",
       "under_126": "A CONTRACT descriptor of archetype `MUTATION`. The body is the .strict() TrackedLotBodySchema ({ parcel_id } only: no jurisdiction, no scenario key, no user id from a client); the response is the .strict() TrackedWriteResponseSchema { parcelId, tracked }. The report meter is never touched. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3)."
     },
     "evidence": {
@@ -23937,7 +23989,7 @@
     },
     "outputs": {
       "answer": "direct_db",
-      "why": "One INSERT ... ON CONFLICT DO NOTHING of the caller's (user_id, parcel_id); never a report, never usage_events.",
+      "why": "One INSERT ... ON CONFLICT DO NOTHING of the caller's (user_id, parcel_id); never a report, never usage_events. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): for a counted lot whose record is not current it also writes that lot's parcel_report_records rows (src/lib/parcels/tracked.ts:197); never usage_events.",
       "evidence": [
         "src/lib/parcels/tracked.ts:71-72",
         "src/lib/parcels/tracked.ts:165-175"
@@ -23956,6 +24008,32 @@
           "evidence": [
             "src/lib/parcels/tracked.ts:71-72",
             "src/lib/parcels/tracked.ts:165-175"
+          ]
+        },
+        {
+          "table": "parcel_report_records",
+          "columns": [
+            "parcel_pk",
+            "option_key",
+            "layer2_table_version",
+            "layer2_evaluator_version",
+            "settings_sha",
+            "catalogue_sha",
+            "switchboard_sha",
+            "building_types_sha",
+            "shape_sha",
+            "input_stamp",
+            "fields",
+            "content_sha",
+            "computed_at"
+          ],
+          "producing_steps": "none",
+          "chain_position": "n/a",
+          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+          "evidence": [
+            "src/lib/parcels/tracked.ts:197 (storeTrackedRecord)",
+            "src/lib/parcels/report-record.ts:190 (ensureLotRecord)",
+            "migrations/337_parcel_report_records.sql"
           ]
         }
       ]
@@ -33659,7 +33737,7 @@
     "status": "new",
     "docs": {
       "purpose": "Stores one user lot-size entry for one lot, once (D-1 a): its own record that wins over the City value for every viewer; the City value stays. Closed while the entry switch is off (403 ENTRY_OFF, D-6).",
-      "data_story": "It reads the switch and settings, then the lot and its active entry, checks the D-2 range and the D-3 City ratio on the server, and inserts one parcel_user_inputs row (source user, entered_at) in one transaction.",
+      "data_story": "It reads the switch and settings, then the lot and its active entry, checks the D-2 range and the D-3 City ratio on the server, and inserts one parcel_user_inputs row (source user, entered_at) in one transaction. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): after the insert commits, the route calls ensureLotRecord (src/lib/parcels/report-record.ts:190; src/app/api/parcels/lot-size/route.ts:92): the record is stamped with the active entry, so the new entry makes the lot's record stale and it is recomputed and written to `parcel_report_records`; a failed store is logged and the POST still answers. While the entry switch is off the route answers ENTRY_OFF first and calls nothing.",
       "under_126": "A MUTATION CONTRACT; idempotency by the partial unique index (a second entry or a lost race is 409 with the stored entry)."
     },
     "evidence": {
@@ -33753,7 +33831,34 @@
         "migrations/305_parcel_user_inputs.sql — parcel_user_inputs (Class B, one active entry per lot, history kept, author SET NULL on erasure) and the five MF-19 logic variables"
       ],
       "contract_ref": [],
-      "tables": []
+      "tables": [
+        {
+          "table": "parcel_report_records",
+          "columns": [
+            "parcel_pk",
+            "option_key",
+            "layer2_table_version",
+            "layer2_evaluator_version",
+            "settings_sha",
+            "catalogue_sha",
+            "switchboard_sha",
+            "building_types_sha",
+            "shape_sha",
+            "input_stamp",
+            "fields",
+            "content_sha",
+            "computed_at"
+          ],
+          "producing_steps": "none",
+          "chain_position": "n/a",
+          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+          "evidence": [
+            "src/app/api/parcels/lot-size/route.ts:92",
+            "src/lib/parcels/report-record.ts:190 (ensureLotRecord)",
+            "migrations/337_parcel_report_records.sql"
+          ]
+        }
+      ]
     },
     "state": {
       "answer": "server_only",

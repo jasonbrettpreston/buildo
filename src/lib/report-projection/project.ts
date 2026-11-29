@@ -16,6 +16,11 @@
 // - A value is sent only for a stored `computed` number (or a finite parcels number) that the FE-05 formatter accepts; anything else is left out
 //   and the page shows the ruled null dash. The admin lineage lists each bound field's true status and reason, so no dash is unexplained.
 // - Freshness (D-7 a): current / out of date (naming what moved and what is lost) / not stored / gated, and the implausible lot-size flag (fold 7).
+// - ST.P1 (task-265; MORNING-DECISIONS.md:704, :1404 D1 ruled c; doc-16 P3, P4): the customer read and the Tracked Lots list read the record table
+//   (parcel_report_records), expanded into the same StoredRow shape, through this same projection; the record's own stamp (evaluator_version, settings
+//   sha, building-types sha, the stored field set and the owner input stamp) is compared too (input.record), so a record whose stamp differs in any part
+//   is out of date, never served. The admin preview and the cohort keep the long form through the same function with no record (doc-16 P8).
+//   The stored set is the page table's own: the types its option sections draw and, per type, permitted plus the catalogue fields it binds.
 import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
 import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
 import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
@@ -23,6 +28,7 @@ import { CONFIDENCE_ORDER, PAGE_RULES, formatPageRule, formatTextRule, TEXT_RULE
 import seed from '../../../scripts/seeds/logic_variables.json';
 import { pinnedSetting, pinnedWindow } from './pinned-settings';
 import type { SeedShas } from './seed-shas';
+import { canonicalSha } from './settings-sha';
 
 /** One stored parcel_maxbld_scenarios row (migration 287 draft columns; NUMERIC arrives from pg as a string). */
 export interface StoredRow {
@@ -67,8 +73,12 @@ export interface Lineage {
   user_inputs_not_evaluated: string[];
   fields: LineageField[];
 }
+/** ST.P1: one stored record row's own stamp parts (parcel_report_records), beyond the per-row shas the long form also carries. */
+export interface RecordStamp { layer2_evaluator_version: string | null; settings_sha: string | null; building_types_sha: string | null; shape_sha: string | null; input_stamp: string | null }
+/** ST.P1: the record stamps of one lot and the current value of each part (the evaluator version is the lot stamp's own). */
+export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: string; building_types_sha: string; shape_sha: string; input_stamp: string | null } }
 export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[] }
-export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas }
+export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck }
 
 type Json = Record<string, unknown>;
 type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'user_input'; member: string };
@@ -156,6 +166,13 @@ const weakestConfidence = (r: StoredRow): string | null => {
 };
 const BOUND_FIELDS = new Set(BINDINGS.flatMap((b) => (b.source.kind === 'catalogue' ? [b.source.field_id] : [])));
 
+/** ST.P1: the option types the record stores (the page table's option sections, in table order, each once). */
+export const RECORD_TYPES: readonly string[] = Object.freeze([...new Set(OPTIONS.map((o) => o.building_type))]);
+/** ST.P1: the field ids the record stores per type: permitted plus every catalogue field the page table binds (the projection's own set). */
+export const RECORD_FIELDS: readonly string[] = Object.freeze([...new Set([PERMITTED_FIELD, ...BOUND_FIELDS])].sort());
+/** ST.P1: the sha of the stored field set; a widened page set moves it, so a narrower record is recomputed, never served. */
+export const RECORD_SHAPE_SHA: string = canonicalSha({ types: RECORD_TYPES, fields: RECORD_FIELDS });
+
 const num = (v: unknown): number | null => {
   if (v === null || v === undefined || v === '') return null;
   const n = typeof v === 'number' ? v : Number(v);
@@ -172,9 +189,28 @@ const LOST: Record<string, string> = {
   layer2: 'Layer 2 moved after these numbers were computed: what the newer Layer 2 night added (for increment 4, the disclosure words and the suite rows) is not in them.',
   catalogue: 'The formula catalogue changed after these numbers were computed: newer formula rows are not in them.',
   switchboard: 'The switchboard changed after these numbers were computed: rows switched on or off since are not reflected.',
+  evaluator: 'The Layer 2 evaluator changed after these numbers were computed: the newer evaluator readings are not in them.',
+  settings: 'A catalogue setting changed after these numbers were computed: the newer setting values are not in them.',
+  building_types: 'The building types changed after these numbers were computed: newer building-type rows are not in them.',
+  shape: 'The report shows more fields than these numbers were stored for: the newer fields are not in them.',
+  input: 'The owner lot-size entry changed after these numbers were computed: the newer entry is not in them.',
 };
 
-function freshnessOf(stamp: LotStamp | null, rows: StoredRow[] | null, current: SeedShas): Freshness {
+/**
+ * ST.P1 (pure): which record stamp parts differ from the current ones, in a fixed order. A record row with any part different is out of date; an unknown
+ * (null) stored part never equals a current value. The input stamp compares the owner entry the numbers were stamped with (null = none) to the active one.
+ */
+export function recordMoved(stamps: RecordStamp[], evaluatorVersion: string | null, current: RecordCheck['current']): string[] {
+  const moved: string[] = [];
+  if (stamps.some((s) => s.layer2_evaluator_version === null || s.layer2_evaluator_version !== evaluatorVersion)) moved.push('evaluator');
+  if (stamps.some((s) => s.settings_sha !== current.settings_sha)) moved.push('settings');
+  if (stamps.some((s) => s.building_types_sha !== current.building_types_sha)) moved.push('building_types');
+  if (stamps.some((s) => s.shape_sha !== current.shape_sha)) moved.push('shape');
+  if (stamps.some((s) => (s.input_stamp ?? null) !== (current.input_stamp ?? null))) moved.push('input');
+  return moved;
+}
+
+function freshnessOf(stamp: LotStamp | null, rows: StoredRow[] | null, current: SeedShas, record?: RecordCheck): Freshness {
   const base = { moved: [] as string[], lost: [] as string[], gate: null as string | null, not_stored_reason: null as string | null };
   if (stamp?.lot_gate) return { ...base, verdict: 'gated', gate: stamp.lot_gate };
   // an unstamped lot names that first (reality OUTPUT LOW): it has no Layer 3 rows whether or not the table exists
@@ -185,13 +221,14 @@ function freshnessOf(stamp: LotStamp | null, rows: StoredRow[] | null, current: 
   if (rows.some((r) => r.layer2_table_version !== stamp.table_version)) moved.push('layer2');
   if (rows.some((r) => r.catalogue_sha !== current.catalogue_sha)) moved.push('catalogue');
   if (rows.some((r) => r.switchboard_sha !== current.switchboard_sha)) moved.push('switchboard');
+  if (record) moved.push(...recordMoved(record.stamps, stamp.evaluator_version, record.current));
   if (moved.length === 0) return { ...base, verdict: 'current' };
   return { ...base, verdict: 'out_of_date', moved, lost: moved.map((m) => LOST[m] as string) };
 }
 
 /** One lot: stored rows -> the v21 page response and the admin lineage. Pure: no I/O, no clock. */
 export function projectStoredPage(input: ProjectInput): { response: PageResponse; lineage: Lineage } {
-  const { lot, stamp, rows, current } = input;
+  const { lot, stamp, rows, current, record } = input;
   const stored = rows ?? [];
   const gated = Boolean(stamp?.lot_gate);
   // R-2 literal: per LOT, whatever its stamp or gate (the freshness verdict keeps naming those); a lot with some rows keeps per-option states
@@ -263,7 +300,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
       settings_sha: distinct(stored.map((r) => r.settings_sha)),
       rows: stored.length,
     },
-    freshness: freshnessOf(stamp, rows, current),
+    freshness: freshnessOf(stamp, rows, current, record),
     lot_size_implausible: lotSize !== null && (lotSize < LOT_SIZE_PLAUSIBLE_M2.min || lotSize > LOT_SIZE_PLAUSIBLE_M2.max),
     options,
     unbound_types: distinct(stored.map((r) => (boundTypes.has(r.building_type) ? null : r.building_type))),

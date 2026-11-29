@@ -16,9 +16,15 @@
 // LOAD.1 (task-266): the lookup route asks W first and, on a miss, the one-lot compute (src/lib/parcels/report-compute.ts); that entry applies the SAME
 // miss rule through the exported pageForVerdict below (one place), so a computed lot and a stored lot are served or missed by one rule.
 // (Integrated with the board head, merge ba7953933.)
+// ST.P1 (task-265; MORNING-DECISIONS.md:704; RR-0555 "A"; doc-16 P4, P8): W reads the RECORD table (readStoredRecord, parcel_report_records) and no
+// longer the long form, through the same projection and the same miss rule; the record's whole stamp (Layer 2 table and evaluator versions, settings,
+// catalogue, switchboard and building-types shas, the stored field set and the owner input stamp) must be current. The current settings sha is read
+// first (settings-sha.ts, the step's own config read): a failed read throws (fail closed: no record is served, the route answers 500, nothing counted,
+// MD:1400). The entry is readCustomerRecord, which answers the stored record page; the record writer (report-record.ts) applies pageForVerdict to it.
+// Prior text: W was readCustomerPageResponse over the long form (parcel_maxbld_scenarios), with one warning when that table was absent.
 import { pool } from '@/lib/db/client';
-import { logWarn } from '@/lib/logger';
-import { readStoredPage, type StoredPage } from '@/lib/report-projection/read-stored';
+import { readStoredRecord, type StoredPage, type StoredRecordPage } from '@/lib/report-projection/read-stored';
+import { readCurrentSettingsSha } from '@/lib/report-projection/settings-sha';
 import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
 import { buildPage, pageViewOf } from '@/lib/surfaces/report/core';
 import { reportCtx } from '@/lib/surfaces/report/data';
@@ -28,8 +34,6 @@ type Json = Record<string, unknown>;
 
 /** The page view target the app renders (report-layout.json targets). */
 const MOBILE_TARGET = 'mobile';
-
-const TAG = '[parcels/report-page]';
 
 /**
  * What a lot's stored freshness verdict becomes for a customer: ONE place, so a different ruling is a one-branch change (plan D2).
@@ -50,16 +54,14 @@ export function pageForVerdict(stored: StoredPage): Json | null {
 }
 
 /**
- * The customer page producer (W). `parcelRef` is parcels.parcel_id. Null = a miss: the switch is off, no such parcel, or no current stored record.
- * A thrown query propagates (the route's catch makes it a 500); it is never read as a miss.
+ * The customer record producer (W). `parcelRef` is parcels.parcel_id. Null = the switch is off or no such parcel; otherwise the lot's stored record page,
+ * whose freshness verdict pageForVerdict turns into a page or a miss. A thrown query or settings read propagates (the route's catch makes it a 500); it is
+ * never read as a miss.
  */
-export async function readCustomerPageResponse(parcelRef: string): Promise<Json | null> {
+export async function readCustomerRecord(parcelRef: string): Promise<StoredRecordPage | null> {
   if (!MAXBLD_WEB_LIVE) return null;
-  const stored = await readStoredPage(pool, parcelRef);
-  if (stored === null) return null;
-  const { verdict, not_stored_reason } = stored.lineage.freshness;
-  if (verdict === 'not_stored' && not_stored_reason === 'table_absent') logWarn(TAG, 'scenario table absent: every lot is a miss', { reason: not_stored_reason });
-  return pageForVerdict(stored);
+  const settingsSha = await readCurrentSettingsSha(pool);
+  return readStoredRecord(pool, parcelRef, settingsSha);
 }
 
 /** One producer response to the mobile page view, through MF-57's core (it throws a ReportRenderError on any problem), parsed by the strict view

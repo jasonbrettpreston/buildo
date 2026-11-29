@@ -19,6 +19,11 @@
 //   C  maxCoaBuild null in every case; no legacy key; the four nearby cases; date "14 Oct 2026".
 //   M  the meter: openReport never called; a parcel_tool caller sees a size only for a lot counted in the current report window: an at-limit user's
 //      uncounted lot, a lot counted in an earlier window and an uncounted lot tracked by POST each send null and get no stored read.
+// ST.P1 (task-265, plan R6): the list reads the RECORD table (parcel_report_records) through the real readStoredRecord; the fixture seeds record rows
+// through makeReportRecordRow (one per option type, built from the same field rows), never long-form rows; the current settings sha is mocked.
+//   R  trigger 2 (track): POST on a counted lot with a current record computes nothing; on a counted lot with none it stores one (one upsert per stored
+//      type, after the insert); on a lot not counted in the caller's window it inserts the row and computes and stores nothing; a failed store still
+//      answers the POST 200 (logged); the meter is untouched; a lot with only long-form rows reads Not yet evaluated (no size).
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
 import fs from 'node:fs';
@@ -41,7 +46,11 @@ vi.mock('@/lib/logger', () => ({ logInfo: (...a: unknown[]) => logInfo(...a), lo
 vi.mock('@sentry/nextjs', () => ({ addBreadcrumb: vi.fn(), captureException: vi.fn() }));
 vi.mock('@/lib/auth/get-user-context', () => ({ getCurrentUserContext: vi.fn() }));
 vi.mock('@/lib/auth/rate-limit', () => ({ withRateLimit: vi.fn(async () => ({ allowed: true, remaining: 10 })) }));
-vi.mock('@/lib/parcels/report-compute', () => ({ computeCustomerPageResponse: vi.fn(async () => null) }));
+vi.mock('@/lib/parcels/report-compute', () => ({ computeLot: vi.fn(async () => null) }));
+vi.mock('@/lib/report-projection/settings-sha', async (orig) => ({
+  ...(await orig<typeof import('@/lib/report-projection/settings-sha')>()),
+  readCurrentSettingsSha: vi.fn(async () => 'S-CUR'),
+}));
 vi.mock('@/lib/entitlements', async (orig) => {
   const real = await orig<typeof import('@/lib/entitlements')>();
   return { ...real, openReport: vi.fn(real.openReport) };
@@ -50,11 +59,13 @@ vi.mock('@/lib/entitlements', async (orig) => {
 import { getCurrentUserContext } from '@/lib/auth/get-user-context';
 import { withRateLimit } from '@/lib/auth/rate-limit';
 import { openReport } from '@/lib/entitlements';
-import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';
+import { computeLot, type ComputedLot } from '@/lib/parcels/report-compute';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
 import { GET, POST, DELETE } from '@/app/api/parcels/tracked/route';
-import { pageOptions, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, type StoredParcelRow } from './factories';
+import { pageOptions, RECORD_SHAPE_SHA, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
+import type { RecordRow } from '@/lib/report-projection/read-stored';
+import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, type StoredParcelRow } from './factories';
 
 type Json = Record<string, unknown>;
 const UID = '00000000-0000-0000-0000-000000000269';
@@ -70,9 +81,22 @@ interface Lot {
   stamp: LotStamp | null;
   rows: StoredRow[];
   throwOnRead?: boolean;
+  /** ST.P1: the lot has long-form rows only (no record row): the list must not read them. */
+  longFormOnly?: boolean;
 }
 const row = (building_type: string, field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow =>
-  makeStoredScenarioRow({ building_type, field_id, status, value, ...CURRENT_SEED_SHAS, ...extra });
+  makeStoredScenarioRow({ building_type, field_id, status, value, ...CURRENT_SEED_SHAS, settings_sha: 'S-CUR', ...extra });
+/** ST.P1: the lot's field rows as its record rows (one per option type), stamped as current unless the rows carry other shas. */
+const toRecords = (rows: StoredRow[]): RecordRow[] => [...new Set(rows.map((r) => r.building_type))].map((bt) => {
+  const mine = rows.filter((r) => r.building_type === bt);
+  const first = mine[0] as StoredRow;
+  return makeReportRecordRow({
+    option_key: bt, layer2_table_version: first.layer2_table_version ?? 'T1', layer2_evaluator_version: 'E1', settings_sha: first.settings_sha ?? 'S-CUR',
+    catalogue_sha: first.catalogue_sha ?? '', switchboard_sha: first.switchboard_sha ?? '', building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA,
+    fields: mine.map((r) => makeRecordEntry({ id: r.field_id, status: r.status, value: r.value, unit: r.unit, reason: r.reason })),
+  });
+});
+const upserts = (): unknown[][] => poolQuery.mock.calls.filter((c) => /INSERT INTO parcel_report_records/.test(String(c[0])));
 /** Stored rows: the detached house (o1 pitched, o2 flat share building_type detached_house) and the houseplex (o3, with its unit count). */
 const ROWS = (o: { pitched?: string | null; flat?: string | null; plex?: string | null; units?: string | null; unitsStatus?: string; housePermitted?: string; plexPermitted?: string | null; extra?: Partial<StoredRow> } = {}): StoredRow[] => {
   const x = o.extra ?? {};
@@ -128,8 +152,12 @@ function script(): void {
       return { rows: l ? [parcelRow(l)] : [] };
     }
     if (/FROM bylaw_resolution_lot_stamps/.test(text)) { const l = byPk(params[0]); return { rows: l?.stamp ? [l.stamp] : [] }; }
-    if (/to_regclass\('public\.parcel_maxbld_scenarios'\)/.test(text)) return { rows: [{ present: true }] };
-    if (/FROM parcel_maxbld_scenarios WHERE parcel_id/.test(text)) return { rows: byPk(params[0])?.rows ?? [] };
+    if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: null }] };
+    if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) { const l = byPk(params[0]); return { rows: l && !l.longFormOnly ? toRecords(l.rows) : [] }; }
+    if (/FROM parcel_maxbld_scenarios/.test(text)) throw new Error('the list must not read the long form');
+    if (/FROM logic_variables WHERE variable_key = \$1/.test(text)) return { rows: [{ variable_value: '5000' }] };
+    if (/set_config\('lock_timeout'/.test(text) || /pg_advisory_xact_lock/.test(text)) return { rows: [{}] };
+    if (/INSERT INTO parcel_report_records/.test(text)) return { rows: [], rowCount: 1 };
     if (/SELECT 1 FROM parcels WHERE parcel_id = \$1/.test(text)) return { rows: byRef(params[0]) ? [{ '?column?': 1 }] : [], rowCount: byRef(params[0]) ? 1 : 0 };
     if (/INSERT INTO user_tracked_lots/.test(text)) {
       const key = String(params[1]);
@@ -240,7 +268,7 @@ describe('S source C: the stored page only', () => {
   it('the compute entry is never called, for a lot with rows and a lot without', async () => {
     world.lots = [lot(1), lot(2, { rows: [], stamp: makeLotStamp() })];
     await getList();
-    expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
+    expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
   });
 });
 
@@ -377,5 +405,58 @@ describe('M the meter', () => {
     const calls = vi.mocked(withRateLimit).mock.calls.map((c) => c[1] as { key: string; limit: number });
     expect(calls.map((c) => c.key)).toEqual([`parcels-tracked:${UID}`, `parcels-tracked:${UID}`, `parcels-tracked:${UID}`]);
     expect(calls.every((c) => c.limit === 30)).toBe(true);
+  });
+});
+
+describe('R ST.P1 trigger 2: the track POST makes the record current (task-265, plan R6)', () => {
+  const computed = (l: Lot): ComputedLot => ({
+    response: { page: 'v21', values: {}, hidden: [], not_evaluated: [] }, parcel_pk: l.pk, stamp: makeLotStamp(),
+    rows: l.rows.map((r) => ({ ...r, content_sha: `c-${r.building_type}-${r.field_id}` })), inputs: { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null },
+  });
+  it('a counted lot with a current record: the POST computes nothing and writes no record', async () => {
+    const res = await POST(req('POST', { parcel_id: 'P-1' }));
+    expect(res.status).toBe(200);
+    expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
+    expect(upserts()).toEqual([]);
+  });
+  it('a counted lot with no record: one compute, then one upsert per stored type, after the row insert', async () => {
+    const l = lot(1, { longFormOnly: true });
+    world.lots = [l];
+    vi.mocked(computeLot).mockResolvedValueOnce(computed(l));
+    const res = await POST(req('POST', { parcel_id: 'P-1' }));
+    expect(res.status).toBe(200);
+    expect(vi.mocked(computeLot)).toHaveBeenCalledTimes(1);
+    expect(upserts().map((c) => (c[1] as unknown[])[1])).toEqual(['detached_house', 'detached_houseplex']);
+    const order = poolQuery.mock.calls.map((c) => String(c[0]));
+    expect(order.findIndex((t) => /INSERT INTO user_tracked_lots/.test(t))).toBeLessThan(order.findIndex((t) => /INSERT INTO parcel_report_records/.test(t)));
+  });
+  it('a lot not counted in the caller\'s window: the row is inserted, nothing is computed or stored', async () => {
+    world.lots = [lot(1, { longFormOnly: true })];
+    world.counted = [];
+    const res = await POST(req('POST', { parcel_id: 'P-1' }));
+    expect(res.status).toBe(200);
+    expect([...tracked]).toEqual(['P-1']);
+    expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
+    expect(upserts()).toEqual([]);
+  });
+  it('a failed store still answers the POST 200, logged, and the meter is untouched', async () => {
+    world.lots = [lot(1, { longFormOnly: true })];
+    vi.mocked(computeLot).mockRejectedValueOnce(new Error('compute down'));
+    const res = await POST(req('POST', { parcel_id: 'P-1' }));
+    expect(res.status).toBe(200);
+    expect(logError).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(logError.mock.calls[0])).toContain('record_ensure');
+    expect(vi.mocked(openReport)).not.toHaveBeenCalled();
+  });
+  it('the switch off: the POST adds the row and calls no record read or compute', async () => {
+    live.on = false;
+    await POST(req('POST', { parcel_id: 'P-1' }));
+    expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
+    expect(poolQuery.mock.calls.filter((c) => /parcel_report_records/.test(String(c[0])))).toEqual([]);
+  });
+  it('a lot with only long-form rows reads Not yet evaluated: no size (card 3\'s own empty slot)', async () => {
+    world.lots = [lot(1, { longFormOnly: true })];
+    const l = await one();
+    expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual([null, null, null]);
   });
 });

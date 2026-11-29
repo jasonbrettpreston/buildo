@@ -16,13 +16,18 @@
 // The raw q is never logged here or returned beyond the resolver's own fields (Spec 100 §2.8).
 // task-454 SEARCHFIX.6 (MORNING-DECISIONS.md:1494; Spec 128 Rule 3): the route reads the search settings once (readSearchSettings, re-exported here so
 // the route keeps importing no resolver module) and passes the candidate cap in; this module reads no setting.
+// ST.P1 (task-265; RR-0271 MD:1063; RR-0555 "A"): the page comes from readOrComputeLot (src/lib/parcels/report-record.ts) in place of the stored read and
+// the compute: the current record is served, else (not on the fast read) the one-lot compute runs and its record comes back as a PENDING write, returned
+// to the route in LookupFlowResult.pendingRecord. This module still writes nothing and imports no logger: the route writes the record only after its
+// meter answers counted, already_counted or unmetered. The held, q-form and fast guards stay in front of it; the fast read never computes, so a stale
+// record there gives the What we checked view, never a stale page. Prior text: readCustomerPageResponse, then computeCustomerPageResponse on its miss.
 import { resolveAddress, fetchParcelById, fetchCoaProjects } from '@/lib/admin/parcel-lookup';
 export { readSearchSettings } from '@/lib/admin/parcel-lookup';
 import { assembleConsumerPayload, assembleLotMap } from '@/lib/parcels/consumer-lookup';
 import { resolveLotMap } from '@/lib/parcels/lot-map';
 import { readLotForm } from '@/lib/parcels/lot-form';
-import { mobilePageView, readCustomerPageResponse } from '@/lib/parcels/report-page';
-import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';
+import { mobilePageView } from '@/lib/parcels/report-page';
+import { readOrComputeLot, type PendingRecord } from '@/lib/parcels/report-record';
 import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
 import type { Queryable } from '@/lib/parcels/report-check-pace';
 import { buildTree, viewOf } from '@/lib/surfaces/report/core';
@@ -61,6 +66,8 @@ export interface LookupFlowResult {
   computeMs: number | null;
   /** task-267: the fast read's checked-view problem (an error name, never content), for the route's log; null when none. */
   checkedProblem: string | null;
+  /** ST.P1: the computed lot's record, written by the route only after the meter answers counted, already_counted or unmetered; null when nothing was computed. */
+  pendingRecord: PendingRecord | null;
 }
 
 /** The query schema (ConsumerParcelLookupQuerySchema) guarantees exactly one of q | parcelId, so q is set whenever parcelId is not; this narrows the type without a non-null assertion. */
@@ -101,6 +108,7 @@ export async function runLookupFlow(input: {
   let pageSource: 'stored' | 'computed' | 'none' = 'none';
   let computeMs: number | null = null;
   let checkedProblem: string | null = null;
+  let pendingRecord: PendingRecord | null = null;
   if (resolved.match) {
     const row = await fetchParcelById(resolved.match.parcelId);
     if (!row) {
@@ -116,17 +124,18 @@ export async function runLookupFlow(input: {
       // live switch is off, for a lot with no Layer 2 stamp, and for no such parcel. A compute error throws to the route's catch (500): no page, no meter.
       // SEMI-B: the lot form from the view (one indexed read), so the app can ask the one question BEFORE the report shows when it is unsure.
       const lotForm = await readLotForm(parcelRef);
+      let pageResponse: Record<string, unknown> | null = null;
       // SRCH.METER-2 (task-360, RR-0278): an unsure lot's page is HELD until the semi answer (semi=answered, the task-319 flag): neither the stored read nor
       // the compute runs for a held lot (the compute can take many seconds) and `page` is null. `unsure` is the server's own read of the view, never request text.
       const held = lotForm?.unsure === true && semi !== 'answered';
       // task-267: findOnly (the q form) skips the stored read and the compute; the fast read skips the compute only.
-      let pageResponse = held || findOnly ? null : await readCustomerPageResponse(parcelRef);
-      if (pageResponse !== null) pageSource = 'stored';
-      else if (!held && !findOnly && fast === undefined) {
-        const c0 = Date.now();
-        pageResponse = await computeCustomerPageResponse(parcelRef);
-        computeMs = Date.now() - c0; // the time of a compute that ends in a miss is logged too (the slow case is the one to see)
-        if (pageResponse !== null) pageSource = 'computed';
+      // ST.P1: one call for both (the current record, else the compute and its pending record); its compute time is logged even when it ends in a miss.
+      if (!held && !findOnly) {
+        const lot = await readOrComputeLot(parcelRef, { compute: fast === undefined });
+        pageSource = lot.source;
+        computeMs = lot.computeMs;
+        pendingRecord = lot.pending;
+        pageResponse = lot.response;
       }
       const page = pageResponse === null ? null : mobilePageView(pageResponse);
       // task-267: the fast read sends the checked view only for a lot that is not held and has no stored page (the lines play while the report read computes).
@@ -150,5 +159,5 @@ export async function runLookupFlow(input: {
   // Boundary validation of OUR OWN assembled shape — the .strict() parse rejects any Tier-3 leak. It runs BEFORE the meter (the route's), so a response
   // that fails it charges nothing (MF-45 fold 3).
   const body = ConsumerParcelLookupResponseSchema.parse(response);
-  return { response, body, parcelRef, pageSource, computeMs, checkedProblem };
+  return { response, body, parcelRef, pageSource, computeMs, checkedProblem, pendingRecord };
 }

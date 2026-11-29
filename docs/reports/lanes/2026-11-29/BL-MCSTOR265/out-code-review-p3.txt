@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T15:35:21.960Z file_sha256=1ae5a78d56e863877c06eedbdf3fc1a2451dbfb65b40f7940ba9aa191f45291a prompt_sha256=f83e3fd6f42ee97d0c87011141351b29870204139feec6250ffeb7f22f4c4c94
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCSTOR265/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/customer-report-compute.logic.test.ts:160 "const stored = await readCustomerRecord(REF);" and "throw new Error(`unexpected pool query: ${text}`);" — this file never mocks `readCurrentSettingsSha` (the sibling read test does: "readCurrentSettingsSha: vi.fn(async () => ...)") yet its pool script rejects every query it does not script, so C2's real settings-sha read of the config will hit the throw unless `resolveConfig` happens to issue no query — add the same settings-sha mock (or a script branch for the config read) as src/tests/customer-report-read.logic.test.ts does.
+DEFER severity=LOW — src/lib/report-projection/read-stored.ts:76 "const isoOrNull = (v: unknown): string | null => (v === null || v === undefined ? null : new Date(v as string).toISOString());" — `toISOString()` throws RangeError on an unparseable timestamp, so one bad `input_stamp` turns the whole read into a 500 instead of a stale/not-stored verdict — return null on `Number.isNaN(new Date(v).getTime())`.
+DEFER severity=LOW — src/lib/parcels/tracked.ts:200 "logError(TAG, cause, { stage: 'counted_read' });" — the failure log omits `parcelId`, while the neighbouring log at "logError(TAG, cause, { parcel_id: r.parcel_id, stage: 'stored_read' });" includes it, so a failed window read cannot be attributed to a lot — add `parcel_id: parcelId` to the meta.
+DEFER severity=NIT — src/lib/report-projection/settings-sha.ts:60 "export async function readCurrentSettingsSha(db: unknown): Promise<string> {" — typing the db as `unknown` erases checking, so a caller passing a non-Queryable (e.g. a descriptor) only fails at runtime inside `resolveConfig` — narrow it to a local `{ query(...): Promise<unknown> }` shape.
+REJECT — src/tests/customer-report-read.logic.test.ts "const pick = (k: ...): string => (mine.find((r) => r[k] !== (mine[0] as StoredRow)[k]) ?? mine.find((r) => r[k] !== CURRENT_STAMP[k]) ?? (mine[0] as StoredRow))[k] ?? '';" — `CURRENT_STAMP` is referenced by a const declared later in the file, which looks like a temporal-dead-zone use — the arrow is only invoked from inside `it`/`toRecords` calls after module evaluation, so the const is initialised by then and the order is safe.
+REJECT — src/lib/parcels/report-record.ts "return changed > 0 ? 'written' : 'unchanged';" — returning 'unchanged' when the upsert matched no row looks like a silently dropped write — the WHERE clause ("WHERE parcel_report_records.computed_at <= EXCLUDED.computed_at AND (...) IS DISTINCT FROM (...)") intentionally skips an identical row, which is P6 "two equal writes change nothing", and the DB test (c) proves the row is present and unchanged.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  249765ms (249.8s)
+📊 Tokens — total: 79104, input: 31934, output: 47170, reasoning: 46443

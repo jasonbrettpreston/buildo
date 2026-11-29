@@ -231,6 +231,15 @@ describe('T8 output review r2 (KEPT findings): positive proof of a run, strict r
     expect(chk3?.notbuilt?.reason).toBe('CHK.3 reads the staged diff; --all gives it no input');
     expect(chk3?.argv).toBeUndefined();
   });
+  // ST.P1 (task-265, plan R7): CHK.5 names the record table, so the chk5-mcstorage row no longer waits (its waits line is gone and the check prints none);
+  // storage-probes stays not built, blocked by task-265 alone, until that task is DONE (the T1 DONE-blocker lock flips it then).
+  it('ST.P1: the chk5-mcstorage row no longer waits; storage-probes is blocked by task-265 alone', () => {
+    const rows = (JSON.parse(fs.readFileSync(path.join(REPO, 'scripts/analysis/proof-slices.json'), 'utf8')) as Record<string, { rows: Array<Record<string, unknown>> }>).S?.rows ?? [];
+    const chk5 = rows.find((r) => r.id === 'chk5-mcstorage') as { waits?: string; argv?: unknown } | undefined;
+    expect(chk5?.argv).toBeTruthy();
+    expect(chk5?.waits).toBeUndefined();
+    expect((rows.find((r) => r.id === 'storage-probes') as { notbuilt?: { blockedBy?: string[] } } | undefined)?.notbuilt?.blockedBy).toEqual(['task-265']);
+  });
 });
 
 describe('T9 task-363 input guards: null suite, bad timeoutMs, unwritable --out (RR-0306 keeps the design-fit row as is)', () => {

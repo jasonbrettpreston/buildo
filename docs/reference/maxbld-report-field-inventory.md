@@ -107,4 +107,4 @@ none
 - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
 - `scripts/seeds/logic_variables.json` sha256 `7f7051ea17653faa`
 - `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
-- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `ab60086de62b9c79`
+- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `bd29f9937bc2b135`

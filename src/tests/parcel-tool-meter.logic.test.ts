@@ -218,6 +218,11 @@ describe('T13 the report meter has exactly the listed callers (a shared view nev
   it('only the lookup route imports openReport', () => {
     expect(openReportImporters(ROOT)).toEqual(METER_CALLERS);
   });
+  it('ST.P1 (task-265, plan R5): a store is not a use: the record writer imports no meter, entitlement or usage module and names no usage table', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'src/lib/parcels/report-record.ts'), 'utf8');
+    expect([...src.matchAll(/from '([^']+)'/g)].map((m) => m[1]).filter((i) => /entitlement|usage|openReport|auth\//.test(i as string))).toEqual([]);
+    expect(src).not.toMatch(/usage_events|openReport/);
+  });
   it('RED plant: an extra importer (a shared-view route) is caught', () => {
     const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'mf45-'));
     for (const f of [...METER_CALLERS, 'src/app/api/share/[token]/route.ts']) {

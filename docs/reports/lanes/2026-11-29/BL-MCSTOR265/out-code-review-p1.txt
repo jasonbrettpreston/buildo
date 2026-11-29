@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T15:35:21.961Z file_sha256=0236ab615fd19faf87da1da390c2a59c40c34ef33483d1bce5d9aacb1a0ad7b6 prompt_sha256=6bbdd68c6eea010ba656ddfbe79ab036dd9b8ea5156a01ced42b319aec057962
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCSTOR265/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — docs/reports/policy/policy-config.json chk5_tables "stamp_columns": ["layer2_table_version","layer2_evaluator_version","settings_sha","catalogue_sha","switchboard_sha"] — the declared stamp set covers five of the eight stamp values migration 337 defines; "building_types_sha" and "shape_sha" (both "TEXT NOT NULL" in the same diff) and "input_stamp" are missing, and the new ledger entry for the writer lists all three under writes, so CHK.5 cannot catch the only producer dropping the building-types or field-set hash — add "building_types_sha", "shape_sha" (and decide "input_stamp") and pin the list against the migration's NOT NULL stamp columns in src/tests/policy-checks-chk5.logic.test.ts.
+
+DEFER severity=LOW — docs/reports/policy/policy-config.json "read_guard": ["recordStampsOf"] — every other record of this change names the stamp check readStoredRecord ("evidence repointed to read-stored.ts:166-180 (readStoredRecord)", docs/reports/panels/task-265.json), so one of the two names is stale and a read_guard naming a non-exported symbol makes CHK.5 pass vacuously; confirm the export and use one name.
+
+DEFER severity=LOW — migrations/337_parcel_report_records.sql "option_key TEXT NOT NULL," — the header fixes the column to exactly two engine types ("the two types the page draws today: detached_house, detached_houseplex") but nothing at the DB level rejects a third value, so a caller typo stores a row no read ever matches and no constraint reports it; add CHECK (option_key IN ('detached_house','detached_houseplex')) or an FK to the building-types source.
+
+DEFER severity=NIT — migrations/337_parcel_report_records.sql "computed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()," — the column is documented as "the compute's start on the DB clock (the stale-write guard of the upsert)" and the sole declared producer always supplies it (scripts/steps/_schema/src-sql-ledger.json writes list includes "computed_at"), so the default can never fire; drop it or note it as a fallback for a hand-inserted row.
+
+REJECT — docs/reports/policy/policy-config.json "verified": true with "verified_source": "migrations/337_parcel_report_records.sql" looks wrong against migrations/337 "WRITTEN, NOT APPLIED here" — the entry is correct as written, because the file's own _note prescribes exactly this: "Add the entry when that table's migration is claimed, with verified:true and a verified_source read from the schema".
+
+VERDICT: PASS on code correctness
+
+---
+⏱  60798ms (60.8s)
+📊 Tokens — total: 41601, input: 32170, output: 9431, reasoning: 8816

@@ -9486,7 +9486,7 @@
         "mobile/src/hooks/useTrackedLots.ts — useTrackedLotWrites (DELETE /api/parcels/tracked; POST is the report's Track this lot)"
       ],
       "tables": [
-        "src/lib/parcels/tracked.ts — listTrackedLots (user_tracked_lots, migration 335, joined to parcels and coa_applications; the stored report through readStoredPage)"
+        "src/lib/parcels/tracked.ts — listTrackedLots (user_tracked_lots, migration 335, joined to parcels and coa_applications; the stored record through readStoredRecord (parcel_report_records, migration 337))"
       ],
       "gate": [
         "mobile/src/lib/appShell.ts — decideMaxbldGate",
@@ -9792,8 +9792,8 @@
         "check_id": "trackedlots_empty_size_not_evaluated"
       },
       {
-        "what": "Until task-265 stores records, only a lot with a current stored record shows a size (1,921 of 496,536 lots on the test database, 2026-11-28); with the live switch off every row reads \"Not yet evaluated\".",
-        "measured": "src/lib/parcels/tracked.ts — listTrackedLots (readStoredPage, pageForVerdict)",
+        "what": "Until task-265 stores records, only a lot with a current stored record shows a size (1,921 of 496,536 lots on the test database, 2026-11-28); with the live switch off every row reads \"Not yet evaluated\". Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): task-265 stores records: a lot shows a size once it has a current record in parcel_report_records, written when the lot is opened (counted), tracked (counted) or given an owner entry; a lot with only long-form rows reads \"Not yet evaluated\". With the live switch off every row reads \"Not yet evaluated\".",
+        "measured": "src/lib/parcels/tracked.ts — listTrackedLots (readStoredRecord, pageForVerdict)",
         "check_id": "trackedlots_empty_size_not_evaluated"
       }
     ],

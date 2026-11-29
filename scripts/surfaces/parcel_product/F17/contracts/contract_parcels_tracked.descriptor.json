@@ -3,7 +3,7 @@
   "status": "exists",
   "docs": {
     "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line.",
-    "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters.",
+    "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters.",
     "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a)."
   },
   "evidence": {
@@ -18,9 +18,10 @@
     ],
     "tables": [
       "src/lib/parcels/tracked.ts:55-70 (TRACKED_LIST_SQL)",
-      "src/lib/report-projection/read-stored.ts:60-73 (readStoredPage)",
+      "src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)",
       "src/lib/entitlements/index.ts:622 (readCountedParcelRefs)",
-      "migrations/335_user_tracked_lots.sql"
+      "migrations/335_user_tracked_lots.sql",
+      "src/lib/report-projection/read-stored.ts:166 (readStoredRecord, ST.P1)"
     ],
     "gate": [
       "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
@@ -67,11 +68,12 @@
   },
   "inputs": {
     "answer": "app_outputs",
-    "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window.",
+    "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is the record table parcel_report_records (src/lib/report-projection/read-stored.ts:166 readStoredRecord), not parcel_maxbld_scenarios.",
     "evidence": [
       "src/lib/parcels/tracked.ts:55-70",
       "src/lib/report-projection/read-stored.ts:60-73",
-      "src/lib/entitlements/index.ts:622"
+      "src/lib/entitlements/index.ts:622",
+      "src/lib/report-projection/read-stored.ts:166 (readStoredRecord)"
     ],
     "contract_ref": [],
     "query_key": [
@@ -181,6 +183,30 @@
         "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
         "evidence": [
           "src/lib/entitlements/index.ts:622 (readCountedParcelRefs, read-only)"
+        ]
+      },
+      {
+        "table": "parcel_report_records",
+        "columns": [
+          "option_key",
+          "layer2_table_version",
+          "layer2_evaluator_version",
+          "settings_sha",
+          "catalogue_sha",
+          "switchboard_sha",
+          "building_types_sha",
+          "shape_sha",
+          "input_stamp",
+          "fields",
+          "content_sha"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+        "evidence": [
+          "src/lib/report-projection/read-stored.ts:42 (RECORD_SQL)",
+          "src/lib/parcels/tracked.ts:153 (listTrackedLots)",
+          "migrations/337_parcel_report_records.sql"
         ]
       }
     ]
