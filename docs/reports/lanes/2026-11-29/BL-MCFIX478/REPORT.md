@@ -53,3 +53,6 @@ Grounder Cairn-Ground-O478 ruled round 1: 4 ids; out-code-review#1 and #2 REJECT
 - Round 2 (same names): context-r4.md; out-code-review.txt over the whole range; findings in FINDINGS.md. Current-checks on the branch head all clean.
 
 STATUS: ready-for-grounder-r2
+
+## Round 2 ruled (added 2026-11-29)
+Grounder Cairn-Ground-O478 ruled round 2: 3 lens ids, all REJECTED; 0 CONFIRMED, 0 CONFLICT; no fix, no third round. GROUNDER.md (sha256 a17bc40cde28) and TRIAGE.md (sha256 227e3988c52f) copied byte for byte into docs/reports/lanes/2026-11-29/BL-MCFIX478/ (round 1's stay in ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r1/). check-lane-close --outcomes on the folder: "checked 0 ids", rc 0. No Review round 2 line added to the Final Summary (the close demands one only for a round with a CONFIRMED or CONFLICT id, check-lane-close.mjs:284; optional, left out). Not closed: one operator question on this card is open (board-ff.zsh). Status stays RUNNING.
