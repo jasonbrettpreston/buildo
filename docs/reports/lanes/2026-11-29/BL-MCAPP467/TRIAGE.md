@@ -1,0 +1,9 @@
+# TRIAGE BL-MCAPP467 (task-467), ROUND 1 (grounder Cairn-Ground-O467): 6 lens ids ruled: 4 CONFIRMED (3 LOW, 1 NIT; id 1 is a lens MED ruled LOW), 2 REJECTED; 4 own ids g467#1 to g467#4 CONFIRMED LOW. No CRITICAL, HIGH or MED stands, so no fix is owed in round 1 and there is no round 2 (RR-0385). All 8 confirmed ids are recorded (pile). No <FIX-SHA> is owed.
+out-code-review-p1#1 pile:"test guard lets 24.1 and 24.2 pass; mobile-ci.yml holds 22 in all three jobs so nothing is exposed; test only, no scope creep (RR-0385, LOW)"
+out-code-review-p1#3 pile:"dev start helper floor is 22 as the plan names it; it still lets 22.0 to 22.12 and odd majors start; CI and the station never call it (RR-0385, LOW)"
+out-code-review-p1#4 pile:"the 8 as never casts are the form RR-0561 approved inside this card; a mistyped route string is not flagged at those sites; an Href helper is a new card (RR-0385, LOW)"
+out-code-review-p1#5 pile:"mockClose in the T4 stand-in is never asserted; test scaffolding only, the Remove wiring to onRemove is asserted (RR-0385, NIT)"
+g467#1 pile:"one early direct runner call against rule 18, no effect on tree or evidence; npm run test:ci is the plan command since the commit hook never runs mobile tests (RR-0385, LOW)"
+g467#2 pile:"coverage 82.09 to 77.71 is T3 and T4 loading two mostly untested files, 0 existing rows moved, no threshold exists; Spec 90 line 90 80 percent stays an unenforced spec line (RR-0385, LOW)"
+g467#3 pile:"T4 stand-in at hop 58 proves the import move and the Remove wiring, not the real swipe; the device walk step 5 must keep the flight card swipe (RR-0385, LOW)"
+g467#4 pile:"email-confirm deep link and background notification tap under the scene life cycle are not in the plan walk; add one line to the operator walk, no code change (RR-0385, LOW)"

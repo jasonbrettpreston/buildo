@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T16:00:00Z'
+updated_date: '2026-11-29T16:17:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -380,4 +380,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 2026-11-29 commit 6 (hop 58): expo 58.1.0 and the plan's final table (react 19.3.0, react-native 0.88.1, gesture-handler ~3.3.0, reanimated 4.7.1, worklets 0.13.0, sentry ~8.28.1, typescript ~6.0.3, babel-preset-expo ~58.0.27, @react-native/jest-preset ^0.88.1); FlightCard on ReanimatedSwipeable (T4 red at hop 58 with the old import, red-hop58-T4-before-move.out; green after, with a ReanimatedSwipeable stand-in in the test); three strict-type fixes (app/_layout.tsx handleUrl, SearchPermitsSheet ListEmptyComponent, maxbldHelp.test.ts); Mobile CI Node 22 in three jobs; safe-start floor 22. Clean npm ci --legacy-peer-deps exit 0; typecheck 0 with and 0 without the route types; 74 suites / 1131 tests pass (T1-T4 green); listTests unchanged (74); root golden captures ok; emit-mobile-surfaces --check ok; expo export --platform ios exit 0 (green-hop58-checks.out).
 
 2026-11-29 output review round 1: merged wf2/board (8d711d68c; the task-477 exempt glob for mobile/package-lock.json, RR-0564); diff from launch commit 3548e142f with the lockfile excluded (30 files, 86,339 bytes), one lens input in-out-code-review-p1.txt against context-r4.md; DeepSeek code-review lens out-code-review-p1.txt: 6 findings (2 MED, 2 LOW, 2 NIT) and 2 REJECT lines, VERDICT PASS on code correctness; FINDINGS.md filed untriaged. Grounder owed; the task stays RUNNING.
+
+2026-11-29 output review round 1 ruled by the separate grounder Cairn-Ground-O467 (GROUNDER.md sha256 3d37b8b860c8, TRIAGE.md sha256 cb02e3d937d4, copied unchanged into docs/reports/lanes/2026-11-29/BL-MCAPP467/): 6 lens ids (4 CONFIRMED: #1, #3, #4 LOW, #5 NIT; #2, #6 REJECTED) and g467#1 to g467#4 (LOW); no CRITICAL, HIGH or MED, no fix, no round 2. check-lane-close.mjs --outcomes: checked 8 ids, no refusal. The close waits for the fresh-build proof, Mobile CI on the pushed lane ref and the operator's device walk (with g467#4: one email-confirm link cold and warm, one background notification tap).
 <!-- SECTION:NOTES:END -->
