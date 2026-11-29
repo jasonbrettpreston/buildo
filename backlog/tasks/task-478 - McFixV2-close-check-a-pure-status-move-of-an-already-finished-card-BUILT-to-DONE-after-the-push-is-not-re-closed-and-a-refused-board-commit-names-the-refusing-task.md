@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX478'
 created_date: '2026-11-29T15:08:00Z'
-updated_date: '2026-11-29T16:54:00Z'
+updated_date: '2026-11-29T17:00:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -278,6 +278,8 @@ regression#2 MED folded the whole notes bloc
 2026-11-29 RR-0568 red: T13 and its twin added to board-jobs.logic.test.ts; commit attempt with the test and the task file alone (ff-red.out).
 
 2026-11-29 RR-0568 red (ff-red.out): refused, 1 failed | 6 passed (7): T13 red; the twin green both ways. Change: board-ff.zsh line 12 became two lines: W is the newest ' WARN commit refused' line of .board/board-commit.log from column 21 to 320 (one line, at most 300 characters; empty, quietly, with no log), and the merge-skipped WARN appends '; last refusal: $W' only when W is not empty.
+
+2026-11-29 output review round 3 (RR-0568 widening; whole range, same names): context-r5.md, out-code-review.txt sha256:989f0f78815d findings:5 (#1 BUG HIGH, #2 DEFER MED, #3 DEFER LOW, #4 DEFER LOW, #5 DEFER NIT); FINDINGS.md; grounder owed. Round 2's GROUNDER.md and TRIAGE.md moved out of the folder (grounder-r2/). Current-checks clean.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

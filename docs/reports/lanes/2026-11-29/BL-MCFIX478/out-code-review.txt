@@ -1,15 +1,25 @@
-◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:41:08.055Z file_sha256=47f76d2895e1035b5df007e0a0f8bdf312da2ae9482f0499fcdcbacbf9e3fbc3 prompt_sha256=10411558e7e91530c0944051898fb91177ad4393bfcc50e99d4657e378217e14
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:54:52.558Z file_sha256=e2c34a84d3d1907afc091468b3fd07dd542c5693034669cd410c999591af6d02 prompt_sha256=0dabc99c6ccdb7bf2c7fc6ced50d3becc80b946a8b54ecb8564f936b56e9e50b
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCFIX478/in-out-code-review.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — scripts/hooks/check-lane-close.mjs "} catch { return false; }" — the catch swallows every error (a TypeError on unusual file content, or a ReferenceError if a helper is renamed) with no log, so a latent bug silently disables the skip and reinstates the exact task-478 board refusal with no diagnostic — log once in the catch (e.g. `catch (e) { console.error('check-lane-close: pureStatusMove failed', e); return false; }`) so a broken skip is visible.
-DEFER severity=LOW — scripts/hooks/check-lane-close.mjs "return body.replace(new RegExp(`\\n*(?:^## Implementation Notes\\n+)?^${esc(NB)}$[\\s\\S]*?^${esc(NE)}$\\n*`, 'm'), '\n\n');" — `esc(...)` is called but I cannot see `esc` defined in check-lane-close.mjs (only the test file defines its own `esc`); if it is absent in module scope this throws and the broad catch turns the skip off — verify `esc` is in scope in the .mjs and exported/imported, not only in the test.
-DEFER severity=LOW — scripts/board/board-commit.zsh "CL=(${(M)LN:#check-lane-close:*})" — only lines that begin with `check-lane-close:` are kept, so a multi-line refusal (an indented continuation or `git`/hook line naming the real cause) is dropped and the log shows only the first fragment — consider keeping the matched line plus the following N lines, or fall back when the matched set is empty.
-NIT — src/tests/backlog/check-lane-close.logic.test.ts "const fileOf = (id: string) => path.join(d, 'backlog/tasks', fs.readdirSync(path.join(d, 'backlog/tasks')).find((f) => f.toLowerCase().startsWith(`${id} `)) as string);" — `as string` hides a possible `undefined` from `.find`, so a missing file becomes `path.join(..., undefined)` TypeError instead of a clear failure — assert the find result before joining.
-NIT — src/tests/backlog/board-jobs.logic.test.ts "return log[log.length - 1] as string;" — the cast hides an empty/undefined last element (`''.split('\n')` yields `['']`), giving an unclear assertion message if the log is empty — check `log.length` before indexing.
-VERDICT: PASS on code correctness
-Top 3 defects (if FAIL): n/a (see DEFERs)
+BUG severity=HIGH — scripts/board/board-commit.zsh:16 "LN=(${(f)OUT}); CL=(${(M)LN:#check-lane-close:*})" — zsh applies filename generation to every word of an unquoted array assignment, so a commit output line holding `*`, `?`, `[` or ending in a glob qualifier is expanded to matching paths, or with no match the assignment fails with "no matches found", and the fallback slice on the same line re-globs what it selected; it also runs when RC is 0 — fix: quote them ("${(@f)OUT}", "${(@M)LN:#check-lane-close:*}", "${(@)LN[start,-1]}") and build them only under `if [ $RC -ne 0 ]`.
+
+DEFER severity=MED — scripts/board/board-commit.zsh:16 "CL=(${(M)LN:#check-lane-close:*})" — the capture matches only lines that begin with "check-lane-close:", and the only evidence for that prefix is the synthetic commit-msg the new tests install, the real hook's refusal text is not in this diff (cannot see fail()) — rationale: if the hook prefixes its lines differently the match never fires and part (b) silently degrades to the last three lines of noise.
+
+DEFER severity=LOW — scripts/board/board-ff.zsh:13 "W=$(grep -a ' WARN commit refused' $R/.board/board-commit.log 2>/dev/null | tail -1 | cut -c21-320)" — column 21 hardcodes the log prefix as a 19 character timestamp plus one space, and that record format lives in board-commit.zsh, whose now() and warn are not in this diff — rationale: any change to either shifts the captured text by a fixed offset with no error, and only T13 would notice.
+
+DEFER severity=LOW — scripts/hooks/check-lane-close.mjs:807 "  } catch { return false; }" — the bare catch returns false without a message, so an unexpected throw (a mistyped helper, a future parseFM change) turns the skip off for every card and leaves no trace in the commit output — rationale: fail closed is right for the gate, but writing the error to stderr before returning keeps it safe and makes the failure visible.
+
+DEFER severity=NIT — src/tests/backlog/board-jobs.logic.test.ts:65 "return log[log.length - 1] as string;" — the cast asserts a string for an index that can be undefined, so an empty or short log throws a TypeError inside the later toMatch instead of naming the missing WARN line — rationale: check log.length first and the helper fails with a readable message.
+
+REJECT — scripts/board/board-commit.zsh:16 "CL=(${LN[$(( $#LN > 3 ? $#LN - 2 : 1 )),-1]})" — the `- 2` reads like an off-by-one that drops the last lines — it is correct: the slice runs from index len-2 to -1, exactly the last three lines when the output has more than three, and from 1 to -1 otherwise.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- Unquoted array assignments glob the commit output, so the new WARN capture can be corrupted or fail outright, and this also runs on the success path.
+- The `check-lane-close:*` capture is only proven against a synthetic hook prefix, so part (b) can be a silent no-op against the real hook.
+- `cut -c21-320` hardcodes the log record's prefix width with no error if board-commit.zsh's timestamp or warn prefix changes.
 
 ---
-⏱  173061ms (173.1s)
-📊 Tokens — total: 41599, input: 10903, output: 30696, reasoning: 30113
+⏱  297206ms (297.2s)
+📊 Tokens — total: 64841, input: 12335, output: 52506, reasoning: 51687

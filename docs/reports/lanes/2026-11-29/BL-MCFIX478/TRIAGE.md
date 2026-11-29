@@ -1,1 +1,0 @@
-# TRIAGE BL-MCFIX478 (task-478), ROUND 2 (grounder Cairn-Ground-O478): 0 CONFIRMED, 3 REJECTED, 0 CONFLICT; no outcome line is owed. Round 1 is kept outside the folder (grounder-r1: 2 CONFIRMED, 1 fixed 10569aceb, 1 pile).

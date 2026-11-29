@@ -10,6 +10,20 @@ index 8caaa5aeb898c125c14b91a07e4a8c493d909b19..7af692b7a95041ac6def56b3ce65aa3c
 +LN=(${(f)OUT}); CL=(${(M)LN:#check-lane-close:*}); (( $#CL )) || CL=(${LN[$(( $#LN > 3 ? $#LN - 2 : 1 )),-1]})
 +[ $RC -eq 0 ] || warn "commit refused: ${(j: | :)CL}"
  exit 0
+diff --git a/scripts/board/board-ff.zsh b/scripts/board/board-ff.zsh
+index 3a12e0a95dbfb22c4dfa9faa9bde0980a2e6e2c9..46312bf760d79c5c791dc04628834c0b7dcd6fe7 100755
+--- a/scripts/board/board-ff.zsh
++++ b/scripts/board/board-ff.zsh
+@@ -9,7 +9,8 @@ now() { date '+%Y-%m-%d %H:%M:%S' }
+ say() { print -r -- "6421: $(git rev-parse --short HEAD) $1 $(now)" > $ST; exit 0 }
+ cd $R || exit 0; mkdir -p ${ST:h}
+ git fetch -q origin wf1/mb-rulings 2>/dev/null || say "WARN fetch failed (offline?)"
+-[ -n "$(git status --porcelain -- backlog)" ] && say "WARN uncommitted backlog/ changes; merge skipped"
++W=$(grep -a ' WARN commit refused' $R/.board/board-commit.log 2>/dev/null | tail -1 | cut -c21-320) # task-478 (RR-0568): the last refusal board-commit.zsh logged, one line, at most 300 characters; empty with no log
++[ -n "$(git status --porcelain -- backlog)" ] && say "WARN uncommitted backlog/ changes; merge skipped${W:+; last refusal: $W}"
+ [ -e "$(git rev-parse --git-path index.lock)" ] && say "WARN index.lock present; merge skipped"
+ git merge -q --ff-only origin/wf1/mb-rulings >/dev/null 2>&1 && say ff
+ say "WARN ff-only refused (the checkout holds unpushed commits)"
 diff --git a/scripts/hooks/check-lane-close.mjs b/scripts/hooks/check-lane-close.mjs
 index 513f9a65c9ae1e93bedbf90858d250d5452b74d4..44a4127ac6858e9e0e692884d493120c79278b41 100644
 --- a/scripts/hooks/check-lane-close.mjs
@@ -73,10 +87,10 @@ index 513f9a65c9ae1e93bedbf90858d250d5452b74d4..44a4127ac6858e9e0e692884d493120c
    }
    // task-470 piece A (RR-0513 A): a commit that moves no task has the form of its staged lane out files checked (never in a merge: those were checked on their own branches); removing this call is the switch off
 diff --git a/src/tests/backlog/board-jobs.logic.test.ts b/src/tests/backlog/board-jobs.logic.test.ts
-index f43d3c9260f8a9a472ee794bdceef19d1ac60438..24ac423d74f024ef3f2b27f1f03a44bcc8679fe9 100644
+index f43d3c9260f8a9a472ee794bdceef19d1ac60438..ad13bedc9e09f2b73bbd43cb093290edba9bebf6 100644
 --- a/src/tests/backlog/board-jobs.logic.test.ts
 +++ b/src/tests/backlog/board-jobs.logic.test.ts
-@@ -49,3 +49,29 @@ describe('board-ff.zsh', () => {
+@@ -49,3 +49,53 @@ describe('board-ff.zsh', () => {
      expect(fs.readFileSync(p.status, 'utf8')).toMatch(/^6421: [0-9a-f]{7,} WARN /);
    });
  });
@@ -104,6 +118,30 @@ index f43d3c9260f8a9a472ee794bdceef19d1ac60438..24ac423d74f024ef3f2b27f1f03a44bc
 +    const last = refusing("for n in 1 2 3 4; do echo \"GATE OK noise $n\"; done\necho 'hook-x: refused: the why' >&2");
 +    expect(last).toMatch(/ WARN commit refused: .*hook-x: refused: the why$/);
 +    expect(last).not.toContain('GATE OK noise 1');
++  });
++});
++
++// task-478 (RR-0568, operator "4. yes add it - approved"): board-ff.zsh's merge-skipped WARN carries the last refusal the board commit job logged; nothing when there is none
++describe('board-ff.zsh: the status line carries the last refused board commit (task-478)', () => {
++  it('T13: after a refused board commit the status line names check-lane-close and the refusing task', () => {
++    const p = pair();
++    const hooks = tmp('hooks');
++    fs.writeFileSync(path.join(hooks, 'commit-msg'), "#!/bin/sh\necho 'GATE OK noise'\necho 'check-lane-close: task-9: the reason' >&2\nexit 1\n", { mode: 0o755 });
++    git(p.local, 'config', 'core.hooksPath', hooks);
++    fs.writeFileSync(path.join(p.local, 'backlog/tasks/task-1.md'), 'one edited\n');
++    expect(job('board-commit.zsh', p).status).toBe(0);
++    expect(job('board-ff.zsh', p).status).toBe(0);
++    const st = fs.readFileSync(p.status, 'utf8');
++    expect(st).toMatch(/^6421: [0-9a-f]{7,} WARN uncommitted backlog\/ changes; merge skipped; last refusal: WARN commit refused: check-lane-close: task-9: the reason \d{4}-\d\d-\d\d /);
++    expect(st.trim().split('\n')).toHaveLength(1);
++  });
++  it('T13 twin: with no refusal logged (no log at all) the status line is as today', () => {
++    const p = pair();
++    fs.writeFileSync(path.join(p.local, 'backlog/tasks/task-1.md'), 'one edited\n');
++    expect(job('board-ff.zsh', p).status).toBe(0);
++    const st = fs.readFileSync(p.status, 'utf8');
++    expect(st).toMatch(/^6421: [0-9a-f]{7,} WARN uncommitted backlog\/ changes; merge skipped \d{4}-\d\d-\d\d /);
++    expect(st).not.toContain('last refusal');
 +  });
 +});
 diff --git a/src/tests/backlog/check-lane-close.logic.test.ts b/src/tests/backlog/check-lane-close.logic.test.ts

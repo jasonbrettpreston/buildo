@@ -56,3 +56,13 @@ STATUS: ready-for-grounder-r2
 
 ## Round 2 ruled (added 2026-11-29)
 Grounder Cairn-Ground-O478 ruled round 2: 3 lens ids, all REJECTED; 0 CONFIRMED, 0 CONFLICT; no fix, no third round. GROUNDER.md (sha256 a17bc40cde28) and TRIAGE.md (sha256 227e3988c52f) copied byte for byte into docs/reports/lanes/2026-11-29/BL-MCFIX478/ (round 1's stay in ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r1/). check-lane-close --outcomes on the folder: "checked 0 ids", rc 0. No Review round 2 line added to the Final Summary (the close demands one only for a round with a CONFIRMED or CONFLICT id, check-lane-close.mjs:284; optional, left out). Not closed: one operator question on this card is open (board-ff.zsh). Status stays RUNNING.
+
+## RR-0568: board-ff.zsh joins the card; round 3 (added 2026-11-29)
+Operator, verbatim: "4. yes add it - approved" (RR-0568). scripts/board/board-ff.zsh added to both Files lines through the CLI (resolve: same six lists, exempt [], unmatched []).
+- Red (ff-red.out): T13 and its twin with the task file alone: refused, 1 failed | 6 passed (7); T13 red, the twin green both ways.
+- 8847d717f: board-ff.zsh line 12 became two lines (W = the newest " WARN commit refused" line of .board/board-commit.log from column 21 to 320; the merge-skipped WARN appends "; last refusal: $W" only when W is not empty; no log or an empty log leaves the line as today). Green: 7 passed (7).
+- Sample status line: "6421: <sha> WARN uncommitted backlog/ changes; merge skipped; last refusal: WARN commit refused: check-lane-close: task-466: out-code-review: chunk 1 of 6 is not what git diff prints | check-lane-close: task-468: x <date> <time>".
+- 01a8f1904: the Final Summary gains "Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r2/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r2/TRIAGE.md" (the close counts the round as 1 + the round lines in HEAD's Final Summary, check-lane-close.mjs:287, so this round is round 3).
+- Round 3 (same names): context-r5.md; out-code-review.txt over the whole range; FINDINGS.md: 5 findings (1 BUG HIGH, 1 DEFER MED, 2 DEFER LOW, 1 DEFER NIT); grounder owed. Round 2's GROUNDER.md and TRIAGE.md removed from the folder (kept byte-equal in grounder-r2/).
+
+STATUS: ready-for-grounder-r3
