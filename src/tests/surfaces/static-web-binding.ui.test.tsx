@@ -17,6 +17,9 @@
 //   (e) dated 2026-11-24 (SEARCHFIX.3, task-451; H Q2 and H Q4, GROUNDER-QUESTIONS.md:75, :77; help.html and terms-privacy.html:262 "MaxBLD home -> /; Log in -> /login";
 //       plan ruling 8.5: both states of the error page): every plain page draws the header with the links / "MaxBLD" and /login "Log in" and keeps the
 //       narrow column; RED: a title-less hero with any other part still throws.
+//   (g) dated 2026-11-28 (task-468, MF-52 · McWeb card 8; T5; FE-60, RR-0547 "1. approved - form button on web Account page", MORNING-DECISIONS.md:2830):
+//       an act part is a form with one submit button that posts no field, bound by name to the mount's server action; a missing action throws;
+//       an act needs the Daylight look; every control is lg (44 px); RED: a link drawn for an act, an act with a plan key.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +36,9 @@ const ROOT = process.cwd();
 const GROOT = path.join(ROOT, 'src/tests/fixtures/surfaces');
 // MF-76 (dated 2026-11-11): the landing's goldens need its server values and report views; they are rendered by src/tests/surfaces/web-landing.ui.test.tsx
 // (the same render smoke, FE-33, with a fixture of the declared reads), so this file keeps the plain pages.
-const IDS = Object.keys(STATIC_CONTENT).filter((id) => id !== 'web_landing');
+// task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the three plans pages need their server values and the plan action; they are rendered by src/tests/surfaces/web-subscribe.ui.test.tsx.
+// task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): web_account needs its server values and the four act actions; its goldens are rendered in block (g) below.
+const IDS = Object.keys(STATIC_CONTENT).filter((id) => !['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account'].includes(id));
 const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id)).filter((f) => f.endsWith('.web.json')).sort()
   .map((f) => JSON.parse(fs.readFileSync(path.join(GROOT, id, f), 'utf8')) as Json));
 const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
@@ -129,7 +134,8 @@ describe('(c) RED: planted defects throw', () => {
     expect(plant((p) => { p.sections[1].parts[1].content = 9.99; })).toThrow('is not a content key');
     // MF-76 (dated 2026-11-11): hero is a landing kind now; the planted unknown kind is one no row has added.
     expect(plant((p) => { p.sections[1].kind = 'banner'; })).toThrow('unknown section kind "banner"');
-    expect(plant((p) => { p.sections[1].parts[1].role = 'link'; p.sections[1].parts[1].href = '/help'; })).toThrow('role "link" is not a prose role');
+    // task-466 (dated 2026-11-28; RR-0541 "New parts. Approved"): `link` is a prose role now, so the planted role outside its kind is `cta` (a hero role).
+    expect(plant((p) => { p.sections[1].parts[1].role = 'cta'; p.sections[1].parts[1].href = '/help'; })).toThrow('role "cta" is not a prose role');
     expect(plant((p) => { delete p.sections[2].parts[0].href; })).toThrow('href undefined is not allowed here');
     expect(plant((p) => { p.sections[2].parts[0].href = '//evil.com'; })).toThrow('href "//evil.com" is not allowed here');
     expect(plant((p) => { p.sections[2].parts[0].href = 'https://evil.com'; })).toThrow('is not allowed here');
@@ -193,5 +199,254 @@ describe('(e) the plain pages carry the header links (SEARCHFIX.3 H Q2, H Q4; ta
     const { page } = clone(staticPage('web_help', 'static'));
     (page.sections[0] as unknown as Json).parts.push({ role: 'tagline', content: 'help.intro' });
     expect(() => staticWebTree(page)).toThrow('a hero has a title');
+  });
+});
+
+// task-466 T5 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T5; RR-0541 "Daylight only ... New parts. Approved", MORNING-DECISIONS.md:2791): the four
+// new parts and the Daylight look, on a page built here (the plans pages render in web-subscribe.ui.test.tsx). `action` is a form whose one submit
+// button carries the closed plan key (name plan, value basic) to the mount's choosePlan, with no click handler; `link` is a real link; the mark is
+// aria-hidden; a prose value fills its one slot; every control is lg (44 px); a Daylight page draws the report tokens on its screen and on every text
+// part, and nothing of the dark table; a page with no look is drawn as before (the plain pages' goldens of (a) are unchanged).
+describe('(f) task-466 the new parts and the Daylight look', () => {
+  const CONTENT: Record<string, string> = {
+    'done.mark': '✓', 'done.title': 'Your trial has started', 'done.reports': 'You have {value} reports in your free trial.', 'done.back': 'Back to plans',
+    'plans.basic.name': 'Basic', 'plans.basic.price': '{value}', 'plans.per': '/ month', 'plans.tax': 'CAD, plus HST', 'plans.basic.action': 'Choose Basic',
+    'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
+  };
+  const page = (look: 'daylight' | null = 'daylight'): StaticPage => ({
+    ...(look ? { look } : {}),
+    sections: [
+      { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
+      { kind: 'prose', id: 'done', parts: [
+        { role: 'mark', content: 'done.mark' },
+        { role: 'title', content: 'done.title' },
+        { role: 'paragraph', content: 'done.reports', value: 'trial_reports' },
+        { role: 'link', content: 'done.back', href: '/subscribe' },
+      ] },
+      { kind: 'plans', id: 'plans', parts: [
+        { role: 'name', content: 'plans.basic.name' },
+        { role: 'price', content: 'plans.basic.price', value: 'price_basic' },
+        { role: 'per', content: 'plans.per' },
+        { role: 'tax', content: 'plans.tax' },
+        { role: 'action', content: 'plans.basic.action', plan: 'basic' },
+      ] },
+      { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] },
+    ],
+  } as unknown as StaticPage);
+  const VALUES = { trial_reports: '10', price_basic: '$9.99' };
+  const choosePlan = async (_f: FormData): Promise<void> => undefined;
+  const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
+  /** The Daylight check: the screen carries the page token; every text-bearing node carries a report-* text colour; nothing of the dark table. */
+  const daylightProblems = (tree: StaticNode): string[] => {
+    const out: string[] = [];
+    if (!String(tree.props.className).includes('bg-report-page')) out.push('the screen is not bg-report-page');
+    for (const n of nodes(tree)) {
+      const cls = String(n.props.className ?? '');
+      if (/zinc|bg-zinc-950/.test(cls)) out.push(`${n.component} ${String(n.props.key)}: a dark class "${cls}"`);
+      if (['Text', 'Title', 'ListItem', 'Button'].includes(n.component) && !/\btext-report-[a-z-]+\b/.test(cls)) out.push(`${n.component} ${String(n.props.key)}: no report-* text colour`);
+    }
+    return out;
+  };
+  /** The action check on the html: one form per action, its one submit button named plan with the key; no onclick; never a link. */
+  const actionProblems = (html: string): string[] => {
+    const out: string[] = [];
+    const form = /<form\b[^>]*data-testid="static-action-basic"[^>]*>([\s\S]*?)<\/form>/.exec(html);
+    if (!form) return ['no form for the action'];
+    const buttons = form[1]!.match(/<button\b[^>]*>/g) ?? [];
+    if (buttons.length !== 1) out.push(`${buttons.length} buttons in the form`);
+    if (!/type="submit"/.test(buttons[0] ?? '') || !/name="plan"/.test(buttons[0] ?? '') || !/value="basic"/.test(buttons[0] ?? '')) out.push('the button does not submit plan=basic');
+    if (/onclick/i.test(form[0])) out.push('a click handler on the action');
+    if (/<a\b/.test(form[1]!)) out.push('a link drawn for an action');
+    return out;
+  };
+
+  it('action: a form with one submit button carrying plan=basic, no click handler; bound to the mount choosePlan', () => {
+    const tree = staticWebTree(page());
+    const form = nodes(tree).find((n) => n.props.testID === 'static-action-basic');
+    expect(form?.props.submit).toEqual({ action: 'choosePlan' });
+    render(provided(h(StaticBinding, { tree, content: CONTENT, values: VALUES, actions: { choosePlan } })));
+    const el = screen.getByTestId('static-action-basic');
+    expect(el.tagName).toBe('FORM');
+    const buttons = el.querySelectorAll('button');
+    expect(buttons).toHaveLength(1);
+    expect([buttons[0]!.getAttribute('type'), buttons[0]!.getAttribute('name'), buttons[0]!.getAttribute('value'), buttons[0]!.textContent]).toEqual(['submit', 'plan', 'basic', 'Choose Basic']);
+    expect(el.querySelectorAll('input')).toHaveLength(0);
+    expect(errors).toEqual([]);
+  });
+  it('action without the mount choosePlan throws at render (never a dead button)', () => {
+    expect(() => ssr(staticWebTree(page()), CONTENT, { values: VALUES })).toThrow('StaticBinding: no choosePlan action');
+  });
+  it('link is a real <a href>; the mark is aria-hidden; a prose value fills its one slot', () => {
+    render(provided(h(StaticBinding, { tree: staticWebTree(page()), content: CONTENT, values: VALUES, actions: { choosePlan } })));
+    const link = screen.getByText('Back to plans').closest('a');
+    expect(link?.getAttribute('href')).toBe('/subscribe');
+    const mark = screen.getByTestId('static-mark');
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getByText('You have 10 reports in your free trial.')).toBeDefined();
+    expect(screen.getByText('$9.99')).toBeDefined();
+  });
+  it('a prose value without its server value throws (the server leaves the part out); a prose value is never a number', () => {
+    expect(() => ssr(staticWebTree(page()), CONTENT, { values: { price_basic: '$9.99' }, actions: { choosePlan } })).toThrow('no server value "trial_reports"');
+    const p = clone(page()) as unknown as Json;
+    p.sections[1].parts[2].value = 10;
+    expect(() => staticWebTree(p as unknown as StaticPage)).toThrow('is not a declared read name');
+  });
+  it('every control is lg (44 px: bindings.json touch_targets.web.Button)', () => {
+    for (const n of nodes(staticWebTree(page())).filter((x) => x.component === 'Button')) expect([n.props.key, n.props.size]).toEqual([n.props.key, 'lg']);
+  });
+  it('the Daylight page: the report tokens on the screen and on every text part, nothing of the dark table; html carries bg-report-page', () => {
+    const tree = staticWebTree(page());
+    expect(daylightProblems(tree)).toEqual([]);
+    const html = ssr(tree, CONTENT, { values: VALUES, actions: { choosePlan } });
+    expect(html).toMatch(/<main[^>]*class="[^"]*bg-report-page/);
+    expect(html).not.toContain('bg-zinc-950');
+    expect(actionProblems(html)).toEqual([]);
+  });
+  it('a page with no look is drawn with the dark table, as before (the plain pages are unchanged)', () => {
+    const tree = staticWebTree(page(null));
+    expect(String(tree.props.className)).toBe('min-h-screen w-full bg-zinc-950');
+    expect(nodes(tree).some((n) => String(n.props.className ?? '').includes('report-'))).toBe(false);
+    const help = staticPage('web_help', 'static');
+    expect(JSON.stringify(staticWebTree(help.page))).not.toContain('report-');
+  });
+  it('RED (planted): a link drawn for an action and a Daylight page drawn with bg-zinc-950 are caught; an unknown look and a plan key on a link throw', () => {
+    const html = ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: { choosePlan } });
+    const planted = html.replace(/(<form\b[^>]*data-testid="static-action-basic"[^>]*>)/, '$1<a href="/signup?plan=basic">Choose Basic</a>');
+    expect(actionProblems(planted)).toContain('a link drawn for an action');
+    const dark = clone(staticWebTree(page()));
+    dark.props.className = 'min-h-screen w-full bg-zinc-950';
+    expect(daylightProblems(dark)).toEqual(expect.arrayContaining(['the screen is not bg-report-page']));
+    const look = clone(page()) as unknown as Json;
+    look.look = 'dark';
+    expect(() => staticWebTree(look as unknown as StaticPage)).toThrow('look "dark"');
+    const onLink = clone(page()) as unknown as Json;
+    onLink.sections[1].parts[3].plan = 'basic';
+    expect(() => staticWebTree(onLink as unknown as StaticPage)).toThrow('a plan key');
+    const free = clone(page()) as unknown as Json;
+    free.sections[2].parts[4].plan = 'enterprise';
+    expect(() => staticWebTree(free as unknown as StaticPage)).toThrow('a plan key');
+  });
+});
+
+describe('(g) task-468 the act form buttons (FE-60)', () => {
+  const CONTENT: Record<string, string> = {
+    'account.title': 'Account', 'account.count': '{value}', 'account.manage_plan': 'Manage plan', 'account.payment_methods': 'Payment methods',
+    'account.invoices': 'Invoices', 'account.logout': 'Log out', 'plans.basic.name': 'Basic', 'plans.basic.action': 'Choose Basic',
+    'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
+  };
+  const ACTS = [['manage_plan', 'managePlan', 'Manage plan'], ['payment_methods', 'paymentMethods', 'Payment methods'], ['invoices', 'invoices', 'Invoices'], ['sign_out', 'signOut', 'Log out']] as const;
+  const page = (look: 'daylight' | null = 'daylight'): StaticPage => ({
+    ...(look ? { look } : {}),
+    sections: [
+      { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
+      { kind: 'prose', id: 'plan', parts: [
+        { role: 'title', content: 'account.title' },
+        { role: 'paragraph', content: 'account.count', value: 'count_line' },
+        ...ACTS.map(([act, , ]) => ({ role: 'action', content: `account.${act === 'sign_out' ? 'logout' : act}`, act })),
+      ] },
+      { kind: 'plans', id: 'plans', parts: [{ role: 'name', content: 'plans.basic.name' }, { role: 'action', content: 'plans.basic.action', plan: 'basic' }] },
+      { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] },
+    ],
+  } as unknown as StaticPage);
+  const VALUES = { count_line: '4 of 10 reports used' };
+  const fn = async (): Promise<void> => undefined;
+  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, choosePlan: async (_f: FormData): Promise<void> => undefined };
+  const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
+  /** The act check on the html: one form per act, one submit button, no field posted (no name, no value, no input), no click handler, never a link. */
+  const actProblems = (html: string, act: string): string[] => {
+    const form = new RegExp(`<form\\b[^>]*data-testid="static-act-${act}"[^>]*>([\\s\\S]*?)</form>`).exec(html);
+    if (!form) return [`no form for ${act}`];
+    const out: string[] = [];
+    const buttons = form[1]?.match(/<button\b[^>]*>/g) ?? [];
+    if (buttons.length !== 1) out.push(`${buttons.length} buttons in the form`);
+    if (!/type="submit"/.test(buttons[0] ?? '')) out.push('the button does not submit');
+    if (/\bname=|\bvalue=/.test(buttons[0] ?? '') || /<input\b/.test(form[1] ?? '')) out.push('a field is posted');
+    if (/onclick/i.test(form[0])) out.push('a click handler on the act');
+    if (/<a\b/.test(form[1] ?? '')) out.push('a link drawn for an act');
+    return out;
+  };
+
+  it('each act is a form bound to the mount action of its name, with one submit button posting no field and no click handler', () => {
+    const tree = staticWebTree(page());
+    for (const [act, name] of ACTS) expect(nodes(tree).find((n) => n.props.testID === `static-act-${act}`)?.props.submit).toEqual({ action: name });
+    render(provided(h(StaticBinding, { tree, content: CONTENT, values: VALUES, actions: ACTIONS })));
+    for (const [act, , label] of ACTS) {
+      const el = screen.getByTestId(`static-act-${act}`);
+      expect(el.tagName).toBe('FORM');
+      const buttons = el.querySelectorAll('button');
+      expect(buttons).toHaveLength(1);
+      expect([buttons[0]?.getAttribute('type'), buttons[0]?.getAttribute('name'), buttons[0]?.getAttribute('value'), buttons[0]?.textContent]).toEqual(['submit', null, null, label]);
+      expect(el.querySelectorAll('input')).toHaveLength(0);
+    }
+    const html = ssr(tree, CONTENT, { values: VALUES, actions: ACTIONS });
+    for (const [act] of ACTS) expect([act, actProblems(html, act)]).toEqual([act, []]);
+    expect(screen.getByText('4 of 10 reports used')).toBeDefined();
+    expect(errors).toEqual([]);
+  });
+  it('the plan action beside it still renders as card 7 built it (plan=basic to choosePlan)', () => {
+    render(provided(h(StaticBinding, { tree: staticWebTree(page()), content: CONTENT, values: VALUES, actions: ACTIONS })));
+    const b = screen.getByTestId('static-action-basic').querySelector('button');
+    expect([b?.getAttribute('name'), b?.getAttribute('value')]).toEqual(['plan', 'basic']);
+  });
+  it('a tree naming an action the mount did not pass throws (never a dead button)', () => {
+    for (const [, name] of ACTS) {
+      const partial: Record<string, unknown> = { ...ACTIONS };
+      delete partial[name];
+      expect(() => ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: partial })).toThrow(`no ${name} action`);
+    }
+  });
+  it('every control is lg (44 px: bindings.json touch_targets.web.Button); the Daylight tokens on every act button', () => {
+    for (const n of nodes(staticWebTree(page())).filter((x) => x.component === 'Button')) {
+      expect([n.props.key, n.props.size]).toEqual([n.props.key, 'lg']);
+      expect(String(n.props.className)).toMatch(/\btext-report-[a-z-]+\b/);
+    }
+  });
+  it('an act on a page without the Daylight look throws (RR-0546: every web page is Daylight)', () => {
+    expect(() => staticWebTree(page(null))).toThrow('an act is drawn on a Daylight page only');
+  });
+  it('RED (planted): a link drawn for an act and a posted field are caught; an act with a plan key, an unknown act and an act in plans throw', () => {
+    const html = ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: ACTIONS });
+    expect(actProblems(html.replace(/(<form\b[^>]*data-testid="static-act-sign_out"[^>]*>)/, '$1<a href="/logout">Log out</a>'), 'sign_out')).toContain('a link drawn for an act');
+    expect(actProblems(html.replace(/(<form\b[^>]*data-testid="static-act-sign_out"[^>]*>)/, '$1<input name="uid" value="x">'), 'sign_out')).toContain('a field is posted');
+    const both = clone(page()) as unknown as Json;
+    both.sections[1].parts[2].plan = 'basic';
+    expect(() => staticWebTree(both as unknown as StaticPage)).toThrow('a plan key');
+    const unknown = clone(page()) as unknown as Json;
+    unknown.sections[1].parts[2].act = 'delete_account';
+    expect(() => staticWebTree(unknown as unknown as StaticPage)).toThrow('an act of');
+    const inPlans = clone(page()) as unknown as Json;
+    inPlans.sections[2].parts[1] = { role: 'action', content: 'plans.basic.action', act: 'sign_out' };
+    expect(() => staticWebTree(inPlans as unknown as StaticPage)).toThrow('a plan key');
+    const onLink = clone(page()) as unknown as Json;
+    onLink.sections[3].parts[0].act = 'sign_out';
+    expect(() => staticWebTree(onLink as unknown as StaticPage)).toThrow('a plan key');
+  });
+});
+
+describe('(g2) task-468 the web_account goldens render (T5, T8)', () => {
+  const dir = path.join(GROOT, 'web_account');
+  const goldens = (): Json[] => fs.readdirSync(dir).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Json);
+  const VALUES = { email: 'owner at example', plan_name: 'Basic', count_line: '4 of 10 reports used', reset_line: 'Your count resets on 9 Dec 2026.', deleted_line: "It's set to be deleted on 1 Dec 2026." };
+  const fn = async (): Promise<void> => undefined;
+  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn };
+  it('the seven goldens equal a fresh tree and render Daylight, every string present, no raw ref, Log out a form, every control 44 px', () => {
+    const gs = goldens();
+    expect(gs.map((g) => g.state)).toEqual(['degraded', 'empty', 'error', 'hit', 'miss', 'partial', 'unauthorized']);
+    for (const g of gs) {
+      const { page, content } = staticPage('web_account', g.state);
+      expect(staticWebTree(page)).toEqual(g.props);
+      const html = ssr(g.props as StaticNode, content, { values: VALUES, actions: ACTIONS });
+      for (const k of refsOf(g.props)) {
+        const text = (content[k] as string).replace('{value}', '');
+        expect([g.state, k, html.includes(text)]).toEqual([g.state, k, true]);
+      }
+      expect(html).not.toMatch(/\{"content"|\{value\}/);
+      expect(html).toMatch(/<main[^>]*class="[^"]*bg-report-page/);
+      expect(html).not.toContain('bg-zinc-950');
+      expect([g.state, /<form\b[^>]*data-testid="static-act-sign_out"/.test(html)]).toEqual([g.state, true]);
+      const buttons = (function walk(n: Json): Json[] { return [n, ...(n.children ?? []).flatMap((c: Json) => ('component' in c ? walk(c) : []))]; })(g.props).filter((n) => n.component === 'Button');
+      for (const b of buttons) expect([g.state, b.props.key, b.props.size]).toEqual([g.state, b.props.key, 'lg']);
+    }
+    expect(errors).toEqual([]);
   });
 });

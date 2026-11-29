@@ -1,0 +1,629 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:8522786b19d398b4bc2417380371709252126d88ce078a94f22bf20da0ad0492 part 1 of 1 chunk 1 of 6
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 6 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md","docs/reference/logic-variables-registry.md","docs/reports/2026-08-25-pilot1-assert-schema-assessment.md","docs/reports/2026-08-25-pilot2-load-ravines-assessment.md","docs/reports/2026-08-27-pilot3-link-massing-assessment.md","docs/reports/2026-08-28-pilot4-link-wsib-assessment.md","docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md","docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md","docs/reports/2026-08-30-pilot7-link-parcels-assessment.md","docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md","docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md","docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md","docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md","docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md","docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md","docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md","docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md","docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md","docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md","docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md","docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md","docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md","docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md","docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md","docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md","docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md","docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md","docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md","docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md","docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md","docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md","docs/reports/generated/rule-lists-by-kind.md","docs/reports/panels/MF-86.json","docs/specs/00-architecture/00_system_map.md","docs/specs/02-web-admin/126_maxbld_surface_standard.md","docs/specs/02-web-admin/128_surface_standard_policy.md","docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/.cursor/MCFRONTEND-QUEUE.md b/.cursor/MCFRONTEND-QUEUE.md
+index 70a10cb50e130f298268cdc919e782fc29d44212..cc8380b087312abe4e1e217d9d90aaef4cefc778 100644
+--- a/.cursor/MCFRONTEND-QUEUE.md
++++ b/.cursor/MCFRONTEND-QUEUE.md
+@@ -350,6 +350,7 @@ Status: WAITS (unverified 2026-11-17) · since 2026-11-17 · expires 2026-11-24
+   - Dated note 2026-11-11 (M-246, prior text kept; queue hygiene · McFrontend queue · lane R; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "2026-11-11 tonight McFrontend tasks"; evidence `~/Buildo-scratch/mcfrontend/QUEUE-REVIEW-20261110.md` §3 N6, §4): the three answers are ruled: one month, held as ONE configurable value; a card is required up front; 20 reports during the trial (record, "Operator rulings 2026-11-10 (second message): MF-53, free trial, report review"). The row text above is unchanged.
+   - Dated note 2026-11-12 (M-246, prior text kept; MF-47 · McFrontend queue · lane R; operator, verbatim: "queue y - discard the layer review 0-1 recap a 0-6 reseed y night y"; record `~/Buildo-scratch/queues-20261112/QUEUE-REVIEW.md` §6 and its "Operator ruling 2026-11-12" section): the plan predates the 2026-11-12 pricing and must be folded before build: R-D4 (Basic $9.99 a month for 10 reports, Pro $14.99 a month for 25) and its follow-ups (free trial 10 reports; extra reports $0.99 + HST as automatic overage with consent at checkout; a user-adjustable monthly cap, default 10 extra reports; no rollover), and the in-app purchase ruling (a), which is MF-70 (record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`). The heading is unchanged.
+   - Dated note 2026-11-14 (M-246, prior text kept; MF-47 · McFrontend queue · lane B1 (MF47-B1, branch `mf47-checkout`); operator, verbatim: "I'll accept the recommendation for both WF-83 and MF-47 - as long as it complaint and the new ruling if required is recorded" (2026-11-14); record `~/Buildo-scratch/mcfrontend/MF-47/DECISIONS.md`, "Ruled 2026-11-14 under the operator's acceptance", and the seat `~/Buildo-scratch/mcfrontend/MF-47/reality-check-1114.md`; build plan `~/Buildo-scratch/mcfrontend/MF-47/build-plan.md`): the checkout row is built as ruled, split from the overage row. IN: migration 322 (written, not applied: `plan_key`, `overage_cap`, the Pro allowance, trial 10 and Basic 10 re-set where still 20, `parcel_tool_trial_months`, `stripe_tax_enabled`, `parcel_tool_overage_enabled`, `parcel_tool_overage_cap_default` 10, `parcel_tool_meter_statement_timeout_ms` 5000, four empty Stripe id settings); the meter by plan and its 5 s transaction limit; the webhook trial writer and plan write; `parcel-checkout.ts` (checkout, portal) and the server actions; the admin `set_plan` path; McTest (Pro persona, stress allowance from the setting); the consent text as versioned PLACEHOLDER content. OUT (named, not decided): the plans, success and cancel pages (a separate ruled row, descriptor + content + goldens); the overage row (extras band, reporter and its telemetry, consent page, cap write; first decision: Stripe meter vs pending invoice items); any sweep of live subscriptions; the write-time bounds check, which waits on MF-64 (not duplicated); the landing's second plan number. Operator values still open: the Stripe price ids and portal configuration id (free-text settings are not saveable in the admin panel today), the cap maximum (no setting yet), the final consent sentence (also to the lawyer list MF-72), and the Stripe Tax registrations. FE rows: none. Citations refreshed: the exchange route linkage is `client_reference_id` :212, `metadata` :213, `subscription_data` :214; the report-limit mapping is `src/features/leads/api/error-mapping.ts:37`; MF-70 is at :472. Stripe test mode and the webhook drill (MF-81) can start after the orchestrator's DB job applies migration 322 and the operator sets the Stripe values.
++  - Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791`)): the plans, success and cancel pages named OUT of this row are built by MF-86 (task-466): /subscribe, /subscribe/success and /subscribe/cancel on maxbld.ca; the checkout's success_url and cancel_url move from /parcel-tool to the two return pages in the last work commit of task-466; the plans page posts the closed plan key to the existing startParcelCheckout through choosePlan.
+ 
+ **MF-49 MaxBLD mobile app: McApp card 1, the front door, inside the one Expo project (RR-0499 1a; departs from Spec 116 section 3) — LATER** (E)
+ Status: RUNNING · since 2026-11-26 · expires when task-313 is BUILT · next: station suite, output review and grounder of the work commit (lane BL-MCAPP313, task-313)
+@@ -521,6 +522,7 @@ Status: DONE · since 2026-11-12 · expires none · next: Flip heading via arm Q
+   - FE rows owned: the static page contract's STATIC data reads (Spec 128 §4 escalation, D-2 a), row number assigned at its docs commit.
+   - Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; record `~/Buildo-scratch/mcfrontend/MF-46/DECISIONS.md`; OUTPUT panel `~/Buildo-scratch/mcfrontend/MF-76/panel-out/`): built on wf1/mf46-1112b (prereg 1 then prereg 2 round 162, register row FE-37 67c3ab115, the landing c17da2b7b, OUTPUT folds 50b1b1cb1). Renders now: the hero, the processing demo (the shared loading state, only while Skip shows from the first paint), the sample on the shared report page, the trust figures (the five citywide lines from the stored row; 34 cost sources from the Spec 88 §3 list; the six build scenario types from web_landing.scenarios.json), the use cases, the steps and the four plan boxes WITHOUT prices. Waits (left out of the page): prices, the trial length and the D-6 post-trial line (MF-47), the Pro allowance (MF-45), the process-scene image (media library). Rulings owed (OUTPUT compliance): F4 the page carries two h1s (the hero and the embedded report's own title): accept by dated note, or render the report title as h2 on the landing; F7 the plans section and the hero terms "Card required", "Cancel any time" show with no price or trial length: keep with the launch gate, or leave them out of the page table until MF-47; F8 PostHog loads on the MaxBLD pages whenever its key is set (root Providers): exclude or disclose in Privacy. Launch gates added: each listed type live with a cost (coverage recorded; hero wording qualified if short), distinct scenario labels, the D-6 line, trial length, prices and the per-box trial line from Stripe with T4 changed to require them, report_check_skip_after_ms = 0, the production PostHog key state confirmed, the sample caption position on the lawyer list. The web search page's own yellow filled buttons (MF-44) carry the same contrast defect the landing fixed (F1): owed to MF-44/MF-52. The row text above is unchanged.
+   - Dated note 2026-11-12 (M-246, prior text kept; MF-76 · McFrontend queue · lane R; operator, verbatim: "queue y - discard the layer review 0-1 recap a 0-6 reseed y night y"; record `~/Buildo-scratch/queues-20261112/QUEUE-REVIEW.md` §6 and its "Operator ruling 2026-11-12" section): code landed on origin (`aad56b804`, `4501903ea`, 2026-11-11); the DONE flip waits the arm Q check (`MF-nn@sha`, its FE row not OWED). The heading is unchanged. The launch list's "lawyer check (MF-58, MF-72)": MF-72 is discarded by the operator (line 3 note of 2026-11-12).
++  - Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791`)): the landing's plan boxes show their prices (MF-86, task-466 B4, 37d013bec): Basic and Pro the amounts saved with the Stripe price ids (migration 336, readPlanDisplayPrices; no Stripe read on the page, MF-86 D-3 c), Pro its allowance, the trial box its length and the "Then Basic" line; the "plans from Stripe" of this row's heading is met through the saved amounts. The landing keeps its dark look (a Daylight restyle is not opened here).
+ 
+ **MF-77 R-18 declarations: declare an `auth_class_parity` check (severity FAIL) on every scope A-C descriptor that lacks one, research the session of the parked `advertiser_self_metrics`, and resolve `admin_data_quality` (an admin page over the public `/api/quality`) — LATER** (R)
+ Status: WAITS · since 2026-11-12 · expires when MF-49 ships · next: start: Declare checks on remaining descriptors and clear exceptions
+@@ -640,15 +642,17 @@ Status: RUNNING · since 2026-11-13 · expires 2026-11-22 · next: G1 #5 · McBy
+   - Dated note 2026-11-13 (M-246; K2 · McFrontend queue · lane HON; operator, verbatim: "all recommendations accepted. proceed with the plan"): row added by this commit; id claimed in the id ledger. The line "Next free id" is not moved by this lane (MF-84 is claimed by lane SEMI-B); the orchestrator moves it to MF-86 when both land.
+ 
+ **MF-86 Plans, success and cancel pages for checkout (the MF-47 pages row) — LATER** (E)
+-Status: WAITS · since 2026-11-15 · expires when MF-47 is pushed · next: G1 #2 · Build after MF-47 is pushed and migration 322 is applied; the price is a DB setting saved with the Stripe price ids and bound to the page (the key is added to migration 322) (waits: MF-47 push, MF47-322 dev run) · ruling: "D-3 c"
++Status: RUNNING · since 2026-11-28 · expires when task-466 is BUILT · next: station suite, output review and grounder of the work commits (lane BL-MCWEB466, task-466); the DB job of migration 336 (test-stack rehearsal, then the operator typed GO on dev); the operator saves the amounts in admin and walks the pages
+   - Dated note 2026-11-15 (M-246, prior text kept; MF-86 · McFrontend queue · lane MQ-ROWS; operator, verbatim: "D-3 c"): D-3 (c) ruled: the price comes from a DB setting saved with the Stripe price ids, so every value binds to a DB field; the key is added to migration 322. With the earlier ruling (D-1 (a), D-2 (a), D-4 (a), D-5 (a) approved) the plan ~/Buildo-scratch/mcfrontend/MF-86/plan.md is fully ruled. The line before this one read "OPERATOR ... next: G1 #2 · Operator picks D-3 (a) ... or (c) ...".
+   - Dated note 2026-11-15 (M-246, prior text kept; MF-86 · McFrontend queue · lane MF86-PLAN; operator, verbatim: "D-1 to D5 just to be clear they are to be built as per McFrontend protociols - schema's no code as with all pages.  Confirm - D-3 what's the downside of this recommenation. Approved as long as they are complaint and you can show that. Approved."): D-1 (a), D-2 (a), D-4 (a), D-5 (a) approved on the plan `~/Buildo-scratch/mcfrontend/MF-86/plan.md`, built as declared pages (STATIC archetype: page table rows, descriptors, content files, one generic schema role); D-3 open: (b) binds an API value, not a DB field (McFrontend: values bind to DB fields; exceptions only user inputs and ads).
+   - Dated note 2026-11-15 (M-246, prior text kept; MF-86 · McFrontend queue · lane MF86-PLAN; operator, verbatim: "y 2 3 4 add merged"): the plan lane started; the queue row exists.
++  - Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791`)): migration 336 (`migrations/336_maxbld_plan_display_prices.sql`, claimed in `~/Buildo-scratch/ids/mig-336`, committed 08441e968) inserts the two plan amount settings `parcel_tool_price_display_basic` and `parcel_tool_price_display_pro` that D-3 (c) named; migration 322 did not take the key (it is applied on dev), so the amounts are their own migration with a claimed number, as D-3 (c) says. Migration 336 is a DB job: rehearsal on the test stack, then the operator's typed GO on dev; the lane runs no migration.
+   - Dated note 2026-11-14 (M-246, prior text kept; McTest and McStorage fold of the triage rulings; operator, verbatim: "Mctesting needs to be part of the soultion"; `~/Buildo-scratch/queues-20261114/triage/RULINGS.md`): McTest checks that cover this row: none owned in the catalogue; covered through the MF-22 golden-25 run and the INV-* rows. G1 is done when MF-22 (McTest product proof run) passes on the test stack.
+   - Lane E. Source: operator 2026-11-13, verbatim: "approved as long as they are ocmplaint and you add the ruling if required" (MF-47 items 1-4; `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md` line 271; `~/Buildo-scratch/mcfrontend/MF-47/DECISIONS.md`). Id claimed in the id ledger (`~/Buildo-scratch/ids/MF-86`). Waits on: MF-47 (the checkout row, branch mf47-checkout).
+   - What: the pages row for the MF-47 checkout: the plans page, the success page and the cancel page. Not built; a plan comes first.
+   - Done-condition: set by the plan (nothing is built before the plan is ruled).
+   - Dated note 2026-11-14 (M-246; McQueue clean-up · McFrontend queue · lane MQ): row added by this commit; the id was claimed in the id ledger and had no row.
++  - Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791`)): built on the McLane card task-466 (PLAN-466-v1), commits c559fe017 (commit 0), 08441e968 (B1, migration 336), dec69974e, 0cd0d503a (prereg 2), 523856fe3 (FE-59), 4a6d8cd90 (B2), 911d9bd25 (B3), 37d013bec (B4), eb27303e0 (B5) and the return-address commit. The status line before this note read "Status: WAITS · since 2026-11-15 · expires when MF-47 is pushed · next: G1 #2 · Build after MF-47 is pushed and migration 322 is applied; ...". D-3 (c) is built as its own migration 336 (322 is applied on dev and took no price key): the two plan amounts saved with the Stripe price ids, checked against the Stripe price at the admin save, never read from Stripe on a page. The pages: web_plans S-098 /subscribe, web_checkout_success S-099 /subscribe/success (directs the buyer to the app, RR-0496), web_checkout_cancel S-100 /subscribe/cancel, all Daylight; the landing boxes show the saved prices; the search page sends a signed-in person with no plan to /subscribe; the checkout returns to the two new pages.
+ 
+ **MF-95 INPUTS.2: the McFrontend handbook (Spec 136) shows each line whole, a Current reading on 12 lines and 13 new OWED register rows — RUNNING** (E)
+ Status: RUNNING · since 2026-11-22 · expires 2026-11-29 · next: Land commits A (no clipping), B (12 Current readings) and C (13 OWED rows) (lane BL-HB430, task-430) · ruling: "Approved"
+diff --git a/docs/reference/logic-variables-registry.md b/docs/reference/logic-variables-registry.md
+index 5b3fe204793350d63c89013b5dd78acaa592843c..9c73932a9403c0732236cdab4726aa71894358b9 100644
+--- a/docs/reference/logic-variables-registry.md
++++ b/docs/reference/logic-variables-registry.md
+@@ -7,14 +7,14 @@ bounds, numeric-vs-JSONB, description, and the pipeline scripts that consume it.
+ Values are operator-tunable at runtime via the Spec 86 Control Panel; the
+ defaults below are the seed / migration baselines.
+ 
+-- **Numeric vars** (1122) live in `scripts/seeds/logic_variables.json` (the parity-tested surface re-exported as `LOGIC_VAR_DEFAULTS` in `src/lib/admin/control-panel.ts`), except the 41 seeded via migrations only (last column notes the migration).
+-- **JSONB vars** (11) carry non-numeric values in `logic_variables.variable_value_json`; they are migration-seeded (never in the seed JSON — a JSONB value cannot live in the numeric `variable_value` column) and read directly (config-loader passes object JSON through untouched).
++- **Numeric vars** (1122) live in `scripts/seeds/logic_variables.json` (the parity-tested surface re-exported as `LOGIC_VAR_DEFAULTS` in `src/lib/admin/control-panel.ts`), except the 43 seeded via migrations only (last column notes the migration).
++- **JSONB vars** (13) carry non-numeric values in `logic_variables.variable_value_json`; they are migration-seeded (never in the seed JSON — a JSONB value cannot live in the numeric `variable_value` column) and read directly (config-loader passes object JSON through untouched).
+ - **Consuming scripts** are derived from each script's local `LOGIC_VARS_SCHEMA = z.object({...})` Zod union. A blank cell means no static consumer was found; some consumers read **computed keys** (e.g. `assert-lifecycle-phase-distribution.js` builds `lifecycle_band_${…}` at runtime) invisible to a static scan — those are named in the seed JSON's `CONSUMED by …` annotation, surfaced in the Description.
+ - **Admin** is the declared `admin` field on each seed key (WF2 "Admin Tunable Coverage" / "ADMIN-1 ratchet to zero"): `group: <label>` means the key renders in `GlobalConfigCard`'s GROUPS under that label; `hidden: <reason>` means it does not render there, with `reason` ∈ `derived | internal | deprecated | migration-only` — the closed enum's transitional `unclassified` marker was RETIRED once programme-backlog item `ADMIN-1` reached 0 (every key now carries a real group or a reviewed hidden reason; declaring `unclassified` is now a structural error, not merely ratcheted). Migration-only / JSONB vars are absent from the seed file, so this column reads "— (governed by GROUPS only)" for them — their admin visibility is unchanged and ungoverned by this declaration.
+ 
+ **Cross-refs:** Spec 40 (`docs/specs/01-pipeline/40_pipeline_system.md`, config-loader / logicVars contract) · Spec 86 (`docs/specs/02-web-admin/86_control_panel.md`, the Control Panel that edits these).
+ 
+-Total: **1138** logic variables (1122 numeric, 11 JSONB, 5 string).
++Total: **1140** logic variables (1122 numeric, 13 JSONB, 5 string).
+ 
+ ---
+ 
+@@ -1028,6 +1028,8 @@ Total: **1138** logic variables (1122 numeric, 11 JSONB, 5 string).
+ | `parcel_tool_meter_statement_timeout_ms` | numeric | 5000 | 500 – 60000 | — | seed | group: MaxBLD Plan | MF-47 (RULED 2026-11-14 under the operator acceptance, DECISIONS.md "Ruled 2026-11-14"; plan ~/Buildo-scratch/mcfrontend/MF-47/build-plan.md): the statement time limit, in milliseconds, applied inside the report-meter transaction only (SET LOCAL statement_timeout), so a stuck query cannot hold the entitlement row lock. Starting value 5000 (the seat recommendation; pool-wide only after measuring). Inserted by migration 322. CONSUMED by src/lib/entitlements/index.ts (readMeterStatementTimeoutMs; a missing or out-of-bounds value fails the meter closed). |
+ | `parcel_tool_overage_cap_default` | numeric | 10 | 0 – 100 | — | seed | group: MaxBLD Plan | MF-47 (RULED 2026-11-14 under the operator acceptance, DECISIONS.md "Ruled 2026-11-14"; plan ~/Buildo-scratch/mcfrontend/MF-47/build-plan.md): the default monthly cap on extra reports a user may set when consenting (operator ruling 2026-11-12, default 10 = $9.90). Written onto the entitlement at consent by the overage row; never inherited by a user who has not consented. The cap MAXIMUM is an open operator value and has no setting yet. Inserted by migration 322. CONSUMED by the overage row (not built here). |
+ | `parcel_tool_overage_enabled` | numeric | 0 | 0 – 1 | — | seed | group: MaxBLD Plan | MF-47 (RULED 2026-11-14 under the operator acceptance, DECISIONS.md "Ruled 2026-11-14"; plan ~/Buildo-scratch/mcfrontend/MF-47/build-plan.md): the overage switch (extra reports above the allowance): 0 = off, the hard stop at the allowance (cap 0). Ships dark; the overage row owns what 1 does. Inserted by migration 322. CONSUMED by the overage row (not built here). |
++| `parcel_tool_price_display_basic` | JSONB | "" | — (migration-seeded) | — | migration 336 | — (governed by GROUPS only) | MF-86 (task-466; D-3 c, .cursor/MCFRONTEND-QUEUE.md:644; RR-0541): the monthly amount of the MaxBLD Basic plan in dollars with two decimals (for example 9.99, no $ sign), shown on the web plans page and the landing as server text. JSONB string; empty = unset (the page leaves the price, per and tax lines out). Saved in the admin group MaxBLD Stripe only with the Basic price id set (stripe_price_id_parcel_tool_basic); the save retrieves that Stripe price and refuses unless it is active, CAD, monthly and the same amount. Inserted by migration 336. CONSUMED by src/lib/stripe/parcel-plans.ts (readPlanDisplayPrices) and src/app/api/admin/control-panel/configs/route.ts (the save check). |
++| `parcel_tool_price_display_pro` | JSONB | "" | — (migration-seeded) | — | migration 336 | — (governed by GROUPS only) | MF-86 (task-466; D-3 c, .cursor/MCFRONTEND-QUEUE.md:644; RR-0541): the monthly amount of the MaxBLD Pro plan in dollars with two decimals (for example 14.99, no $ sign), shown on the web plans page and the landing as server text. JSONB string; empty = unset (the page leaves the price, per and tax lines out). Saved in the admin group MaxBLD Stripe only with the Pro price id set (stripe_price_id_parcel_tool_pro); the save retrieves that Stripe price and refuses unless it is active, CAD, monthly and the same amount. Inserted by migration 336. CONSUMED by src/lib/stripe/parcel-plans.ts (readPlanDisplayPrices) and src/app/api/admin/control-panel/configs/route.ts (the save check). |
+ | `parcel_tool_report_limit_plan` | numeric | 10 | 1 – 1000 | — | seed | group: MaxBLD Plan | MF-45 (Spec 126 section 11b.7 rules 5-6 dated note 2026-11-11; operator D-2..D-6 "all five a"; plan ~/Buildo-scratch/mcfrontend/MF-45/plan.md section 3.2): new reports a parcel_tool plan holder (active, past_due, admin_managed) may open per billing month (operator ruling 2026-11-10, "3. 20"). The month runs from the billing date (entitlements.current_period_end, else the monthly date of created_at); a lot counts once per month. Edited in the Admin Control Panel (operator 2026-11-11: "we should be able to change the number of reports per month in the amdin"). Inserted by migration 303. CONSUMED by src/lib/entitlements/index.ts (readReportLimits: the lookup meter refuses to serve, 500, on a missing or out-of-bounds value; the read contract shows the counts as null). MF-47 (RULED 2026-11-14): this key is the BASIC allowance (plan_key basic; Pro has parcel_tool_report_limit_pro); re-set from 20 to 10 by migration 322 only where it was still 20 (operator ruling 2026-11-12, Basic 10). |
+ | `parcel_tool_report_limit_pro` | numeric | 25 | 1 – 1000 | — | seed | group: MaxBLD Plan | MF-47 (RULED 2026-11-14 under the operator acceptance, DECISIONS.md "Ruled 2026-11-14"; plan ~/Buildo-scratch/mcfrontend/MF-47/build-plan.md): new reports a parcel_tool Pro plan holder (plan_key pro; active, past_due, admin_managed) may open per billing month (operator ruling 2026-11-12, Pro 25). Bounds 1-1000; outside them the meter refuses to serve (fail closed). Inserted by migration 322. CONSUMED by src/lib/entitlements/index.ts (readReportLimits, PLAN_LIMIT). |
+ | `parcel_tool_report_limit_trial` | numeric | 10 | 1 – 1000 | — | seed | group: MaxBLD Plan | MF-45 (Spec 126 section 11b.7 rules 5-6 dated note 2026-11-11; operator D-2..D-6 "all five a"; plan ~/Buildo-scratch/mcfrontend/MF-45/plan.md section 3.2): new reports a parcel_tool trial holder may open per billing month (operator ruling 2026-11-10, trial 20 reports). The month runs from the billing date (entitlements.current_period_end, else the monthly date of created_at); a lot counts once per month. Edited in the Admin Control Panel (operator 2026-11-11: "we should be able to change the number of reports per month in the amdin"). Inserted by migration 303. CONSUMED by src/lib/entitlements/index.ts (readReportLimits: the lookup meter refuses to serve, 500, on a missing or out-of-bounds value; the read contract shows the counts as null). MF-47 (RULED 2026-11-14): one trial allowance for Basic and Pro; re-set from 20 to 10 by migration 322 only where it was still 20 (operator ruling 2026-11-12, trial 10). |
+@@ -1161,4 +1163,4 @@ Total: **1138** logic variables (1122 numeric, 11 JSONB, 5 string).
+ 
+ ---
+ 
+-*Generated from 1097 seed vars + 41 migration-only vars + 54 consumer-mapped keys across 2 script dirs.*
++*Generated from 1097 seed vars + 43 migration-only vars + 54 consumer-mapped keys across 2 script dirs.*
+diff --git a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md b/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
+index bdd1d88f9d2c9906b10bc90a6753ffcb22c1f603..447a1432476dfa14f60fab60407aba0d1db252e7 100644
+--- a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
++++ b/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
+@@ -474,7 +474,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_schema | PASS | min_migration=41 <= migrations count=316 |
++| 1 | assert_schema | PASS | min_migration=41 <= migrations count=317 |
+ | 2 | assert_schema | PASS | 3 declared, missing from seeds: none |
+ | 3 | assert_schema | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_schema | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md b/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
+index d698b770aef23591712feb740e605821819748c2..b213f67fabf7329ff129ffe57f460457a154e4f6 100644
+--- a/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
++++ b/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
+@@ -493,7 +493,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_ravines | PASS | min_migration=167 <= migrations count=316 |
++| 1 | load_ravines | PASS | min_migration=167 <= migrations count=317 |
+ | 2 | load_ravines | PASS | 9 declared, missing from seeds: none |
+ | 3 | load_ravines | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_ravines | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-27-pilot3-link-massing-assessment.md b/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
+index 4684828222720b5dc4db6f99e176533379e9608e..3fa6b97ca30fb8c3a21eeff6c95a87487e1fdb57 100644
+--- a/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
++++ b/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
+@@ -544,7 +544,7 @@ Plan `.cursor/wf2_link_massing_nonzero_close_active_task.md` (operator-approved
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_massing | PASS | min_migration=81 <= migrations count=316 |
++| 1 | link_massing | PASS | min_migration=81 <= migrations count=317 |
+ | 2 | link_massing | PASS | 10 declared, missing from seeds: none |
+ | 3 | link_massing | PASS | retired=1 overlap-with-declared=none |
+ | 7 | link_massing | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md b/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
+index e0950b3a187d4315e02cbbe957640ad36c4d8099..423a86dd0202aa3a96419492c5e3c8dfc5456362 100644
+--- a/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
++++ b/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
+@@ -748,7 +748,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_wsib | PASS | min_migration=240 <= migrations count=316 |
++| 1 | link_wsib | PASS | min_migration=240 <= migrations count=317 |
+ | 2 | link_wsib | PASS | 10 declared, missing from seeds: none |
+ | 3 | link_wsib | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_wsib | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md b/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
+index a54765ccad7dd4e409456e45ec981438f2105487..fe04605574c78065a3dc82aea1a84e8678c479df 100644
+--- a/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
++++ b/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
+@@ -746,7 +746,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcel_addresses | PASS | min_migration=159 <= migrations count=316 |
++| 1 | link_parcel_addresses | PASS | min_migration=159 <= migrations count=317 |
+ | 2 | link_parcel_addresses | PASS | 7 declared, missing from seeds: none |
+ | 3 | link_parcel_addresses | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcel_addresses | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md b/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
+index caff305bd9abff51a20d4546b7286b6d2e76fc72..30f83af6fe31e635e3772725fbb687336ba04ba2 100644
+--- a/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
++++ b/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
+@@ -1394,7 +1394,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | compute_centroids | PASS | min_migration=16 <= migrations count=316 |
++| 1 | compute_centroids | PASS | min_migration=16 <= migrations count=317 |
+ | 2 | compute_centroids | PASS | 3 declared, missing from seeds: none |
+ | 3 | compute_centroids | PASS | retired=0 overlap-with-declared=none |
+ | 7 | compute_centroids | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md b/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
+index c81b07e37e1d000b26732914a658da71c54bedb5..9c998452008c1e3edce76b1b1b9b3462e73be8b6 100644
+--- a/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
++++ b/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
+@@ -2333,7 +2333,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcels | PASS | min_migration=12 <= migrations count=316 |
++| 1 | link_parcels | PASS | min_migration=12 <= migrations count=317 |
+ | 2 | link_parcels | PASS | 8 declared, missing from seeds: none |
+ | 3 | link_parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcels | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md b/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
+index ddaa236135cf0f9a5a686a6bc55d4148df1252d6..3fc3326ce3c95145ce53b6e3ea5e0b912e97e06b 100644
+--- a/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
++++ b/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
+@@ -788,7 +788,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | refresh_snapshot | PASS | min_migration=15 <= migrations count=316 |
++| 1 | refresh_snapshot | PASS | min_migration=15 <= migrations count=317 |
+ | 2 | refresh_snapshot | PASS | 10 declared, missing from seeds: none |
+ | 3 | refresh_snapshot | PASS | retired=0 overlap-with-declared=none |
+ | 7 | refresh_snapshot | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md b/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
+index 703a9d06c033a02e33c48a29a42568549250fed0..f53b68d71ca89f25edc3c1b30ad417029b9c1e22 100644
+--- a/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
++++ b/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
+@@ -1001,7 +1001,7 @@ Captures C1–C4 ran 2026-10-07/08 (C4 = the heal `--full`, pipeline runs 2365 +
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_parcels | PASS | min_migration=254 <= migrations count=316 |
++| 1 | enrich_parcels | PASS | min_migration=254 <= migrations count=317 |
+ | 2 | enrich_parcels | PASS | 52 declared, missing from seeds: none |
+ | 3 | enrich_parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_parcels | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md b/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
+index 87101daa7d68dcfe8a15e8cf50e6cd0e4bb853a0..716618a312c30897e0a699e96ea443ea846ec7d4 100644
+--- a/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
++++ b/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
+@@ -836,7 +836,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_global_coverage | PASS | min_migration=241 <= migrations count=316 |
++| 1 | assert_global_coverage | PASS | min_migration=241 <= migrations count=317 |
+ | 2 | assert_global_coverage | PASS | 25 declared, missing from seeds: none |
+ | 3 | assert_global_coverage | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_global_coverage | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md b/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
+index 1a4c5690cbd613a1a21b2a0057418fd642072567..41fc43d71d2dd0b3b63f4d8932f92bf88532ca0c 100644
+--- a/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
++++ b/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
+@@ -758,7 +758,7 @@ The 5 cases are preserved with the SAME claims, re-expressed against the new mec
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_data_bounds | PASS | min_migration=244 <= migrations count=316 |
++| 1 | assert_data_bounds | PASS | min_migration=244 <= migrations count=317 |
+ | 2 | assert_data_bounds | PASS | 33 declared, missing from seeds: none |
+ | 3 | assert_data_bounds | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_data_bounds | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md b/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
+index 962130fe07322a6643446429a09714216a287657..0750cc8e5f75a51877c6cd731ee837101ec638c4 100644
+--- a/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
++++ b/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
+@@ -341,7 +341,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_engine_health | PASS | min_migration=48 <= migrations count=316 |
++| 1 | assert_engine_health | PASS | min_migration=48 <= migrations count=317 |
+ | 2 | assert_engine_health | PASS | 8 declared, missing from seeds: none |
+ | 3 | assert_engine_health | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_engine_health | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md b/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
+index 5cb677795f4210c4d95d7b81611a68fafde9a17d..45b8ac41b7d8f58eee32a31a16a1b651205f3bc2 100644
+--- a/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
++++ b/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
+@@ -492,7 +492,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_neighbourhoods | PASS | min_migration=106 <= migrations count=316 |
++| 1 | link_neighbourhoods | PASS | min_migration=106 <= migrations count=317 |
+ | 2 | link_neighbourhoods | PASS | 5 declared, missing from seeds: none |
+ | 3 | link_neighbourhoods | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_neighbourhoods | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md b/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
+index 98fe3ab2961cabe96cd5dd4bc6da93c4f8923e5b..73e25ae25b1cb0e3bbe29fb3a035354bedfabb1d 100644
+--- a/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
++++ b/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
+@@ -800,7 +800,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | geocode_permits | PASS | min_migration=18 <= migrations count=316 |
++| 1 | geocode_permits | PASS | min_migration=18 <= migrations count=317 |
+ | 2 | geocode_permits | PASS | 3 declared, missing from seeds: none |
+ | 3 | geocode_permits | PASS | retired=0 overlap-with-declared=none |
+ | 7 | geocode_permits | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md b/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
+index d5ebf00135c43daf17bcb8d44c18466e8b088d56..037c221830472e80b7fdc26b78634ae2daaf8dde 100644
+--- a/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
++++ b/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
+@@ -190,7 +190,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_parcel_sanity | PASS | min_migration=244 <= migrations count=316 |
++| 1 | assert_parcel_sanity | PASS | min_migration=244 <= migrations count=317 |
+ | 2 | assert_parcel_sanity | PASS | 38 declared, missing from seeds: none |
+ | 3 | assert_parcel_sanity | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_parcel_sanity | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md b/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
+index 43ab124b8f81f7eaef61ea6165dc3ba9600343e1..7648eb5e84961f953a82d1597e2b29b3e2561521 100644
+--- a/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
++++ b/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
+@@ -578,7 +578,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_ravines | PASS | min_migration=244 <= migrations count=316 |
++| 1 | enrich_ravines | PASS | min_migration=244 <= migrations count=317 |
+ | 2 | enrich_ravines | PASS | 9 declared, missing from seeds: none |
+ | 3 | enrich_ravines | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_ravines | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md b/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
+index 97c3ed47b582c97d0d859e08dbb76c69b5e0c0cd..24734ca24e53da7b3d16b9935063858488d2a7dc 100644
+--- a/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
++++ b/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
+@@ -379,7 +379,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_heritage | PASS | min_migration=244 <= migrations count=316 |
++| 1 | enrich_heritage | PASS | min_migration=244 <= migrations count=317 |
+ | 2 | enrich_heritage | PASS | 10 declared, missing from seeds: none |
+ | 3 | enrich_heritage | PASS | retired=1 overlap-with-declared=none |
+ | 7 | enrich_heritage | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md b/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
+index daab4983afbe8eb2396859700c82b7947bde6bb6..abf6497693e066064e8aad919443f84bcda8f740 100644
+--- a/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
++++ b/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
+@@ -606,7 +606,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | compute_parcel_cost_estimates | PASS | min_migration=201 <= migrations count=316 |
++| 1 | compute_parcel_cost_estimates | PASS | min_migration=201 <= migrations count=317 |
+ | 2 | compute_parcel_cost_estimates | PASS | 20 declared, missing from seeds: none |
+ | 3 | compute_parcel_cost_estimates | PASS | retired=0 overlap-with-declared=none |
+ | 7 | compute_parcel_cost_estimates | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md b/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
+index 9f8aab34f06157a801fef5317dbabde3db680efc..f9684e8020de974557fd4f2b1134f99ca1a6f380 100644
+--- a/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
++++ b/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
+@@ -718,7 +718,7 @@ this doc pass, golden recapture, the forced-change proof, and landed the commit.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | address_points | PASS | min_migration=18 <= migrations count=316 |
++| 1 | address_points | PASS | min_migration=18 <= migrations count=317 |
+ | 2 | address_points | PASS | 6 declared, missing from seeds: none |
+ | 3 | address_points | PASS | retired=0 overlap-with-declared=none |
+ | 7 | address_points | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md b/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
+index 140ab8d6ff34b28f1e05a976519339860b45c586..cf8789764788cc63bf328f66e1a893a42f60fb3c 100644
+--- a/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
+@@ -628,7 +628,7 @@ No `table_state`, `invariants`, `verdict`, `records_total`, `records_new`, or `r
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_centreline | PASS | min_migration=175 <= migrations count=316 |
++| 1 | load_centreline | PASS | min_migration=175 <= migrations count=317 |
+ | 2 | load_centreline | PASS | 8 declared, missing from seeds: none |
+ | 3 | load_centreline | PASS | retired=1 overlap-with-declared=none |
+ | 7 | load_centreline | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md b/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
+index 20c3961245e7e5662d63d9fda611581b5e8dc9c3..851900a7ce1350b053ccffd53a7bf811d197f27f 100644
+--- a/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
+@@ -736,7 +736,7 @@ seat re-runs **before ②** and **before ③**.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | massing | PASS | min_migration=227 <= migrations count=316 |
++| 1 | massing | PASS | min_migration=227 <= migrations count=317 |
+ | 2 | massing | PASS | 7 declared, missing from seeds: none |
+ | 3 | massing | PASS | retired=0 overlap-with-declared=none |
+ | 7 | massing | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md b/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
+index fb21f9caa5ae0d88b4cfd49c20742e76ffde03a9..643410a07a853cc289137ca7535c605556c3be4a 100644
+--- a/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
+@@ -691,7 +691,7 @@ The commit ③ cutover seat, on rebasing this worktree onto `fff52b7a` to recapt
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | parcels | PASS | min_migration=11 <= migrations count=316 |
++| 1 | parcels | PASS | min_migration=11 <= migrations count=317 |
+ | 2 | parcels | PASS | 9 declared, missing from seeds: none |
+ | 3 | parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | parcels | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md b/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
+index 0e23f64d8e88a901dec3c68b1cf9a1cbc99f45c5..62f9e7ad20f58a9b22f20094e1b4cd974c62d070 100644
+--- a/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
++++ b/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
+@@ -998,7 +998,7 @@ count toward the 8; it is listed for completeness of the suite's `Tests 20 passe
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | neighbourhoods | PASS | min_migration=227 <= migrations count=316 |
++| 1 | neighbourhoods | PASS | min_migration=227 <= migrations count=317 |
+ | 2 | neighbourhoods | PASS | 4 declared, missing from seeds: none |
+ | 3 | neighbourhoods | PASS | retired=0 overlap-with-declared=none |
+ | 7 | neighbourhoods | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md b/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
+index 8a98745d9bfaa1f7f932b6b02212c087e7bc2e40..2ad897d21174fd0223e0fd8da2404d7488f61ba0 100644
+--- a/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
++++ b/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
+@@ -680,7 +680,7 @@ The harness uses a fake pool, so the run wrote nothing to any database.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_wsib | PASS | min_migration=66 <= migrations count=316 |
++| 1 | load_wsib | PASS | min_migration=66 <= migrations count=317 |
+ | 2 | load_wsib | PASS | 2 declared, missing from seeds: none |
+ | 3 | load_wsib | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_wsib | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md b/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
+index a53a14fbaf38ab33e3e9b7478663df3a93b44287..bd6fb9e22c896d5ab1c3e4762c85bc61394c28da 100644
+--- a/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
++++ b/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
+@@ -533,7 +533,7 @@ legacy full-shape reference for D2, though it is not a harness golden).
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_centreline | PASS | min_migration=225 <= migrations count=316 |
++| 1 | enrich_centreline | PASS | min_migration=225 <= migrations count=317 |
+ | 2 | enrich_centreline | PASS | 19 declared, missing from seeds: none |
+ | 3 | enrich_centreline | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_centreline | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md b/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
+index ada5f0e84463a8953f4a382b182f0c251ba5dbb7..110ef9b7bd287c23353ff2da69932b9cf787cee6 100644
+--- a/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
++++ b/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
+@@ -781,7 +781,7 @@ Every table and column the LEGACY step's SQL touches (reads and writes, includin
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_heritage | PASS | min_migration=227 <= migrations count=316 |
++| 1 | load_heritage | PASS | min_migration=227 <= migrations count=317 |
+ | 2 | load_heritage | PASS | 7 declared, missing from seeds: none |
+ | 3 | load_heritage | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_heritage | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md b/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
+index 64c08f0f564c5da9f5264bf42fd0eb6be0447453..1a1019afb3cacb5e5b836390640c219a056c8676 100644
+--- a/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
++++ b/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
+@@ -810,7 +810,7 @@ Transcribed from `.cursor/engine-briefs/zn-1-facts.md`; each bullet names the qu
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_zoning | PASS | min_migration=227 <= migrations count=316 |
++| 1 | load_zoning | PASS | min_migration=227 <= migrations count=317 |
+ | 2 | load_zoning | PASS | 15 declared, missing from seeds: none |
+ | 3 | load_zoning | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_zoning | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md b/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
+index 1e6d098106aa30e066d8a5e0fe36ab2f8a8ecc21..6b6d558e85c73393506d8d1ab0cc1f30e65b3871 100644
+--- a/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
++++ b/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
+@@ -147,7 +147,7 @@ The generated validation scorecard is appended at capture (H6 runbook step 3) by
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_bylaw_map_areas | PASS | min_migration=254 <= migrations count=316 |
++| 1 | load_bylaw_map_areas | PASS | min_migration=254 <= migrations count=317 |
+ | 2 | load_bylaw_map_areas | PASS | 0 declared, missing from seeds: none |
+ | 3 | load_bylaw_map_areas | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_bylaw_map_areas | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md b/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+index 6fe1731e608589266f2b9cea327bc6ab7fd9d9d2..f7530e01d0f92300954c458a4312cbda8e15053a 100644
+--- a/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
++++ b/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+@@ -136,7 +136,7 @@ measurement replacing notes `expected_shape` ("inferred, not measured").
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcel_abutments | PASS | min_migration=255 <= migrations count=316 |
++| 1 | link_parcel_abutments | PASS | min_migration=255 <= migrations count=317 |
+ | 2 | link_parcel_abutments | PASS | 7 declared, missing from seeds: none |
+ | 3 | link_parcel_abutments | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcel_abutments | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/generated/rule-lists-by-kind.md b/docs/reports/generated/rule-lists-by-kind.md
+index df58de520671247208883580baba65c9a214da30..67c9f5c0e7a7e811417e820986b9f1303c9d9a46 100644
+--- a/docs/reports/generated/rule-lists-by-kind.md
++++ b/docs/reports/generated/rule-lists-by-kind.md
+@@ -25,12 +25,12 @@ Example Files line: `src/components/report/, scripts/surfaces/parcel_product/F02
+ | list | document | selection | characters | parts |
+ | --- | --- | --- | ---: | ---: |
+ | eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
+-| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 29,166 | 1 |
++| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 29,805 | 1 |
+ | step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
+ | plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+ | inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+ | ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 6 lists | | 159,679 | 6 |
++| total | 6 lists | | 160,318 | 6 |
+ 
+ ## phone
+ 
+@@ -41,13 +41,13 @@ Example Files line: `mobile/src/app/`; type build; milestone group [S].
+ | mobile-90 | docs/specs/03-mobile/90_mobile_engineering_protocol.md | whole file | 14,097 | 1 |
+ | mobile-98 | docs/specs/03-mobile/98_mobile_testing_protocol.md | whole file | 12,027 | 1 |
+ | mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 91,110 | 2 |
+-| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 29,166 | 1 |
++| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 29,805 | 1 |
+ | eng-front | docs/specs/00_engineering_standards.md | 1. Architecture & UI Standards | 3,214 | 1 |
+ | eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
+ | plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+ | inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+ | ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 9 lists | | 223,207 | 10 |
++| total | 9 lists | | 223,846 | 10 |
+ 
+ ## storage
+ 
+diff --git a/docs/reports/panels/MF-86.json b/docs/reports/panels/MF-86.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a00a8453cabeff73fcc21d38a95072af69cbf01a
+--- /dev/null
++++ b/docs/reports/panels/MF-86.json
+@@ -0,0 +1,35 @@
++{
++  "task": "MF-86",
++  "item": "McWeb card 7, the web plans, success and cancel pages (task-466): the page after purchase directs the buyer to the app, the landing plan boxes show the amounts saved with the Stripe price ids (D-3 c), two settings rows by migration 336 (RR-0541).",
++  "class": "E",
++  "stage": 8,
++  "date": "2026-11-28",
++  "head": "prereg 1 (round 209); commits 0, work",
++  "cards": [
++    "Operator, verbatim (RR-0541, MD:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\".",
++    "Operator, verbatim (RR-0496, MD:2583): \"Check-out/Account pages. Directing people to use the app after purchasing.\".",
++    "Operator, verbatim (RR-0498, MD:2593): \"5. y\".",
++    "Operator, verbatim (RR-0501, MD:2608): \"for McWeb also need to include wiring here\"."
++  ],
++  "plan": "PLAN-466-v1 on the task-466 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-466/ (plan lens set and three seats); every finding ruled by a separate plan grounder in GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 5 of the plan governs.",
++  "output": "OUTPUT review owed at the lane output stage, after the station suite on the work commits: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-11-28/BL-MCWEB466/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [],
++  "followups": [
++    "DB job for migration 336: rehearsal on the test stack, then the operator typed GO on dev",
++    "operator steps 4 to 7 of plan section 8 (ids and amounts saved in admin, the walk, the changed frame 7 sentences)",
++    "owner y at the push for the protected host-policy.ts",
++    "Account, Manage plan, portal, Sign out: card 8 (task-468)",
++    "open operator questions: the sandbox price pair; a Daylight restyle of the built dark pages (neither changes code here)"
++  ],
++  "evidence": "docs/reports/lanes/2026-11-28/BL-MCWEB466/",
++  "notes": [
++    "Precondition RR-0531 (MD:2742-2744): task-71 is BUILT on the board (wf2/board 62d6e07c8) with its close review round (docs/reports/lanes/2026-11-26/BL-MCWEB71/GROUNDER.md, out-code-review-p1.txt)."
++  ]
++}
+diff --git a/docs/specs/00-architecture/00_system_map.md b/docs/specs/00-architecture/00_system_map.md
+index 6500051a06fe5da7e097aed2667a949a273f53a2..e1a420d8bc231da45616a43270a56852874bc536 100644
+--- a/docs/specs/00-architecture/00_system_map.md
++++ b/docs/specs/00-architecture/00_system_map.md
+@@ -96,8 +96,8 @@
+ | 125 | `02-web-admin/125_schema_driven_ui_engine.md` | Schema-Driven Metadata UI Engine (admin + web) | `src/core/engine/`, `src/core/registry/`, `src/components/archetypes/`, `src/app/workflow/[stepId]/page.tsx`, `scripts/seeds/` | `src/tests/logic-variable-groups.infra.test.ts` | Done |
+ | 126 | `02-web-admin/126_maxbld_surface_standard.md` | MaxBLD Surface Standard (the surface descriptor as contract) | `scripts/violations/generate-spec-mirror.mjs`, `src/surfaces/_schema/surface.schema.json`, `src/surfaces/_schema/contract.schema.json`, `src/surfaces/_schema/job.schema.json`, `scripts/surfaces/surface-validate.mjs`, `scripts/seeds/apply-surface-descriptors.js` | `src/tests/system-map.infra.test.ts`, `src/tests/golden-fingerprint.infra.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surface-registry.infra.test.ts`, `src/tests/logic-variable-groups.infra.test.ts`, `src/tests/parcel-cost-line-keys.logic.test.ts`, `src/tests/admin-lead-schemas.contract.test.ts`, `src/tests/surface-schema-drift.infra.test.ts`, `src/tests/contracts.infra.test.ts`, `src/tests/admin-placements-seed.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/parcels-lot-size-route.infra.test.ts`, `src/tests/surfaces/error-class-409.logic.test.ts`, `src/tests/surfaces/search-parity.golden.test.ts`, `src/tests/surfaces/search-web-binding.ui.test.tsx`, `src/tests/maxbld-web-pages.logic.test.ts`, `src/tests/host-policy.logic.test.ts`, `src/tests/maxbld-auth.logic.test.ts`, `src/tests/surfaces/static-page.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/migration-322-plan-checkout.infra.test.ts`, `src/tests/parcel-checkout.infra.test.ts`, `src/tests/parcel-webhook.infra.test.ts`, `src/tests/db/mf47-checkout.db.test.ts` | DRAFT |
+ | 127 | `02-web-admin/127_surface_conversion_procedure.md` | Surface Conversion Procedure (assessment, gates, commit form) | `scripts/violations/generate-spec-mirror.mjs`, `scripts/violations/generate-surface-registry.mjs`, `scripts/surfaces/_schema/surface.schema.json`, `scripts/surfaces/_schema/census/*.json`, `scripts/surfaces/{surfaces,contracts,jobs}/*.descriptor.json`, `src/lib/surfaces/generated/surface-descriptor.d.ts`, `src/lib/surfaces/generated/validate-descriptor.mjs`, `scripts/surfaces/_schema/features.json`, `scripts/surfaces/surface-validate.mjs`, `scripts/seeds/apply-surface-descriptors.js` | `src/tests/surface-registry.infra.test.ts`, `src/tests/surface-conformance.infra.test.ts` | DRAFT |
+-| 128 | `02-web-admin/128_surface_standard_policy.md` | Surface Standard Policy (the durable half) | `scripts/violations/generate-spec-mirror.mjs` | `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/programme-backlog.infra.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/api.infra.test.ts`, `src/tests/template-freeze.infra.test.ts`, `src/tests/surfaces/auth-class-parity.infra.test.ts`, `src/tests/db/admin-stats-reaper.db.test.ts` | DRAFT |
+-| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts` | DRAFT |
++| 128 | `02-web-admin/128_surface_standard_policy.md` | Surface Standard Policy (the durable half) | `scripts/violations/generate-spec-mirror.mjs` | `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/programme-backlog.infra.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/surfaces/web-landing.ui.test.tsx`, `src/tests/surfaces/static-page.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/api.infra.test.ts`, `src/tests/template-freeze.infra.test.ts`, `src/tests/surfaces/auth-class-parity.infra.test.ts`, `src/tests/db/admin-stats-reaper.db.test.ts` | DRAFT |
++| 135 | `02-web-admin/135_mcfrontend_decisions_register.md` | McFrontend Decisions Register | `src/lib/surfaces/report/core.ts`, `src/components/report/ReportView.tsx`, `src/components/surfaces/web/footerNode.ts` | `src/tests/surfaces/*.test.ts`, `src/tests/surfaces/mcfrontend-status.infra.test.ts`, `src/tests/surfaces/report-generated-only.infra.test.ts`, `src/tests/surfaces/surface-validate.infra.test.ts`, `src/tests/surfaces/budget.infra.test.ts`, `src/tests/surfaces/report-no-maths.logic.test.ts`, `src/tests/surfaces/report-honest.logic.test.ts`, `src/tests/surfaces/parity.golden.test.ts`, `src/tests/surfaces/register-locks-resolve.infra.test.ts`, `src/tests/surfaces/handbook-rule-map.logic.test.ts`, `src/tests/surfaces/mcfrontend-queue.infra.test.ts`, `src/tests/surfaces/dashboard-not-report.logic.test.ts`, `src/tests/surfaces/surface-validate.logic.test.ts`, `src/tests/surfaces/mcfront-proof.infra.test.ts`, `src/tests/surfaces/spec-paths.infra.test.ts`, `src/tests/surfaces/report-variants.logic.test.ts`, `src/tests/surfaces/report-binding.logic.test.ts`, `src/tests/surfaces/user-input-provenance.logic.test.ts`, `src/tests/surfaces/user-entry-precedence.logic.test.ts`, `src/tests/surfaces/report-binding-embed.logic.test.ts`, `src/tests/surfaces/ad-targeting-keys.logic.test.ts`, `src/tests/surfaces/ad-slot.golden.test.ts`, `src/tests/surfaces/new-row-zero-code.golden.test.ts`, `src/tests/surfaces/answer-key-e2e.db.test.ts`, `src/tests/surfaces/error-count.db.test.ts`, `src/tests/surfaces/report-generator-fields.logic.test.ts`, `src/tests/surfaces/surface-conformance.logic.test.ts`, `src/tests/surfaces/contract-binding.logic.test.ts`, `src/tests/surfaces/render-smoke.logic.test.ts`, `src/tests/surfaces/report-page.logic.test.ts`, `src/tests/surfaces/report-checked.logic.test.ts`, `src/tests/surfaces/nav-by-route.logic.test.ts`, `src/tests/surfaces/web-landing.logic.test.ts`, `src/tests/consumer-parcel-lookup-legacy-hide.logic.test.ts`, `src/tests/surfaces/engine-inputs-bind.logic.test.ts`, `src/tests/mctest/catalogue.infra.test.ts`, `src/tests/surfaces/report-units.logic.test.ts`, `src/tests/surfaces/client-glass-boundary.logic.test.ts`, `src/tests/surfaces/ui-library-set.logic.test.ts`, `src/tests/surfaces/tunables-are-data.logic.test.ts`, `src/tests/surfaces/scratch-mocks-not-in-repo.logic.test.ts`, `src/tests/surfaces/scope-fence.logic.test.ts`, `src/tests/surfaces/auth-checkout-hosted.logic.test.ts`, `src/tests/surfaces/nav-tab-switch.logic.test.ts`, `src/tests/surfaces/parcel-id-names.logic.test.ts`, `src/tests/surfaces/page-set-pointer.logic.test.ts`, `src/tests/surfaces/failure-state-declared.logic.test.ts`, `src/tests/surfaces/admin-same-descriptor.logic.test.ts`, `src/tests/surfaces/lock-planted-defect.logic.test.ts`, `src/tests/surfaces/a11y-category.logic.test.ts`, `src/tests/surfaces/mobile-no-rsc.logic.test.ts`, `src/tests/surfaces/static-web-binding.ui.test.tsx` | DRAFT |
+ | 136 | `02-web-admin/136_mcfrontend_handbook.md` | McFrontend Handbook | `scripts/surfaces/generate-surface-handbook.mjs`, `scripts/analysis/gates/rule-map.mjs`, `scripts/analysis/mcbylaws/cite-parse.mjs`, `scripts/surfaces/_schema/surface-rule-map.json` | `src/tests/surfaces/handbook-rule-map.logic.test.ts` | GENERATED |
+ | 20 | `02-web-admin/20_stripe_web_checkout.md` | Stripe Web Checkout & Billing | `src/lib/stripe/parcel-checkout.ts`, `src/app/api/webhooks/stripe/route.ts`, `src/app/api/user-profile/delete/route.ts`, `src/lib/stripe/client.ts`, `src/lib/admin/subscription-ops-schemas.ts` | — | ACTIVE |
+ | 21 | `02-web-admin/21_admin_user_management.md` | Admin User Management | `src/app/api/admin/users/route.ts`, `src/app/api/admin/users/[uid]/route.ts`, `src/lib/admin/user-management-schemas.ts`, `src/lib/admin/admin-audit.ts` | `src/tests/admin-set-plan.infra.test.ts` | IMPLEMENTED (P24-24B, 2026-07-11) |
+diff --git a/docs/specs/02-web-admin/126_maxbld_surface_standard.md b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+index f0ad5c2300fc6be9a296b48d7c51a689350c89e4..3e0637372895d468439dd2341c9b86ed1a67f9c6 100644
+--- a/docs/specs/02-web-admin/126_maxbld_surface_standard.md
++++ b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+@@ -1078,6 +1078,8 @@ Reading (record, same section): A = the report detail is the expanded card; B =
+ | W9 | Terms, Privacy | not set | plain pages; the app stores need a privacy link and Stripe needs terms | MF-46 |
+ | W10 | Onboarding: builder or realtor | not set | optional, later; not in the first version | none (later) |
+ 
++> Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); RR-0496 (MD:2583): "Directing people to use the app after purchasing."): W3 is built for MaxBLD as three STATIC surfaces in the Daylight look, each an authenticated maxbld.ca host-table row rewritten to its page under `src/app/(maxbld)/parcel-tool/subscribe/`: `web_plans` (S-098, `/subscribe`: the free trial, Basic, Pro and Enterprise boxes with the amounts saved with the Stripe price ids, a plan button that opens the Stripe-hosted checkout; a plan holder sees "You already have a plan"), `web_checkout_success` (S-099, `/subscribe/success`, Stripe's success_url: the trial or plan has started and the line "Open the MaxBLD app on your phone and log in with the same account."; a confirming state until the webhook stores the row) and `web_checkout_cancel` (S-100, `/subscribe/cancel`, Stripe's cancel_url). The state comes from the stored row only (src/lib/surfaces/maxbld-subscribe.ts); the success page reads nothing from the URL. The old Buildo pages `src/app/subscribe/*` (scope D) are unchanged. Account, Manage plan and the portal button are card 8 (task-468); the Lookup button waits for the web live switch.
++
+ **Admin pages that feed MaxBLD.**
+ 
+ | Id | Page | Route | What is special | Queue |
+diff --git a/docs/specs/02-web-admin/128_surface_standard_policy.md b/docs/specs/02-web-admin/128_surface_standard_policy.md
+index b4941d4c4c3e80324b7cd1b703c2a4e0616eb52c..a22d77f40df0d93d20c3d084dbf8c6c692004e68 100644
+--- a/docs/specs/02-web-admin/128_surface_standard_policy.md
++++ b/docs/specs/02-web-admin/128_surface_standard_policy.md
+@@ -192,6 +192,8 @@ Order: Spec 135 landed first; then the gate changes; then the policy globs flip
+ 
+ > Dated note 2026-11-15 (M-246, prior text kept; MF-19 · McFrontend queue · lane MF19-B; operator, verbatim: "R-1 thru R-6 recommendations approved" (MF-19 plan v3 R-1..R-6, 2026-11-15) and the amendment "b" (2026-11-14: the entry is width (frontage) + depth with one ft/m switch, plus the link "My lot isn't a rectangle — enter the area instead"); record `~/Buildo-scratch/mcfrontend/MF-19/plan.v3.md` and `~/Buildo-scratch/mcfrontend/MF-19/panel-v3/record.md`): the closed part-role list of the report page's sheet section (`scripts/surfaces/_schema/report-page.json` "roles", closed per section kind, fail closed) grows by one role, `link`: a text part that names a link inside the sheet. Reason: the ruling requires a link ("My lot isn't a rectangle — enter the area instead") and no existing role carries one; a `cancel`-style button would mislabel the part (R-3 (a)). Method (the closed-list growth precedent, §4 steps 1-4): the plan panel (`~/Buildo-scratch/mcfrontend/MF-19/panel-v3/record.md`, Spec lens finding 1) required this note before the role is built; the operator ruled it (R-3 (a)); the lock is the report-page roles test and the sheet goldens, red first. The `link` part is text only: it carries no href and no action in the page tree (the sheet's client island swaps the form when the form is mounted: MF-44 web, MF-48 mobile). The sheet's two unit roles `unit.sqft` and `unit.m2` become `unit.ft` and `unit.m` in the same change (the entry takes width and depth in feet or metres).
+ 
++> Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791), which approves the four new parts; register row FE-59): the closed lists of the static page contract (`scripts/surfaces/_schema/static-page.schema.json`, fail closed) grow for the plans, success and cancel pages. (1) The plans role `action`: a form whose ONE submit button carries one closed plan key (`plan`, basic | pro) to the function the mount passes (the retry pattern; MF-86 plan D-1 a); no other part carries `plan`. (2) The prose role `link`: a same-origin link outside the header, a plan box or the footer (the existing link node). (3) The prose role `mark`: the decorative check mark, its glyph a content key, drawn aria-hidden (the web binding draws only listed library components, C-8, so the mark is a Text, not an inline SVG). (4) A prose title, heading, paragraph or item may name `value`: FE-37's one {value} slot, lifting the limit that prose parts carried no server value (the mailto inbox was the one prose value). (5) The page key `look`, closed to `daylight`: the page is drawn with the Daylight class table (the report-* tokens of globals.css) in place of the dark table, whole; a page with no look is drawn byte-identically (the plain pages' goldens do not move). Reason: the approved mocks (small-pages v8, plans and checkout-return) draw each part and no existing role carries it. Method: one enum entry per list, each with planted cases (`src/tests/surfaces/static-page.logic.test.ts` task-466 T4, `src/tests/surfaces/static-web-binding.ui.test.tsx` (f)); mapping.web.STATIC unchanged.
++
+ ---
+ 
+ ## §5. Register of rulings
+diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+index 3fa53d8147f7c92d5e3073b1557bdd7fb582f4af..16e48de7964d2dda2735ffd647376098eab8ebd4 100644
+--- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++++ b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+@@ -14,7 +14,7 @@
+ 4. `Six` cell: letters D P F S H E (the six principles of Spec 126 §0a), `pass`/`n/a`/`FAIL` (Spec 128 §4.9). Applies to FE rows only.
+ 5. Locks: a RULED row's lock paths must exist; an OWED row's lock path must be a valid `src/tests/surfaces/*.test.ts` that does NOT yet exist; a `.db.test.ts` lock must be named in a CI step (test.yml). Lock: `register-locks-resolve.infra.test.ts` (FE-09).
+ 
+-**Next free id:** `FE-59`. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
++**Next free id:** `FE-60`. Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); Spec 135 rule 3 form): the line read "Next free id: FE-59" before this note; FE-59 is taken by the static page contract growth of the plans pages (id claimed in ~/Buildo-scratch/ids/FE-59), so the first value on the line, the one the Spec 136 generator reads, is FE-60. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
+ 
+ ## Register
+ 
+@@ -78,6 +78,7 @@
+ | FE-56 | Locks are proven red. "A rule without a lock is not yet a rule" (128:127, rule 4; Spec 135 rule 2). "Prove each lock RED on a fixture that declares a column or a policy that does not exist" and "a lock never red against the defect it names is not a lock" (127:59, the row numbered 6). | 128 rule 4 (128:127, :150); 127:59; FE-03 | D n/a, P owed, F n/a, S pass, H n/a, E n/a | Operator verbatim as recorded (2026-11-22, RR-0384, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1901-1903 and backlog/decisions/decision-169): his reply pasted the orchestrator's message back and added two phrases of his own, "These look great - teh 13 are perfect" (first) and "Approved" (last, line 1903). The recorded reply in full: "These look great - teh 13 are perfect. Task 430 becomes three small things: stop the clipping, make each line reflect its notes, and add these 13 lines. Item 9 stays a pointer, so the page does not grow by copying tables. I have not started task 430. You said you would read the list first, and this is it. Approved". The scope and the list (item 12 of ~/Buildo-scratch/lanes-20261119/inc1b/inputs429/REPORT-429.md section 3A) are orchestrator text he approved. The Ruling cell quotes the spec's own words; this row rules nothing new. | OWED `src/tests/surfaces/lock-planted-defect.logic.test.ts`; added 2026-11-22 (RR-0384); no machine check yet, the lock is task-434's and the path is a reservation. Today only the red-evidence file is checked, for an OWED flip. |
+ | FE-57 | Accessibility. The a11y check category is "touch-target floor (44×44) · labels · dark-mode tokens · safe-area · reduced-motion" (126:351, a row of the check vocabulary, not a mandate). The 44 px floor is also stated at docs/specs/00_engineering_standards.md:14: "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of" 44px x 44px. It is checked on converted web goldens (C-9) and mobile (C-9m) under FE-31; the rest is PROSE-ONLY until the lock below exists. | 126 §4 row 24 (126:351); 00_engineering_standards.md:14; FE-31 | D pass, P owed, F n/a, S pass, H n/a, E pass | Operator verbatim as recorded (2026-11-22, RR-0384, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1901-1903 and backlog/decisions/decision-169): his reply pasted the orchestrator's message back and added two phrases of his own, "These look great - teh 13 are perfect" (first) and "Approved" (last, line 1903). The recorded reply in full: "These look great - teh 13 are perfect. Task 430 becomes three small things: stop the clipping, make each line reflect its notes, and add these 13 lines. Item 9 stays a pointer, so the page does not grow by copying tables. I have not started task 430. You said you would read the list first, and this is it. Approved". The scope and the list (item 13 of ~/Buildo-scratch/lanes-20261119/inc1b/inputs429/REPORT-429.md section 3A) are orchestrator text he approved. The Ruling cell quotes the spec's own words; this row rules nothing new. | OWED `src/tests/surfaces/a11y-category.logic.test.ts`; added 2026-11-22 (RR-0384); no machine check yet, the lock is task-434's and the path is a reservation. Labels, dark-mode tokens, safe-area and reduced-motion have no check. |
+ | FE-58 | No Server Components on mobile. "React Native has no Server Components. Web is RSC on Vercel (max server side); mobile is a fetched projection plus build-time generation. Any Spec 125 mechanism assuming SSR must be re-specified for mobile before it is planned." (Spec 128 R-22, 128:224, ACCEPTED). | 128 R-22 (128:224); Spec 125 §1 | D pass, P owed, F n/a, S pass, H n/a, E pass | Operator verbatim as recorded (2026-11-23, RR-0395, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1993 and backlog/decisions/decision-180): "Agreed. Plan approved". What was put to him is orchestrator text (MORNING-DECISIONS.md:1992): one handbook line per missing rule before task-439 lands, recommended for R-22, R-03 and R-04. R-03 and R-04 were already lines (FE-49, FE-52, RR-0384), so this row carries R-22 only. The Ruling cell quotes Spec 128 R-22; this row rules nothing new. Operator, at the line-text sitting (2026-11-23, RR-0396, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1999 and :2002 and backlog/decisions/decision-181), verbatim: "Question1 yes. push complete" and "Question2 No". | OWED `src/tests/surfaces/mobile-no-rsc.logic.test.ts`; added 2026-11-23 (RR-0395); no machine check yet, the lock is task-367's (task-434 merged into it, RR-0385 item 6) and the path is a reservation. Spec 128 names the lock owed as "a check that no mobile descriptor declares an RSC-only mechanism" (128:224); R-22 stays ACCEPTED in Spec 128; MF-31, the move of the R rows into Spec 135, is DROPPED (.cursor/MCFRONTEND-QUEUE.md:719). |
++| FE-59 | The static page contract grows for the plans, success and cancel pages, each a closed list: the plans role `action` (a form whose one submit button carries the closed plan key basic or pro to the mount's server action, no click handler), the prose roles `link` and `mark` (the decorative check mark, aria-hidden), a server value on a prose title, heading, paragraph or item (FE-37's one {value} slot), and the page key `look` closed to `daylight` (the Daylight class table whole, from the report-* tokens; a page with no look draws as before). | 128 §4 (closed lists, fail closed); FE-31 (C-8 mapping unchanged); FE-34; FE-37 | D pass (schema enums + page table), P pass (values server-formatted, FE-05), F pass (one plan key list, one look list), S pass (the retry and link patterns reused), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-28, RR-0541, MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (the plan button, the prose link button, the green check mark and the Daylight look value, put to him as card 7 Q4 and Q2). | RULED 2026-11-28 (RR-0541), lock lands with the task-466 B2 commit. Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx` |
+ 
+ ## Rows moved from Spec 128 section 5
+ 
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index 6e7a0e9ff375af57da02c5a76dd1c865ba2f00f9..427c2e925173ea36851ab816e81612b8ff0426f5 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -8,7 +8,7 @@
+ 
+ <!-- GENERATED by `node scripts/surfaces/generate-surface-handbook.mjs --write`. Do not edit by hand: `--check` and `src/tests/surfaces/handbook-rule-map.logic.test.ts` fail on a stale file. -->
+ 
+-v1 covers the 58 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
++v1 covers the 59 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
+ 
+ **"Comply with Spec 136"** means: for McFrontend work, read the lines that cover what you touch, then follow the register row each cites. Every line cites its binding rule id; the row in `docs/specs/02-web-admin/135_mcfrontend_decisions_register.md` is the authority, with its reasons, evidence and dated notes.
+ 
+@@ -25,7 +25,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ 
+ **What is generated.** Everything below, from the Spec 135 register table by `scripts/surfaces/generate-surface-handbook.mjs` (status and lock paths read by `scripts/analysis/mcbylaws/cite-parse.mjs` `parseRegisterRows`, the reader gate arm C uses). The rule map `scripts/surfaces/_schema/surface-rule-map.json` is generated from the same rows, not hand-written; `src/tests/surfaces/handbook-rule-map.logic.test.ts` (FE-10) locks that every register row has exactly one line and every line cites exactly one row.
+ 
+-**Rules rendered: 58**: 58 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
++**Rules rendered: 59**: 59 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
+ 
+ **Contents.** 1 Standard and policy pairs · 2 Rules · 3 History
+ 
+@@ -205,6 +205,9 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ - **fe.58** No Server Components on mobile. "React Native has no Server Components. Web is RSC on Vercel (max server side); mobile is a fetched projection plus build-time generation. Any Spec 125 mechanism assuming SSR must be re-specified for mobile before it is planned." (Spec 128 R-22, 128:224, ACCEPTED).
+   Status: OWED · lock owed: src/tests/surfaces/mobile-no-rsc.logic.test.ts
+ 
++- **fe.59** The static page contract grows for the plans, success and cancel pages, each a closed list: the plans role action (a form whose one submit button carries the closed plan key basic or pro to the mount's server action, no click handler), the prose roles link and mark (the decorative check mark, aria-hidden), a server value on a prose title, heading, paragraph or item (FE-37's one {value} slot), and the page key look closed to daylight (the Daylight class table whole, from the report-* tokens; a page with no look draws as before).
++  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx
++
+ ## 3. History
+ 
+ Rows retired or struck. Listed only so old citations resolve. Nothing here is a rule you must follow.
+

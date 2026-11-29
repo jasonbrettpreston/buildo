@@ -18,9 +18,14 @@
 // /#sample), and the sample is pageViewOf over the committed synthetic page tree (web_landing.sample.json, rebuilt by report-page-capture.ts).
 // Failure: a read that throws, a missing or zero stored value, or unusable pace settings leave their parts out (logged once each), never a 500 and
 // never a partial citywide group. The state is `static` with the citywide group, `degraded` without it.
-// Owed (not in the page until their readers land; no typed value, no setting created here): the plan prices and the post-trial line (MF-47's
-// Stripe price reader), the trial length (MF-47 parcel_tool_trial_months), the Pro allowance (MF-45), the process scene image (a media-library
-// asset, operator mock pending) and the report pictures (the image URL signer, MF-44/MF-22).
+// Owed (not in the page until their readers land; no typed value, no setting created here): the process scene image (a media-library asset,
+// operator mock pending) and the report pictures (the image URL signer, MF-44/MF-22).
+// Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; PLAN-466-v1 B4; RR-0541 "use the existing stripe prices"; D-3 c): the plan prices, the
+// post-trial line, the trial length and the Pro allowance are in the page now, each a declared read:
+//   price_basic, price_pro    readPlanDisplayPrices (the amounts saved with the Stripe price ids, migration 336; no Stripe call on the page);
+//   trial_length              logic_variables parcel_tool_trial_months (migration 322), as "1 month";
+//   pro_reports               readReportLimits (the Pro allowance, migration 322).
+// A missing amount leaves that box without its price, per and tax (tidyPlans), and the trial box without its "Then Basic" line; never a 500.
 import universe from '../../../scripts/seeds/bylaw/universe.lock.json';
 import pages from '../../../scripts/surfaces/_schema/static-page.json';
 import content from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json';
@@ -34,7 +39,8 @@ import { citywideLines, paced, readCitywideRow, readReportCheckPace, stepMs } fr
 import type { Queryable as PaceQueryable } from '@/lib/parcels/report-check-pace';
 import { buildTree, pageViewOf, viewOf, type PageView, type ReportView } from '@/lib/surfaces/report/core';
 import { reportCtx } from '@/lib/surfaces/report/data';
-import { keepValued } from '@/lib/surfaces/maxbld-static';
+import { keepValued, tidyPlans } from '@/lib/surfaces/maxbld-static';
+import { readPrices, readTrialLength } from '@/lib/surfaces/maxbld-subscribe';
 import { pickFooterText } from '@/components/surfaces/web/footerNode';
 import { SEARCH_CONTENT } from '@/lib/surfaces/maxbld-web';
 
@@ -47,7 +53,7 @@ export const SAMPLE_HREF = '/#sample';
 const SLOT = '{value}';
 
 /** The declared server reads of the landing (the page table's `value` names plus the citywide lines). */
-export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports'] as const;
+export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro'] as const;
 
 const fmt = (n: number): string => n.toLocaleString('en-CA');
 
@@ -86,7 +92,7 @@ export async function readCitywide(db: Queryable): Promise<Lines> {
 export async function readAllowances(db: Queryable): Promise<StaticValues> {
   try {
     const l = await readReportLimits(db);
-    return { trial_reports: fmt(l.trial), plan_reports: fmt(l.plan) };
+    return { trial_reports: fmt(l.trial), plan_reports: fmt(l.plan), pro_reports: fmt(l.pro) };
   } catch (err) {
     logError(TAG, err, { read: 'report_limits' });
     return {};
@@ -127,20 +133,21 @@ export function landingPage(state: 'static' | 'degraded', values: StaticValues, 
   const page = (pages.pages as Record<string, Record<string, StaticPage>>)[LANDING]?.[state];
   if (!page) throw new Error(`maxbld-landing: no page for ${state}`);
   // Dated 2026-11-12 (MF-46 Help & Support contact): the value rule is maxbld-static.ts keepValued (one home, shared with web_help).
-  return keepValued(page, values, (p) => {
+  // task-466: tidyPlans drops a per and tax whose price was left out (a missing amount), so a box is never drawn with half a price.
+  return tidyPlans(keepValued(page, values, (p) => {
     if (p.role === 'checked') return Object.keys(values).some((k) => k.startsWith(`checked.${p.group}.`));
     if (p.role === 'demo' || p.role === 'picture' || p.role === 'scene') return report[p.role] !== undefined;
     return true;
-  });
+  }));
 }
 
 export interface Landing { state: 'static' | 'degraded'; page: StaticPage; content: Record<string, string>; values: StaticValues; report: StaticReport }
 
 /** The whole landing for one request. Reads never throw out of here; only a committed-file defect does. */
 export async function readLanding(db: Queryable): Promise<Landing> {
-  const [lines, allowances] = await Promise.all([readCitywide(db), readAllowances(db)]);
+  const [lines, allowances, trial, prices] = await Promise.all([readCitywide(db), readAllowances(db), readTrialLength(db, TAG), readPrices(db, TAG)]);
   const demo = await readDemo(db, lines);
-  const values: StaticValues = { ...fileValues(), ...allowances, ...citywideTexts(lines) };
+  const values: StaticValues = { ...fileValues(), ...allowances, ...trial, ...prices, ...citywideTexts(lines) };
   const view = sampleView();
   // The step picture is the sample's first option picture; no image URL is issued yet (the signer is owed), so it is absent today.
   const picture = Object.values(view.images ?? {})[0];

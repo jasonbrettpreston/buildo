@@ -1,0 +1,14 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:42:57.677Z file_sha256=d67fbb94b54ab7caf0ccfeb3fca4751a74caa191efdf59cfdbb01e1ef857f0d8 prompt_sha256=d859ffa2d97ae33959a8f709177ddac7ddcc804c332a1022f80bd4f9bbaafb6f
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB468/in-out-code-review-p6.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/surfaces/web-account.logic.test.ts:103 "expect(p.values.deleted_line).toBe(OPENING['opening.deleted.text']?.replace('{date}', '1 Dec 2026'));" — the fixture at :100 is account_deleted_at '2026-11-01T12:00:00Z', exactly 30 days before the expected '1 Dec 2026', so if the module formats the stored timestamp directly the assertion is a month off — confirm the module adds the 30-day grace before rendering; otherwise set the fixture to '2026-12-01T12:00:00Z' or expect '1 Nov 2026'.
+DEFER severity=LOW — src/tests/surfaces/web-account.logic.test.ts:71 "const keys = (p: ServedPage): string[] => parts(p).map((x) => x.content as string);" — the `as string` cast lies about every part having content, so action/price parts yield undefined entries hidden behind a `string[]` type — type the helper as `(string | undefined)[]` (or filter non-strings) so a missing content reference cannot pass silently.
+DEFER severity=LOW — src/tests/surfaces/web-subscribe.logic.test.ts:106 "it('the trial months, the allowances and the amounts each failing leave only their own parts out', async () => {" — the body only rejects `limits` and `prices` and passes `db('basic', 99)` (a successful months read), so the "trial months ... failing" case the title names is never exercised — drop the trial-months clause from the name or add a months-read failure.
+DEFER severity=NIT — src/tests/surfaces/surface-validate.logic.test.ts:97 "// task-468 B5 part 2 (dated 2026-11-28; D-93): + 5 strings of the card 7 rows (576 -> 581)." — this note's numbers (576 -> 581) follow the card 8 note (552 -> 576) that is written below it, so the string chain reads 552, then 581, then 576 — reorder so the 552 -> 576 card 8 note precedes the 576 -> 581 note.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  146274ms (146.3s)
+📊 Tokens — total: 62838, input: 27322, output: 35516, reasoning: 35009

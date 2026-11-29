@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.655Z file_sha256=4988dac4a0e9801f8a1af2fe09a6b702fc275e5db099b6f06c61dc76dd2bf8e6 prompt_sha256=9112edd64693325c2d1c84356bc65426f3b04aeb64b83118527e4c72e8f019f0
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-inc-1-2-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — inc-1-2 Built state "No report elements of its own. Built or ready in this group: MF-47 checkout, MF-87, MF-52, MF-59 and similar launch rows are listed under McFrontend ready." — task-467 card "inc-1-2, ms-1-2 (Project objectives; Increment objectives)" — the plan names inc-1-2 as an attaching rule list but doc-3 carries no report element and no clause this card can meet, so a lane reviewer chasing inc-1-2 has nothing to check — add one line to section 8 stating inc-1-2 has no report elements and no step is owed to it.
+
+DEFER severity=NIT — inc-1-2 Scenario "Launch-shared: no report elements of its own (the page parts are listed under increment 1; search under S)" — task-467 card "the lane stops if one needs a file outside the Files line" — the search element placed under S is re-checked by search-golden-capture.ts --check at hop 58, but the stop list only fires on a needed file, so a --check drift with no file need is not a named stop — add "a --check failure of the three root-side golden captures stops the lane" to the section 5 stop list.
+
+MET — inc-1-2 Elements (table empty, no rows) — task-467 card Files line, 22 entries none of which is a report element path ("prereg-MF-101-1.json", "docs/reports/panels/MF-101.json", "mobile/package.json", "docs/reports/generated/rule-lists-by-kind.md") — nothing in the change adds or edits a report element, so the empty table stands.
+
+MET — inc-1-2 Scenario "search under S" — task-467 card "scripts/surfaces/search-golden-capture.ts --check, and the lotmap and semi-question ones" — the search surface is re-run with --check after hop 58, so the package move cannot silently shift it.
+
+MET — Spec 08 section 11.8 step 7 "every DB job is rehearsed on the test stack before the go; the dev run is the operator's own typed GO and is never run by a lane" — task-467 card "None. No migration, no API route, no schema file is touched." — this card creates no DB job and touches no dev stack, so the rehearsal clause binds nothing here.
+
+REJECT — inc-1-2 matrix row counts "cards o1 o2; rows per category 0_lot=55 1_maxbuild=44 2_cost=50 3_images_side_above=29 4_coa_project=36 5_facts_header_image=25 6_details=127 7_search=38" — accused of leaving the per-category counts unverified — no path in the 22-entry Files line reaches a report page, so this card cannot move any of those counts.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 6   Unmet: 0
+Rules met: none
+
+---
+⏱  45423ms (45.4s)
+📊 Tokens — total: 29379, input: 20930, output: 8449, reasoning: 7773

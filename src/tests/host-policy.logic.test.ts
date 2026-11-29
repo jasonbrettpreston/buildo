@@ -34,14 +34,18 @@ import {
 import { classifyRoute, DEV_SESSION_COOKIE, SESSION_COOKIE_NAME } from '@/lib/auth/route-guard';
 import { safeRedirectPath } from '@/lib/auth/safe-redirect';
 import { middleware } from '@/middleware';
+import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
 
 // The scope-D paths of the programme card (:51, :137) plus the scope B/C paths that are not MaxBLD rows. Each is refused on maxbld.ca.
+// Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; PLAN-466-v1 T8; RR-0541): '/subscribe' and '/subscribe/success' left this list: on maxbld.ca they
+// are the plans page and the page after checkout (authenticated rows), pinned in the task-466 block below. On every other host they are still the
+// Buildo pages (the OTHER_HOSTS case keeps /subscribe).
 // Dated 2026-11-11 (MF-76; plan v3 §3.1, §12 fold 11; operator D-1 (a)): '/' left this list: on maxbld.ca it is the landing row (public, rewritten to
 // /parcel-tool/home), pinned in the MF-76 block below. On every other host '/' is still the Buildo page (the OTHER_HOSTS case keeps it).
 const NOT_MAXBLD = [
   '/dashboard', '/dashboard/leads', '/permits/x', '/builders', '/builders/1', '/api/permits', '/api/permits/1', '/api/builders',
-  '/api/coa', '/api/trades', '/api/quality', '/api/leads', '/api/products', '/admin', '/admin/media', '/api/admin/stats', '/subscribe',
-  '/subscribe/success', '/api/subscribe/exchange', '/api/webhooks/stripe', '/api/user-profile', '/api/sync', '/api/auth/x',
+  '/api/coa', '/api/trades', '/api/quality', '/api/leads', '/api/products', '/admin', '/admin/media', '/api/admin/stats',
+  '/api/subscribe/exchange', '/api/webhooks/stripe', '/api/user-profile', '/api/sync', '/api/auth/x',
   '/parcel-toolx', '/api/parcels', '/api/parcels/lookupx', '/robots.txtx', '/zzz',
 ];
 // Hosts that are NOT maxbld.ca (lookalikes included): Buildo behaviour.
@@ -227,7 +231,8 @@ describe('middleware: the fence runs first', () => {
 
 describe('safeRedirectPath: the MaxBLD branch', () => {
   const ATTACKS = ['/dashboard', '/permits/1', '//evil.com', '/\\evil.com', 'https://evil.com', '/%2F%2Fevil.com', '/%09/evil.com', '', null, '/zzz'];
-  it.each(ATTACKS)('%j falls back to the MaxBLD search page', (raw) => {
+  // task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). Prior title: 'falls back to the MaxBLD search page'.
+  it.each(ATTACKS)('%j falls back to the MaxBLD post-login page (Account while the web lookup is off)', (raw) => {
     expect(safeRedirectPath(raw as string | null, { maxbld: true })).toBe(MAXBLD_POST_LOGIN);
   });
   it('a host-table path is kept, with its query', () => {
@@ -251,11 +256,12 @@ describe('auth/callback on maxbld.ca', () => {
     const res = await GET(new NextRequest(`https://maxbld.ca/auth/callback?${qs}`, { headers: { host: 'maxbld.ca' } }));
     return res.headers.get('location');
   };
-  it('no redirect lands on the MaxBLD search page, never /dashboard', async () => {
-    expect(await location('code=abc')).toBe('https://maxbld.ca/parcel-tool');
+  // task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). Prior pins: 'https://maxbld.ca/parcel-tool' (the search page) for no redirect and for a scope-D redirect.
+  it('no redirect lands on the MaxBLD post-login page (Account), never /dashboard', async () => {
+    expect(await location('code=abc')).toBe('https://maxbld.ca/account');
   });
-  it('a scope-D redirect lands on the MaxBLD search page', async () => {
-    expect(await location('code=abc&redirect=/dashboard')).toBe('https://maxbld.ca/parcel-tool');
+  it('a scope-D redirect lands on the MaxBLD post-login page (Account)', async () => {
+    expect(await location('code=abc&redirect=/dashboard')).toBe('https://maxbld.ca/account');
   });
   it('a host-table redirect is kept', async () => {
     expect(await location('code=abc&redirect=/parcel-tool/123')).toBe('https://maxbld.ca/parcel-tool/123');
@@ -309,5 +315,80 @@ describe('host-policy: the landing (MF-76)', () => {
     const mutated: MaxbldRoute[] = MAXBLD_ROUTES.map((r) => (r.path === '/' ? { ...r, routeClass: 'authenticated' } : r));
     expect(resolveHost('maxbld.ca', '/', mutated)).toMatchObject({ kind: 'maxbld', route: { routeClass: 'authenticated' } });
     expect(MAXBLD_ROUTES.find((r) => r.path === '/')?.routeClass).toBe('public');
+  });
+});
+
+// task-466 (MF-86 · McWeb card 7; PLAN-466-v1 T8; dated 2026-11-28; Spec 126 §11b.7 W3): the plans page and Stripe's two return pages. Each is an
+// authenticated maxbld.ca row rewritten to its internal page; signed out the middleware sends the visitor to sign-in with the page as the return
+// path; a near miss is refused; on every other host /subscribe is still the Buildo page and the internal pages are refused.
+describe('host-policy: the plans pages (task-466)', () => {
+  const PAGES = ['/subscribe', '/subscribe/success', '/subscribe/cancel'];
+  const req = (host: string, p: string, cookie?: string): NextRequest => new NextRequest(`https://${host}${p}`, { headers: { host, ...(cookie ? { cookie } : {}) } });
+  it.each(PAGES)('%s is an authenticated exact row rewritten to /parcel-tool%s', (p) => {
+    expect(resolveHost('maxbld.ca', p)).toEqual({ kind: 'maxbld', route: { path: p, match: 'exact', routeClass: 'authenticated', internal: `/parcel-tool${p}` }, internal: `/parcel-tool${p}` });
+    expect(resolveHost('maxbld.ca', `${p}/x`).kind).toBe('refuse');
+  });
+  it('a near miss is refused; /subscribe/x is not a row (only the two named pages below /subscribe)', () => {
+    expect(resolveHost('maxbld.ca', '/subscribex').kind).toBe('refuse');
+    expect(resolveHost('maxbld.ca', '/subscribe/x').kind).toBe('refuse');
+    expect(resolveHost('maxbld.ca', '/Subscribe').kind).toBe('refuse');
+  });
+  it.each(PAGES)('maxbld.ca %s signed out goes to /login on maxbld.ca with the page as the return path', async (p) => {
+    const res = await middleware(req('maxbld.ca', p));
+    expect(res.status).toBeGreaterThanOrEqual(300);
+    const loc = new URL(res.headers.get('location') ?? '');
+    expect([loc.host, loc.pathname, loc.searchParams.get('redirect')]).toEqual(['maxbld.ca', '/login', p]);
+  });
+  it.each(PAGES)('maxbld.ca %s with a session is rewritten to its internal page', async (p) => {
+    const res = await middleware(req('maxbld.ca', p, 'sb-x-auth-token=v'));
+    expect(res.status).toBe(200);
+    expect(new URL(res.headers.get('x-middleware-rewrite') ?? 'https://x.invalid/').pathname).toBe(`/parcel-tool${p}`);
+  });
+  it("buildo.com /subscribe is Buildo's own page (unchanged) and buildo.com refuses the internal pages", async () => {
+    expect(resolveHost('buildo.com', '/subscribe')).toEqual({ kind: 'buildo' });
+    for (const p of PAGES) expect((await middleware(req('buildo.com', `/parcel-tool${p}`))).status).toBe(404);
+  });
+  it('each page is an authenticated host-table row, so the sign-in return path keeps it', () => {
+    for (const p of PAGES) expect(MAXBLD_ROUTES.some((r) => r.path === p && r.routeClass === 'authenticated')).toBe(true);
+  });
+});
+
+// task-468 (MF-52 · McWeb card 8; PLAN-468-v1 T7; dated 2026-11-28; Spec 126 §11b.7 W8): the web Account page. An authenticated exact maxbld.ca row
+// rewritten to its internal page; signed out the middleware sends the visitor to sign-in with /account as the return path, which the sign-in guard
+// keeps; a near miss is refused; on every other host /account is not a MaxBLD path and the internal page is refused.
+describe('host-policy: the web Account page (task-468)', () => {
+  const req = (host: string, p: string, cookie?: string): NextRequest => new NextRequest(`https://${host}${p}`, { headers: { host, ...(cookie ? { cookie } : {}) } });
+  it('/account is an authenticated exact row rewritten to /parcel-tool/account', () => {
+    expect(resolveHost('maxbld.ca', '/account')).toEqual({ kind: 'maxbld', route: { path: '/account', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account' }, internal: '/parcel-tool/account' });
+    for (const p of ['/account/x', '/accounts', '/Account', '/account/billing', '/account/delete']) expect([p, resolveHost('maxbld.ca', p).kind]).toEqual([p, 'refuse']);
+  });
+  it('signed out, maxbld.ca /account goes to /login with /account as the return path; with a session it is rewritten', async () => {
+    const out = await middleware(req('maxbld.ca', '/account'));
+    const loc = new URL(out.headers.get('location') ?? '');
+    expect([loc.host, loc.pathname, loc.searchParams.get('redirect')]).toEqual(['maxbld.ca', '/login', '/account']);
+    const inn = await middleware(req('maxbld.ca', '/account', 'sb-x-auth-token=v'));
+    expect(new URL(inn.headers.get('x-middleware-rewrite') ?? 'https://x.invalid/').pathname).toBe('/parcel-tool/account');
+  });
+  it('the sign-in guard keeps /account; on another host /account is not a MaxBLD path and the internal page is refused', async () => {
+    expect(safeRedirectPath('/account', { maxbld: true })).toBe('/account');
+    expect(resolveHost('buildo.com', '/account')).toEqual({ kind: 'buildo' });
+    expect((await middleware(req('buildo.com', '/parcel-tool/account'))).status).toBe(404);
+  });
+});
+
+// task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). The row that switches the web lookup on must move the post-login target back to the search page in the same change (risk 4 of the plan):
+// this reds when MAXBLD_WEB_LIVE is true while the constant is still /account.
+describe('host-policy: the post-login target follows the web lookup switch (task-468 B5)', () => {
+  const targetProblems = (live: boolean, target: string): string[] =>
+    live ? (target === '/account' ? ['the web lookup is on but sign-in still lands on Account: move MAXBLD_POST_LOGIN back to the search page'] : [])
+      : (target === '/account' ? [] : [`the web lookup is off, so sign-in lands on Account (RR-0544 Q1 A), not ${target}`]);
+  it('while the web lookup is off, MAXBLD_POST_LOGIN is /account, a host-table row', () => {
+    expect(targetProblems(MAXBLD_WEB_LIVE, MAXBLD_POST_LOGIN)).toEqual([]);
+    expect(matchMaxbldRoute(MAXBLD_POST_LOGIN)?.routeClass).toBe('authenticated');
+  });
+  it('RED (planted): the switch on with the constant unchanged is caught; off with the search page is caught', () => {
+    expect(targetProblems(true, '/account')).toHaveLength(1);
+    expect(targetProblems(false, '/parcel-tool')).toHaveLength(1);
+    expect(targetProblems(true, '/parcel-tool')).toEqual([]);
   });
 });

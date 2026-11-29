@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:42:57.677Z file_sha256=60ce5e4f3fbc78c72564a8dab377b439ba572763d973d273547887236eca96dc prompt_sha256=d25ad6c51d8285243521c1eaabc4a69e7f0bcccd2fc51669a5fab709c7385e27
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB468/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/steps/_schema/src-sql-ledger.json:3165 "+      \"statements\": 2," — the statement count for src/lib/stripe/parcel-plans.ts rises from 1 to 2 but the diff adds no second entry to that row's fingerprints array, while both new rows pair one fingerprint per statement ("statements": 2, "fingerprints": ["5698bdadd4ff1017","f5730dce47400ed9"]) — regenerate the ledger so parcel-plans.ts carries two fingerprints, or confirm the count is right.
+
+DEFER severity=LOW — docs/specs/02-web-admin/126_maxbld_surface_standard.md "+... web delete account and Keep my account are McWeb card 9 (Q3 B, RR-0546)" — the Q3 letter is ruled in RR-0544 ("Card 8 1A 2. a 3.b", MD:2809); RR-0546 only approves adding the delete ("1 yes and add teh account delete") — cite RR-0544 for Q3 B and RR-0546 for the addition, as the panel record does ("web delete is McWeb card 9 (RR-0544 Q3 B)").
+
+DEFER severity=NIT — .cursor/MCFRONTEND-QUEUE.md "+      \"the full name edit: a later card\"" cannot be quoted, so quote instead: "+  - Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, ...)" — this row gains two dated notes of the same date, lane and ruling, and commit 08441e968 (migration 336) is described in both — fold them into one note so the row has a single account of migration 336.
+
+REJECT — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md "**Next free id:** `FE-61`." — looks like an off-by-one past FE-60 — correct, because FE-59 and FE-60 are both added as register rows in this change, so the first free id is FE-61.
+
+REJECT — docs/specs/00-architecture/00_system_map.md row 135 "`src/tests/surfaces/*.test.ts`, ... `src/tests/surfaces/static-web-binding.ui.test.tsx`" — the appended path looks redundant under the leading glob — the glob is `*.test.ts` and the added file is `.test.tsx`, which that glob does not match.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none, every finding above is DEFER or REJECT
+
+---
+⏱  88193ms (88.2s)
+📊 Tokens — total: 54573, input: 35264, output: 19309, reasoning: 18711

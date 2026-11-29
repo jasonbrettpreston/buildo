@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.731Z file_sha256=d957b4b17421ec5ed07211ad87b31cd7478b987754aba108d877f34f97b79e7e prompt_sha256=3076019969e41a332eb2f5f3b8820e152ddebb287fcef17fe4c001d36bedb9f0
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-plan-protocol-p4.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol §5 item 5 "TIME: every task carries an estimate (MEASURED with source, or GUESS labelled); the integration pass shows the critical path to the customer-ready product." — task-474.md PLAN §5 "the lane-day figure was never measured and is dropped" — the card carries no estimate at all, so §5.5 is unmet and the card cannot enter the critical path — add one GUESS-labelled estimate (lane-days, and the six commit groups as the unit) before plan-lock.
+
+BUG severity=MED — plan-protocol §5 item 2 "work that serves the finished product but no single scenario (search fixes, McFrontend launch list MCFRONTEND-QUEUE.md:498 - billing, account, tracked lots, landing, lawyer check -, ...) lives in increment "1-2 shared" or the Launch gate, from the gap register and the launch list only." — task-474.md frontmatter "milestone: m-2 ... labels:\n  - McWeb" — the card builds exactly the launch-shared landing and account work but names no "1-2 shared" or Launch gate slot and cites no MCFRONTEND-QUEUE.md:498 launch-list line (its queue cites are Q:5, Q:352, Q:719) — add the sequence.json slot and the :498 source line.
+
+BUG severity=MED — plan-protocol §3 "Rulings: only when a search of the record finds none; the search is quoted." — task-474.md PLAN §3 "The keep-failed sentence stays a draft shown before the push (RR-0549 read-as, MD:2842)." — a customer-visible string ships unruled at plan-lock and no record search is quoted for it — quote the search or record his sentence before lock, as the DoD note rule requires.
+
+DEFER severity=LOW — plan-protocol §0 "Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from)." — task-474.md frontmatter "decision:RR-0545 RR-0546" — the ruling the pasted context names as approving card 9 (RR-0547, MD:2830) is absent from the references block though the Description names it — add RR-0547 to the references line.
+
+DEFER severity=MED — no pasted clause names the new public page, the favicon row or the font (cannot see whether RR-0548 Q3 A and RR-0549 do) — task-474.md Group C "one committed src/app/(maxbld)/parcel-tool/icon.svg behind ONE public host row `/icon.svg`" and D3 "`scheduled` is Q3 A's public page" — cannot see a pasted ruling naming these additions — paste RR-0548 and RR-0549 verbatim into the governing context before lock so the additions can be checked.
+
+MET — MCINC-7 / Spec 08 §11.8 step 7 — task-474.md PLAN §7 "DB IMPACT: None. No migration, no new column, no new statement." — no DB job, so the test-stack rehearsal and typed-GO rule does not bind this change.
+
+MET — plan-protocol second dated note "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet ...), plus its separate grounder" — task-474.md "Rule lists. `rule-lists.mjs resolve --type build --letter 1-2` on this line, executed: eng-all, surface-136, step-132, mobile-90, mobile-98, mobile-99, plan-protocol, inc-1-2, ms-1-2" and "grounder docs/reports/reviews/task-474/GROUNDER-PLAN.md" — lens set resolved and the separate grounder is recorded.
+
+MET — plan-protocol §0 "Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from)." — task-474.md Description "Opened by the operator's rulings RR-0545, RR-0546 and RR-0547 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, grep '^## RR-0545', '^## RR-0546'" — the card carries ruling and file sources.
+
+MET — RR-0547 "1. approved - form button on web Account page" — task-474.md "N5. Two more values of card 8's form-button action list: `delete_account` and `keep_account`. Reason: delete and keep must be form posts." — the approved form button on the web Account page is built.
+
+REJECT — task-472 acceptance criteria #1-#3 — accused of not building the MF51-335 job folder, rehearsal or RUN.md — those criteria bind task-472, not this card, which declares "DB IMPACT: None".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 8   Unmet: 3
+Rules met: MCINC-7
+
+---
+⏱  63845ms (63.8s)
+📊 Tokens — total: 40442, input: 27643, output: 12799, reasoning: 11677

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:13:47.312Z file_sha256=cc904767e0a30e95291fc403c11af4e354891724028f0cf0b269c924975c71f7 prompt_sha256=e5e139f848b6a391e5f8acb5308d87d13e0a226bd9e16ae96b45c9d0ff7f0f91
+🔍 Lens review of docs/reports/reviews/task-467/in-plan-compliance-ms-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — inc-1-2 Increment objectives "LAUNCH-SHARED home: work that serves the finished product but no single scenario" and "McFrontend launch list MCFRONTEND-QUEUE.md:498" — plan "**Queue row: no row in .cursor/MCFRONTEND-QUEUE.md names this card.** I put it under MF-49 ... That is my choice, not a found fact" — the card's home is asserted, not found, so the launch-list home clause has no satisfier on the card and the gate reads (prereg number, panel record) rest on the choice — ground the MF row (MF-49 vs a new row) before plan-lock and put the resulting id on the Files line and the row note.
+BUG severity=HIGH — RR-0544 "Card 4 1a 2 yes 3 a" — plan "Read there as: '1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.'" — the two-character answer has no option list pasted, so the four-version jump to SDK 58 is met only by the planner's inference, not by the operator's words — have the grounder attach the option list the operator answered, or re-confirm "1a" with the operator, before plan-lock.
+DEFER severity=MED — acceptance #2 "Phone typecheck, phone tests and Mobile CI pass on the upgraded version" — plan "Until then phone typecheck and T1 fail there" and "At the fold the orchestrator reinstalls both" — the pass at board tip depends on two installs being rebuilt by hand, carried by no commit and no Files entry — add the fold reinstall as a named landing step with an owner and a check the push station runs after it.
+DEFER severity=MED — task description "Any TestFlight or store build would hit the same failure" — plan "TestFlight and store builds, EAS credentials, the placeholder values in mobile/eas.json: going-live cards 287, 16, 15" — the proof is a local Mac simulator and device build, so the TestFlight path the card exists for stays unproven — state in the close note that the EAS/TestFlight build is unproven here and which going-live card proves it.
+DEFER severity=LOW — ms-1-2 Project objectives "keep it simple; no scope creep" — plan "Commit 1: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-49-2.json and docs/reports/panels/MF-49.json" against plan "The gate asks for the panel record only when a commit touches a `frontend` path" — commit 1 adds gate artefacts before any frontend path is touched, work no pasted clause names — fold the prereg and panel record into the first commit that touches mobile/src/components/surfaces/, or drop them.
+DEFER severity=LOW — RR-0544 "Card 4 1a 2 yes 3 a" ("3 a" read by the plan as iPhone proof only) and plan "Android build proof: ruled out of this card" — plan "Hop 55: app.json drops `newArchEnabled` and `android.edgeToEdgeEnabled`" with T2 asserting the removal — Android behaviour is changed and locked with no Android proof allowed on the card — keep the drop as the SDK 55 template requires, and say in the close note that Android is unverified.
+MET — RR-0499 "10. upgrade" — plan section 1 and "Package moves, final values" — the change is an Expo SDK upgrade ending at ~58.1.0, the version the plan measures as building on Xcode 27.
+MET — RR-0544 "Card 4 1a 2 yes 3 a" item 2 — plan "ADDED (dev): @react-native/jest-preset ^0.88.1. Ruled yes (RR-0544)" — exactly one added package, as ruled.
+MET — RR-0544 "3 a" — plan "With the phone (acceptance 1), operator ... iPhone only, as ruled." — the device proof is iPhone only, Android deferred.
+MET — acceptance #1 "builds and runs on the operator's phone from the project with no local patch" — plan "no file under mobile/ios was edited after prebuild. That is the 'no local patch' proof" with section 7 step 2 building the same fresh worktree for the device — device build from a project-generated native folder, with the patch-absence check.
+MET — ms-1-2 Project objectives "One plan only" — plan "Replaces v1 on the card word for word" — one plan on the card, v1 superseded.
+MET — ms-1-2 Project objectives "A task that serves neither a designed element nor a supporting function is most likely not relevant" — plan "upgrade Expo to the version that builds on current Xcode and remove the need for the hand patch" — the upgrade is a supporting function for the phone app that serves the report page.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 13   Unmet: 2
+Rules met: none
+
+---
+⏱  41095ms (41.1s)
+📊 Tokens — total: 20278, input: 10836, output: 9442, reasoning: 8308

@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:43:31.702Z file_sha256=f21c1440fd50292f52d92f233f9704548b57562e714c429c00ae63a254a49d2b prompt_sha256=2f852d251393bccc118b989fed4615b03a93372256e73e2b8a273cbf633febcf
+🔍 Lens review of docs/reports/reviews/task-265/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card description, call sites "called at the search pick (LOAD.1), on track (LS.4) and on owner input (6c.6 stores the owner rows in the 309 form for that lot until this task lands, then is rewired here)" — plan §9 "Owner inputs call: 6c.6 (task-97)." and dependency row "task-97 (6c.6), WAITS | owner inputs | No | Trigger 3 is wired there" — trigger 3 is dropped from this card and pushed to task-97, and no pasted ruling moves it; §4 step 6 wires only lookup-flow.ts and tracked.ts — add the 6c.6 rewire (its 309-form owner write calls ensureLotRecord) as a step 6 line plus an R-row test, or quote a dated ruling that moves trigger 3.
+
+BUG severity=HIGH — 7.1 note (task-375) "the tool-having seats (Integration and Reality-Check on every build or fix launch, Regression when the Files line names a path tracked at the board head) run on the PLAN only" and "requires their Seat lines in GROUNDER-PLAN.md" — plan §2 "Read only: no file written, no test, hook, generator, migration or model call run, no database connection." and no mention of GROUNDER-PLAN.md, Integration, Reality-Check or Regression anywhere in the plan while the Files line names tracked paths (src/lib/parcels/tracked.ts, src/lib/report-projection/read-stored.ts) — the plan schedules no plan-stage grounder seats, so planGateErrors will refuse this launch — add a plan-stage block naming Integration, Reality-Check and Regression (Sonnet, tools) and the GROUNDER-PLAN.md Seat lines they must leave.
+
+BUG severity=HIGH — 11.2 note (task-448) "for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan" and "the launch check and the plan-prep commit require it" — plan has no FOLD-CHECK.md anywhere, and acceptance #5 "Fold validated by a grounder that re-executes every claim" is answered by no line — the fold-validation record, its writer and its path are absent, so the launch check has nothing to read — add docs/reports/reviews/task-265/FOLD-CHECK.md to the Files line and a step in §7 or §8 stating the plan grounder writes it once after the last fold.
+
+BUG severity=HIGH — 11.3 "Red must land at the DESIGNED assertion; red-for-the-wrong-reason is a test defect found NOW." — plan §5 "R1 src/tests/report-record.logic.test.ts (scripted pool, switch mocked on). Red: no module." and "R2 ... Red: no table." — both reds are the not-found branch, so neither is red against the defect it names (no record written on first open, record half-read on second open) — state the designed assertion each red lands on (first open issues exactly one upsert per option; second open issues zero compute) and prove red against the flow with the module/table stubbed in place.
+
+DEFER severity=MED — 11.1 "a data claim carries its query run (host + current_database() printed)" — plan §10 "Not re-read by v2 (v1's figures, kept as v1 measured them): test stack 624,325 long-form rows over 1,921 lots, 730 MB; 397,268 ungated stamped lots with no stored rows; compute median 10.9 s, max 33.6 s" and "room under the 1,650 MiB line is about 218 MiB" — decision-bearing figures are printed with no query, host or database name, and the 218 MiB room and the 1,921-lot customer effect rest on them — record the query text and the host plus database per figure in §2 or demote each to UNVERIFIED.
+
+DEFER severity=MED — doc-16 P7 "METRIC numbers and codes only ... the trace and the per-field long form are NOT stored" — plan §4 step 2 "fields JSONB NOT NULL (one entry per engine field: id, increment, status, value, unit, reason, flags, switches, content_sha; no trace)" — the record holds an entry for all 128 engine fields per option while the page binds 17, and per-field reason and flags go past numbers and codes — store only the fields the report serves (or get a ruling that reason and flags are in P7 scope), as the plan's own §10 asks the panel to test.
+
+MET — card description, one record per (parcel, option) — plan §4 step 2 "PRIMARY KEY (parcel_id, option_key)" — the unique key and replace-on-recompute shape the card names.
+MET — DP D-86 "the Supabase image grants both roles rights on every new public table by default" — plan §4 step 2 "REVOKE ALL ON parcel_report_records FROM anon, authenticated;" and R2 "no standing grant to anon or authenticated" — the migration revokes both client roles.
+MET — 11.8 (MCINC-7) "Rehearse every DB job before the go ... OPERATOR-GO is asked only after both pass." — plan §7 "a rehearsal on the test stack that leaves REHEARSAL.pass, then the operator's typed GO token on dev. The lane never runs it on dev." — rehearsal and typed GO precede dev.
+MET — 11.8 (MCINC-8) "Every MF, FE, MB, migration, prereg round, D and M number is claimed in ~/Buildo-scratch/ids before it is used anywhere" — plan §4 step 0 "At build, claim by mkdir under ~/Buildo-scratch/ids: the next free migration, and the next free round for each pre-registration" — ids claimed by mkdir at build.
+MET — RR-0544 "just ensure this hasnt bee n built already" — plan §2 "git grep ... 0 files at each tip ... git log --all -S parcel_report_records: nothing" plus report-compute.ts:9 "Nothing is written (the record write is ST.P1, task-265)" — the not-built check is executed at all three tips.
+MET — MD:641 "every stored row/task maps to a designed report or search element or a supporting function" — plan §7 "the engine catalogue has 128 field rows ... the two sets are equal (none undeclared, none missing)" — design fit measured, not asserted.
+MET — RR-0331 / MD:1400 "a failed compute shows the error screen with Try again and is not counted." — plan §6 "Meter: unchanged, in the route. A store is not a use." and "Compute fails: 500, Try again, nothing stored, nothing counted (MD:1400)." — meter stays in the route, failed compute uncounted.
+
+REJECT — 7.4 note (task-460) "every rule list is off at output (rule-lists.json output_off)" — accused of omitting the output-stage rule lists and lens set — the note turns every rule list off at the output of a build or fix task, so the plan's silence about output lists is compliance, not a gap.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 6
+Rules met: 7.4, 7.10
+
+---
+⏱  71597ms (71.6s)
+📊 Tokens — total: 38883, input: 26061, output: 12822, reasoning: 11172

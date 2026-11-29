@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:43:31.661Z file_sha256=82370e06e8c513bd9ba3199698f2a8ea33c99e332acd50a3669797b7a0993f57 prompt_sha256=3da2e6dcd468a8bc4630df77ecaa45386b9b87e12f31ea3aab004312e0496fb1
+🔍 Lens review of docs/reports/reviews/task-265/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card trigger clause — "called at the search pick (LOAD.1), on track (LS.4) and on owner input (6c.6 stores the owner rows in the 309 form for that lot until this task lands, then is rewired here)" — plan section 9 "Owner inputs call: 6c.6 (task-97)." and section 3 "Trigger 3 is wired there" — the card assigns the owner-input rewiring to this task, the plan moves trigger 3 to task-97 with no ruling pasted for it — add the owner-input call site and its red test to this card, or obtain a dated operator ruling moving trigger 3 to task-97.
+BUG severity=HIGH — card "proven on the test stack, run on dev only after L.5b, ships at push 12" — plan section 8 "Typed GO for the record-table migration on dev (the table only, empty), after the rehearsal passes." plus section 3 "task-274 is the dev GO if it is used" — the section 8 dev step names only the rehearsal as precondition and leaves L.5b conditional, so the plan permits a dev run before L.5b — make L.5b (task-274) landed an explicit precondition of the section 8 typed GO.
+DEFER severity=MED — card "run the pure core for every option in scope (main page values and See details values, metric numbers and codes; the price is ST.C1)" — plan section 4 step 3 "upsert each option in key order" and section 10 "The record holds all six engine types with every field" — the written option set is wider than the card's scope and the plan itself hands the question to the panel — bound the written options to the page and See details sections, or record a ruling authorising all six types.
+DEFER severity=MED — acceptance #3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" — NONE — no plan step names a brief, a front-matter block, or a write_scope value; the Files line is not a brief — add the brief front-matter with write_scope to step 0.
+DEFER severity=MED — acceptance #8 "No McFrontend work starts without its row in" — plan "MF-48 (.cursor/MCFRONTEND-QUEUE.md:363, status DONE; LOAD.1 used it for the same lookup contract, commit b5d77c14b)." — the McFrontend row the descriptor work relies on is DONE (and MB-38's is WAITS MB-46) and no in-progress row is added — open a new McFrontend row before the build or record the gate's ruling that a DONE row satisfies the trailer.
+DEFER severity=MED — acceptance #5 "one grounder re-executes every claim in the fold" — plan "carried from v1, not re-measured (no database connection)" — the fold carries v1 figures and ten UNVERIFIED items with no step assigning the grounder that re-executes them — add the grounder fold to the build order.
+DEFER severity=LOW — §10 "This spec is a dependency of: every future mobile WF that adds state, a store, or a router." and "All `mobile/src/store/*.ts`" — plan Files line "scripts/analysis/bylaw-validation/coa-expected/prereg-MF-48-4.json, docs/reports/panels/MF-48.json, ... src/lib/parcels/report-record.ts" — no mobile path appears, so no §9 item and no §10 boundary is exercised by this card — confirm Spec 99 part 2 is the intended governing list before plan-lock.
+REJECT — RR-0485 "We should not send a report without pricing - the report needs to be complete." — accused: the plan serves stored records with no price — not a real issue: the card carves price to ST.C1 ("the price is ST.C1") and committed code holds "MAXBLD_WEB_LIVE: boolean = false", so no report leaves the server.
+
+MET — card "red first: first open writes a record, second open reads it with no compute" — plan section 5 R1 — "first open, no record: one compute" and "second open: zero compute, the core never imported", with step 1 "Red tests" ordered first.
+MET — card "write ONE record per (parcel, option) (unique key (parcel, option)" — plan section 4 step 2 — "PRIMARY KEY (parcel_id, option_key)" with the IS DISTINCT FROM upsert as the replace.
+MET — card "the migration id is claimed in the ID ledger (~/Buildo-scratch/ids) at the build pass, not named here" — plan section 4 step 0 — "At build, claim by mkdir under ~/Buildo-scratch/ids: the next free migration", and no number is named anywhere.
+MET — RR-0323 D1 "the freshness compare of settings sha and evaluator version "moves with the storage record write (ST.P1)"" — plan section 4 step 5 — "Freshness gains evaluator_version and settings sha" via the new settings-sha.ts.
+MET — RR-0331 "Report meter stays in the lookup route" — plan section 6 — "Meter: unchanged, in the route. A store is not a use."
+MET — RR-0543 "Tracked Lots list source C (stored result only)" — plan section 4 step 5 — "the Tracked Lots list (tracked.ts, the one call) read the record table only".
+MET — RR-0544 "just ensure this hasnt bee n built already" — plan section 2 — "0 files at each tip" for every record-table name, git log -S empty.
+MET — RR-0271 "ST.P1 keeps the record write, read-before-compute at the same call site and the stamp" — plan section 4 step 6 — "lookup-flow.ts calls ensureLotRecord in place of its two calls".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 41   Unmet: 2
+Rules met: none
+
+---
+⏱  89910ms (89.9s)
+📊 Tokens — total: 34315, input: 17588, output: 16727, reasoning: 15362

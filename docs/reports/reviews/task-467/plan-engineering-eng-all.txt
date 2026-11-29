@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-11-28T17:13:47.329Z file_sha256=1166a9013aa5998a972bdaa3fa67da1c5a0e3e0e8febc86c95808bb7888bc0a1 prompt_sha256=b1e1875e7d05dee4f0200498737459da496c543e4a73a33e80227b0cc161f771
+🔍 Lens review of docs/reports/reviews/task-467/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+```
+BUG severity=HIGH — 5. Testing Standards §5.2 "*.ui.test.tsx | React component rendering, interactions | Any new/changed component" — Implementation Plan §4 "Both are node-only phone tests with a SPEC LINK to Spec 90 section 4." — three components change (FlightCard Swipeable to the gesture-handler 3 form, BlurredFeedPlaceholder BlurTargetView wrapper, (app)/_layout.tsx BottomTabBar import) and the test plan adds only two node-only package/config tests, so no rendering or interaction layer proves the changed components and §5.5 "UI regressions ship unseen" is unaddressed — add a component rendering/interaction test (repo's ui/behaviour layer) for the FlightCard swipe action and the blur wrapper in commit 6, or name the existing test that mounts each and update it in the same commit
+DEFER severity=MED — 11. Plan Compliance Checklist, Cross-Layer Contracts Check "If a new threshold is introduced, a row is added to `src/tests/contracts.infra.test.ts` mapping the JSON key to its consumer file(s) so drift becomes a CI failure" — Implementation Plan §3 "mobile-ci.yml Node '20' to '22' in all three jobs." and "safe-start.mjs Node floor to 22 with SDK 58 in its message." — the Node 22 floor is introduced as a literal in three CI jobs, safe-start.mjs, the Spec 98 note and T2, with no contracts.json key and no contracts.infra.test.ts row, so the plan does not address the always-applies Cross-Layer Contracts Check — state the contracts.infra.test.ts row (or the single sourced key) in commit 6, or record why Node 22 is outside the check
+DEFER severity=MED — 11. Plan Compliance Checklist, Pre-Review Self-Checklist "Before declaring Green Light, generate a 5-10 item self-skeptical checklist ... Output PASS/FAIL per item in the response BEFORE running tests." — NONE — the plan carries an UNVERIFIED list (12 entries) but no 5-10 item PASS/FAIL checklist derived from Spec 90 section 4 walked against the diff, and STATUS: ready presents the plan without it — add the checklist step with its items to commit 6 / the close step so it runs before Green Light
+DEFER severity=LOW — 11. Plan Compliance Checklist, If UI Component Created/Modified "375px viewport test in test plan" — Implementation Plan §3 "BlurredFeedPlaceholder gets `BlurTargetView` if typecheck or the docs demand it." — a component edit is planned with no 375px viewport entry in the test plan, so the UI checklist item is unaddressed — add the 375px check to §4 for the edited components, or record that no layout or touch-target surface changes
+REJECT — 10.2 Boundary Rules "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`" — the accusation that entry 1 of the Files line (scripts/analysis/bylaw-validation/coa-expected/prereg-MF-49-2.json) breaks the frontend boundary — it is a bylaw-gate evidence JSON, not a pipeline script or a data-entry change; §9 binds `scripts/*.js` and §10.2's stated purpose is "do not change how data enters the database"
+MET — 5.3 Red-Green Test Cycle — Implementation Plan §3 "Commit 2 (red): the two tests in section 4, with red evidence" and "The tests from commit 2 go green."
+MET — 5.5 Test-Layer Map, parity battery — Implementation Plan §4 T1 "reads mobile/package.json and the installed `expo/bundledNativeModules.json`"
+MET — 2.2 The Try-Catch Boundary Rule — Implementation Plan §6 "None. No migration, no API route, no schema file is touched."
+MET — 14 Prevention Loop registry, SPEC LINK row — Implementation Plan §4 "Both are node-only phone tests with a SPEC LINK to Spec 90 section 4."
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 14   Unmet: 4
+```
+
+---
+⏱  49900ms (49.9s)
+📊 Tokens — total: 33864, input: 22137, output: 11727, reasoning: 10807

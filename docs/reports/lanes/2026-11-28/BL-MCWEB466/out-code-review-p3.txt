@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:36:25.855Z file_sha256=d32023cbfc4614e3240fbc45941c606b94ddf008bb6c396eba13bc6936469936 prompt_sha256=c84da324c39a57ca3560f52c02ad9480bbdc631cba6c4232f176762862b9752f
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB466/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+BUG severity=CRIT — (none identified in the visible code)
+
+DEFER severity=MED — scripts/surfaces/_schema/static-page.json "  },\n  \"web_plans\": {" — the inserted block opens by closing a brace, so web_plans/success/cancel may sit as siblings of `pages` rather than inside it, yet the descriptors cite `pages.web_checkout_success`; confirm the `pages` object balances and the three ids are nested under `pages` (root `additionalProperties:false` would reject them otherwise) — verify JSON.parse and the AJV run before merge.
+
+DEFER severity=LOW — src/app/(maxbld)/parcel-tool/subscribe/actions.ts "redirect(result.error === 'NOT_SIGNED_IN' ? LOGIN_TO_PLANS : `/subscribe?error=${result.error}`);" — the plans path is hardcoded here while page.tsx uses the exported constant, so the two can drift — build it from the constant: `` `${PLANS_PATH}?error=${result.error}` ``.
+
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.json web_plans error state "{ \"role\": \"title\", \"content\": \"error.title\", \"value\": \"trial_length\" }" — error.title is the only title of the error state and it is filled from trial_length, so when that read fails its part is dropped and the error page renders with no title — give the error state a value-free title (or a separate no-value heading) so it always has one.
+
+REJECT — src/app/(maxbld)/parcel-tool/subscribe/actions.ts "const result = await startParcelCheckout(typeof plan === 'string' ? plan : '');" — looks like the success path is unhandled because only `result.error` is read — it is correct: startParcelCheckout calls redirect() on success (throws NEXT_REDIRECT, not caught here) and returns only the closed error code otherwise.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- n/a (no CRIT/HIGH found; the MED item is the only structural item to confirm)
+
+---
+⏱  165955ms (166.0s)
+📊 Tokens — total: 70439, input: 35220, output: 35219, reasoning: 34753

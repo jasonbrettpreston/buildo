@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:36:25.860Z file_sha256=d7c8a01c8a87e1b147dca1d11e9ced6e8aadd8b6ea21c30b340f98b326223de1 prompt_sha256=17fccef42f502bc56bd29becf37bbd2b68a4adcd72de3a019b3ed27a22b5d484
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB466/in-out-code-review-p6.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/surfaces/web-subscribe.ui.test.tsx:46 "beforeEach(() => { errors = []; vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errors.push(a.map(String).join(' ')); }); });" — the spy is installed for all five tests but the captured errors are asserted only once, at src/tests/surfaces/web-subscribe.ui.test.tsx:69 "expect(errors).toEqual([]);", so any console error raised by the renders in tests 2 to 5 (lines 73, 81 to 83, 97, 104) is swallowed and never reported — assert "expect(errors).toEqual([])" at the end of every it, or in a second afterEach registered before the restore.
+
+DEFER severity=MED — src/tests/surfaces/web-subscribe.ui.test.tsx:82 "const empty = GOLDENS.find((g) => g.surface === 'web_plans' && g.state === 'empty')!;" — three bare non-null assertions (also lines 96 and 103, "const g = GOLDENS.find((x) => x.surface === id && x.state === st)!;") turn a missing or renamed golden into a TypeError at "empty.props" instead of a readable failure, and this repo counts undocumented "!" (§2.3, per the F1 note on parcel-plans.ts and its ceiling 1) — replace them with one helper, golden(id, state), that asserts presence and returns the typed golden.
+
+DEFER severity=LOW — src/tests/surfaces/web-subscribe.ui.test.tsx:60 "const [before, after] = String(content[k]).split('{value}') as [string, string | undefined];" — a content key absent from the page's content map becomes the literal "undefined" searched in the HTML, so the failure blames the markup instead of the missing content entry, and the "as" claims a two-tuple that split does not guarantee — fail explicitly on "content[k] === undefined", then split.
+
+DEFER severity=LOW — src/tests/surfaces/web-subscribe.ui.test.tsx:88 "expect(f).toMatch(/<button\b[^>]*type=\"submit\"[^>]*name=\"plan\"[^>]*value=\"(basic|pro)\"|<button\b[^>]*name=\"plan\"[^>]*value=\"(basic|pro)\"[^>]*type=\"submit\"|<button\b[^>]*value=\"(basic|pro)\"[^>]*name=\"plan\"/);" — the alternation covers three attribute orders only, while React emits props in insertion order, so a correct submit button built in another order fails — assert type, name and value with three independent checks on the same tag.
+
+DEFER severity=LOW — src/tests/surfaces/web-subscribe.ui.test.tsx:67 "expect(html.match(/<h1\b/g)).toHaveLength(1);" — match returns null when no h1 exists, so the failure reads as "received value must be an array" and hides the real defect — use "expect(html.match(/<h1\b/g) ?? []).toHaveLength(1);".
+
+DEFER severity=LOW — src/tests/surfaces/web-subscribe.ui.test.tsx:26 "const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id))...JSON.parse(fs.readFileSync(path.join(GROOT, id, f), 'utf8')) as Json);" — every golden is any, so the casts at lines 58, 73, 83, 97 and 104 ("ssr(g.props as StaticNode, content)") are unchecked and no fixture is ever validated against StaticNode, and a malformed golden fails at import time with JSON.parse's message and no filename — parse into a declared shape and type props as StaticNode once, naming the file on a parse failure.
+
+DEFER severity=NIT — src/tests/surfaces/web-subscribe.ui.test.tsx:33 "('component' in c ? nodes(c as StaticNode) : [])" — if a child element is a string primitive the "in" operator throws TypeError, and the "c as StaticNode" cast is redundant once the check narrows — guard with "typeof c === 'object' && c !== null && 'component' in c".
+
+REJECT — tests/e2e/scenarios.json:326 "\"waits_on\": \"MF-79 second pass (the signed-in browser journey; needs the test stack and the Stripe test drill, MF-81); the pages are built by MF-86 (task-466, 2026-11-28)\"" — the long two-sentence value against the removed neighbouring form "-          \"waits_on\": \"MF-47 (not built)\"" looks like a pattern break — the key is still a free-text string, "status" stays "waits", and "owner" now names the card that built the pages, so nothing in this lens depends on the value.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL): none, all findings are deferrable (two MED, four LOW, one NIT)
+
+---
+⏱  77411ms (77.4s)
+📊 Tokens — total: 26825, input: 9634, output: 17191, reasoning: 16052

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:13:47.313Z file_sha256=0b7b676cd6f13e036e84f5ab6ae69cb0d8984b47ae3cc418dafbae7e642cd39d prompt_sha256=b127cd4328790436ee97a5d8b4fad79211481ce2c775e0614731a159ce60f059
+🔍 Lens review of docs/reports/reviews/task-467/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — mobile-98 §2.2 "Always start the emulator via Android Studio before running any Expo commands" — PLAN-467-v2 §8 "Android build proof: ruled out of this card" — the plan changes Android config and packages but provides no Android emulator boot or `npx expo run:android` proof, and the pasted RR-0544 "Card 4 1a 2 yes 3 a" does not state Android is out — add the Android boot and launch proof after SDK 58, or paste an explicit operator ruling that removes it.
+BUG severity=HIGH — mobile-98 §2.2 "To test real-world scrolling, ranking, and UI rendering, tests must run against production-volume data" — PLAN-467-v2 §7 "scroll the feed" — the walk tests feed scrolling without the required production clone seed, so it does not satisfy the production-volume data clause — add the `pg_dump`/`pg_restore` seed step before the walk or state the local DB is already a production clone.
+DEFER severity=MED — mobile-98 §3.2 "The following YAML flows must pass cleanly before any production release" — PLAN-467-v2 §8 "Maestro job in Mobile CI (never runs on dispatch): phone test runs cards 286, 73" — the plan does not include the five required Maestro launch-blocker suites after SDK 58, only a manual walk — schedule `auth.yaml`, `onboarding-leads.yaml`, `onboarding-tracking.yaml`, `scroll-feed.yaml` and `subscription-paywall.yaml` before the first TestFlight or store build.
+DEFER severity=MED — mobile-98 §4 "Unit tests focus strictly on business logic, state machines, and Expo Router guards" — PLAN-467-v2 §4 "T1 mobile/__tests__/expoSdkPins.test.ts: reads mobile/package.json" — the two new Jest tests are package and CI config checks, not the business logic, state machine or router-guard focus named by §4 — move them to a CI/config check or record an explicit spec note allowing them.
+MET — RR-0499 — PLAN-467-v2 "Expo upgrade to SDK 58" — the plan targets the ruled upgrade.
+MET — RR-0501 — PLAN-467-v2 "McApp card 4 of 4" — the plan keeps the four-card McApp order.
+MET — Acceptance #1 — PLAN-467-v2 §7 "builds the same fresh worktree for the device and installs it" — the plan includes a device build from the project worktree.
+MET — Acceptance #2 — PLAN-467-v2 §7 "Phone typecheck, phone tests, then Mobile CI by hand" — the plan schedules all three required checks.
+MET — mobile-98 §5 dated note — PLAN-467-v2 §4 "the full suite runs only through the push station" — pre-push full phone suite is kept.
+MET — mobile-98 §6.2 — PLAN-467-v2 §7 "npx expo prebuild --platform ios --clean" — the plan uses a native development build, not Expo Go.
+MET — mobile-98 §4 snapshot exclusion — PLAN-467-v2 §4 "The 9 golden tests are locks" — no new UI snapshot is added.
+MET — mobile-98 §4.1 §8.5 — PLAN-467-v2 §4 "existing 70 phone test files are the regression lock" — the store-enumeration test remains in the suite.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 4
+Rules met: none
+
+---
+⏱  83799ms (83.8s)
+📊 Tokens — total: 33233, input: 13358, output: 19875, reasoning: 19087

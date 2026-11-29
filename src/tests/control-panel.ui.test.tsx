@@ -325,7 +325,7 @@ describe('Touch target sizes — mobile (375px) compliance', () => {
     const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
     const { container } = render(<GlobalConfigCard variables={TEXT_ROWS()} />);
     const inputs = container.querySelectorAll('input[type="text"]');
-    expect(inputs.length).toBe(3);
+    expect(inputs.length).toBe(5);
     for (const input of Array.from(inputs)) expect(input.className).toMatch(/\bmin-h-11\b/);
   });
 });
@@ -338,6 +338,8 @@ function TEXT_ROWS(): LogicVariableRow[] {
     { key: 'stripe_price_id_parcel_tool_basic', value: 0, jsonValue: 'price_test_b1', description: 'Basic price id', updatedAt: '' },
     { key: 'stripe_price_id_parcel_tool_pro', value: 0, jsonValue: '', description: 'Pro price id', updatedAt: '' },
     { key: 'stripe_portal_configuration_id_parcel_tool', value: 0, jsonValue: 'bpc_test1', description: 'Portal id', updatedAt: '' },
+    { key: 'parcel_tool_price_display_basic', value: 0, jsonValue: '9.99', description: 'Basic amount', updatedAt: '' },
+    { key: 'parcel_tool_price_display_pro', value: 0, jsonValue: '', description: 'Pro amount', updatedAt: '' },
   ];
 }
 
@@ -346,7 +348,8 @@ describe('GlobalConfigCard — MaxBLD Stripe text settings', () => {
     mockStoreState = makeDefaultStore();
   });
 
-  it('draws three text inputs, aria-label the key, the key as the visible capitals label, the stored value', async () => {
+  // task-466 T3b (MF-86 D-3 c): the two plan amounts join the group with no UI change (the card draws every key of text-settings.json).
+  it('draws five text inputs, aria-label the key, the key as the visible capitals label, the stored value', async () => {
     const { GlobalConfigCard } = await import('@/features/admin-controls/components/GlobalConfigCard');
     const { container } = render(<GlobalConfigCard variables={TEXT_ROWS()} />);
     expect(screen.getByText('MaxBLD Stripe')).toBeDefined();
@@ -374,7 +377,7 @@ describe('GlobalConfigCard — MaxBLD Stripe text settings', () => {
     const textHeading = screen.getByText('MaxBLD Stripe');
     expect(groupHeading.compareDocumentPosition(textHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(textHeading.closest('section')).toBeNull();
-    expect(container.querySelectorAll('input[type="text"]').length).toBe(3);
+    expect(container.querySelectorAll('input[type="text"]').length).toBe(5);
   });
 
   it('typing calls updateDraftLogicVar(key, null, text)', async () => {
@@ -392,7 +395,7 @@ describe('GlobalConfigCard — MaxBLD Stripe text settings', () => {
     expect(container.querySelector('input[aria-label="stripe_portal_configuration_id_parcel_tool"]')).toBeNull();
     const lines = screen.getAllByText(/stripe_portal_configuration_id_parcel_tool.*missing from this database/);
     expect(lines).toHaveLength(1);
-    expect(container.querySelectorAll('input[type="text"]').length).toBe(2);
+    expect(container.querySelectorAll('input[type="text"]').length).toBe(4);
   });
 });
 

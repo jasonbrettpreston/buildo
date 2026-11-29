@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:36:25.850Z file_sha256=190261fb421c3091236bb5d76564dbdc5ad831aa805a417f799c9c79a2be5ac5 prompt_sha256=748642d1e6710b5fddb25feaa14c0e686722af38bb827afbd9b6895716d86ae9
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB466/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — docs/specs/02-web-admin/86_control_panel.md "no new kind of setting and no UI change (the card draws every declared key)." — the added blockquote has no blank line after it, so the next line ` **Objective:** Build the UI for the universal logic_variables ...` is a CommonMark lazy continuation and renders inside the dated note instead of as its own paragraph — add a blank line between the new note and the `**Objective:**` line (the second added note in §5 already has one).
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/web-product.json, web_checkout_cancel guards.session "It does not call requireParcelToolPage: the state comes from the stored row." — copy-pasted from web_plans; this surface reads no row ("tables": ["none"], data_story "every word is a content key of its own content file"), so the guard rationale describes a read the page does not make — replace the clause with the host-row authentication reason only.
+
+DEFER severity=NIT — scripts/surfaces/_schema/census/web-product.json, web_checkout_cancel evidence.contracts "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts" (and errors.evidence naming the same file) — a dead reference for a surface with no server reads at all — drop maxbld-subscribe.ts from this descriptor's evidence and say "no reads".
+
+DEFER severity=LOW — scripts/steps/_schema/src-sql-ledger.json "statements": 2 for src/lib/stripe/parcel-plans.ts — the entry's fingerprints array is not in the hunk, and statements must match the fingerprint count (the new maxbld-subscribe.ts entry shows 2 statements, 2 fingerprints), so confirm the regenerated entry carries two hashes; cannot see the rest of the entry.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  54997ms (55.0s)
+📊 Tokens — total: 41094, input: 30032, output: 11062, reasoning: 10637
