@@ -18,17 +18,6 @@ plan-compliance-mobile-98#3 folded:RR-0549 is the fe.31 and fe.46 approving sent
 plan-compliance-mobile-98#4 folded:the lines would promise a charge nothing makes
 plan-compliance-mobile-98#5 folded:fe.48 (HB:175) leaves out what has no source
 plan-compliance-mobile-98#6 folded:this card builds no app page
-plan-compliance-mobile-99-p1#1 folded:adds only the Show control on every password box, the hint
-plan-compliance-mobile-99-p1#2 folded:are the signed-in confirm page, mounted at src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx
-plan-compliance-mobile-99-p1#3 folded:behind ONE public host row
-plan-compliance-mobile-99-p1#4 folded:Kept: there is no /contact path; /help#topic=enterprise opens Help's Enterprise topic
-plan-compliance-mobile-99-p1#5 folded:Every visitor gets frame 18 state 4, the signed-out header with Log in
-plan-compliance-mobile-99-p1#6 folded:(the public page of RR-0548 Q3 A), last and outside any try
-plan-compliance-mobile-99-p2#1 folded:adds only the Show control on every password box, the hint
-plan-compliance-mobile-99-p2#2 folded:is Q3 A's public page: title
-plan-compliance-mobile-99-p2#3 folded:Parts N1 to N5 are approved by RR-0549 and built here
-plan-compliance-mobile-99-p2#4 folded:the overage row is OUT (Q:352, operator-accepted 2026-11-14
-plan-compliance-mobile-99-p2#5 folded:the loading-animation card, once, as the shared phone and web part
 plan-compliance-ms-1-2#1 folded:adds only the Show control on every password box, the hint
 plan-compliance-ms-1-2#2 folded:is Q3 A's public page: title
 plan-compliance-ms-1-2#3 folded:the lines would promise a charge nothing makes
@@ -45,13 +34,6 @@ plan-compliance-step-132#4 folded:The known-gap comment (delete/route.ts:146-173
 plan-compliance-step-132#6 folded:The search binding is rendered under the light provider and asserted free of dark classes
 plan-compliance-step-132#7 folded:RR-0549 is the fe.31 and fe.46 approving sentence for N1 to N5
 plan-compliance-step-132#8 folded:the overage row is OUT (Q:352, operator-accepted 2026-11-14
-plan-compliance-surface-136#1 folded:no empty picture slot is drawn
-plan-compliance-surface-136#2 folded:Acceptance 4 is read as: targets, states and outcomes of each restyled page are unchanged
-plan-compliance-surface-136#3 folded:Planted: a Contents link to an absent id
-plan-compliance-surface-136#4 folded:they keep their layout and take the one Daylight table
-plan-compliance-surface-136#5 folded:no per-section key and no new part
-plan-compliance-surface-136#6 folded:fe.53 first: the lane reads the §11b.3 row of each page it changes
-plan-compliance-surface-136#7 folded:Lock src/tests/surfaces/web-daylight.logic.test.ts (it must resolve)
 plan-engineering-eng-all#1 folded:the two actions log with
 plan-engineering-eng-all#2 folded:each handler keeping its overarching try/catch around the lib call and the outcome mapping
 plan-engineering-eng-all#3 folded:No throttle is added: the routes are the phone's contract

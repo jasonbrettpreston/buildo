@@ -1,39 +1,22 @@
-◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
-REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T16:42:21.965Z file_sha256=87edbbf8ca0103a9a238a310b45761c1c796ee0032baa57ae309b926c2368381 prompt_sha256=3fc70d1565ab83320a2f8ee8e4a81467404fe551bf4d70b6d0253c98c691cc1d
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T13:57:08.951Z file_sha256=87edbbf8ca0103a9a238a310b45761c1c796ee0032baa57ae309b926c2368381 prompt_sha256=3fc70d1565ab83320a2f8ee8e4a81467404fe551bf4d70b6d0253c98c691cc1d
 🔍 Lens review of docs/reports/reviews/task-474/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — RR-0548 Q2B "Q1b Q2B Q3A", read in the plan's own words "Q2 B (also build Show, the hint line and the busy label on the sign-in pages)" — PLAN-474-v1 §9 "The frames' extra sign-in states: Q2." — the answered Q2 B is deferred back to Q2 itself, Group A only moves "the class strings to report-* tokens" in LoginForm.tsx, and T6 demands "every string, link and state is the same as before", so Show, "At least 6 characters." and the busy label are in no commit group, clause unmet — add a Group C step that builds the Show control, the hint line and the busy label in `renderMaxbld`, with T6 assertions for each of the three.
-
-BUG severity=HIGH — RR-0548 Q3A "Q1b Q2B Q3A", read in the plan's own words "the mock's page 'Account scheduled for deletion. Log back in within 30 days to keep it. After that it can't be undone.' with 'Back to log in' (frame 17 state 4; one more public page state, no read)" — PLAN-474-v1 §4 D2 "then sign out with scope `local` (card 8's reason: the phone keeps its session and its own Keep page), then redirect" — §3 admits "State 4 "Account scheduled for deletion": Q3." but no group builds it: D3 names only "NEW surface `web_account_delete` (states static, error)", routes pending people to `/account`, and T10 covers only "the `web_account` and `web_account_delete` goldens", so the Q3 A page has no surface, no page row, no redirect target and no golden, clause unmet — add the public scheduled-for-deletion page with its words and "Back to log in", name it as the delete redirect target, and give it a T10 golden.
-
-BUG severity=HIGH — RR-0549 "1-5 the with examples are much better. They are all approved" — PLAN-474-v1 §4 Group C "Parts N1, N3 and N4 only with the operator's sentence." and §8 "his sentence for each of N1 to N5 that he wants" — the ruling already is that sentence and names the parts (card9-parts.html), so re-conditioning the house mark, ticks, favicon, hero emphasis and step pictures on a fresh approval leaves approved parts unbuilt and acceptance #1 short of "every difference built", clause unmet — build N1, N3 and N4 in Group C under RR-0549 and drop the extra-sentence precondition for these parts from §8.
-
-DEFER severity=MED — acceptance #1 "every frame checked and every difference built or ruled" — PLAN-474-v1 §9 "The sample from one real lot: task-16." / "The extra-report lines: the overage row (Q:352)." / "The step 3 alert picture: MF-59." — three listed landing differences are deferred to other cards on the planner's own destination list, with no operator ruling on this card accepting the deferral — obtain one operator line at the push station accepting those three deferrals, or build them here.
-
-DEFER severity=LOW — RR-0548 Q1B, option B text "it is built once, in the loading-animation card, as the shared part for phone and web, and the landing takes it there" — PLAN-474-v1 §9 "The animated sample: Q1." — the hand-off names only the question number, not the loading-animation card's row, so the shared part that closes the one named difference has no owner — name the loading-animation card's task id in §9 and in the MF-100 row.
-
-MET — RR-0545 "the MaxBLD Lot Intelligence aritfact in teh Daylight mode" — PLAN-474-v1 §3 landing table — every row of the built page is set against landing-v11 and marked built, deferred by Q1 or listed in §9.
-
-MET — RR-0546 "All web is done in Daylight" — PLAN-474-v1 §4 Group A — one Daylight class table replaces `WEB_STATIC_LAYOUT` and `WEB_SEARCH_LAYOUT`, the layout forces light, `look` is removed, and T2 greps the web sources and goldens for zinc, black, white, amber-500 and dark scheme.
-
-MET — RR-0546 "1 yes and add teh account delete" — PLAN-474-v1 §4 D3 — Delete link on `web_account` in every state but pending deletion, a signed-in-only confirm page, and Keep on the Account page inside the 30 days.
-
-MET — Spec 96 section 10 "it is not signed out (a forced sign-out would loop on the next sign-in)" — PLAN-474-v1 §6 "The person is not signed out by force (Spec 96 section 10)." — a pending-deletion person keeps the session, gets Keep and sees no purchase offer.
-
-MET — RR-0523 Q4 A "a second screen with two buttons, 30-day kind" — PLAN-474-v1 §3 delete states — two-button confirm, typed DELETE and "Deleted now" not built, 30-day kind only, one `DELETION_WINDOW_DAYS` constant.
-
-MET — RR-0549 N5 — PLAN-474-v1 §4 D3 "Card 8's form-button action list gains `delete_account` and `keep_account` (operator item N5)." — delete and keep are added as values of the existing form-button action list rather than new bindings.
-
-MET — RR-0180 "3. This can stay defferred for now" — PLAN-474-v1 §3 "RR-0180 defers the chips" — the Recent chips stay out of the search page restyle.
-
-MET — Spec 126 §0b item 1 "Wider scope than the row is a new row, not a longer brief" — PLAN-474-v1 §4 "One new row, by Spec 126 §0b item 1 ... The id is the queue's next free one, MF-100 (Q:5), claimed with mkdir at build." — a new MF-100 row is claimed instead of widening MF-76 or MF-52.
-
-REJECT — Spec 99 §6.1 to §10 — whole-store reads, hydrate idempotency, gate stability, funnel and router telemetry, §8 test mandates, the §9 migration items and the §10 boundaries — the plan changes no file under `mobile/` (PLAN-474-v1 §7 "nothing under mobile/ is edited; the close check is an empty diff under mobile/"), so those mobile-scoped clauses do not bind this web card.
+BUG severity=HIGH — RR-0548 "Q1b Q2B Q3A", read as Q2 B in the plan's own words "Q2 B (also build Show, the hint line and the busy label on the sign-in pages)" — plan section 9 "The frames' extra sign-in states: Q2." — Q2 answer B is deferred as if unanswered and no step in Groups A to E builds Show, the "At least 6 characters." hint or the busy label, and T6 "every string, link and state is the same as before (the existing assertions, unedited)" pins their absence — fix: add a Group B step and T6 cases for Show, the hint line and the busy label on the MaxBLD sign-in pages.
+BUG severity=HIGH — RR-0548 "Q1b Q2B Q3A", read as Q3 A in the plan's own words "Q3 A (the Account scheduled for deletion page)" — plan D3 "NEW surface `web_account_delete` (states static, error): descriptor, content, page rows" and D2 "then redirect, last and outside any try" — the Q3 A page is named in the questions but no build step states its copy, its state, or the delete action's redirect target, and D3 says "The words are the phone's, copied under the same key names" while the phone has no scheduled-for-deletion copy — fix: name the state 4 surface state, its "Log back in within 30 days to keep it" copy, "Back to log in" and the redirect target in D3.
+BUG severity=HIGH — RR-0549 "1-5 the with examples are much better. They are all approved" with Spec 117 ":165-171: Inter is the type of a brand-primary web surface" — plan section 3 "Built: Daylight table; Inter loaded for the MaxBLD pages (operator item N2)" against plan F12 "No Inter font is loaded on the web (no next/font in src/app/layout.tsx or globals.css)" — the table claims Inter is built, but no commit in Group A to E loads it and no file on the Files line (src/app/layout.tsx is absent) can — fix: add the font-load step and put its file on the Files line.
+BUG severity=HIGH — RR-0549 "1-5 the with examples are much better. They are all approved" and acceptance #1 "every difference found is listed and built, not only the colour" — plan Group C "Parts N1, N3 and N4 only with the operator's sentence." with section 8 "his sentence for each of N1 to N5 that he wants" — RR-0549 already gives the sentence, so the tick marks, house mark, favicon, arrow, sub-line emphasis and the step 1 and step 2 pictures are left conditional and unbuilt though ruled — fix: build N1, N3 and N4 unconditionally in Group C and drop the re-ask in section 8.
+DEFER severity=MED — acceptance #2 "the sign-in family (log in, create account, set and reset password, accept terms)" — plan Group A "TermsAcceptClient.tsx: the class strings to report-* tokens." against the Files line, which lists src/components/auth/LoginForm.tsx only — the lane edits a file its own Files line does not carry, so the accept-terms restyle cannot land under this row — fix: add src/components/auth/TermsAcceptClient.tsx to the Files line.
+DEFER severity=MED — acceptance #1 "The landing on maxbld.ca matches the Lot Intelligence artifact in Daylight, every frame checked and every difference built or ruled" — plan section 3 "Not here: task-16 (LS.7). The report's own look is the report's cards" — the sample report region is a landing-frame difference deferred to another row with no pasted ruling authorising the deferral — fix: either build the A0175 sample region here or record the operator ruling that moves it to task-16.
+MET — Spec 99 §6.1 "whole-store reads ... anywhere in `mobile/app/**` and `mobile/src/components/**`" — plan section 7 "nothing under mobile/ is edited; the close check is an empty diff under mobile/" — no selector or store surface in the enforced paths changes.
+MET — Spec 99 §6.5 "A render gate condition ... MUST evaluate to the same value across consecutive renders" — plan Group A "layout.tsx: `forceColorScheme=\"light\"` and `scheme=\"light\"`" — only the scheme prop changes, no isFetching gate or carve-out is added or touched.
+MET — card note "the web Account pages 'are to use the same words' as the phone" — plan D3 "The words are the phone's, copied under the same key names." — the delete and keep words follow the phone.
+REJECT — MF-46 "step 1's search pill and step 3's alert card wait" — accused of building step 1's search pill against that wait — RR-0549 N4 later approves "One items role for a step picture built from existing text parts (the search pill; the three option rows)", so the later ruling governs.
 
 VERDICT: FAIL on compliance with the pasted clauses
-Clauses checked: 23   Unmet: 3
-Rules met: RR-0180, RR-0487, RR-0517, RR-0519, RR-0523, RR-0533, RR-0534, RR-0541, RR-0544, RR-0545, RR-0546, RR-0547
+Clauses checked: 22   Unmet: 6
+Rules met: none
 
 ---
-⏱  91230ms (91.2s)
-📊 Tokens — total: 43076, input: 27952, output: 15124, reasoning: 13561
+⏱  59068ms (59.1s)
+📊 Tokens — total: 42955, input: 27952, output: 15003, reasoning: 13842

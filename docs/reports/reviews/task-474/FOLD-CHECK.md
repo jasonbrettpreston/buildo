@@ -20,4 +20,20 @@ Basis: ~/Buildo-wt-board, branch wf2/board, head e3c193391, the working copy: th
 
 Verdict: PASS
 
-Plan: task-474 sha256:2f3cfc6a15cc
+
+## Fold check, refresh 2026-11-29 (Cairn-Ground-P474b)
+
+Checked by: Cairn-Ground-P474b
+
+Basis: ~/Buildo-wt-board, branch wf2/board, the working copy; read-only; everything ran in memory with node and the board's own functions (planGateErrors and planHash of scripts/hooks/check-lane-close.mjs, readItems, readTable, resolveTask, milestoneLetter), fed the way scripts/analysis/backlog-lane.mjs feeds them (lane BL-MCWEB474), the folder read from disk.
+
+(1) PASS. The 21 verdict lines of GROUNDER-ADD.md (corrected quotes) are present word for word in GROUNDER-PLAN.md after the merge. Ten ids changed their quote and path:line only, because the gate refuses a quote equal to another id's quote, a quote with a backtick on its line, and a quote of under 20 characters: plan-compliance-surface-136#1, #4; plan-compliance-mobile-99-p1#1, #2, #5; plan-compliance-mobile-99-p2#2, #3, #4, #5, #6.
+(2) PASS. The three Ruled lines (fd9200d6ad1d findings:8, d48965771826 findings:7, 6eca13a53fe3 findings:6) and the other ten match the lens files on disk; 114 findings ruled (111 in round 1, less the 18 old ids of the three re-made files, plus the 21 new ones).
+(3) PASS. After FOLD2.json (17 pairs, each old exactly once in the Implementation Plan field, 0 bad in pg-fold.mjs) no old line of plan-compliance-surface-136, plan-compliance-mobile-99-p1 or plan-compliance-mobile-99-p2 remains in TRIAGE-PLAN.md or on the card, and the old verdict lines of GROUNDER-PLAN.md are replaced by the 21 new ones. The round line reads "Plan review round 1: 80 folded, 0 task, 0 ruling, 0 wontfix, 2 pile" (98 less the 18 old ids that were CONFIRMED and folded, now REJECTED) and 16 outcome lines left the card (62 remain, the gate's block is 63 with the round line).
+(4) PASS. The Files lines (Description and Implementation Plan) are unchanged by FOLD2.json; no pair touches them.
+(5) PASS. planGateErrors in simulation (corrected GROUNDER-PLAN.md, FOLD2.json applied to the task file, the Plan line of GROUNDER-PLAN.md and this file set to the new hash) returns 0 errors: 9 lists, 114 findings, line "Plan: task-474 sha256:5d344cf4d592".
+Before the corrections and FOLD2 the same run gave 10 errors (9 quote errors and the round block "lacks 1 of 63 required line(s)").
+
+Verdict: PASS
+
+Plan: task-474 sha256:5d344cf4d592
