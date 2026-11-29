@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCSTOR265'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T15:33:00Z'
+updated_date: '2026-11-29T15:34:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -426,3 +426,10 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0555 · task-265 · Backlog; o
 
 2026-11-29 round 1 grounder records (lane BL-MCSTOR265): GROUNDER.md (Cairn-Ground-O265, copied byte for byte, sha256 2e1906dcad0c) and TRIAGE.md (the token <FIX-SHA> of g265#1 replaced by the fix commit 4fa169ce0, nothing else changed) in docs/reports/lanes/2026-11-29/BL-MCSTOR265/; check-lane-close --outcomes: checked 15 ids, rc 0.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 14 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCSTOR265/grounder-r1/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCSTOR265/grounder-r1/TRIAGE-r1-as-committed.md
+g265#1 MED fixed 4fa169ce0
+<!-- SECTION:FINAL_SUMMARY:END -->
