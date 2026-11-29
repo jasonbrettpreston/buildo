@@ -1,0 +1,26 @@
+# TRIAGE BL-MCWEB466 (task-466), ROUND 1 (grounder Cairn-Ground-O466): 25 CONFIRMED (20 LOW, 5 NIT; the lens CRIT and the 7 lens MED are ruled below on the code: 1 CRIT and 4 MED REJECTED, 3 MED to LOW), 8 REJECTED, 0 CONFLICT. No CRITICAL, HIGH or MED stands (RR-0367 item 2, kept by RR-0514 and RR-0511). 3 LOW fixed in one test-only fix commit 679e5813b, 22 LOW and NIT recorded; no round 2 owed if the station suite passes on the fix tip (test-only fix plus STATION.pass, ROUND2 testOnlySkip, RR-0514).
+out-code-review-p1#1 pile:"generated registry sentence predates the card (41 before, 43 now), the fix is the generator outside the Files line, LOW is recorded (RR-0367 item 2)"
+out-code-review-p1#2 pile:"register Lock cell names one existing lock, the second test path is optional wording in a spec row, LOW is recorded (RR-0367 item 2)"
+out-code-review-p2#1 pile:"no blank line after the dated note in Spec 86, the earlier note had the same abutment, cosmetic render, LOW is recorded (RR-0367 item 2)"
+out-code-review-p2#2 pile:"cancel descriptor guard rationale copies the stored-row clause, generated from the census row, LOW is recorded (RR-0367 item 2)"
+out-code-review-p2#3 pile:"cancel descriptor evidence names the file that holds cancelPage, reads is imprecise, NIT is recorded (RR-0367 item 2)"
+out-code-review-p3#3 pile:"plans path typed in the action beside the exported constant, host row and infra test pin it, card 8 edits the file, LOW is recorded (RR-0367 item 2)"
+out-code-review-p3#4 pile:"plans error title needs trial_length, a failed read leaves the title out by FE-37, new string and goldens, LOW is recorded (RR-0367 item 2)"
+out-code-review-p4#2 pile:"trial bounds read from the seed by a double cast with no load guard, entry exists, LOW is recorded (RR-0367 item 2)"
+out-code-review-p4#4 pile:"one amount pattern read for both plans, both declarations are equal today, LOW is recorded (RR-0367 item 2)"
+out-code-review-p4#5 pile:"stored price id read outside the apply lock by the plan design, check at save only (D-3 c), LOW is recorded (RR-0367 item 2)"
+out-code-review-p4#6 pile:"type and name on the action button node are never read by the render, pinned by goldens, NIT is recorded (RR-0367 item 2)"
+out-code-review-p4#7 pile:"success page tab title is the trial title in every state, a state-aware title is a code change, NIT is recorded (RR-0367 item 2)"
+out-code-review-p5#1 fixed:679e5813b src/tests/subscribe.security.test.ts
+out-code-review-p5#2 fixed:679e5813b src/tests/surfaces/web-landing-fixture.ts
+out-code-review-p5#4 pile:"stub answers any other SQL with a plan row, a throw would be swallowed by the readers own catch, LOW is recorded (RR-0367 item 2)"
+out-code-review-p5#5 fixed:679e5813b src/tests/surfaces/web-landing-fixture.ts
+out-code-review-p5#6 pile:"arity check on the success page, the next lines render it with no argument, LOW is recorded (RR-0367 item 2)"
+out-code-review-p5#7 pile:"toBeDefined on an imported constant is vacuous while present, typecheck catches a deleted export, NIT is recorded (RR-0367 item 2)"
+out-code-review-p5#8 pile:"dead alternation in a class regex, behaviour identical, file shared with card 8, NIT is recorded (RR-0367 item 2)"
+out-code-review-p6#1 pile:"console spy asserted in the first test only, tests 3 to 5 render the same goldens, file shared with card 8, LOW is recorded (RR-0367 item 2)"
+out-code-review-p6#2 pile:"three bare non-null assertions in a test file, the pin excludes tests, the golden list is pinned first, LOW is recorded (RR-0367 item 2)"
+out-code-review-p6#3 pile:"absent content key would read as the word undefined, no key is missing today, still red, LOW is recorded (RR-0367 item 2)"
+out-code-review-p6#4 pile:"button regex covers three attribute orders, the binding writes one fixed order, LOW is recorded (RR-0367 item 2)"
+out-code-review-p6#5 pile:"null match gives a vague failure message, still red, file shared with card 8, LOW is recorded (RR-0367 item 2)"
+out-code-review-p6#6 pile:"goldens typed any and a parse error names no file, props are compared by value to a fresh tree, LOW is recorded (RR-0367 item 2)"
