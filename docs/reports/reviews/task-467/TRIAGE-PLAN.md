@@ -11,12 +11,6 @@ plan-compliance-mobile-90#3 folded:no threshold is added (the jest block has non
 plan-compliance-mobile-90#4 folded:with airplane mode on, opening the app and searching shows the offline or empty state
 plan-compliance-mobile-90#5 folded:key (Spec 90:77) and the
 plan-compliance-mobile-90#6 folded:the SDK 56 changelog; the line at :12 says
-plan-compliance-mobile-99-p1#1 folded:ruled in round 1 by the grounder: a row of its own, MF-101
-plan-compliance-mobile-99-p1#2 folded:says "iOS 16+" and the note says it is amended by this one
-plan-compliance-mobile-99-p1#3 folded:locked by offline.test.ts:273-287; if the Sentry edit touches that wiring
-plan-compliance-mobile-99-p1#4 folded:apiClient.test.ts:253 (the 401 refresh and retry, Spec 99 B6)
-plan-compliance-mobile-99-p2#3 folded:locked by offline.test.ts:273-287; if the Sentry edit touches that wiring
-plan-compliance-mobile-99-p2#4 folded:apiClient.test.ts:253 (the 401 refresh and retry, Spec 99 B6)
 plan-compliance-ms-1-2#1 folded:ruled in round 1 by the grounder: a row of its own, MF-101
 plan-compliance-ms-1-2#3 folded:exits are recorded and must be zero
 plan-compliance-ms-1-2#4 folded:the TestFlight and store build is unproven here
@@ -26,11 +20,6 @@ plan-compliance-plan-protocol#2 folded:ruled in round 1 by the grounder: a row o
 plan-compliance-plan-protocol#3 folded:a GUESS: no measured source; the 10 to 15 minute build is from the SDK 54 logs
 plan-compliance-plan-protocol#4 folded:are the only hand step left
 plan-compliance-plan-protocol#5 folded:must exit zero on the lockfile
-plan-compliance-surface-136#1 folded:This is a two-product edit (fe.49, 126:147)
-plan-compliance-surface-136#2 folded:no public import path for BottomTabBar is proven
-plan-compliance-surface-136#5 folded:ruled in round 1 by the grounder: a row of its own, MF-101
-plan-compliance-surface-136#6 folded:put back into an in-memory copy of app.json) must turn it red again
-plan-compliance-surface-136#7 folded:Spec 126 section 11b.3 row of the tab shell and section 11b.7 are read first (fe.53)
 plan-engineering-eng-all#1 folded:T4 mobile/__tests__/flightCardSwipe.ui.test.tsx (the repo's ui layer
 plan-engineering-eng-all#3 folded:the 5 to 10 item self-skeptical checklist with PASS or FAIL per item
 plan-engineering-eng-all#4 folded:renders FlightCard at a 375 px width
