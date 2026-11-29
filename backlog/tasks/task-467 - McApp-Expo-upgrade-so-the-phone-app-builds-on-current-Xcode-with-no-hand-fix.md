@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T17:01:00Z'
+updated_date: '2026-11-29T17:09:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -389,3 +389,9 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 
 2026-11-29 output review round 2 (whole range after the non-test Nitro fix): context-r5.md; diff from 3548e142f with the lockfile excluded (31 files, 89,984 bytes), one input; code-review lens out-code-review-p1.txt (sha256 2e9de0657bfb): 6 findings (2 MED, 2 LOW, 2 NIT) and 1 REJECT, VERDICT PASS on code correctness; FINDINGS.md untriaged. Round-2 grounder owed; task RUNNING.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/grounder-r1/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/grounder-r1/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
