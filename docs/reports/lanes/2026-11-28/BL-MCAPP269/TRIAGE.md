@@ -1,0 +1,27 @@
+# TRIAGE BL-MCAPP269 (task-269), ROUND 1 (grounder Cairn-Ground-O269): 26 CONFIRMED (2 MED, 13 LOW, 11 NIT; 49 lens ids and 1 found by the grounder), 3 fixed in one test-only fix commit (c936f0835) and 23 recorded; no CRITICAL or HIGH stands and the one lens MED that stands (p9#1) is fixed with the grounder's own g269#1 (RR-0385 item 3: round 1 resolves CRITICAL, HIGH and MED; LOW and NIT are recorded); no round 2 (the fix is under TEST_ROOT only and a station pass of the fix tip stands in its place).
+out-code-review-p1#1 pile:"RF-4 lists five envelope keys; the gate was FAIL before, is report-only and is pinned; a generator change is beyond the card (RR-0385 round 1, LOW or NIT)"
+out-code-review-p1#4 pile:"migration 335 header still says not applied; an edit of an applied migration breaks migrate.js --verify, so it stays (RR-0385 round 1, LOW or NIT)"
+out-code-review-p2#3 pile:"exact-equality assertion on a module-level fetch mock never cleared; one case uses it today, test only (RR-0385 round 1, LOW or NIT)"
+out-code-review-p2#5 pile:"fixture lookup with a non-null assertion in a test helper; a renamed key reads as a TypeError, test only (RR-0385 round 1, LOW or NIT)"
+out-code-review-p3#1 pile:"the empty arm of the notice expression is dead (the empty tree draws no notice); harmless, no test goes red on its removal (RR-0385 round 1, LOW or NIT)"
+out-code-review-p3#4 pile:"three unused keys in TRACKED_LOTS_LAYOUT (value, chevron, removeIcon); style data with no effect, delete at the next edit (RR-0385 round 1, LOW or NIT)"
+out-code-review-p4#1 pile:"cached rows win over a failed refetch or a paused read, pinned by trackedLots.test.ts; a failure line over cached rows is a design addition (RR-0385 round 1, LOW or NIT)"
+out-code-review-p4#4 pile:"flat nearby type allows found with a null date that the server cannot send; a discriminated union is a refactor (RR-0385 round 1, LOW or NIT)"
+out-code-review-p5#1 pile:"census mirror of p6#1: sharing sole beside two readers in contract_parcels_tracked; ruled LOW as O271b p1#2, owed to the next descriptor edit (edit ready) (RR-0385 round 1, LOW or NIT)"
+out-code-review-p5#2 pile:"rate_limited has no evidence.states pointer in the add and remove descriptors; draft evidence gap, no check reads it (RR-0385 round 1, LOW or NIT)"
+out-code-review-p5#6 pile:"x-draft loc 0 beside named files on the new contract entries; draft placeholder counter, no check reads it (RR-0385 round 1, LOW or NIT)"
+out-code-review-p6#1 pile:"sharing.answer sole beside two readers in contract_parcels_tracked; lens HIGH ruled LOW (no check reads it, same class as O271b p1#2); edit ready in FIXES-269-optional.json (RR-0385 round 1, LOW or NIT)"
+out-code-review-p6#2 pile:"versioning evidence names types.ts:1 for a client-parse claim, also in add and remove; pointer slip, edit ready in FIXES-269-optional.json (RR-0385 round 1, LOW or NIT)"
+out-code-review-p6#3 pile:"plan label PLAN-269-v6 M1, M6 as sharing evidence instead of a file and line; citation-form slip, edit ready with p6#1 (RR-0385 round 1, LOW or NIT)"
+out-code-review-p6#4 pile:"S-072 x-draft loc 0 beside four named files; draft placeholder counter, no check reads it (RR-0385 round 1, LOW or NIT)"
+out-code-review-p6#5 pile:"two S-072 limitations share one check id; descriptor wording, no check keyed by it fails (RR-0385 round 1, LOW or NIT)"
+out-code-review-p7#6 pile:"stray-golden scan runs under --write and can exit 1 after wrote N goldens, as the other capture tools do (RR-0385 round 1, LOW or NIT)"
+out-code-review-p7#7 pile:"plan_key selected and never read in readCountedParcelRefs; the same select as its sibling reads, harmless (RR-0385 round 1, LOW or NIT)"
+out-code-review-p8#1 pile:"favourite_scenario_key selected and typed but not read; kept for MF-55 by plan S1, one column (RR-0385 round 1, LOW or NIT)"
+out-code-review-p8#2 pile:"redundant IS NOT NULL predicate that the plan S4 names word for word and a test pins; no effect on the result (RR-0385 round 1, LOW or NIT)"
+out-code-review-p8#3 pile:"local type Pick shadows the built-in Pick in tracked.ts; nothing uses the built-in, rename when next touched (RR-0385 round 1, LOW or NIT)"
+out-code-review-p8#5 pile:"test title names two importers while EXPECTED holds three; message only, test only (RR-0385 round 1, LOW or NIT)"
+out-code-review-p9#1 fixed:c936f0835 supabase/tests/rls_class_b.test.sql
+out-code-review-p9#2 fixed:c936f0835 supabase/tests/rls_class_b.test.sql
+out-code-review-p9#3 pile:"two hand-typed S-desc count pins in two suites move together; one shared constant is a refactor of two test files (RR-0385 round 1, LOW or NIT)"
+g269#1 fixed:c936f0835 supabase/tests/rls_class_b.test.sql
