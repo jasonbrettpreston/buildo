@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCSTOR265'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T15:32:00Z'
+updated_date: '2026-11-29T15:33:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -423,4 +423,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0555 · task-265 · Backlog; o
 2026-11-29 (lane BL-MCSTOR265; orchestrator pre-approved decision D-96, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md; output grounder Cairn-Ground-O265 finding g265#1 MED; precedents D-91, D-93, D-95): both Files lines (the Description and the end of the Implementation Plan) gain docs/reference/maxbld-report-field-inventory.json and docs/reference/maxbld-report-field-inventory.md, the generated report-field inventory that scripts/analysis/report-fields.mjs fingerprints from contract_parcels_tracked.descriptor.json, so the planned descriptor edit (plan step 8) lands. No other path is added; nothing else in the Description or the Plan changes.
 
 2026-11-29 round 1 fix g265#1 (lane BL-MCSTOR265; D-96): the held contract_parcels_tracked descriptor edit lands with its census row, the regenerated report-field inventory and the 127 reports; evidence repointed to read-stored.ts:166-180 (readStoredRecord). Red fix-red.out (report-fields --check exit 1), green fix-green.out.
+
+2026-11-29 round 1 grounder records (lane BL-MCSTOR265): GROUNDER.md (Cairn-Ground-O265, copied byte for byte, sha256 2e1906dcad0c) and TRIAGE.md (the token <FIX-SHA> of g265#1 replaced by the fix commit 4fa169ce0, nothing else changed) in docs/reports/lanes/2026-11-29/BL-MCSTOR265/; check-lane-close --outcomes: checked 15 ids, rc 0.
 <!-- SECTION:NOTES:END -->
