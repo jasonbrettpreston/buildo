@@ -66,3 +66,8 @@ Operator, verbatim: "4. yes add it - approved" (RR-0568). scripts/board/board-ff
 - Round 3 (same names): context-r5.md; out-code-review.txt over the whole range; FINDINGS.md: 5 findings (1 BUG HIGH, 1 DEFER MED, 2 DEFER LOW, 1 DEFER NIT); grounder owed. Round 2's GROUNDER.md and TRIAGE.md removed from the folder (kept byte-equal in grounder-r2/).
 
 STATUS: ready-for-grounder-r3
+
+## Round 3 ruled (added 2026-11-29)
+Grounder Cairn-Ground-O478 ruled round 3 at fa3355637: 7 ids (5 lens, 2 its own): 4 CONFIRMED (3 LOW, 1 NIT, all pile), 3 REJECTED (the HIGH glob finding rejected by experiment under zsh -f). No fix, no further round; the two optional improvements of its FIXES.md are not made. GROUNDER.md (sha256 d7796ed30b58) and TRIAGE.md (sha256 84dc43ead6f1) copied byte for byte into the lane folder. check-lane-close --outcomes: "checked 4 ids", rc 0.
+The line "Review round 3: 0 fixed, 0 task, 0 ruling, 0 wontfix, 4 pile; grounder docs/reports/lanes/2026-11-29/BL-MCFIX478/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCFIX478/TRIAGE.md" belongs in the CLOSING commit, not before it: the close numbers the round as 1 + the round lines in HEAD's Final Summary (check-lane-close.mjs:287). Run in memory (outcomeErrors on the real files): with the line staged in the close and HEAD holding rounds 1-2, no Final Summary error; with the line committed first, the close demands "Review round 4" and refuses.
+Not closed (status RUNNING): station suite, then the fold of the work, then the close, then the close fold (the 469/475/477 order).
