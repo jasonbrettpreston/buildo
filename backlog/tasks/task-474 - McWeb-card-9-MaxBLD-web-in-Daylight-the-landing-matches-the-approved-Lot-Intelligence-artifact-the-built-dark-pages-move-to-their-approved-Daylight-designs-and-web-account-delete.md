@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T14:23:00Z'
+updated_date: '2026-11-29T14:27:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -531,4 +531,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0548 · task-474 · Backlog; o
 Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; operator, verbatim: "1-5 the with examples are much better. They are all approved")
 
 2026-11-29 taken on the board at lane launch (lane BL-MCWEB474, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb474, branch wf2/mcweb474), RR-0240
+
+2026-11-29 commit 0 (lane BL-MCWEB474): the MF-100 queue row (registered here, before any build commit, per Spec 126:72 and the MF-99 commit 0 form 0cb350264; the plan lists the row with the work, a departure recorded in the lane report), prereg-MF-100-1.json (round 212, claimed in ~/Buildo-scratch/ids/round-212; no by-law path, nothing moves; totals copied from prereg-MF-52-2.json) and the panel record docs/reports/panels/MF-100.json. Base wf2/board dd6ef7e91 holds cards 7, 8 and 3 folded. RR-0556 (MD:2874) approves the keep-failed sentence verbatim: "We couldn't keep your account. Try again.". The MF-100 row names task-476 for the sign-in pieces left out (RR-0548 Q2 B, RR-0557).
 <!-- SECTION:NOTES:END -->
