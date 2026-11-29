@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX478'
 created_date: '2026-11-29T15:08:00Z'
-updated_date: '2026-11-29T16:53:00Z'
+updated_date: '2026-11-29T16:54:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -285,4 +285,6 @@ regression#2 MED folded the whole notes bloc
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r1/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r1/TRIAGE-r1-as-committed.md
 grounder#1 MED fixed 10569ac
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r2/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r2/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
