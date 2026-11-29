@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-DBJ335'
 created_date: '2026-11-28T14:16:00Z'
-updated_date: '2026-11-28T14:16:00Z'
+updated_date: '2026-11-29T00:07:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -56,4 +56,12 @@ DB job for task-269 (McApp card 3, saved lots; queue row MF-51): build job folde
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-28 taken on the board at lane launch (lane BL-DBJ335, worktree /Users/brettpreston_macmini/Buildo-wt-dbj335, branch wf2/dbj335), RR-0240
+
+2026-11-28 BL-DBJ335: job folder ~/Buildo-scratch/dbjobs/MF51-335 built in the MF19-324 form (new _gen/j335.zsh, snap335.sql, restore335.sql; build335.zsh = build.zsh build() body for 335 only), pinned on 4b148203599ec0889520b427cc2b76d3ac916fcc, migration blob e07fd3ff3294, BLOCKS.sha256 digest 627da509d320 (13 files verify). Job tree ~/Buildo-wt-dbj-335 detached at the pin, both node_modules linked. Test-stack rehearsal (JOB_TARGET=teststack) running.
+
+2026-11-28 BL-DBJ335: test-stack rehearsal FAILED at the hooks; c1-c3 rc 0, db:generate rc 0, step-validate rc 0, gate --ci rc 1 (FAIL:Q:id-no-row:mig-335, no queue line names migration 335), T1 rc 1 (4/5; case (d): the image's default privileges grant anon/authenticated on the new table), r-restore rc 0 fingerprint equal to c1. No REHEARSAL.pass. Fixes owed to BL-MCAPP269 (queue note naming migration 335; a ruling on REVOKE in 335 vs the T1 check), then re-pin and re-rehearse. Report ~/Buildo-scratch/lanes-20261128/BL-DBJ335/REPORT.md.
+
+2026-11-28 BL-DBJ335: re-pinned on f68480cde (D-86 REVOKE; MF-51 row names migration 335); blocks digest dfc7960bba92; POST adds client_grants 0 and client_privs f,f. Test-stack rehearsal PASSED 14:51 UTC: c1-c3 rc 0, db:generate rc 0, step-validate rc 0, gate --ci rc 0, T1 5/5, r-restore rc 0 fingerprint equal to c1; REHEARSAL.pass and RUN.md written in ~/Buildo-scratch/dbjobs/MF51-335. Dev run waits for the operator's typed GO.
+
+2026-11-28 BL-DBJ335: dev run of job MF51-335 done by the operator (his typed GO: OPERATOR-GO MF51-335; RR-0547, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2829-2832, verbatim "3. done."). Log ~/Buildo-scratch/dbjobs/MF51-335/dev/job.log: a first c1 at 10:05:59 local was REFUSED (SUITE.lock held; nothing written); the re-run: job.log:49 "10:07:56 c1 PASS: preconditions, locks, copies"; job.log:68 "Done: 1 applied, 0 skipped"; job.log:76 "10:07:56 c2 PASS: 335_user_tracked_lots.sql applied"; job.log:108 "10:07:57 c3 PASS: the post state matches" (client_grants 0, client_privs anon:f,f|authenticated:f,f, policies 0, rows 0, ledger checksum = pin); c4 released SUITE.lock and the dblock. No lane ran anything on dev. Owed after c4 (RUN.md:32): npm run db:generate from the dev DB and its commit (lane BL-MCAPP269).
 <!-- SECTION:NOTES:END -->
