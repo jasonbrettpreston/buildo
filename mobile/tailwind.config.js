@@ -55,10 +55,17 @@ module.exports = {
         'report-stage': '#efe9df', // picture stage (MF-83)
         'report-field': '#8a8172', // control edges at 3:1 (mock --field; operator fix 4)
         'report-no-ring': '#b3261e59', // refused pill border .35
+        // task-474 (MF-100; orchestrator decision D3, 2026-11-29): twins of the landing colours of src/app/globals.css (no phone page uses them).
+        'report-band': '#ebe5da', // the landing band (artifact --band)
+        'report-wordmark': '#b45309', // BLD of the wordmark, large text only (artifact --wm)
+        'report-amber-hi': '#fbbf24', // the main button hover (artifact --amber-hi)
       },
       // MF-83 fix 5: the twin of --shadow-report-card (the mock --sh-2). React Native carries ONE shadow, so this is the middle layer of the three (offset, blur, colour at the same values); the web key holds all three.
       boxShadow: {
         'report-card': '0 10px 28px -6px rgba(70,50,20,0.10)',
+        // task-474: twins of --shadow-report-small (--sh-1) and --shadow-report-deep (--sh-3), the main layer of each (one shadow in React Native).
+        'report-small': '0 1px 2px rgba(70,50,20,0.06)',
+        'report-deep': '0 24px 64px -12px rgba(70,50,20,0.22)',
       },
       fontFamily: {
         mono: ['SpaceMono', 'monospace'],

@@ -204,7 +204,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     const t = v.text;
     const field = 'w-full min-h-[48px] px-3 rounded-xl bg-report-card border border-report-field text-report-ink focus:outline-none focus:ring-2 focus:ring-report-amber';
     const label = 'block text-sm font-medium text-report-ink mb-2';
-    const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber/90 disabled:opacity-60';
+    const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber-hi disabled:opacity-60';
     const quiet = 'inline-flex min-h-[44px] items-center text-report-ink underline-offset-4 hover:underline';
     // task-474 (RR-0548 Q2 B; Small Pages v8 login.html:267, create-account.html:268, reset-password.html:289-290): a password box with its Show
     // control (a type=button toggle of this box only, aria-pressed) and, where the frame draws one, its hint line under the box.

@@ -15,6 +15,8 @@ const mobile = (): Record<string, string> => Object.fromEntries([...read('mobile
 
 // Daylight B :root (report-themes/pub/B.html), copied: the mock is outside the repo.
 const MOCK = { field: '#8a8172', paper: '#f4f1eb', card: '#ffffff', well: '#faf8f4', stage: '#efe9df', line: '#e9e3d8', line2: '#d9d0c1', ink: '#1d1b18', t2: '#4d4841', t3: '#655f55', amber: '#f59e0b', 'amber-ink': '#9a4a07', 'amber-soft': '#fdf1d8', ok: '#1a7340', no: '#b3261e' } as const;
+// task-474: the landing artifact :root (landing-v11/src.html:63-72), copied: the artifact is outside the repo.
+const LANDING = { band: '#ebe5da', wm: '#b45309', 'amber-hi': '#fbbf24', sh1: '0 1px 2px rgba(70,50,20,.06), 0 1px 1px rgba(70,50,20,.03)', sh3: '0 2px 4px rgba(70,50,20,.06), 0 24px 64px -12px rgba(70,50,20,.22)' } as const;
 // key -> [value, source]: 'mock:<name>' is the mock's own value, 'derived:<why>' has no mock value.
 const MAP: Record<string, [string, string]> = {
   page: [MOCK.paper, 'mock:paper'], card: [MOCK.card, 'mock:card'], sky: [MOCK.stage, 'mock:stage'], line: [MOCK.line, 'mock:line'], ink: [MOCK.ink, 'mock:ink'], muted: [MOCK.t2, 'mock:t2'],
@@ -26,13 +28,16 @@ const MAP: Record<string, [string, string]> = {
   'ok-fill': ['#1a73401f', 'derived:mock ok at the old .12 alpha'], 'ok-ring': ['#1a734059', 'derived:mock ok at the old .35 alpha'], 'no-fill': ['#b3261e1f', 'derived:mock no at the old .12 alpha'], 'no-ring': ['#b3261e59', 'derived:mock no at the old .35 alpha'],
   field: [MOCK.field, 'mock:field (new name; control edges, operator fix 4)'],
   'amber-ink': [MOCK['amber-ink'], 'mock:amber-ink (new name)'], 'amber-soft': [MOCK['amber-soft'], 'mock:amber-soft (new name)'], stage: [MOCK.stage, 'mock:stage (new name)'],
+  // task-474 (dated 2026-11-29, MF-100; RR-0545, RR-0546; orchestrator decision D3): the landing's three colours the report mock lacks, at the approved Lot Intelligence
+  // artifact's own values (~/Buildo-scratch/mcfrontend/landing-v11/src.html:64 --band, :67 --wm and --amber-hi); each has its phone twin.
+  band: [LANDING.band, 'landing:band (new name; the band behind the figures and the footer, src.html:265, :331)'], wordmark: [LANDING.wm, 'landing:wm (new name; BLD of the wordmark, large text only, src.html:91-92)'], 'amber-hi': [LANDING['amber-hi'], 'landing:amber-hi (new name; the main button hover, src.html:100)'],
 };
 
 const lum = (h: string): number => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!; };
 const ratio = (a: string, b: string): number => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number]; return (x + 0.05) / (y + 0.05); };
 
 describe('MF-83 1b the Daylight B report colours (D-1 a, "the same result")', () => {
-  it('the web keys are exactly the mapped keys (31 re-valued + 4 new: amber-ink, amber-soft, stage, field), each at its mapped value', () => {
+  it('the web keys are exactly the mapped keys (31 re-valued + 4 new: amber-ink, amber-soft, stage, field; task-474 + 3: band, wordmark, amber-hi), each at its mapped value', () => {
     const w = web();
     expect(Object.keys(w).sort()).toEqual(Object.keys(MAP).sort());
     for (const [k, [v]] of Object.entries(MAP)) expect([k, w[k]]).toEqual([k, v]);
@@ -91,5 +96,25 @@ describe('MF-83 1b the Daylight B report colours (D-1 a, "the same result")', ()
     expect(/'report-card':\s*'0 10px 28px -6px rgba\(70,50,20,0?\.10?\)'/.test(tw)).toBe(true); // the --sh-2 middle layer, the nearest single shadow React Native can carry
     const m = read('mobile/src/constants/reportPage.ts');
     expect(m.split('shadow-report-card').length - 1).toBe(2);
+  });
+});
+
+// task-474 (dated 2026-11-29, MF-100; orchestrator decision D3): the landing's two shadows, the artifact --sh-1 and --sh-3 at their values (landing-v11/src.html:70, :72),
+// named beside --shadow-report-card (--sh-2); the phone twin carries the nearest single shadow under the same name (the main layer), as report-card does.
+describe('task-474 the landing tokens (band, wordmark, amber-hi, the small and deep shadows)', () => {
+  it('the two shadows equal the artifact; each has its single-shadow phone twin', () => {
+    const css = read('src/app/globals.css');
+    expect(/--shadow-report-small:\s*([^;]+);/.exec(css)?.[1]).toBe(LANDING.sh1);
+    expect(/--shadow-report-deep:\s*([^;]+);/.exec(css)?.[1]).toBe(LANDING.sh3);
+    const tw = read('mobile/tailwind.config.js');
+    expect(/'report-small':\s*'0 1px 2px rgba\(70,50,20,0\.06\)'/.test(tw)).toBe(true);
+    expect(/'report-deep':\s*'0 24px 64px -12px rgba\(70,50,20,0\.22\)'/.test(tw)).toBe(true);
+  });
+  it('the wordmark colour is for large text only: at least 3:1 on paper and on the band (WCAG 1.4.3 large text)', () => {
+    const w = web();
+    expect(ratio(w.wordmark!, w.page!)).toBeGreaterThanOrEqual(3);
+    expect(ratio(w.wordmark!, w.band!)).toBeGreaterThanOrEqual(3);
+    expect(ratio(w.ink!, w['amber-hi']!), 'ink on the hover amber').toBeGreaterThanOrEqual(4.5);
+    for (const t of ['ink', 'muted', 'soft']) expect(ratio(w[t]!, w.band!), `${t} on band`).toBeGreaterThanOrEqual(4.5);
   });
 });

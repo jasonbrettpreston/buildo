@@ -121,6 +121,12 @@
   --color-report-field: #8a8172; /* control edges at 3:1 (mock --field; operator fix 4, 2026-11-14) */
   --shadow-report-card: 0 1px 2px rgba(70,50,20,.05), 0 10px 28px -6px rgba(70,50,20,.10), 0 28px 60px -24px rgba(70,50,20,.14); /* option cards and the lot-size box (mock --sh-2; operator fix 5) */
   --color-report-no-ring: #b3261e59; /* refused pill border .35 */
+  /* task-474 (MF-100, McWeb card 9; RR-0545, RR-0546; orchestrator decision D3, 2026-11-29): the approved Lot Intelligence landing (landing-v11/src.html:63-72) uses three colours and two shadows the report mock lacks; each colour has its twin in mobile/tailwind.config.js (report-colours.logic.test.ts). */
+  --color-report-band: #ebe5da; /* the band behind the figures and the footer (artifact --band) */
+  --color-report-wordmark: #b45309; /* BLD of the wordmark, large text only (artifact --wm; 4.45:1 on paper, 4.01:1 on the band) */
+  --color-report-amber-hi: #fbbf24; /* the main button hover (artifact --amber-hi) */
+  --shadow-report-small: 0 1px 2px rgba(70,50,20,.06), 0 1px 1px rgba(70,50,20,.03); /* artifact --sh-1 */
+  --shadow-report-deep: 0 2px 4px rgba(70,50,20,.06), 0 24px 64px -12px rgba(70,50,20,.22); /* artifact --sh-3: the sample frame and the trial plan box */
 
   /* Semantic token aliases (Procore-inspired construction material naming) */
   --color-amber-hardhat: #F59E0B;

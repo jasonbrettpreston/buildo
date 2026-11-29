@@ -47,7 +47,7 @@ export function TermsAcceptClient({ target }: { target: string }) {
           </span>
         </label>
         {error && <p role="alert" className="text-sm text-report-no">{error}</p>}
-        <button type="submit" disabled={busy} className="w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber/90 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber-hi disabled:opacity-60">
           {t['terms.submit']}
         </button>
       </form>
