@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:35:57.223Z file_sha256=c393516bba223a94ff2ce13486db871c846a294c42920418f709bbb06d029af1 prompt_sha256=78de17d3f3e45736ed44f71e48e6ae37b1122916c0f6dd636fbaa64705d4cb09
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/app/(app)/parcel-tool/[parcelId].tsx:56 ".catch(() => setSaveFailed(true))" — the rejection is converted into a flag and the error object is dropped, so a track that keeps failing leaves no log entry at this call site (whether useTrackedLotWrites.track logs internally cannot be seen in this chunk, the other screens capture explicitly) — capture it, e.g. ".catch((e) => { captureException(e); setSaveFailed(true); })", matching the logging the rest of the route side uses.
+
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/[parcelId].tsx:59 "const tracked = saved || (trackedList.data?.lots.some((l) => l.parcelId === parcelId) ?? false);" — saved and saveFailed are never reset per lot, so if the screen stays mounted while parcelId changes the bar reads Tracked for a lot that was never tracked — reset both in an effect keyed on parcelId, or key the host on parcelId.
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:274 "expect(mockFetch.mock.calls).toEqual([['/api/parcels/tracked', { method: 'POST', body: JSON.stringify({ parcel_id: 'PIN-777' }) }]]);" — exact equality on a module level mock that this suite never clears, and the new "jest.mock('@/lib/apiClient', ...)" now applies to every case in the file, so any other case that reaches fetchWithAuth fails this assertion for the wrong reason — use toHaveBeenLastCalledWith or add mockFetch.mockReset() in a beforeEach.
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:27 "jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ accessToken: 't' }) }))" — this mock only survives a selector read; the sibling suite mocks the same module as "useAuthStore: Object.assign(jest.fn(() => 'tok-1'), { getState: () => ({ accessToken: 'tok-1' }), setState: jest.fn() })", so a no-selector or getState() read here dies with a TypeError instead of a clean assertion — copy the neighbour's Object.assign mock.
+
+DEFER severity=NIT — mobile/__tests__/trackedPage.behaviour.test.tsx:25 "const listOf = (k: string) => fixture.inputs[k]!.list as { lots: Array<Record<string, unknown>>; count: number; jurisdiction: string | null };" — the ! and the as bypass a missing or renamed fixture key and the schema, so a fixture rename surfaces as "Cannot read properties of undefined" — parse instead, TrackedListSchema.parse(fixture.inputs[k]?.list), and let the throw name the case.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  97999ms (98.0s)
+📊 Tokens — total: 54020, input: 32925, output: 21095, reasoning: 20440

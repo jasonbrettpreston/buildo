@@ -1,0 +1,1429 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:07ffe4757bac5518f59ebeb14e2db96fabcff0b971b88b3b236c4584fffd81a2 part 1 of 1 chunk 3 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/app/(app)/parcel-tool/tracked.tsx","mobile/src/components/parcel/TrackedLotRow.tsx","mobile/src/components/parcel/TrackedLotsHeader.tsx","mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/ReportPageHost.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/components/surfaces/TrackedBinding.tsx","mobile/src/constants/parcelSearch.ts","mobile/src/constants/reportPage.ts","mobile/src/generated/surfaces/mobile_parcel_detail.json","mobile/src/generated/surfaces/mobile_tracked_lots.json","mobile/src/hooks/useTrackedLots.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/app/(app)/parcel-tool/tracked.tsx b/mobile/app/(app)/parcel-tool/tracked.tsx
+index 4b66fe99cb1b4f895188a5a7330472a5e29683f9..324ac299dfa9c168f6f2e39acbeb7c912426c4a3 100644
+--- a/mobile/app/(app)/parcel-tool/tracked.tsx
++++ b/mobile/app/(app)/parcel-tool/tracked.tsx
+@@ -1,217 +1,56 @@
+ // SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (screens)
+ //            docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype)
+-//            docs/specs/00-architecture/116_multi_product_architecture.md (OD5 — MaxBLD is its own
+-//            product; no reuse of the lead-gen save machinery)
+-//            docs/specs/00-architecture/117_maxbld_brand.md §6.1 (Tracked Lots tokens + layout)
++//            docs/specs/00-architecture/116_multi_product_architecture.md (OD5 — MaxBLD is its own product; no reuse of the lead-gen save machinery)
++//            docs/specs/03-mobile/99_mobile_state_architecture.md §6.5 (the page state from data and settled status, never isFetching)
+ //
+-// Surface S-072 `mobile_tracked_lots` — the Tracked Lots tab of the S-004 product shell.
+-//
+-// ARCHETYPE: LIST, not REPORT. A REPORT's schema profile FORCES `outputs.answer` and
+-// `state.answer` to "none" (surface.schema.json, the REPORT x-profile), and this screen removes
+-// rows — a write — and holds manage-mode/undo state. It is a scrollable collection with a
+-// per-item archetype, which is what LIST is for. Recorded in the descriptor.
+-//
+-// DATA: `/api/parcels/tracked` and the `user_tracked_lots` table DO NOT EXIST YET. Both are
+-// declared in contract C-039 and filed as the Backend follow-up. `useTrackedLots` is a
+-// fixture-backed stub, and this screen SAYS SO on the surface — preview rows are never passed off
+-// as the user's own tracked lots.
+-//
+-// The shelf (Lookup · Tracked Lots · Account) is drawn by S-004; this screen renders no second nav.
+-import React, { useCallback, useMemo, useState } from 'react';
+-import { View, Text, Pressable, FlatList, ActivityIndicator } from 'react-native';
+-import { SafeAreaView } from 'react-native-safe-area-context';
++// Surface S-072 `mobile_tracked_lots` — the Tracked Lots tab of the S-004 product shelf.
++// Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M4; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761; prior text kept as history: this screen was
++// hand-built over a fixture-backed stub, with TrackedLotRow, TrackedLotsHeader, a FlatList and an undo toast): a thin host, on the Account tab's shape. It reads
++// the list (useTrackedLots), picks the state with trackedKind, holds Manage and the notice, and draws trackedProps through the shared SurfaceRenderer.
++// Remove is a DELETE at once with no undo (D-9 a): a 200 shows "Removed <address>"; a failure keeps the row and shows "We couldn't remove <address>. Try
++// again." (RR-0536). The shelf (Lookup · Tracked Lots · Account) is drawn by S-004; this screen renders no second nav.
++import { useMemo, useRef, useState } from 'react';
+ import { useRouter } from 'expo-router';
+-import { Bookmark, AlertTriangle } from 'lucide-react-native';
+-import { TrackedLotsHeader } from '@/components/parcel/TrackedLotsHeader';
+-import { TrackedLotRow } from '@/components/parcel/TrackedLotRow';
+-import { useTrackedLots, useUntrackLot } from '@/hooks/useTrackedLots';
+-import {
+-  commitRemoval,
+-  initialView,
+-  removalToastLabel,
+-  removeLot,
+-  setManageMode,
+-  trackedLotRoute,
+-  undoRemoval,
+-  type TrackedLot,
+-  type TrackedLotsView,
+-} from '@/lib/trackedLots';
++import { SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
++import { TRACKED_SLICE, trackedData, trackedProps, type TrackedNotice } from '@/components/surfaces/TrackedBinding';
++import { useTrackedLots, useTrackedLotWrites } from '@/hooks/useTrackedLots';
++import { trackedKind } from '@/lib/trackedLots';
+ import { PARCEL_TAB_ROUTE } from '@/lib/parcelSearchMatch';
+-import { PARCEL_SHELF_HEIGHT, TRACKED_LOTS_HEX as C } from '@/constants/parcelSearch';
+ 
+-const DEFAULT_JURISDICTION = 'TORONTO, ON';
++const NOOP = (): void => undefined;
++const TAB_ROUTES = new Set(Object.values(PARCEL_TAB_ROUTE));
+ 
+ export default function TrackedLotsScreen() {
+   const router = useRouter();
+-  const { data, isLoading, error, isStub } = useTrackedLots();
+-  const { untrack } = useUntrackLot();
+-
+-  const [manageMode, setManage] = useState(false);
+-  // Server rows are the baseline; `view` carries the optimistic removals on top of them.
+-  const [override, setOverride] = useState<TrackedLotsView | null>(null);
+-
+-  const view: TrackedLotsView = useMemo(
+-    () => override ?? initialView(data?.lots ?? []),
+-    [override, data],
+-  );
+-
+-  const jurisdiction = view.lots[0]?.jurisdiction ?? DEFAULT_JURISDICTION;
+-
+-  const onOpen = useCallback(
+-    (parcelId: string) => router.push(trackedLotRoute(parcelId)),
+-    [router],
+-  );
+-
+-  const onRemove = useCallback(
+-    (parcelId: string) => {
+-      setOverride((prev) => {
+-        const base = prev ?? initialView(data?.lots ?? []);
+-        // A second removal commits the first — one toast, one undoable action.
+-        if (base.pending) void untrack(base.pending.lot.parcelId);
+-        return removeLot(base, parcelId);
+-      });
+-    },
+-    [data, untrack],
+-  );
+-
+-  const onUndo = useCallback(() => setOverride((prev) => (prev ? undoRemoval(prev) : prev)), []);
+-
+-  const onDismissToast = useCallback(() => {
+-    setOverride((prev) => {
+-      if (!prev?.pending) return prev;
+-      // Dismissing the toast is what makes the removal final, so this is where the DELETE fires.
+-      void untrack(prev.pending.lot.parcelId);
+-      return commitRemoval(prev);
+-    });
+-  }, [untrack]);
+-
+-  const onToggleManage = useCallback(() => {
+-    const nextManageMode = !manageMode;
+-    setOverride((prev) => {
+-      const base = prev ?? initialView(data?.lots ?? []);
+-      // "Done" means done: leaving manage mode commits anything still undoable.
+-      if (!nextManageMode && base.pending) void untrack(base.pending.lot.parcelId);
+-      return setManageMode(base, nextManageMode).view;
+-    });
+-    setManage(nextManageMode);
+-  }, [manageMode, data, untrack]);
+-
+-  const onAccount = useCallback(() => router.push(PARCEL_TAB_ROUTE.account), [router]);
+-
+-  const renderItem = useCallback(
+-    ({ item }: { item: TrackedLot }) => (
+-      <TrackedLotRow lot={item} manageMode={manageMode} onOpen={onOpen} onRemove={onRemove} />
+-    ),
+-    [manageMode, onOpen, onRemove],
+-  );
+-
+-  const keyExtractor = useCallback((item: TrackedLot) => item.parcelId, []);
+-
+-  return (
+-    <SafeAreaView style={{ flex: 1, backgroundColor: C.surface }} edges={['top']}>
+-      <TrackedLotsHeader
+-        count={view.lots.length}
+-        jurisdiction={jurisdiction}
+-        manageMode={manageMode}
+-        onToggleManage={onToggleManage}
+-        onAccount={onAccount}
+-      />
+-
+-      {isStub ? (
+-        <Text
+-          testID="tracked-lots-stub-notice"
+-          style={{
+-            color: C.outline,
+-            fontSize: 11,
+-            paddingHorizontal: 16,
+-            paddingTop: 10,
+-          }}
+-        >
+-          Preview data — tracking isn&apos;t connected yet, so these aren&apos;t your saved lots.
+-        </Text>
+-      ) : null}
+-
+-      {isLoading ? (
+-        <View style={{ paddingTop: 48, alignItems: 'center' }}>
+-          <ActivityIndicator size="small" color={C.primary} accessibilityLabel="Loading your tracked lots" />
+-        </View>
+-      ) : error ? (
+-        <View testID="tracked-lots-error" style={{ paddingHorizontal: 16, paddingTop: 40, alignItems: 'center' }}>
+-          <AlertTriangle size={22} color={C.error} />
+-          <Text style={{ color: C.error, fontSize: 13, textAlign: 'center', marginTop: 10 }}>
+-            We couldn&apos;t load your tracked lots.
+-          </Text>
+-          <Text style={{ color: '#71717a', fontSize: 12, textAlign: 'center', marginTop: 6 }}>
+-            Check your connection and pull to refresh.
+-          </Text>
+-        </View>
+-      ) : view.lots.length === 0 ? (
+-        <View testID="tracked-lots-empty" style={{ paddingHorizontal: 24, paddingTop: 72, alignItems: 'center' }}>
+-          <Bookmark size={26} color={C.outline} />
+-          <Text style={{ color: '#a1a1aa', fontSize: 14, textAlign: 'center', marginTop: 12 }}>
+-            You haven&apos;t tracked any lots yet.
+-          </Text>
+-          <Text style={{ color: '#71717a', fontSize: 12, textAlign: 'center', marginTop: 6, lineHeight: 18 }}>
+-            Look up an address and track it to keep an eye on what can be built there.
+-          </Text>
+-        </View>
+-      ) : (
+-        <FlatList
+-          testID="tracked-lots-list"
+-          data={view.lots}
+-          renderItem={renderItem}
+-          keyExtractor={keyExtractor}
+-          contentContainerStyle={{
+-            paddingHorizontal: 16,
+-            paddingTop: 12,
+-            paddingBottom: PARCEL_SHELF_HEIGHT + 32,
+-          }}
+-        />
+-      )}
+-
+-      {/* Undo toast — the removal is reversible until this is dismissed. */}
+-      {view.pending ? (
+-        <View
+-          testID="tracked-lots-undo-toast"
+-          style={{
+-            position: 'absolute',
+-            left: 16,
+-            right: 16,
+-            bottom: PARCEL_SHELF_HEIGHT + 16,
+-            backgroundColor: C.containerHigh,
+-            borderWidth: 1,
+-            borderColor: C.outlineVariant,
+-            borderRadius: 12,
+-            paddingHorizontal: 14,
+-            paddingVertical: 12,
+-            flexDirection: 'row',
+-            alignItems: 'center',
+-            gap: 12,
+-          }}
+-        >
+-          <Text style={{ color: '#f4f4f5', fontSize: 13, flex: 1 }} numberOfLines={1}>
+-            {removalToastLabel(view.pending.lot)}
+-          </Text>
+-          <Pressable
+-            testID="tracked-lots-undo"
+-            onPress={onUndo}
+-            accessibilityRole="button"
+-            accessibilityLabel={`Undo removing ${view.pending.lot.address}`}
+-            style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 }}
+-          >
+-            <Text style={{ color: C.primary, fontSize: 13, fontWeight: '700' }}>UNDO</Text>
+-          </Pressable>
+-          <Pressable
+-            testID="tracked-lots-undo-dismiss"
+-            onPress={onDismissToast}
+-            accessibilityRole="button"
+-            accessibilityLabel="Dismiss"
+-            style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 }}
+-          >
+-            <Text style={{ color: '#a1a1aa', fontSize: 13 }}>Dismiss</Text>
+-          </Pressable>
+-        </View>
+-      ) : null}
+-    </SafeAreaView>
++  const { data, status, fetchStatus, refetch } = useTrackedLots();
++  const { remove } = useTrackedLotWrites();
++  const [manageOn, setManage] = useState(false);
++  const [notice, setNotice] = useState<TrackedNotice | null>(null);
++  const removing = useRef(false);
++  const kind = trackedKind({ data, status, fetchStatus });
++  // Manage is drawn only while there are rows; removing the last lot leaves the empty page (mock state 6).
++  const manage = manageOn && kind === 'list';
++  const s = { kind, list: data ?? null, manage, notice: kind === 'list' || kind === 'empty' ? notice : null };
++  const actions = useMemo<SurfaceActions>(
++    () => ({
++      change_input: NOOP, set_input: NOOP, select: NOOP, back: NOOP,
++      retry: () => { void refetch(); },
++      // fe.51 (126:82): a tab switch uses navigate, not push (Search an address goes to the Lookup tab); a lot's report is pushed.
++      push: (route: string) => (TAB_ROUTES.has(route) ? router.navigate(route as never) : router.push(route as never)),
++      toggle_manage: () => { setManage((m) => !m); setNotice(null); },
++      dismiss_notice: () => setNotice(null),
++      remove_lot: (parcelId: string) => {
++        if (removing.current) return;
++        const lot = data?.lots.find((l) => l.parcelId === parcelId);
++        if (lot === undefined) return;
++        removing.current = true;
++        remove(parcelId)
++          .then(() => setNotice({ kind: 'removed', address: lot.address }))
++          .catch(() => setNotice({ kind: 'remove_failed', address: lot.address }))
++          .finally(() => { removing.current = false; });
++      },
++    }),
++    [data, refetch, remove, router],
+   );
++  return <SurfaceRenderer tree={trackedProps(s) as SurfaceTree} content={TRACKED_SLICE.content} data={trackedData(s)} actions={actions} />;
+ }
+diff --git a/mobile/src/components/parcel/TrackedLotRow.tsx b/mobile/src/components/parcel/TrackedLotRow.tsx
+deleted file mode 100644
+index 44046a4c270827c4f568a16231be19de8e3eff5d..0000000000000000000000000000000000000000
+--- a/mobile/src/components/parcel/TrackedLotRow.tsx
++++ /dev/null
+@@ -1,132 +0,0 @@
+-// SPEC LINK: docs/specs/00-architecture/117_maxbld_brand.md §6.1 (Tracked Lots tokens + layout)
+-//            docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST item archetype)
+-//            Surface S-072 `mobile_tracked_lots` — `render.list.item_archetype`
+-//
+-// One tracked lot. Owned by S-072 and rendered nowhere else (R-13).
+-//
+-// The three figures it showed are NOT equivalent in how much we know about them (since EI-D1, 2026-11-12, Spec 135 FE-38:
+-//   Max Build      — parcels.max_buildable_gfa_sqm      (legacy; the slot reads "Not yet evaluated")
+-//   MAX COA BUILD  — parcels.max_newbuild_coa_gfa_sqm   (legacy; the slot reads "Not yet evaluated"))
+-//   New Nearby CoA Ruling — DERIVED, and nothing computes it yet. `null` renders "—", never "NO".
+-// `coaRulingLabel` enforces that; see mobile/src/lib/trackedLots.ts (`formatGfa` is no longer used here).
+-import React, { useCallback } from 'react';
+-import { View, Text, Pressable } from 'react-native';
+-import { Gavel, Trash2, ChevronRight } from 'lucide-react-native';
+-import {
+-  coaRulingIsPositive,
+-  coaRulingLabel,
+-  // formatGfa: unused since EI-D1 (Spec 135 FE-38); both legacy figures read "Not yet evaluated" (Spec 126 §11a.3, FE-06).
+-  type TrackedLot,
+-} from '@/lib/trackedLots';
+-import { TRACKED_LOTS_HEX as C } from '@/constants/parcelSearch';
+-
+-export function TrackedLotRow({
+-  lot,
+-  manageMode,
+-  onOpen,
+-  onRemove,
+-}: {
+-  lot: TrackedLot;
+-  manageMode: boolean;
+-  onOpen: (parcelId: string) => void;
+-  onRemove: (parcelId: string) => void;
+-}) {
+-  const open = useCallback(() => onOpen(lot.parcelId), [onOpen, lot.parcelId]);
+-  const remove = useCallback(() => onRemove(lot.parcelId), [onRemove, lot.parcelId]);
+-
+-  const ruling = coaRulingLabel(lot.newNearbyCoaRuling);
+-  const rulingPositive = coaRulingIsPositive(lot.newNearbyCoaRuling);
+-
+-  return (
+-    <View
+-      testID={`tracked-lot-${lot.parcelId}`}
+-      style={{
+-        flexDirection: 'row',
+-        alignItems: 'center',
+-        backgroundColor: C.containerLow,
+-        borderWidth: 1,
+-        borderColor: C.outlineVariant,
+-        borderRadius: 14,
+-        marginBottom: 10,
+-      }}
+-    >
+-      <Pressable
+-        testID={`tracked-lot-open-${lot.parcelId}`}
+-        onPress={open}
+-        accessibilityRole="button"
+-        accessibilityLabel={`Open the lot report for ${lot.address}`}
+-        style={{ flex: 1, paddingHorizontal: 14, paddingVertical: 14, minHeight: 44 }}
+-      >
+-        <Text style={{ color: '#f4f4f5', fontSize: 16, fontWeight: '600' }} numberOfLines={1}>
+-          {lot.address}
+-        </Text>
+-
+-        <Text style={{ color: '#a1a1aa', fontSize: 12, marginTop: 6, fontVariant: ['tabular-nums'] }}>
+-          Max Build: Not yet evaluated{/* EI-D1, operator 2026-11-12: legacy max_buildable_gfa_sqm hidden (M-367 dated note) */}
+-        </Text>
+-
+-        <Text
+-          style={{
+-            color: C.primary,
+-            fontSize: 12,
+-            marginTop: 2,
+-            letterSpacing: 0.6,
+-            fontVariant: ['tabular-nums'],
+-          }}
+-        >
+-          MAX COA BUILD: Not yet evaluated{/* EI-D1: legacy max_newbuild_coa_gfa_sqm hidden until MB-43 */}
+-        </Text>
+-
+-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
+-          <Gavel size={12} color={rulingPositive ? C.tertiary : C.outline} />
+-          <Text style={{ color: '#a1a1aa', fontSize: 11 }}>New Nearby CoA Ruling:</Text>
+-          <View
+-            testID={`tracked-lot-ruling-${lot.parcelId}`}
+-            style={{
+-              paddingHorizontal: 8,
+-              paddingVertical: 2,
+-              borderRadius: 999,
+-              backgroundColor: rulingPositive ? 'rgba(86,229,169,0.14)' : C.containerHigh,
+-              borderWidth: 1,
+-              borderColor: rulingPositive ? C.tertiary : C.outlineVariant,
+-            }}
+-          >
+-            <Text
+-              style={{
+-                color: rulingPositive ? C.tertiary : '#a1a1aa',
+-                fontSize: 11,
+-                fontWeight: '600',
+-              }}
+-            >
+-              {ruling}
+-            </Text>
+-          </View>
+-        </View>
+-      </Pressable>
+-
+-      {manageMode ? (
+-        <Pressable
+-          testID={`tracked-lot-remove-${lot.parcelId}`}
+-          onPress={remove}
+-          accessibilityRole="button"
+-          accessibilityLabel={`Stop tracking ${lot.address}`}
+-          style={{
+-            width: 56,
+-            alignSelf: 'stretch',
+-            minHeight: 44,
+-            alignItems: 'center',
+-            justifyContent: 'center',
+-            borderLeftWidth: 1,
+-            borderLeftColor: C.outlineVariant,
+-          }}
+-        >
+-          <Trash2 size={18} color={C.error} />
+-        </Pressable>
+-      ) : (
+-        <View style={{ paddingRight: 12 }} accessibilityElementsHidden importantForAccessibility="no">
+-          <ChevronRight size={18} color={C.outline} />
+-        </View>
+-      )}
+-    </View>
+-  );
+-}
+diff --git a/mobile/src/components/parcel/TrackedLotsHeader.tsx b/mobile/src/components/parcel/TrackedLotsHeader.tsx
+deleted file mode 100644
+index 8aeb6885ddbb4663bcc1951d9ffeffeb621aa06a..0000000000000000000000000000000000000000
+--- a/mobile/src/components/parcel/TrackedLotsHeader.tsx
++++ /dev/null
+@@ -1,99 +0,0 @@
+-// SPEC LINK: docs/specs/00-architecture/117_maxbld_brand.md §6.1 (Tracked Lots tokens + layout)
+-//            Surface S-072 `mobile_tracked_lots`
+-//
+-// The sticky header and the meta row. Owned by S-072 and rendered nowhere else (R-13).
+-// It draws NO navigation of its own — the three-tab shelf is S-004's, and the account button here
+-// is a shortcut INTO that shelf's Account tab, not a second nav.
+-import React from 'react';
+-import { View, Text, Pressable } from 'react-native';
+-import { Bookmark, SlidersHorizontal, User } from 'lucide-react-native';
+-import { trackedCountLabel } from '@/lib/trackedLots';
+-import { TRACKED_LOTS_HEX as C } from '@/constants/parcelSearch';
+-
+-export function TrackedLotsHeader({
+-  count,
+-  jurisdiction,
+-  manageMode,
+-  onToggleManage,
+-  onAccount,
+-}: {
+-  count: number;
+-  jurisdiction: string;
+-  manageMode: boolean;
+-  onToggleManage: () => void;
+-  onAccount: () => void;
+-}) {
+-  return (
+-    <View
+-      testID="tracked-lots-header"
+-      style={{
+-        backgroundColor: C.surface,
+-        borderBottomWidth: 1,
+-        borderBottomColor: C.outlineVariant,
+-        paddingHorizontal: 16,
+-        paddingTop: 8,
+-        paddingBottom: 12,
+-      }}
+-    >
+-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+-        <Bookmark size={18} color={C.primary} fill={C.primary} />
+-        <Text
+-          style={{ color: '#f4f4f5', fontSize: 18, fontWeight: '700', flex: 1 }}
+-          accessibilityRole="header"
+-        >
+-          Tracked Lots
+-        </Text>
+-
+-        <Pressable
+-          testID="tracked-lots-manage-toggle"
+-          onPress={onToggleManage}
+-          accessibilityRole="button"
+-          accessibilityState={{ selected: manageMode }}
+-          accessibilityLabel={manageMode ? 'Done managing tracked lots' : 'Manage tracked lots'}
+-          style={{
+-            minHeight: 44,
+-            paddingHorizontal: 12,
+-            justifyContent: 'center',
+-            flexDirection: 'row',
+-            alignItems: 'center',
+-            gap: 6,
+-          }}
+-        >
+-          {manageMode ? null : <SlidersHorizontal size={14} color={C.primary} />}
+-          <Text style={{ color: C.primary, fontSize: 13, fontWeight: '600' }}>
+-            {manageMode ? 'Done' : 'Manage'}
+-          </Text>
+-        </Pressable>
+-
+-        <Pressable
+-          testID="tracked-lots-account"
+-          onPress={onAccount}
+-          accessibilityRole="button"
+-          accessibilityLabel="Go to your account"
+-          style={{ minHeight: 44, width: 44, alignItems: 'center', justifyContent: 'center' }}
+-        >
+-          <User size={18} color={C.outline} />
+-        </Pressable>
+-      </View>
+-
+-      {/* Meta row — the count, pluralised, and the jurisdiction in mono amber. */}
+-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
+-        <Text testID="tracked-lots-count" style={{ color: '#a1a1aa', fontSize: 12 }}>
+-          {trackedCountLabel(count)}
+-        </Text>
+-        <Text
+-          testID="tracked-lots-jurisdiction"
+-          style={{
+-            color: C.primary,
+-            fontSize: 11,
+-            letterSpacing: 1.2,
+-            fontVariant: ['tabular-nums'],
+-          }}
+-          className="font-mono"
+-        >
+-          {jurisdiction}
+-        </Text>
+-      </View>
+-    </View>
+-  );
+-}
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index bb2a1b4e17752288cc85a168edd1a184ceb02740..fc84da78f0d387dd6e7ba1c991be7cdd295d22f2 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -451,7 +451,18 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
+ 
+ /** MF-48 Stage B (nav-by-route audit #3, review F-11): the screen's one Back control, above the page and every lifecycle state, inside the top safe
+  * area. The screen decides where it goes (router.back() with history, else the Lookup route: the MF-53 rule). */
+-export function backProps(title = false): PropsNode {
++/** task-269 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760): the top bar's Track this lot, drawn only once the page is drawn: track (not tracked,
++ *  enabled until the POST answers 200), tracked ("Tracked", disabled: removal is in Manage only), failed (Track this lot again, with the RR-0536 sentence). */
++export type TrackState = 'track' | 'tracked' | 'failed';
++const trackButton = (state: TrackState): PropsNode[] => {
++  const done = state === 'tracked';
++  return [node('Button', {
++    key: 'track', testID: 'report-track', className: done ? L.tracked : L.track, accessibilityRole: 'button',
++    accessibilityState: { disabled: done }, disabled: done, onPress: done ? null : { action: 'save_lot' },
++  }, [node('Text', { key: 'track-label', className: done ? L.trackedText : L.trackText }, [{ content: done ? 'tracked.text' : 'track.text' }])])];
++};
++
++export function backProps(title = false, track: TrackState | null = null): PropsNode {
+   return node('SafeAreaView', { key: 'report-top', className: L.top, edges: { top: 'additive' } }, [
+     node('View', { key: 'report-bar', className: L.bar }, [
+       node('Button', { key: 'back', testID: 'report-back', className: L.back, accessibilityRole: 'button', onPress: { action: 'back' } }, [
+@@ -460,15 +471,17 @@ export function backProps(title = false): PropsNode {
+       // task-267 (PLAN-267-v2 section 3, O6; RR-0486 "it may not be the users lot"): the bar names the lot (data.derived.address, the stored display
+       // address of the answer); with no address there is no title node at all.
+       ...(title ? [node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: 'address' }])] : []),
++      ...(track === null ? [] : trackButton(track)),
+     ]),
++    ...(track === 'failed' ? [node('Text', { key: 'track-failed', testID: 'report-track-failed', className: L.trackFailed, role: 'alert' }, [{ content: 'track.failed' }])] : []),
+   ]);
+ }
+ 
+ /** The lifecycle content keys the host needs (report-presentation.json states.lifecycle): the screen passes their texts in. */
+ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
+ /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
+- *  visible label Checks for this lot (RR-0493). */
+-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label'];
++ *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
++export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed'];
+ 
+ /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
+  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or
+diff --git a/mobile/src/components/surfaces/ReportPageHost.tsx b/mobile/src/components/surfaces/ReportPageHost.tsx
+index a44377219b89c3d6bc8dcf080910b96ed5596051..39be8ba179556d215601e8e15260ef781777f12b 100644
+--- a/mobile/src/components/surfaces/ReportPageHost.tsx
++++ b/mobile/src/components/surfaces/ReportPageHost.tsx
+@@ -16,11 +16,13 @@
+ // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 6): with no page shown and a checked view, the host draws the loading screen (checkedProps) for the
+ // screen the route picked; the clock, the give-up and the pick mark come in as props from the route's hook (useReportScreen), so the host holds no timer.
+ // View report calls onOpen (no auto-open, no Skip). The bar names the lot (address). Back and Back to search share one first-press guard: two taps pop once.
++// task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): once the page is drawn, the bar carries Track this lot; the
++// route passes its state and onTrack (the save_lot action); the host draws it on the page only, never on a loading, ending or wall screen.
+ import * as React from 'react';
+ import { BackHandler, View } from 'react-native';
+ import BottomSheet, { BottomSheetBackdrop, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
+ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, type CheckedView, type LifecycleState, type PageView, type ReportScreen, type ReportUi } from '@/components/surfaces/ReportBinding';
++import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, type CheckedView, type LifecycleState, type PageView, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
+ import { REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
+ import type { WallView } from '@/hooks/useWallState';
+ 
+@@ -37,10 +39,12 @@ export const REPORT_UI = {
+ 
+ /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
+  *  actions (this host's content lacks the wall keys and ReportActions lack push). It replaces the lifecycle only while no report is shown. */
+-export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen }: {
++export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null }: {
+   view: PageView | null; lifecycle: LifecycleState; content: Record<string, string>; onRetry: () => void; onBack: () => void; wall?: WallView | null;
+   /** task-267: the loading screen the route picked (reportScreenState), the server's checked view (null: no lines), the line clock and the lot's address. */
+   screen?: ReportScreen; checked?: CheckedView | null; lineElapsedMs?: number; address?: string | null; onOpen?: () => void;
++  /** task-269: the Track this lot button of a drawn page (null: no button). */
++  track?: { state: TrackState; onTrack: () => void } | null;
+ }) {
+   const [ui, setUi] = React.useState<ReportUi>(REPORT_UI_CLOSED);
+   const leaving = React.useRef(false);
+@@ -50,7 +54,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   const Sheet = COMPONENTS['BottomSheet'];
+   const SheetBody = COMPONENTS['BottomSheetView'];
+   const Backdrop = COMPONENTS['BottomSheetBackdrop'];
+-  const actions: ReportActions & Pick<SurfaceActions, 'submit'> = {
++  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot'> = {
+     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
+     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
+     open_sheet: () => setSheetOpen(true),
+@@ -59,6 +63,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+     retry: onRetry,
+     back: () => { if (leaving.current) return; leaving.current = true; onBack(); },
+     submit: () => onOpen?.(), // task-267: View report
++    save_lot: () => track?.onTrack(), // task-269: Track this lot
+   };
+   const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h));
+   React.useEffect(() => {
+@@ -68,7 +73,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
+   }, [sheetOpen, detailOpen]);
+   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />, [Backdrop]);
+   const screenData = { contract: {}, derived: { checked: checked ?? null, address } };
+-  const top = <Renderer tree={backProps(Boolean(address)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
++  const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null) as SurfaceTree} content={content} data={screenData} actions={actions} />;
+   if (view === null) {
+     const loading = checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen) : lifecycleProps(lifecycle);
+     return (
+diff --git a/mobile/src/components/surfaces/SurfaceRenderer.tsx b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+index b5dd4510ade78311e22b93b3bfb6063639b8bd56..371aedee3183964f5d6973620d5da4bddbfb20f2 100644
+--- a/mobile/src/components/surfaces/SurfaceRenderer.tsx
++++ b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+@@ -19,7 +19,7 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
+ import MapView, { Marker, Polygon } from 'react-native-maps';
+ import Svg, { Line as SvgLine, Polygon as SvgPolygon } from 'react-native-svg';
+-import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, Info, Lock, MapPin, RefreshCw, Search, User, X } from 'lucide-react-native';
++import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, ChevronRight, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
+ import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
+ import { Button } from '@/vendor/rnr/components/ui/button';
+ import { Icon } from '@/vendor/rnr/components/ui/icon';
+@@ -27,8 +27,8 @@ import { Input } from '@/vendor/rnr/components/ui/input';
+ import { Text } from '@/vendor/rnr/components/ui/text';
+ 
+ export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine };
+-/** The closed icon table (plan v3 §2.2). */
+-export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info };
++/** The closed icon table (plan v3 §2.2). task-269 (PLAN-269-v6 M3; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761): + ChevronRight (the Tracked Lots row) and Trash2 (Remove). */
++export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2 };
+ 
+ type Json = Record<string, unknown>;
+ export type SurfaceActions = {
+@@ -51,6 +51,12 @@ export type SurfaceActions = {
+   delete_account?: () => void;
+   keep_account?: () => void;
+   open_page?: (page: 'help' | 'terms' | 'privacy') => void;
++  /** task-269 (PLAN-269-v6 M3; RR-0535, MORNING-DECISIONS.md:2761): the Tracked Lots actions (Manage and Done, Remove one lot, Dismiss the notice) and the
++   *  report's Track this lot. Optional like open_help: a host that draws none of them need not pass them; a tree naming one the host did not pass throws. */
++  toggle_manage?: () => void;
++  remove_lot?: (parcelId: string) => void;
++  dismiss_notice?: () => void;
++  save_lot?: () => void;
+ };
+ /** MF-48: the REPORT callbacks (ReportPageHost.tsx holds the UI state they change). */
+ export type ReportActions = {
+@@ -148,6 +154,14 @@ const action = (a: Json, ctx: Ctx): ((arg?: unknown) => void) => {
+       // task-271 M8: the page is one of the closed list; anything else throws (fail closed)
+       if (a.page !== 'help' && a.page !== 'terms' && a.page !== 'privacy') throw new Error(`SurfaceRenderer: unknown page "${String(a.page)}"`);
+       return () => act.open_page?.(a.page as 'help' | 'terms' | 'privacy');
++    case 'toggle_manage':
++      return () => act.toggle_manage?.();
++    case 'remove_lot':
++      return () => act.remove_lot?.(String(resolveValue(a.parcelId, ctx)));
++    case 'dismiss_notice':
++      return () => act.dismiss_notice?.();
++    case 'save_lot':
++      return () => act.save_lot?.();
+     case 'toggle_panel':
+       if (a.panel !== 'size' && a.panel !== 'cost') throw new Error(`SurfaceRenderer: unknown panel "${String(a.panel)}"`);
+       return () => act.toggle_panel(String(a.option), a.panel as 'size' | 'cost');
+diff --git a/mobile/src/components/surfaces/TrackedBinding.tsx b/mobile/src/components/surfaces/TrackedBinding.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..f08550b95481874654752fe5f46b91b3697fd2e9
+--- /dev/null
++++ b/mobile/src/components/surfaces/TrackedBinding.tsx
+@@ -0,0 +1,264 @@
++// SPEC LINK: docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.05 (no maths in a binding), fe.18, fe.31, fe.36 (a row is a route), fe.38 and fe.39
++//            (no legacy value; an empty size reads "Not yet evaluated", never 0 or a dash), docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1
++//            (LIST), §11b.2 (one binding per archetype per platform; refs only), docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (Tracked Lots).
++//
++// task-269 McApp card 3 (PLAN-269-v6 M2, M2b; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761: this file approved; RR-0536 :2766, RR-0538 :2775,
++// RR-0539 :2780, RR-0542 :2795, RR-0543 :2802) · the mobile LIST binding of S-072 `mobile_tracked_lots`, the Tracked Lots tab
++// (mobile/app/(app)/parcel-tool/tracked.tsx). Pure: no React, no JSX. trackedProps(situation) maps one render to a props tree; that tree IS the golden
++// (src/tests/fixtures/surfaces/mobile_tracked_lots/<state>.mobile.json). The tree is hand-built here, as the report and the lot map build theirs (no
++// screens row in static-page.json: its icon and action lists hold neither ChevronRight, Trash2 nor the four Tracked Lots actions). The design is frame 14
++// of small pages v8 Daylight (tracked-lots.html, read whole; RR-0533), states 1, 3, 4, 5, 6, 7, 8 and 9; state 2 (the New mark) is MF-59 and the
++// favourite line is MF-55, so neither is drawn. Every displayed value is a ref:
++//   {"content": k}   a key of mobile_tracked_lots.content.json (through the generated slice);
++//   {"contract": p}  a path in the GET /api/parcels/tracked answer (contract_parcels_tracked: lots.<i>.<field>, count, jurisdiction);
++//   {"derived": n}   the address of the lot a notice names (the closed list TRACKED_DERIVED_NAMES): a removed lot has left the list.
++// The row's option line is the content string of its optionId (tracked.option_name_<id>, the approved report mock's names, RR-0542), {n} the stored unit
++// count; an id the content file has no name for reads "Not yet evaluated" with no option line, so a number never shows without its name (RR-0538 item 1).
++// Classes, hexes, sizes and the drawings come from the layout table (mobile/src/constants/parcelSearch.ts). FE-05: no numeric literal but 0 and 1.
++import slice from '@/generated/surfaces/mobile_tracked_lots.json';
++import { LOT_MAP_BOTTOM_PADDING } from '@/constants/lotMap';
++import {
++  SEARCH_MAX_WIDTH,
++  TRACKED_EMPTY_DRAWING,
++  TRACKED_EMPTY_ROAD_LINE,
++  TRACKED_LOTS_HEX as H,
++  TRACKED_LOTS_LAYOUT as L,
++  TRACKED_LOTS_SIZES as Z,
++  TRACKED_REPORT_MARK,
++} from '@/constants/parcelSearch';
++import { PARCEL_TAB_ROUTE } from '@/lib/parcelSearchMatch';
++import { trackedLotRoute, type TrackedKind, type TrackedList, type TrackedLot } from '@/lib/trackedLots';
++import type { Child, PropsNode, Ref, Template } from '@/components/surfaces/SearchBinding';
++
++/** The generated slice: the content strings (scripts/surfaces/emit-mobile-surfaces.mjs). */
++export const TRACKED_SLICE: { surface: string; config: Record<string, number>; content: Record<string, string> } = slice;
++
++/** The closed list of derived names, declared in the S-072 deviation entry. */
++export const TRACKED_DERIVED_NAMES = [/^notice_address$/];
++
++export const TRACKED_CONTRACT = 'contract_parcels_tracked';
++
++/** A notice under the count line: a removal that answered 200, or one that failed (RR-0536). address is the lot's own (null: "Address not published"). */
++export type TrackedNotice = { kind: 'removed' | 'remove_failed'; address: string | null };
++/** One render: the state of the list read (trackedKind), the parsed list, Manage on or off, and the notice. */
++export type TrackedSituation = { kind: TrackedKind; list: TrackedList | null; manage: boolean; notice: TrackedNotice | null };
++
++const content = (key: string): Ref => ({ content: key });
++const contract = (p: string): Ref => ({ contract: `${TRACKED_CONTRACT}.${p}` });
++const lotRef = (i: number, field: string): Ref => contract(`lots.${i}.${field}`);
++const node = (component: string, props: Record<string, unknown>, children: Child[] = []): PropsNode => ({ component, props, children });
++const NOT_EVALUATED = content('tracked.not_evaluated');
++const testID = (id: string): string => `parcel-tracked-${id}`;
++/** A template whose var is itself a template (the option name inside "Largest option: {v}", its {n} the unit count). SurfaceRenderer.resolveValue resolves a
++ *  var recursively; the shared Child type (SearchBinding.tsx) names one level only, so the one nested use is typed here. */
++const nested = (text: Ref, vars: Record<string, Ref | Template>): Child => ({ text, vars }) as unknown as Child;
++
++/** The content key of an option's name, or null when the content file has none (fail closed: no option line, no number). */
++export function optionNameKey(optionId: string | null): string | null {
++  if (optionId === null) return null;
++  const key = `tracked.option_name_${optionId}`;
++  return Object.hasOwn(TRACKED_SLICE.content, key) ? key : null;
++}
++
++/** The lot's address, or the ruled fallback (RR-0542 item 2 b). */
++const addressOf = (lot: TrackedLot, i: number): Child => (lot.address === null ? content('tracked.address_not_published') : lotRef(i, 'address'));
++
++/** The lines of one row, in the mock's order: address; Max build; Max CoA build; the option line; the nearby approval. */
++function rowLines(lot: TrackedLot, i: number): PropsNode[] {
++  const name = optionNameKey(lot.optionId);
++  const sized = lot.maxBuild !== null && name !== null;
++  const nearby = lot.nearbyCoa;
++  const label = node('Text', { key: 'nearby-label', className: i === 0 ? L.line : L.spokenOnly }, [content('tracked.nearby_label')]);
++  const nearbyValue = nearby.status === 'found'
++    ? node('View', { key: 'nearby-pill', className: L.pill }, [
++      node('View', { key: 'nearby-dot', className: L.pillDot, importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true }),
++      node('Text', { key: 'nearby-text', className: L.pillText }, [{
++        text: content('tracked.nearby_found'),
++        vars: { address: nearby.address === null ? content('tracked.address_not_published') : lotRef(i, 'nearbyCoa.address'), date: lotRef(i, 'nearbyCoa.date') },
++      }]),
++    ])
++    : node('Text', { key: 'nearby-text', className: L.line }, [content(nearby.status === 'none' ? 'tracked.nearby_none' : 'tracked.nearby_not_checked')]);
++  return [
++    node('Text', { key: 'address', className: L.address, role: 'header' }, [addressOf(lot, i)]),
++    node('Text', { key: 'max-build', className: L.line }, [{ text: content('tracked.max_build'), vars: { v: sized ? lotRef(i, 'maxBuild') : NOT_EVALUATED } }]),
++    node('Text', { key: 'max-coa', className: L.line }, [{ text: content('tracked.max_coa'), vars: { v: lot.maxCoaBuild === null ? NOT_EVALUATED : lotRef(i, 'maxCoaBuild') } }]),
++    ...(sized && name !== null
++      ? [node('Text', { key: 'option', className: L.line }, [nested(content('tracked.largest'), { v: { text: content(name), vars: { n: lotRef(i, 'optionUnits') } } })])]
++      : []),
++    node('View', { key: 'nearby', className: L.nearby }, [label, nearbyValue]),
++  ];
++}
++
++/** RR-0538 "View report - but brand it!", RR-0539 Q-B A: the 24 px report mark (hidden from the screen reader), then "View report". */
++const viewReport = (): PropsNode =>
++  node('View', { key: 'view-report', className: L.viewReport }, [
++    node('View', { key: 'mark', className: L.mark, importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true }, [
++      node('Svg', { key: 'mark-svg', viewBox: Z.markViewBox, width: Z.mark, height: Z.mark }, TRACKED_REPORT_MARK.map((p) => node('SvgPolygon', { ...p }))),
++    ]),
++    node('Text', { key: 'view-report-text', className: L.viewReportText }, [content('tracked.view_report')]),
++  ]);
++
++/** A row: one button that opens the lot's report (fe.36: a route), or in Manage a plain row with Remove. */
++function row(lot: TrackedLot, i: number, manage: boolean): PropsNode {
++  if (manage) {
++    return node('View', { key: `row-${lot.parcelId}`, testID: testID(`row-${i}`), className: L.rowStatic }, [
++      node('View', { key: 'text', className: L.rowText }, rowLines(lot, i)),
++      node('Button', {
++        key: 'remove',
++        testID: testID(`remove-${i}`),
++        variant: 'ghost',
++        className: L.remove,
++        accessibilityRole: 'button',
++        accessibilityLabel: { text: content('tracked.remove_label'), vars: { address: addressOf(lot, i) } },
++        onPress: { action: 'remove_lot', parcelId: lotRef(i, 'parcelId') },
++      }, [
++        node('Icon', { key: 'remove-icon', icon: 'Trash2', size: Z.icon, color: H.remove }),
++        node('Text', { key: 'remove-text', className: L.removeText, importantForAccessibility: 'no', accessibilityElementsHidden: true }, [content('tracked.remove')]),
++      ]),
++    ]);
++  }
++  return node('Button', {
++    key: `row-${lot.parcelId}`,
++    testID: testID(`row-${i}`),
++    variant: 'ghost',
++    className: L.row,
++    accessibilityRole: 'button',
++    onPress: { action: 'push', route: trackedLotRoute(lot.parcelId) },
++  }, [
++    node('View', { key: 'text', className: L.rowText }, [...rowLines(lot, i), viewReport()]),
++    node('Icon', { key: 'chevron', icon: 'ChevronRight', size: Z.icon, color: H.icon }),
++  ]);
++}
++
++const topBar = (s: TrackedSituation): PropsNode =>
++  node('View', { key: 'top', className: L.top }, [
++    node('Text', { key: 'title', className: L.title, role: 'header' }, [content('tracked.title')]),
++    ...(s.kind === 'list'
++      ? [node('Button', {
++        key: 'manage',
++        testID: testID('manage'),
++        variant: 'ghost',
++        className: L.manage,
++        accessibilityRole: 'button',
++        accessibilityLabel: content(s.manage ? 'tracked.done' : 'tracked.manage'),
++        onPress: { action: 'toggle_manage' },
++      }, [node('Text', { key: 'manage-text', className: L.manageText }, [content(s.manage ? 'tracked.done' : 'tracked.manage')])])]
++      : []),
++  ]);
++
++/** The count line: "3 tracked lots · Toronto, ON", "1 tracked lot · Toronto, ON" for one (RR-0536); the place from the server, else the content default. */
++const countLine = (list: TrackedList): PropsNode => {
++  const place = list.jurisdiction === null ? content('tracked.meta_empty') : contract('jurisdiction');
++  return node('Text', { key: 'meta', testID: testID('meta'), className: L.meta }, [
++    list.count === 1
++      ? { text: content('tracked.meta_one'), vars: { jurisdiction: place } }
++      : { text: content('tracked.meta'), vars: { n: contract('count'), jurisdiction: place } },
++  ]);
++};
++
++const notice = (n: TrackedNotice): PropsNode =>
++  node('View', { key: 'notice', testID: testID('notice'), className: L.notice, role: n.kind === 'removed' ? 'status' : 'alert' }, [
++    node('Text', { key: 'notice-text', className: L.noticeText }, [{
++      text: content(n.kind === 'removed' ? 'tracked.removed' : 'tracked.remove_failed'),
++      vars: { address: n.address === null ? content('tracked.address_not_published') : { derived: 'notice_address' } },
++    }]),
++    node('Button', {
++      key: 'dismiss',
++      testID: testID('dismiss'),
++      variant: 'ghost',
++      className: L.manage,
++      accessibilityRole: 'button',
++      accessibilityLabel: content('tracked.dismiss'),
++      onPress: { action: 'dismiss_notice' },
++    }, [node('Text', { key: 'dismiss-text', className: L.manageText }, [content('tracked.dismiss')])]),
++  ]);
++
++const empty = (): PropsNode[] => [
++  node('Text', { key: 'meta', testID: testID('meta'), className: L.meta }, [content('tracked.meta_empty')]),
++  node('View', { key: 'drawing', testID: testID('drawing'), className: L.drawing, role: 'img', accessibilityLabel: content('tracked.empty_drawing') }, [
++    node('Svg', { key: 'drawing-svg', viewBox: Z.drawingViewBox, width: '100%', height: Z.drawingHeight }, [
++      ...TRACKED_EMPTY_DRAWING.map((p) => node('SvgPolygon', { ...p })),
++      node('SvgLine', { ...TRACKED_EMPTY_ROAD_LINE }),
++    ]),
++  ]),
++  node('View', { key: 'empty-head', className: L.emptyHead }, [
++    node('Text', { key: 'empty-title', className: L.emptyTitle, role: 'header' }, [content('tracked.empty_title')]),
++    node('Text', { key: 'empty-body', className: L.emptyBody }, [content('tracked.empty_body')]),
++  ]),
++  node('Button', {
++    key: 'search',
++    testID: testID('search'),
++    variant: 'default',
++    className: L.primary,
++    accessibilityRole: 'button',
++    accessibilityLabel: content('tracked.empty_action'),
++    onPress: { action: 'push', route: PARCEL_TAB_ROUTE.lookup },
++  }, [node('Text', { key: 'search-text', className: L.primaryText }, [content('tracked.empty_action')])]),
++];
++
++const SKELETON_ROWS = ['a', 'b', 'c'] as const;
++const loading = (): PropsNode[] => [
++  node('View', { key: 'loading', testID: testID('loading'), className: L.skeleton, role: 'progressbar', accessibilityLabel: content('tracked.loading') },
++    SKELETON_ROWS.map((r) => node('View', { key: `skeleton-${r}`, className: L.skeletonRow }, [
++      node('View', { key: 'bar-head', className: L.barHead }),
++      node('View', { key: 'bar-line', className: L.barLine }),
++      node('View', { key: 'bar-line-long', className: L.barLineLong }),
++    ]))),
++];
++
++const failed = (): PropsNode[] => [
++  node('Text', { key: 'error', testID: testID('error'), className: L.error, role: 'alert' }, [content('tracked.error')]),
++  node('Button', {
++    key: 'retry',
++    testID: testID('retry'),
++    variant: 'outline',
++    className: L.retry,
++    accessibilityRole: 'button',
++    accessibilityLabel: content('tracked.retry'),
++    onPress: { action: 'retry' },
++  }, [node('Text', { key: 'retry-text', className: L.retryText }, [content('tracked.retry')])]),
++];
++
++/** The props tree of one render. Focus order follows the tree: Manage, then the rows in order (the tab bar is the shelf's). */
++export function trackedProps(s: TrackedSituation): PropsNode {
++  const body: PropsNode[] = (() => {
++    switch (s.kind) {
++      case 'loading':
++        return loading();
++      case 'error':
++        return failed();
++      case 'offline':
++        return [node('Text', { key: 'offline', testID: testID('offline'), className: L.offline }, [content('tracked.offline')])];
++      case 'empty':
++        return empty();
++      case 'list': {
++        const list = s.list;
++        if (list === null) throw new Error('TrackedBinding: the list state needs the list');
++        return [
++          countLine(list),
++          ...(s.notice === null ? [] : [notice(s.notice)]),
++          node('View', { key: 'rows', testID: testID('rows'), className: L.list, role: 'list', accessibilityLabel: content('tracked.title') },
++            list.lots.map((lot, i) => row(lot, i, s.manage))),
++        ];
++      }
++    }
++  })();
++  return node('SafeAreaView', { className: L.screen, edges: { top: 'additive' }, testID: testID('screen') }, [
++    topBar(s),
++    node('ScrollView', {
++      key: 'scroll',
++      className: L.scroll,
++      contentContainerStyle: { paddingBottom: LOT_MAP_BOTTOM_PADDING, alignItems: 'center' },
++    }, [node('View', { key: 'column', testID: testID('column'), className: L.column, style: { maxWidth: SEARCH_MAX_WIDTH } }, body)]),
++  ]);
++}
++
++export type TrackedBindingData = { contract: Record<string, unknown>; derived: Record<string, unknown> };
++
++/** The values the refs resolve against: the parsed list, and the address of the lot a notice names. */
++export function trackedData(s: TrackedSituation): TrackedBindingData {
++  return {
++    contract: { [TRACKED_CONTRACT]: s.list ?? { lots: [], count: 0, jurisdiction: null } },
++    derived: s.notice !== null && s.notice.address !== null ? { notice_address: s.notice.address } : {},
++  };
++}
+diff --git a/mobile/src/constants/parcelSearch.ts b/mobile/src/constants/parcelSearch.ts
+index bb695ed681731668ec70d43f35781d005fefd9b0..0d61bf6916084c1f78788332731ae85ff8808155 100644
+--- a/mobile/src/constants/parcelSearch.ts
++++ b/mobile/src/constants/parcelSearch.ts
+@@ -74,29 +74,146 @@ export const PARCEL_SHELF_HEIGHT = 82;
+ /** Bottom padding is max(this, safe-area inset) — a device with no inset still gets breathing room. */
+ export const PARCEL_SHELF_MIN_BOTTOM_PAD = 24;
+ 
+-// ── S-072 Tracked Lots (Spec 117 §6.1) ──────────────────────────────────────
+-// A deeper, more layered set than the search surface, because this screen stacks a sticky header,
+-// a meta row and a scrolling list of cards — it needs two container levels where S-002 needed one.
+-// Every value is a surface-scoped shade of a Spec 117 §3.2 role; the amber primary is unchanged.
++// ── S-072 Tracked Lots (Spec 117 §6.1; small pages v8 Daylight, frame 14 tracked-lots.html) ────────────────────────────────────
++// Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M2, M2b; RR-0533 "this new version is missing most of the key items", RR-0535, RR-0539; prior text kept as
++// history: the dark S-072 hexes surface #131315, containerLow #1c1b1d, containerHigh #2a2a2c, outlineVariant #353437, primary #f59e0b, outline #a08e7a,
++// tertiary #56e5a9 and error #ffb4ab of the hand-built screen, retired with TrackedLotRow.tsx and TrackedLotsHeader.tsx): the converted page's layout table,
++// read by TrackedBinding.tsx. Data, not code: every class is a full literal of a Daylight report-* token of mobile/tailwind.config.js; the button rules of
++// PARCEL_SEARCH_LAYOUT hold (one min-h- token of 44 or 48 px; a dark: twin for every vendored variant class in use).
++export const TRACKED_LOTS_LAYOUT = {
++  screen: 'flex-1 bg-report-page',
++  scroll: 'flex-1',
++  /** mock .top: 56 px, the title on the left, Manage or Done at the right edge. */
++  top: 'min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4',
++  title: 'flex-1 text-[22px] leading-[28px] font-bold text-report-ink',
++  /** mock .btn.g.sm: a 44 px text button, 15/20 600, underlined. */
++  manage: 'min-h-[44px] -mr-3 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
++  manageText: 'text-[15px] leading-[20px] font-semibold text-report-ink underline',
++  /** mock .screen: 24 px top, 16 px sides, 24 px between groups. */
++  column: 'w-full gap-6 px-4 pt-6',
++  /** mock .sec-h: 12/16 600, uppercase, letter-spaced, soft. */
++  meta: 'text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft',
++  list: 'w-full border-b border-report-line',
++  /** mock .rows > a: a hairline above, 12 px top and bottom; the whole row is one button. */
++  row: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
++  /** mock .rows > div (Manage): the same row, not a button. */
++  rowStatic: 'w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3',
++  rowText: 'min-w-0 flex-1 gap-1',
++  /** mock .rows .ad: 18/24 bold. */
++  address: 'text-[18px] leading-[24px] font-bold text-report-ink',
++  /** mock .rows .m: 14/20 muted, the value in 600 ink. */
++  line: 'text-[14px] leading-[20px] font-normal text-report-muted',
++  value: 'text-[14px] leading-[20px] font-semibold text-report-ink',
++  nearby: 'flex-row flex-wrap items-center gap-2',
++  /** mock .vh: the label kept for the screen reader on the rows after the first. */
++  spokenOnly: 'absolute h-px w-px overflow-hidden opacity-0',
++  /** mock .dpill: the one green dot (#1a7340, DECISIONS item 11) and the 13/18 600 ink text on the tile. */
++  pill: 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px]',
++  pillDot: 'h-[7px] w-[7px] rounded-full bg-report-ok',
++  pillText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
++  chevron: 'mt-[2px] text-report-soft',
++  /** RR-0539 Q-B A (form A): the 24 px report mark, 8 px, "View report" 14 px 600 in the row's ink. */
++  viewReport: 'mt-1 flex-row items-center gap-2',
++  mark: 'h-[24px] w-[24px] overflow-hidden rounded-[5px] border border-report-line bg-report-card',
++  viewReportText: 'text-[14px] leading-[20px] font-semibold text-report-ink',
++  /** mock .btn.d.sm: Remove, a 44 px text button in the refused red. */
++  remove: 'min-h-[44px] flex-row gap-1 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
++  removeText: 'text-[15px] leading-[20px] font-semibold text-report-no',
++  removeIcon: 'text-report-no',
++  /** mock .banner.n: the notice on the card, the text and Dismiss on one line. */
++  notice: 'w-full flex-row items-center justify-between gap-3 rounded-xl border border-report-line bg-report-card py-1 pl-4 pr-1 shadow-report-card',
++  noticeText: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
++  /** mock .illus: the drawing on a rounded white card with the warm shadow. */
++  drawing: 'w-full overflow-hidden rounded-[20px] bg-report-card shadow-report-card',
++  emptyHead: 'w-full gap-2',
++  emptyTitle: 'text-[18px] leading-[24px] font-bold text-report-ink',
++  emptyBody: 'text-[16px] leading-[24px] font-normal text-report-muted',
++  /** mock .btn.p: the one amber action of the page, 48 px. */
++  primary: 'min-h-[48px] w-full rounded-xl',
++  primaryText: 'text-[16px] leading-[24px] font-bold text-report-ink',
++  /** mock state 7: three grey row blocks. */
++  skeleton: 'w-full gap-6',
++  skeletonRow: 'w-full gap-2',
++  barHead: 'h-[18px] w-[220px] rounded-md bg-report-line',
++  barLine: 'h-[14px] w-[170px] rounded-md bg-report-sky',
++  barLineLong: 'h-[14px] w-[190px] rounded-md bg-report-sky',
++  /** mock .err and .btn.s. */
++  error: 'text-[14px] leading-[20px] font-normal text-report-no',
++  retry: 'min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border',
++  retryText: 'text-[16px] leading-[24px] font-semibold text-report-ink',
++  /** mock .lead. */
++  offline: 'text-[16px] leading-[24px] font-normal text-report-muted',
++} as const;
++
++/** Sizes the parts take as numbers (icons, the mark, the drawing). */
++export const TRACKED_LOTS_SIZES = { icon: 18, mark: '24', markViewBox: '0 0 32 32', drawingViewBox: '0 0 358 196', drawingHeight: '196' } as const;
++
++/**
++ * Colour values for the parts that take a colour, not a class (the icons, the mark, the drawing). The report mark is the 24-47 px glyph house-mark-32.svg
++ * of the brand README (tracked-lots.html:12-37, "Do not recolour the mark"); its lot stroke #d98a00, lot fill and house shade #e6dfd2 have no phone token
++ * (PLAN-269-v6 section 2). The drawing is the mock's state 6 figure, its colours as drawn.
++ */
+ export const TRACKED_LOTS_HEX = {
+-  /** Screen + sticky header surface. */
+-  surface: '#131315',
+-  /** Container LOW — the card ground. */
+-  containerLow: '#1c1b1d',
+-  /** Container HIGH — pressed card, chip fills. */
+-  containerHigh: '#2a2a2c',
+-  /** Outline variant — card borders and dividers. */
+-  outlineVariant: '#353437',
+-  /** Primary — §3.2 `#f59e0b`, unchanged. The CoA max-build figure and the active affordances. */
+-  primary: '#f59e0b',
+-  /** Outline — a warm neutral for the mono meta row. */
+-  outline: '#a08e7a',
+-  /** Tertiary — the affirmative "new nearby ruling" badge. Reserved for a DEFINITE yes. */
+-  tertiary: '#56e5a9',
+-  /** Error — destructive affordances and the error state. */
+-  error: '#ffb4ab',
++  icon: '#655f55', // report-soft (mock .chev)
++  remove: '#b3261e', // report-no
++  ink: '#1d1b18', // report-ink
++  white: '#ffffff', // report-card
++  markLotFill: 'rgba(245,158,11,0.25)',
++  markLotStroke: '#d98a00',
++  markHouseShade: '#e6dfd2',
+ } as const;
+ 
++/** The report mark at 24-47 px (house-mark-32.svg), as four polygons on the white tile (the tile is the TRACKED_LOTS_LAYOUT.mark View). */
++export const TRACKED_REPORT_MARK = [
++  { key: 'mark-lot', points: '3,22 16,15.5 29,22 16,28.5', fill: TRACKED_LOTS_HEX.markLotFill, stroke: TRACKED_LOTS_HEX.markLotStroke, strokeWidth: '2' },
++  { key: 'mark-house', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: TRACKED_LOTS_HEX.white },
++  { key: 'mark-shade', points: '16,6.5 23,13 23,22.5 16,22.5', fill: TRACKED_LOTS_HEX.markHouseShade },
++  { key: 'mark-outline', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: 'none', stroke: TRACKED_LOTS_HEX.ink, strokeWidth: '1.5' },
++] as const;
++
++/** The empty state's drawing (tracked-lots.html state 6): every rect as four corners, the round shrubs as octagons, the road's dashed line. */
++export const TRACKED_EMPTY_DRAWING: readonly { key: string; points: string; fill: string; stroke?: string; strokeWidth?: string }[] = [
++  { key: 'ground-1', points: '0,0 358,0 358,196 0,196', fill: '#ede8de' },
++  { key: 'lot-1', points: '-14,18 34,18 34,146 -14,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-1', points: '-2,51 28,51 28,103 -2,103', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-1', points: '-5,46 25,46 25,98 -5,98', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-1', points: '-6.1,125 2.1,125 5,127.9 5,136.1 2.1,139 -6.1,139 -9,136.1 -9,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-2', points: '34,18 82,18 82,146 34,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-2', points: '45,55 77,55 77,120 45,120', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-2', points: '42,50 74,50 74,115 42,115', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-2', points: '63.31,124 72.69,124 76,127.31 76,136.69 72.69,140 63.31,140 60,136.69 60,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-3', points: '82,18 130,18 130,146 82,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-3', points: '92,59 126,59 126,119 92,119', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-3', points: '89,54 123,54 123,114 89,114', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-3', points: '88.73,123 99.27,123 103,126.73 103,137.27 99.27,141 88.73,141 85,137.27 85,126.73', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-4', points: '130,18 178,18 178,146 130,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-4', points: '141.5,51 172.5,51 172.5,106 141.5,106', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-4', points: '138.5,46 169.5,46 169.5,101 138.5,101', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-4', points: '159.9,125 168.1,125 171,127.9 171,136.1 168.1,139 159.9,139 157,136.1 157,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-5', points: '178,18 226,18 226,146 178,146', fill: '#fdfcf9', stroke: '#ddd5c7' },
++  { key: 'shrub-5', points: '185.31,124 194.69,124 198,127.31 198,136.69 194.69,140 185.31,140 182,136.69 182,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-6', points: '226,18 274,18 274,146 226,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-5', points: '238,59 268,59 268,122 238,122', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-5', points: '235,54 265,54 265,117 235,117', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-6', points: '254.73,123 265.27,123 269,126.73 269,137.27 265.27,141 254.73,141 251,137.27 251,126.73', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-7', points: '274,18 322,18 322,146 274,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-6', points: '285,51 317,51 317,109 285,109', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-6', points: '282,46 314,46 314,104 282,104', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-7', points: '281.9,125 290.1,125 293,127.9 293,136.1 290.1,139 281.9,139 279,136.1 279,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-8', points: '322,18 370,18 370,146 322,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-7', points: '332,55 366,55 366,108 332,108', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-7', points: '329,50 363,50 363,103 329,103', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-8', points: '351.31,124 360.69,124 364,127.31 364,136.69 360.69,140 351.31,140 348,136.69 348,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'ground-2', points: '0,150 358,150 358,156 0,156', fill: '#f4f1eb' },
++  { key: 'ground-3', points: '0,156 358,156 358,196 0,196', fill: '#e4ded3' },
++  { key: 'shadow-8', points: '189,55 221,55 221,115 189,115', fill: 'rgba(70,50,20,.12)' },
++  { key: 'this-house', points: '186,50 218,50 218,110 186,110', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shadow-9', points: '195,123 215,123 215,139 195,139', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-8', points: '192,118 212,118 212,134 192,134', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'this-lot-line', points: '178,18 226,18 226,146 178,146', fill: 'none', stroke: '#1d1b18',strokeWidth: '2.5' },
++];
++export const TRACKED_EMPTY_ROAD_LINE = { key: 'road-line', x1: '0', y1: '176', x2: '358', y2: '176', stroke: '#ffffff', strokeWidth: '2', strokeDasharray: '14 12' } as const;
++
+ export const PARCEL_SHELF_HEX = {
+   /** Screen ground behind the shelf — Spec 117 §6.1, the same `#0e0e10` as the search surface. */
+   screen: '#0e0e10',
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index d03de2f71d6ad680cb07075d667a11869dbca157..39e656cd3b9813c5a6e8520afe9e5c679a458a85 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -44,6 +44,13 @@ export const REPORT_PAGE_LAYOUT = {
+   // (the ready line and View report; the centred spinner and words, RR-0491's one change; the failure or no-report sentence and its button).
+   bar: 'min-h-[44px] flex-row items-center gap-[8px]',
+   barTitle: 'flex-1 text-[15px] leading-[20px] font-bold text-report-ink',
++  // task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot at the right of the bar (the report's
++  // outline button style, as Retry), Tracked once saved (disabled, muted), and the failed-save sentence under the bar in the refused red.
++  track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line',
++  trackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
++  tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100',
++  trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted',
++  trackFailed: 'px-[8px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
+   check: 'flex-1 gap-[18px] bg-report-page px-[16px] pb-[24px] pt-[20px]',
+   checkLabel: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-quiet',
+   checkLines: 'gap-[9px]',
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+index e94b4225740f98d6b035f12a237664778f33d19d..7f1fae8dfd663ff441c2585e906175388b86e64c 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 04f762332b82e538)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 5dc813885adb6ce1)",
+   "surface": "mobile_parcel_detail",
+   "config": {},
+   "content": {
+@@ -9,6 +9,9 @@
+     "retry.text": "Try again",
+     "back.text": "Back",
+     "back_to_search.text": "Back to search",
+-    "checks.label": "Checks for this lot"
++    "checks.label": "Checks for this lot",
++    "track.text": "Track this lot",
++    "tracked.text": "Tracked",
++    "track.failed": "We couldn't track this lot. Try again."
+   }
+ }
+diff --git a/mobile/src/generated/surfaces/mobile_tracked_lots.json b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b3a186a56e458f4a400842fc6e54a8c23edafbb
+--- /dev/null
++++ b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+@@ -0,0 +1,39 @@
++{
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 3eeaef6afeb48cfd)",
++  "surface": "mobile_tracked_lots",
++  "config": {},
++  "content": {
++    "tracked.title": "Tracked Lots",
++    "tracked.manage": "Manage",
++    "tracked.done": "Done",
++    "tracked.meta": "{n} tracked lots · {jurisdiction}",
++    "tracked.meta_one": "1 tracked lot · {jurisdiction}",
++    "tracked.meta_empty": "Toronto, ON",
++    "tracked.address_not_published": "Address not published",
++    "tracked.max_build": "Max build {v}",
++    "tracked.max_coa": "Max CoA build {v}",
++    "tracked.not_evaluated": "Not yet evaluated",
++    "tracked.largest": "Largest option: {v}",
++    "tracked.option_name_o1": "Detached House (Pitched Roof)",
++    "tracked.option_name_o2": "Detached House (Flat Roof)",
++    "tracked.option_name_o3": "Houseplex ({n} Units)",
++    "tracked.nearby_label": "Latest nearby CoA approval",
++    "tracked.nearby_found": "{address} · {date}",
++    "tracked.nearby_none": "None on record",
++    "tracked.nearby_not_checked": "Not checked for this lot",
++    "tracked.view_report": "View report",
++    "tracked.remove": "Remove",
++    "tracked.remove_label": "Remove {address}",
++    "tracked.removed": "Removed {address}",
++    "tracked.remove_failed": "We couldn't remove {address}. Try again.",
++    "tracked.dismiss": "Dismiss",
++    "tracked.empty_drawing": "Drawing of this lot and its block, built up as each check resolves",
++    "tracked.empty_title": "No tracked lots yet",
++    "tracked.empty_body": "Open a lot’s report and track it. It shows here with the latest nearby CoA approval.",
++    "tracked.empty_action": "Search an address",
++    "tracked.loading": "Loading",
++    "tracked.error": "We couldn’t load your tracked lots.",
++    "tracked.retry": "Try again",
++    "tracked.offline": "You’re offline. Tracked Lots will load when you reconnect."
++  }
++}
+diff --git a/mobile/src/hooks/useTrackedLots.ts b/mobile/src/hooks/useTrackedLots.ts
+index 3262e601b04cfcc31129f029c85db7291fa330e8..52e7bbbb63ecdd89071089de85e5466713bb78a6 100644
+--- a/mobile/src/hooks/useTrackedLots.ts
++++ b/mobile/src/hooks/useTrackedLots.ts
+@@ -1,136 +1,107 @@
+-// SPEC LINK: docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1 (query keys)
+-//            docs/specs/03-mobile/90_mobile_engineering_protocol.md §13 (Zod boundary)
+-//            docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype)
+-//            Surface S-072 `mobile_tracked_lots` · contract C-039 `contract_parcels_tracked`
++// SPEC LINK: docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1 (['parcel-tracked']), §6.5 (state from data and settled status), §7.2 (a non-trivial
++//            invalidate is logged), docs/specs/03-mobile/90_mobile_engineering_protocol.md §13 (Zod boundary)
++//            Surface S-072 `mobile_tracked_lots` · contracts contract_parcels_tracked, contract_parcels_tracked_add, contract_parcels_tracked_remove
+ //
+-// TanStack Query hooks for Tracked Lots. Query key `['parcel-tracked']` (Spec 99 §4).
+-//
+-// TODO(contract): `/api/parcels/tracked` DOES NOT EXIST YET.
+-// Neither does the `user_tracked_lots` table it reads. Both are declared in the contract
+-// descriptor C-039 (`scripts/surfaces/parcel_product/F17/contracts/`) and filed as the Backend
+-// follow-up — this is the Admin domain and migrations belong to another committer.
+-//
+-// So this hook is a FIXTURE-BACKED STUB. It is deliberately shaped so that switching it on is a
+-// one-function change:
+-//   * the exported types ARE the contract's declared projection
+-//   * `TrackedLotsResultSchema` is the boundary parse the real fetch will use, and the fixtures
+-//     are parsed through it, so a fixture that drifts from the contract fails here first
+-//   * `isStub` is returned and the screen SHOWS it, so nobody mistakes preview rows for their
+-//     own tracked lots
+-//
+-// It must NOT reuse the lead-gen save machinery (`useSaveLead`, `admin_watchlist`,
+-// `/api/leads/save`): MaxBLD is its own product and that coupling is exactly what OD5 forbids.
+-
+-import { useCallback, useMemo } from 'react';
++// Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M1; prior text kept as history: this file was a fixture-backed stub, with isStub and a no-op untrack,
++// "TODO(contract): /api/parcels/tracked DOES NOT EXIST YET"): the real reads and writes of Tracked Lots.
++//   useTrackedLots      GET /api/parcels/tracked under ['parcel-tracked'], parsed by a strict schema (the server whitelist,
++//                       src/app/api/parcels/tracked/types.ts): a drifted shape is an error, never drawn. Persisted like ['parcel-lookup'] (not in
++//                       persistFilter.ts NOT_PERSISTED), so a phone with no network can draw the last list; the cache is cleared at sign-out.
++//   useTrackedLotWrites POST (track) and DELETE (remove) with the body { parcel_id }. A 200 is the success signal: a removed lot leaves the cache at
++//                       once, then the list refetches (logged). A failure throws to the caller, which shows the RR-0536 sentence; a refetch that fails
++//                       afterwards is the list's own error state, never that sentence.
++// It does not reuse the lead-gen save machinery (useSaveLead, admin_watchlist, /api/leads/save): MaxBLD is its own product (OD5).
++import { useCallback } from 'react';
++import { useQuery, useQueryClient } from '@tanstack/react-query';
++import * as Sentry from '@sentry/react-native';
+ import { z } from 'zod';
+-import type { TrackedLot } from '@/lib/trackedLots';
++import { fetchWithAuth } from '@/lib/apiClient';
++import { logQueryInvalidate } from '@/lib/queryTelemetry';
++import { useAuthStore } from '@/store/authStore';
++import { ParcelLookupSchemaError, shouldRetryParcelLookup } from '@/hooks/useParcelLookup';
++import { TRACKED_QUERY_KEY, withoutLot, type TrackedList } from '@/lib/trackedLots';
++
++const NearbyCoaSchema = z
++  .object({ status: z.enum(['found', 'none', 'not_evaluated']), address: z.string().min(1).nullable(), date: z.string().min(1).nullable() })
++  .strict();
+ 
+-/**
+- * The contract's projection, as a boundary schema. `.strict()` on the row for the same reason the
+- * parcel lookup is strict: an unlisted key is a break, not an extension.
+- */
++/** One row, strict: an unlisted key (a legacy size such as maxBuildGfaSqm, fe.38, EI-D1) is a break, not an extension. */
+ export const TrackedLotSchema = z
+   .object({
+-    parcelId: z.string(),
+-    address: z.string(),
+-    maxBuildGfaSqm: z.number().nullable(),
+-    maxCoaBuildGfaSqm: z.number().nullable(),
+-    // DERIVED, no backing column today — nullable ON PURPOSE. See mobile/src/lib/trackedLots.ts.
+-    newNearbyCoaRuling: z.boolean().nullable(),
+-    jurisdiction: z.string(),
+-    trackedAt: z.string(),
++    parcelId: z.string().min(1),
++    address: z.string().min(1).nullable(),
++    optionId: z.string().min(1).nullable(),
++    optionUnits: z.number().int().positive().nullable(),
++    maxBuild: z.string().min(1).nullable(),
++    maxCoaBuild: z.null(),
++    nearbyCoa: NearbyCoaSchema,
+   })
+-  .strict();
++  .strict()
++  .refine((l) => (l.optionId === null) === (l.maxBuild === null), { message: 'optionId and maxBuild are both null or both set' })
++  .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
+ 
+-export const TrackedLotsResultSchema = z
+-  .object({ lots: z.array(TrackedLotSchema) })
++export const TrackedListSchema = z
++  .object({ lots: z.array(TrackedLotSchema), count: z.number().int().nonnegative(), jurisdiction: z.string().min(1).nullable() })
+   .strict();
+ 
+-export type TrackedLotsResult = z.infer<typeof TrackedLotsResultSchema>;
+-
+-/**
+- * Preview rows. Chosen to exercise every render branch the screen has, including the one that
+- * matters most: a lot whose `newNearbyCoaRuling` is UNKNOWN renders "—", never "NO".
+- */
+-const STUB_FIXTURE: TrackedLotsResult = {
+-  lots: [
+-    {
+-      parcelId: 'PREVIEW-1',
+-      address: '26 Hurlingham Cres',
+-      maxBuildGfaSqm: 412,
+-      maxCoaBuildGfaSqm: 631,
+-      newNearbyCoaRuling: true,
+-      jurisdiction: 'TORONTO, ON',
+-      trackedAt: '2026-09-14T15:04:00.000Z',
+-    },
+-    {
+-      parcelId: 'PREVIEW-2',
+-      address: '18 Wanless Ave',
+-      maxBuildGfaSqm: 288,
+-      maxCoaBuildGfaSqm: 402,
+-      newNearbyCoaRuling: false,
+-      jurisdiction: 'TORONTO, ON',
+-      trackedAt: '2026-09-12T11:20:00.000Z',
+-    },
+-    {
+-      parcelId: 'PREVIEW-3',
+-      address: '91 Glenforest Rd',
+-      maxBuildGfaSqm: null,
+-      // Both the envelope and the ruling are unresolved for this lot — the "—" path.
+-      maxCoaBuildGfaSqm: null,
+-      newNearbyCoaRuling: null,
+-      jurisdiction: 'TORONTO, ON',
+-      trackedAt: '2026-09-09T08:41:00.000Z',
+-    },
+-  ],
+-};
+-
+-export type UseTrackedLotsResult = {
+-  data: TrackedLotsResult | undefined;
+-  isLoading: boolean;
+-  error: Error | null;
+-  /** TRUE while the route does not exist. The screen renders a visible notice when set. */
+-  isStub: boolean;
+-};
++const TrackedWriteSchema = z.object({ parcelId: z.string().min(1), tracked: z.boolean() }).strict();
+ 
+-/**
+- * Read the signed-in user's tracked lots.
+- *
+- * TODO(contract): replace the fixture with
+- *   `const raw = await fetchWithAuth<{ data: unknown }>('/api/parcels/tracked')`
+- * parsed through `TrackedLotsResultSchema`, wrapped in `useQuery({ queryKey: ['parcel-tracked'] })`
+- * with the `shouldRetryParcelLookup` retry policy. Nothing else in this module changes.
+- */
+-export function useTrackedLots(): UseTrackedLotsResult {
+-  const data = useMemo(() => {
+-    // Parsed rather than returned raw: the fixtures are held to the same boundary contract as the
+-    // server will be, so they cannot quietly drift from the declared projection.
+-    const parsed = TrackedLotsResultSchema.safeParse(STUB_FIXTURE);
+-    return parsed.success ? parsed.data : { lots: [] };
+-  }, []);
++const PATH = '/api/parcels/tracked';
+ 
+-  return { data, isLoading: false, error: null, isStub: true };
++export async function fetchTrackedLots(): Promise<TrackedList> {
++  const raw = await fetchWithAuth<{ data: unknown }>(PATH);
++  const parsed = TrackedListSchema.safeParse(raw.data);
++  if (!parsed.success) {
++    Sentry.captureException(parsed.error, { extra: { context: 'useTrackedLots Zod parse' } });
++    throw new ParcelLookupSchemaError('Tracked lots response failed schema validation');
++  }
++  return parsed.data as TrackedList;
+ }
+ 
+-export type UseUntrackLotResult = {
+-  untrack: (parcelId: string) => Promise<void>;
+-  isStub: boolean;
+-};
++/** The caller's tracked lots. The page reads data, status and fetchStatus (trackedKind), never isFetching. */
++export function useTrackedLots() {
++  const accessToken = useAuthStore((s) => s.accessToken);
++  return useQuery({
++    queryKey: TRACKED_QUERY_KEY,
++    queryFn: fetchTrackedLots,
++    enabled: !!accessToken,
++    retry: shouldRetryParcelLookup,
++  });
++}
+ 
+-/**
+- * Stop tracking a lot.
+- *
+- * TODO(contract): `DELETE /api/parcels/tracked?parcelId=…`, then invalidate ['parcel-tracked'].
+- * Until the route exists this resolves without writing anything — the screen's optimistic removal
+- * and its undo are already correct, so wiring the call is the only remaining step.
+- */
+-export function useUntrackLot(): UseUntrackLotResult {
+-  const untrack = useCallback(async (_parcelId: string): Promise<void> => {
+-    // Intentionally a no-op while the route does not exist. Not swallowing an error: there is no
+-    // request to make yet, and pretending to have made one would be the fake.
+-    return Promise.resolve();
+-  }, []);
+-  return { untrack, isStub: true };
++async function write(method: 'POST' | 'DELETE', parcelId: string, tracked: boolean): Promise<void> {
++  const raw = await fetchWithAuth<{ data: unknown }>(PATH, { method, body: JSON.stringify({ parcel_id: parcelId }) });
++  const parsed = TrackedWriteSchema.safeParse(raw.data);
++  if (!parsed.success || parsed.data.parcelId !== parcelId || parsed.data.tracked !== tracked) {
++    throw new ParcelLookupSchemaError('Tracked lots write response failed schema validation');
++  }
+ }
+ 
+-export type { TrackedLot };
++/** Track (POST) and remove (DELETE). Each resolves on a 200 and throws otherwise (the error goes to Sentry, never the token). */
++export function useTrackedLotWrites(): { track: (parcelId: string) => Promise<void>; remove: (parcelId: string) => Promise<void> } {
++  const queryClient = useQueryClient();
++  const refresh = useCallback(async () => {
++    logQueryInvalidate('parcel-tracked');
++    await queryClient.invalidateQueries({ queryKey: TRACKED_QUERY_KEY });
++  }, [queryClient]);
++  const track = useCallback(async (parcelId: string) => {
++    try {
++      await write('POST', parcelId, true);
++    } catch (err) {
++      Sentry.captureException(err, { extra: { context: 'useTrackedLotWrites POST' } });
++      throw err;
++    }
++    void refresh();
++  }, [refresh]);
++  const remove = useCallback(async (parcelId: string) => {
++    try {
++      await write('DELETE', parcelId, false);
++    } catch (err) {
++      Sentry.captureException(err, { extra: { context: 'useTrackedLotWrites DELETE' } });
++      throw err;
++    }
++    queryClient.setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withoutLot(prev, parcelId)));
++    void refresh();
++  }, [queryClient, refresh]);
++  return { track, remove };
++}
+

@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:35:57.221Z file_sha256=908736330878698145b4f6be2cd1ae9d838975fc7a8dd009fe833560a8e1a57c prompt_sha256=2a72910cbfdd3dd0a137a77a35a7e36c6ad9668a2ae38a825c70ac12b331cfe7
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p7.txt (model: deepseek-reasoner)
+
+BUG severity=MED — src/lib/db/generated/schema.ts:3242 "index(\"idx_user_tracked_lots_user_created\").using(\"btree\", table.userId.asc().nullsLast().op(\"timestamptz_ops\"), table.createdAt.desc().nullsFirst().op(\"timestamptz_ops\"))," — the uuid column userId is given the timestamptz operator class (the introspect applies one column's opclass to all columns of a composite index), so any SQL derived from this schema names an operator class that does not accept uuid — use `.op("uuid_ops")` for `table.userId` and keep `timestamptz_ops` on `createdAt` only.
+
+BUG severity=MED — src/app/api/parcels/tracked/types.ts:15 "  .object({ status: z.enum(['found', 'none', 'not_evaluated']), address: z.string().min(1).nullable(), date: z.string().min(1).nullable() })" — status 'found' may arrive with a null address and null date (and 'none'/'not_evaluated' with both set), so the phone's "tracked.nearby_found" template "{address} · {date}" can draw an empty pill; the sibling optionId/maxBuild fields in the same file get a `.refine`, this object gets none — add a refine: `c.status === 'found' ? c.address !== null && c.date !== null : c.address === null && c.date === null`.
+
+BUG severity=MED — src/app/api/parcels/tracked/route.ts:36 "  const t0 = Date.now();" — the timer starts after auth, so `duration_ms` excludes `getCurrentUserContext`, and the line above, "  if (!ctx) return { ok: false, res: unauthorized() };" returns before `done` exists so a 401 emits no log line at all, contradicting the file header's "one logInfo per call with uid, verb, outcome and duration_ms" — take `t0` as the first statement of `gate` and log the unauthorized outcome before returning.
+
+DEFER severity=LOW — src/app/api/parcels/tracked/types.ts:23 "    optionUnits: z.number().int().positive().nullable()," — the refine below only forbids units when optionId is null ("optionUnits is null when optionId is null"), so optionId o3 with optionUnits null passes and the "Houseplex ({n} Units)" template has no count — add `.refine((l) => l.optionId === null || l.optionUnits !== null)` or serve the count with the name.
+
+DEFER severity=LOW — src/app/api/parcels/tracked/route.ts:70 "    return ok(TrackedListResponseSchema.parse(list));" — the parse is over the whole list with `address: z.string().min(1).nullable()`, so one row whose address is an empty string (rather than null) throws and the entire GET answers 500 instead of that row reading "Address not published" — normalise `''` to null in listTrackedLots or accept `.min(0)` with a null coercion at the boundary.
+
+DEFER severity=LOW — scripts/surfaces/tracked-golden-capture.ts:55 "  if (fs.existsSync(DIR)) for (const f of fs.readdirSync(DIR)) if (!names.includes(f.replace(/\.mobile\.json$/, ''))) problems.push(`STRAY ${f}`);" — the stray scan runs in `--write` mode too, where nothing deletes the file and the summary still prints "wrote ${names.length} goldens" while setting exit code 1, so a renamed golden can never be cleared by the write path and the message misreports it — unlink strays under `--write` (or fold `problems` into the write message).
+
+DEFER severity=NIT — src/lib/entitlements/index.ts:625 "SELECT status, plan_key, current_period_end, created_at, now() AS now" — plan_key is selected and never read in readCountedParcelRefs — drop the column from this query, the status and period fields are the only ones consumed.
+
+REJECT — src/lib/db/generated/schema.ts:3255 "foreignColumns: [users.id]," — looks inconsistent with relations.ts, which links userTrackedLots.userId to usersInAuth.id — the block is copied verbatim from the introspect and the file is tsc clean per the lane notes, so `users` resolves in that file; I cannot see schema.ts outside this hunk to prove a mismatch.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none at CRIT or HIGH, the seven findings above are MED, LOW and NIT
+
+---
+⏱  99863ms (99.9s)
+📊 Tokens — total: 54612, input: 33606, output: 21006, reasoning: 19950

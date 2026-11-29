@@ -1,0 +1,1428 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1dd3dfbbf419ae227743e2b0528e758443e502b688e82d199679c0b3330217da part 1 of 1 chunk 2 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/fixtures/tracked.situations.json","mobile/__tests__/reportChecked.behaviour.test.tsx","mobile/__tests__/reportPage.behaviour.test.tsx","mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx","mobile/__tests__/reportScreen.mount.behaviour.test.tsx","mobile/__tests__/reportScreens.golden.test.ts","mobile/__tests__/semiQuestionPage.behaviour.test.tsx","mobile/__tests__/surfaceRenderer.smoke.test.tsx","mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx","mobile/__tests__/trackedLots.test.ts","mobile/__tests__/trackedPage.behaviour.test.tsx","mobile/__tests__/trackedScreens.golden.test.ts","mobile/__tests__/useTrackedLots.test.ts","mobile/app/(app)/parcel-tool/[parcelId].tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/__tests__/fixtures/tracked.situations.json b/mobile/__tests__/fixtures/tracked.situations.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b272588f4beb2ccd50aca65496b0507cc3210b7e
+--- /dev/null
++++ b/mobile/__tests__/fixtures/tracked.situations.json
+@@ -0,0 +1,406 @@
++{
++  "$comment": "task-269 McApp card 3 (PLAN-269-v6 M5, T5): the render situations of S-072 mobile_tracked_lots. goldens: one per declared state (the descriptor states), drawn by scripts/surfaces/tracked-golden-capture.ts; named: cases the tests render that carry no golden. The rows are the mock's (small pages v8 tracked-lots.html, frame 14); the sizes and dates are server display strings as GET /api/parcels/tracked sends them.",
++  "goldens": {
++    "loading": {
++      "state": "loading",
++      "situation": "loading"
++    },
++    "lots": {
++      "state": "hit",
++      "situation": "lots"
++    },
++    "edge_rows": {
++      "state": "partial",
++      "situation": "edge_rows"
++    },
++    "manage": {
++      "state": "static",
++      "situation": "manage"
++    },
++    "remove_failed": {
++      "state": "degraded",
++      "situation": "remove_failed"
++    },
++    "empty": {
++      "state": "empty",
++      "situation": "empty"
++    },
++    "error": {
++      "state": "error",
++      "situation": "error"
++    },
++    "offline": {
++      "state": "offline",
++      "situation": "offline"
++    }
++  },
++  "named": [
++    "manage_plain",
++    "one_lot",
++    "unknown_option",
++    "removed_no_address",
++    "remove_failed_address"
++  ],
++  "inputs": {
++    "loading": {
++      "kind": "loading",
++      "list": null,
++      "manage": false,
++      "notice": null
++    },
++    "lots": {
++      "kind": "list",
++      "list": {
++        "lots": [
++          {
++            "parcelId": "P-48",
++            "address": "48 Larchmere Avenue",
++            "optionId": "o1",
++            "optionUnits": null,
++            "maxBuild": "2,670 sq ft · 248 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "found",
++              "address": "42 Larchmere Ave",
++              "date": "14 Oct 2026"
++            }
++          },
++          {
++            "parcelId": "P-17",
++            "address": "17 Brindle Court",
++            "optionId": "o3",
++            "optionUnits": 4,
++            "maxBuild": "2,282 sq ft · 212 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "found",
++              "address": "23 Brindle Ct",
++              "date": "3 Mar 2026"
++            }
++          },
++          {
++            "parcelId": "P-9",
++            "address": "9 Oakhollow Crescent",
++            "optionId": "o2",
++            "optionUnits": null,
++            "maxBuild": "2,002 sq ft · 186 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "none",
++              "address": null,
++              "date": null
++            }
++          }
++        ],
++        "count": 3,
++        "jurisdiction": "Toronto, ON"
++      },
++      "manage": false,
++      "notice": null
++    },
++    "edge_rows": {
++      "kind": "list",
++      "list": {
++        "lots": [
++          {
++            "parcelId": "P-48",
++            "address": "48 Larchmere Avenue",
++            "optionId": "o1",
++            "optionUnits": null,
++            "maxBuild": "2,670 sq ft · 248 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "found",
++              "address": null,
++              "date": "2 Sep 2026"
++            }
++          },
++          {
++            "parcelId": "P-17",
++            "address": "17 Brindle Court",
++            "optionId": null,
++            "optionUnits": null,
++            "maxBuild": null,
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "not_evaluated",
++              "address": null,
++              "date": null
++            }
++          },
++          {
++            "parcelId": "P-9",
++            "address": null,
++            "optionId": null,
++            "optionUnits": null,
++            "maxBuild": null,
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "none",
++              "address": null,
++              "date": null
++            }
++          }
++        ],
++        "count": 3,
++        "jurisdiction": "Toronto, ON"
++      },
++      "manage": false,
++      "notice": null
++    },
++    "manage": {
++      "kind": "list",
++      "list": {
++        "lots": [
++          {
++            "parcelId": "P-17",
++            "address": "17 Brindle Court",
++            "optionId": "o3",
++            "optionUnits": 4,
++            "maxBuild": "2,282 sq ft · 212 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "found",
++              "address": "23 Brindle Ct",
++              "date": "3 Mar 2026"
++            }
++          },
++          {
++            "parcelId": "P-9",
++            "address": "9 Oakhollow Crescent",
++            "optionId": "o2",
++            "optionUnits": null,
++            "maxBuild": "2,002 sq ft · 186 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "none",
++              "address": null,
++              "date": null
++            }
++          }
++        ],
++        "count": 2,
++        "jurisdiction": "Toronto, ON"
++      },
++      "manage": true,
++      "notice": {
++        "kind": "removed",
++        "address": "48 Larchmere Avenue"
++      }
++    },
++    "remove_failed": {
++      "kind": "list",
++      "list": {
++        "lots": [
++          {
++            "parcelId": "P-9",
++            "address": null,
++            "optionId": null,
++            "optionUnits": null,
++            "maxBuild": null,
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "none",
++              "address": null,
++              "date": null
++            }
++          }
++        ],
++        "count": 1,
++        "jurisdiction": "Toronto, ON"
++      },
++      "manage": true,
++      "notice": {
++        "kind": "remove_failed",
++        "address": null
++      }
++    },
++    "empty": {
++      "kind": "empty",
++      "list": {
++        "lots": [],
++        "count": 0,
++        "jurisdiction": null
++      },
++      "manage": false,
++      "notice": null
++    },
++    "error": {
++      "kind": "error",
++      "list": null,
++      "manage": false,
++      "notice": null
++    },
++    "offline": {
++      "kind": "offline",
++      "list": null,
++      "manage": false,
++      "notice": null
++    },
++    "manage_plain": {
++      "kind": "list",
++      "list": {
++        "lots": [
++          {
++            "parcelId": "P-48",
++            "address": "48 Larchmere Avenue",
++            "optionId": "o1",
++            "optionUnits": null,
++            "maxBuild": "2,670 sq ft · 248 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "found",
++              "address": "42 Larchmere Ave",
++              "date": "14 Oct 2026"
++            }
++          },
++          {
++            "parcelId": "P-17",
++            "address": "17 Brindle Court",
++            "optionId": "o3",
++            "optionUnits": 4,
++            "maxBuild": "2,282 sq ft · 212 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "found",
++              "address": "23 Brindle Ct",
++              "date": "3 Mar 2026"
++            }
++          },
++          {
++            "parcelId": "P-9",
++            "address": "9 Oakhollow Crescent",
++            "optionId": "o2",
++            "optionUnits": null,
++            "maxBuild": "2,002 sq ft · 186 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "none",
++              "address": null,
++              "date": null
++            }
++          }
++        ],
++        "count": 3,
++        "jurisdiction": "Toronto, ON"
++      },
++      "manage": true,
++      "notice": null
++    },
++    "one_lot": {
++      "kind": "list",
++      "list": {
++        "lots": [
++          {
++            "parcelId": "P-17",
++            "address": "17 Brindle Court",
++            "optionId": "o3",
++            "optionUnits": 4,
++            "maxBuild": "2,282 sq ft · 212 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "found",
++              "address": "23 Brindle Ct",
++              "date": "3 Mar 2026"
++            }
++          }
++        ],
++        "count": 1,
++        "jurisdiction": "Toronto, ON"
++      },
++      "manage": false,
++      "notice": null
++    },
++    "unknown_option": {
++      "kind": "list",
++      "list": {
++        "lots": [
++          {
++            "parcelId": "P-48",
++            "address": "48 Larchmere Avenue",
++            "optionId": "o9",
++            "optionUnits": null,
++            "maxBuild": "2,670 sq ft · 248 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "found",
++              "address": "42 Larchmere Ave",
++              "date": "14 Oct 2026"
++            }
++          }
++        ],
++        "count": 1,
++        "jurisdiction": "Toronto, ON"
++      },
++      "manage": false,
++      "notice": null
++    },
++    "removed_no_address": {
++      "kind": "list",
++      "list": {
++        "lots": [
++          {
++            "parcelId": "P-48",
++            "address": "48 Larchmere Avenue",
++            "optionId": "o1",
++            "optionUnits": null,
++            "maxBuild": "2,670 sq ft · 248 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "found",
++              "address": "42 Larchmere Ave",
++              "date": "14 Oct 2026"
++            }
++          }
++        ],
++        "count": 1,
++        "jurisdiction": "Toronto, ON"
++      },
++      "manage": true,
++      "notice": {
++        "kind": "removed",
++        "address": null
++      }
++    },
++    "remove_failed_address": {
++      "kind": "list",
++      "list": {
++        "lots": [
++          {
++            "parcelId": "P-48",
++            "address": "48 Larchmere Avenue",
++            "optionId": "o1",
++            "optionUnits": null,
++            "maxBuild": "2,670 sq ft · 248 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "found",
++              "address": "42 Larchmere Ave",
++              "date": "14 Oct 2026"
++            }
++          },
++          {
++            "parcelId": "P-17",
++            "address": "17 Brindle Court",
++            "optionId": "o3",
++            "optionUnits": 4,
++            "maxBuild": "2,282 sq ft · 212 m²",
++            "maxCoaBuild": null,
++            "nearbyCoa": {
++              "status": "found",
++              "address": "23 Brindle Ct",
++              "date": "3 Mar 2026"
++            }
++          }
++        ],
++        "count": 2,
++        "jurisdiction": "Toronto, ON"
++      },
++      "manage": true,
++      "notice": {
++        "kind": "remove_failed",
++        "address": "48 Larchmere Avenue"
++      }
++    }
++  }
++}
+diff --git a/mobile/__tests__/reportChecked.behaviour.test.tsx b/mobile/__tests__/reportChecked.behaviour.test.tsx
+index 926c39544c57a01dc46696046a2cbc45343477d6..ff9792371b35d4343dc9ceb8ea7740e513787db5 100644
+--- a/mobile/__tests__/reportChecked.behaviour.test.tsx
++++ b/mobile/__tests__/reportChecked.behaviour.test.tsx
+@@ -28,6 +28,8 @@ jest.mock('@/store/authStore', () => ({
+   useAuthStore: Object.assign(jest.fn(() => 'tok-1'), { getState: () => ({ accessToken: 'tok-1' }), setState: jest.fn() }),
+ }));
+ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn() }));
++// task-269 (PLAN-269-v6 M6): the route's Track this lot reads the tracked list; it is held out here, so these cases count the report reads only.
++jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) }));
+ 
+ import { fetchWithAuth } from '@/lib/apiClient';
+ import { ApiError, ReportLimitError } from '@/lib/errors';
+diff --git a/mobile/__tests__/reportPage.behaviour.test.tsx b/mobile/__tests__/reportPage.behaviour.test.tsx
+index 5a5e757a905aa7463f3b8ddc4d1c919eecc9e29d..360465a3dceaa8df48460e6d9ac9a8b6a2273c6a 100644
+--- a/mobile/__tests__/reportPage.behaviour.test.tsx
++++ b/mobile/__tests__/reportPage.behaviour.test.tsx
+@@ -13,13 +13,20 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ import { BackHandler } from 'react-native';
+ import BottomSheet from '@gorhom/bottom-sheet';
+-import { fireEvent, render, screen, within } from '@testing-library/react-native';
++import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react-native';
++import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
++import { useTrackedLotWrites } from '@/hooks/useTrackedLots';
+ import { ReportPageHost, REPORT_UI } from '@/components/surfaces/ReportPageHost';
+ import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
+ import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, type LifecycleState, type PageView } from '@/components/surfaces/ReportBinding';
+ 
+ // The published mock has no __esModule flag, so its `default` is spread under one for the default import.
+ jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
++// task-269 T8: the real tracked-lots write hook, over a mocked client (no network, no token).
++const mockFetch = jest.fn();
++jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
++jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ accessToken: 't' }) }));
++jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
+ 
+ type Json = Record<string, unknown>;
+ const REPO = path.resolve(__dirname, '..', '..');
+@@ -231,3 +238,43 @@ describe('task-452 the wall prop', () => {
+     expect(screen.queryByTestId('parcel-wall-screen')).toBeNull();
+   });
+ });
++
++describe('T8 Track this lot in the bar (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)', () => {
++  const host = (track: { state: 'track' | 'tracked' | 'failed'; onTrack: () => void } | null, withView = true) =>
++    render(<ReportPageHost view={withView ? view('page_v21') : null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} track={track} />);
++  it('on a drawn page the bar carries Track this lot, and a press calls onTrack once; with no page there is no button', () => {
++    const onTrack = jest.fn();
++    host({ state: 'track', onTrack });
++    fireEvent.press(screen.getByTestId('report-track'));
++    expect(onTrack).toHaveBeenCalledTimes(1);
++    expect(screen.queryByTestId('report-track-failed')).toBeNull();
++    screen.unmount();
++    host({ state: 'track', onTrack }, false);
++    expect(screen.queryByTestId('report-track')).toBeNull();
++  });
++  it('tracked: reads Tracked and is disabled (a press does nothing); failed: Track this lot again with the RR-0536 sentence', () => {
++    const onTrack = jest.fn();
++    host({ state: 'tracked', onTrack });
++    expect(label('report-track')).toBe('Tracked');
++    expect(screen.getByTestId('report-track').props.accessibilityState?.disabled).toBe(true);
++    fireEvent.press(screen.getByTestId('report-track'));
++    expect(onTrack).not.toHaveBeenCalled();
++    screen.unmount();
++    host({ state: 'failed', onTrack });
++    expect(label('report-track')).toBe('Track this lot');
++    expect(screen.getByText("We couldn't track this lot. Try again.")).toBeTruthy();
++  });
++  it('useTrackedLotWrites.track posts { parcel_id } once and a 200 refreshes [\'parcel-tracked\']; a failure throws and refreshes nothing', async () => {
++    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
++    const spy = jest.spyOn(client, 'invalidateQueries');
++    const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
++    const { result } = renderHook(() => useTrackedLotWrites(), { wrapper });
++    mockFetch.mockResolvedValueOnce({ data: { parcelId: 'PIN-777', tracked: true } });
++    await act(async () => { await result.current.track('PIN-777'); });
++    expect(mockFetch.mock.calls).toEqual([['/api/parcels/tracked', { method: 'POST', body: JSON.stringify({ parcel_id: 'PIN-777' }) }]]);
++    expect(spy.mock.calls).toEqual([[{ queryKey: ['parcel-tracked'] }]]);
++    mockFetch.mockRejectedValueOnce(new Error('500'));
++    await act(async () => { await expect(result.current.track('PIN-777')).rejects.toThrow('500'); });
++    expect(spy).toHaveBeenCalledTimes(1);
++  });
++});
+diff --git a/mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx b/mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx
+index 08aa83df0488351fdb81fdef66cdd74366c75dd9..cdcfd5516eb08de8624586e6640e6ae4756fec55 100644
+--- a/mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx
++++ b/mobile/__tests__/reportScreen.gateStability.behaviour.test.tsx
+@@ -24,6 +24,7 @@ let mockHook: Hook = { data: undefined, isError: false, isFetching: false, refet
+ // task-452: the route also reads the entitlement read through useWallState (no refusal here, so no wall).
+ let mockExtra: Record<string, unknown> = {};
+ jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: () => ({ ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook, ...mockExtra }), useParcelEntitlement: () => ({ data: undefined, isFetching: false, isError: false }) }));
++jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) })); // task-269 M6 (D-90): the route's Track this lot
+ 
+ // eslint-disable-next-line @typescript-eslint/no-require-imports
+ const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
+diff --git a/mobile/__tests__/reportScreen.mount.behaviour.test.tsx b/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
+index 1b8539b78718eb078a1fc26eac432087e42519e3..b98b45a322a61f33754d90c1b0c669b436cc1679 100644
+--- a/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
++++ b/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
+@@ -18,7 +18,7 @@ require('react-native-css-interop/test');
+ import * as React from 'react';
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { fireEvent, render, screen, within } from '@testing-library/react-native';
++import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+ 
+ jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
+ const mockReplace = jest.fn();
+@@ -37,6 +37,11 @@ const mockIds: unknown[] = [];
+ const mockSemi: unknown[] = [];
+ jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: (id: unknown, semi?: unknown) => { mockIds.push(id); mockSemi.push(semi); return { ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook }; }, useParcelEntitlement: () => mockEntitlement }));
+ 
++// task-269 (PLAN-269-v6 M6, T8): the route reads the tracked list and posts Track this lot through the two tracked-lots hooks.
++let mockTrackedLots: { lots: Array<{ parcelId: string }> } | undefined;
++const mockTrack = jest.fn();
++jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: mockTrackedLots }), useTrackedLotWrites: () => ({ track: mockTrack, remove: jest.fn() }) }));
++
+ // eslint-disable-next-line @typescript-eslint/no-require-imports
+ const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
+ 
+@@ -60,6 +65,7 @@ beforeEach(() => {
+   mockReplace.mockClear(); mockBack.mockClear(); mockCanGoBack = true; mockIds.length = 0; mockSemi.length = 0; mockParams = { parcelId: 'PIN-777' };
+   mockHook = { data: undefined, isError: false, retry: jest.fn() };
+   mockEntitlement = { data: undefined, isFetching: false, isError: false };
++  mockTrackedLots = undefined; mockTrack.mockReset();
+ });
+ const noLegacy = (): void => expect(screen.queryAllByText(LEGACY)).toEqual([]);
+ 
+@@ -229,3 +235,43 @@ describe('task-267 the loading screen on the real route', () => {
+     expect(screen.queryByTestId('report-title')).toBeNull();
+   });
+ });
++
++describe('T8 Track this lot (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)', () => {
++  const page = () => { mockHook = { data: hit(VIEW), isError: false, retry: jest.fn() }; };
++  it('the button is on a drawn page only, never on the loading, error or miss screens', () => {
++    render(<Screen />);
++    expect(screen.queryByTestId('report-track')).toBeNull();
++    page();
++    render(<Screen />);
++    expect(within(screen.getByTestId('report-track')).getByText('Track this lot')).toBeTruthy();
++  });
++  it('a press posts once for the route lot (a second press while it runs posts nothing); a 200 reads Tracked and disables it', async () => {
++    page();
++    let done: () => void = () => undefined;
++    mockTrack.mockImplementation(() => new Promise<void>((res) => { done = res; }));
++    render(<Screen />);
++    fireEvent.press(screen.getByTestId('report-track'));
++    fireEvent.press(screen.getByTestId('report-track'));
++    await act(async () => { done(); });
++    expect(mockTrack.mock.calls).toEqual([['PIN-777']]);
++    const b = screen.getByTestId('report-track');
++    expect([within(b).getByText('Tracked') !== null, b.props.accessibilityState?.disabled]).toEqual([true, true]);
++  });
++  it('a failed save stays Track this lot and enabled, with the RR-0536 sentence', async () => {
++    page();
++    mockTrack.mockRejectedValue(new Error('500'));
++    render(<Screen />);
++    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
++    expect(screen.getByText("We couldn't track this lot. Try again.")).toBeTruthy();
++    const b = screen.getByTestId('report-track');
++    expect([within(b).getByText('Track this lot') !== null, b.props.accessibilityState?.disabled]).toEqual([true, false]);
++  });
++  it('a lot already in the tracked list opens reading Tracked; pressing it posts nothing', () => {
++    page();
++    mockTrackedLots = { lots: [{ parcelId: 'PIN-777' }] };
++    render(<Screen />);
++    fireEvent.press(screen.getByTestId('report-track'));
++    expect(within(screen.getByTestId('report-track')).getByText('Tracked')).toBeTruthy();
++    expect(mockTrack).not.toHaveBeenCalled();
++  });
++});
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index 827e0f082332dbc5866a1c50baee11bb65bfa5e9..c49e2e7f31373484f3e85c90050f846164ec328d 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -214,6 +214,8 @@ describe('MF-48 mobile REPORT props goldens', () => {
+     expect(bindings.mapping.mobile.REPORT).toEqual(['ScrollView', 'View', 'Text', 'Button', 'Input', 'ActivityIndicator', 'SafeAreaView', 'Svg', 'SvgPolygon', 'SvgLine']);
+     expect(['back', reportLayoutProblems(backProps()), textProblems(backProps(), 'back')]).toEqual(['back', [], []]);
+     expect(['back+title', reportLayoutProblems(backProps(true)), textProblems(backProps(true), 'back')]).toEqual(['back+title', [], []]); // task-267: the bar names the lot
++    // task-269 (PLAN-269-v6 M6): the bar's Track this lot in its three states keeps the REPORT layout rules (a 44 px Button, sized and coloured Text, refs only).
++    for (const t of ['track', 'tracked', 'failed'] as const) expect([t, reportLayoutProblems(backProps(true, t)), textProblems(backProps(true, t), 'back')]).toEqual([t, [], []]);
+     for (const n of Object.keys(goldens)) {
+       const p = goldens[n]!.props as Json;
+       for (const t of 'page' in p ? both(p as { page: PropsNode; sheet: PropsNode | null }) : [p as unknown as PropsNode]) expect([n, reportLayoutProblems(t)]).toEqual([n, []]);
+diff --git a/mobile/__tests__/semiQuestionPage.behaviour.test.tsx b/mobile/__tests__/semiQuestionPage.behaviour.test.tsx
+index 955d417ffb8f9a26c548e541333bd0ffa061a978..48042d44ebad8ba3c6874e564525a92866d37924 100644
+--- a/mobile/__tests__/semiQuestionPage.behaviour.test.tsx
++++ b/mobile/__tests__/semiQuestionPage.behaviour.test.tsx
+@@ -38,6 +38,7 @@ jest.mock('@/hooks/useParcelLookup', () => {
+   return { ParcelLookupSchemaError, useAnswerParcelLookup: () => ({ mutateAsync: (parcelId: string) => { mockAnswerCalls.push(parcelId); return boundedWait(mockFetchLookup({ parcelId, semi: 'answered' }), SEMI_CONTINUE_WAIT_MS); } }), fetchParcelLookup: (...a: unknown[]) => mockFetchLookup(...a), useParcelLookup: (id: string | undefined) => { mockCalls.push(id); return mockHook; }, useReportScreen: (id: string | undefined) => { mockCalls.push(id); return { ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook }; }, // task-267: the report route reads useReportScreen
+  useSetParcelLookup: () => (id: string, result: unknown) => mockSetQueryData(['parcel-lookup', id], result), useParcelEntitlement: () => ({ data: undefined, isFetching: false, isError: false }) }; // task-452: the report route reads the entitlement through useWallState
+ });
++jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) })); // task-269 M6 (D-90): the route's Track this lot
+ jest.mock('@/components/surfaces/ReportPageHost', () => {
+   const { View } = jest.requireActual('react-native');
+   const R = jest.requireActual('react');
+diff --git a/mobile/__tests__/surfaceRenderer.smoke.test.tsx b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
+index a108ea8fe24f27765b2bdcfb95b1458d323f1419..0f6dbe59ceaef90f5f2bf38b7cb8cfe7f239d653 100644
+--- a/mobile/__tests__/surfaceRenderer.smoke.test.tsx
++++ b/mobile/__tests__/surfaceRenderer.smoke.test.tsx
+@@ -157,6 +157,27 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
+     for (const name of ['sign_out', 'delete_account', 'keep_account', 'open_page']) expect(r({ action: name, page: 'help' }, actions())).toThrow(`unknown action "${name}"`);
+     expect(r({ action: 'open_page', page: 'blog' }, { ...actions(), open_page: jest.fn() })).toThrow('unknown page "blog"');
+   });
++  // task-269 (PLAN-269-v6 M3; RR-0535): the four Tracked Lots and report actions; remove_lot resolves its parcelId ref; the two new icons render.
++  it('task-269: toggle_manage, remove_lot, dismiss_notice and save_lot each call their host function once; ChevronRight and Trash2 render', () => {
++    const data = { ...searchData(S.static as SearchSituation), contract: { contract_parcels_tracked: { lots: [{ parcelId: 'P-17' }] } } };
++    const a = { ...actions(), toggle_manage: jest.fn(), remove_lot: jest.fn(), dismiss_notice: jest.fn(), save_lot: jest.fn() };
++    const btn = (id: string, onPress: Record<string, unknown>) => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
++    render(<SurfaceRenderer tree={{ component: 'View', props: {}, children: [
++      btn('tm', { action: 'toggle_manage' }), btn('rl', { action: 'remove_lot', parcelId: { contract: 'contract_parcels_tracked.lots.0.parcelId' } }),
++      btn('dn', { action: 'dismiss_notice' }), btn('sl', { action: 'save_lot' }),
++      { component: 'Icon', props: { key: 'cr', icon: 'ChevronRight' }, children: [] }, { component: 'Icon', props: { key: 'tr', icon: 'Trash2' }, children: [] },
++    ] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={a} />);
++    for (const id of ['tm', 'rl', 'dn', 'sl']) fireEvent.press(screen.getByTestId(id));
++    expect([a.toggle_manage.mock.calls.length, a.dismiss_notice.mock.calls.length, a.save_lot.mock.calls.length]).toEqual([1, 1, 1]);
++    expect(a.remove_lot.mock.calls).toEqual([['P-17']]);
++  });
++  it('task-269 RED: a tree naming a Tracked Lots action the host did not pass throws', () => {
++    jest.spyOn(console, 'error').mockImplementation(() => undefined);
++    const data = searchData(S.static as SearchSituation);
++    for (const name of ['toggle_manage', 'remove_lot', 'dismiss_notice', 'save_lot']) {
++      expect(() => render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress: { action: name } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow(`unknown action "${name}"`);
++    }
++  });
+   it('RED: an unmapped component, an unknown icon, an unknown content key, an unknown action all throw', () => {
+     jest.spyOn(console, 'error').mockImplementation(() => undefined);
+     const data = searchData(S.static as SearchSituation);
+diff --git a/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx b/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx
+index 64f13433a2b416d25007863b02f838aaf56d83f6..a77d0f597383971165c745c70c10cec7287954d4 100644
+--- a/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx
++++ b/mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx
+@@ -1,33 +1,55 @@
+ // SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §3.2 (dated note 2026-11-12), §4 (screens)
+-//            docs/specs/02-web-admin/126_maxbld_surface_standard.md §11a.3 (closed status list; FE-06 honest display)
++//            docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38 (legacy values are neither sent nor shown), fe.39 ("Not yet evaluated", never 0)
+ //
+-// EI-D1, operator 2026-11-12, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"
+-// (Spec 135 FE-38; Spec 69a M-367 dated note 2026-11-12, R-1; plan ~/Buildo-scratch/mcbylaws/ENGINE-INPUTS-PLAN.md v2 §4e,
+-// regression F-6). The tracked-lots row shows neither legacy figure: "Max Build" (parcels.max_buildable_gfa_sqm) and
+-// "MAX COA BUILD" (parcels.max_newbuild_coa_gfa_sqm) keep their slot and read "Not yet evaluated", never a number, 0 or "—".
+-// Lock: the real row, rendered with both values present and distinctive. Retired when MB-43 deletes the legacy columns.
++// EI-D1, operator 2026-11-12, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions" (Spec 135 FE-38; Spec 69a M-367
++// dated note 2026-11-12). Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 T9; RR-0542 :2795; prior text kept as history: this lock rendered the
++// hand-built TrackedLotRow with the two legacy values 4123 and 6317 and read "Max Build: Not yet evaluated" and "MAX COA BUILD: Not yet evaluated"): the
++// lock now renders the converted page. A row with a size shows "Max build 2,670 sq ft · 248 m²" and "Largest option: <name>"; a row without reads "Max
++// build Not yet evaluated" with no option line; "Max CoA build Not yet evaluated" always; never 0, a bare number or a dash; no "Your favourite" in this
++// card. The EI-D1 lock stays: a payload still carrying maxBuildGfaSqm 4123 and maxCoaBuildGfaSqm 6317 is refused by the strict hook schema, and nothing
++// matching 4,123 or 6,317 renders.
+ require('react-native-css-interop/test');
++jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
++jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: jest.fn() }));
++jest.mock('@/store/authStore', () => ({ useAuthStore: jest.fn() }));
+ import * as React from 'react';
+ import { render, screen } from '@testing-library/react-native';
+-import { TrackedLotRow } from '@/components/parcel/TrackedLotRow';
++import { SurfaceRenderer, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
++import { TRACKED_SLICE, trackedData, trackedProps, type TrackedSituation } from '@/components/surfaces/TrackedBinding';
++import { TrackedListSchema } from '@/hooks/useTrackedLots';
+ 
+-jest.mock('lucide-react-native', () => ({ Gavel: () => null, Trash2: () => null, ChevronRight: () => null }));
++jest.mock('react-native-safe-area-context', () => {
++  const { View } = jest.requireActual('react-native');
++  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
++});
++
++const NOOP = (): void => undefined;
++const actions: SurfaceActions = { change_input: NOOP, set_input: NOOP, retry: NOOP, select: NOOP, push: NOOP, back: NOOP, toggle_manage: NOOP, remove_lot: NOOP, dismiss_notice: NOOP };
++const nearby = { status: 'none', address: null, date: null };
++const sized = { parcelId: 'P-1', address: '26 Hurlingham Cres', optionId: 'o1', optionUnits: null, maxBuild: '2,670 sq ft · 248 m²', maxCoaBuild: null, nearbyCoa: nearby };
++const empty = { ...sized, parcelId: 'P-2', address: '18 Wanless Ave', optionId: null, maxBuild: null };
++const legacy = { ...empty, parcelId: 'P-3', maxBuildGfaSqm: 4123, maxCoaBuildGfaSqm: 6317 };
+ 
+-const lot = {
+-  parcelId: 'PIN-1',
+-  address: '26 Hurlingham Cres',
+-  maxBuildGfaSqm: 4123, // formatGfa -> "4,123 m² GFA"
+-  maxCoaBuildGfaSqm: 6317, // formatGfa -> "6,317 m² GFA"
+-  newNearbyCoaRuling: null,
+-  jurisdiction: 'TORONTO, ON',
+-  trackedAt: '2026-09-14T15:04:00.000Z',
++const show = (lots: unknown[]) => {
++  const parsed = TrackedListSchema.parse({ lots, count: lots.length, jurisdiction: 'Toronto, ON' });
++  const s: TrackedSituation = { kind: 'list', list: parsed as TrackedSituation['list'], manage: false, notice: null };
++  render(<SurfaceRenderer tree={trackedProps(s) as SurfaceTree} content={TRACKED_SLICE.content} data={trackedData(s)} actions={actions} />);
+ };
+ 
+-describe('EI-D1: the tracked-lots row hides the legacy Max Build and MAX COA BUILD', () => {
+-  it('both slots read "Not yet evaluated" and neither legacy value renders', () => {
+-    render(<TrackedLotRow lot={lot} manageMode={false} onOpen={jest.fn()} onRemove={jest.fn()} />);
+-    expect(screen.getByText('Max Build: Not yet evaluated')).toBeTruthy();
+-    expect(screen.getByText('MAX COA BUILD: Not yet evaluated')).toBeTruthy();
+-    expect(screen.queryByText(/4,123|6,317|m² GFA/)).toBeNull();
++describe('EI-D1 and RR-0542: the Tracked Lots row shows no legacy value and reads "Not yet evaluated" where it has no size', () => {
++  it('a row with a size shows it with its option name; a row without reads Not yet evaluated with no option line; the CoA slot always reads Not yet evaluated', () => {
++    show([sized, empty]);
++    expect(screen.getByText('Max build 2,670 sq ft · 248 m²')).toBeTruthy();
++    expect(screen.getByText('Largest option: Detached House (Pitched Roof)')).toBeTruthy();
++    expect(screen.getAllByText('Max build Not yet evaluated').length).toBe(1);
++    expect(screen.getAllByText('Max CoA build Not yet evaluated').length).toBe(2);
++    expect(screen.getAllByText(/^Largest option/).length).toBe(1);
++    expect(screen.queryByText(/Your favourite|—|Max build 0|Max CoA build 0|^\d[\d,]*$/)).toBeNull();
++  });
++  it('a payload still carrying the two legacy keys is refused by the strict schema, and 4,123 and 6,317 never render', () => {
++    expect(TrackedListSchema.safeParse({ lots: [legacy], count: 1, jurisdiction: 'Toronto, ON' }).success).toBe(false);
++    expect(() => show([legacy])).toThrow();
++    show([sized, empty]);
++    expect(screen.queryByText(/4,123|6,317|4123|6317/)).toBeNull();
+   });
+ });
+diff --git a/mobile/__tests__/trackedLots.test.ts b/mobile/__tests__/trackedLots.test.ts
+index b8b8c5b615a5594ad3d1ccb84ca1bf7543274600..2f429e7effdd1d9340c988d0e13b92e578d33acb 100644
+--- a/mobile/__tests__/trackedLots.test.ts
++++ b/mobile/__tests__/trackedLots.test.ts
+@@ -1,198 +1,47 @@
+ /** @jest-environment node */
+-// SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (screens)
+-//            docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype)
+-//            Surface S-072 `mobile_tracked_lots` · contract C-039 `contract_parcels_tracked`
++// SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (screens), docs/specs/03-mobile/99_mobile_state_architecture.md §6.5 (the page state from
++//            data presence and the settled status, never isFetching), docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype).
++//            Surface S-072 `mobile_tracked_lots` · contract `contract_parcels_tracked`
+ //
+-// Node-env pure-helper tests, per the mobile convention (`useParcelLookup.test.ts` states it:
+-// "Exercises the exported pure helpers … without a React renderer"). `@testing-library/react-native`
+-// is not installed, so the screen's logic lives in `mobile/src/lib/trackedLots.ts` precisely so it
+-// can be locked here: pluralisation, manage-mode toggle, delete-then-undo, navigation target, count.
++// Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M1, M4; prior text kept as history: this file locked the fixture-era helpers, the pluralised header
++// count, formatGfa, the YES / NO / "—" ruling label, manage mode and the delete-then-undo state machine, which go with D-9 a, "no undo"): the pure parts
++// left in mobile/src/lib/trackedLots.ts: the page state, the cache update after a DELETE, and the report route.
++import { trackedKind, trackedLotRoute, withoutLot, type TrackedList, type TrackedLot } from '@/lib/trackedLots';
+ 
+-import {
+-  coaRulingIsPositive,
+-  coaRulingLabel,
+-  commitRemoval,
+-  formatGfa,
+-  initialView,
+-  removalToastLabel,
+-  removeLot,
+-  setManageMode,
+-  trackedCountLabel,
+-  trackedLotRoute,
+-  undoRemoval,
+-  type TrackedLot,
+-} from '@/lib/trackedLots';
+-import { TrackedLotsResultSchema } from '@/hooks/useTrackedLots';
+-
+-const lot = (parcelId: string, address: string, over: Partial<TrackedLot> = {}): TrackedLot => ({
+-  parcelId,
+-  address,
+-  maxBuildGfaSqm: 400,
+-  maxCoaBuildGfaSqm: 600,
+-  newNearbyCoaRuling: false,
+-  jurisdiction: 'TORONTO, ON',
+-  trackedAt: '2026-09-14T00:00:00.000Z',
+-  ...over,
+-});
+-
+-const three = () => [lot('A', '1 Alpha St'), lot('B', '2 Bravo Ave'), lot('C', '3 Charlie Rd')];
+-
+-describe('pluralisation — the header count', () => {
+-  it.each([
+-    [0, 'No Tracked Lots'],
+-    [1, '1 Tracked Lot'],
+-    [2, '2 Tracked Lots'],
+-    [12, '12 Tracked Lots'],
+-  ])('%i → "%s"', (n, expected) => {
+-    expect(trackedCountLabel(n)).toBe(expected);
+-  });
+-
+-  it('a negative count cannot render a nonsense label', () => {
+-    expect(trackedCountLabel(-1)).toBe('No Tracked Lots');
+-  });
+-});
+-
+-describe('the three display fields render what we actually know', () => {
+-  it('formats a real GFA figure with a thousands separator', () => {
+-    expect(formatGfa(1240)).toBe('1,240 m² GFA');
+-    expect(formatGfa(412)).toBe('412 m² GFA');
+-    expect(formatGfa(412.6)).toBe('413 m² GFA');
+-  });
+-
+-  it('an absent GFA is an em dash, NEVER a zero', () => {
+-    // 0 m² is a claim about someone's lot; "—" is the absence of one.
+-    expect(formatGfa(null)).toBe('—');
+-    expect(formatGfa(undefined)).toBe('—');
+-    expect(formatGfa(Number.NaN)).toBe('—');
+-    expect(formatGfa(0)).toBe('0 m² GFA'); // a measured zero still renders as a measurement
+-  });
+-
+-  it('the CoA ruling is YES / NO / "—" and null is NEVER shown as NO', () => {
+-    // THE LOCK: `newNearbyCoaRuling` has no backing column — nothing computes it yet. Rendering
+-    // "NO" for an uncomputed field would be inventing a fact about the user's lot.
+-    expect(coaRulingLabel(true)).toBe('YES');
+-    expect(coaRulingLabel(false)).toBe('NO');
+-    expect(coaRulingLabel(null)).toBe('—');
+-    expect(coaRulingLabel(undefined)).toBe('—');
+-  });
+-
+-  it('only a definite YES earns the tertiary-green highlight', () => {
+-    expect(coaRulingIsPositive(true)).toBe(true);
+-    expect(coaRulingIsPositive(false)).toBe(false);
+-    expect(coaRulingIsPositive(null)).toBe(false);
+-  });
+-});
+-
+-describe('navigation target', () => {
+-  it('taps through to the lot report in this stack, by PATH segment', () => {
+-    // `[parcelId].tsx` reads a path param via useLocalSearchParams — this must not become a
+-    // query-param href like the root [lead] / [flight-job] routes.
+-    expect(trackedLotRoute('PIN-777')).toBe('/(app)/parcel-tool/PIN-777');
+-  });
+-
+-  it('encodes a URL-hostile parcel id', () => {
+-    expect(trackedLotRoute('A/B 1')).toBe('/(app)/parcel-tool/A%2FB%201');
+-  });
++const lot = (parcelId: string): TrackedLot => ({
++  parcelId, address: `${parcelId} Street`, optionId: null, optionUnits: null, maxBuild: null, maxCoaBuild: null, nearbyCoa: { status: 'none', address: null, date: null },
+ });
+-
+-describe('delete then undo', () => {
+-  it('removing a lot drops it from the list immediately, so the count updates', () => {
+-    const v0 = initialView(three());
+-    expect(trackedCountLabel(v0.lots.length)).toBe('3 Tracked Lots');
+-
+-    const v1 = removeLot(v0, 'B');
+-    expect(v1.lots.map((l) => l.parcelId)).toEqual(['A', 'C']);
+-    expect(trackedCountLabel(v1.lots.length)).toBe('2 Tracked Lots');
+-    expect(v1.pending?.lot.parcelId).toBe('B');
+-  });
+-
+-  it('undo puts the lot back AT ITS ORIGINAL INDEX, not at the end', () => {
+-    const v1 = removeLot(initialView(three()), 'B');
+-    const v2 = undoRemoval(v1);
+-    expect(v2.lots.map((l) => l.parcelId)).toEqual(['A', 'B', 'C']);
+-    expect(v2.pending).toBeNull();
+-    expect(trackedCountLabel(v2.lots.length)).toBe('3 Tracked Lots');
+-  });
+-
+-  it('undo restores the first and the last correctly too', () => {
+-    expect(undoRemoval(removeLot(initialView(three()), 'A')).lots.map((l) => l.parcelId))
+-      .toEqual(['A', 'B', 'C']);
+-    expect(undoRemoval(removeLot(initialView(three()), 'C')).lots.map((l) => l.parcelId))
+-      .toEqual(['A', 'B', 'C']);
+-  });
+-
+-  it('committing makes the removal final and clears the undo affordance', () => {
+-    const v = commitRemoval(removeLot(initialView(three()), 'B'));
+-    expect(v.pending).toBeNull();
+-    expect(v.lots.map((l) => l.parcelId)).toEqual(['A', 'C']);
+-    // Undo after commit is a no-op — nothing to restore.
+-    expect(undoRemoval(v).lots.map((l) => l.parcelId)).toEqual(['A', 'C']);
+-  });
+-
+-  it('a second removal commits the first — one toast, one undoable action', () => {
+-    const v1 = removeLot(initialView(three()), 'A');
+-    const v2 = removeLot(v1, 'C');
+-    expect(v2.lots.map((l) => l.parcelId)).toEqual(['B']);
+-    expect(v2.pending?.lot.parcelId).toBe('C');
+-    // Undoing now restores only C; A is gone for good, which is why the screen fires its DELETE
+-    // at exactly this moment.
+-    expect(undoRemoval(v2).lots.map((l) => l.parcelId)).toEqual(['B', 'C']);
+-  });
+-
+-  it('removing an id that is not in the list changes nothing', () => {
+-    const v0 = initialView(three());
+-    expect(removeLot(v0, 'NOPE')).toBe(v0);
+-  });
+-
+-  it('the toast names the address that was removed', () => {
+-    expect(removalToastLabel(lot('B', '2 Bravo Ave'))).toBe('Removed 2 Bravo Ave');
++const list = (ids: string[]): TrackedList => ({ lots: ids.map(lot), count: ids.length, jurisdiction: 'Toronto, ON' });
++
++describe('trackedKind: data presence first, then the settled status; never isFetching', () => {
++  it('data with rows is list, data with none is empty, whatever the fetch is doing', () => {
++    for (const fetchStatus of ['fetching', 'paused', 'idle'] as const) {
++      expect(trackedKind({ data: list(['A']), status: 'success', fetchStatus })).toBe('list');
++      expect(trackedKind({ data: list([]), status: 'success', fetchStatus })).toBe('empty');
++      // a failed refetch keeps the list it has
++      expect(trackedKind({ data: list(['A']), status: 'error', fetchStatus })).toBe('list');
++    }
++  });
++  it('no data: paused is offline, error is error, anything else is loading', () => {
++    expect(trackedKind({ data: undefined, status: 'pending', fetchStatus: 'paused' })).toBe('offline');
++    expect(trackedKind({ data: undefined, status: 'error', fetchStatus: 'idle' })).toBe('error');
++    expect(trackedKind({ data: undefined, status: 'pending', fetchStatus: 'fetching' })).toBe('loading');
++    expect(trackedKind({ data: undefined, status: 'pending', fetchStatus: 'idle' })).toBe('loading');
+   });
+ });
+ 
+-describe('manage mode', () => {
+-  it('entering manage mode leaves the data alone', () => {
+-    const v1 = removeLot(initialView(three()), 'B');
+-    const r = setManageMode(v1, true);
+-    expect(r.manageMode).toBe(true);
+-    expect(r.view.pending?.lot.parcelId).toBe('B');
++describe('withoutLot: the cache after a DELETE that answered 200', () => {
++  it('drops the lot, keeps the order of the others and sets the count to what is left', () => {
++    expect(withoutLot(list(['A', 'B', 'C']), 'B')).toEqual({ lots: [lot('A'), lot('C')], count: 2, jurisdiction: 'Toronto, ON' });
+   });
+-
+-  it('"Done" means done — leaving manage mode commits a pending removal', () => {
+-    const v1 = removeLot(initialView(three()), 'B');
+-    const r = setManageMode(v1, false);
+-    expect(r.manageMode).toBe(false);
+-    expect(r.view.pending).toBeNull();
+-    expect(r.view.lots.map((l) => l.parcelId)).toEqual(['A', 'C']);
+-  });
+-
+-  it('toggling with nothing pending is inert', () => {
+-    const v0 = initialView(three());
+-    expect(setManageMode(v0, false).view).toBe(v0);
++  it('an id not in the list changes nothing', () => {
++    expect(withoutLot(list(['A']), 'Z')).toEqual(list(['A']));
+   });
+ });
+ 
+-describe('the contract boundary', () => {
+-  it('the declared projection accepts a null ruling and a null GFA', () => {
+-    const parsed = TrackedLotsResultSchema.safeParse({
+-      lots: [
+-        {
+-          parcelId: 'P1',
+-          address: '1 Alpha St',
+-          maxBuildGfaSqm: null,
+-          maxCoaBuildGfaSqm: null,
+-          newNearbyCoaRuling: null,
+-          jurisdiction: 'TORONTO, ON',
+-          trackedAt: '2026-09-14T00:00:00.000Z',
+-        },
+-      ],
+-    });
+-    expect(parsed.success).toBe(true);
+-  });
+-
+-  it('is strict — an unlisted key is a break, not an extension', () => {
+-    const parsed = TrackedLotsResultSchema.safeParse({
+-      lots: [{ ...lot('P1', '1 Alpha St'), sneaky: true }],
+-    });
+-    expect(parsed.success).toBe(false);
++describe('trackedLotRoute: the report route (a path segment, as [parcelId].tsx reads it)', () => {
++  it('encodes the id', () => {
++    expect(trackedLotRoute('P-17')).toBe('/(app)/parcel-tool/P-17');
++    expect(trackedLotRoute('a/b c')).toBe('/(app)/parcel-tool/a%2Fb%20c');
+   });
+ });
+diff --git a/mobile/__tests__/trackedPage.behaviour.test.tsx b/mobile/__tests__/trackedPage.behaviour.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..1cf3f107f4ff6af52298361ae128681eefb55eaa
+--- /dev/null
++++ b/mobile/__tests__/trackedPage.behaviour.test.tsx
+@@ -0,0 +1,161 @@
++// SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (Tracked Lots), docs/specs/03-mobile/98_mobile_testing_protocol.md (behaviour tests),
++//            docs/specs/03-mobile/99_mobile_state_architecture.md §6.5 and §8.3 (the same render with isFetching true and false),
++//            docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.36 (a row is a route), docs/specs/00_engineering_standards.md §1.1 (44 px targets).
++//
++// task-269 McApp card 3 (PLAN-269-v6 M2, M4, T6; RR-0536 :2766, RR-0538 :2775, RR-0539 :2780, RR-0542 :2795; D-9 a) · the Tracked Lots tab
++// (mobile/app/(app)/parcel-tool/tracked.tsx), rendered with expo-router and the two tracked-lots hooks mocked: the row is one button that pushes the report
++// route and ends with "View report" with the mark hidden from the screen reader; Manage hides View report and shows Remove; Remove calls DELETE once and
++// shows "Removed <address>"; a failed remove keeps the row and shows the RR-0536 sentence; the no-address words; an unknown option id; Dismiss; "1 tracked
++// lot"; the empty page's button; the same render with isFetching true and false in every state; Manage, Done, Dismiss and Remove 44 px high.
++require('react-native-css-interop/test');
++import * as React from 'react';
++import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
++
++jest.mock('react-native-safe-area-context', () => {
++  const { View } = jest.requireActual('react-native');
++  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
++});
++const mockRouter = { push: jest.fn(), navigate: jest.fn(), back: jest.fn(), replace: jest.fn() };
++jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
++type Read = { data?: unknown; status: string; fetchStatus: string; isFetching: boolean; refetch: jest.Mock };
++let mockRead: Read;
++const mockRemove = jest.fn();
++jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => mockRead, useTrackedLotWrites: () => ({ remove: mockRemove, track: jest.fn() }) }));
++
++const Tracked = require('../app/(app)/parcel-tool/tracked').default as React.ComponentType;
++const fixture = require('./fixtures/tracked.situations.json') as { inputs: Record<string, { kind: string; list: unknown }> };
++const listOf = (k: string) => fixture.inputs[k]!.list as { lots: Array<Record<string, unknown>>; count: number; jurisdiction: string | null };
++
++const READS: Record<string, Omit<Read, 'refetch' | 'isFetching'>> = {
++  lots: { data: listOf('lots'), status: 'success', fetchStatus: 'idle' },
++  edge_rows: { data: listOf('edge_rows'), status: 'success', fetchStatus: 'idle' },
++  empty: { data: listOf('empty'), status: 'success', fetchStatus: 'idle' },
++  loading: { data: undefined, status: 'pending', fetchStatus: 'fetching' },
++  error: { data: undefined, status: 'error', fetchStatus: 'idle' },
++  offline: { data: undefined, status: 'pending', fetchStatus: 'paused' },
++};
++const use = (k: string, isFetching = false) => { mockRead = { ...READS[k]!, isFetching, refetch: jest.fn(async () => undefined) }; };
++
++beforeEach(() => { mockRouter.push.mockClear(); mockRouter.navigate.mockClear(); mockRemove.mockReset(); use('lots'); });
++
++/** The host's 44 or 48 px floor: NativeWind keeps the class on the host in jest (no style is computed), so the class token is what is checked. */
++const minHeight = (id: string): number => Number(/(?:^|\s)min-h-\[(\d+)px\]/.exec(String(screen.getByTestId(id).props.className ?? ''))?.[1] ?? 0);
++const textOf = (v: unknown): string => (Array.isArray(v) ? v.map(textOf).join('') : typeof v === 'string' ? v : '');
++const manage = () => fireEvent.press(screen.getByTestId('parcel-tracked-manage'));
++
++describe('the Tracked Lots tab (T6)', () => {
++  it('a row is one button that pushes the report route (fe.36)', () => {
++    render(<Tracked />);
++    fireEvent.press(screen.getByTestId('parcel-tracked-row-1'));
++    expect(mockRouter.push).toHaveBeenCalledWith('/(app)/parcel-tool/P-17');
++  });
++  it('the row reads the address as a heading, then the lines, then "View report"; the mark is hidden from the screen reader', () => {
++    render(<Tracked />);
++    const row = within(screen.getByTestId('parcel-tracked-row-0'));
++    expect(textOf(row.getByRole('header').props.children)).toBe('48 Larchmere Avenue');
++    const texts = row.getAllByText(/./).map((n) => textOf(n.props.children));
++    expect(texts.at(-1)).toBe('View report');
++    expect(texts).toContain('Largest option: Detached House (Pitched Roof)');
++    const hidden = screen.getByTestId('parcel-tracked-row-0').findAll((n: { props: Record<string, unknown> }) => n.props.accessibilityElementsHidden === true && n.props.importantForAccessibility === 'no-hide-descendants');
++    expect(hidden.length).toBeGreaterThan(0);
++  });
++  it('focus order: Manage, then the rows in order', () => {
++    render(<Tracked />);
++    const ids = screen.getAllByRole('button').map((b) => b.props.testID);
++    expect(ids.slice(0, 4)).toEqual(['parcel-tracked-manage', 'parcel-tracked-row-0', 'parcel-tracked-row-1', 'parcel-tracked-row-2']);
++  });
++  it('Manage hides View report and the rows as links, shows Done and Remove; Done goes back', () => {
++    render(<Tracked />);
++    manage();
++    expect(screen.queryByText('View report')).toBeNull();
++    expect(screen.getByText('Done')).toBeTruthy();
++    // the visible word Remove is hidden from the screen reader (the button's label is Remove <address>), so the buttons are counted
++    expect(['parcel-tracked-remove-0', 'parcel-tracked-remove-1', 'parcel-tracked-remove-2'].map((id) => !!screen.queryByTestId(id))).toEqual([true, true, true]);
++    fireEvent.press(screen.getByTestId('parcel-tracked-manage'));
++    expect(screen.getAllByText('View report').length).toBe(3);
++  });
++  it('Remove calls DELETE once for the lot and shows "Removed <address>"; Dismiss clears it', async () => {
++    mockRemove.mockResolvedValue(undefined);
++    render(<Tracked />);
++    manage();
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-0')); });
++    expect(mockRemove.mock.calls).toEqual([['P-48']]);
++    expect(screen.getByText('Removed 48 Larchmere Avenue')).toBeTruthy();
++    fireEvent.press(screen.getByTestId('parcel-tracked-dismiss'));
++    expect(screen.queryByTestId('parcel-tracked-notice')).toBeNull();
++  });
++  it('a second press while a remove runs sends nothing more', async () => {
++    let done: () => void = () => undefined;
++    mockRemove.mockImplementation(() => new Promise<void>((r) => { done = r; }));
++    render(<Tracked />);
++    manage();
++    fireEvent.press(screen.getByTestId('parcel-tracked-remove-0'));
++    fireEvent.press(screen.getByTestId('parcel-tracked-remove-1'));
++    await act(async () => { done(); });
++    expect(mockRemove.mock.calls).toEqual([['P-48']]);
++  });
++  it('a failed remove keeps the row and shows the RR-0536 sentence', async () => {
++    mockRemove.mockRejectedValue(new Error('500'));
++    render(<Tracked />);
++    manage();
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-0')); });
++    expect(screen.getByText("We couldn't remove 48 Larchmere Avenue. Try again.")).toBeTruthy();
++    expect(screen.getByText('48 Larchmere Avenue')).toBeTruthy();
++  });
++  it('a lot with no address: "Remove Address not published", "Removed Address not published", and the failure sentence with it', async () => {
++    use('edge_rows');
++    mockRemove.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('500'));
++    render(<Tracked />);
++    manage();
++    expect(screen.getByTestId('parcel-tracked-remove-2').props.accessibilityLabel).toBe('Remove Address not published');
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-2')); });
++    expect(screen.getByText('Removed Address not published')).toBeTruthy();
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-2')); });
++    expect(screen.getByText("We couldn't remove Address not published. Try again.")).toBeTruthy();
++  });
++  it('an option id with no content name shows Not yet evaluated and no option line', () => {
++    const one = listOf('lots');
++    mockRead = { ...READS.lots!, data: { ...one, lots: [{ ...one.lots[0], optionId: 'o9' }], count: 1 }, isFetching: false, refetch: jest.fn() };
++    render(<Tracked />);
++    expect(screen.getByText('Max build Not yet evaluated')).toBeTruthy();
++    expect(screen.queryByText(/Largest option/)).toBeNull();
++    expect(screen.getByText('1 tracked lot · Toronto, ON')).toBeTruthy();
++  });
++  it('the empty page: Search an address goes to the Lookup tab with navigate, not push (fe.51)', () => {
++    use('empty');
++    render(<Tracked />);
++    expect(screen.getByText('No tracked lots yet')).toBeTruthy();
++    fireEvent.press(screen.getByTestId('parcel-tracked-search'));
++    expect(mockRouter.navigate).toHaveBeenCalledWith('/(app)/parcel-tool');
++    expect(mockRouter.push).not.toHaveBeenCalled();
++  });
++  it('error: the line and Try again (refetch once); offline: the offline line', () => {
++    use('error');
++    render(<Tracked />);
++    expect(screen.getByText('We couldn’t load your tracked lots.')).toBeTruthy();
++    fireEvent.press(screen.getByTestId('parcel-tracked-retry'));
++    expect(mockRead.refetch).toHaveBeenCalledTimes(1);
++    use('offline');
++    render(<Tracked />);
++    expect(screen.getByText('You’re offline. Tracked Lots will load when you reconnect.')).toBeTruthy();
++  });
++  it('every state renders the same with isFetching true and false (Spec 99 §8.3)', () => {
++    for (const k of Object.keys(READS)) {
++      use(k, false);
++      const a = JSON.stringify(render(<Tracked />).toJSON());
++      use(k, true);
++      const b = JSON.stringify(render(<Tracked />).toJSON());
++      expect([k, a === b]).toEqual([k, true]);
++    }
++  });
++  it('Manage, Done, Dismiss and Remove are at least 44 px high', async () => {
++    mockRemove.mockResolvedValue(undefined);
++    render(<Tracked />);
++    expect(minHeight('parcel-tracked-manage')).toBeGreaterThanOrEqual(44);
++    manage();
++    expect(minHeight('parcel-tracked-manage')).toBeGreaterThanOrEqual(44);
++    expect(minHeight('parcel-tracked-remove-0')).toBeGreaterThanOrEqual(44);
++    await act(async () => { fireEvent.press(screen.getByTestId('parcel-tracked-remove-0')); });
++    expect(minHeight('parcel-tracked-dismiss')).toBeGreaterThanOrEqual(44);
++  });
++});
+diff --git a/mobile/__tests__/trackedScreens.golden.test.ts b/mobile/__tests__/trackedScreens.golden.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d5c15023ca82d07b43397d128c8fc946427b410
+--- /dev/null
++++ b/mobile/__tests__/trackedScreens.golden.test.ts
+@@ -0,0 +1,177 @@
++/** @jest-environment node */
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §0a principle 1 and §11b.2 (one props golden per state per target; refs only),
++//            docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.31, fe.38, fe.39, fe.57.
++//
++// task-269 McApp card 3 (PLAN-269-v6 M2, M5, T5; RR-0536 :2766, RR-0538 :2775, RR-0539 :2780, RR-0542 :2795) · the mobile golden test of S-072
++// `mobile_tracked_lots`, the Account golden test (accountScreens.golden.test.ts) on this surface: the committed goldens equal trackedProps(situation)
++// exactly, one per declared state; every input is a golden or a named case; every content key is used by a golden; every component is in
++// mapping.mobile.LIST; every Button is 44 px or more; no two siblings share a React key; every derived name is declared. The row rules: the lots golden
++// shows per row, in order, the address, Max build, Max CoA build Not yet evaluated, Largest option, the nearby line and the mark with View report, one row
++// reading "Largest option: Houseplex (4 Units)"; the edge rows show "Max build Not yet evaluated" with no option line and a heading "Address not published";
++// Manage shows no View report and no chevron. The quoted words equal the content.
++import fs from 'node:fs';
++import path from 'node:path';
++import { resolveValue } from '@/components/surfaces/SurfaceRenderer';
++import { TRACKED_DERIVED_NAMES, TRACKED_SLICE, trackedData, trackedProps, type TrackedSituation } from '@/components/surfaces/TrackedBinding';
++import type { PropsNode } from '@/components/surfaces/SearchBinding';
++
++type Json = Record<string, unknown>;
++const MOBILE = path.resolve(__dirname, '..');
++const REPO = path.resolve(MOBILE, '..');
++const rj = (p: string): Json => JSON.parse(fs.readFileSync(p, 'utf8'));
++const fixture = rj(path.join(__dirname, 'fixtures/tracked.situations.json')) as { goldens: Record<string, { state: string; situation: string }>; inputs: Record<string, TrackedSituation>; named: string[] };
++const goldens = (rj(path.join(__dirname, 'fixtures/surfaces/mobile_tracked_lots.goldens.json')).goldens ?? {}) as Record<string, Json>;
++const bindings = rj(path.join(REPO, 'scripts/surfaces/_schema/bindings.json')) as { mapping: { mobile: Record<string, string[]> } };
++const descriptor = rj(path.join(REPO, 'scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json')) as { states: Array<{ name: string; golden: string }> };
++
++const situation = (name: string): TrackedSituation => {
++  const i = fixture.inputs[name];
++  if (!i) throw new Error(`no input ${name}`);
++  return i;
++};
++const isNode = (v: unknown): v is PropsNode => typeof v === 'object' && v !== null && 'component' in v;
++const nodes = (t: PropsNode): PropsNode[] => [t, ...t.children.filter(isNode).flatMap(nodes)];
++const refs = (v: unknown, kind: string): string[] => {
++  if (Array.isArray(v)) return v.flatMap((x) => refs(x, kind));
++  if (typeof v !== 'object' || v === null) return [];
++  const o = v as Json;
++  if (Object.keys(o).length === 1 && kind in o) return [String(o[kind])];
++  return Object.values(o).flatMap((x) => refs(x, kind));
++};
++const ALL = [...Object.values(fixture.goldens).map((g) => g.situation), ...fixture.named];
++const C = TRACKED_SLICE.content;
++
++/** The text one node draws, resolved as the renderer resolves it (content, contract, derived refs and templates). */
++const ctxOf = (s: TrackedSituation) => ({ content: C, data: trackedData(s), actions: {} as never });
++const textOf = (n: PropsNode, s: TrackedSituation): string =>
++  n.children.map((c) => (isNode(c) ? textOf(c, s) : String(resolveValue(c, ctxOf(s)) ?? ''))).join('');
++const byTestID = (t: PropsNode, id: string) => nodes(t).find((n) => n.props.testID === id);
++/** The drawn lines of one row, in order (the Text nodes under its text column; the spoken-only label is not drawn). */
++const rowLines = (t: PropsNode, i: number, s: TrackedSituation): string[] => {
++  const r = byTestID(t, `parcel-tracked-row-${i}`)!;
++  return nodes(r).filter((n) => n.component === 'Text' && n.props.className !== 'absolute h-px w-px overflow-hidden opacity-0'
++    && !nodes(r).some((p) => p.component === 'Text' && p !== n && p.children.includes(n))).map((n) => textOf(n, s));
++};
++
++/** The layout rules on one tree: mapped components, keyed children, 44 px Buttons, declared derived names. */
++export function trackedProblems(t: PropsNode): string[] {
++  const out: string[] = [];
++  const allowed = bindings.mapping.mobile.LIST!;
++  const walk = (n: PropsNode, parent: PropsNode | null): void => {
++    const at = String(n.props.key ?? n.props.testID ?? n.component);
++    if (!allowed.includes(n.component)) out.push(`${at}: ${n.component} is not in mapping.mobile.LIST`);
++    if (parent && n.props.key === undefined) out.push(`${at}: a child node without a key`);
++    if (n.component === 'Button' && !String(n.props.className ?? '').split(/\s+/).some((c) => c === 'min-h-[44px]' || c === 'min-h-[48px]')) out.push(`${at}: Button without min-h-[44px] or min-h-[48px]`);
++    for (const c of n.children) if (isNode(c)) walk(c, n);
++  };
++  walk(t, null);
++  for (const name of refs(t, 'derived')) if (!TRACKED_DERIVED_NAMES.some((re) => re.test(name))) out.push(`derived name ${name} is not declared`);
++  return out;
++}
++
++export function duplicateSiblingKeys(t: PropsNode): string[] {
++  const out: string[] = [];
++  for (const n of nodes(t)) {
++    const keys = n.children.filter(isNode).map((c) => String(c.props.key));
++    for (const k of new Set(keys)) if (keys.filter((x) => x === k).length > 1) out.push(`${String(n.props.key ?? n.props.testID ?? n.component)}: key ${k} repeats`);
++  }
++  return out;
++}
++
++describe('mobile_tracked_lots goldens (FE-31)', () => {
++  const names = Object.keys(goldens);
++  it('one committed golden per declared state, each equal to trackedProps(situation) exactly', () => {
++    expect(names.sort()).toEqual(descriptor.states.map((s) => s.golden).sort());
++    expect(names.length).toBe(8);
++    for (const n of names) {
++      const g = goldens[n] as { situation: string; props: PropsNode; target: string; surface: string; state: string };
++      expect([n, g.surface, g.target, g.state, g.situation]).toEqual([n, 'mobile_tracked_lots', 'mobile', fixture.goldens[n]!.state, fixture.goldens[n]!.situation]);
++      expect(trackedProps(situation(g.situation))).toStrictEqual(g.props);
++    }
++  });
++  it('every input is a golden or a named case (both directions)', () => {
++    expect(Object.keys(fixture.inputs).filter((k) => !ALL.includes(k))).toEqual([]);
++    expect(ALL.filter((k) => !(k in fixture.inputs))).toEqual([]);
++  });
++  it('every content key is used by a committed golden, and every content ref names a key', () => {
++    const used = new Set(Object.values(goldens).flatMap((g) => refs(g.props, 'content')));
++    expect(Object.keys(C).filter((k) => !used.has(k))).toEqual([]);
++    expect([...used].filter((k) => !(k in C))).toEqual([]);
++  });
++  it('the layout rules hold on every golden and named case; no two siblings share a React key', () => {
++    for (const k of ALL) expect([k, trackedProblems(trackedProps(situation(k)))]).toEqual([k, []]);
++    for (const k of ALL) expect([k, duplicateSiblingKeys(trackedProps(situation(k)))]).toEqual([k, []]);
++  });
++});
++
++describe('the Tracked Lots rows (T5)', () => {
++  it('lots: per row, in order, the address, the two sizes, the option line and the nearby line, then View report', () => {
++    const s = situation('lots');
++    const t = trackedProps(s);
++    expect(rowLines(t, 0, s)).toEqual(['48 Larchmere Avenue', 'Max build 2,670 sq ft · 248 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Pitched Roof)',
++      'Latest nearby CoA approval', '42 Larchmere Ave · 14 Oct 2026', 'View report']);
++    expect(rowLines(t, 1, s)).toEqual(['17 Brindle Court', 'Max build 2,282 sq ft · 212 m²', 'Max CoA build Not yet evaluated', 'Largest option: Houseplex (4 Units)',
++      '23 Brindle Ct · 3 Mar 2026', 'View report']);
++    expect(rowLines(t, 2, s)).toEqual(['9 Oakhollow Crescent', 'Max build 2,002 sq ft · 186 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Flat Roof)',
++      'None on record', 'View report']);
++    expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('3 tracked lots · Toronto, ON');
++    // the mark sits before View report and is hidden from the screen reader; the chevron closes the row
++    const r = byTestID(t, 'parcel-tracked-row-0')!;
++    const mark = nodes(r).find((n) => n.props.key === 'mark')!;
++    expect([mark.props.importantForAccessibility, mark.props.accessibilityElementsHidden]).toEqual(['no-hide-descendants', true]);
++    expect(nodes(mark).filter((n) => n.component === 'SvgPolygon').length).toBe(4);
++    expect(nodes(r).some((n) => n.component === 'Icon' && n.props.icon === 'ChevronRight')).toBe(true);
++    expect(r.props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool/P-48' });
++  });
++  it('edge rows: no size reads Not yet evaluated with no option line; a null approval address and no address read Address not published', () => {
++    const s = situation('edge_rows');
++    const t = trackedProps(s);
++    expect(rowLines(t, 0, s)).toEqual(['48 Larchmere Avenue', 'Max build 2,670 sq ft · 248 m²', 'Max CoA build Not yet evaluated', 'Largest option: Detached House (Pitched Roof)',
++      'Latest nearby CoA approval', 'Address not published · 2 Sep 2026', 'View report']);
++    expect(rowLines(t, 1, s)).toEqual(['17 Brindle Court', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'Not checked for this lot', 'View report']);
++    expect(rowLines(t, 2, s)).toEqual(['Address not published', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'None on record', 'View report']);
++  });
++  it('an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)', () => {
++    const s = situation('unknown_option');
++    expect(rowLines(trackedProps(s), 0, s)).toEqual(['48 Larchmere Avenue', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'Latest nearby CoA approval',
++      '42 Larchmere Ave · 14 Oct 2026', 'View report']);
++  });
++  it('manage: Done, the Removed notice and Dismiss, Remove on each row, no View report and no chevron', () => {
++    const s = situation('manage');
++    const t = trackedProps(s);
++    expect(textOf(byTestID(t, 'parcel-tracked-manage')!, s)).toBe('Done');
++    expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe('Removed 48 Larchmere AvenueDismiss');
++    expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('2 tracked lots · Toronto, ON');
++    expect(refs(t, 'content')).not.toContain('tracked.view_report');
++    expect(nodes(t).some((n) => n.props.icon === 'ChevronRight')).toBe(false);
++    const rm = byTestID(t, 'parcel-tracked-remove-0')!;
++    expect([resolveValue(rm.props.accessibilityLabel, ctxOf(s)), rm.props.onPress]).toEqual(['Remove 17 Brindle Court', { action: 'remove_lot', parcelId: { contract: 'contract_parcels_tracked.lots.0.parcelId' } }]);
++  });
++  it('remove failed for a lot with no address: the RR-0536 sentence with Address not published; one lot reads "1 tracked lot"', () => {
++    const s = situation('remove_failed');
++    const t = trackedProps(s);
++    expect(textOf(byTestID(t, 'parcel-tracked-notice')!, s)).toBe("We couldn't remove Address not published. Try again.Dismiss");
++    expect(byTestID(t, 'parcel-tracked-notice')!.props.role).toBe('alert');
++    expect(textOf(byTestID(t, 'parcel-tracked-meta')!, s)).toBe('1 tracked lot · Toronto, ON');
++    expect(resolveValue(byTestID(t, 'parcel-tracked-remove-0')!.props.accessibilityLabel, ctxOf(s))).toBe('Remove Address not published');
++  });
++  it('the empty, loading, error and offline pages draw no Manage; the empty page has the drawing and Search an address', () => {
++    for (const k of ['empty', 'loading', 'error', 'offline']) expect([k, !!byTestID(trackedProps(situation(k)), 'parcel-tracked-manage')]).toEqual([k, false]);
++    const t = trackedProps(situation('empty'));
++    expect(byTestID(t, 'parcel-tracked-search')!.props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool' });
++    expect(nodes(byTestID(t, 'parcel-tracked-drawing')!).filter((n) => n.component === 'SvgPolygon').length).toBe(38);
++  });
++  it('no row text reads Your favourite (MF-55), New (MF-59), a dash or a 0 size', () => {
++    for (const k of ALL) {
++      const s = situation(k);
++      const all = textOf(trackedProps(s), s);
++      expect([k, /Your favourite|\bNew\b|—|Max build 0|Max CoA build 0/.test(all)]).toEqual([k, false]);
++    }
++  });
++  it('the quoted words equal the content (RR-0536, RR-0538, RR-0539, RR-0542)', () => {
++    expect([C['tracked.option_name_o1'], C['tracked.option_name_o2'], C['tracked.option_name_o3']]).toEqual(['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex ({n} Units)']);
++    expect([C['tracked.not_evaluated'], C['tracked.address_not_published'], C['tracked.largest'], C['tracked.view_report']]).toEqual(['Not yet evaluated', 'Address not published', 'Largest option: {v}', 'View report']);
++    expect([C['tracked.remove_failed'], C['tracked.meta_one']]).toEqual(["We couldn't remove {address}. Try again.", '1 tracked lot · {jurisdiction}']);
++    expect(JSON.stringify(C)).not.toMatch(/http|www|\$|maxbld\.ca/);
++  });
++});
+diff --git a/mobile/__tests__/useTrackedLots.test.ts b/mobile/__tests__/useTrackedLots.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..20e52c1614b47c6fc544008d896482e6d8160245
+--- /dev/null
++++ b/mobile/__tests__/useTrackedLots.test.ts
+@@ -0,0 +1,56 @@
++/** @jest-environment node */
++// SPEC LINK: docs/specs/03-mobile/90_mobile_engineering_protocol.md §13 (Zod boundary), docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1,
++//            docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38 (no legacy value reaches a user).
++//
++// task-269 McApp card 3 (PLAN-269-v6 M1, T7) · the boundary schema of GET /api/parcels/tracked on the phone, the server's whitelist
++// (src/app/api/parcels/tracked/types.ts): strict; optionId and maxBuild both null or both strings; optionUnits null or a whole number above 0, and null when
++// optionId is null; address a string or null; maxCoaBuild always null; a payload carrying a legacy key is refused. fetchTrackedLots parses the envelope's data.
++jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
++const mockFetch = jest.fn();
++jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
++jest.mock('@/store/authStore', () => ({ useAuthStore: jest.fn() }));
++
++import { TrackedListSchema, TrackedLotSchema, fetchTrackedLots } from '@/hooks/useTrackedLots';
++
++const row = (over: Record<string, unknown> = {}) => ({
++  parcelId: 'P-17', address: '17 Brindle Court', optionId: 'o3', optionUnits: 4, maxBuild: '2,282 sq ft · 212 m²', maxCoaBuild: null,
++  nearbyCoa: { status: 'found', address: '23 Brindle Ct', date: '3 Mar 2026' }, ...over,
++});
++const ok = (over: Record<string, unknown>) => TrackedLotSchema.safeParse(row(over)).success;
++
++describe('T7 the tracked-lots boundary schema', () => {
++  it('a served row parses; a row with no size parses with the three fields null', () => {
++    expect(ok({})).toBe(true);
++    expect(ok({ optionId: null, optionUnits: null, maxBuild: null })).toBe(true);
++  });
++  it('optionId and maxBuild are both null or both strings', () => {
++    expect(ok({ optionId: null })).toBe(false);
++    expect(ok({ maxBuild: null })).toBe(false);
++  });
++  it('optionUnits is null or a whole number above 0, and null when optionId is null', () => {
++    expect(ok({ optionUnits: 0 })).toBe(false);
++    expect(ok({ optionUnits: 2.5 })).toBe(false);
++    expect(ok({ optionUnits: null })).toBe(true);
++    expect(ok({ optionId: null, maxBuild: null, optionUnits: 4 })).toBe(false);
++  });
++  it('address is a string or null, never empty; maxCoaBuild is always null', () => {
++    expect(ok({ address: null })).toBe(true);
++    expect(ok({ address: '' })).toBe(false);
++    expect(ok({ maxCoaBuild: '3,122 sq ft · 290 m²' })).toBe(false);
++  });
++  it('EI-D1 (fe.38): a payload still carrying a legacy key is refused (strict)', () => {
++    expect(ok({ maxBuildGfaSqm: 4123 })).toBe(false);
++    expect(ok({ maxCoaBuildGfaSqm: 6317 })).toBe(false);
++    expect(TrackedListSchema.safeParse({ lots: [], count: 0, jurisdiction: null, newNearbyCoaRuling: true }).success).toBe(false);
++  });
++  it('the nearby status is one of found, none and not_evaluated', () => {
++    expect(ok({ nearbyCoa: { status: 'new', address: null, date: null } })).toBe(false);
++  });
++  it('fetchTrackedLots reads GET /api/parcels/tracked and returns the parsed data; a drifted shape throws', async () => {
++    mockFetch.mockResolvedValueOnce({ data: { lots: [row()], count: 1, jurisdiction: 'Toronto, ON' } });
++    await expect(fetchTrackedLots()).resolves.toEqual({ lots: [row()], count: 1, jurisdiction: 'Toronto, ON' });
++    expect(mockFetch).toHaveBeenCalledWith('/api/parcels/tracked');
++    mockFetch.mockResolvedValueOnce({ data: { lots: [row({ maxBuildGfaSqm: 4123 })], count: 1, jurisdiction: null } });
++    await expect(fetchTrackedLots()).rejects.toThrow('Tracked lots response failed schema validation');
++  });
++});
+diff --git a/mobile/app/(app)/parcel-tool/[parcelId].tsx b/mobile/app/(app)/parcel-tool/[parcelId].tsx
+index 72e64820a8be466f9957df3fefa76c0b2bb0c3d7..a4631ada521dcfe8dd1b6448ffb9b1435db34705 100644
+--- a/mobile/app/(app)/parcel-tool/[parcelId].tsx
++++ b/mobile/app/(app)/parcel-tool/[parcelId].tsx
+@@ -10,13 +10,17 @@
+ // route (the MF-53 rule, NAV-AUDIT #3). The old hand-built screen, its sponsor slot and its phone formatting are retired (MF-74 Q2 i).
+ // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 7): the reads and the clock come from useReportScreen (the fast read first, then the report read);
+ // the screen is reportScreenState over their stable signals (no isFetching); the wall stays the first branch while no page is shown.
+-import React from 'react';
++// task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot. The list query ['parcel-tracked'] says
++// whether the lot is tracked already (it opens reading Tracked); a press posts once (a second press while it runs posts nothing); a 200 reads Tracked and
++// refreshes the list; a failure leaves Track this lot with "We couldn't track this lot. Try again.".
++import React, { useCallback, useRef, useState } from 'react';
+ import { useLocalSearchParams } from 'expo-router';
+ import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
+ import { REPORT_SLICE, reportScreenState } from '@/components/surfaces/ReportBinding';
+ import { useReportScreen } from '@/hooks/useParcelLookup';
+ import { useGoBack, useSettledRedirect } from '@/hooks/useParcelPageHooks';
+ import { useWallState } from '@/hooks/useWallState';
++import { useTrackedLots, useTrackedLotWrites } from '@/hooks/useTrackedLots';
+ import { needsSemiQuestion, semiQuestionRoute, SEMI_PARAM } from '@/lib/lotForm';
+ 
+ export default function ParcelReportScreen() {
+@@ -39,11 +43,26 @@ export default function ParcelReportScreen() {
+     gaveUp: r.gaveUp, answeredThisVisit: r.answeredThisVisit && !ask, opened: r.opened, linesFull: r.linesFull,
+   });
+   const onBack = useGoBack();
++  const trackedList = useTrackedLots();
++  const { track: postTrack } = useTrackedLotWrites();
++  const [saved, setSaved] = useState(false);
++  const [saveFailed, setSaveFailed] = useState(false);
++  const saving = useRef(false);
++  const onTrack = useCallback(() => {
++    if (saving.current || !parcelId) return;
++    saving.current = true;
++    postTrack(parcelId)
++      .then(() => { setSaved(true); setSaveFailed(false); })
++      .catch(() => setSaveFailed(true))
++      .finally(() => { saving.current = false; });
++  }, [parcelId, postTrack]);
++  const tracked = saved || (trackedList.data?.lots.some((l) => l.parcelId === parcelId) ?? false);
+   const waiting = view === null && wallKind === 'wait';
+   return (
+     <ReportPageHost
+       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
+       screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={r.address} onOpen={r.open}
++      track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }}
+     />
+   );
+ }
+

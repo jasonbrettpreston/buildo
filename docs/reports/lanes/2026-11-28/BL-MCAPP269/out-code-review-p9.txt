@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:35:57.228Z file_sha256=7bbf75b3736628cfd76734b43617f6745b164ffd34700bde05b21e52881a3977 prompt_sha256=4820e05875e5e405cd45b64758bde5d216c7283d28f3d897935f5bf602b19a45
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p9.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — supabase/tests/rls_class_b.test.sql:67 "$select count(*) from user_tracked_lots$" — this negative read cannot fail for the RLS reason it names, an empty table returns 0 whether or not a policy blocks it, so a Class B regression would pass this assertion — insert one row as the owner before "set local role authenticated" so the count can be non-zero and the assertion has force.
+DEFER severity=LOW — supabase/tests/rls_class_b.test.sql:79 "$select policyname::text from pg_policies where tablename = 'user_tracked_lots'$" — the probe filters on tablename only, so a same-named table outside public would make this is_empty fail for the wrong reason — add "and schemaname = 'public'" (the parcel_user_inputs neighbour at line 71 has the same gap).
+DEFER severity=NIT — src/tests/surfaces/surface-conformance.logic.test.ts:252 "expect(d.note).toBe('S-desc ok (examined 35 in scope: converted 21, pending 3, parked 7, report 4)')" — the same S-desc/S-screen/S-sbind numbers are hand-copied into surface-validate.logic.test.ts:97, two pins edited in lockstep by hand — export one constant, or assert the conformance note against the validator string, so a future count move cannot leave one pin stale.
+REJECT — supabase/tests/rls_class_b.test.sql:9 "select plan(8)" — a plan bump can hide an assertion count mismatch — it is correct, the diff adds exactly two assertions (the count read at line 66 and the policy probe at line 78), 6 + 2 = 8.
+REJECT — src/tests/surfaces/surface-validate.logic.test.ts:97 "S-golden ok (18 states x 4; owed 13 states / 52 files)" — left unchanged while a surface and its goldens were added — it is correct, S-golden counts the web state goldens (13 owed states x 4 = 52), and mobile_tracked_lots is phone-only per the task-313 note "S-golden owed unchanged, the new states are phone-only".
+REJECT — src/tests/surfaces/surface-conformance.logic.test.ts:531 "expect(all.length).toBe(176)" — a +2 bump with no matching +1 SURFACE for mobile_tracked_lots looks off next to "task-313 ... +1 SURFACE (mobile_parcel_opening, S-097)" — it is correct, tracked lots was parked and already had its descriptor (converted 20 -> 21, in scope stays 35), while the Opening went in scope 34 -> 35, so only the two new CONTRACT descriptors (C-072, C-073) move the count 174 -> 176.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none
+- Deferred only: the vacuous Class B read (MED), the schema-agnostic policy probe (LOW), the duplicated count pins (NIT).
+
+---
+⏱  68006ms (68.0s)
+📊 Tokens — total: 28913, input: 15364, output: 13549, reasoning: 12862

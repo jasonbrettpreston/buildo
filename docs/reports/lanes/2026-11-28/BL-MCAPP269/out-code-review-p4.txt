@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:35:57.219Z file_sha256=8c2008e96431013b72fc4014e1a1bb5b90f1ed8559bf43628a1529fbbf651143 prompt_sha256=e4efac338cf7c792adaaf050cc725dc814c3cb7f79f5c385bb303dd0f8be61fb
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — mobile/src/lib/trackedLots.ts "if (read.data !== undefined) return read.data.lots.length > 0 ? 'list' : 'empty';" — once the first fetch settles, 'error' and 'offline' become unreachable: a failed refetch or a paused read with cached rows renders as a plain list and the failure is never shown — if cached data is meant to win, say so on the doc line; otherwise test fetchStatus 'paused' and status 'error' before the data branch.
+
+DEFER severity=LOW — mobile/src/lib/trackedLots.ts "  maxCoaBuild: null;" — a literal-null field can hold nothing else, so every consumer's fallback for it is unconditional and the header line "every value is a server display string or a whole number" is false for this member — type it `string | null` so the "Not yet evaluated" branch stays live when L.5 lands, or keep the old TODO(contract) marker the deleted file carried.
+
+DEFER severity=NIT — mobile/src/lib/trackedLots.ts "  optionId: string | null;" — the doc line says the value is the report option o1, o2 or o3, a closed set, but it is typed as any string, so `option_name_9` typechecks and only the binding's runtime lookup catches it — add `export type TrackedOptionId = 'o1' | 'o2' | 'o3'` and use it here.
+
+DEFER severity=NIT — mobile/src/lib/trackedLots.ts "  status: 'found' | 'none' | 'not_evaluated';" with "  date: string | null;" — the flat shape permits `{ status: 'found', date: null }`, an impossible state the row must then null-check — make it a discriminated union (found carries a non-null date, the other two carry nulls) so the row's formatting branch is checked by the compiler.
+
+DEFER severity=LOW — scripts/steps/_schema/consumer-registry.json "      \"consumer\": \"src/lib/parcels/tracked.ts\"," — nine keys are registered, all for coa_applications and parcels, while the ledger for the same file records reads of user_tracked_lots (created_at, favourite_scenario_key, jurisdiction, parcel_id, user_id) and writes of parcel_id, user_id — grounder: confirm a table the API writes itself needs no consumer key, otherwise the registry is short by seven entries.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  52626ms (52.6s)
+📊 Tokens — total: 38178, input: 27898, output: 10280, reasoning: 9716

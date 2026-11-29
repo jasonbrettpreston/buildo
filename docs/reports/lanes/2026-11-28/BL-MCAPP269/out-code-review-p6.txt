@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:35:57.213Z file_sha256=5858696eb35083640b34064129e41e2d99d95cf360ceb8bff09cf0955f751737 prompt_sha256=e809dec650d7b8141c4f07a7a1c0caad939ce4e242048723f938289be7fa38c6
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p6.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json (sharing) "both through the one query key parcel-tracked" — the why now states two consumers, but the same block still carries "answer": "sole" and "surfaces": ["mobile_tracked_lots"], and x-draft "consumers": ["mobile_tracked_lots"] omits mobile_parcel_detail, while S-001's own row gained "mobile_tracked_lots" in sharing.surfaces; the contract and its consumer now declare opposite relations, which no lock can reconcile — set sharing.answer to "shared", add "mobile_parcel_detail" to sharing.surfaces and to x-draft.consumers, and cite the mobile hook in evidence.
+
+BUG severity=MED — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json (identity.versioning.evidence) "src/app/api/parcels/tracked/types.ts:1" — the claim beside it is "the client parse is strict, so an added key ships in step with a client release", which only the mobile schema can prove; the diff deleted the one evidence line that named it ("mobile/src/hooks/useTrackedLots.ts:33-47") and replaced it with the server types file, so versioning now rests on a file that cannot support the claim — restore "mobile/src/hooks/useTrackedLots.ts — TrackedLotSchema" as the first evidence entry and keep types.ts as the server-side companion.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json (sharing.evidence) "PLAN-269-v6 M1, M6" — every other evidence entry in this file names a file and line, and the header states the generator validates that each named file, function and const exists, so a plan label resolves to nothing — name src/hooks/useTrackedLots.ts and mobile/app/(app)/parcel-tool/[parcelId].tsx instead.
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/mobile-product.json (S-072 x-draft) "loc": 0, — the converted surface reports zero lines while x-draft.files names four files; a 0 reads as "no code measured" in census rollups and hides the real size of TrackedBinding.tsx plus tracked.tsx — fill the measured count or drop the key once x-draft.files is populated.
+
+DEFER severity=NIT — scripts/surfaces/_schema/census/mobile-product.json (S-072 limitations) "check_id": "trackedlots_empty_size_not_evaluated" — both new limitations point at the same check id, so a failing check cannot be attributed to the missing-Coa-size limitation or to the stored-record-coverage limitation; give the second its own check id or merge the two limitations into one.
+
+REJECT — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json (identity.archetype) "archetype": "QUERY" — the file still documents 429 for "on GET, POST and DELETE" and a { parcel_id } body, which reads like a three-verb mutation contract — QUERY is correct here because the track and remove writes are declared separately as contract_parcels_tracked_add and contract_parcels_tracked_remove, and the rate bucket line describes the shared prefix, not this descriptor's verb set.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- The contract's sharing block contradicts its own new why: "sole" and one surface against two named readers, with mobile_parcel_detail missing from sharing.surfaces and x-draft.consumers.
+- versioning.evidence now cites the server types.ts for a claim about the mobile client's strict parse, and the only line that named the client schema was deleted.
+- sharing.evidence names a plan label rather than a file, in a file whose generator validates named files and symbols.
+
+---
+⏱  74505ms (74.5s)
+📊 Tokens — total: 47853, input: 33413, output: 14440, reasoning: 13536

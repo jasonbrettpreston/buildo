@@ -1,0 +1,1119 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:d1e365002e79ee9ffcbd532b88d307cc0ac4a36a555060369c37d29b5310261d part 1 of 1 chunk 8 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 8 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/lib/parcels/tracked.ts","src/tests/backlog/rule-lists-table.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/db/user-tracked-lots.db.test.ts","src/tests/parcel-routes.security.test.ts","src/tests/parcels-tracked.infra.test.ts","src/tests/report-fields.infra.test.ts","src/tests/src-sql-ledger.logic.test.ts","src/tests/surfaces/admin-media.golden.test.ts","src/tests/surfaces/nav-tab-switch.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/lib/parcels/tracked.ts b/src/lib/parcels/tracked.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e74372cbd406648b28e4ebcbadf90104f074a458
+--- /dev/null
++++ b/src/lib/parcels/tracked.ts
+@@ -0,0 +1,180 @@
++// SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51); docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7
++//            (the report meter stays in the lookup route, RR-0331); docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39; backlog/docs/doc-16
++//            (McStorage policy v2: "the list route and row bind the stored record"); docs/specs/00-architecture/114_rls_policy_catalog.md §2 (Class B).
++//
++// MF-51 (task-269, McApp card 3, "saving a lot"; PLAN-269-v6 S1) · the Tracked Lots list, add and remove, for the signed-in user only. Every statement
++// is bound to the session uid the route passes in (user_tracked_lots is Class B: RLS on, no policy; the owner connection is the only path).
++//
++// Source C (RR-0543, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2802): the list reads STORED results only and never computes on load. Per lot
++// it calls the one shared stored read (readStoredPage) and the one miss rule (pageForVerdict); only a current record gives a size. It imports no
++// compute entry and no meter: a size shows only when the live switch is on, the lot is already counted in the caller's current report window
++// (readCountedParcelRefs; the lead_gen_transitional arm is unmetered, as in the lookup route) and its stored record is current.
++// The row's option (RR-0538 "1 A", RR-0542 "Largest option"): the largest shown option with a computed size the report formatter accepts; a tie goes
++// to the earlier option in report order (pageOptions()). The size field of an option is the one its page part `<id>.size.value` binds (pageBindings()),
++// never a field name typed here. The lineage is admin-only: it is read here and never sent; the list sends the option id, its size string and its
++// stored unit count only. Fail closed on the name: an option that binds a unit count needs a computed whole count above zero, else the three fields
++// are null (fe.39 "never 0"). A lot whose stored read throws sends null for that lot (logError) and the list still answers.
++// Nearby approval (the old plan D-2 a, D-3 a, D-4 a): the newest approved or final-and-binding CoA decision in the lot's neighbourhood, decided and not
++// future-dated (the rule of fetchCoaProjects: same neighbourhood_id; the decision words normalised as normalizeCoaDecision does), one lateral join.
++// The add function is the call point task-265 (ST.P1, trigger 2) fills with the record write; nothing is written there now.
++import { NORMALIZED_APPROVED_DECISIONS, NORMALIZED_FINAL_AND_BINDING_DECISIONS } from '@/lib/classification/lifecycle-phase';
++import { readCountedParcelRefs, type Queryable } from '@/lib/entitlements';
++import { logError, logWarn } from '@/lib/logger';
++import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
++import { pageForVerdict } from '@/lib/parcels/report-page';
++import type { ParcelToolAccess } from '@/lib/parcels/tool-gate';
++import { lotAddress } from '@/lib/parcels/what-we-checked';
++import { formatPageRule } from '@/lib/report-projection/format';
++import { pageBindings, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
++import { readStoredPage } from '@/lib/report-projection/read-stored';
++import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
++
++const TAG = '[parcels/tracked]';
++/** The mock's row form, "2,670 sq ft · 248 m²" (format.ts area_sqft_m2_dot). */
++const ROW_RULE = 'area_sqft_m2_dot';
++/** The page field that carries an option's unit count (report-page.json o3.row.units binds unit_count). */
++const UNIT_COUNT_FIELD = 'unit_count';
++const COMPUTED = 'computed';
++const SHOWN = 'shown';
++/** The approved decision words, normalised (lifecycle-phase.ts), passed to the SQL as one array parameter. */
++export const APPROVED_DECISIONS: readonly string[] = Object.freeze([...NORMALIZED_APPROVED_DECISIONS, ...NORMALIZED_FINAL_AND_BINDING_DECISIONS]);
++
++export interface NearbyCoa { status: 'found' | 'none' | 'not_evaluated'; address: string | null; date: string | null }
++export interface TrackedLot {
++  parcelId: string;
++  address: string | null;
++  optionId: string | null;
++  optionUnits: number | null;
++  maxBuild: string | null;
++  maxCoaBuild: null;
++  nearbyCoa: NearbyCoa;
++}
++export interface TrackedList { lots: TrackedLot[]; count: number; jurisdiction: string | null }
++
++/** The caller's rows, newest first, with the lot's address parts, neighbourhood and its newest nearby approval. $1 = uid, $2 = APPROVED_DECISIONS. */
++export const TRACKED_LIST_SQL = `SELECT t.parcel_id, t.jurisdiction, t.favourite_scenario_key, p.address_number, p.linear_name_full, p.neighbourhood_id,
++       c.address AS coa_address, c.decision_date::text AS coa_date
++  FROM user_tracked_lots t
++  JOIN parcels p ON p.parcel_id = t.parcel_id
++  LEFT JOIN LATERAL (
++    SELECT a.address, a.decision_date
++      FROM coa_applications a
++     WHERE a.neighbourhood_id = p.neighbourhood_id
++       AND a.decision_date IS NOT NULL
++       AND a.decision_date <= CURRENT_DATE
++       AND lower(regexp_replace(btrim(a.decision), '\\s+', ' ', 'g')) = ANY($2::text[])
++     ORDER BY a.decision_date DESC, a.application_number DESC
++     LIMIT 1
++  ) c ON true
++ WHERE t.user_id = $1
++ ORDER BY t.created_at DESC, t.parcel_id`;
++const LOT_EXISTS_SQL = 'SELECT 1 FROM parcels WHERE parcel_id = $1';
++const ADD_SQL = 'INSERT INTO user_tracked_lots (user_id, parcel_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING parcel_id';
++const REMOVE_SQL = 'DELETE FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2';
++
++interface ListRow {
++  parcel_id: string;
++  jurisdiction: string;
++  favourite_scenario_key: string | null;
++  address_number: string | null;
++  linear_name_full: string | null;
++  neighbourhood_id: string | number | null;
++  coa_address: string | null;
++  coa_date: string | null;
++}
++
++interface OptionSize { id: string; building_type: string; sizeField: string; unitsField: string | null }
++/** Per option, in report order: the catalogue field its size part binds and, when it has one, the field its unit-count part binds. */
++const OPTION_SIZES: OptionSize[] = (() => {
++  const bindings = pageBindings();
++  return pageOptions().map((o) => {
++    const size = bindings.find((b) => b.key === `${o.id}.size.value` && b.source.kind === 'catalogue');
++    if (!size || size.source.kind !== 'catalogue') throw new Error(`MF-51: option ${o.id} has no catalogue size binding`);
++    const units = bindings.find((b) => b.section === o.id && b.field === UNIT_COUNT_FIELD && b.source.kind === 'catalogue');
++    return { id: o.id, building_type: o.building_type, sizeField: size.source.field_id, unitsField: units && units.source.kind === 'catalogue' ? units.source.field_id : null };
++  });
++})();
++
++const NO_SIZE = { optionId: null, optionUnits: null, maxBuild: null } as const;
++type Pick = { optionId: string | null; optionUnits: number | null; maxBuild: string | null };
++
++const computedValue = (lineage: Lineage, buildingType: string, fieldId: string): number | null => {
++  const f = lineage.fields.find((x) => x.building_type === buildingType && x.field_id === fieldId && x.status === COMPUTED);
++  return f && typeof f.value === 'number' && Number.isFinite(f.value) ? f.value : null;
++};
++
++/** The row's option from one lot's lineage (pure). `null` fields = no shown option with a size, or the picked option's count is not a whole number above zero. */
++export function pickRowOption(lineage: Lineage, parcelId: string): Pick {
++  let best: { o: OptionSize; m2: number; text: string } | null = null;
++  for (const o of OPTION_SIZES) {
++    if (lineage.options[o.id]?.shown_as !== SHOWN) continue;
++    const m2 = computedValue(lineage, o.building_type, o.sizeField);
++    if (m2 === null) continue;
++    const text = formatPageRule(ROW_RULE, m2, SQFT_PER_M2)?.value;
++    if (!text) continue;
++    if (best === null || m2 > best.m2) best = { o, m2, text }; // strictly larger: a tie keeps the earlier option
++  }
++  if (best === null) return { ...NO_SIZE };
++  if (best.o.unitsField === null) return { optionId: best.o.id, optionUnits: null, maxBuild: best.text };
++  const units = computedValue(lineage, best.o.building_type, best.o.unitsField);
++  if (units === null || !Number.isInteger(units) || units <= 0) {
++    logWarn(TAG, 'picked option has no usable unit count; row shows no size', { parcel_id: parcelId, option: best.o.id, units });
++    return { ...NO_SIZE };
++  }
++  return { optionId: best.o.id, optionUnits: units, maxBuild: best.text };
++}
++
++/** The nearby approval of one row (the decision date is a DATE: read at noon UTC so the Toronto label is that calendar day). */
++const nearbyOf = (r: ListRow): NearbyCoa => {
++  if (r.neighbourhood_id === null) return { status: 'not_evaluated', address: null, date: null };
++  if (r.coa_date === null) return { status: 'none', address: null, date: null };
++  const address = (r.coa_address ?? '').trim();
++  return { status: 'found', address: address === '' ? null : address, date: formatDateDmyFixed(new Date(`${r.coa_date}T12:00:00Z`)) };
++};
++
++/** One lot's size from its stored page, or no size (a miss, a stale record, or a gated lot). */
++async function storedSize(db: Queryable, parcelId: string): Promise<Pick> {
++  const stored = await readStoredPage(db, parcelId);
++  if (stored === null || pageForVerdict(stored) === null) return { ...NO_SIZE };
++  return pickRowOption(stored.lineage, parcelId);
++}
++
++/**
++ * The caller's Tracked Lots. A failure of the list query itself propagates (the route answers 500); a failing stored read costs only that lot its
++ * size. The stored reads run one after another in list order; none is made while the live switch is off or for a lot outside the caller's window.
++ */
++export async function listTrackedLots(db: Queryable, uid: string, opts: { access: ParcelToolAccess }): Promise<TrackedList> {
++  const rows = (await db.query<ListRow>(TRACKED_LIST_SQL, [uid, APPROVED_DECISIONS])).rows;
++  const counted = MAXBLD_WEB_LIVE && opts.access === 'parcel_tool' ? await readCountedParcelRefs(db, uid) : null;
++  const lots: TrackedLot[] = [];
++  for (const r of rows) {
++    let size: Pick = { ...NO_SIZE };
++    if (MAXBLD_WEB_LIVE && (counted === null || counted.has(r.parcel_id))) {
++      try {
++        size = await storedSize(db, r.parcel_id);
++      } catch (cause) {
++        logError(TAG, cause, { parcel_id: r.parcel_id, stage: 'stored_read' });
++      }
++    }
++    lots.push({ parcelId: r.parcel_id, address: lotAddress(r), ...size, maxCoaBuild: null, nearbyCoa: nearbyOf(r) });
++  }
++  return { lots, count: lots.length, jurisdiction: rows[0]?.jurisdiction ?? null };
++}
++
++/** Track a lot. 'already' = the row existed (ON CONFLICT DO NOTHING); 'not_found' = no such parcel, nothing written. Task-265 adds its record write here. */
++export async function addTrackedLot(db: Queryable, uid: string, parcelId: string): Promise<'added' | 'already' | 'not_found'> {
++  if ((await db.query(LOT_EXISTS_SQL, [parcelId])).rows.length === 0) return 'not_found';
++  try {
++    const r = await db.query(ADD_SQL, [uid, parcelId]);
++    return r.rows.length > 0 ? 'added' : 'already';
++  } catch (cause) {
++    if ((cause as { code?: string }).code === '23503') return 'not_found'; // the lot was deleted between the two statements
++    throw cause;
++  }
++}
++
++/** Stop tracking a lot. Only the caller's own row can match; an absent row is 'absent', not an error. */
++export async function removeTrackedLot(db: Queryable, uid: string, parcelId: string): Promise<'removed' | 'absent'> {
++  const r = await db.query(REMOVE_SQL, [uid, parcelId]);
++  return (r.rowCount ?? 0) > 0 ? 'removed' : 'absent';
++}
+diff --git a/src/tests/backlog/rule-lists-table.logic.test.ts b/src/tests/backlog/rule-lists-table.logic.test.ts
+index f15b6ac37f36b3481e5e5a91179be884a0a9f524..6064a6b13d34e8a29ae414a54fd381d30d6c0471 100644
+--- a/src/tests/backlog/rule-lists-table.logic.test.ts
++++ b/src/tests/backlog/rule-lists-table.logic.test.ts
+@@ -73,7 +73,9 @@ describe('V2.LIST round 2: the repo copy of the plan protocol', () => {
+ type CensusEntry = { identity?: { id?: string }; programme?: { scope?: string }; evidence?: { files?: string[] } };
+ const ATTACHED_SCOPES = ['parcel_product', 'parcel_admin'];
+ // In-scope census entries that name no route file TODAY, by identity id, stated here so the skip is explicit: a route file added to one of them later makes this list stale and fails the test (the row then needs the new route).
+-const EXPECTED_UNROUTED = ['contract_parcels_tracked']; // /api/parcels/tracked: its evidence names only the typed client stub mobile/src/hooks/useTrackedLots.ts, the route does not exist yet
++// Dated 2026-11-28 (task-269, McApp card 3; prior value ['contract_parcels_tracked'], whose evidence named only the typed client stub mobile/src/hooks/useTrackedLots.ts):
++// the server commit 4b1482035 built /api/parcels/tracked, so contract_parcels_tracked names src/app/api/parcels/tracked/route.ts and no in-scope entry is unrouted.
++const EXPECTED_UNROUTED: string[] = [];
+ /** The route file of each census entry in the attached scopes: the first route.ts under src/app/api in evidence.files, its :line suffix removed; an entry naming none is skipped. */
+ export const censusRoutes = (census: Record<string, CensusEntry>, scopes = ATTACHED_SCOPES): string[] => {
+   const out = new Set<string>();
+@@ -134,29 +136,31 @@ describe('V2.LIST round 5: an in-scope census entry with no route file is skippe
+     expect(unroutedContracts({ ...base, n: noRoute })).not.toEqual([]);
+     expect(unroutedContracts(base)).toEqual([]);
+     const nowRouted: CensusEntry = { identity: { id: 'contract_parcels_tracked' }, programme: { scope: 'parcel_product' }, evidence: { files: ['src/app/api/parcels/tracked/route.ts:1'] } };
+-    expect(unroutedContracts({ ...base, t: nowRouted })).not.toEqual(EXPECTED_UNROUTED);
+-    expect(unroutedContracts({ ...base, t: { ...nowRouted, evidence: { files: ['mobile/x.ts:1'] } } })).toEqual(EXPECTED_UNROUTED);
++    // task-269 (dated 2026-11-28; prior lines compared these two with EXPECTED_UNROUTED, then ['contract_parcels_tracked']): the routed entry is not listed; the
++    // same entry naming only a phone file is listed.
++    expect(unroutedContracts({ ...base, t: nowRouted })).toEqual([]);
++    expect(unroutedContracts({ ...base, t: { ...nowRouted, evidence: { files: ['mobile/x.ts:1'] } } })).toEqual(['contract_parcels_tracked']);
+     expect(unroutedContracts({ ...base, e: { identity: { id: 'contract_lead' }, programme: { scope: 'estate_other' }, evidence: { files: [] } } })).toEqual([]);
+   });
+ });
+ 
+ // V2.LIST round 7 (task-406; operator, 2026-11-20, "you are probaley rebuilding stuff that already exists you do this all the time. 1-5 y", MORNING-DECISIONS.md:1520, item 3 put to him as "3. Exempt generated snapshots from review material. My recommendation: yes."):
+-// the table's own exempt key lists the golden snapshot files that one existing check validates (and the generated phone copies of those goldens, which the generator's own --check proves: task-469, RR-0502). The review material is the task range minus matchesAny(exempt) (the close check and the launch brief); list resolution is NOT changed.
++// the table's own exempt key lists the golden snapshot files that one existing check validates (and the generated phone copies of those goldens, which the generator's own --check proves: task-469, RR-0502). The review material is the task range minus matchesAny(exempt) (the close check and the launch brief); list resolution is NOT changed. task-475 (RR-0550, MORNING-DECISIONS.md:2844): it also lists the two generated 127 surface reports (generated reports, not goldens), which generate-surface-registry.mjs --check proves.
+ describe('V2.LIST round 7: golden snapshot files are exempt from the review material, each glob names the check that proves it', () => {
+-  const CHECKS = ['goldenProblems', 'screenArm', 'report-page-capture.ts --check', 'emit-mobile-surfaces.mjs --check'];
++  const CHECKS = ['goldenProblems', 'screenArm', 'report-page-capture.ts --check', 'emit-mobile-surfaces.mjs --check', 'generate-surface-registry.mjs --check'];
+   const raw = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/analysis/rule-lists.json'), 'utf8')) as { exempt: string[]; $comment: string[] };
+   const matcher = async () => (await import(path.join(ROOT, 'scripts/analysis/mcbylaws/paths.mjs'))) as { matchesAny: (globs: string[], p: string) => boolean };
+   it('a real golden file of each folder is exempt (the surface folders, the report folder, the report-page captures and their mobile views)', async () => {
+     const { matchesAny } = await matcher();
+     const ex = raw().exempt;
+-    for (const p of ['src/tests/fixtures/surfaces/report/v21.web.json', 'src/tests/fixtures/surfaces/report/v21.pdf.json', 'src/tests/fixtures/surfaces/web_landing/static.web.json', 'src/tests/fixtures/surfaces/admin_media/hit.web.json', 'src/tests/fixtures/surfaces/mobile_parcel_search/hit.mobile.json', 'src/tests/fixtures/surfaces/admin_media/hit.admin.json', 'src/tests/fixtures/report-page/v21.mobile.json', 'src/tests/fixtures/report-page/entered.pdf.json', 'src/tests/fixtures/report-page/entered.web.json', 'src/tests/fixtures/report-page/v21.admin.json', 'src/tests/fixtures/report-page/props/error.mobile.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_disambiguation_map.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json']) {
++    for (const p of ['src/tests/fixtures/surfaces/report/v21.web.json', 'src/tests/fixtures/surfaces/report/v21.pdf.json', 'src/tests/fixtures/surfaces/web_landing/static.web.json', 'src/tests/fixtures/surfaces/admin_media/hit.web.json', 'src/tests/fixtures/surfaces/mobile_parcel_search/hit.mobile.json', 'src/tests/fixtures/surfaces/admin_media/hit.admin.json', 'src/tests/fixtures/report-page/v21.mobile.json', 'src/tests/fixtures/report-page/entered.pdf.json', 'src/tests/fixtures/report-page/entered.web.json', 'src/tests/fixtures/report-page/v21.admin.json', 'src/tests/fixtures/report-page/props/error.mobile.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_search.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_disambiguation_map.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_semi_question.goldens.json', 'mobile/__tests__/fixtures/surfaces/mobile_parcel_wall.goldens.json', 'docs/reports/generated/127-surface-registry.md', 'docs/reports/generated/127-surface-review-queue.md']) {
+       expect(matchesAny(ex, p), p).toBe(true);
+     }
+   });
+   it('a code file, the manifest, a script or a nested golden-looking file is NOT exempt', async () => {
+     const { matchesAny } = await matcher();
+     const ex = raw().exempt;
+-    for (const p of ['src/tests/fixtures/surfaces/x/evil.ts', 'src/tests/fixtures/report-page/run.mjs', 'src/tests/fixtures/surfaces/report/states.json', 'src/tests/fixtures/surfaces/x/y/a.mobile.json', 'src/tests/fixtures/report-page/props/notes.json', 'src/tests/fixtures/report-page/props/x/a.mobile.json', 'scripts/surfaces/report-page-capture.ts', 'mobile/src/generated/surfaces/mobile_parcel_search.json', 'mobile/__tests__/fixtures/surfaces/x/a.goldens.json', 'mobile/__tests__/fixtures/surfaces/notes.json', 'mobile/__tests__/fixtures/parcelSearch.situations.json', 'mobile/__tests__/parcelScreens.golden.test.ts']) {
++    for (const p of ['src/tests/fixtures/surfaces/x/evil.ts', 'src/tests/fixtures/report-page/run.mjs', 'src/tests/fixtures/surfaces/report/states.json', 'src/tests/fixtures/surfaces/x/y/a.mobile.json', 'src/tests/fixtures/report-page/props/notes.json', 'src/tests/fixtures/report-page/props/x/a.mobile.json', 'scripts/surfaces/report-page-capture.ts', 'mobile/src/generated/surfaces/mobile_parcel_search.json', 'mobile/__tests__/fixtures/surfaces/x/a.goldens.json', 'mobile/__tests__/fixtures/surfaces/notes.json', 'mobile/__tests__/fixtures/parcelSearch.situations.json', 'mobile/__tests__/parcelScreens.golden.test.ts', 'docs/reports/generated/rule-lists-by-kind.md', 'docs/reports/generated/122-vocabulary.md', 'docs/reports/generated/x/127-surface-registry.md']) {
+       expect(matchesAny(ex, p), p).toBe(false);
+     }
+   });
+@@ -167,12 +171,37 @@ describe('V2.LIST round 7: golden snapshot files are exempt from the review mate
+     expect(j.exempt).toEqual([]);
+     expect(j.lists.map((l) => l.id)).toEqual(['surface-136', 'eng-all', 'plan-protocol', 'inc-S', 'ms-S']);
+   });
++  // task-475 (RR-0552, MORNING-DECISIONS.md:2854 "A"): one row matches the step scorecard reports (docs/reports/*-assessment.md, step-validate.mjs --write), so a Files line naming them resolves.
++  it('a step scorecard report resolves through its own row to eng-all; a top-level report that is not an assessment is still refused; the row matches every tracked assessment report and nothing outside the top of docs/reports', async () => {
++    const r = script(CLI, ['resolve', '--files', 'docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md', '--type', 'record', '--letter', 'S']);
++    expect(r.status, r.stderr).toBe(0);
++    const j = JSON.parse(r.stdout) as { exempt: string[]; lists: { id: string }[] };
++    expect(j.exempt).toEqual([]);
++    expect(j.lists.map((l) => l.id)).toEqual(['eng-all', 'plan-protocol', 'inc-S', 'ms-S']);
++    // survive-the-fix lock on the glob's width: a report with its own row keeps it; a top-level report that is not an assessment stays refused
++    const own = script(CLI, ['resolve', '--files', 'docs/reports/review_followups.md', '--type', 'record', '--letter', 'S']);
++    expect(own.status, own.stderr).toBe(0);
++    expect((JSON.parse(own.stdout) as { lists: { id: string }[] }).lists.map((l) => l.id)).toEqual(['plan-protocol', 'inc-S', 'ms-S']);
++    const other = script(CLI, ['resolve', '--files', 'docs/reports/2026-10-20-operator-queue-snapshot.md', '--type', 'record', '--letter', 'S']);
++    expect(other.status, other.stderr).toBe(3);
++    expect(other.stderr).toMatch(/matched by no row/);
++    const { matchesAny } = await matcher();
++    const ls = run('git', ['ls-files', 'docs/reports'], { cwd: ROOT });
++    expect(ls.status, ls.stderr).toBe(0);
++    const tracked = ls.stdout.split('\n').filter(Boolean);
++    const assessments = tracked.filter((p) => /^docs\/reports\/[^/]+-assessment\.md$/.test(p));
++    expect(assessments.length, 'tracked step scorecard reports').toBeGreaterThan(0);
++    const row = table().rows.find((x) => (x.globs ?? []).length > 0 && assessments.every((p) => matchesAny(x.globs ?? [], p)));
++    expect(row, 'a row matching every tracked assessment report').toBeDefined();
++    expect(tracked.filter((p) => matchesAny(row!.globs ?? [], p) && !/^docs\/reports\/[^/]+$/.test(p))).toEqual([]);
++    expect(matchesAny(row!.globs ?? [], 'docs/reports/generated/x-assessment.md')).toBe(false);
++  });
+   it('every exempt glob beyond the lane and review records names its proving check in $comment (planted defect: a glob with no named check fails)', () => {
+     const t = raw();
+     const text = t.$comment.join('\n');
+     const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+-    const golden = t.exempt.filter((g) => !g.startsWith('docs/reports/'));
+-    expect(golden.length).toBe(10);
++    const golden = t.exempt.filter((g) => g !== 'docs/reports/lanes/**' && g !== 'docs/reports/reviews/**');
++    expect(golden.length).toBe(12);
+     const unnamed = (globs: string[], comment: string) => globs.filter((g) => !CHECKS.some((c) => new RegExp(esc(g) + '[^\\n]*proved by[^\\n]*' + esc(c)).test(comment)));
+     expect(unnamed(golden, text)).toEqual([]);
+     expect(unnamed([...golden, 'src/tests/fixtures/zzz/*.json'], text)).toEqual(['src/tests/fixtures/zzz/*.json']);
+diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
+index 3996cf865dba1a8889123f562ebdf0dbe67709d3..f2fe89883984a1f46626a6d393987c8f758e36ff 100644
+--- a/src/tests/customer-report-read.logic.test.ts
++++ b/src/tests/customer-report-read.logic.test.ts
+@@ -14,7 +14,7 @@
+ //   T7 route       through the real lookup route: a current lot sends a page (compute never called); a stale lot computes (LOAD.1) and sends that page; a thrown compute is a 500; the switch off reads no lot table
+ //   T8 no legacy   no key outside the declared page fields, none inside `values` outside the declared bindings, no legacy column name anywhere
+ //   T9 parity      for the same scripted lot, W's page equals the admin preview's page (one resolver)
+-//   T10 importers  only the lookup route and the LOAD.1 compute entry import report-page.ts
++//   T10 importers  only the lookup route, the LOAD.1 compute entry and the Tracked Lots list (task-269) import report-page.ts
+ //   T11 fe.27      (task-442, FINAL.7 plan section 3 T2) a parcels column the page binds but the one static parcels read does not select fails at load
+ import fs from 'node:fs';
+ import os from 'node:os';
+@@ -398,7 +398,7 @@ describe('T9 parity: one resolver for the admin preview and the customer read',
+   });
+ });
+ 
+-describe('T10 importers: report-page.ts is server code, imported by the lookup flow file and the LOAD.1 compute entry only', () => {
++describe('T10 importers: report-page.ts is server code, imported by the lookup flow file, the LOAD.1 compute entry and the Tracked Lots list only', () => {
+   const walkIn = (root: string, d: string): string[] => (fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : walkIn(root, path.join(d, e.name))) : /\.(ts|tsx|js|mjs)$/.test(e.name) ? [path.join(d, e.name)] : [])) : []);
+   const IMPORTS = (src: string): boolean => /from '[^']*lib\/parcels\/report-page'/.test(src);
+   /** The real walk and filter over a tree root (the plant runs it on a planted tree). */
+@@ -406,7 +406,8 @@ describe('T10 importers: report-page.ts is server code, imported by the lookup f
+     const files = [...walkIn(root, 'src'), ...walkIn(root, 'mobile/src'), ...walkIn(root, 'mobile/app')].filter((f) => !f.startsWith('src/tests/') && f !== 'src/lib/parcels/report-page.ts');
+     return { n: files.length, list: files.filter((f) => IMPORTS(fs.readFileSync(path.join(root, f), 'utf8'))) };
+   };
+-  const EXPECTED = ['src/lib/parcels/lookup-flow.ts', 'src/lib/parcels/report-compute.ts']; // STD.ROUTE (task-383): the lookup flow file, not the route, reads the page; LOAD.1 (task-266): the compute entry applies the same miss rule (pageForVerdict), the one place
++  // task-269 (MF-51, PLAN-269-v6 section 5 T10): the Tracked Lots list reads the stored page through the same miss rule (pageForVerdict), so it is the third importer.
++  const EXPECTED = ['src/lib/parcels/lookup-flow.ts', 'src/lib/parcels/report-compute.ts', 'src/lib/parcels/tracked.ts']; // STD.ROUTE (task-383): the lookup flow file, not the route, reads the page; LOAD.1 (task-266): the compute entry applies the same miss rule (pageForVerdict), the one place
+   it('no component, mobile source or other lib file imports it; the non-test importers are the flow file and the compute entry', () => {
+     const r = pageImporters(ROOT);
+     expect(r.n).toBeGreaterThan(500);
+diff --git a/src/tests/db/user-tracked-lots.db.test.ts b/src/tests/db/user-tracked-lots.db.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e0479fe6083c56482e4ae4d3fc072c67ed5473d
+--- /dev/null
++++ b/src/tests/db/user-tracked-lots.db.test.ts
+@@ -0,0 +1,167 @@
++// 🔗 SPEC LINK: docs/specs/00-architecture/114_rls_policy_catalog.md §2 (Class B: RLS on, no policy; the parcel_user_inputs precedent, migration 305), §4;
++//   docs/specs/00-architecture/115_scheduling.md offboarding_sweep_30day (the per-user DELETE FROM auth.users and its cascade);
++//   docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51).
++//
++// MF-51 · task-269 T1 (PLAN-269-v6 section 5) · live-DB proof of migration 335 (user_tracked_lots). Every write here is inside BEGIN ... ROLLBACK.
++// WRITTEN, NOT RUN in the build lane (no DB there): it runs under npm run test:db, first at the test-stack rehearsal (Spec 08 section 11.8).
++//   (a) columns, types, nullability and defaults (exact list); the primary key (user_id, parcel_id), the two foreign keys and the list index;
++//   (b) one row per (user, lot): a second insert of the same pair is 23505; the add SQL of the library twice leaves one row ('added' then 'already');
++//   (c) the cascades: deleting the auth.users row (the offboarding sweep's statement) removes the user's rows; deleting the parcel removes its rows;
++//       an unknown lot is refused by the FK (23503) and the library answers 'not_found' without a write;
++//   (d) Class B: RLS on, zero policies, no standing grant to anon or authenticated; with a transient grant, authenticated reads zero rows;
++//   (e) the list SQL of the library on live rows: own rows only (another user's row never appears), newest first, the address of a lot with no
++//       number reads null, the nearby approval found / none / not_evaluated; the remove SQL removes only the caller's row and an absent row is 'absent'.
++import type { Pool, PoolClient } from 'pg';
++import { afterAll, beforeAll, describe, expect, it } from 'vitest';
++import { dbAvailable, getTestPool } from './setup-testcontainer';
++import { addTrackedLot, listTrackedLots, removeTrackedLot } from '@/lib/parcels/tracked';
++
++const USER = '00000000-0000-0000-0000-00000000c269';
++const OTHER = '00000000-0000-0000-0000-00000000d269';
++const LOT_A = 'MF51-TEST-A';
++const LOT_B = 'MF51-TEST-B';
++const LOT_C = 'MF51-TEST-C';
++const NBHD = 990269; // a neighbourhood id no real row uses (no FK on parcels.neighbourhood_id or coa_applications.neighbourhood_id)
++const NBHD_EMPTY = 990270;
++let arms = 0;
++
++/** A transaction that always rolls back, with the two users and three lots (A: an address and a neighbourhood with an approval; B: no number,
++ * a neighbourhood with no approval; C: no neighbourhood). */
++const inTxn = async (pool: Pool, fn: (c: PoolClient) => Promise<void>): Promise<void> => {
++  const c = await pool.connect();
++  try {
++    await c.query('BEGIN');
++    await c.query("SELECT set_config('request.jwt.claims', '{}', true)");
++    await c.query('INSERT INTO auth.users (id) VALUES ($1), ($2) ON CONFLICT DO NOTHING', [USER, OTHER]);
++    await c.query(
++      `INSERT INTO parcels (parcel_id, address_number, linear_name_full, neighbourhood_id) VALUES
++         ($1, '12', 'Test Ave', $4), ($2, NULL, 'Test Ave', $5), ($3, '14', 'Test Ave', NULL)`,
++      [LOT_A, LOT_B, LOT_C, NBHD, NBHD_EMPTY],
++    );
++    await c.query(
++      `INSERT INTO coa_applications (application_number, address, decision, decision_date, neighbourhood_id) VALUES
++         ('MF51-A0001', '20 Near St', 'Approved', DATE '2026-10-14', $1),
++         ('MF51-A0002', '22 Near St', 'Approved', DATE '2026-09-02', $1),
++         ('MF51-A0003', '24 Near St', 'Refused', DATE '2026-11-01', $1),
++         ('MF51-A0004', '26 Near St', 'Approved', CURRENT_DATE + 30, $1)`,
++      [NBHD],
++    );
++    await fn(c);
++  } finally {
++    await c.query('ROLLBACK');
++    c.release();
++  }
++};
++const code = async (c: PoolClient, sql: string, params: unknown[] = []): Promise<string | null> => {
++  await c.query('SAVEPOINT s');
++  try { await c.query(sql, params); await c.query('RELEASE SAVEPOINT s'); return null; } catch (e) { await c.query('ROLLBACK TO SAVEPOINT s'); return (e as { code?: string }).code ?? 'error'; }
++};
++const count = async (c: PoolClient, uid: string): Promise<number> =>
++  (await c.query<{ n: number }>('SELECT count(*)::int AS n FROM user_tracked_lots WHERE user_id = $1', [uid])).rows[0]!.n; // count(*) always returns one row
++
++describe.skipIf(!dbAvailable())('migration 335: user_tracked_lots (live DB)', () => {
++  let pool: Pool;
++  beforeAll(() => { pool = getTestPool() as Pool; });
++  afterAll(() => { expect(arms).toBe(5); });
++
++  it('(a) columns, types, nullability, defaults; the primary key, the foreign keys and the list index', async () => {
++    const cols = (await pool.query<{ c: string }>(
++      "SELECT column_name || ' ' || data_type || ' ' || is_nullable || ' ' || coalesce(column_default, '-') AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'user_tracked_lots' ORDER BY ordinal_position")).rows.map((r) => r.c);
++    expect(cols).toEqual([
++      'user_id uuid NO -',
++      'parcel_id character varying NO -',
++      'created_at timestamp with time zone NO now()',
++      "jurisdiction text NO 'Toronto, ON'::text",
++      'favourite_scenario_key text YES -',
++    ]);
++    const pk = await pool.query<{ d: string }>("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conrelid = 'user_tracked_lots'::regclass AND contype = 'p'");
++    expect(pk.rows.map((r) => r.d)).toEqual(['PRIMARY KEY (user_id, parcel_id)']);
++    const fks = await pool.query<{ d: string }>("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conrelid = 'user_tracked_lots'::regclass AND contype = 'f' ORDER BY 1");
++    expect(fks.rows.map((r) => r.d)).toEqual([
++      'FOREIGN KEY (parcel_id) REFERENCES parcels(parcel_id) ON DELETE CASCADE',
++      'FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE',
++    ]);
++    const idx = await pool.query<{ d: string }>("SELECT indexdef AS d FROM pg_indexes WHERE tablename = 'user_tracked_lots' AND indexname = 'idx_user_tracked_lots_user_created'");
++    expect(idx.rows[0]?.d).toMatch(/\(user_id, created_at DESC\)/);
++    arms++;
++  });
++
++  it("(b) one row per (user, lot): a second raw insert is 23505; the library's add twice is 'added' then 'already', one row", async () => {
++    await inTxn(pool, async (c) => {
++      expect(await code(c, 'INSERT INTO user_tracked_lots (user_id, parcel_id) VALUES ($1, $2)', [USER, LOT_A])).toBeNull();
++      expect(await code(c, 'INSERT INTO user_tracked_lots (user_id, parcel_id) VALUES ($1, $2)', [USER, LOT_A])).toBe('23505');
++      expect(await addTrackedLot(c, USER, LOT_B)).toBe('added');
++      expect(await addTrackedLot(c, USER, LOT_B)).toBe('already');
++      expect(await count(c, USER)).toBe(2);
++      const j = await c.query('SELECT jurisdiction, favourite_scenario_key FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2', [USER, LOT_B]);
++      expect(j.rows).toEqual([{ jurisdiction: 'Toronto, ON', favourite_scenario_key: null }]);
++    });
++    arms++;
++  });
++
++  it("(c) cascades: the sweep's DELETE FROM auth.users removes the user's rows; a deleted parcel removes its rows; an unknown lot is 'not_found'", async () => {
++    await inTxn(pool, async (c) => {
++      await addTrackedLot(c, USER, LOT_A);
++      await addTrackedLot(c, USER, LOT_B);
++      await addTrackedLot(c, OTHER, LOT_A);
++      await c.query('DELETE FROM auth.users WHERE id = $1', [USER]);
++      expect(await count(c, USER)).toBe(0);
++      expect(await count(c, OTHER)).toBe(1);
++      await c.query('DELETE FROM parcels WHERE parcel_id = $1', [LOT_A]);
++      expect(await count(c, OTHER)).toBe(0);
++      expect(await code(c, 'INSERT INTO user_tracked_lots (user_id, parcel_id) VALUES ($1, $2)', [OTHER, 'MF51-NO-SUCH-LOT'])).toBe('23503');
++      expect(await addTrackedLot(c, OTHER, 'MF51-NO-SUCH-LOT')).toBe('not_found');
++      expect(await count(c, OTHER)).toBe(0);
++    });
++    arms++;
++  });
++
++  it('(d) Class B: RLS on, zero policies, no standing client grant; a transiently granted authenticated role reads zero rows', async () => {
++    const rls = await pool.query("SELECT relrowsecurity FROM pg_class WHERE relname = 'user_tracked_lots' AND relnamespace = 'public'::regnamespace");
++    expect(rls.rows[0]?.relrowsecurity).toBe(true);
++    expect((await pool.query("SELECT count(*)::int AS n FROM pg_policies WHERE tablename = 'user_tracked_lots'")).rows[0].n).toBe(0);
++    for (const role of ['anon', 'authenticated']) {
++      const g = await pool.query<{ s: boolean; i: boolean }>("SELECT has_table_privilege($1, 'public.user_tracked_lots', 'SELECT') AS s, has_table_privilege($1, 'public.user_tracked_lots', 'INSERT') AS i", [role]);
++      expect(g.rows[0]).toEqual({ s: false, i: false });
++    }
++    await inTxn(pool, async (c) => {
++      await addTrackedLot(c, USER, LOT_A);
++      await c.query('GRANT SELECT, INSERT ON user_tracked_lots TO authenticated');
++      await c.query('SET LOCAL ROLE authenticated');
++      expect((await c.query('SELECT count(*)::int AS n FROM user_tracked_lots')).rows[0].n).toBe(0);
++      await c.query('SAVEPOINT r');
++      const msg = await c.query('INSERT INTO user_tracked_lots (user_id, parcel_id) VALUES ($1, $2)', [USER, LOT_B]).then(() => '', (e: Error) => e.message);
++      await c.query('ROLLBACK TO SAVEPOINT r');
++      expect(msg).toMatch(/row-level security/);
++    });
++    arms++;
++  });
++
++  it('(e) the list and remove SQL on live rows: own rows only, newest first, null address, the three nearby states; remove is scoped', async () => {
++    await inTxn(pool, async (c) => {
++      await c.query(
++        `INSERT INTO user_tracked_lots (user_id, parcel_id, created_at) VALUES
++           ($1, $3, NOW() - interval '3 days'), ($1, $4, NOW() - interval '2 days'), ($1, $5, NOW() - interval '1 day'), ($2, $3, NOW())`,
++        [USER, OTHER, LOT_A, LOT_B, LOT_C],
++      );
++      const list = await listTrackedLots(c, USER, { access: 'parcel_tool' });
++      expect(list.count).toBe(3);
++      expect(list.jurisdiction).toBe('Toronto, ON');
++      expect(list.lots.map((l) => l.parcelId)).toEqual([LOT_C, LOT_B, LOT_A]);
++      const byId = Object.fromEntries(list.lots.map((l) => [l.parcelId, l]));
++      expect(byId[LOT_A]!.address).toBe('12 Test Ave');
++      expect(byId[LOT_B]!.address).toBeNull();
++      // the newest approved, decided, not future-dated approval in the lot's neighbourhood (the refused and the future-dated rows are skipped)
++      expect(byId[LOT_A]!.nearbyCoa).toEqual({ status: 'found', address: '20 Near St', date: '14 Oct 2026' });
++      expect(byId[LOT_B]!.nearbyCoa).toEqual({ status: 'none', address: null, date: null });
++      expect(byId[LOT_C]!.nearbyCoa).toEqual({ status: 'not_evaluated', address: null, date: null });
++      // the live switch is off in committed code: no size, no option
++      for (const l of list.lots) expect([l.optionId, l.optionUnits, l.maxBuild, l.maxCoaBuild]).toEqual([null, null, null, null]);
++      expect(await removeTrackedLot(c, USER, LOT_A)).toBe('removed');
++      expect(await removeTrackedLot(c, USER, LOT_A)).toBe('absent');
++      expect(await count(c, USER)).toBe(2);
++      expect(await count(c, OTHER)).toBe(1); // the other user's row for the same lot is untouched
++    });
++    arms++;
++  });
++});
+diff --git a/src/tests/parcel-routes.security.test.ts b/src/tests/parcel-routes.security.test.ts
+index 28eecb766b0ef8b3ab5cb02274f56f1d0971368f..c3ac09fb9b5144c1d585198521f2fbf8b9e7d476 100644
+--- a/src/tests/parcel-routes.security.test.ts
++++ b/src/tests/parcel-routes.security.test.ts
+@@ -6,6 +6,9 @@
+ //   - no session: 401 UNAUTHORIZED, no pool query, no rate-limit call (the auth call comes first);
+ //   - a ?uid=<OTHER> parameter is ignored: every read, the rate-limit key and the lot-size insert carry the session uid only.
+ // Mocked-route harness, the mocks of parcels-entitlement.infra.test.ts, parcel-lookup-gate.infra.test.ts and parcels-lot-size-route.infra.test.ts.
++// task-269 T3 (MF-51, PLAN-269-v6 section 5): the Tracked Lots route (GET, POST, DELETE /api/parcels/tracked) joins the list: 401 first, the
++// uid parameter ignored, 403 for a no-plan and a cancelled_pending_deletion account on every verb before any tracked-lot read or write, 400, 429,
++// a 500 with no raw error text, the meter untouched by POST and DELETE, and no admin lineage key in a GET body.
+ // task-454: the lookup and entitlement routes read their limits through readSearchSettings (one shared ANY read on logic_variables, told from
+ // the other reads by its bound keys) and answer 500 when a row is missing, so the pool answers that read with the seed defaults, and every served
+ // case also asserts the status is not 500 (a missing settings answer cannot pass as a handled request). No database, no network.
+@@ -52,6 +55,7 @@ import { LOT_SIZE_SETTING_KEYS } from '@/lib/parcels/lot-size-entry';
+ import { GET as lookupGET } from '@/app/api/parcels/lookup/route';
+ import { GET as entitlementGET } from '@/app/api/parcels/entitlement/route';
+ import { POST as lotSizePOST } from '@/app/api/parcels/lot-size/route';
++import { GET as trackedGET, POST as trackedPOST, DELETE as trackedDELETE } from '@/app/api/parcels/tracked/route';
+ 
+ const UID = '00000000-0000-0000-0000-0000000456a1';
+ const OTHER = '00000000-0000-0000-0000-0000000456ff';
+@@ -79,6 +83,11 @@ function db(): void {
+     if (/FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes(LOT_SIZE_SETTING_KEYS.enabled)) {
+       return { rows: LOT_SIZE_SETTINGS, rowCount: LOT_SIZE_SETTINGS.length };
+     }
++    // task-269 T3: the Tracked Lots route (the switch is off in committed code, so the list makes no stored read)
++    if (/FROM user_tracked_lots t/.test(text)) return { rows: [], rowCount: 0 };
++    if (/SELECT 1 FROM parcels WHERE parcel_id = \$1/.test(text)) return { rows: [{ '?column?': 1 }], rowCount: 1 };
++    if (/INSERT INTO user_tracked_lots/.test(text)) return { rows: [{ parcel_id: (params as unknown[])[1] }], rowCount: 1 };
++    if (/DELETE FROM user_tracked_lots/.test(text)) return { rows: [], rowCount: 0 };
+     // task-271 T1: the entitlement route reads account_deleted_at by the session uid (default: no row)
+     if (/FROM user_profiles/.test(text)) return { rows: [], rowCount: 0 };
+     if (/FROM entitlements/.test(text)) {
+@@ -108,7 +117,11 @@ const ROUTES: Array<[string, () => Promise<Response>, (qs: string) => Promise<Re
+   ['GET /api/parcels/entitlement', () => entitlementGET(req('/api/parcels/entitlement', '', 'GET')), (qs) => entitlementGET(req('/api/parcels/entitlement', qs, 'GET'))],
+   ['POST /api/parcels/lot-size', () => lotSizePOST(req('/api/parcels/lot-size', '', 'POST', { parcel_id: 'P-1', lot_area_value: 3120, lot_area_unit: 'sqft' })),
+     (qs) => lotSizePOST(req('/api/parcels/lot-size', qs, 'POST', { parcel_id: 'P-1', lot_area_value: 3120, lot_area_unit: 'sqft' }))],
++  ['GET /api/parcels/tracked', () => trackedGET(req('/api/parcels/tracked', '', 'GET')), (qs) => trackedGET(req('/api/parcels/tracked', qs, 'GET'))],
++  ['POST /api/parcels/tracked', () => trackedPOST(req('/api/parcels/tracked', '', 'POST', { parcel_id: 'P-1' })), (qs) => trackedPOST(req('/api/parcels/tracked', qs, 'POST', { parcel_id: 'P-1' }))],
++  ['DELETE /api/parcels/tracked', () => trackedDELETE(req('/api/parcels/tracked', '', 'DELETE', { parcel_id: 'P-1' })), (qs) => trackedDELETE(req('/api/parcels/tracked', qs, 'DELETE', { parcel_id: 'P-1' }))],
+ ];
++const TRACKED = ROUTES.slice(3);
+ 
+ beforeEach(() => {
+   vi.clearAllMocks();
+@@ -152,3 +165,78 @@ describe('parcel routes: a uid parameter is ignored', () => {
+     expect(JSON.stringify(insert)).not.toContain(OTHER);
+   });
+ });
++
++describe('task-269 T3: the Tracked Lots route as an attacker reaches it', () => {
++  const trackedCalls = (): unknown[][] => poolQuery.mock.calls.filter((c) => /user_tracked_lots|SELECT 1 FROM parcels/.test(String(c[0])));
++  it('the POST insert carries the session uid, never a ?uid parameter', async () => {
++    const res = await TRACKED[1]![2](`uid=${OTHER}`);
++    expect(res.status).toBe(200);
++    const insert = poolQuery.mock.calls.find((c) => /INSERT INTO user_tracked_lots/.test(String(c[0])));
++    expect(insert?.[1]).toEqual([UID, 'P-1']);
++  });
++  it('another user\'s lot: the DELETE is scoped by the session uid (it can only ever remove the caller\'s own row)', async () => {
++    await TRACKED[2]![1]();
++    const del = poolQuery.mock.calls.find((c) => /DELETE FROM user_tracked_lots/.test(String(c[0])))!;
++    expect(String(del[0])).toMatch(/WHERE user_id = \$1 AND parcel_id = \$2/);
++    expect(del[1]).toEqual([UID, 'P-1']);
++  });
++  it.each(TRACKED)('%s: a no-plan account is 403 before any tracked-lot read or write', async (_n, call) => {
++    poolQuery.mockImplementation(async (text: string) => {
++      if (/FROM entitlements/.test(text)) return { rows: [], rowCount: 0 };
++      if (/FROM logic_variables WHERE variable_key = ANY/.test(text)) return { rows: Object.entries(SEARCH_DEFAULTS).map(([variable_key, variable_value]) => ({ variable_key, variable_value })) };
++      throw new Error(`unexpected pool query: ${text}`);
++    });
++    vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: null } as never);
++    const res = await call();
++    expect(res.status).toBe(403);
++    expect(trackedCalls()).toHaveLength(0);
++    expect(vi.mocked(withRateLimit)).not.toHaveBeenCalled();
++  });
++  it.each(TRACKED)('%s: a cancelled_pending_deletion account is 403 before any tracked-lot read or write', async (_n, call) => {
++    poolQuery.mockImplementation(async (text: string) => {
++      if (/FROM entitlements/.test(text)) return { rows: [{ status: 'cancelled_pending_deletion', trial_started_at: null }], rowCount: 1 };
++      throw new Error(`unexpected pool query: ${text}`);
++    });
++    vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: 'cancelled_pending_deletion' } as never);
++    const res = await call();
++    expect(res.status).toBe(403);
++    expect(trackedCalls()).toHaveLength(0);
++  });
++  it.each(['POST', 'DELETE'] as const)('%s: a bad body is 400 (strict parse: an extra key, a missing id)', async (verb) => {
++    const call = verb === 'POST' ? trackedPOST : trackedDELETE;
++    for (const body of [{ parcel_id: 'P-1', user_id: OTHER }, {}, { parcel_id: 7 }, null]) {
++      const res = await call(req('/api/parcels/tracked', '', verb, body));
++      expect(res.status).toBe(400);
++    }
++    expect(trackedCalls()).toHaveLength(0);
++  });
++  it.each(TRACKED)('%s: the rate limit refusing is 429 with no tracked-lot read or write', async (_n, call) => {
++    vi.mocked(withRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0 } as never);
++    const res = await call();
++    expect(res.status).toBe(429);
++    expect(trackedCalls()).toHaveLength(0);
++  });
++  it.each(TRACKED)('%s: a database failure is 500 with no raw error text in the body', async (_n, call) => {
++    const base = poolQuery.getMockImplementation()!;
++    poolQuery.mockImplementation(async (text: string, params?: unknown) => {
++      if (/user_tracked_lots|SELECT 1 FROM parcels/.test(text)) throw new Error('connection to 10.0.0.9 refused: secret detail');
++      return base(text, params);
++    });
++    const res = await call();
++    expect(res.status).toBe(500);
++    expect(JSON.stringify(await res.json())).not.toContain('secret detail');
++  });
++  it('two POSTs and two DELETEs leave usage_events and the entitlement counter untouched', async () => {
++    await TRACKED[1]![1]();
++    await TRACKED[1]![1]();
++    await TRACKED[2]![1]();
++    await TRACKED[2]![1]();
++    const writes = [...poolQuery.mock.calls, ...txQuery.mock.calls].filter((c) => /INSERT INTO usage_events|UPDATE entitlements|INSERT INTO entitlements/.test(String(c[0])));
++    expect(writes).toHaveLength(0);
++  });
++  it('a GET body carries no key of the admin lineage', async () => {
++    const res = await TRACKED[0]![1]();
++    const body = JSON.stringify(await res.json());
++    for (const k of ['freshness', '"fields"', 'stored_status', 'lineage']) expect(body).not.toContain(k);
++  });
++});
+diff --git a/src/tests/parcels-tracked.infra.test.ts b/src/tests/parcels-tracked.infra.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..52c20589440b959c9a90bf640fdbb5cdeb12d5c4
+--- /dev/null
++++ b/src/tests/parcels-tracked.infra.test.ts
+@@ -0,0 +1,381 @@
++// 🔗 SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51); docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39
++//   (a legacy value is never sent; an empty field reads "Not yet evaluated", never 0); docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7
++//   (the report meter stays in the lookup route, RR-0331); backlog/docs/doc-16 (McStorage policy v2: the list and the row bind the stored record).
++//
++// MF-51 · task-269 T2 (PLAN-269-v6 section 5) · GET, POST and DELETE /api/parcels/tracked and the list library src/lib/parcels/tracked.ts. Red first
++// (Spec 08 08_agents.md:490): the route and the library do not exist yet. No database: the pool is a scripted fake answered by SQL text, as in
++// customer-report-read.logic.test.ts; the stored read is the REAL readStoredPage over the scripted rows; the live switch is mocked on per case.
++//   V  verbs: GET lists the caller's rows newest first (the SQL order); POST adds (twice is one row: ON CONFLICT DO NOTHING); DELETE absent is 200.
++//   L  largest pick (RR-0538 "1 A", RR-0542 "Largest option"): the largest shown option with a computed size; a tie goes to the earlier option
++//      in report order; hidden and not-evaluated options are never picked; a houseplex pick sends its stored unit count; a houseplex pick whose
++//      unit count is 0, not computed or absent sends optionId, optionUnits and maxBuild null (fail closed on the name, fe.39, logWarn once).
++//   S  source C (RR-0543): maxBuild is the stored value through the report's own formatter and factor, the same numbers the lookup route's page
++//      shows; the compute entry is never called by a list load.
++//   E  empty: no stored rows, an out-of-date record, a gated lot, and every lot while the switch is off send the three fields null; with the
++//      switch off no stored read is made.
++//   F  a stored read that throws for one lot of five: that lot sends null with one logError naming it; the answer is 200; the others keep values.
++//   A  a lot with no address sends address null and stays in the list.
++//   N  every option id of pageOptions() has a name string (tracked.option_name_<id>) in the Tracked Lots content file (with the phone commit, M5).
++//   C  maxCoaBuild null in every case; no legacy key; the four nearby cases; date "14 Oct 2026".
++//   M  the meter: openReport never called; a parcel_tool caller sees a size only for a lot counted in the current report window: an at-limit user's
++//      uncounted lot, a lot counted in an earlier window and an uncounted lot tracked by POST each send null and get no stored read.
++import { describe, it, expect, beforeEach, vi } from 'vitest';
++import type { NextRequest } from 'next/server';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const live = vi.hoisted(() => ({ on: false }));
++vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
++  ...(await orig<typeof import('@/lib/surfaces/maxbld-web')>()),
++  get MAXBLD_WEB_LIVE(): boolean { return live.on; },
++}));
++const poolQuery = vi.fn();
++vi.mock('@/lib/db/client', () => ({
++  pool: { query: (...a: unknown[]) => poolQuery(...a) },
++  withTransaction: vi.fn(async (fn: (client: unknown) => Promise<unknown>) => fn({ query: (...a: unknown[]) => poolQuery(...a) })),
++}));
++const logInfo = vi.fn();
++const logWarn = vi.fn();
++const logError = vi.fn();
++vi.mock('@/lib/logger', () => ({ logInfo: (...a: unknown[]) => logInfo(...a), logWarn: (...a: unknown[]) => logWarn(...a), logError: (...a: unknown[]) => logError(...a) }));
++vi.mock('@sentry/nextjs', () => ({ addBreadcrumb: vi.fn(), captureException: vi.fn() }));
++vi.mock('@/lib/auth/get-user-context', () => ({ getCurrentUserContext: vi.fn() }));
++vi.mock('@/lib/auth/rate-limit', () => ({ withRateLimit: vi.fn(async () => ({ allowed: true, remaining: 10 })) }));
++vi.mock('@/lib/parcels/report-compute', () => ({ computeCustomerPageResponse: vi.fn(async () => null) }));
++vi.mock('@/lib/entitlements', async (orig) => {
++  const real = await orig<typeof import('@/lib/entitlements')>();
++  return { ...real, openReport: vi.fn(real.openReport) };
++});
++
++import { getCurrentUserContext } from '@/lib/auth/get-user-context';
++import { withRateLimit } from '@/lib/auth/rate-limit';
++import { openReport } from '@/lib/entitlements';
++import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';
++import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
++import { GET, POST, DELETE } from '@/app/api/parcels/tracked/route';
++import { pageOptions, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
++import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, type StoredParcelRow } from './factories';
++
++type Json = Record<string, unknown>;
++const UID = '00000000-0000-0000-0000-000000000269';
++
++// ---- scripted lots: the list row (user_tracked_lots joined to parcels and the nearby approval) and the four stored reads ----
++interface Lot {
++  ref: string;
++  pk: number;
++  number: string | null;
++  street: string | null;
++  nbhd: number | null;
++  coa: { address: string | null; date: string } | null;
++  stamp: LotStamp | null;
++  rows: StoredRow[];
++  throwOnRead?: boolean;
++}
++const row = (building_type: string, field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow =>
++  makeStoredScenarioRow({ building_type, field_id, status, value, ...CURRENT_SEED_SHAS, ...extra });
++/** Stored rows: the detached house (o1 pitched, o2 flat share building_type detached_house) and the houseplex (o3, with its unit count). */
++const ROWS = (o: { pitched?: string | null; flat?: string | null; plex?: string | null; units?: string | null; unitsStatus?: string; housePermitted?: string; plexPermitted?: string | null; extra?: Partial<StoredRow> } = {}): StoredRow[] => {
++  const x = o.extra ?? {};
++  const out: StoredRow[] = [row('detached_house', 'permitted', o.housePermitted ?? 'permitted', null, x)];
++  if (o.pitched !== null) out.push(row('detached_house', 'gfa_pitched_m2', 'computed', o.pitched ?? '248.05', x));
++  if (o.flat !== null) out.push(row('detached_house', 'gfa_flat_m2', 'computed', o.flat ?? '120', x));
++  if (o.plexPermitted !== null) {
++    out.push(row('detached_houseplex', 'permitted', o.plexPermitted ?? 'permitted', null, x));
++    if (o.plex !== null) out.push(row('detached_houseplex', 'gfa_max_m2', 'computed', o.plex ?? '300', x));
++    if (o.units !== null) out.push(row('detached_houseplex', 'unit_count', o.unitsStatus ?? 'computed', o.units ?? '4', x));
++  }
++  return out;
++};
++const lot = (n: number, over: Partial<Lot> = {}): Lot => ({
++  ref: `P-${n}`, pk: 100 + n, number: String(n), street: 'Test Ave', nbhd: 7, coa: { address: '20 Near St', date: '2026-10-14' },
++  stamp: makeLotStamp(), rows: ROWS(), ...over,
++});
++
++interface World { lots: Lot[]; access: 'parcel_tool' | 'lead_gen' | 'none' | 'cancelled'; counted: string[] | 'all' }
++let world: World;
++const tracked = new Set<string>(); // the caller's rows, for the add and remove SQL
++
++const parcelRow = (l: Lot): StoredParcelRow => makeStoredParcelRow({ id: l.pk, parcel_id: l.ref, address: l.number && l.street ? `${l.number} ${l.street}` : null });
++const byRef = (ref: unknown): Lot | undefined => world.lots.find((l) => l.ref === ref);
++const byPk = (pk: unknown): Lot | undefined => world.lots.find((l) => l.pk === Number(pk));
++const SEARCH_SETTINGS = { rows: Object.entries({ parcel_lookup_search_per_min: '60', parcel_lookup_detail_per_min: '30', parcel_entitlement_read_per_min: '30', parcel_lookup_slow_query_ms: '500', maxbld_page_candidate_cap: '10' }).map(([variable_key, variable_value]) => ({ variable_key, variable_value })) };
++
++function script(): void {
++  poolQuery.mockImplementation(async (text: string, params: unknown[] = []) => {
++    if (/FROM logic_variables WHERE variable_key = ANY/.test(text)) return SEARCH_SETTINGS;
++    if (/FROM entitlements WHERE user_id = \$1 AND product = \$2/.test(text)) {
++      if (params[1] === 'parcel_tool' && (world.access === 'parcel_tool' || world.access === 'cancelled')) return { rows: [{ status: world.access === 'cancelled' ? 'cancelled_pending_deletion' : 'active', trial_started_at: null }] };
++      return { rows: [] };
++    }
++    if (/FROM entitlements WHERE user_id = \$1 AND product = 'parcel_tool'/.test(text)) {
++      return { rows: [{ status: 'active', plan_key: 'basic', current_period_end: '2026-12-05T10:00:00.000Z', created_at: '2026-01-01T00:00:00.000Z', now: '2026-11-20T12:00:00.000Z' }] };
++    }
++    if (/SELECT DISTINCT subject_key FROM usage_events/.test(text)) {
++      const refs = world.counted === 'all' ? world.lots.map((l) => l.ref) : world.counted;
++      return { rows: refs.map((subject_key) => ({ subject_key })) };
++    }
++    if (/FROM user_tracked_lots t/.test(text)) {
++      return {
++        rows: world.lots.map((l) => ({
++          parcel_id: l.ref, jurisdiction: 'Toronto, ON', favourite_scenario_key: null, address_number: l.number, linear_name_full: l.street,
++          neighbourhood_id: l.nbhd, coa_address: l.coa?.address ?? null, coa_date: l.coa?.date ?? null,
++        })),
++      };
++    }
++    if (/FROM parcels WHERE parcel_id/.test(text)) {
++      const l = byRef(params[0]);
++      if (l?.throwOnRead) throw new Error('stored read failed');
++      return { rows: l ? [parcelRow(l)] : [] };
++    }
++    if (/FROM bylaw_resolution_lot_stamps/.test(text)) { const l = byPk(params[0]); return { rows: l?.stamp ? [l.stamp] : [] }; }
++    if (/to_regclass\('public\.parcel_maxbld_scenarios'\)/.test(text)) return { rows: [{ present: true }] };
++    if (/FROM parcel_maxbld_scenarios WHERE parcel_id/.test(text)) return { rows: byPk(params[0])?.rows ?? [] };
++    if (/SELECT 1 FROM parcels WHERE parcel_id = \$1/.test(text)) return { rows: byRef(params[0]) ? [{ '?column?': 1 }] : [], rowCount: byRef(params[0]) ? 1 : 0 };
++    if (/INSERT INTO user_tracked_lots/.test(text)) {
++      const key = String(params[1]);
++      if (tracked.has(key)) return { rows: [], rowCount: 0 };
++      tracked.add(key);
++      return { rows: [{ parcel_id: key }], rowCount: 1 };
++    }
++    if (/DELETE FROM user_tracked_lots/.test(text)) {
++      const had = tracked.delete(String(params[1]));
++      return { rows: [], rowCount: had ? 1 : 0 };
++    }
++    throw new Error(`unexpected pool query: ${text}`);
++  });
++}
++
++const req = (method: string, body?: unknown): NextRequest => ({
++  url: 'https://x.test/api/parcels/tracked', method, nextUrl: { pathname: '/api/parcels/tracked' }, headers: { get: () => null },
++  json: async () => body,
++} as unknown as NextRequest);
++const getList = async (): Promise<{ status: number; data: { lots: Json[]; count: number; jurisdiction: string | null } }> => {
++  const res = await GET(req('GET'));
++  const j = (await res.json()) as { data: { lots: Json[]; count: number; jurisdiction: string | null } };
++  return { status: res.status, data: j.data };
++};
++const one = async (): Promise<Json> => (await getList()).data.lots[0]!;
++/** The stored reads made: the stored read's parcels statement, not the POST's existence check (SELECT 1). */
++const storedReads = (): number => poolQuery.mock.calls.filter((c) => /FROM parcels WHERE parcel_id/.test(String(c[0])) && !/SELECT 1 FROM parcels/.test(String(c[0]))).length;
++
++beforeEach(() => {
++  vi.clearAllMocks();
++  poolQuery.mockReset();
++  tracked.clear();
++  live.on = true;
++  world = { lots: [lot(1)], access: 'parcel_tool', counted: 'all' };
++  vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: null } as never);
++  script();
++});
++
++describe('V verbs', () => {
++  it('GET answers 200 with the envelope; the list SQL is scoped by the session uid and ordered newest first', async () => {
++    world.lots = [lot(3), lot(2), lot(1)];
++    const r = await getList();
++    expect(r.status).toBe(200);
++    expect(r.data.count).toBe(3);
++    expect(r.data.jurisdiction).toBe('Toronto, ON');
++    expect(r.data.lots.map((l) => l.parcelId)).toEqual(['P-3', 'P-2', 'P-1']);
++    const list = poolQuery.mock.calls.find((c) => /FROM user_tracked_lots t/.test(String(c[0])))!;
++    expect(String(list[0])).toMatch(/WHERE t\.user_id = \$1/);
++    expect(String(list[0])).toMatch(/ORDER BY t\.created_at DESC/);
++    expect((list[1] as unknown[])[0]).toBe(UID);
++  });
++  it('POST adds the lot; POST twice is one row and both answer 200', async () => {
++    const a = await POST(req('POST', { parcel_id: 'P-1' }));
++    const b = await POST(req('POST', { parcel_id: 'P-1' }));
++    expect([a.status, b.status]).toEqual([200, 200]);
++    expect([...tracked]).toEqual(['P-1']);
++    const ins = poolQuery.mock.calls.find((c) => /INSERT INTO user_tracked_lots/.test(String(c[0])))!;
++    expect(String(ins[0])).toMatch(/ON CONFLICT DO NOTHING/);
++    expect(ins[1]).toEqual([UID, 'P-1']); // the parcel id only: no jurisdiction, no scenario key from the body
++  });
++  it('POST an unknown lot is 404 and writes nothing', async () => {
++    const res = await POST(req('POST', { parcel_id: 'P-404' }));
++    expect(res.status).toBe(404);
++    expect(tracked.size).toBe(0);
++  });
++  it('DELETE removes the row; DELETE of an absent row is 200', async () => {
++    await POST(req('POST', { parcel_id: 'P-1' }));
++    const a = await DELETE(req('DELETE', { parcel_id: 'P-1' }));
++    const b = await DELETE(req('DELETE', { parcel_id: 'P-1' }));
++    expect([a.status, b.status]).toEqual([200, 200]);
++    expect(tracked.size).toBe(0);
++  });
++});
++
++describe('L the largest pick', () => {
++  it('the houseplex strictly largest: its size, its option id and the stored unit count', async () => {
++    const l = await one();
++    expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual(['o3', 4, '3,229 sq ft · 300 m²']);
++  });
++  it('a tie between o1 and o2 with nothing larger goes to o1 (report order)', async () => {
++    world.lots = [lot(1, { rows: ROWS({ pitched: '248.05', flat: '248.05', plexPermitted: null }) })];
++    const l = await one();
++    expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual(['o1', null, '2,670 sq ft · 248 m²']);
++  });
++  it('a hidden option is never picked even if it is larger', async () => {
++    world.lots = [lot(1, { rows: ROWS({ plexPermitted: 'not_permitted', plex: '900' }) })];
++    expect((await one()).optionId).toBe('o1');
++  });
++  it('a not-evaluated option (no permitted row) is never picked', async () => {
++    world.lots = [lot(1, { rows: ROWS({ plexPermitted: null }).concat([row('detached_houseplex', 'gfa_max_m2', 'computed', '900')]) })];
++    expect((await one()).optionId).toBe('o1');
++  });
++  it.each([['0', 'computed'], ['4', 'not_evaluated'], [null, 'computed']])('a houseplex pick whose unit count is %s (%s) sends the three fields null and warns once', async (units, unitsStatus) => {
++    world.lots = [lot(1, { rows: ROWS({ units, unitsStatus }) })];
++    const l = await one();
++    expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual([null, null, null]);
++    expect(logWarn).toHaveBeenCalledTimes(1);
++    expect(JSON.stringify(logWarn.mock.calls[0])).toContain('P-1');
++  });
++});
++
++describe('S source C: the stored page only', () => {
++  it('maxBuild equals the stored value through the report formatter; the lookup page shows the same two numbers for that option', async () => {
++    const l = await one();
++    // o3 size 300 m2: the page's o3.size.value "3,229" (sq ft) and o3.size.m2 "300 m²" (the formatter pins of customer-report-read.logic.test.ts)
++    expect(l.maxBuild).toBe('3,229 sq ft · 300 m²');
++  });
++  it('the compute entry is never called, for a lot with rows and a lot without', async () => {
++    world.lots = [lot(1), lot(2, { rows: [], stamp: makeLotStamp() })];
++    await getList();
++    expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
++  });
++});
++
++describe('E empty slots', () => {
++  const nulls = (l: Json): unknown[] => [l.optionId, l.optionUnits, l.maxBuild];
++  it('no stored rows: null, 200', async () => {
++    world.lots = [lot(1, { rows: [] })];
++    const r = await getList();
++    expect(r.status).toBe(200);
++    expect(nulls(r.data.lots[0]!)).toEqual([null, null, null]);
++  });
++  it('an out-of-date record: null', async () => {
++    world.lots = [lot(1, { rows: ROWS({ extra: { catalogue_sha: 'f'.repeat(64) } }) })];
++    expect(nulls(await one())).toEqual([null, null, null]);
++  });
++  it('a gated lot: null', async () => {
++    world.lots = [lot(1, { stamp: makeLotStamp({ lot_gate: 'under_min_area' }), rows: [] })];
++    expect(nulls(await one())).toEqual([null, null, null]);
++  });
++  it('the switch off: every lot null and no stored read at all', async () => {
++    live.on = false;
++    world.lots = [lot(1), lot(2)];
++    const r = await getList();
++    expect(r.data.lots.map(nulls)).toEqual([[null, null, null], [null, null, null]]);
++    expect(storedReads()).toBe(0);
++  });
++});
++
++describe('F one failing lot', () => {
++  it('the third of five throws: that lot null, one logError naming it, 200, the other four keep their values', async () => {
++    world.lots = [1, 2, 3, 4, 5].map((n) => lot(n, n === 3 ? { throwOnRead: true } : {}));
++    const r = await getList();
++    expect(r.status).toBe(200);
++    expect(r.data.lots.map((l) => l.maxBuild)).toEqual(['3,229 sq ft · 300 m²', '3,229 sq ft · 300 m²', null, '3,229 sq ft · 300 m²', '3,229 sq ft · 300 m²']);
++    expect(logError).toHaveBeenCalledTimes(1);
++    expect(JSON.stringify(logError.mock.calls[0])).toContain('P-3');
++  });
++  it("the list's own query failing is a 500 with no raw error text", async () => {
++    poolQuery.mockImplementation(async (text: string, params: unknown[] = []) => {
++      if (/FROM user_tracked_lots t/.test(text)) throw new Error('relation "user_tracked_lots" secret detail');
++      if (/FROM entitlements WHERE user_id = \$1 AND product = \$2/.test(text)) return params[1] === 'parcel_tool' ? { rows: [{ status: 'active', trial_started_at: null }] } : { rows: [] };
++      if (/FROM logic_variables WHERE variable_key = ANY/.test(text)) return SEARCH_SETTINGS;
++      throw new Error(`unexpected pool query: ${text}`);
++    });
++    const res = await GET(req('GET'));
++    expect(res.status).toBe(500);
++    expect(JSON.stringify(await res.json())).not.toContain('secret detail');
++  });
++});
++
++describe('A no address', () => {
++  it('a lot whose number and street are empty sends address null and stays in the list with its other fields', async () => {
++    world.lots = [lot(1, { number: null, street: '  ' })];
++    const l = await one();
++    expect(l.address).toBeNull();
++    expect(l.parcelId).toBe('P-1');
++    expect(l.maxBuild).toBe('3,229 sq ft · 300 m²');
++  });
++});
++
++describe('N names lock', () => {
++  // Lands with the phone commit, which creates the content file (plan M5). The key is tracked.option_name_<id>: the content schema needs a dotted key
++  // (screen-data.schema.json content propertyNames), so the bare option_name_<id> of the server commit's note gains the page prefix.
++  it('every option id of pageOptions() has a name string in the Tracked Lots content file', () => {
++    const content = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json'), 'utf8')) as Record<string, unknown>;
++    expect(pageOptions().length).toBeGreaterThan(0);
++    for (const o of pageOptions()) expect([o.id, typeof content[`tracked.option_name_${o.id}`]]).toEqual([o.id, 'string']);
++  });
++});
++
++describe('C the CoA slot, legacy keys and the nearby approval', () => {
++  it('maxCoaBuild is null and no legacy key is sent', async () => {
++    const l = await one();
++    expect(l.maxCoaBuild).toBeNull();
++    expect(Object.keys(l).sort()).toEqual(['address', 'maxBuild', 'maxCoaBuild', 'nearbyCoa', 'optionId', 'optionUnits', 'parcelId']);
++    const body = JSON.stringify(l);
++    for (const k of ['maxBuildGfaSqm', 'maxCoaBuildGfaSqm', 'freshness', 'fields', 'stored_status', 'lineage']) expect(body).not.toContain(k);
++  });
++  it('found: the address and the date "14 Oct 2026"', async () => {
++    expect((await one()).nearbyCoa).toEqual({ status: 'found', address: '20 Near St', date: '14 Oct 2026' });
++  });
++  it('found with no address: status found, address null', async () => {
++    world.lots = [lot(1, { coa: { address: null, date: '2026-09-02' } })];
++    expect((await one()).nearbyCoa).toEqual({ status: 'found', address: null, date: '2 Sep 2026' });
++  });
++  it('none: a neighbourhood with no approval', async () => {
++    world.lots = [lot(1, { coa: null })];
++    expect((await one()).nearbyCoa).toEqual({ status: 'none', address: null, date: null });
++  });
++  it('not_evaluated: no neighbourhood', async () => {
++    world.lots = [lot(1, { nbhd: null, coa: null })];
++    expect((await one()).nearbyCoa).toEqual({ status: 'not_evaluated', address: null, date: null });
++  });
++  it('the approval SQL takes the decision lists as one array parameter and the newest decided, not future-dated row', async () => {
++    await getList();
++    const sql = String(poolQuery.mock.calls.find((c) => /FROM user_tracked_lots t/.test(String(c[0])))![0]);
++    expect(sql).toMatch(/LEFT JOIN LATERAL/);
++    expect(sql).toMatch(/= ANY\(\$2::text\[\]\)/);
++    expect(sql).toMatch(/decision_date IS NOT NULL/);
++    expect(sql).toMatch(/decision_date <= CURRENT_DATE/);
++    expect(sql).toMatch(/ORDER BY a\.decision_date DESC, a\.application_number DESC\s+LIMIT 1/);
++  });
++});
++
++describe('M the meter', () => {
++  it('openReport is never called by GET, POST or DELETE', async () => {
++    await getList();
++    await POST(req('POST', { parcel_id: 'P-1' }));
++    await DELETE(req('DELETE', { parcel_id: 'P-1' }));
++    expect(vi.mocked(openReport)).not.toHaveBeenCalled();
++  });
++  it('an at-limit user: an uncounted lot sends null and gets no stored read; the counted lot keeps its size', async () => {
++    world.lots = [lot(1), lot(2)];
++    world.counted = ['P-1'];
++    const r = await getList();
++    expect(r.data.lots.map((l) => l.maxBuild)).toEqual(['3,229 sq ft · 300 m²', null]);
++    expect(storedReads()).toBe(1);
++  });
++  it('a lot counted only in an earlier window (not in this window) sends null, no stored read', async () => {
++    world.counted = [];
++    expect((await one()).maxBuild).toBeNull();
++    expect(storedReads()).toBe(0);
++  });
++  it('an uncounted lot tracked by POST sends null, no stored read', async () => {
++    world.counted = [];
++    await POST(req('POST', { parcel_id: 'P-1' }));
++    expect((await one()).maxBuild).toBeNull();
++    expect(storedReads()).toBe(0);
++  });
++  it('the rate limit uses its own bucket and the entitlement read setting, on every verb', async () => {
++    await getList();
++    await POST(req('POST', { parcel_id: 'P-1' }));
++    await DELETE(req('DELETE', { parcel_id: 'P-1' }));
++    const calls = vi.mocked(withRateLimit).mock.calls.map((c) => c[1] as { key: string; limit: number });
++    expect(calls.map((c) => c.key)).toEqual([`parcels-tracked:${UID}`, `parcels-tracked:${UID}`, `parcels-tracked:${UID}`]);
++    expect(calls.every((c) => c.limit === 30)).toBe(true);
++  });
++});
+diff --git a/src/tests/report-fields.infra.test.ts b/src/tests/report-fields.infra.test.ts
+index 9f0a5fbd1b1e7bdac5034520a509b6844c36ed52..c07b9f235eafaedf2e7850dffd3945cb78c798fd 100644
+--- a/src/tests/report-fields.infra.test.ts
++++ b/src/tests/report-fields.infra.test.ts
+@@ -73,19 +73,18 @@ describe('report-field inventory on the real tree', () => {
+     expect(read('mobile/app/(app)/parcel-tool/[parcelId].tsx')).not.toMatch(/<Headline\b|<CostCard\b/);
+   });
+ 
+-  it('code → inventory: every TrackedLot property documented as a parcels column, and the DERIVED one, is a tracked-lots row', () => {
++  // Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M2, M4; RR-0543, MORNING-DECISIONS.md:2802: the list reads stored results only): the S-072 screen is the
++  // converted binding TrackedBinding.tsx and its projection TrackedLot (mobile/src/lib/trackedLots.ts) is the server whitelist, whose sizes come from the stored
++  // report (the M-69 denominator through report-v2.decl.json), so no TrackedLot property names a parcels column or is DERIVED, and S-072 has no rendered row.
++  // Prior text: "code → inventory: every TrackedLot property documented as a parcels column, and the DERIVED one, is a tracked-lots row" (the two legacy
++  // columns hidden by EI-D1 and the DERIVED newNearbyCoaRuling were the rows).
++  it('code → inventory: TrackedLot documents no parcels column and no DERIVED field, and S-072 has no rendered or payload-only row', () => {
+     const src = read('mobile/src/lib/trackedLots.ts');
+-    const pairs = [...src.matchAll(/\/\*\*\s*parcels\.([a-z_0-9]+)\s*\*\/\s*\n\s*([A-Za-z]+):/g)].map((m) => ({ column: m[1]!, prop: m[2]! }));
+-    expect(pairs.length).toBeGreaterThan(0);
+-    // Dated 2026-11-12 (EI-D1, operator 2026-11-12, "D all as recommended - please ensure this is addedd to the McFrontend decisions"; Spec 135 FE-38; Spec 69a M-367 dated note 2026-11-12): the two legacy columns are hidden on the row ("Not yet evaluated"), so they are not
+-    // rendered rows; they stay visible as RF-4 findings (the C-039 contract still whitelists them). Prior text: found: true for every pair.
+-    const HIDDEN = new Set(['max_buildable_gfa_sqm', 'max_newbuild_coa_gfa_sqm']);
+-    for (const { column, prop } of pairs) {
+-      const found = r.model.fields.some((f: Json) => f.surface === 'S-072' && f.payload === `lots[].${prop}` && f.column === column);
+-      expect({ column, prop, found }).toEqual({ column, prop, found: !HIDDEN.has(column) });
+-    }
+-    const derived = r.model.fields.some((f: Json) => f.surface === 'S-072' && f.payload === 'lots[].newNearbyCoaRuling');
+-    expect(derived).toBe(true);
++    expect(src).toContain('export type TrackedLot = {');
++    expect(/\/\*\*[^*]*\bparcels\.[a-z_]+/.test(src)).toBe(false);
++    expect(/\bDERIVED\b/.test(src)).toBe(false);
++    expect([...r.model.fields, ...r.model.payload_only].filter((f: Json) => f.surface === 'S-072')).toEqual([]);
++    expect(r.decl.surfaces[0].screen).toBe('mobile/src/components/surfaces/TrackedBinding.tsx');
+   });
+ 
+   it('inventory → code: every render site line names the payload property it claims', () => {
+@@ -169,12 +168,15 @@ describe('report-field inventory on the real tree', () => {
+     // Dated 2026-11-12 (MF-48 Stage B, S-001 retired): RF-5's one finding (parcel.areas.realized_fsi_p90) was an S-001 payload row, so RF-5 now
+     // PASSES; RF-8 (the S-001 descriptor whitelist) has nothing to compare and PASSES. Prior text: RF-5 failing contains parcel.areas.realized_fsi_p90.
+     expect([r.model.gates.find((g: Json) => g.id === 'RF-5').state, r.model.gates.find((g: Json) => g.id === 'RF-8').state]).toEqual(['PASS', 'PASS']);
+-    expect(r.model.gates.find((g: Json) => g.id === 'RF-2').failing).toContain('S-072 lots[].newNearbyCoaRuling');
++    // Dated 2026-11-28 (task-269): RF-2 PASSES: the unproduced newNearbyCoaRuling left with the fixture-era row. Prior text: RF-2 failing contains 'S-072 lots[].newNearbyCoaRuling'.
++    expect(r.model.gates.find((g: Json) => g.id === 'RF-2').state).toBe('PASS');
+     // Dated 2026-11-12 (operator "1 b 2 a", item 2 (a)): RF-10 now PASSES, because the last rendered fields that reached a banned
+     // code ref (envelope_constrained / envelope_constraint_reason) are no longer rendered. Prior text: RF-10 state FAIL.
+     expect(r.model.gates.find((g: Json) => g.id === 'RF-10').state).toBe('PASS');
+     // EI-D1 (dated 2026-11-12): exactly these, nothing else.
+-    expect(r.model.gates.find((g: Json) => g.id === 'RF-4').failing).toEqual(['S-072 lots[].maxBuildGfaSqm', 'S-072 lots[].maxCoaBuildGfaSqm']);
++    // Dated 2026-11-28 (task-269; prior pin ['S-072 lots[].maxBuildGfaSqm', 'S-072 lots[].maxCoaBuildGfaSqm'], the EI-D1 legacy columns): the contract whitelist
++    // names its wire keys flat (FE-32, the lookup contract's form), and the five names that are not TrackedLot properties are listed, exactly these.
++    expect(r.model.gates.find((g: Json) => g.id === 'RF-4').failing).toEqual(['S-072 count', 'S-072 date', 'S-072 jurisdiction', 'S-072 lots', 'S-072 status']);
+     expect(r.model.gates.find((g: Json) => g.id === 'RF-7').failing).toEqual(['menu:max_build ↔ menu:coa_build', 'menu:solar_max ↔ menu:solar_coa']);
+   });
+ });
+diff --git a/src/tests/src-sql-ledger.logic.test.ts b/src/tests/src-sql-ledger.logic.test.ts
+index dfe904f3098a7dc68160ec2e385653306fad1ca7..eb79decb7896bbec624a323818a47f0cc4c01d12 100644
+--- a/src/tests/src-sql-ledger.logic.test.ts
++++ b/src/tests/src-sql-ledger.logic.test.ts
+@@ -374,7 +374,9 @@ describe('src-sql-ledger — committed ledger (live)', () => {
+     // INC5-NIGHT recapture (2026-11-15): the witness catalog now lists parcel_lot_form (migration 320 applied, catalog recaptured), so this list is the matview alone again.
+     // MF-83 group 3 (2026-11-15, operator "Accepted"): src/lib/parcels/lot-view.ts reads the table parcel_lot_view (the pipeline task MB-109's job, not yet written), so it is
+     // uncatalogued until that job applies its migration and the witness catalog is recaptured, the same precedent as parcel_lot_form above.
+-    expect(r.membership.uncatalogued).toEqual(['mv_monthly_permit_stats', 'parcel_lot_view']);
++    // task-269 / MF-51 (2026-11-28; pre-approved decision D-92): user_tracked_lots (migration 335, applied on dev by job MF51-335) is uncatalogued until the witness catalog
++    // is recaptured; then it leaves this list (the precedent above).
++    expect(r.membership.uncatalogued).toEqual(['mv_monthly_permit_stats', 'parcel_lot_view', 'user_tracked_lots']);
+   });
+ 
+   it('exit criterion: every SQL-bearing src/ file is classified', async () => {
+diff --git a/src/tests/surfaces/admin-media.golden.test.ts b/src/tests/surfaces/admin-media.golden.test.ts
+index 6ab3cb576094e146facf0bfef6c4c190a3168f54..d242cb4ccba6629f505f671ce5ec62e9db233ad5 100644
+--- a/src/tests/surfaces/admin-media.golden.test.ts
++++ b/src/tests/surfaces/admin-media.golden.test.ts
+@@ -70,7 +70,7 @@ describe('T7 (b) coverage', () => {
+       // MF-76 (dated 2026-11-11): the MaxBLD landing.
+       // task-452 SEARCHFIX.4 (dated 2026-11-24): + the wall (mobile only).
+       // task-313 McApp card 1 (dated 2026-11-26): + the Opening (mobile only).
+-      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
++      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account', 'mobile_tracked_lots']); // task-269 McApp card 3 (dated 2026-11-28): + Tracked Lots (mobile only; prior pin ended at mobile_parcel_account) // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
+     for (const id of convertedIds(ROOT).filter((x) => JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, x)), 'utf8')).identity.platforms.includes('web'))) {
+       const d: Json = JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, id)), 'utf8'));
+       for (const s of d.states) {
+@@ -98,7 +98,7 @@ describe('T7 (c) the page passes plain data only', () => {
+ describe('T7 (d) non-web targets fail closed', () => {
+   it('every converted surface with a mobile target names its mobile golden test, and that file exists', () => {
+     const mobile = convertedIds(ROOT).filter((id) => JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, id)), 'utf8')).identity.platforms.includes('mobile'));
+-    expect(mobile).toEqual(['mobile_parcel_search', 'mobile_parcel_disambiguation_map', 'mobile_parcel_semi_question', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // task-313 (dated 2026-11-26): + the Opening // MF-53: + the map page; SEMI-B: + the one-question page; task-452 (dated 2026-11-24): + the wall
++    expect(mobile).toEqual(['mobile_parcel_search', 'mobile_parcel_disambiguation_map', 'mobile_parcel_semi_question', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account', 'mobile_tracked_lots']); // task-269 McApp card 3 (dated 2026-11-28): + Tracked Lots // task-271 (dated 2026-11-26): + the Account // task-313 (dated 2026-11-26): + the Opening // MF-53: + the map page; SEMI-B: + the one-question page; task-452 (dated 2026-11-24): + the wall
+     for (const id of mobile) expect([id, fs.existsSync(path.join(ROOT, MOBILE_GOLDEN_TESTS[id] ?? 'none'))]).toEqual([id, true]);
+   });
+   it('RED: a mobile target with no declared test, and a pdf target, throw', () => {
+diff --git a/src/tests/surfaces/nav-tab-switch.logic.test.ts b/src/tests/surfaces/nav-tab-switch.logic.test.ts
+index 2c983d2a6add9c6a85330cda8d471ebb8b76b829..8c35ff06072e8e65cf76d95ebdb52e0f631071dc 100644
+--- a/src/tests/surfaces/nav-tab-switch.logic.test.ts
++++ b/src/tests/surfaces/nav-tab-switch.logic.test.ts
+@@ -9,7 +9,9 @@
+ // The allow-list is fail-closed both ways, in the nav-by-route.logic.test.ts form: a finding no entry explains fails, and an entry that
+ // matches a different number of findings than its `count` (a stale entry: 0) fails. Entries are keyed by file + call text, never by line.
+ // The list only shrinks: the row that fixes a control removes its entry in the same commit. The two entries are the audited tab pushes
+-// NAV-AUDIT #1 and #12 (126:82), each owned by an existing LATER queue row.
++// NAV-AUDIT #1 and #12 (126:82), each owned by an existing LATER queue row. Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M4; prior text kept):
++// #12 is fixed and its entry removed: the converted Tracked Lots tab has no account button (frame 14 draws none), and its one tab move, Search an
++// address on the empty page, is router.navigate (mobile/app/(app)/parcel-tool/tracked.tsx). One entry is left, #1.
+ // LIMITS (stated, not widened): a route held in a variable is missed; the lead-gen five-tab bar is not MaxBLD; web has no tab bar (no Tabs in
+ // src/app/(maxbld), src/components/surfaces or src/components/report). Files come from `git ls-files`. No DB, no network.
+ import { execFileSync } from 'node:child_process';
+@@ -28,11 +30,9 @@ export interface Finding { file: string; line: number; call: string }
+ export interface Allow { file: string; call: string; count: number; why: string }
+ 
+ const LAYOUT = 'mobile/app/(app)/parcel-tool/_layout.tsx';
+-const TRACKED = 'mobile/app/(app)/parcel-tool/tracked.tsx';
+ // Named, owned exceptions (plan PLAN-367-v1 section 3 T3). Shrink-only: never add an entry.
+ const ALLOW: Allow[] = [
+   { file: LAYOUT, call: 'router.push(PARCEL_TAB_ROUTE[tab])', count: 1, why: 'owed: MF-49/MF-50 (NAV-AUDIT #1, 126:82): the parcel shelf tab press pushes its tab route' },
+-  { file: TRACKED, call: 'router.push(PARCEL_TAB_ROUTE.account)', count: 1, why: 'owed: MF-51/MF-52 (NAV-AUDIT #12, 126:82): the Tracked Lots account button pushes the Account tab' },
+ ];
+ 
+ const parse = (rel: string, text: string) => ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, rel.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+

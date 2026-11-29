@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:35:57.218Z file_sha256=5617ea8e3c8e9f3edc262efb6197a034f9b491efa6c40e04a3b1f8ccd2596297 prompt_sha256=352fd71a06b7a4ce99b176ed28c703c955f1003e1ace347a156549bdf3ce5a1a
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+REVIEW — chunk 5 of 9, two census JSON files (`contracts.json`, `jobs.json`). No executable code is in this chunk; the findings below are internal contradictions in the descriptors, which are the only thing that can be wrong here.
+
+DEFER severity=MED — scripts/surfaces/_schema/census/contracts.json (contract_parcels_tracked, sharing) `"answer": "sole"` alongside `"why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked."` — sharing.answer says one consumer and its own why plus the lane note ("S-072 sharing is shared with S-001") name two, and `surfaces` lists only `mobile_tracked_lots` — set `"answer": "shared"` and add `mobile_parcel_detail` to `sharing.surfaces`, or cut the second consumer from `why`.
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json (contract_parcels_tracked_add, evidence.states) `"hit: src/app/api/parcels/tracked/route.ts:88"` — evidence.states lists only hit, unauthorized and error while the same descriptor's `states[]` declares `hit, unauthorized, rate_limited, error`, so the rate-limited state has no evidence pointer (contract_parcels_tracked_remove has the same gap) — add `"rate_limited: src/app/api/parcels/tracked/route.ts:47"` to both evidence.states arrays.
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json (all three new/rewritten descriptors, limitations[0]) `"check_id": "contract_parcels_tracked__auth_class_parity"` — an a11y limitation (`"what": "a11y.touch_target_min_px has no legal answer for a CONTRACT"`) is bound to the auth parity check, so the limitation trails a check that cannot ever verify it; the add and remove descriptors copy the same mis-binding — point it at a check that can fail on a11y, or drop `check_id`.
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json (contract_parcels_tracked) `"src/lib/parcels/tracked.ts:55-70 (TRACKED_LIST_SQL)"` versus `"hit: src/lib/parcels/tracked.ts:146-162 (the caller's rows)"` — two disjoint line ranges are cited for the same list statement in the same descriptor, so at least one pointer is stale and a pointer check will land on the wrong code — cite one range for TRACKED_LIST_SQL and one for the row projection, consistently in `evidence.tables`, `inputs.evidence`, `states` and `outputs.evidence`.
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/jobs.json (offboarding sweep, new user_tracked_lots entry) `"src/tests/db/user-tracked-lots.db.test.ts (c)"` versus scripts/surfaces/_schema/census/contracts.json `"parcels-tracked.infra.test.ts V; user-tracked-lots.db.test.ts (b), (c)"` — case (c) of the same test file is claimed to prove idempotent POST and the offboarding cascade, so one of the two citations is wrong and the second reader will not find it — give the cascade its own case letter in jobs.json (the remove check already uses (e) for the owner-scoped delete).
+
+DEFER severity=NIT — scripts/surfaces/_schema/census/contracts.json (x-draft of all three descriptors) `"loc": 0,` — three built files are listed in `x-draft.files` with zero lines of code, and `consumers_verified: []` sits beside a named consumer, so both read as unwritten placeholders on descriptors marked `"status": "exists"` — fill loc from the files or drop the key for exists rows.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  44025ms (44.0s)
+📊 Tokens — total: 36818, input: 28028, output: 8790, reasoning: 7859

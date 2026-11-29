@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:35:57.212Z file_sha256=dee54f7a4356fb8b928e175a0922d35d07054e1dc7587b65b53554d3176f051c prompt_sha256=253fc624a48240763b325088ad0d93450aa38fa0afe45da5df8390224e864137
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p8.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/lib/parcels/tracked.ts "export const TRACKED_LIST_SQL = `SELECT t.parcel_id, t.jurisdiction, t.favourite_scenario_key, p.address_number, p.linear_name_full, p.neighbourhood_id," — the column is selected and typed (`favourite_scenario_key: string | null;` in ListRow) but listTrackedLots never reads it, so both the select item and the field are dead — drop the select item and the ListRow field until the row consumes the favourite (RR-0537, next increment)
+DEFER severity=NIT — src/lib/parcels/tracked.ts "       AND a.decision_date IS NOT NULL" — redundant predicate: a NULL decision_date already fails "a.decision_date <= CURRENT_DATE", so it can never change the result set — drop it (and the /decision_date IS NOT NULL/ pin in parcels-tracked.infra.test.ts) or keep it with a why comment
+DEFER severity=NIT — src/lib/parcels/tracked.ts "type Pick = { optionId: string | null; optionUnits: number | null; maxBuild: string | null };" — a module-local `Pick` shadows TypeScript's built-in Pick<T, K>, so the utility type cannot be used anywhere in this file — rename to RowPick
+DEFER severity=LOW — src/tests/report-fields.infra.test.ts "expect(/\/\*\*[^*]*\bparcels\.[a-z_]+/.test(src)).toBe(false);" — `[^*]*` cannot cross an asterisk, so the guard only catches a single-segment "/** parcels.x" and every multi-line JSDoc (the form the removed check parsed) evades it, leaving the assertion near-vacuous — use /\/\*\*[\s\S]*?parcels\.[a-z_]+/ or scan per JSDoc block
+DEFER severity=NIT — src/tests/customer-report-read.logic.test.ts "it('no component, mobile source or other lib file imports it; the non-test importers are the flow file and the compute entry', () => {" — the title still names two importers while EXPECTED now lists three (lookup-flow, report-compute, tracked.ts) — update the title so the failure message stays true
+DEFER severity=LOW — src/lib/parcels/tracked.ts "const counted = MAXBLD_WEB_LIVE && opts.access === 'parcel_tool' ? await readCountedParcelRefs(db, uid) : null;" — a throw here fails the whole list (500) and is neither caught nor logged in this module, though the doc comment names only the list query as propagating; the tempting fallback of null would hand every lot a size unmetered — log then rethrow (never fall back to null) and state that in the comment
+
+VERDICT: PASS on code correctness
+
+---
+⏱  126298ms (126.3s)
+📊 Tokens — total: 61695, input: 34602, output: 27093, reasoning: 26456
