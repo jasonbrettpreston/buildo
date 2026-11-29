@@ -1,11 +1,11 @@
 ---
 id: TASK-468
 title: 'McWeb: web sign-out and the web Account page (W8), wired'
-status: BUILT
+status: DONE
 assignee:
   - '@lane-BL-MCWEB468'
 created_date: '2026-11-25T19:49:00Z'
-updated_date: '2026-11-29T01:45:00Z'
+updated_date: '2026-11-29T17:30:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -503,6 +503,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0551 · task-468 · Backlog; o
 2026-11-28 round 1 fix (lane BL-MCWEB468; grounder Cairn-Ground-O468 CONFIRMED out-code-review-p5#1 MED, FIXES-468.json): src/tests/maxbld-account.security.test.ts (c) the array row compares the array's own value and asserts the page never draws the error state (account.action_failed), so an array ?error= carrying a closed code is caught. Gap: with accountCode mutated to read raw[0], the old line stayed green (gap-og-p5-1.out, security test 15 passed); red: the new lines under the mutation (red-og-p5-1.out, 1 failed, the ['SIGN_OUT'] row at :89); the mutation removed by the reverse edit (git diff of maxbld-account.ts empty); green: this commit's hook run. Test-only (TEST_ROOT).
 
 2026-11-28 round 1 grounder records (lane BL-MCWEB468): GROUNDER.md of Cairn-Ground-O468 (28 verdicts: 12 CONFIRMED, 16 REJECTED, 0 CONFLICT) saved byte for byte, and TRIAGE.md with the fix sha 4e205f29d (check-lane-close.mjs --outcomes: checked 12 ids), after the merge f29977795 of wf2/board 3fbe55f59 (card 7 folded, RR-0551). Covered paths changed since the round-1 binding 43d1a4efd: src/tests/maxbld-account.security.test.ts only (TEST_ROOT), so round 1 stands once a STATION.pass of the tip is committed (ROUND2 testOnlySkip).
+
+2026-11-29: pushed (origin/wf1/mb-rulings 92fab6e9d).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -3,11 +3,11 @@ id: TASK-269
 title: >-
   LS.4 MF-51 v1 tracked lots: list, API, track toggle, latest nearby approval
   (no...
-status: BUILT
+status: DONE
 assignee:
   - '@lane-BL-MCAPP269'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T02:42:00Z'
+updated_date: '2026-11-29T17:30:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -443,6 +443,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0550 · task-269 · Backlog; o
 2026-11-28 (lane BL-MCAPP269, output review round 2 on 05658e653): context-r5.md (backlog-brief round 5); lens code-review on the whole range bade22736..HEAD (115 paths, board exempt list left out), ten chunks in-out-code-review-p1..p10 (same base names, re-made); 52 findings (HIGH 1, MED 13, LOW 25, NIT 13), listed in FINDINGS.md. The round-1 GROUNDER.md and TRIAGE.md leave the lane folder (kept outside the repo, ~/Buildo-scratch/lanes-20261128/BL-MCAPP269/og/; committed copies at 305777f4b); the Review round 1 line goes into the Final Summary before the close. Round-2 grounder owed; status stays RUNNING.
 
 2026-11-28 (lane BL-MCAPP269; sha mapping): 30f77d0ef re-makes 06f93b606, 3b60c8470 re-makes 05658e653, 85f051cd8 plus 46e3c896c re-make e9c285298; tree 0aeec27635c3 unchanged. wf2/mcapp269 is dead at e9c285298 (refused by the McBylaws gate: the merge 06f93b606 lacked the McFrontend-Task trailer); wf2/mcapp269b is the live branch.
+
+2026-11-29: pushed (origin/wf1/mb-rulings 92fab6e9d).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
