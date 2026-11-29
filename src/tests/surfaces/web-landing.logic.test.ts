@@ -35,7 +35,7 @@ import * as logger from '@/lib/logger';
 import { staticWebTree, type StaticPage } from '@/components/surfaces/web/StaticBinding';
 import { citywideLines } from '@/lib/parcels/what-we-checked';
 import { REPORT_CHECK_KEYS } from '@/lib/parcels/report-check-pace';
-import { citywideTexts, fileValues, LANDING_READS, landingMetadata, readCitywide, readLanding, scenarioList } from '@/lib/surfaces/maxbld-landing';
+import { citywideTexts, fileValues, LANDING_OPTION_ROWS, LANDING_READS, landingMetadata, optionsView, readCitywide, readLanding, sampleView, scenarioList } from '@/lib/surfaces/maxbld-landing';
 import { captureLandingSample, LANDING_SAMPLE } from '../../../scripts/surfaces/report-page-capture';
 import { FIXTURE_LIMITS, FIXTURE_ROW, fixtureDb } from './web-landing-fixture';
 import { tidyPlans } from '@/lib/surfaces/maxbld-static';
@@ -455,5 +455,29 @@ describe('T15 no cookie for a signed-out GET / on maxbld.ca', () => {
     expect(res.cookies.getAll()).toEqual([]);
     expect(new URL(res.headers.get('x-middleware-rewrite') ?? 'https://x.invalid/').pathname).toBe('/parcel-tool/home');
     vi.unstubAllEnvs();
+  });
+});
+
+// task-474 (MF-100; RR-0571 "yes to both - let me walk it", MORNING-DECISIONS.md:2949; Spec 126 §5.3 the server projects; FE-05): the three-row cap of the
+// landing option rows is the server's: optionsView keeps the first LANDING_OPTION_ROWS items of the summary section (an item starts at each item.label),
+// leaves every other section as it is, and readLanding sends it as report.options; the binding draws what it receives (no count in the binding).
+describe('task-474: the server sends the landing option rows (report.options)', () => {
+  type View = ReturnType<typeof sampleView>;
+  const items = (v: View): string[] => v.sections.filter((s) => s.kind === 'summary').flatMap((s) => s.parts).filter((p) => p.role === 'item.label').map((p) => String(p.text));
+  it('optionsView keeps at most three items; RED (planted): a summary of five items is cut to its first three, other sections untouched', () => {
+    expect(LANDING_OPTION_ROWS).toBe(3);
+    const v = sampleView();
+    expect(v.sections.some((s) => s.kind === 'summary')).toBe(true);
+    const more = (s: View['sections'][number]) => s.parts.filter((p) => p.role.startsWith('item.')).map((p) => ({ ...p, text: `${String(p.text)} x` }));
+    const five = { ...v, sections: v.sections.map((s) => (s.kind === 'summary' ? { ...s, parts: [...s.parts, ...more(s)] } : s)) } as View;
+    expect(items(five).length).toBeGreaterThan(LANDING_OPTION_ROWS);
+    const cut = optionsView(five);
+    expect(items(cut)).toEqual(items(five).slice(0, LANDING_OPTION_ROWS));
+    expect(cut.sections.filter((s) => s.kind !== 'summary')).toEqual(five.sections.filter((s) => s.kind !== 'summary'));
+  });
+  it('readLanding sends report.options as the trimmed sample view', async () => {
+    const l = await readLanding(fixtureDb('ok'));
+    expect(l.report.options).toEqual(optionsView(sampleView()));
+    expect(items(l.report.options as View).length).toBeLessThanOrEqual(LANDING_OPTION_ROWS);
   });
 });

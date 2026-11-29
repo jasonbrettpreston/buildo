@@ -893,7 +893,7 @@
                               "key": "how-4",
                               "testID": "landing-options",
                               "options": {
-                                "derived": "sample"
+                                "derived": "options"
                               },
                               "className": "gap-2"
                             },

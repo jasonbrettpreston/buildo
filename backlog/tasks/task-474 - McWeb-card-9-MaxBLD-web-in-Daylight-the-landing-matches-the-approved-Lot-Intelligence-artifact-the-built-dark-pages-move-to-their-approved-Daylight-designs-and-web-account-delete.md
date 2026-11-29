@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T18:03:00Z'
+updated_date: '2026-11-29T18:08:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -609,6 +609,10 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 (operator ruling RR-0571, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2949, verbatim: "yes to both - let me walk it"; orchestrator decision D-99, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md:548): the card goes back to RUNNING. The push-station web suite on 8ab228430 failed 3 of 29877: surface-registry.infra R-13 (src/components/surfaces/web/staticIcons.tsx owned by no surface), report-no-maths FE-05 (five hits in StaticBinding.tsx brandOf, twoLevels, optionRows) and the mcfront-proof canary b control (its no-maths lock). scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json joins both Files lines (D-99); a fourth round is approved and the three-row cap of the landing option rows moves to the server (RR-0571; Spec 126 section 5.3).
 
 2026-11-29 R-13 fix (lane BL-MCWEB474; RR-0571, D-99): binding_web_static owns src/components/surfaces/web/staticIcons.tsx by declaration (identity.owns.components in its descriptor and its census row in census/web-product.json, a dated sentence in its notes); the surface registry regenerated (11 unowned components, the pinned set of surface-registry.infra.test.ts:213, which is not edited). The ownership walk run in memory over the six census shards: 11 unowned, staticIcons.tsx owned.
+
+2026-11-29 FE-05 red (lane BL-MCWEB474): the server cap pin in src/tests/surfaces/web-landing.logic.test.ts (optionsView keeps at most three summary items, planted six cut to three; readLanding sends report.options) staged alone with the implementation set aside; refused attempt red-fe05.out.
+
+2026-11-29 FE-05 fix (lane BL-MCWEB474; RR-0571; Spec 126 §5.3): StaticBinding.tsx holds no arithmetic and no literal but 0 and 1: brandOf splits at the edges of the two-tone word with lookarounds and destructures the anchored match; twoLevels uses the file's one-slot check (indexOf, lastIndexOf; the :528 precedent); optionRows takes rows.at(-1) and draws the rows it receives; the three-row cap is the server's (maxbld-landing.ts LANDING_OPTION_ROWS, optionsView, sent as report.options; StaticReport gains options; the tree's options key reads derived options). The two web_landing goldens regenerated (that key only). The no-maths scan's own scanModules run in memory: 18 modules, 0 findings. The drawn wordmark, figure and rows are pinned by static-web-binding.ui.test.tsx:193 and web-landing.ui.test.tsx:184 (Max + BLD in report-wordmark), web-landing.ui.test.tsx figure case (value and label spans) and the N4 case (three option rows); the server cap by the new web-landing.logic.test.ts case.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -131,6 +131,20 @@ export function sampleView(): PageView {
   return pageViewOf(sample.rendered_tree, { target: TARGET }, reportCtx) as PageView;
 }
 
+/** task-474 (FE-62 N4; RR-0571, Spec 126 §5.3): the landing draws the first three option rows of the sample; the server trims the summary
+ * section to its first three items (an item starts at each item.label part) and the binding draws what it receives. */
+export const LANDING_OPTION_ROWS = 3;
+export function optionsView(view: PageView): PageView {
+  return {
+    ...view,
+    sections: view.sections.map((s) => {
+      if (s.kind !== 'summary') return s;
+      let items = 0;
+      return { ...s, parts: s.parts.filter((p) => (p.role === 'item.label' ? ++items : items) <= LANDING_OPTION_ROWS) };
+    }),
+  };
+}
+
 /** The page of one state with every part whose value or view is absent left out (a section left with no parts is left out too). */
 export function landingPage(state: 'static' | 'degraded', values: StaticValues, report: StaticReport): StaticPage {
   const page = (pages.pages as Record<string, Record<string, StaticPage>>)[LANDING]?.[state];
@@ -154,7 +168,7 @@ export async function readLanding(db: Queryable): Promise<Landing> {
   const view = sampleView();
   // The step picture is the sample's first option picture; no image URL is issued yet (the signer is owed), so it is absent today.
   const picture = Object.values(view.images ?? {})[0];
-  const report: StaticReport = { sample: view, footer: pickFooterText(SEARCH_CONTENT), ...(demo ? { demo } : {}), ...(picture ? { picture } : {}) };
+  const report: StaticReport = { sample: view, options: optionsView(view), footer: pickFooterText(SEARCH_CONTENT), ...(demo ? { demo } : {}), ...(picture ? { picture } : {}) };
   const state = lines.length ? 'static' : 'degraded';
   return { state, page: landingPage(state, values, report), content, values, report };
 }

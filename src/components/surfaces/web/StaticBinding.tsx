@@ -395,8 +395,8 @@ const itemsNode = (s: StaticSection): StaticNode => {
       if (p.role === 'label') box.children.push(textNode(p, { key, className: split ? L.usesLabel : L.itemLabel }));
       else if (p.role === 'title') box.children.push(textNode(p, { key, component: 'h3', className: split ? L.usesTitle : L.h3 }));
       else if (p.role === 'visual') box.children.push(p.value === undefined
-        // FE-62 N4: the first three option rows of the sample report, drawn at render from the server's sample view.
-        ? node('Stack', { key, testID: 'landing-options', options: derived('sample'), className: L.options })
+        // FE-62 N4: the option rows of the sample report, drawn at render from the server's options view (the server sends the first three, RR-0571).
+        ? node('Stack', { key, testID: 'landing-options', options: derived('options'), className: L.options })
         // FE-62 N4: the search pill showing the server value (the sample's own address).
         : node('Group', { key, testID: 'landing-pill', className: L.pill }, [icon('search', `${key}-i`, L.pillIcon), node('Text', { key: `${key}-t`, component: 'span', className: L.pillText }, [derived(p.value)])]));
       else if (p.role === 'text') box.children.push(textNode(p, { key, className: L.itemText }));
@@ -500,7 +500,8 @@ export type StaticActions = {
 /** MF-76: the server's values (each a server-formatted string, FE-05) and the shared report views the landing embeds. */
 export type StaticValues = Record<string, string>;
 // MF-91: `footer` is the four shared footer strings the sample report's footer shows (the server sends them with the views; the sample throws without them).
-export type StaticReport = { demo?: LoadingView; sample?: PageView; picture?: ViewImage; scene?: ViewImage; footer?: FooterText };
+// task-474 (RR-0571; Spec 126 §5.3): `options` is the sample view the server trims to the landing's option rows (maxbld-landing.ts); the binding draws it as sent.
+export type StaticReport = { demo?: LoadingView; sample?: PageView; options?: PageView; picture?: ViewImage; scene?: ViewImage; footer?: FooterText };
 type Ctx = { content: Record<string, string>; actions: Partial<StaticActions>; values: StaticValues; report: StaticReport };
 
 /** A server value by name; a missing value or one that is not a non-empty string throws (the server leaves out a part whose read failed). */
@@ -557,25 +558,24 @@ const footerOf2 = (report: StaticReport): FooterText => report.footer ?? fail('n
 /** task-474: the two-tone wordmark (Small Pages v8 and landing-v11 draw "Max<b>BLD</b>"). In a string child, a word made of a capitalised part and a
  * trailing run of capitals (the content's "MaxBLD") is drawn with that run in report-wordmark; the words come from content as before (FE-18), and a
  * string with no such word is drawn as it is. */
-const BRAND = /\b([A-Z][a-z]+)([A-Z]{2,})\b/g;
+// task-474 (FE-05, RR-0571): the string is split at the edges of each such word (lookarounds), and each piece is matched whole and destructured: no index arithmetic.
+const BRAND_EDGE = /(?=\b[A-Z][a-z]+[A-Z]{2,}\b)|(?<=\b[A-Z][a-z]+[A-Z]{2,})\b/;
+const BRAND_WORD = /^([A-Z][a-z]+)([A-Z]{2,})$/;
 const brandOf = (c: ReactNode, key: string): ReactNode[] => {
   if (typeof c !== 'string') return [c];
-  const out: ReactNode[] = [];
-  let at = 0;
-  for (const m of c.matchAll(BRAND)) {
-    if (m.index > at) out.push(c.slice(at, m.index));
-    out.push(<Text key={`${key}-${m.index}`} component="span" inherit className={L.brand}>{m[1]}<Text component="span" inherit className={L.wordmarkBld}>{m[2]}</Text></Text>);
-    at = m.index + m[0].length;
-  }
-  if (at < c.length) out.push(c.slice(at));
-  return out;
+  return c.split(BRAND_EDGE).filter((piece) => piece !== '').map((piece, i) => {
+    const m = BRAND_WORD.exec(piece);
+    if (m === null) return piece;
+    const [, head, tail] = m;
+    return <Text key={`${key}-${i}`} component="span" inherit className={L.brand}>{head}<Text component="span" inherit className={L.wordmarkBld}>{tail}</Text></Text>;
+  });
 };
 
 /** task-474: the figure in two levels from its one template: the server value (large), then the rest of the template (small). */
 const twoLevels = (n: StaticNode, ctx: Ctx): ReactNode => {
   const p = n.props;
   const [tpl, ...more] = n.children.map((c) => resolveStaticRef(c, ctx.content, ctx.values));
-  if (more.length || typeof tpl !== 'string' || tpl.split(SLOT).length !== 2 || !isObj(p.value)) return fail('a two-level figure is a template with exactly one {value} slot and its value');
+  if (more.length || typeof tpl !== 'string' || tpl.indexOf(SLOT) < 0 || tpl.indexOf(SLOT) !== tpl.lastIndexOf(SLOT) || !isObj(p.value)) return fail('a two-level figure is a template with exactly one {value} slot and its value');
   const v = valueOf(p.value.derived, ctx.values);
   return (
     <Text key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className, component: p.component })}>
@@ -585,22 +585,21 @@ const twoLevels = (n: StaticNode, ctx: Ctx): ReactNode => {
   );
 };
 
-/** task-474 (FE-62 N4): the first three option rows of the sample report, from the server's sample view as sent (label, name, the max build
- * line): the summary section's item parts, a row at each item.label. No sample view throws (the server leaves the part out). */
-const OPTION_ROWS = 3;
+/** task-474 (FE-62 N4): the option rows of the sample report, from the server's options view as sent (label, name, the max build line): the
+ * summary section's item parts, a row at each item.label. The server sends the first three (maxbld-landing.ts, RR-0571); no view throws. */
 const optionRows = (n: StaticNode, ctx: Ctx): ReactNode => {
   const p = n.props;
-  const view = reportOf(p.options, 'sample', ctx.report);
+  const view = reportOf(p.options, 'options', ctx.report);
   const rows: Array<Record<string, string>> = [];
   for (const part of view.sections.find((s) => s.kind === 'summary')?.parts ?? []) {
     if (part.role === 'item.label') rows.push({});
-    const row = rows[rows.length - 1];
+    const row = rows.at(-1);
     if (row !== undefined && part.role.startsWith('item.')) row[part.role.slice('item.'.length)] = part.text;
   }
   if (rows.length === 0) return fail('the sample view has no summary items');
   return (
     <Stack key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className })}>
-      {rows.slice(0, OPTION_ROWS).map((r, i) => (
+      {rows.map((r, i) => (
         <Stack key={`${String(p.key)}-${i}`} className={L.optionRow}>
           <Text className={L.optionLabel}>{r.label ?? ''}</Text>
           <Text className={L.optionTitle}>{r.title ?? ''}</Text>
