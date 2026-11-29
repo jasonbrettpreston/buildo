@@ -29,11 +29,11 @@ export function fixtureDb(mode: FixtureMode, opts: { pace?: Record<string, numbe
       if (mode === 'no_row') return { rows: [] };
       return { rows: [mode === 'zero' ? { ...FIXTURE_ROW, map_areas_total: 0 } : FIXTURE_ROW] };
     }
-    if (/FROM logic_variables WHERE variable_key = \$1/.test(sql)) return { rows: params?.[0] === 'parcel_tool_trial_months' ? [{ variable_value: String(FIXTURE_TRIAL_MONTHS) }] : [] };
+    if (params?.[0] === 'parcel_tool_trial_months' && /FROM logic_variables WHERE variable_key = \$1/.test(sql)) return { rows: [{ variable_value: String(FIXTURE_TRIAL_MONTHS) }] };
     if (/SELECT variable_key, variable_value_json FROM logic_variables/.test(sql)) {
       const keys = (params?.[0] ?? []) as string[];
       const json: Record<string, string> = { ...FIXTURE_PRICES, ...(opts.prices ?? {}) };
-      return { rows: keys.filter((k) => k in json).map((k) => ({ variable_key: k, variable_value_json: json[k] })) };
+      return { rows: keys.filter((k) => Object.hasOwn(json, k)).map((k) => ({ variable_key: k, variable_value_json: json[k] })) };
     }
     if (/FROM logic_variables/.test(sql)) {
       const keys = (params?.[0] ?? []) as string[];
