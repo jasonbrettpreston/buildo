@@ -85,7 +85,8 @@ describe('(c) hostile ?error= values', () => {
     const Page = await accountPage();
     const el = await Page(params(bad));
     const text = JSON.stringify(el);
-    expect(text).not.toContain(String(Array.isArray(bad) ? '\u0000' : bad).slice(0, 40));
+    expect(text).not.toContain(String(Array.isArray(bad) ? (bad[0] ?? '') : bad).slice(0, 40));
+    expect(text).not.toContain('{"content":"account.action_failed"}'); // the stored state, never the error state a closed code would pick
     expect(redirect).not.toHaveBeenCalled();
     expect((el as { props: Json }).props.tree.props.testID).toBe('static-page');
   });
