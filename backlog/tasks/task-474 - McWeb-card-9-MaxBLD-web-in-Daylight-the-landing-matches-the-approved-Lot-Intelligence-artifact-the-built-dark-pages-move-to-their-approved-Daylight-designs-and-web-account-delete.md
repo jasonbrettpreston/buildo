@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T16:52:00Z'
+updated_date: '2026-11-29T16:54:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -591,3 +591,13 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 
 2026-11-29 g474#1 and D22 (lane BL-MCWEB474; RR-0567, operator, verbatim: "follo-up card approved for card 9, 2. same follow up card - add it 3 3. add this to the follow card as well 4. yes add it - approved", MORNING-DECISIONS.md:2932): a dated note in Spec 126 §11b.7 records that the landing's sample frame bar (landing-v11/src.html:138, :429-435), the marked trial box (:316, :521-523), the landing footer band with wordmark and Pricing (:331-336, :536-546) and the red Delete account link (small-pages-v8/account.html:130, :282) are NOT built by card 9 and are owed to task-479, gaps not accepted differences; a dated note in Spec 117 scopes the Daylight note: the web is done by card 9, the phone's remaining pages are owed to task-479 (RR-0545, RR-0546 unchanged).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 27 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCWEB474/grounder-r1/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCWEB474/grounder-r1/TRIAGE-r1-as-committed.md
+out-code-review-p3#1 MED fixed a42ea18ad
+out-code-review-p3#2 MED fixed a42ea18ad
+g474#2 MED fixed a42ea18ad
+g474#1 MED fixed 434e44659
+<!-- SECTION:FINAL_SUMMARY:END -->
