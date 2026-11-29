@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB468'
 created_date: '2026-11-25T19:49:00Z'
-updated_date: '2026-11-29T01:04:00Z'
+updated_date: '2026-11-29T01:24:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -498,4 +498,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0551 · task-468 · Backlog; o
 2026-11-28 output review round 1 (lane BL-MCWEB468): the code-review lens (DeepSeek, the brief's lens set; no compliance lens, every list output_off; no security lens at output, task-460, RR-0464: the grounder reads the sign-in, money and account files) on the whole task range 6d35e85cb..43d1a4efd (station pass on 43d1a4efd; 53 paths on the Files line, the board table's exempt paths left out, the two generated 127 reports among them, RR-0550; card 7's changes on the shared paths are in the range by its merges, as the close check expects), cut by rule-lists.mjs lens-input into 6 chunks; context docs/reports/reviews/task-468/context-r3.md. 28 findings (HIGH 1, MED 5, LOW 17, NIT 5) in docs/reports/lanes/2026-11-28/BL-MCWEB468/FINDINGS.md. Grounder owed; the lane does not rule.
 
 2026-11-28 round 1 fix (lane BL-MCWEB468; grounder Cairn-Ground-O468 CONFIRMED out-code-review-p5#1 MED, FIXES-468.json): src/tests/maxbld-account.security.test.ts (c) the array row compares the array's own value and asserts the page never draws the error state (account.action_failed), so an array ?error= carrying a closed code is caught. Gap: with accountCode mutated to read raw[0], the old line stayed green (gap-og-p5-1.out, security test 15 passed); red: the new lines under the mutation (red-og-p5-1.out, 1 failed, the ['SIGN_OUT'] row at :89); the mutation removed by the reverse edit (git diff of maxbld-account.ts empty); green: this commit's hook run. Test-only (TEST_ROOT).
+
+2026-11-28 round 1 grounder records (lane BL-MCWEB468): GROUNDER.md of Cairn-Ground-O468 (28 verdicts: 12 CONFIRMED, 16 REJECTED, 0 CONFLICT) saved byte for byte, and TRIAGE.md with the fix sha 4e205f29d (check-lane-close.mjs --outcomes: checked 12 ids), after the merge f29977795 of wf2/board 3fbe55f59 (card 7 folded, RR-0551). Covered paths changed since the round-1 binding 43d1a4efd: src/tests/maxbld-account.security.test.ts only (TEST_ROOT), so round 1 stands once a STATION.pass of the tip is committed (ROUND2 testOnlySkip).
 <!-- SECTION:NOTES:END -->
