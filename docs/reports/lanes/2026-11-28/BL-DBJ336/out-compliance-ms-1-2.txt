@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T14:01:56.953Z file_sha256=d0c9678a036060c9503a3fa43d4a694d2bc4dde3d9fcf18c7a7e38d5187049ec prompt_sha256=e7e9d3ebc73cd08157d8f43c2f373280a57c200c9e257887ab4056bf3a7105f5
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ336/in-out-compliance-ms-1-2.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — PLAN-PROTOCOL.md:3 five principles "standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep" — task-473 NOTES diff "Status: dev run waits for the operator's typed GO." — the record keeps a status line the same record later contradicts ("Migration 336 is on dev.") — annotate the earlier line as superseded so the record stays accurate and understandable.
+
+MET — AC#1 job folder hash-pinned, pin dec69974e — task-473 NOTES "blocks digest db12c93e107a, pin dec69974e, migration blob 0f0050271805" — job folder built from shared parts, blocks digest and pin commit recorded.
+MET — AC#2 rehearsal passes, db test green, REHEARSAL.pass, test stack restored — task-473 NOTES "REHEARSAL.pass blocks_sha256 db12c93e107a... text-settings.db.test.ts 5/5, r-restore rc 0 fingerprint equal to c1" — rehearsal pass artifact, green db test and restore recorded.
+MET — AC#3 RUN.md operator commands, nothing run on dev by a lane — task-473 NOTES "RUN.md written with the operator's dev commands; nothing run on dev" — RUN.md and no-lane-dev-run recorded.
+MET — Description dev run is the operator's typed GO, never run by a lane — task-473 NOTES "GO token OPERATOR-GO MF86-336 on the dblock line; a lane ran nothing on dev" — operator GO token and lane abstention recorded.
+MET — Record-only card, no repo file changes, no new tool — task-473 diff "backlog/tasks/task-473..." — diff touches only the backlog task NOTES, no src/spec change and no new repo tool.
+MET — Increment objective launch-shared home — task-473 "DB job for task-466 (McWeb card 7; queue row MF-86)" — billing/settings work routed through the queue card, not a scenario lane.
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 0
+Rules met: none
+
+---
+⏱  51948ms (51.9s)
+📊 Tokens — total: 13918, input: 4048, output: 9870, reasoning: 9397
