@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCSTOR265'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T14:41:00Z'
+updated_date: '2026-11-29T14:43:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -408,4 +408,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0555 · task-265 · Backlog; o
 2026-11-29 taken on the board at lane launch (lane BL-MCSTOR265, worktree /Users/brettpreston_macmini/Buildo-wt-mcstor265, branch wf2/mcstor265), RR-0240
 
 2026-11-29 commit 0 (lane BL-MCSTOR265): prereg-MB-38-1.json (round 216, claimed in ~/Buildo-scratch/ids/round-216; rules M-384, M-71; no by-law move) and docs/reports/panels/MB-38.json, alone and first. Migration 337 claimed in ~/Buildo-scratch/ids/mig-337 (round 214 was taken by another lane between the look and the mkdir; 216 and 217 are this lane's).
+
+2026-11-29 commit 0b (lane BL-MCSTOR265): prereg-MF-48-4.json (round 217, claimed in ~/Buildo-scratch/ids/round-217; rules FE-05, FE-18, FE-38, FE-54; no by-law move) and the MF-48 panel record's ST.P1 note, alone, before the work.
 <!-- SECTION:NOTES:END -->

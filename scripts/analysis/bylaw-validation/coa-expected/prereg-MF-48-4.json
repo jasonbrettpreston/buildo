@@ -1,0 +1,100 @@
+{
+ "$comment": "Pre-registration, task MF-48 (the lookup contract; prereg 1 round 145, prereg 2 round 165 and prereg 3 round 171 kept in history), prereg 4, for task-265 (ST.P1, store on first open; lane BL-MCSTOR265), committed alone before the task-265 work commits. The McFrontend change is descriptor text only: three contract descriptors' data stories (contract_parcels_lookup: the route writes the lot's record after the meter; contract_parcels_tracked: the size comes from the record table; contract_parcels_lot_size_entry: the entry calls the record write) and the Tracked Lots limitation text (mobile_tracked_lots), then the census and the two 127 reports by their generators; the eight mobile_tracked_lots props goldens and their phone copy are re-captured because each fingerprints that surface descriptor. No page, route shape, component, binding or rule changes; every page stays Daylight. Zero scorer moves: no Layer 2/3 file, catalogue, seed or scorer changes; totals and floors copied from prereg-MB-38-1.json (round 216, the newest on the branch). rules[] holds RULED Spec 135 rows only (arm C): FE-05 (the server formats; no maths on the phone), FE-18 (every displayed field binds to a source), FE-38 (no legacy value is sent or shown), FE-54 (a visible state for every failure). The plan also names fe.39, fe.52 and fe.53 (Spec 136), whose Spec 135 rows are OWED, so they are not in rules[]; fe.53's pointer is met by the Spec 126 section 11b.3 rows (126:965, 126:1061, 126:1076) and section 11b.7 (126:1036) cited in the descriptor dated notes. In-file round 217 (claimed in ~/Buildo-scratch/ids/round-217).",
+ "schema": "coa-round-prereg-v1",
+ "round": 217,
+ "task": "MF-48",
+ "rules": [
+  "FE-05",
+  "FE-18",
+  "FE-38",
+  "FE-54"
+ ],
+ "rulings": [
+  "MD:704",
+  "RR-0278 (MD:1082)",
+  "RR-0331 (MD:1432 \"2. y\")",
+  "RR-0543 (MD:2802)",
+  "RR-0555 (MD:2870 \"A\")"
+ ],
+ "plan_ref": "backlog task-265 Implementation Plan (PLAN-265-v2, sections 4 step 8 and 5 R7); docs/reports/reviews/task-265/GROUNDER-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "expected_other_moves": [
+  "three contract descriptors' data stories and the Tracked Lots limitation text change",
+  "the eight mobile_tracked_lots props goldens and mobile/__tests__/fixtures/surfaces/mobile_tracked_lots.goldens.json re-captured (tracked-golden-capture.ts --write, emit-mobile-surfaces.mjs --write)",
+  "no other surface golden moves"
+ ],
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file"
+}
