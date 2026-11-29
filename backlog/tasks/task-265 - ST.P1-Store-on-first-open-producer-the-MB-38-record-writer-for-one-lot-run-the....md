@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCSTOR265'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T15:09:00Z'
+updated_date: '2026-11-29T15:17:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -40,6 +40,7 @@ references:
     compliance:inc-L backlog/docs/increments/doc-14 -
     Increment-L-requirements.md
   - compliance:ms-L backlog/milestones/m-13 - launch-gate-[l].md
+  - docs/reports/lanes/2026-11-29/BL-MCSTOR265/REPORT.md
 documentation:
   - backlog/docs/increments/doc-14 - Increment-L-requirements.md
 priority: low
@@ -416,4 +417,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0555 · task-265 · Backlog; o
 2026-11-29 work commit (lane BL-MCSTOR265): the plan's steps 2 to 8 in one commit through the real hooks (migration 337 written, not applied; the writer, the record read and its stamp check, the three call sites, CHK.5 named, the generated and follow-on files, the 29 scorecards row 1 only, the descriptor text). Departures, each with its reason, in the lane report: the track trigger is a new tracked.ts function storeTrackedRecord called by the POST (a fourth parameter on addTrackedLot would change src/tests/db/user-tracked-lots.db.test.ts, which is not on the Files line); the record writer reads the existing meter time-limit setting with its own static statement (the plan's R1 pin forbids an entitlements import); contract_parcels_tracked_add's write list names the record write the POST now makes; the MB-38 queue-row note is the orchestrator's, so the migration's queue line is the MF-48 row's dated note. The DB job, schema.ts and relations.ts (plan step 9) wait for the dev GO.
 
 2026-11-29 HELD (lane BL-MCSTOR265): the contract_parcels_tracked descriptor's data-story edit (plan step 8) is held out of the work commit: the generated report-field inventory (docs/reference/maxbld-report-field-inventory.json and .md, scripts/analysis/report-fields.mjs, a pre-commit check) fingerprints that descriptor's sha, and neither inventory path is on the Files line, so the commit would be refused by the CHK.1 scope check. The edited descriptor is kept in the lane dir (wip/contract_parcels_tracked.descriptor.edited.json); it lands in a follow-up commit once the two paths join the Files line.
+
+2026-11-29 output review round 1 records (lane BL-MCSTOR265): context-r3.md, the code-review lens inputs and outputs (4 chunks) and FINDINGS.md (14 findings: MED 4, LOW 9, NIT 1; no CRITICAL or HIGH) in docs/reports/lanes/2026-11-29/BL-MCSTOR265/. Grounder owed; the task stays RUNNING.
 <!-- SECTION:NOTES:END -->

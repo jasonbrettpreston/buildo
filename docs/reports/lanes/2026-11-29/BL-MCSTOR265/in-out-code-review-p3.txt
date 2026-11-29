@@ -1,0 +1,1380 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:001920a0c68eb4e9219a81e66af509a416de5209435daef49a6b4fbcba2d94e5 part 1 of 1 chunk 3 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/admin-report-preview-live.logic.test.ts","src/tests/customer-report-compute.logic.test.ts","src/tests/customer-report-read.logic.test.ts","src/tests/db/parcel-report-records.db.test.ts","src/tests/factories.ts","src/tests/parcel-lookup-gate.infra.test.ts","src/tests/parcel-routes.security.test.ts","src/tests/parcel-tool-meter.logic.test.ts","src/tests/parcels-lookup-page.logic.test.ts","src/tests/parcels-lot-size-route.infra.test.ts","src/tests/parcels-tracked.infra.test.ts","src/tests/policy-checks-chk5.logic.test.ts","src/tests/proof-slice.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/admin-report-preview-live.logic.test.ts b/src/tests/admin-report-preview-live.logic.test.ts
+index 98e0638e7e3013519b3456815ec95e47e336ab1a..4737d4b225956b22c482dd690bde82446af0940b 100644
+--- a/src/tests/admin-report-preview-live.logic.test.ts
++++ b/src/tests/admin-report-preview-live.logic.test.ts
+@@ -24,6 +24,7 @@ vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: v
+ import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES } from '@/lib/report-projection/format';
+ import { SQM_TO_SQFT } from '@/lib/parcels/geometry';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
++import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
+ import { pageBindings, pageOptions, projectStoredPage, SQFT_PER_M2, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
+ // FIX.PROJ (task-372): the formatter takes the factor as a parameter (it imports nothing); the page reads it once in project.ts.
+ const formatPageRule = (rule: string, n: number) => formatPageRuleWith(rule, n, SQFT_PER_M2);
+@@ -250,6 +251,25 @@ describe('the current seed hashes equal the step\'s own (twin parity)', () => {
+     const theirs = cat.seedShas(SEEDS);
+     expect(CURRENT_SEED_SHAS).toEqual({ catalogue_sha: theirs.catalogue_sha, switchboard_sha: theirs.switchboard_sha });
+   });
++  // ST.P1 (task-265, plan R7): the record's two other current stamp parts are twins of the core's own hashes.
++  it('ST.P1: the building-types sha twin equals the catalogue seedShas building_types_sha over the committed seed', () => {
++    const cat = req(path.join(ROOT, 'scripts/lib/compute/maxbld/catalogue.js')) as Json;
++    const bt = req(path.join(ROOT, 'scripts/seeds/bylaw/building-types.json')) as Json;
++    expect(CURRENT_BUILDING_TYPES_SHA).toBe(cat.seedShas({ buildingTypes: bt }).building_types_sha);
++  });
++  it('ST.P1: the settings-sha twin equals the core\'s hex (lookupsFor over the same validated config), and moves when one setting moves', async () => {
++    const core = req(path.join(ROOT, 'scripts/lib/compute/compute-maxbld-scenarios.js')) as Json;
++    const lv = req(path.join(ROOT, 'scripts/seeds/logic_variables.json')) as Record<string, { default: unknown }>;
++    const desc = req(path.join(ROOT, 'scripts/compute-maxbld-scenarios.descriptor.json')) as { config: { logic_variables: Array<{ name: string }> } };
++    const config: Json = {};
++    for (const d of desc.config.logic_variables) config[d.name] = lv[d.name]?.default;
++    const theirs = core.lookupsFor({ bylaw_resolution_units: [], bylaw_resolution_texts: [] }, config).settings_sha as string;
++    expect(theirs).toMatch(/^[0-9a-f]{64}$/);
++    expect(await settingsShaOf(config)).toBe(theirs);
++    const catalogue = req(path.join(ROOT, 'scripts/seeds/bylaw/layer3-catalogue.json')) as { settings: Array<{ id: string }> };
++    const first = catalogue.settings[0]?.id as string;
++    expect(await settingsShaOf({ ...config, [first]: 999 })).not.toBe(theirs);
++  });
+ });
+ 
+ describe('G25: the golden-25 key equals the producer payload wherever the key states a bound Layer 3 value', () => {
+diff --git a/src/tests/customer-report-compute.logic.test.ts b/src/tests/customer-report-compute.logic.test.ts
+index 9f4d8937d1426a4a6baeb482a1ae944f87559e62..6e875b272d1afc2ef61836c5ebfe6b3df3ee8e99 100644
+--- a/src/tests/customer-report-compute.logic.test.ts
++++ b/src/tests/customer-report-compute.logic.test.ts
+@@ -14,6 +14,9 @@
+ //   C7 one core   the entry calls the step's own exports; no formula of the core is written in the entry
+ //   C8 types      the rows of the page's own building types are equal when the compute is cut to those types (measurement pinned; the entry runs all types)
+ //   C9 current    a computed ungated lot has freshness verdict `current` and a non-null page
++// ST.P1 (task-265, plan R4): the entry is computeLot (it exposes its rows and stamp once, with the page); `computeCustomerPageResponse` below is its
++// page alone. C2 parity now compares the computed page with W over the RECORD those same rows make (buildPendingRecord, read back through the real
++// record read with the real settings sha over the same config); the C6 importer pin moves to the record writer; "contains no write verb" stays true.
+ import fs from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+@@ -48,12 +51,15 @@ vi.mock('../../scripts/lib/compute/compute-maxbld-scenarios.js', async () => {
+   return { ...m, default: m };
+ });
+ 
+-import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';
+-import { readCustomerPageResponse, pageForVerdict } from '@/lib/parcels/report-page';
++import { computeLot } from '@/lib/parcels/report-compute';
++import { readCustomerRecord, pageForVerdict } from '@/lib/parcels/report-page';
++import { buildPendingRecord, type PendingOption } from '@/lib/parcels/report-record';
+ import { projectStoredPage, pageOptions, type StoredRow } from '@/lib/report-projection/project';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ 
+ const REF = 'P-123';
++/** The entry's page alone (the LOAD.1 shape the cases below were written for). */
++const computeCustomerPageResponse = async (ref: string): Promise<Json | null> => (await computeLot(ref))?.response ?? null;
+ // a golden lot whose full compute is cheap (about 4 s; lot 119522 is cheaper but its sizes are not evaluated; the other golden lots take 7 to 16 s each, measured by the lane scan)
+ const LOT_ID = 428050;
+ const SLOW = 120_000;
+@@ -83,8 +89,10 @@ const parcelRow = (row: Json): Json => ({
+ });
+ interface Scenario { parcel?: Json | null; batch: Json[]; batchError?: Error }
+ const batchCalls: Array<{ text: string; binds: unknown[] }> = [];
+-/** The scripted pool: the parcels read, the two lookup tables, the batch statement, and W's own stamp and stored-row reads (rows = the core's rows, stored). */
+-const script = (s: Scenario, stored: Json[] | null = null) => async (text: string, binds?: unknown[]) => {
++/** The scripted pool: the parcels read, the two lookup tables, the batch statement, and W's own stamp, input-stamp and record reads (record = the core's rows, stored). */
++const script = (s: Scenario, stored: PendingOption[] | null = null) => async (text: string, binds?: unknown[]) => {
++  if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: null }] };
++  if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: stored ?? [] };
+   if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: s.parcel === null ? [] : [s.parcel ?? parcelRow(ROW)] };
+   if (/FROM bylaw_resolution_units/.test(text)) return { rows: RAW.bylaw_resolution_units };
+   if (/FROM bylaw_resolution_texts/.test(text)) return { rows: RAW.bylaw_resolution_texts };
+@@ -94,11 +102,9 @@ const script = (s: Scenario, stored: Json[] | null = null) => async (text: strin
+     return { rows: s.batch };
+   }
+   if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: [{ lot_gate: ROW.lot.lot_gate, table_version: ROW.lot.table_version, evaluator_version: ROW.lot.evaluator_version }] };
+-  if (/to_regclass\('public\.parcel_maxbld_scenarios'\)/.test(text)) return { rows: [{ present: stored !== null }] };
+-  if (/FROM parcel_maxbld_scenarios WHERE parcel_id/.test(text)) return { rows: stored ?? [] };
+   throw new Error(`unexpected pool query: ${text}`);
+ };
+-const use = (s: Scenario, stored: Json[] | null = null): void => { poolQuery.mockImplementation(script(s, stored)); };
++const use = (s: Scenario, stored: PendingOption[] | null = null): void => { poolQuery.mockImplementation(script(s, stored)); };
+ 
+ beforeAll(() => {
+   CORE = rq(path.join(ROOT, CORE_REL)) as Json;
+@@ -131,7 +137,7 @@ describe('C1 the gate: the existing web live switch only', () => {
+   });
+   it('the gate is the first statement of the entry and is the web live switch alone (source order: no session, admin or second switch)', () => {
+     const src = read('src/lib/parcels/report-compute.ts');
+-    const body = src.slice(src.indexOf('export async function computeCustomerPageResponse'));
++    const body = src.slice(src.indexOf('export async function computeLot'));
+     expect(body).toMatch(/\{\s*\n\s*if \(!MAXBLD_WEB_LIVE\) return null;/);
+     expect(src).not.toMatch(/sessionGate|isProfileAdmin|is_admin|getCurrentUserContext|tester/i);
+     expect([...src.matchAll(/MAXBLD_[A-Z_]+/g)].map((m) => m[0])).toEqual(['MAXBLD_WEB_LIVE', 'MAXBLD_WEB_LIVE']);
+@@ -144,11 +150,18 @@ describe('C1 the gate: the existing web live switch only', () => {
+ });
+ 
+ describe('C2 parity: the computed page is the page W projects from the same rows', () => {
+-  it('equals readCustomerPageResponse over the same lot stored, is not an empty page, and bound the batch to this one lot', async () => {
+-    use({ batch: [ROW] }, CORE_ROWS.map(asStored));
+-    const w = await readCustomerPageResponse(REF);
++  it('equals W over the record the same rows make (stored, read back with the real settings sha), is not an empty page, and bound the batch to this one lot', async () => {
++    use({ batch: [ROW] });
++    const lot = await computeLot(REF);
++    expect(lot).not.toBeNull();
++    const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
++    expect(pending?.options.map((o) => o.option_key)).toEqual(['detached_house', 'detached_houseplex']);
++    use({ batch: [ROW] }, pending?.options ?? []);
++    const stored = await readCustomerRecord(REF);
++    expect(stored?.lineage.freshness.verdict).toBe('current');
++    const w = pageForVerdict(stored as NonNullable<typeof stored>);
+     expect(w).not.toBeNull();
+-    const computed = await computeCustomerPageResponse(REF);
++    const computed = lot?.response ?? null;
+     expect(computed).toEqual(w);
+     expect((computed as { not_evaluated: string[] }).not_evaluated).not.toContain('o1');
+     expect(Object.keys((computed as { values: Json }).values).some((k) => k.startsWith('o1.size'))).toBe(true);
+@@ -246,17 +259,17 @@ describe('C6 the fence: pool, projection, switch, the miss rule; lazy core and c
+     const walk = (d: string): string[] => (fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(path.join(d, e.name))) : /\.(ts|tsx)$/.test(e.name) ? [path.join(d, e.name)] : [])) : []);
+     return walk('src').filter((f) => !f.startsWith('src/tests/') && f !== 'src/lib/parcels/report-compute.ts' && /from '[^']*lib\/parcels\/report-compute'/.test(fs.readFileSync(path.join(root, f), 'utf8')));
+   };
+-  const FLOW_ONLY = ['src/lib/parcels/lookup-flow.ts'];
+-  it('the flow file is the only importer of the entry; the entry is imported by nothing else outside the tests', () => {
+-    expect(importersOf(ROOT)).toEqual(FLOW_ONLY); // STD.ROUTE (task-383): the flow file moved out of the route; the route imports the flow
++  const FLOW_ONLY = ['src/lib/parcels/report-record.ts'];
++  it('the record writer is the only importer of the entry; the entry is imported by nothing else outside the tests', () => {
++    expect(importersOf(ROOT)).toEqual(FLOW_ONLY); // ST.P1 (task-265): the record writer calls the entry (readOrComputeLot); the flow calls the writer. Prior: the flow file (STD.ROUTE, task-383)
+   });
+   it('RED plant: a planted second importer fails the lock; the control tree passes it (same walk and filter)', () => {
+     const mk = (extra: boolean): string => {
+       const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'std-route-'));
+       const put = (rel: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.writeFileSync(path.join(tmp, rel), text); };
+-      put('src/lib/parcels/lookup-flow.ts', "import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';\n");
++      put('src/lib/parcels/report-record.ts', "import { computeLot } from '@/lib/parcels/report-compute';\n");
+       put('src/lib/parcels/report-compute.ts', "export const x = 1;\n");
+-      if (extra) put('src/app/api/parcels/other/route.ts', "import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';\n");
++      if (extra) put('src/app/api/parcels/other/route.ts', "import { computeLot } from '@/lib/parcels/report-compute';\n");
+       return tmp;
+     };
+     const control = mk(false); const planted = mk(true);
+diff --git a/src/tests/customer-report-read.logic.test.ts b/src/tests/customer-report-read.logic.test.ts
+index f2fe89883984a1f46626a6d393987c8f758e36ff..33393a420189580e73f7b1571c9d72985c5c6808 100644
+--- a/src/tests/customer-report-read.logic.test.ts
++++ b/src/tests/customer-report-read.logic.test.ts
+@@ -16,6 +16,10 @@
+ //   T9 parity      for the same scripted lot, W's page equals the admin preview's page (one resolver)
+ //   T10 importers  only the lookup route, the LOAD.1 compute entry and the Tracked Lots list (task-269) import report-page.ts
+ //   T11 fe.27      (task-442, FINAL.7 plan section 3 T2) a parcels column the page binds but the one static parcels read does not select fails at load
++// ST.P1 (task-265, plan R3): W reads the RECORD table (parcel_report_records) through readCustomerRecord, and the lookup flow calls readOrComputeLot.
++// The scripted lot's rows are served as record rows (one per option type, makeReportRecordRow); the current settings sha is mocked (settings-sha.ts).
++// T3 gains the evaluator, settings, building-types, shape and owner-input cases; T7 "a stale lot computes and stores"; T9 compares W (record) with the
++// admin preview (long form) over the same rows; T10 adds the record writer as an importer. `readPage` below is W followed by the one miss rule.
+ import fs from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+@@ -30,7 +34,7 @@ vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
+ const poolQuery = vi.fn();
+ vi.mock('@/lib/db/client', () => ({
+   pool: { query: (...a: unknown[]) => poolQuery(...a) },
+-  withTransaction: vi.fn(async (fn: (client: unknown) => Promise<unknown>) => fn({ query: vi.fn() })),
++  withTransaction: vi.fn(async (fn: (client: unknown) => Promise<unknown>) => fn({ query: (...a: unknown[]) => poolQuery(...a) })),
+ }));
+ const logInfo = vi.fn();
+ const logWarn = vi.fn();
+@@ -47,8 +51,13 @@ vi.mock('@/lib/admin/parcel-lookup', async (orig) => ({
+ // LOAD.1 (task-266): the compute entry runs for real unless a test scripts it (the switch-off case below proves the real gate).
+ vi.mock('@/lib/parcels/report-compute', async (orig) => {
+   const real = await orig<typeof import('@/lib/parcels/report-compute')>();
+-  return { ...real, computeCustomerPageResponse: vi.fn(real.computeCustomerPageResponse) };
++  return { ...real, computeLot: vi.fn(real.computeLot) };
+ });
++const settings = vi.hoisted(() => ({ sha: 'S-CUR', fail: false }));
++vi.mock('@/lib/report-projection/settings-sha', async (orig) => ({
++  ...(await orig<typeof import('@/lib/report-projection/settings-sha')>()),
++  readCurrentSettingsSha: vi.fn(async () => { if (settings.fail) throw new Error('config down'); return settings.sha; }),
++}));
+ vi.mock('@/lib/parcels/lot-form', async (orig) => ({
+   ...(await orig<typeof import('@/lib/parcels/lot-form')>()),
+   readLotForm: vi.fn(async () => ({ detected: 'detached', basis: 'o4_not_met', unsure: false })),
+@@ -56,17 +65,19 @@ vi.mock('@/lib/parcels/lot-form', async (orig) => ({
+ 
+ import { getCurrentUserContext } from '@/lib/auth/get-user-context';
+ import { resolveAddress, fetchParcelById } from '@/lib/admin/parcel-lookup';
+-import { mobilePageView, readCustomerPageResponse } from '@/lib/parcels/report-page';
+-import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';
++import { mobilePageView, pageForVerdict, readCustomerRecord } from '@/lib/parcels/report-page';
++import { computeLot, type ComputedLot } from '@/lib/parcels/report-compute';
++import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
++import type { RecordRow } from '@/lib/report-projection/read-stored';
+ import { CONSUMER_WITHHELD_LEGACY_COLS } from '@/lib/parcels/consumer-lookup';
+ import { storedPageResponse } from '@/lib/admin/report-preview-live/stored-page';
+-import { pageBindings, type Binding } from '@/lib/report-projection/project';
++import { pageBindings, RECORD_SHAPE_SHA, type Binding } from '@/lib/report-projection/project';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+ import { buildPage } from '@/lib/surfaces/report/core';
+ import { reportCtx } from '@/lib/surfaces/report/data';
+ import { GET } from '@/app/api/parcels/lookup/route';
+ import type { StoredRow, LotStamp } from '@/lib/report-projection/project';
+-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, type StoredParcelRow } from './factories';
++import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, type StoredParcelRow } from './factories';
+ 
+ type Json = Record<string, unknown>;
+ const ROOT = path.resolve(__dirname, '..', '..');
+@@ -76,11 +87,23 @@ const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
+ const UID = '00000000-0000-0000-0000-000000000123';
+ const REF = 'P-123';
+ // task-456 D4 (Std §5.1, 00_engineering_standards.md:100): the lot's rows come from the typed builders in factories.ts.
+-interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present: boolean; rows: StoredRow[] }
++interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present: boolean; rows: StoredRow[]; record?: Partial<RecordRow>; inputStamp?: string | null }
+ const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF });
+ const STAMP = makeLotStamp();
+ /** One stored scenario row, current by default (the shas the page core is checked against). */
+-const row = (field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow => makeStoredScenarioRow({ field_id, status, value, ...CURRENT_SEED_SHAS, ...extra });
++const row = (field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow => makeStoredScenarioRow({ field_id, status, value, ...CURRENT_SEED_SHAS, settings_sha: 'S-CUR', ...extra });
++/** ST.P1: the lot's field rows as record rows (one per option type); a row's shas become its option's stamp; `over` changes a record stamp part. */
++const toRecords = (rows: StoredRow[], over: Partial<RecordRow> = {}): RecordRow[] => [...new Set(rows.map((r) => r.building_type))].map((bt) => {
++  const mine = rows.filter((r) => r.building_type === bt);
++  const pick = (k: 'layer2_table_version' | 'settings_sha' | 'catalogue_sha' | 'switchboard_sha'): string => (mine.find((r) => r[k] !== (mine[0] as StoredRow)[k]) ?? mine.find((r) => r[k] !== CURRENT_STAMP[k]) ?? (mine[0] as StoredRow))[k] ?? '';
++  return makeReportRecordRow({
++    option_key: bt, layer2_table_version: pick('layer2_table_version'), layer2_evaluator_version: 'E1', settings_sha: pick('settings_sha'), catalogue_sha: pick('catalogue_sha'),
++    switchboard_sha: pick('switchboard_sha'), building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: null,
++    fields: mine.map((r) => makeRecordEntry({ id: r.field_id, increment: r.increment, status: r.status, value: r.value, unit: r.unit, reason: r.reason, flags: r.flags ?? [], switches: r.switches ?? [] })),
++    ...over,
++  });
++});
++const CURRENT_STAMP = { layer2_table_version: 'T1', settings_sha: 'S-CUR', ...CURRENT_SEED_SHAS };
+ const ROWS = (extra: Partial<StoredRow> = {}): StoredRow[] => [
+   row('permitted', 'permitted', null, extra), row('gfa_pitched_m2', 'computed', '248.05', extra), row('gfa_flat_m2', 'computed', '120', extra),
+   row('storeys_max', 'computed', '3', extra), row('footprint_max_m2', 'computed', '120', extra), row('units_max', 'computed', '1', extra),
+@@ -93,11 +116,16 @@ const isSearchSettings = (text: string, params: unknown): boolean =>
+   /FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes('parcel_lookup_search_per_min');
+ const script = (lot: Lot, switchOn = true) => async (text: string, params?: unknown) => {
+   if (isSearchSettings(text, params)) return SEARCH_SETTINGS;
++  if (/FROM logic_variables WHERE variable_key = \$1/.test(text) && Array.isArray(params) && params[0] === 'parcel_tool_meter_statement_timeout_ms') return { rows: [{ variable_value: '5000' }] };
+   if (/FROM logic_variables/.test(text)) return { rows: switchOn ? [{ variable_value: '1' }] : [] };
++  if (/set_config\('lock_timeout'/.test(text) || /pg_advisory_xact_lock/.test(text)) return { rows: [{}] };
++  if (/INSERT INTO parcel_report_records/.test(text)) return { rows: [], rowCount: 1 };
+   if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: lot.parcel ? [lot.parcel] : [] };
+   if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: lot.stamp ? [lot.stamp] : [] };
+   if (/to_regclass\('public\.parcel_maxbld_scenarios'\)/.test(text)) return { rows: [{ present: lot.present }] };
+   if (/FROM parcel_maxbld_scenarios WHERE parcel_id/.test(text)) return { rows: lot.rows };
++  if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: lot.inputStamp ?? null }] };
++  if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: lot.present ? toRecords(lot.rows, lot.record) : [] };
+   if (/FROM entitlements WHERE user_id = \$1 AND product = \$2/.test(text)) return { rows: [], rowCount: 0 };
+   throw new Error(`unexpected pool query: ${text}`);
+ };
+@@ -127,10 +155,17 @@ const EXPECTED_GATED = {
+   not_evaluated: ['o1', 'o2', 'o3'],
+ };
+ const OLD_SHA = 'f'.repeat(64);
++/** W followed by the one miss rule (what the lookup flow serves). */
++const readCustomerPageResponse = async (ref: string): Promise<Json | null> => {
++  const stored = await readCustomerRecord(ref);
++  return stored === null ? null : pageForVerdict(stored);
++};
+ 
+ beforeEach(() => {
+   vi.clearAllMocks();
+   live.on = false;
++  settings.sha = 'S-CUR';
++  settings.fail = false;
+   poolQuery.mockReset();
+ });
+ 
+@@ -143,7 +178,7 @@ describe('T1 the gate: MAXBLD_WEB_LIVE false returns null and reads no lot data'
+   });
+   it('the gate is the first statement of the function (source order)', () => {
+     const src = read('src/lib/parcels/report-page.ts');
+-    const body = src.slice(src.indexOf('export async function readCustomerPageResponse'));
++    const body = src.slice(src.indexOf('export async function readCustomerRecord'));
+     expect(body).toMatch(/\{\s*\n\s*if \(!MAXBLD_WEB_LIVE\) return null;/);
+   });
+ });
+@@ -163,11 +198,16 @@ describe('T2 the miss: no current stored result is a null, never a half page; a
+     use({ ...CURRENT_LOT, rows: [] });
+     expect(await readCustomerPageResponse(REF)).toBeNull();
+   });
+-  it('the scenario table absent: null, and one warning line names it (an environment without migration 309 must be visible)', async () => {
+-    use({ ...CURRENT_LOT, present: false, rows: [] });
++  it('ST.P1: the lot has long-form rows but no record row: null, and the long form is never read', async () => {
++    use({ ...CURRENT_LOT, present: false });
+     expect(await readCustomerPageResponse(REF)).toBeNull();
+-    expect(logWarn).toHaveBeenCalledTimes(1);
+-    expect(JSON.stringify(logWarn.mock.calls[0])).toContain('table_absent');
++    expect((poolQuery.mock.calls as Array<[string]>).filter(([t]) => /parcel_maxbld_scenarios/.test(t))).toEqual([]);
++  });
++  it('ST.P1: a failed settings read throws (fail closed): the record is not read, never served', async () => {
++    settings.fail = true;
++    use(CURRENT_LOT);
++    await expect(readCustomerPageResponse(REF)).rejects.toThrow('config down');
++    expect((poolQuery.mock.calls as Array<[string]>).filter(([t]) => /parcel_report_records/.test(t))).toEqual([]);
+   });
+   it('a thrown query propagates to the route catch (a 500), it is not turned into a miss', async () => {
+     poolQuery.mockRejectedValue(new Error('db down'));
+@@ -196,6 +236,26 @@ describe('T3 stale: a record computed against an older catalogue, switchboard or
+     use({ ...CURRENT_LOT, rows: ROWS({ layer2_table_version: 'T0' }) });
+     expect(await readCustomerPageResponse(REF)).toBeNull();
+   });
++  it('ST.P1: a record of an older evaluator version: null', async () => {
++    use({ ...CURRENT_LOT, record: { layer2_evaluator_version: 'E0' } });
++    expect(await readCustomerPageResponse(REF)).toBeNull();
++  });
++  it('ST.P1: a record of an older settings sha: null', async () => {
++    use({ ...CURRENT_LOT, record: { settings_sha: OLD_SHA } });
++    expect(await readCustomerPageResponse(REF)).toBeNull();
++  });
++  it('ST.P1: a record of an older building-types sha: null', async () => {
++    use({ ...CURRENT_LOT, record: { building_types_sha: OLD_SHA } });
++    expect(await readCustomerPageResponse(REF)).toBeNull();
++  });
++  it('ST.P1: a record of a narrower stored field set (shape): null', async () => {
++    use({ ...CURRENT_LOT, record: { shape_sha: OLD_SHA } });
++    expect(await readCustomerPageResponse(REF)).toBeNull();
++  });
++  it('ST.P1: an owner lot-size entry made after the record (input stamp): null', async () => {
++    use({ ...CURRENT_LOT, inputStamp: '2026-11-29T11:00:00.000Z' });
++    expect(await readCustomerPageResponse(REF)).toBeNull();
++  });
+   it('one stale row among current rows is enough: null', async () => {
+     const rows = ROWS();
+     rows[2] = { ...(rows[2] as StoredRow), catalogue_sha: OLD_SHA };
+@@ -210,14 +270,16 @@ describe('T4 current: the page the renderer takes, with hand-written values', ()
+     use(CURRENT_LOT);
+     expect(await readCustomerPageResponse(REF)).toEqual(EXPECTED_CURRENT);
+   });
+-  it('reads the lot by its varchar id, then the stamp and the rows by the integer id (parameterised, static text)', async () => {
++  it('reads the lot by its varchar id, then the stamp, the input stamp and the record by the integer id (parameterised, static text)', async () => {
+     use(CURRENT_LOT);
+     await readCustomerPageResponse(REF);
+     const calls = poolQuery.mock.calls as Array<[string, unknown[] | undefined]>;
+     expect(calls).toHaveLength(4);
+     expect(calls[0]?.[1]).toEqual([REF]);
+     expect(calls[1]?.[1]).toEqual([7]);
++    expect(calls[2]?.[1]).toEqual([7]);
+     expect(calls[3]?.[1]).toEqual([7]);
++    expect(calls[3]?.[0]).toMatch(/FROM parcel_report_records WHERE parcel_pk = \$1/);
+     for (const [sql] of calls) expect(sql).not.toContain(REF);
+   });
+   it('buildPage accepts it and the mobile view parses through the strict view schema', async () => {
+@@ -246,7 +308,7 @@ describe('T5b gated with stored rows that are stale or absent: still no option n
+     expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3']);
+     expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason'))).toEqual([]);
+   });
+-  it('an absent scenario table on a gated lot serves the same page', async () => {
++  it('no record row on a gated lot serves the same page', async () => {
+     use({ ...GATED_LOT, present: false, rows: [] });
+     const r = (await readCustomerPageResponse(REF)) as Json;
+     expect(r).toEqual(EXPECTED_GATED);
+@@ -301,23 +363,30 @@ describe('T7 the route: the real lookup route over the real read module', () =>
+   it('a current lot is read, never computed (W first)', async () => {
+     use(CURRENT_LOT);
+     await call();
+-    expect(computeCustomerPageResponse).not.toHaveBeenCalled();
++    expect(computeLot).not.toHaveBeenCalled();
+     expect(meterLog().page_source).toBe('stored');
++    expect(meterLog().record).toBe('none');
++  });
++  const COMPUTED = (): ComputedLot => ({
++    response: EXPECTED_CURRENT, parcel_pk: 7, stamp: STAMP, rows: ROWS().map((r) => ({ ...r, content_sha: `c-${r.field_id}` })),
++    inputs: { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null },
+   });
+-  it('a stale lot computes (LOAD.1): 200, the page is the mobile view of the computed response, and the log says computed', async () => {
++  it('a stale lot computes and stores (LOAD.1, ST.P1): 200, the page is the mobile view of the computed response, the record is written after the meter', async () => {
+     use({ ...CURRENT_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });
+-    vi.mocked(computeCustomerPageResponse).mockResolvedValueOnce(EXPECTED_CURRENT);
++    vi.mocked(computeLot).mockResolvedValueOnce(COMPUTED());
+     const r = await call();
+     expect(r.status).toBe(200);
+-    expect(computeCustomerPageResponse).toHaveBeenCalledWith(REF);
++    expect(computeLot).toHaveBeenCalledWith(REF);
+     expect(r.body.data?.page).toEqual(mobilePageView(EXPECTED_CURRENT));
+     expect(meterLog().page).toBe(true);
+     expect(meterLog().page_source).toBe('computed');
++    expect(meterLog().meter).toBe('unmetered');
++    expect(meterLog().record).toBe('written');
+     expect(typeof meterLog().compute_ms).toBe('number');
+   });
+   it('a stale lot the engine cannot compute (null): 200 with page null, and the log says no page', async () => {
+     use({ ...CURRENT_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });
+-    vi.mocked(computeCustomerPageResponse).mockResolvedValueOnce(null);
++    vi.mocked(computeLot).mockResolvedValueOnce(null);
+     const r = await call();
+     expect(r.status).toBe(200);
+     expect(r.body.data?.page).toBeNull();
+@@ -326,7 +395,7 @@ describe('T7 the route: the real lookup route over the real read module', () =>
+   });
+   it('a thrown compute is a 500 with no payload and nothing logged as a lookup (no meter), not a miss', async () => {
+     use({ ...CURRENT_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });
+-    vi.mocked(computeCustomerPageResponse).mockRejectedValueOnce(new Error('compute down'));
++    vi.mocked(computeLot).mockRejectedValueOnce(new Error('compute down'));
+     const r = await call();
+     expect(r.status).toBe(500);
+     expect(r.body.data).toBeNull();
+@@ -337,7 +406,7 @@ describe('T7 the route: the real lookup route over the real read module', () =>
+     use(CURRENT_LOT);
+     const r = await call();
+     expect(r.body.data?.page).toBeNull();
+-    expect((poolQuery.mock.calls as Array<[string]>).filter(([t]) => /parcel_maxbld_scenarios|bylaw_resolution_lot_stamps/.test(t))).toEqual([]);
++    expect((poolQuery.mock.calls as Array<[string]>).filter(([t]) => /parcel_maxbld_scenarios|parcel_report_records|bylaw_resolution_lot_stamps/.test(t))).toEqual([]);
+   });
+   it('a thrown read is a 500 with no payload, not a miss', async () => {
+     poolQuery.mockImplementation(async (text: string, params?: unknown) => {
+@@ -386,7 +455,7 @@ describe('T8 no legacy value anywhere: FE-38 and FE-39 (Spec 135)', () => {
+ 
+ describe('T9 parity: one resolver for the admin preview and the customer read', () => {
+   beforeEach(() => { live.on = true; });
+-  it('for the same scripted lot, W returns the page the admin preview projects (current and gated)', async () => {
++  it('for the same scripted lot, W (the record rows) returns the page the admin preview projects (the long form, current and gated)', async () => {
+     for (const lot of [CURRENT_LOT, GATED_LOT]) {
+       use(lot);
+       const admin = await storedPageResponse({ query: poolQuery as never }, REF);
+@@ -398,7 +467,7 @@ describe('T9 parity: one resolver for the admin preview and the customer read',
+   });
+ });
+ 
+-describe('T10 importers: report-page.ts is server code, imported by the lookup flow file, the LOAD.1 compute entry and the Tracked Lots list only', () => {
++describe('T10 importers: report-page.ts is server code, imported by the lookup flow file, the LOAD.1 compute entry, the record writer and the Tracked Lots list only', () => {
+   const walkIn = (root: string, d: string): string[] => (fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : walkIn(root, path.join(d, e.name))) : /\.(ts|tsx|js|mjs)$/.test(e.name) ? [path.join(d, e.name)] : [])) : []);
+   const IMPORTS = (src: string): boolean => /from '[^']*lib\/parcels\/report-page'/.test(src);
+   /** The real walk and filter over a tree root (the plant runs it on a planted tree). */
+@@ -407,7 +476,8 @@ describe('T10 importers: report-page.ts is server code, imported by the lookup f
+     return { n: files.length, list: files.filter((f) => IMPORTS(fs.readFileSync(path.join(root, f), 'utf8'))) };
+   };
+   // task-269 (MF-51, PLAN-269-v6 section 5 T10): the Tracked Lots list reads the stored page through the same miss rule (pageForVerdict), so it is the third importer.
+-  const EXPECTED = ['src/lib/parcels/lookup-flow.ts', 'src/lib/parcels/report-compute.ts', 'src/lib/parcels/tracked.ts']; // STD.ROUTE (task-383): the lookup flow file, not the route, reads the page; LOAD.1 (task-266): the compute entry applies the same miss rule (pageForVerdict), the one place
++  // ST.P1 (task-265, plan R3 T10): the record writer reads the record through W and applies the same miss rule, so it joins the list.
++  const EXPECTED = ['src/lib/parcels/lookup-flow.ts', 'src/lib/parcels/report-compute.ts', 'src/lib/parcels/report-record.ts', 'src/lib/parcels/tracked.ts']; // STD.ROUTE (task-383): the lookup flow file, not the route, reads the page; LOAD.1 (task-266): the compute entry applies the same miss rule (pageForVerdict), the one place
+   it('no component, mobile source or other lib file imports it; the non-test importers are the flow file and the compute entry', () => {
+     const r = pageImporters(ROOT);
+     expect(r.n).toBeGreaterThan(500);
+@@ -417,8 +487,8 @@ describe('T10 importers: report-page.ts is server code, imported by the lookup f
+     const mk = (extra: boolean): string => {
+       const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'std-route-'));
+       const put = (rel: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.writeFileSync(path.join(tmp, rel), text); };
+-      for (const f of EXPECTED) put(f, "import { readCustomerPageResponse } from '@/lib/parcels/report-page';\n");
+-      if (extra) put('src/app/api/parcels/lookup/route.ts', "import { readCustomerPageResponse } from '@/lib/parcels/report-page';\n");
++      for (const f of EXPECTED) put(f, "import { readCustomerRecord } from '@/lib/parcels/report-page';\n");
++      if (extra) put('src/app/api/parcels/lookup/route.ts', "import { readCustomerRecord } from '@/lib/parcels/report-page';\n");
+       return tmp;
+     };
+     const control = mk(false); const planted = mk(true);
+@@ -427,7 +497,7 @@ describe('T10 importers: report-page.ts is server code, imported by the lookup f
+     fs.rmSync(control, { recursive: true, force: true }); fs.rmSync(planted, { recursive: true, force: true });
+   });
+   it('the fence is not vacuous', () => {
+-    expect(IMPORTS("import { readCustomerPageResponse } from '@/lib/parcels/report-page';")).toBe(true);
++    expect(IMPORTS("import { readCustomerRecord } from '@/lib/parcels/report-page';")).toBe(true);
+   });
+ });
+ 
+diff --git a/src/tests/db/parcel-report-records.db.test.ts b/src/tests/db/parcel-report-records.db.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce88097a22caafa0cb1589b0fa91b616de07380d
+--- /dev/null
++++ b/src/tests/db/parcel-report-records.db.test.ts
+@@ -0,0 +1,131 @@
++// 🔗 SPEC LINK: docs/specs/00-architecture/114_rls_policy_catalog.md §2 (Class B: RLS on, no policy; the user_tracked_lots precedent, migration 335);
++//   backlog/docs/doc-16 - McStorage-policy-v2.md P6 (one record per (parcel, option); a recompute replaces the row; two equal writes change nothing);
++//   docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (the stored report record, ST.P1).
++//
++// ST.P1 · task-265 R2 (PLAN-265-v2 section 5) · live-DB proof of migration 337 (parcel_report_records). Every write here is inside BEGIN ... ROLLBACK.
++// WRITTEN, NOT RUN in the build lane (no DB there): it runs under npm run test:db, first at the test-stack rehearsal of the DB lane (Spec 08 section 11.8).
++// Red on a stub table of the wrong shape (one defect planted per lock: a missing column, a policy that must not exist, a standing grant to authenticated),
++// then on the designed assertions:
++//   (a) the exact 13-column list with types, nullability and defaults; the key (parcel_pk, option_key); the one foreign key to parcels(id) and its cascade;
++//       one index (the key's); no other constraint;
++//   (b) Class B: RLS on and not forced, zero policies, no standing grant to anon or authenticated; with a transient grant, authenticated reads zero rows;
++//   (c) the writer's own upsert (writeLotRecord): two writes of the same record leave one row per option and the second changes nothing; an older
++//       compute loses to a newer row; a type the compute did not return keeps its row; deleting the parcel removes its records.
++import type { Pool, PoolClient } from 'pg';
++import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
++import { dbAvailable, getTestPool } from './setup-testcontainer';
++
++// writeLotRecord opens its own transaction through withTransaction; here it is bound to the test's client, so every write stays inside the rollback.
++const bound = vi.hoisted(() => ({ client: null as unknown }));
++vi.mock('@/lib/db/client', async (orig) => ({
++  ...(await orig<typeof import('@/lib/db/client')>()),
++  withTransaction: async (fn: (c: unknown) => Promise<unknown>) => {
++    const c = bound.client as PoolClient;
++    await c.query('SAVEPOINT w');
++    try { const r = await fn(c); await c.query('RELEASE SAVEPOINT w'); return r; } catch (e) { await c.query('ROLLBACK TO SAVEPOINT w'); throw e; }
++  },
++}));
++
++import { writeLotRecord, type PendingRecord } from '@/lib/parcels/report-record';
++
++const LOT = 'ST-P1-TEST-A';
++let arms = 0;
++
++const inTxn = async (pool: Pool, fn: (c: PoolClient, pk: number) => Promise<void>): Promise<void> => {
++  const c = await pool.connect();
++  try {
++    await c.query('BEGIN');
++    const pk = (await c.query<{ id: number }>('INSERT INTO parcels (parcel_id) VALUES ($1) RETURNING id', [LOT])).rows[0]?.id as number;
++    bound.client = c;
++    await fn(c, pk);
++  } finally {
++    await c.query('ROLLBACK');
++    bound.client = null;
++    c.release();
++  }
++};
++const pending = (pk: number, computedAt: string, o: { options?: string[]; content?: string } = {}): PendingRecord => ({
++  parcel_pk: pk,
++  computed_at: computedAt,
++  options: (o.options ?? ['detached_house', 'detached_houseplex']).map((option_key) => ({
++    option_key, layer2_table_version: 'T1', layer2_evaluator_version: 'E1', settings_sha: 's', catalogue_sha: 'c', switchboard_sha: 'w',
++    building_types_sha: 'b', shape_sha: 'h', input_stamp: null,
++    fields: [{ id: 'permitted', increment: 1, status: 'permitted', value: null, unit: null, reason: null, flags: [], switches: [] }],
++    content_sha: o.content ?? 'x1',
++  })),
++});
++const rows = async (c: PoolClient, pk: number): Promise<Array<{ option_key: string; content_sha: string; computed_at: Date }>> =>
++  (await c.query('SELECT option_key, content_sha, computed_at FROM parcel_report_records WHERE parcel_pk = $1 ORDER BY option_key', [pk])).rows;
++
++describe.skipIf(!dbAvailable())('migration 337: parcel_report_records (live DB)', () => {
++  let pool: Pool;
++  beforeAll(() => { pool = getTestPool() as Pool; });
++  afterAll(() => { expect(arms).toBe(3); });
++
++  it('(a) the exact 13 columns, the key, the one foreign key and its cascade, one index, no other constraint', async () => {
++    const cols = (await pool.query<{ c: string }>(
++      "SELECT column_name || ' ' || data_type || ' ' || is_nullable || ' ' || coalesce(column_default, '-') AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'parcel_report_records' ORDER BY ordinal_position")).rows.map((r) => r.c);
++    expect(cols).toEqual([
++      'parcel_pk integer NO -',
++      'option_key text NO -',
++      'layer2_table_version text NO -',
++      'layer2_evaluator_version text NO -',
++      'settings_sha text NO -',
++      'catalogue_sha text NO -',
++      'switchboard_sha text NO -',
++      'building_types_sha text NO -',
++      'shape_sha text NO -',
++      'input_stamp timestamp with time zone YES -',
++      'fields jsonb NO -',
++      'content_sha text NO -',
++      'computed_at timestamp with time zone NO now()',
++    ]);
++    const cons = await pool.query<{ t: string; d: string }>("SELECT contype::text AS t, pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conrelid = 'parcel_report_records'::regclass ORDER BY 1");
++    expect(cons.rows.map((r) => `${r.t} ${r.d}`)).toEqual([
++      'f FOREIGN KEY (parcel_pk) REFERENCES parcels(id) ON DELETE CASCADE',
++      'p PRIMARY KEY (parcel_pk, option_key)',
++    ]);
++    const idx = await pool.query<{ n: string }>("SELECT indexname AS n FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'parcel_report_records'");
++    expect(idx.rows.map((r) => r.n)).toEqual(['parcel_report_records_pkey']);
++    arms++;
++  });
++
++  it('(b) Class B: RLS on and not forced, zero policies, no standing client grant; a transient grant reads zero rows', async () => {
++    const rls = await pool.query<{ on: boolean; forced: boolean }>("SELECT relrowsecurity AS on, relforcerowsecurity AS forced FROM pg_class WHERE oid = 'parcel_report_records'::regclass");
++    expect(rls.rows[0]).toEqual({ on: true, forced: false });
++    const pol = await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM pg_policies WHERE schemaname = 'public' AND tablename = 'parcel_report_records'");
++    expect(pol.rows[0]?.n).toBe(0);
++    const grants = await pool.query<{ g: string }>(
++      "SELECT grantee || ':' || privilege_type AS g FROM information_schema.role_table_grants WHERE table_schema = 'public' AND table_name = 'parcel_report_records' AND grantee IN ('anon', 'authenticated')");
++    expect(grants.rows).toEqual([]);
++    await inTxn(pool, async (c, pk) => {
++      expect(await writeLotRecord(pending(pk, '2026-11-29T12:00:00.000Z'))).toBe('written');
++      await c.query('GRANT SELECT ON parcel_report_records TO authenticated');
++      await c.query('SET LOCAL ROLE authenticated');
++      const seen = await c.query<{ n: number }>('SELECT count(*)::int AS n FROM parcel_report_records');
++      expect(seen.rows[0]?.n).toBe(0);
++      await c.query('RESET ROLE');
++    });
++    arms++;
++  });
++
++  it('(c) the upsert: two equal writes leave one row per option and change nothing; an older compute loses; a missing type keeps its row; the cascade', async () => {
++    await inTxn(pool, async (c, pk) => {
++      expect(await writeLotRecord(pending(pk, '2026-11-29T12:00:00.000Z'))).toBe('written');
++      expect(await writeLotRecord(pending(pk, '2026-11-29T12:00:00.000Z'))).toBe('unchanged');
++      expect((await rows(c, pk)).map((r) => r.option_key)).toEqual(['detached_house', 'detached_houseplex']);
++      // a newer compute with other content replaces the rows
++      expect(await writeLotRecord(pending(pk, '2026-11-29T13:00:00.000Z', { content: 'x2' }))).toBe('written');
++      // an older compute (begun before the newer row) loses: the row is kept
++      expect(await writeLotRecord(pending(pk, '2026-11-29T12:30:00.000Z', { content: 'x0' }))).toBe('unchanged');
++      expect((await rows(c, pk)).map((r) => r.content_sha)).toEqual(['x2', 'x2']);
++      // a compute that returned only one type: the other type keeps its row
++      expect(await writeLotRecord(pending(pk, '2026-11-29T14:00:00.000Z', { options: ['detached_house'], content: 'x3' }))).toBe('written');
++      expect((await rows(c, pk)).map((r) => `${r.option_key}:${r.content_sha}`)).toEqual(['detached_house:x3', 'detached_houseplex:x2']);
++      // deleting the parcel removes its records
++      await c.query('DELETE FROM parcels WHERE id = $1', [pk]);
++      expect(await rows(c, pk)).toEqual([]);
++    });
++    arms++;
++  });
++});
+diff --git a/src/tests/factories.ts b/src/tests/factories.ts
+index d3c816d330c2267de37a5a05bb9930261b05bc71..044535382d1fa0ecd916ff587248e57022cbfdf4 100644
+--- a/src/tests/factories.ts
++++ b/src/tests/factories.ts
+@@ -883,3 +883,33 @@ export function makeStoredParcelRow(
+ export function makeSqlCatalog(o: Record<string, string[]> = {}): Record<string, string[]> {
+   return { permits: ['id', 'status', 'name'], entities: ['id', 'name'], ...o };
+ }
++
++// ─── ST.P1 record rows (task-265, Std §5.1: typed test data through factories) ───
++
++import type { RecordEntry, RecordRow } from '@/lib/report-projection/read-stored';
++
++/** One stored field of a record option; the default is the `permitted` entry of a permitted option. */
++export function makeRecordEntry(o: Partial<RecordEntry> = {}): RecordEntry {
++  return { id: 'permitted', increment: 1, status: 'permitted', value: null, unit: null, reason: null, flags: [], switches: [], ...o };
++}
++
++/**
++ * One parcel_report_records row as the record read returns it (ST.P1). The stamp defaults are placeholders: a test that needs a CURRENT record passes the
++ * current shas (seed shas, settings sha, building-types sha, the record shape sha) and the lot stamp's versions.
++ */
++export function makeReportRecordRow(o: Partial<RecordRow> = {}): RecordRow {
++  return {
++    option_key: 'detached_house',
++    layer2_table_version: 'T1',
++    layer2_evaluator_version: 'E1',
++    settings_sha: 's',
++    catalogue_sha: 'cat',
++    switchboard_sha: 'sw',
++    building_types_sha: 'bt',
++    shape_sha: 'shape',
++    input_stamp: null,
++    fields: [makeRecordEntry()],
++    content_sha: 'c',
++    ...o,
++  };
++}
+diff --git a/src/tests/parcel-lookup-gate.infra.test.ts b/src/tests/parcel-lookup-gate.infra.test.ts
+index 17168e2815aab167d7533ed6fbb5301672fad66a..42d9dc5484a53088ab2138bae6ecb6d6a30809a4 100644
+--- a/src/tests/parcel-lookup-gate.infra.test.ts
++++ b/src/tests/parcel-lookup-gate.infra.test.ts
+@@ -56,12 +56,26 @@ vi.mock('@/lib/parcels/lot-form', async (orig) => ({
+ }));
+ // SRCH.METER (task-334, RR-0278): the meter counts only when a report is produced, so the producer is mocked here; the default (beforeEach) is a
+ // produced page, the committed v21 mobile response (src/tests/fixtures/report-page/props/page_v21.mobile.json, the fixture of parcels-lookup-page.logic.test.ts).
+-vi.mock('@/lib/parcels/report-page', async (orig) => {
+-  const a = await orig<typeof import('@/lib/parcels/report-page')>();
+-  return { ...a, readCustomerPageResponse: vi.fn(a.readCustomerPageResponse) };
++// ST.P1 (task-265, plan R3/R5): the flow asks readOrComputeLot (src/lib/parcels/report-record.ts) for the page, so the two producer mocks of LOAD.1 move
++// behind it: `producers.stored` is the current record's page (W) and `producers.computed` the one-lot compute's (LOAD.1); a computed page carries the
++// pending record PENDING, which the route writes through the mocked writeLotRecord only after its meter. Prior text: the mocks of report-page.ts
++// readCustomerPageResponse and report-compute.ts computeCustomerPageResponse (task-360, task-267).
++const producers = vi.hoisted(() => ({ stored: vi.fn(), computed: vi.fn() }));
++vi.mock('@/lib/parcels/report-record', async (orig) => {
++  const a = await orig<typeof import('@/lib/parcels/report-record')>();
++  return {
++    ...a,
++    writeLotRecord: vi.fn(async () => 'written'),
++    readOrComputeLot: vi.fn(async (ref: string, opts: { compute: boolean }) => {
++      const none = { response: null, source: 'none', computeMs: null, pending: null };
++      const stored = (await producers.stored(ref)) as Record<string, unknown> | null;
++      if (stored !== null) return { response: stored, source: 'stored', computeMs: null, pending: null };
++      if (!opts.compute) return none;
++      const computed = (await producers.computed(ref)) as Record<string, unknown> | null;
++      return computed === null ? { ...none, computeMs: 1 } : { response: computed, source: 'computed', computeMs: 1, pending: { parcel_pk: 45, computed_at: '2026-11-29T12:00:00.000Z', options: [] } };
++    }),
++  };
+ });
+-// SRCH.METER-2 (task-360): the one-lot compute at the pick (LOAD.1, task-266) is mocked so a test can prove it is NOT run for a held (unsure, unanswered) lot.
+-vi.mock('@/lib/parcels/report-compute', () => ({ computeCustomerPageResponse: vi.fn(async () => null) }));
+ // task-267 G5: the What we checked read of the fast read (its SQL is pinned in report-checked-producer.logic.test.ts); the default answers null.
+ vi.mock('@/lib/parcels/what-we-checked', async (orig) => ({ ...(await orig<typeof import('@/lib/parcels/what-we-checked')>()), readWhatWeChecked: vi.fn(async () => null) }));
+ const logInfo = vi.fn();
+@@ -76,8 +90,7 @@ import { REPORT_LIMIT_KEYS } from '@/lib/entitlements';
+ import { assembleConsumerPayload } from '@/lib/parcels/consumer-lookup';
+ import { resolveLotMap } from '@/lib/parcels/lot-map';
+ import { readLotForm } from '@/lib/parcels/lot-form';
+-import { readCustomerPageResponse } from '@/lib/parcels/report-page';
+-import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';
++import { writeLotRecord } from '@/lib/parcels/report-record';
+ import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -166,11 +179,12 @@ beforeEach(() => {
+   vi.clearAllMocks();
+   settings = { ...SEARCH_DEFAULTS };
+   vi.mocked(assembleConsumerPayload).mockImplementation(withEvaluatedOption);
+-  vi.mocked(readCustomerPageResponse).mockResolvedValue(GOLDEN.response_fixture);
++  producers.stored.mockResolvedValue(GOLDEN.response_fixture);
+   poolQuery.mockReset();
+   txQuery.mockReset();
+   vi.mocked(fetchParcelById).mockResolvedValue({ ...ROW });
+   vi.mocked(resolveAddress).mockResolvedValue({ match: { parcelId: 'P-45', matchType: 'exact', address: '5 Elm St' }, candidates: [], truncated: false } as never);
++  producers.computed.mockResolvedValue(null);
+   meter();
+ });
+ 
+@@ -351,7 +365,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I
+   const meterLog = () => (logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] ?? {}) as Record<string, unknown>;
+   beforeEach(() => { ctx(null); parcelTool('active'); });
+   it('a q lookup of one lot with NO report produced (page null) is served and counts nothing, no meter read', async () => {
+-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
++    producers.stored.mockResolvedValue(null);
+     const r = await call(`q=${encodeURIComponent(RAW_Q)}`);
+     expect(r.status).toBe(200);
+     expect(r.body.data?.parcel).not.toBeNull();
+@@ -360,7 +374,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I
+     expect(meterLog()).toMatchObject({ access: 'parcel_tool', meter: 'not_produced', outcome: 'hit' });
+   });
+   it('the parcelId path with no report produced counts nothing either', async () => {
+-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
++    producers.stored.mockResolvedValue(null);
+     const r = await call('parcelId=P-45');
+     expect(r.status).toBe(200);
+     expect(meterCalls()).toBe(0);
+@@ -374,23 +388,23 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I
+     expect(r.body.data?.page).toBeNull();
+     expect(r.body.data?.lotForm).toMatchObject({ unsure: true });
+     expect(meterCalls()).toBe(0);
+-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
+-    expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
++    expect(producers.stored).not.toHaveBeenCalled();
++    expect(producers.computed).not.toHaveBeenCalled();
+     expect(meterLog()).toMatchObject({ meter: 'semi_pending', lot_form_unsure: true, page: false, page_source: 'none', compute_ms: null });
+   });
+   it('a held lot whose stored read misses never starts the compute either (the many-second compute is not spent on a page that is not sent)', async () => {
+     vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
+-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
++    producers.stored.mockResolvedValue(null);
+     const r = await call('parcelId=P-45');
+-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
++    expect(producers.stored).not.toHaveBeenCalled();
+     expect(r.body.data?.page).toBeNull();
+-    expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
++    expect(producers.computed).not.toHaveBeenCalled();
+   });
+   it('a clear lot (not unsure) with a stored miss still reaches the compute, and the compute page is sent and counted (the hold is for unsure lots only)', async () => {
+-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+-    vi.mocked(computeCustomerPageResponse).mockResolvedValueOnce(GOLDEN.response_fixture);
++    producers.stored.mockResolvedValue(null);
++    producers.computed.mockResolvedValueOnce(GOLDEN.response_fixture);
+     const r = await call('parcelId=P-45');
+-    expect(vi.mocked(computeCustomerPageResponse)).toHaveBeenCalledTimes(1);
++    expect(producers.computed).toHaveBeenCalledTimes(1);
+     expect(r.body.data?.page).not.toBeNull();
+     expect(meterLog()).toMatchObject({ meter: 'counted', page_source: 'computed' });
+   });
+@@ -413,7 +427,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I
+     expect(meterLog()).toMatchObject({ meter: 'already_counted' });
+   });
+   it('a new lot at the limit with no report produced is served, not refused (nothing to charge)', async () => {
+-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
++    producers.stored.mockResolvedValue(null);
+     meter({ used: 3, already: false });
+     const r = await call();
+     expect(r.status).toBe(200);
+@@ -441,7 +455,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I
+   });
+   it('semi=answered on an unsure lot with NO report produced counts nothing (not_produced)', async () => {
+     unsure();
+-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
++    producers.stored.mockResolvedValue(null);
+     const r = await call('parcelId=P-45&semi=answered');
+     expect(r.status).toBe(200);
+     expect(meterCalls()).toBe(0);
+@@ -484,7 +498,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I
+     const r = await call(`q=${encodeURIComponent(RAW_Q)}`);
+     expect(r.status).toBe(200);
+     expect(r.body.data?.parcel).toBeNull();
+-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
++    expect(producers.stored).not.toHaveBeenCalled();
+     expect(meterCalls()).toBe(0);
+   });
+   it('candidates, a miss, a lot map and a dangling id never ask the producer and never reach the meter (page null, parcel null)', async () => {
+@@ -494,7 +508,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I
+     expect((await call('q=y%20st')).body.data?.parcel).toBeNull();
+     vi.mocked(fetchParcelById).mockResolvedValue(null);
+     expect((await call('parcelId=GONE')).body.data?.parcel).toBeNull();
+-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
++    expect(producers.stored).not.toHaveBeenCalled();
+     expect(meterCalls()).toBe(0);
+   });
+ });
+@@ -510,18 +524,18 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
+     expect(r.body.data?.parcel).not.toBeNull();
+     expect(r.body.data?.page).toBeNull();
+     expect(r.body.data?.whatWeChecked).toBeNull();
+-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
+-    expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
++    expect(producers.stored).not.toHaveBeenCalled();
++    expect(producers.computed).not.toHaveBeenCalled();
+     expect(inserts()).toHaveLength(0);
+     expect(meterLog()).toMatchObject({ meter: 'not_produced', page_source: 'none', compute_ms: null });
+   });
+   it('G2 compute once per opened lot: q then parcelId with a stored miss computes once and inserts once', async () => {
+-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+-    vi.mocked(computeCustomerPageResponse).mockResolvedValue(GOLDEN.response_fixture);
++    producers.stored.mockResolvedValue(null);
++    producers.computed.mockResolvedValue(GOLDEN.response_fixture);
+     await call(`q=${encodeURIComponent(RAW_Q)}`);
+     const r = await call('parcelId=P-45');
+     expect(r.body.data?.page).not.toBeNull();
+-    expect(vi.mocked(computeCustomerPageResponse)).toHaveBeenCalledTimes(1);
++    expect(producers.computed).toHaveBeenCalledTimes(1);
+     expect(inserts()).toHaveLength(1);
+   });
+   it.each<[string, Parameters<typeof meter>[0], number, number]>([
+@@ -538,8 +552,8 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
+   });
+   it('G4 683 Danforth: the compute answers null in about 100 ms: 200, page null, meter not_produced (task-317, finding 31)', async () => {
+     vi.mocked(fetchParcelById).mockResolvedValue({ ...ROW, parcel_id: '5361889' });
+-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+-    vi.mocked(computeCustomerPageResponse).mockResolvedValue(null);
++    producers.stored.mockResolvedValue(null);
++    producers.computed.mockResolvedValue(null);
+     const r = await call('parcelId=5361889');
+     expect(r.status).toBe(200);
+     expect(r.body.data?.page).toBeNull();
+@@ -548,7 +562,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
+   });
+   describe('G5 the fast read (fast=1, RR-0497 Q-e A)', () => {
+     it('returns whatWeChecked (the checked view, no href) and runs no compute; it counts nothing (not_produced) and logs fast', async () => {
+-      vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
++      producers.stored.mockResolvedValue(null);
+       vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+       const r = await call('parcelId=P-45&fast=1');
+       expect(r.status).toBe(200);
+@@ -560,7 +574,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
+       expect(w!.min_ms).toBe(23000);
+       expect(w!.groups).toHaveLength(2);
+       expect(w!.ready.text).toBe('The Building Possibilities Report for 100 Example Ave is ready.');
+-      expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
++      expect(producers.computed).not.toHaveBeenCalled();
+       expect(inserts()).toHaveLength(0);
+       expect(meterLog()).toMatchObject({ meter: 'not_produced', fast: true, page: false });
+     });
+@@ -582,15 +596,15 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
+       expect(meterCalls()).toBe(0);
+     });
+     it('the fast read then the report read for one lot computes once and inserts once', async () => {
+-      vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+-      vi.mocked(computeCustomerPageResponse).mockResolvedValue(GOLDEN.response_fixture);
++      producers.stored.mockResolvedValue(null);
++      producers.computed.mockResolvedValue(GOLDEN.response_fixture);
+       vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+       await call('parcelId=P-45&fast=1');
+-      expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
++      expect(producers.computed).not.toHaveBeenCalled();
+       const r = await call('parcelId=P-45');
+       expect(r.body.data?.page).not.toBeNull();
+       expect(r.body.data?.whatWeChecked).toBeNull();
+-      expect(vi.mocked(computeCustomerPageResponse)).toHaveBeenCalledTimes(1);
++      expect(producers.computed).toHaveBeenCalledTimes(1);
+       expect(inserts()).toHaveLength(1);
+     });
+     it('the flag is validated: fast with q, fast with semi, fast with no parcel and any value but 1 are 400 with nothing read or counted', async () => {
+@@ -602,7 +616,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
+       expect(meterCalls()).toBe(0);
+     });
+     it('a malformed checked view gives whatWeChecked null, not a 500, and is logged', async () => {
+-      vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
++      producers.stored.mockResolvedValue(null);
+       vi.mocked(readWhatWeChecked).mockResolvedValue({ groups: 'not a list' } as never);
+       const r = await call('parcelId=P-45&fast=1');
+       expect(r.status).toBe(200);
+@@ -610,7 +624,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
+       expect(logWarn.mock.calls.some((c) => c[1] === 'fast read: checked view unusable; no lines')).toBe(true);
+     });
+     it('a rejected checked read gives whatWeChecked null, not a 500, nothing counted, and only the error name is logged', async () => {
+-      vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
++      producers.stored.mockResolvedValue(null);
+       vi.mocked(readWhatWeChecked).mockRejectedValueOnce(new Error('boom: secret row text'));
+       const r = await call('parcelId=P-45&fast=1');
+       expect(r.status).toBe(200);
+@@ -631,7 +645,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
+       expect(vi.mocked(withRateLimit).mock.calls[0]?.[1]).toMatchObject({ key: `parcels-lookup:${UID}` });
+     });
+     it('the checked view schema refuses a stray key (strict) and accepts the view the route sends', async () => {
+-      vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
++      producers.stored.mockResolvedValue(null);
+       vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
+       const view = (await call('parcelId=P-45&fast=1')).body.data?.whatWeChecked;
+       const { CheckedViewSchema } = await import('@/app/api/parcels/lookup/types');
+@@ -823,3 +837,67 @@ describe('task-313 the trade-less context (PLAN-313-v1 S2, T2): the 403 gate, no
+     expect([r.status, r.body.error?.code]).toEqual([401, 'UNAUTHORIZED']);
+   });
+ });
++
++// ST.P1 (task-265, plan R5): the record of a computed lot is written only after the meter answers counted, already_counted or unmetered; a refused or
++// uncounted open stores nothing; a stored page writes nothing; the route's log carries the record outcome; a store alone calls no meter.
++describe('R5 the record write follows the meter (ST.P1)', () => {
++  const computedOpen = (): void => { producers.stored.mockResolvedValue(null); producers.computed.mockResolvedValue(GOLDEN.response_fixture); };
++  const logRecord = (): unknown => (logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] as Record<string, unknown> | undefined)?.record;
++  it('counted: the record is written once, after the usage insert', async () => {
++    ctx(null); parcelTool('active'); computedOpen();
++    const r = await call();
++    expect(r.status).toBe(200);
++    expect(inserts()).toHaveLength(1);
++    expect(vi.mocked(writeLotRecord)).toHaveBeenCalledTimes(1);
++    expect(logRecord()).toBe('written');
++  });
++  it('already counted: served, no usage insert, the record is written once', async () => {
++    ctx(null); parcelTool('active'); meter({ already: true }); computedOpen();
++    expect((await call()).status).toBe(200);
++    expect(inserts()).toHaveLength(0);
++    expect(vi.mocked(writeLotRecord)).toHaveBeenCalledTimes(1);
++  });
++  it('unmetered (the transitional lead_gen arm): the record is written once, no meter call', async () => {
++    ctx('active'); parcelTool(null); computedOpen();
++    expect((await call()).status).toBe(200);
++    expect(meterCalls()).toBe(0);
++    expect(vi.mocked(writeLotRecord)).toHaveBeenCalledTimes(1);
++  });
++  it('over the limit: 403, nothing stored, the log says skipped', async () => {
++    ctx(null); parcelTool('active'); meter({ used: 3 }); computedOpen();
++    expect((await call()).status).toBe(403);
++    expect(vi.mocked(writeLotRecord)).not.toHaveBeenCalled();
++    expect(logRecord()).toBe('skipped');
++  });
++  it('not entitled at the meter: 403, nothing stored', async () => {
++    ctx(null); parcelTool('active'); meter({ status: null }); computedOpen();
++    expect((await call()).status).toBe(403);
++    expect(vi.mocked(writeLotRecord)).not.toHaveBeenCalled();
++  });
++  it('not evaluated (no evaluated option): served, not counted, nothing stored', async () => {
++    ctx(null); parcelTool('active'); vi.mocked(assembleConsumerPayload).mockImplementation(realAssemble); computedOpen();
++    expect((await call()).status).toBe(200);
++    expect(vi.mocked(writeLotRecord)).not.toHaveBeenCalled();
++  });
++  it('semi pending (an unsure lot, unanswered): nothing computed, nothing stored', async () => {
++    ctx(null); parcelTool('active'); vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true }); computedOpen();
++    expect((await call()).status).toBe(200);
++    expect(producers.computed).not.toHaveBeenCalled();
++    expect(vi.mocked(writeLotRecord)).not.toHaveBeenCalled();
++  });
++  it('a stored page: counted as today, nothing written (no pending record), log record none', async () => {
++    ctx(null); parcelTool('active');
++    expect((await call()).status).toBe(200);
++    expect(inserts()).toHaveLength(1);
++    expect(vi.mocked(writeLotRecord)).not.toHaveBeenCalled();
++    expect(logRecord()).toBe('none');
++  });
++  it('a failed store after a good compute: the page is still served and counted', async () => {
++    ctx(null); parcelTool('active'); computedOpen(); vi.mocked(writeLotRecord).mockResolvedValueOnce('failed');
++    const r = await call();
++    expect(r.status).toBe(200);
++    expect(r.body.data?.page).not.toBeNull();
++    expect(inserts()).toHaveLength(1);
++    expect(logRecord()).toBe('failed');
++  });
++});
+diff --git a/src/tests/parcel-routes.security.test.ts b/src/tests/parcel-routes.security.test.ts
+index c3ac09fb9b5144c1d585198521f2fbf8b9e7d476..c22308600138f9825d7f86999428f2c25b92d5a0 100644
+--- a/src/tests/parcel-routes.security.test.ts
++++ b/src/tests/parcel-routes.security.test.ts
+@@ -37,11 +37,11 @@ vi.mock('@/lib/parcels/lot-form', async (orig) => ({
+   ...(await orig<typeof import('@/lib/parcels/lot-form')>()),
+   readLotForm: vi.fn(async () => ({ detected: 'detached', basis: 'o4_not_met', unsure: false })),
+ }));
+-vi.mock('@/lib/parcels/report-page', async (orig) => ({
+-  ...(await orig<typeof import('@/lib/parcels/report-page')>()),
+-  readCustomerPageResponse: vi.fn(async () => null),
++// ST.P1 (task-265, plan R5): the lookup flow's one page call (the current record, else the compute) is mocked to nothing, as its two producers were.
++vi.mock('@/lib/parcels/report-record', async (orig) => ({
++  ...(await orig<typeof import('@/lib/parcels/report-record')>()),
++  readOrComputeLot: vi.fn(async () => ({ response: null, source: 'none', computeMs: null, pending: null })),
+ }));
+-vi.mock('@/lib/parcels/report-compute', () => ({ computeCustomerPageResponse: vi.fn(async () => null) }));
+ // The lot-size switch is 0-0 in the committed seed; the route test lifts the bound the same way (parcels-lot-size-route.infra.test.ts).
+ vi.mock('../../scripts/seeds/logic_variables.json', async (orig) => {
+   const real = ((await orig()) as { default: Record<string, Record<string, unknown>> }).default;
+@@ -234,6 +234,11 @@ describe('task-269 T3: the Tracked Lots route as an attacker reaches it', () =>
+     const writes = [...poolQuery.mock.calls, ...txQuery.mock.calls].filter((c) => /INSERT INTO usage_events|UPDATE entitlements|INSERT INTO entitlements/.test(String(c[0])));
+     expect(writes).toHaveLength(0);
+   });
++  it('ST.P1: the POST stores no record and computes nothing while the live switch is off (committed state), and the record table is never written', async () => {
++    const res = await TRACKED[1]![1]();
++    expect(res.status).toBe(200);
++    expect([...poolQuery.mock.calls, ...txQuery.mock.calls].filter((c) => /parcel_report_records/.test(String(c[0])))).toHaveLength(0);
++  });
+   it('a GET body carries no key of the admin lineage', async () => {
+     const res = await TRACKED[0]![1]();
+     const body = JSON.stringify(await res.json());
+diff --git a/src/tests/parcel-tool-meter.logic.test.ts b/src/tests/parcel-tool-meter.logic.test.ts
+index 0263cf8c1b8a88f844333c67ceb991302355ffb2..e8ff7b964d163d9183a12a18bc86eaa3a5a2eac7 100644
+--- a/src/tests/parcel-tool-meter.logic.test.ts
++++ b/src/tests/parcel-tool-meter.logic.test.ts
+@@ -218,6 +218,11 @@ describe('T13 the report meter has exactly the listed callers (a shared view nev
+   it('only the lookup route imports openReport', () => {
+     expect(openReportImporters(ROOT)).toEqual(METER_CALLERS);
+   });
++  it('ST.P1 (task-265, plan R5): a store is not a use: the record writer imports no meter, entitlement or usage module and names no usage table', () => {
++    const src = fs.readFileSync(path.join(ROOT, 'src/lib/parcels/report-record.ts'), 'utf8');
++    expect([...src.matchAll(/from '([^']+)'/g)].map((m) => m[1]).filter((i) => /entitlement|usage|openReport|auth\//.test(i as string))).toEqual([]);
++    expect(src).not.toMatch(/usage_events|openReport/);
++  });
+   it('RED plant: an extra importer (a shared-view route) is caught', () => {
+     const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'mf45-'));
+     for (const f of [...METER_CALLERS, 'src/app/api/share/[token]/route.ts']) {
+diff --git a/src/tests/parcels-lookup-page.logic.test.ts b/src/tests/parcels-lookup-page.logic.test.ts
+index 69708be7d00f51f6508b6110164fa7c75dcdb98f..f3b47c41ce683b1db96cd61f64acebd3d294038a 100644
+--- a/src/tests/parcels-lookup-page.logic.test.ts
++++ b/src/tests/parcels-lookup-page.logic.test.ts
+@@ -11,6 +11,8 @@
+ //   (4) a producer response the core refuses is a 500 with no payload (fail closed); the meter is unchanged by the page; the log says only
+ //       whether a page was sent, never its text;
+ //   (5) the route imports the producer from src/lib/parcels/report-page.ts only, and that module never imports the admin preview producer (L1).
++// ST.P1 (task-265, plan R3): the flow asks readOrComputeLot (src/lib/parcels/report-record.ts) for the lot's page; the mock and call pins move to it
++// (`served` below is its answer for a stored page), and the import-line pin is rewritten for it.
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { describe, it, expect, beforeEach, vi } from 'vitest';
+@@ -30,9 +32,9 @@ vi.mock('@/lib/admin/parcel-lookup', async (orig) => ({
+   fetchParcelById: vi.fn(),
+   fetchCoaProjects: vi.fn(async () => []),
+ }));
+-vi.mock('@/lib/parcels/report-page', async (orig) => {
+-  const a = await orig<typeof import('@/lib/parcels/report-page')>();
+-  return { ...a, readCustomerPageResponse: vi.fn(a.readCustomerPageResponse) };
++vi.mock('@/lib/parcels/report-record', async (orig) => {
++  const a = await orig<typeof import('@/lib/parcels/report-record')>();
++  return { ...a, readOrComputeLot: vi.fn(a.readOrComputeLot) };
+ });
+ const logInfo = vi.fn();
+ // SEMI-B: the lot-form read is mocked (its SQL is pinned in parcel-lot-form.logic.test.ts); a form never changes the page or the meter.
+@@ -44,12 +46,15 @@ vi.mock('@/lib/logger', () => ({ logInfo: (...a: unknown[]) => logInfo(...a), lo
+ 
+ import { getCurrentUserContext } from '@/lib/auth/get-user-context';
+ import { resolveAddress, fetchParcelById } from '@/lib/admin/parcel-lookup';
+-import { mobilePageView, readCustomerPageResponse } from '@/lib/parcels/report-page';
++import { mobilePageView } from '@/lib/parcels/report-page';
++import { readOrComputeLot, type LotOutcome } from '@/lib/parcels/report-record';
+ import { CONSUMER_WITHHELD_LEGACY_COLS } from '@/lib/parcels/consumer-lookup';
+ import { ConsumerParcelLookupResponseSchema, ReportPageViewSchema } from '@/app/api/parcels/lookup/types';
+ import { GET } from '@/app/api/parcels/lookup/route';
+ 
+ type Json = Record<string, unknown>;
++/** readOrComputeLot's answer for a stored page (nothing to write). */
++const served = (response: Json): LotOutcome => ({ response, source: 'stored', computeMs: null, pending: null });
+ const ROOT = path.resolve(__dirname, '..', '..');
+ const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
+ const GOLDEN = JSON.parse(read('src/tests/fixtures/report-page/props/page_v21.mobile.json')) as { response_fixture: Json; view: Json };
+@@ -87,7 +92,7 @@ describe('T-B3 (1) no customer producer today: every hit answers page null', ()
+     expect(r.status).toBe(200);
+     expect(r.body.data?.parcel).not.toBeNull();
+     expect(r.body.data?.page).toBeNull();
+-    expect(vi.mocked(readCustomerPageResponse).mock.calls).toEqual([['P-48']]);
++    expect(vi.mocked(readOrComputeLot).mock.calls).toEqual([['P-48', { compute: true }]]);
+   });
+   it('candidates, a miss and a dangling id answer page null and never ask the producer', async () => {
+     vi.mocked(resolveAddress).mockResolvedValueOnce({ match: null, candidates: [{ parcelId: 'A', address: '1 A St' }, { parcelId: 'B', address: '1 A Ave' }], truncated: false, resolution: 'text_candidates', lotMap: null } as never);
+@@ -97,19 +102,19 @@ describe('T-B3 (1) no customer producer today: every hit answers page null', ()
+     vi.mocked(fetchParcelById).mockResolvedValueOnce(null as never);
+     const dangling = await call('parcelId=GONE');
+     expect([dangling.status, dangling.body.data?.page, dangling.body.data?.parcel]).toEqual([200, null, null]);
+-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
++    expect(vi.mocked(readOrComputeLot)).not.toHaveBeenCalled();
+   });
+ });
+ 
+ describe('T-B3 (2) with a producer response: the view is MF-57 pageViewOf(buildPage(...)), equal to the committed mobile golden view', () => {
+   it('the route answers the golden view exactly', async () => {
+-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce(GOLDEN.response_fixture);
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+     const r = await call();
+     expect(r.status).toBe(200);
+     expect(r.body.data?.page).toEqual(GOLDEN.view);
+   });
+   it('the log says only that a page was sent, never a page text', async () => {
+-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce(GOLDEN.response_fixture);
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+     await call();
+     const log = logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] as Json;
+     expect(log.page).toBe(true);
+@@ -124,7 +129,7 @@ describe('T-B3 (3) the boundary: a page only with a parcel; every view level is
+     expect(ConsumerParcelLookupResponseSchema.safeParse({ ...base, parcel: null, page: GOLDEN.view }).success).toBe(false);
+   });
+   it('the response schema checks `page` with this view schema: the route own hit (a parcel present) passes, and a stray view key alone fails it', async () => {
+-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce(GOLDEN.response_fixture);
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+     const hit = (await call()).body.data as Json;
+     expect(hit.parcel).not.toBeNull();
+     expect(ConsumerParcelLookupResponseSchema.safeParse(hit).success).toBe(true);
+@@ -149,7 +154,7 @@ describe('T-B3 (3) the boundary: a page only with a parcel; every view level is
+ 
+ describe('T-B3 (4) fail closed', () => {
+   it('a producer response the core refuses is a 500 with no payload', async () => {
+-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce({ ...GOLDEN.response_fixture, page: 'not_a_page_table' });
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served({ ...GOLDEN.response_fixture, page: 'not_a_page_table' }));
+     const r = await call();
+     expect(r.status).toBe(500);
+     expect(r.body.data).toBeNull();
+@@ -162,7 +167,7 @@ describe('T-B3 (4) fail closed', () => {
+ describe('T-B3 (6) EI-D1 at the producer: a legacy value can never ride the page', () => {
+   it.each([...CONSUMER_WITHHELD_LEGACY_COLS])('a producer response carrying %s is refused (500, no payload)', async (col) => {
+     expect(() => mobilePageView({ ...GOLDEN.response_fixture, values: { ...(GOLDEN.response_fixture.values as Json), [col]: '3.17' } })).toThrow(/not a key of the page table/);
+-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce({ ...GOLDEN.response_fixture, values: { ...(GOLDEN.response_fixture.values as Json), [col]: '3.17' } });
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served({ ...GOLDEN.response_fixture, values: { ...(GOLDEN.response_fixture.values as Json), [col]: '3.17' } }));
+     const r = await call();
+     expect([r.status, r.body.data]).toEqual([500, null]);
+   });
+@@ -179,7 +184,7 @@ describe('T-B3 (7) the meter is unchanged by a page today (owner MB-94 c / MB-44
+       if (/FROM entitlements WHERE user_id = \$1 AND product = \$2/.test(text)) return { rows: [{ status: 'active', trial_started_at: null }], rowCount: 1 };
+       throw new Error(`unexpected pool query: ${text}`);
+     });
+-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce(GOLDEN.response_fixture);
++    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
+     const r = await call();
+     expect(r.status).toBe(200);
+     expect(r.body.data?.page).toEqual(GOLDEN.view);
+@@ -192,7 +197,9 @@ describe('T-B3 (7) the meter is unchanged by a page today (owner MB-94 c / MB-44
+ describe('T-B3 (5) the imports', () => {
+   it('the route reads the page through src/lib/parcels/report-page.ts; that module uses MF-57 core and never the admin preview producer (L1)', () => {
+     // STD.ROUTE (task-383): the exact import-line pin on the route is dropped (the import moved to src/lib/parcels/lookup-flow.ts); the importer-list lock is customer-report-read.logic.test.ts T10.
+-    expect(read('src/lib/parcels/lookup-flow.ts')).toContain("import { mobilePageView, readCustomerPageResponse } from '@/lib/parcels/report-page';");
++    // ST.P1 (task-265): the flow reads the page through the record writer's readOrComputeLot (which reads W) and views it through report-page.ts.
++    expect(read('src/lib/parcels/lookup-flow.ts')).toContain("import { mobilePageView } from '@/lib/parcels/report-page';");
++    expect(read('src/lib/parcels/lookup-flow.ts')).toContain("import { readOrComputeLot, type PendingRecord } from '@/lib/parcels/report-record';");
+     const lib = read('src/lib/parcels/report-page.ts');
+     expect(lib).toContain("import { buildPage, pageViewOf } from '@/lib/surfaces/report/core';");
+     expect(lib).not.toMatch(/from '[^']*report-preview-live/);
+diff --git a/src/tests/parcels-lot-size-route.infra.test.ts b/src/tests/parcels-lot-size-route.infra.test.ts
+index f2804dac552df7be8d6c8a7cd0ecb37b0a55d592..28b32e3fd5d6e4a68e8e17067f02aaf248bf87ff 100644
+--- a/src/tests/parcels-lot-size-route.infra.test.ts
++++ b/src/tests/parcels-lot-size-route.infra.test.ts
+@@ -35,6 +35,8 @@ vi.mock('@/lib/auth/verify-admin', () => ({ verifyAdminAuth: vi.fn() }));
+ vi.mock('@/lib/auth/rate-limit', () => ({ withRateLimit: vi.fn(async () => ({ allowed: true, remaining: 4 })) }));
+ vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
+ vi.mock('@sentry/nextjs', () => ({ addBreadcrumb: vi.fn(), captureException: vi.fn() }));
++// ST.P1 (task-265, plan R8): the record write after the owner entry is mocked here (its statements are pinned in report-record.infra.test.ts).
++vi.mock('@/lib/parcels/report-record', () => ({ ensureLotRecord: vi.fn(async () => 'written') }));
+ // The switch's seed bound is 0-0 (off). The "on" cases raise it in this test's copy of the seed only, never in the repo.
+ vi.mock('../../scripts/seeds/logic_variables.json', async (orig) => {
+   const real = ((await orig()) as { default: Record<string, Record<string, unknown>> }).default;
+@@ -49,6 +51,7 @@ import { POST } from '@/app/api/parcels/lot-size/route';
+ import { PUT } from '@/app/api/admin/parcels/lot-size/revert/route';
+ import { CONTRACT, LOT_SIZE_SETTING_KEYS } from '@/lib/parcels/lot-size-entry';
+ import { M_TO_FT, SQM_TO_SQFT } from '@/lib/parcels/geometry';
++import { ensureLotRecord } from '@/lib/parcels/report-record';
+ 
+ const ROOT = path.resolve(__dirname, '../..');
+ const UID = '00000000-0000-0000-0000-0000000019e1';
+@@ -532,3 +535,40 @@ describe('contract and boundary pins', () => {
+     expect(i('await withRateLimit')).toBeLessThan(i('withTransaction('));
+   });
+ });
++
++// ST.P1 (task-265, plan R8): trigger 3, owner input. After the insert commits the route calls ensureLotRecord once with trigger owner_input; a failed
++// store still answers the POST; the closed switch calls nothing; a refused entry calls nothing.
++describe('R8 the owner entry makes the lot record current (ST.P1)', () => {
++  it('after the insert commits: one ensureLotRecord call with the lot and trigger owner_input; the log carries its outcome', async () => {
++    const r = await post(OK);
++    expect(r.status).toBe(200);
++    expect(vi.mocked(ensureLotRecord).mock.calls).toEqual([['P-1', 'owner_input']]);
++    expect(vi.mocked(logInfo).mock.calls.at(-1)?.[2]).toMatchObject({ outcome: 'stored', parcel_id: 'P-1', record: 'written' });
++  });
++  it('the call comes after the transaction (the insert has committed)', async () => {
++    const order: string[] = [];
++    txCalls.mockImplementation(() => { order.push('tx'); });
++    vi.mocked(ensureLotRecord).mockImplementationOnce(async () => { order.push('record'); return 'written'; });
++    await post(OK);
++    expect(order).toEqual(['tx', 'record']);
++  });
++  it('a failed store still answers the POST 200 with the entry', async () => {
++    vi.mocked(ensureLotRecord).mockResolvedValueOnce('failed');
++    const r = await post(OK);
++    expect(r.status).toBe(200);
++    expect(r.body.data).toMatchObject({ lot_size: { sqm: 289.86 } });
++    expect(vi.mocked(logInfo).mock.calls.at(-1)?.[2]).toMatchObject({ outcome: 'stored', record: 'failed' });
++  });
++  it('the closed switch calls nothing', async () => {
++    seed.enabledMax = 0;
++    const r = await post(OK);
++    expect(r.status).toBe(403);
++    expect(vi.mocked(ensureLotRecord)).not.toHaveBeenCalled();
++  });
++  it('a refused entry (409, already entered) calls nothing', async () => {
++    db({ lot: { city: 400, entry: { value_sqm: 300, entered_at: '2026-11-01T10:00:00.000Z' } } });
++    const r = await post(OK);
++    expect(r.status).toBe(409);
++    expect(vi.mocked(ensureLotRecord)).not.toHaveBeenCalled();
++  });
++});
+diff --git a/src/tests/parcels-tracked.infra.test.ts b/src/tests/parcels-tracked.infra.test.ts
+index 52c20589440b959c9a90bf640fdbb5cdeb12d5c4..478b4d8098265db6f67a0f6ba67f59937d9a2233 100644
+--- a/src/tests/parcels-tracked.infra.test.ts
++++ b/src/tests/parcels-tracked.infra.test.ts
+@@ -19,6 +19,11 @@
+ //   C  maxCoaBuild null in every case; no legacy key; the four nearby cases; date "14 Oct 2026".
+ //   M  the meter: openReport never called; a parcel_tool caller sees a size only for a lot counted in the current report window: an at-limit user's
+ //      uncounted lot, a lot counted in an earlier window and an uncounted lot tracked by POST each send null and get no stored read.
++// ST.P1 (task-265, plan R6): the list reads the RECORD table (parcel_report_records) through the real readStoredRecord; the fixture seeds record rows
++// through makeReportRecordRow (one per option type, built from the same field rows), never long-form rows; the current settings sha is mocked.
++//   R  trigger 2 (track): POST on a counted lot with a current record computes nothing; on a counted lot with none it stores one (one upsert per stored
++//      type, after the insert); on a lot not counted in the caller's window it inserts the row and computes and stores nothing; a failed store still
++//      answers the POST 200 (logged); the meter is untouched; a lot with only long-form rows reads Not yet evaluated (no size).
+ import { describe, it, expect, beforeEach, vi } from 'vitest';
+ import type { NextRequest } from 'next/server';
+ import fs from 'node:fs';
+@@ -41,7 +46,11 @@ vi.mock('@/lib/logger', () => ({ logInfo: (...a: unknown[]) => logInfo(...a), lo
+ vi.mock('@sentry/nextjs', () => ({ addBreadcrumb: vi.fn(), captureException: vi.fn() }));
+ vi.mock('@/lib/auth/get-user-context', () => ({ getCurrentUserContext: vi.fn() }));
+ vi.mock('@/lib/auth/rate-limit', () => ({ withRateLimit: vi.fn(async () => ({ allowed: true, remaining: 10 })) }));
+-vi.mock('@/lib/parcels/report-compute', () => ({ computeCustomerPageResponse: vi.fn(async () => null) }));
++vi.mock('@/lib/parcels/report-compute', () => ({ computeLot: vi.fn(async () => null) }));
++vi.mock('@/lib/report-projection/settings-sha', async (orig) => ({
++  ...(await orig<typeof import('@/lib/report-projection/settings-sha')>()),
++  readCurrentSettingsSha: vi.fn(async () => 'S-CUR'),
++}));
+ vi.mock('@/lib/entitlements', async (orig) => {
+   const real = await orig<typeof import('@/lib/entitlements')>();
+   return { ...real, openReport: vi.fn(real.openReport) };
+@@ -50,11 +59,13 @@ vi.mock('@/lib/entitlements', async (orig) => {
+ import { getCurrentUserContext } from '@/lib/auth/get-user-context';
+ import { withRateLimit } from '@/lib/auth/rate-limit';
+ import { openReport } from '@/lib/entitlements';
+-import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';
++import { computeLot, type ComputedLot } from '@/lib/parcels/report-compute';
+ import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
++import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
+ import { GET, POST, DELETE } from '@/app/api/parcels/tracked/route';
+-import { pageOptions, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
+-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, type StoredParcelRow } from './factories';
++import { pageOptions, RECORD_SHAPE_SHA, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
++import type { RecordRow } from '@/lib/report-projection/read-stored';
++import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, type StoredParcelRow } from './factories';
+ 
+ type Json = Record<string, unknown>;
+ const UID = '00000000-0000-0000-0000-000000000269';
+@@ -70,9 +81,22 @@ interface Lot {
+   stamp: LotStamp | null;
+   rows: StoredRow[];
+   throwOnRead?: boolean;
++  /** ST.P1: the lot has long-form rows only (no record row): the list must not read them. */
++  longFormOnly?: boolean;
+ }
+ const row = (building_type: string, field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow =>
+-  makeStoredScenarioRow({ building_type, field_id, status, value, ...CURRENT_SEED_SHAS, ...extra });
++  makeStoredScenarioRow({ building_type, field_id, status, value, ...CURRENT_SEED_SHAS, settings_sha: 'S-CUR', ...extra });
++/** ST.P1: the lot's field rows as its record rows (one per option type), stamped as current unless the rows carry other shas. */
++const toRecords = (rows: StoredRow[]): RecordRow[] => [...new Set(rows.map((r) => r.building_type))].map((bt) => {
++  const mine = rows.filter((r) => r.building_type === bt);
++  const first = mine[0] as StoredRow;
++  return makeReportRecordRow({
++    option_key: bt, layer2_table_version: first.layer2_table_version ?? 'T1', layer2_evaluator_version: 'E1', settings_sha: first.settings_sha ?? 'S-CUR',
++    catalogue_sha: first.catalogue_sha ?? '', switchboard_sha: first.switchboard_sha ?? '', building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA,
++    fields: mine.map((r) => makeRecordEntry({ id: r.field_id, status: r.status, value: r.value, unit: r.unit, reason: r.reason })),
++  });
++});
++const upserts = (): unknown[][] => poolQuery.mock.calls.filter((c) => /INSERT INTO parcel_report_records/.test(String(c[0])));
+ /** Stored rows: the detached house (o1 pitched, o2 flat share building_type detached_house) and the houseplex (o3, with its unit count). */
+ const ROWS = (o: { pitched?: string | null; flat?: string | null; plex?: string | null; units?: string | null; unitsStatus?: string; housePermitted?: string; plexPermitted?: string | null; extra?: Partial<StoredRow> } = {}): StoredRow[] => {
+   const x = o.extra ?? {};
+@@ -128,8 +152,12 @@ function script(): void {
+       return { rows: l ? [parcelRow(l)] : [] };
+     }
+     if (/FROM bylaw_resolution_lot_stamps/.test(text)) { const l = byPk(params[0]); return { rows: l?.stamp ? [l.stamp] : [] }; }
+-    if (/to_regclass\('public\.parcel_maxbld_scenarios'\)/.test(text)) return { rows: [{ present: true }] };
+-    if (/FROM parcel_maxbld_scenarios WHERE parcel_id/.test(text)) return { rows: byPk(params[0])?.rows ?? [] };
++    if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: null }] };
++    if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) { const l = byPk(params[0]); return { rows: l && !l.longFormOnly ? toRecords(l.rows) : [] }; }
++    if (/FROM parcel_maxbld_scenarios/.test(text)) throw new Error('the list must not read the long form');
++    if (/FROM logic_variables WHERE variable_key = \$1/.test(text)) return { rows: [{ variable_value: '5000' }] };
++    if (/set_config\('lock_timeout'/.test(text) || /pg_advisory_xact_lock/.test(text)) return { rows: [{}] };
++    if (/INSERT INTO parcel_report_records/.test(text)) return { rows: [], rowCount: 1 };
+     if (/SELECT 1 FROM parcels WHERE parcel_id = \$1/.test(text)) return { rows: byRef(params[0]) ? [{ '?column?': 1 }] : [], rowCount: byRef(params[0]) ? 1 : 0 };
+     if (/INSERT INTO user_tracked_lots/.test(text)) {
+       const key = String(params[1]);
+@@ -240,7 +268,7 @@ describe('S source C: the stored page only', () => {
+   it('the compute entry is never called, for a lot with rows and a lot without', async () => {
+     world.lots = [lot(1), lot(2, { rows: [], stamp: makeLotStamp() })];
+     await getList();
+-    expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
++    expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
+   });
+ });
+ 
+@@ -379,3 +407,56 @@ describe('M the meter', () => {
+     expect(calls.every((c) => c.limit === 30)).toBe(true);
+   });
+ });
++
++describe('R ST.P1 trigger 2: the track POST makes the record current (task-265, plan R6)', () => {
++  const computed = (l: Lot): ComputedLot => ({
++    response: { page: 'v21', values: {}, hidden: [], not_evaluated: [] }, parcel_pk: l.pk, stamp: makeLotStamp(),
++    rows: l.rows.map((r) => ({ ...r, content_sha: `c-${r.building_type}-${r.field_id}` })), inputs: { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null },
++  });
++  it('a counted lot with a current record: the POST computes nothing and writes no record', async () => {
++    const res = await POST(req('POST', { parcel_id: 'P-1' }));
++    expect(res.status).toBe(200);
++    expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
++    expect(upserts()).toEqual([]);
++  });
++  it('a counted lot with no record: one compute, then one upsert per stored type, after the row insert', async () => {
++    const l = lot(1, { longFormOnly: true });
++    world.lots = [l];
++    vi.mocked(computeLot).mockResolvedValueOnce(computed(l));
++    const res = await POST(req('POST', { parcel_id: 'P-1' }));
++    expect(res.status).toBe(200);
++    expect(vi.mocked(computeLot)).toHaveBeenCalledTimes(1);
++    expect(upserts().map((c) => (c[1] as unknown[])[1])).toEqual(['detached_house', 'detached_houseplex']);
++    const order = poolQuery.mock.calls.map((c) => String(c[0]));
++    expect(order.findIndex((t) => /INSERT INTO user_tracked_lots/.test(t))).toBeLessThan(order.findIndex((t) => /INSERT INTO parcel_report_records/.test(t)));
++  });
++  it('a lot not counted in the caller\'s window: the row is inserted, nothing is computed or stored', async () => {
++    world.lots = [lot(1, { longFormOnly: true })];
++    world.counted = [];
++    const res = await POST(req('POST', { parcel_id: 'P-1' }));
++    expect(res.status).toBe(200);
++    expect([...tracked]).toEqual(['P-1']);
++    expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
++    expect(upserts()).toEqual([]);
++  });
++  it('a failed store still answers the POST 200, logged, and the meter is untouched', async () => {
++    world.lots = [lot(1, { longFormOnly: true })];
++    vi.mocked(computeLot).mockRejectedValueOnce(new Error('compute down'));
++    const res = await POST(req('POST', { parcel_id: 'P-1' }));
++    expect(res.status).toBe(200);
++    expect(logError).toHaveBeenCalledTimes(1);
++    expect(JSON.stringify(logError.mock.calls[0])).toContain('record_ensure');
++    expect(vi.mocked(openReport)).not.toHaveBeenCalled();
++  });
++  it('the switch off: the POST adds the row and calls no record read or compute', async () => {
++    live.on = false;
++    await POST(req('POST', { parcel_id: 'P-1' }));
++    expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
++    expect(poolQuery.mock.calls.filter((c) => /parcel_report_records/.test(String(c[0])))).toEqual([]);
++  });
++  it('a lot with only long-form rows reads Not yet evaluated: no size (card 3\'s own empty slot)', async () => {
++    world.lots = [lot(1, { longFormOnly: true })];
++    const l = await one();
++    expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual([null, null, null]);
++  });
++});
+diff --git a/src/tests/policy-checks-chk5.logic.test.ts b/src/tests/policy-checks-chk5.logic.test.ts
+index 2255cc455dc3b9d674bf560343deb8dce295ede5..c8e35b2ca74e4bd1e06feff901a55d6324149473 100644
+--- a/src/tests/policy-checks-chk5.logic.test.ts
++++ b/src/tests/policy-checks-chk5.logic.test.ts
+@@ -141,10 +141,14 @@ describe('driver CLI', () => {
+     fs.writeFileSync(msg, 'feat(1_x): z\n');
+     expect(cli(dir, '--commit-msg', msg).status).toBe(0);
+   });
+-  it('--all on the committed tree is green (the suite and CI backstop) and WAITS', () => {
++  // ST.P1 (task-265, plan R7): chk5_tables names parcel_report_records (verified from migration 337), so the committed tree is ENFORCED, not WAITS.
++  // Prior title: "--all on the committed tree is green (the suite and CI backstop) and WAITS".
++  it('--all on the committed tree is green (the suite and CI backstop) and enforced: the record table is named and verified, no WAITS', () => {
+     const r = cli(ROOT, '--all');
+     expect(r.stdout + r.stderr).not.toMatch(/FAIL/);
+-    expect(r.stdout).toMatch(/^WAITS CHK\.5 /m);
++    expect(r.stdout).not.toMatch(/^WAITS CHK\.5 /m);
+     expect(r.status).toBe(0);
++    const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/reports/policy/policy-config.json'), 'utf8')) as { chk5_tables: Array<{ name: string; verified: boolean; producers: string[] }> };
++    expect(cfg.chk5_tables.map((t) => [t.name, t.verified, t.producers])).toEqual([['parcel_report_records', true, ['src/lib/parcels/report-record.ts']]]);
+   }, 60000);
+ });
+diff --git a/src/tests/proof-slice.logic.test.ts b/src/tests/proof-slice.logic.test.ts
+index c8b543f3ccca4fff7bb2bdaee848e0ecc7c563fa..3334f75dcb2229abee67cb9f30501320d4dccd57 100644
+--- a/src/tests/proof-slice.logic.test.ts
++++ b/src/tests/proof-slice.logic.test.ts
+@@ -231,6 +231,15 @@ describe('T8 output review r2 (KEPT findings): positive proof of a run, strict r
+     expect(chk3?.notbuilt?.reason).toBe('CHK.3 reads the staged diff; --all gives it no input');
+     expect(chk3?.argv).toBeUndefined();
+   });
++  // ST.P1 (task-265, plan R7): CHK.5 names the record table, so the chk5-mcstorage row no longer waits (its waits line is gone and the check prints none);
++  // storage-probes stays not built, blocked by task-265 alone, until that task is DONE (the T1 DONE-blocker lock flips it then).
++  it('ST.P1: the chk5-mcstorage row no longer waits; storage-probes is blocked by task-265 alone', () => {
++    const rows = (JSON.parse(fs.readFileSync(path.join(REPO, 'scripts/analysis/proof-slices.json'), 'utf8')) as Record<string, { rows: Array<Record<string, unknown>> }>).S?.rows ?? [];
++    const chk5 = rows.find((r) => r.id === 'chk5-mcstorage') as { waits?: string; argv?: unknown } | undefined;
++    expect(chk5?.argv).toBeTruthy();
++    expect(chk5?.waits).toBeUndefined();
++    expect((rows.find((r) => r.id === 'storage-probes') as { notbuilt?: { blockedBy?: string[] } } | undefined)?.notbuilt?.blockedBy).toEqual(['task-265']);
++  });
+ });
+ 
+ describe('T9 task-363 input guards: null suite, bad timeoutMs, unwritable --out (RR-0306 keeps the design-fit row as is)', () => {
+

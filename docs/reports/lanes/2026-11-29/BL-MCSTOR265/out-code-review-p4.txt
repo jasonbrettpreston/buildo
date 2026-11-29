@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T15:12:57.291Z file_sha256=12e5eb9d4f7bfab74559cc08b1ba424bd7833c34f08939f5907340c5b03c9a15 prompt_sha256=4c08ab3ae8ec01773b89c91062d7ba403e43650b3ec2e1a9a5c9497238a5371f
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCSTOR265/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — supabase/tests/rls_class_b.test.sql:54 "select id, 'detached_house', 'T1', 'E1', 's', 'c', 'w', 'b', 'h', '[]'::jsonb, 'x' from parcels where parcel_id = 'MF51-RLS-A';" — the fixture supplies no computed_at and one-character shas, while the writer's own upsert always passes computed_at as a parameter; if migration 337 declares computed_at not null (no default) or a length check on the sha columns, this statement aborts the file and all 10 assertions fail — cannot see migration 337, so confirm the constraints or add computed_at (now()) and 64-hex sha values.
+
+DEFER severity=LOW — src/tests/report-record.infra.test.ts "expect(s).toMatch(/ON CONFLICT \\(parcel_pk, option_key\\) DO UPDATE SET/);" — the source pin greps the whole file, so a copy of the clause inside a comment or in dead code would satisfy it; it does not prove the text is the constant handed to pool/tx query — match the extracted UPSERT_SQL constant (as the P describe does) or assert the statement argument recorded in the mock calls.
+
+DEFER severity=LOW — src/tests/report-record.infra.test.ts "vi.clearAllMocks();" — clearAllMocks clears calls only, not implementations, so "vi.mocked(computeLot).mockResolvedValue(COMPUTED());" from the write-throws case stays in effect for every later test and isolation rests on test order — re-set the compute mock in beforeEach (for example vi.mocked(computeLot).mockResolvedValue(null)) so each case starts from the factory default.
+
+DEFER severity=LOW — src/tests/report-record.logic.test.ts "const lot = (rows: StoredRow[] = ROWS(), stamp = STAMP): ComputedLot => ({ response: { page: 'v21' }, parcel_pk: 7, stamp, rows, inputs: { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null } });" — the response literal carries only page, while the sibling infra test builds response with values, hidden and not_evaluated; if ComputedLot['response'] requires those fields this literal does not typecheck under tsc — cannot see the ComputedLot declaration, so confirm one of the two literals is the full shape.
+
+NIT severity=NIT — src/tests/report-record.infra.test.ts "it('a lock wait past lock_timeout stores nothing (failed, logged)', async () => {" — the body asserts 'failed' and an empty upsert list but never asserts a logError call, so the "(failed, logged)" claim in the name is unchecked — add an expect on logError with the record_write context.
+
+REJECT — supabase/tests/rls_class_b.test.sql:9 "select plan(10);" — a jump of two looks like an off-by-one against the eight-assertion plan — it is correct: exactly two assertions are added (the authenticated count of parcel_report_records and the pg_policies is_empty), 8 + 2 = 10.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): n/a, verdict is PASS
+
+---
+⏱  122482ms (122.5s)
+📊 Tokens — total: 38784, input: 16782, output: 22002, reasoning: 21275

@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T15:12:57.292Z file_sha256=d4f456fc83c39e355b4c512aca2442068947789170b17989d961402eb08654d0 prompt_sha256=e565bc3161c9f7bfda61148e8c22e608dbc166ded91ae61774c179744c091b79
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCSTOR265/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+MED — docs/reports/policy/policy-config.json:10-24 `"stamp_columns": [ "layer2_table_version", "layer2_evaluator_version", "settings_sha", "catalogue_sha", "switchboard_sha" ]` — the declared stamp omits `building_types_sha`, `shape_sha` and `input_stamp`, which migration 337 defines as part of the stamp (`"shape_sha                 TEXT         NOT NULL"`, `"input_stamp               TIMESTAMPTZ      NULL"`, and its header calls shape_sha the guard "so a widened page set is never served from a narrower record"), so CHK.5 cannot police a reader that ignores those three — add the three columns to stamp_columns and to the guard the read_guard names.
+
+MED — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-48-4.json (expected_unchanged) `"the Layer 2 table_version and every golden and oracle file"` — this same file declares the opposite in expected_other_moves, `"the eight mobile_tracked_lots props goldens and mobile/__tests__/fixtures/surfaces/mobile_tracked_lots.goldens.json re-captured (tracked-golden-capture.ts --write, emit-mobile-surfaces.mjs --write)"`, so the pre-registration asserts both that every golden is unchanged and that eight goldens move — reword expected_unchanged to except those eight files (its own next item already says "no other surface golden moves").
+
+MED — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-48-4.json ($comment) `"three contract descriptors' data stories (contract_parcels_lookup: the route writes the lot's record after the meter; contract_parcels_tracked: the size comes from the record table; contract_parcels_lot_size_entry: the entry calls the record write)"` — the queue row for the same change names four (`"the data stories of contract_parcels_lookup, contract_parcels_tracked, contract_parcels_tracked_add and contract_parcels_lot_size_entry"`), and the lane's own departure note says `"contract_parcels_tracked_add's write list names the record write the POST now makes"`, so the pre-registered descriptor set omits the one that changes and lists one that the work holds; align the list with the queue row and mark the held descriptor.
+
+MED — docs/reports/policy/policy-config.json:1 (_note) `"A producer or table added here needs a policy-ledger row with a dated-note ruling id."` — the dated note appended to the same string declares the exemption, `"No policy-ledger row is added: chk5-producer fires only for a write outside the named producers (scripts/analysis/policy-checks/chk5-mcstorage.mjs:5-6)."`, so the file both requires and declines the ledger row for the producer it just added; state which rule wins, or record why chk5-producer's scope answers the ledger requirement.
+
+LOW — docs/specs/00-architecture/114_rls_policy_catalog.md (dated note 2026-11-29) `"supabase/tests/rls_class_b.test.sql lists it."` — the note records no pgTAP plan change, while the 2026-11-28 note above it records `"supabase/tests/rls_class_b.test.sql` (plan 6 -> 8)"` for the previous table, so a second table added to the same file needs its plan count named or the plan goes stale; cannot see the test file, the note should state the new plan number.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  70074ms (70.1s)
+📊 Tokens — total: 49491, input: 37290, output: 12201, reasoning: 11376

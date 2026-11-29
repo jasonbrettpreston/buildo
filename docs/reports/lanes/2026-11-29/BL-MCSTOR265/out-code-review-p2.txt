@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T15:12:57.291Z file_sha256=20cacc306245e8ab7d78e7cc5d2ea3c56a7572f686b4e8cad3c6fb5eb7b290ca prompt_sha256=9f4451f31c5e8268d460b5bea28dc3eac9c661bdf55c99aed08bf283336f19f6
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCSTOR265/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/lib/report-projection/read-stored.ts "WHERE u.parcel_id = $1 AND u.input_key = 'lot_area'" with "const inputs = await readRecordInputs(db, lot.id);" — the owner-entry read keys parcel_user_inputs by parcels.id (integer) while the owner entry is written under the parcel ref ("ensureLotRecord(body.parcel_id, 'owner_input')"), so if parcel_user_inputs.parcel_id is the varchar reference (migration 305 is not in this chunk, cannot see its column type) the subquery silently never matches, input_stamp is always null and an owner entry never makes a record stale, see the grounder for 305 — Fix: key the subquery through parcels (u.parcel_id = (SELECT parcel_id FROM parcels WHERE id = $1)) or pass the ref, matching how the route writes the entry.
+
+DEFER severity=MED — src/lib/parcels/report-record.ts "if (o.pending === null) return o.source === 'stored' ? 'current' : 'none';" with "pending: buildPendingRecord(computed)" — a lot whose page was computed but whose record was refused for a null stamp part comes back as 'none', identical to nothing to store, so a systematic stamp gap (a null evaluator_version, disagreeing rows) logs nothing and the lot recomputes on every open — Fix: log a warn with parcel_pk and trigger when source is 'computed' and pending is null, or have buildPendingRecord name the refused part.
+
+DEFER severity=LOW — src/lib/parcels/report-record.ts "if (!opts.compute || (verdict === 'not_stored' && not_stored_reason === 'no_layer2_stamp')) return NOTHING;" — not_stored_reason is a widened string ("not_stored_reason: null as string | null" in project.ts), so this literal is unchecked and a different producer literal silently disables the no-stamp guard, making every unstamped lot pay a compute read — Fix: type not_stored_reason as a shared literal union and import the literal instead of retyping it.
+
+DEFER severity=LOW — src/lib/report-projection/settings-sha.ts "for (const s of ((catalogue as { settings?: Array<{ id: string }> }).settings ?? []))" — a renamed or absent settings key hashes an empty logic-variable set instead of failing closed, which makes every stored record read out of date and recomputed forever — Fix: throw when catalogue.settings is not a non-empty array.
+
+DEFER severity=LOW — src/lib/report-projection/settings-sha.ts "export async function readCurrentSettingsSha(db: unknown): Promise<string>" — an unknown handle is forwarded to resolveConfig, so a wrong pool or client compiles, while every neighbouring read types its handle as Queryable — Fix: declare a local minimal query handle interface (read-stored.ts imports this module, so Queryable cannot be imported back) and have resolveConfig take the same.
+
+DEFER severity=NIT — src/lib/parcels/report-record.ts "const NOTHING: LotOutcome = Object.freeze({ response: null, source: 'none', computeMs: null, pending: null }) as LotOutcome;" — an unchecked cast on a literal that already satisfies the interface, so a later required field added to LotOutcome will not be caught here — Fix: drop the "as LotOutcome" and keep the annotation.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- Confirm parcel_user_inputs.parcel_id's column type in migration 305; the record input read uses parcels.id while the owner entry is written under the parcel ref.
+- A computed lot with a refused record returns and logs 'none', indistinguishable from nothing to store, with no log line.
+- not_stored_reason is an untyped string, so the no_layer2_stamp compute guard rests on an unchecked literal.
+
+---
+⏱  232281ms (232.3s)
+📊 Tokens — total: 75412, input: 33754, output: 41658, reasoning: 40797
