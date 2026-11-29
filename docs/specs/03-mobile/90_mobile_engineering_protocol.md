@@ -50,6 +50,8 @@ You must strictly adhere to the following stack:
 * **Hardware:** `expo-location`, `expo-notifications`, `expo-haptics`.
 * **Infrastructure:** EAS (Expo Application Services) for CI/CD builds (`eas build`) and Over-The-Air updates (`eas update`).
 
+> Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`; put as "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.", :2813)): the phone app moves to Expo SDK 58 (expo 58.1.0), React Native 0.88, react-native-reanimated 4.7.1 with react-native-worklets 0.13.0, and react-native-gesture-handler 3. The "v3" on the Core Native UI line above is left as it is; the app has run reanimated 4 since the Phase 0 commit 96e3d8cf5 (2026-04-22), and this note records the version. The minimum OS is iOS 16.4 (the SDK 56 changelog: "Minimum iOS / tvOS bumped to 16.4"); this note amends the "iOS 16+" of section 2. SDK 58 generates the UIKit scene life cycle that Xcode 27 requires (SceneDelegate.swift and a UIApplicationSceneManifest entry), so the app builds from the project with no edit under mobile/ios. The only hand state left for a local build is the ignored credentials (GoogleService-Info.plist and the phone's public env values), copied from the main tree's mobile folder. iPhone proof only (RR-0544 "3 a"); the Android build is not proven by this note.
+
 ## 5. Strict Anti-Patterns (NEVER DO THESE)
 If you attempt to use any of the following web paradigms in this project, you have failed:
 * **NO HTML/DOM:** Never use `<div>`, `<span>`, `<a>`, `<p>`, or `<button>`. 

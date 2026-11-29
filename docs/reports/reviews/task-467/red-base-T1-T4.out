@@ -1,0 +1,107 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/expoSdkPins.test.ts __tests__/nativeProjectConfig.test.ts __tests__/notificationHandler.behaviour.test.tsx __tests__/flightCardSwipe.ui.test.tsx
+
+FAIL __tests__/expoSdkPins.test.ts
+  ● Expo SDK 58 pins (task-467 T1) › package.json, the lockfile and the installed expo agree on SDK 58
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "expo spec ~54.0.33 is not SDK 58",
+    +   "installed expo 54.0.34 is not SDK 58",
+    +   "@react-navigation/bottom-tabs is in neither the SDK table nor the must-not-move list",
+    +   "@shopify/flash-list ^2.3.1 is outside the SDK table range 2.0.2",
+    +   "expo-notifications ~0.32.16 is outside the SDK table range ~0.32.17",
+    +   "react-native-worklets ~0.8.1 is outside the SDK table range 0.5.1",
+    +   "jest-expo ~54.0.0 is outside the SDK table range ~54.0.17",
+    +   "@react-navigation/bottom-tabs is still a dependency",
+    +   "@react-native/jest-preset is missing",
+    +   "babel-preset-expo ^55.0.18 does not equal expo's ~54.0.10",
+    + ]
+
+      78 | describe('Expo SDK 58 pins (task-467 T1)', () => {
+      79 |   it('package.json, the lockfile and the installed expo agree on SDK 58', () => {
+    > 80 |     expect(pinProblems(JSON.parse(pkgText) as Pkg, lock, table, expoPkg.dependencies, expoPkg.version)).toEqual([]);
+         |                                                                                                         ^
+      81 |   });
+      82 |   it('a plant (react-native pinned outside the table) turns it red', () => {
+      83 |     const planted = JSON.parse(pkgText) as Pkg;
+
+      at Object.toEqual (__tests__/expoSdkPins.test.ts:80:105)
+
+FAIL __tests__/nativeProjectConfig.test.ts
+  ● native project config for SDK 58 (task-467 T2) › app.json: no newArchEnabled, no edgeToEdgeEnabled; the permission text and the Sentry plugin kept
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "app.json still sets newArchEnabled",
+    +   "app.json still sets android.edgeToEdgeEnabled",
+    + ]
+
+      63 | describe('native project config for SDK 58 (task-467 T2)', () => {
+      64 |   it('app.json: no newArchEnabled, no edgeToEdgeEnabled; the permission text and the Sentry plugin kept', () => {
+    > 65 |     expect(appJsonProblems(JSON.parse(appText) as AppJson)).toEqual([]);
+         |                                                             ^
+      66 |   });
+      67 |   it('a plant (newArchEnabled put back) turns it red', () => {
+      68 |     const planted = JSON.parse(appText) as AppJson;
+
+      at Object.toEqual (__tests__/nativeProjectConfig.test.ts:65:61)
+
+  ● native project config for SDK 58 (task-467 T2) › mobile-ci.yml: every job runs a Node that SDK 58 accepts
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "node-version 20 is not allowed by SDK 58",
+    +   "node-version 20 is not allowed by SDK 58",
+    +   "node-version 20 is not allowed by SDK 58",
+    + ]
+
+      71 |   });
+      72 |   it('mobile-ci.yml: every job runs a Node that SDK 58 accepts', () => {
+    > 73 |     expect(nodeVersionProblems(yml)).toEqual([]);
+         |                                      ^
+      74 |     expect(nodeVersionProblems("uses: actions/setup-node@v4\nnode-version: '23'")).toEqual(['node-version 23 is not allowed by SDK 58']);
+      75 |     expect(nodeVersionProblems("uses: actions/setup-node@v4\nnode-version: '22.12'")).toEqual(['node-version 22.12 is not allowed by SDK 58']);
+      76 |   });
+
+      at Object.toEqual (__tests__/nativeProjectConfig.test.ts:73:38)
+
+  ● native project config for SDK 58 (task-467 T2) › the installed expo template generates a SceneDelegate.swift (the scene life cycle)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      78 |     const tgz = path.join(expoDir, 'template.tgz');
+      79 |     expect(fs.existsSync(tgz)).toBe(true);
+    > 80 |     expect(tarNames(fs.readFileSync(tgz)).some((n) => /\/ios\/[^/]+\/SceneDelegate\.swift$/.test(n))).toBe(true);
+         |                                                                                                       ^
+      81 |   });
+      82 | });
+      83 |
+
+      at Object.toBe (__tests__/nativeProjectConfig.test.ts:80:103)
+
+
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       4 failed, 6 passed, 10 total
+Snapshots:   0 total
+Time:        0.271 s, estimated 1 s
+Ran all test suites matching __tests__/expoSdkPins.test.ts|__tests__/nativeProjectConfig.test.ts|__tests__/notificationHandler.behaviour.test.tsx|__tests__/flightCardSwipe.ui.test.tsx.
