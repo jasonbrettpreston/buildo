@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.722Z file_sha256=c9f00129969d8e9e24f282de03c9ed2912363c4e1f1b07fef57a5fcc95ab2316 prompt_sha256=90cbe468176d3c64db3c9463cecdbb8d194c6541537d91ed3a9b84f252588823
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-ms-1-2-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — ms-1-2 "standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep" — plan "Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-101-1.json, docs/reports/panels/MF-101.json, .cursor/MCFRONTEND-QUEUE.md" — a new queue row, a prereg, a panel record, two spec notes and two regenerated docs ride on an Expo-upgrade card, and no pasted clause or ruling names any of them — the plan's justification is quoted from text that is not pasted (Spec 126:72, Spec 137:95), so a compliance reader cannot separate a mandated artifact from an added one; either rule the row with the operator or keep commit 1 to the upgrade and its two tests
+DEFER severity=LOW — ms-1-2 "The launch list is MCFRONTEND-QUEUE.md line 498" — plan "The row sits in Phase 2 beside MF-49 to MF-53." — the plan never says the new row lands on the pasted launch list at MCFRONTEND-QUEUE.md:498 — the pasted increment places launch-shared rows on that list (MF-51, MF-59), so name line 498 in commit 1 or state why the row sits elsewhere
+DEFER severity=LOW — ms-1-2 "standardization, observability, scalability, accuracy, understandability" — plan "A new row here would take whichever id is free at build, so its id cannot be fixed on the line today." — the same plan fixes the id on the Files line as prereg-MF-101-1.json and docs/reports/panels/MF-101.json, so one of the two statements is inaccurate — state MF-101 as claimed and keep the id-free check as a build step in the MF row section
+DEFER severity=LOW — task-472 "#2 Rehearsal on the test stack passes end to end with hooks rc 0 and T1 green; REHEARSAL.pass written; test stack restored (r-restore)" — plan "## 6. DB impact" "None. No migration, no API route, no schema file is touched." — the pasted governing context is task-472's DB rehearsal job and RR-0547, neither of which touches this Expo card, so beyond the ms-1-2 objectives there is no pasted clause left to judge against — ask for the ms-1-2 part carrying this card's clauses, or confirm the task-472 block was pasted here in error
+MET — ms-1-2 "One plan only" "we need one plan - we can only execute one plan" — diff adds a single "## Implementation Plan" section headed "PLAN-467-v2 (planner Cairn-Plan-467b, 2026-11-28)" — the card carries one plan of record
+MET — ms-1-2 "A task that serves neither a designed element nor a supporting function is most likely not relevant" — plan walk step 4 "searches one address, opens a report, opens Tracked Lots (card 3), opens Account, signs out" — the card is anchored to the designed phone surfaces, the report and the search page
+MET — ms-1-2 "Launch-shared work (search fixes, billing, account, tracked lots, landing, lawyer check, McTest harness) has its own home" — plan frontmatter "milestone: m-2" with the rule list header increment-1 c-launch-shared-parts — the card sits in the launch-shared increment's milestone
+MET — ms-1-2 "the database is created to service the existing report and details as clairfied in the McFrontend. This includes the search page" — plan "## 6. DB impact" "None. No migration, no API route, no schema file is touched." — the database behind report, details and search is left untouched
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 9   Unmet: 0
+Rules met: none
+
+---
+⏱  60889ms (60.9s)
+📊 Tokens — total: 33488, input: 21166, output: 12322, reasoning: 11422

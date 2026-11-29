@@ -1,0 +1,89 @@
+# Seat: reality-check: task-265 plan (PLAN-265-v2)
+Saved by: the orchestrator, from the seat's hand-back message, verbatim. The seat ran as a read-only agent and wrote no file in the repo; no word of the findings below is the orchestrator's.
+
+
+Basis: I read the card and PLAN-265-v2 in full (`backlog task view task-265 --plain`), then re-ran the plan's cited lines at the board head (`df10623a1`) and at the tips of `wf2/mcapp269`, `wf2/mcweb466` and `origin/wf1/mb-rulings`. I also read the ruling lines MD:641, 704, 720, 738, 1063, 1400, 1404 and 2534 and the report page table (`scripts/surfaces/_schema/report-page.json`). The declaration is `report-v2.decl.json`, the catalogue `scripts/seeds/bylaw/layer3-catalogue.json` and the stored read `src/lib/report-projection/read-stored.ts`. For sizes and counts I used the committed golden `docs/reports/golden/compute_maxbld_scenarios/post/standalone.json` and its `recapture.json`, the trace under `docs/reports/witness/compute_maxbld_scenarios/post/`, `docs/reports/storage-gates/MB-27L2-G-STOR.json` and the witness `_catalog.json`. No database was reached and nothing was written. The catalog snapshot holds column names only, with no row estimates. The report the plan names "approved" is the page table's v21 mock. I found no "Daylight B" string in the surface schemas, so I used the page table and the declaration.
+
+The three sets, measured:
+- **What the page reads for one lot.** The page table has 41 field-bound parts over 18 distinct fields. 11 are catalogue fields (permitted, gfa_pitched_m2, gfa_flat_m2, gfa_max_m2, storeys_max, footprint_max_m2, units_max, unit_area_m2, unit_count, houseplex_bedrooms, units_flat). 4 are live parcels columns (lot_size_sqm, is_corner_lot, is_heritage_designated, is_in_ravine_protection_area). 2 are user_input (lot_size_entry, lot_size_entered_at). 1 is an ad slot. The page also has 92 `pending` parts with no value bound. The page reads only 2 of the 12 engine types (detached_house, detached_houseplex).
+- **Stored and shown.** These are 11 of the 128 `fields` entries (plus the option's `permitted` row, which the page uses to hide or show a card), the stamps, and `status`/`reason` as option visibility. The `fields` entry shape (status, value, unit, reason, flags, increment, switches) matches what `read-stored.ts` ROWS_SQL and `project.ts` use today.
+- **Shown but not stored.** These are the lot facts (lot_size_sqm, corner, heritage, ravine, address, zoning), which `read-stored.ts` PARCEL_SQL reads live on every read. Also the owner lot-size entry and its "used by the results" input stamp (`lot-size-entry.ts:251-260`), and the ad slot. See rc#4.
+- **Stored but not shown.** 117 of the 128 catalogue fields have no page binding (all 128 are `planned` in the declaration). The per-entry `content_sha` is read by no projection (`project.ts:37` declares it and nothing uses it). The 10 option types the page never draws are also stored. The plan maps these to the declaration, which is true, but it names a supporting function only for `content_sha` at record level.
+
+## Checked and clean
+- **Not built already.** At HEAD, `wf2/mcapp269`, `wf2/mcweb466` and `origin/wf1/mb-rulings`, `git grep -l -E "parcel_report_records|report_records|ensureLotRecord|report-record|reportRecord|LotRecord|storeOnFirstOpen|store_on_first_open"` over src, scripts, migrations, mobile and supabase returns no file.
+- **Migration numbers.** `migrations/335_user_tracked_lots.sql` is on `wf2/mcapp269`, `336_maxbld_plan_display_prices.sql` is on `wf2/mcweb466`, and 334 is the newest elsewhere. `git diff --stat 2c0d6d3c0 wf2/mcapp269 -- src/lib/parcels/tracked.ts migrations` is empty, so the plan's reads of those files still hold.
+- **Code-comment cites.** These all match: `report-compute.ts:9` ("Nothing is written (the record write is ST.P1, task-265)"), `lookup-flow.ts:9`, `proof-slices.json:19` (storage-probes blocked by task-265), and `tracked.ts:19` on `wf2/mcapp269`. The tracked descriptor text sits at line 327 on `wf2/mcapp269` and the census text at `mobile-product.json:9795`.
+- **Live switch and read order.** `MAXBLD_WEB_LIVE: boolean = false` is at `maxbld-web.ts:19`. `report-page.ts:57` and `report-compute.ts:75` both return null first. The flow reads at `lookup-flow.ts:123` and computes at `:127`. Freshness compares layer2, catalogue and switchboard at `project.ts:185-187` and nothing else. The fast read never computes (`useParcelLookup.ts:149-163`).
+- **Stamp columns in the core.** The core stamps rows at `compute-maxbld-scenarios.js:147-167` and the settings sha is at `:618`. The lot's `evaluator_version` comes from `bylaw_resolution_lot_stamps` (STAMP_SQL, `read-stored.ts:36`).
+- **128 equals 128.** `layer3-catalogue.json` has 128 rows. `report-v2.decl.json` has 128 `catalogue:` fields. Both set differences are empty. The plan's design-fit measurement holds.
+- **Hosting.** `cloudbuild.yaml:43-46` has min 1, max 10, 512Mi, 1 CPU. No `--timeout` and no maxDuration appear on the route. `src/lib/db/client.ts` sets no `statement_timeout` (grep empty).
+- **Migration shape.** The record table's key and FK mirror migration 309 (`parcel_id INTEGER ... REFERENCES parcels(id) ON DELETE CASCADE`, PK `parcel_id, building_type, field_id`). The RLS and `REVOKE ALL ... FROM anon, authenticated` pattern matches `335_user_tracked_lots.sql`. The plan's 12-column count is correct.
+- **Locked test lines.** All cited test lines match on `wf2/mcapp269`: customer-report-compute :236 and :250, customer-report-read T3 :185, T7 :307, T9 :387 and T10 :401, src-sql-ledger :377, chk5 :144-147, proof-slice :46.
+- **Compute failure.** The plan writes nothing if compute throws (R1) and runs the upsert and delete in one transaction, so a half-done write cannot commit. `MD:1400` (C2) supports the 500 with nothing counted.
+- **Write timing.** `rg waitUntil|after(` over src/app and src/lib finds no use. `00_engineering_standards.md:312-313` bans floating promises. The plan's choice to write inside the request, before the response, is consistent with both.
+- **Privacy.** The record holds no user id and is Class B (RLS on, no policy, revoked grants). Offboarding sweeps (235) and the cron catalogue (233) key on user columns, and this table has none, so no sweep row is needed. Retention is not covered here (see not-checked: PRG-1).
+- **Source tables.** One compute reads 8 relations (the trace meta and the READ_SQL in the core): `bylaw_resolution_results`, `bylaw_resolution_option_results`, `bylaw_resolution_lot_stamps`, `bylaw_resolution_units`, `bylaw_resolution_texts`, `parcels`, `parcel_abutments` and `parcel_maxbld_population`. It also reads config tables through `resolveConfig`. It loads the whole units (1,025 rows) and texts (2,874 rows) lookup tables on every first open (`report-compute.ts:90-92`, trace rowCounts). The plan's stored read then adds the lot stamp, the record and a settings read.
+- **Committed counts.** 624,325 rows over 1,921 lots is 325 rows per lot (`recapture.json`, `standalone.json` table_state). Layer 2 holds 440,093 lot rows (G-STOR). The descriptor cites 496,536 lots on the test database. Compute time is 3.9 to 15.9 s per lot and 33.6 s at worst (`docs/reports/lanes/2026-11-19/BL-LOAD1B/REPORT.md:8`).
+
+## Findings
+rc#1 HIGH. The record's `status` and `reason` columns (NOT NULL, "the option's `permitted` row") have a source for only 3 of the engine's 12 types, and the plan says "six engine types".
+- Evidence: `node -e` over `layer3-catalogue.json`: the single `permitted` row (form `status`) lists `building_type` = `["detached_house","detached_houseplex","house_with_secondary_suite"]`. The other types carry only `expr` rows: detached_house_garden_suite has 46 expr rows and renovation_addition has 10. `building-types.json` has 12 types (6 build, 6 renovation).
+- Row count: the build types alone sum to 303 rows (52+61+52+46+46+46) and the committed golden has 325 rows per lot, so renovation rows are emitted too.
+- Plan lines: §4 step 2 ("status TEXT NOT NULL and reason TEXT NULL (the option's `permitted` row)") and §10 ("all six engine types").
+- The R2 test asserts an exact column list with nullability, so it would be red for the wrong reason on 9 of the 12 options.
+- Fix: name the option set the writer stores (6 build, or all 12). Say what `status` and `reason` are for the 9 types with no `permitted` row (for example the base type's permitted row for a garden suite). Otherwise make `status` nullable for them.
+
+rc#2 MED. The write happens before the meter, so a refused user's open stores a record, which the plan does not address.
+- Evidence: `src/app/api/parcels/lookup/route.ts:109` calls `runLookupFlow` (read, compute, and under the plan the write) and only `:124` calls `openReport`. `limit_reached` and `not_entitled` (403 REPORT_LIMIT_REACHED, no payload) are known only after that.
+- Under the plan, a user past the monthly allowance still triggers compute and a stored record for a lot nobody was shown. `MD:704` says "computed when the lot is first opened" and the operator rule is opened lots only.
+- The plan's §6 says only "A store is not a use" and "a page sent counts".
+- Fix: state that a refused open writes nothing. Either `ensureLotRecord` is called by the route after `openReport` answers counted, already_counted, unmetered or not_evaluated, or the flow returns the rows and the route triggers the write.
+
+rc#3 MED. The freshness stamp misses a hash that already moves the rows, so a stored record can be stale with no stamp change.
+- Evidence: `scripts/lib/compute/maxbld/catalogue.js:145-151` `seedShas` returns three hashes (catalogue, switchboard, building_types). The core hashes `building_types_sha` into every row's `content_sha` (`compute-maxbld-scenarios.js:166`), but it is not a stored column. `read-stored.ts` ROWS_SQL never reads it and `CURRENT_SEED_SHAS` (`seed-shas.ts:26`) has only two. The plan's five stamp parts (R1 "each of the five") omit it.
+- Other seeds passed to the core (`seeds` at `:604`: vocab, layer2Classes, layer2Options) have no hash either.
+- Existing stored artefacts mark version this way: `parcel_maxbld_scenarios` per-row stamps (catalogue, switchboard, settings, layer2_table_version, computed_at, no run id) and `bylaw_resolution_lots` (`table_version`, `evaluator_version`, `row_sha`, `chain_run_id`). Nothing stores a run id for Layer 3.
+- What the plan does on stale is clear (never served, recompute, replace the one row, no keep-both). What it lacks is a complete stamp.
+- Fix: add `building_types_sha` as a sixth stamp column, compared on read and added to the stale test list. Or add one `inputs_sha` over all seeds that feed the core. Say in §4 that no run id is stored and why.
+
+rc#4 MED. The page is drawn from the record plus live parcels facts, so a record can show new lot facts beside old numbers, and the owner-entry flag has no column.
+- Evidence: `read-stored.ts:25-29` PARCEL_SQL reads `lot_size_sqm`, `is_corner_lot`, heritage and ravine live on every read (the page binds all four). The plan stores none of the inputs the numbers were computed from, and its own §10 admits "Inputs outside the stamp (neighbour pools, the parcels row) can change without a stamp move".
+- Separately, `lot-size-entry.ts:251-260` `lotSizePageFlags(…, resultsInputStamp)` shows "Every option is recalculated" only when the stored results carry the entry's `entered_at`. The record has no such column. Trigger 3 is rewired into this same store later (`MD:720` "one path"), which would then need a second migration and a second dev GO on a table the first GO just created.
+- Fix: add a nullable `input_stamp` (the owner entry's `entered_at` the results used) now. Either store a short `inputs_sha` of the parcels facts used, or state in §4 that the page shows live lot facts beside stored numbers and why that is accepted.
+
+rc#5 MED. The record size estimate contradicts itself, and the plan says it "names no numbers" (it names many).
+- Measured from the committed catalogue: 325 entries per lot, each about 220 B (the `fields` entry shape with a 64-hex `content_sha`, using the real field ids) gives about 70 KB per lot of JSON. Using all 768 (6 types × 128) would be about 165 KB. The plan's §10 says "20-40 KB a lot" and carries v1's "38.7 KB a type", which is the per-row long form (about 714 B a row), not the record form.
+- Capacity: the plan's 218 MiB room holds about 3,100 lots at 70 KB, against 5,500 to 11,000 at the plan's figure. Per-entry `content_sha` is about 36% of those bytes and no projection reads it (`project.ts:37`).
+- The plan also stores a record-level `content_sha` ("P6 sameness") but never says what it hashes. R1 "same rows twice writes nothing" depends on it.
+- "Names no numbers": the plan's header sentence is about migration, round, S- and ledger numbers only. In sizes and counts it names many (128, 17, 29, 51, 12, 1,921, 624,325, 730 MB, 20-40 KB, 218 MiB, 1,650 MiB, 10.9 s, 33.6 s, 90 days). Some are measured, some are v1 figures carried unverified, one is wrong (17 versus the 18 measured above, or 17 without the ad slot).
+- Fix: replace the §10 size line with a table (entries per lot, bytes per entry, bytes per lot, option rows per lot, headroom) marked measured or carried. Drop the per-entry `content_sha` or define the record `content_sha` as the hash over the entries. Say what bytes the rehearsal draw must stay under.
+
+rc#6 MED. The plan's "new finding for the orchestrator" about scorecard paths is stale at the board head, and the tip hashes it reads from have moved.
+- Evidence: `scripts/analysis/rule-lists.json:186` has a row `step-scorecards` (globs `docs/reports/*-assessment.md`, lists `eng-all`), added by `dd7d8e901` (task-475 fold, on HEAD, not in `14015a6ba`). A one-liner matched all 29 paths of `~/Buildo-scratch/lanes-20261128/BL-MCAPP269/g2-report-paths.txt` against that glob: 29 of 29 match, so `resolve` should no longer refuse them at the board head. The plan's refusal was true at its three tips (0 rows each).
+- The plan reads head `14015a6ba`, `wf2/mcapp269` `2c0d6d3c0` and `wf2/mcweb466` `d51a29508`. Now they are `df10623a1`, `b8ee5c8d3` (merge of board only) and `703ffaecc`. The newer commits are docs only.
+- Fix: delete the "joins at build, not at plan review" paragraph and the matching orchestrator bullet. Put the 29 paths on the Files line now (they already resolve to `eng-all`). Restate the three tip hashes.
+
+rc#7 LOW. The concurrency design is under-specified, and the web app has no advisory lock to copy.
+- Evidence: `grep pg_advisory` over src/lib and scripts/lib finds it only in the step runner (`scripts/lib/step/index.js:5557`), none in `src/`. The plan says "advisory lock on the lot" without naming the key, transaction or session scope, or whether compute runs inside it.
+- If the transaction wraps the 11-34 s compute, it pins one of the 20 pool clients (`client.ts:32`) per open. If it wraps only the write, the second caller waits milliseconds and then changes nothing. Both are acceptable, but the plan must pick.
+- The app retries a failed lookup three more times (`BL-LOAD1B/REPORT.md:8`), so a failed compute or write costs up to four computes per open.
+- A rolling deploy with two seed versions would make the instances overwrite each other (each sees the other's record as stale).
+- Fix: say "`pg_advisory_xact_lock(<key>)` taken after compute, inside the write transaction". Add a monotone guard, for example refuse to replace a record whose `computed_at` is newer.
+
+rc#8 LOW. Stamps are stored as TEXT while the repo moved the Layer 2 stamps to bytea.
+- Evidence: `migrations/295_resolve_bylaws_roof_option.sql:13` (Q-STOR a: `row_sha`, `table_version` and `evaluator_version` go from 64-char hex text to bytea). Six 64-hex TEXT columns per option row plus 12 option rows per lot is about 5 KB a lot.
+- Fix: either store bytea(32) with the same hex view, or say why text is kept (ST-1 text size model).
+
+## Not checked
+- **Opened lots versus all lots: UNVERIFIED.** The committed counts are 496,536 lots (test database), 440,093 Layer 2 rows and a 1,921-lot Layer 3 cohort. How many lots are opened is not knowable here. Query: count distinct lots in the report-open meter table (`openReport` rows, `usage_events`) over the billing months, unioned with distinct parcel ids in `user_tracked_lots`. Run it on dev and on production.
+- **Row sizes: UNVERIFIED.** The rehearsal draw is the only real measure. The query after it is `SELECT count(*), avg(pg_column_size(fields)), sum(pg_total_relation_size('parcel_report_records')) FROM parcel_report_records`.
+- **730 MB, 397,268 ungated lots and the 218 MiB room are v1 figures.** I found them in no committed file. The 10.9 s median is also uncommitted.
+- **Platform timeout and image load: UNVERIFIED.** `cloudbuild.yaml` sets no request timeout. Whether the 7.4 MB docs file and the ESM requires load in the Cloud Run image is itself recorded as unproven (`BL-LOAD1B/REPORT.md:8`). Memory (512Mi) under the neighbour pools is also unproven.
+- **Gate behaviour, goldens and policy text.** I did not run the gate on two first commits of one pre-registration. I did not check whether descriptor text changes move the surface goldens or the phone slice. I did not read Spec 69a's CHK.5 text.
+- **Approved mock link.** I did not trace the declaration to a "Daylight B" mock. The page table names v21.
+- **PRG-1 retention.** No "last opened" mark is stored (plan §9). 90-day unopened purge cannot be driven from `computed_at`. The plan defers this to ST.P4.
+- **Owner-input trigger.** Trigger 3 was not checked beyond the points above.
+- **Tracked-lot refresh.** The plan defers TRK-1 a (`MD:738`). A tracked lot whose stamp moved therefore waits for a recompute on its next open, against `MD:720` (3) and `MD:2534` item 5.
+
+STATUS: ready

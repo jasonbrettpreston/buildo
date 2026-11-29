@@ -3,11 +3,11 @@ id: TASK-466
 title: >-
   McWeb: plans, success and cancel pages (MF-86): the page after purchase
   directs people to the app; the landing plan boxes get their prices
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T16:05:00Z'
+updated_date: '2026-11-29T01:17:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-11-28/BL-MCWEB466/REPORT.md
+  - docs/reports/lanes/2026-11-28/BL-MCWEB466/GROUNDER.md
+  - docs/reports/lanes/2026-11-28/BL-MCWEB466/TRIAGE.md
 type: build
 ordinal: 160210
 ---
@@ -408,4 +411,46 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0545 · task-466 · Backlog; o
 Dated note 2026-11-28 (M-246, prior text kept; RR-0546 · task-466 · Backlog; operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion")
 
 Dated note 2026-11-28 (M-246, prior text kept; RR-0550 · task-466 · Backlog; operator, verbatim: "a")
+
+2026-11-28 output review round 1 (lane BL-MCWEB466), what the reviewer must know. Departures from the plan, as built: (1) the check mark is an aria-hidden Mantine Text whose glyph is a content key, not an inline SVG (C-8 refuses an intrinsic element in a binding module, surface-conformance.logic.test.ts:591); (2) the plan key is not a hidden input: the action is a Stack drawn as a form whose one submit Button carries name=plan, value basic|pro (React posts the submitter in the FormData); (3) read names basic_reports and pro_reports replace plan_reports; the success page reads reports_limit, period_end, plan_price, plan_name and next_billing (PLANS_READS and SUCCESS_READS pinned against the page table); (4) changed words to show the operator before the push: "Start your {1 month} free trial", "Plans are not available", "Your account is being deleted", "We are confirming your plan" / "This takes a moment after checkout.", "No active plan"; the trial length is formatted with Intl unit month; (5) no STATIC web capture tool exists: the 14 goldens were written by the repo builder buildGoldens (src/tests/surfaces/surface-goldens.ts) from a one-shot lane script. Pre-approved decisions naming this card: D-88 (rule-lists-by-kind.md joins the Files line), D-89 (prereg-MF-86-2.json, FE-59), D-91 (the 29 step scorecard reports, row 1 migrations count 316 -> 317); D-93 and D-94 belong to task-468 (card 8) and are not in this range. Rulings: RR-0541 replaces RR-0540 item 1 (no new Stripe price; the existing sandbox prices; Daylight only; page after purchase A, a line sending people to the app; the four new parts approved); RR-0544, RR-0545, RR-0546 (every web and app page Daylight), RR-0550 (the generated 127-* reports are exempt from this review). Migration 336 ran on dev by the operator's typed GO (~/Buildo-scratch/dbjobs/MF86-336/dev/job.log, 2026-11-28 09:47: c1, c2, c3 PASS, "Done: 1 applied"). Owed (operator): the owner's y at the push for src/lib/auth/host-policy.ts (a protected path); saving each plan's amount in admin group "MaxBLD Stripe" (a wrong amount is refused naming what Stripe holds); the walk; reading the changed words; the open questions (sandbox price pair; Daylight restyle of the already-built dark pages). T3c (src/tests/db/text-settings.db.test.ts) runs only under test:db.
+
+2026-11-28 output round 1 fix (lane BL-MCWEB466; grounder Cairn-Ground-O466, docs/reports/lanes/2026-11-28/BL-MCWEB466/GROUNDER.md): three LOW findings fixed in two test files, test-only, as the grounder's FIXES-466.json gives them: out-code-review-p5#1 (src/tests/subscribe.security.test.ts: the signed-out case also asserts that no pool.query ran; red by a plant of a pool.query before the session redirect in the plans page, removed before the commit), out-code-review-p5#2 (src/tests/surfaces/web-landing-fixture.ts: the single-key trial read answers only parcel_tool_trial_months, any other single-key read now fails loudly in the generic handler; red by a scratch case in web-landing.logic.test.ts, removed before the commit), out-code-review-p5#5 (the same fixture: Object.hasOwn in place of the in operator). The 22 other LOW and NIT are recorded in TRIAGE.md; 8 findings rejected; no CRITICAL, HIGH or MED stands.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed (wf2/mcweb466, worktree ~/Buildo-wt-mcweb466):
+- The plans page web_plans (S-098), the page after purchase web_checkout_success (S-099) and the cancel page web_checkout_cancel (S-100). All three are Daylight (look daylight, RR-0541, RR-0546). The page after purchase is A: the line "Open the MaxBLD app on your phone and log in with the same account.", with no Lookup button.
+- Checkout now returns to /subscribe/success and /subscribe/cancel. Three host-table rows were added in host-policy.ts.
+- The search page sends a signed-in person with no plan to /subscribe.
+- The four landing plan boxes show the saved prices.
+- Migration 336 adds the two plan display amounts. The operator ran it on dev (2026-11-28 09:47, c1-c3 PASS).
+- The admin save refuses an amount that does not match the Stripe price.
+- The static page contract gained the plan action, the link and mark prose roles, a server value on prose, and look daylight (Spec 135 FE-59).
+- Pre-approved decisions D-88, D-89 and D-91.
+- Output round 1 test-only fix in 679e5813b. The station passed on ab064edf5.
+
+Departures from the plan:
+1. The check mark is an aria-hidden Mantine Text with a content-key glyph, not an inline SVG (C-8).
+2. The plan key travels on the one submit Button (name plan, value basic or pro), not on a hidden input.
+3. The read names are basic_reports and pro_reports instead of plan_reports. The success page reads reports_limit, period_end, plan_price, plan_name and next_billing.
+4. Some page words changed (see the walk list below).
+5. The 14 goldens were written by the repo builder buildGoldens, because no STATIC web capture tool exists.
+
+Owed to the operator:
+- The owner's y for src/lib/auth/host-policy.ts at the push.
+- The walk.
+- Reading the page words, which have no drawn source:
+  - "Start your {1 month} free trial" (the mock says "Start your free month");
+  - "Plans are not available" and its body;
+  - "Your account is being deleted" and its body;
+  - "This takes a moment after checkout.";
+  - the "No active plan" body and "See the plans".
+- For the walk: the success tab title is the same in every state (p4#7), and the plans error title needs the trial length (p3#4).
+- Saving each plan's Stripe amount in admin group "MaxBLD Stripe".
+- The plan boxes stay two across until card 9 (task-474).
+- DONE after the push.
+
+Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 22 pile; grounder docs/reports/lanes/2026-11-28/BL-MCWEB466/GROUNDER.md; triage docs/reports/lanes/2026-11-28/BL-MCWEB466/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->

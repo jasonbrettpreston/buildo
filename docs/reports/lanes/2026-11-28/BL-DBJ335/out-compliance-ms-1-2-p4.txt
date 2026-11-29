@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.696Z file_sha256=eebed1799d409435ad84679dbe3f74b5438a274402bf18a3962cfc13cd2d9655 prompt_sha256=f7c26507a188db21c8e88353b76814a17d83510ca078e39afff794dd1436327c
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-ms-1-2-p4.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card 9 AC #1, approved by RR-0547 "RR-0547 the form button on the web Account page approved; card 9 approved (names RR-0547)" and "The landing on maxbld.ca matches the Lot Intelligence artifact in Daylight, every frame checked and every difference built or ruled" — plan landing table row Footer "so its link words (Terms of Service, Privacy Policy, Help & Support) stay and the artifact's shorter words are a recorded difference" — the footer wording difference against landing-v11 is neither built nor ruled by any pasted clause; a "recorded difference" is not a ruling, and the plan already draws the landing footer as its own page-row parts — build the artifact's footer words in the landing's page-row footer parts, or take one operator sentence on the shared footer words before plan-lock.
+
+DEFER severity=MED — card 9 "every difference found is listed and built, not only the colour" (card 9 approved by RR-0547) — plan "Kept: there is no /contact path; /help#topic=enterprise opens Help's Enterprise topic" — the Enterprise box's target differs from the artifact and is kept, not built or ruled; a missing /contact route is a reason, not a ruling — record an operator sentence that /help#topic=enterprise replaces /contact, or add the /contact row to a named card.
+
+DEFER severity=MED — ms-1-2 "standardization, observability, scalability, accuracy, understandability; keep it simple; no scope creep" — plan "It also holds `DELETION_WINDOW_DAYS` and one pure `daysRemaining` predicate, read by the entitlement route (comparison unchanged)" — the plan edits src/app/api/parcels/entitlement/route.ts, a money path the card and RR-0547 do not name, while two analogous files are explicitly kept as untouched exceptions — leave entitlement/route.ts with its own constant like the two exceptions, or move that consolidation to the row that owns the entitlement path.
+
+DEFER severity=MED — ms-1-2 "no scope creep" and RR-0547 "1. approved - form button on web Account page" — plan "`scheduled` is Q3 A's public page ... it reads no session and no row, is mounted at src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx, and has its own golden" — a new public route, surface and host row beyond the approved form button; its approval (RR-0548 Q3 A) is not in the pasted context, cannot see — attach RR-0548 Q3 A verbatim, or send Delete to /login as the phone does.
+
+DEFER severity=LOW — RR-0547 "2. approved" (card 9 approval scope) — plan "Inter (next/font/google, weights 400, 600, 700, 800) is applied here by a wrapper class" — a new font library load on the MaxBLD web whose approval (N2, RR-0549) is not in the pasted context, cannot see — attach the approving sentence to the card.
+
+DEFER severity=LOW — RR-0547 approval scope — plan "one committed src/app/(maxbld)/parcel-tool/icon.svg behind ONE public host row `/icon.svg` (exact, internal `/parcel-tool/icon.svg`) in host-policy.ts" — a new public host row in a protected file whose approval (N1, RR-0549) is not in the pasted context, cannot see — attach that sentence or drop the favicon row from this card.
+
+MET — ms-1-2 "Tracked lots (MF-51) and alert delivery (MF-59) are on the launch list" — plan section 9 "The step 3 alert picture: MF-59" and "The header travels with the live-switch row and MF-51" — the two landing items that need MF-51/MF-59 are left with those launch rows.
+
+MET — ms-1-2 "Report page parts shared by every scenario (header, lot facts, lot-size box, ads, footer)" — T13 "the search and report footers are byte-identical before and after" — the shared footer is kept one component and pinned.
+
+MET — ms-1-2 "the database is created to service the existing report and details as clairfied in the McFrontend. This includes the search page" — Group A "SearchBinding.tsx: `WEB_SEARCH_LAYOUT` values to report-* tokens by the task-322 map" — the search page is restyled, not rebuilt.
+
+MET — ms-1-2 "keep it simple" — plan "End state: each binding has ONE class table, and it is Daylight; the layout is light" — one table per binding, dark table and look switch deleted.
+
+MET — RR-0547 "1. approved - form button on web Account page" — D2 "Two server actions in src/lib/supabase/maxbld-actions.ts, `maxbldDeleteAccountAction` and `maxbldKeepAccountAction`" with D3 "Keep as the amber primary key the plan button uses" — delete and keep are form posts on the web Account page.
+
+MET — ms-1-2 "we need one plan - we can only execute one plan" — plan "One card, six commit groups (A to E after the three alone commits)" — one plan, one row, one lane, staged commits.
+
+REJECT — ms-1-2 "no scope creep" — accused of widening the card by retiring card 7's `look` key — not a real issue: the plan states the reason "a key with one legal value that every page must carry is a second way to be wrong" and lands the removal in one commit with the FE-59 dated note, which simplifies rather than adds.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 10   Unmet: 1
+Rules met: none
+
+---
+⏱  84571ms (84.6s)
+📊 Tokens — total: 41792, input: 25913, output: 15879, reasoning: 14575

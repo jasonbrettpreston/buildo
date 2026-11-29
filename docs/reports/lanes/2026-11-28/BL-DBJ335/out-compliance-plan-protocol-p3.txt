@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.729Z file_sha256=c0108223a181e00824bbd0d99c7dbd011cb7b280052cb1df43d72bccde1837a5 prompt_sha256=bf791ab0984e8bd85f2ebc8907cf8bbebd7ba18b9b362ff7a54e0ccea73a30dd
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-plan-protocol-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol section 0 "Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from). A task with no source is not added." — task-473 "+DB job for task-466 (McWeb card 7; queue row MF-86): build job folder ~/Buildo-scratch/dbjobs/MF86-336 in the existing job form (models MF47-322 for settings rows and today's MF51-335; shared parts ~/Buildo-scratch/dbjobs/_common and _gen)" — the queue row MF-86 and the settings-row gap are named with no file:line, the only file:line in the card is the rule it rests on, so the new task carries no source line — add a "Source of the need:" line giving .cursor/MCFRONTEND-QUEUE.md:<line> for row MF-86 and the settings-row gap file:line, in the form task-472 already uses.
+
+BUG severity=HIGH — plan-protocol section 5 item 5 "TIME: every task carries an estimate (MEASURED with source, or GUESS labelled); the integration pass shows the critical path to the customer-ready product." — task-473 "- [ ] #3 RUN.md gives the operator's dev commands; nothing is run on dev by a lane" (the last body line before the DOD, with no estimate anywhere in the card) — the added task carries no MEASURED or GUESS estimate, so MF86-336 cannot enter the critical path the integration pass must show — add one estimate line to task-473, labelled GUESS unless measured, and the same while task-472's db:generate stays owed.
+
+DEFER severity=MED — pasted operator ruling RR-0547 "1. approved - form button on web Account page 2. approved 3. done." — task-472 "his typed GO: OPERATOR-GO MF51-335; RR-0547, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2829-2832, verbatim \"3. done.\"" — the ruling is cited as the record for a dev DB run whose words name a form button and card 9, never a job run — the typed GO is separately evidenced in job.log, so only the citation is wrong and the blast radius is this one note line; cite the log line that carries OPERATOR-GO MF51-335.
+
+DEFER severity=MED — plan-protocol section 3 "One lane per increment at a time; increment 1-2 (detached house) first, the others queue behind it." — task-468 "+  - '@lane-BL-MCWEB468'" beside task-472 "assignee:" "  - '@lane-BL-DBJ335'" and task-473 "  - '@lane-BL-DBJ336'" — three lanes hold the same increment (milestone m-2, all RUNNING) and none of the three records the queue order the clause requires — the increment is one board slice, not the whole plan, so the risk is bounded to three cards, but push order cannot be read from them.
+
+DEFER severity=MED — plan-protocol section 3 "Rulings: only when a search of the record finds none; the search is quoted." — task-472 "Fixes owed to BL-MCAPP269 (queue note naming migration 335; a ruling on REVOKE in 335 vs the T1 check), then re-pin and re-rehearse" closing at "re-pinned on f68480cde (D-86 REVOKE; MF-51 row names migration 335)" — a ruling is declared owed and then closed by naming D-86, with no verbatim words and no quoted search — the re-pin itself is recorded and rehearsed green, so this is a record gap on one ruling, not a re-open of the rehearsal.
+
+MET — plan-protocol section 2 step A "every added task has a source line" — task-472 "Source of the need: task-269's plan (PLAN-269-v6, DB section) and the lane's stop report ~/Buildo-scratch/lanes-20261128/BL-MCAPP269/REPORT.md." — the pre-existing card's source line is intact and carried into the material.
+
+MET — plan-protocol section 5 item 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — task-468 "Size M to L: GUESS, about 2.5 lane-days, because card 7's schema and binding are already built and this card grows the part by one key" — the estimate is present and labelled GUESS.
+
+MET — plan-protocol section 5 item 1 "one DB job at a time (Spec 137 rule 9)" — task-472 "c4 released SUITE.lock and the dblock." — the lock handover is recorded before task-473's card exists at 14:31.
+
+MET — plan-protocol section 2 step F "the operator's words logged" — task-468 "Dated note 2026-11-28 (M-246, prior text kept; RR-0547 · task-468 · Backlog; operator, verbatim: \"1. approved - form button on web Account page 2. approved 3. done.\")" — the ruling enters the card as a verbatim dated note.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 20   Unmet: 5
+Rules met: none
+
+---
+⏱  69093ms (69.1s)
+📊 Tokens — total: 39511, input: 25956, output: 13555, reasoning: 12344

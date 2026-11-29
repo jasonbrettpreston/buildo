@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-11-28T17:43:31.703Z file_sha256=c03ff9a8f7b34da2bdfc0211dbf81ad241330391766c91af4a092f9e3e95dbc7 prompt_sha256=96aa2d9dc9d4277ff52cbb9b62bc8fea859baaaac09d6b840a162ecdc111faa8
+🔍 Lens review of docs/reports/reviews/task-265/context-r1.md (model: deepseek-reasoner)
+
+Touches: money (report meter/credit), auth (RLS and grants), entitlements (a stored report served to users). PII: no user id or address stored; admin: none.
+
+BUG severity=HIGH — plan section 6, "Security, meter, failure, concurrency": "but a POST by lot id reaches it. It is bounded by the route's rate limit, reveals no size" — an authenticated user loops POST /api/parcels/tracked with arbitrary parcel ids; each miss runs a full 11 to 34 s compute inside the request (1 CPU, 512 Mi, min 1 max 10 instances) and writes one 20 to 40 KB record row for a lot they never opened, with no purge until ST.P4, so the client controls both CPU burn and unbounded row growth — do not compute on track: read only, store on the next open, or gate the compute on an already-counted report for that lot.
+
+DEFER severity=MED — plan section 1, MD:704: "stored with their stamp (Layer 2 table_version, evaluator_version, settings sha) for that user and others; a record whose stamp differs from the current one is never served and is recomputed" — the stamp carries no gate or field-group state, so once any user opens a gated lot (open question 32, 39,267 lots exception_not_authored) the stored page is served to every user forever because no stamp part moves when the gate does — add the gate/shadow state to the read guard or re-check it on serve.
+
+DEFER severity=LOW — plan section 6: "log with logError, serve the page, count it (a report was produced), log field `record: written | unchanged | failed`" — if the error object or the parcel ref is logged on a failed upsert, the searched address lands in logs — log only the lot key and the outcome field, never the ref or its address fields.
+
+REJECT — plan section 6: "Class B: only the server reads or writes. RLS on, no policy, client grants revoked in the migration (D-86). No user id in the record." — looks like an unguarded table any client can read and a cross-user record; it is fail-closed (RLS on with no policy plus revoked grants), the row is keyed by lot not user, and sharing it is ruled at MD:704.
+
+REJECT — plan section 4 step 3: "Build rule: every statement is static text, so the SQL ledger's closed set of interpolated files does not grow." — looks like client parcelRef reaching SQL; every statement is static with bound parameters and option_key comes from the engine type, so no injection path.
+
+VERDICT: FAIL on exploitability
+Surfaces touched: money, auth, entitlements
+
+---
+⏱  36420ms (36.4s)
+📊 Tokens — total: 35402, input: 29821, output: 5581, reasoning: 4978

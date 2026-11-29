@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:36:25.851Z file_sha256=ec4788908ec412ee26d5d433f001c863dd4aa5789d1a2737b0f75a4d91c5578d prompt_sha256=a3f53b3f23fef07fdddc3beaa6e0be695371acefeb010484f63c507f3bf01753
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB466/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+BUG severity=MED — src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx:24 "return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} />;" — the mount passes no `actions`, and the page's own comment says the pre-webhook state shows "Check again" (a retry part), while renderStaticNode renders a retry Button with `disabled={click === undefined}` ("const click = handler(p.onClick, ctx);" ... "disabled={click === undefined}"), so the one recovery control on the loading state is dead — pass `actions={{ retry: ... }}` (or draw that state as a link) so the buyer can re-check without a manual reload.
+
+DEFER severity=LOW — src/lib/surfaces/maxbld-subscribe.ts "const TRIAL_BOUNDS = (seed as unknown as Record<string, { min: number; max: number }>)[TRIAL_MONTHS_KEY] as { min: number; max: number };" — a double unchecked cast with no load-time guard: a missing seed entry makes `TRIAL_BOUNDS.min` throw inside the try and be logged as a read failure ("trial months unusable") on every request, not as the committed-file fault it is — guard it at load the way parcel-plans.ts guards AMOUNT_DECL.
+
+DEFER severity=LOW — src/lib/surfaces/maxbld-static.ts "else if (boxes.length === 0) head.push(p);" — the per/tax rule is applied only inside a box ("for (const p of b) { const prev = kept[kept.length - 1]?.role; ..."), so a per or tax in the head or the tail is appended unfiltered ("return [...kept, ...tail];") and the binding still throws on a per or tax alone, the exact case tidyPlans exists to prevent — run the same prev-role filter over head and tail.
+
+DEFER severity=LOW — src/lib/stripe/parcel-plans.ts "const AMOUNT_DECL = (textSettings.keys as Record<string, { pattern: string } | undefined>)[PLAN_AMOUNT_KEYS.basic];" — only the basic key's declaration is read and guarded, and both plans are parsed with that one pattern ("const AMOUNT_PATTERN = new RegExp(AMOUNT_DECL.pattern);"), so the two patterns can drift with no failure in the reader or the admin check — resolve the pattern per plan key and guard both.
+
+DEFER severity=LOW — src/app/api/admin/control-panel/configs/route.ts "if (c.idInSave === undefined && storedIds === null) storedIds = await readPlanPriceIds(pool);" — the id the amount is compared against is read outside the save transaction, so a concurrent id change can leave the amount beside an id whose Stripe price was never checked, which is the invariant checkAmountPairs claims ("so an amount never sits beside an id whose Stripe price it was not checked against") — re-read and re-compare the ids inside applyConfigUpdate's locked transaction and refuse there.
+
+DEFER severity=NIT — src/components/surfaces/web/StaticBinding.tsx "node('Button', { key: `${key}-b`, testID: `static-choose-${p.plan}`, type: 'submit', name: 'plan', option: p.plan, ..." — `type` and `name` are never read by renderStaticNode, which hardcodes them ("return <Button key={k} {...base} {...look} type=\"submit\" name=\"plan\" value={p.option}>"), so they are dead tree data that silently does nothing if changed — drop them from the node props.
+
+DEFER severity=NIT — src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx:20 "export const metadata: Metadata = { title: staticTitle(SUCCESS, 'hit') };" — the tab title is pinned to the hit state while the page may be served as loading or miss, and staticTitle is a pure table lookup so nothing breaks; a reader may take 'hit' as the served state — use a state-independent title or the served state if staticTitle requires an existing key only.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  143775ms (143.8s)
+📊 Tokens — total: 65829, input: 34729, output: 31100, reasoning: 30162

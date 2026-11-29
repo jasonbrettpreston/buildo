@@ -57,7 +57,7 @@ describe('(a) signed out, or the session expired at Stripe', () => {
     await expect((await plansPage())(params('TRY_AGAIN'))).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe');
     await expect((await successPage())()).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe/success');
     await expect((await cancelPage())()).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe/cancel');
-    expect(usage).not.toHaveBeenCalled();
+    expect(usage).not.toHaveBeenCalled(); expect((await import('@/lib/db/client')).pool.query).not.toHaveBeenCalled();
   });
 });
 

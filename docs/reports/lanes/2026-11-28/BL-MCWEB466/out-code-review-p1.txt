@@ -1,0 +1,17 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:36:25.855Z file_sha256=eef0eb58e8ec6c4d453a01642fb8e87f12dbf3328bc3b9da54625372379e997c prompt_sha256=08aabec9b6f8ff73a769c6e34725522c7ea13f3e49dc3a4773d64aad336a753f
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB466/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — docs/reference/logic-variables-registry.md:10 "- **Numeric vars** (1122) live in `scripts/seeds/logic_variables.json` ... except the 43 seeded via migrations only (last column notes the migration)." — the 43 migration-only vars span all types (the footer's 1097 seed vars plus 43 equals the 1140 total, and the very next bullet says the 13 JSONB vars are migration-seeded), so at most 30 of the 43 can be numeric; 1122 minus 43 would give 1079 seed numerics, not the 1092 the footer implies — change "except the 43" to name the numeric subset (about 30) or write "except those among the 43 seeded via migrations only".
+
+DEFER severity=LOW — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:81 "RULED 2026-11-28 (RR-0541), lock lands with the task-466 B2 commit. Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx`" — the row's Six cell claims "D pass (schema enums + page table)" but the single named lock is the UI binding test, while the Spec 128 note for the same growth names both "src/tests/surfaces/static-page.logic.test.ts" task-466 T4 and the ui test (128:195), so the enum growth this row rules has no lock named in the cell — add the T4 path to the Lock cell, or state which row owns static-page.logic.test.ts.
+
+DEFER severity=LOW — docs/reports/panels/MF-86.json:12 "Operator, verbatim (RR-0501, MD:2608): \"for McWeb also need to include wiring here\"." — the board card records the same ruling at the same line with different verbatim text, "So we have four mega tasks for McApp - that looks good and three for McWeb." (task-466 Decisions, MD:2608), so two non-contiguous fragments are both labelled the verbatim of one line — mark the panel quote as a fragment of the same message or restate it as the board card does; the grounder can settle which text MD:2608 actually holds.
+
+NIT severity=NIT — .cursor/MCFRONTEND-QUEUE.md:655 "Dated note 2026-11-28 (... built on the McLane card task-466 (PLAN-466-v1), commits c559fe017 ...)" — the row keeps neither order: the earlier 2026-11-28 note sits at :649 above the 2026-11-15 notes while this one is appended after the 2026-11-14 notes, whereas the neighbouring MF-47 row appends its 2026-11-28 note last (:353) — put both 2026-11-28 notes in one place (newest first, as the status-line note already does) so a reader can follow the row's history.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  72705ms (72.7s)
+📊 Tokens — total: 53210, input: 37613, output: 15597, reasoning: 14928

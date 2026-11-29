@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.741Z file_sha256=219cc31d8a1895df6c3fb9422b9f0f010864d1b66bb5a9afdbe4f05a31088a29 prompt_sha256=fc0f5f85a087059211291f712eb9edaca6ece3f64c42848255fcd31ba3892bde
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-plan-protocol-p5.txt (model: deepseek-reasoner)
+
+BUG/DEFER/MET/REJECT findings below.
+
+DEFER severity=MED — plan-protocol §2 step C "check.mjs, check-cites, check-quotes PASS" — task-475 DoD "#2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)" and plan "The card's Definition of Done cites these at :462 and :490, which are stale line numbers." — the card's own citations for DoD #2 and #3 point at lines that do not hold the quoted rules, the plan identifies this and the card was left uncorrected, so the check-cites half of the gate has nothing valid to resolve — fix: change :462 to :500 and :490 to :528 in the DoD block, same commit, nothing else touched
+DEFER severity=LOW — plan-protocol §5 "TIME: every task carries an estimate (MEASURED with source, or GUESS labelled)" — task-475 frontmatter "milestone: m-1" (no estimate key in the frontmatter block) — the new card carries no estimate and no MEASURED or GUESS label — fix: add one estimate line to the card, labelled MEASURED with its source or GUESS
+DEFER severity=LOW — plan-protocol §2 step C gate, "check.mjs, check-cites, check-quotes PASS" — task-475 "Plan review round 1: 12 folded, 0 task, 0 ruling, 0 wontfix, 5 pile" — five piled plan-review items carry no recorded disposition (folded, tasked, wontfix) and no gate PASS line sits beside the counts — fix: record each pile item's disposition and the three check results in the same section
+DEFER severity=LOW — 124a "no change adds a tool, field or rule its card or ruling did not name" (quoted as task-475 DoD #8) — task-475 "A4 case 2 also asserts that docs/reports/review_followups.md resolves to exactly [plan-protocol, inc-S, ms-S] (the value in the plan's ADDENDUM A UNVERIFIED note)" — a test lock on a file and list set that neither RR-0550 nor RR-0552 names — fix: drop the exact-list assertion or add the path to the card's named scope, one or the other
+REJECT — RR-0550 "the `exempt` list of scripts/analysis/rule-lists.json (:232) gains the two paths, nothing else" — the change is accused of exceeding "nothing else" by editing the :9 comment, adding two $comment lines and editing the test — not a real issue: rule-lists.json:9 "each such glob names that check in the line below it (a test fails a golden glob with no named check)" forces the comment lines, the test at :176 enforces them, and the ruling itself ordered the change "by a small fix card through a lane with its test"
+REJECT — plan ADDENDUM A4 "the real table has a row whose globs match all 49 tracked docs/reports/*-assessment.md files" — the landed test is accused of weakening that lock to "toBeGreaterThan(0)" — not a real issue: task-475 records "out-code-review#1 the pinned 49 becomes toBeGreaterThan(0)" applied through GROUNDER.md sha256 0249b73cb6c5, so the review round the card demanded supersedes the plan's wording
+MET — RR-0550 — scripts/analysis/rule-lists.json "exempt docs/reports/generated/127-surface-registry.md: proved by generate-surface-registry.mjs --check" — both named reports added as literal exempt paths with their proving check named
+MET — RR-0552 — scripts/analysis/rule-lists.json "id": "step-scorecards", "globs": ["docs/reports/*-assessment.md"], "lists": ["eng-all"] — exactly one row, matching the step scorecard reports, nothing else
+MET — plan-protocol §0 "Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from)" — task-475 "Opened by the operator's ruling RR-0550 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, verbatim 'a' to option A" — the card carries its ruling file:line
+MET — dated note M-246 item 4 "a single lane task takes the Spec 08 section 7 lens set ... plus its separate grounder" — task-475 references "docs/reports/reviews/task-475/GROUNDER-PLAN.md" and "docs/reports/lanes/2026-11-28/BL-MCFIX475/GROUNDER.md" — plan and output grounders exist for the lane
+MET — task-475 DoD #5 "A ruling enters a row as a verbatim dated note." — task-475 "Dated note 2026-11-28 (M-246, prior text kept; RR-0552 · task-475 · Backlog; operator, verbatim: "A")" — both rulings recorded verbatim as dated notes
+
+VERDICT: PASS on compliance with the pasted clauses
+Clauses checked: 9   Unmet: 0
+Rules met: none
+
+---
+⏱  76140ms (76.1s)
+📊 Tokens — total: 37032, input: 22294, output: 14738, reasoning: 13559

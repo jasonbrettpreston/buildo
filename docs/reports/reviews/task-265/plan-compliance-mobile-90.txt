@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:43:31.676Z file_sha256=fabb1249daa5284f12cfb6dd2afc12fdc12b9d858fcef398469791285d3f8acd prompt_sha256=4cc88e5658c654c5ee64db16e0c3c1b1ab216756c08d0b2de29432c27c59a743
+🔍 Lens review of docs/reports/reviews/task-265/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card description, owner-input trigger "called at the search pick (LOAD.1), on track (LS.4) and on owner input (6c.6 stores the owner rows in the 309 form for that lot until this task lands, then is rewired here)" — plan §9 "Owner inputs call: 6c.6 (task-97)." and §7 "customers and the Tracked Lots list stop reading them." — the third trigger the card names is not wired here, and the source switch makes 6c.6's owner rows in the 309 form unreadable by both the customer read and the Tracked Lots list until task-97 lands — add a step and a red test that calls ensureLotRecord from the owner-input write path (or holds the long form read for owner rows) before the read source moves
+
+BUG severity=HIGH — RR-0544, operator verbatim "1a 2 a - sotre on first open - just ensure this hasnt bee n built already" — plan §4 step 5 "The customer producer (report-page.ts) and the Tracked Lots list (tracked.ts, the one call) read the record table only." — no pasted ruling names the customer report producer leaving the long form (RR-0543 names the Tracked Lots list only), and the plan's own risk says "The cohort's 1,921 lots stop showing a stored size to customers until each is opened once" — keep report-page.ts reading the long form (record first, fall back) until a ruling names that switch
+
+BUG severity=HIGH — spec 90 §10 "Maestro flows MUST include a step that executes `toggleAirplaneMode` to verify the MMKV offline cache and empty states render without crashing." — plan R6 "a lot with only long-form rows reads "Not yet evaluated"" — the plan adds a new phone empty state and no Maestro flow or toggleAirplaneMode step appears anywhere in §5 ("Stack: logic tests anywhere; R2 and the rehearsal on the test stack only.") — add a Maestro flow with toggleAirplaneMode covering the tracked list with a current record, with none, and with only long-form rows
+
+BUG severity=MED — card estimate "proven on the test stack, run on dev only after L.5b" — plan §8 "Typed GO for the record-table migration on dev (the table only, empty), after the rehearsal passes." and §3 "task-274 is the dev GO if it is used" — the dev run is gated on the rehearsal and the typed GO only, never on L.5b, and task-274 is L.5b, so the run would happen at L.5b rather than after it — state L.5b applied as a precondition of the typed GO in §8 and rule task-274 out as the DB job card
+
+DEFER severity=MED — spec 90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI to prevent fatal native app crashes from API drift." — plan §2 "The phone's fast read (fast=1) returns the stored page and never computes (mobile/src/hooks/useParcelLookup.ts:149-163)." — the phone's page now comes from the record's `fields`, and mobile/src/lib/schemas.ts (the looser .passthrough mirror named in the §4 amendment) is not on the Files line and no test parses the record-built page through it — add mobile/src/lib/schemas.ts to the line and one test that parses the stored page through it
+
+DEFER severity=MED — card description "run the pure core for every option in scope (main page values and See details values, metric numbers and codes; the price is ST.C1)" — plan §10 "The record holds all six engine types with every field" — rows are written for all six engine types while the page binds 3 option sections and 17 fields today, and no test asserts that the per-lot row count equals the in-scope option count — add an R1 assertion of one row per in-scope option per lot, or a ruling that all six types are stored
+
+DEFER severity=LOW — acceptance #5 "one grounder re-executes every claim in the fold" — plan §2 "Not re-read by v2 (v1's figures, kept as v1 measured them): test stack 624,325 long-form rows over 1,921 lots, 730 MB" — figures that drive the size and room claims are carried un-re-executed into a fold a grounder must re-execute — mark them as claims to re-execute at build or drop them from the plan's assertions
+
+DEFER severity=LOW — acceptance #3 "The brief file opens with a front-matter block" — NONE — the plan carries a 51-path Files line and declares no write_scope anywhere — declare the Files line as write_scope in the brief front matter and name the brief path
+
+MET — spec 90 §3 "MUST NOT perform complex data mutation ... All heavy computational lifting is handled entirely by the Next.js API Backend." — plan §4 step 3 (src/lib/parcels/report-record.ts), §2 (useParcelLookup.ts:149-163) — the compute and the write stay server side and the phone read returns a stored page with no compute
+
+MET — card "the migration id is claimed in the ID ledger (~/Buildo-scratch/ids) at the build pass, not named here" — plan §4 step 0 — claimed by mkdir at build and "No migration, round, S- or ledger number is named anywhere"
+
+MET — card "write ONE record per (parcel, option) (unique key (parcel, option); the stamp is a column and a recompute replaces the row; metric numbers and codes only, no price)" — plan §4 step 2 — "PRIMARY KEY (parcel_id, option_key)", an upsert with an IS DISTINCT FROM guard, and "No price in the record."
+
+MET — RR-0278 and RR-0331 as pasted — plan §6 "Meter: unchanged, in the route. A store is not a use." — R5 keeps the lookup route the only importer of openReport and a store calls no meter
+
+MET — RR-0323 "D1 freshness compare left until stored records exist (names ST.P1)" — plan §4 step 5 "Freshness gains evaluator_version and settings sha" — R3 "T3 gains the evaluator and settings cases"
+
+MET — acceptance #1 and #6 — plan §4 step 0 "Two first commits, each alone and each holding exactly one pre-registration file" and §5 "Red: no module" / "Red: no table" — pre-registration committed alone and tests written red first
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 4
+Rules met: none
+
+---
+⏱  135655ms (135.7s)
+📊 Tokens — total: 41109, input: 16240, output: 24869, reasoning: 23372

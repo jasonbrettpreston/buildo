@@ -1,0 +1,1417 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:001cc6949d4f490e531de4d6e43675814e063debcc227033607acf3eef61d0ec part 1 of 1 chunk 4 of 6
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 6 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/app/(maxbld)/parcel-tool/subscribe/page.tsx","src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx","src/app/api/admin/control-panel/configs/route.ts","src/components/surfaces/web/StaticBinding.tsx","src/lib/admin/control-panel.ts","src/lib/admin/text-settings.json","src/lib/auth/host-policy.ts","src/lib/stripe/parcel-checkout.ts","src/lib/stripe/parcel-plans.ts","src/lib/surfaces/maxbld-landing.ts","src/lib/surfaces/maxbld-static.ts","src/lib/surfaces/maxbld-subscribe.ts","src/tests/choose-plan-action.infra.test.ts","src/tests/control-panel-text-var.logic.test.ts","src/tests/control-panel.api.infra.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/app/(maxbld)/parcel-tool/subscribe/page.tsx b/src/app/(maxbld)/parcel-tool/subscribe/page.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a48e30c809682cce9f90a3acfd968f7b004201c
+--- /dev/null
++++ b/src/app/(maxbld)/parcel-tool/subscribe/page.tsx
+@@ -0,0 +1,29 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b (mount file), 11b.7 W3 (/subscribe; dated note 2026-11-28, MF-86),
++//            docs/specs/02-web-admin/33_web_admin_engineering_protocol.md section 8 (a server page gates itself first),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-31 (a mount file holds no display text), FE-37, FE-59.
++//
++// task-466 (MF-86 · McWeb card 7) · the MaxBLD plans page (mount file of web_plans, archetype STATIC, Daylight). Signed in only: maxbld.ca /subscribe
++// is an authenticated host-table row rewritten here (src/lib/auth/host-policy.ts); the session is read first (a signed-out visitor goes to sign-in
++// with this page as the return path). It does not call the entitlement gate: a plan holder sees "You already have a plan", never a redirect, so the
++// search page can send a person with no plan here without a loop. The state and values come from the server (maxbld-subscribe.ts); ?error= is
++// used only when it is one of the nine closed checkout codes. The plan buttons post the closed plan key to choosePlan. Per user, never cached.
++import type { Metadata } from 'next';
++import { redirect } from 'next/navigation';
++import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBinding';
++import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
++import { pool } from '@/lib/db/client';
++import { staticTitle } from '@/lib/surfaces/maxbld-static';
++import { LOGIN_TO_PLANS, PLANS, readPlans } from '@/lib/surfaces/maxbld-subscribe';
++import { choosePlan } from './actions';
++
++export const metadata: Metadata = { title: staticTitle(PLANS, 'empty') };
++export const dynamic = 'force-dynamic';
++
++export default async function MaxbldPlansPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
++  const uid = await sessionUid();
++  if (!uid) redirect(LOGIN_TO_PLANS);
++  const { error } = await searchParams;
++  const served = await readPlans(pool, uid, error);
++  if ('redirect' in served) redirect(served.redirect);
++  return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} actions={{ choosePlan }} />;
++}
+diff --git a/src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx b/src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5544c4249ea51df049fd43584a99bb7225ec553
+--- /dev/null
++++ b/src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx
+@@ -0,0 +1,25 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b (mount file), 11b.7 W3 (/subscribe/success; dated note 2026-11-28, MF-86),
++//            docs/specs/02-web-admin/33_web_admin_engineering_protocol.md section 8 (a server page gates itself first),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-31, FE-37, FE-59.
++//
++// task-466 (MF-86 · McWeb card 7; RR-0496, RR-0541 Q3) · the page after checkout (mount file of web_checkout_success, archetype STATIC, Daylight):
++// Stripe's success_url. It reads NOTHING from the URL (no session id is put in the return address): the state comes from the stored row only, so
++// opening it by hand shows the stored truth; before the webhook has stored the row it shows the confirming state with Check again. Its main line
++// directs the buyer to the app. Signed in only (an authenticated host-table row); per user, never cached.
++import type { Metadata } from 'next';
++import { redirect } from 'next/navigation';
++import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBinding';
++import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
++import { pool } from '@/lib/db/client';
++import { staticTitle } from '@/lib/surfaces/maxbld-static';
++import { LOGIN_TO_SUCCESS, readSuccess, SUCCESS } from '@/lib/surfaces/maxbld-subscribe';
++
++export const metadata: Metadata = { title: staticTitle(SUCCESS, 'hit') };
++export const dynamic = 'force-dynamic';
++
++export default async function MaxbldCheckoutSuccessPage() {
++  const uid = await sessionUid();
++  if (!uid) redirect(LOGIN_TO_SUCCESS);
++  const served = await readSuccess(pool, uid);
++  return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} />;
++}
+diff --git a/src/app/api/admin/control-panel/configs/route.ts b/src/app/api/admin/control-panel/configs/route.ts
+index 0deb18c2e24a54a9f0e939a104c607fed73c6f62..c31d7439db9537e362d7577705a9fa7e09009458 100644
+--- a/src/app/api/admin/control-panel/configs/route.ts
++++ b/src/app/api/admin/control-panel/configs/route.ts
+@@ -37,6 +37,9 @@ import {
+   ConfigValueRefusedError,
+   TEXT_SETTING_KEYS,
+ } from '@/lib/admin/control-panel';
++import { getStripeClient } from '@/lib/stripe/client';
++import { PLAN_KEYS } from '@/lib/entitlements';
++import { PLAN_AMOUNT_KEYS, PLAN_PRICE_KEYS, readPlanPriceIds, stripePriceMismatch, type PlanPriceIds } from '@/lib/stripe/parcel-plans';
+ 
+ // Prevent Next.js and any CDN/proxy from caching admin config responses.
+ // Config data must always reflect the current DB state — staleness is unsafe.
+@@ -72,6 +75,40 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
+   }
+ });
+ 
++/**
++ * task-466 (MF-86 D-3 c, ~/Buildo-scratch/mcfrontend/MF-86/plan.md:157-158: "A check compares the stored amount with the Stripe Price and fails
++ * loudly on a mismatch"; PLAN-466-v1 section 4 B1). For each NON-BLANK plan amount in the save: one stripe.prices.retrieve of that plan's id (the
++ * id carried in this save, else the stored id), outside any lock and before the audit write. Refused (ConfigValueRefusedError, the 400 below)
++ * unless the price is active, CAD, monthly and the same amount; a Stripe error (not configured, unreachable, timed out at the SDK's own default)
++ * is logged and refused as "could not be checked", nothing saved. An id-only save and a clear never reach Stripe. The check runs at save only:
++ * the page never reads Stripe (D-3 c), so a later edit of the price in Stripe is seen when the amount is saved again.
++ */
++async function checkPlanAmountsWithStripe(items: ReadonlyArray<{ key: string; jsonValue?: unknown }>): Promise<void> {
++  const inSave = new Map<string, string>();
++  for (const lv of items) if (TEXT_SETTING_KEYS.has(lv.key) && typeof lv.jsonValue === 'string') inSave.set(lv.key, lv.jsonValue.trim());
++  const checks = PLAN_KEYS.flatMap((plan) => {
++    const amount = inSave.get(PLAN_AMOUNT_KEYS[plan]);
++    return amount === undefined || amount === '' ? [] : [{ plan, amountKey: PLAN_AMOUNT_KEYS[plan], amount, idInSave: inSave.get(PLAN_PRICE_KEYS[plan]) }];
++  });
++  if (checks.length === 0) return;
++  let storedIds: PlanPriceIds | null = null;
++  for (const c of checks) {
++    if (c.idInSave === undefined && storedIds === null) storedIds = await readPlanPriceIds(pool);
++    const id = c.idInSave ?? storedIds?.[c.plan] ?? '';
++    // applyConfigUpdate refuses this pair again inside its transaction (the second guard, for callers that skip this route).
++    if (id === '') throw new ConfigValueRefusedError(c.amountKey, `set ${PLAN_PRICE_KEYS[c.plan]} first (an amount is saved with its plan's price id)`);
++    let price: Awaited<ReturnType<ReturnType<typeof getStripeClient>['prices']['retrieve']>>;
++    try {
++      price = await getStripeClient().prices.retrieve(id);
++    } catch (err) {
++      logError('[control-panel/configs]', err, { event: 'plan_amount_stripe_check_failed', key: c.amountKey });
++      throw new ConfigValueRefusedError(c.amountKey, 'could not be checked with Stripe; nothing was saved, try again later');
++    }
++    const reason = stripePriceMismatch(price, c.amount);
++    if (reason) throw new ConfigValueRefusedError(c.amountKey, reason);
++  }
++}
++
+ /**
+  * PUT /api/admin/control-panel/configs
+  * Validates a diff payload with Zod, then applies it inside a transaction.
+@@ -113,6 +150,9 @@ export const PUT = withApiEnvelope(async function PUT(request: NextRequest) {
+   }
+ 
+   try {
++    // task-466: the plan amount check against Stripe, before the audit write (a refused amount writes no row).
++    await checkPlanAmountsWithStripe(parsed.data.logicVariables ?? []);
++
+     // Audit BEFORE the apply. `applyConfigUpdate` opens and owns its OWN
+     // transaction (`pool.connect()` + BEGIN inside control-panel.ts), so the
+     // audit row cannot be enclosed by it without changing that module — out
+diff --git a/src/components/surfaces/web/StaticBinding.tsx b/src/components/surfaces/web/StaticBinding.tsx
+index f78f281672e08e7093164c90e2be36a49820458a..95695fcd005d3a8c7368fe0b6882829c5733d0c5 100644
+--- a/src/components/surfaces/web/StaticBinding.tsx
++++ b/src/components/surfaces/web/StaticBinding.tsx
+@@ -27,6 +27,13 @@
+ // Dated 2026-11-12 (MF-46 follow-up, Help & Support contact; operator "All recommendations accepted ... use schema's"; DECISIONS-v1 D-6 (a)): the
+ // prose role mailto. The node carries {derived: support_inbox} under `mailto` and its topic; the render is a real link (a Mantine Button as `a`)
+ // to mailto:<inbox>?subject=<the encoded label> with data-topic, where the help page's prefill island adds the body from the URL fragment.
++// Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541 "Daylight only ... New parts. Approved", MORNING-DECISIONS.md:2791; Spec 128 §4 dated
++// note 2026-11-28): (1) the plans role `action`: a Stack drawn as a form whose ONE submit Button carries the closed plan key (name plan, value
++// basic | pro) to the mount's `choosePlan` (the retry pattern, D-1 a); no click handler, no other input; (2) the prose role `link`: the existing link
++// node; (3) the prose role `mark`: the decorative check mark, a Text whose glyph is a content key, aria-hidden (C-8 refuses an intrinsic <svg>
++// here, so the mark is a listed component); (4) a prose title, heading, paragraph or item may name `value` (FE-37, the one {value} slot);
++// (5) the page key `look: daylight`: the page is drawn with WEB_DAYLIGHT_LAYOUT (the report-* tokens) in place of the dark table, whole, the
++// screen class included; a page with no look is drawn exactly as before.
+ // Dated 2026-11-12 (MF-46 follow-up, McTest / next build): no 'use client' directive. The module has no hook and no state; the server mounts
+ // call staticWebTree and render it, and a client boundary (error.tsx) imports it as a client module. With the directive, next build refused the
+ // server call ("Attempted to call staticWebTree() from the server but staticWebTree is on the client").
+@@ -42,9 +49,9 @@ import presentation from '../../../../scripts/surfaces/_schema/report-presentati
+ 
+ export type StaticRef = { content: string } | { derived: string };
+ export type StaticNode = { component: string; props: Record<string, unknown>; children: Array<StaticNode | StaticRef> };
+-export type StaticPart = { role: string; content?: string; href?: string; value?: string; group?: string; topic?: string };
++export type StaticPart = { role: string; content?: string; href?: string; value?: string; group?: string; topic?: string; plan?: string };
+ export type StaticSection = { kind: string; id: string; parts: StaticPart[] };
+-export type StaticPage = { sections: StaticSection[] };
++export type StaticPage = { sections: StaticSection[]; look?: string };
+ 
+ type Json = Record<string, unknown>;
+ const isObj = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
+@@ -60,7 +67,10 @@ export const STATIC_KINDS: Readonly<Record<string, readonly string[]>> = Object.
+ const HREF = new RegExp(schema.$defs.part.properties.href.pattern);
+ const KEY = new RegExp(schema.$defs.part.properties.content.pattern);
+ const SECTION_KEYS = ['kind', 'id', 'parts'];
+-const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic'];
++const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic', 'plan'];
++/** task-466: the closed plan keys of an action and the closed page looks (the schema; one home). */
++const PLAN_KEYS: readonly string[] = schema.$defs.part.properties.plan.enum;
++const LOOKS: readonly string[] = schema.$defs.page.properties.look.enum;
+ const VALUE = new RegExp(schema.$defs.part.properties.value.pattern);
+ /** The roles that carry an href and the roles that carry no content key, read from the schema's part rules (one home). */
+ const [LINK_RULE, BARE_RULE, , MAILTO_RULE] = schema.$defs.part.allOf;
+@@ -126,8 +136,77 @@ export const WEB_STATIC_LAYOUT = {
+   note: 'text-sm text-zinc-400',
+   boxLink: 'mt-auto rounded-xl',
+   foot: 'text-base text-zinc-300',
++  // task-466: the new parts (prose link, mark, the plan action form and its button).
++  proseLink: 'self-start rounded-xl',
++  mark: 'text-4xl leading-none text-emerald-400',
++  form: 'mt-auto',
++  action: 'w-full rounded-xl',
+ } as const;
+-const L = WEB_STATIC_LAYOUT;
++type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
++
++/**
++ * task-466 (RR-0541 "Daylight only"): the Daylight table, the same keys built from the report-* tokens of src/app/globals.css (the Daylight B values,
++ * MF-83). It replaces the dark table WHOLE for a page with `look: daylight`, the screen included (bg-report-page, text-report-ink). Every text part
++ * names a report-* text colour and every button its colours, because the parcel-tool layout forces Mantine's dark scheme (light default text).
++ */
++export const WEB_DAYLIGHT_LAYOUT: Layout = {
++  screen: 'min-h-screen w-full bg-report-page text-report-ink',
++  column: 'mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16',
++  prose: 'gap-4',
++  title: 'text-3xl font-bold tracking-tight text-report-ink',
++  heading: 'mt-4 text-xl font-semibold text-report-ink',
++  paragraph: 'text-base leading-7 text-report-muted',
++  list: 'text-base leading-7 text-report-muted',
++  item: 'text-base leading-7 text-report-muted',
++  retry: 'mt-2 self-start rounded-xl bg-report-amber text-report-count-ink',
++  mailto: 'self-start rounded-xl text-report-ink',
++  footer: 'gap-3 border-t border-report-line pt-6',
++  links: 'gap-2',
++  link: 'rounded-xl text-report-muted',
++  legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
++  wide: 'mx-auto w-full max-w-6xl gap-16 px-4 pt-4 pb-16',
++  hero: 'gap-10',
++  nav: 'justify-between gap-2',
++  navLinks: 'gap-1',
++  wordmark: 'rounded-xl text-lg font-extrabold text-report-ink',
++  navLink: 'rounded-xl text-report-muted',
++  heroGrid: 'grid gap-10 md:grid-cols-2 md:items-start',
++  heroCopy: 'gap-5',
++  tagline: 'text-sm font-semibold uppercase tracking-[.12em] text-report-option-label',
++  h1: 'text-4xl font-extrabold tracking-tight text-report-ink md:text-5xl',
++  accent: 'text-report-option-label',
++  sub: 'text-lg leading-7 text-report-muted',
++  cta: 'self-start rounded-xl bg-report-amber text-report-count-ink',
++  terms: 'text-sm leading-6 text-report-muted',
++  term: 'text-sm leading-6 text-report-muted',
++  media: 'gap-3',
++  sample: 'landing-sample max-h-[640px] overflow-y-auto rounded-[20px] border border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
++  caption: 'text-[13px] leading-[18px] text-report-soft',
++  section: 'gap-6 scroll-mt-20',
++  h2: 'text-3xl font-bold tracking-tight text-report-ink',
++  lede: 'text-lg leading-7 text-report-muted',
++  itemList: 'grid gap-6 md:grid-cols-3',
++  itemBox: 'gap-2',
++  itemLabel: 'text-sm font-semibold uppercase tracking-[.08em] text-report-soft',
++  h3: 'text-xl font-semibold text-report-ink',
++  itemText: 'text-base leading-7 text-report-muted',
++  figureList: 'grid gap-4 text-report-ink md:grid-cols-2',
++  figure: 'text-xl font-semibold text-report-ink',
++  boxes: 'grid gap-4 md:grid-cols-2',
++  box: 'gap-3 rounded-[20px] border border-report-line bg-report-card p-5',
++  price: 'text-3xl font-bold text-report-ink',
++  per: 'text-base text-report-muted',
++  tax: 'text-sm text-report-soft',
++  note: 'text-sm text-report-soft',
++  boxLink: 'mt-auto rounded-xl text-report-ink',
++  foot: 'text-base text-report-muted',
++  proseLink: 'self-start rounded-xl bg-report-button text-report-ink',
++  mark: 'text-4xl leading-none text-report-ok',
++  form: 'mt-auto',
++  action: 'w-full rounded-xl bg-report-amber text-report-count-ink',
++};
++/** The table of the page being built (set by staticWebTree for the length of one synchronous build, then restored). */
++let L: Layout = WEB_STATIC_LAYOUT;
+ 
+ const ref = (content: string): StaticRef => ({ content });
+ const node = (component: string, props: Json, children: StaticNode['children'] = []): StaticNode => ({ component, props, children });
+@@ -150,9 +229,14 @@ const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
+   if (p.value !== undefined && (typeof p.value !== 'string' || !VALUE.test(p.value))) fail(`${at}: value ${JSON.stringify(p.value)} is not a declared read name`);
+   if (p.role === 'checked' ? p.group !== 'citywide' : p.group !== undefined) fail(`${at}: group ${JSON.stringify(p.group)} is not allowed here`);
+   if (p.role === 'mailto' ? !TOPICS.includes(p.topic as string) || p.value !== MAILTO_READ : p.topic !== undefined) fail(`${at}: a mailto has a listed topic and the read ${MAILTO_READ}; no other part has a topic`);
++  if (p.role === 'action' ? !PLAN_KEYS.includes(p.plan as string) : p.plan !== undefined) fail(`${at}: an action carries a plan key of ${PLAN_KEYS.join(' | ')}; no other part has a plan key`);
+   return p as StaticPart;
+ };
+ 
++/** A content node that may name a server value (task-466: prose parts too; FE-37, one {value} slot). */
++const valued = (p: StaticPart, component: string, props: Json): StaticNode =>
++  node(component, { ...props, ...(p.value === undefined ? {} : { value: derived(p.value) }) }, [txt(p)]);
++
+ const proseNode = (s: StaticSection): StaticNode => {
+   const kids: StaticNode[] = [];
+   let list: StaticNode | null = null;
+@@ -160,13 +244,15 @@ const proseNode = (s: StaticSection): StaticNode => {
+     const key = `${s.id}-${i}`;
+     if (p.role === 'item') {
+       if (list === null) { list = node('List', { key: `${key}-list`, className: L.list }); kids.push(list); }
+-      list.children.push(node('ListItem', { key, className: L.item }, [txt(p)]));
++      list.children.push(valued(p, 'ListItem', { key, className: L.item }));
+       return;
+     }
+     list = null;
+-    if (p.role === 'title') kids.push(node('Title', { key, testID: 'static-title', className: L.title }, [txt(p)]));
+-    else if (p.role === 'heading') kids.push(node('Text', { key, component: 'h2', className: L.heading }, [txt(p)]));
+-    else if (p.role === 'paragraph') kids.push(node('Text', { key, className: L.paragraph }, [txt(p)]));
++    if (p.role === 'title') kids.push(valued(p, 'Title', { key, testID: 'static-title', className: L.title }));
++    else if (p.role === 'heading') kids.push(valued(p, 'Text', { key, component: 'h2', className: L.heading }));
++    else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: L.paragraph }));
++    else if (p.role === 'link') kids.push(linkNode(p, key, 'light', 'amber', L.proseLink));
++    else if (p.role === 'mark') kids.push(node('Text', { key, testID: 'static-mark', decorative: true, className: L.mark }, [txt(p)]));
+     else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
+     else kids.push(node('Button', { key, testID: 'static-retry', size: 'lg', variant: 'filled', color: 'amber', className: L.retry, onClick: { action: 'retry' } }, [txt(p)]));
+   });
+@@ -174,8 +260,9 @@ const proseNode = (s: StaticSection): StaticNode => {
+ };
+ 
+ // MF-91 (SRCH.FOOTER, task-332): the footer tree is the one shared builder (footerNode.ts), moved from here unchanged; this table is the static pages' layout.
+-const STATIC_FOOTER: FooterLayout = { footer: L.footer, links: L.links, link: L.link, legal: L.legal, line: L.legal, copyright: L.legal };
+-const footerOf = (s: StaticSection): StaticNode => footerNode(s, STATIC_FOOTER, 'static');
++// task-466: read from the table of the page being built (the Daylight page draws the same footer with its own classes).
++const staticFooter = (): FooterLayout => ({ footer: L.footer, links: L.links, link: L.link, legal: L.legal, line: L.legal, copyright: L.legal });
++const footerOf = (s: StaticSection): StaticNode => footerNode(s, staticFooter(), 'static');
+ 
+ // ---- MF-76: the landing kinds ------------------------------------------------------------------------------------------------------------------
+ 
+@@ -310,7 +397,12 @@ const plansNode = (s: StaticSection): StaticNode => {
+     else if (p.role === 'tax') b.children.push(textNode(p, { key, testID: 'landing-tax', className: L.tax }));
+     else if (p.role === 'tick') b.children.push(textNode(p, { key, className: L.itemText }));
+     else if (p.role === 'note') b.children.push(textNode(p, { key, className: L.note }));
+-    else b.children.push(linkNode(p, key, 'light', 'amber', L.boxLink));
++    else if (p.role === 'action') {
++      // task-466 (D-1 a): a form whose one submit button carries the closed plan key; bound to the mount's choosePlan at render.
++      b.children.push(node('Stack', { key, testID: `static-action-${p.plan}`, component: 'form', submit: { action: 'choosePlan' }, className: L.form }, [
++        node('Button', { key: `${key}-b`, testID: `static-choose-${p.plan}`, type: 'submit', name: 'plan', option: p.plan, size: 'lg', variant: 'filled', color: 'amber', className: L.action }, [txt(p)]),
++      ]));
++    } else b.children.push(linkNode(p, key, 'light', 'amber', L.boxLink));
+   });
+   order('');
+   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, boxes, ...foot]);
+@@ -320,7 +412,19 @@ const KIND_NODES: Record<string, (s: StaticSection) => StaticNode> = { prose: pr
+ 
+ /** The props tree of one page. Sections in table order; every shown text a content ref or a server value ref. */
+ export function staticWebTree(page: StaticPage): StaticNode {
+-  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections')) fail('a page is { sections: [...] } with at least one section');
++  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections' && k !== 'look')) fail('a page is { sections: [...] } with at least one section');
++  // task-466: the closed look picks the table for this one synchronous build; the dark table is restored after it, so no other page sees it.
++  if (page.look !== undefined && !LOOKS.includes(page.look)) fail(`look ${JSON.stringify(page.look)} is not one of ${LOOKS.join(' | ')}`);
++  const prev = L;
++  L = page.look === 'daylight' ? WEB_DAYLIGHT_LAYOUT : WEB_STATIC_LAYOUT;
++  try {
++    return buildTree(page);
++  } finally {
++    L = prev;
++  }
++}
++
++function buildTree(page: StaticPage): StaticNode {
+   const sections = page.sections.map((s, i): StaticSection => {
+     const at = `section ${i}`;
+     if (!isObj(s)) return fail(`${at}: not an object`);
+@@ -339,7 +443,8 @@ export function staticWebTree(page: StaticPage): StaticNode {
+ 
+ // ---- render half -------------------------------------------------------------------------------------------------------------------------------
+ 
+-export type StaticActions = { retry: () => void };
++/** task-466: choosePlan is the plans page's server action (the form posts the closed plan key as FormData). */
++export type StaticActions = { retry: () => void; choosePlan: (form: FormData) => void | Promise<void> };
+ /** MF-76: the server's values (each a server-formatted string, FE-05) and the shared report views the landing embeds. */
+ export type StaticValues = Record<string, string>;
+ // MF-91: `footer` is the four shared footer strings the sample report's footer shows (the server sends them with the views; the sample throws without them).
+@@ -406,6 +511,14 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
+   const base = defined({ 'data-testid': p.testID, className: p.className });
+   switch (n.component) {
+     case 'Stack': {
++      if (p.submit !== undefined) {
++        // task-466: the plan action's form, bound to the mount's server action; a missing action throws (never a dead button).
++        if (!isObj(p.submit) || p.submit.action !== 'choosePlan') return fail(`unknown action ${JSON.stringify(p.submit)}`);
++        const choose = ctx.actions.choosePlan ?? fail('no choosePlan action (the mount passes it)');
++        // Mantine forwards a prop it does not name to the root element; the form action is passed that way (an intrinsic <form> is refused by C-8).
++        const formProps: Record<string, unknown> = { action: choose };
++        return <Stack key={k} {...base} component="form" {...formProps}>{kids}</Stack>;
++      }
+       if (p.label === undefined) return <Stack key={k} {...base} {...defined({ id: p.id, component: p.component })}>{kids}</Stack>;
+       // MF-76: the sample region: named, keyboard-reachable (WCAG 2.1.1); it fades in by opacity when the demo ends (--reveal, the server's minimum).
+       const ms = ctx.report.demo?.checked?.min_ms;
+@@ -417,7 +530,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
+     case 'Title':
+       return <Title key={k} {...base}>{kids}</Title>;
+     case 'Text':
+-      return <Text key={k} {...base} {...defined({ component: p.component })}>{kids}</Text>;
++      // task-466: the decorative mark is hidden from assistive technology (its meaning is the title beside it).
++      return <Text key={k} {...base} {...defined({ component: p.component, 'aria-hidden': p.decorative === true ? 'true' : undefined })}>{kids}</Text>;
+     case 'List':
+       return <List key={k} {...base}>{kids}</List>;
+     case 'ListItem':
+@@ -434,6 +548,11 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
+         if (typeof p.href !== 'string' || !HREF.test(p.href)) return fail(`href ${JSON.stringify(p.href)} is not a same-origin path`);
+         return <Button key={k} {...base} {...look} component={Link} href={p.href}>{kids}</Button>;
+       }
++      if (p.option !== undefined) {
++        // task-466: the plan action's one submit button; its name and value are the closed plan key the form posts (no click handler).
++        if (typeof p.option !== 'string' || !PLAN_KEYS.includes(p.option)) return fail(`plan key ${JSON.stringify(p.option)} is not one of ${PLAN_KEYS.join(' | ')}`);
++        return <Button key={k} {...base} {...look} type="submit" name="plan" value={p.option}>{kids}</Button>;
++      }
+       const click = handler(p.onClick, ctx);
+       return <Button key={k} {...base} {...look} {...defined({ onClick: click })} disabled={click === undefined}>{kids}</Button>;
+     }
+diff --git a/src/lib/admin/control-panel.ts b/src/lib/admin/control-panel.ts
+index 901e011ff41a79ac3eecfc85c4ad27e80c5508b9..4f4cc27c1fd3fbb7940fd14b28d57a6e5d8200ab 100644
+--- a/src/lib/admin/control-panel.ts
++++ b/src/lib/admin/control-panel.ts
+@@ -175,6 +175,8 @@ interface TextSettingDecl {
+   pattern: string;
+   expected: string;
+   map_product?: string;
++  /** task-466 (MF-86 D-3 c): this key is the amount of the plan whose price id is this key. */
++  amount_of?: string;
+ }
+ 
+ /** The group label and the declared text keys (src/lib/admin/text-settings.json). */
+@@ -594,6 +596,35 @@ async function writePriceProductMap(
+   return rowCount ?? 0;
+ }
+ 
++/**
++ * The plan amount pairing (task-466, MF-86 D-3 c; PLAN-466-v1 section 4 B1), inside the caller's transaction, after the lock read and before
++ * the first write. For each amount key (amount_of in ./text-settings.json):
++ *   - a non-blank amount is refused unless its plan's price id is set (the id carried in this save, else the stored id);
++ *   - a blank amount is a clear and is always allowed;
++ *   - a save that changes the price id while a non-blank amount is stored must carry the amount again, so an amount never sits beside an id
++ *     whose Stripe price it was not checked against (the configs route checks each non-blank amount of the save with Stripe).
++ * An id-only save with no amount stored is never refused here, and nothing here calls Stripe. A missing amount row reads as blank.
++ */
++function checkAmountPairs(textValues: ReadonlyMap<string, string>, stored: ReadonlyMap<string, unknown>): void {
++  const storedText = (k: string): string => {
++    const v = stored.get(k);
++    return typeof v === 'string' ? v.trim() : '';
++  };
++  for (const [amountKey, decl] of Object.entries(TEXT_SETTINGS)) {
++    const idKey = decl.amount_of;
++    if (idKey === undefined) continue;
++    const amount = textValues.get(amountKey);
++    const idNow = textValues.get(idKey) ?? storedText(idKey);
++    if (amount !== undefined && amount !== '' && idNow === '') {
++      throw new ConfigValueRefusedError(amountKey, `set ${idKey} first (an amount is saved with its plan's price id)`);
++    }
++    const idChanged = textValues.has(idKey) && textValues.get(idKey) !== storedText(idKey);
++    if (idChanged && amount === undefined && storedText(amountKey) !== '') {
++      throw new ConfigValueRefusedError(idKey, `save ${amountKey} again in the same save (a new price id is checked with its amount)`);
++    }
++  }
++}
++
+ /**
+  * Applies a ConfigUpdatePayload diff to the database inside a single transaction.
+  * Uses IS DISTINCT FROM guards to avoid touching unchanged rows (WAL health).
+@@ -637,6 +668,7 @@ export async function applyConfigUpdate(
+       for (const key of textValues.keys()) {
+         if (!storedText.has(key)) throw new ConfigValueRefusedError(key, 'its row is missing from this database');
+       }
++      checkAmountPairs(textValues, storedText);
+     }
+ 
+     // ── logic_variables updates ──────────────────────────────────────
+diff --git a/src/lib/admin/text-settings.json b/src/lib/admin/text-settings.json
+index 109f59ae04d693f478cd8743e38a1fbba3dfff2e..5403307ab2f8379a7403620a0088a76432b79334 100644
+--- a/src/lib/admin/text-settings.json
++++ b/src/lib/admin/text-settings.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "task-71 (McWeb card 6, MF-87; RR-0529 item 1 approves this text kind of admin setting). The admin settings whose value is free text checked by a pattern: the two MaxBLD plan price ids and the Stripe portal configuration id. Their rows come from migration 322 (JSON string, empty = unset) and are kept out of the seed (src/tests/migration-322-plan-checkout.infra.test.ts:84-86), whose kinds are closed. Read by src/lib/admin/control-panel.ts (checkTextSetting, applyConfigUpdate) and drawn by src/features/admin-controls/components/GlobalConfigCard.tsx. map_product: the save also writes the id into stripe_price_product_map as this product (RR-0529 item 2). Each pattern is anchored and passes nothing at 65 characters or more (the Zod bound is 64).",
++  "$comment": "task-71 (McWeb card 6, MF-87; RR-0529 item 1 approves this text kind of admin setting). The admin settings whose value is free text checked by a pattern: the two MaxBLD plan price ids, the Stripe portal configuration id and (task-466, MF-86 D-3 c; RR-0541) the two plan amounts. Their rows come from migrations 322 and 336 (JSON string, empty = unset) and are kept out of the seed (src/tests/migration-322-plan-checkout.infra.test.ts:84-86), whose kinds are closed. Read by src/lib/admin/control-panel.ts (checkTextSetting, applyConfigUpdate) and drawn by src/features/admin-controls/components/GlobalConfigCard.tsx. map_product: the save also writes the id into stripe_price_product_map as this product (RR-0529 item 2). amount_of: the plan amount is saved only with that price id set, an id change with a stored amount carries the amount again, and the configs route checks a non-blank amount against that Stripe price before the save (task-466). Each pattern is anchored and passes nothing at 65 characters or more (the Zod bound is 64).",
+   "group": "MaxBLD Stripe",
+   "keys": {
+     "stripe_price_id_parcel_tool_basic": {
+@@ -15,6 +15,16 @@
+     "stripe_portal_configuration_id_parcel_tool": {
+       "pattern": "^bpc_[A-Za-z0-9]{1,60}$",
+       "expected": "expects a Stripe portal configuration id that starts bpc_"
++    },
++    "parcel_tool_price_display_basic": {
++      "pattern": "^[0-9]{1,4}\\.[0-9]{2}$",
++      "expected": "expects the monthly amount in dollars with two decimals, such as 9.99 (no $ sign)",
++      "amount_of": "stripe_price_id_parcel_tool_basic"
++    },
++    "parcel_tool_price_display_pro": {
++      "pattern": "^[0-9]{1,4}\\.[0-9]{2}$",
++      "expected": "expects the monthly amount in dollars with two decimals, such as 14.99 (no $ sign)",
++      "amount_of": "stripe_price_id_parcel_tool_pro"
+     }
+   }
+ }
+diff --git a/src/lib/auth/host-policy.ts b/src/lib/auth/host-policy.ts
+index db7a478df6d7ada6ddd3a069692ebcab2ddc76e4..b8f053733206c6abd465d70f45ed70fe7836f973 100644
+--- a/src/lib/auth/host-policy.ts
++++ b/src/lib/auth/host-policy.ts
+@@ -51,6 +51,10 @@ export const MAXBLD_ROUTES: readonly MaxbldRoute[] = [
+   { path: '/help', match: 'exact', routeClass: 'public', internal: '/parcel-tool/help' },
+   { path: '/terms', match: 'exact', routeClass: 'public', internal: '/parcel-tool/terms' },
+   { path: '/privacy', match: 'exact', routeClass: 'public', internal: '/parcel-tool/privacy' },
++  // W3 the plans page and Stripe's return pages (task-466, MF-86; dated 2026-11-28; Spec 126 §11b.7 W3): signed in only, rewritten to their pages.
++  { path: '/subscribe', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe' },
++  { path: '/subscribe/success', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/success' },
++  { path: '/subscribe/cancel', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/cancel' },
+   // The shared OAuth and email-link code exchange (public: it is how a visitor becomes signed in).
+   { path: '/auth/callback', match: 'exact', routeClass: 'public' },
+   // The routes the MaxBLD pages call.
+diff --git a/src/lib/stripe/parcel-checkout.ts b/src/lib/stripe/parcel-checkout.ts
+index 87a620e6df5fdfffadac1dc3a60fd95a60793b92..1b35a93068385869afa669385fd921fbbee673d8 100644
+--- a/src/lib/stripe/parcel-checkout.ts
++++ b/src/lib/stripe/parcel-checkout.ts
+@@ -248,8 +248,10 @@ export async function createParcelCheckout(uid: string | null, planKey: string,
+       ...(g.taxOn
+         ? { automatic_tax: { enabled: true }, customer_update: { address: 'auto' as const }, billing_address_collection: 'required' as const }
+         : {}),
+-      success_url: `${base}/parcel-tool`,
+-      cancel_url: `${base}/parcel-tool`,
++      // task-466 (MF-86; dated 2026-11-28): Stripe returns to the page after checkout and the cancel page (no session id in the address: the
++      // page reads the stored row only). Prior value: both `${base}/parcel-tool`, before the pages existed.
++      success_url: `${base}/subscribe/success`,
++      cancel_url: `${base}/subscribe/cancel`,
+     });
+     if (!isStripeUrl(session.url, CHECKOUT_HOST)) {
+       logError(TAG, new Error('Stripe session without a usable checkout url'), { event: 'session_url_invalid', uid, session_id: session.id });
+diff --git a/src/lib/stripe/parcel-plans.ts b/src/lib/stripe/parcel-plans.ts
+index 45a92da5e265ca2969fbea3f89dd81184a4d50ab..0e9d6e66cecfc472c5deb7dcfbd1562dd6297ff5 100644
+--- a/src/lib/stripe/parcel-plans.ts
++++ b/src/lib/stripe/parcel-plans.ts
+@@ -5,6 +5,12 @@
+ // stripe_price_id_parcel_tool_basic and stripe_price_id_parcel_tool_pro (migration 322, empty until the operator sets them). The plan of a
+ // subscription is found by matching its price ids against these two settings; there is no second price -> plan map. Pure helpers plus one read;
+ // no Stripe call, no logging (the callers log, with their own tag).
++//
++// task-466 (MF-86 D-3 c, ~/Buildo-scratch/mcfrontend/MF-86/plan.md:157-158; RR-0541): each plan's monthly amount is a second setting saved with
++// its price id (migration 336). The page shows it as server text ("$9.99", en-CA CAD) and never reads Stripe; the admin save compares it with the
++// Stripe price (src/app/api/admin/control-panel/configs/route.ts, stripePriceMismatch below). The amount pattern is the one of
++// src/lib/admin/text-settings.json, so the reader and the admin check accept the same values.
++import textSettings from '@/lib/admin/text-settings.json';
+ import { PLAN_KEYS, type PlanKey, type Queryable } from '@/lib/entitlements';
+ 
+ /** The setting that holds each plan's Stripe price id (the key name carries the plan key). */
+@@ -43,3 +49,68 @@ export function resolvePlanFromPrices(ids: PlanPriceIds, priceIds: readonly stri
+   if (hits.length > 1) return { kind: 'ambiguous' };
+   return hits.length === 1 ? { kind: 'matched', plan: hits[0]! } : { kind: 'unmatched' };
+ }
++
++// ── The plan amounts (task-466, MF-86 D-3 c) ─────────────────────────────────
++
++/** The setting that holds each plan's monthly amount, dollars with two decimals (migration 336; the key name carries the plan key). */
++export const PLAN_AMOUNT_KEYS: Readonly<Record<PlanKey, string>> = {
++  basic: 'parcel_tool_price_display_basic',
++  pro: 'parcel_tool_price_display_pro',
++};
++
++const AMOUNT_DECL = (textSettings.keys as Record<string, { pattern: string } | undefined>)[PLAN_AMOUNT_KEYS.basic];
++// A missing declaration is a code fault in a committed file: fail at load, never read an amount against no pattern.
++if (AMOUNT_DECL === undefined) throw new Error(`parcel-plans: ${PLAN_AMOUNT_KEYS.basic} is not declared in src/lib/admin/text-settings.json`);
++const AMOUNT_PATTERN = new RegExp(AMOUNT_DECL.pattern);
++const CAD = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
++
++/** The amount in cents, or null unless the value is a stored amount ("9.99": the text-settings pattern, already trimmed by the save). */
++export function planAmountCents(raw: unknown): number | null {
++  if (typeof raw !== 'string' || !AMOUNT_PATTERN.test(raw)) return null;
++  const [dollars, cents] = raw.split('.');
++  return Number(dollars) * 100 + Number(cents);
++}
++
++/** The amount as the page shows it ("$9.99", en-CA CAD), or null for an unset or malformed value (the page then leaves the price out). */
++export function formatPlanAmount(raw: unknown): string | null {
++  const cents = planAmountCents(raw);
++  return cents === null ? null : CAD.format(cents / 100);
++}
++
++/** Each plan's amount as server text; null when the setting is unset, missing or malformed. One read; no Stripe call. */
++export type PlanDisplayPrices = Record<PlanKey, string | null>;
++
++export async function readPlanDisplayPrices(db: Queryable): Promise<PlanDisplayPrices> {
++  const res = await db.query<{ variable_key: string; variable_value_json: unknown }>(
++    `SELECT variable_key, variable_value_json FROM logic_variables WHERE variable_key = ANY($1::text[])`,
++    [PLAN_KEYS.map((k) => PLAN_AMOUNT_KEYS[k])],
++  );
++  const byKey = new Map(res.rows.map((r) => [r.variable_key, r.variable_value_json]));
++  return { basic: formatPlanAmount(byKey.get(PLAN_AMOUNT_KEYS.basic)), pro: formatPlanAmount(byKey.get(PLAN_AMOUNT_KEYS.pro)) };
++}
++
++/** The facts of a Stripe Price the save check reads (a subset of Stripe.Price). */
++export interface StripePriceFacts {
++  active: boolean;
++  currency: string;
++  unit_amount: number | null;
++  recurring: { interval: string; interval_count: number } | null;
++}
++
++/**
++ * The D-3 c check: null when the Stripe price is active, CAD, monthly (every 1 month) and holds exactly the amount; otherwise the refusal
++ * reason, naming what Stripe holds, so the operator learns the amount from the refusal (PLAN-466-v1 section 8 step 5).
++ */
++export function stripePriceMismatch(price: StripePriceFacts, amount: string): string | null {
++  const cents = planAmountCents(amount);
++  if (cents === null) return 'expects the monthly amount in dollars with two decimals';
++  const count = price.recurring?.interval_count ?? 1;
++  const every =
++    price.recurring === null ? 'one-time' : `every ${count > 1 ? `${count} ${price.recurring.interval}s` : price.recurring.interval}`;
++  const amountHeld = price.unit_amount === null ? 'no fixed amount' : `$${(price.unit_amount / 100).toFixed(2)}`;
++  const holds = `${amountHeld} ${price.currency.toUpperCase()} ${every}`;
++  if (!price.active) return `the Stripe price is not active (Stripe holds ${holds})`;
++  const same =
++    price.currency === 'cad' && price.recurring !== null && price.recurring.interval === 'month' && count === 1 && price.unit_amount === cents;
++  return same ? null : `Stripe holds ${holds} for this price, not ${CAD.format(cents / 100)} CAD every month`;
++}
+diff --git a/src/lib/surfaces/maxbld-landing.ts b/src/lib/surfaces/maxbld-landing.ts
+index f2775849b79f11ca951f8b8a96a0bca8d95df405..a75c4ebdb22fbdbf31e593b840f3bfe948bc917b 100644
+--- a/src/lib/surfaces/maxbld-landing.ts
++++ b/src/lib/surfaces/maxbld-landing.ts
+@@ -18,9 +18,14 @@
+ // /#sample), and the sample is pageViewOf over the committed synthetic page tree (web_landing.sample.json, rebuilt by report-page-capture.ts).
+ // Failure: a read that throws, a missing or zero stored value, or unusable pace settings leave their parts out (logged once each), never a 500 and
+ // never a partial citywide group. The state is `static` with the citywide group, `degraded` without it.
+-// Owed (not in the page until their readers land; no typed value, no setting created here): the plan prices and the post-trial line (MF-47's
+-// Stripe price reader), the trial length (MF-47 parcel_tool_trial_months), the Pro allowance (MF-45), the process scene image (a media-library
+-// asset, operator mock pending) and the report pictures (the image URL signer, MF-44/MF-22).
++// Owed (not in the page until their readers land; no typed value, no setting created here): the process scene image (a media-library asset,
++// operator mock pending) and the report pictures (the image URL signer, MF-44/MF-22).
++// Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; PLAN-466-v1 B4; RR-0541 "use the existing stripe prices"; D-3 c): the plan prices, the
++// post-trial line, the trial length and the Pro allowance are in the page now, each a declared read:
++//   price_basic, price_pro    readPlanDisplayPrices (the amounts saved with the Stripe price ids, migration 336; no Stripe call on the page);
++//   trial_length              logic_variables parcel_tool_trial_months (migration 322), as "1 month";
++//   pro_reports               readReportLimits (the Pro allowance, migration 322).
++// A missing amount leaves that box without its price, per and tax (tidyPlans), and the trial box without its "Then Basic" line; never a 500.
+ import universe from '../../../scripts/seeds/bylaw/universe.lock.json';
+ import pages from '../../../scripts/surfaces/_schema/static-page.json';
+ import content from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json';
+@@ -34,7 +39,8 @@ import { citywideLines, paced, readCitywideRow, readReportCheckPace, stepMs } fr
+ import type { Queryable as PaceQueryable } from '@/lib/parcels/report-check-pace';
+ import { buildTree, pageViewOf, viewOf, type PageView, type ReportView } from '@/lib/surfaces/report/core';
+ import { reportCtx } from '@/lib/surfaces/report/data';
+-import { keepValued } from '@/lib/surfaces/maxbld-static';
++import { keepValued, tidyPlans } from '@/lib/surfaces/maxbld-static';
++import { readPrices, readTrialLength } from '@/lib/surfaces/maxbld-subscribe';
+ import { pickFooterText } from '@/components/surfaces/web/footerNode';
+ import { SEARCH_CONTENT } from '@/lib/surfaces/maxbld-web';
+ 
+@@ -47,7 +53,7 @@ export const SAMPLE_HREF = '/#sample';
+ const SLOT = '{value}';
+ 
+ /** The declared server reads of the landing (the page table's `value` names plus the citywide lines). */
+-export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports'] as const;
++export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro'] as const;
+ 
+ const fmt = (n: number): string => n.toLocaleString('en-CA');
+ 
+@@ -86,7 +92,7 @@ export async function readCitywide(db: Queryable): Promise<Lines> {
+ export async function readAllowances(db: Queryable): Promise<StaticValues> {
+   try {
+     const l = await readReportLimits(db);
+-    return { trial_reports: fmt(l.trial), plan_reports: fmt(l.plan) };
++    return { trial_reports: fmt(l.trial), plan_reports: fmt(l.plan), pro_reports: fmt(l.pro) };
+   } catch (err) {
+     logError(TAG, err, { read: 'report_limits' });
+     return {};
+@@ -127,20 +133,21 @@ export function landingPage(state: 'static' | 'degraded', values: StaticValues,
+   const page = (pages.pages as Record<string, Record<string, StaticPage>>)[LANDING]?.[state];
+   if (!page) throw new Error(`maxbld-landing: no page for ${state}`);
+   // Dated 2026-11-12 (MF-46 Help & Support contact): the value rule is maxbld-static.ts keepValued (one home, shared with web_help).
+-  return keepValued(page, values, (p) => {
++  // task-466: tidyPlans drops a per and tax whose price was left out (a missing amount), so a box is never drawn with half a price.
++  return tidyPlans(keepValued(page, values, (p) => {
+     if (p.role === 'checked') return Object.keys(values).some((k) => k.startsWith(`checked.${p.group}.`));
+     if (p.role === 'demo' || p.role === 'picture' || p.role === 'scene') return report[p.role] !== undefined;
+     return true;
+-  });
++  }));
+ }
+ 
+ export interface Landing { state: 'static' | 'degraded'; page: StaticPage; content: Record<string, string>; values: StaticValues; report: StaticReport }
+ 
+ /** The whole landing for one request. Reads never throw out of here; only a committed-file defect does. */
+ export async function readLanding(db: Queryable): Promise<Landing> {
+-  const [lines, allowances] = await Promise.all([readCitywide(db), readAllowances(db)]);
++  const [lines, allowances, trial, prices] = await Promise.all([readCitywide(db), readAllowances(db), readTrialLength(db, TAG), readPrices(db, TAG)]);
+   const demo = await readDemo(db, lines);
+-  const values: StaticValues = { ...fileValues(), ...allowances, ...citywideTexts(lines) };
++  const values: StaticValues = { ...fileValues(), ...allowances, ...trial, ...prices, ...citywideTexts(lines) };
+   const view = sampleView();
+   // The step picture is the sample's first option picture; no image URL is issued yet (the signer is owed), so it is absent today.
+   const picture = Object.values(view.images ?? {})[0];
+diff --git a/src/lib/surfaces/maxbld-static.ts b/src/lib/surfaces/maxbld-static.ts
+index deef514f3185c705a3e4b460941c9f358e2fa2f5..c4d409b43c3e5aa9b5fafe6aae287ddc32e5f723 100644
+--- a/src/lib/surfaces/maxbld-static.ts
++++ b/src/lib/surfaces/maxbld-static.ts
+@@ -11,6 +11,9 @@ import terms from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_ter
+ import privacy from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json';
+ import maxbldError from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_maxbld_error.content.json';
+ import landing from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json';
++import plans from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json';
++import checkoutSuccess from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json';
++import checkoutCancel from '../../../scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.content.json';
+ import type { StaticPage, StaticPart, StaticValues } from '@/components/surfaces/web/StaticBinding';
+ 
+ /** The STATIC web surfaces and their content files (one per surface, beside its descriptor). */
+@@ -20,6 +23,10 @@ export const STATIC_CONTENT: Readonly<Record<string, Record<string, string>>> =
+   web_privacy: privacy,
+   web_maxbld_error: maxbldError,
+   web_landing: landing, // MF-76 (dated 2026-11-11): the landing; its page is filled on the server (maxbld-landing.ts)
++  // task-466 (MF-86, dated 2026-11-28): the plans, success and cancel pages; filled on the server (maxbld-subscribe.ts).
++  web_plans: plans,
++  web_checkout_success: checkoutSuccess,
++  web_checkout_cancel: checkoutCancel,
+ };
+ 
+ const PAGES = pages.pages as Record<string, Record<string, StaticPage>>;
+@@ -45,5 +52,41 @@ export function staticTitle(surface: string, state: string): string {
+  * and a section left with no parts too; `keep` adds a surface's own rule for the parts that name no value (the landing's report regions). */
+ export function keepValued(page: StaticPage, values: StaticValues, keep: (p: StaticPart) => boolean = () => true): StaticPage {
+   const kept = (p: StaticPart): boolean => (p.value === undefined ? keep(p) : Object.hasOwn(values, p.value));
+-  return { sections: page.sections.map((s) => ({ ...s, parts: s.parts.filter(kept) })).filter((s) => s.parts.length > 0) };
++  // task-466 (dated 2026-11-28): the page's other keys (look) are kept; a page with no look is unchanged.
++  return { ...page, sections: page.sections.map((s) => ({ ...s, parts: s.parts.filter(kept) })).filter((s) => s.parts.length > 0) };
++}
++
++/**
++ * task-466 (MF-86, PLAN-466-v1 section 4 B2; dated 2026-11-28): the plans sections after keepValued. A per or tax whose price was left out goes with
++ * it (the binding draws a price only with its per and tax, Competition Act s.74.01(1.1), and throws on a per or tax alone), and a whole plan box
++ * (from its name to the next name or the foot) is left out when it holds an action for a plan in `drop` (a plan with no Stripe price id). Every
++ * other section is unchanged; a section left with no parts is left out.
++ */
++export function tidyPlans(page: StaticPage, drop: readonly string[] = []): StaticPage {
++  const tidy = (parts: StaticPart[]): StaticPart[] => {
++    const boxes: StaticPart[][] = [];
++    const head: StaticPart[] = [];
++    const tail: StaticPart[] = [];
++    for (const p of parts) {
++      if (p.role === 'foot') tail.push(p);
++      else if (p.role === 'name') boxes.push([p]);
++      else if (boxes.length === 0) head.push(p);
++      else (boxes[boxes.length - 1] as StaticPart[]).push(p);
++    }
++    const kept: StaticPart[] = [...head];
++    for (const b of boxes) {
++      if (b.some((p) => p.role === 'action' && drop.includes(p.plan as string))) continue;
++      for (const p of b) {
++        const prev = kept[kept.length - 1]?.role;
++        if (p.role === 'per' && prev !== 'price') continue;
++        if (p.role === 'tax' && prev !== 'per') continue;
++        kept.push(p);
++      }
++    }
++    return [...kept, ...tail];
++  };
++  return {
++    ...page,
++    sections: page.sections.map((s) => (s.kind === 'plans' ? { ...s, parts: tidy(s.parts) } : s)).filter((s) => s.parts.length > 0),
++  };
+ }
+diff --git a/src/lib/surfaces/maxbld-subscribe.ts b/src/lib/surfaces/maxbld-subscribe.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7249214cbd08c2338e6d8561a3de8820d34bc98c
+--- /dev/null
++++ b/src/lib/surfaces/maxbld-subscribe.ts
+@@ -0,0 +1,206 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (/subscribe, /subscribe/success, /subscribe/cancel; dated note
++//            2026-11-28, MF-86), docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated notes 2026-11-11 and 2026-11-28: a STATIC page reads
++//            declared stored values on the server), docs/specs/02-web-admin/20_stripe_web_checkout.md §2 (dated note 2026-11-28: the plan amounts),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (the server formats every value), FE-37, FE-54 (a visible state for
++//            every failure), FE-59.
++//
++// task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541, MORNING-DECISIONS.md:2791). The server half of the three MaxBLD
++// pages after the landing: the plans page (web_plans), the page after checkout (web_checkout_success) and the cancel page (web_checkout_cancel).
++// The pages and their strings are committed files (static-page.json, the content files); the values are the DECLARED reads below, each a
++// server-formatted string (FE-05), never a typed number:
++//   trial_length                    logic_variables parcel_tool_trial_months (migration 322), a whole number inside its seed bounds, as "1 month";
++//   trial_reports, basic_reports,   readReportLimits (the trial, Basic and Pro allowances);
++//   pro_reports
++//   price_basic, price_pro          readPlanDisplayPrices (the amounts saved with the Stripe price ids, migration 336; no Stripe call, D-3 c);
++//   reports_limit, period_end,      readParcelToolUsage (the allowance of the row and its period end as a Toronto date);
++//   next_billing
++//   plan_price, plan_name           the plan key of the row (one SELECT) with the saved amount and the plan box name of web_plans.
++// The state comes from the STORED status only (never from the URL): a stored plan holder always reads `hit` on the plans page and a stored
++// pending deletion `unauthorized`, whatever ?error= says; ?error= picks the state only for a person with no row or an expired row, and only
++// when it is one of the nine closed checkout codes (never echoed, never a redirect target). Failure: a read that throws is logged and its parts
++// are left out; a status read that throws, an unknown status or both price ids unset is `degraded` on the plans page and `miss` after checkout;
++// never a 500 and never an offer drawn from a failed read.
++import type { StaticPage, StaticValues } from '@/components/surfaces/web/StaticBinding';
++import { PLAN_KEYS, readParcelToolUsage, readReportLimits, type PlanKey, type Queryable } from '@/lib/entitlements';
++import { logError } from '@/lib/logger';
++import type { CheckoutErrorCode } from '@/lib/stripe/parcel-checkout';
++import { readPlanDisplayPrices, readPlanPriceIds, type PlanPriceIds } from '@/lib/stripe/parcel-plans';
++import { keepValued, STATIC_CONTENT, staticPage, tidyPlans } from '@/lib/surfaces/maxbld-static';
++import seed from '../../../scripts/seeds/logic_variables.json';
++
++const TAG = '[maxbld-subscribe]';
++export const PLANS = 'web_plans';
++export const SUCCESS = 'web_checkout_success';
++export const CANCEL = 'web_checkout_cancel';
++/** The plans page on maxbld.ca (the search page sends a signed-in person with no plan here, task-466 B5). */
++export const PLANS_PATH = '/subscribe';
++/** Where a signed-out visitor is sent, with this page as the return path (a host-table row, so safe-redirect keeps it). */
++export const LOGIN_TO_PLANS = '/login?redirect=/subscribe';
++export const LOGIN_TO_SUCCESS = '/login?redirect=/subscribe/success';
++export const LOGIN_TO_CANCEL = '/login?redirect=/subscribe/cancel';
++
++/** The declared server reads of each page (T6 checks these lists equal the page table's `value` names). */
++export const PLANS_READS = ['trial_length', 'trial_reports', 'basic_reports', 'pro_reports', 'price_basic', 'price_pro'] as const;
++export const SUCCESS_READS = ['reports_limit', 'period_end', 'plan_price', 'plan_name', 'next_billing'] as const;
++
++export type PlansState = 'empty' | 'partial' | 'error' | 'hit' | 'degraded' | 'unauthorized';
++export type SuccessState = 'hit' | 'static' | 'loading' | 'miss';
++
++/** The closed code -> state table (total over CheckoutErrorCode by its type). Used only for a person with no row or an expired row. */
++export const CODE_STATE: Readonly<Record<CheckoutErrorCode, PlansState | 'login'>> = {
++  NOT_SIGNED_IN: 'login',
++  INVALID_PLAN: 'degraded',
++  ACCOUNT_PENDING_DELETION: 'unauthorized',
++  ALREADY_SUBSCRIBED: 'hit', // Stripe holds a live subscription the webhook has not stored yet (parcel-checkout.ts:203-210)
++  STRIPE_NOT_CONFIGURED: 'degraded',
++  STRIPE_PRICE_NOT_CONFIGURED: 'degraded',
++  STRIPE_PRICE_NOT_MAPPED: 'degraded',
++  TRY_AGAIN: 'error',
++  UNEXPECTED: 'error',
++};
++
++/** The ?error= value as one of the nine closed codes, else undefined (exact match only; nothing else is read or echoed). */
++export function checkoutCode(raw: unknown): CheckoutErrorCode | undefined {
++  const v = Array.isArray(raw) ? undefined : raw;
++  return typeof v === 'string' && Object.hasOwn(CODE_STATE, v) ? (v as CheckoutErrorCode) : undefined;
++}
++
++const HOLDER = new Set(['trial', 'active', 'past_due', 'admin_managed']);
++
++/** The plans page state: the stored status first; the code only for no row or an expired row; both price ids unset is degraded. */
++export function plansStateOf(status: string | null, code: CheckoutErrorCode | undefined, ids: PlanPriceIds): PlansState | 'login' {
++  if (status !== null && HOLDER.has(status)) return 'hit';
++  if (status === 'cancelled_pending_deletion') return 'unauthorized';
++  if (status !== null && status !== 'expired') return 'degraded'; // an unknown status: never an offer
++  if (code !== undefined) return CODE_STATE[code];
++  if (PLAN_KEYS.every((p) => ids[p] === '')) return 'degraded';
++  return status === 'expired' ? 'partial' : 'empty';
++}
++
++/** The page after checkout: trial hit; active, past_due, admin_managed static; no row loading (the webhook has not arrived); anything else miss. */
++export function successStateOf(status: string | null): SuccessState {
++  if (status === 'trial') return 'hit';
++  if (status === 'active' || status === 'past_due' || status === 'admin_managed') return 'static';
++  return status === null ? 'loading' : 'miss';
++}
++
++const fmt = (n: number): string => n.toLocaleString('en-CA');
++const MONTHS = new Intl.NumberFormat('en-CA', { style: 'unit', unit: 'month', unitDisplay: 'long' });
++const TRIAL_MONTHS_KEY = 'parcel_tool_trial_months';
++const TRIAL_BOUNDS = (seed as unknown as Record<string, { min: number; max: number }>)[TRIAL_MONTHS_KEY] as { min: number; max: number };
++
++/** The trial length as "1 month", or {} (unset, not a whole number inside its seed bounds, or a read that throws: logged). */
++export async function readTrialLength(db: Queryable, tag: string = TAG): Promise<StaticValues> {
++  try {
++    const res = await db.query<{ variable_value: string | number | null }>(`SELECT variable_value FROM logic_variables WHERE variable_key = $1`, [TRIAL_MONTHS_KEY]);
++    const n = Number(res.rows[0]?.variable_value);
++    if (!Number.isInteger(n) || n < TRIAL_BOUNDS.min || n > TRIAL_BOUNDS.max) {
++      logError(tag, new Error('trial months unusable; the trial parts are left out'), { read: 'trial_months' });
++      return {};
++    }
++    return { trial_length: MONTHS.format(n) };
++  } catch (err) {
++    logError(tag, err, { read: 'trial_months' });
++    return {};
++  }
++}
++
++/** The three allowances as server text, or {} when the read throws (logged). */
++export async function readAllowances(db: Queryable): Promise<StaticValues> {
++  try {
++    const l = await readReportLimits(db);
++    return { trial_reports: fmt(l.trial), basic_reports: fmt(l.plan), pro_reports: fmt(l.pro) };
++  } catch (err) {
++    logError(TAG, err, { read: 'report_limits' });
++    return {};
++  }
++}
++
++/** The two saved amounts as server text ("$9.99"), each left out when unset or malformed, or {} when the read throws (logged). The landing reads them too. */
++export async function readPrices(db: Queryable, tag: string = TAG): Promise<StaticValues> {
++  try {
++    const p = await readPlanDisplayPrices(db);
++    return Object.fromEntries(PLAN_KEYS.flatMap((k) => (p[k] === null ? [] : [[`price_${k}`, p[k] as string]])));
++  } catch (err) {
++    logError(tag, err, { read: 'plan_prices' });
++    return {};
++  }
++}
++
++/** The plan key of the row, or null (no row, a value outside basic | pro, or a read that throws: logged). */
++export async function readPlanKey(db: Queryable, uid: string): Promise<PlanKey | null> {
++  try {
++    const res = await db.query<{ plan_key: string | null }>(`SELECT plan_key FROM entitlements WHERE user_id = $1 AND product = 'parcel_tool'`, [uid]);
++    const k = res.rows[0]?.plan_key;
++    return (PLAN_KEYS as readonly string[]).includes(String(k)) ? (k as PlanKey) : null;
++  } catch (err) {
++    logError(TAG, err, { read: 'plan_key' });
++    return null;
++  }
++}
++
++export interface ServedPage { surface: string; state: string; page: StaticPage; content: Record<string, string>; values: StaticValues }
++
++/** The status of the row, or undefined when the read throws (logged). A uid that is not a uuid (the dev sentinel) reads as no row. */
++async function readStatus(db: Queryable, uid: string): Promise<{ status: string | null; usage: Awaited<ReturnType<typeof readParcelToolUsage>> } | undefined> {
++  try {
++    const usage = await readParcelToolUsage(db, uid);
++    return { status: usage.status, usage };
++  } catch (err) {
++    logError(TAG, err, { read: 'entitlement' });
++    return undefined;
++  }
++}
++
++const served = (surface: string, state: string, values: StaticValues, shape: (p: StaticPage) => StaticPage = (p) => p): ServedPage => {
++  const { page, content } = staticPage(surface, state);
++  return { surface, state, page: shape(keepValued(page, values)), content, values };
++};
++
++/** The plans page for one request; `{ redirect }` only for the closed NOT_SIGNED_IN code. Reads never throw out of here. */
++export async function readPlans(db: Queryable, uid: string, rawError: unknown): Promise<ServedPage | { redirect: string }> {
++  const code = checkoutCode(rawError);
++  const row = await readStatus(db, uid);
++  if (row === undefined) return served(PLANS, 'degraded', {});
++  let ids: PlanPriceIds;
++  try {
++    ids = await readPlanPriceIds(db);
++  } catch (err) {
++    logError(TAG, err, { read: 'plan_price_ids' });
++    return served(PLANS, 'degraded', {});
++  }
++  const state = plansStateOf(row.status, code, ids);
++  if (state === 'login') return { redirect: LOGIN_TO_PLANS };
++  if (state !== 'empty' && state !== 'partial' && state !== 'error') return served(PLANS, state, {});
++  const [trial, allowances, prices] = await Promise.all([readTrialLength(db), readAllowances(db), readPrices(db)]);
++  const values: StaticValues = { ...trial, ...allowances, ...prices };
++  return served(PLANS, state, values, (p) => tidyPlans(p, PLAN_KEYS.filter((k) => ids[k] === '')));
++}
++
++/** The page after checkout for one request, from the stored row only (nothing is read from the URL). Reads never throw out of here. */
++export async function readSuccess(db: Queryable, uid: string): Promise<ServedPage> {
++  const row = await readStatus(db, uid);
++  if (row === undefined) return served(SUCCESS, 'miss', {});
++  const state = successStateOf(row.status);
++  if (state === 'loading' || state === 'miss') return served(SUCCESS, state, {});
++  const u = row.usage;
++  const [planKey, prices] = await Promise.all([readPlanKey(db, uid), readPrices(db)]);
++  const values: StaticValues = {};
++  if (u.reportsLimit !== null) values.reports_limit = fmt(u.reportsLimit);
++  if (state === 'hit') {
++    if (u.resetsOnDisplay) values.period_end = u.resetsOnDisplay;
++    const price = planKey === null ? undefined : prices[`price_${planKey}`];
++    if (price !== undefined) values.plan_price = price;
++  } else {
++    const name = planKey === null ? undefined : STATIC_CONTENT[PLANS]?.[`plans.${planKey}.name`];
++    if (name !== undefined) values.plan_name = name;
++    // admin_managed has no Stripe subscription, so nothing bills: no next billing date (PLAN-466-v1 section 3, frame 7 state 2).
++    if (u.resetsOnDisplay && row.status !== 'admin_managed') values.next_billing = u.resetsOnDisplay;
++  }
++  return served(SUCCESS, state, values);
++}
++
++/** The cancel page: nothing is read and nothing is written. */
++export function cancelPage(): ServedPage {
++  return served(CANCEL, 'static', {});
++}
+diff --git a/src/tests/choose-plan-action.infra.test.ts b/src/tests/choose-plan-action.infra.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f4463497679b93bdb88b1e3c54b65b2b4d49829
+--- /dev/null
++++ b/src/tests/choose-plan-action.infra.test.ts
+@@ -0,0 +1,72 @@
++// SPEC LINK: docs/specs/02-web-admin/20_stripe_web_checkout.md §3 (dated note 2026-11-14, MF-47: the checkout action), docs/specs/02-web-admin/126_maxbld_surface_standard.md
++//            §11b.7 W3 (dated note 2026-11-28, MF-86), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-36 (navigation is a route), FE-59.
++//
++// task-466 T7 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T7; MF-86 plan D-1 a) · choosePlan, the plans page's form action
++// (src/app/(maxbld)/parcel-tool/subscribe/actions.ts): (a) the closed plan key of the form reaches the checkout lib, and only it (no other field,
++// never the Host); (b) a returned code redirects to /subscribe?error=<CODE>, NOT_SIGNED_IN to sign-in with /subscribe as the return path;
++// (c) an unknown key gives INVALID_PLAN (the real lib, before any Stripe or DB call); (d) the redirect is the last statement, outside any try/catch.
++// No DB, no Stripe, no network: the session, the lib and the redirect are faked.
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const UID = '11111111-2222-3333-4444-555555555555';
++const { redirect, createParcelCheckout } = vi.hoisted(() => ({ redirect: vi.fn((to: string): never => { throw new Error(`NEXT_REDIRECT ${to}`); }), createParcelCheckout: vi.fn() }));
++vi.mock('next/navigation', () => ({ redirect }));
++vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logInfo: vi.fn(), logWarn: vi.fn() }));
++vi.mock('@/lib/auth/require-parcel-tool-page', () => ({ sessionUid: vi.fn(async () => '11111111-2222-3333-4444-555555555555') }));
++vi.mock('@/lib/db/client', () => ({ pool: { query: vi.fn(() => { throw new Error('no DB in this test'); }) }, query: vi.fn(() => { throw new Error('no DB'); }), withTransaction: vi.fn(() => { throw new Error('no DB'); }) }));
++vi.mock('@/lib/stripe/parcel-checkout', async (orig) => ({ ...(await orig<typeof import('@/lib/stripe/parcel-checkout')>()), createParcelCheckout }));
++
++const form = (fields: Record<string, string>): FormData => { const f = new FormData(); for (const [k, v] of Object.entries(fields)) f.append(k, v); return f; };
++
++beforeEach(() => { vi.clearAllMocks(); });
++
++describe('choosePlan', () => {
++  it('(a) the closed plan key reaches the lib with the session uid; no other form field is read', async () => {
++    createParcelCheckout.mockResolvedValue({ error: 'TRY_AGAIN' });
++    const { choosePlan } = await import('@/app/(maxbld)/parcel-tool/subscribe/actions');
++    await expect(choosePlan(form({ plan: 'pro', host: 'evil.example', price: 'price_x', success_url: 'https://evil.example' }))).rejects.toThrow('NEXT_REDIRECT /subscribe?error=TRY_AGAIN');
++    expect(createParcelCheckout).toHaveBeenCalledTimes(1);
++    expect(createParcelCheckout).toHaveBeenCalledWith(UID, 'pro');
++  });
++  it.each(['INVALID_PLAN', 'ACCOUNT_PENDING_DELETION', 'ALREADY_SUBSCRIBED', 'STRIPE_NOT_CONFIGURED', 'STRIPE_PRICE_NOT_CONFIGURED', 'STRIPE_PRICE_NOT_MAPPED', 'TRY_AGAIN', 'UNEXPECTED'])(
++    '(b) the code %s redirects to /subscribe?error=<CODE>', async (code) => {
++      createParcelCheckout.mockResolvedValue({ error: code });
++      const { choosePlan } = await import('@/app/(maxbld)/parcel-tool/subscribe/actions');
++      await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow(`NEXT_REDIRECT /subscribe?error=${code}`);
++    },
++  );
++  it('(b) NOT_SIGNED_IN goes to sign-in with /subscribe as the return path', async () => {
++    createParcelCheckout.mockResolvedValue({ error: 'NOT_SIGNED_IN' });
++    const { choosePlan } = await import('@/app/(maxbld)/parcel-tool/subscribe/actions');
++    await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe');
++  });
++  it('(b) a checkout url is the lib redirect (startParcelCheckout), never /subscribe', async () => {
++    createParcelCheckout.mockResolvedValue({ url: 'https://checkout.stripe.com/c/pay/cs_test_x' });
++    const { choosePlan } = await import('@/app/(maxbld)/parcel-tool/subscribe/actions');
++    await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow('NEXT_REDIRECT https://checkout.stripe.com/c/pay/cs_test_x');
++    expect(redirect).toHaveBeenCalledTimes(1);
++  });
++  it('(a) a missing or non-text plan field reaches the lib as an empty key', async () => {
++    createParcelCheckout.mockResolvedValue({ error: 'INVALID_PLAN' });
++    const { choosePlan } = await import('@/app/(maxbld)/parcel-tool/subscribe/actions');
++    const f = new FormData();
++    f.append('plan', new Blob(['basic']));
++    await expect(choosePlan(f)).rejects.toThrow('NEXT_REDIRECT /subscribe?error=INVALID_PLAN');
++    expect(createParcelCheckout).toHaveBeenCalledWith(UID, '');
++  });
++  it('(c) the real lib answers INVALID_PLAN for an unknown key before any Stripe or DB call', async () => {
++    const real = await vi.importActual<typeof import('@/lib/stripe/parcel-checkout')>('@/lib/stripe/parcel-checkout');
++    for (const k of ['enterprise', '', 'BASIC', 'basic ', '__proto__']) expect(await real.createParcelCheckout(UID, k)).toEqual({ error: 'INVALID_PLAN' });
++  });
++  it('(d) the redirect is the last statement of choosePlan, outside any try/catch', () => {
++    const src = fs.readFileSync(path.join(process.cwd(), 'src/app/(maxbld)/parcel-tool/subscribe/actions.ts'), 'utf8');
++    const body = /export async function choosePlan\(form: FormData\): Promise<void> \{([\s\S]*?)\n\}/.exec(src)?.[1] ?? '';
++    expect(body).not.toBe('');
++    expect(body).not.toMatch(/\btry\b|\bcatch\b/);
++    const lines = body.trim().split('\n').map((l) => l.trim());
++    expect(lines[lines.length - 1]).toMatch(/^redirect\(/);
++    expect(body).not.toMatch(/headers\(|host/i);
++  });
++});
+diff --git a/src/tests/control-panel-text-var.logic.test.ts b/src/tests/control-panel-text-var.logic.test.ts
+index 88cc2102250abe93da8a1b677d656f5b56500117..2ae26c1753057d5e05c0c3222d1a0a7c26f6abbf 100644
+--- a/src/tests/control-panel-text-var.logic.test.ts
++++ b/src/tests/control-panel-text-var.logic.test.ts
+@@ -9,8 +9,13 @@
+ //      an inner space, a 65-character value and a missing key row, each before any UPDATE, each as ConfigValueRefusedError carrying the key;
+ //   T3 the price-to-product map is written in the same transaction (RR-0529 item 2), read FOR UPDATE before the first write;
+ //   T7 the reader lock both ways: every value a pattern accepts passes its reader (parcel-plans.ts:27, parcel-checkout.ts:295); ^.*$ is red.
+-// Fake ids only (never the operator's).
++//   task-466 (MF-86 D-3 c, PLAN-466-v1 section 5 T2): the group has five keys, the two plan amounts added; an amount is refused without its plan's
++//      price id (stored or in the same save); a blank amount is a clear; an id-only save with no amount rows is accepted; an id change while an
++//      amount is stored, without the amount, is refused; a fast-check property on the amount parse and format (src/lib/stripe/parcel-plans.ts):
++//      a valid amount round-trips, a malformed one gives nothing; "9.9", "9.999" and "$9.99" are refused.
++// Fake ids and test amounts only (never the operator's).
+ import { describe, expect, it, vi } from 'vitest';
++import fc from 'fast-check';
+ import * as fs from 'node:fs';
+ import * as path from 'node:path';
+ import TEXT_SETTINGS from '@/lib/admin/text-settings.json';
+@@ -21,7 +26,7 @@ import {
+   LogicVariableUpdateSchema,
+   TEXT_SETTING_KEYS,
+ } from '@/lib/admin/control-panel';
+-import { readPlanPriceIds, PLAN_PRICE_KEYS } from '@/lib/stripe/parcel-plans';
++import { readPlanPriceIds, readPlanDisplayPrices, formatPlanAmount, planAmountCents, PLAN_PRICE_KEYS, PLAN_AMOUNT_KEYS } from '@/lib/stripe/parcel-plans';
+ import { PORTAL_CONFIGURATION_KEY } from '@/lib/stripe/parcel-checkout';
+ 
+ const REPO_ROOT = path.resolve(__dirname, '..', '..');
+@@ -32,12 +37,16 @@ const migrationsText = fs
+   .map((f) => fs.readFileSync(path.join(REPO_ROOT, 'migrations', f), 'utf-8'))
+   .join('\n');
+ 
+-type TextKeyDecl = { pattern: string; expected: string; map_product?: string };
++type TextKeyDecl = { pattern: string; expected: string; map_product?: string; amount_of?: string };
+ const KEYS = TEXT_SETTINGS.keys as Record<string, TextKeyDecl>;
+ const BASIC = PLAN_PRICE_KEYS.basic;
+ const PRO = PLAN_PRICE_KEYS.pro;
+ const PORTAL = PORTAL_CONFIGURATION_KEY;
+ const MAP = 'stripe_price_product_map';
++const AMT_BASIC = PLAN_AMOUNT_KEYS.basic;
++const AMT_PRO = PLAN_AMOUNT_KEYS.pro;
++const ID_KEYS = [BASIC, PRO, PORTAL];
++const AMOUNT_KEYS = [AMT_BASIC, AMT_PRO];
+ 
+ /**
+  * A pg-pool stand-in that answers by SQL against an in-memory logic_variables table, so the lock read sees rows (the plain fakePool of
+@@ -85,13 +94,13 @@ const save = (pool: unknown, items: Array<{ key: string; jsonValue: string }>) =
+ 
+ // ─── T1 ──────────────────────────────────────────────────────────────────────
+ describe('T1 text-settings.json: the declared text keys', () => {
+-  it('names the group and exactly the three MaxBLD Stripe keys', () => {
++  it('names the group and exactly the five MaxBLD Stripe keys (task-466: the two plan amounts join the three ids)', () => {
+     expect(TEXT_SETTINGS.group).toBe('MaxBLD Stripe');
+-    expect(Object.keys(KEYS).sort()).toEqual([PORTAL, BASIC, PRO].sort());
++    expect(Object.keys(KEYS).sort()).toEqual([PORTAL, BASIC, PRO, AMT_BASIC, AMT_PRO].sort());
+     expect([...TEXT_SETTING_KEYS].sort()).toEqual(Object.keys(KEYS).sort());
+   });
+ 
+-  it.each(Object.keys(KEYS))('%s: an anchored pattern that compiles, nothing at 65 characters, a migration JSON string, not in the seed', (key) => {
++  it.each(ID_KEYS)('%s: an anchored pattern that compiles, nothing at 65 characters, a migration JSON string, not in the seed', (key) => {
+     const decl = KEYS[key]!;
+     expect(decl.pattern.startsWith('^')).toBe(true);
+     expect(decl.pattern.endsWith('$')).toBe(true);
+@@ -104,6 +113,22 @@ describe('T1 text-settings.json: the declared text keys', () => {
+     expect(key in seed).toBe(false);
+   });
+ 
++  it.each(AMOUNT_KEYS)('%s: an anchored amount pattern, a migration JSON string, not in the seed, no map line', (key) => {
++    const decl = KEYS[key]!;
++    expect(decl.pattern.startsWith('^')).toBe(true);
++    expect(decl.pattern.endsWith('$')).toBe(true);
++    expect(decl.expected.length).toBeGreaterThan(10);
++    expect(decl.map_product).toBeUndefined();
++    expect(migrationsText).toContain(`('${key}', 0, '""'::jsonb`);
++    expect(key in seed).toBe(false);
++  });
++
++  it('each amount names its own plan price id (amount_of), the same pairs as parcel-plans.ts', () => {
++    expect(KEYS[AMT_BASIC]!.amount_of).toBe(BASIC);
++    expect(KEYS[AMT_PRO]!.amount_of).toBe(PRO);
++    expect(ID_KEYS.map((k) => KEYS[k]!.amount_of)).toEqual([undefined, undefined, undefined]);
++  });
++
+   it('the two price keys map to parcel_tool; the portal key writes no map line', () => {
+     expect(KEYS[BASIC]!.map_product).toBe('parcel_tool');
+     expect(KEYS[PRO]!.map_product).toBe('parcel_tool');
+@@ -203,7 +228,7 @@ describe('T3 the price-to-product map, in the same transaction', () => {
+     expect(mapUpdate).toBeGreaterThan(firstUpdate);
+     expect(commit).toBeGreaterThan(mapUpdate);
+     expect(s.filter((x) => x === 'BEGIN')).toHaveLength(1);
+-    expect((calls[lock]!.params[0] as string[]).slice().sort()).toEqual([MAP, PORTAL, BASIC, PRO].sort());
++    expect((calls[lock]!.params[0] as string[]).slice().sort()).toEqual([MAP, PORTAL, BASIC, PRO, AMT_BASIC, AMT_PRO].sort());
+     expect(state[MAP]).toEqual({ price_new1: 'parcel_tool', price_lead1: 'lead_gen' });
+   });
+ 
+@@ -292,3 +317,110 @@ describe('T7 reader lock, both directions', () => {
+     expect(lockHolds('^.*$', (v) => v.startsWith('bpc_'))).toBe(false);
+   });
+ });
++
++// ─── task-466 T2: the plan amounts (MF-86 D-3 c) ────────────────────────────
++describe('task-466 T2 the plan amount settings', () => {
++  const withAmounts = (over: Record<string, unknown> = {}): Record<string, unknown> => ({ ...fresh(), [AMT_BASIC]: '', [AMT_PRO]: '', ...over });
++
++  it.each([['9.9'], ['9.999'], ['$9.99'], ['9'], ['12345.00'], [' 9.99x'], ['-9.99'], ['9,99']])('checkTextSetting refuses %s on an amount key', (v) => {
++    expect(checkTextSetting(AMT_BASIC, v)).toMatch(/two decimals/);
++  });
++  it('checkTextSetting takes 9.99, 14.99, 0.50 and the clear', () => {
++    for (const v of ['9.99', '14.99', '0.50', '1234.00', '']) expect(checkTextSetting(AMT_PRO, v), v).toBeNull();
++  });
++
++  it('an amount is refused when its plan has no price id (stored or in the same save), before any UPDATE', async () => {
++    const { pool, calls } = scriptedPool(withAmounts());
++    const err = await save(pool, [{ key: AMT_BASIC, jsonValue: '9.99' }]).catch((e: unknown) => e);
++    expect(err).toBeInstanceOf(ConfigValueRefusedError);
++    expect((err as ConfigValueRefusedError).key).toBe(AMT_BASIC);
++    expect((err as ConfigValueRefusedError).reason).toContain(BASIC);
++    expect(updates(calls)).toHaveLength(0);
++    expect(sqlOf(calls)).not.toContain('COMMIT');
++  });
++
++  it('an amount is accepted with the stored id, and with the id carried in the same save', async () => {
++    const a = scriptedPool(withAmounts({ [BASIC]: 'price_b1', [MAP]: { price_b1: 'parcel_tool' } }));
++    await save(a.pool, [{ key: AMT_BASIC, jsonValue: '9.99' }]);
++    expect(a.state[AMT_BASIC]).toBe('9.99');
++    const b = scriptedPool(withAmounts());
++    await save(b.pool, [{ key: PRO, jsonValue: 'price_p1' }, { key: AMT_PRO, jsonValue: '14.99' }]);
++    expect([b.state[PRO], b.state[AMT_PRO]]).toEqual(['price_p1', '14.99']);
++  });
++
++  it('a blank amount is a clear and is always allowed, even with no price id', async () => {
++    const { pool, state, calls } = scriptedPool(withAmounts({ [AMT_BASIC]: '9.99' }));
++    await save(pool, [{ key: AMT_BASIC, jsonValue: '' }]);
++    expect(state[AMT_BASIC]).toBe('');
++    expect(sqlOf(calls)).toContain('COMMIT');
++  });
++
++  it('an id-only save is accepted when the amount rows do not exist yet (task-71 step 4: the ids are pasted before any amount)', async () => {
++    const { pool, state, calls } = scriptedPool(fresh());
++    await save(pool, [{ key: BASIC, jsonValue: 'price_b1' }, { key: PRO, jsonValue: 'price_p1' }]);
++    expect([state[BASIC], state[PRO]]).toEqual(['price_b1', 'price_p1']);
++    expect(sqlOf(calls)).toContain('COMMIT');
++  });
++
++  it('an id change while an amount is stored, without the amount in the same save, is refused naming the id key', async () => {
++    const { pool, calls } = scriptedPool(withAmounts({ [BASIC]: 'price_b1', [AMT_BASIC]: '9.99', [MAP]: { price_b1: 'parcel_tool' } }));
++    const err = await save(pool, [{ key: BASIC, jsonValue: 'price_b2' }]).catch((e: unknown) => e);
++    expect(err).toBeInstanceOf(ConfigValueRefusedError);
++    expect((err as ConfigValueRefusedError).key).toBe(BASIC);
++    expect((err as ConfigValueRefusedError).reason).toContain(AMT_BASIC);
++    expect(updates(calls)).toHaveLength(0);
++  });
++
++  it('the same id change carrying the amount again is accepted; re-saving the same id with an amount stored is not an id change', async () => {
++    const a = scriptedPool(withAmounts({ [BASIC]: 'price_b1', [AMT_BASIC]: '9.99', [MAP]: { price_b1: 'parcel_tool' } }));
++    await save(a.pool, [{ key: BASIC, jsonValue: 'price_b2' }, { key: AMT_BASIC, jsonValue: '9.99' }]);
++    expect(a.state[BASIC]).toBe('price_b2');
++    const b = scriptedPool(withAmounts({ [BASIC]: 'price_b1', [AMT_BASIC]: '9.99', [MAP]: { price_b1: 'parcel_tool' } }));
++    await save(b.pool, [{ key: BASIC, jsonValue: 'price_b1' }]);
++    expect(sqlOf(b.calls)).toContain('COMMIT');
++  });
++
++  it('a missing amount row refuses only a save that carries that amount', async () => {
++    const { pool } = scriptedPool({ ...fresh(), [BASIC]: 'price_b1', [MAP]: { price_b1: 'parcel_tool' } });
++    const err = await save(pool, [{ key: AMT_BASIC, jsonValue: '9.99' }]).catch((e: unknown) => e);
++    expect(err).toBeInstanceOf(ConfigValueRefusedError);
++    expect((err as ConfigValueRefusedError).reason).toMatch(/missing from this database/);
++  });
++
++  it('property: every valid amount round-trips through parse and format (en-CA CAD)', () => {
++    fc.assert(
++      fc.property(fc.integer({ min: 0, max: 9999 }), fc.integer({ min: 0, max: 99 }), (d, c) => {
++        const raw = `${d}.${String(c).padStart(2, '0')}`;
++        expect(checkTextSetting(AMT_BASIC, raw)).toBeNull();
++        expect(planAmountCents(raw)).toBe(d * 100 + c);
++        const shown = formatPlanAmount(raw);
++        expect(shown).not.toBeNull();
++        expect(shown!.startsWith('$')).toBe(true);
++        expect(Math.round(Number(shown!.replace(/[$,]/g, '')) * 100)).toBe(d * 100 + c);
++      }),
++    );
++  });
++
++  it('property: a value the pattern refuses gives nothing from parse and format', () => {
++    fc.assert(
++      fc.property(fc.oneof(fc.string(), fc.integer(), fc.constant(null), fc.constant(undefined), fc.double()), (v) => {
++        if (typeof v === 'string' && v !== '' && checkTextSetting(AMT_BASIC, v) === null && v === v.trim()) return;
++        expect(planAmountCents(v)).toBeNull();
++        expect(formatPlanAmount(v)).toBeNull();
++      }),
++    );
++  });
++
++  it('format examples: 9.99 is $9.99, 1234.50 is $1,234.50; "9.9", "9.999", "$9.99" and a number give nothing', () => {
++    expect(formatPlanAmount('9.99')).toBe('$9.99');
++    expect(formatPlanAmount('1234.50')).toBe('$1,234.50');
++    for (const v of ['9.9', '9.999', '$9.99', 9.99, '', null]) expect(formatPlanAmount(v), String(v)).toBeNull();
++  });
++
++  it('readPlanDisplayPrices answers each plan as server text, or null for an unset or malformed value', async () => {
++    const db = { query: vi.fn(async () => ({ rowCount: 2, rows: [{ variable_key: AMT_BASIC, variable_value_json: '9.99' }, { variable_key: AMT_PRO, variable_value_json: '14.9' }] })) };
++    expect(await readPlanDisplayPrices(db as never)).toEqual({ basic: '$9.99', pro: null });
++    const empty = { query: vi.fn(async () => ({ rowCount: 0, rows: [] })) };
++    expect(await readPlanDisplayPrices(empty as never)).toEqual({ basic: null, pro: null });
++  });
++});
+diff --git a/src/tests/control-panel.api.infra.test.ts b/src/tests/control-panel.api.infra.test.ts
+index a0d3cb4716d64ef5f9c02270818a30baca71f27b..26cab3a5cb19f15bb611c130c9b74fc732cacfac 100644
+--- a/src/tests/control-panel.api.infra.test.ts
++++ b/src/tests/control-panel.api.infra.test.ts
+@@ -52,6 +52,14 @@ vi.mock('@/lib/admin/admin-audit', () => ({
+   writeAdminAudit: mockWriteAdminAudit,
+ }));
+ 
++// task-466 T3 (MF-86 D-3 c): the admin save of a plan amount retrieves that plan's Stripe price. Stripe is faked here (no network call);
++// getStripeClient is the one constructor (src/lib/stripe/client.ts).
++const mockPricesRetrieve = vi.fn();
++const mockGetStripeClient = vi.fn(() => ({ prices: { retrieve: mockPricesRetrieve } }));
++vi.mock('@/lib/stripe/client', () => ({
++  getStripeClient: mockGetStripeClient,
++}));
++
+ // ─────────────────────────────────────────────────────────────────────────────
+ 
+ const mockGetRequest = () => new NextRequest('http://localhost/api/admin/control-panel/configs');
+@@ -529,3 +537,167 @@ describe('PUT /api/admin/control-panel/configs — text settings (task-71 T6)',
+     expect(mockConnect).not.toHaveBeenCalled();
+   });
+ });
++
++// task-466 T3 (MF-86 D-3 c, PLAN-466-v1 section 4 B1): "A check compares the stored amount with the Stripe Price and fails loudly on a
++// mismatch" (~/Buildo-scratch/mcfrontend/MF-86/plan.md:157-158). It runs at the admin save of a non-blank amount only, before the audit write;
++// an id-only save and a clear never call Stripe. A Stripe error is rethrown as ConfigValueRefusedError: a 400 "could not be checked", nothing
++// saved. Fake ids and test amounts only.
++describe('PUT /api/admin/control-panel/configs — the plan amount check against Stripe (task-466 T3)', () => {
++  const BASIC = 'stripe_price_id_parcel_tool_basic';
++  const PRO = 'stripe_price_id_parcel_tool_pro';
++  const PORTAL = 'stripe_portal_configuration_id_parcel_tool';
++  const MAP = 'stripe_price_product_map';
++  const AMT_BASIC = 'parcel_tool_price_display_basic';
++  const AMT_PRO = 'parcel_tool_price_display_pro';
++  const put = async (items: Array<{ key: string; jsonValue: string }>) => {
++    const { PUT } = await import('@/app/api/admin/control-panel/configs/route');
++    const body = { logicVariables: items.map((i) => ({ key: i.key, value: null, jsonValue: i.jsonValue })) };
++    const req = new Request('http://localhost', { method: 'PUT', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
++    return PUT(req as never);
++  };
++  /** The stored rows: the pool read (readPlanPriceIds) and the transaction's lock read both answer them. */
++  const stored = (rows: Record<string, unknown>) => {
++    const asRows = () => Object.entries(rows).map(([variable_key, variable_value_json]) => ({ variable_key, variable_value_json }));
++    mockQuery.mockImplementation(async () => ({ rowCount: 0, rows: asRows() }));
++    mockClient.query.mockImplementation(async (sql: string) => {
++      const s = String(sql).replace(/\s+/g, ' ').trim();
++      if (/FOR UPDATE$/.test(s)) return { rowCount: 0, rows: asRows() };
++      return { rowCount: 1, rows: [] };
++    });
++  };
++  const base = (over: Record<string, unknown> = {}) => ({ [BASIC]: 'price_b1', [PRO]: 'price_p1', [PORTAL]: '', [AMT_BASIC]: '', [AMT_PRO]: '', [MAP]: { price_b1: 'parcel_tool', price_p1: 'parcel_tool' }, ...over });
++  const price = (over: Record<string, unknown> = {}) => ({ id: 'price_b1', active: true, currency: 'cad', unit_amount: 999, recurring: { interval: 'month', interval_count: 1 }, ...over });
++  const updatesSent = () => mockClient.query.mock.calls.map((c) => String(c[0]).replace(/\s+/g, ' ').trim()).filter((s) => s.startsWith('UPDATE '));
++
++  beforeEach(() => {
++    vi.clearAllMocks();
++    mockConnect.mockResolvedValue(mockClient);
++    mockGetStripeClient.mockImplementation(() => ({ prices: { retrieve: mockPricesRetrieve } }));
++  });
++
++  it('a matching price (active, CAD, monthly, the same amount) saves: 200, one retrieve of the stored id, audit then the transaction', async () => {
++    stored(base());
++    mockPricesRetrieve.mockResolvedValueOnce(price());
++    const res = await put([{ key: AMT_BASIC, jsonValue: '9.99' }]);
++    expect(res.status).toBe(200);
++    expect(mockPricesRetrieve).toHaveBeenCalledTimes(1);
++    expect(mockPricesRetrieve).toHaveBeenCalledWith('price_b1');
++    expect(mockWriteAdminAudit).toHaveBeenCalledTimes(1);
++    expect(mockPricesRetrieve.mock.invocationCallOrder[0]!).toBeLessThan(mockWriteAdminAudit.mock.invocationCallOrder[0]!);
++    expect(JSON.stringify(mockWriteAdminAudit.mock.calls[0]![0])).not.toContain('9.99');
++  });
++
++  const mismatches: Array<[string, Record<string, unknown>, RegExp]> = [
++    ['a different amount', { unit_amount: 1499 }, /\$14\.99/],
++    ['another currency', { currency: 'usd' }, /USD/],
++    ['a yearly interval', { recurring: { interval: 'year', interval_count: 1 } }, /year/],
++    ['a one-time price', { recurring: null }, /one-time/],
++    ['an inactive price', { active: false }, /not active/],
++  ];
++  it.each(mismatches)('%s gives 400 naming the key and what Stripe holds; no audit row, no connect, no UPDATE', async (_label, over, holds) => {
++    stored(base());
++    mockPricesRetrieve.mockResolvedValueOnce(price(over));
++    const res = await put([{ key: AMT_BASIC, jsonValue: '9.99' }]);
++    const body = (await res.json()) as { error: string };
++    expect(res.status).toBe(400);
++    expect(body.error.startsWith(`${AMT_BASIC}: `)).toBe(true);
++    expect(body.error).toMatch(holds);
++    expect(mockWriteAdminAudit).not.toHaveBeenCalled();
++    expect(mockConnect).not.toHaveBeenCalled();
++    expect(updatesSent()).toHaveLength(0);
++  });
++
++  const stripeErrors: Array<[string, () => void]> = [
++    ['Stripe not configured', () => { mockGetStripeClient.mockImplementationOnce(() => { throw new Error('STRIPE_SECRET_KEY is not configured'); }); }],
++    ['a network failure', () => { mockPricesRetrieve.mockRejectedValueOnce(Object.assign(new Error('connect ECONNREFUSED'), { type: 'StripeConnectionError' })); }],
++    ['a timeout', () => { mockPricesRetrieve.mockRejectedValueOnce(Object.assign(new Error('Request aborted due to timeout'), { type: 'StripeConnectionError' })); }],
++  ];
++  it.each(stripeErrors)('%s is a 400 "could not be checked" naming the key, logged, with nothing saved', async (_label, arrange) => {
++    stored(base());
++    arrange();
++    const res = await put([{ key: AMT_BASIC, jsonValue: '9.99' }]);
++    const body = (await res.json()) as { error: string };
++    expect(res.status).toBe(400);
++    expect(body.error.startsWith(`${AMT_BASIC}: `)).toBe(true);
++    expect(body.error).toMatch(/could not be checked/);
++    expect(body.error).not.toMatch(/ECONNREFUSED|STRIPE_SECRET_KEY/);
++    expect(mockLogError).toHaveBeenCalledTimes(1);
++    expect(mockWriteAdminAudit).not.toHaveBeenCalled();
++    expect(mockConnect).not.toHaveBeenCalled();
++  });
++
++  it('an id-only save and a clear never call Stripe and succeed while Stripe rejects', async () => {
++    stored(base());
++    mockPricesRetrieve.mockRejectedValue(new Error('stripe down'));
++    expect((await put([{ key: BASIC, jsonValue: 'price_b1' }, { key: PRO, jsonValue: 'price_p1' }])).status).toBe(200);
++    stored(base({ [AMT_BASIC]: '9.99' }));
++    expect((await put([{ key: AMT_BASIC, jsonValue: '' }])).status).toBe(200);
++    expect(mockGetStripeClient).not.toHaveBeenCalled();
++    expect(mockPricesRetrieve).not.toHaveBeenCalled();
++    mockPricesRetrieve.mockReset();
++  });
++
++  it('an id-only save with the amount rows missing from the database succeeds and calls nothing at Stripe', async () => {
++    stored({ [BASIC]: '', [PRO]: '', [PORTAL]: '', [MAP]: {} });
++    expect((await put([{ key: BASIC, jsonValue: 'price_b1' }])).status).toBe(200);
++    expect(mockGetStripeClient).not.toHaveBeenCalled();
++  });
++
++  it('a blank amount beside a real one retrieves only the real one', async () => {
++    stored(base({ [AMT_BASIC]: '9.99' }));
++    mockPricesRetrieve.mockResolvedValueOnce(price({ id: 'price_p1', unit_amount: 1499 }));
++    const res = await put([{ key: AMT_BASIC, jsonValue: '' }, { key: AMT_PRO, jsonValue: '14.99' }]);
++    expect(res.status).toBe(200);
++    expect(mockPricesRetrieve).toHaveBeenCalledTimes(1);
++    expect(mockPricesRetrieve).toHaveBeenCalledWith('price_p1');
++  });
++
++  it('the payload id, not the stored one, is retrieved when both are in the save', async () => {
++    stored(base());
++    mockPricesRetrieve.mockResolvedValueOnce(price({ id: 'price_new1' }));
++    const res = await put([{ key: BASIC, jsonValue: 'price_new1' }, { key: AMT_BASIC, jsonValue: '9.99' }]);
++    expect(res.status).toBe(200);
++    expect(mockPricesRetrieve).toHaveBeenCalledWith('price_new1');
++  });
++
++  it('an amount whose plan has no price id is a 400 naming the amount key, before any Stripe call or audit', async () => {
++    stored(base({ [BASIC]: '' }));
++    const res = await put([{ key: AMT_BASIC, jsonValue: '9.99' }]);
++    const body = (await res.json()) as { error: string };
++    expect(res.status).toBe(400);
++    expect(body.error.startsWith(`${AMT_BASIC}: `)).toBe(true);
++    expect(mockGetStripeClient).not.toHaveBeenCalled();
++    expect(mockWriteAdminAudit).not.toHaveBeenCalled();
++  });
++
++  it('an id change with a stored amount and no amount in the save is refused (400 naming the id key); Stripe is not called', async () => {
++    stored(base({ [AMT_BASIC]: '9.99' }));
++    const res = await put([{ key: BASIC, jsonValue: 'price_b2' }]);
++    const body = (await res.json()) as { error: string };
++    expect(res.status).toBe(400);
++    expect(body.error.startsWith(`${BASIC}: `)).toBe(true);
++    expect(body.error).toContain(AMT_BASIC);
++    expect(mockGetStripeClient).not.toHaveBeenCalled();
++    expect(updatesSent()).toHaveLength(0);
++  });
++
++  it('a malformed amount ("9.9", "$9.99") is a 400 from the text check with no Stripe call', async () => {
++    stored(base());
++    for (const v of ['9.9', '$9.99', '9.999']) {
++      const res = await put([{ key: AMT_BASIC, jsonValue: v }]);
++      expect(res.status, v).toBe(400);
++    }
++    expect(mockGetStripeClient).not.toHaveBeenCalled();
++  });
++
++  it('a shared-sentinel caller (not a session) is refused before any Stripe call; signed out is 401', async () => {
++    stored(base());
++    const { verifyAdminAuth } = await import('@/lib/auth/verify-admin');
++    vi.mocked(verifyAdminAuth).mockResolvedValueOnce({ uid: 'admin-key', authMethod: 'admin_key' } as never);
++    expect((await put([{ key: AMT_BASIC, jsonValue: '9.99' }])).status).toBe(403);
++    vi.mocked(verifyAdminAuth).mockResolvedValueOnce(null as never);
++    expect((await put([{ key: AMT_BASIC, jsonValue: '9.99' }])).status).toBe(401);
++    expect(mockGetStripeClient).not.toHaveBeenCalled();
++    expect(mockPricesRetrieve).not.toHaveBeenCalled();
++  });
++});
+
