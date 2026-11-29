@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T16:17:00Z'
+updated_date: '2026-11-29T16:58:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -382,4 +382,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 2026-11-29 output review round 1: merged wf2/board (8d711d68c; the task-477 exempt glob for mobile/package-lock.json, RR-0564); diff from launch commit 3548e142f with the lockfile excluded (30 files, 86,339 bytes), one lens input in-out-code-review-p1.txt against context-r4.md; DeepSeek code-review lens out-code-review-p1.txt: 6 findings (2 MED, 2 LOW, 2 NIT) and 2 REJECT lines, VERDICT PASS on code correctness; FINDINGS.md filed untriaged. Grounder owed; the task stays RUNNING.
 
 2026-11-29 output review round 1 ruled by the separate grounder Cairn-Ground-O467 (GROUNDER.md sha256 3d37b8b860c8, TRIAGE.md sha256 cb02e3d937d4, copied unchanged into docs/reports/lanes/2026-11-29/BL-MCAPP467/): 6 lens ids (4 CONFIRMED: #1, #3, #4 LOW, #5 NIT; #2, #6 REJECTED) and g467#1 to g467#4 (LOW); no CRITICAL, HIGH or MED, no fix, no round 2. check-lane-close.mjs --outcomes: checked 8 ids, no refusal. The close waits for the fresh-build proof, Mobile CI on the pushed lane ref and the operator's device walk (with g467#4: one email-confirm link cold and warm, one background notification tap).
+
+2026-11-29 fresh-build proof failed at launch (orchestrator, ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/fresh-build/expo-start.log:21, 'Failed to install Nitro: installJSIBindingsWithRuntime: was not called'). Red test mobile/__tests__/nitroJsiHook.test.ts: 2 of 4 red at react-native-nitro-modules ~0.35.6 (docs/reports/reviews/task-467/red-nitro-hook.out).
 <!-- SECTION:NOTES:END -->
