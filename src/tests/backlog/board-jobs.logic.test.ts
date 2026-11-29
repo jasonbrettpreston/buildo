@@ -75,3 +75,27 @@ describe('board-commit.zsh: a refused commit (task-478)', () => {
     expect(last).not.toContain('GATE OK noise 1');
   });
 });
+
+// task-478 (RR-0568, operator "4. yes add it - approved"): board-ff.zsh's merge-skipped WARN carries the last refusal the board commit job logged; nothing when there is none
+describe('board-ff.zsh: the status line carries the last refused board commit (task-478)', () => {
+  it('T13: after a refused board commit the status line names check-lane-close and the refusing task', () => {
+    const p = pair();
+    const hooks = tmp('hooks');
+    fs.writeFileSync(path.join(hooks, 'commit-msg'), "#!/bin/sh\necho 'GATE OK noise'\necho 'check-lane-close: task-9: the reason' >&2\nexit 1\n", { mode: 0o755 });
+    git(p.local, 'config', 'core.hooksPath', hooks);
+    fs.writeFileSync(path.join(p.local, 'backlog/tasks/task-1.md'), 'one edited\n');
+    expect(job('board-commit.zsh', p).status).toBe(0);
+    expect(job('board-ff.zsh', p).status).toBe(0);
+    const st = fs.readFileSync(p.status, 'utf8');
+    expect(st).toMatch(/^6421: [0-9a-f]{7,} WARN uncommitted backlog\/ changes; merge skipped; last refusal: WARN commit refused: check-lane-close: task-9: the reason \d{4}-\d\d-\d\d /);
+    expect(st.trim().split('\n')).toHaveLength(1);
+  });
+  it('T13 twin: with no refusal logged (no log at all) the status line is as today', () => {
+    const p = pair();
+    fs.writeFileSync(path.join(p.local, 'backlog/tasks/task-1.md'), 'one edited\n');
+    expect(job('board-ff.zsh', p).status).toBe(0);
+    const st = fs.readFileSync(p.status, 'utf8');
+    expect(st).toMatch(/^6421: [0-9a-f]{7,} WARN uncommitted backlog\/ changes; merge skipped \d{4}-\d\d-\d\d /);
+    expect(st).not.toContain('last refusal');
+  });
+});

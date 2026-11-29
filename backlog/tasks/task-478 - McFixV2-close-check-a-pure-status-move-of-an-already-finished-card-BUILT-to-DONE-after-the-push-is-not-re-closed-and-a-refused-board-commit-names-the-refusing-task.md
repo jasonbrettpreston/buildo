@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX478'
 created_date: '2026-11-29T15:08:00Z'
-updated_date: '2026-11-29T16:50:00Z'
+updated_date: '2026-11-29T16:53:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -34,7 +34,7 @@ ordinal: 172210
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Opened by the operator's ruling RR-0565 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, 2026-11-29, verbatim: 'Recommendation accepted and let's add the done-mark problem. This is the only tooling fix permitted'). Problem, measured 2026-11-29: after cards 3, 7 and 8 (task-269, task-466, task-468) were folded and pushed, 'backlog task edit N -s DONE --append-notes' on the board was refused at the board's auto-commit for about two hours, and silently. scripts/hooks/check-lane-close.mjs re-runs the whole close for any staged task file whose status is finished and differs from HEAD's (the skip at about :812 is for an equal status only); on the board that close cannot pass for a folded card: the diff from the launch commit to the board HEAD is no longer the lane's chunks, the round-1 output binds at the lane commit and later folds touch the covered paths, GROUNDER quotes are read at HEAD where lines moved, and a new 'Review round N' block is demanded. No folded lane-built build or fix card has gone BUILT to DONE through the check since it landed (cb026342c, 2026-11-20). scripts/board/board-commit.zsh keeps only the first three lines of a refused commit's output (hook noise) in .board/board-commit.log and writes no status, so BOARD-STATUS-6421.txt said only 'WARN uncommitted backlog/ changes; merge skipped'. Change, two parts, nothing else: (a) the close check skips a task when HEAD's copy is already in a finished status and the staged copy differs from it only in the status line (to another finished status), updated_date and the Implementation Notes section; any other difference (Final Summary, acceptance criteria, Files line, assignee, type, plan, description, references) keeps the full close, and a move from a status that is not finished keeps the full close; (b) board-commit.zsh logs the check-lane-close lines of a refused commit (not the first three lines of output) so the refusing task and reason are named where the board status is read. Must not weaken: a lane cannot skip its own close by any status trick; a fix after a review still voids the round. Evidence and option table: ~/Buildo-scratch/lanes-20261129/done-mark/INVESTIGATION.md.
-Files: scripts/hooks/check-lane-close.mjs, scripts/board/board-commit.zsh, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/board-jobs.logic.test.ts
+Files: scripts/hooks/check-lane-close.mjs, scripts/board/board-commit.zsh, scripts/board/board-ff.zsh, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/board-jobs.logic.test.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Definition of Done
@@ -191,7 +191,7 @@ New describe at the end of check-lane-close.logic.test.ts: "task-478 (RR-0565): 
 - **The lane's own close.** check-lane-close.mjs is a protected path (rule-lists.json:26). The work commit (tests, hook, zsh, task notes) moves no task to finished; the close (BUILT) is a later records-only commit, as on task-470 and task-475 (:821-823).
 - **Long WARN lines.** On 09:19:07 the joined line would be about 34 lines of text. It is still one log line; the full output stays above it.
 
-Files: scripts/hooks/check-lane-close.mjs, scripts/board/board-commit.zsh, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/board-jobs.logic.test.ts
+Files: scripts/hooks/check-lane-close.mjs, scripts/board/board-commit.zsh, scripts/board/board-ff.zsh, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/board-jobs.logic.test.ts
 
 Files line check: `node scripts/analysis/rule-lists.mjs resolve --files "<the line>" --type fix --letter S` (letter S: milestone m-1, milestoneLetter run in memory) exits 0 with `exempt` [] and `unmatched` []. Per path: scripts/hooks/check-lane-close.mjs and scripts/board/board-commit.zsh match the lane-tools row (agents-s5-1to3, agents-s7-s11, eng-all); the two test files match the tests row (eng-all); every_task adds plan-protocol; the letter adds inc-S and ms-S. All six are in `output_off` (rule-lists.json:247), so the output review is the code-review lens. All four paths are tracked (`git ls-files`). The task file, docs/reports/reviews/task-478/ and docs/reports/lanes/ are always allowed by the Files hook (check-task-files.mjs:10). No generated file changes: the close check and the board script feed no generator I found, and the rule-list page is built from kinds (rule-lists.mjs:549), which this card does not touch. No spec note is required by a hook: check-spec-diff.mjs triggers only on scripts/steps/, scripts/lib/compute/ and descriptor files.
 
@@ -272,6 +272,12 @@ regression#2 MED folded the whole notes bloc
 2026-11-29 output review round 2 (whole range, same names): context-r4.md, out-code-review.txt sha256:f6059d1f9488 findings:3 (out-code-review#1 DEFER MED, #2 DEFER LOW, #3 DEFER LOW); FINDINGS.md; grounder owed. Current-checks clean on the branch head.
 
 2026-11-29 round 2 ruled by Cairn-Ground-O478: 3 lens ids REJECTED, no fix, no third round; GROUNDER.md and TRIAGE.md of round 2 copied into the lane folder; --outcomes: checked 0 ids, rc 0. Not closed: the board-ff.zsh operator question is open.
+
+2026-11-29 RR-0568 (operator, typed 2026-11-29, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, end of file), verbatim: "4. yes add it - approved" (item 4: should scripts/board/board-ff.zsh join task-478, a one-line change and one test, so BOARD-STATUS-6421.txt carries the last refused board commit's reason). scripts/board/board-ff.zsh is added to the Files line in the Description and in the plan; nothing else in either changes.
+
+2026-11-29 RR-0568 red: T13 and its twin added to board-jobs.logic.test.ts; commit attempt with the test and the task file alone (ff-red.out).
+
+2026-11-29 RR-0568 red (ff-red.out): refused, 1 failed | 6 passed (7): T13 red; the twin green both ways. Change: board-ff.zsh line 12 became two lines: W is the newest ' WARN commit refused' line of .board/board-commit.log from column 21 to 320 (one line, at most 300 characters; empty, quietly, with no log), and the merge-skipped WARN appends '; last refusal: $W' only when W is not empty.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

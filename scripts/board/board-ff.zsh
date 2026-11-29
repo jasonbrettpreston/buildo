@@ -9,7 +9,8 @@ now() { date '+%Y-%m-%d %H:%M:%S' }
 say() { print -r -- "6421: $(git rev-parse --short HEAD) $1 $(now)" > $ST; exit 0 }
 cd $R || exit 0; mkdir -p ${ST:h}
 git fetch -q origin wf1/mb-rulings 2>/dev/null || say "WARN fetch failed (offline?)"
-[ -n "$(git status --porcelain -- backlog)" ] && say "WARN uncommitted backlog/ changes; merge skipped"
+W=$(grep -a ' WARN commit refused' $R/.board/board-commit.log 2>/dev/null | tail -1 | cut -c21-320) # task-478 (RR-0568): the last refusal board-commit.zsh logged, one line, at most 300 characters; empty with no log
+[ -n "$(git status --porcelain -- backlog)" ] && say "WARN uncommitted backlog/ changes; merge skipped${W:+; last refusal: $W}"
 [ -e "$(git rev-parse --git-path index.lock)" ] && say "WARN index.lock present; merge skipped"
 git merge -q --ff-only origin/wf1/mb-rulings >/dev/null 2>&1 && say ff
 say "WARN ff-only refused (the checkout holds unpushed commits)"
