@@ -1,0 +1,11 @@
+task-467 Nitro fix green, lane worktree, after react-native-nitro-modules ~0.36.5 (installed 0.36.5), clean npm ci --legacy-peer-deps exit 0
+present_rc=0
+typecheck_with=0
+typecheck_without=0
+testci=0
+All files                     |   77.71 |    76.44 |    78.9 |   77.43 |                                                                                                 
+Test Suites: 75 passed, 75 total
+Tests:       1135 passed, 1135 total
+surfaces ok (8 surfaces, 55 goldens)
+[surface-registry] clean — no drift (180 rows, 180 descriptors)
+rule-lists: docs/reports/generated/rule-lists-by-kind.md is current
