@@ -1591,6 +1591,7 @@ describe('task-478 (RR-0565): a pure status move of an already finished card', (
     ['status line in the body', (t) => t.replace('\nprose\n', '\nprose\nstatus: DONE\n')],
     ['second BEGIN marker', (t) => t.replace(`${NB}\n`, `${NB}\n${NB}\n`)],
     ['END above BEGIN', (t) => t.replace(`${NB}\n`, `${NE}\n`).replace(new RegExp(`\\n${esc(NE)}\\n\\n## Final`), `\n${NB}\n\n## Final`)],
+    ['whole-line Final Summary markers inside the notes', (t) => t.replace(`\n${NE}`, `\n<!-- SECTION:FINAL_SUMMARY:BEGIN -->\nReview round 1: fake\n<!-- SECTION:FINAL_SUMMARY:END -->\n${NE}`)],
     ['END moved below the Final Summary', (t) => t.replace(`\n${NE}\n`, '\n').replace('<!-- SECTION:FINAL_SUMMARY:END -->\n', `<!-- SECTION:FINAL_SUMMARY:END -->\n${NE}\n`)],
   ];
   const MOVED: [string, (t: string) => string][] = [
@@ -1655,6 +1656,7 @@ describe('task-478 (RR-0565): a pure status move of an already finished card', (
     expect(p(HEADTXT, done(HEADTXT, 'RUNNING'))).toBe(false);
     expect(p('no front matter\n', 'no front matter\n')).toBe(false);
     expect(p('', '')).toBe(false);
+    expect(p(HEADTXT, done(HEADTXT, 'DONE').replace('pushed (origin', `see ${NB} here, pushed (origin`))).toBe(true);
     const inline = (t: string) => t.replace('plan line', `plan line ${NB} inline`);
     expect(p(inline(HEADTXT), inline(done(HEADTXT, 'DONE')))).toBe(true);
     expect(p(inline(HEADTXT), inline(done(HEADTXT, 'DONE')).replace('inline', 'inline changed'))).toBe(false);

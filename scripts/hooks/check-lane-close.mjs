@@ -797,6 +797,7 @@ export function pureStatusMove({ headText, stagedText, finished }) {
       const bi = ls.flatMap((l, i) => (l === NB ? [i] : [])); const ei = ls.flatMap((l, i) => (l === NE ? [i] : []));
       if (bi.length === 0 && ei.length === 0) return body.replace(/^\n+|\n+$/g, '');
       if (bi.length !== 1 || ei.length !== 1 || ei[0] < bi[0]) return null;
+      if (ls.slice(bi[0] + 1, ei[0]).some((l) => MARK.test(l))) return null; // a whole-line section marker inside the notes could shadow a section the close reads first-match (the notes come before the Final Summary)
       // the block lies between two sections: the lines before it open as many section markers as they close
       const marks = ls.slice(0, bi[0]).filter((l) => MARK.test(l)); const opens = marks.filter((x) => x.endsWith(':BEGIN -->')).length;
       if (opens * 2 !== marks.length) return null;

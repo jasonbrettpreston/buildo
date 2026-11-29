@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCFIX478'
 created_date: '2026-11-29T15:08:00Z'
-updated_date: '2026-11-29T16:21:00Z'
+updated_date: '2026-11-29T16:33:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -262,4 +262,8 @@ regression#2 MED folded the whole notes bloc
 2026-11-29 current-checks on 1bd4604f8: emit-mobile-surfaces --check 'surfaces ok (8 surfaces, 55 goldens)'; generate-surface-registry --check 'clean, no drift (180 rows, 180 descriptors)'; rule-lists page --check 'is current'.
 
 2026-11-29 output review round 1: out-code-review.txt sha256:fcb01f27e2a0 findings:3 (out-code-review#1 DEFER LOW, #2 DEFER LOW, #3 DEFER NIT); FINDINGS.md in docs/reports/lanes/2026-11-29/BL-MCFIX478; grounder owed (task stays RUNNING).
+
+2026-11-29 round-1 fix (grounder Cairn-Ground-O478, grounder#1 CONFIRMED MED, FIXES.md): red first, the two test lines alone (the OTHER_CHANGES case 'whole-line Final Summary markers inside the notes' and a T8 true-direction line for a marker quoted inside a longer note line); commit attempt refused by the related run (fix-red.out in the lane folder).
+
+2026-11-29 fix red (fix-red.out): refused, 2 failed | 246 passed (248): the T4 case 'whole-line Final Summary markers inside the notes' (exit 0, expected 1) and T8 (its false loop: true, expected false; the new true-direction line sits after that loop, so its red-side run was not reached). Fix: one line in bodyRest of pureStatusMove, a whole-line section marker inside the notes returns null (full close).
 <!-- SECTION:NOTES:END -->
