@@ -376,7 +376,9 @@ describe('src-sql-ledger — committed ledger (live)', () => {
     // uncatalogued until that job applies its migration and the witness catalog is recaptured, the same precedent as parcel_lot_form above.
     // task-269 / MF-51 (2026-11-28; pre-approved decision D-92): user_tracked_lots (migration 335, applied on dev by job MF51-335) is uncatalogued until the witness catalog
     // is recaptured; then it leaves this list (the precedent above).
-    expect(r.membership.uncatalogued).toEqual(['mv_monthly_permit_stats', 'parcel_lot_view', 'user_tracked_lots']);
+    // task-265 / ST.P1 (2026-11-29; pre-approved decision D-92): parcel_report_records (migration 337, written, not applied; the DB job and the operator's typed
+    // GO apply it) is uncatalogued until the witness catalog is recaptured; then it leaves this list (the precedent above). Inserted in sorted place.
+    expect(r.membership.uncatalogued).toEqual(['mv_monthly_permit_stats', 'parcel_lot_view', 'parcel_report_records', 'user_tracked_lots']);
   });
 
   it('exit criterion: every SQL-bearing src/ file is classified', async () => {

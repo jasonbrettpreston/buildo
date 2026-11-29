@@ -11,6 +11,8 @@
 //   (4) a producer response the core refuses is a 500 with no payload (fail closed); the meter is unchanged by the page; the log says only
 //       whether a page was sent, never its text;
 //   (5) the route imports the producer from src/lib/parcels/report-page.ts only, and that module never imports the admin preview producer (L1).
+// ST.P1 (task-265, plan R3): the flow asks readOrComputeLot (src/lib/parcels/report-record.ts) for the lot's page; the mock and call pins move to it
+// (`served` below is its answer for a stored page), and the import-line pin is rewritten for it.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -30,9 +32,9 @@ vi.mock('@/lib/admin/parcel-lookup', async (orig) => ({
   fetchParcelById: vi.fn(),
   fetchCoaProjects: vi.fn(async () => []),
 }));
-vi.mock('@/lib/parcels/report-page', async (orig) => {
-  const a = await orig<typeof import('@/lib/parcels/report-page')>();
-  return { ...a, readCustomerPageResponse: vi.fn(a.readCustomerPageResponse) };
+vi.mock('@/lib/parcels/report-record', async (orig) => {
+  const a = await orig<typeof import('@/lib/parcels/report-record')>();
+  return { ...a, readOrComputeLot: vi.fn(a.readOrComputeLot) };
 });
 const logInfo = vi.fn();
 // SEMI-B: the lot-form read is mocked (its SQL is pinned in parcel-lot-form.logic.test.ts); a form never changes the page or the meter.
@@ -44,12 +46,15 @@ vi.mock('@/lib/logger', () => ({ logInfo: (...a: unknown[]) => logInfo(...a), lo
 
 import { getCurrentUserContext } from '@/lib/auth/get-user-context';
 import { resolveAddress, fetchParcelById } from '@/lib/admin/parcel-lookup';
-import { mobilePageView, readCustomerPageResponse } from '@/lib/parcels/report-page';
+import { mobilePageView } from '@/lib/parcels/report-page';
+import { readOrComputeLot, type LotOutcome } from '@/lib/parcels/report-record';
 import { CONSUMER_WITHHELD_LEGACY_COLS } from '@/lib/parcels/consumer-lookup';
 import { ConsumerParcelLookupResponseSchema, ReportPageViewSchema } from '@/app/api/parcels/lookup/types';
 import { GET } from '@/app/api/parcels/lookup/route';
 
 type Json = Record<string, unknown>;
+/** readOrComputeLot's answer for a stored page (nothing to write). */
+const served = (response: Json): LotOutcome => ({ response, source: 'stored', computeMs: null, pending: null });
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const GOLDEN = JSON.parse(read('src/tests/fixtures/report-page/props/page_v21.mobile.json')) as { response_fixture: Json; view: Json };
@@ -87,7 +92,7 @@ describe('T-B3 (1) no customer producer today: every hit answers page null', () 
     expect(r.status).toBe(200);
     expect(r.body.data?.parcel).not.toBeNull();
     expect(r.body.data?.page).toBeNull();
-    expect(vi.mocked(readCustomerPageResponse).mock.calls).toEqual([['P-48']]);
+    expect(vi.mocked(readOrComputeLot).mock.calls).toEqual([['P-48', { compute: true }]]);
   });
   it('candidates, a miss and a dangling id answer page null and never ask the producer', async () => {
     vi.mocked(resolveAddress).mockResolvedValueOnce({ match: null, candidates: [{ parcelId: 'A', address: '1 A St' }, { parcelId: 'B', address: '1 A Ave' }], truncated: false, resolution: 'text_candidates', lotMap: null } as never);
@@ -97,19 +102,19 @@ describe('T-B3 (1) no customer producer today: every hit answers page null', () 
     vi.mocked(fetchParcelById).mockResolvedValueOnce(null as never);
     const dangling = await call('parcelId=GONE');
     expect([dangling.status, dangling.body.data?.page, dangling.body.data?.parcel]).toEqual([200, null, null]);
-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
+    expect(vi.mocked(readOrComputeLot)).not.toHaveBeenCalled();
   });
 });
 
 describe('T-B3 (2) with a producer response: the view is MF-57 pageViewOf(buildPage(...)), equal to the committed mobile golden view', () => {
   it('the route answers the golden view exactly', async () => {
-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce(GOLDEN.response_fixture);
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
     const r = await call();
     expect(r.status).toBe(200);
     expect(r.body.data?.page).toEqual(GOLDEN.view);
   });
   it('the log says only that a page was sent, never a page text', async () => {
-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce(GOLDEN.response_fixture);
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
     await call();
     const log = logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] as Json;
     expect(log.page).toBe(true);
@@ -124,7 +129,7 @@ describe('T-B3 (3) the boundary: a page only with a parcel; every view level is 
     expect(ConsumerParcelLookupResponseSchema.safeParse({ ...base, parcel: null, page: GOLDEN.view }).success).toBe(false);
   });
   it('the response schema checks `page` with this view schema: the route own hit (a parcel present) passes, and a stray view key alone fails it', async () => {
-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce(GOLDEN.response_fixture);
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
     const hit = (await call()).body.data as Json;
     expect(hit.parcel).not.toBeNull();
     expect(ConsumerParcelLookupResponseSchema.safeParse(hit).success).toBe(true);
@@ -149,7 +154,7 @@ describe('T-B3 (3) the boundary: a page only with a parcel; every view level is 
 
 describe('T-B3 (4) fail closed', () => {
   it('a producer response the core refuses is a 500 with no payload', async () => {
-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce({ ...GOLDEN.response_fixture, page: 'not_a_page_table' });
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served({ ...GOLDEN.response_fixture, page: 'not_a_page_table' }));
     const r = await call();
     expect(r.status).toBe(500);
     expect(r.body.data).toBeNull();
@@ -162,7 +167,7 @@ describe('T-B3 (4) fail closed', () => {
 describe('T-B3 (6) EI-D1 at the producer: a legacy value can never ride the page', () => {
   it.each([...CONSUMER_WITHHELD_LEGACY_COLS])('a producer response carrying %s is refused (500, no payload)', async (col) => {
     expect(() => mobilePageView({ ...GOLDEN.response_fixture, values: { ...(GOLDEN.response_fixture.values as Json), [col]: '3.17' } })).toThrow(/not a key of the page table/);
-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce({ ...GOLDEN.response_fixture, values: { ...(GOLDEN.response_fixture.values as Json), [col]: '3.17' } });
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served({ ...GOLDEN.response_fixture, values: { ...(GOLDEN.response_fixture.values as Json), [col]: '3.17' } }));
     const r = await call();
     expect([r.status, r.body.data]).toEqual([500, null]);
   });
@@ -179,7 +184,7 @@ describe('T-B3 (7) the meter is unchanged by a page today (owner MB-94 c / MB-44
       if (/FROM entitlements WHERE user_id = \$1 AND product = \$2/.test(text)) return { rows: [{ status: 'active', trial_started_at: null }], rowCount: 1 };
       throw new Error(`unexpected pool query: ${text}`);
     });
-    vi.mocked(readCustomerPageResponse).mockResolvedValueOnce(GOLDEN.response_fixture);
+    vi.mocked(readOrComputeLot).mockResolvedValueOnce(served(GOLDEN.response_fixture));
     const r = await call();
     expect(r.status).toBe(200);
     expect(r.body.data?.page).toEqual(GOLDEN.view);
@@ -192,7 +197,9 @@ describe('T-B3 (7) the meter is unchanged by a page today (owner MB-94 c / MB-44
 describe('T-B3 (5) the imports', () => {
   it('the route reads the page through src/lib/parcels/report-page.ts; that module uses MF-57 core and never the admin preview producer (L1)', () => {
     // STD.ROUTE (task-383): the exact import-line pin on the route is dropped (the import moved to src/lib/parcels/lookup-flow.ts); the importer-list lock is customer-report-read.logic.test.ts T10.
-    expect(read('src/lib/parcels/lookup-flow.ts')).toContain("import { mobilePageView, readCustomerPageResponse } from '@/lib/parcels/report-page';");
+    // ST.P1 (task-265): the flow reads the page through the record writer's readOrComputeLot (which reads W) and views it through report-page.ts.
+    expect(read('src/lib/parcels/lookup-flow.ts')).toContain("import { mobilePageView } from '@/lib/parcels/report-page';");
+    expect(read('src/lib/parcels/lookup-flow.ts')).toContain("import { readOrComputeLot, type PendingRecord } from '@/lib/parcels/report-record';");
     const lib = read('src/lib/parcels/report-page.ts');
     expect(lib).toContain("import { buildPage, pageViewOf } from '@/lib/surfaces/report/core';");
     expect(lib).not.toMatch(/from '[^']*report-preview-live/);

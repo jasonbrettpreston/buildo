@@ -7,6 +7,8 @@
 //   3. rate — the existing withRateLimit in its own bucket parcels-tracked:{uid}, a 60 s window, the limit from the existing setting
 //      parcel_entitlement_read_per_min (readSearchSettings().entitlement_per_min); never the parcels-entitlement bucket -> 429.
 //   4. the work — the list (src/lib/parcels/tracked.ts, stored results only, RR-0543), or the strict body { parcel_id } then add / remove.
+// ST.P1 (task-265, trigger 2): after a POST adds or finds the row, storeTrackedRecord makes the lot's record current, only for a lot already counted in the
+//   caller's report window while the live switch is on (src/lib/parcels/tracked.ts); a failed store is logged and the POST still answers.
 // POST and DELETE never touch the report meter. POST twice is one row; POST of an unknown lot is 404; DELETE of an absent row is 200.
 // Each handler sits in one try-catch that answers 500 without the raw error text (internalError logs it); one logInfo per call with uid, verb,
 // outcome and duration_ms (never a lot list).
@@ -20,21 +22,21 @@ import { badRequestZod, forbiddenSubscription, internalError, notFound, rateLimi
 import { readSearchSettings } from '@/lib/admin/parcel-lookup';
 import { logInfo } from '@/lib/logger';
 import { parcelToolAccess, type ParcelToolAccess } from '@/lib/parcels/tool-gate';
-import { addTrackedLot, listTrackedLots, removeTrackedLot } from '@/lib/parcels/tracked';
+import { addTrackedLot, listTrackedLots, removeTrackedLot, storeTrackedRecord } from '@/lib/parcels/tracked';
 import { TrackedListResponseSchema, TrackedLotBodySchema, TrackedWriteResponseSchema } from './types';
 
 const TAG = '[api/parcels-tracked]';
 const RATE_WINDOW_SEC = 60; // "a minute"; the count is the setting parcel_entitlement_read_per_min
 
 type Verb = 'GET' | 'POST' | 'DELETE';
-type Gate = { ok: true; uid: string; access: ParcelToolAccess; done: (outcome: string) => void } | { ok: false; res: NextResponse };
+type Gate = { ok: true; uid: string; access: ParcelToolAccess; done: (outcome: string, extra?: Record<string, unknown>) => void } | { ok: false; res: NextResponse };
 
 /** Steps 1 to 3, in order. */
 async function gate(request: NextRequest, verb: Verb): Promise<Gate> {
   const ctx = await getCurrentUserContext(request, pool, { needsTrade: false });
   if (!ctx) return { ok: false, res: unauthorized() };
   const t0 = Date.now();
-  const done = (outcome: string) => logInfo(TAG, 'tracked lots', { uid: ctx.uid, verb, outcome, duration_ms: Date.now() - t0 });
+  const done = (outcome: string, extra: Record<string, unknown> = {}) => logInfo(TAG, 'tracked lots', { uid: ctx.uid, verb, outcome, duration_ms: Date.now() - t0, ...extra });
   const access = await parcelToolAccess(pool, ctx);
   if (access === null) {
     done('forbidden');
@@ -83,8 +85,13 @@ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
       return body.res;
     }
     const outcome = await addTrackedLot(pool, g.uid, body.parcelId);
-    g.done(outcome);
-    if (outcome === 'not_found') return notFound('Lot not found');
+    if (outcome === 'not_found') {
+      g.done(outcome);
+      return notFound('Lot not found');
+    }
+    // ST.P1 trigger 2: the record write; it never throws, and its outcome is logged in the same line as the add.
+    const record = await storeTrackedRecord(pool, g.uid, body.parcelId, { access: g.access });
+    g.done(outcome, { record });
     return ok(TrackedWriteResponseSchema.parse({ parcelId: body.parcelId, tracked: true }));
   } catch (cause) {
     return internalError(cause, { route: 'POST /api/parcels/tracked' });

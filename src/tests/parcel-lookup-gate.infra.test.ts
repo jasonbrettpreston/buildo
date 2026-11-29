@@ -56,12 +56,26 @@ vi.mock('@/lib/parcels/lot-form', async (orig) => ({
 }));
 // SRCH.METER (task-334, RR-0278): the meter counts only when a report is produced, so the producer is mocked here; the default (beforeEach) is a
 // produced page, the committed v21 mobile response (src/tests/fixtures/report-page/props/page_v21.mobile.json, the fixture of parcels-lookup-page.logic.test.ts).
-vi.mock('@/lib/parcels/report-page', async (orig) => {
-  const a = await orig<typeof import('@/lib/parcels/report-page')>();
-  return { ...a, readCustomerPageResponse: vi.fn(a.readCustomerPageResponse) };
+// ST.P1 (task-265, plan R3/R5): the flow asks readOrComputeLot (src/lib/parcels/report-record.ts) for the page, so the two producer mocks of LOAD.1 move
+// behind it: `producers.stored` is the current record's page (W) and `producers.computed` the one-lot compute's (LOAD.1); a computed page carries the
+// pending record PENDING, which the route writes through the mocked writeLotRecord only after its meter. Prior text: the mocks of report-page.ts
+// readCustomerPageResponse and report-compute.ts computeCustomerPageResponse (task-360, task-267).
+const producers = vi.hoisted(() => ({ stored: vi.fn(), computed: vi.fn() }));
+vi.mock('@/lib/parcels/report-record', async (orig) => {
+  const a = await orig<typeof import('@/lib/parcels/report-record')>();
+  return {
+    ...a,
+    writeLotRecord: vi.fn(async () => 'written'),
+    readOrComputeLot: vi.fn(async (ref: string, opts: { compute: boolean }) => {
+      const none = { response: null, source: 'none', computeMs: null, pending: null };
+      const stored = (await producers.stored(ref)) as Record<string, unknown> | null;
+      if (stored !== null) return { response: stored, source: 'stored', computeMs: null, pending: null };
+      if (!opts.compute) return none;
+      const computed = (await producers.computed(ref)) as Record<string, unknown> | null;
+      return computed === null ? { ...none, computeMs: 1 } : { response: computed, source: 'computed', computeMs: 1, pending: { parcel_pk: 45, computed_at: '2026-11-29T12:00:00.000Z', options: [] } };
+    }),
+  };
 });
-// SRCH.METER-2 (task-360): the one-lot compute at the pick (LOAD.1, task-266) is mocked so a test can prove it is NOT run for a held (unsure, unanswered) lot.
-vi.mock('@/lib/parcels/report-compute', () => ({ computeCustomerPageResponse: vi.fn(async () => null) }));
 // task-267 G5: the What we checked read of the fast read (its SQL is pinned in report-checked-producer.logic.test.ts); the default answers null.
 vi.mock('@/lib/parcels/what-we-checked', async (orig) => ({ ...(await orig<typeof import('@/lib/parcels/what-we-checked')>()), readWhatWeChecked: vi.fn(async () => null) }));
 const logInfo = vi.fn();
@@ -76,8 +90,7 @@ import { REPORT_LIMIT_KEYS } from '@/lib/entitlements';
 import { assembleConsumerPayload } from '@/lib/parcels/consumer-lookup';
 import { resolveLotMap } from '@/lib/parcels/lot-map';
 import { readLotForm } from '@/lib/parcels/lot-form';
-import { readCustomerPageResponse } from '@/lib/parcels/report-page';
-import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';
+import { writeLotRecord } from '@/lib/parcels/report-record';
 import { readWhatWeChecked } from '@/lib/parcels/what-we-checked';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -166,11 +179,12 @@ beforeEach(() => {
   vi.clearAllMocks();
   settings = { ...SEARCH_DEFAULTS };
   vi.mocked(assembleConsumerPayload).mockImplementation(withEvaluatedOption);
-  vi.mocked(readCustomerPageResponse).mockResolvedValue(GOLDEN.response_fixture);
+  producers.stored.mockResolvedValue(GOLDEN.response_fixture);
   poolQuery.mockReset();
   txQuery.mockReset();
   vi.mocked(fetchParcelById).mockResolvedValue({ ...ROW });
   vi.mocked(resolveAddress).mockResolvedValue({ match: { parcelId: 'P-45', matchType: 'exact', address: '5 Elm St' }, candidates: [], truncated: false } as never);
+  producers.computed.mockResolvedValue(null);
   meter();
 });
 
@@ -351,7 +365,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I 
   const meterLog = () => (logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] ?? {}) as Record<string, unknown>;
   beforeEach(() => { ctx(null); parcelTool('active'); });
   it('a q lookup of one lot with NO report produced (page null) is served and counts nothing, no meter read', async () => {
-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+    producers.stored.mockResolvedValue(null);
     const r = await call(`q=${encodeURIComponent(RAW_Q)}`);
     expect(r.status).toBe(200);
     expect(r.body.data?.parcel).not.toBeNull();
@@ -360,7 +374,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I 
     expect(meterLog()).toMatchObject({ access: 'parcel_tool', meter: 'not_produced', outcome: 'hit' });
   });
   it('the parcelId path with no report produced counts nothing either', async () => {
-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+    producers.stored.mockResolvedValue(null);
     const r = await call('parcelId=P-45');
     expect(r.status).toBe(200);
     expect(meterCalls()).toBe(0);
@@ -374,23 +388,23 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I 
     expect(r.body.data?.page).toBeNull();
     expect(r.body.data?.lotForm).toMatchObject({ unsure: true });
     expect(meterCalls()).toBe(0);
-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
-    expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
+    expect(producers.stored).not.toHaveBeenCalled();
+    expect(producers.computed).not.toHaveBeenCalled();
     expect(meterLog()).toMatchObject({ meter: 'semi_pending', lot_form_unsure: true, page: false, page_source: 'none', compute_ms: null });
   });
   it('a held lot whose stored read misses never starts the compute either (the many-second compute is not spent on a page that is not sent)', async () => {
     vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true });
-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+    producers.stored.mockResolvedValue(null);
     const r = await call('parcelId=P-45');
-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
+    expect(producers.stored).not.toHaveBeenCalled();
     expect(r.body.data?.page).toBeNull();
-    expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
+    expect(producers.computed).not.toHaveBeenCalled();
   });
   it('a clear lot (not unsure) with a stored miss still reaches the compute, and the compute page is sent and counted (the hold is for unsure lots only)', async () => {
-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
-    vi.mocked(computeCustomerPageResponse).mockResolvedValueOnce(GOLDEN.response_fixture);
+    producers.stored.mockResolvedValue(null);
+    producers.computed.mockResolvedValueOnce(GOLDEN.response_fixture);
     const r = await call('parcelId=P-45');
-    expect(vi.mocked(computeCustomerPageResponse)).toHaveBeenCalledTimes(1);
+    expect(producers.computed).toHaveBeenCalledTimes(1);
     expect(r.body.data?.page).not.toBeNull();
     expect(meterLog()).toMatchObject({ meter: 'counted', page_source: 'computed' });
   });
@@ -413,7 +427,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I 
     expect(meterLog()).toMatchObject({ meter: 'already_counted' });
   });
   it('a new lot at the limit with no report produced is served, not refused (nothing to charge)', async () => {
-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+    producers.stored.mockResolvedValue(null);
     meter({ used: 3, already: false });
     const r = await call();
     expect(r.status).toBe(200);
@@ -441,7 +455,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I 
   });
   it('semi=answered on an unsure lot with NO report produced counts nothing (not_produced)', async () => {
     unsure();
-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+    producers.stored.mockResolvedValue(null);
     const r = await call('parcelId=P-45&semi=answered');
     expect(r.status).toBe(200);
     expect(meterCalls()).toBe(0);
@@ -484,7 +498,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I 
     const r = await call(`q=${encodeURIComponent(RAW_Q)}`);
     expect(r.status).toBe(200);
     expect(r.body.data?.parcel).toBeNull();
-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
+    expect(producers.stored).not.toHaveBeenCalled();
     expect(meterCalls()).toBe(0);
   });
   it('candidates, a miss, a lot map and a dangling id never ask the producer and never reach the meter (page null, parcel null)', async () => {
@@ -494,7 +508,7 @@ describe(`SRCH.METER (task-334, RR-0278 "I should only be charged a report if I 
     expect((await call('q=y%20st')).body.data?.parcel).toBeNull();
     vi.mocked(fetchParcelById).mockResolvedValue(null);
     expect((await call('parcelId=GONE')).body.data?.parcel).toBeNull();
-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
+    expect(producers.stored).not.toHaveBeenCalled();
     expect(meterCalls()).toBe(0);
   });
 });
@@ -510,18 +524,18 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
     expect(r.body.data?.parcel).not.toBeNull();
     expect(r.body.data?.page).toBeNull();
     expect(r.body.data?.whatWeChecked).toBeNull();
-    expect(vi.mocked(readCustomerPageResponse)).not.toHaveBeenCalled();
-    expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
+    expect(producers.stored).not.toHaveBeenCalled();
+    expect(producers.computed).not.toHaveBeenCalled();
     expect(inserts()).toHaveLength(0);
     expect(meterLog()).toMatchObject({ meter: 'not_produced', page_source: 'none', compute_ms: null });
   });
   it('G2 compute once per opened lot: q then parcelId with a stored miss computes once and inserts once', async () => {
-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
-    vi.mocked(computeCustomerPageResponse).mockResolvedValue(GOLDEN.response_fixture);
+    producers.stored.mockResolvedValue(null);
+    producers.computed.mockResolvedValue(GOLDEN.response_fixture);
     await call(`q=${encodeURIComponent(RAW_Q)}`);
     const r = await call('parcelId=P-45');
     expect(r.body.data?.page).not.toBeNull();
-    expect(vi.mocked(computeCustomerPageResponse)).toHaveBeenCalledTimes(1);
+    expect(producers.computed).toHaveBeenCalledTimes(1);
     expect(inserts()).toHaveLength(1);
   });
   it.each<[string, Parameters<typeof meter>[0], number, number]>([
@@ -538,8 +552,8 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
   });
   it('G4 683 Danforth: the compute answers null in about 100 ms: 200, page null, meter not_produced (task-317, finding 31)', async () => {
     vi.mocked(fetchParcelById).mockResolvedValue({ ...ROW, parcel_id: '5361889' });
-    vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
-    vi.mocked(computeCustomerPageResponse).mockResolvedValue(null);
+    producers.stored.mockResolvedValue(null);
+    producers.computed.mockResolvedValue(null);
     const r = await call('parcelId=5361889');
     expect(r.status).toBe(200);
     expect(r.body.data?.page).toBeNull();
@@ -548,7 +562,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
   });
   describe('G5 the fast read (fast=1, RR-0497 Q-e A)', () => {
     it('returns whatWeChecked (the checked view, no href) and runs no compute; it counts nothing (not_produced) and logs fast', async () => {
-      vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+      producers.stored.mockResolvedValue(null);
       vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
       const r = await call('parcelId=P-45&fast=1');
       expect(r.status).toBe(200);
@@ -560,7 +574,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
       expect(w!.min_ms).toBe(23000);
       expect(w!.groups).toHaveLength(2);
       expect(w!.ready.text).toBe('The Building Possibilities Report for 100 Example Ave is ready.');
-      expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
+      expect(producers.computed).not.toHaveBeenCalled();
       expect(inserts()).toHaveLength(0);
       expect(meterLog()).toMatchObject({ meter: 'not_produced', fast: true, page: false });
     });
@@ -582,15 +596,15 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
       expect(meterCalls()).toBe(0);
     });
     it('the fast read then the report read for one lot computes once and inserts once', async () => {
-      vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
-      vi.mocked(computeCustomerPageResponse).mockResolvedValue(GOLDEN.response_fixture);
+      producers.stored.mockResolvedValue(null);
+      producers.computed.mockResolvedValue(GOLDEN.response_fixture);
       vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
       await call('parcelId=P-45&fast=1');
-      expect(vi.mocked(computeCustomerPageResponse)).not.toHaveBeenCalled();
+      expect(producers.computed).not.toHaveBeenCalled();
       const r = await call('parcelId=P-45');
       expect(r.body.data?.page).not.toBeNull();
       expect(r.body.data?.whatWeChecked).toBeNull();
-      expect(vi.mocked(computeCustomerPageResponse)).toHaveBeenCalledTimes(1);
+      expect(producers.computed).toHaveBeenCalledTimes(1);
       expect(inserts()).toHaveLength(1);
     });
     it('the flag is validated: fast with q, fast with semi, fast with no parcel and any value but 1 are 400 with nothing read or counted', async () => {
@@ -602,7 +616,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
       expect(meterCalls()).toBe(0);
     });
     it('a malformed checked view gives whatWeChecked null, not a 500, and is logged', async () => {
-      vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+      producers.stored.mockResolvedValue(null);
       vi.mocked(readWhatWeChecked).mockResolvedValue({ groups: 'not a list' } as never);
       const r = await call('parcelId=P-45&fast=1');
       expect(r.status).toBe(200);
@@ -610,7 +624,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
       expect(logWarn.mock.calls.some((c) => c[1] === 'fast read: checked view unusable; no lines')).toBe(true);
     });
     it('a rejected checked read gives whatWeChecked null, not a 500, nothing counted, and only the error name is logged', async () => {
-      vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+      producers.stored.mockResolvedValue(null);
       vi.mocked(readWhatWeChecked).mockRejectedValueOnce(new Error('boom: secret row text'));
       const r = await call('parcelId=P-45&fast=1');
       expect(r.status).toBe(200);
@@ -631,7 +645,7 @@ describe('task-267 LOAD.2 the hand-off: the search finds the lot, the pick compu
       expect(vi.mocked(withRateLimit).mock.calls[0]?.[1]).toMatchObject({ key: `parcels-lookup:${UID}` });
     });
     it('the checked view schema refuses a stray key (strict) and accepts the view the route sends', async () => {
-      vi.mocked(readCustomerPageResponse).mockResolvedValue(null);
+      producers.stored.mockResolvedValue(null);
       vi.mocked(readWhatWeChecked).mockResolvedValue(CHECKED_FIXTURE as never);
       const view = (await call('parcelId=P-45&fast=1')).body.data?.whatWeChecked;
       const { CheckedViewSchema } = await import('@/app/api/parcels/lookup/types');
@@ -821,5 +835,69 @@ describe('task-313 the trade-less context (PLAN-313-v1 S2, T2): the 403 gate, no
     parcelTool('active');
     const r = await call();
     expect([r.status, r.body.error?.code]).toEqual([401, 'UNAUTHORIZED']);
+  });
+});
+
+// ST.P1 (task-265, plan R5): the record of a computed lot is written only after the meter answers counted, already_counted or unmetered; a refused or
+// uncounted open stores nothing; a stored page writes nothing; the route's log carries the record outcome; a store alone calls no meter.
+describe('R5 the record write follows the meter (ST.P1)', () => {
+  const computedOpen = (): void => { producers.stored.mockResolvedValue(null); producers.computed.mockResolvedValue(GOLDEN.response_fixture); };
+  const logRecord = (): unknown => (logInfo.mock.calls.find((c) => c[1] === 'consumer parcel lookup')?.[2] as Record<string, unknown> | undefined)?.record;
+  it('counted: the record is written once, after the usage insert', async () => {
+    ctx(null); parcelTool('active'); computedOpen();
+    const r = await call();
+    expect(r.status).toBe(200);
+    expect(inserts()).toHaveLength(1);
+    expect(vi.mocked(writeLotRecord)).toHaveBeenCalledTimes(1);
+    expect(logRecord()).toBe('written');
+  });
+  it('already counted: served, no usage insert, the record is written once', async () => {
+    ctx(null); parcelTool('active'); meter({ already: true }); computedOpen();
+    expect((await call()).status).toBe(200);
+    expect(inserts()).toHaveLength(0);
+    expect(vi.mocked(writeLotRecord)).toHaveBeenCalledTimes(1);
+  });
+  it('unmetered (the transitional lead_gen arm): the record is written once, no meter call', async () => {
+    ctx('active'); parcelTool(null); computedOpen();
+    expect((await call()).status).toBe(200);
+    expect(meterCalls()).toBe(0);
+    expect(vi.mocked(writeLotRecord)).toHaveBeenCalledTimes(1);
+  });
+  it('over the limit: 403, nothing stored, the log says skipped', async () => {
+    ctx(null); parcelTool('active'); meter({ used: 3 }); computedOpen();
+    expect((await call()).status).toBe(403);
+    expect(vi.mocked(writeLotRecord)).not.toHaveBeenCalled();
+    expect(logRecord()).toBe('skipped');
+  });
+  it('not entitled at the meter: 403, nothing stored', async () => {
+    ctx(null); parcelTool('active'); meter({ status: null }); computedOpen();
+    expect((await call()).status).toBe(403);
+    expect(vi.mocked(writeLotRecord)).not.toHaveBeenCalled();
+  });
+  it('not evaluated (no evaluated option): served, not counted, nothing stored', async () => {
+    ctx(null); parcelTool('active'); vi.mocked(assembleConsumerPayload).mockImplementation(realAssemble); computedOpen();
+    expect((await call()).status).toBe(200);
+    expect(vi.mocked(writeLotRecord)).not.toHaveBeenCalled();
+  });
+  it('semi pending (an unsure lot, unanswered): nothing computed, nothing stored', async () => {
+    ctx(null); parcelTool('active'); vi.mocked(readLotForm).mockResolvedValueOnce({ detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true }); computedOpen();
+    expect((await call()).status).toBe(200);
+    expect(producers.computed).not.toHaveBeenCalled();
+    expect(vi.mocked(writeLotRecord)).not.toHaveBeenCalled();
+  });
+  it('a stored page: counted as today, nothing written (no pending record), log record none', async () => {
+    ctx(null); parcelTool('active');
+    expect((await call()).status).toBe(200);
+    expect(inserts()).toHaveLength(1);
+    expect(vi.mocked(writeLotRecord)).not.toHaveBeenCalled();
+    expect(logRecord()).toBe('none');
+  });
+  it('a failed store after a good compute: the page is still served and counted', async () => {
+    ctx(null); parcelTool('active'); computedOpen(); vi.mocked(writeLotRecord).mockResolvedValueOnce('failed');
+    const r = await call();
+    expect(r.status).toBe(200);
+    expect(r.body.data?.page).not.toBeNull();
+    expect(inserts()).toHaveLength(1);
+    expect(logRecord()).toBe('failed');
   });
 });

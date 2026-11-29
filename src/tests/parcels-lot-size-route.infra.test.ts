@@ -35,6 +35,8 @@ vi.mock('@/lib/auth/verify-admin', () => ({ verifyAdminAuth: vi.fn() }));
 vi.mock('@/lib/auth/rate-limit', () => ({ withRateLimit: vi.fn(async () => ({ allowed: true, remaining: 4 })) }));
 vi.mock('@/lib/logger', () => ({ logInfo: vi.fn(), logWarn: vi.fn(), logError: vi.fn() }));
 vi.mock('@sentry/nextjs', () => ({ addBreadcrumb: vi.fn(), captureException: vi.fn() }));
+// ST.P1 (task-265, plan R8): the record write after the owner entry is mocked here (its statements are pinned in report-record.infra.test.ts).
+vi.mock('@/lib/parcels/report-record', () => ({ ensureLotRecord: vi.fn(async () => 'written') }));
 // The switch's seed bound is 0-0 (off). The "on" cases raise it in this test's copy of the seed only, never in the repo.
 vi.mock('../../scripts/seeds/logic_variables.json', async (orig) => {
   const real = ((await orig()) as { default: Record<string, Record<string, unknown>> }).default;
@@ -49,6 +51,7 @@ import { POST } from '@/app/api/parcels/lot-size/route';
 import { PUT } from '@/app/api/admin/parcels/lot-size/revert/route';
 import { CONTRACT, LOT_SIZE_SETTING_KEYS } from '@/lib/parcels/lot-size-entry';
 import { M_TO_FT, SQM_TO_SQFT } from '@/lib/parcels/geometry';
+import { ensureLotRecord } from '@/lib/parcels/report-record';
 
 const ROOT = path.resolve(__dirname, '../..');
 const UID = '00000000-0000-0000-0000-0000000019e1';
@@ -530,5 +533,42 @@ describe('contract and boundary pins', () => {
     expect(i("'ENTRY_OFF'")).toBeLessThan(i('request.json()'));
     expect(i('request.json()')).toBeLessThan(i('await withRateLimit'));
     expect(i('await withRateLimit')).toBeLessThan(i('withTransaction('));
+  });
+});
+
+// ST.P1 (task-265, plan R8): trigger 3, owner input. After the insert commits the route calls ensureLotRecord once with trigger owner_input; a failed
+// store still answers the POST; the closed switch calls nothing; a refused entry calls nothing.
+describe('R8 the owner entry makes the lot record current (ST.P1)', () => {
+  it('after the insert commits: one ensureLotRecord call with the lot and trigger owner_input; the log carries its outcome', async () => {
+    const r = await post(OK);
+    expect(r.status).toBe(200);
+    expect(vi.mocked(ensureLotRecord).mock.calls).toEqual([['P-1', 'owner_input']]);
+    expect(vi.mocked(logInfo).mock.calls.at(-1)?.[2]).toMatchObject({ outcome: 'stored', parcel_id: 'P-1', record: 'written' });
+  });
+  it('the call comes after the transaction (the insert has committed)', async () => {
+    const order: string[] = [];
+    txCalls.mockImplementation(() => { order.push('tx'); });
+    vi.mocked(ensureLotRecord).mockImplementationOnce(async () => { order.push('record'); return 'written'; });
+    await post(OK);
+    expect(order).toEqual(['tx', 'record']);
+  });
+  it('a failed store still answers the POST 200 with the entry', async () => {
+    vi.mocked(ensureLotRecord).mockResolvedValueOnce('failed');
+    const r = await post(OK);
+    expect(r.status).toBe(200);
+    expect(r.body.data).toMatchObject({ lot_size: { sqm: 289.86 } });
+    expect(vi.mocked(logInfo).mock.calls.at(-1)?.[2]).toMatchObject({ outcome: 'stored', record: 'failed' });
+  });
+  it('the closed switch calls nothing', async () => {
+    seed.enabledMax = 0;
+    const r = await post(OK);
+    expect(r.status).toBe(403);
+    expect(vi.mocked(ensureLotRecord)).not.toHaveBeenCalled();
+  });
+  it('a refused entry (409, already entered) calls nothing', async () => {
+    db({ lot: { city: 400, entry: { value_sqm: 300, entered_at: '2026-11-01T10:00:00.000Z' } } });
+    const r = await post(OK);
+    expect(r.status).toBe(409);
+    expect(vi.mocked(ensureLotRecord)).not.toHaveBeenCalled();
   });
 });

@@ -6,7 +6,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(10);
 
 -- ── §11 guard: every public table has RLS enabled ─────────────────────────
 -- Definitional, not enumerated: any future table that lands without
@@ -45,6 +45,12 @@ grant select on user_tracked_lots to authenticated;
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000aa', 'rls-tl-user-a@test.local');
 insert into parcels (parcel_id) values ('MF51-RLS-A');
 insert into user_tracked_lots (user_id, parcel_id) values ('00000000-0000-0000-0000-0000000000aa', 'MF51-RLS-A');
+-- ST.P1 (task-265, migration 337; Spec 114 §2 dated note 2026-11-29): parcel_report_records is Class B (RLS on, no policy), as user_tracked_lots.
+-- One owner row on the same lot, so the read further down returns 0 because the table is default-deny and not because it is empty.
+grant select on parcel_report_records to authenticated;
+insert into parcel_report_records (parcel_pk, option_key, layer2_table_version, layer2_evaluator_version, settings_sha, catalogue_sha, switchboard_sha,
+                                   building_types_sha, shape_sha, fields, content_sha)
+  select id, 'detached_house', 'T1', 'E1', 's', 'c', 'w', 'b', 'h', '[]'::jsonb, 'x' from parcels where parcel_id = 'MF51-RLS-A';
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000aa', true);
@@ -72,6 +78,11 @@ select results_eq(
   ARRAY[0::bigint],
   'negative: authenticated reads zero rows from user_tracked_lots (MF-51, Class B)'
 );
+select results_eq(
+  $select count(*) from parcel_report_records$,
+  ARRAY[0::bigint],
+  'negative: authenticated reads zero rows from parcel_report_records (ST.P1, Class B)'
+);
 reset role;
 
 -- MF-19: parcel_user_inputs carries no policy (Class B: RLS on, zero policies; the server owner connection is the only path).
@@ -84,6 +95,12 @@ select is_empty(
 select is_empty(
   $$select policyname::text from pg_policies where tablename = 'user_tracked_lots' and schemaname = 'public'$$,
   'user_tracked_lots has no RLS policy (MF-51, Class B)'
+);
+
+-- ST.P1: parcel_report_records carries no policy (Class B: RLS on, zero policies; the server owner connection is the only path).
+select is_empty(
+  $select policyname::text from pg_policies where tablename = 'parcel_report_records' and schemaname = 'public'$,
+  'parcel_report_records has no RLS policy (ST.P1, Class B)'
 );
 
 select * from finish();

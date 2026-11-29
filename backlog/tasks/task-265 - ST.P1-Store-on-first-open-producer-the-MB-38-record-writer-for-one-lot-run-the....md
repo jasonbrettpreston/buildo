@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCSTOR265'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T14:43:00Z'
+updated_date: '2026-11-29T15:09:00Z'
 due_date: '2026-11-26'
 labels:
   - L
@@ -410,4 +410,10 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0555 · task-265 · Backlog; o
 2026-11-29 commit 0 (lane BL-MCSTOR265): prereg-MB-38-1.json (round 216, claimed in ~/Buildo-scratch/ids/round-216; rules M-384, M-71; no by-law move) and docs/reports/panels/MB-38.json, alone and first. Migration 337 claimed in ~/Buildo-scratch/ids/mig-337 (round 214 was taken by another lane between the look and the mkdir; 216 and 217 are this lane's).
 
 2026-11-29 commit 0b (lane BL-MCSTOR265): prereg-MF-48-4.json (round 217, claimed in ~/Buildo-scratch/ids/round-217; rules FE-05, FE-18, FE-38, FE-54; no by-law move) and the MF-48 panel record's ST.P1 note, alone, before the work.
+
+2026-11-29 red (lane BL-MCSTOR265): the tests R1 to R8 written first; red proven by a commit attempt with only the test files and this task file staged, against a stub src/lib/parcels/report-record.ts that exists and does nothing (plan section 5 R1); the refusal is the lane dir red.out. R2 (src/tests/db/parcel-report-records.db.test.ts) is skipped without a database (describe.skipIf(!dbAvailable())); it runs under npm run test:db at the DB lane's rehearsal.
+
+2026-11-29 work commit (lane BL-MCSTOR265): the plan's steps 2 to 8 in one commit through the real hooks (migration 337 written, not applied; the writer, the record read and its stamp check, the three call sites, CHK.5 named, the generated and follow-on files, the 29 scorecards row 1 only, the descriptor text). Departures, each with its reason, in the lane report: the track trigger is a new tracked.ts function storeTrackedRecord called by the POST (a fourth parameter on addTrackedLot would change src/tests/db/user-tracked-lots.db.test.ts, which is not on the Files line); the record writer reads the existing meter time-limit setting with its own static statement (the plan's R1 pin forbids an entitlements import); contract_parcels_tracked_add's write list names the record write the POST now makes; the MB-38 queue-row note is the orchestrator's, so the migration's queue line is the MF-48 row's dated note. The DB job, schema.ts and relations.ts (plan step 9) wait for the dev GO.
+
+2026-11-29 HELD (lane BL-MCSTOR265): the contract_parcels_tracked descriptor's data-story edit (plan step 8) is held out of the work commit: the generated report-field inventory (docs/reference/maxbld-report-field-inventory.json and .md, scripts/analysis/report-fields.mjs, a pre-commit check) fingerprints that descriptor's sha, and neither inventory path is on the Files line, so the commit would be refused by the CHK.1 scope check. The edited descriptor is kept in the lane dir (wip/contract_parcels_tracked.descriptor.edited.json); it lands in a follow-up commit once the two paths join the Files line.
 <!-- SECTION:NOTES:END -->

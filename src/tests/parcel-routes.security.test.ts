@@ -37,11 +37,11 @@ vi.mock('@/lib/parcels/lot-form', async (orig) => ({
   ...(await orig<typeof import('@/lib/parcels/lot-form')>()),
   readLotForm: vi.fn(async () => ({ detected: 'detached', basis: 'o4_not_met', unsure: false })),
 }));
-vi.mock('@/lib/parcels/report-page', async (orig) => ({
-  ...(await orig<typeof import('@/lib/parcels/report-page')>()),
-  readCustomerPageResponse: vi.fn(async () => null),
+// ST.P1 (task-265, plan R5): the lookup flow's one page call (the current record, else the compute) is mocked to nothing, as its two producers were.
+vi.mock('@/lib/parcels/report-record', async (orig) => ({
+  ...(await orig<typeof import('@/lib/parcels/report-record')>()),
+  readOrComputeLot: vi.fn(async () => ({ response: null, source: 'none', computeMs: null, pending: null })),
 }));
-vi.mock('@/lib/parcels/report-compute', () => ({ computeCustomerPageResponse: vi.fn(async () => null) }));
 // The lot-size switch is 0-0 in the committed seed; the route test lifts the bound the same way (parcels-lot-size-route.infra.test.ts).
 vi.mock('../../scripts/seeds/logic_variables.json', async (orig) => {
   const real = ((await orig()) as { default: Record<string, Record<string, unknown>> }).default;
@@ -233,6 +233,11 @@ describe('task-269 T3: the Tracked Lots route as an attacker reaches it', () => 
     await TRACKED[2]![1]();
     const writes = [...poolQuery.mock.calls, ...txQuery.mock.calls].filter((c) => /INSERT INTO usage_events|UPDATE entitlements|INSERT INTO entitlements/.test(String(c[0])));
     expect(writes).toHaveLength(0);
+  });
+  it('ST.P1: the POST stores no record and computes nothing while the live switch is off (committed state), and the record table is never written', async () => {
+    const res = await TRACKED[1]![1]();
+    expect(res.status).toBe(200);
+    expect([...poolQuery.mock.calls, ...txQuery.mock.calls].filter((c) => /parcel_report_records/.test(String(c[0])))).toHaveLength(0);
   });
   it('a GET body carries no key of the admin lineage', async () => {
     const res = await TRACKED[0]![1]();

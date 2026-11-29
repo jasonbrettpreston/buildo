@@ -29,6 +29,11 @@
 //   it; a missing or out-of-bounds row is the generic 500. Prior text: "60/min on the q path; 30/min on parcelId" (typed constants).
 // MF-48 Stage B (Spec 100 §3.2 dated note 2026-11-12, B-3 a): a hit also carries `page`, the mobile report page view built by MF-57's core from the
 //   lot's producer response (src/lib/parcels/report-page.ts); null for every lot until MB-44 serves one. The meter is unchanged by it.
+// Record (ST.P1, task-265; MORNING-DECISIONS.md:704; RR-0555 "A"; RR-0278): the flow hands back the computed lot's PENDING record; it is written
+//   (writeLotRecord, src/lib/parcels/report-record.ts, one transaction) only AFTER the meter answers counted, already_counted or unmetered, never on
+//   limit_reached, not_entitled, semi_pending, not_evaluated or not_produced: a refused open stores nothing, so the stored lots stay bounded by the
+//   allowance. A store is not a use (the meter is unchanged). A failed store is logged by the writer and the page is still served and counted (a report
+//   was produced); the next open recomputes. The log line carries the record outcome (record: written | unchanged | failed | skipped | none).
 // Response: the WHITELIST (Spec 100 §3.2) — Tier 1 cost menu + headline areas, Tier 2 neighbourhood;
 // NO Tier-3 `groups` (the .strict() boundary parse rejects a leak).
 // Log hygiene: uid + outcome + parcelId + matchType + resolution + map counts + duration + access + meter — NEVER the raw q, the map address,
@@ -58,6 +63,7 @@ import { openReport } from '@/lib/entitlements';
 import { logInfo, logWarn } from '@/lib/logger';
 import { hasEvaluatedOption } from '@/lib/parcels/consumer-lookup';
 import { readSearchSettings, runLookupFlow } from '@/lib/parcels/lookup-flow';
+import { writeLotRecord, type RecordWrite } from '@/lib/parcels/report-record';
 import { parcelToolAccess } from '@/lib/parcels/tool-gate';
 import { ConsumerParcelLookupQuerySchema } from './types';
 
@@ -106,7 +112,7 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
   const t0 = Date.now();
   try {
     // The flow (resolve, map, lot row, page, response, boundary parse) lives in src/lib/parcels/lookup-flow.ts (Standard 10.3); the meter and the log stay here (RR-0331).
-    const { response, body, parcelRef, pageSource, computeMs, checkedProblem } = await runLookupFlow({ q, parcelId, semi, candidateCap: settings.candidate_cap, fast: fast === '1' ? { db: pool } : undefined });
+    const { response, body, parcelRef, pageSource, computeMs, checkedProblem, pendingRecord } = await runLookupFlow({ q, parcelId, semi, candidateCap: settings.candidate_cap, fast: fast === '1' ? { db: pool } : undefined });
 
     // Meter (MF-45; RR-0278 2026-11-19): only a hit whose report is produced (`page` sent) on the parcel_tool path counts. Candidates, a miss, a
     // map or a dangling id show no report and count nothing; nor does an unsure lot before its semi question (SEMI-B, the app asks it before the
@@ -127,6 +133,10 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
       else if (m.kind === 'not_entitled') refusal = forbiddenSubscription();
     }
 
+    // ST.P1: the record write, after the meter and only for a counted, already counted or unmetered open (a refused open stores nothing).
+    let record: RecordWrite | 'skipped' | 'none' = 'none';
+    if (pendingRecord !== null) record = meter === 'counted' || meter === 'already_counted' || meter === 'unmetered' ? await writeLotRecord(pendingRecord) : 'skipped';
+
     // Observability (Spec 100 §2.8) — outcome + parcelId + matchType + duration + access + meter; NEVER the raw q.
     const duration_ms = Date.now() - t0;
     const outcome = response.match ? 'hit' : response.candidates.length ? 'candidates' : 'miss';
@@ -146,6 +156,7 @@ export const GET = withApiEnvelope(async function GET(request: NextRequest) {
       semi_answered: semi === 'answered', // SRCH.SEMI stage 2: the flag the semi page sends at Continue
       page: response.page !== null, // MF-48 Stage B: whether a report page was sent (never its content)
       page_source: pageSource, // LOAD.1: stored, computed or none
+      record, // ST.P1: written, unchanged, failed (a write ran), skipped (the meter refused or did not count) or none (nothing computed)
       compute_ms: computeMs, // LOAD.1: the compute entry's time when it ran (about 0 while the switch is off), null when W served the page
       fast: fast === '1', // task-267: the fast read (stored page or the checked view, never a compute)
       checked: response.whatWeChecked !== null, // task-267: whether the checked view was sent (never its content)
