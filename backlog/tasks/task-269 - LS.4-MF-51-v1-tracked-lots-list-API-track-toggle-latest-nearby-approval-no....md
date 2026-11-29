@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP269'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T02:08:00Z'
+updated_date: '2026-11-29T02:22:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -56,6 +56,9 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-11-28/BL-MCAPP269/REPORT.md
+  - docs/reports/lanes/2026-11-28/BL-MCAPP269/GROUNDER.md
+  - docs/reports/lanes/2026-11-28/BL-MCAPP269/TRIAGE.md
 documentation:
   - backlog/docs/increments/doc-3 - Increment-1-2-requirements.md
 priority: low
@@ -438,4 +441,24 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0550 · task-269 · Backlog; o
 2026-11-28 (lane BL-MCAPP269, before output review round 2; RR-0385: round 2 resolves CRITICAL and HIGH, a confirmed MED gets ruling:RR-0385, LOW and NIT are recorded): what round 1 ruled. Grounder Cairn-Ground-O269 ruled 49 lens ids and its own g269#1: 26 CONFIRMED (2 MED, 13 LOW, 11 NIT), 24 REJECTED, 0 CONFLICT. The lens HIGH p6#1 (sharing.answer sole beside two readers in contract_parcels_tracked) was ruled LOW and piled with the other 22 LOW/NIT items (the descriptor and census pointer slips p5#1, p5#2, p5#6, p6#2..p6#5; the dead empty-notice arm p3#1; unused layout keys p3#4; plan_key and favourite_scenario_key selected but unread; the redundant IS NOT NULL; the local Pick type; test-only nits). Three fixed in the test-only commit c936f0835 (supabase/tests/rls_class_b.test.sql): g269#1 MED, two single dollar quotes restored to double so the pgTAP file parses (libpg-query: 24 statements); p9#1 MED, the default-deny read is seeded with one owner row so 0 means RLS, not an empty table; p9#2, the policy probe is scoped to schemaname public. The pgTAP run on the test stack is owed. New matter in round 2: the merge 06f93b606 of wf2/board a99a48fa6 (task-466 card 7 with migration 336, task-468 card 8): eight conflicts resolved by generation (the two 127 reports, rule-lists-by-kind.md), union (bindings.json and converted-surfaces.json $comment and converted list, the admin-media.golden id list) and measure on the merged tree (surface-conformance and surface-validate pins: examined 39, converted 25, parked 7; 25 surfaces, 144 goldens, 613 strings; bindings [18, 8, 35]; 180 descriptors); and the D-91 refresh 05658e653 of the 29 step scorecards, row 1 only, migrations count 317 -> 318.
 
 2026-11-28 (lane BL-MCAPP269, output review round 2 on 05658e653): context-r5.md (backlog-brief round 5); lens code-review on the whole range bade22736..HEAD (115 paths, board exempt list left out), ten chunks in-out-code-review-p1..p10 (same base names, re-made); 52 findings (HIGH 1, MED 13, LOW 25, NIT 13), listed in FINDINGS.md. The round-1 GROUNDER.md and TRIAGE.md leave the lane folder (kept outside the repo, ~/Buildo-scratch/lanes-20261128/BL-MCAPP269/og/; committed copies at 305777f4b); the Review round 1 line goes into the Final Summary before the close. Round-2 grounder owed; status stays RUNNING.
+
+2026-11-28 (lane BL-MCAPP269; sha mapping): 30f77d0ef re-makes 06f93b606, 3b60c8470 re-makes 05658e653, 85f051cd8 plus 46e3c896c re-make e9c285298; tree 0aeec27635c3 unchanged. wf2/mcapp269 is dead at e9c285298 (refused by the McBylaws gate: the merge 06f93b606 lacked the McFrontend-Task trailer); wf2/mcapp269b is the live branch.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-269 McApp card 3 (MF-51, Tracked Lots) landed on wf2/mcapp269b: commit 0 1d866ef50 (prereg round 208, panel record); server 4b1482035 (migration 335 user_tracked_lots, GET/POST/DELETE /api/parcels/tracked, src/lib/parcels/tracked.ts, readCountedParcelRefs); f68480cde (migration 335 REVOKE, D-86); phone 4444fe564 (Tracked Lots tab converted, S-072, TrackedBinding) and a48bebfc5 (the report's Track this lot, spec notes); station fixes f5c85b8ff, 0aa6d63d5; scorecards e18c0f9ee (D-91, 316 -> 317); schema hand-follow bd4cfbad8 (from the operator's dev introspect after job MF51-335); src-sql-ledger pin 2c0d6d3c0 (D-92); board merges b8ee5c8d3 and 30f77d0ef (cards 7 and 8, conflicts resolved by generation, union and measure); scorecards 3b60c8470 (D-91, 317 -> 318); round-1 fix c936f0835.
+
+Departures (12): (1) content keys tracked.option_name_o1..o3 (dotted, content schema); (2) contract whitelist written flat, wire shape unchanged; (3) S-072 owns no component (C-4), binding_mobile_list owns TrackedBinding.tsx, render.projection none; (4) mapping.mobile.LIST + Svg, SvgPolygon, SvgLine; (5) mock strings no golden draws left out (Your favourite, New, the dash); (6) each size line one template, the value not bold; (7) Search an address is router.navigate (fe.51), nav allow entry #12 removed; (8) one typed cast for the nested option-name template; (9) stale pins from the server commit fixed (descriptor count 174 -> 176, rule-lists-table, D-87); (10) the report descriptor's outputs.why and sharing gain dated notes, its REPORT answer stays none; (11) the Spec 136 fe.38 dated note is NOT written (Spec 136 is generated from surface-rule-map.json and the Spec 135 rows, off the Files line); (12) pins named in the plan that did not move: scenarios.json :358 and :502, non-null-assertion, policy-ledger gained a row. Also: migration 335 keeps the extra index idx_user_tracked_lots_parcel; the generated schema is hand-followed (only user_tracked_lots taken); 13 step scorecards whose fresh run also moved shared registry rows stay at HEAD.
+
+Pre-approved decisions used (~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): D-85 (four generated spec files on the Files line), D-86 (migration 335 REVOKE), D-87 (rule-lists.json row surface-contract-routes), D-90 and its extension (one saved-lots hook mock line in the phone tests that load the report route), D-91 (step scorecard refreshes, 317 and 318), D-92 (the src-sql-ledger uncatalogued pin).
+
+Owed: the operator's phone walk (plan section 8); the live switch; the pgTAP run of supabase/tests/rls_class_b.test.sql on the test stack; src/tests/db/user-tracked-lots.db.test.ts on the test stack; the witness catalog recapture and npm run db:docs (DB reads); the Spec 135 FE-38 row note and the Spec 136 regeneration (departure 11); the ten optional LOW descriptor pointer edits kept in ~/Buildo-scratch/lanes-20261128/BL-MCAPP269/og/FIXES-269-optional.json for the next descriptor edit; the rows read "Not yet evaluated" until task-265 stores records.
+
+Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 23 pile; grounder ~/Buildo-scratch/lanes-20261128/BL-MCAPP269/og/GROUNDER.md (round 1 as ruled); triage ~/Buildo-scratch/lanes-20261128/BL-MCAPP269/og/TRIAGE-r1-as-committed.md
+
+out-code-review-p9#1 MED fixed c936f0835 (round 1)
+
+g269#1 MED fixed c936f0835 (round 1)
+<!-- SECTION:FINAL_SUMMARY:END -->
