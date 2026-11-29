@@ -1,23 +1,22 @@
-◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T15:58:35.432Z file_sha256=d6911f659fadc579befeeb038c3de7467bf59ad743d500bbfdda90172e9c0167 prompt_sha256=ec4fafaa770d994eef05b64187cfc5ac65e78be4e7eb7e946d5de1c6fc084437
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:59:56.637Z file_sha256=141160bb2cda38f927c58ae92fb1be93ac98b2133580995327e80b5dc321c226 prompt_sha256=7d69723f973168dfff5691ef0d70c9002977091c249a0c2c039a563e2a129df9
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCAPP467/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-[deepseek-review] deepseek-reasoner working… reasoning 9061 chars, answer 0 chars, 15s
-[deepseek-review] deepseek-reasoner working… reasoning 18714 chars, answer 0 chars, 30s
-[deepseek-review] deepseek-reasoner working… reasoning 28347 chars, answer 0 chars, 45s
-[deepseek-review] deepseek-reasoner working… reasoning 37718 chars, answer 0 chars, 60s
-[deepseek-review] deepseek-reasoner working… reasoning 47365 chars, answer 0 chars, 75s
-DEFER severity=MED — mobile/__tests__/nativeProjectConfig.test.ts:37 "const ok = maj === 22 ? Number.isNaN(min) || min === undefined || min >= 13 : maj >= 24 && maj % 2 === 0;" — the 24 line has no 24.3 floor, so a job pinned to "24.1" or "24.2" passes the guard although the spec note it cites says "24.3 or newer on the 24 line" — add `maj === 24 ? (Number.isNaN(min) || min >= 3) : maj >= 26 && maj % 2 === 0`
-DEFER severity=MED — mobile/__tests__/nativeProjectConfig.test.ts:36 "const [maj, min] = v.split('.').map((s) => Number(s));" — `min` is typed number from Array.prototype.map, so the later `min === undefined` (:37) is either an unreachable branch or a TS2367 comparison error, and '22' only passes by accident of NaN handling — destructure from `(v.split('.').map(Number) as [number, number?])` or test `v.includes('.')` instead of comparing to undefined
-DEFER severity=LOW — mobile/scripts/safe-start.mjs:48 "if (v[0] < 22) throw new Error(`Node ${process.versions.node} — Expo SDK 58 requires Node 22+`);" — the floor accepts 22.0 to 22.12 and the odd majors 23 and 25, which the SDK 58 engines refuse per the new Spec 98 note, so the script starts on a Node that cannot run the app — check `v[0] === 22 ? v[1] >= 13 : v[0] >= 24 && v[0] % 2 === 0`
-DEFER severity=LOW — mobile/app/(app)/parcel-tool/_layout.tsx:48 "router.push(PARCEL_TAB_ROUTE[tab] as never);" — `never` is assignable to every parameter type, so the eight casts (also disambiguate.tsx, index.tsx, semi-question.tsx, app/_layout.tsx, useParcelPageHooks.ts, useWallState.ts) hide a mistyped route string as well as the generated-type mismatch — cast to the router's `Href` type instead so route strings stay checked in both modes
-DEFER severity=NIT — mobile/__tests__/flightCardSwipe.ui.test.tsx:34 "const mockClose = jest.fn();" — this mock is handed to the stand-in as `close` but never asserted, so the card's close-on-remove wiring is unexercised scaffolding — either assert `mockClose` after the press or drop it and use `jest.fn()` inline
-DEFER severity=NIT — .cursor/MCFRONTEND-QUEUE.md "**MF-101 MaxBLD mobile app: McApp card 4, the Expo upgrade to SDK 58 so the phone app builds on current Xcode with no hand fix (RR-0499 item 10; RR-0544 card 4) — LATER** (E)" — the heading says LATER while the line below reads "Status: RUNNING", and the neighbouring rows agree with themselves ("**MF-54 ... — DONE 2026-11-11 (MF-54@e915c8ff3)**" then "Status: DONE") — make the heading word match the status word
-REJECT — mobile/src/components/feed/LeadMapPane.tsx:79 "style={StyleSheet.absoluteFill}" — the rename from absoluteFillObject looks like a different value being passed — StyleSheet.absoluteFill is the registered form of the same absolute fill style and is accepted by both View and MapView
-REJECT — mobile/src/components/feed/SearchPermitsSheet.tsx:154 ") : undefined" — changing the empty-state fallback from null to undefined looks arbitrary — ListEmptyComponent is an optional prop, so undefined and null are both valid and the list renders the same
+[deepseek-review] deepseek-reasoner working… reasoning 9075 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 18668 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 28408 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 38143 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 47986 chars, answer 0 chars, 75s
+DEFER severity=MED — mobile/scripts/safe-start.mjs:48 "if (v[0] < 22)" — the guard accepts Node 22.0 through 22.12, which SDK 58 refuses (the new Spec 98 note says "22.13 or newer on the 22 line", and nativeProjectConfig.test.ts:35 itself rejects "22.12"), so a dev on 22.12 passes the check and fails later in the toolchain — widen it to `if (v[0] < 22 || (v[0] === 22 && v[1] < 13))` and say "requires Node 22.13+ on the 22 line".
+DEFER severity=MED — mobile/tsconfig.json:6 "\"types\": [" — the array adds "node" but mobile/package.json devDependencies holds only "@types/jest" and "@types/react" (no @types/node between them), so the typecheck rests on a hoisted transitive copy and a lockfile refresh that drops it breaks with "Cannot find type definition file for 'node'" — add "@types/node" to mobile/package.json devDependencies.
+DEFER severity=LOW — mobile/__tests__/nativeProjectConfig.test.ts:35 "const ok = maj === 22 ? Number.isNaN(min) || min === undefined || min >= 13 : maj >= 24 && maj % 2 === 0;" — the 24 branch accepts 24.0 and 24.2 though the spec node it checks says "24.3 or newer on the 24 line", so the helper and the rule it enforces disagree — use `maj === 24 ? (min ?? 0) >= 3 : maj > 24 && maj % 2 === 0`.
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md:429 "Status: RUNNING · since 2026-11-29 · expires when task-467 is BUILT" — the heading of the same row reads "— LATER" while this line reads RUNNING, and the file's own rule makes the heading status word the one arm Q reads, so the row has two statuses — set the heading word to RUNNING (or the status line to LATER) so they agree.
+DEFER severity=NIT — mobile/__tests__/flightCardSwipe.ui.test.tsx:67 "it('renders its content at 375 px and the swipe action Remove fires onRemove', () => {" — no assertion reads the width, the "<View style={{ width: 375 }}>" wrapper is inert and the name claims a check the test never performs — assert the wrapper's width style or drop "at 375 px" from the name.
+DEFER severity=NIT — mobile/__tests__/expoSdkPins.test.ts:20 "/** Not in Expo's table; held where they are (plan section 3, \"Must NOT move\"). */" — react-native-nitro-modules sits on that list but this same diff moves it ("react-native-nitro-modules": "~0.35.6" to "~0.36.5" in mobile/package.json), so the comment states something untrue of the tree — add the dated note naming the build proof that moved it, or drop the "held where they are" phrase.
+REJECT — mobile/app/(app)/parcel-tool/_layout.tsx:48 "router.push(PARCEL_TAB_ROUTE[tab] as never)" — the cast looks like it hides a route-type mismatch — the value is a member of the PARCEL_TAB_ROUTE constant table, so it is a valid route at runtime, and the cast is the ruled fix (RR-0561) following the existing repo pattern at mobile/app/(app)/parcel-tool/account.tsx:36.
 
 VERDICT: PASS on code correctness
 
 ---
-⏱  86414ms (86.4s)
-📊 Tokens — total: 48005, input: 31918, output: 16087, reasoning: 15188
+⏱  85790ms (85.8s)
+📊 Tokens — total: 49819, input: 33729, output: 16090, reasoning: 15261

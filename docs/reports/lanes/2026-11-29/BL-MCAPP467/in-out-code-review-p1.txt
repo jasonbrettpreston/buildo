@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:6f1440acab307810252969578652e537d2b0d8bbc5e38568765a02c63ad69ee0 part 1 of 1 chunk 1 of 1
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md",".github/workflows/mobile-ci.yml","docs/reports/generated/rule-lists-by-kind.md","docs/reports/panels/MF-101.json","docs/specs/03-mobile/90_mobile_engineering_protocol.md","docs/specs/03-mobile/98_mobile_testing_protocol.md","mobile/__mocks__/react-native-maps.js","mobile/__tests__/expoSdkPins.test.ts","mobile/__tests__/flightCardSwipe.ui.test.tsx","mobile/__tests__/maxbldAppGate.behaviour.test.tsx","mobile/__tests__/maxbldHelp.test.ts","mobile/__tests__/nativeProjectConfig.test.ts","mobile/__tests__/notificationHandler.behaviour.test.tsx","mobile/app.json","mobile/app/(app)/_layout.tsx","mobile/app/(app)/parcel-tool/_layout.tsx","mobile/app/(app)/parcel-tool/disambiguate.tsx","mobile/app/(app)/parcel-tool/index.tsx","mobile/app/(app)/parcel-tool/semi-question.tsx","mobile/app/_layout.tsx","mobile/nativewind-env.d.ts","mobile/package.json","mobile/scripts/safe-start.mjs","mobile/src/components/feed/FlightCard.tsx","mobile/src/components/feed/LeadMapPane.tsx","mobile/src/components/feed/SearchPermitsSheet.tsx","mobile/src/hooks/useParcelPageHooks.ts","mobile/src/hooks/useWallState.ts","mobile/tsconfig.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-101-1.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:967c565bdeb352236cf8b3fcf2ce8ccca482b9368388f8f1bcc4f3cdd9282585 part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md",".github/workflows/mobile-ci.yml","docs/reports/generated/rule-lists-by-kind.md","docs/reports/panels/MF-101.json","docs/specs/03-mobile/90_mobile_engineering_protocol.md","docs/specs/03-mobile/98_mobile_testing_protocol.md","mobile/__mocks__/react-native-maps.js","mobile/__tests__/expoSdkPins.test.ts","mobile/__tests__/flightCardSwipe.ui.test.tsx","mobile/__tests__/maxbldAppGate.behaviour.test.tsx","mobile/__tests__/maxbldHelp.test.ts","mobile/__tests__/nativeProjectConfig.test.ts","mobile/__tests__/nitroJsiHook.test.ts","mobile/__tests__/notificationHandler.behaviour.test.tsx","mobile/app.json","mobile/app/(app)/_layout.tsx","mobile/app/(app)/parcel-tool/_layout.tsx","mobile/app/(app)/parcel-tool/disambiguate.tsx","mobile/app/(app)/parcel-tool/index.tsx","mobile/app/(app)/parcel-tool/semi-question.tsx","mobile/app/_layout.tsx","mobile/nativewind-env.d.ts","mobile/package.json","mobile/scripts/safe-start.mjs","mobile/src/components/feed/FlightCard.tsx","mobile/src/components/feed/LeadMapPane.tsx","mobile/src/components/feed/SearchPermitsSheet.tsx","mobile/src/hooks/useParcelPageHooks.ts","mobile/src/hooks/useWallState.ts","mobile/tsconfig.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-101-1.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -482,6 +482,59 @@ index 0000000000000000000000000000000000000000..eae35a4f4a4361f3b066f484607032e0
 +    expect(tarNames(fs.readFileSync(tgz)).some((n) => /\/ios\/[^/]+\/SceneDelegate\.swift$/.test(n))).toBe(true);
 +  });
 +});
+diff --git a/mobile/__tests__/nitroJsiHook.test.ts b/mobile/__tests__/nitroJsiHook.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b44ada1a89be2a553a48ac152fd9906b4a9a81a1
+--- /dev/null
++++ b/mobile/__tests__/nitroJsiHook.test.ts
+@@ -0,0 +1,47 @@
++/** @jest-environment node */
++// SPEC LINK: docs/specs/03-mobile/90_mobile_engineering_protocol.md §4 (the tech stack; dated note 2026-11-29: Expo SDK 58, React Native 0.88),
++//            §4 Local Persistence (react-native-mmkv, which runs on react-native-nitro-modules).
++//
++// task-467 McApp card 4, fresh-build proof fix (2026-11-29): on the iOS 27.2 simulator the SDK 58 build threw at import
++// "Failed to install Nitro: installJSIBindingsWithRuntime: was not called - JSI Bindings could not be installed!" (react-native-mmkv ->
++// react-native-nitro-modules). React Native 0.88's RCTTurboModuleManager.mm calls only the two-argument hook
++// installJSIBindingsWithRuntime:callInvoker: (the one-argument fallback of React Native 0.81 is gone); react-native-nitro-modules 0.35.x
++// implements only the one-argument form, and 0.36.2 is the first release that implements both. Asserts, on the INSTALLED packages:
++// react-native's turbo module manager calls the two-argument hook; the installed Nitro implements it; mobile/package.json pins Nitro at
++// 0.36.2 or newer. A plant (the spec put back to ~0.35.6 on an in-memory copy) turns it red. node fs only.
++import fs from 'node:fs';
++import path from 'node:path';
++
++const MOBILE = path.resolve(__dirname, '..');
++const pkgDir = (name: string): string => path.dirname(require.resolve(`${name}/package.json`, { paths: [MOBILE] }));
++const TWO_ARG = /installJSIBindingsWithRuntime:\s*\(\s*(?:facebook::)?jsi::Runtime\s*&\s*\)\s*\w+\s+callInvoker:/;
++
++/** True when a package.json spec's floor (its ~ or ^ removed) is 0.36.2 or newer. */
++export function nitroSpecOk(spec: string): boolean {
++  const m = /^[~^]?(\d+)\.(\d+)\.(\d+)$/.exec(spec);
++  if (!m) return false;
++  const [maj, min, pat] = [Number(m[1]), Number(m[2]), Number(m[3])];
++  return maj > 0 || min > 36 || (min === 36 && pat >= 2);
++}
++
++const pkgText = fs.readFileSync(path.join(MOBILE, 'package.json'), 'utf8');
++const nitroSpec = (text: string): string => (JSON.parse(text) as { dependencies: Record<string, string> }).dependencies['react-native-nitro-modules'] ?? '';
++
++describe('Nitro installs its JSI bindings on React Native 0.88 (task-467)', () => {
++  it('react-native 0.88 calls the two-argument hook installJSIBindingsWithRuntime:callInvoker:', () => {
++    const mgr = fs.readFileSync(path.join(pkgDir('react-native'), 'ReactCommon/react/nativemodule/core/platform/ios/ReactCommon/RCTTurboModuleManager.mm'), 'utf8');
++    expect(mgr).toContain('respondsToSelector:@selector(installJSIBindingsWithRuntime:callInvoker:)');
++  });
++  it('the installed react-native-nitro-modules implements that hook', () => {
++    const mm = fs.readFileSync(path.join(pkgDir('react-native-nitro-modules'), 'ios/turbomodule/NativeNitroModules+NewArch.mm'), 'utf8');
++    expect(TWO_ARG.test(mm)).toBe(true);
++  });
++  it('mobile/package.json pins react-native-nitro-modules at 0.36.2 or newer', () => {
++    expect(nitroSpecOk(nitroSpec(pkgText))).toBe(true);
++  });
++  it('a plant (the spec back to ~0.35.6) turns the pin red', () => {
++    expect(nitroSpecOk(nitroSpec(pkgText.replace(/"react-native-nitro-modules": "[^"]+"/, '"react-native-nitro-modules": "~0.35.6"')))).toBe(false);
++    expect(nitroSpecOk('~0.36.5')).toBe(true);
++    expect(nitroSpecOk('~0.36.1')).toBe(false);
++  });
++});
 diff --git a/mobile/__tests__/notificationHandler.behaviour.test.tsx b/mobile/__tests__/notificationHandler.behaviour.test.tsx
 new file mode 100644
 index 0000000000000000000000000000000000000000..0a3db00bfa551bf52a2dcaf8ffcfed961bd1c44c
@@ -662,7 +715,7 @@ index a13e3136bbdc993c243204b43c51b01bf9194106..b1eb3e31128ad7a08ca19543c6df3f01
 +// task-467 (TypeScript 6, SDK 56 hop): side-effect imports are checked, so the global stylesheet import in app/_layout.tsx needs a module declaration.
 +declare module '*.css';
 diff --git a/mobile/package.json b/mobile/package.json
-index 514e8a08e724cc8c12d515d46e99f13d3d5ab258..a643533750edb2c6cbd64d719f331ac4f3f6eee8 100644
+index 514e8a08e724cc8c12d515d46e99f13d3d5ab258..338f5c237412bc646c1635c77cd74bee5593141e 100644
 --- a/mobile/package.json
 +++ b/mobile/package.json
 @@ -16,66 +16,66 @@
@@ -729,11 +782,12 @@ index 514e8a08e724cc8c12d515d46e99f13d3d5ab258..a643533750edb2c6cbd64d719f331ac4
 +    "react-native-gesture-handler": "~3.3.0",
 +    "react-native-maps": "1.29.11",
      "react-native-mmkv": "^4.3.1",
-     "react-native-nitro-modules": "~0.35.6",
+-    "react-native-nitro-modules": "~0.35.6",
 -    "react-native-reanimated": "~4.1.1",
 -    "react-native-safe-area-context": "~5.6.0",
 -    "react-native-screens": "~4.16.0",
 -    "react-native-svg": "15.12.1",
++    "react-native-nitro-modules": "~0.36.5",
 +    "react-native-reanimated": "4.7.1",
 +    "react-native-safe-area-context": "~5.11.1",
 +    "react-native-screens": "~4.30.1",

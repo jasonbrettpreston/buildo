@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T16:59:00Z'
+updated_date: '2026-11-29T17:01:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -386,4 +386,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 2026-11-29 fresh-build proof failed at launch (orchestrator, ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/fresh-build/expo-start.log:21, 'Failed to install Nitro: installJSIBindingsWithRuntime: was not called'). Red test mobile/__tests__/nitroJsiHook.test.ts: 2 of 4 red at react-native-nitro-modules ~0.35.6 (docs/reports/reviews/task-467/red-nitro-hook.out).
 
 2026-11-29 fix: react-native-nitro-modules ~0.35.6 to ~0.36.5 (React Native 0.88 calls only installJSIBindingsWithRuntime:callInvoker:, RCTTurboModuleManager.mm:351-352; Nitro 0.35.6 implements only the one-argument form, NativeNitroModules+NewArch.mm:37; 0.36.2+ implements both). A must-not-move package moved because the build proved it must. Clean npm ci exit 0; typecheck 0 with and 0 without the route types; 75 suites / 1135 tests pass; current-checks ok (green-nitro-fix.out).
+
+2026-11-29 output review round 2 (whole range after the non-test Nitro fix): context-r5.md; diff from 3548e142f with the lockfile excluded (31 files, 89,984 bytes), one input; code-review lens out-code-review-p1.txt (sha256 2e9de0657bfb): 6 findings (2 MED, 2 LOW, 2 NIT) and 1 REJECT, VERDICT PASS on code correctness; FINDINGS.md untriaged. Round-2 grounder owed; task RUNNING.
 <!-- SECTION:NOTES:END -->
