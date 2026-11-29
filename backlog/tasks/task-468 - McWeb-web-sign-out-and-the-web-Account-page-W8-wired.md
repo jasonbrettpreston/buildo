@@ -1,11 +1,11 @@
 ---
 id: TASK-468
 title: 'McWeb: web sign-out and the web Account page (W8), wired'
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCWEB468'
 created_date: '2026-11-25T19:49:00Z'
-updated_date: '2026-11-29T01:24:00Z'
+updated_date: '2026-11-29T01:45:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -26,6 +26,9 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-11-28/BL-MCWEB468/REPORT.md
+  - docs/reports/lanes/2026-11-28/BL-MCWEB468/GROUNDER.md
+  - docs/reports/lanes/2026-11-28/BL-MCWEB468/TRIAGE.md
 type: build
 ordinal: 162210
 ---
@@ -501,3 +504,39 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0551 · task-468 · Backlog; o
 
 2026-11-28 round 1 grounder records (lane BL-MCWEB468): GROUNDER.md of Cairn-Ground-O468 (28 verdicts: 12 CONFIRMED, 16 REJECTED, 0 CONFLICT) saved byte for byte, and TRIAGE.md with the fix sha 4e205f29d (check-lane-close.mjs --outcomes: checked 12 ids), after the merge f29977795 of wf2/board 3fbe55f59 (card 7 folded, RR-0551). Covered paths changed since the round-1 binding 43d1a4efd: src/tests/maxbld-account.security.test.ts only (TEST_ROOT), so round 1 stands once a STATION.pass of the tip is committed (ROUND2 testOnlySkip).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed (wf2/mcweb468, worktree ~/Buildo-wt-mcweb468):
+- Web sign-out: a form-button Log out ends this browser's session only (scope local), then lands on /login; a failed sign-out lands on /account?error=SIGN_OUT (Spec 13 note).
+- The web Account page web_account (S-101, W8) at maxbld.ca /account, Daylight, seven states (hit, partial, miss, empty, degraded, unauthorized, error). It shows Profile (email), Plan (plan name, reports used, reset date, deletion date), Manage plan, Payment methods, Invoices, See the plans and Log out, read from the stored rows (usage, profile, card 7's plan key). One authenticated host-table row in host-policy.ts.
+- The Customer Portal opens on a closed flow (home or Stripe's card update) and returns to /account (Spec 20 notes).
+- The static action part grows by the closed act key: Log out, Manage plan, Payment methods, Invoices as form buttons (Spec 135 FE-60, Spec 128 note).
+- A MaxBLD sign-in lands on Account while the web lookup is off (MAXBLD_POST_LOGIN /account); McTest rows.
+- Card 7's pages reach Account (B5 part 2): the header Account link on the plans, success and cancel pages, "Go to Account" on plans hit, "Cancel any time in Account > Manage plan." on plans empty and partial.
+- Pre-approved decisions: D-93 (src/tests/surfaces/web-subscribe.logic.test.ts joins the Files line for B5 part 2) and D-94 (src/tests/surfaces/web-subscribe.ui.test.tsx joins it; its decode helper reverses React's whole escape table, the station fail of 563b8019e).
+- Output round 1 test-only fix 4e205f29d (the hostile ?error= array row). Station passed on 99a5a57d6.
+
+Departures from the plan:
+1. Commit 0 order: the prereg first, then the FE-60 row alone.
+2. The count, reset and deletion lines are filled from the phone content files themselves; plan names reuse card 7's plans.<key>.name.
+3. Try again on the degraded state is a prose link to /account (the retry role is a client callback).
+4. Payment-failed state: one Payment methods button under the banner; the plan rows keep Manage plan and Invoices.
+5. Fixtures inline (card 7 pattern).
+6. The session read lives in maxbld-account.ts, so the (static) mount imports no gate module.
+7. The 375 px render check is the 44 px size check on every control.
+8. Card 7's readPlanKey is reused, no new plan_key SELECT.
+9. The return-address commit is not the last work commit (B5 part 2 came after it).
+
+Owed to the operator:
+- The owner's y at the push for src/lib/auth/host-policy.ts (protected), and for the queue file, the prereg and the panel record.
+- The walk on a non-dev stack: the Cache-Control of /account after Log out, and the phone staying signed in.
+- Stripe: the saved portal configuration needs the payment-method update feature on (else Payment methods shows the neutral line).
+- Reading the strings shown on the Account page that are shared with the phone or the built pages and not on the RR-0553/RR-0554 list: "Log out", "Try again", "This account has no active plan yet.", "We couldn't load your plan.", "Help & Support", "Terms of Service", "Privacy Policy", the legal estimate line, "MaxBLD", and the phone templates "{used} of {limit} reports used", "Your count resets on {date}.", "It's set to be deleted on {date}.".
+- Two Daylight defects reported for McWeb card 9 (task-474): the dead zinc classes at src/components/surfaces/web/StaticBinding.tsx:158-159, and the parcel-tool layout forcing dark at src/app/(maxbld)/parcel-tool/layout.tsx:15-16. Web delete account is card 9's.
+- DONE after the push.
+
+Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 11 pile; grounder docs/reports/lanes/2026-11-28/BL-MCWEB468/GROUNDER.md; triage docs/reports/lanes/2026-11-28/BL-MCWEB468/TRIAGE.md
+out-code-review-p5#1 MED fixed 4e205f29d
+<!-- SECTION:FINAL_SUMMARY:END -->
