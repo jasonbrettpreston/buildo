@@ -52,6 +52,14 @@ vi.mock('@/lib/admin/admin-audit', () => ({
   writeAdminAudit: mockWriteAdminAudit,
 }));
 
+// task-466 T3 (MF-86 D-3 c): the admin save of a plan amount retrieves that plan's Stripe price. Stripe is faked here (no network call);
+// getStripeClient is the one constructor (src/lib/stripe/client.ts).
+const mockPricesRetrieve = vi.fn();
+const mockGetStripeClient = vi.fn(() => ({ prices: { retrieve: mockPricesRetrieve } }));
+vi.mock('@/lib/stripe/client', () => ({
+  getStripeClient: mockGetStripeClient,
+}));
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 const mockGetRequest = () => new NextRequest('http://localhost/api/admin/control-panel/configs');
@@ -527,5 +535,169 @@ describe('PUT /api/admin/control-panel/configs — text settings (task-71 T6)', 
     vi.mocked(verifyAdminAuth).mockResolvedValueOnce({ uid: 'admin-key', authMethod: 'admin_key' } as never);
     expect((await put({ logicVariables: [{ key: BASIC, value: null, jsonValue: 'price_b1' }] })).status).toBe(403);
     expect(mockConnect).not.toHaveBeenCalled();
+  });
+});
+
+// task-466 T3 (MF-86 D-3 c, PLAN-466-v1 section 4 B1): "A check compares the stored amount with the Stripe Price and fails loudly on a
+// mismatch" (~/Buildo-scratch/mcfrontend/MF-86/plan.md:157-158). It runs at the admin save of a non-blank amount only, before the audit write;
+// an id-only save and a clear never call Stripe. A Stripe error is rethrown as ConfigValueRefusedError: a 400 "could not be checked", nothing
+// saved. Fake ids and test amounts only.
+describe('PUT /api/admin/control-panel/configs — the plan amount check against Stripe (task-466 T3)', () => {
+  const BASIC = 'stripe_price_id_parcel_tool_basic';
+  const PRO = 'stripe_price_id_parcel_tool_pro';
+  const PORTAL = 'stripe_portal_configuration_id_parcel_tool';
+  const MAP = 'stripe_price_product_map';
+  const AMT_BASIC = 'parcel_tool_price_display_basic';
+  const AMT_PRO = 'parcel_tool_price_display_pro';
+  const put = async (items: Array<{ key: string; jsonValue: string }>) => {
+    const { PUT } = await import('@/app/api/admin/control-panel/configs/route');
+    const body = { logicVariables: items.map((i) => ({ key: i.key, value: null, jsonValue: i.jsonValue })) };
+    const req = new Request('http://localhost', { method: 'PUT', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
+    return PUT(req as never);
+  };
+  /** The stored rows: the pool read (readPlanPriceIds) and the transaction's lock read both answer them. */
+  const stored = (rows: Record<string, unknown>) => {
+    const asRows = () => Object.entries(rows).map(([variable_key, variable_value_json]) => ({ variable_key, variable_value_json }));
+    mockQuery.mockImplementation(async () => ({ rowCount: 0, rows: asRows() }));
+    mockClient.query.mockImplementation(async (sql: string) => {
+      const s = String(sql).replace(/\s+/g, ' ').trim();
+      if (/FOR UPDATE$/.test(s)) return { rowCount: 0, rows: asRows() };
+      return { rowCount: 1, rows: [] };
+    });
+  };
+  const base = (over: Record<string, unknown> = {}) => ({ [BASIC]: 'price_b1', [PRO]: 'price_p1', [PORTAL]: '', [AMT_BASIC]: '', [AMT_PRO]: '', [MAP]: { price_b1: 'parcel_tool', price_p1: 'parcel_tool' }, ...over });
+  const price = (over: Record<string, unknown> = {}) => ({ id: 'price_b1', active: true, currency: 'cad', unit_amount: 999, recurring: { interval: 'month', interval_count: 1 }, ...over });
+  const updatesSent = () => mockClient.query.mock.calls.map((c) => String(c[0]).replace(/\s+/g, ' ').trim()).filter((s) => s.startsWith('UPDATE '));
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockConnect.mockResolvedValue(mockClient);
+    mockGetStripeClient.mockImplementation(() => ({ prices: { retrieve: mockPricesRetrieve } }));
+  });
+
+  it('a matching price (active, CAD, monthly, the same amount) saves: 200, one retrieve of the stored id, audit then the transaction', async () => {
+    stored(base());
+    mockPricesRetrieve.mockResolvedValueOnce(price());
+    const res = await put([{ key: AMT_BASIC, jsonValue: '9.99' }]);
+    expect(res.status).toBe(200);
+    expect(mockPricesRetrieve).toHaveBeenCalledTimes(1);
+    expect(mockPricesRetrieve).toHaveBeenCalledWith('price_b1');
+    expect(mockWriteAdminAudit).toHaveBeenCalledTimes(1);
+    expect(mockPricesRetrieve.mock.invocationCallOrder[0]!).toBeLessThan(mockWriteAdminAudit.mock.invocationCallOrder[0]!);
+    expect(JSON.stringify(mockWriteAdminAudit.mock.calls[0]![0])).not.toContain('9.99');
+  });
+
+  const mismatches: Array<[string, Record<string, unknown>, RegExp]> = [
+    ['a different amount', { unit_amount: 1499 }, /\$14\.99/],
+    ['another currency', { currency: 'usd' }, /USD/],
+    ['a yearly interval', { recurring: { interval: 'year', interval_count: 1 } }, /year/],
+    ['a one-time price', { recurring: null }, /one-time/],
+    ['an inactive price', { active: false }, /not active/],
+  ];
+  it.each(mismatches)('%s gives 400 naming the key and what Stripe holds; no audit row, no connect, no UPDATE', async (_label, over, holds) => {
+    stored(base());
+    mockPricesRetrieve.mockResolvedValueOnce(price(over));
+    const res = await put([{ key: AMT_BASIC, jsonValue: '9.99' }]);
+    const body = (await res.json()) as { error: string };
+    expect(res.status).toBe(400);
+    expect(body.error.startsWith(`${AMT_BASIC}: `)).toBe(true);
+    expect(body.error).toMatch(holds);
+    expect(mockWriteAdminAudit).not.toHaveBeenCalled();
+    expect(mockConnect).not.toHaveBeenCalled();
+    expect(updatesSent()).toHaveLength(0);
+  });
+
+  const stripeErrors: Array<[string, () => void]> = [
+    ['Stripe not configured', () => { mockGetStripeClient.mockImplementationOnce(() => { throw new Error('STRIPE_SECRET_KEY is not configured'); }); }],
+    ['a network failure', () => { mockPricesRetrieve.mockRejectedValueOnce(Object.assign(new Error('connect ECONNREFUSED'), { type: 'StripeConnectionError' })); }],
+    ['a timeout', () => { mockPricesRetrieve.mockRejectedValueOnce(Object.assign(new Error('Request aborted due to timeout'), { type: 'StripeConnectionError' })); }],
+  ];
+  it.each(stripeErrors)('%s is a 400 "could not be checked" naming the key, logged, with nothing saved', async (_label, arrange) => {
+    stored(base());
+    arrange();
+    const res = await put([{ key: AMT_BASIC, jsonValue: '9.99' }]);
+    const body = (await res.json()) as { error: string };
+    expect(res.status).toBe(400);
+    expect(body.error.startsWith(`${AMT_BASIC}: `)).toBe(true);
+    expect(body.error).toMatch(/could not be checked/);
+    expect(body.error).not.toMatch(/ECONNREFUSED|STRIPE_SECRET_KEY/);
+    expect(mockLogError).toHaveBeenCalledTimes(1);
+    expect(mockWriteAdminAudit).not.toHaveBeenCalled();
+    expect(mockConnect).not.toHaveBeenCalled();
+  });
+
+  it('an id-only save and a clear never call Stripe and succeed while Stripe rejects', async () => {
+    stored(base());
+    mockPricesRetrieve.mockRejectedValue(new Error('stripe down'));
+    expect((await put([{ key: BASIC, jsonValue: 'price_b1' }, { key: PRO, jsonValue: 'price_p1' }])).status).toBe(200);
+    stored(base({ [AMT_BASIC]: '9.99' }));
+    expect((await put([{ key: AMT_BASIC, jsonValue: '' }])).status).toBe(200);
+    expect(mockGetStripeClient).not.toHaveBeenCalled();
+    expect(mockPricesRetrieve).not.toHaveBeenCalled();
+    mockPricesRetrieve.mockReset();
+  });
+
+  it('an id-only save with the amount rows missing from the database succeeds and calls nothing at Stripe', async () => {
+    stored({ [BASIC]: '', [PRO]: '', [PORTAL]: '', [MAP]: {} });
+    expect((await put([{ key: BASIC, jsonValue: 'price_b1' }])).status).toBe(200);
+    expect(mockGetStripeClient).not.toHaveBeenCalled();
+  });
+
+  it('a blank amount beside a real one retrieves only the real one', async () => {
+    stored(base({ [AMT_BASIC]: '9.99' }));
+    mockPricesRetrieve.mockResolvedValueOnce(price({ id: 'price_p1', unit_amount: 1499 }));
+    const res = await put([{ key: AMT_BASIC, jsonValue: '' }, { key: AMT_PRO, jsonValue: '14.99' }]);
+    expect(res.status).toBe(200);
+    expect(mockPricesRetrieve).toHaveBeenCalledTimes(1);
+    expect(mockPricesRetrieve).toHaveBeenCalledWith('price_p1');
+  });
+
+  it('the payload id, not the stored one, is retrieved when both are in the save', async () => {
+    stored(base());
+    mockPricesRetrieve.mockResolvedValueOnce(price({ id: 'price_new1' }));
+    const res = await put([{ key: BASIC, jsonValue: 'price_new1' }, { key: AMT_BASIC, jsonValue: '9.99' }]);
+    expect(res.status).toBe(200);
+    expect(mockPricesRetrieve).toHaveBeenCalledWith('price_new1');
+  });
+
+  it('an amount whose plan has no price id is a 400 naming the amount key, before any Stripe call or audit', async () => {
+    stored(base({ [BASIC]: '' }));
+    const res = await put([{ key: AMT_BASIC, jsonValue: '9.99' }]);
+    const body = (await res.json()) as { error: string };
+    expect(res.status).toBe(400);
+    expect(body.error.startsWith(`${AMT_BASIC}: `)).toBe(true);
+    expect(mockGetStripeClient).not.toHaveBeenCalled();
+    expect(mockWriteAdminAudit).not.toHaveBeenCalled();
+  });
+
+  it('an id change with a stored amount and no amount in the save is refused (400 naming the id key); Stripe is not called', async () => {
+    stored(base({ [AMT_BASIC]: '9.99' }));
+    const res = await put([{ key: BASIC, jsonValue: 'price_b2' }]);
+    const body = (await res.json()) as { error: string };
+    expect(res.status).toBe(400);
+    expect(body.error.startsWith(`${BASIC}: `)).toBe(true);
+    expect(body.error).toContain(AMT_BASIC);
+    expect(mockGetStripeClient).not.toHaveBeenCalled();
+    expect(updatesSent()).toHaveLength(0);
+  });
+
+  it('a malformed amount ("9.9", "$9.99") is a 400 from the text check with no Stripe call', async () => {
+    stored(base());
+    for (const v of ['9.9', '$9.99', '9.999']) {
+      const res = await put([{ key: AMT_BASIC, jsonValue: v }]);
+      expect(res.status, v).toBe(400);
+    }
+    expect(mockGetStripeClient).not.toHaveBeenCalled();
+  });
+
+  it('a shared-sentinel caller (not a session) is refused before any Stripe call; signed out is 401', async () => {
+    stored(base());
+    const { verifyAdminAuth } = await import('@/lib/auth/verify-admin');
+    vi.mocked(verifyAdminAuth).mockResolvedValueOnce({ uid: 'admin-key', authMethod: 'admin_key' } as never);
+    expect((await put([{ key: AMT_BASIC, jsonValue: '9.99' }])).status).toBe(403);
+    vi.mocked(verifyAdminAuth).mockResolvedValueOnce(null as never);
+    expect((await put([{ key: AMT_BASIC, jsonValue: '9.99' }])).status).toBe(401);
+    expect(mockGetStripeClient).not.toHaveBeenCalled();
+    expect(mockPricesRetrieve).not.toHaveBeenCalled();
   });
 });

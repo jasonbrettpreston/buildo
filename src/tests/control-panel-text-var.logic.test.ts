@@ -9,8 +9,13 @@
 //      an inner space, a 65-character value and a missing key row, each before any UPDATE, each as ConfigValueRefusedError carrying the key;
 //   T3 the price-to-product map is written in the same transaction (RR-0529 item 2), read FOR UPDATE before the first write;
 //   T7 the reader lock both ways: every value a pattern accepts passes its reader (parcel-plans.ts:27, parcel-checkout.ts:295); ^.*$ is red.
-// Fake ids only (never the operator's).
+//   task-466 (MF-86 D-3 c, PLAN-466-v1 section 5 T2): the group has five keys, the two plan amounts added; an amount is refused without its plan's
+//      price id (stored or in the same save); a blank amount is a clear; an id-only save with no amount rows is accepted; an id change while an
+//      amount is stored, without the amount, is refused; a fast-check property on the amount parse and format (src/lib/stripe/parcel-plans.ts):
+//      a valid amount round-trips, a malformed one gives nothing; "9.9", "9.999" and "$9.99" are refused.
+// Fake ids and test amounts only (never the operator's).
 import { describe, expect, it, vi } from 'vitest';
+import fc from 'fast-check';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import TEXT_SETTINGS from '@/lib/admin/text-settings.json';
@@ -21,7 +26,7 @@ import {
   LogicVariableUpdateSchema,
   TEXT_SETTING_KEYS,
 } from '@/lib/admin/control-panel';
-import { readPlanPriceIds, PLAN_PRICE_KEYS } from '@/lib/stripe/parcel-plans';
+import { readPlanPriceIds, readPlanDisplayPrices, formatPlanAmount, planAmountCents, PLAN_PRICE_KEYS, PLAN_AMOUNT_KEYS } from '@/lib/stripe/parcel-plans';
 import { PORTAL_CONFIGURATION_KEY } from '@/lib/stripe/parcel-checkout';
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
@@ -32,12 +37,16 @@ const migrationsText = fs
   .map((f) => fs.readFileSync(path.join(REPO_ROOT, 'migrations', f), 'utf-8'))
   .join('\n');
 
-type TextKeyDecl = { pattern: string; expected: string; map_product?: string };
+type TextKeyDecl = { pattern: string; expected: string; map_product?: string; amount_of?: string };
 const KEYS = TEXT_SETTINGS.keys as Record<string, TextKeyDecl>;
 const BASIC = PLAN_PRICE_KEYS.basic;
 const PRO = PLAN_PRICE_KEYS.pro;
 const PORTAL = PORTAL_CONFIGURATION_KEY;
 const MAP = 'stripe_price_product_map';
+const AMT_BASIC = PLAN_AMOUNT_KEYS.basic;
+const AMT_PRO = PLAN_AMOUNT_KEYS.pro;
+const ID_KEYS = [BASIC, PRO, PORTAL];
+const AMOUNT_KEYS = [AMT_BASIC, AMT_PRO];
 
 /**
  * A pg-pool stand-in that answers by SQL against an in-memory logic_variables table, so the lock read sees rows (the plain fakePool of
@@ -85,13 +94,13 @@ const save = (pool: unknown, items: Array<{ key: string; jsonValue: string }>) =
 
 // ─── T1 ──────────────────────────────────────────────────────────────────────
 describe('T1 text-settings.json: the declared text keys', () => {
-  it('names the group and exactly the three MaxBLD Stripe keys', () => {
+  it('names the group and exactly the five MaxBLD Stripe keys (task-466: the two plan amounts join the three ids)', () => {
     expect(TEXT_SETTINGS.group).toBe('MaxBLD Stripe');
-    expect(Object.keys(KEYS).sort()).toEqual([PORTAL, BASIC, PRO].sort());
+    expect(Object.keys(KEYS).sort()).toEqual([PORTAL, BASIC, PRO, AMT_BASIC, AMT_PRO].sort());
     expect([...TEXT_SETTING_KEYS].sort()).toEqual(Object.keys(KEYS).sort());
   });
 
-  it.each(Object.keys(KEYS))('%s: an anchored pattern that compiles, nothing at 65 characters, a migration JSON string, not in the seed', (key) => {
+  it.each(ID_KEYS)('%s: an anchored pattern that compiles, nothing at 65 characters, a migration JSON string, not in the seed', (key) => {
     const decl = KEYS[key]!;
     expect(decl.pattern.startsWith('^')).toBe(true);
     expect(decl.pattern.endsWith('$')).toBe(true);
@@ -102,6 +111,22 @@ describe('T1 text-settings.json: the declared text keys', () => {
     expect(decl.expected.length).toBeGreaterThan(10);
     expect(migrationsText).toContain(`('${key}', 0, '""'::jsonb`);
     expect(key in seed).toBe(false);
+  });
+
+  it.each(AMOUNT_KEYS)('%s: an anchored amount pattern, a migration JSON string, not in the seed, no map line', (key) => {
+    const decl = KEYS[key]!;
+    expect(decl.pattern.startsWith('^')).toBe(true);
+    expect(decl.pattern.endsWith('$')).toBe(true);
+    expect(decl.expected.length).toBeGreaterThan(10);
+    expect(decl.map_product).toBeUndefined();
+    expect(migrationsText).toContain(`('${key}', 0, '""'::jsonb`);
+    expect(key in seed).toBe(false);
+  });
+
+  it('each amount names its own plan price id (amount_of), the same pairs as parcel-plans.ts', () => {
+    expect(KEYS[AMT_BASIC]!.amount_of).toBe(BASIC);
+    expect(KEYS[AMT_PRO]!.amount_of).toBe(PRO);
+    expect(ID_KEYS.map((k) => KEYS[k]!.amount_of)).toEqual([undefined, undefined, undefined]);
   });
 
   it('the two price keys map to parcel_tool; the portal key writes no map line', () => {
@@ -203,7 +228,7 @@ describe('T3 the price-to-product map, in the same transaction', () => {
     expect(mapUpdate).toBeGreaterThan(firstUpdate);
     expect(commit).toBeGreaterThan(mapUpdate);
     expect(s.filter((x) => x === 'BEGIN')).toHaveLength(1);
-    expect((calls[lock]!.params[0] as string[]).slice().sort()).toEqual([MAP, PORTAL, BASIC, PRO].sort());
+    expect((calls[lock]!.params[0] as string[]).slice().sort()).toEqual([MAP, PORTAL, BASIC, PRO, AMT_BASIC, AMT_PRO].sort());
     expect(state[MAP]).toEqual({ price_new1: 'parcel_tool', price_lead1: 'lead_gen' });
   });
 
@@ -290,5 +315,112 @@ describe('T7 reader lock, both directions', () => {
   it('a planted pattern ^.*$ is red (the lock would catch it)', () => {
     expect(lockHolds('^.*$', (v) => v.startsWith('price_'))).toBe(false);
     expect(lockHolds('^.*$', (v) => v.startsWith('bpc_'))).toBe(false);
+  });
+});
+
+// ─── task-466 T2: the plan amounts (MF-86 D-3 c) ────────────────────────────
+describe('task-466 T2 the plan amount settings', () => {
+  const withAmounts = (over: Record<string, unknown> = {}): Record<string, unknown> => ({ ...fresh(), [AMT_BASIC]: '', [AMT_PRO]: '', ...over });
+
+  it.each([['9.9'], ['9.999'], ['$9.99'], ['9'], ['12345.00'], [' 9.99x'], ['-9.99'], ['9,99']])('checkTextSetting refuses %s on an amount key', (v) => {
+    expect(checkTextSetting(AMT_BASIC, v)).toMatch(/two decimals/);
+  });
+  it('checkTextSetting takes 9.99, 14.99, 0.50 and the clear', () => {
+    for (const v of ['9.99', '14.99', '0.50', '1234.00', '']) expect(checkTextSetting(AMT_PRO, v), v).toBeNull();
+  });
+
+  it('an amount is refused when its plan has no price id (stored or in the same save), before any UPDATE', async () => {
+    const { pool, calls } = scriptedPool(withAmounts());
+    const err = await save(pool, [{ key: AMT_BASIC, jsonValue: '9.99' }]).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ConfigValueRefusedError);
+    expect((err as ConfigValueRefusedError).key).toBe(AMT_BASIC);
+    expect((err as ConfigValueRefusedError).reason).toContain(BASIC);
+    expect(updates(calls)).toHaveLength(0);
+    expect(sqlOf(calls)).not.toContain('COMMIT');
+  });
+
+  it('an amount is accepted with the stored id, and with the id carried in the same save', async () => {
+    const a = scriptedPool(withAmounts({ [BASIC]: 'price_b1', [MAP]: { price_b1: 'parcel_tool' } }));
+    await save(a.pool, [{ key: AMT_BASIC, jsonValue: '9.99' }]);
+    expect(a.state[AMT_BASIC]).toBe('9.99');
+    const b = scriptedPool(withAmounts());
+    await save(b.pool, [{ key: PRO, jsonValue: 'price_p1' }, { key: AMT_PRO, jsonValue: '14.99' }]);
+    expect([b.state[PRO], b.state[AMT_PRO]]).toEqual(['price_p1', '14.99']);
+  });
+
+  it('a blank amount is a clear and is always allowed, even with no price id', async () => {
+    const { pool, state, calls } = scriptedPool(withAmounts({ [AMT_BASIC]: '9.99' }));
+    await save(pool, [{ key: AMT_BASIC, jsonValue: '' }]);
+    expect(state[AMT_BASIC]).toBe('');
+    expect(sqlOf(calls)).toContain('COMMIT');
+  });
+
+  it('an id-only save is accepted when the amount rows do not exist yet (task-71 step 4: the ids are pasted before any amount)', async () => {
+    const { pool, state, calls } = scriptedPool(fresh());
+    await save(pool, [{ key: BASIC, jsonValue: 'price_b1' }, { key: PRO, jsonValue: 'price_p1' }]);
+    expect([state[BASIC], state[PRO]]).toEqual(['price_b1', 'price_p1']);
+    expect(sqlOf(calls)).toContain('COMMIT');
+  });
+
+  it('an id change while an amount is stored, without the amount in the same save, is refused naming the id key', async () => {
+    const { pool, calls } = scriptedPool(withAmounts({ [BASIC]: 'price_b1', [AMT_BASIC]: '9.99', [MAP]: { price_b1: 'parcel_tool' } }));
+    const err = await save(pool, [{ key: BASIC, jsonValue: 'price_b2' }]).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ConfigValueRefusedError);
+    expect((err as ConfigValueRefusedError).key).toBe(BASIC);
+    expect((err as ConfigValueRefusedError).reason).toContain(AMT_BASIC);
+    expect(updates(calls)).toHaveLength(0);
+  });
+
+  it('the same id change carrying the amount again is accepted; re-saving the same id with an amount stored is not an id change', async () => {
+    const a = scriptedPool(withAmounts({ [BASIC]: 'price_b1', [AMT_BASIC]: '9.99', [MAP]: { price_b1: 'parcel_tool' } }));
+    await save(a.pool, [{ key: BASIC, jsonValue: 'price_b2' }, { key: AMT_BASIC, jsonValue: '9.99' }]);
+    expect(a.state[BASIC]).toBe('price_b2');
+    const b = scriptedPool(withAmounts({ [BASIC]: 'price_b1', [AMT_BASIC]: '9.99', [MAP]: { price_b1: 'parcel_tool' } }));
+    await save(b.pool, [{ key: BASIC, jsonValue: 'price_b1' }]);
+    expect(sqlOf(b.calls)).toContain('COMMIT');
+  });
+
+  it('a missing amount row refuses only a save that carries that amount', async () => {
+    const { pool } = scriptedPool({ ...fresh(), [BASIC]: 'price_b1', [MAP]: { price_b1: 'parcel_tool' } });
+    const err = await save(pool, [{ key: AMT_BASIC, jsonValue: '9.99' }]).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ConfigValueRefusedError);
+    expect((err as ConfigValueRefusedError).reason).toMatch(/missing from this database/);
+  });
+
+  it('property: every valid amount round-trips through parse and format (en-CA CAD)', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 9999 }), fc.integer({ min: 0, max: 99 }), (d, c) => {
+        const raw = `${d}.${String(c).padStart(2, '0')}`;
+        expect(checkTextSetting(AMT_BASIC, raw)).toBeNull();
+        expect(planAmountCents(raw)).toBe(d * 100 + c);
+        const shown = formatPlanAmount(raw);
+        expect(shown).not.toBeNull();
+        expect(shown!.startsWith('$')).toBe(true);
+        expect(Math.round(Number(shown!.replace(/[$,]/g, '')) * 100)).toBe(d * 100 + c);
+      }),
+    );
+  });
+
+  it('property: a value the pattern refuses gives nothing from parse and format', () => {
+    fc.assert(
+      fc.property(fc.oneof(fc.string(), fc.integer(), fc.constant(null), fc.constant(undefined), fc.double()), (v) => {
+        if (typeof v === 'string' && v !== '' && checkTextSetting(AMT_BASIC, v) === null && v === v.trim()) return;
+        expect(planAmountCents(v)).toBeNull();
+        expect(formatPlanAmount(v)).toBeNull();
+      }),
+    );
+  });
+
+  it('format examples: 9.99 is $9.99, 1234.50 is $1,234.50; "9.9", "9.999", "$9.99" and a number give nothing', () => {
+    expect(formatPlanAmount('9.99')).toBe('$9.99');
+    expect(formatPlanAmount('1234.50')).toBe('$1,234.50');
+    for (const v of ['9.9', '9.999', '$9.99', 9.99, '', null]) expect(formatPlanAmount(v), String(v)).toBeNull();
+  });
+
+  it('readPlanDisplayPrices answers each plan as server text, or null for an unset or malformed value', async () => {
+    const db = { query: vi.fn(async () => ({ rowCount: 2, rows: [{ variable_key: AMT_BASIC, variable_value_json: '9.99' }, { variable_key: AMT_PRO, variable_value_json: '14.9' }] })) };
+    expect(await readPlanDisplayPrices(db as never)).toEqual({ basic: '$9.99', pro: null });
+    const empty = { query: vi.fn(async () => ({ rowCount: 0, rows: [] })) };
+    expect(await readPlanDisplayPrices(empty as never)).toEqual({ basic: null, pro: null });
   });
 });

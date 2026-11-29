@@ -175,6 +175,8 @@ interface TextSettingDecl {
   pattern: string;
   expected: string;
   map_product?: string;
+  /** task-466 (MF-86 D-3 c): this key is the amount of the plan whose price id is this key. */
+  amount_of?: string;
 }
 
 /** The group label and the declared text keys (src/lib/admin/text-settings.json). */
@@ -595,6 +597,35 @@ async function writePriceProductMap(
 }
 
 /**
+ * The plan amount pairing (task-466, MF-86 D-3 c; PLAN-466-v1 section 4 B1), inside the caller's transaction, after the lock read and before
+ * the first write. For each amount key (amount_of in ./text-settings.json):
+ *   - a non-blank amount is refused unless its plan's price id is set (the id carried in this save, else the stored id);
+ *   - a blank amount is a clear and is always allowed;
+ *   - a save that changes the price id while a non-blank amount is stored must carry the amount again, so an amount never sits beside an id
+ *     whose Stripe price it was not checked against (the configs route checks each non-blank amount of the save with Stripe).
+ * An id-only save with no amount stored is never refused here, and nothing here calls Stripe. A missing amount row reads as blank.
+ */
+function checkAmountPairs(textValues: ReadonlyMap<string, string>, stored: ReadonlyMap<string, unknown>): void {
+  const storedText = (k: string): string => {
+    const v = stored.get(k);
+    return typeof v === 'string' ? v.trim() : '';
+  };
+  for (const [amountKey, decl] of Object.entries(TEXT_SETTINGS)) {
+    const idKey = decl.amount_of;
+    if (idKey === undefined) continue;
+    const amount = textValues.get(amountKey);
+    const idNow = textValues.get(idKey) ?? storedText(idKey);
+    if (amount !== undefined && amount !== '' && idNow === '') {
+      throw new ConfigValueRefusedError(amountKey, `set ${idKey} first (an amount is saved with its plan's price id)`);
+    }
+    const idChanged = textValues.has(idKey) && textValues.get(idKey) !== storedText(idKey);
+    if (idChanged && amount === undefined && storedText(amountKey) !== '') {
+      throw new ConfigValueRefusedError(idKey, `save ${amountKey} again in the same save (a new price id is checked with its amount)`);
+    }
+  }
+}
+
+/**
  * Applies a ConfigUpdatePayload diff to the database inside a single transaction.
  * Uses IS DISTINCT FROM guards to avoid touching unchanged rows (WAL health).
  *
@@ -637,6 +668,7 @@ export async function applyConfigUpdate(
       for (const key of textValues.keys()) {
         if (!storedText.has(key)) throw new ConfigValueRefusedError(key, 'its row is missing from this database');
       }
+      checkAmountPairs(textValues, storedText);
     }
 
     // ── logic_variables updates ──────────────────────────────────────

@@ -27,6 +27,13 @@
 // Dated 2026-11-12 (MF-46 follow-up, Help & Support contact; operator "All recommendations accepted ... use schema's"; DECISIONS-v1 D-6 (a)): the
 // prose role mailto. The node carries {derived: support_inbox} under `mailto` and its topic; the render is a real link (a Mantine Button as `a`)
 // to mailto:<inbox>?subject=<the encoded label> with data-topic, where the help page's prefill island adds the body from the URL fragment.
+// Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541 "Daylight only ... New parts. Approved", MORNING-DECISIONS.md:2791; Spec 128 §4 dated
+// note 2026-11-28): (1) the plans role `action`: a Stack drawn as a form whose ONE submit Button carries the closed plan key (name plan, value
+// basic | pro) to the mount's `choosePlan` (the retry pattern, D-1 a); no click handler, no other input; (2) the prose role `link`: the existing link
+// node; (3) the prose role `mark`: the decorative check mark, a Text whose glyph is a content key, aria-hidden (C-8 refuses an intrinsic <svg>
+// here, so the mark is a listed component); (4) a prose title, heading, paragraph or item may name `value` (FE-37, the one {value} slot);
+// (5) the page key `look: daylight`: the page is drawn with WEB_DAYLIGHT_LAYOUT (the report-* tokens) in place of the dark table, whole, the
+// screen class included; a page with no look is drawn exactly as before.
 // Dated 2026-11-12 (MF-46 follow-up, McTest / next build): no 'use client' directive. The module has no hook and no state; the server mounts
 // call staticWebTree and render it, and a client boundary (error.tsx) imports it as a client module. With the directive, next build refused the
 // server call ("Attempted to call staticWebTree() from the server but staticWebTree is on the client").
@@ -42,9 +49,9 @@ import presentation from '../../../../scripts/surfaces/_schema/report-presentati
 
 export type StaticRef = { content: string } | { derived: string };
 export type StaticNode = { component: string; props: Record<string, unknown>; children: Array<StaticNode | StaticRef> };
-export type StaticPart = { role: string; content?: string; href?: string; value?: string; group?: string; topic?: string };
+export type StaticPart = { role: string; content?: string; href?: string; value?: string; group?: string; topic?: string; plan?: string };
 export type StaticSection = { kind: string; id: string; parts: StaticPart[] };
-export type StaticPage = { sections: StaticSection[] };
+export type StaticPage = { sections: StaticSection[]; look?: string };
 
 type Json = Record<string, unknown>;
 const isObj = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -60,7 +67,10 @@ export const STATIC_KINDS: Readonly<Record<string, readonly string[]>> = Object.
 const HREF = new RegExp(schema.$defs.part.properties.href.pattern);
 const KEY = new RegExp(schema.$defs.part.properties.content.pattern);
 const SECTION_KEYS = ['kind', 'id', 'parts'];
-const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic'];
+const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic', 'plan'];
+/** task-466: the closed plan keys of an action and the closed page looks (the schema; one home). */
+const PLAN_KEYS: readonly string[] = schema.$defs.part.properties.plan.enum;
+const LOOKS: readonly string[] = schema.$defs.page.properties.look.enum;
 const VALUE = new RegExp(schema.$defs.part.properties.value.pattern);
 /** The roles that carry an href and the roles that carry no content key, read from the schema's part rules (one home). */
 const [LINK_RULE, BARE_RULE, , MAILTO_RULE] = schema.$defs.part.allOf;
@@ -126,8 +136,77 @@ export const WEB_STATIC_LAYOUT = {
   note: 'text-sm text-zinc-400',
   boxLink: 'mt-auto rounded-xl',
   foot: 'text-base text-zinc-300',
+  // task-466: the new parts (prose link, mark, the plan action form and its button).
+  proseLink: 'self-start rounded-xl',
+  mark: 'text-4xl leading-none text-emerald-400',
+  form: 'mt-auto',
+  action: 'w-full rounded-xl',
 } as const;
-const L = WEB_STATIC_LAYOUT;
+type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
+
+/**
+ * task-466 (RR-0541 "Daylight only"): the Daylight table, the same keys built from the report-* tokens of src/app/globals.css (the Daylight B values,
+ * MF-83). It replaces the dark table WHOLE for a page with `look: daylight`, the screen included (bg-report-page, text-report-ink). Every text part
+ * names a report-* text colour and every button its colours, because the parcel-tool layout forces Mantine's dark scheme (light default text).
+ */
+export const WEB_DAYLIGHT_LAYOUT: Layout = {
+  screen: 'min-h-screen w-full bg-report-page text-report-ink',
+  column: 'mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16',
+  prose: 'gap-4',
+  title: 'text-3xl font-bold tracking-tight text-report-ink',
+  heading: 'mt-4 text-xl font-semibold text-report-ink',
+  paragraph: 'text-base leading-7 text-report-muted',
+  list: 'text-base leading-7 text-report-muted',
+  item: 'text-base leading-7 text-report-muted',
+  retry: 'mt-2 self-start rounded-xl bg-report-amber text-report-count-ink',
+  mailto: 'self-start rounded-xl text-report-ink',
+  footer: 'gap-3 border-t border-report-line pt-6',
+  links: 'gap-2',
+  link: 'rounded-xl text-report-muted',
+  legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
+  wide: 'mx-auto w-full max-w-6xl gap-16 px-4 pt-4 pb-16',
+  hero: 'gap-10',
+  nav: 'justify-between gap-2',
+  navLinks: 'gap-1',
+  wordmark: 'rounded-xl text-lg font-extrabold text-report-ink',
+  navLink: 'rounded-xl text-report-muted',
+  heroGrid: 'grid gap-10 md:grid-cols-2 md:items-start',
+  heroCopy: 'gap-5',
+  tagline: 'text-sm font-semibold uppercase tracking-[.12em] text-report-option-label',
+  h1: 'text-4xl font-extrabold tracking-tight text-report-ink md:text-5xl',
+  accent: 'text-report-option-label',
+  sub: 'text-lg leading-7 text-report-muted',
+  cta: 'self-start rounded-xl bg-report-amber text-report-count-ink',
+  terms: 'text-sm leading-6 text-report-muted',
+  term: 'text-sm leading-6 text-report-muted',
+  media: 'gap-3',
+  sample: 'landing-sample max-h-[640px] overflow-y-auto rounded-[20px] border border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
+  caption: 'text-[13px] leading-[18px] text-report-soft',
+  section: 'gap-6 scroll-mt-20',
+  h2: 'text-3xl font-bold tracking-tight text-report-ink',
+  lede: 'text-lg leading-7 text-report-muted',
+  itemList: 'grid gap-6 md:grid-cols-3',
+  itemBox: 'gap-2',
+  itemLabel: 'text-sm font-semibold uppercase tracking-[.08em] text-report-soft',
+  h3: 'text-xl font-semibold text-report-ink',
+  itemText: 'text-base leading-7 text-report-muted',
+  figureList: 'grid gap-4 text-report-ink md:grid-cols-2',
+  figure: 'text-xl font-semibold text-report-ink',
+  boxes: 'grid gap-4 md:grid-cols-2',
+  box: 'gap-3 rounded-[20px] border border-report-line bg-report-card p-5',
+  price: 'text-3xl font-bold text-report-ink',
+  per: 'text-base text-report-muted',
+  tax: 'text-sm text-report-soft',
+  note: 'text-sm text-report-soft',
+  boxLink: 'mt-auto rounded-xl text-report-ink',
+  foot: 'text-base text-report-muted',
+  proseLink: 'self-start rounded-xl bg-report-button text-report-ink',
+  mark: 'text-4xl leading-none text-report-ok',
+  form: 'mt-auto',
+  action: 'w-full rounded-xl bg-report-amber text-report-count-ink',
+};
+/** The table of the page being built (set by staticWebTree for the length of one synchronous build, then restored). */
+let L: Layout = WEB_STATIC_LAYOUT;
 
 const ref = (content: string): StaticRef => ({ content });
 const node = (component: string, props: Json, children: StaticNode['children'] = []): StaticNode => ({ component, props, children });
@@ -150,8 +229,13 @@ const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
   if (p.value !== undefined && (typeof p.value !== 'string' || !VALUE.test(p.value))) fail(`${at}: value ${JSON.stringify(p.value)} is not a declared read name`);
   if (p.role === 'checked' ? p.group !== 'citywide' : p.group !== undefined) fail(`${at}: group ${JSON.stringify(p.group)} is not allowed here`);
   if (p.role === 'mailto' ? !TOPICS.includes(p.topic as string) || p.value !== MAILTO_READ : p.topic !== undefined) fail(`${at}: a mailto has a listed topic and the read ${MAILTO_READ}; no other part has a topic`);
+  if (p.role === 'action' ? !PLAN_KEYS.includes(p.plan as string) : p.plan !== undefined) fail(`${at}: an action carries a plan key of ${PLAN_KEYS.join(' | ')}; no other part has a plan key`);
   return p as StaticPart;
 };
+
+/** A content node that may name a server value (task-466: prose parts too; FE-37, one {value} slot). */
+const valued = (p: StaticPart, component: string, props: Json): StaticNode =>
+  node(component, { ...props, ...(p.value === undefined ? {} : { value: derived(p.value) }) }, [txt(p)]);
 
 const proseNode = (s: StaticSection): StaticNode => {
   const kids: StaticNode[] = [];
@@ -160,13 +244,15 @@ const proseNode = (s: StaticSection): StaticNode => {
     const key = `${s.id}-${i}`;
     if (p.role === 'item') {
       if (list === null) { list = node('List', { key: `${key}-list`, className: L.list }); kids.push(list); }
-      list.children.push(node('ListItem', { key, className: L.item }, [txt(p)]));
+      list.children.push(valued(p, 'ListItem', { key, className: L.item }));
       return;
     }
     list = null;
-    if (p.role === 'title') kids.push(node('Title', { key, testID: 'static-title', className: L.title }, [txt(p)]));
-    else if (p.role === 'heading') kids.push(node('Text', { key, component: 'h2', className: L.heading }, [txt(p)]));
-    else if (p.role === 'paragraph') kids.push(node('Text', { key, className: L.paragraph }, [txt(p)]));
+    if (p.role === 'title') kids.push(valued(p, 'Title', { key, testID: 'static-title', className: L.title }));
+    else if (p.role === 'heading') kids.push(valued(p, 'Text', { key, component: 'h2', className: L.heading }));
+    else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: L.paragraph }));
+    else if (p.role === 'link') kids.push(linkNode(p, key, 'light', 'amber', L.proseLink));
+    else if (p.role === 'mark') kids.push(node('Text', { key, testID: 'static-mark', decorative: true, className: L.mark }, [txt(p)]));
     else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
     else kids.push(node('Button', { key, testID: 'static-retry', size: 'lg', variant: 'filled', color: 'amber', className: L.retry, onClick: { action: 'retry' } }, [txt(p)]));
   });
@@ -174,8 +260,9 @@ const proseNode = (s: StaticSection): StaticNode => {
 };
 
 // MF-91 (SRCH.FOOTER, task-332): the footer tree is the one shared builder (footerNode.ts), moved from here unchanged; this table is the static pages' layout.
-const STATIC_FOOTER: FooterLayout = { footer: L.footer, links: L.links, link: L.link, legal: L.legal, line: L.legal, copyright: L.legal };
-const footerOf = (s: StaticSection): StaticNode => footerNode(s, STATIC_FOOTER, 'static');
+// task-466: read from the table of the page being built (the Daylight page draws the same footer with its own classes).
+const staticFooter = (): FooterLayout => ({ footer: L.footer, links: L.links, link: L.link, legal: L.legal, line: L.legal, copyright: L.legal });
+const footerOf = (s: StaticSection): StaticNode => footerNode(s, staticFooter(), 'static');
 
 // ---- MF-76: the landing kinds ------------------------------------------------------------------------------------------------------------------
 
@@ -310,7 +397,12 @@ const plansNode = (s: StaticSection): StaticNode => {
     else if (p.role === 'tax') b.children.push(textNode(p, { key, testID: 'landing-tax', className: L.tax }));
     else if (p.role === 'tick') b.children.push(textNode(p, { key, className: L.itemText }));
     else if (p.role === 'note') b.children.push(textNode(p, { key, className: L.note }));
-    else b.children.push(linkNode(p, key, 'light', 'amber', L.boxLink));
+    else if (p.role === 'action') {
+      // task-466 (D-1 a): a form whose one submit button carries the closed plan key; bound to the mount's choosePlan at render.
+      b.children.push(node('Stack', { key, testID: `static-action-${p.plan}`, component: 'form', submit: { action: 'choosePlan' }, className: L.form }, [
+        node('Button', { key: `${key}-b`, testID: `static-choose-${p.plan}`, type: 'submit', name: 'plan', option: p.plan, size: 'lg', variant: 'filled', color: 'amber', className: L.action }, [txt(p)]),
+      ]));
+    } else b.children.push(linkNode(p, key, 'light', 'amber', L.boxLink));
   });
   order('');
   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, boxes, ...foot]);
@@ -320,7 +412,19 @@ const KIND_NODES: Record<string, (s: StaticSection) => StaticNode> = { prose: pr
 
 /** The props tree of one page. Sections in table order; every shown text a content ref or a server value ref. */
 export function staticWebTree(page: StaticPage): StaticNode {
-  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections')) fail('a page is { sections: [...] } with at least one section');
+  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections' && k !== 'look')) fail('a page is { sections: [...] } with at least one section');
+  // task-466: the closed look picks the table for this one synchronous build; the dark table is restored after it, so no other page sees it.
+  if (page.look !== undefined && !LOOKS.includes(page.look)) fail(`look ${JSON.stringify(page.look)} is not one of ${LOOKS.join(' | ')}`);
+  const prev = L;
+  L = page.look === 'daylight' ? WEB_DAYLIGHT_LAYOUT : WEB_STATIC_LAYOUT;
+  try {
+    return buildTree(page);
+  } finally {
+    L = prev;
+  }
+}
+
+function buildTree(page: StaticPage): StaticNode {
   const sections = page.sections.map((s, i): StaticSection => {
     const at = `section ${i}`;
     if (!isObj(s)) return fail(`${at}: not an object`);
@@ -339,7 +443,8 @@ export function staticWebTree(page: StaticPage): StaticNode {
 
 // ---- render half -------------------------------------------------------------------------------------------------------------------------------
 
-export type StaticActions = { retry: () => void };
+/** task-466: choosePlan is the plans page's server action (the form posts the closed plan key as FormData). */
+export type StaticActions = { retry: () => void; choosePlan: (form: FormData) => void | Promise<void> };
 /** MF-76: the server's values (each a server-formatted string, FE-05) and the shared report views the landing embeds. */
 export type StaticValues = Record<string, string>;
 // MF-91: `footer` is the four shared footer strings the sample report's footer shows (the server sends them with the views; the sample throws without them).
@@ -406,6 +511,14 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
   const base = defined({ 'data-testid': p.testID, className: p.className });
   switch (n.component) {
     case 'Stack': {
+      if (p.submit !== undefined) {
+        // task-466: the plan action's form, bound to the mount's server action; a missing action throws (never a dead button).
+        if (!isObj(p.submit) || p.submit.action !== 'choosePlan') return fail(`unknown action ${JSON.stringify(p.submit)}`);
+        const choose = ctx.actions.choosePlan ?? fail('no choosePlan action (the mount passes it)');
+        // Mantine forwards a prop it does not name to the root element; the form action is passed that way (an intrinsic <form> is refused by C-8).
+        const formProps: Record<string, unknown> = { action: choose };
+        return <Stack key={k} {...base} component="form" {...formProps}>{kids}</Stack>;
+      }
       if (p.label === undefined) return <Stack key={k} {...base} {...defined({ id: p.id, component: p.component })}>{kids}</Stack>;
       // MF-76: the sample region: named, keyboard-reachable (WCAG 2.1.1); it fades in by opacity when the demo ends (--reveal, the server's minimum).
       const ms = ctx.report.demo?.checked?.min_ms;
@@ -417,7 +530,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
     case 'Title':
       return <Title key={k} {...base}>{kids}</Title>;
     case 'Text':
-      return <Text key={k} {...base} {...defined({ component: p.component })}>{kids}</Text>;
+      // task-466: the decorative mark is hidden from assistive technology (its meaning is the title beside it).
+      return <Text key={k} {...base} {...defined({ component: p.component, 'aria-hidden': p.decorative === true ? 'true' : undefined })}>{kids}</Text>;
     case 'List':
       return <List key={k} {...base}>{kids}</List>;
     case 'ListItem':
@@ -433,6 +547,11 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
       if (p.href !== undefined) {
         if (typeof p.href !== 'string' || !HREF.test(p.href)) return fail(`href ${JSON.stringify(p.href)} is not a same-origin path`);
         return <Button key={k} {...base} {...look} component={Link} href={p.href}>{kids}</Button>;
+      }
+      if (p.option !== undefined) {
+        // task-466: the plan action's one submit button; its name and value are the closed plan key the form posts (no click handler).
+        if (typeof p.option !== 'string' || !PLAN_KEYS.includes(p.option)) return fail(`plan key ${JSON.stringify(p.option)} is not one of ${PLAN_KEYS.join(' | ')}`);
+        return <Button key={k} {...base} {...look} type="submit" name="plan" value={p.option}>{kids}</Button>;
       }
       const click = handler(p.onClick, ctx);
       return <Button key={k} {...base} {...look} {...defined({ onClick: click })} disabled={click === undefined}>{kids}</Button>;

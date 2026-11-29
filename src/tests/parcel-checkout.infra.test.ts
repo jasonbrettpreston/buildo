@@ -215,8 +215,11 @@ describe('the session parameters', () => {
   it('success and cancel return to the fixed base (env), never a request value', async () => {
     world();
     await createParcelCheckout(UID, 'basic', NOW);
-    expect(sessionArgs().success_url).toBe('https://staging.maxbld.test/parcel-tool');
-    expect(sessionArgs().cancel_url).toBe('https://staging.maxbld.test/parcel-tool');
+    // task-466 (MF-86 · McWeb card 7; dated 2026-11-28; PLAN-466-v1 B5, T12): Stripe returns to the two pages built for it, the page after checkout
+    // and the cancel page (they exist from 911d9bd25). Prior pin: both '/parcel-tool' (the search page, before the pages existed).
+    expect(sessionArgs().success_url).toBe('https://staging.maxbld.test/subscribe/success');
+    expect(sessionArgs().cancel_url).toBe('https://staging.maxbld.test/subscribe/cancel');
+    expect(String(sessionArgs().success_url)).not.toMatch(/CHECKOUT_SESSION_ID|session_id/);
   });
   it('a missing base in a non-production environment fails loud (no session)', async () => {
     world();

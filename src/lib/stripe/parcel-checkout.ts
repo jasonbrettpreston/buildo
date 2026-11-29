@@ -248,8 +248,10 @@ export async function createParcelCheckout(uid: string | null, planKey: string, 
       ...(g.taxOn
         ? { automatic_tax: { enabled: true }, customer_update: { address: 'auto' as const }, billing_address_collection: 'required' as const }
         : {}),
-      success_url: `${base}/parcel-tool`,
-      cancel_url: `${base}/parcel-tool`,
+      // task-466 (MF-86; dated 2026-11-28): Stripe returns to the page after checkout and the cancel page (no session id in the address: the
+      // page reads the stored row only). Prior value: both `${base}/parcel-tool`, before the pages existed.
+      success_url: `${base}/subscribe/success`,
+      cancel_url: `${base}/subscribe/cancel`,
     });
     if (!isStripeUrl(session.url, CHECKOUT_HOST)) {
       logError(TAG, new Error('Stripe session without a usable checkout url'), { event: 'session_url_invalid', uid, session_id: session.id });

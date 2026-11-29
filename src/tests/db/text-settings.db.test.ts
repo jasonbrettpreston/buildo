@@ -5,18 +5,22 @@
 // disposable testcontainer (every migration applied by the harness). applyConfigUpdate opens and commits its OWN transaction, so the saves here
 // really commit: the three text keys and the map row are read in beforeAll and written back in afterAll, because
 // src/tests/db/mf47-checkout.db.test.ts:83 asserts the Stripe keys are empty strings in the shared container. Fake ids only.
+// task-466 T3c (MF-86 D-3 c): the two plan amount rows (migration 336) join the saved and restored keys; a saved amount is read back by
+// readPlanDisplayPrices as server text. The Stripe check runs in the route, not here (applyConfigUpdate never calls Stripe).
 import type { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { dbAvailable, getTestPool } from './setup-testcontainer';
 import { applyConfigUpdate, ConfigValueRefusedError } from '@/lib/admin/control-panel';
-import { readPlanPriceIds } from '@/lib/stripe/parcel-plans';
+import { readPlanPriceIds, readPlanDisplayPrices } from '@/lib/stripe/parcel-plans';
 import { resolvePriceProduct, _resetPriceProductMapCacheForTests } from '@/lib/entitlements';
 
 const BASIC = 'stripe_price_id_parcel_tool_basic';
 const PRO = 'stripe_price_id_parcel_tool_pro';
 const PORTAL = 'stripe_portal_configuration_id_parcel_tool';
 const MAP = 'stripe_price_product_map';
-const KEYS = [BASIC, PRO, PORTAL, MAP];
+const AMT_BASIC = 'parcel_tool_price_display_basic';
+const AMT_PRO = 'parcel_tool_price_display_pro';
+const KEYS = [BASIC, PRO, PORTAL, MAP, AMT_BASIC, AMT_PRO];
 
 const readRows = async (pool: Pool): Promise<Record<string, string>> => {
   const r = await pool.query<{ variable_key: string; t: string }>(
@@ -50,7 +54,7 @@ describe.skipIf(!dbAvailable())('task-71 T8: a text-setting save reaches the che
     expect(await readRows(pool)).toEqual(original);
   });
   beforeEach(async () => {
-    await pool.query("UPDATE logic_variables SET variable_value_json = '\"\"'::jsonb WHERE variable_key = ANY($1::text[])", [[BASIC, PRO, PORTAL]]);
+    await pool.query("UPDATE logic_variables SET variable_value_json = '\"\"'::jsonb WHERE variable_key = ANY($1::text[])", [[BASIC, PRO, PORTAL, AMT_BASIC, AMT_PRO]]);
     await pool.query("UPDATE logic_variables SET variable_value_json = '{}'::jsonb WHERE variable_key = $1", [MAP]);
     _resetPriceProductMapCacheForTests();
   });
@@ -83,5 +87,12 @@ describe.skipIf(!dbAvailable())('task-71 T8: a text-setting save reaches the che
     const err = await save(pool, [[PRO, 'price_t8basic1']]).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ConfigValueRefusedError);
     expect(await readRows(pool)).toEqual(before);
+  });
+
+  it('task-466 T3c: a saved amount is read back as "$9.99"; a clear reads back as nothing', async () => {
+    await save(pool, [[BASIC, 'price_t8basic1'], [AMT_BASIC, '9.99']]);
+    expect(await readPlanDisplayPrices(pool)).toEqual({ basic: '$9.99', pro: null });
+    await save(pool, [[AMT_BASIC, '']]);
+    expect(await readPlanDisplayPrices(pool)).toEqual({ basic: null, pro: null });
   });
 });
