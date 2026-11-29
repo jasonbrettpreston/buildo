@@ -52,4 +52,10 @@ Simulation (in memory, nothing written): with the 6 corrected verdict lines, the
 
 Verdict: FAIL as the working copy stands (8 errors, all cleared by the three changes above); PASS expected after them.
 
+## Fold check, final 2026-11-29 (Cairn-Ground-P467b)
+
+Re-run on the board as it is (evidence folder read at HEAD 6c6452f8d, the task file from disk), in memory with node and the board's own functions, read-only. planHash of the task file is 91189030b9c3. planGateErrors for lane BL-MCAPP467 returns 8 lists, 86 findings and 1 error, the FOLD-CHECK.md verdict line only ("the Verdict is not PASS", the earlier FAIL line of the section above). Apart from that line there are 0 errors: the six corrected verdict lines, the round line (58 folded), the outcome lines and the references all pass. With that verdict line read as the PASS below, the result is 0 errors.
+
+Verdict: PASS
+
 Plan: task-467 sha256:91189030b9c3
