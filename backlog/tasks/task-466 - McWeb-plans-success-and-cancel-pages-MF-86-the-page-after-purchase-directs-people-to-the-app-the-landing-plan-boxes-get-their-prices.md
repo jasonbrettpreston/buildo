@@ -3,11 +3,11 @@ id: TASK-466
 title: >-
   McWeb: plans, success and cancel pages (MF-86): the page after purchase
   directs people to the app; the landing plan boxes get their prices
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T00:55:00Z'
+updated_date: '2026-11-29T01:17:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-11-28/BL-MCWEB466/REPORT.md
+  - docs/reports/lanes/2026-11-28/BL-MCWEB466/GROUNDER.md
+  - docs/reports/lanes/2026-11-28/BL-MCWEB466/TRIAGE.md
 type: build
 ordinal: 160210
 ---
@@ -413,3 +416,41 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0550 · task-466 · Backlog; o
 
 2026-11-28 output round 1 fix (lane BL-MCWEB466; grounder Cairn-Ground-O466, docs/reports/lanes/2026-11-28/BL-MCWEB466/GROUNDER.md): three LOW findings fixed in two test files, test-only, as the grounder's FIXES-466.json gives them: out-code-review-p5#1 (src/tests/subscribe.security.test.ts: the signed-out case also asserts that no pool.query ran; red by a plant of a pool.query before the session redirect in the plans page, removed before the commit), out-code-review-p5#2 (src/tests/surfaces/web-landing-fixture.ts: the single-key trial read answers only parcel_tool_trial_months, any other single-key read now fails loudly in the generic handler; red by a scratch case in web-landing.logic.test.ts, removed before the commit), out-code-review-p5#5 (the same fixture: Object.hasOwn in place of the in operator). The 22 other LOW and NIT are recorded in TRIAGE.md; 8 findings rejected; no CRITICAL, HIGH or MED stands.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed (wf2/mcweb466, worktree ~/Buildo-wt-mcweb466):
+- The plans page web_plans (S-098), the page after purchase web_checkout_success (S-099) and the cancel page web_checkout_cancel (S-100). All three are Daylight (look daylight, RR-0541, RR-0546). The page after purchase is A: the line "Open the MaxBLD app on your phone and log in with the same account.", with no Lookup button.
+- Checkout now returns to /subscribe/success and /subscribe/cancel. Three host-table rows were added in host-policy.ts.
+- The search page sends a signed-in person with no plan to /subscribe.
+- The four landing plan boxes show the saved prices.
+- Migration 336 adds the two plan display amounts. The operator ran it on dev (2026-11-28 09:47, c1-c3 PASS).
+- The admin save refuses an amount that does not match the Stripe price.
+- The static page contract gained the plan action, the link and mark prose roles, a server value on prose, and look daylight (Spec 135 FE-59).
+- Pre-approved decisions D-88, D-89 and D-91.
+- Output round 1 test-only fix in 679e5813b. The station passed on ab064edf5.
+
+Departures from the plan:
+1. The check mark is an aria-hidden Mantine Text with a content-key glyph, not an inline SVG (C-8).
+2. The plan key travels on the one submit Button (name plan, value basic or pro), not on a hidden input.
+3. The read names are basic_reports and pro_reports instead of plan_reports. The success page reads reports_limit, period_end, plan_price, plan_name and next_billing.
+4. Some page words changed (see the walk list below).
+5. The 14 goldens were written by the repo builder buildGoldens, because no STATIC web capture tool exists.
+
+Owed to the operator:
+- The owner's y for src/lib/auth/host-policy.ts at the push.
+- The walk.
+- Reading the page words, which have no drawn source:
+  - "Start your {1 month} free trial" (the mock says "Start your free month");
+  - "Plans are not available" and its body;
+  - "Your account is being deleted" and its body;
+  - "This takes a moment after checkout.";
+  - the "No active plan" body and "See the plans".
+- For the walk: the success tab title is the same in every state (p4#7), and the plans error title needs the trial length (p3#4).
+- Saving each plan's Stripe amount in admin group "MaxBLD Stripe".
+- The plan boxes stay two across until card 9 (task-474).
+- DONE after the push.
+
+Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 22 pile; grounder docs/reports/lanes/2026-11-28/BL-MCWEB466/GROUNDER.md; triage docs/reports/lanes/2026-11-28/BL-MCWEB466/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
