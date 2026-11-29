@@ -127,16 +127,18 @@ describe('the terms record (D-2 b)', () => {
     expect(await maxbldAcceptTermsAction(true, '/parcel-tool')).toEqual({ code: 'expired' });
     sb.getClaims.mockResolvedValue({ data: { claims: { sub: UID } }, error: null });
     pg.query.mockResolvedValue({ rows: [] });
-    expect(await maxbldAcceptTermsAction(true, '/dashboard')).toEqual({ code: 'done', next: '/parcel-tool' });
+    // task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). Prior pin: next '/parcel-tool'.
+    expect(await maxbldAcceptTermsAction(true, '/dashboard')).toEqual({ code: 'done', next: '/account' });
     expect(await maxbldAcceptTermsAction(true, '/parcel-tool/123')).toEqual({ code: 'done', next: '/parcel-tool/123' });
     pg.query.mockRejectedValue(new Error('pg down'));
     expect(await maxbldAcceptTermsAction(true, '/parcel-tool')).toEqual({ code: 'generic' });
   });
   it('after sign-in the terms step comes first, carrying a MaxBLD target only', () => {
-    expect(maxbldAfterSignIn(undefined)).toBe('/terms-accept?redirect=%2Fparcel-tool');
-    expect(maxbldAfterSignIn('/dashboard')).toBe('/terms-accept?redirect=%2Fparcel-tool');
+    // task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). Prior pins: '/terms-accept?redirect=%2Fparcel-tool' for no target, a scope-D target and a list.
+    expect(maxbldAfterSignIn(undefined)).toBe('/terms-accept?redirect=%2Faccount');
+    expect(maxbldAfterSignIn('/dashboard')).toBe('/terms-accept?redirect=%2Faccount');
     expect(maxbldAfterSignIn('/parcel-tool/9')).toBe('/terms-accept?redirect=%2Fparcel-tool%2F9');
-    expect(maxbldAfterSignIn(['/a', '/b'])).toBe('/terms-accept?redirect=%2Fparcel-tool');
+    expect(maxbldAfterSignIn(['/a', '/b'])).toBe('/terms-accept?redirect=%2Faccount');
   });
 });
 

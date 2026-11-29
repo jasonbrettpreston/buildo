@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-11-28T17:43:31.738Z file_sha256=c03ff9a8f7b34da2bdfc0211dbf81ad241330391766c91af4a092f9e3e95dbc7 prompt_sha256=4d11c2983bc50222b43694a1e475ff9876aa1eb19db631d6e70585f818e39bc2
+🔍 Lens review of docs/reports/reviews/task-265/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — PLAN-265-v2 §4 step 5 "Freshness gains evaluator_version and settings sha; the current settings sha comes from a new `src/lib/report-projection/settings-sha.ts`" — the freshness guard now depends on a second config read on every stored read and the plan never states what happens when that read throws: comparing against an unknown current sha either serves the record as current (a stale number, against MD:704) or turns every open into a recompute or a 500, so pin the direction (config read fails, the record is not current, the route returns the 500 with Try again, nothing stored, nothing counted per MD:1400) and add a red test "settings read throws, record not served" — fix: state the fail-closed branch and its test in R1/R3.
+
+BUG severity=HIGH — PLAN-265-v2 §2 "The phone's fast read (fast=1) returns the stored page and never computes (mobile/src/hooks/useParcelLookup.ts:149-163)" — once the record table is the source and the stamp includes evaluator_version and settings sha, a record that goes stale between the full lookup and the fast read has no recompute on this path, so the fast read either serves the stale page (a wrong number) or an empty page, and the plan names no change to the hook — fix: state what the fast read returns for a stale record and where it gets the current settings sha, with a test.
+
+DEFER severity=MED — PLAN-265-v2 §6 "serve the page, count it (a report was produced)" with R5 "a stored page counts once per lot per month as today" — the dedup sentence is written for a stored page, but on this branch the page is computed and not stored, so if the meter's once-per-lot key is the record row each reopen of that lot in the month counts again — fix: name the dedup key (user, lot, month) and confirm it does not depend on the record row existing.
+
+DEFER severity=MED — PLAN-265-v2 §6 "Track for a lot with no current record computes inside the POST." — a double tap of the track button reaches two POSTs, both miss the record, both run the 11 to 34 s compute, and the plan does not say what the second insert against the unique (user, lot) key does nor how the phone behaves while the POST runs, which it lists as UNVERIFIED — fix: state ON CONFLICT DO NOTHING on the row, a skip when a current record exists, and a bound on the compute inside the POST.
+
+DEFER severity=MED — PLAN-265-v2 §4 step 3 "delete options the lot no longer has" — the delete cannot tell an option the core now marks not permitted from an option whose inputs a transient read gap dropped, so one degraded compute permanently removes that option's stored row and the page shows it as absent until a later open recomputes — fix: only delete options the compute returned with a status, and keep a row whose option the compute did not reach.
+
+DEFER severity=MED — PLAN-265-v2 UNVERIFIED "Cloud Run's request time limit (not set in cloudbuild.yaml)" — a first open that queues behind other computes (1 CPU, "ten at once queue") can outlive the instance limit, the request is killed mid-compute, nothing is written, no record field records it, and the user waits for the 60 s give-up then reruns the whole compute on Try again — fix: set a server-side deadline or maxDuration and state the message on expiry.
+
+DEFER severity=LOW — PLAN-265-v2 §6 "No compute de-duplication is built." — a double-submit of the search pick runs two full computes for one lot, correct at the write (the second is a no-op) but on 1 CPU the duplicate halves capacity for other users — fix: accept with the route's rate limit named, or add a per-lot in-flight marker around the read-compute.
+
+REJECT — PLAN-265-v2 §6 "Two users, same lot: both compute, both write the same bytes; the lock orders them; the second changes nothing." — the write looks racy — it is handled: PRIMARY KEY (parcel_id, option_key) with the IS DISTINCT FROM guard on content_sha and the five stamp columns, inside one transaction under a per-lot advisory lock, makes a repeat a no-op, and R2 "two simultaneous writes leave one row per option" pins it.
+
+VERDICT: FAIL on error-path safety
+Paths walked: compute throws, write throws, settings-sha read fails, compute miss/null, switch off, no record for a lot (Tracked "Not yet evaluated"), second open after a failed write, fast read on a stale record, two users same lot, two POSTs for track, double tap on search pick, request time-out and 60 s give-up, delete on recompute, stale-on-arrival write, meter dedup   Unguarded: 4
+
+---
+⏱  79382ms (79.4s)
+📊 Tokens — total: 43006, input: 29831, output: 13175, reasoning: 12095

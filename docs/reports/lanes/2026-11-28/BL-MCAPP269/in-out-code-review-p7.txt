@@ -1,0 +1,617 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1b0621d9b2a9a46483cfa9f6fd5b1e02fc7120407a65dbcf6b0fe6831c2a037b part 1 of 1 chunk 7 of 10
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 7 of 10 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/_schema/converted-surfaces.json","scripts/surfaces/_schema/report-fields.decl.json","scripts/surfaces/estate_other/F93/jobs/job_offboarding_sweep_30day.descriptor.json","scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json","scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/_schema/census/mobile-product.json b/scripts/surfaces/_schema/census/mobile-product.json
+index 08ed4537716b47bb332fd89a34671632daf1d254..97f52b5ab47ba546093595695c0732c08a13f9c3 100644
+--- a/scripts/surfaces/_schema/census/mobile-product.json
++++ b/scripts/surfaces/_schema/census/mobile-product.json
+@@ -6359,7 +6359,7 @@
+     },
+     "outputs": {
+       "answer": "none",
+-      "why": "REPORT: read-only by construction. The screen has no mutation, no store write and no device write — the SponsorSlot it reserves returns null rather than recording an impression. [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" B-6: SponsorSlot.tsx is deleted with the old lot screen; no slot component remains in the Expo tree, and the report's ads are the v21 page ad sections (MF-20)]",
++      "why": "REPORT: read-only by construction. The screen has no mutation, no store write and no device write — the SponsorSlot it reserves returns null rather than recording an impression. [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" B-6: SponsorSlot.tsx is deleted with the old lot screen; no slot component remains in the Expo tree, and the report's ads are the v21 page ad sections (MF-20)] [dated 2026-11-28, M-246, prior text kept; task-269 McApp card 3, PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760: the top bar of a drawn page carries Track this lot, which posts POST /api/parcels/tracked (contract_parcels_tracked_add, the Tracked Lots write) through useTrackedLotWrites in the route file; the report itself still writes nothing of its own, so the REPORT answer stays none]",
+       "evidence": [
+         "mobile/app/(app)/parcel-tool/[parcelId].tsx:72-231 [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" and \"S1 a\": a line of the retired hand-built screen; the route is now the REPORT mount (ReportPageHost over the server page view, MF-57 core), S-001 retired from report-fields.decl.json]",
+         "mobile/src/components/parcel/SponsorSlot.tsx:16-20 [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" B-6: SponsorSlot.tsx is deleted with the old lot screen; no slot component remains in the Expo tree, and the report's ads are the v21 page ad sections (MF-20)]"
+@@ -6604,12 +6604,13 @@
+     },
+     "sharing": {
+       "answer": "shared",
+-      "why": "It is the parcelId branch of the same route the search screen calls with q — the two surfaces share one contract, one schema and one server-side subscription gate.",
++      "why": "It is the parcelId branch of the same route the search screen calls with q — the two surfaces share one contract, one schema and one server-side subscription gate. [dated 2026-11-28, task-269 M6: the route also reads the Tracked Lots list query ['parcel-tracked'] (useTrackedLots) to draw Track this lot or Tracked]",
+       "evidence": [
+         "src/app/api/parcels/lookup/route.ts:80-83"
+       ],
+       "surfaces": [
+-        "mobile_parcel_search"
++        "mobile_parcel_search",
++        "mobile_tracked_lots"
+       ],
+       "varies_by_surface": "The detail branch skips address resolution entirely (route.ts:81-83) and is the only branch that assembles the parcel payload."
+     },
+@@ -9467,34 +9468,36 @@
+   },
+   {
+     "kind": "SURFACE",
+-    "status": "exists",
++    "status": "generated",
+     "docs": {
+-      "purpose": "The lots you have chosen to keep an eye on. Each row shows the address, how much can be built there as of right, how much the Committee of Adjustment route could allow, and whether a CoA ruling has landed nearby recently — and taps through to the full lot report. Manage mode turns on a delete on every row; removing one is undoable from a toast, and the count at the top updates the moment it goes. Right now the data behind it is preview data, and the screen says so rather than passing sample rows off as your saved lots.",
+-      "data_story": "Every value will arrive through one contract, `/api/parcels/tracked`, which does not exist yet. Behind it: a new `user_tracked_lots` table holding only the fact that you tracked a parcel, joined to `parcels` for the envelope figures, plus a per-request derivation over `coa_applications` for the nearby-ruling flag. It holds no client store — manage mode and the single undoable removal live in component state. It emits **no analytics event**, so nothing it does is currently countable.",
+-      "under_126": "**REBUILD** — its contract is unbuilt, so there is nothing to re-project until the route and its table exist. It renders through the LIST renderer (declared item archetype, pagination and recycling), reading by reference: `/api/parcels/tracked`. It owns two components — the row and the sticky header — declared in `owns.components[]`."
++      "purpose": "The Tracked Lots tab of the MaxBLD phone app (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)), drawn from frame 14 of small pages v8 Daylight. The top bar reads \"Tracked Lots\" with Manage (Done in Manage) while there are rows. The count line reads \"3 tracked lots · Toronto, ON\" (\"1 tracked lot · Toronto, ON\" for one). Each row is one button that opens the lot's report: the address as a heading (\"Address not published\" for a lot with none), \"Max build <size>\" (\"Max build Not yet evaluated\" when no current stored record gives one), \"Max CoA build Not yet evaluated\" (no source yet), \"Largest option: <name>\" with the approved report mock's names \"Detached House (Pitched Roof)\", \"Detached House (Flat Roof)\" and \"Houseplex (<n> Units)\" (absent when there is no size), the latest nearby CoA approval (\"<address> · <date>\" on a green-dot pill, \"None on record\" or \"Not checked for this lot\"), then the report mark and \"View report\" with a chevron. Manage hides \"View report\" and the chevron and shows Remove on each row; Remove deletes at once (no undo) and shows \"Removed <address>\" with Dismiss, or \"We couldn't remove <address>. Try again.\" on a failure. With no rows: \"Toronto, ON\", the lot drawing, \"No tracked lots yet\", the lead line and \"Search an address\". While the list loads, three grey row blocks; when it fails \"We couldn’t load your tracked lots.\" and Try again; with no network and no saved list \"You’re offline. Tracked Lots will load when you reconnect.\"",
++      "data_story": "It reads one contract, GET /api/parcels/tracked (contract_parcels_tracked), through useTrackedLots under the query key ['parcel-tracked'], parsed by a strict schema: every size, date and address is a server display string, the option id picks a content name and the unit count fills it (FE-05). The list is stored results only (RR-0543): the server reads the lot's stored report and never computes on load. Remove calls DELETE /api/parcels/tracked (contract_parcels_tracked_remove) with the body { parcel_id }; a 200 takes the row out of the cache at once and the list refetches. It emits **no analytics event**.",
++      "under_126": "**CONVERTED (task-269)** — LIST, a props tree hand-built by TrackedBinding.tsx (the report and lot map precedent; no screens row in static-page.json) and drawn by the shared SurfaceRenderer.tsx; mounted by the thin host tracked.tsx. The hand-built TrackedLotRow.tsx and TrackedLotsHeader.tsx are deleted. A converted surface owns no component (C-4); the binding is owned by binding_mobile_list."
+     },
+     "evidence": {
+       "files": [
+-        "mobile/app/(app)/parcel-tool/tracked.tsx:1",
+-        "mobile/src/lib/trackedLots.ts:1 — the pure logic this screen is a rendering of",
+-        "mobile/src/hooks/useTrackedLots.ts:1 — the typed stub"
++        "mobile/app/(app)/parcel-tool/tracked.tsx",
++        "mobile/src/components/surfaces/TrackedBinding.tsx",
++        "mobile/src/lib/trackedLots.ts",
++        "mobile/src/hooks/useTrackedLots.ts"
+       ],
+       "contracts": [
+-        "mobile/src/hooks/useTrackedLots.ts:97-116 — useTrackedLots (STUB; /api/parcels/tracked does not exist)"
++        "mobile/src/hooks/useTrackedLots.ts — useTrackedLots (GET /api/parcels/tracked)",
++        "mobile/src/hooks/useTrackedLots.ts — useTrackedLotWrites (DELETE /api/parcels/tracked; POST is the report's Track this lot)"
+       ],
+       "tables": [
+-        "`user_tracked_lots` does not exist — see contract C-062"
++        "src/lib/parcels/tracked.ts — listTrackedLots (user_tracked_lots, migration 335, joined to parcels and coa_applications; the stored report through readStoredPage)"
+       ],
+       "gate": [
+-        "mobile/app/(app)/_layout.tsx:236-265",
+-        "mobile/app/(app)/parcel-tool/_layout.tsx:55-61"
++        "mobile/src/lib/appShell.ts — decideMaxbldGate",
++        "src/app/api/parcels/tracked/route.ts — parcelToolAccess (403)"
+       ],
+       "states": [
+-        "mobile/app/(app)/parcel-tool/tracked.tsx:121-187 — loading / error / empty / list branches",
+-        "mobile/app/(app)/parcel-tool/tracked.tsx:190-234 — the undo toast"
++        "mobile/src/lib/trackedLots.ts — trackedKind",
++        "mobile/__tests__/fixtures/tracked.situations.json — goldens"
+       ],
+       "emits": [
+-        "mobile/app/(app)/parcel-tool/tracked.tsx:1-217 — no track() call"
++        "mobile/app/(app)/parcel-tool/tracked.tsx — no track() call"
+       ]
+     },
+     "identity": {
+@@ -9505,10 +9508,7 @@
+         "mobile"
+       ],
+       "owns": {
+-        "components": [
+-          "mobile/src/components/parcel/TrackedLotRow.tsx",
+-          "mobile/src/components/parcel/TrackedLotsHeader.tsx"
+-        ]
++        "components": []
+       },
+       "owner": "unassigned (no CODEOWNERS file and no owner registry exists in the repo — measured 2026-09-16)",
+       "spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+@@ -9516,23 +9516,24 @@
+         "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4",
+         "docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype profile)",
+         "docs/specs/00-architecture/116_multi_product_architecture.md (OD5)",
+-        "docs/specs/00-architecture/117_maxbld_brand.md §6.1"
++        "docs/specs/00-architecture/117_maxbld_brand.md §6.1",
++        "docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39"
+       ],
+       "spec_version": "0-draft",
+       "versioning": {
+         "answer": "frozen",
+-        "why": "The client parses the response with a `.strict()` Zod schema, so an added key is a break, not an extension, until the app ships a schema that knows about it.",
++        "why": "The client parses the response with a .strict() Zod schema, so an added key (a legacy size such as maxBuildGfaSqm, fe.38) is a break, not an extension, until the app ships a schema that knows about it.",
+         "evidence": [
+-          "mobile/src/hooks/useTrackedLots.ts:33-47"
++          "mobile/src/hooks/useTrackedLots.ts — TrackedLotSchema"
+         ]
+       },
+       "ref": "S-072"
+     },
+     "inputs": {
+       "answer": "contract",
+-      "why": "One read of /api/parcels/tracked. No route param, no local input.",
++      "why": "One GET /api/parcels/tracked through useTrackedLots. No route param, no local input.",
+       "evidence": [
+-        "mobile/src/hooks/useTrackedLots.ts:97-116"
++        "mobile/src/hooks/useTrackedLots.ts — useTrackedLots"
+       ],
+       "contract_ref": [
+         "/api/parcels/tracked"
+@@ -9541,22 +9542,27 @@
+         "parcel-tracked"
+       ],
+       "field_whitelist": [
+-        "lots[].parcelId",
+-        "lots[].address",
+-        "lots[].maxBuildGfaSqm",
+-        "lots[].maxCoaBuildGfaSqm",
+-        "lots[].newNearbyCoaRuling",
+-        "lots[].jurisdiction",
+-        "lots[].trackedAt"
++        "lots",
++        "parcelId",
++        "address",
++        "optionId",
++        "optionUnits",
++        "maxBuild",
++        "maxCoaBuild",
++        "nearbyCoa",
++        "status",
++        "date",
++        "count",
++        "jurisdiction"
+       ],
+       "tables": []
+     },
+     "outputs": {
+-      "answer": "optimistic_then_contract",
+-      "why": "Removing a lot takes it out of the list immediately — so the header count updates at once — and parks it with its original index behind an undo toast. The DELETE fires only when the removal becomes final: the toast is dismissed, a second removal supersedes it, or the user leaves manage mode. Undo puts the row back where it was and no request is made at all.",
++      "answer": "contract_only",
++      "why": "Remove calls DELETE /api/parcels/tracked at once with no undo (D-9 a); a 200 removes the row from the cache and shows the Removed notice, then the list refetches; a failure keeps the row and shows the RR-0536 sentence.",
+       "evidence": [
+-        "mobile/src/lib/trackedLots.ts:118-160 — removeLot / undoRemoval / commitRemoval",
+-        "mobile/app/(app)/parcel-tool/tracked.tsx:70-100"
++        "mobile/src/hooks/useTrackedLots.ts — useTrackedLotWrites",
++        "mobile/app/(app)/parcel-tool/tracked.tsx — remove_lot"
+       ],
+       "contract_ref": [
+         "/api/parcels/tracked"
+@@ -9565,89 +9571,90 @@
+     },
+     "state": {
+       "answer": "none",
+-      "why": "No store. Manage mode and the single pending removal are component useState, which the state vocabulary has no value for; the list itself is server data.",
++      "why": "No store. Manage and the one notice are component useState; the list itself is server data in the query cache.",
+       "evidence": [
+-        "mobile/app/(app)/parcel-tool/tracked.tsx:50-58 — useState(manageMode) + useState(override)"
++        "mobile/app/(app)/parcel-tool/tracked.tsx — useState(manage), useState(notice)"
+       ],
+       "fields": []
+     },
+     "staleness": {
+       "answer": "query_cache",
+-      "why": "Declared for the shape it will have once the route exists: a keyed read under `['parcel-tracked']` in the shared query client. While the hook is a stub there is no cache entry at all.",
++      "why": "A keyed read under ['parcel-tracked'] in the shared query client with the default stale time; persisted (it is not in persistFilter.ts NOT_PERSISTED), so a phone with no network draws the last list; with no saved list it shows the offline line. The cache is cleared at sign-out.",
+       "evidence": [
+-        "mobile/src/hooks/useTrackedLots.ts:97-116",
+-        "mobile/src/lib/queryClient.ts:37-45"
++        "mobile/src/hooks/useTrackedLots.ts — useTrackedLots",
++        "mobile/src/lib/persistFilter.ts"
+       ],
+-      "offline": "blocked"
++      "offline": "cached_projection"
+     },
+     "guards": {
+       "session": {
+         "answer": "entitled",
+-        "why": "It inherits the tab gate; the tab tree does not mount unless subscription_status is trial/active/past_due/admin_managed, and the route will re-check server-side.",
++        "why": "The route resolves the session (401) and then parcelToolAccess (403) for a no-plan or cancelled_pending_deletion account, before any parcel work; the tab draws inside the MaxBLD front door.",
+         "evidence": [
+-          "mobile/app/(app)/_layout.tsx:236-265",
+-          "src/app/api/parcels/lookup/route.ts:47-60"
++          "src/app/api/parcels/tracked/route.ts — gate",
++          "mobile/src/lib/appShell.ts — decideMaxbldGate"
+         ]
+       },
+       "rls_class": {
+-        "answer": "A",
+-        "why": "It reads the user’s own rows in `user_tracked_lots`, whose policies are keyed on auth.uid() = user_id. The only class-A table in the parcel product.",
++        "answer": "B",
++        "why": "user_tracked_lots is RLS on with no policy (migration 335, Spec 114 §2); the server reads and writes as the table owner, every statement scoped by the session uid; a client role reads nothing.",
+         "evidence": [
+-          "contract C-062 inputs.tables[0] — the table definition and its RLS class"
++          "migrations/335_user_tracked_lots.sql",
++          "supabase/tests/rls_class_b.test.sql"
+         ]
+       },
+       "disclosure": "none",
+       "entitlement": {
+-        "product": "lead_gen",
++        "product": "parcel_tool",
+         "statuses": [
+           "trial",
+           "active",
+           "past_due",
+           "admin_managed"
+         ],
+-        "on_missing": "paywall"
++        "on_missing": "403"
+       },
+       "flag": "none",
+       "permission": "none",
+-      "rate_bucket": "parcels-tracked:{uid} — declared on C-062; not enforced until the route exists"
++      "rate_bucket": "parcels-tracked:{uid} — the setting parcel_entitlement_read_per_min, 60s window, on GET, POST and DELETE"
+     },
+     "render": {
+       "targets": [
+         "screen"
+       ],
+-      "projection": "list",
++      "projection": "none",
+       "breakpoints": "mobile_first",
+       "export": "none",
+       "list": {
+-        "item_archetype": "mobile/src/components/parcel/TrackedLotRow.tsx — address headline, Max Build, MAX COA BUILD, and the nearby-ruling badge; a trash affordance in manage mode",
++        "item_archetype": "mobile/src/components/surfaces/TrackedBinding.tsx row() — the address heading, Max build, Max CoA build, the option line, the nearby approval, the report mark and View report, and a chevron; in Manage a plain row with Remove",
+         "pagination": "none",
+-        "recycling": "FlatList with a stable parcelId keyExtractor — the tracked set is small and bounded by the user, not by scrolling"
++        "recycling": "none — a ScrollView; the tracked set is small and bounded by the user (panel-v2: ScrollView, no cap)"
+       }
+     },
+     "checks": [
+       {
+-        "id": "trackedlots_null_ruling_is_not_no",
+-        "kind": "contract_parse",
++        "id": "trackedlots_empty_size_not_evaluated",
++        "kind": "empty_state",
+         "severity": "FAIL",
+         "blocking": true,
+         "when": "pre",
+-        "why": "`newNearbyCoaRuling` has no backing column and nothing computes it. A `null` MUST render as \"—\". Rendering \"NO\" would tell someone deciding what to build that no ruling has landed near their lot when nobody has looked — a fabricated fact, in the one place it would be acted on. Blocking. Locked by mobile/__tests__/trackedLots.test.ts."
++        "why": "A size the list does not send reads \"Not yet evaluated\" in both size slots, never 0, a bare number or a dash (fe.38, fe.39, RR-0542 item 2 a); a size never shows without its option name (RR-0538 item 1). Locked by mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx and trackedScreens.golden.test.ts."
+       },
+       {
+-        "id": "trackedlots_undo_restores_position",
+-        "kind": "empty_state",
++        "id": "trackedlots_no_legacy_keys",
++        "kind": "contract_parse",
+         "severity": "FAIL",
+-        "blocking": false,
+-        "when": "post",
+-        "why": "A removal is optimistic and undoable: the row leaves the list at once (so the count is honest) and undo returns it to its ORIGINAL INDEX, not to the end. Locked by the \"delete then undo\" describe block."
++        "blocking": true,
++        "when": "pre",
++        "why": "The strict schema refuses a payload that still carries maxBuildGfaSqm or maxCoaBuildGfaSqm (EI-D1, fe.38), so no legacy value reaches a user. Locked by mobile/__tests__/useTrackedLots.test.ts and trackedLotRowLegacyHide.behaviour.test.tsx."
+       },
+       {
+-        "id": "trackedlots_stub_is_disclosed",
+-        "kind": "disclosure",
+-        "severity": "WARN",
+-        "blocking": false,
++        "id": "trackedlots_remove_at_once",
++        "kind": "error_state",
++        "severity": "FAIL",
++        "blocking": true,
+         "when": "post",
+-        "why": "While the contract is unbuilt the screen renders preview rows, and it says so on its face (testID `tracked-lots-stub-notice`). Showing sample lots without that line would be showing someone a saved-lot list that is not theirs. The retighten condition is machine-observable: the check flips to FAIL the day `useTrackedLots` stops returning `isStub: true`."
++        "why": "Remove is one DELETE at once with no undo (D-9 a): a 200 shows \"Removed <address>\"; a failure keeps the row and shows \"We couldn't remove <address>. Try again.\" (RR-0536). Locked by mobile/__tests__/trackedPage.behaviour.test.tsx."
+       },
+       {
+         "id": "trackedlots_empty_state",
+@@ -9655,7 +9662,7 @@
+         "severity": "FAIL",
+         "blocking": false,
+         "when": "post",
+-        "why": "Zero tracked lots renders the testID-tagged `tracked-lots-empty` invitation, never a blank screen."
++        "why": "Zero tracked lots draws the empty page (the drawing, \"No tracked lots yet\" and Search an address), never a blank screen."
+       }
+     ],
+     "invariants": "none",
+@@ -9663,43 +9670,52 @@
+     "states": [
+       {
+         "name": "loading",
+-        "golden": "none"
++        "golden": "loading"
+       },
+       {
+         "name": "hit",
+-        "golden": "none"
++        "golden": "lots"
++      },
++      {
++        "name": "partial",
++        "golden": "edge_rows"
++      },
++      {
++        "name": "static",
++        "golden": "manage"
++      },
++      {
++        "name": "degraded",
++        "golden": "remove_failed"
+       },
+       {
+         "name": "empty",
+-        "golden": "none"
++        "golden": "empty"
+       },
+       {
+         "name": "error",
+-        "golden": "none"
++        "golden": "error"
+       },
+       {
+         "name": "offline",
+-        "golden": "none"
+-      },
+-      {
+-        "name": "unauthorized",
+-        "golden": "none"
++        "golden": "offline"
+       }
+     ],
+     "errors": {
+       "answer": "inline",
+-      "why": "A failed read renders the testID-tagged `tracked-lots-error` block with a retry instruction, distinct from the empty state.",
++      "why": "The read failing with no saved list draws the error line with Try again; a failed remove draws its own sentence above the rows and keeps the row.",
+       "evidence": [
+-        "mobile/app/(app)/parcel-tool/tracked.tsx:136-146 — testID tracked-lots-error"
++        "mobile/src/lib/trackedLots.ts — trackedKind",
++        "mobile/app/(app)/parcel-tool/tracked.tsx — remove_lot"
+       ],
+       "classes": [
+         {
+           "class": "403",
+-          "ui": "Entitlement refusal — currently renders the generic load-failure block; a distinct state is a follow-up."
++          "ui": "No plan or an account in its deletion window: the front door draws the no-plan or Keep your account? page before this tab; a 403 reaching the tab draws the error line."
+         },
+         {
+           "class": "500",
+-          "ui": "Inline \"We couldn’t load your tracked lots.\" with a pull-to-refresh instruction."
++          "ui": "\"We couldn’t load your tracked lots.\" and Try again (state error); a failed DELETE: \"We couldn't remove <address>. Try again.\" (state degraded)."
+         }
+       ],
+       "no_retry": [
+@@ -9709,9 +9725,9 @@
+     },
+     "emits": {
+       "answer": "none",
+-      "why": "Nothing to emit yet.",
++      "why": "No client analytics on the page.",
+       "evidence": [
+-        "mobile/app/(app)/parcel-tool/tracked.tsx:1-52"
++        "mobile/app/(app)/parcel-tool/tracked.tsx"
+       ],
+       "analytics": [],
+       "ledger_events": [],
+@@ -9721,34 +9737,35 @@
+       "answer": "none",
+       "why": "No sponsored placement is rendered.",
+       "evidence": [
+-        "mobile/app/(app)/parcel-tool/tracked.tsx:1-52"
++        "mobile/src/components/surfaces/TrackedBinding.tsx"
+       ]
+     },
+     "metering": {
+       "answer": "none",
+-      "why": "Nothing here is counted. The Spec 126 §7 usage ledger table does not exist (grep for usage_events in the introspected drizzle schema returns 0 hits), and the parcel product has no quota, credit or view counter of its own — no metering column, no ledger row, no consumption event. Measured 2026-09-16.",
++      "why": "The list counts nothing: the report meter stays in the lookup route (openReport), and a size shows only for a lot already counted in the caller's current report window (src/lib/entitlements/index.ts readCountedParcelRefs).",
+       "evidence": [
+-        "src/lib/db/generated/schema.ts — no usage_events table (grep, 2026-09-16)",
+-        "src/app/api/parcels/lookup/route.ts:113-119 — the only record of a lookup is a log line; it increments nothing"
++        "src/lib/parcels/tracked.ts — listTrackedLots"
+       ]
+     },
+     "config": {
+       "answer": "none",
+-      "why": "The surface has no tunable of its own. The one threshold in this feature — the window that makes a nearby CoA ruling \"new\" — belongs to the contract and is declared unregistered there.",
++      "why": "No tunable of its own.",
+       "evidence": [
+-        "mobile/src/constants/parcelSearch.ts:98 — TRACKED_LOTS_HEX",
+-        "contract C-062 config"
++        "mobile/src/components/surfaces/TrackedBinding.tsx"
+       ],
+       "logic_variables": [],
+       "retired": []
+     },
+     "sharing": {
+-      "answer": "sole",
+-      "why": "It is the only renderer of /api/parcels/tracked.",
++      "answer": "shared",
++      "why": "It shares the list query ['parcel-tracked'] with the report (S-001), whose top bar draws Track this lot or Tracked from it and posts the add (contract_parcels_tracked_add).",
+       "evidence": [
+-        "mobile/src/hooks/useTrackedLots.ts:97-116"
++        "mobile/src/hooks/useTrackedLots.ts",
++        "mobile/app/(app)/parcel-tool/[parcelId].tsx"
+       ],
+-      "surfaces": []
++      "surfaces": [
++        "mobile_parcel_detail"
++      ]
+     },
+     "a11y": {
+       "touch_target_min_px": 44,
+@@ -9762,50 +9779,50 @@
+     },
+     "deviations": [
+       {
+-        "from": "Spec 126 §3.1 — a LIST surface reads a built contract",
+-        "why": "The screen is built and registered `status: exists`; its contract C-062 is `designed` and unbuilt, so the hook is a fixture-backed stub. Declared rather than hidden: the surface discloses the stub on screen, and the dashed edge to a `designed` contract is exactly what that status is for. The alternative — holding the screen back until the migration lands in another committer’s domain — would leave one of the three shelf tabs dead.",
+-        "adjudicated_by": "operator ruling 2026-09-16 — \"the screen reads through a typed client hook with a fixture-backed stub until the route exists\"",
+-        "date": "2026-09-16"
++        "from": "Spec 126 §11a.1 closed binding set: a client derivation picks the state and the option name",
++        "why": "trackedKind (mobile/src/lib/trackedLots.ts) maps the read to the states loading, list, empty, error and offline; optionNameKey (TrackedBinding.tsx) maps the served optionId to its content name and draws no option line and no size when the content file has none. One derived name, notice_address (TRACKED_DERIVED_NAMES): the address of the lot a notice names, which has left the list after a removal. Every drawn number and date is a served value.",
++        "adjudicated_by": "task-269 plan grounder (docs/reports/reviews/task-269/GROUNDER-PLAN.md; RR-0535, RR-0542)",
++        "date": "2026-11-28"
+       }
+     ],
+     "limitations": [
+       {
+-        "what": "The nearby-CoA-ruling field has no backing column anywhere and nothing derives it, so it can only ever be \"—\" until the route computes it. Two of the three figures are real columns; this one is a specification.",
+-        "measured": "src/lib/db/generated/schema.ts — `parcels.max_buildable_gfa_sqm` and `parcels.max_newbuild_coa_gfa_sqm` exist; no column expresses a recent nearby CoA decision (grep, 2026-09-16). `coa_applications.decision_date` + `.neighbourhood_id` are what a derivation would use.",
+-        "check_id": "trackedlots_null_ruling_is_not_no"
++        "what": "Max CoA build reads \"Not yet evaluated\" on every row: the report has no CoA size yet (L.5, task-258). The favourite line (MF-55) and the New mark (MF-59) are not drawn.",
++        "measured": "src/app/api/parcels/tracked/types.ts — maxCoaBuild: z.null()",
++        "check_id": "trackedlots_empty_size_not_evaluated"
+       },
+       {
+-        "what": "A 403 entitlement refusal renders the generic load-failure block rather than its own locked-out state, unlike S-002.",
+-        "measured": "mobile/app/(app)/parcel-tool/tracked.tsx:136-146 branches on `error` without classifying it.",
+-        "check_id": "trackedlots_empty_state"
++        "what": "Until task-265 stores records, only a lot with a current stored record shows a size (1,921 of 496,536 lots on the test database, 2026-11-28); with the live switch off every row reads \"Not yet evaluated\".",
++        "measured": "src/lib/parcels/tracked.ts — listTrackedLots (readStoredPage, pageForVerdict)",
++        "check_id": "trackedlots_empty_size_not_evaluated"
+       }
+     ],
+     "interpretation": "none",
+-    "notes": "ARCHETYPE: LIST, NOT REPORT. The brief that specified this surface said REPORT. The schema settles it: the REPORT `x-profile` in scripts/surfaces/_schema/surface.schema.json FORCES `outputs.answer` and `state.answer` to the constant \"none\". This surface REMOVES rows — a write, declared here as `optimistic_then_contract` — so REPORT is not merely a poor fit, it is schema-invalid and the generator would refuse it. LIST is also the right description: a scrollable collection with a declared per-item archetype, which is what `render.list` exists to carry.\n\nDATA. The contract C-062 and the `user_tracked_lots` table are DESIGNED, not built. The hook is a fixture-backed stub whose fixtures are parsed through the same boundary schema the real fetch will use, so a fixture cannot drift from the declared projection. The screen discloses the stub. No part of the lead-gen save machinery (`useSaveLead`, `admin_watchlist`, `/api/leads/save`) is reused — OD5.\n\nTHE THREE FIGURES. Max Build = `parcels.max_buildable_gfa_sqm` (real). MAX COA BUILD = `parcels.max_newbuild_coa_gfa_sqm` (real). New Nearby CoA Ruling = NO COLUMN EXISTS; derivable from decided `coa_applications` in the parcel’s neighbourhood, declared nullable, rendered \"—\" while null. See `limitations` and the blocking check.",
++    "notes": "task-269 McApp card 3: S-072 converted from the hand-built stub (prior text kept as history: archetype LIST, not REPORT, because the screen removes rows); eight states, one golden each.",
+     "x-draft": {
+       "shard": "mobile-product",
+       "files": [
+         "mobile/app/(app)/parcel-tool/tracked.tsx",
+-        "mobile/src/components/parcel/TrackedLotRow.tsx",
+-        "mobile/src/components/parcel/TrackedLotsHeader.tsx",
++        "mobile/src/components/surfaces/TrackedBinding.tsx",
+         "mobile/src/lib/trackedLots.ts",
+         "mobile/src/hooks/useTrackedLots.ts"
+       ],
+-      "loc": 723,
++      "loc": 0,
+       "call_idiom": "hook",
+       "stores": [],
+       "measured_states": [
+-        "stub_notice",
+         "loading",
+-        "list",
++        "hit",
++        "partial",
++        "static",
++        "degraded",
+         "empty",
+         "error",
+-        "manage_mode",
+-        "pending_removal"
++        "offline"
+       ],
+       "measured_gate": {
+         "session": "required",
+-        "entitlement": "subscription_status",
++        "entitlement": "parcel_tool",
+         "flag": "none",
+         "permission": "none"
+       }
+@@ -15032,7 +15049,8 @@
+           "mobile/src/components/surfaces/PageTableBinding.tsx",
+           "mobile/src/components/surfaces/WallBinding.tsx",
+           "mobile/src/components/surfaces/OpeningBinding.tsx",
+-          "mobile/src/components/surfaces/AccountBinding.tsx"
++          "mobile/src/components/surfaces/AccountBinding.tsx",
++          "mobile/src/components/surfaces/TrackedBinding.tsx"
+         ]
+       },
+       "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
+diff --git a/scripts/surfaces/_schema/converted-surfaces.json b/scripts/surfaces/_schema/converted-surfaces.json
+index 1c1a28062b10281f84b6be9185740686307c27c4..453cf68dce3629051bce79ebe7753a8490ff57fd 100644
+--- a/scripts/surfaces/_schema/converted-surfaces.json
++++ b/scripts/surfaces/_schema/converted-surfaces.json
+@@ -1,10 +1,10 @@
+ {
+-  "$comment": "MF-42 (FE-31, P42-D5 a, P42-D8): the converted manifest. Every in-scope SURFACE descriptor (kind SURFACE, programme.scope in scope.programme_scopes) is in exactly one list; REPORT archetypes only in report. converted lists surfaces rendered from descriptors (status generated); pending_conversion names the queue row that converts each; parked and report are declared, not derived. waits is required while converted is empty and names the open row that converts the first surface; the lock (surface-conformance.logic.test.ts C-1) checks each named row is an open queue heading. Shape: screen-data.schema.json#/definitions/manifest. Read by scripts/surfaces/screen-checks.mjs (SV-DESC). overlay_sponsor_slot (Spec 126 11b.3: through MF-20) is listed under parked, not pending: MF-20 is DONE (MF-20@7b152d7e1) and rendered the ad slots through the REPORT path, while this SLOT descriptor stays status exists; a pending entry naming a DONE row is the stale state the C-1 queue check refuses (measured at build, ffb6b0610). Parked until a row converts it; operator confirmation owed (MF-42 hand-back). Dated note 2026-11-09 (prior text kept; operator, verbatim: \"yes\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md, \"Operator answers 2026-11-09 (push 14/15 items)\"): confirmed: the sponsor slot and the report ad slot are one slot. overlay_sponsor_slot stays parked. mobile/src/components/parcel/SponsorSlot.tsx (rendered at mobile/app/(app)/parcel-tool/[parcelId].tsx:227) is retired when the mobile parcel report screen converts to the report renderer, and the MF-20 ad slot replaces it there. No new row, no code. Dated note 2026-11-09 (MF-37; prior text kept): the first three converted surfaces are admin_media, admin_media_upload and admin_media_delete; waits is removed now that converted is not empty, and expected_count moves 20 -> 23 (the three new parcel_admin SURFACE rows). Dated note 2026-11-10 (MF-35; prior text kept): mobile_parcel_search is converted (the MaxBLD search page and its inline address list); mobile_parcel_disambiguation_map stays pending and its row moves MF-35 -> MF-53 (the map page row; queue notes on MF-35 and MF-53 of this date), so the C-1 queue check names an open row when MF-35 flips DONE. expected_count is unchanged: the promoted binding entry shared_mobile_surface_binding is platform_shared, outside the programme scopes. Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 5): admin_placements (the offer FORM), admin_offers (LIST) and admin_advertiser_entry (FORM) are converted; admin_placements leaves pending_conversion, and expected_count moves 23 -> 25 (the two new parcel_admin SURFACE rows). Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): admin_lot_size_revert (FORM, the audited admin revert, D-4) and report_lot_size_entry (FORM, the user lot-size entry, declared and goldened; its mount in the report sheet waits for the entry switch flip, D-6) are converted; expected_count moves 25 -> 27 (one parcel_admin and one parcel_product SURFACE row). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) and round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 13, 16, 22): the MaxBLD plain pages web_help, web_terms and web_privacy and their error and not-found page web_maxbld_error are converted (the first web STATIC surfaces, through binding_web_static); expected_count moves 25 -> 29 (the four new parcel_product SURFACE rows). web_landing stays pending: the v9 landing is its own row (MF-76, D-1 (a)); its row field still names MF-46 until the queue owner moves it. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 14 and 15): web_landing is converted (the MaxBLD landing on maxbld.ca, through binding_web_static with the landing kinds) and leaves pending_conversion (its row field named MF-46; the landing is MF-76). expected_count is unchanged by MF-76 (31 after the restack onto 34520a43b, which brought MF-19 and MF-53): the former web_landing knowledge (src/app/page.tsx, the Buildo lead-gen page) moved to its own scope-D descriptor web_buildo_landing (estate_other), outside the programme scopes. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): mobile_parcel_account (S-073, the Account tab and the Delete account page) is converted (LIST, the rows of screens.mobile_parcel_account) and leaves parked; expected_count is unchanged (35).",
++  "$comment": "MF-42 (FE-31, P42-D5 a, P42-D8): the converted manifest. Every in-scope SURFACE descriptor (kind SURFACE, programme.scope in scope.programme_scopes) is in exactly one list; REPORT archetypes only in report. converted lists surfaces rendered from descriptors (status generated); pending_conversion names the queue row that converts each; parked and report are declared, not derived. waits is required while converted is empty and names the open row that converts the first surface; the lock (surface-conformance.logic.test.ts C-1) checks each named row is an open queue heading. Shape: screen-data.schema.json#/definitions/manifest. Read by scripts/surfaces/screen-checks.mjs (SV-DESC). overlay_sponsor_slot (Spec 126 11b.3: through MF-20) is listed under parked, not pending: MF-20 is DONE (MF-20@7b152d7e1) and rendered the ad slots through the REPORT path, while this SLOT descriptor stays status exists; a pending entry naming a DONE row is the stale state the C-1 queue check refuses (measured at build, ffb6b0610). Parked until a row converts it; operator confirmation owed (MF-42 hand-back). Dated note 2026-11-09 (prior text kept; operator, verbatim: \"yes\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md, \"Operator answers 2026-11-09 (push 14/15 items)\"): confirmed: the sponsor slot and the report ad slot are one slot. overlay_sponsor_slot stays parked. mobile/src/components/parcel/SponsorSlot.tsx (rendered at mobile/app/(app)/parcel-tool/[parcelId].tsx:227) is retired when the mobile parcel report screen converts to the report renderer, and the MF-20 ad slot replaces it there. No new row, no code. Dated note 2026-11-09 (MF-37; prior text kept): the first three converted surfaces are admin_media, admin_media_upload and admin_media_delete; waits is removed now that converted is not empty, and expected_count moves 20 -> 23 (the three new parcel_admin SURFACE rows). Dated note 2026-11-10 (MF-35; prior text kept): mobile_parcel_search is converted (the MaxBLD search page and its inline address list); mobile_parcel_disambiguation_map stays pending and its row moves MF-35 -> MF-53 (the map page row; queue notes on MF-35 and MF-53 of this date), so the C-1 queue check names an open row when MF-35 flips DONE. expected_count is unchanged: the promoted binding entry shared_mobile_surface_binding is platform_shared, outside the programme scopes. Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 5): admin_placements (the offer FORM), admin_offers (LIST) and admin_advertiser_entry (FORM) are converted; admin_placements leaves pending_conversion, and expected_count moves 23 -> 25 (the two new parcel_admin SURFACE rows). Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): admin_lot_size_revert (FORM, the audited admin revert, D-4) and report_lot_size_entry (FORM, the user lot-size entry, declared and goldened; its mount in the report sheet waits for the entry switch flip, D-6) are converted; expected_count moves 25 -> 27 (one parcel_admin and one parcel_product SURFACE row). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) and round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 13, 16, 22): the MaxBLD plain pages web_help, web_terms and web_privacy and their error and not-found page web_maxbld_error are converted (the first web STATIC surfaces, through binding_web_static); expected_count moves 25 -> 29 (the four new parcel_product SURFACE rows). web_landing stays pending: the v9 landing is its own row (MF-76, D-1 (a)); its row field still names MF-46 until the queue owner moves it. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 14 and 15): web_landing is converted (the MaxBLD landing on maxbld.ca, through binding_web_static with the landing kinds) and leaves pending_conversion (its row field named MF-46; the landing is MF-76). expected_count is unchanged by MF-76 (31 after the restack onto 34520a43b, which brought MF-19 and MF-53): the former web_landing knowledge (src/app/page.tsx, the Buildo lead-gen page) moved to its own scope-D descriptor web_buildo_landing (estate_other), outside the programme scopes. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): mobile_parcel_account (S-073, the Account tab and the Delete account page) is converted (LIST, the rows of screens.mobile_parcel_account) and leaves parked; expected_count is unchanged (35). Dated note 2026-11-28 (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)): mobile_tracked_lots (S-072, the Tracked Lots tab) is converted (LIST, the tree of TrackedBinding.tsx) and leaves parked; expected_count is unchanged (35). Dated note 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541): web_plans (S-098), web_checkout_success (S-099) and web_checkout_cancel (S-100) are new parcel_product SURFACE rows, converted at birth (descriptor + content + the web STATIC binding); expected_count moves 35 -> 38. Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0547, RR-0544): web_account (S-101, the web Account page at maxbld.ca /account) is a new parcel_product SURFACE row, converted at birth (descriptor + content + the web STATIC binding); expected_count moves 38 -> 39.",
+   "scope": {
+     "programme_scopes": ["parcel_product", "parcel_admin"],
+-    "expected_count": 35
++    "expected_count": 39
+   },
+-  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account"],
++  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "web_plans", "web_checkout_success", "web_checkout_cancel", "web_account", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account", "mobile_tracked_lots"],
+   "pending_conversion": [
+     { "id": "admin_surface_registry", "row": "MF-30" },
+     { "id": "admin_drift_status", "row": "MF-30" },
+@@ -16,7 +16,6 @@
+     "advertiser_self_metrics",
+     "admin_export_audit",
+     "admin_run_ledger",
+-    "mobile_tracked_lots",
+     "shell_parcel_tool_stack",
+     "overlay_sponsor_slot"
+   ],
+diff --git a/scripts/surfaces/_schema/report-fields.decl.json b/scripts/surfaces/_schema/report-fields.decl.json
+index 0050e734872be112b3797d2a722eeef2d7934ce4..11b08158a012445f0d63649bc5ef25e3bebf1f64 100644
+--- a/scripts/surfaces/_schema/report-fields.decl.json
++++ b/scripts/surfaces/_schema/report-fields.decl.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "The ONLY hand-authored input of scripts/analysis/report-fields.mjs (generator-design.md §2 G5). Every entry is validated both ways by the generator: each surface/producer/file/function/const it names must exist in code, and each key of `layer2` must match at least one chain input and each target must be a vocab.json dsl_target. SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md (home — PROVISIONAL), docs/specs/01-pipeline/69_mcbylaw_policy.md M-69. Dated note 2026-11-12 (M-246, prior text kept; MF-48 Stage B with MF-74; operator, verbatim: \"Q1 a Q2 i\" (2026-11-11) and \"S1 a\" (2026-11-12); Spec 69a M-69 dated note of this date): the S-001 entry (mobile_parcel_detail, the hand-built screen mobile/app/(app)/parcel-tool/[parcelId].tsx) is retired: the lot route mounts the declared v21 REPORT page (MF-48 Stage B), whose fields are the M-69 denominator through report-v2.decl.json; the generator skips the S-001 arm when no S-001 is declared. S-072 is kept.",
++  "$comment": "The ONLY hand-authored input of scripts/analysis/report-fields.mjs (generator-design.md §2 G5). Every entry is validated both ways by the generator: each surface/producer/file/function/const it names must exist in code, and each key of `layer2` must match at least one chain input and each target must be a vocab.json dsl_target. SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md (home — PROVISIONAL), docs/specs/01-pipeline/69_mcbylaw_policy.md M-69. Dated note 2026-11-12 (M-246, prior text kept; MF-48 Stage B with MF-74; operator, verbatim: \"Q1 a Q2 i\" (2026-11-11) and \"S1 a\" (2026-11-12); Spec 69a M-69 dated note of this date): the S-001 entry (mobile_parcel_detail, the hand-built screen mobile/app/(app)/parcel-tool/[parcelId].tsx) is retired: the lot route mounts the declared v21 REPORT page (MF-48 Stage B), whose fields are the M-69 denominator through report-v2.decl.json; the generator skips the S-001 arm when no S-001 is declared. S-072 is kept. Dated note 2026-11-28 (M-246, prior text kept; task-269 McApp card 3, PLAN-269-v6 M2, M4; RR-0535, MORNING-DECISIONS.md:2761): the S-072 screen is the converted binding mobile/src/components/surfaces/TrackedBinding.tsx (the hand-built mobile/src/components/parcel/TrackedLotRow.tsx is deleted); the projection type TrackedLot in mobile/src/lib/trackedLots.ts is the server whitelist of GET /api/parcels/tracked, whose sizes come from the stored report (the M-69 denominator through report-v2.decl.json), so it names no parcels column and no DERIVED field.",
+   "version": 1,
+   "outputs": {
+     "markdown": "docs/reference/maxbld-report-field-inventory.md",
+@@ -13,7 +13,7 @@
+       "id": "mobile_tracked_lots",
+       "descriptor": "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json",
+       "contract_descriptor": "scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json",
+-      "screen": "mobile/src/components/parcel/TrackedLotRow.tsx",
++      "screen": "mobile/src/components/surfaces/TrackedBinding.tsx",
+       "element_root": { "name": "lot", "path": "lots[]" },
+       "projection": { "file": "mobile/src/lib/trackedLots.ts", "type": "TrackedLot" }
+     }
+diff --git a/scripts/surfaces/estate_other/F93/jobs/job_offboarding_sweep_30day.descriptor.json b/scripts/surfaces/estate_other/F93/jobs/job_offboarding_sweep_30day.descriptor.json
+index 2dd3a197da108fc3eceecd99de564e685831974f..fd03dd90d7b0ea0dffcbad1fdd89b34c65849ce4 100644
+--- a/scripts/surfaces/estate_other/F93/jobs/job_offboarding_sweep_30day.descriptor.json
++++ b/scripts/surfaces/estate_other/F93/jobs/job_offboarding_sweep_30day.descriptor.json
+@@ -143,6 +143,20 @@
+           "migrations/305_parcel_user_inputs.sql — entered_by and reverted_by REFERENCES auth.users(id) ON DELETE SET NULL: the per-user DELETE FROM auth.users keeps every lot-size entry (a shared fact) and empties its author (MF-19 D-7, operator 2026-11-11 \"all as recommmended\")",
+           "docs/specs/00-architecture/115_scheduling.md offboarding_sweep_30day (dated note 2026-11-11)"
+         ]
++      },
++      {
++        "table": "user_tracked_lots",
++        "columns": [
++          "user_id"
++        ],
++        "producing_steps": "none",
++        "chain_position": "n/a",
++        "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
++        "evidence": [
++          "migrations/335_user_tracked_lots.sql — user_id REFERENCES auth.users(id) ON DELETE CASCADE: the per-user DELETE FROM auth.users removes the user's Tracked Lots rows (MF-51, task-269, PLAN-269-v6 S4)",
++          "docs/specs/00-architecture/115_scheduling.md offboarding_sweep_30day (dated note 2026-11-28)",
++          "src/tests/db/user-tracked-lots.db.test.ts (c)"
++        ]
+       }
+     ]
+   },
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+index 82559ed412c916eb6f7ffed17ded832ed38f2e94..60e66887fe5918573eb3c371efda88c095662ac2 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json
+@@ -2,5 +2,8 @@
+   "retry.text": "Try again",
+   "back.text": "Back",
+   "back_to_search.text": "Back to search",
+-  "checks.label": "Checks for this lot"
++  "checks.label": "Checks for this lot",
++  "track.text": "Track this lot",
++  "tracked.text": "Tracked",
++  "track.failed": "We couldn't track this lot. Try again."
+ }
+diff --git a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json
+index 167f2b8467f075e98d593ec46aa16c41d96db360..4a6dc24813c94f7b0d7774c5274eee606b0e847e 100644
+--- a/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json
++++ b/scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json
+@@ -160,7 +160,7 @@
+   },
+   "outputs": {
+     "answer": "none",
+-    "why": "REPORT: read-only by construction. The screen has no mutation, no store write and no device write — the SponsorSlot it reserves returns null rather than recording an impression. [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" B-6: SponsorSlot.tsx is deleted with the old lot screen; no slot component remains in the Expo tree, and the report's ads are the v21 page ad sections (MF-20)]",
++    "why": "REPORT: read-only by construction. The screen has no mutation, no store write and no device write — the SponsorSlot it reserves returns null rather than recording an impression. [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" B-6: SponsorSlot.tsx is deleted with the old lot screen; no slot component remains in the Expo tree, and the report's ads are the v21 page ad sections (MF-20)] [dated 2026-11-28, M-246, prior text kept; task-269 McApp card 3, PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760: the top bar of a drawn page carries Track this lot, which posts POST /api/parcels/tracked (contract_parcels_tracked_add, the Tracked Lots write) through useTrackedLotWrites in the route file; the report itself still writes nothing of its own, so the REPORT answer stays none]",
+     "evidence": [
+       "mobile/app/(app)/parcel-tool/[parcelId].tsx:72-231 [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" and \"S1 a\": a line of the retired hand-built screen; the route is now the REPORT mount (ReportPageHost over the server page view, MF-57 core), S-001 retired from report-fields.decl.json]",
+       "mobile/src/components/parcel/SponsorSlot.tsx:16-20 [dated 2026-11-12, M-246, prior text kept; MF-48 Stage B with MF-74, operator \"Ball y\" B-6: SponsorSlot.tsx is deleted with the old lot screen; no slot component remains in the Expo tree, and the report's ads are the v21 page ad sections (MF-20)]"
+@@ -405,12 +405,13 @@
+   },
+   "sharing": {
+     "answer": "shared",
+-    "why": "It is the parcelId branch of the same route the search screen calls with q — the two surfaces share one contract, one schema and one server-side subscription gate.",
++    "why": "It is the parcelId branch of the same route the search screen calls with q — the two surfaces share one contract, one schema and one server-side subscription gate. [dated 2026-11-28, task-269 M6: the route also reads the Tracked Lots list query ['parcel-tracked'] (useTrackedLots) to draw Track this lot or Tracked]",
+     "evidence": [
+       "src/app/api/parcels/lookup/route.ts:80-83"
+     ],
+     "surfaces": [
+-      "mobile_parcel_search"
++      "mobile_parcel_search",
++      "mobile_tracked_lots"
+     ],
+     "varies_by_surface": "The detail branch skips address resolution entirely (route.ts:81-83) and is the only branch that assembles the parcel payload."
+   },
+

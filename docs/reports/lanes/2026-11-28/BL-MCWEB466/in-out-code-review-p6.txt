@@ -1,0 +1,136 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:0026c8da3c3310483d806ef76f356c6b12ab0e1dd13d30479d1b0031fa0b259e part 1 of 1 chunk 6 of 6
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 6 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/web-subscribe.ui.test.tsx","tests/e2e/scenarios.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/surfaces/web-subscribe.ui.test.tsx b/src/tests/surfaces/web-subscribe.ui.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb2ec28c726b08b6f3a9873e720f36a5cd0c490a
+--- /dev/null
++++ b/src/tests/surfaces/web-subscribe.ui.test.tsx
+@@ -0,0 +1,108 @@
++// @vitest-environment jsdom
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.5 (render smoke of every STATIC golden), §11b.7 W3 (dated note 2026-11-28, MF-86),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-33 (every displayed string from content), FE-59 (the Daylight look and the
++//            plan action), docs/specs/02-web-admin/33_web_admin_engineering_protocol.md section 9 (44 px).
++//
++// task-466 T14 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T14; RR-0541 "Daylight only", "Page after purchase A") · each of the 11 committed goldens of
++// web_plans, web_checkout_success and web_checkout_cancel equals a fresh tree of its page and renders through the real binding inside the parcel-tool
++// provider (forced dark, as the layout): no throw, no console error, every content string present, no raw ref; the Daylight screen (bg-report-page,
++// no dark screen class) and a report-* text colour on every text part and button; every control lg (44 px); each plan button a form submit; the
++// operator's line "Open the MaxBLD app on your phone and log in with the same account." verbatim on the three pages that direct the buyer to the app.
++// The values are test fixtures (never the operator's amounts).
++import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import { createElement as h, type ReactElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { cleanup } from '@testing-library/react';
++import { AdminMantineProvider } from '../../components/surfaces/web/AdminMantineProvider';
++import { StaticBinding, staticWebTree, type StaticNode } from '../../components/surfaces/web/StaticBinding';
++import { staticPage } from '../../lib/surfaces/maxbld-static';
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- golden JSON
++const ROOT = process.cwd();
++const GROOT = path.join(ROOT, 'src/tests/fixtures/surfaces');
++const IDS = ['web_plans', 'web_checkout_success', 'web_checkout_cancel'];
++const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id)).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(GROOT, id, f), 'utf8')) as Json));
++const VALUES = { trial_length: '1 month', trial_reports: '10', basic_reports: '10', pro_reports: '25', price_basic: '$9.99', price_pro: '$14.99', reports_limit: '10', period_end: '11 Dec 2026', plan_price: '$9.99', plan_name: 'Basic', next_billing: '11 Dec 2026' };
++const APP_LINE = 'Open the MaxBLD app on your phone and log in with the same account.'; // RR-0541 Q3, verbatim
++const choosePlan = async (_f: FormData): Promise<void> => undefined;
++const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
++const decode = (s: string): string => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
++const ssr = (tree: StaticNode, content: Record<string, string>): string => decode(renderToStaticMarkup(provided(h(StaticBinding, { tree, content, values: VALUES, actions: { choosePlan } }))));
++const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
++const refsOf = (n: unknown): string[] => {
++  if (Array.isArray(n)) return n.flatMap(refsOf);
++  if (n === null || typeof n !== 'object') return [];
++  const o = n as Json;
++  if (Object.keys(o).length === 1 && typeof o.content === 'string') return [o.content];
++  return Object.values(o).flatMap(refsOf);
++};
++
++beforeAll(() => {
++  Object.defineProperty(window, 'matchMedia', { writable: true, value: (q: string) => ({ matches: false, media: q, onchange: null, addListener: () => undefined, removeListener: () => undefined, addEventListener: () => undefined, removeEventListener: () => undefined, dispatchEvent: () => false }) });
++});
++let errors: string[] = [];
++beforeEach(() => { errors = []; vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errors.push(a.map(String).join(' ')); }); });
++afterEach(() => { vi.restoreAllMocks(); cleanup(); });
++
++describe('task-466 T14 the plans, success and cancel pages render', () => {
++  it('11 goldens: equal to a fresh tree, rendered, every string present, no raw ref, no console error', () => {
++    expect(GOLDENS.map((g) => `${g.surface}/${g.state}`)).toEqual([
++      'web_plans/degraded', 'web_plans/empty', 'web_plans/error', 'web_plans/hit', 'web_plans/partial', 'web_plans/unauthorized',
++      'web_checkout_success/hit', 'web_checkout_success/loading', 'web_checkout_success/miss', 'web_checkout_success/static', 'web_checkout_cancel/static',
++    ]);
++    for (const g of GOLDENS) {
++      const { page, content } = staticPage(g.surface, g.state);
++      expect(staticWebTree(page)).toEqual(g.props);
++      const html = ssr(g.props as StaticNode, content);
++      for (const k of refsOf(g.props)) {
++        const [before, after] = String(content[k]).split('{value}') as [string, string | undefined];
++        expect([g.surface, g.state, k, html.includes(before) && (after === undefined || html.includes(after))]).toEqual([g.surface, g.state, k, true]);
++      }
++      expect(html).not.toMatch(/\{"content"|\{value\}/);
++      const main = /<main\b[^>]*data-testid="static-page"[^>]*>/.exec(html)?.[0] ?? '';
++      expect([g.surface, g.state, /class="[^"]*\bbg-report-page\b/.test(main)]).toEqual([g.surface, g.state, true]);
++      expect(html).not.toContain('bg-zinc-950');
++      expect(html.match(/<h1\b/g)).toHaveLength(1);
++    }
++    expect(errors).toEqual([]);
++  });
++  it('the Daylight look: every text part and button names a report-* text colour; nothing of the dark table', () => {
++    for (const g of GOLDENS) {
++      for (const n of nodes(g.props as StaticNode)) {
++        const cls = String(n.props.className ?? '');
++        expect([g.surface, g.state, n.props.key, /zinc/.test(cls)]).toEqual([g.surface, g.state, n.props.key, false]);
++        if (['Text', 'Title', 'ListItem', 'Button'].includes(n.component)) expect([g.surface, g.state, n.props.key, /\btext-report-[a-z-]+\b/.test(cls)]).toEqual([g.surface, g.state, n.props.key, true]);
++      }
++    }
++  });
++  it('every control is lg (44 px); each plan button submits the closed key inside its own form', () => {
++    for (const g of GOLDENS) for (const n of nodes(g.props as StaticNode).filter((x) => x.component === 'Button')) expect([g.surface, g.state, n.props.key, n.props.size]).toEqual([g.surface, g.state, n.props.key, 'lg']);
++    const empty = GOLDENS.find((g) => g.surface === 'web_plans' && g.state === 'empty')!;
++    const html = ssr(empty.props as StaticNode, staticPage('web_plans', 'empty').content);
++    const forms = [...html.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)].map((m) => m[1] as string);
++    expect(forms.length).toBe(3);
++    for (const f of forms) {
++      expect(f.match(/<button\b/g)).toHaveLength(1);
++      expect(f).toMatch(/<button\b[^>]*type="submit"[^>]*name="plan"[^>]*value="(basic|pro)"|<button\b[^>]*name="plan"[^>]*value="(basic|pro)"[^>]*type="submit"|<button\b[^>]*value="(basic|pro)"[^>]*name="plan"/);
++      expect(f).not.toMatch(/<a\b|<input\b/);
++    }
++    expect(html).toContain('$9.99');
++    expect(html).toContain('$14.99');
++  });
++  it('the use-the-app line, verbatim, on the trial, plan-started and already-have-a-plan pages; no Lookup button', () => {
++    for (const [id, st] of [['web_checkout_success', 'hit'], ['web_checkout_success', 'static'], ['web_plans', 'hit']] as const) {
++      const g = GOLDENS.find((x) => x.surface === id && x.state === st)!;
++      const html = ssr(g.props as StaticNode, staticPage(id, st).content);
++      expect([id, st, html.includes(APP_LINE)]).toEqual([id, st, true]);
++      expect(html).not.toMatch(/href="\/parcel-tool"|Go to Lookup/);
++    }
++  });
++  it('the success page lines: one value each, the mark decorative', () => {
++    const g = GOLDENS.find((x) => x.surface === 'web_checkout_success' && x.state === 'hit')!;
++    const html = ssr(g.props as StaticNode, staticPage('web_checkout_success', 'hit').content);
++    for (const line of ['You have 10 reports in your free trial.', 'Your free trial ends on 11 Dec 2026.', 'After that you pay $9.99 + HST a month.']) expect(html).toContain(line);
++    expect(html).toMatch(/<p[^>]*aria-hidden="true"[^>]*data-testid="static-mark"|<p[^>]*data-testid="static-mark"[^>]*aria-hidden="true"/);
++  });
++});
+diff --git a/tests/e2e/scenarios.json b/tests/e2e/scenarios.json
+index 20e3f1023ad1305af1c19a3c964131835b455738..e19ef75c38f19a9a911fe2cafe334fac337cbb9f 100644
+--- a/tests/e2e/scenarios.json
++++ b/tests/e2e/scenarios.json
+@@ -321,9 +321,9 @@
+         {
+           "step": "checkout",
+           "route": "/subscribe",
+-          "owner": "MF-47",
++          "owner": "MF-86",
+           "status": "waits",
+-          "waits_on": "MF-47 (not built)"
++          "waits_on": "MF-79 second pass (the signed-in browser journey; needs the test stack and the Stripe test drill, MF-81); the pages are built by MF-86 (task-466, 2026-11-28)"
+         },
+         {
+           "step": "search",
+

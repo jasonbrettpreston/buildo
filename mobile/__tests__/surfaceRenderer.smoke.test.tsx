@@ -157,6 +157,27 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
     for (const name of ['sign_out', 'delete_account', 'keep_account', 'open_page']) expect(r({ action: name, page: 'help' }, actions())).toThrow(`unknown action "${name}"`);
     expect(r({ action: 'open_page', page: 'blog' }, { ...actions(), open_page: jest.fn() })).toThrow('unknown page "blog"');
   });
+  // task-269 (PLAN-269-v6 M3; RR-0535): the four Tracked Lots and report actions; remove_lot resolves its parcelId ref; the two new icons render.
+  it('task-269: toggle_manage, remove_lot, dismiss_notice and save_lot each call their host function once; ChevronRight and Trash2 render', () => {
+    const data = { ...searchData(S.static as SearchSituation), contract: { contract_parcels_tracked: { lots: [{ parcelId: 'P-17' }] } } };
+    const a = { ...actions(), toggle_manage: jest.fn(), remove_lot: jest.fn(), dismiss_notice: jest.fn(), save_lot: jest.fn() };
+    const btn = (id: string, onPress: Record<string, unknown>) => ({ component: 'Button', props: { key: id, testID: id, onPress }, children: [] });
+    render(<SurfaceRenderer tree={{ component: 'View', props: {}, children: [
+      btn('tm', { action: 'toggle_manage' }), btn('rl', { action: 'remove_lot', parcelId: { contract: 'contract_parcels_tracked.lots.0.parcelId' } }),
+      btn('dn', { action: 'dismiss_notice' }), btn('sl', { action: 'save_lot' }),
+      { component: 'Icon', props: { key: 'cr', icon: 'ChevronRight' }, children: [] }, { component: 'Icon', props: { key: 'tr', icon: 'Trash2' }, children: [] },
+    ] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={a} />);
+    for (const id of ['tm', 'rl', 'dn', 'sl']) fireEvent.press(screen.getByTestId(id));
+    expect([a.toggle_manage.mock.calls.length, a.dismiss_notice.mock.calls.length, a.save_lot.mock.calls.length]).toEqual([1, 1, 1]);
+    expect(a.remove_lot.mock.calls).toEqual([['P-17']]);
+  });
+  it('task-269 RED: a tree naming a Tracked Lots action the host did not pass throws', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const data = searchData(S.static as SearchSituation);
+    for (const name of ['toggle_manage', 'remove_lot', 'dismiss_notice', 'save_lot']) {
+      expect(() => render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress: { action: name } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow(`unknown action "${name}"`);
+    }
+  });
   it('RED: an unmapped component, an unknown icon, an unknown content key, an unknown action all throw', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     const data = searchData(S.static as SearchSituation);

@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T02:05:00.277Z file_sha256=322a48a12d597fc3a2c6cb3a08f44bb524e9d80c3286731dd66eceb5c48d88b4 prompt_sha256=46842d06121e8acb2310260d86e6a8e15d1277f8ed05e3390685bf7e9136cab2
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/surfaces/_schema/bindings.json mounts[] "+    { \"surface\": \"web_plans\", \"path\": \"src/app/(maxbld)/parcel-tool/subscribe/page.tsx\" }," (with "web_checkout_success" and "web_checkout_cancel" beside it) — these three mount rows name surfaces that no dated note in this file's $comment introduces, while every other mount row added here is named (tracked.tsx by the task-269 note, web_account by the task-468 note) — grounder: confirm descriptors web_plans, web_checkout_success, web_checkout_cancel exist, else the rows are dead; if they exist, add the dated note that introduces them.
+
+DEFER severity=LOW — scripts/surfaces/_schema/bindings.json mapping.mobile "-      \"LIST\": [..., \"Marker\"]," / "+      \"LIST\": [..., \"Marker\", \"Svg\", \"SvgPolygon\", \"SvgLine\"]," — the archetype-closed LIST table is shared by six modules (LotMap, PageTable, Account, Wall, Opening, Tracked), so adding Svg parts for TrackedBinding widens the C-8 lock for the other five too — confirm surface-conformance.logic.test.ts pins the LIST modules per file so the other five keep their narrower lists, otherwise record the relaxation explicitly.
+
+DEFER severity=NIT — scripts/surfaces/_schema/bindings.json "+    { \"path\": \"mobile/src/components/surfaces/TrackedBinding.tsx\", ... \"exports\": [\"TRACKED_SLICE\", \"TRACKED_DERIVED_NAMES\", \"TRACKED_CONTRACT\", \"optionNameKey\", \"trackedProps\", \"trackedData\"] }," — whether `optionNameKey` and `TRACKED_CONTRACT` are consumed anywhere cannot be seen here; if not, they are dead exports — grounder: grep consumers of optionNameKey and TRACKED_CONTRACT and drop any with no reader.
+
+REJECT — scripts/surfaces/_schema/bindings.json $comment "mapping.mobile.LIST gains Svg, SvgPolygon and SvgLine, the react-native-svg parts the renderer already maps for REPORT" — looks like a new library/part smuggled into LIST — mapping.mobile.REPORT already lists "Svg", "SvgPolygon", "SvgLine" in this same file, and libraries.mobile is not extended, so it is reuse of an already-mapped part, correct.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL): none (the MED and LOW above are deferrable; no CRIT/HIGH found in this chunk).
+
+---
+⏱  33357ms (33.4s)
+📊 Tokens — total: 24651, input: 19064, output: 5587, reasoning: 4997

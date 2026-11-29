@@ -613,6 +613,31 @@ export async function openReport(db: Queryable, uid: string, parcelRef: string):
   return { kind: 'counted', reportsUsed: u.reportsUsed + 1, ...base };
 }
 
+/**
+ * MF-51 (task-269, PLAN-269-v6 S1; RR-0278, RR-0331, Spec 126 §11b.7): the lots already counted in the caller's CURRENT report window, read-only
+ * and unlocked. The Tracked Lots list shows a stored size only for these lots, so it never shows a number the report would refuse, and it never
+ * meters (openReport stays the lookup route's alone). The window is usageFor's (the same anchor, reportPeriod and event filter). No parcel_tool
+ * row, or a status outside ACTIVE_SUBSCRIPTION_STATUSES -> the empty set. Errors propagate (the caller decides).
+ */
+export async function readCountedParcelRefs(db: Queryable, uid: string): Promise<Set<string>> {
+  if (!isUuid(uid)) return new Set();
+  const res = await db.query<ParcelToolRow>(
+    `SELECT status, plan_key, current_period_end, created_at, now() AS now
+     FROM entitlements WHERE user_id = $1 AND product = 'parcel_tool'`,
+    [uid],
+  );
+  const row = res.rows[0];
+  if (!row || !ACTIVE_SUBSCRIPTION_STATUSES.has(row.status)) return new Set();
+  const { start, end } = reportPeriod(new Date(row.current_period_end ?? row.created_at), new Date(row.now));
+  const counted = await db.query<{ subject_key: string }>(
+    `SELECT DISTINCT subject_key FROM usage_events
+     WHERE user_id = $1 AND product = 'parcel_tool' AND event = 'property_view' AND subject_kind = 'parcel_ref'
+       AND occurred_at >= $2 AND occurred_at < $3`,
+    [uid, start, end],
+  );
+  return new Set(counted.rows.map((r) => String(r.subject_key)));
+}
+
 /** The entitlement read contract (MF-45): every value server-computed (FE-05); a display, never a gate. */
 export interface ParcelToolUsage {
   status: EntitlementStatus | null;

@@ -74,28 +74,145 @@ export const PARCEL_SHELF_HEIGHT = 82;
 /** Bottom padding is max(this, safe-area inset) — a device with no inset still gets breathing room. */
 export const PARCEL_SHELF_MIN_BOTTOM_PAD = 24;
 
-// ── S-072 Tracked Lots (Spec 117 §6.1) ──────────────────────────────────────
-// A deeper, more layered set than the search surface, because this screen stacks a sticky header,
-// a meta row and a scrolling list of cards — it needs two container levels where S-002 needed one.
-// Every value is a surface-scoped shade of a Spec 117 §3.2 role; the amber primary is unchanged.
-export const TRACKED_LOTS_HEX = {
-  /** Screen + sticky header surface. */
-  surface: '#131315',
-  /** Container LOW — the card ground. */
-  containerLow: '#1c1b1d',
-  /** Container HIGH — pressed card, chip fills. */
-  containerHigh: '#2a2a2c',
-  /** Outline variant — card borders and dividers. */
-  outlineVariant: '#353437',
-  /** Primary — §3.2 `#f59e0b`, unchanged. The CoA max-build figure and the active affordances. */
-  primary: '#f59e0b',
-  /** Outline — a warm neutral for the mono meta row. */
-  outline: '#a08e7a',
-  /** Tertiary — the affirmative "new nearby ruling" badge. Reserved for a DEFINITE yes. */
-  tertiary: '#56e5a9',
-  /** Error — destructive affordances and the error state. */
-  error: '#ffb4ab',
+// ── S-072 Tracked Lots (Spec 117 §6.1; small pages v8 Daylight, frame 14 tracked-lots.html) ────────────────────────────────────
+// Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M2, M2b; RR-0533 "this new version is missing most of the key items", RR-0535, RR-0539; prior text kept as
+// history: the dark S-072 hexes surface #131315, containerLow #1c1b1d, containerHigh #2a2a2c, outlineVariant #353437, primary #f59e0b, outline #a08e7a,
+// tertiary #56e5a9 and error #ffb4ab of the hand-built screen, retired with TrackedLotRow.tsx and TrackedLotsHeader.tsx): the converted page's layout table,
+// read by TrackedBinding.tsx. Data, not code: every class is a full literal of a Daylight report-* token of mobile/tailwind.config.js; the button rules of
+// PARCEL_SEARCH_LAYOUT hold (one min-h- token of 44 or 48 px; a dark: twin for every vendored variant class in use).
+export const TRACKED_LOTS_LAYOUT = {
+  screen: 'flex-1 bg-report-page',
+  scroll: 'flex-1',
+  /** mock .top: 56 px, the title on the left, Manage or Done at the right edge. */
+  top: 'min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4',
+  title: 'flex-1 text-[22px] leading-[28px] font-bold text-report-ink',
+  /** mock .btn.g.sm: a 44 px text button, 15/20 600, underlined. */
+  manage: 'min-h-[44px] -mr-3 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
+  manageText: 'text-[15px] leading-[20px] font-semibold text-report-ink underline',
+  /** mock .screen: 24 px top, 16 px sides, 24 px between groups. */
+  column: 'w-full gap-6 px-4 pt-6',
+  /** mock .sec-h: 12/16 600, uppercase, letter-spaced, soft. */
+  meta: 'text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft',
+  list: 'w-full border-b border-report-line',
+  /** mock .rows > a: a hairline above, 12 px top and bottom; the whole row is one button. */
+  row: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
+  /** mock .rows > div (Manage): the same row, not a button. */
+  rowStatic: 'w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3',
+  rowText: 'min-w-0 flex-1 gap-1',
+  /** mock .rows .ad: 18/24 bold. */
+  address: 'text-[18px] leading-[24px] font-bold text-report-ink',
+  /** mock .rows .m: 14/20 muted, the value in 600 ink. */
+  line: 'text-[14px] leading-[20px] font-normal text-report-muted',
+  value: 'text-[14px] leading-[20px] font-semibold text-report-ink',
+  nearby: 'flex-row flex-wrap items-center gap-2',
+  /** mock .vh: the label kept for the screen reader on the rows after the first. */
+  spokenOnly: 'absolute h-px w-px overflow-hidden opacity-0',
+  /** mock .dpill: the one green dot (#1a7340, DECISIONS item 11) and the 13/18 600 ink text on the tile. */
+  pill: 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px]',
+  pillDot: 'h-[7px] w-[7px] rounded-full bg-report-ok',
+  pillText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
+  chevron: 'mt-[2px] text-report-soft',
+  /** RR-0539 Q-B A (form A): the 24 px report mark, 8 px, "View report" 14 px 600 in the row's ink. */
+  viewReport: 'mt-1 flex-row items-center gap-2',
+  mark: 'h-[24px] w-[24px] overflow-hidden rounded-[5px] border border-report-line bg-report-card',
+  viewReportText: 'text-[14px] leading-[20px] font-semibold text-report-ink',
+  /** mock .btn.d.sm: Remove, a 44 px text button in the refused red. */
+  remove: 'min-h-[44px] flex-row gap-1 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
+  removeText: 'text-[15px] leading-[20px] font-semibold text-report-no',
+  removeIcon: 'text-report-no',
+  /** mock .banner.n: the notice on the card, the text and Dismiss on one line. */
+  notice: 'w-full flex-row items-center justify-between gap-3 rounded-xl border border-report-line bg-report-card py-1 pl-4 pr-1 shadow-report-card',
+  noticeText: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
+  /** mock .illus: the drawing on a rounded white card with the warm shadow. */
+  drawing: 'w-full overflow-hidden rounded-[20px] bg-report-card shadow-report-card',
+  emptyHead: 'w-full gap-2',
+  emptyTitle: 'text-[18px] leading-[24px] font-bold text-report-ink',
+  emptyBody: 'text-[16px] leading-[24px] font-normal text-report-muted',
+  /** mock .btn.p: the one amber action of the page, 48 px. */
+  primary: 'min-h-[48px] w-full rounded-xl',
+  primaryText: 'text-[16px] leading-[24px] font-bold text-report-ink',
+  /** mock state 7: three grey row blocks. */
+  skeleton: 'w-full gap-6',
+  skeletonRow: 'w-full gap-2',
+  barHead: 'h-[18px] w-[220px] rounded-md bg-report-line',
+  barLine: 'h-[14px] w-[170px] rounded-md bg-report-sky',
+  barLineLong: 'h-[14px] w-[190px] rounded-md bg-report-sky',
+  /** mock .err and .btn.s. */
+  error: 'text-[14px] leading-[20px] font-normal text-report-no',
+  retry: 'min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border',
+  retryText: 'text-[16px] leading-[24px] font-semibold text-report-ink',
+  /** mock .lead. */
+  offline: 'text-[16px] leading-[24px] font-normal text-report-muted',
 } as const;
+
+/** Sizes the parts take as numbers (icons, the mark, the drawing). */
+export const TRACKED_LOTS_SIZES = { icon: 18, mark: '24', markViewBox: '0 0 32 32', drawingViewBox: '0 0 358 196', drawingHeight: '196' } as const;
+
+/**
+ * Colour values for the parts that take a colour, not a class (the icons, the mark, the drawing). The report mark is the 24-47 px glyph house-mark-32.svg
+ * of the brand README (tracked-lots.html:12-37, "Do not recolour the mark"); its lot stroke #d98a00, lot fill and house shade #e6dfd2 have no phone token
+ * (PLAN-269-v6 section 2). The drawing is the mock's state 6 figure, its colours as drawn.
+ */
+export const TRACKED_LOTS_HEX = {
+  icon: '#655f55', // report-soft (mock .chev)
+  remove: '#b3261e', // report-no
+  ink: '#1d1b18', // report-ink
+  white: '#ffffff', // report-card
+  markLotFill: 'rgba(245,158,11,0.25)',
+  markLotStroke: '#d98a00',
+  markHouseShade: '#e6dfd2',
+} as const;
+
+/** The report mark at 24-47 px (house-mark-32.svg), as four polygons on the white tile (the tile is the TRACKED_LOTS_LAYOUT.mark View). */
+export const TRACKED_REPORT_MARK = [
+  { key: 'mark-lot', points: '3,22 16,15.5 29,22 16,28.5', fill: TRACKED_LOTS_HEX.markLotFill, stroke: TRACKED_LOTS_HEX.markLotStroke, strokeWidth: '2' },
+  { key: 'mark-house', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: TRACKED_LOTS_HEX.white },
+  { key: 'mark-shade', points: '16,6.5 23,13 23,22.5 16,22.5', fill: TRACKED_LOTS_HEX.markHouseShade },
+  { key: 'mark-outline', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: 'none', stroke: TRACKED_LOTS_HEX.ink, strokeWidth: '1.5' },
+] as const;
+
+/** The empty state's drawing (tracked-lots.html state 6): every rect as four corners, the round shrubs as octagons, the road's dashed line. */
+export const TRACKED_EMPTY_DRAWING: readonly { key: string; points: string; fill: string; stroke?: string; strokeWidth?: string }[] = [
+  { key: 'ground-1', points: '0,0 358,0 358,196 0,196', fill: '#ede8de' },
+  { key: 'lot-1', points: '-14,18 34,18 34,146 -14,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
+  { key: 'shadow-1', points: '-2,51 28,51 28,103 -2,103', fill: 'rgba(70,50,20,.12)' },
+  { key: 'house-1', points: '-5,46 25,46 25,98 -5,98', fill: '#ffffff', stroke: '#d9d0c1' },
+  { key: 'shrub-1', points: '-6.1,125 2.1,125 5,127.9 5,136.1 2.1,139 -6.1,139 -9,136.1 -9,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
+  { key: 'lot-2', points: '34,18 82,18 82,146 34,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
+  { key: 'shadow-2', points: '45,55 77,55 77,120 45,120', fill: 'rgba(70,50,20,.12)' },
+  { key: 'house-2', points: '42,50 74,50 74,115 42,115', fill: '#ffffff', stroke: '#d9d0c1' },
+  { key: 'shrub-2', points: '63.31,124 72.69,124 76,127.31 76,136.69 72.69,140 63.31,140 60,136.69 60,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
+  { key: 'lot-3', points: '82,18 130,18 130,146 82,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
+  { key: 'shadow-3', points: '92,59 126,59 126,119 92,119', fill: 'rgba(70,50,20,.12)' },
+  { key: 'house-3', points: '89,54 123,54 123,114 89,114', fill: '#ffffff', stroke: '#d9d0c1' },
+  { key: 'shrub-3', points: '88.73,123 99.27,123 103,126.73 103,137.27 99.27,141 88.73,141 85,137.27 85,126.73', fill: '#d9ddc8', stroke: '#c3c9ad' },
+  { key: 'lot-4', points: '130,18 178,18 178,146 130,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
+  { key: 'shadow-4', points: '141.5,51 172.5,51 172.5,106 141.5,106', fill: 'rgba(70,50,20,.12)' },
+  { key: 'house-4', points: '138.5,46 169.5,46 169.5,101 138.5,101', fill: '#ffffff', stroke: '#d9d0c1' },
+  { key: 'shrub-4', points: '159.9,125 168.1,125 171,127.9 171,136.1 168.1,139 159.9,139 157,136.1 157,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
+  { key: 'lot-5', points: '178,18 226,18 226,146 178,146', fill: '#fdfcf9', stroke: '#ddd5c7' },
+  { key: 'shrub-5', points: '185.31,124 194.69,124 198,127.31 198,136.69 194.69,140 185.31,140 182,136.69 182,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
+  { key: 'lot-6', points: '226,18 274,18 274,146 226,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
+  { key: 'shadow-5', points: '238,59 268,59 268,122 238,122', fill: 'rgba(70,50,20,.12)' },
+  { key: 'house-5', points: '235,54 265,54 265,117 235,117', fill: '#ffffff', stroke: '#d9d0c1' },
+  { key: 'shrub-6', points: '254.73,123 265.27,123 269,126.73 269,137.27 265.27,141 254.73,141 251,137.27 251,126.73', fill: '#d9ddc8', stroke: '#c3c9ad' },
+  { key: 'lot-7', points: '274,18 322,18 322,146 274,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
+  { key: 'shadow-6', points: '285,51 317,51 317,109 285,109', fill: 'rgba(70,50,20,.12)' },
+  { key: 'house-6', points: '282,46 314,46 314,104 282,104', fill: '#ffffff', stroke: '#d9d0c1' },
+  { key: 'shrub-7', points: '281.9,125 290.1,125 293,127.9 293,136.1 290.1,139 281.9,139 279,136.1 279,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
+  { key: 'lot-8', points: '322,18 370,18 370,146 322,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
+  { key: 'shadow-7', points: '332,55 366,55 366,108 332,108', fill: 'rgba(70,50,20,.12)' },
+  { key: 'house-7', points: '329,50 363,50 363,103 329,103', fill: '#ffffff', stroke: '#d9d0c1' },
+  { key: 'shrub-8', points: '351.31,124 360.69,124 364,127.31 364,136.69 360.69,140 351.31,140 348,136.69 348,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
+  { key: 'ground-2', points: '0,150 358,150 358,156 0,156', fill: '#f4f1eb' },
+  { key: 'ground-3', points: '0,156 358,156 358,196 0,196', fill: '#e4ded3' },
+  { key: 'shadow-8', points: '189,55 221,55 221,115 189,115', fill: 'rgba(70,50,20,.12)' },
+  { key: 'this-house', points: '186,50 218,50 218,110 186,110', fill: '#ffffff', stroke: '#d9d0c1' },
+  { key: 'shadow-9', points: '195,123 215,123 215,139 195,139', fill: 'rgba(70,50,20,.12)' },
+  { key: 'house-8', points: '192,118 212,118 212,134 192,134', fill: '#ffffff', stroke: '#d9d0c1' },
+  { key: 'this-lot-line', points: '178,18 226,18 226,146 178,146', fill: 'none', stroke: '#1d1b18',strokeWidth: '2.5' },
+];
+export const TRACKED_EMPTY_ROAD_LINE = { key: 'road-line', x1: '0', y1: '176', x2: '358', y2: '176', stroke: '#ffffff', strokeWidth: '2', strokeDasharray: '14 12' } as const;
 
 export const PARCEL_SHELF_HEX = {
   /** Screen ground behind the shelf — Spec 117 §6.1, the same `#0e0e10` as the search surface. */

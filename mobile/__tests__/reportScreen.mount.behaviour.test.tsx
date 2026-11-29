@@ -18,7 +18,7 @@ require('react-native-css-interop/test');
 import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
 const mockReplace = jest.fn();
@@ -36,6 +36,11 @@ let mockEntitlement: { data: unknown; isFetching: boolean; isError: boolean } = 
 const mockIds: unknown[] = [];
 const mockSemi: unknown[] = [];
 jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: (id: unknown, semi?: unknown) => { mockIds.push(id); mockSemi.push(semi); return { ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook }; }, useParcelEntitlement: () => mockEntitlement }));
+
+// task-269 (PLAN-269-v6 M6, T8): the route reads the tracked list and posts Track this lot through the two tracked-lots hooks.
+let mockTrackedLots: { lots: Array<{ parcelId: string }> } | undefined;
+const mockTrack = jest.fn();
+jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: mockTrackedLots }), useTrackedLotWrites: () => ({ track: mockTrack, remove: jest.fn() }) }));
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
@@ -60,6 +65,7 @@ beforeEach(() => {
   mockReplace.mockClear(); mockBack.mockClear(); mockCanGoBack = true; mockIds.length = 0; mockSemi.length = 0; mockParams = { parcelId: 'PIN-777' };
   mockHook = { data: undefined, isError: false, retry: jest.fn() };
   mockEntitlement = { data: undefined, isFetching: false, isError: false };
+  mockTrackedLots = undefined; mockTrack.mockReset();
 });
 const noLegacy = (): void => expect(screen.queryAllByText(LEGACY)).toEqual([]);
 
@@ -227,5 +233,45 @@ describe('task-267 the loading screen on the real route', () => {
     mockHook = { data: undefined, isError: false, retry: jest.fn(), address: null };
     render(<Screen />);
     expect(screen.queryByTestId('report-title')).toBeNull();
+  });
+});
+
+describe('T8 Track this lot (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)', () => {
+  const page = () => { mockHook = { data: hit(VIEW), isError: false, retry: jest.fn() }; };
+  it('the button is on a drawn page only, never on the loading, error or miss screens', () => {
+    render(<Screen />);
+    expect(screen.queryByTestId('report-track')).toBeNull();
+    page();
+    render(<Screen />);
+    expect(within(screen.getByTestId('report-track')).getByText('Track this lot')).toBeTruthy();
+  });
+  it('a press posts once for the route lot (a second press while it runs posts nothing); a 200 reads Tracked and disables it', async () => {
+    page();
+    let done: () => void = () => undefined;
+    mockTrack.mockImplementation(() => new Promise<void>((res) => { done = res; }));
+    render(<Screen />);
+    fireEvent.press(screen.getByTestId('report-track'));
+    fireEvent.press(screen.getByTestId('report-track'));
+    await act(async () => { done(); });
+    expect(mockTrack.mock.calls).toEqual([['PIN-777']]);
+    const b = screen.getByTestId('report-track');
+    expect([within(b).getByText('Tracked') !== null, b.props.accessibilityState?.disabled]).toEqual([true, true]);
+  });
+  it('a failed save stays Track this lot and enabled, with the RR-0536 sentence', async () => {
+    page();
+    mockTrack.mockRejectedValue(new Error('500'));
+    render(<Screen />);
+    await act(async () => { fireEvent.press(screen.getByTestId('report-track')); });
+    expect(screen.getByText("We couldn't track this lot. Try again.")).toBeTruthy();
+    const b = screen.getByTestId('report-track');
+    expect([within(b).getByText('Track this lot') !== null, b.props.accessibilityState?.disabled]).toEqual([true, false]);
+  });
+  it('a lot already in the tracked list opens reading Tracked; pressing it posts nothing', () => {
+    page();
+    mockTrackedLots = { lots: [{ parcelId: 'PIN-777' }] };
+    render(<Screen />);
+    fireEvent.press(screen.getByTestId('report-track'));
+    expect(within(screen.getByTestId('report-track')).getByText('Tracked')).toBeTruthy();
+    expect(mockTrack).not.toHaveBeenCalled();
   });
 });

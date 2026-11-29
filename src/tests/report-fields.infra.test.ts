@@ -73,19 +73,18 @@ describe('report-field inventory on the real tree', () => {
     expect(read('mobile/app/(app)/parcel-tool/[parcelId].tsx')).not.toMatch(/<Headline\b|<CostCard\b/);
   });
 
-  it('code → inventory: every TrackedLot property documented as a parcels column, and the DERIVED one, is a tracked-lots row', () => {
+  // Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M2, M4; RR-0543, MORNING-DECISIONS.md:2802: the list reads stored results only): the S-072 screen is the
+  // converted binding TrackedBinding.tsx and its projection TrackedLot (mobile/src/lib/trackedLots.ts) is the server whitelist, whose sizes come from the stored
+  // report (the M-69 denominator through report-v2.decl.json), so no TrackedLot property names a parcels column or is DERIVED, and S-072 has no rendered row.
+  // Prior text: "code → inventory: every TrackedLot property documented as a parcels column, and the DERIVED one, is a tracked-lots row" (the two legacy
+  // columns hidden by EI-D1 and the DERIVED newNearbyCoaRuling were the rows).
+  it('code → inventory: TrackedLot documents no parcels column and no DERIVED field, and S-072 has no rendered or payload-only row', () => {
     const src = read('mobile/src/lib/trackedLots.ts');
-    const pairs = [...src.matchAll(/\/\*\*\s*parcels\.([a-z_0-9]+)\s*\*\/\s*\n\s*([A-Za-z]+):/g)].map((m) => ({ column: m[1]!, prop: m[2]! }));
-    expect(pairs.length).toBeGreaterThan(0);
-    // Dated 2026-11-12 (EI-D1, operator 2026-11-12, "D all as recommended - please ensure this is addedd to the McFrontend decisions"; Spec 135 FE-38; Spec 69a M-367 dated note 2026-11-12): the two legacy columns are hidden on the row ("Not yet evaluated"), so they are not
-    // rendered rows; they stay visible as RF-4 findings (the C-039 contract still whitelists them). Prior text: found: true for every pair.
-    const HIDDEN = new Set(['max_buildable_gfa_sqm', 'max_newbuild_coa_gfa_sqm']);
-    for (const { column, prop } of pairs) {
-      const found = r.model.fields.some((f: Json) => f.surface === 'S-072' && f.payload === `lots[].${prop}` && f.column === column);
-      expect({ column, prop, found }).toEqual({ column, prop, found: !HIDDEN.has(column) });
-    }
-    const derived = r.model.fields.some((f: Json) => f.surface === 'S-072' && f.payload === 'lots[].newNearbyCoaRuling');
-    expect(derived).toBe(true);
+    expect(src).toContain('export type TrackedLot = {');
+    expect(/\/\*\*[^*]*\bparcels\.[a-z_]+/.test(src)).toBe(false);
+    expect(/\bDERIVED\b/.test(src)).toBe(false);
+    expect([...r.model.fields, ...r.model.payload_only].filter((f: Json) => f.surface === 'S-072')).toEqual([]);
+    expect(r.decl.surfaces[0].screen).toBe('mobile/src/components/surfaces/TrackedBinding.tsx');
   });
 
   it('inventory → code: every render site line names the payload property it claims', () => {
@@ -169,12 +168,15 @@ describe('report-field inventory on the real tree', () => {
     // Dated 2026-11-12 (MF-48 Stage B, S-001 retired): RF-5's one finding (parcel.areas.realized_fsi_p90) was an S-001 payload row, so RF-5 now
     // PASSES; RF-8 (the S-001 descriptor whitelist) has nothing to compare and PASSES. Prior text: RF-5 failing contains parcel.areas.realized_fsi_p90.
     expect([r.model.gates.find((g: Json) => g.id === 'RF-5').state, r.model.gates.find((g: Json) => g.id === 'RF-8').state]).toEqual(['PASS', 'PASS']);
-    expect(r.model.gates.find((g: Json) => g.id === 'RF-2').failing).toContain('S-072 lots[].newNearbyCoaRuling');
+    // Dated 2026-11-28 (task-269): RF-2 PASSES: the unproduced newNearbyCoaRuling left with the fixture-era row. Prior text: RF-2 failing contains 'S-072 lots[].newNearbyCoaRuling'.
+    expect(r.model.gates.find((g: Json) => g.id === 'RF-2').state).toBe('PASS');
     // Dated 2026-11-12 (operator "1 b 2 a", item 2 (a)): RF-10 now PASSES, because the last rendered fields that reached a banned
     // code ref (envelope_constrained / envelope_constraint_reason) are no longer rendered. Prior text: RF-10 state FAIL.
     expect(r.model.gates.find((g: Json) => g.id === 'RF-10').state).toBe('PASS');
     // EI-D1 (dated 2026-11-12): exactly these, nothing else.
-    expect(r.model.gates.find((g: Json) => g.id === 'RF-4').failing).toEqual(['S-072 lots[].maxBuildGfaSqm', 'S-072 lots[].maxCoaBuildGfaSqm']);
+    // Dated 2026-11-28 (task-269; prior pin ['S-072 lots[].maxBuildGfaSqm', 'S-072 lots[].maxCoaBuildGfaSqm'], the EI-D1 legacy columns): the contract whitelist
+    // names its wire keys flat (FE-32, the lookup contract's form), and the five names that are not TrackedLot properties are listed, exactly these.
+    expect(r.model.gates.find((g: Json) => g.id === 'RF-4').failing).toEqual(['S-072 count', 'S-072 date', 'S-072 jurisdiction', 'S-072 lots', 'S-072 status']);
     expect(r.model.gates.find((g: Json) => g.id === 'RF-7').failing).toEqual(['menu:max_build ↔ menu:coa_build', 'menu:solar_max ↔ menu:solar_coa']);
   });
 });

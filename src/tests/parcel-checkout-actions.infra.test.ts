@@ -13,7 +13,13 @@ const sessionUid = vi.fn();
 vi.mock('@/lib/auth/require-parcel-tool-page', () => ({ sessionUid: () => sessionUid() }));
 const createParcelCheckout = vi.fn();
 const createParcelPortal = vi.fn();
-vi.mock('@/lib/stripe/parcel-checkout', () => ({ createParcelCheckout: (...a: unknown[]) => createParcelCheckout(...a), createParcelPortal: (...a: unknown[]) => createParcelPortal(...a) }));
+// task-468: the real module's closed flow helper (portalFlowOf) is kept; only the two Stripe-calling functions are faked (no DB, no Stripe).
+vi.mock('@/lib/db/client', () => ({ pool: { query: vi.fn(() => { throw new Error('no DB in this test'); }) }, query: vi.fn(() => { throw new Error('no DB'); }), withTransaction: vi.fn(() => { throw new Error('no DB'); }) }));
+vi.mock('@/lib/stripe/parcel-checkout', async (orig) => ({
+  ...(await orig<typeof import('@/lib/stripe/parcel-checkout')>()),
+  createParcelCheckout: (...a: unknown[]) => createParcelCheckout(...a),
+  createParcelPortal: (...a: unknown[]) => createParcelPortal(...a),
+}));
 vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
 
 import { startParcelCheckout, openParcelPortal } from '@/app/(maxbld)/parcel-tool/subscribe/actions';
@@ -53,6 +59,26 @@ describe('openParcelPortal', () => {
     await expect(openParcelPortal()).rejects.toThrow('NEXT_REDIRECT:https://billing.stripe.com/p/session/x');
     createParcelPortal.mockResolvedValueOnce({ error: 'PORTAL_NOT_CONFIGURED' });
     await expect(openParcelPortal()).resolves.toEqual({ error: 'PORTAL_NOT_CONFIGURED' });
+  });
+});
+
+// task-468 T3 (MF-52 · McWeb card 8; PLAN-468-v1 B2): openParcelPortal(flow) forwards only the two closed flows; anything else is 'home'.
+describe('openParcelPortal(flow) (task-468 T3)', () => {
+  it('forwards home and payment_method_update; no argument is home', async () => {
+    createParcelPortal.mockResolvedValue({ error: 'NO_CUSTOMER' });
+    await openParcelPortal('payment_method_update');
+    expect(createParcelPortal).toHaveBeenLastCalledWith('00000000-0000-0000-0000-0000000f0047', 'payment_method_update');
+    await openParcelPortal('home');
+    expect(createParcelPortal).toHaveBeenLastCalledWith('00000000-0000-0000-0000-0000000f0047', 'home');
+    await openParcelPortal();
+    expect(createParcelPortal).toHaveBeenLastCalledWith('00000000-0000-0000-0000-0000000f0047', 'home');
+  });
+  it('an unknown flow value reaches the lib as home', async () => {
+    createParcelPortal.mockResolvedValue({ error: 'NO_CUSTOMER' });
+    for (const v of ['subscription_cancel', '', 'PAYMENT_METHOD_UPDATE', { x: 1 }]) {
+      await openParcelPortal(v as unknown as 'home');
+      expect(createParcelPortal).toHaveBeenLastCalledWith('00000000-0000-0000-0000-0000000f0047', 'home');
+    }
   });
 });
 

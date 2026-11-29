@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.704Z file_sha256=d53f3e4c106a412112469834daa3c637bb34a0136adb440ff871af31e74ead8c prompt_sha256=572e86f75268e4c8d32818d57bfbabddd8a8554708d276e865689258a5a2c089
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-plan-protocol-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol section 2 step F, gate "operator's words logged" and row "rulings only where a rule is genuinely open (searched first)" — card: "Queue row: ruled in round 1 by the grounder: a row of its own, MF-101 (not MF-49). The planner's pick of MF-49 was a choice and not a found fact" — a grounder seat, not the operator, ruled the new queue row, and the two Files-line paths (prereg-MF-101-1.json, docs/reports/panels/MF-101.json) and a new Phase 2 row hang on it, while RR-0499 item 10 ("10. upgrade") and RR-0544 ("Card 4 1a 2 yes 3 a") name no row, so commit 1 adds a rule the ruling did not name — fix: put the row to the operator in the sitting with the Spec 126:72 search quoted, or fold card 4 into MF-49's row, and keep the MF-101 paths off the Files line until operator words are logged.
+
+BUG severity=MED — plan-protocol section 2 step C, gate "check.mjs, check-cites, check-quotes PASS" — card: "The gate then reads the MF-49 panel record and prereg from commit 1." against commit 1's "docs/reports/panels/MF-101.json (a new file; MF-49's record is not touched, so card 1's evidence is kept)" — a type fix under mobile/src/components/surfaces/ would meet a panel gate whose record the named commit does not carry, because commit 1 creates MF-101's record and explicitly not MF-49's — fix: say the gate reads MF-101's record and prereg from commit 1, or drop the surfaces/ allowance.
+
+BUG severity=MED — plan-protocol section 0 "Nothing is re-written from scratch." — card: "Replaces v1 on the card word for word." against the same plan's "Hand fix 1 is in the board worktree, re-measured today" "(carried from v1)" and "Crash: EXC_BREAKPOINT ... Carried from v1." — this diff deletes v1, so every "carried from v1" citation in v2 points at text no longer in the tree and cannot be checked — fix: keep v1 under a dated note ("prior text kept") and append v2 below it, or inline each carried measurement with its own file:line.
+
+DEFER severity=LOW — plan-protocol section 3 "No new research topics. Only the sources in step A." — card: "Three web facts were re-fetched today and hold: expo `latest` 58.1.0, the jest-expo 58.0.16 peer on `@react-native/jest-preset`, and the SDK 58 package table." — round 1 added registry and changelog research outside step A's named sources (gap-register, resolve-design/items.json, replan SCENARIO-SLICES, CoA regression, storage-outcome) — safe to defer, the fetches only pin the version table and no task or ruling is minted from them.
+
+MET — M-246 note item 4 "a single lane task takes the Spec 08 section 7 lens set ... plus its separate grounder" — backlog/tasks/task-467 (PLAN-467-v2, "Rule lists that attach") — the rule-lists lens set is used (mobile-90, mobile-98, mobile-99, surface-136, eng-all, plan-protocol, inc-1-2, ms-1-2) and a separate grounder round is recorded (GROUNDER-PLAN.md).
+
+MET — plan-protocol section 2 step D "Lenses on the artifacts each build task will touch (file:line), red-first tests named, exact commands." — backlog/tasks/task-467 (PLAN-467-v2 section 4) — T1 to T4 name the file and assertion each locks, and the hop commands are written out (`npx expo install expo@^NN.0.0 --fix`, `npm run typecheck`, `npm run test:ci`).
+
+MET — plan-protocol section 5 item 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — backlog/tasks/task-467 (PLAN-467-v2 section 9) — "Expect two to three lane days plus the walk (a GUESS: no measured source; the 10 to 15 minute build is from the SDK 54 logs)".
+
+MET — plan-protocol section 3 "One lane per increment at a time" — backlog/tasks/task-467 (PLAN-467-v2 step 0 and section 5) — "Cut the lane only after card 3 is on the board" and "Land when no other phone lane is open."
+
+REJECT — plan-protocol section 5 item 2 "work that serves the finished product but no single scenario ... lives in increment '1-2 shared' or the Launch gate" — accused of homing launch-shared work (the Expo upgrade) outside the shared home — RR-0499 item 10 "10. upgrade" opens it as McApp card 4 and RR-0544 rules its three answers, so the operator's home governs.
+
+REJECT — pasted task-472 card, Spec 08 section 11.8 step 7 "every DB job is rehearsed on the test stack before the go" — accused of skipping a test-stack rehearsal and of repo file changes on a record-only card — the material under review is task-467's Expo card with "DB impact: None" and no schema file touched, so the clause does not reach it.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 4
+Rules met: none
+
+---
+⏱  110826ms (110.8s)
+📊 Tokens — total: 43959, input: 22896, output: 21063, reasoning: 19774

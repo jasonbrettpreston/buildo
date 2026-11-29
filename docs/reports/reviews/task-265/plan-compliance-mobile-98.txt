@@ -1,0 +1,47 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:43:31.691Z file_sha256=076e1b14f04f351ef6b31ac7e582e38f692b83dc43167f9d6e08cbb1a220b2c3 prompt_sha256=9557e35f16ca82f75e2c9b4e230f9d9402a044d0f11d8d0f3b529e37edc60995
+🔍 Lens review of docs/reports/reviews/task-265/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task card "called at the search pick (LOAD.1), on track (LS.4) and on owner input (6c.6 stores the owner rows in the 309 form for that lot until this task lands, then is rewired here)" — Implementation Plan §9 "Owner inputs call: 6c.6 (task-97)." — the card hands this task the 6c.6 rewiring and the plan moves it out with no pasted ruling that does so — add the 6c.6 rewire to this card's scope and build order, or attach a dated ruling that moves it to task-97.
+
+BUG severity=HIGH — task card "proven on the test stack, run on dev only after L.5b, ships at push 12" — Implementation Plan §8 "Typed GO for the record-table migration on dev (the table only, empty), after the rehearsal passes." — the dev run is not conditioned on L.5b, and the dependency table treats task-274 as optional ("task-274 is the dev GO if it is used") — make the dev GO conditional on task-274 (L.5b) or state the ruling that replaces that condition.
+
+DEFER severity=MED — task card "for every option in scope (main page values and See details values, metric numbers and codes; the price is ST.C1)" — Implementation Plan §10 "The record holds all six engine types with every field" — storing every field of every type goes past the named option scope and produces the unmeasured 20-40 KB row — restrict `fields` to the bound main page and See details values, or record the ruling before build.
+
+DEFER severity=MED — Acceptance #3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" — Implementation Plan "the card carries no such line yet, so the tool itself prints no line" — nothing in the plan commits the brief front-matter to a `write_scope` block, the 51-path Files list is not that declaration — add a line to section 0 that the brief opens with `write_scope` covering the Files list.
+
+DEFER severity=MED — Acceptance #5 "one grounder re-executes every claim in the fold" — Implementation Plan UNVERIFIED "v1's test-stack counts, compute timings and long-form sizes: carried from v1, not re-measured (no database connection)" — no step in the build order sends a grounder over the carried claims — add the grounder pass to section 4's order with the re-read list already named in "Re-read then".
+
+DEFER severity=MED — RR-0485 "We should not send a report without pricing - the report needs to be complete." — Implementation Plan §9 "Price at open: ST.C1 (task-277)." with §8 walk "open a new lot (animation runs)" — the walk serves an unpriced report while the pasted ruling bars sending one, and the plan only notes the item "stays open" — record the ruling that a price-free report may be walked, or keep pricing in the walk.
+
+DEFER severity=LOW — Spec 98 §2.2 Step 3 "Do NOT point the local app at the live production database." — Implementation Plan UNVERIFIED "Which database a phone walk with the local switch-on copy reads, so where the walk's records land" — the walk's database is unnamed, so the no-production rule is unproven for the only manual verification step — name the test-stack or dev database in section 8.
+
+REJECT — Spec 98 §4 "**Location:** `mobile/__tests__/`" — accused of putting the new unit tests in src/tests — Spec 98 §1 Scope limits its unit-test boundaries to Zustand stores and routing guards, and this card's Files list holds no mobile/ path.
+
+REJECT — Spec 98 §4.1 "**§8.3** — gate-stability tests (no `isFetching` in render gates per §6.5)" — accused of changing a phone render gate with no gate-stability test — this card adds no mobile code (no mobile/ path in Files); the open-at-once behaviour rides the existing fast read in useParcelLookup.ts.
+
+REJECT — Spec 98 §4.1 "**§8.5** — store-enumeration grep test" — accused of adding a store without a reset call in `clearLocalSessionState` — the plan adds no Zustand store, so the enumeration count is unchanged.
+
+MET — task card "write ONE record per (parcel, option) (unique key (parcel, option)" — Implementation Plan §4 step 2 "PRIMARY KEY (parcel_id, option_key); no other index" — one row per parcel and option, enforced by the key.
+
+MET — task card "the stamp is a column and a recompute replaces the row" — Implementation Plan §4 step 3 "upsert each option in key order with an IS DISTINCT FROM guard on content_sha and the five stamp columns" — recompute replaces, unchanged bytes do not rewrite.
+
+MET — task card "metric numbers and codes only, no price" — Implementation Plan §6 "No price in the record." — price is left to ST.C1 and excluded from the row.
+
+MET — task card "the migration id is claimed in the ID ledger (~/Buildo-scratch/ids) at the build pass, not named here" — Implementation Plan §4 step 0 "claim by mkdir under ~/Buildo-scratch/ids: the next free migration" and "No migration, round, S- or ledger number is named anywhere".
+
+MET — task card "red first: first open writes a record, second open reads it with no compute" — Implementation Plan §5 R1 "second open: zero compute, the core never imported" — both halves pinned red first.
+
+MET — RR-0271 "ST.P1 at push 12 keeps the record write, read-before-compute and the stamp" — Implementation Plan §4 step 3 "Read the record; current, serve it; otherwise compute, write, project." — all three kept at the one call site.
+
+MET — RR-0331 "Report meter stays in the lookup route" — Implementation Plan §6 "Meter: unchanged, in the route. A store is not a use." — the meter is not moved and a store does not count.
+
+MET — RR-0544 "2 a - sotre on first open - just ensure this hasnt bee n built already" — Implementation Plan §2 "git grep ... 0 files at each tip" — the not-built check the operator asked for is done at all three tips.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 25   Unmet: 7
+Rules met: none
+
+---
+⏱  78704ms (78.7s)
+📊 Tokens — total: 30091, input: 15718, output: 14373, reasoning: 12909

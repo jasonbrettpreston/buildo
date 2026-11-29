@@ -451,7 +451,18 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
 
 /** MF-48 Stage B (nav-by-route audit #3, review F-11): the screen's one Back control, above the page and every lifecycle state, inside the top safe
  * area. The screen decides where it goes (router.back() with history, else the Lookup route: the MF-53 rule). */
-export function backProps(title = false): PropsNode {
+/** task-269 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760): the top bar's Track this lot, drawn only once the page is drawn: track (not tracked,
+ *  enabled until the POST answers 200), tracked ("Tracked", disabled: removal is in Manage only), failed (Track this lot again, with the RR-0536 sentence). */
+export type TrackState = 'track' | 'tracked' | 'failed';
+const trackButton = (state: TrackState): PropsNode[] => {
+  const done = state === 'tracked';
+  return [node('Button', {
+    key: 'track', testID: 'report-track', className: done ? L.tracked : L.track, accessibilityRole: 'button',
+    accessibilityState: { disabled: done }, disabled: done, onPress: done ? null : { action: 'save_lot' },
+  }, [node('Text', { key: 'track-label', className: done ? L.trackedText : L.trackText }, [{ content: done ? 'tracked.text' : 'track.text' }])])];
+};
+
+export function backProps(title = false, track: TrackState | null = null): PropsNode {
   return node('SafeAreaView', { key: 'report-top', className: L.top, edges: { top: 'additive' } }, [
     node('View', { key: 'report-bar', className: L.bar }, [
       node('Button', { key: 'back', testID: 'report-back', className: L.back, accessibilityRole: 'button', onPress: { action: 'back' } }, [
@@ -460,15 +471,17 @@ export function backProps(title = false): PropsNode {
       // task-267 (PLAN-267-v2 section 3, O6; RR-0486 "it may not be the users lot"): the bar names the lot (data.derived.address, the stored display
       // address of the answer); with no address there is no title node at all.
       ...(title ? [node('Text', { key: 'title', testID: 'report-title', className: L.barTitle, numberOfLines: 1, role: 'heading' }, [{ derived: 'address' }])] : []),
+      ...(track === null ? [] : trackButton(track)),
     ]),
+    ...(track === 'failed' ? [node('Text', { key: 'track-failed', testID: 'report-track-failed', className: L.trackFailed, role: 'alert' }, [{ content: 'track.failed' }])] : []),
   ]);
 }
 
 /** The lifecycle content keys the host needs (report-presentation.json states.lifecycle): the screen passes their texts in. */
 export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
 /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
- *  visible label Checks for this lot (RR-0493). */
-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label'];
+ *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
+export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed'];
 
 /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or

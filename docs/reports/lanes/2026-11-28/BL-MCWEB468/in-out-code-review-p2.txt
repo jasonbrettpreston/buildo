@@ -1,0 +1,1377 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:523dca43bc23276451f23cc2f29321ad69671d6c868ab6c29da3b83c466572f5 part 1 of 1 chunk 2 of 6
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 6 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/bindings.json","scripts/surfaces/_schema/census/web-product.json","scripts/surfaces/_schema/converted-surfaces.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/_schema/bindings.json b/scripts/surfaces/_schema/bindings.json
+index 185fc3d2f73a1613762f4841524a57d2a77c4608..39e002c817338fbceac8d3a7033306c05fa0cc50 100644
+--- a/scripts/surfaces/_schema/bindings.json
++++ b/scripts/surfaces/_schema/bindings.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-42 (FE-31; plan.min cut 5, P42-D9 a): the one data home of the binding boundary. libraries = the MaxBLD-new UI packages (one tier); they may be imported only by a listed binding module, a listed provider, a test file or the vendor dir. A converted surface's mount file (mounts[]) may import only a framework package (framework[]), a binding module or a project-internal path (mount_internal[], relative paths included), never a UI library or any other package. modules[] are exact .tsx files under the R-13 component roots, each owned by a promoted platform_shared census entry (promoted_entries[]). ref_kinds and non_display_keys judge golden props (SV-SBIND); widget_types judges render.form (SV-DESC). Shape: screen-data.schema.json#/definitions/bindings. Read by scripts/surfaces/screen-checks.mjs and the FE-31 and FE-05 locks. Dated note 2026-11-09 (MF-37; D-23, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): mapping.web is the closed list of JSX element names each web binding module may render per archetype (FE-31 C-8); RJSF's Mantine theme renders FileInput, NumberInput, TextInput, Select and the submit Button itself, so those names document what a FORM shows rather than JSX in our modules. touch_targets.web lists the Mantine size values that reach 44 px (FE-31 C-9), measured from @mantine/core 9.8.0: inputs and Button lg 50 px, xl 60 px; CloseButton and ActionIcon lg 34 px, xl 44 px. ref_kinds gains contract (FE-32): a golden value {\"contract\": \"<contract_id>.<field>\"} names a field of a CONTRACT descriptor's inputs.field_whitelist. Dated note 2026-11-09 (MF-37; operator \"a, 1-3 approved\"): the web library is Mantine 8.3.18 / mantine-datatable 8.3.13; the touch_targets values were re-measured on @mantine/core 8.3.18 styles.css (--button-height-lg and --input-height-lg 3.125rem, xl 3.75rem; --cb-size-xl and --ai-size-xl 2.75rem = 44 px) and are unchanged. Dated note 2026-11-10 (MF-35; the binding standard, Spec 126 §11b.2 dated note 2026-11-10 item (5); plan ~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md §2): the first mobile binding. modules gains mobile/src/components/surfaces/SurfaceRenderer.tsx and SearchBinding.tsx (archetype SEARCH, owner shared_mobile_surface_binding, promoted); mounts gains the search screen; mount_internal gains @/hooks/ and @/store/ (the screen reads the lookup hook and the recent-searches store); edges is the safe-area EdgeRecord {top: additive}, equal to the legacy edges [top] (an array of strings under a non-display key reads as display text to SV-SBIND); ref_kinds gains derived (P35-D14 a: a declared deviation with a closed list of names, checked by the mobile golden test); non_display_keys gains the React Native prop names that carry no display text (measured with SV-SBIND on the goldens). mapping.mobile.SEARCH is the closed component table of SurfaceRenderer.tsx: its COMPONENTS literal has exactly these keys, each an imported library part (FE-31 C-8 mobile half). touch_targets.mobile names the className token that reaches 44 px on Button and Input: NativeWind's rem is 14 here, so min-h-11 is 38.5 px and only min-h-[44px] is 44 (plan v2 F-A; FE-31 C-9 mobile half). Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 3 item 5 and S3): mapping.web.FORM gains Textarea and DateInput, which RJSF's Mantine theme renders for the offer form's textarea and date widgets (documentation of what a FORM shows, as for the other RJSF names; no Checkbox: trim 4). mounts gain the admin placements page files. MF-44 (dated 2026-11-11; operator \"01-a 0-2 b as long as they are complaint\"; Spec 126 §11b.5): + the web SEARCH module src/components/surfaces/web/SearchBinding.tsx (owner binding_web_search), mapping.web.SEARCH, the web search mounts (the page, its client mount, the not-found and error boundaries of src/app/(maxbld)/parcel-tool) and the parcel-tool provider layout. Dated note 2026-11-11 (MF-48; operator, verbatim: \"just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations\"; ~/Buildo-scratch/mcfrontend/MF-48/DECISIONS.md D-2 a, D-3 a, D-4 a; Spec 126 §11b.2 and §11b.4 dated notes 2026-11-11): the mobile REPORT binding. modules gains ReportBinding.tsx and ReportPageHost.tsx (archetype REPORT, owner binding_mobile_report, promoted); the shared renderer SurfaceRenderer.tsx lists SEARCH and REPORT (the one-archetype rule amended for the render half only). mapping.mobile.REPORT is the renderer's closed REPORT list (a subset of its SEARCH parts, so its COMPONENTS table is unchanged); mapping.mobile.REPORT_HOST is the host's table (FE-31 C-8m host list: the existing @gorhom/bottom-sheet and the shared renderer; libraries.mobile is not extended, a lane finding: seven Buildo-app files import the sheet). ref_kinds gains part ({\"part\": \"<section id>.<part index>.<role>\"} into MF-57's pageViewOf view; <id>.ad.value|disclosure). non_display_keys gains option and panel (the toggle_panel action's arguments) and pressBehavior (the sheet backdrop), measured on the MF-48 goldens and host. Dated note 2026-11-11 (MF-53; operator 2026-11-11, verbatim: \"\\\"choose your lot\\\" and \\\"address issues\\\" screens should be built now and we should only be using the new report obviosuly\"; plan ~/Buildo-scratch/mcfrontend/MF-53/plan.v4.md §3, §8 items 1-2): the first mobile LIST binding, for S-071 mobile_parcel_disambiguation_map (render.projection map). modules gains mobile/src/components/surfaces/LotMapBinding.tsx (archetype LIST, owner the new promoted entry binding_mobile_list, the MF-48 D-2 a form) and SurfaceRenderer.tsx (the render half, owner shared_mobile_surface_binding) renders SEARCH, REPORT and LIST; mapping.mobile.LIST is the closed table of the map page, adding react-native-maps' own MapView, Polygon and Marker (configured by props; no hand-built part). libraries.mobile is NOT extended with react-native-maps: two Buildo-app files import it (LeadMapPane.tsx, map.tsx), the MF-48 L-1 precedent; the renderer imports it as a layout part (FE-31 C-8m MOBILE_PARTS). mounts gains the map page; non_display_keys gains the react-native-maps prop names that carry no display text. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-4): mounts gain the admin lot-size page files (page, client mount, error boundary) of admin_lot_size_revert; report_lot_size_entry has no mount until the entry switch flips (D-6). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) \"1 y 2 y ...\" 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 fold 13; Spec 126 section 11b.5): + the first web STATIC module src/components/surfaces/web/StaticBinding.tsx (owner binding_web_static, promoted), mapping.web.STATIC (the closed list it renders: Stack, Group, Title, Text, List, ListItem and Button; a link is a Button rendered as the Next Link, a real route), and the mounts of the MaxBLD plain pages under src/app/(maxbld)/parcel-tool/(static)/ (Help & Support, Terms, Privacy, and the error and not-found boundaries of web_maxbld_error). No new library; non_display_keys unchanged. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 12, 13): mounts gains the landing (web_landing, parcel-tool/(static)/home/page.tsx; its errors reach the plain pages' boundary, already mounted). mapping.web.STATIC is unchanged: the landing kinds render with the same Mantine parts; the two report regions are the shared REPORT renderers (ReportView, its Picture, ReportPage), embedded by exact name and module as a named exception of the FE-31 C-8 lock (Spec 126 section 11b.1: REPORT keeps the landed renderer; FE-07), never a mapping entry. Server values are {\"derived\": <read>} refs (the existing kind, a closed list: the landing's declared reads). non_display_keys gains tabIndex (the sample region's keyboard stop, 0). Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ... Ensure the least amount of code and use schema's\"): non_display_keys gains topic (a mailto node's topic, one of the closed list in static-page.schema.json, never text); the mail address is a {\"derived\": \"support_inbox\"} ref (the existing kind). Dated note 2026-11-19 (task-353 SUITE.FIX-2): touch_targets.mobile.Button gains min-h-[48px] beside min-h-[44px] (Input stays min-h-[44px] only): the semi question page (SRCH.SEMI, task-319, MF-93) draws Continue and Try again at 48 px in the mock the operator approved (RR-0309, MORNING-DECISIONS.md:1199); the 44 px is a floor (Spec 126 line 351, Spec 128 line 265) and 48 reaches it; orchestrator decision under the pre-approved criteria, MORNING-DECISIONS.md:1227 (not an operator ruling). The check C-9m still requires exactly one min-h- token on the list; nothing under 44 is listed. Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · D13; operator, verbatim: \"3 a\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0321), his answer to option (a), 48 px as built, of the table put to him at :1398): the 48 px of Continue and Try again on the semi page is now the operator's ruling. The words \"orchestrator decision under the pre-approved criteria ... (not an operator ruling)\" in the 2026-11-19 note above were true when written and are superseded by this ruling for the 48 px; they are kept as written. No value of the list changes. Dated note 2026-11-20 (task-384 STD.REPORT-OWN, lane BL-REPORTOWN2; the item put to the operator at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1421, \"3. Leave the reports as components, and bring them under the existing checks (task 384).\", and his words at :1422, verbatim: \"approved [the five items pasted] - remember the app is not beign used - we are in development\"; resolved by a separate grounder under the delegation at :1476): module_roots gains src/components/report/ (a frontend glob, mcbylaws/protected-paths.json dated note of this date); modules gains ReportPage.tsx, ReportView.tsx and ReportPageToggles.tsx (archetype REPORT, owner the promoted entry binding_web_report), so FE-31 C-2b and C-8 judge the web REPORT renderer. It stays a component (Spec 126 section 11b.1: REPORT keeps the landed renderer): mapping.web gets no REPORT list, so its structural C-2b and C-8 findings are pinned per file and per kind in src/tests/surfaces/surface-conformance.logic.test.ts (REPORT_RENDERER_PIN, shrink-only, both directions). C-9 judges golden nodes, not files, and does not reach these three files. Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"): modules gains mobile/src/components/surfaces/PageTableBinding.tsx (archetype LIST, owner binding_mobile_list), the pure builder that draws the rows of a `screens` entry of static-page.json into the props tree SurfaceRenderer.tsx already draws; it renders only components of mapping.mobile.LIST and imports nothing. mapping, mounts and touch_targets are unchanged. Dated note 2026-11-25 (task-465 McFixV2.1; operator RR-0483, MORNING-DECISIONS.md:2523, verbatim: \"your typed search does not execute until you press enter or select an address\"; RR-0487 :2543 \"465 Mock  approved\"): non_display_keys gains onSubmitEditing (the mobile search field Enter key; the plan names it, step 4), the action data {\"action\": \"submit\"}, never display text. The web twin prop onSubmit is not listed: SV-SBIND does not judge an object value under a key it does not list (the plan adds it only if SV-SBIND asks). mapping, modules and touch_targets are unchanged. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): modules gains mobile/src/components/surfaces/AccountBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-073 mobile_parcel_account; mounts gain its two mounts, the Account tab (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (delete-account.tsx); non_display_keys gains page (the open_page action data, one of the closed list help, terms, privacy in static-page.schema.json, never text), keep and go (the target value names of Keep my account and Delete account, the push precedent of route). mapping and touch_targets are unchanged.",
++  "$comment": "MF-42 (FE-31; plan.min cut 5, P42-D9 a): the one data home of the binding boundary. libraries = the MaxBLD-new UI packages (one tier); they may be imported only by a listed binding module, a listed provider, a test file or the vendor dir. A converted surface's mount file (mounts[]) may import only a framework package (framework[]), a binding module or a project-internal path (mount_internal[], relative paths included), never a UI library or any other package. modules[] are exact .tsx files under the R-13 component roots, each owned by a promoted platform_shared census entry (promoted_entries[]). ref_kinds and non_display_keys judge golden props (SV-SBIND); widget_types judges render.form (SV-DESC). Shape: screen-data.schema.json#/definitions/bindings. Read by scripts/surfaces/screen-checks.mjs and the FE-31 and FE-05 locks. Dated note 2026-11-09 (MF-37; D-23, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): mapping.web is the closed list of JSX element names each web binding module may render per archetype (FE-31 C-8); RJSF's Mantine theme renders FileInput, NumberInput, TextInput, Select and the submit Button itself, so those names document what a FORM shows rather than JSX in our modules. touch_targets.web lists the Mantine size values that reach 44 px (FE-31 C-9), measured from @mantine/core 9.8.0: inputs and Button lg 50 px, xl 60 px; CloseButton and ActionIcon lg 34 px, xl 44 px. ref_kinds gains contract (FE-32): a golden value {\"contract\": \"<contract_id>.<field>\"} names a field of a CONTRACT descriptor's inputs.field_whitelist. Dated note 2026-11-09 (MF-37; operator \"a, 1-3 approved\"): the web library is Mantine 8.3.18 / mantine-datatable 8.3.13; the touch_targets values were re-measured on @mantine/core 8.3.18 styles.css (--button-height-lg and --input-height-lg 3.125rem, xl 3.75rem; --cb-size-xl and --ai-size-xl 2.75rem = 44 px) and are unchanged. Dated note 2026-11-10 (MF-35; the binding standard, Spec 126 §11b.2 dated note 2026-11-10 item (5); plan ~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md §2): the first mobile binding. modules gains mobile/src/components/surfaces/SurfaceRenderer.tsx and SearchBinding.tsx (archetype SEARCH, owner shared_mobile_surface_binding, promoted); mounts gains the search screen; mount_internal gains @/hooks/ and @/store/ (the screen reads the lookup hook and the recent-searches store); edges is the safe-area EdgeRecord {top: additive}, equal to the legacy edges [top] (an array of strings under a non-display key reads as display text to SV-SBIND); ref_kinds gains derived (P35-D14 a: a declared deviation with a closed list of names, checked by the mobile golden test); non_display_keys gains the React Native prop names that carry no display text (measured with SV-SBIND on the goldens). mapping.mobile.SEARCH is the closed component table of SurfaceRenderer.tsx: its COMPONENTS literal has exactly these keys, each an imported library part (FE-31 C-8 mobile half). touch_targets.mobile names the className token that reaches 44 px on Button and Input: NativeWind's rem is 14 here, so min-h-11 is 38.5 px and only min-h-[44px] is 44 (plan v2 F-A; FE-31 C-9 mobile half). Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 3 item 5 and S3): mapping.web.FORM gains Textarea and DateInput, which RJSF's Mantine theme renders for the offer form's textarea and date widgets (documentation of what a FORM shows, as for the other RJSF names; no Checkbox: trim 4). mounts gain the admin placements page files. MF-44 (dated 2026-11-11; operator \"01-a 0-2 b as long as they are complaint\"; Spec 126 §11b.5): + the web SEARCH module src/components/surfaces/web/SearchBinding.tsx (owner binding_web_search), mapping.web.SEARCH, the web search mounts (the page, its client mount, the not-found and error boundaries of src/app/(maxbld)/parcel-tool) and the parcel-tool provider layout. Dated note 2026-11-11 (MF-48; operator, verbatim: \"just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations\"; ~/Buildo-scratch/mcfrontend/MF-48/DECISIONS.md D-2 a, D-3 a, D-4 a; Spec 126 §11b.2 and §11b.4 dated notes 2026-11-11): the mobile REPORT binding. modules gains ReportBinding.tsx and ReportPageHost.tsx (archetype REPORT, owner binding_mobile_report, promoted); the shared renderer SurfaceRenderer.tsx lists SEARCH and REPORT (the one-archetype rule amended for the render half only). mapping.mobile.REPORT is the renderer's closed REPORT list (a subset of its SEARCH parts, so its COMPONENTS table is unchanged); mapping.mobile.REPORT_HOST is the host's table (FE-31 C-8m host list: the existing @gorhom/bottom-sheet and the shared renderer; libraries.mobile is not extended, a lane finding: seven Buildo-app files import the sheet). ref_kinds gains part ({\"part\": \"<section id>.<part index>.<role>\"} into MF-57's pageViewOf view; <id>.ad.value|disclosure). non_display_keys gains option and panel (the toggle_panel action's arguments) and pressBehavior (the sheet backdrop), measured on the MF-48 goldens and host. Dated note 2026-11-11 (MF-53; operator 2026-11-11, verbatim: \"\\\"choose your lot\\\" and \\\"address issues\\\" screens should be built now and we should only be using the new report obviosuly\"; plan ~/Buildo-scratch/mcfrontend/MF-53/plan.v4.md §3, §8 items 1-2): the first mobile LIST binding, for S-071 mobile_parcel_disambiguation_map (render.projection map). modules gains mobile/src/components/surfaces/LotMapBinding.tsx (archetype LIST, owner the new promoted entry binding_mobile_list, the MF-48 D-2 a form) and SurfaceRenderer.tsx (the render half, owner shared_mobile_surface_binding) renders SEARCH, REPORT and LIST; mapping.mobile.LIST is the closed table of the map page, adding react-native-maps' own MapView, Polygon and Marker (configured by props; no hand-built part). libraries.mobile is NOT extended with react-native-maps: two Buildo-app files import it (LeadMapPane.tsx, map.tsx), the MF-48 L-1 precedent; the renderer imports it as a layout part (FE-31 C-8m MOBILE_PARTS). mounts gains the map page; non_display_keys gains the react-native-maps prop names that carry no display text. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-4): mounts gain the admin lot-size page files (page, client mount, error boundary) of admin_lot_size_revert; report_lot_size_entry has no mount until the entry switch flips (D-6). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) \"1 y 2 y ...\" 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 fold 13; Spec 126 section 11b.5): + the first web STATIC module src/components/surfaces/web/StaticBinding.tsx (owner binding_web_static, promoted), mapping.web.STATIC (the closed list it renders: Stack, Group, Title, Text, List, ListItem and Button; a link is a Button rendered as the Next Link, a real route), and the mounts of the MaxBLD plain pages under src/app/(maxbld)/parcel-tool/(static)/ (Help & Support, Terms, Privacy, and the error and not-found boundaries of web_maxbld_error). No new library; non_display_keys unchanged. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 12, 13): mounts gains the landing (web_landing, parcel-tool/(static)/home/page.tsx; its errors reach the plain pages' boundary, already mounted). mapping.web.STATIC is unchanged: the landing kinds render with the same Mantine parts; the two report regions are the shared REPORT renderers (ReportView, its Picture, ReportPage), embedded by exact name and module as a named exception of the FE-31 C-8 lock (Spec 126 section 11b.1: REPORT keeps the landed renderer; FE-07), never a mapping entry. Server values are {\"derived\": <read>} refs (the existing kind, a closed list: the landing's declared reads). non_display_keys gains tabIndex (the sample region's keyboard stop, 0). Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ... Ensure the least amount of code and use schema's\"): non_display_keys gains topic (a mailto node's topic, one of the closed list in static-page.schema.json, never text); the mail address is a {\"derived\": \"support_inbox\"} ref (the existing kind). Dated note 2026-11-19 (task-353 SUITE.FIX-2): touch_targets.mobile.Button gains min-h-[48px] beside min-h-[44px] (Input stays min-h-[44px] only): the semi question page (SRCH.SEMI, task-319, MF-93) draws Continue and Try again at 48 px in the mock the operator approved (RR-0309, MORNING-DECISIONS.md:1199); the 44 px is a floor (Spec 126 line 351, Spec 128 line 265) and 48 reaches it; orchestrator decision under the pre-approved criteria, MORNING-DECISIONS.md:1227 (not an operator ruling). The check C-9m still requires exactly one min-h- token on the list; nothing under 44 is listed. Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · D13; operator, verbatim: \"3 a\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0321), his answer to option (a), 48 px as built, of the table put to him at :1398): the 48 px of Continue and Try again on the semi page is now the operator's ruling. The words \"orchestrator decision under the pre-approved criteria ... (not an operator ruling)\" in the 2026-11-19 note above were true when written and are superseded by this ruling for the 48 px; they are kept as written. No value of the list changes. Dated note 2026-11-20 (task-384 STD.REPORT-OWN, lane BL-REPORTOWN2; the item put to the operator at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1421, \"3. Leave the reports as components, and bring them under the existing checks (task 384).\", and his words at :1422, verbatim: \"approved [the five items pasted] - remember the app is not beign used - we are in development\"; resolved by a separate grounder under the delegation at :1476): module_roots gains src/components/report/ (a frontend glob, mcbylaws/protected-paths.json dated note of this date); modules gains ReportPage.tsx, ReportView.tsx and ReportPageToggles.tsx (archetype REPORT, owner the promoted entry binding_web_report), so FE-31 C-2b and C-8 judge the web REPORT renderer. It stays a component (Spec 126 section 11b.1: REPORT keeps the landed renderer): mapping.web gets no REPORT list, so its structural C-2b and C-8 findings are pinned per file and per kind in src/tests/surfaces/surface-conformance.logic.test.ts (REPORT_RENDERER_PIN, shrink-only, both directions). C-9 judges golden nodes, not files, and does not reach these three files. Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"): modules gains mobile/src/components/surfaces/PageTableBinding.tsx (archetype LIST, owner binding_mobile_list), the pure builder that draws the rows of a `screens` entry of static-page.json into the props tree SurfaceRenderer.tsx already draws; it renders only components of mapping.mobile.LIST and imports nothing. mapping, mounts and touch_targets are unchanged. Dated note 2026-11-25 (task-465 McFixV2.1; operator RR-0483, MORNING-DECISIONS.md:2523, verbatim: \"your typed search does not execute until you press enter or select an address\"; RR-0487 :2543 \"465 Mock  approved\"): non_display_keys gains onSubmitEditing (the mobile search field Enter key; the plan names it, step 4), the action data {\"action\": \"submit\"}, never display text. The web twin prop onSubmit is not listed: SV-SBIND does not judge an object value under a key it does not list (the plan adds it only if SV-SBIND asks). mapping, modules and touch_targets are unchanged. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): modules gains mobile/src/components/surfaces/AccountBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-073 mobile_parcel_account; mounts gain its two mounts, the Account tab (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (delete-account.tsx); non_display_keys gains page (the open_page action data, one of the closed list help, terms, privacy in static-page.schema.json, never text), keep and go (the target value names of Keep my account and Delete account, the push precedent of route). mapping and touch_targets are unchanged. Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0547, MORNING-DECISIONS.md:2830): mounts gain the web Account page (web_account, parcel-tool/(static)/account/page.tsx). mapping.web.STATIC, modules, non_display_keys and touch_targets are unchanged: the act forms of FE-60 are drawn with the listed Stack and Button under the existing keys (submit, type).",
+   "libraries": {
+     "web": ["@mantine/core", "@mantine/hooks", "@mantine/dates", "@mantine/dropzone", "@mantine/carousel", "mantine-datatable", "@rjsf/core", "@rjsf/mantine", "@rjsf/utils", "@rjsf/validator-ajv8"],
+     "mobile": ["@rn-primitives/*"]
+@@ -58,7 +58,11 @@
+     { "surface": "web_privacy", "path": "src/app/(maxbld)/parcel-tool/(static)/privacy/page.tsx" },
+     { "surface": "web_maxbld_error", "path": "src/app/(maxbld)/parcel-tool/(static)/error.tsx" },
+     { "surface": "web_maxbld_error", "path": "src/app/(maxbld)/parcel-tool/(static)/not-found.tsx" },
+-    { "surface": "web_landing", "path": "src/app/(maxbld)/parcel-tool/(static)/home/page.tsx" }
++    { "surface": "web_landing", "path": "src/app/(maxbld)/parcel-tool/(static)/home/page.tsx" },
++    { "surface": "web_plans", "path": "src/app/(maxbld)/parcel-tool/subscribe/page.tsx" },
++    { "surface": "web_checkout_success", "path": "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx" },
++    { "surface": "web_checkout_cancel", "path": "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx" },
++    { "surface": "web_account", "path": "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx" }
+   ],
+   "providers": ["src/components/surfaces/web/AdminMantineProvider.tsx", "src/app/(maxbld)/admin/layout.tsx", "src/app/(maxbld)/parcel-tool/layout.tsx"],
+   "promoted_entries": ["binding_web_form", "binding_web_list", "binding_web_search", "shared_mobile_surface_binding", "binding_mobile_report", "binding_mobile_list", "binding_web_static", "binding_web_report"],
+diff --git a/scripts/surfaces/_schema/census/web-product.json b/scripts/surfaces/_schema/census/web-product.json
+index cc00eccdcdc609e8a4602b95fe4124b8469e7fbc..7e17987c78cea48ad68b920fabf9b449c92bdeb7 100644
+--- a/scripts/surfaces/_schema/census/web-product.json
++++ b/scripts/surfaces/_schema/census/web-product.json
+@@ -1701,7 +1701,7 @@
+     "status": "generated",
+     "docs": {
+       "purpose": "The MaxBLD landing on maxbld.ca /: the pitch to real estate agents (Spec 126 §11b.7 item 7), the build scenarios the report covers, the trust figures from data, the four plan boxes, the processing demo and a sample report on a made-up address. Every word is content; every number is read on the server.",
+-      "data_story": "The page and its strings are committed files (the static page table and web_landing.content.json). Its values are declared server reads (Spec 128 §4 dated note 2026-11-11, FE-37): the stored citywide row of data_quality_snapshots (MF-62 producer and templates), the two allowances in logic_variables, the report pace settings, and three committed declarations (the scenarios, the cost sources, the synthetic sample tree). The plan prices and the trial length come from MF-47 when it lands; until then they are not shown.",
++      "data_story": "The page and its strings are committed files (the static page table and web_landing.content.json). Its values are declared server reads (Spec 128 §4 dated note 2026-11-11, FE-37): the stored citywide row of data_quality_snapshots (MF-62 producer and templates), the two allowances in logic_variables, the report pace settings, and three committed declarations (the scenarios, the cost sources, the synthetic sample tree). Dated 2026-11-28 (task-466, MF-86; D-3 c; RR-0541): the Basic and Pro prices are the amounts saved with the Stripe price ids (readPlanDisplayPrices, migration 336; no Stripe read on the page), and the trial length, the Pro allowance and the \"Then Basic\" line are declared reads too; a missing amount leaves that box without its price lines.",
+       "under_126": "**CONVERTED** (MF-76): descriptor + content + the one web STATIC binding with the landing kinds (Spec 126 §11b.1); the two report regions are the shared REPORT renderers (ReportView, ReportPage), never re-drawn. It owns no component."
+     },
+     "evidence": {
+@@ -1786,13 +1786,15 @@
+           "table": "logic_variables",
+           "columns": [
+             "variable_key",
+-            "variable_value"
++            "variable_value",
++            "variable_value_json"
+           ],
+           "producing_steps": "none",
+           "chain_position": "n/a",
+           "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
+           "evidence": [
+-            "src/lib/surfaces/maxbld-landing.ts"
++            "src/lib/surfaces/maxbld-landing.ts",
++            "src/lib/surfaces/maxbld-subscribe.ts"
+           ]
+         }
+       ]
+@@ -1924,7 +1926,7 @@
+     },
+     "config": {
+       "answer": "logic_variables",
+-      "why": "It reads the two allowances and the report pace (each validated against its seed bounds; a bad value leaves its part out).",
++      "why": "It reads the three allowances, the trial length, the two saved plan amounts and the report pace (each validated; a bad value leaves its part out).",
+       "evidence": [
+         "src/lib/surfaces/maxbld-landing.ts"
+       ],
+@@ -1939,6 +1941,26 @@
+           "on_invalid": "fail",
+           "why": "As above, the Basic allowance part."
+         },
++        {
++          "name": "parcel_tool_report_limit_pro",
++          "on_invalid": "fail",
++          "why": "As above, the Pro allowance part (task-466)."
++        },
++        {
++          "name": "parcel_tool_trial_months",
++          "on_invalid": "fail",
++          "why": "A value outside its seed bounds leaves the trial length part out (task-466)."
++        },
++        {
++          "name": "parcel_tool_price_display_basic",
++          "on_invalid": "fail",
++          "why": "Unset or malformed: the Basic price, per and tax lines and the trial box Then Basic line are left out (task-466)."
++        },
++        {
++          "name": "parcel_tool_price_display_pro",
++          "on_invalid": "fail",
++          "why": "Unset or malformed: the Pro price, per and tax lines are left out (task-466)."
++        },
+         {
+           "name": "report_check_min_ms",
+           "on_invalid": "fail",
+@@ -6562,5 +6584,1261 @@
+         "status": "unreviewed"
+       }
+     }
++  },
++  {
++    "kind": "SURFACE",
++    "status": "generated",
++    "docs": {
++      "purpose": "The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder \"You already have a plan\" and the line sending them to the app.",
++      "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status of the row (the state), the trial length, the allowances, the price ids and the amounts saved with them (migration 336). No Stripe read on the page (D-3 c).",
++      "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
++    },
++    "evidence": {
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx",
++        "src/app/(maxbld)/parcel-tool/subscribe/actions.ts",
++        "scripts/surfaces/_schema/static-page.json"
++      ],
++      "contracts": [
++        "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "tables": [
++        "entitlements — user_id, product, status, plan_key, current_period_end, created_at",
++        "usage_events — user_id, product, event, occurred_at",
++        "logic_variables — variable_key, variable_value, variable_value_json"
++      ],
++      "gate": [
++        "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe"
++      ],
++      "states": [
++        "scripts/surfaces/_schema/static-page.json — pages.web_plans"
++      ],
++      "emits": [
++        "none"
++      ]
++    },
++    "identity": {
++      "id": "web_plans",
++      "route": "src/app/(maxbld)/parcel-tool/subscribe/page.tsx",
++      "archetype": "STATIC",
++      "platforms": [
++        "web"
++      ],
++      "owns": {
++        "components": []
++      },
++      "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
++      "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++      "spec_refs": [
++        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86) — the plans, success and cancel pages",
++        "docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the plan action, the prose link and mark, prose values, the Daylight look)"
++      ],
++      "spec_version": "0-draft",
++      "versioning": {
++        "answer": "none",
++        "why": "Nothing consumes it: a leaf page from content.",
++        "evidence": [
++          "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++        ]
++      },
++      "ref": "S-098"
++    },
++    "inputs": {
++      "answer": "app_outputs",
++      "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and the settings declared under config; every value is formatted on the server.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "contract_ref": [],
++      "query_key": [],
++      "field_whitelist": [],
++      "tables": [
++        {
++          "table": "entitlements",
++          "columns": [
++            "user_id",
++            "product",
++            "status",
++            "plan_key",
++            "current_period_end",
++            "created_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/entitlements/index.ts — readParcelToolUsage",
++            "src/lib/surfaces/maxbld-subscribe.ts"
++          ]
++        },
++        {
++          "table": "usage_events",
++          "columns": [
++            "user_id",
++            "product",
++            "event",
++            "occurred_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/entitlements/index.ts — readParcelToolUsage (this month counts)"
++          ]
++        },
++        {
++          "table": "logic_variables",
++          "columns": [
++            "variable_key",
++            "variable_value",
++            "variable_value_json"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
++          "evidence": [
++            "src/lib/surfaces/maxbld-subscribe.ts"
++          ]
++        }
++      ]
++    },
++    "outputs": {
++      "answer": "none",
++      "why": "It writes nothing itself: a plan button posts the closed plan key to the existing checkout action (choosePlan, startParcelCheckout), which owns its writes.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ],
++      "contract_ref": [],
++      "tables": []
++    },
++    "state": {
++      "answer": "none",
++      "why": "No store and no local state.",
++      "evidence": [
++        "src/components/surfaces/web/StaticBinding.tsx"
++      ],
++      "fields": []
++    },
++    "staleness": {
++      "answer": "live",
++      "why": "Rendered per request (force-dynamic): the stored status, the settings and the amounts are read on every request.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ],
++      "offline": "none"
++    },
++    "guards": {
++      "session": {
++        "answer": "authenticated",
++        "why": "Signed in only on maxbld.ca: the authenticated row /subscribe → /parcel-tool/subscribe; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
++        "evidence": [
++          "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe",
++          "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
++          "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
++        ]
++      },
++      "rls_class": {
++        "answer": "B",
++        "why": "entitlements is read as the table owner through the server pool on the server; no client read. The uid comes from the session cookie only.",
++        "evidence": [
++          "src/lib/entitlements/index.ts — readParcelToolUsage",
++          "src/lib/surfaces/maxbld-subscribe.ts"
++        ]
++      },
++      "disclosure": "none",
++      "entitlement": "none",
++      "flag": "none",
++      "permission": "none",
++      "rate_bucket": "none"
++    },
++    "render": {
++      "targets": [
++        "screen"
++      ],
++      "projection": "none",
++      "breakpoints": "mobile_first",
++      "export": "none"
++    },
++    "checks": [
++      {
++        "id": "web_plans_auth_class_parity",
++        "kind": "auth_class_parity",
++        "severity": "FAIL",
++        "blocking": true,
++        "when": "pre",
++        "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe → /parcel-tool/subscribe); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
++      },
++      {
++        "id": "web_plans_footer_parity",
++        "kind": "render_target_parity",
++        "severity": "FAIL",
++        "blocking": false,
++        "when": "post",
++        "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
++      }
++    ],
++    "invariants": "none",
++    "plausibility": "none",
++    "states": [
++      {
++        "name": "empty",
++        "golden": "empty"
++      },
++      {
++        "name": "partial",
++        "golden": "partial"
++      },
++      {
++        "name": "error",
++        "golden": "error"
++      },
++      {
++        "name": "hit",
++        "golden": "hit"
++      },
++      {
++        "name": "degraded",
++        "golden": "degraded"
++      },
++      {
++        "name": "unauthorized",
++        "golden": "unauthorized"
++      }
++    ],
++    "errors": {
++      "answer": "boundary",
++      "why": "A status read that throws, an unknown status or both price ids unset is the degraded state; any other read that throws leaves its parts out (logged), never a 500; a defect in a committed file reaches the parcel-tool error boundary.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts",
++        "src/app/(maxbld)/parcel-tool/error.tsx"
++      ]
++    },
++    "emits": {
++      "answer": "none",
++      "why": "It calls no captureEvent and writes no ledger row.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ],
++      "analytics": [],
++      "ledger_events": [],
++      "breadcrumbs": []
++    },
++    "offers": {
++      "answer": "none",
++      "why": "It renders no sponsored placement.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ]
++    },
++    "metering": {
++      "answer": "none",
++      "why": "No usage_events write and no quota.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ]
++    },
++    "config": {
++      "answer": "logic_variables",
++      "why": "It reads the trial length, the three allowances, the two Stripe price ids and the two saved plan amounts (each validated; a bad value leaves its part out, both ids unset is the degraded state).",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "logic_variables": [
++        {
++          "name": "parcel_tool_trial_months",
++          "on_invalid": "fail",
++          "why": "A value outside its seed bounds leaves the trial length parts out."
++        },
++        {
++          "name": "parcel_tool_report_limit_trial",
++          "on_invalid": "fail",
++          "why": "readReportLimits throws on a missing or out-of-bounds value; the allowance parts are left out."
++        },
++        {
++          "name": "parcel_tool_report_limit_plan",
++          "on_invalid": "fail",
++          "why": "As above, the Basic allowance part."
++        },
++        {
++          "name": "parcel_tool_report_limit_pro",
++          "on_invalid": "fail",
++          "why": "As above, the Pro allowance part."
++        },
++        {
++          "name": "stripe_price_id_parcel_tool_basic",
++          "on_invalid": "fail",
++          "why": "Unset: the Basic box and the trial box are left out (both unset: the degraded state)."
++        },
++        {
++          "name": "stripe_price_id_parcel_tool_pro",
++          "on_invalid": "fail",
++          "why": "Unset: the Pro box is left out."
++        },
++        {
++          "name": "parcel_tool_price_display_basic",
++          "on_invalid": "fail",
++          "why": "Unset or malformed: the Basic price, per and tax lines and the trial box line after it are left out."
++        },
++        {
++          "name": "parcel_tool_price_display_pro",
++          "on_invalid": "fail",
++          "why": "Unset or malformed: the Pro price, per and tax lines are left out."
++        }
++      ],
++      "retired": []
++    },
++    "sharing": {
++      "answer": "none",
++      "why": "It renders no contract.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ],
++      "surfaces": []
++    },
++    "a11y": {
++      "touch_target_min_px": 44,
++      "labels": "complete",
++      "dark_mode": "hardcoded",
++      "reduced_motion": "none",
++      "i18n": "none",
++      "safe_area": "none"
++    },
++    "deviations": "none",
++    "limitations": [],
++    "interpretation": "none",
++    "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++    "x-draft": {
++      "shard": "web-product",
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx",
++        "src/app/(maxbld)/parcel-tool/subscribe/actions.ts",
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "measured_states": [
++        "empty",
++        "partial",
++        "error",
++        "hit",
++        "degraded",
++        "unauthorized"
++      ]
++    },
++    "programme": {
++      "scope": "parcel_product",
++      "phase": "B2",
++      "why": "The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.",
++      "feature": "F06",
++      "build_order": 1065,
++      "leakage": "none",
++      "product_questions": "none",
++      "review": {
++        "status": "unreviewed"
++      }
++    }
++  },
++  {
++    "kind": "SURFACE",
++    "status": "generated",
++    "docs": {
++      "purpose": "The page after a MaxBLD purchase on maxbld.ca /subscribe/success (Stripe's success_url, Daylight): the trial or plan has started, its allowance and dates, and the line sending the buyer to the app (RR-0496, RR-0541 Q3); while the webhook has not stored the row, a confirming state with Check again.",
++      "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file. Its values are declared server reads of the stored row only (nothing is read from the URL): the status, the allowance, the period end as a Toronto date, the plan key and its saved amount.",
++      "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
++    },
++    "evidence": {
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx",
++        "scripts/surfaces/_schema/static-page.json"
++      ],
++      "contracts": [
++        "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "tables": [
++        "entitlements — user_id, product, status, plan_key, current_period_end, created_at",
++        "usage_events — user_id, product, event, occurred_at",
++        "logic_variables — variable_key, variable_value, variable_value_json"
++      ],
++      "gate": [
++        "src/lib/auth/host-policy.ts — the authenticated row /subscribe/success → /parcel-tool/subscribe/success"
++      ],
++      "states": [
++        "scripts/surfaces/_schema/static-page.json — pages.web_checkout_success"
++      ],
++      "emits": [
++        "none"
++      ]
++    },
++    "identity": {
++      "id": "web_checkout_success",
++      "route": "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx",
++      "archetype": "STATIC",
++      "platforms": [
++        "web"
++      ],
++      "owns": {
++        "components": []
++      },
++      "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
++      "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++      "spec_refs": [
++        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86) — the plans, success and cancel pages",
++        "docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the plan action, the prose link and mark, prose values, the Daylight look)"
++      ],
++      "spec_version": "0-draft",
++      "versioning": {
++        "answer": "none",
++        "why": "Nothing consumes it: a leaf page from content.",
++        "evidence": [
++          "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++        ]
++      },
++      "ref": "S-099"
++    },
++    "inputs": {
++      "answer": "app_outputs",
++      "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and the settings declared under config; nothing from the URL.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "contract_ref": [],
++      "query_key": [],
++      "field_whitelist": [],
++      "tables": [
++        {
++          "table": "entitlements",
++          "columns": [
++            "user_id",
++            "product",
++            "status",
++            "plan_key",
++            "current_period_end",
++            "created_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/entitlements/index.ts — readParcelToolUsage",
++            "src/lib/surfaces/maxbld-subscribe.ts"
++          ]
++        },
++        {
++          "table": "usage_events",
++          "columns": [
++            "user_id",
++            "product",
++            "event",
++            "occurred_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/entitlements/index.ts — readParcelToolUsage (this month counts)"
++          ]
++        },
++        {
++          "table": "logic_variables",
++          "columns": [
++            "variable_key",
++            "variable_value",
++            "variable_value_json"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
++          "evidence": [
++            "src/lib/surfaces/maxbld-subscribe.ts"
++          ]
++        }
++      ]
++    },
++    "outputs": {
++      "answer": "none",
++      "why": "It writes nothing.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ],
++      "contract_ref": [],
++      "tables": []
++    },
++    "state": {
++      "answer": "none",
++      "why": "No store and no local state.",
++      "evidence": [
++        "src/components/surfaces/web/StaticBinding.tsx"
++      ],
++      "fields": []
++    },
++    "staleness": {
++      "answer": "live",
++      "why": "Rendered per request (force-dynamic): Check again reads the stored row again.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ],
++      "offline": "none"
++    },
++    "guards": {
++      "session": {
++        "answer": "authenticated",
++        "why": "Signed in only on maxbld.ca: the authenticated row /subscribe/success → /parcel-tool/subscribe/success; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
++        "evidence": [
++          "src/lib/auth/host-policy.ts — the authenticated row /subscribe/success → /parcel-tool/subscribe/success",
++          "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
++          "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
++        ]
++      },
++      "rls_class": {
++        "answer": "B",
++        "why": "entitlements is read as the table owner through the server pool on the server; no client read. The uid comes from the session cookie only.",
++        "evidence": [
++          "src/lib/entitlements/index.ts — readParcelToolUsage",
++          "src/lib/surfaces/maxbld-subscribe.ts"
++        ]
++      },
++      "disclosure": "none",
++      "entitlement": "none",
++      "flag": "none",
++      "permission": "none",
++      "rate_bucket": "none"
++    },
++    "render": {
++      "targets": [
++        "screen"
++      ],
++      "projection": "none",
++      "breakpoints": "mobile_first",
++      "export": "none"
++    },
++    "checks": [
++      {
++        "id": "web_checkout_success_auth_class_parity",
++        "kind": "auth_class_parity",
++        "severity": "FAIL",
++        "blocking": true,
++        "when": "pre",
++        "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe/success → /parcel-tool/subscribe/success); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
++      },
++      {
++        "id": "web_checkout_success_footer_parity",
++        "kind": "render_target_parity",
++        "severity": "FAIL",
++        "blocking": false,
++        "when": "post",
++        "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
++      }
++    ],
++    "invariants": "none",
++    "plausibility": "none",
++    "states": [
++      {
++        "name": "hit",
++        "golden": "hit"
++      },
++      {
++        "name": "static",
++        "golden": "static"
++      },
++      {
++        "name": "loading",
++        "golden": "loading"
++      },
++      {
++        "name": "miss",
++        "golden": "miss"
++      }
++    ],
++    "errors": {
++      "answer": "boundary",
++      "why": "A status read that throws is the miss state; any other read that throws leaves its line out (logged), never a 500; a defect in a committed file reaches the parcel-tool error boundary.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts",
++        "src/app/(maxbld)/parcel-tool/error.tsx"
++      ]
++    },
++    "emits": {
++      "answer": "none",
++      "why": "It calls no captureEvent and writes no ledger row.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ],
++      "analytics": [],
++      "ledger_events": [],
++      "breadcrumbs": []
++    },
++    "offers": {
++      "answer": "none",
++      "why": "It renders no sponsored placement.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ]
++    },
++    "metering": {
++      "answer": "none",
++      "why": "No usage_events write and no quota.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ]
++    },
++    "config": {
++      "answer": "logic_variables",
++      "why": "It reads the plan allowances (through readParcelToolUsage) and the two saved plan amounts; a bad value leaves its part out.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "logic_variables": [
++        {
++          "name": "parcel_tool_report_limit_trial",
++          "on_invalid": "fail",
++          "why": "A limits read that fails leaves the allowance line out."
++        },
++        {
++          "name": "parcel_tool_report_limit_plan",
++          "on_invalid": "fail",
++          "why": "As above."
++        },
++        {
++          "name": "parcel_tool_report_limit_pro",
++          "on_invalid": "fail",
++          "why": "As above."
++        },
++        {
++          "name": "parcel_tool_price_display_basic",
++          "on_invalid": "fail",
++          "why": "Unset or malformed: the after-the-trial price line is left out."
++        },
++        {
++          "name": "parcel_tool_price_display_pro",
++          "on_invalid": "fail",
++          "why": "As above, for a Pro trial."
++        }
++      ],
++      "retired": []
++    },
++    "sharing": {
++      "answer": "none",
++      "why": "It renders no contract.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx"
++      ],
++      "surfaces": []
++    },
++    "a11y": {
++      "touch_target_min_px": 44,
++      "labels": "complete",
++      "dark_mode": "hardcoded",
++      "reduced_motion": "none",
++      "i18n": "none",
++      "safe_area": "none"
++    },
++    "deviations": "none",
++    "limitations": [],
++    "interpretation": "none",
++    "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++    "x-draft": {
++      "shard": "web-product",
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx",
++        "src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "measured_states": [
++        "hit",
++        "static",
++        "loading",
++        "miss"
++      ]
++    },
++    "programme": {
++      "scope": "parcel_product",
++      "phase": "B2",
++      "why": "The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.",
++      "feature": "F06",
++      "build_order": 1066,
++      "leakage": "none",
++      "product_questions": "none",
++      "review": {
++        "status": "unreviewed"
++      }
++    }
++  },
++  {
++    "kind": "SURFACE",
++    "status": "generated",
++    "docs": {
++      "purpose": "The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans.",
++      "data_story": "This surface reaches **no API contract at all**: every word is a content key of its own content file, laid out by its page in the static page table.",
++      "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
++    },
++    "evidence": {
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx",
++        "scripts/surfaces/_schema/static-page.json"
++      ],
++      "contracts": [
++        "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts"
++      ],
++      "tables": [
++        "none"
++      ],
++      "gate": [
++        "src/lib/auth/host-policy.ts — the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel"
++      ],
++      "states": [
++        "scripts/surfaces/_schema/static-page.json — pages.web_checkout_cancel"
++      ],
++      "emits": [
++        "none"
++      ]
++    },
++    "identity": {
++      "id": "web_checkout_cancel",
++      "route": "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx",
++      "archetype": "STATIC",
++      "platforms": [
++        "web"
++      ],
++      "owns": {
++        "components": []
++      },
++      "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
++      "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++      "spec_refs": [
++        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86) — the plans, success and cancel pages",
++        "docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the plan action, the prose link and mark, prose values, the Daylight look)"
++      ],
++      "spec_version": "0-draft",
++      "versioning": {
++        "answer": "none",
++        "why": "Nothing consumes it: a leaf page from content.",
++        "evidence": [
++          "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++        ]
++      },
++      "ref": "S-100"
++    },
++    "inputs": {
++      "answer": "none",
++      "why": "It reads no contract and no table: the page and its strings are committed files.",
++      "evidence": [
++        "scripts/surfaces/_schema/static-page.json"
++      ],
++      "contract_ref": [],
++      "query_key": [],
++      "field_whitelist": [],
++      "tables": []
++    },
++    "outputs": {
++      "answer": "none",
++      "why": "It writes nothing.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "contract_ref": [],
++      "tables": []
++    },
++    "state": {
++      "answer": "none",
++      "why": "No store and no local state.",
++      "evidence": [
++        "src/components/surfaces/web/StaticBinding.tsx"
++      ],
++      "fields": []
++    },
++    "staleness": {
++      "answer": "live",
++      "why": "Rendered per request (force-dynamic); its content changes only when its content file is redeployed.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "offline": "none"
++    },
++    "guards": {
++      "session": {
++        "answer": "authenticated",
++        "why": "Signed in only on maxbld.ca: the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
++        "evidence": [
++          "src/lib/auth/host-policy.ts — the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel",
++          "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
++          "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
++        ]
++      },
++      "rls_class": {
++        "answer": "none",
++        "why": "It reaches no table.",
++        "evidence": [
++          "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++        ]
++      },
++      "disclosure": "none",
++      "entitlement": "none",
++      "flag": "none",
++      "permission": "none",
++      "rate_bucket": "none"
++    },
++    "render": {
++      "targets": [
++        "screen"
++      ],
++      "projection": "none",
++      "breakpoints": "mobile_first",
++      "export": "none"
++    },
++    "checks": [
++      {
++        "id": "web_checkout_cancel_auth_class_parity",
++        "kind": "auth_class_parity",
++        "severity": "FAIL",
++        "blocking": true,
++        "when": "pre",
++        "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
++      },
++      {
++        "id": "web_checkout_cancel_footer_parity",
++        "kind": "render_target_parity",
++        "severity": "FAIL",
++        "blocking": false,
++        "when": "post",
++        "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
++      }
++    ],
++    "invariants": "none",
++    "plausibility": "none",
++    "states": [
++      {
++        "name": "static",
++        "golden": "static"
++      }
++    ],
++    "errors": {
++      "answer": "boundary",
++      "why": "No read: a defect in a committed file reaches the parcel-tool error boundary.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-subscribe.ts",
++        "src/app/(maxbld)/parcel-tool/error.tsx"
++      ]
++    },
++    "emits": {
++      "answer": "none",
++      "why": "It calls no captureEvent and writes no ledger row.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "analytics": [],
++      "ledger_events": [],
++      "breadcrumbs": []
++    },
++    "offers": {
++      "answer": "none",
++      "why": "It renders no sponsored placement.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ]
++    },
++    "metering": {
++      "answer": "none",
++      "why": "No usage_events write and no quota.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ]
++    },
++    "config": {
++      "answer": "none",
++      "why": "No tunable.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "logic_variables": [],
++      "retired": []
++    },
++    "sharing": {
++      "answer": "none",
++      "why": "It renders no contract.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "surfaces": []
++    },
++    "a11y": {
++      "touch_target_min_px": 44,
++      "labels": "complete",
++      "dark_mode": "hardcoded",
++      "reduced_motion": "none",
++      "i18n": "none",
++      "safe_area": "none"
++    },
++    "deviations": "none",
++    "limitations": [],
++    "interpretation": "none",
++    "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++    "x-draft": {
++      "shard": "web-product",
++      "files": [
++        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
++      ],
++      "measured_states": [
++        "static"
++      ]
++    },
++    "programme": {
++      "scope": "parcel_product",
++      "phase": "B2",
++      "why": "The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.",
++      "feature": "F06",
++      "build_order": 1067,
++      "leakage": "none",
++      "product_questions": "none",
++      "review": {
++        "status": "unreviewed"
++      }
++    }
++  },
++  {
++    "kind": "SURFACE",
++    "status": "generated",
++    "docs": {
++      "purpose": "The MaxBLD web Account page on maxbld.ca /account (Spec 126 W8, Daylight): the sign-in email, the plan name, the reports used and the reset date, Manage plan, Payment methods and Invoices (each a form post that opens the Stripe portal), and Log out; Terms, Privacy and Help & Support in the footer.",
++      "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file (the shared sentences are the phone Account words), laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status and counts of the row (readParcelToolUsage), its plan key, the profile deletion date and stored Stripe customer, and the sign-in email from the verified session claims; the count, reset and deletion lines are the phone templates filled on the server.",
++      "under_126": "**CONVERTED** (task-468, MF-52): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
++    },
++    "evidence": {
++      "files": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx",
++        "src/app/(maxbld)/parcel-tool/(static)/account/actions.ts",
++        "scripts/surfaces/_schema/static-page.json"
++      ],
++      "contracts": [
++        "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-account.ts"
++      ],
++      "tables": [
++        "entitlements — user_id, product, status, plan_key, current_period_end, created_at",
++        "usage_events — user_id, product, event, occurred_at",
++        "logic_variables — variable_key, variable_value, variable_value_json",
++        "user_profiles — user_id, stripe_customer_id, account_deleted_at, tos_accepted_at"
++      ],
++      "gate": [
++        "src/lib/auth/host-policy.ts — the authenticated row /account → /parcel-tool/account"
++      ],
++      "states": [
++        "scripts/surfaces/_schema/static-page.json — pages.web_account"
++      ],
++      "emits": [
++        "none"
++      ]
++    },
++    "identity": {
++      "id": "web_account",
++      "route": "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx",
++      "archetype": "STATIC",
++      "platforms": [
++        "web"
++      ],
++      "owns": {
++        "components": []
++      },
++      "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
++      "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++      "spec_refs": [
++        "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W8 (dated note 2026-11-28, MF-52) — the web Account page",
++        "docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the act key of the action part, FE-60)"
++      ],
++      "spec_version": "0-draft",
++      "versioning": {
++        "answer": "none",
++        "why": "Nothing consumes it: a leaf page from content.",
++        "evidence": [
++          "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx"
++        ]
++      },
++      "ref": "S-101"
++    },
++    "inputs": {
++      "answer": "app_outputs",
++      "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and its counts, its plan key, the profile row and the session email; every value is formatted on the server.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-account.ts"
++      ],
++      "contract_ref": [],
++      "query_key": [],
++      "field_whitelist": [],
++      "tables": [
++        {
++          "table": "entitlements",
++          "columns": [
++            "user_id",
++            "product",
++            "status",
++            "plan_key",
++            "current_period_end",
++            "created_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/entitlements/index.ts — readParcelToolUsage",
++            "src/lib/surfaces/maxbld-subscribe.ts — readPlanKey",
++            "src/lib/surfaces/maxbld-account.ts"
++          ]
++        },
++        {
++          "table": "usage_events",
++          "columns": [
++            "user_id",
++            "product",
++            "event",
++            "occurred_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/entitlements/index.ts — readParcelToolUsage (this month counts)"
++          ]
++        },
++        {
++          "table": "logic_variables",
++          "columns": [
++            "variable_key",
++            "variable_value",
++            "variable_value_json"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
++          "evidence": [
++            "src/lib/entitlements/index.ts — readReportLimits (through readParcelToolUsage)"
++          ]
++        },
++        {
++          "table": "user_profiles",
++          "columns": [
++            "user_id",
++            "stripe_customer_id",
++            "account_deleted_at",
++            "tos_accepted_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
++          "evidence": [
++            "src/lib/surfaces/maxbld-account.ts",
++            "src/lib/auth/maxbld-terms.ts — termsAccepted"
++          ]
++        }
++      ]
++    },
++    "outputs": {
++      "answer": "none",
++      "why": "It writes nothing itself: Log out posts to the existing sign-out action (maxbldSignOutAction) and the three billing buttons post to the existing portal action (openParcelPortal), which own their effects.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx",
++        "src/app/(maxbld)/parcel-tool/(static)/account/actions.ts"
++      ],
++      "contract_ref": [],
++      "tables": []
++    },
++    "state": {
++      "answer": "none",
++      "why": "No store and no local state.",
++      "evidence": [
++        "src/components/surfaces/web/StaticBinding.tsx"
++      ],
++      "fields": []
++    },
++    "staleness": {
++      "answer": "live",
++      "why": "Rendered per request (force-dynamic): the stored status, counts, plan key and profile are read on every request; a change made in the Stripe portal shows once its webhook has landed.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx"
++      ],
++      "offline": "none"
++    },
++    "guards": {
++      "session": {
++        "answer": "authenticated",
++        "why": "Signed in only on maxbld.ca: the authenticated row /account → /parcel-tool/account; the page reads the session first (accountSession) and sends a signed-out visitor to sign-in with /account as the return path, then a person with no recorded terms to the terms step. It does not call requireParcelToolPage: a person with no plan sees the no-plan state.",
++        "evidence": [
++          "src/lib/auth/host-policy.ts — the authenticated row /account → /parcel-tool/account",
++          "src/tests/host-policy.logic.test.ts — the /account row is authenticated",
++          "src/tests/maxbld-account.security.test.ts — signed out goes to sign-in"
++        ]
++      },
++      "rls_class": {
++        "answer": "B",
++        "why": "entitlements and user_profiles are read as the table owner through the server pool on the server; no client read. The uid comes from the session cookie only and is the only bound parameter.",
++        "evidence": [
++          "src/lib/entitlements/index.ts — readParcelToolUsage",
++          "src/lib/surfaces/maxbld-account.ts"
++        ]
++      },
++      "disclosure": "none",
++      "entitlement": "none",
++      "flag": "none",
++      "permission": "none",
++      "rate_bucket": "none"
++    },
++    "render": {
++      "targets": [
++        "screen"
++      ],
++      "projection": "none",
++      "breakpoints": "mobile_first",
++      "export": "none"
++    },
++    "checks": [
++      {
++        "id": "web_account_auth_class_parity",
++        "kind": "auth_class_parity",
++        "severity": "FAIL",
++        "blocking": true,
++        "when": "pre",
++        "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /account → /parcel-tool/account); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
++      },
++      {
++        "id": "web_account_footer_parity",
++        "kind": "render_target_parity",
++        "severity": "FAIL",
++        "blocking": false,
++        "when": "post",
++        "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
++      }
++    ],
++    "invariants": "none",
++    "plausibility": "none",
++    "states": [
++      {
++        "name": "hit",
++        "golden": "hit"
++      },
++      {
++        "name": "partial",
++        "golden": "partial"
++      },
++      {
++        "name": "miss",
++        "golden": "miss"
++      },
++      {
++        "name": "empty",
++        "golden": "empty"
++      },
++      {
++        "name": "degraded",
++        "golden": "degraded"
++      },
++      {
++        "name": "unauthorized",
++        "golden": "unauthorized"
++      },
++      {
++        "name": "error",
++        "golden": "error"
++      }
++    ],
++    "errors": {
++      "answer": "boundary",
++      "why": "A usage or profile read that throws, or an unknown status, is the degraded state (Try again); a plan key read that throws leaves the plan name out (logged); a returned portal or sign-out code is the error state with one neutral line; never a 500; a defect in a committed file reaches the plain pages error boundary.",
++      "evidence": [
++        "src/lib/surfaces/maxbld-account.ts",
++        "src/app/(maxbld)/parcel-tool/(static)/error.tsx"
++      ]
++    },
++    "emits": {
++      "answer": "none",
++      "why": "It calls no captureEvent and writes no ledger row.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx"
++      ],
++      "analytics": [],
++      "ledger_events": [],
++      "breadcrumbs": []
++    },
++    "offers": {
++      "answer": "none",
++      "why": "It renders no sponsored placement.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx"
++      ]
++    },
++    "metering": {
++      "answer": "none",
++      "why": "No usage_events write and no quota.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx"
++      ]
++    },
++    "config": {
++      "answer": "logic_variables",
++      "why": "It reads the plan allowances through readParcelToolUsage (readReportLimits); unreadable limits give no count, the miss state.",
++      "evidence": [
++        "src/lib/entitlements/index.ts — readParcelToolUsage"
++      ],
++      "logic_variables": [
++        {
++          "name": "parcel_tool_report_limit_trial",
++          "on_invalid": "fail",
++          "why": "Unreadable limits: the counts are null and the page reads miss (no count line)."
++        },
++        {
++          "name": "parcel_tool_report_limit_plan",
++          "on_invalid": "fail",
++          "why": "As above."
++        },
++        {
++          "name": "parcel_tool_report_limit_pro",
++          "on_invalid": "fail",
++          "why": "As above."
++        }
++      ],
++      "retired": []
++    },
++    "sharing": {
++      "answer": "none",
++      "why": "It renders no contract.",
++      "evidence": [
++        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      ],
++      "surfaces": []
++    },
++    "a11y": {
++      "touch_target_min_px": 44,
++      "labels": "complete",
++      "dark_mode": "hardcoded",
++      "reduced_motion": "none",
++      "i18n": "none",
++      "safe_area": "none"
++    },
++    "deviations": "none",
++    "limitations": [],
++    "interpretation": "none",
++    "notes": "task-468 (MF-52 · McWeb card 8; PLAN-468-v1 sections 3 and 4 B4; RR-0544 (MORNING-DECISIONS.md:2809): \"Card 8 1A 2. a 3.b\"; RR-0547 (:2830): \"1. approved - form button on web Account page 2. approved 3. done.\"; RR-0546 (:2824): \"All web is done in Daylight.\").",
++    "x-draft": {
++      "shard": "web-product",
++      "files": [
++        "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx",
++        "src/app/(maxbld)/parcel-tool/(static)/account/actions.ts",
++        "src/lib/surfaces/maxbld-account.ts"
++      ],
++      "measured_states": [
++        "hit",
++        "partial",
++        "miss",
++        "empty",
++        "degraded",
++        "unauthorized",
++        "error"
++      ]
++    },
++    "programme": {
++      "scope": "parcel_product",
++      "phase": "B2",
++      "why": "The MaxBLD web Account page (Spec 126 §11b.7 W8; RR-0496 \"signin/signout, Check-out/Account pages\"): the plan and reports used, the billing rows and Log out.",
++      "feature": "F06",
++      "build_order": 1068,
++      "leakage": "none",
++      "product_questions": "none",
++      "review": {
++        "status": "unreviewed"
++      }
++    }
+   }
+ ]
+diff --git a/scripts/surfaces/_schema/converted-surfaces.json b/scripts/surfaces/_schema/converted-surfaces.json
+index 1c1a28062b10281f84b6be9185740686307c27c4..de96d33620aa957e371388de6153b502f6235c7a 100644
+--- a/scripts/surfaces/_schema/converted-surfaces.json
++++ b/scripts/surfaces/_schema/converted-surfaces.json
+@@ -1,10 +1,10 @@
+ {
+-  "$comment": "MF-42 (FE-31, P42-D5 a, P42-D8): the converted manifest. Every in-scope SURFACE descriptor (kind SURFACE, programme.scope in scope.programme_scopes) is in exactly one list; REPORT archetypes only in report. converted lists surfaces rendered from descriptors (status generated); pending_conversion names the queue row that converts each; parked and report are declared, not derived. waits is required while converted is empty and names the open row that converts the first surface; the lock (surface-conformance.logic.test.ts C-1) checks each named row is an open queue heading. Shape: screen-data.schema.json#/definitions/manifest. Read by scripts/surfaces/screen-checks.mjs (SV-DESC). overlay_sponsor_slot (Spec 126 11b.3: through MF-20) is listed under parked, not pending: MF-20 is DONE (MF-20@7b152d7e1) and rendered the ad slots through the REPORT path, while this SLOT descriptor stays status exists; a pending entry naming a DONE row is the stale state the C-1 queue check refuses (measured at build, ffb6b0610). Parked until a row converts it; operator confirmation owed (MF-42 hand-back). Dated note 2026-11-09 (prior text kept; operator, verbatim: \"yes\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md, \"Operator answers 2026-11-09 (push 14/15 items)\"): confirmed: the sponsor slot and the report ad slot are one slot. overlay_sponsor_slot stays parked. mobile/src/components/parcel/SponsorSlot.tsx (rendered at mobile/app/(app)/parcel-tool/[parcelId].tsx:227) is retired when the mobile parcel report screen converts to the report renderer, and the MF-20 ad slot replaces it there. No new row, no code. Dated note 2026-11-09 (MF-37; prior text kept): the first three converted surfaces are admin_media, admin_media_upload and admin_media_delete; waits is removed now that converted is not empty, and expected_count moves 20 -> 23 (the three new parcel_admin SURFACE rows). Dated note 2026-11-10 (MF-35; prior text kept): mobile_parcel_search is converted (the MaxBLD search page and its inline address list); mobile_parcel_disambiguation_map stays pending and its row moves MF-35 -> MF-53 (the map page row; queue notes on MF-35 and MF-53 of this date), so the C-1 queue check names an open row when MF-35 flips DONE. expected_count is unchanged: the promoted binding entry shared_mobile_surface_binding is platform_shared, outside the programme scopes. Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 5): admin_placements (the offer FORM), admin_offers (LIST) and admin_advertiser_entry (FORM) are converted; admin_placements leaves pending_conversion, and expected_count moves 23 -> 25 (the two new parcel_admin SURFACE rows). Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): admin_lot_size_revert (FORM, the audited admin revert, D-4) and report_lot_size_entry (FORM, the user lot-size entry, declared and goldened; its mount in the report sheet waits for the entry switch flip, D-6) are converted; expected_count moves 25 -> 27 (one parcel_admin and one parcel_product SURFACE row). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) and round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 13, 16, 22): the MaxBLD plain pages web_help, web_terms and web_privacy and their error and not-found page web_maxbld_error are converted (the first web STATIC surfaces, through binding_web_static); expected_count moves 25 -> 29 (the four new parcel_product SURFACE rows). web_landing stays pending: the v9 landing is its own row (MF-76, D-1 (a)); its row field still names MF-46 until the queue owner moves it. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 14 and 15): web_landing is converted (the MaxBLD landing on maxbld.ca, through binding_web_static with the landing kinds) and leaves pending_conversion (its row field named MF-46; the landing is MF-76). expected_count is unchanged by MF-76 (31 after the restack onto 34520a43b, which brought MF-19 and MF-53): the former web_landing knowledge (src/app/page.tsx, the Buildo lead-gen page) moved to its own scope-D descriptor web_buildo_landing (estate_other), outside the programme scopes. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): mobile_parcel_account (S-073, the Account tab and the Delete account page) is converted (LIST, the rows of screens.mobile_parcel_account) and leaves parked; expected_count is unchanged (35).",
++  "$comment": "MF-42 (FE-31, P42-D5 a, P42-D8): the converted manifest. Every in-scope SURFACE descriptor (kind SURFACE, programme.scope in scope.programme_scopes) is in exactly one list; REPORT archetypes only in report. converted lists surfaces rendered from descriptors (status generated); pending_conversion names the queue row that converts each; parked and report are declared, not derived. waits is required while converted is empty and names the open row that converts the first surface; the lock (surface-conformance.logic.test.ts C-1) checks each named row is an open queue heading. Shape: screen-data.schema.json#/definitions/manifest. Read by scripts/surfaces/screen-checks.mjs (SV-DESC). overlay_sponsor_slot (Spec 126 11b.3: through MF-20) is listed under parked, not pending: MF-20 is DONE (MF-20@7b152d7e1) and rendered the ad slots through the REPORT path, while this SLOT descriptor stays status exists; a pending entry naming a DONE row is the stale state the C-1 queue check refuses (measured at build, ffb6b0610). Parked until a row converts it; operator confirmation owed (MF-42 hand-back). Dated note 2026-11-09 (prior text kept; operator, verbatim: \"yes\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md, \"Operator answers 2026-11-09 (push 14/15 items)\"): confirmed: the sponsor slot and the report ad slot are one slot. overlay_sponsor_slot stays parked. mobile/src/components/parcel/SponsorSlot.tsx (rendered at mobile/app/(app)/parcel-tool/[parcelId].tsx:227) is retired when the mobile parcel report screen converts to the report renderer, and the MF-20 ad slot replaces it there. No new row, no code. Dated note 2026-11-09 (MF-37; prior text kept): the first three converted surfaces are admin_media, admin_media_upload and admin_media_delete; waits is removed now that converted is not empty, and expected_count moves 20 -> 23 (the three new parcel_admin SURFACE rows). Dated note 2026-11-10 (MF-35; prior text kept): mobile_parcel_search is converted (the MaxBLD search page and its inline address list); mobile_parcel_disambiguation_map stays pending and its row moves MF-35 -> MF-53 (the map page row; queue notes on MF-35 and MF-53 of this date), so the C-1 queue check names an open row when MF-35 flips DONE. expected_count is unchanged: the promoted binding entry shared_mobile_surface_binding is platform_shared, outside the programme scopes. Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 5): admin_placements (the offer FORM), admin_offers (LIST) and admin_advertiser_entry (FORM) are converted; admin_placements leaves pending_conversion, and expected_count moves 23 -> 25 (the two new parcel_admin SURFACE rows). Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): admin_lot_size_revert (FORM, the audited admin revert, D-4) and report_lot_size_entry (FORM, the user lot-size entry, declared and goldened; its mount in the report sheet waits for the entry switch flip, D-6) are converted; expected_count moves 25 -> 27 (one parcel_admin and one parcel_product SURFACE row). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) and round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 13, 16, 22): the MaxBLD plain pages web_help, web_terms and web_privacy and their error and not-found page web_maxbld_error are converted (the first web STATIC surfaces, through binding_web_static); expected_count moves 25 -> 29 (the four new parcel_product SURFACE rows). web_landing stays pending: the v9 landing is its own row (MF-76, D-1 (a)); its row field still names MF-46 until the queue owner moves it. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 14 and 15): web_landing is converted (the MaxBLD landing on maxbld.ca, through binding_web_static with the landing kinds) and leaves pending_conversion (its row field named MF-46; the landing is MF-76). expected_count is unchanged by MF-76 (31 after the restack onto 34520a43b, which brought MF-19 and MF-53): the former web_landing knowledge (src/app/page.tsx, the Buildo lead-gen page) moved to its own scope-D descriptor web_buildo_landing (estate_other), outside the programme scopes. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): mobile_parcel_account (S-073, the Account tab and the Delete account page) is converted (LIST, the rows of screens.mobile_parcel_account) and leaves parked; expected_count is unchanged (35). Dated note 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541): web_plans (S-098), web_checkout_success (S-099) and web_checkout_cancel (S-100) are new parcel_product SURFACE rows, converted at birth (descriptor + content + the web STATIC binding); expected_count moves 35 -> 38. Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0547, RR-0544): web_account (S-101, the web Account page at maxbld.ca /account) is a new parcel_product SURFACE row, converted at birth (descriptor + content + the web STATIC binding); expected_count moves 38 -> 39.",
+   "scope": {
+     "programme_scopes": ["parcel_product", "parcel_admin"],
+-    "expected_count": 35
++    "expected_count": 39
+   },
+-  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account"],
++  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "web_plans", "web_checkout_success", "web_checkout_cancel", "web_account", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account"],
+   "pending_conversion": [
+     { "id": "admin_surface_registry", "row": "MF-30" },
+     { "id": "admin_drift_status", "row": "MF-30" },
+

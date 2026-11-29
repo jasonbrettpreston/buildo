@@ -6,7 +6,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(6);
+select plan(8);
 
 -- ── §11 guard: every public table has RLS enabled ─────────────────────────
 -- Definitional, not enumerated: any future table that lands without
@@ -39,6 +39,12 @@ grant select on permits to authenticated;
 grant insert on logic_variables to authenticated;
 -- MF-19 (migration 305; Spec 114 §2 dated note 2026-11-11): parcel_user_inputs is Class B (RLS on, no policy).
 grant select on parcel_user_inputs to authenticated;
+-- MF-51 (migration 335; Spec 114 §2): user_tracked_lots is Class B (RLS on, no policy), as parcel_user_inputs.
+grant select on user_tracked_lots to authenticated;
+-- MF-51: one owner row, the one the JWT below names, so the read further down returns 0 because the table is default-deny and not because it is empty.
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000aa', 'rls-tl-user-a@test.local');
+insert into parcels (parcel_id) values ('MF51-RLS-A');
+insert into user_tracked_lots (user_id, parcel_id) values ('00000000-0000-0000-0000-0000000000aa', 'MF51-RLS-A');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000aa', true);
@@ -61,12 +67,23 @@ select results_eq(
   ARRAY[0::bigint],
   'negative: authenticated reads zero rows from parcel_user_inputs (MF-19, Class B)'
 );
+select results_eq(
+  $$select count(*) from user_tracked_lots$$,
+  ARRAY[0::bigint],
+  'negative: authenticated reads zero rows from user_tracked_lots (MF-51, Class B)'
+);
 reset role;
 
 -- MF-19: parcel_user_inputs carries no policy (Class B: RLS on, zero policies; the server owner connection is the only path).
 select is_empty(
   $$select policyname::text from pg_policies where tablename = 'parcel_user_inputs'$$,
   'parcel_user_inputs has no RLS policy (MF-19, Class B)'
+);
+
+-- MF-51: user_tracked_lots carries no policy (Class B: RLS on, zero policies; the server owner connection, scoped by the session uid, is the only path).
+select is_empty(
+  $$select policyname::text from pg_policies where tablename = 'user_tracked_lots' and schemaname = 'public'$$,
+  'user_tracked_lots has no RLS policy (MF-51, Class B)'
 );
 
 select * from finish();

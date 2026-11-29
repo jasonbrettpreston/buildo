@@ -1,0 +1,188 @@
+{
+  "surface": "mobile_tracked_lots",
+  "state": "loading",
+  "target": "mobile",
+  "covers": [
+    "loading"
+  ],
+  "situation": "loading",
+  "props": {
+    "component": "SafeAreaView",
+    "props": {
+      "className": "flex-1 bg-report-page",
+      "edges": {
+        "top": "additive"
+      },
+      "testID": "parcel-tracked-screen"
+    },
+    "children": [
+      {
+        "component": "View",
+        "props": {
+          "key": "top",
+          "className": "min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4"
+        },
+        "children": [
+          {
+            "component": "Text",
+            "props": {
+              "key": "title",
+              "className": "flex-1 text-[22px] leading-[28px] font-bold text-report-ink",
+              "role": "header"
+            },
+            "children": [
+              {
+                "content": "tracked.title"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "ScrollView",
+        "props": {
+          "key": "scroll",
+          "className": "flex-1",
+          "contentContainerStyle": {
+            "paddingBottom": 106,
+            "alignItems": "center"
+          }
+        },
+        "children": [
+          {
+            "component": "View",
+            "props": {
+              "key": "column",
+              "testID": "parcel-tracked-column",
+              "className": "w-full gap-6 px-4 pt-6",
+              "style": {
+                "maxWidth": 448
+              }
+            },
+            "children": [
+              {
+                "component": "View",
+                "props": {
+                  "key": "loading",
+                  "testID": "parcel-tracked-loading",
+                  "className": "w-full gap-6",
+                  "role": "progressbar",
+                  "accessibilityLabel": {
+                    "content": "tracked.loading"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "View",
+                    "props": {
+                      "key": "skeleton-a",
+                      "className": "w-full gap-2"
+                    },
+                    "children": [
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "bar-head",
+                          "className": "h-[18px] w-[220px] rounded-md bg-report-line"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "bar-line",
+                          "className": "h-[14px] w-[170px] rounded-md bg-report-sky"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "bar-line-long",
+                          "className": "h-[14px] w-[190px] rounded-md bg-report-sky"
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "component": "View",
+                    "props": {
+                      "key": "skeleton-b",
+                      "className": "w-full gap-2"
+                    },
+                    "children": [
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "bar-head",
+                          "className": "h-[18px] w-[220px] rounded-md bg-report-line"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "bar-line",
+                          "className": "h-[14px] w-[170px] rounded-md bg-report-sky"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "bar-line-long",
+                          "className": "h-[14px] w-[190px] rounded-md bg-report-sky"
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "component": "View",
+                    "props": {
+                      "key": "skeleton-c",
+                      "className": "w-full gap-2"
+                    },
+                    "children": [
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "bar-head",
+                          "className": "h-[18px] w-[220px] rounded-md bg-report-line"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "bar-line",
+                          "className": "h-[14px] w-[170px] rounded-md bg-report-sky"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "bar-line-long",
+                          "className": "h-[14px] w-[190px] rounded-md bg-report-sky"
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fingerprint": {
+    "files": {
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json": "3a9aa2f7434ae976",
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json": "ed2176a910b55f8e"
+    }
+  }
+}

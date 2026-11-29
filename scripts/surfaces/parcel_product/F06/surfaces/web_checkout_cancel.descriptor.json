@@ -1,0 +1,231 @@
+{
+  "kind": "SURFACE",
+  "status": "generated",
+  "docs": {
+    "purpose": "The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans.",
+    "data_story": "This surface reaches **no API contract at all**: every word is a content key of its own content file, laid out by its page in the static page table.",
+    "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
+  },
+  "evidence": {
+    "files": [
+      "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx",
+      "scripts/surfaces/_schema/static-page.json"
+    ],
+    "contracts": [
+      "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts"
+    ],
+    "tables": [
+      "none"
+    ],
+    "gate": [
+      "src/lib/auth/host-policy.ts — the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel"
+    ],
+    "states": [
+      "scripts/surfaces/_schema/static-page.json — pages.web_checkout_cancel"
+    ],
+    "emits": [
+      "none"
+    ]
+  },
+  "identity": {
+    "id": "web_checkout_cancel",
+    "route": "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx",
+    "archetype": "STATIC",
+    "platforms": [
+      "web"
+    ],
+    "owns": {
+      "components": []
+    },
+    "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
+    "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+    "spec_refs": [
+      "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86) — the plans, success and cancel pages",
+      "docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the plan action, the prose link and mark, prose values, the Daylight look)"
+    ],
+    "spec_version": "0-draft",
+    "versioning": {
+      "answer": "none",
+      "why": "Nothing consumes it: a leaf page from content.",
+      "evidence": [
+        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
+      ]
+    },
+    "ref": "S-100"
+  },
+  "inputs": {
+    "answer": "none",
+    "why": "It reads no contract and no table: the page and its strings are committed files.",
+    "evidence": [
+      "scripts/surfaces/_schema/static-page.json"
+    ],
+    "contract_ref": [],
+    "query_key": [],
+    "field_whitelist": [],
+    "tables": []
+  },
+  "outputs": {
+    "answer": "none",
+    "why": "It writes nothing.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
+    ],
+    "contract_ref": [],
+    "tables": []
+  },
+  "state": {
+    "answer": "none",
+    "why": "No store and no local state.",
+    "evidence": [
+      "src/components/surfaces/web/StaticBinding.tsx"
+    ],
+    "fields": []
+  },
+  "staleness": {
+    "answer": "live",
+    "why": "Rendered per request (force-dynamic); its content changes only when its content file is redeployed.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
+    ],
+    "offline": "none"
+  },
+  "guards": {
+    "session": {
+      "answer": "authenticated",
+      "why": "Signed in only on maxbld.ca: the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
+      "evidence": [
+        "src/lib/auth/host-policy.ts — the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel",
+        "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
+        "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
+      ]
+    },
+    "rls_class": {
+      "answer": "none",
+      "why": "It reaches no table.",
+      "evidence": [
+        "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
+      ]
+    },
+    "disclosure": "none",
+    "entitlement": "none",
+    "flag": "none",
+    "permission": "none",
+    "rate_bucket": "none"
+  },
+  "render": {
+    "targets": [
+      "screen"
+    ],
+    "projection": "none",
+    "breakpoints": "mobile_first",
+    "export": "none"
+  },
+  "checks": [
+    {
+      "id": "web_checkout_cancel_auth_class_parity",
+      "kind": "auth_class_parity",
+      "severity": "FAIL",
+      "blocking": true,
+      "when": "pre",
+      "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe/cancel → /parcel-tool/subscribe/cancel); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
+    },
+    {
+      "id": "web_checkout_cancel_footer_parity",
+      "kind": "render_target_parity",
+      "severity": "FAIL",
+      "blocking": false,
+      "when": "post",
+      "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
+    }
+  ],
+  "invariants": "none",
+  "plausibility": "none",
+  "states": [
+    {
+      "name": "static",
+      "golden": "static"
+    }
+  ],
+  "errors": {
+    "answer": "boundary",
+    "why": "No read: a defect in a committed file reaches the parcel-tool error boundary.",
+    "evidence": [
+      "src/lib/surfaces/maxbld-subscribe.ts",
+      "src/app/(maxbld)/parcel-tool/error.tsx"
+    ]
+  },
+  "emits": {
+    "answer": "none",
+    "why": "It calls no captureEvent and writes no ledger row.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
+    ],
+    "analytics": [],
+    "ledger_events": [],
+    "breadcrumbs": []
+  },
+  "offers": {
+    "answer": "none",
+    "why": "It renders no sponsored placement.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
+    ]
+  },
+  "metering": {
+    "answer": "none",
+    "why": "No usage_events write and no quota.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
+    ]
+  },
+  "config": {
+    "answer": "none",
+    "why": "No tunable.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
+    ],
+    "logic_variables": [],
+    "retired": []
+  },
+  "sharing": {
+    "answer": "none",
+    "why": "It renders no contract.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
+    ],
+    "surfaces": []
+  },
+  "a11y": {
+    "touch_target_min_px": 44,
+    "labels": "complete",
+    "dark_mode": "hardcoded",
+    "reduced_motion": "none",
+    "i18n": "none",
+    "safe_area": "none"
+  },
+  "deviations": "none",
+  "limitations": [],
+  "interpretation": "none",
+  "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
+  "x-draft": {
+    "shard": "web-product",
+    "files": [
+      "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx"
+    ],
+    "measured_states": [
+      "static"
+    ]
+  },
+  "programme": {
+    "scope": "parcel_product",
+    "phase": "B2",
+    "why": "The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.",
+    "feature": "F06",
+    "build_order": 1067,
+    "leakage": "none",
+    "product_questions": "none",
+    "review": {
+      "status": "unreviewed"
+    }
+  }
+}

@@ -3231,6 +3231,28 @@ export const leadParcelsCohortBak20261021T1334Z = pgTable("lead_parcels_cohort_b
 	primaryKey({ columns: [table.leadId, table.parcelId], name: "lead_parcels_cohort_bak_20261021t1334z_pkey"}),
 ]);
 
+export const userTrackedLots = pgTable("user_tracked_lots", {
+	userId: uuid("user_id").notNull(),
+	parcelId: varchar("parcel_id", { length: 20 }).notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	jurisdiction: text().default('Toronto, ON').notNull(),
+	favouriteScenarioKey: text("favourite_scenario_key"),
+}, (table) => [
+	index("idx_user_tracked_lots_parcel").using("btree", table.parcelId.asc().nullsLast().op("text_ops")),
+	index("idx_user_tracked_lots_user_created").using("btree", table.userId.asc().nullsLast().op("timestamptz_ops"), table.createdAt.desc().nullsFirst().op("timestamptz_ops")),
+	foreignKey({
+			columns: [table.parcelId],
+			foreignColumns: [parcels.parcelId],
+			name: "user_tracked_lots_parcel_id_fkey"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.userId],
+			foreignColumns: [users.id],
+			name: "user_tracked_lots_user_id_fkey"
+		}).onDelete("cascade"),
+	primaryKey({ columns: [table.userId, table.parcelId], name: "user_tracked_lots_pkey"}),
+]);
+
 export const leadParcels = pgTable("lead_parcels", {
 	leadId: text("lead_id").notNull(),
 	parcelId: integer("parcel_id").notNull(),

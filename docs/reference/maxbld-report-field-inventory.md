@@ -16,18 +16,18 @@
 | Gate | Question | State | Failing |
 |---|---|---|---|
 | RF-1 | every rendered calculated field has >= 1 chain node or is an input | PASS | — |
-| RF-2 | no rendered field is unproduced | FAIL | S-072 lots[].newNearbyCoaRuling |
+| RF-2 | no rendered field is unproduced | PASS | — |
 | RF-3 | every chain constant resolves to classified code-link leaves | PASS | — |
-| RF-4 | every whitelisted field is rendered or listed payload-only | FAIL | S-072 lots[].maxBuildGfaSqm; S-072 lots[].maxCoaBuildGfaSqm |
+| RF-4 | every whitelisted field is rendered or listed payload-only | FAIL | S-072 count; S-072 date; S-072 jurisdiction; S-072 lots; S-072 status |
 | RF-5 | no field reads its own prior value (self-loop) | PASS | — |
-| RF-6 | every rendered field has a kind in the closed M-69 set | FAIL | S-072 lots[].newNearbyCoaRuling |
+| RF-6 | every rendered field has a kind in the closed M-69 set | PASS | — |
 | RF-7 | every declared CoA twin resolves to a produced field | FAIL | menu:max_build ↔ menu:coa_build; menu:solar_max ↔ menu:solar_coa |
 | RF-8 | the S-001 descriptor field_whitelist names every area column the consumer assembler sends | PASS | — |
 | RF-9 | the declared inputs are closed both ways (real targets and logic variables; every key reaches a chain; no banned ref mapped; every scope param exists) | FAIL | lv:accessory_max_coverage_pct: matches no chain input (dead declaration); lv:car_footprint_sqm: matches no chain input (dead declaration); lv:garage_max_gfa_sqm: matches no chain input (dead declaration); lv:garage_min_footprint_sqm: matches no chain input (dead declaration); lv:garage_min_lot_sqm: matches no chain input (dead declaration); lv:garden_suite_max_gfa_sqm: matches no chain input (dead declaration); lv:garden_suite_min_lot_sqm: matches no chain input (dead declaration); lv:garden_suite_min_rear_yard_m: matches no chain input (dead declaration); lv:garden_suite_storeys: matches no chain input (dead declaration); lv:laneway_suite_max_gfa_sqm: matches no chain input (dead declaration); lv:laneway_suite_min_lot_sqm: matches no chain input (dead declaration); lv:laneway_suite_min_rear_yard_m: matches no chain input (dead declaration); lv:laneway_suite_storeys: matches no chain input (dead declaration); lv:max_build_lot_min_sqm: matches no chain input (dead declaration); lv:max_build_min_dimension_m: matches no chain input (dead declaration); lv:min_soft_landscaping_pct: matches no chain input (dead declaration); lv:storey_height_m: matches no chain input (dead declaration); node:coverage_cap: matches no chain input (dead declaration); node:flankage_setback: matches no chain input (dead declaration); node:front_setback: matches no chain input (dead declaration); node:length_m: matches no chain input (dead declaration); node:rear_setback: matches no chain input (dead declaration); node:side_setback: matches no chain input (dead declaration); parcels.bylaw_max_coverage_pct: matches no chain input (dead declaration); parcels.bylaw_max_fsi: matches no chain input (dead declaration); parcels.bylaw_max_height_m: matches no chain input (dead declaration); parcels.bylaw_max_stories: matches no chain input (dead declaration) |
 | RF-10 | no rendered field reaches a vocab.banned_code_refs input | PASS | — |
 | RF-11 | the generator raised no findings (unmapped render paths, unresolved refs, witness render failures, missing seed rows) | PASS | — |
 
-**Rendered fields:** 1 (none 1) · **payload-only:** 0 · **constants on chains:** 0 named, 0 logic variables, 0 inline literals, 0 DB rows.
+**Rendered fields:** 0 () · **payload-only:** 0 · **constants on chains:** 0 named, 0 logic variables, 0 inline literals, 0 DB rows.
 
 ## 1. Rendered calculated fields
 
@@ -35,17 +35,10 @@
 
 | # | Label | Payload → column | Render site | Format | Step (producer) | Kind | Variants | Layer-2 targets | Ev |
 |---|---|---|---|---|---|---|---|---|---|
-| T1 | New Nearby CoA Ruling | `lots[].newNearbyCoaRuling` → `— (no column)` | TrackedLotRow.tsx:101 | coaRulingLabel | — (—) | — | aor | none (unproduced) | — · derived_not_computed |
 
 ## 2. Formula chains
 
 Each node is `name` file:line — expression excerpt; SQL nodes are CTE/target aliases of the builder (`scope.alias`), JS nodes are def-use sites (`fn:name`). Base inputs are the transitive DB columns (through upstream produced columns).
-
-### S-072 `lots[].newNearbyCoaRuling`
-
-- column — · step — · producer — · kind — · evidence —
-- projection: mobile/src/lib/trackedLots.ts:31 — DERIVED — no backing column. `null` means "not computed", not "no". TODO(contract).
-- base inputs: —
 
 ## 3. Constants on the chains
 
@@ -101,8 +94,8 @@ none
 - `docs/reports/witness/enrich_parcels/post/sources_run1.trace.json` sha256 `cc5686e6c200d816`
 - `migrations/205_archetype_cost_rates.sql` sha256 `9d8da50c991f1258`
 - `migrations/248_parcel_cost_lines.sql` sha256 `9f3caeb84373ef43`
-- `mobile/src/components/parcel/TrackedLotRow.tsx` sha256 `2e08a00a8c69d7c7`
-- `mobile/src/lib/trackedLots.ts` sha256 `3e7974f73db4e058`
+- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `407bb7f9b7b6dff5`
+- `mobile/src/lib/trackedLots.ts` sha256 `a9a4f4f0de9ec0b5`
 - `scripts/lib/build-norms.js` sha256 `79277fd3c64dd57b`
 - `scripts/lib/compute/compute-parcel-cost-estimates.js` sha256 `8c9c837f8bd4533a`
 - `scripts/lib/compute/enrich-parcels.js` sha256 `8e76004b9bef01de`
@@ -113,5 +106,5 @@ none
 - `scripts/seeds/bylaw/vocab.json` sha256 `4963665b3644145a`
 - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
 - `scripts/seeds/logic_variables.json` sha256 `7f7051ea17653faa`
-- `scripts/surfaces/_schema/report-fields.decl.json` sha256 `a77f6101858e23d8`
-- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `c8ed2d7e0e283e62`
+- `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
+- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `ab60086de62b9c79`

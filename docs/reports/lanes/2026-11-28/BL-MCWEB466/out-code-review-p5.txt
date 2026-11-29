@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T00:36:25.859Z file_sha256=9b06d899588f5f002a1af560373602b8e1a9f62f481c0cf6524ada62a22411c0 prompt_sha256=b3469cccffe7adfc709b9d661e38e85b531e8f17a386a9286caad695774142dc
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCWEB466/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+BUG severity=MED — src/tests/subscribe.security.test.ts:71 "expect(usage).not.toHaveBeenCalled();" — the test titled "reads nothing" checks only the usage spy, so a DB read at the page's second line would still pass; the pool mock at :28 is created inside the vi.mock factory and cannot be asserted — hoist it with vi.hoisted and add expect(poolQuery).not.toHaveBeenCalled() to the signed-out case.
+BUG severity=MED — src/tests/surfaces/web-landing-fixture.ts:32 "if (/FROM logic_variables WHERE variable_key = \\$1/.test(sql)) return { rows: params?.[0] === 'parcel_tool_trial_months' ? [{ variable_value: String(FIXTURE_TRIAL_MONTHS) }] : [] };" — this branch claims every single-key logic_variables read and answers empty for any key other than the trial months, and because it sits above the generic handler at :35 no other single-key setting can get a row; a new reader silently reads as missing — move the key test into the condition (params?.[0] === 'parcel_tool_trial_months' && /.../ .test(sql)) so unmatched SQL falls through.
+BUG severity=MED — src/tests/surfaces/static-web-binding.ui.test.tsx:231 "const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];" — `in` on a string child throws TypeError, so any tree with a text child blows up in the helper instead of walking it; the sibling in the same diff guards first: "if (c && typeof c === 'object' && 'component' in c) walk(c as Json)" (src/tests/subscribe.security.test.ts:87) — add the same typeof guard.
+DEFER severity=LOW — src/tests/subscribe.security.test.ts:28 "pool: { query: vi.fn(async (sql: string) => (/FROM logic_variables/.test(sql) ? ... : { rows: [{ plan_key: 'basic' }] })) }" — any SQL other than the logic_variables read is answered with a plan-key row, so a page reading the wrong table still passes; the neighbouring stub fails loud: "throw new Error(`unexpected SQL ${sql}`)" (src/tests/surfaces/web-subscribe.logic.test.ts:36) — mirror that throw.
+DEFER severity=LOW — src/tests/surfaces/web-landing-fixture.ts:37 "keys.filter((k) => k in json).map((k) => ({ variable_key: k, variable_value_json: json[k] }))" — `in` walks the prototype chain, so a key named like `toString`/`constructor` is treated as present and yields a function as the row value, while the same diff uses "Object.hasOwn(table, c)" (src/tests/surfaces/web-subscribe.logic.test.ts:74) for exactly this test — use Object.hasOwn(json, k).
+DEFER severity=LOW — src/tests/subscribe.security.test.ts:96 "expect(Page.length).toBe(0);" — an arity check passes for a page that takes props with a default value, so a searchParams read would not be caught, and the same weakness is in "expect(readSuccess.length).toBe(2)" (src/tests/surfaces/web-subscribe.logic.test.ts:225); assert the rendered props instead (already partly done at :97) or read the source text like the force-dynamic test does.
+DEFER severity=NIT — src/tests/maxbld-web-pages.logic.test.ts:130 "expect(WEB_UNAUTHORIZED_SITUATION).toBeDefined();" — an imported constant is always defined, so this assertion can never fail and does not prove the state still exists; assert a property of it (or drop it and the import) so a deletion of the export is caught.
+DEFER severity=NIT — src/tests/surfaces/static-web-binding.ui.test.tsx:238 "if (/zinc|bg-zinc-950/.test(cls))" — the second alternative is subsumed by `zinc`, a dead alternation; write the intended class only (/bg-zinc-950/) so the check says what it means.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none at CRIT or HIGH
+- src/tests/surfaces/web-landing-fixture.ts:32 the single-key branch masks every other single-key setting read
+- src/tests/subscribe.security.test.ts:71 "reads nothing" is not asserted against the DB read
+
+---
+⏱  113679ms (113.7s)
+📊 Tokens — total: 61868, input: 36932, output: 24936, reasoning: 23915

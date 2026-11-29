@@ -14,7 +14,7 @@
 //   T7 route       through the real lookup route: a current lot sends a page (compute never called); a stale lot computes (LOAD.1) and sends that page; a thrown compute is a 500; the switch off reads no lot table
 //   T8 no legacy   no key outside the declared page fields, none inside `values` outside the declared bindings, no legacy column name anywhere
 //   T9 parity      for the same scripted lot, W's page equals the admin preview's page (one resolver)
-//   T10 importers  only the lookup route and the LOAD.1 compute entry import report-page.ts
+//   T10 importers  only the lookup route, the LOAD.1 compute entry and the Tracked Lots list (task-269) import report-page.ts
 //   T11 fe.27      (task-442, FINAL.7 plan section 3 T2) a parcels column the page binds but the one static parcels read does not select fails at load
 import fs from 'node:fs';
 import os from 'node:os';
@@ -398,7 +398,7 @@ describe('T9 parity: one resolver for the admin preview and the customer read', 
   });
 });
 
-describe('T10 importers: report-page.ts is server code, imported by the lookup flow file and the LOAD.1 compute entry only', () => {
+describe('T10 importers: report-page.ts is server code, imported by the lookup flow file, the LOAD.1 compute entry and the Tracked Lots list only', () => {
   const walkIn = (root: string, d: string): string[] => (fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : walkIn(root, path.join(d, e.name))) : /\.(ts|tsx|js|mjs)$/.test(e.name) ? [path.join(d, e.name)] : [])) : []);
   const IMPORTS = (src: string): boolean => /from '[^']*lib\/parcels\/report-page'/.test(src);
   /** The real walk and filter over a tree root (the plant runs it on a planted tree). */
@@ -406,7 +406,8 @@ describe('T10 importers: report-page.ts is server code, imported by the lookup f
     const files = [...walkIn(root, 'src'), ...walkIn(root, 'mobile/src'), ...walkIn(root, 'mobile/app')].filter((f) => !f.startsWith('src/tests/') && f !== 'src/lib/parcels/report-page.ts');
     return { n: files.length, list: files.filter((f) => IMPORTS(fs.readFileSync(path.join(root, f), 'utf8'))) };
   };
-  const EXPECTED = ['src/lib/parcels/lookup-flow.ts', 'src/lib/parcels/report-compute.ts']; // STD.ROUTE (task-383): the lookup flow file, not the route, reads the page; LOAD.1 (task-266): the compute entry applies the same miss rule (pageForVerdict), the one place
+  // task-269 (MF-51, PLAN-269-v6 section 5 T10): the Tracked Lots list reads the stored page through the same miss rule (pageForVerdict), so it is the third importer.
+  const EXPECTED = ['src/lib/parcels/lookup-flow.ts', 'src/lib/parcels/report-compute.ts', 'src/lib/parcels/tracked.ts']; // STD.ROUTE (task-383): the lookup flow file, not the route, reads the page; LOAD.1 (task-266): the compute entry applies the same miss rule (pageForVerdict), the one place
   it('no component, mobile source or other lib file imports it; the non-test importers are the flow file and the compute entry', () => {
     const r = pageImporters(ROOT);
     expect(r.n).toBeGreaterThan(500);

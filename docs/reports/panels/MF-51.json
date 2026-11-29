@@ -1,0 +1,38 @@
+{
+  "task": "MF-51",
+  "item": "McApp card 3, saving a lot (task-269): Tracked Lots list, API (GET, POST, DELETE /api/parcels/tracked), the own table user_tracked_lots (migration 335, Class B), the report button Track this lot / Tracked, the latest nearby CoA approval; the list reads stored results only (RR-0543); row words RR-0542; View report branded (RR-0538, RR-0539); no alerts (MF-59).",
+  "class": "E",
+  "stage": 8,
+  "date": "2026-11-28",
+  "head": "prereg 1 (round 208); commits 0, work",
+  "cards": [
+    "Operator, verbatim (RR-0500, MD:2603): \"2. build now.\".",
+    "Operator, verbatim (RR-0533, MD:2752): \"this new version is missing most of the key items\".",
+    "Operator, verbatim (RR-0535, MD:2761): \"Q0 A Q1 A Q2 A\".",
+    "Operator, verbatim (RR-0536, MD:2766): \"Q4 approved.\".",
+    "Operator, verbatim (RR-0538, MD:2775): \"1 A, 2, your reco eith A or C 3. Yes view report - but brand it!\".",
+    "Operator, verbatim (RR-0539, MD:2780): \"Recommendations accepted.\".",
+    "Operator, verbatim (RR-0542, MD:2796): \"1. Use the detached2 a yes 2b yes 1 approved\".",
+    "Operator, verbatim (RR-0543, MD:2802): \"Why wouldnt we go with C.  Isn't that the plan?\"."
+  ],
+  "plan": "PLAN-269-v6 on the task-269 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-269/context-r1.md (plan lens set and three seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-269/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 5 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage, after the station suite on the work commit (RR-0467): the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-11-28/BL-MCAPP269/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder Cairn-Ground-P269",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "migration 335 on dev: the operator typed GO, after the test-stack rehearsal (Spec 08 section 11.8)"
+  ],
+  "followups": [
+    "the heart and Your favourite: MF-55, next increment (RR-0537)",
+    "the CoA size: L.5 (task-258)",
+    "the record write on track (ST.P1, task-265) and the updating state (ST.P3, task-140)",
+    "the New mark and alerts: MF-59 (task-270)"
+  ],
+  "evidence": "docs/reports/lanes/2026-11-28/BL-MCAPP269/",
+  "notes": []
+}

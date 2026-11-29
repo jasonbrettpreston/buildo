@@ -1,139 +1,62 @@
 // SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (screens)
-//            docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype)
-//            docs/specs/00-architecture/116_multi_product_architecture.md (OD5 — MaxBLD is its own
-//            product; no lead-gen concepts, and no reuse of the lead-gen save machinery)
-//            Surface S-072 `mobile_tracked_lots` · contract C-039 `contract_parcels_tracked`
+//            docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1 (['parcel-tracked']), §6.5 (state from data and settled status, never isFetching)
+//            docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39 (no legacy value; an empty field reads "Not yet evaluated")
+//            Surface S-072 `mobile_tracked_lots` · contract `contract_parcels_tracked` (GET /api/parcels/tracked)
 //
-// Everything the Tracked Lots screen decides, as pure functions — so the pluralisation, the
-// manage-mode toggle, the delete-then-undo state machine and the navigation target are all
-// testable without a renderer (the `useParcelLookup.test.ts` / `errors.ts` precedent: no
-// side-effect imports, so a node-env test can load this file).
-//
-// THE THREE DISPLAY FIELDS, AND WHERE THEY REALLY COME FROM (measured 2026-09-16):
-//   Max Build      -> parcels.max_buildable_gfa_sqm      EXISTS
-//   Max CoA Build  -> parcels.max_newbuild_coa_gfa_sqm   EXISTS
-//   New Nearby CoA Ruling -> NO COLUMN EXISTS. It is DERIVABLE but not derived anywhere today:
-//       `coa_applications` carries `decision`, `decision_date` and `neighbourhood_id`, so "a CoA
-//       ruling landed near this lot recently" is a decided application in the parcel's
-//       neighbourhood inside a window. Nothing computes it yet, so the contract declares it as a
-//       derived field and the type is `boolean | null` — `null` renders as "—", NEVER as "NO".
-//       Saying "NO" when we have not looked would be inventing a fact about someone's lot.
+// Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M1, M4; prior text kept as history: this file held the fixture-era projection, with
+// maxBuildGfaSqm, maxCoaBuildGfaSqm and newNearbyCoaRuling, and the delete-then-undo helpers initialView, removeLot, undoRemoval, commitRemoval,
+// setManageMode, removalToastLabel, trackedCountLabel, formatGfa and coaRulingLabel; the undo goes with D-9 a, "remove = DELETE at once, no undo"):
+// the pure parts of the converted page, with no side-effect imports so a node test can load them. The row is the server's whitelist
+// (src/app/api/parcels/tracked/types.ts TrackedLotSchema): every value is a server display string or a whole number; the phone does no maths.
 
-/** One tracked lot as the contract will project it. */
-export type TrackedLot = {
-  parcelId: string;
-  address: string;
-  /** parcels.max_buildable_gfa_sqm */
-  maxBuildGfaSqm: number | null;
-  /** parcels.max_newbuild_coa_gfa_sqm */
-  maxCoaBuildGfaSqm: number | null;
-  /** DERIVED — no backing column. `null` means "not computed", not "no". TODO(contract). */
-  newNearbyCoaRuling: boolean | null;
-  /** user_tracked_lots.jurisdiction — 'TORONTO, ON' while Toronto is the only corpus. */
-  jurisdiction: string;
-  /** user_tracked_lots.created_at, ISO-8601. */
-  trackedAt: string;
+/** The latest nearby CoA approval of a tracked lot (same neighbourhood, approved, newest decision; D-2 a). */
+export type TrackedNearbyCoa = {
+  /** found: an approval with its date; none: the lot has a neighbourhood and no approval; not_evaluated: the lot has no neighbourhood. */
+  status: 'found' | 'none' | 'not_evaluated';
+  /** coa_applications.street_num and street_name of the approval; null reads "Address not published". */
+  address: string | null;
+  /** coa_applications.decision_date as the server formats it ("14 Oct 2026"). */
+  date: string | null;
 };
 
-// ── Formatting ──────────────────────────────────────────────────────────────
+/** One tracked lot as GET /api/parcels/tracked sends it. */
+export type TrackedLot = {
+  parcelId: string;
+  /** The lot's stored address; null reads "Address not published" (RR-0542 item 2 b). */
+  address: string | null;
+  /** The report option the size belongs to (o1, o2, o3): the largest shown option of the lot's current stored report (RR-0538, RR-0542, RR-0543). */
+  optionId: string | null;
+  /** The stored unit count of that option (the houseplex only); fills {n} of its name. */
+  optionUnits: number | null;
+  /** The option's size as the report formats it ("2,670 sq ft · 248 m²"); null reads "Not yet evaluated". */
+  maxBuild: string | null;
+  /** The CoA size of the same option: no source yet (L.5, task-258), so always null and read "Not yet evaluated". */
+  maxCoaBuild: null;
+  nearbyCoa: TrackedNearbyCoa;
+};
 
-/** "No Tracked Lots" / "1 Tracked Lot" / "12 Tracked Lots". */
-export function trackedCountLabel(count: number): string {
-  if (count <= 0) return 'No Tracked Lots';
-  return `${count} Tracked Lot${count === 1 ? '' : 's'}`;
+export type TrackedList = { lots: TrackedLot[]; count: number; jurisdiction: string | null };
+
+/** The query key of the list (Spec 99 §4 B1). The caller's own rows, so no parameter; the cache is cleared at sign-out. */
+export const TRACKED_QUERY_KEY = ['parcel-tracked'] as const;
+
+/** The page state of the list read: from data presence and the settled status, never isFetching (Spec 99 §6.5). */
+export type TrackedKind = 'loading' | 'list' | 'empty' | 'error' | 'offline';
+export function trackedKind(read: { data: TrackedList | undefined; status: 'pending' | 'error' | 'success'; fetchStatus: 'fetching' | 'paused' | 'idle' }): TrackedKind {
+  if (read.data !== undefined) return read.data.lots.length > 0 ? 'list' : 'empty';
+  if (read.fetchStatus === 'paused') return 'offline';
+  return read.status === 'error' ? 'error' : 'loading';
+}
+
+/** The list without one lot (a DELETE that answered 200): the cache is updated at once, before the refetch. */
+export function withoutLot(list: TrackedList, parcelId: string): TrackedList {
+  const lots = list.lots.filter((l) => l.parcelId !== parcelId);
+  return { ...list, lots, count: lots.length };
 }
 
 /**
- * "1,240 m² GFA", or "—" when the value is absent.
- * A missing envelope figure is a real state for a lot the pipeline could not resolve; it renders
- * as an em dash rather than a zero, because 0 m² is a claim and "—" is not.
- */
-export function formatGfa(value: number | null | undefined): string {
-  if (value == null || !Number.isFinite(value)) return '—';
-  return `${Math.round(value).toLocaleString('en-CA')} m² GFA`;
-}
-
-/** YES / NO / "—". `null` is the honest answer while nothing computes this field. */
-export function coaRulingLabel(value: boolean | null | undefined): string {
-  if (value == null) return '—';
-  return value ? 'YES' : 'NO';
-}
-
-/** Only a definite `true` earns the tertiary-green highlight. */
-export function coaRulingIsPositive(value: boolean | null | undefined): boolean {
-  return value === true;
-}
-
-/**
- * Where a row taps through to: the lot report in this same Stack.
- * The detail screen reads a PATH param (`[parcelId].tsx` -> useLocalSearchParams), so this must
- * stay a path segment and must not be harmonised onto the query-param style the root `[lead]` /
- * `[flight-job]` routes use.
+ * Where a row taps through to: the lot report in this same Stack. The report screen reads a PATH param ([parcelId].tsx), so this stays a path segment.
  */
 export function trackedLotRoute(parcelId: string): string {
   return `/(app)/parcel-tool/${encodeURIComponent(parcelId)}`;
-}
-
-// ── Manage mode + delete/undo ───────────────────────────────────────────────
-
-/** A removal that has happened on screen but has not been committed to the server yet. */
-export type PendingRemoval = { lot: TrackedLot; index: number };
-
-export type TrackedLotsView = {
-  lots: TrackedLot[];
-  /** At most one at a time: a second removal commits the first (the toast is singular). */
-  pending: PendingRemoval | null;
-};
-
-export function initialView(lots: TrackedLot[]): TrackedLotsView {
-  return { lots, pending: null };
-}
-
-/**
- * Remove a row optimistically. The lot leaves the list immediately — so the header count updates
- * at once — and is parked with its ORIGINAL INDEX so undo can put it back where it was rather
- * than at the end.
- *
- * A second removal while one is pending COMMITS the first: there is one toast, so there can only
- * be one undoable action, and silently dropping the older one would lose a deletion the user was
- * still entitled to undo.
- */
-export function removeLot(view: TrackedLotsView, parcelId: string): TrackedLotsView {
-  const index = view.lots.findIndex((l) => l.parcelId === parcelId);
-  if (index === -1) return view;
-  const lot = view.lots[index]!;
-  return {
-    lots: view.lots.filter((l) => l.parcelId !== parcelId),
-    pending: { lot, index },
-  };
-}
-
-/** Put the pending lot back at the index it came from. */
-export function undoRemoval(view: TrackedLotsView): TrackedLotsView {
-  if (!view.pending) return view;
-  const { lot, index } = view.pending;
-  const lots = [...view.lots];
-  lots.splice(Math.min(index, lots.length), 0, lot);
-  return { lots, pending: null };
-}
-
-/** Drop the undo affordance — the removal is now final and the DELETE may fire. */
-export function commitRemoval(view: TrackedLotsView): TrackedLotsView {
-  return view.pending ? { lots: view.lots, pending: null } : view;
-}
-
-/** The toast copy. */
-export function removalToastLabel(lot: TrackedLot): string {
-  return `Removed ${lot.address}`;
-}
-
-/**
- * Leaving manage mode commits anything still pending: "Done" means done. Entering manage mode
- * cannot have anything pending, so it is a no-op on the data.
- */
-export function setManageMode(
-  view: TrackedLotsView,
-  next: boolean,
-): { view: TrackedLotsView; manageMode: boolean } {
-  return { view: next ? view : commitRemoval(view), manageMode: next };
 }

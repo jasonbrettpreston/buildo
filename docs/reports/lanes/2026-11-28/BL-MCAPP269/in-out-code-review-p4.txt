@@ -1,0 +1,1075 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:9cf3fa7633ff5270528ab91452d32420f49285fcd3b89314b5de573e567f333b part 1 of 1 chunk 4 of 10
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 10 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/constants/parcelSearch.ts","mobile/src/constants/reportPage.ts","mobile/src/generated/surfaces/mobile_parcel_detail.json","mobile/src/generated/surfaces/mobile_tracked_lots.json","mobile/src/hooks/useTrackedLots.ts","mobile/src/lib/trackedLots.ts","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-1.json","scripts/analysis/rule-lists.json","scripts/steps/_schema/consumer-registry.json","scripts/steps/_schema/src-sql-ledger.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/src/constants/parcelSearch.ts b/mobile/src/constants/parcelSearch.ts
+index bb695ed681731668ec70d43f35781d005fefd9b0..0d61bf6916084c1f78788332731ae85ff8808155 100644
+--- a/mobile/src/constants/parcelSearch.ts
++++ b/mobile/src/constants/parcelSearch.ts
+@@ -74,29 +74,146 @@ export const PARCEL_SHELF_HEIGHT = 82;
+ /** Bottom padding is max(this, safe-area inset) — a device with no inset still gets breathing room. */
+ export const PARCEL_SHELF_MIN_BOTTOM_PAD = 24;
+ 
+-// ── S-072 Tracked Lots (Spec 117 §6.1) ──────────────────────────────────────
+-// A deeper, more layered set than the search surface, because this screen stacks a sticky header,
+-// a meta row and a scrolling list of cards — it needs two container levels where S-002 needed one.
+-// Every value is a surface-scoped shade of a Spec 117 §3.2 role; the amber primary is unchanged.
++// ── S-072 Tracked Lots (Spec 117 §6.1; small pages v8 Daylight, frame 14 tracked-lots.html) ────────────────────────────────────
++// Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M2, M2b; RR-0533 "this new version is missing most of the key items", RR-0535, RR-0539; prior text kept as
++// history: the dark S-072 hexes surface #131315, containerLow #1c1b1d, containerHigh #2a2a2c, outlineVariant #353437, primary #f59e0b, outline #a08e7a,
++// tertiary #56e5a9 and error #ffb4ab of the hand-built screen, retired with TrackedLotRow.tsx and TrackedLotsHeader.tsx): the converted page's layout table,
++// read by TrackedBinding.tsx. Data, not code: every class is a full literal of a Daylight report-* token of mobile/tailwind.config.js; the button rules of
++// PARCEL_SEARCH_LAYOUT hold (one min-h- token of 44 or 48 px; a dark: twin for every vendored variant class in use).
++export const TRACKED_LOTS_LAYOUT = {
++  screen: 'flex-1 bg-report-page',
++  scroll: 'flex-1',
++  /** mock .top: 56 px, the title on the left, Manage or Done at the right edge. */
++  top: 'min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4',
++  title: 'flex-1 text-[22px] leading-[28px] font-bold text-report-ink',
++  /** mock .btn.g.sm: a 44 px text button, 15/20 600, underlined. */
++  manage: 'min-h-[44px] -mr-3 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
++  manageText: 'text-[15px] leading-[20px] font-semibold text-report-ink underline',
++  /** mock .screen: 24 px top, 16 px sides, 24 px between groups. */
++  column: 'w-full gap-6 px-4 pt-6',
++  /** mock .sec-h: 12/16 600, uppercase, letter-spaced, soft. */
++  meta: 'text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft',
++  list: 'w-full border-b border-report-line',
++  /** mock .rows > a: a hairline above, 12 px top and bottom; the whole row is one button. */
++  row: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-start justify-between gap-3 rounded-none border-t border-report-line px-0 py-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
++  /** mock .rows > div (Manage): the same row, not a button. */
++  rowStatic: 'w-full flex-row items-center justify-between gap-3 border-t border-report-line py-3',
++  rowText: 'min-w-0 flex-1 gap-1',
++  /** mock .rows .ad: 18/24 bold. */
++  address: 'text-[18px] leading-[24px] font-bold text-report-ink',
++  /** mock .rows .m: 14/20 muted, the value in 600 ink. */
++  line: 'text-[14px] leading-[20px] font-normal text-report-muted',
++  value: 'text-[14px] leading-[20px] font-semibold text-report-ink',
++  nearby: 'flex-row flex-wrap items-center gap-2',
++  /** mock .vh: the label kept for the screen reader on the rows after the first. */
++  spokenOnly: 'absolute h-px w-px overflow-hidden opacity-0',
++  /** mock .dpill: the one green dot (#1a7340, DECISIONS item 11) and the 13/18 600 ink text on the tile. */
++  pill: 'flex-row items-center gap-[6px] rounded-full border border-report-button-border bg-report-tile py-[3px] pl-2 pr-[10px]',
++  pillDot: 'h-[7px] w-[7px] rounded-full bg-report-ok',
++  pillText: 'text-[13px] leading-[18px] font-semibold text-report-ink',
++  chevron: 'mt-[2px] text-report-soft',
++  /** RR-0539 Q-B A (form A): the 24 px report mark, 8 px, "View report" 14 px 600 in the row's ink. */
++  viewReport: 'mt-1 flex-row items-center gap-2',
++  mark: 'h-[24px] w-[24px] overflow-hidden rounded-[5px] border border-report-line bg-report-card',
++  viewReportText: 'text-[14px] leading-[20px] font-semibold text-report-ink',
++  /** mock .btn.d.sm: Remove, a 44 px text button in the refused red. */
++  remove: 'min-h-[44px] flex-row gap-1 px-3 bg-transparent dark:bg-transparent active:bg-report-tile dark:active:bg-report-tile',
++  removeText: 'text-[15px] leading-[20px] font-semibold text-report-no',
++  removeIcon: 'text-report-no',
++  /** mock .banner.n: the notice on the card, the text and Dismiss on one line. */
++  notice: 'w-full flex-row items-center justify-between gap-3 rounded-xl border border-report-line bg-report-card py-1 pl-4 pr-1 shadow-report-card',
++  noticeText: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
++  /** mock .illus: the drawing on a rounded white card with the warm shadow. */
++  drawing: 'w-full overflow-hidden rounded-[20px] bg-report-card shadow-report-card',
++  emptyHead: 'w-full gap-2',
++  emptyTitle: 'text-[18px] leading-[24px] font-bold text-report-ink',
++  emptyBody: 'text-[16px] leading-[24px] font-normal text-report-muted',
++  /** mock .btn.p: the one amber action of the page, 48 px. */
++  primary: 'min-h-[48px] w-full rounded-xl',
++  primaryText: 'text-[16px] leading-[24px] font-bold text-report-ink',
++  /** mock state 7: three grey row blocks. */
++  skeleton: 'w-full gap-6',
++  skeletonRow: 'w-full gap-2',
++  barHead: 'h-[18px] w-[220px] rounded-md bg-report-line',
++  barLine: 'h-[14px] w-[170px] rounded-md bg-report-sky',
++  barLineLong: 'h-[14px] w-[190px] rounded-md bg-report-sky',
++  /** mock .err and .btn.s. */
++  error: 'text-[14px] leading-[20px] font-normal text-report-no',
++  retry: 'min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border',
++  retryText: 'text-[16px] leading-[24px] font-semibold text-report-ink',
++  /** mock .lead. */
++  offline: 'text-[16px] leading-[24px] font-normal text-report-muted',
++} as const;
++
++/** Sizes the parts take as numbers (icons, the mark, the drawing). */
++export const TRACKED_LOTS_SIZES = { icon: 18, mark: '24', markViewBox: '0 0 32 32', drawingViewBox: '0 0 358 196', drawingHeight: '196' } as const;
++
++/**
++ * Colour values for the parts that take a colour, not a class (the icons, the mark, the drawing). The report mark is the 24-47 px glyph house-mark-32.svg
++ * of the brand README (tracked-lots.html:12-37, "Do not recolour the mark"); its lot stroke #d98a00, lot fill and house shade #e6dfd2 have no phone token
++ * (PLAN-269-v6 section 2). The drawing is the mock's state 6 figure, its colours as drawn.
++ */
+ export const TRACKED_LOTS_HEX = {
+-  /** Screen + sticky header surface. */
+-  surface: '#131315',
+-  /** Container LOW — the card ground. */
+-  containerLow: '#1c1b1d',
+-  /** Container HIGH — pressed card, chip fills. */
+-  containerHigh: '#2a2a2c',
+-  /** Outline variant — card borders and dividers. */
+-  outlineVariant: '#353437',
+-  /** Primary — §3.2 `#f59e0b`, unchanged. The CoA max-build figure and the active affordances. */
+-  primary: '#f59e0b',
+-  /** Outline — a warm neutral for the mono meta row. */
+-  outline: '#a08e7a',
+-  /** Tertiary — the affirmative "new nearby ruling" badge. Reserved for a DEFINITE yes. */
+-  tertiary: '#56e5a9',
+-  /** Error — destructive affordances and the error state. */
+-  error: '#ffb4ab',
++  icon: '#655f55', // report-soft (mock .chev)
++  remove: '#b3261e', // report-no
++  ink: '#1d1b18', // report-ink
++  white: '#ffffff', // report-card
++  markLotFill: 'rgba(245,158,11,0.25)',
++  markLotStroke: '#d98a00',
++  markHouseShade: '#e6dfd2',
+ } as const;
+ 
++/** The report mark at 24-47 px (house-mark-32.svg), as four polygons on the white tile (the tile is the TRACKED_LOTS_LAYOUT.mark View). */
++export const TRACKED_REPORT_MARK = [
++  { key: 'mark-lot', points: '3,22 16,15.5 29,22 16,28.5', fill: TRACKED_LOTS_HEX.markLotFill, stroke: TRACKED_LOTS_HEX.markLotStroke, strokeWidth: '2' },
++  { key: 'mark-house', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: TRACKED_LOTS_HEX.white },
++  { key: 'mark-shade', points: '16,6.5 23,13 23,22.5 16,22.5', fill: TRACKED_LOTS_HEX.markHouseShade },
++  { key: 'mark-outline', points: '9,22.5 9,13 16,6.5 23,13 23,22.5', fill: 'none', stroke: TRACKED_LOTS_HEX.ink, strokeWidth: '1.5' },
++] as const;
++
++/** The empty state's drawing (tracked-lots.html state 6): every rect as four corners, the round shrubs as octagons, the road's dashed line. */
++export const TRACKED_EMPTY_DRAWING: readonly { key: string; points: string; fill: string; stroke?: string; strokeWidth?: string }[] = [
++  { key: 'ground-1', points: '0,0 358,0 358,196 0,196', fill: '#ede8de' },
++  { key: 'lot-1', points: '-14,18 34,18 34,146 -14,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-1', points: '-2,51 28,51 28,103 -2,103', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-1', points: '-5,46 25,46 25,98 -5,98', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-1', points: '-6.1,125 2.1,125 5,127.9 5,136.1 2.1,139 -6.1,139 -9,136.1 -9,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-2', points: '34,18 82,18 82,146 34,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-2', points: '45,55 77,55 77,120 45,120', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-2', points: '42,50 74,50 74,115 42,115', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-2', points: '63.31,124 72.69,124 76,127.31 76,136.69 72.69,140 63.31,140 60,136.69 60,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-3', points: '82,18 130,18 130,146 82,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-3', points: '92,59 126,59 126,119 92,119', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-3', points: '89,54 123,54 123,114 89,114', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-3', points: '88.73,123 99.27,123 103,126.73 103,137.27 99.27,141 88.73,141 85,137.27 85,126.73', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-4', points: '130,18 178,18 178,146 130,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-4', points: '141.5,51 172.5,51 172.5,106 141.5,106', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-4', points: '138.5,46 169.5,46 169.5,101 138.5,101', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-4', points: '159.9,125 168.1,125 171,127.9 171,136.1 168.1,139 159.9,139 157,136.1 157,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-5', points: '178,18 226,18 226,146 178,146', fill: '#fdfcf9', stroke: '#ddd5c7' },
++  { key: 'shrub-5', points: '185.31,124 194.69,124 198,127.31 198,136.69 194.69,140 185.31,140 182,136.69 182,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-6', points: '226,18 274,18 274,146 226,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-5', points: '238,59 268,59 268,122 238,122', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-5', points: '235,54 265,54 265,117 235,117', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-6', points: '254.73,123 265.27,123 269,126.73 269,137.27 265.27,141 254.73,141 251,137.27 251,126.73', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-7', points: '274,18 322,18 322,146 274,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-6', points: '285,51 317,51 317,109 285,109', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-6', points: '282,46 314,46 314,104 282,104', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-7', points: '281.9,125 290.1,125 293,127.9 293,136.1 290.1,139 281.9,139 279,136.1 279,127.9', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'lot-8', points: '322,18 370,18 370,146 322,146', fill: '#f7f4ee', stroke: '#ddd5c7' },
++  { key: 'shadow-7', points: '332,55 366,55 366,108 332,108', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-7', points: '329,50 363,50 363,103 329,103', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shrub-8', points: '351.31,124 360.69,124 364,127.31 364,136.69 360.69,140 351.31,140 348,136.69 348,127.31', fill: '#d9ddc8', stroke: '#c3c9ad' },
++  { key: 'ground-2', points: '0,150 358,150 358,156 0,156', fill: '#f4f1eb' },
++  { key: 'ground-3', points: '0,156 358,156 358,196 0,196', fill: '#e4ded3' },
++  { key: 'shadow-8', points: '189,55 221,55 221,115 189,115', fill: 'rgba(70,50,20,.12)' },
++  { key: 'this-house', points: '186,50 218,50 218,110 186,110', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'shadow-9', points: '195,123 215,123 215,139 195,139', fill: 'rgba(70,50,20,.12)' },
++  { key: 'house-8', points: '192,118 212,118 212,134 192,134', fill: '#ffffff', stroke: '#d9d0c1' },
++  { key: 'this-lot-line', points: '178,18 226,18 226,146 178,146', fill: 'none', stroke: '#1d1b18',strokeWidth: '2.5' },
++];
++export const TRACKED_EMPTY_ROAD_LINE = { key: 'road-line', x1: '0', y1: '176', x2: '358', y2: '176', stroke: '#ffffff', strokeWidth: '2', strokeDasharray: '14 12' } as const;
++
+ export const PARCEL_SHELF_HEX = {
+   /** Screen ground behind the shelf — Spec 117 §6.1, the same `#0e0e10` as the search surface. */
+   screen: '#0e0e10',
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index d03de2f71d6ad680cb07075d667a11869dbca157..39e656cd3b9813c5a6e8520afe9e5c679a458a85 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -44,6 +44,13 @@ export const REPORT_PAGE_LAYOUT = {
+   // (the ready line and View report; the centred spinner and words, RR-0491's one change; the failure or no-report sentence and its button).
+   bar: 'min-h-[44px] flex-row items-center gap-[8px]',
+   barTitle: 'flex-1 text-[15px] leading-[20px] font-bold text-report-ink',
++  // task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot at the right of the bar (the report's
++  // outline button style, as Retry), Tracked once saved (disabled, muted), and the failed-save sentence under the bar in the refused red.
++  track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line',
++  trackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
++  tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100',
++  trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted',
++  trackFailed: 'px-[8px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
+   check: 'flex-1 gap-[18px] bg-report-page px-[16px] pb-[24px] pt-[20px]',
+   checkLabel: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-quiet',
+   checkLines: 'gap-[9px]',
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+index e94b4225740f98d6b035f12a237664778f33d19d..7f1fae8dfd663ff441c2585e906175388b86e64c 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 04f762332b82e538)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 5dc813885adb6ce1)",
+   "surface": "mobile_parcel_detail",
+   "config": {},
+   "content": {
+@@ -9,6 +9,9 @@
+     "retry.text": "Try again",
+     "back.text": "Back",
+     "back_to_search.text": "Back to search",
+-    "checks.label": "Checks for this lot"
++    "checks.label": "Checks for this lot",
++    "track.text": "Track this lot",
++    "tracked.text": "Tracked",
++    "track.failed": "We couldn't track this lot. Try again."
+   }
+ }
+diff --git a/mobile/src/generated/surfaces/mobile_tracked_lots.json b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b3a186a56e458f4a400842fc6e54a8c23edafbb
+--- /dev/null
++++ b/mobile/src/generated/surfaces/mobile_tracked_lots.json
+@@ -0,0 +1,39 @@
++{
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 3eeaef6afeb48cfd)",
++  "surface": "mobile_tracked_lots",
++  "config": {},
++  "content": {
++    "tracked.title": "Tracked Lots",
++    "tracked.manage": "Manage",
++    "tracked.done": "Done",
++    "tracked.meta": "{n} tracked lots · {jurisdiction}",
++    "tracked.meta_one": "1 tracked lot · {jurisdiction}",
++    "tracked.meta_empty": "Toronto, ON",
++    "tracked.address_not_published": "Address not published",
++    "tracked.max_build": "Max build {v}",
++    "tracked.max_coa": "Max CoA build {v}",
++    "tracked.not_evaluated": "Not yet evaluated",
++    "tracked.largest": "Largest option: {v}",
++    "tracked.option_name_o1": "Detached House (Pitched Roof)",
++    "tracked.option_name_o2": "Detached House (Flat Roof)",
++    "tracked.option_name_o3": "Houseplex ({n} Units)",
++    "tracked.nearby_label": "Latest nearby CoA approval",
++    "tracked.nearby_found": "{address} · {date}",
++    "tracked.nearby_none": "None on record",
++    "tracked.nearby_not_checked": "Not checked for this lot",
++    "tracked.view_report": "View report",
++    "tracked.remove": "Remove",
++    "tracked.remove_label": "Remove {address}",
++    "tracked.removed": "Removed {address}",
++    "tracked.remove_failed": "We couldn't remove {address}. Try again.",
++    "tracked.dismiss": "Dismiss",
++    "tracked.empty_drawing": "Drawing of this lot and its block, built up as each check resolves",
++    "tracked.empty_title": "No tracked lots yet",
++    "tracked.empty_body": "Open a lot’s report and track it. It shows here with the latest nearby CoA approval.",
++    "tracked.empty_action": "Search an address",
++    "tracked.loading": "Loading",
++    "tracked.error": "We couldn’t load your tracked lots.",
++    "tracked.retry": "Try again",
++    "tracked.offline": "You’re offline. Tracked Lots will load when you reconnect."
++  }
++}
+diff --git a/mobile/src/hooks/useTrackedLots.ts b/mobile/src/hooks/useTrackedLots.ts
+index 3262e601b04cfcc31129f029c85db7291fa330e8..52e7bbbb63ecdd89071089de85e5466713bb78a6 100644
+--- a/mobile/src/hooks/useTrackedLots.ts
++++ b/mobile/src/hooks/useTrackedLots.ts
+@@ -1,136 +1,107 @@
+-// SPEC LINK: docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1 (query keys)
+-//            docs/specs/03-mobile/90_mobile_engineering_protocol.md §13 (Zod boundary)
+-//            docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype)
+-//            Surface S-072 `mobile_tracked_lots` · contract C-039 `contract_parcels_tracked`
++// SPEC LINK: docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1 (['parcel-tracked']), §6.5 (state from data and settled status), §7.2 (a non-trivial
++//            invalidate is logged), docs/specs/03-mobile/90_mobile_engineering_protocol.md §13 (Zod boundary)
++//            Surface S-072 `mobile_tracked_lots` · contracts contract_parcels_tracked, contract_parcels_tracked_add, contract_parcels_tracked_remove
+ //
+-// TanStack Query hooks for Tracked Lots. Query key `['parcel-tracked']` (Spec 99 §4).
+-//
+-// TODO(contract): `/api/parcels/tracked` DOES NOT EXIST YET.
+-// Neither does the `user_tracked_lots` table it reads. Both are declared in the contract
+-// descriptor C-039 (`scripts/surfaces/parcel_product/F17/contracts/`) and filed as the Backend
+-// follow-up — this is the Admin domain and migrations belong to another committer.
+-//
+-// So this hook is a FIXTURE-BACKED STUB. It is deliberately shaped so that switching it on is a
+-// one-function change:
+-//   * the exported types ARE the contract's declared projection
+-//   * `TrackedLotsResultSchema` is the boundary parse the real fetch will use, and the fixtures
+-//     are parsed through it, so a fixture that drifts from the contract fails here first
+-//   * `isStub` is returned and the screen SHOWS it, so nobody mistakes preview rows for their
+-//     own tracked lots
+-//
+-// It must NOT reuse the lead-gen save machinery (`useSaveLead`, `admin_watchlist`,
+-// `/api/leads/save`): MaxBLD is its own product and that coupling is exactly what OD5 forbids.
+-
+-import { useCallback, useMemo } from 'react';
++// Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M1; prior text kept as history: this file was a fixture-backed stub, with isStub and a no-op untrack,
++// "TODO(contract): /api/parcels/tracked DOES NOT EXIST YET"): the real reads and writes of Tracked Lots.
++//   useTrackedLots      GET /api/parcels/tracked under ['parcel-tracked'], parsed by a strict schema (the server whitelist,
++//                       src/app/api/parcels/tracked/types.ts): a drifted shape is an error, never drawn. Persisted like ['parcel-lookup'] (not in
++//                       persistFilter.ts NOT_PERSISTED), so a phone with no network can draw the last list; the cache is cleared at sign-out.
++//   useTrackedLotWrites POST (track) and DELETE (remove) with the body { parcel_id }. A 200 is the success signal: a removed lot leaves the cache at
++//                       once, then the list refetches (logged). A failure throws to the caller, which shows the RR-0536 sentence; a refetch that fails
++//                       afterwards is the list's own error state, never that sentence.
++// It does not reuse the lead-gen save machinery (useSaveLead, admin_watchlist, /api/leads/save): MaxBLD is its own product (OD5).
++import { useCallback } from 'react';
++import { useQuery, useQueryClient } from '@tanstack/react-query';
++import * as Sentry from '@sentry/react-native';
+ import { z } from 'zod';
+-import type { TrackedLot } from '@/lib/trackedLots';
++import { fetchWithAuth } from '@/lib/apiClient';
++import { logQueryInvalidate } from '@/lib/queryTelemetry';
++import { useAuthStore } from '@/store/authStore';
++import { ParcelLookupSchemaError, shouldRetryParcelLookup } from '@/hooks/useParcelLookup';
++import { TRACKED_QUERY_KEY, withoutLot, type TrackedList } from '@/lib/trackedLots';
++
++const NearbyCoaSchema = z
++  .object({ status: z.enum(['found', 'none', 'not_evaluated']), address: z.string().min(1).nullable(), date: z.string().min(1).nullable() })
++  .strict();
+ 
+-/**
+- * The contract's projection, as a boundary schema. `.strict()` on the row for the same reason the
+- * parcel lookup is strict: an unlisted key is a break, not an extension.
+- */
++/** One row, strict: an unlisted key (a legacy size such as maxBuildGfaSqm, fe.38, EI-D1) is a break, not an extension. */
+ export const TrackedLotSchema = z
+   .object({
+-    parcelId: z.string(),
+-    address: z.string(),
+-    maxBuildGfaSqm: z.number().nullable(),
+-    maxCoaBuildGfaSqm: z.number().nullable(),
+-    // DERIVED, no backing column today — nullable ON PURPOSE. See mobile/src/lib/trackedLots.ts.
+-    newNearbyCoaRuling: z.boolean().nullable(),
+-    jurisdiction: z.string(),
+-    trackedAt: z.string(),
++    parcelId: z.string().min(1),
++    address: z.string().min(1).nullable(),
++    optionId: z.string().min(1).nullable(),
++    optionUnits: z.number().int().positive().nullable(),
++    maxBuild: z.string().min(1).nullable(),
++    maxCoaBuild: z.null(),
++    nearbyCoa: NearbyCoaSchema,
+   })
+-  .strict();
++  .strict()
++  .refine((l) => (l.optionId === null) === (l.maxBuild === null), { message: 'optionId and maxBuild are both null or both set' })
++  .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
+ 
+-export const TrackedLotsResultSchema = z
+-  .object({ lots: z.array(TrackedLotSchema) })
++export const TrackedListSchema = z
++  .object({ lots: z.array(TrackedLotSchema), count: z.number().int().nonnegative(), jurisdiction: z.string().min(1).nullable() })
+   .strict();
+ 
+-export type TrackedLotsResult = z.infer<typeof TrackedLotsResultSchema>;
+-
+-/**
+- * Preview rows. Chosen to exercise every render branch the screen has, including the one that
+- * matters most: a lot whose `newNearbyCoaRuling` is UNKNOWN renders "—", never "NO".
+- */
+-const STUB_FIXTURE: TrackedLotsResult = {
+-  lots: [
+-    {
+-      parcelId: 'PREVIEW-1',
+-      address: '26 Hurlingham Cres',
+-      maxBuildGfaSqm: 412,
+-      maxCoaBuildGfaSqm: 631,
+-      newNearbyCoaRuling: true,
+-      jurisdiction: 'TORONTO, ON',
+-      trackedAt: '2026-09-14T15:04:00.000Z',
+-    },
+-    {
+-      parcelId: 'PREVIEW-2',
+-      address: '18 Wanless Ave',
+-      maxBuildGfaSqm: 288,
+-      maxCoaBuildGfaSqm: 402,
+-      newNearbyCoaRuling: false,
+-      jurisdiction: 'TORONTO, ON',
+-      trackedAt: '2026-09-12T11:20:00.000Z',
+-    },
+-    {
+-      parcelId: 'PREVIEW-3',
+-      address: '91 Glenforest Rd',
+-      maxBuildGfaSqm: null,
+-      // Both the envelope and the ruling are unresolved for this lot — the "—" path.
+-      maxCoaBuildGfaSqm: null,
+-      newNearbyCoaRuling: null,
+-      jurisdiction: 'TORONTO, ON',
+-      trackedAt: '2026-09-09T08:41:00.000Z',
+-    },
+-  ],
+-};
+-
+-export type UseTrackedLotsResult = {
+-  data: TrackedLotsResult | undefined;
+-  isLoading: boolean;
+-  error: Error | null;
+-  /** TRUE while the route does not exist. The screen renders a visible notice when set. */
+-  isStub: boolean;
+-};
++const TrackedWriteSchema = z.object({ parcelId: z.string().min(1), tracked: z.boolean() }).strict();
+ 
+-/**
+- * Read the signed-in user's tracked lots.
+- *
+- * TODO(contract): replace the fixture with
+- *   `const raw = await fetchWithAuth<{ data: unknown }>('/api/parcels/tracked')`
+- * parsed through `TrackedLotsResultSchema`, wrapped in `useQuery({ queryKey: ['parcel-tracked'] })`
+- * with the `shouldRetryParcelLookup` retry policy. Nothing else in this module changes.
+- */
+-export function useTrackedLots(): UseTrackedLotsResult {
+-  const data = useMemo(() => {
+-    // Parsed rather than returned raw: the fixtures are held to the same boundary contract as the
+-    // server will be, so they cannot quietly drift from the declared projection.
+-    const parsed = TrackedLotsResultSchema.safeParse(STUB_FIXTURE);
+-    return parsed.success ? parsed.data : { lots: [] };
+-  }, []);
++const PATH = '/api/parcels/tracked';
+ 
+-  return { data, isLoading: false, error: null, isStub: true };
++export async function fetchTrackedLots(): Promise<TrackedList> {
++  const raw = await fetchWithAuth<{ data: unknown }>(PATH);
++  const parsed = TrackedListSchema.safeParse(raw.data);
++  if (!parsed.success) {
++    Sentry.captureException(parsed.error, { extra: { context: 'useTrackedLots Zod parse' } });
++    throw new ParcelLookupSchemaError('Tracked lots response failed schema validation');
++  }
++  return parsed.data as TrackedList;
+ }
+ 
+-export type UseUntrackLotResult = {
+-  untrack: (parcelId: string) => Promise<void>;
+-  isStub: boolean;
+-};
++/** The caller's tracked lots. The page reads data, status and fetchStatus (trackedKind), never isFetching. */
++export function useTrackedLots() {
++  const accessToken = useAuthStore((s) => s.accessToken);
++  return useQuery({
++    queryKey: TRACKED_QUERY_KEY,
++    queryFn: fetchTrackedLots,
++    enabled: !!accessToken,
++    retry: shouldRetryParcelLookup,
++  });
++}
+ 
+-/**
+- * Stop tracking a lot.
+- *
+- * TODO(contract): `DELETE /api/parcels/tracked?parcelId=…`, then invalidate ['parcel-tracked'].
+- * Until the route exists this resolves without writing anything — the screen's optimistic removal
+- * and its undo are already correct, so wiring the call is the only remaining step.
+- */
+-export function useUntrackLot(): UseUntrackLotResult {
+-  const untrack = useCallback(async (_parcelId: string): Promise<void> => {
+-    // Intentionally a no-op while the route does not exist. Not swallowing an error: there is no
+-    // request to make yet, and pretending to have made one would be the fake.
+-    return Promise.resolve();
+-  }, []);
+-  return { untrack, isStub: true };
++async function write(method: 'POST' | 'DELETE', parcelId: string, tracked: boolean): Promise<void> {
++  const raw = await fetchWithAuth<{ data: unknown }>(PATH, { method, body: JSON.stringify({ parcel_id: parcelId }) });
++  const parsed = TrackedWriteSchema.safeParse(raw.data);
++  if (!parsed.success || parsed.data.parcelId !== parcelId || parsed.data.tracked !== tracked) {
++    throw new ParcelLookupSchemaError('Tracked lots write response failed schema validation');
++  }
+ }
+ 
+-export type { TrackedLot };
++/** Track (POST) and remove (DELETE). Each resolves on a 200 and throws otherwise (the error goes to Sentry, never the token). */
++export function useTrackedLotWrites(): { track: (parcelId: string) => Promise<void>; remove: (parcelId: string) => Promise<void> } {
++  const queryClient = useQueryClient();
++  const refresh = useCallback(async () => {
++    logQueryInvalidate('parcel-tracked');
++    await queryClient.invalidateQueries({ queryKey: TRACKED_QUERY_KEY });
++  }, [queryClient]);
++  const track = useCallback(async (parcelId: string) => {
++    try {
++      await write('POST', parcelId, true);
++    } catch (err) {
++      Sentry.captureException(err, { extra: { context: 'useTrackedLotWrites POST' } });
++      throw err;
++    }
++    void refresh();
++  }, [refresh]);
++  const remove = useCallback(async (parcelId: string) => {
++    try {
++      await write('DELETE', parcelId, false);
++    } catch (err) {
++      Sentry.captureException(err, { extra: { context: 'useTrackedLotWrites DELETE' } });
++      throw err;
++    }
++    queryClient.setQueryData<TrackedList>(TRACKED_QUERY_KEY, (prev) => (prev === undefined ? prev : withoutLot(prev, parcelId)));
++    void refresh();
++  }, [queryClient, refresh]);
++  return { track, remove };
++}
+diff --git a/mobile/src/lib/trackedLots.ts b/mobile/src/lib/trackedLots.ts
+index 5e3c00a13fbf281320c4435a9f89d6a330997556..1d6ac94e59bf53c104883a465a3b2e9c5360d756 100644
+--- a/mobile/src/lib/trackedLots.ts
++++ b/mobile/src/lib/trackedLots.ts
+@@ -1,139 +1,62 @@
+ // SPEC LINK: docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (screens)
+-//            docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (LIST archetype)
+-//            docs/specs/00-architecture/116_multi_product_architecture.md (OD5 — MaxBLD is its own
+-//            product; no lead-gen concepts, and no reuse of the lead-gen save machinery)
+-//            Surface S-072 `mobile_tracked_lots` · contract C-039 `contract_parcels_tracked`
++//            docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1 (['parcel-tracked']), §6.5 (state from data and settled status, never isFetching)
++//            docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39 (no legacy value; an empty field reads "Not yet evaluated")
++//            Surface S-072 `mobile_tracked_lots` · contract `contract_parcels_tracked` (GET /api/parcels/tracked)
+ //
+-// Everything the Tracked Lots screen decides, as pure functions — so the pluralisation, the
+-// manage-mode toggle, the delete-then-undo state machine and the navigation target are all
+-// testable without a renderer (the `useParcelLookup.test.ts` / `errors.ts` precedent: no
+-// side-effect imports, so a node-env test can load this file).
+-//
+-// THE THREE DISPLAY FIELDS, AND WHERE THEY REALLY COME FROM (measured 2026-09-16):
+-//   Max Build      -> parcels.max_buildable_gfa_sqm      EXISTS
+-//   Max CoA Build  -> parcels.max_newbuild_coa_gfa_sqm   EXISTS
+-//   New Nearby CoA Ruling -> NO COLUMN EXISTS. It is DERIVABLE but not derived anywhere today:
+-//       `coa_applications` carries `decision`, `decision_date` and `neighbourhood_id`, so "a CoA
+-//       ruling landed near this lot recently" is a decided application in the parcel's
+-//       neighbourhood inside a window. Nothing computes it yet, so the contract declares it as a
+-//       derived field and the type is `boolean | null` — `null` renders as "—", NEVER as "NO".
+-//       Saying "NO" when we have not looked would be inventing a fact about someone's lot.
++// Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M1, M4; prior text kept as history: this file held the fixture-era projection, with
++// maxBuildGfaSqm, maxCoaBuildGfaSqm and newNearbyCoaRuling, and the delete-then-undo helpers initialView, removeLot, undoRemoval, commitRemoval,
++// setManageMode, removalToastLabel, trackedCountLabel, formatGfa and coaRulingLabel; the undo goes with D-9 a, "remove = DELETE at once, no undo"):
++// the pure parts of the converted page, with no side-effect imports so a node test can load them. The row is the server's whitelist
++// (src/app/api/parcels/tracked/types.ts TrackedLotSchema): every value is a server display string or a whole number; the phone does no maths.
++
++/** The latest nearby CoA approval of a tracked lot (same neighbourhood, approved, newest decision; D-2 a). */
++export type TrackedNearbyCoa = {
++  /** found: an approval with its date; none: the lot has a neighbourhood and no approval; not_evaluated: the lot has no neighbourhood. */
++  status: 'found' | 'none' | 'not_evaluated';
++  /** coa_applications.street_num and street_name of the approval; null reads "Address not published". */
++  address: string | null;
++  /** coa_applications.decision_date as the server formats it ("14 Oct 2026"). */
++  date: string | null;
++};
+ 
+-/** One tracked lot as the contract will project it. */
++/** One tracked lot as GET /api/parcels/tracked sends it. */
+ export type TrackedLot = {
+   parcelId: string;
+-  address: string;
+-  /** parcels.max_buildable_gfa_sqm */
+-  maxBuildGfaSqm: number | null;
+-  /** parcels.max_newbuild_coa_gfa_sqm */
+-  maxCoaBuildGfaSqm: number | null;
+-  /** DERIVED — no backing column. `null` means "not computed", not "no". TODO(contract). */
+-  newNearbyCoaRuling: boolean | null;
+-  /** user_tracked_lots.jurisdiction — 'TORONTO, ON' while Toronto is the only corpus. */
+-  jurisdiction: string;
+-  /** user_tracked_lots.created_at, ISO-8601. */
+-  trackedAt: string;
++  /** The lot's stored address; null reads "Address not published" (RR-0542 item 2 b). */
++  address: string | null;
++  /** The report option the size belongs to (o1, o2, o3): the largest shown option of the lot's current stored report (RR-0538, RR-0542, RR-0543). */
++  optionId: string | null;
++  /** The stored unit count of that option (the houseplex only); fills {n} of its name. */
++  optionUnits: number | null;
++  /** The option's size as the report formats it ("2,670 sq ft · 248 m²"); null reads "Not yet evaluated". */
++  maxBuild: string | null;
++  /** The CoA size of the same option: no source yet (L.5, task-258), so always null and read "Not yet evaluated". */
++  maxCoaBuild: null;
++  nearbyCoa: TrackedNearbyCoa;
+ };
+ 
+-// ── Formatting ──────────────────────────────────────────────────────────────
+-
+-/** "No Tracked Lots" / "1 Tracked Lot" / "12 Tracked Lots". */
+-export function trackedCountLabel(count: number): string {
+-  if (count <= 0) return 'No Tracked Lots';
+-  return `${count} Tracked Lot${count === 1 ? '' : 's'}`;
+-}
++export type TrackedList = { lots: TrackedLot[]; count: number; jurisdiction: string | null };
+ 
+-/**
+- * "1,240 m² GFA", or "—" when the value is absent.
+- * A missing envelope figure is a real state for a lot the pipeline could not resolve; it renders
+- * as an em dash rather than a zero, because 0 m² is a claim and "—" is not.
+- */
+-export function formatGfa(value: number | null | undefined): string {
+-  if (value == null || !Number.isFinite(value)) return '—';
+-  return `${Math.round(value).toLocaleString('en-CA')} m² GFA`;
+-}
++/** The query key of the list (Spec 99 §4 B1). The caller's own rows, so no parameter; the cache is cleared at sign-out. */
++export const TRACKED_QUERY_KEY = ['parcel-tracked'] as const;
+ 
+-/** YES / NO / "—". `null` is the honest answer while nothing computes this field. */
+-export function coaRulingLabel(value: boolean | null | undefined): string {
+-  if (value == null) return '—';
+-  return value ? 'YES' : 'NO';
++/** The page state of the list read: from data presence and the settled status, never isFetching (Spec 99 §6.5). */
++export type TrackedKind = 'loading' | 'list' | 'empty' | 'error' | 'offline';
++export function trackedKind(read: { data: TrackedList | undefined; status: 'pending' | 'error' | 'success'; fetchStatus: 'fetching' | 'paused' | 'idle' }): TrackedKind {
++  if (read.data !== undefined) return read.data.lots.length > 0 ? 'list' : 'empty';
++  if (read.fetchStatus === 'paused') return 'offline';
++  return read.status === 'error' ? 'error' : 'loading';
+ }
+ 
+-/** Only a definite `true` earns the tertiary-green highlight. */
+-export function coaRulingIsPositive(value: boolean | null | undefined): boolean {
+-  return value === true;
++/** The list without one lot (a DELETE that answered 200): the cache is updated at once, before the refetch. */
++export function withoutLot(list: TrackedList, parcelId: string): TrackedList {
++  const lots = list.lots.filter((l) => l.parcelId !== parcelId);
++  return { ...list, lots, count: lots.length };
+ }
+ 
+ /**
+- * Where a row taps through to: the lot report in this same Stack.
+- * The detail screen reads a PATH param (`[parcelId].tsx` -> useLocalSearchParams), so this must
+- * stay a path segment and must not be harmonised onto the query-param style the root `[lead]` /
+- * `[flight-job]` routes use.
++ * Where a row taps through to: the lot report in this same Stack. The report screen reads a PATH param ([parcelId].tsx), so this stays a path segment.
+  */
+ export function trackedLotRoute(parcelId: string): string {
+   return `/(app)/parcel-tool/${encodeURIComponent(parcelId)}`;
+ }
+-
+-// ── Manage mode + delete/undo ───────────────────────────────────────────────
+-
+-/** A removal that has happened on screen but has not been committed to the server yet. */
+-export type PendingRemoval = { lot: TrackedLot; index: number };
+-
+-export type TrackedLotsView = {
+-  lots: TrackedLot[];
+-  /** At most one at a time: a second removal commits the first (the toast is singular). */
+-  pending: PendingRemoval | null;
+-};
+-
+-export function initialView(lots: TrackedLot[]): TrackedLotsView {
+-  return { lots, pending: null };
+-}
+-
+-/**
+- * Remove a row optimistically. The lot leaves the list immediately — so the header count updates
+- * at once — and is parked with its ORIGINAL INDEX so undo can put it back where it was rather
+- * than at the end.
+- *
+- * A second removal while one is pending COMMITS the first: there is one toast, so there can only
+- * be one undoable action, and silently dropping the older one would lose a deletion the user was
+- * still entitled to undo.
+- */
+-export function removeLot(view: TrackedLotsView, parcelId: string): TrackedLotsView {
+-  const index = view.lots.findIndex((l) => l.parcelId === parcelId);
+-  if (index === -1) return view;
+-  const lot = view.lots[index]!;
+-  return {
+-    lots: view.lots.filter((l) => l.parcelId !== parcelId),
+-    pending: { lot, index },
+-  };
+-}
+-
+-/** Put the pending lot back at the index it came from. */
+-export function undoRemoval(view: TrackedLotsView): TrackedLotsView {
+-  if (!view.pending) return view;
+-  const { lot, index } = view.pending;
+-  const lots = [...view.lots];
+-  lots.splice(Math.min(index, lots.length), 0, lot);
+-  return { lots, pending: null };
+-}
+-
+-/** Drop the undo affordance — the removal is now final and the DELETE may fire. */
+-export function commitRemoval(view: TrackedLotsView): TrackedLotsView {
+-  return view.pending ? { lots: view.lots, pending: null } : view;
+-}
+-
+-/** The toast copy. */
+-export function removalToastLabel(lot: TrackedLot): string {
+-  return `Removed ${lot.address}`;
+-}
+-
+-/**
+- * Leaving manage mode commits anything still pending: "Done" means done. Entering manage mode
+- * cannot have anything pending, so it is a no-op on the data.
+- */
+-export function setManageMode(
+-  view: TrackedLotsView,
+-  next: boolean,
+-): { view: TrackedLotsView; manageMode: boolean } {
+-  return { view: next ? view : commitRemoval(view), manageMode: next };
+-}
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..95a4d367b140239427c3340dc3b742117d41292b
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-51-1.json
+@@ -0,0 +1,125 @@
++{
++ "$comment": "Pre-registration, task MF-51 (McApp card 3, saving a lot, Tracked Lots; task-269; lane BL-MCAPP269; RR-0497, RR-0500, RR-0501, RR-0533 to RR-0539, RR-0542, RR-0543), prereg 1, committed alone and first, before the MF-51 work commit (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine path is touched (the list reads the stored page through the existing readStoredPage and pageForVerdict; no report producer file changes), so every total below is the unchanged MF-87 prereg total (the newest prereg, round 207). rules[] holds RULED Spec 135 register rows only (the arm-C McFrontend judgement, cite-arms.mjs, reads RULED Spec 135 ids): FE-05 (the server formats every value; no maths on the phone), FE-18 (every displayed field binds to a source), FE-31 (a MaxBLD page is descriptor + content + library components), FE-36 (navigation is a route), FE-38 (legacy values are neither sent nor shown; EI-D1), FE-54 (a visible state for every failure). The plan also names fe.39, fe.44 and fe.47 (Spec 136), whose Spec 135 rows are OWED, so they are not in rules[]. Migration 335 (user_tracked_lots, Spec 114 Class B) is claimed in ~/Buildo-scratch/ids/mig-335. The operator rulings the plan rests on are listed in `rulings` (plan PLAN-269-v6 section 1); the expected test names are listed in `expected_tests` (plan section 5). In-file round 208 (claimed in ~/Buildo-scratch/ids/round-208).",
++ "schema": "coa-round-prereg-v1",
++ "round": 208,
++ "task": "MF-51",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-31",
++  "FE-36",
++  "FE-38",
++  "FE-54"
++ ],
++ "rulings": [
++  "RR-0278 (MD:1082)",
++  "RR-0331 (MD:1432 \"2. y\")",
++  "RR-0497 (MD:2588)",
++  "RR-0500 (MD:2603 \"2. build now.\")",
++  "RR-0501 (MD:2608)",
++  "RR-0533 (MD:2752)",
++  "RR-0534 (MD:2756)",
++  "RR-0535 (MD:2761 \"Q0 A Q1 A Q2 A\")",
++  "RR-0536 (MD:2766 \"Q4 approved.\")",
++  "RR-0537 (MD:2770)",
++  "RR-0538 (MD:2775)",
++  "RR-0539 (MD:2780 \"Recommendations accepted.\")",
++  "RR-0542 (MD:2796 \"1. Use the detached2 a yes 2b yes 1 approved\")",
++  "RR-0543 (MD:2802 \"Why wouldnt we go with C.  Isn't that the plan?\")"
++ ],
++ "plan_ref": "backlog task-269 Implementation Plan (PLAN-269-v6 as folded after plan review round 1, sections 1, 4 and 5); docs/reports/reviews/task-269/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "src/tests/db/user-tracked-lots.db.test.ts (T1, new)",
++  "src/tests/parcels-tracked.infra.test.ts (T2, new)",
++  "src/tests/parcel-routes.security.test.ts (T3)",
++  "src/tests/customer-report-read.logic.test.ts (T10 importer pin)",
++  "mobile/__tests__/trackedScreens.golden.test.ts (T5, new)",
++  "mobile/__tests__/trackedPage.behaviour.test.tsx (T6, new)",
++  "mobile/__tests__/useTrackedLots.test.ts (T7)",
++  "mobile/__tests__/reportPage.behaviour.test.tsx (T8)",
++  "mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx (T9, rewritten)",
++  "src/tests/surfaces/surface-conformance.logic.test.ts (pin)",
++  "src/tests/surfaces/nav-tab-switch.logic.test.ts (pin)",
++  "src/tests/backlog/rule-lists-table.logic.test.ts (pin)",
++  "src/tests/non-null-assertion-comment.logic.test.ts (pin)",
++  "src/tests/report-fields.infra.test.ts (pin)",
++  "src/tests/parcel-tool-meter.logic.test.ts (pin)",
++  "src/tests/src-sql-ledger.logic.test.ts (pin)",
++  "mobile/__tests__/surfaceRenderer.smoke.test.tsx (pin)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/analysis/rule-lists.json b/scripts/analysis/rule-lists.json
+index af6e234667645b531cff8e36805da2763b7ed285..9d1128d0a55900257f9c9ae6b605e7a47faa248b 100644
+--- a/scripts/analysis/rule-lists.json
++++ b/scripts/analysis/rule-lists.json
+@@ -6,7 +6,7 @@
+     "`exempt` globs are records the lane writes itself (the commit hooks always allow them, check-task-files.mjs): they resolve to NO list and the brief says so. A Files entry no row and no exempt glob matches is refused at launch with the path named. `no_files_default`: a task of that type with no Files line gets the named row (record-only tasks: the queue-records row, which attaches no list since task-448, RR-0418; such a task gets the every-task, increment and milestone lists only). `increment_docs`: every task also gets the requirements document of its milestone group letter.",
+     "V2.LIST (task-406, McFix V2 step 1; operator 2026-11-20, see the task text): `every_task` lists are attached to EVERY task whatever its Files line (the plan protocol as a repo document; the five words in the step handbook Glossary were one until task-453: off at both stages since then, RR-0452, the list definition kept so turning it back on is putting the id back); `milestone_docs` attaches to a task the objectives sections of its own milestone, beside `increment_docs`; `kinds` are the examples the generated page docs/reports/generated/rule-lists-by-kind.md prints (what each kind of work receives). `rule-lists.mjs validate` refuses a table with none of them.",
+     "task-453 (SEARCHFIX.5; RR-0440, MORNING-DECISIONS.md:2265; RR-0450, :2325; RR-0452, :2336): `output_off` names every_task lists that are off for OUTPUT reviews only (rule-lists.mjs outputLists, read by the close check and the launch brief for a build or fix task); a build task keeps them at its plan review; emptying the line turns them back on; five-words is out of every_task (off at both stages, nothing replaces it). task-460 (PROC.OUTSHAPE; RR-0457 :2367, RR-0458 :2372, RR-0459 :2377): output_off may name any defined list and names every list, so the output review of a build or fix task receives none (its plan review keeps them; a check or doc task keeps every list at either stage); validate refuses an id that is not a defined list; emptying the line puts every list back; a list added later is on at output until its id is added here (a test pins output_off to every key of lists).",
+-    "V2.LIST (task-406, round 7; operator, 2026-11-20, \"you are probaley rebuilding stuff that already exists you do this all the time. 1-5 y\", MORNING-DECISIONS.md:1520, item 3 put to him as \"3. Exempt generated snapshots from review material. My recommendation: yes.\"): the `exempt` key (bare globs; no new field) also lists the golden snapshot files that one existing check validates (and the generated phone copies of those goldens, which the generator's own --check proves: task-469, RR-0502), and each such glob names that check in the line below it (a test fails a golden glob with no named check). This exempts the REVIEW MATERIAL only (the close check and the launch brief take the task range minus matchesAny(exempt)); list resolution is unchanged (a golden path still matches its rows). A code file, a script, the manifest states.json or a nested file is not matched. The landing sample web_landing.sample.json is not tracked, so no glob is added for it.",
++    "V2.LIST (task-406, round 7; operator, 2026-11-20, \"you are probaley rebuilding stuff that already exists you do this all the time. 1-5 y\", MORNING-DECISIONS.md:1520, item 3 put to him as \"3. Exempt generated snapshots from review material. My recommendation: yes.\"): the `exempt` key (bare globs; no new field) also lists the golden snapshot files that one existing check validates (and the generated phone copies of those goldens, which the generator's own --check proves: task-469, RR-0502; and the two generated 127 surface reports, the registry and the review queue, which generate-surface-registry.mjs --check proves: task-475, RR-0550), and each such glob names that check in the line below it (a test fails a golden glob with no named check). This exempts the REVIEW MATERIAL only (the close check and the launch brief take the task range minus matchesAny(exempt)); list resolution is unchanged (a golden path still matches its rows). A code file, a script, the manifest states.json or a nested file is not matched. The landing sample web_landing.sample.json is not tracked, so no glob is added for it.",
+     "exempt src/tests/fixtures/surfaces/*/*.mobile.json: proved by goldenProblems (scripts/surfaces/report-checks.mjs, the report folder and its manifest states.json) and screenArm (scripts/surfaces/screen-checks.mjs, the other surface folders): a golden file not in the manifest or not a declared state x target is a finding",
+     "exempt src/tests/fixtures/surfaces/*/*.web.json: proved by goldenProblems (scripts/surfaces/report-checks.mjs, the report folder and its manifest states.json) and screenArm (scripts/surfaces/screen-checks.mjs, the other surface folders): a golden file not in the manifest or not a declared state x target is a finding",
+     "exempt src/tests/fixtures/surfaces/*/*.admin.json: proved by goldenProblems (scripts/surfaces/report-checks.mjs, the report folder and its manifest states.json) and screenArm (scripts/surfaces/screen-checks.mjs, the other surface folders): a golden file not in the manifest or not a declared state x target is a finding",
+@@ -16,7 +16,9 @@
+     "exempt src/tests/fixtures/report-page/*.admin.json: proved by report-page-capture.ts --check (scripts/surfaces/report-page-capture.ts: every page golden is rebuilt from its response_fixture by buildPage and compared byte for byte; the same equality runs in src/tests/surfaces/report-page.logic.test.ts)",
+     "exempt src/tests/fixtures/report-page/*.pdf.json: proved by report-page-capture.ts --check (scripts/surfaces/report-page-capture.ts: every page golden is rebuilt from its response_fixture by buildPage and compared byte for byte; the same equality runs in src/tests/surfaces/report-page.logic.test.ts)",
+     "exempt src/tests/fixtures/report-page/props/*.mobile.json: proved by report-page-capture.ts --check (captureMobileViews rebuilds each mobile page view and compares the file byte for byte; its props member is asserted equal to the mobile binding's reportProps by mobile/__tests__/reportScreens.golden.test.ts)",
+-    "exempt mobile/__tests__/fixtures/surfaces/*.goldens.json: proved by emit-mobile-surfaces.mjs --check (scripts/surfaces/emit-mobile-surfaces.mjs checkOutputs: each phone picture copy is rebuilt from src/tests/fixtures/surfaces/<id>/*.mobile.json and compared byte for byte, GEN-HAND-EDIT, GEN-STALE or GEN-STRAY otherwise; run by surface-validate.mjs S-gen; standing proof on the real copies: src/tests/surfaces/mcfront-proof.infra.test.ts canary b control, in the push suite; red proof on a bad copy: src/tests/backlog/rule-lists-table.logic.test.ts) (task-469, RR-0502 MORNING-DECISIONS.md:2613)"
++    "exempt mobile/__tests__/fixtures/surfaces/*.goldens.json: proved by emit-mobile-surfaces.mjs --check (scripts/surfaces/emit-mobile-surfaces.mjs checkOutputs: each phone picture copy is rebuilt from src/tests/fixtures/surfaces/<id>/*.mobile.json and compared byte for byte, GEN-HAND-EDIT, GEN-STALE or GEN-STRAY otherwise; run by surface-validate.mjs S-gen; standing proof on the real copies: src/tests/surfaces/mcfront-proof.infra.test.ts canary b control, in the push suite; red proof on a bad copy: src/tests/backlog/rule-lists-table.logic.test.ts) (task-469, RR-0502 MORNING-DECISIONS.md:2613)",
++    "exempt docs/reports/generated/127-surface-registry.md: proved by generate-surface-registry.mjs --check (scripts/violations/generate-surface-registry.mjs: the file is rebuilt from the census and compared, DRIFT and exit 1 otherwise; run at commit by .husky/pre-commit and at push by the suite through src/tests/surface-registry.infra.test.ts, red proof its tampered-census canary; a clean merge commit skips pre-commit and is covered by the station suite on the merge tip) (task-475, RR-0550 MORNING-DECISIONS.md:2844)",
++    "exempt docs/reports/generated/127-surface-review-queue.md: proved by generate-surface-registry.mjs --check (scripts/violations/generate-surface-registry.mjs: the file is rebuilt from the census and compared, DRIFT and exit 1 otherwise; run at commit by .husky/pre-commit and at push by the suite through src/tests/surface-registry.infra.test.ts, red proof its tampered-census canary; a clean merge commit skips pre-commit and is covered by the station suite on the merge tip) (task-475, RR-0550 MORNING-DECISIONS.md:2844)"
+   ],
+   "contract_version": 1,
+   "base_ref": "wf2/board",
+@@ -125,7 +127,7 @@
+     },
+     {
+       "id": "surface-contract-routes",
+-      "globs": ["src/app/api/admin/media/[asset_id]/route.ts", "src/app/api/admin/media/route.ts", "src/app/api/admin/parcels/lookup/route.ts", "src/app/api/admin/parcels/lot-size/revert/route.ts", "src/app/api/admin/placements/advertisers/route.ts", "src/app/api/admin/placements/offers/route.ts", "src/app/api/admin/placements/route.ts", "src/app/api/parcels/entitlement/route.ts", "src/app/api/parcels/lookup/route.ts", "src/app/api/parcels/lot-size/route.ts"],
++      "globs": ["src/app/api/admin/media/[asset_id]/route.ts", "src/app/api/admin/media/route.ts", "src/app/api/admin/parcels/lookup/route.ts", "src/app/api/admin/parcels/lot-size/revert/route.ts", "src/app/api/admin/placements/advertisers/route.ts", "src/app/api/admin/placements/offers/route.ts", "src/app/api/admin/placements/route.ts", "src/app/api/parcels/entitlement/route.ts", "src/app/api/parcels/lookup/route.ts", "src/app/api/parcels/lot-size/route.ts", "src/app/api/parcels/tracked/route.ts"],
+       "lists": ["surface-136"],
+       "why": "V2.LIST (task-406, round 4; operator, 2026-11-20, \"yes, ground it and resolve it. don't makr the task complete until it actually works.\", MORNING-DECISIONS.md:1517): the API routes the surface census (scripts/surfaces/_schema/census/contracts.json) names for scopes parcel_product and parcel_admin are contracts of the programme and got the surface standard (Spec 126) and the surface standard policy (Spec 128) until task-448 (see the end of this text). Spec 126:115 lists the CONTRACT as \"one API route\"; Spec 126:135 scope A parcel_product: \"This is the programme.\"; Spec 126:136 scope B parcel_admin: \"An unobservable product is not shipped.\"; Spec 128:29: \"The client is just glass\" and \"everything else is server-projected\". estate_other is not attached (Spec 126:138 scope D). Scope platform_shared (36 census entries, 20 of them admin routes) is left out for Increment 1·B on the operator's word: item 5 was put to him as \"5. The 36 shared-platform routes. My recommendation: leave out for 1·B.\"; operator, verbatim: \"you are probaley rebuilding stuff that already exists you do this all the time. 1-5 y\" (MORNING-DECISIONS.md:1520, entry \"2026-11-20 · Operator RULES on five more items\"). Specs 135 and 136 were attached to these routes (Spec 135 until task-448): item 2 was put to him as \"2. Attach Specs 135 and 136 to the contract routes. My recommendation: yes.\" (same entry, same answer). The list is the census-derived set; a drift test (rule-lists-table.logic.test.ts) fails when they differ. task-448 (RR-0421 item 1 a, decision-205; it takes off what the operator answer 1-5 y, MORNING-DECISIONS.md:1520 item 2, attached to these routes, and reverses RR-0383): Specs 126, 128 and 135 are off; this row attaches surface-136 only"
+     },
+@@ -180,6 +182,12 @@
+       "lists": ["eng-all"],
+       "why": "V2.LIST (task-406, round 2): the generated 127-* reports (the surface registry and review queue) kept the surface conversion procedure (Spec 127: surface-127) and also got the Spec 124 Rule 13 list and the lane-tools lists until task-448 (RR-0421 items 1 a and 4 a, decision-205): surface-127, the Spec 124 list and the lane-tools lists are off; this row attaches eng-all only"
+     },
++    {
++      "id": "step-scorecards",
++      "globs": ["docs/reports/*-assessment.md"],
++      "lists": ["eng-all"],
++      "why": "task-475 (RR-0552, MORNING-DECISIONS.md:2854): the step assessment reports at the top of docs/reports carry the generated validation scorecard (written by scripts/analysis/step-validate.mjs --write under Spec 124a Rule 13; found by file name, step-validate.mjs:1013); a card that refreshes the scorecards names them on its Files line and no row matched them, so the Files line was refused; like the other generated reports this row attaches eng-all only"
++    },
+     {
+       "id": "policy-reports",
+       "globs": ["docs/reports/policy/**"],
+@@ -229,7 +237,7 @@
+       "why": "ADDED by COMPLY.2 (not in the starting rows): test files are governed by the engineering standards (testing, section 5). V2.LIST (task-406): the standards are attached whole (eng-all); also tests/**, scripts/tests/** and supabase/tests/** (coverage review 2026-11-20: unmatched)"
+     }
+   ],
+-  "exempt": ["docs/reports/lanes/**", "docs/reports/reviews/**", "src/tests/fixtures/surfaces/*/*.mobile.json", "src/tests/fixtures/surfaces/*/*.web.json", "src/tests/fixtures/surfaces/*/*.admin.json", "src/tests/fixtures/surfaces/*/*.pdf.json", "src/tests/fixtures/report-page/*.mobile.json", "src/tests/fixtures/report-page/*.web.json", "src/tests/fixtures/report-page/*.admin.json", "src/tests/fixtures/report-page/*.pdf.json", "src/tests/fixtures/report-page/props/*.mobile.json", "mobile/__tests__/fixtures/surfaces/*.goldens.json"],
++  "exempt": ["docs/reports/lanes/**", "docs/reports/reviews/**", "src/tests/fixtures/surfaces/*/*.mobile.json", "src/tests/fixtures/surfaces/*/*.web.json", "src/tests/fixtures/surfaces/*/*.admin.json", "src/tests/fixtures/surfaces/*/*.pdf.json", "src/tests/fixtures/report-page/*.mobile.json", "src/tests/fixtures/report-page/*.web.json", "src/tests/fixtures/report-page/*.admin.json", "src/tests/fixtures/report-page/*.pdf.json", "src/tests/fixtures/report-page/props/*.mobile.json", "mobile/__tests__/fixtures/surfaces/*.goldens.json", "docs/reports/generated/127-surface-registry.md", "docs/reports/generated/127-surface-review-queue.md"],
+   "no_files_default": { "types": ["record"], "row": "queue-records" },
+   "increment_docs": {
+     "F": "inc-F", "S": "inc-S", "1-2": "inc-1-2", "1": "inc-1", "3": "inc-3", "4": "inc-4", "5": "inc-5", "6": "inc-6",
+diff --git a/scripts/steps/_schema/consumer-registry.json b/scripts/steps/_schema/consumer-registry.json
+index d8a161bd18ad4b2469e9a44d5bdbb813be313234..bb8e5ea20b6d891a14247a5c2c48df5f702804d1 100644
+--- a/scripts/steps/_schema/consumer-registry.json
++++ b/scripts/steps/_schema/consumer-registry.json
+@@ -5235,6 +5235,78 @@
+       "value": "any",
+       "source": "src_sql"
+     },
++    {
++      "consumer": "src/lib/parcels/tracked.ts",
++      "producer": "coa",
++      "kind": "table",
++      "key": "coa_applications.address",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/parcels/tracked.ts",
++      "producer": "coa",
++      "kind": "table",
++      "key": "coa_applications.application_number",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/parcels/tracked.ts",
++      "producer": "coa",
++      "kind": "table",
++      "key": "coa_applications.decision",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/parcels/tracked.ts",
++      "producer": "coa",
++      "kind": "table",
++      "key": "coa_applications.decision_date",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/parcels/tracked.ts",
++      "producer": "enrich_parcels",
++      "kind": "table",
++      "key": "parcels.neighbourhood_id",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/parcels/tracked.ts",
++      "producer": "link_coa_to_parcels",
++      "kind": "table",
++      "key": "coa_applications.neighbourhood_id",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/parcels/tracked.ts",
++      "producer": "parcels",
++      "kind": "table",
++      "key": "parcels.address_number",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/parcels/tracked.ts",
++      "producer": "parcels",
++      "kind": "table",
++      "key": "parcels.linear_name_full",
++      "value": "any",
++      "source": "src_sql"
++    },
++    {
++      "consumer": "src/lib/parcels/tracked.ts",
++      "producer": "parcels",
++      "kind": "table",
++      "key": "parcels.parcel_id",
++      "value": "any",
++      "source": "src_sql"
++    },
+     {
+       "consumer": "src/lib/parcels/what-we-checked.ts",
+       "producer": "coa",
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 7145126c09e8236347ab531d5ce4e1fe3d1d19f4..6fc96b71841b781240c183c0678913a7309403ba 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -2117,13 +2117,14 @@
+     },
+     "src/lib/entitlements/index.ts": {
+       "class": "static",
+-      "statements": 18,
++      "statements": 20,
+       "interpolated": 0,
+       "unparsed": [],
+       "skipped": 0,
+       "resolve_errors": 0,
+       "fingerprints": [
+         "072b81adb9652cce",
++        "25845d5279a0ba05",
+         "386f623e09a67681",
+         "39b91759afd4bb88",
+         "5a3a5e7865c273dc",
+@@ -2734,6 +2735,48 @@
+       },
+       "writes": {}
+     },
++    "src/lib/parcels/tracked.ts": {
++      "class": "static",
++      "statements": 4,
++      "interpolated": 0,
++      "unparsed": [],
++      "skipped": 0,
++      "resolve_errors": 0,
++      "fingerprints": [
++        "24f75c8cd0febb51",
++        "51a87947710e6df4",
++        "d4c384af55436561",
++        "eb499c4f834e346c"
++      ],
++      "reads": {
++        "coa_applications": [
++          "address",
++          "application_number",
++          "decision",
++          "decision_date",
++          "neighbourhood_id"
++        ],
++        "parcels": [
++          "address_number",
++          "linear_name_full",
++          "neighbourhood_id",
++          "parcel_id"
++        ],
++        "user_tracked_lots": [
++          "created_at",
++          "favourite_scenario_key",
++          "jurisdiction",
++          "parcel_id",
++          "user_id"
++        ]
++      },
++      "writes": {
++        "user_tracked_lots": [
++          "parcel_id",
++          "user_id"
++        ]
++      }
++    },
+     "src/lib/parcels/what-we-checked.ts": {
+       "class": "static",
+       "statements": 4,
+@@ -3163,7 +3206,7 @@
+     },
+     "src/lib/stripe/parcel-plans.ts": {
+       "class": "static",
+-      "statements": 1,
++      "statements": 2,
+       "interpolated": 0,
+       "unparsed": [],
+       "skipped": 0,
+@@ -3209,6 +3252,45 @@
+         ]
+       }
+     },
++    "src/lib/surfaces/maxbld-account.ts": {
++      "class": "static",
++      "statements": 1,
++      "interpolated": 0,
++      "unparsed": [],
++      "skipped": 0,
++      "resolve_errors": 0,
++      "fingerprints": [
++        "23f0258255bbd311"
++      ],
++      "reads": {
++        "user_profiles": [
++          "account_deleted_at",
++          "stripe_customer_id",
++          "user_id"
++        ]
++      },
++      "writes": {}
++    },
++    "src/lib/surfaces/maxbld-subscribe.ts": {
++      "class": "static",
++      "statements": 2,
++      "interpolated": 0,
++      "unparsed": [],
++      "skipped": 0,
++      "resolve_errors": 0,
++      "fingerprints": [
++        "5698bdadd4ff1017",
++        "f5730dce47400ed9"
++      ],
++      "reads": {
++        "entitlements": [
++          "plan_key",
++          "product",
++          "user_id"
++        ]
++      },
++      "writes": {}
++    },
+     "src/lib/surfaces/maxbld-support.ts": {
+       "class": "static",
+       "statements": 1,
+

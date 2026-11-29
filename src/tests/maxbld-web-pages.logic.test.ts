@@ -121,11 +121,20 @@ describe('R2 the fail-closed tripwire past the switch', () => {
 });
 
 describe('S the search page', () => {
-  it('a plan holder gets the idle page, anyone else the unauthorized state', async () => {
+  // task-466 (MF-86 · McWeb card 7; dated 2026-11-28; PLAN-466-v1 B5, T11; RR-0501 "for McWeb also need to include wiring here", RR-0312 (b),
+  // RR-0454 item 4, RR-0523 Q2): a signed-in person with no plan is sent to the plans page /subscribe, which is the way to sign up those rulings
+  // asked for. Prior case: "anyone else the unauthorized state" (the dev sentinel, auth.dev = true, expected WEB_UNAUTHORIZED_SITUATION); the
+  // web unauthorized state and its goldens stay (the parity target of the phone's no-plan screen), reachable by a direct render only.
+  it('a plan holder gets the idle page; anyone else (the dev sentinel, or a uuid with no plan) is redirected to /subscribe', async () => {
     const { default: Page } = await import('@/app/(maxbld)/parcel-tool/page');
     auth.dev = true;
-    const el = (await Page()) as { props: { situation: unknown } };
-    expect(el.props.situation).toEqual(WEB_UNAUTHORIZED_SITUATION);
+    await expect(Page()).rejects.toThrow('NEXT_REDIRECT /subscribe');
+    expect(WEB_UNAUTHORIZED_SITUATION).toBeDefined();
+    vi.resetModules();
+    vi.doMock('@/lib/auth/require-parcel-tool-page', () => ({ requireParcelToolPage: async () => ({ uid: UID, entitled: false }) }));
+    const { default: PageNo } = await import('@/app/(maxbld)/parcel-tool/page');
+    await expect(PageNo()).rejects.toThrow('NEXT_REDIRECT /subscribe');
+    vi.doUnmock('@/lib/auth/require-parcel-tool-page');
     vi.resetModules();
     vi.doMock('@/lib/auth/require-parcel-tool-page', () => ({ requireParcelToolPage: async () => ({ uid: UID, entitled: true }) }));
     const { default: Page2 } = await import('@/app/(maxbld)/parcel-tool/page');
@@ -185,7 +194,14 @@ describe('L the live switch and the fences', () => {
     all.push(path.join(ROOT, 'src/lib/surfaces/maxbld-support.ts'));
     // MF-47 (dated 2026-11-14): 29 -> 30, the checkout and portal server actions parcel-tool/subscribe/actions.ts (found by the walk; they call the
     // Stripe lib, never a lookup or a meter).
-    expect(all.length).toBe(30);
+    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9): 30 -> 34, the three page mounts parcel-tool/subscribe/page.tsx, success/page.tsx and
+    // cancel/page.tsx (found by the walk) and their server module src/lib/surfaces/maxbld-subscribe.ts (added to the list: stored reads, never a
+    // lookup or a meter). Prior pin 30.
+    all.push(path.join(ROOT, 'src/lib/surfaces/maxbld-subscribe.ts'));
+    // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): 34 -> 37, the Account mount (static)/account/page.tsx and its actions.ts (found by the walk) and their server module
+    // src/lib/surfaces/maxbld-account.ts (added to the list: stored reads, never a lookup or a meter). Prior pin 34.
+    all.push(path.join(ROOT, 'src/lib/surfaces/maxbld-account.ts'));
+    expect(all.length).toBe(37);
     for (const f of all) for (const [re, why] of BANNED) expect([path.relative(ROOT, f), why, re.test(fs.readFileSync(f, 'utf8'))]).toEqual([path.relative(ROOT, f), why, false]);
   });
   it('RED: each banned form is caught in a planted text', () => {

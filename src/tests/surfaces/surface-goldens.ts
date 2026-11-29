@@ -50,6 +50,8 @@ export const MOBILE_GOLDEN_TESTS: Record<string, string> = {
   mobile_parcel_opening: 'mobile/__tests__/openingScreens.golden.test.ts',
   // task-271 McApp card 2 (dated 2026-11-26): the Account tab and the Delete account page; its goldens are written by scripts/surfaces/account-golden-capture.ts.
   mobile_parcel_account: 'mobile/__tests__/accountScreens.golden.test.ts',
+  // task-269 McApp card 3 (dated 2026-11-28): the Tracked Lots tab; its goldens are written by scripts/surfaces/tracked-golden-capture.ts.
+  mobile_tracked_lots: 'mobile/__tests__/trackedScreens.golden.test.ts',
 };
 
 /** A non-web target: the declared mobile golden test of `id`, else a throw (fail closed; never a silent skip). */

@@ -2117,13 +2117,14 @@
     },
     "src/lib/entitlements/index.ts": {
       "class": "static",
-      "statements": 18,
+      "statements": 20,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
       "resolve_errors": 0,
       "fingerprints": [
         "072b81adb9652cce",
+        "25845d5279a0ba05",
         "386f623e09a67681",
         "39b91759afd4bb88",
         "5a3a5e7865c273dc",
@@ -2734,6 +2735,48 @@
       },
       "writes": {}
     },
+    "src/lib/parcels/tracked.ts": {
+      "class": "static",
+      "statements": 4,
+      "interpolated": 0,
+      "unparsed": [],
+      "skipped": 0,
+      "resolve_errors": 0,
+      "fingerprints": [
+        "24f75c8cd0febb51",
+        "51a87947710e6df4",
+        "d4c384af55436561",
+        "eb499c4f834e346c"
+      ],
+      "reads": {
+        "coa_applications": [
+          "address",
+          "application_number",
+          "decision",
+          "decision_date",
+          "neighbourhood_id"
+        ],
+        "parcels": [
+          "address_number",
+          "linear_name_full",
+          "neighbourhood_id",
+          "parcel_id"
+        ],
+        "user_tracked_lots": [
+          "created_at",
+          "favourite_scenario_key",
+          "jurisdiction",
+          "parcel_id",
+          "user_id"
+        ]
+      },
+      "writes": {
+        "user_tracked_lots": [
+          "parcel_id",
+          "user_id"
+        ]
+      }
+    },
     "src/lib/parcels/what-we-checked.ts": {
       "class": "static",
       "statements": 4,
@@ -3163,7 +3206,7 @@
     },
     "src/lib/stripe/parcel-plans.ts": {
       "class": "static",
-      "statements": 1,
+      "statements": 2,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
@@ -3208,6 +3251,45 @@
           "user_id"
         ]
       }
+    },
+    "src/lib/surfaces/maxbld-account.ts": {
+      "class": "static",
+      "statements": 1,
+      "interpolated": 0,
+      "unparsed": [],
+      "skipped": 0,
+      "resolve_errors": 0,
+      "fingerprints": [
+        "23f0258255bbd311"
+      ],
+      "reads": {
+        "user_profiles": [
+          "account_deleted_at",
+          "stripe_customer_id",
+          "user_id"
+        ]
+      },
+      "writes": {}
+    },
+    "src/lib/surfaces/maxbld-subscribe.ts": {
+      "class": "static",
+      "statements": 2,
+      "interpolated": 0,
+      "unparsed": [],
+      "skipped": 0,
+      "resolve_errors": 0,
+      "fingerprints": [
+        "5698bdadd4ff1017",
+        "f5730dce47400ed9"
+      ],
+      "reads": {
+        "entitlements": [
+          "plan_key",
+          "product",
+          "user_id"
+        ]
+      },
+      "writes": {}
     },
     "src/lib/surfaces/maxbld-support.ts": {
       "class": "static",

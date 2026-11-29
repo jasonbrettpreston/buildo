@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-29T00:08:55.664Z file_sha256=45db1222fbd90058cff03088e1ce2dd8c044828c4b6487ee6554f70c030a9877 prompt_sha256=63b988bd88ce678ccf7eaf0c552add50f18c484de571b2032a61278bebaa5607
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-DBJ335/in-out-compliance-inc-1-2-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 "Job folder MF51-335 built from the shared parts, blocks hash-pinned, pin commit 4b1482035" — backlog/tasks/task-472 (added note): "re-pinned on f68480cde (D-86 REVOKE; MF-51 row names migration 335)" — the delivered job, its rehearsal and the dev run sit on f68480cde while AC #1 still names 4b1482035 and no pasted clause authorizes re-pinning the acceptance pin — amend AC #1 with a dated note keeping the prior text and naming f68480cde as the re-pin, or record the ruling that moved the pin.
+
+BUG severity=HIGH — RR-0547 "1. approved - form button on web Account page 2. approved 3. done." and the pasted summary "RR-0547 the form button on the web Account page approved; card 9 approved (names RR-0547)" — backlog/tasks/task-472 (added note): "dev run of job MF51-335 done by the operator (his typed GO: OPERATOR-GO MF51-335; RR-0547 ... verbatim "3. done.")" — the cited ruling's third item is a completion word and the pasted summary names only the form button and card 9, so the clause "the dev run is the operator's own typed GO" rests on a note assertion, not on the cited line — cite the decision row that holds the typed GO string and keep "3. done." as a separate completion note.
+
+DEFER severity=MED — 124a:988 quoted in the new file "no change adds a tool, field or rule its card or ruling did not name" — task-468 plan line: "the form button with its four closed actions (Log out, Manage plan, Payment methods, Invoices)" against the pasted ruling "1. approved - form button on web Account page" — the four acts, two of them billing acts, are named only in the plan's own question text, not in the ruling's words — record his verbatim answer to the enumerated Q4 (4a) as the approving note beside RR-0547, or fall back to the two-act Q4 B set.
+
+DEFER severity=MED — doc-3 "No report elements of its own. counts: {"BUILT":0,"BUILT-NO-DATA":0,"NOT BUILT":0}" with an empty Elements table — new task-473 "migration 336 (two logic_variables rows: parcel_tool_price_display_basic and parcel_tool_price_display_pro)" — no pasted clause or ruling names migration 336 or those two settings rows, and the pasted increment spec carries no element row for them; authorization cannot be seen in the pasted context — attach the card or ruling line that names the two display-amount rows to the new task.
+
+DEFER severity=LOW — AC #3 "nothing is run on dev by a lane" — task-472 added note: "Owed after c4 (RUN.md:32): npm run db:generate from the dev DB and its commit (lane BL-MCAPP269)" — a lane is handed a command against the dev database while the clause says nothing is run on dev by a lane — state in RUN.md that db:generate only reads dev and name who runs it, so the clause and the owed step do not read as contradicting each other.
+
+MET — doc-3 built state "MF-52 ... listed under McFrontend ready" — task-468 references and plan "The queue row exists: MF-52." — the page this chunk plans is the MF-52 row the increment already lists as ready.
+
+MET — RR-0547 item 1 "1. approved - form button on web Account page" — task-468 plan "fe.31's approving sentence is RR-0547 (MD:2829-2832, decision-328), operator verbatim" — the approving sentence is quoted verbatim and B3 builds the form button under it.
+
+MET — RR-0547 item 2 "2. approved" — task-468 plan "McWeb card 9 ... approved again at RR-0547 item 2" with "web delete account is NOT built in this card" — web delete stays with card 9 as the ruling approved.
+
+MET — AC #2 "Rehearsal on the test stack passes end to end with hooks rc 0 and T1 green; REHEARSAL.pass written; test stack restored (r-restore)" — task-472 added note "Test-stack rehearsal PASSED 14:51 UTC: ... T1 5/5, r-restore rc 0 fingerprint equal to c1; REHEARSAL.pass and RUN.md written".
+
+MET — Description rule "every DB job is rehearsed on the test stack before the go" — task-472 added note records PASSED rehearsal then "dev run of job MF51-335 done by the operator", go after rehearsal.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 2
+Rules met: none
+
+---
+⏱  73380ms (73.4s)
+📊 Tokens — total: 37915, input: 23990, output: 13925, reasoning: 12820

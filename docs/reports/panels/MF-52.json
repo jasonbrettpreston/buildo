@@ -1,21 +1,20 @@
 {
   "task": "MF-52",
-  "item": "McApp card 2, Account and no-plan (task-271, absorbs task-357): the Account page (plan and reports used, Help, Terms, Privacy, Log out, Delete account), the Delete account page, the no-plan and Keep-your-account pages at the front door, the entitlement 403 ACCOUNT_DELETED, and sign-in choice B (RR-0498 item 3, RR-0521, RR-0523, RR-0524, RR-0525, RR-0526).",
+  "item": "McWeb card 8, web sign-out and the web Account page (W8), wired (task-468): Log out on the web (this browser only), the web Account page at maxbld.ca /account (plan name, sign-in email, reports used, reset date, Manage plan, Payment methods, Invoices, support links), sign-in lands on Account while the web lookup is off (RR-0544 Q1 A), Daylight (RR-0546); web delete is McWeb card 9 (RR-0544 Q3 B). Prior record: task-271, McApp card 2 (see notes).",
   "class": "E",
   "stage": 8,
-  "date": "2026-11-26",
-  "head": "prereg 1 (round 206); commits 0, work",
+  "date": "2026-11-28",
+  "head": "prereg 2 (round 211); commits 0, register row FE-60, work",
   "cards": [
-    "Operator, verbatim (RR-0498, MD:2593): \"3. y\".",
-    "Operator, verbatim (RR-0501, MD:2608): \"So we have four mega tasks for McApp - that looks good and three for McWeb.\".",
-    "Operator, verbatim (RR-0521, MD:2702): \"yes\".",
-    "Operator, verbatim (RR-0523, MD:2710): \"for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well.\".",
-    "Operator, verbatim (RR-0524, MD:2714): \"Why do we need a back button? Choice B is the user friendly one - we dont want alot of pages or buttons for users to push through agreed\".",
-    "Operator, verbatim (RR-0525, MD:2718): \"3 yes\".",
-    "Operator, verbatim (RR-0526, MD:2722): \"approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2).\"."
+    "Operator, verbatim (RR-0496, MD:2583): \"signin/signout, Check-out/Account pages\".",
+    "Operator, verbatim (RR-0501, MD:2608): \"for McWeb also need to include wiring here\".",
+    "Operator, verbatim (RR-0544, MD:2809): \"Card 8 1A 2. a 3.b\".",
+    "Operator, verbatim (RR-0546, MD:2824): \"All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion\".",
+    "Operator, verbatim (RR-0547, MD:2830): \"1. approved - form button on web Account page 2. approved 3. done.\".",
+    "Operator, verbatim (RR-0551, MD:2850): \"do it !\"."
   ],
-  "plan": "PLAN-271-v2 on the task-271 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-271/context-r1.md (plan lens set and three seats); every finding ruled by a separate plan grounder in GROUNDER-PLAN.md and TRIAGE-PLAN.md; fold checked in FOLD-CHECK.md. Tests first: section 5 of the plan governs.",
-  "output": "OUTPUT review owed at the lane output stage, after the station suite on the work commit (RR-0467): the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-11-26/BL-MCAPP271/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "plan": "PLAN-468-v1 on the task-468 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-468/ (plan lens set and three seats); every finding ruled by a separate plan grounder in GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 5 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage, after the station suite on the work commits: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-11-28/BL-MCWEB468/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
   "seats": [
     "DeepSeek plan lens set, round 1 (grounded)",
     "integration, reality-check and regression seats (plan)",
@@ -25,10 +24,13 @@
   "verdict": "PLAN RULED; OUTPUT owed",
   "blockers": [],
   "followups": [
-    "the way to sign up from the no-plan page waits for the buying work (RR-0454 item 4)",
-    "saved lots and their removal on delete: task-269",
-    "device proof of the sign-in keyboard layout and the delete and keep walk: the phone walk"
+    "owner y at the push for the protected host-policy.ts",
+    "operator steps of plan section 8: the portal payment-method update feature on, the walk on a non-dev stack, the new sentences read before the push",
+    "web delete account and Keep my account: McWeb card 9 (RR-0546)",
+    "full name edit: a later card; notifications: MF-59; tracked lots count: task-269 then MF-51"
   ],
-  "evidence": "docs/reports/lanes/2026-11-26/BL-MCAPP271/",
-  "notes": []
+  "evidence": "docs/reports/lanes/2026-11-28/BL-MCWEB468/",
+  "notes": [
+    "Prior record (task-271, McApp card 2, 2026-11-26, prereg 1 (round 206); commits 0, work): McApp card 2, Account and no-plan (task-271, absorbs task-357): the Account page (plan and reports used, Help, Terms, Privacy, Log out, Delete account), the Delete account page, the no-plan and Keep-your-account pages at the front door, the entitlement 403 ACCOUNT_DELETED, and sign-in choice B (RR-0498 item 3, RR-0521, RR-0523, RR-0524, RR-0525, RR-0526). Evidence docs/reports/lanes/2026-11-26/BL-MCAPP271/."
+  ]
 }

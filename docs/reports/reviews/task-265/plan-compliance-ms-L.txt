@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:43:31.724Z file_sha256=70951bc345de65ad793a5a57bdbe7cf8d5f05d85e53c0d7c57cc75628eea5b92 prompt_sha256=004de025a690430d358feb8c7d47da3870f7387d9fc1710e2d50c3f8a0a18d73
+🔍 Lens review of docs/reports/reviews/task-265/in-plan-compliance-ms-L.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card description, call sites "called at the search pick (LOAD.1), on track (LS.4) and on owner input (6c.6 stores the owner rows in the 309 form for that lot until this task lands, then is rewired here)" — plan section 9 "Owner inputs call: 6c.6 (task-97)." — the pasted card names three call sites and assigns the owner-input rewire to this card; step 6 wires only lookup-flow.ts and tracked.ts, section 5 (R1 to R7) has no owner-input case, and the exception path the card closes is left open without an operator note — wire the owner-input call site in step 6 with its red test, or record the explicit exception and its owner for the operator.
+BUG severity=HIGH — acceptance #7 "is committed with the work (R-KM)." — plan step 8 "both panel records" — the two records named are docs/reports/panels/MB-38.json and docs/reports/panels/MF-48.json, the pre-registration commits' records at step 0; no OUTPUT panel record for task-265 appears in the build order or on the Files line — add the task-265 OUTPUT panel record path to the Files line and a commit step after the tests go green.
+DEFER severity=MED — acceptance #3 "The brief file opens with a front-matter block" — NONE — no step of the build order produces the brief and the token write_scope appears nowhere in the material, so the declaration criterion has no owner in the plan — add the brief with its front-matter write_scope (the 51 paths) to step 0.
+DEFER severity=MED — one plan only, "we need one plan - we can only execute one plan" — plan "or the DB job needs its card (a new one as task-472 was, or task-273 and task-274 pulled forward)" — the only path to the table existing (rehearsal plus typed dev GO) sits on no named card and the Dependencies table leaves the choice open, so the card cannot be executed as one plan as written — name the DB job card in the Dependencies table before plan-lock.
+DEFER severity=MED — RR-0485 "We should not send a report without pricing - the report needs to be complete." — plan section 9 "Price at open: ST.C1 (task-277). MD:2534 item 4 "a report is not sent without pricing" stays open there." — the plan stores and serves the page on first open and never states that task-277 lands before the switch-on (LS.12) or push 12, so the ordering that keeps this ruling true is unstated — add the ordering constraint to Dependencies.
+DEFER severity=MED — project objective "the database is created to service the existing report and details as clairfied in the McFrontend. This includes the search page" — plan UNVERIFIED "the link from the declaration to the approved mock was not re-traced" — the section 7 design-fit claim rests on report-v2.decl.json being the approved report's field set, unverified, while the plan would store all 128 fields against 17 bound today — re-trace the declaration to the approved mock at plan altitude, or narrow the stored fields to the bound set.
+DEFER severity=MED — five principles "keep it simple; no scope creep" — plan "Said plainly, an addition: this plan builds the full stamp check on read, which is the core of ST.P2 (task-272) and task-380." — this card executes the core of two other cards, task-380 is absent from the Dependencies table, and the size rises to "about 3 days" against the card's guess of 2 — add task-272 and task-380 to Dependencies with a dated note, or move the ST.P2 core out of this card.
+DEFER severity=LOW — acceptance #5 "one grounder re-executes every claim in the fold" — plan STATUS: ready with "Record size is UNMEASURED." and twelve UNVERIFIED items — no fold and no claim-by-claim grounder step is named anywhere in the build order this card must produce — add the fold and grounder step to step 8 or step 9.
+
+MET — RR-0544 "2 a - sotre on first open - just ensure this hasnt bee n built already" — plan section 2 — proof at all three tips: 0 files in the greps, nothing in git log --all, CHK.5 prints WAITS.
+MET — RR-0543 stored result only for the Tracked Lots list — plan step 5 — "The customer producer (report-page.ts) and the Tracked Lots list (tracked.ts, the one call) read the record table only."
+MET — RR-0323 D1 freshness compare left until stored records exist — plan step 5 and R3 — evaluator_version and the settings sha are added to the compare, with T3 cases.
+MET — RR-0271 "ST.P1 at push 12 keeps the record write, read-before-compute and the stamp" — plan steps 3 to 6 — ensureLotRecord reads before compute and the five stamp columns are written and compared.
+MET — RR-0278 charging only when a report is produced — plan section 6 — "A page sent counts, stored or computed."
+MET — RR-0331 report meter stays in the lookup route — plan section 6 — "Meter: unchanged, in the route." and R5 keeps the route the only importer of openReport.
+MET — acceptance #6 "Red tests first, then the code, through the real hooks." — plan step 1 and section 5 — "Red: no module." and "Red: no table." precede the migration and the writer.
+MET — acceptance #8 "No McFrontend work starts without its row in" — plan "MF-48 (.cursor/MCFRONTEND-QUEUE.md:363, status DONE...)" — the row exists and the gate is named for the scripts/surfaces/** paths.
+
+REJECT — increment objectives "All lots: shadow and switch-over by field group (MB-38)" — that the plan fills no all-lot records — the "All lots" phrase attaches to the shadow and switch-over by field group, and the pasted card description scopes the writer to "for one lot, run the pure core for every option in scope".
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 30   Unmet: 8
+Rules met: none
+
+---
+⏱  80886ms (80.9s)
+📊 Tokens — total: 28177, input: 13094, output: 15083, reasoning: 13661

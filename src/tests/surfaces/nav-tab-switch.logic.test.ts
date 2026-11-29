@@ -9,7 +9,9 @@
 // The allow-list is fail-closed both ways, in the nav-by-route.logic.test.ts form: a finding no entry explains fails, and an entry that
 // matches a different number of findings than its `count` (a stale entry: 0) fails. Entries are keyed by file + call text, never by line.
 // The list only shrinks: the row that fixes a control removes its entry in the same commit. The two entries are the audited tab pushes
-// NAV-AUDIT #1 and #12 (126:82), each owned by an existing LATER queue row.
+// NAV-AUDIT #1 and #12 (126:82), each owned by an existing LATER queue row. Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M4; prior text kept):
+// #12 is fixed and its entry removed: the converted Tracked Lots tab has no account button (frame 14 draws none), and its one tab move, Search an
+// address on the empty page, is router.navigate (mobile/app/(app)/parcel-tool/tracked.tsx). One entry is left, #1.
 // LIMITS (stated, not widened): a route held in a variable is missed; the lead-gen five-tab bar is not MaxBLD; web has no tab bar (no Tabs in
 // src/app/(maxbld), src/components/surfaces or src/components/report). Files come from `git ls-files`. No DB, no network.
 import { execFileSync } from 'node:child_process';
@@ -28,11 +30,9 @@ export interface Finding { file: string; line: number; call: string }
 export interface Allow { file: string; call: string; count: number; why: string }
 
 const LAYOUT = 'mobile/app/(app)/parcel-tool/_layout.tsx';
-const TRACKED = 'mobile/app/(app)/parcel-tool/tracked.tsx';
 // Named, owned exceptions (plan PLAN-367-v1 section 3 T3). Shrink-only: never add an entry.
 const ALLOW: Allow[] = [
   { file: LAYOUT, call: 'router.push(PARCEL_TAB_ROUTE[tab])', count: 1, why: 'owed: MF-49/MF-50 (NAV-AUDIT #1, 126:82): the parcel shelf tab press pushes its tab route' },
-  { file: TRACKED, call: 'router.push(PARCEL_TAB_ROUTE.account)', count: 1, why: 'owed: MF-51/MF-52 (NAV-AUDIT #12, 126:82): the Tracked Lots account button pushes the Account tab' },
 ];
 
 const parse = (rel: string, text: string) => ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, rel.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);

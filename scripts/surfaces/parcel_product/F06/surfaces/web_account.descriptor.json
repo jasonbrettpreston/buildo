@@ -1,0 +1,350 @@
+{
+  "kind": "SURFACE",
+  "status": "generated",
+  "docs": {
+    "purpose": "The MaxBLD web Account page on maxbld.ca /account (Spec 126 W8, Daylight): the sign-in email, the plan name, the reports used and the reset date, Manage plan, Payment methods and Invoices (each a form post that opens the Stripe portal), and Log out; Terms, Privacy and Help & Support in the footer.",
+    "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file (the shared sentences are the phone Account words), laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status and counts of the row (readParcelToolUsage), its plan key, the profile deletion date and stored Stripe customer, and the sign-in email from the verified session claims; the count, reset and deletion lines are the phone templates filled on the server.",
+    "under_126": "**CONVERTED** (task-468, MF-52): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
+  },
+  "evidence": {
+    "files": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx",
+      "src/app/(maxbld)/parcel-tool/(static)/account/actions.ts",
+      "scripts/surfaces/_schema/static-page.json"
+    ],
+    "contracts": [
+      "none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-account.ts"
+    ],
+    "tables": [
+      "entitlements — user_id, product, status, plan_key, current_period_end, created_at",
+      "usage_events — user_id, product, event, occurred_at",
+      "logic_variables — variable_key, variable_value, variable_value_json",
+      "user_profiles — user_id, stripe_customer_id, account_deleted_at, tos_accepted_at"
+    ],
+    "gate": [
+      "src/lib/auth/host-policy.ts — the authenticated row /account → /parcel-tool/account"
+    ],
+    "states": [
+      "scripts/surfaces/_schema/static-page.json — pages.web_account"
+    ],
+    "emits": [
+      "none"
+    ]
+  },
+  "identity": {
+    "id": "web_account",
+    "route": "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx",
+    "archetype": "STATIC",
+    "platforms": [
+      "web"
+    ],
+    "owns": {
+      "components": []
+    },
+    "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
+    "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+    "spec_refs": [
+      "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W8 (dated note 2026-11-28, MF-52) — the web Account page",
+      "docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the act key of the action part, FE-60)"
+    ],
+    "spec_version": "0-draft",
+    "versioning": {
+      "answer": "none",
+      "why": "Nothing consumes it: a leaf page from content.",
+      "evidence": [
+        "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx"
+      ]
+    },
+    "ref": "S-101"
+  },
+  "inputs": {
+    "answer": "app_outputs",
+    "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the stored entitlement row and its counts, its plan key, the profile row and the session email; every value is formatted on the server.",
+    "evidence": [
+      "src/lib/surfaces/maxbld-account.ts"
+    ],
+    "contract_ref": [],
+    "query_key": [],
+    "field_whitelist": [],
+    "tables": [
+      {
+        "table": "entitlements",
+        "columns": [
+          "user_id",
+          "product",
+          "status",
+          "plan_key",
+          "current_period_end",
+          "created_at"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+        "evidence": [
+          "src/lib/entitlements/index.ts — readParcelToolUsage",
+          "src/lib/surfaces/maxbld-subscribe.ts — readPlanKey",
+          "src/lib/surfaces/maxbld-account.ts"
+        ]
+      },
+      {
+        "table": "usage_events",
+        "columns": [
+          "user_id",
+          "product",
+          "event",
+          "occurred_at"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+        "evidence": [
+          "src/lib/entitlements/index.ts — readParcelToolUsage (this month counts)"
+        ]
+      },
+      {
+        "table": "logic_variables",
+        "columns": [
+          "variable_key",
+          "variable_value",
+          "variable_value_json"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/00-architecture/02_logic_variables.md",
+        "evidence": [
+          "src/lib/entitlements/index.ts — readReportLimits (through readParcelToolUsage)"
+        ]
+      },
+      {
+        "table": "user_profiles",
+        "columns": [
+          "user_id",
+          "stripe_customer_id",
+          "account_deleted_at",
+          "tos_accepted_at"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+        "evidence": [
+          "src/lib/surfaces/maxbld-account.ts",
+          "src/lib/auth/maxbld-terms.ts — termsAccepted"
+        ]
+      }
+    ]
+  },
+  "outputs": {
+    "answer": "none",
+    "why": "It writes nothing itself: Log out posts to the existing sign-out action (maxbldSignOutAction) and the three billing buttons post to the existing portal action (openParcelPortal), which own their effects.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx",
+      "src/app/(maxbld)/parcel-tool/(static)/account/actions.ts"
+    ],
+    "contract_ref": [],
+    "tables": []
+  },
+  "state": {
+    "answer": "none",
+    "why": "No store and no local state.",
+    "evidence": [
+      "src/components/surfaces/web/StaticBinding.tsx"
+    ],
+    "fields": []
+  },
+  "staleness": {
+    "answer": "live",
+    "why": "Rendered per request (force-dynamic): the stored status, counts, plan key and profile are read on every request; a change made in the Stripe portal shows once its webhook has landed.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx"
+    ],
+    "offline": "none"
+  },
+  "guards": {
+    "session": {
+      "answer": "authenticated",
+      "why": "Signed in only on maxbld.ca: the authenticated row /account → /parcel-tool/account; the page reads the session first (accountSession) and sends a signed-out visitor to sign-in with /account as the return path, then a person with no recorded terms to the terms step. It does not call requireParcelToolPage: a person with no plan sees the no-plan state.",
+      "evidence": [
+        "src/lib/auth/host-policy.ts — the authenticated row /account → /parcel-tool/account",
+        "src/tests/host-policy.logic.test.ts — the /account row is authenticated",
+        "src/tests/maxbld-account.security.test.ts — signed out goes to sign-in"
+      ]
+    },
+    "rls_class": {
+      "answer": "B",
+      "why": "entitlements and user_profiles are read as the table owner through the server pool on the server; no client read. The uid comes from the session cookie only and is the only bound parameter.",
+      "evidence": [
+        "src/lib/entitlements/index.ts — readParcelToolUsage",
+        "src/lib/surfaces/maxbld-account.ts"
+      ]
+    },
+    "disclosure": "none",
+    "entitlement": "none",
+    "flag": "none",
+    "permission": "none",
+    "rate_bucket": "none"
+  },
+  "render": {
+    "targets": [
+      "screen"
+    ],
+    "projection": "none",
+    "breakpoints": "mobile_first",
+    "export": "none"
+  },
+  "checks": [
+    {
+      "id": "web_account_auth_class_parity",
+      "kind": "auth_class_parity",
+      "severity": "FAIL",
+      "blocking": true,
+      "when": "pre",
+      "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /account → /parcel-tool/account); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
+    },
+    {
+      "id": "web_account_footer_parity",
+      "kind": "render_target_parity",
+      "severity": "FAIL",
+      "blocking": false,
+      "when": "post",
+      "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
+    }
+  ],
+  "invariants": "none",
+  "plausibility": "none",
+  "states": [
+    {
+      "name": "hit",
+      "golden": "hit"
+    },
+    {
+      "name": "partial",
+      "golden": "partial"
+    },
+    {
+      "name": "miss",
+      "golden": "miss"
+    },
+    {
+      "name": "empty",
+      "golden": "empty"
+    },
+    {
+      "name": "degraded",
+      "golden": "degraded"
+    },
+    {
+      "name": "unauthorized",
+      "golden": "unauthorized"
+    },
+    {
+      "name": "error",
+      "golden": "error"
+    }
+  ],
+  "errors": {
+    "answer": "boundary",
+    "why": "A usage or profile read that throws, or an unknown status, is the degraded state (Try again); a plan key read that throws leaves the plan name out (logged); a returned portal or sign-out code is the error state with one neutral line; never a 500; a defect in a committed file reaches the plain pages error boundary.",
+    "evidence": [
+      "src/lib/surfaces/maxbld-account.ts",
+      "src/app/(maxbld)/parcel-tool/(static)/error.tsx"
+    ]
+  },
+  "emits": {
+    "answer": "none",
+    "why": "It calls no captureEvent and writes no ledger row.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx"
+    ],
+    "analytics": [],
+    "ledger_events": [],
+    "breadcrumbs": []
+  },
+  "offers": {
+    "answer": "none",
+    "why": "It renders no sponsored placement.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx"
+    ]
+  },
+  "metering": {
+    "answer": "none",
+    "why": "No usage_events write and no quota.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx"
+    ]
+  },
+  "config": {
+    "answer": "logic_variables",
+    "why": "It reads the plan allowances through readParcelToolUsage (readReportLimits); unreadable limits give no count, the miss state.",
+    "evidence": [
+      "src/lib/entitlements/index.ts — readParcelToolUsage"
+    ],
+    "logic_variables": [
+      {
+        "name": "parcel_tool_report_limit_trial",
+        "on_invalid": "fail",
+        "why": "Unreadable limits: the counts are null and the page reads miss (no count line)."
+      },
+      {
+        "name": "parcel_tool_report_limit_plan",
+        "on_invalid": "fail",
+        "why": "As above."
+      },
+      {
+        "name": "parcel_tool_report_limit_pro",
+        "on_invalid": "fail",
+        "why": "As above."
+      }
+    ],
+    "retired": []
+  },
+  "sharing": {
+    "answer": "none",
+    "why": "It renders no contract.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
+    ],
+    "surfaces": []
+  },
+  "a11y": {
+    "touch_target_min_px": 44,
+    "labels": "complete",
+    "dark_mode": "hardcoded",
+    "reduced_motion": "none",
+    "i18n": "none",
+    "safe_area": "none"
+  },
+  "deviations": "none",
+  "limitations": [],
+  "interpretation": "none",
+  "notes": "task-468 (MF-52 · McWeb card 8; PLAN-468-v1 sections 3 and 4 B4; RR-0544 (MORNING-DECISIONS.md:2809): \"Card 8 1A 2. a 3.b\"; RR-0547 (:2830): \"1. approved - form button on web Account page 2. approved 3. done.\"; RR-0546 (:2824): \"All web is done in Daylight.\").",
+  "x-draft": {
+    "shard": "web-product",
+    "files": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx",
+      "src/app/(maxbld)/parcel-tool/(static)/account/actions.ts",
+      "src/lib/surfaces/maxbld-account.ts"
+    ],
+    "measured_states": [
+      "hit",
+      "partial",
+      "miss",
+      "empty",
+      "degraded",
+      "unauthorized",
+      "error"
+    ]
+  },
+  "programme": {
+    "scope": "parcel_product",
+    "phase": "B2",
+    "why": "The MaxBLD web Account page (Spec 126 §11b.7 W8; RR-0496 \"signin/signout, Check-out/Account pages\"): the plan and reports used, the billing rows and Log out.",
+    "feature": "F06",
+    "build_order": 1068,
+    "leakage": "none",
+    "product_questions": "none",
+    "review": {
+      "status": "unreviewed"
+    }
+  }
+}

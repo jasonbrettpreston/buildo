@@ -13,13 +13,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BackHandler } from 'react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useTrackedLotWrites } from '@/hooks/useTrackedLots';
 import { ReportPageHost, REPORT_UI } from '@/components/surfaces/ReportPageHost';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
 import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, type LifecycleState, type PageView } from '@/components/surfaces/ReportBinding';
 
 // The published mock has no __esModule flag, so its `default` is spread under one for the default import.
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
+// task-269 T8: the real tracked-lots write hook, over a mocked client (no network, no token).
+const mockFetch = jest.fn();
+jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
+jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ accessToken: 't' }) }));
+jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
 
 type Json = Record<string, unknown>;
 const REPO = path.resolve(__dirname, '..', '..');
@@ -229,5 +236,45 @@ describe('task-452 the wall prop', () => {
     expect(screen.getByTestId('report-spinner')).toBeTruthy();
     expect(screen.queryByText(lifecycle.error as string)).toBeNull();
     expect(screen.queryByTestId('parcel-wall-screen')).toBeNull();
+  });
+});
+
+describe('T8 Track this lot in the bar (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, RR-0536)', () => {
+  const host = (track: { state: 'track' | 'tracked' | 'failed'; onTrack: () => void } | null, withView = true) =>
+    render(<ReportPageHost view={withView ? view('page_v21') : null} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} track={track} />);
+  it('on a drawn page the bar carries Track this lot, and a press calls onTrack once; with no page there is no button', () => {
+    const onTrack = jest.fn();
+    host({ state: 'track', onTrack });
+    fireEvent.press(screen.getByTestId('report-track'));
+    expect(onTrack).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('report-track-failed')).toBeNull();
+    screen.unmount();
+    host({ state: 'track', onTrack }, false);
+    expect(screen.queryByTestId('report-track')).toBeNull();
+  });
+  it('tracked: reads Tracked and is disabled (a press does nothing); failed: Track this lot again with the RR-0536 sentence', () => {
+    const onTrack = jest.fn();
+    host({ state: 'tracked', onTrack });
+    expect(label('report-track')).toBe('Tracked');
+    expect(screen.getByTestId('report-track').props.accessibilityState?.disabled).toBe(true);
+    fireEvent.press(screen.getByTestId('report-track'));
+    expect(onTrack).not.toHaveBeenCalled();
+    screen.unmount();
+    host({ state: 'failed', onTrack });
+    expect(label('report-track')).toBe('Track this lot');
+    expect(screen.getByText("We couldn't track this lot. Try again.")).toBeTruthy();
+  });
+  it('useTrackedLotWrites.track posts { parcel_id } once and a 200 refreshes [\'parcel-tracked\']; a failure throws and refreshes nothing', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const spy = jest.spyOn(client, 'invalidateQueries');
+    const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const { result } = renderHook(() => useTrackedLotWrites(), { wrapper });
+    mockFetch.mockResolvedValueOnce({ data: { parcelId: 'PIN-777', tracked: true } });
+    await act(async () => { await result.current.track('PIN-777'); });
+    expect(mockFetch.mock.calls).toEqual([['/api/parcels/tracked', { method: 'POST', body: JSON.stringify({ parcel_id: 'PIN-777' }) }]]);
+    expect(spy.mock.calls).toEqual([[{ queryKey: ['parcel-tracked'] }]]);
+    mockFetch.mockRejectedValueOnce(new Error('500'));
+    await act(async () => { await expect(result.current.track('PIN-777')).rejects.toThrow('500'); });
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:43:31.673Z file_sha256=d2dc1f6fcf77aecf02f3cd3d1acbd3711c69993605319c0747a35fa60dc24198 prompt_sha256=d0cb2980c0e559b6b03481fecc601fdb8aa669ee80af4e152d21432718cf82ae
+🔍 Lens review of docs/reports/reviews/task-265/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task description, third compute trigger — "called at the search pick (LOAD.1), on track (LS.4) and on owner input (6c.6 stores the owner rows in the 309 form for that lot until this task lands, then is rewired here)" — plan §9 "Owner inputs call: 6c.6 (task-97)." — the owner-input trigger and the 6c.6 rewire the card assigns to this task are dropped, so trigger 3 is unmet and MD:704's "or given an owner input" has no caller — add the 6c.6 rewire as a build step guarded on task-97, or obtain a dated ruling moving trigger 3 to task-97 and note it on the card
+
+BUG severity=HIGH — card Estimate — "proven on the test stack, run on dev only after L.5b" — plan §8 "Typed GO for the record-table migration on dev (the table only, empty), after the rehearsal passes." with §3 "task-274 is the dev GO if it is used" — the dev gate is the rehearsal plus a typed GO, and L.5b is left conditional, so a dev run before L.5b is permitted — make task-274 (L.5b) a hard precondition of the dev GO in §8
+
+BUG severity=HIGH — MD:641 — "every stored row/task maps to a designed report or search element or a supporting function; every designed number bound, served, populated" — plan §10 "The record holds all six engine types with every field" and UNVERIFIED "the link from the declaration to the approved mock was not re-traced" — the design fit of the fields the page does not bind (17 bound, 128 declared) rests on a declaration-to-mock link the plan admits is untraced, so the clause is asserted, not shown — re-trace report-v2.decl.json to the approved mock before lock, or restrict the stored fields to elements the approved report binds
+
+DEFER severity=MED — MD:738 — "PRG-1 a (purge after 90 days unopened)" — plan §4 step 3 "upsert each option in key order with an IS DISTINCT FROM guard on content_sha and the five stamp columns" and §9 "No last-opened column is created here" — because an unchanged re-open writes nothing, computed_at never moves, so "unopened" is not representable and a later purge would key off a timestamp that lags the last open — add last_opened_at in this migration, or record the ruling that ST.P4 adds it and accepts the stale computed_at
+
+DEFER severity=MED — policy-config.json note as quoted in the plan — "the producers must include the step, the TRK-1 a background refresh and the PRG-1 a purge" — plan UNVERIFIED "Whether the policy-config producers list satisfies its own note" — the chk5_tables entry written in §4 step 7 names one producer and its own conformance is admitted unknown at lock, so CHK.5 can refuse once TRK-1 a or PRG-1 a lands — settle the producers list (step, TRK-1 a, PRG-1 a) before lock or record the ruling that narrows it
+
+MET — card, one record per (parcel, option), metric numbers and codes only, no price — plan §4 step 2 "PRIMARY KEY (parcel_id, option_key)" — the unique key, the recompute-replaces guard and the absence of a price column all match
+
+MET — MD:1404 (D1 ruled c) "the freshness compare of settings sha and evaluator version" — plan §4 step 5 "Freshness gains evaluator_version and settings sha" — the compare deferred to ST.P1 is built here, with settings-sha.ts parity-locked to the core
+
+MET — RR-0278 "I should only be charged a report if I find the address and lot I'm looking for and a report is produced" — plan §6 "A store is not a use. A page sent counts, stored or computed." — a store alone calls no meter and the meter stays in the route
+
+REJECT — Spec 99 §3.1 "Adding a field to the mobile app requires adding a row here" — the plan accused of adding mobile fields with no matrix row — the plan adds no mobile client field, the record is server-side and is read through the existing parcel lookup keys
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 22   Unmet: 3
+Rules met: none
+
+---
+⏱  108643ms (108.6s)
+📊 Tokens — total: 51750, input: 32189, output: 19561, reasoning: 18565

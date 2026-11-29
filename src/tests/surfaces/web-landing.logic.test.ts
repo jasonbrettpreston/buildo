@@ -13,8 +13,9 @@
 //   T3  one source: the citywide figures are MF-62's templates filled from the stored row (and equal the demo's lines), the rules count is
 //       universe.lock.json, the scenario count and list come from one declaration whose rows exist in the increments table, the cost sources are
 //       the Spec 88 table's names, the allowances are the settings; a missing row or a zero leaves the whole group out; RED for each;
-//   T4  pricing text: no price anywhere until the MF-47 reader exists; a price is always followed by "/ month" and "CAD, plus HST"; RED: "Plus GST",
-//       a typed "$29";
+//   T4  pricing text: a price is always followed by "/ month" and "CAD, plus HST"; RED: "Plus GST", a typed "$29";
+//       task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): the Basic and Pro boxes show the amounts saved with the Stripe price ids (a server read, never typed),
+//       the trial box its length and the "Then Basic" line, Pro its allowance; a missing amount leaves that box without its three price lines.
 //   T5  links: every href is a public host-table row with a page behind it, an anchor that exists, or a declared plan key; RED: /contact, a plan
 //       not declared;
 //   T7  the disclaimer: verbatim in the hero and the footer, from one key; RED: one changed character;
@@ -37,6 +38,7 @@ import { REPORT_CHECK_KEYS } from '@/lib/parcels/report-check-pace';
 import { citywideTexts, fileValues, LANDING_READS, landingMetadata, readCitywide, readLanding, scenarioList } from '@/lib/surfaces/maxbld-landing';
 import { captureLandingSample, LANDING_SAMPLE } from '../../../scripts/surfaces/report-page-capture';
 import { FIXTURE_LIMITS, FIXTURE_ROW, fixtureDb } from './web-landing-fixture';
+import { tidyPlans } from '@/lib/surfaces/maxbld-static';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON documents
 const ROOT = process.cwd();
@@ -226,6 +228,8 @@ describe('T3 one source per number', () => {
   it('the allowances are the settings (migration 303 keys), server-formatted', async () => {
     const l = await readLanding(fixtureDb('ok'));
     expect([l.values.trial_reports, l.values.plan_reports]).toEqual([String(FIXTURE_LIMITS.parcel_tool_report_limit_trial), String(FIXTURE_LIMITS.parcel_tool_report_limit_plan)]);
+    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): + the Pro allowance, the trial length and the two amounts.
+    expect([l.values.pro_reports, l.values.trial_length, l.values.price_basic, l.values.price_pro]).toEqual([String(FIXTURE_LIMITS.parcel_tool_report_limit_pro), '1 month', '$9.99', '$14.99']);
   });
 });
 
@@ -245,10 +249,32 @@ export const pricingProblems = (content: Record<string, string>, page: StaticPag
   return out;
 };
 describe('T4 pricing text', () => {
-  it('no price is shown until the MF-47 Stripe reader exists (no typed price, no price part, no post-trial line)', () => {
-    expect(pricingProblems(CONTENT, STATIC)).toEqual([]);
-    expect(parts(STATIC).filter((p) => ['price', 'per', 'tax'].includes(p.role as string))).toEqual([]);
-    expect(Object.keys(CONTENT).filter((k) => /price|after/.test(k))).toEqual([]);
+  // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): prior case "no price is shown until the MF-47 Stripe reader exists" (the reader is readPlanDisplayPrices now).
+  it('Basic and Pro each show a server-read price with "/ month" and "CAD, plus HST"; the trial box its length and the Then Basic line; no amount typed', () => {
+    for (const page of [STATIC, DEGRADED]) {
+      expect(pricingProblems(CONTENT, page)).toEqual([]);
+      const plans = page.sections.find((s) => s.kind === 'plans') as StaticPage['sections'][number];
+      expect(plans.parts.filter((p) => p.role === 'price').map((p) => p.value)).toEqual(['price_basic', 'price_pro']);
+      expect(plans.parts.filter((p) => p.value === 'trial_length' || p.value === 'pro_reports').map((p) => p.value)).toEqual(['trial_length', 'pro_reports']);
+      expect(plans.parts.some((p) => p.content === 'plans.trial.then' && p.value === 'price_basic')).toBe(true);
+    }
+    expect(Object.entries(CONTENT).filter(([, t]) => t !== LEGAL && /\d/.test(t.split('{value}').join(''))).map(([k]) => k)).toEqual([]); // the ruled disclaimer is exempt as an exact string (T2)
+  });
+  it('a missing amount leaves that box without its price, per and tax (and the trial box without its Then Basic line), never a throw', async () => {
+    const l = await readLanding(fixtureDb('ok', { prices: { parcel_tool_price_display_pro: '' } }));
+    const plans = l.page.sections.find((s) => s.kind === 'plans') as StaticPage['sections'][number];
+    expect(plans.parts.filter((p) => p.role === 'price').map((p) => p.value)).toEqual(['price_basic']);
+    expect(plans.parts.filter((p) => p.role === 'per' || p.role === 'tax')).toHaveLength(2);
+    expect(plans.parts.filter((p) => p.role === 'name')).toHaveLength(4);
+    expect(() => staticWebTree(l.page)).not.toThrow();
+    const none = await readLanding(fixtureDb('ok', { prices: { parcel_tool_price_display_basic: '9.9', parcel_tool_price_display_pro: '' } }));
+    const p2 = none.page.sections.find((s) => s.kind === 'plans') as StaticPage['sections'][number];
+    expect(p2.parts.filter((p) => ['price', 'per', 'tax'].includes(p.role) || p.content === 'plans.trial.then')).toEqual([]);
+    expect(tidyPlans(none.page)).toEqual(none.page);
+  });
+  it('RED (planted): a digit in a price content key is caught', () => {
+    const c = { ...CONTENT, 'plans.price': '$9.99' };
+    expect(pricingProblems(c, STATIC)).toContain('plans.price: a typed price');
   });
   it('RED: "Plus GST", a typed "$29", a price with no tax line', () => {
     const c = { ...CONTENT, 'plans.basic.price': '{value}', 'plans.basic.per': '/ month', 'plans.basic.tax': 'Plus GST', 'hero.term.card': 'From $29' };
@@ -403,8 +429,10 @@ describe('T14 a reader that throws', () => {
     const l = await readLanding(db);
     expect(l.state).toBe('degraded');
     expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'scenario_list', 'scenarios']);
-    expect(parts(l.page).filter((p) => p.value === 'trial_reports' || p.value === 'plan_reports')).toEqual([]);
-    expect(err.mock.calls.map((c) => (c[2] as Json).read).sort()).toEqual(['citywide', 'report_limits']);
+    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources'].includes(p.value))).toEqual([]);
+    expect(parts(l.page).filter((p) => p.role === 'per' || p.role === 'tax')).toEqual([]);
+    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): + the trial months and the saved amounts read (each logged once, its parts left out).
+    expect(err.mock.calls.map((c) => (c[2] as Json).read).sort()).toEqual(['citywide', 'plan_prices', 'report_limits', 'trial_months']);
     expect(() => staticWebTree(l.page)).not.toThrow();
   });
   it('RED: with the readers healthy the allowance parts and the citywide group are there', async () => {

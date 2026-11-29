@@ -1,0 +1,1084 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1216099fa769e21fa4ec02fdd4c84ca824e279725208ad84e3f178bbb1cafc0f part 1 of 1 chunk 5 of 6
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 6 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/host-policy.logic.test.ts","src/tests/maxbld-account-actions.infra.test.ts","src/tests/maxbld-account.security.test.ts","src/tests/maxbld-auth.logic.test.ts","src/tests/maxbld-web-pages.logic.test.ts","src/tests/parcel-checkout-actions.infra.test.ts","src/tests/parcel-checkout.infra.test.ts","src/tests/surfaces/admin-media.golden.test.ts","src/tests/surfaces/static-page.logic.test.ts","src/tests/surfaces/static-web-binding.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/host-policy.logic.test.ts b/src/tests/host-policy.logic.test.ts
+index 079b23fbc6cb28551471bfd4846f573cda43ba95..3b3a21aed2ff79d884f8849641d09952f16e2525 100644
+--- a/src/tests/host-policy.logic.test.ts
++++ b/src/tests/host-policy.logic.test.ts
+@@ -34,14 +34,18 @@ import {
+ import { classifyRoute, DEV_SESSION_COOKIE, SESSION_COOKIE_NAME } from '@/lib/auth/route-guard';
+ import { safeRedirectPath } from '@/lib/auth/safe-redirect';
+ import { middleware } from '@/middleware';
++import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
+ 
+ // The scope-D paths of the programme card (:51, :137) plus the scope B/C paths that are not MaxBLD rows. Each is refused on maxbld.ca.
++// Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; PLAN-466-v1 T8; RR-0541): '/subscribe' and '/subscribe/success' left this list: on maxbld.ca they
++// are the plans page and the page after checkout (authenticated rows), pinned in the task-466 block below. On every other host they are still the
++// Buildo pages (the OTHER_HOSTS case keeps /subscribe).
+ // Dated 2026-11-11 (MF-76; plan v3 §3.1, §12 fold 11; operator D-1 (a)): '/' left this list: on maxbld.ca it is the landing row (public, rewritten to
+ // /parcel-tool/home), pinned in the MF-76 block below. On every other host '/' is still the Buildo page (the OTHER_HOSTS case keeps it).
+ const NOT_MAXBLD = [
+   '/dashboard', '/dashboard/leads', '/permits/x', '/builders', '/builders/1', '/api/permits', '/api/permits/1', '/api/builders',
+-  '/api/coa', '/api/trades', '/api/quality', '/api/leads', '/api/products', '/admin', '/admin/media', '/api/admin/stats', '/subscribe',
+-  '/subscribe/success', '/api/subscribe/exchange', '/api/webhooks/stripe', '/api/user-profile', '/api/sync', '/api/auth/x',
++  '/api/coa', '/api/trades', '/api/quality', '/api/leads', '/api/products', '/admin', '/admin/media', '/api/admin/stats',
++  '/api/subscribe/exchange', '/api/webhooks/stripe', '/api/user-profile', '/api/sync', '/api/auth/x',
+   '/parcel-toolx', '/api/parcels', '/api/parcels/lookupx', '/robots.txtx', '/zzz',
+ ];
+ // Hosts that are NOT maxbld.ca (lookalikes included): Buildo behaviour.
+@@ -227,7 +231,8 @@ describe('middleware: the fence runs first', () => {
+ 
+ describe('safeRedirectPath: the MaxBLD branch', () => {
+   const ATTACKS = ['/dashboard', '/permits/1', '//evil.com', '/\\evil.com', 'https://evil.com', '/%2F%2Fevil.com', '/%09/evil.com', '', null, '/zzz'];
+-  it.each(ATTACKS)('%j falls back to the MaxBLD search page', (raw) => {
++  // task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). Prior title: 'falls back to the MaxBLD search page'.
++  it.each(ATTACKS)('%j falls back to the MaxBLD post-login page (Account while the web lookup is off)', (raw) => {
+     expect(safeRedirectPath(raw as string | null, { maxbld: true })).toBe(MAXBLD_POST_LOGIN);
+   });
+   it('a host-table path is kept, with its query', () => {
+@@ -251,11 +256,12 @@ describe('auth/callback on maxbld.ca', () => {
+     const res = await GET(new NextRequest(`https://maxbld.ca/auth/callback?${qs}`, { headers: { host: 'maxbld.ca' } }));
+     return res.headers.get('location');
+   };
+-  it('no redirect lands on the MaxBLD search page, never /dashboard', async () => {
+-    expect(await location('code=abc')).toBe('https://maxbld.ca/parcel-tool');
++  // task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). Prior pins: 'https://maxbld.ca/parcel-tool' (the search page) for no redirect and for a scope-D redirect.
++  it('no redirect lands on the MaxBLD post-login page (Account), never /dashboard', async () => {
++    expect(await location('code=abc')).toBe('https://maxbld.ca/account');
+   });
+-  it('a scope-D redirect lands on the MaxBLD search page', async () => {
+-    expect(await location('code=abc&redirect=/dashboard')).toBe('https://maxbld.ca/parcel-tool');
++  it('a scope-D redirect lands on the MaxBLD post-login page (Account)', async () => {
++    expect(await location('code=abc&redirect=/dashboard')).toBe('https://maxbld.ca/account');
+   });
+   it('a host-table redirect is kept', async () => {
+     expect(await location('code=abc&redirect=/parcel-tool/123')).toBe('https://maxbld.ca/parcel-tool/123');
+@@ -311,3 +317,78 @@ describe('host-policy: the landing (MF-76)', () => {
+     expect(MAXBLD_ROUTES.find((r) => r.path === '/')?.routeClass).toBe('public');
+   });
+ });
++
++// task-466 (MF-86 · McWeb card 7; PLAN-466-v1 T8; dated 2026-11-28; Spec 126 §11b.7 W3): the plans page and Stripe's two return pages. Each is an
++// authenticated maxbld.ca row rewritten to its internal page; signed out the middleware sends the visitor to sign-in with the page as the return
++// path; a near miss is refused; on every other host /subscribe is still the Buildo page and the internal pages are refused.
++describe('host-policy: the plans pages (task-466)', () => {
++  const PAGES = ['/subscribe', '/subscribe/success', '/subscribe/cancel'];
++  const req = (host: string, p: string, cookie?: string): NextRequest => new NextRequest(`https://${host}${p}`, { headers: { host, ...(cookie ? { cookie } : {}) } });
++  it.each(PAGES)('%s is an authenticated exact row rewritten to /parcel-tool%s', (p) => {
++    expect(resolveHost('maxbld.ca', p)).toEqual({ kind: 'maxbld', route: { path: p, match: 'exact', routeClass: 'authenticated', internal: `/parcel-tool${p}` }, internal: `/parcel-tool${p}` });
++    expect(resolveHost('maxbld.ca', `${p}/x`).kind).toBe('refuse');
++  });
++  it('a near miss is refused; /subscribe/x is not a row (only the two named pages below /subscribe)', () => {
++    expect(resolveHost('maxbld.ca', '/subscribex').kind).toBe('refuse');
++    expect(resolveHost('maxbld.ca', '/subscribe/x').kind).toBe('refuse');
++    expect(resolveHost('maxbld.ca', '/Subscribe').kind).toBe('refuse');
++  });
++  it.each(PAGES)('maxbld.ca %s signed out goes to /login on maxbld.ca with the page as the return path', async (p) => {
++    const res = await middleware(req('maxbld.ca', p));
++    expect(res.status).toBeGreaterThanOrEqual(300);
++    const loc = new URL(res.headers.get('location') ?? '');
++    expect([loc.host, loc.pathname, loc.searchParams.get('redirect')]).toEqual(['maxbld.ca', '/login', p]);
++  });
++  it.each(PAGES)('maxbld.ca %s with a session is rewritten to its internal page', async (p) => {
++    const res = await middleware(req('maxbld.ca', p, 'sb-x-auth-token=v'));
++    expect(res.status).toBe(200);
++    expect(new URL(res.headers.get('x-middleware-rewrite') ?? 'https://x.invalid/').pathname).toBe(`/parcel-tool${p}`);
++  });
++  it("buildo.com /subscribe is Buildo's own page (unchanged) and buildo.com refuses the internal pages", async () => {
++    expect(resolveHost('buildo.com', '/subscribe')).toEqual({ kind: 'buildo' });
++    for (const p of PAGES) expect((await middleware(req('buildo.com', `/parcel-tool${p}`))).status).toBe(404);
++  });
++  it('each page is an authenticated host-table row, so the sign-in return path keeps it', () => {
++    for (const p of PAGES) expect(MAXBLD_ROUTES.some((r) => r.path === p && r.routeClass === 'authenticated')).toBe(true);
++  });
++});
++
++// task-468 (MF-52 · McWeb card 8; PLAN-468-v1 T7; dated 2026-11-28; Spec 126 §11b.7 W8): the web Account page. An authenticated exact maxbld.ca row
++// rewritten to its internal page; signed out the middleware sends the visitor to sign-in with /account as the return path, which the sign-in guard
++// keeps; a near miss is refused; on every other host /account is not a MaxBLD path and the internal page is refused.
++describe('host-policy: the web Account page (task-468)', () => {
++  const req = (host: string, p: string, cookie?: string): NextRequest => new NextRequest(`https://${host}${p}`, { headers: { host, ...(cookie ? { cookie } : {}) } });
++  it('/account is an authenticated exact row rewritten to /parcel-tool/account', () => {
++    expect(resolveHost('maxbld.ca', '/account')).toEqual({ kind: 'maxbld', route: { path: '/account', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/account' }, internal: '/parcel-tool/account' });
++    for (const p of ['/account/x', '/accounts', '/Account', '/account/billing', '/account/delete']) expect([p, resolveHost('maxbld.ca', p).kind]).toEqual([p, 'refuse']);
++  });
++  it('signed out, maxbld.ca /account goes to /login with /account as the return path; with a session it is rewritten', async () => {
++    const out = await middleware(req('maxbld.ca', '/account'));
++    const loc = new URL(out.headers.get('location') ?? '');
++    expect([loc.host, loc.pathname, loc.searchParams.get('redirect')]).toEqual(['maxbld.ca', '/login', '/account']);
++    const inn = await middleware(req('maxbld.ca', '/account', 'sb-x-auth-token=v'));
++    expect(new URL(inn.headers.get('x-middleware-rewrite') ?? 'https://x.invalid/').pathname).toBe('/parcel-tool/account');
++  });
++  it('the sign-in guard keeps /account; on another host /account is not a MaxBLD path and the internal page is refused', async () => {
++    expect(safeRedirectPath('/account', { maxbld: true })).toBe('/account');
++    expect(resolveHost('buildo.com', '/account')).toEqual({ kind: 'buildo' });
++    expect((await middleware(req('buildo.com', '/parcel-tool/account'))).status).toBe(404);
++  });
++});
++
++// task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). The row that switches the web lookup on must move the post-login target back to the search page in the same change (risk 4 of the plan):
++// this reds when MAXBLD_WEB_LIVE is true while the constant is still /account.
++describe('host-policy: the post-login target follows the web lookup switch (task-468 B5)', () => {
++  const targetProblems = (live: boolean, target: string): string[] =>
++    live ? (target === '/account' ? ['the web lookup is on but sign-in still lands on Account: move MAXBLD_POST_LOGIN back to the search page'] : [])
++      : (target === '/account' ? [] : [`the web lookup is off, so sign-in lands on Account (RR-0544 Q1 A), not ${target}`]);
++  it('while the web lookup is off, MAXBLD_POST_LOGIN is /account, a host-table row', () => {
++    expect(targetProblems(MAXBLD_WEB_LIVE, MAXBLD_POST_LOGIN)).toEqual([]);
++    expect(matchMaxbldRoute(MAXBLD_POST_LOGIN)?.routeClass).toBe('authenticated');
++  });
++  it('RED (planted): the switch on with the constant unchanged is caught; off with the search page is caught', () => {
++    expect(targetProblems(true, '/account')).toHaveLength(1);
++    expect(targetProblems(false, '/parcel-tool')).toHaveLength(1);
++    expect(targetProblems(true, '/parcel-tool')).toEqual([]);
++  });
++});
+diff --git a/src/tests/maxbld-account-actions.infra.test.ts b/src/tests/maxbld-account-actions.infra.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..2359d6eca46099cbbf9de134c043ccac6c16b761
+--- /dev/null
++++ b/src/tests/maxbld-account-actions.infra.test.ts
+@@ -0,0 +1,136 @@
++// SPEC LINK: docs/specs/00-architecture/13_authentication.md §3.3 (Server Actions), docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W8
++//            (A6 for the browser; Manage plan opens the Stripe portal directly), A1 row ("an unexpected sign-out is a bug"),
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-36 (an action is a post; redirect after the action), FE-60.
++//
++// task-468 T1 (MF-52 · McWeb card 8; PLAN-468-v1 section 5 T1) · the web sign-out action (src/lib/supabase/maxbld-actions.ts):
++//   (a) it signs out THIS browser only: signOut is called once with { scope: 'local' } (the library default is global, which would also end the
++//       phone session: node_modules/@supabase/auth-js GoTrueClient signOut(options = { scope: 'global' }));
++//   (b) it lands on /login, the redirect last and outside any try/catch;
++//   (c) a sign-out that returns an error or throws, with a session still present, goes to /account?error=SIGN_OUT and logs; with none, /login;
++//   (d) the page cache is cleared before the redirect.
++// task-468 B4 (dated 2026-11-28): the three portal wrappers of the web Account page (src/app/(maxbld)/parcel-tool/(static)/account/actions.ts):
++//   (e) each passes its closed flow to openParcelPortal (Manage plan and Invoices the portal home, Payment methods the card-update flow);
++//   (f) a returned code redirects to /account?error=<CODE>, NOT_SIGNED_IN to sign-in with /account; the redirect last, outside any try/catch;
++//       no display text in the file; nothing is read from the form.
++// No DB, no network: the server client, the cache and the redirect are faked.
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++
++const sb = vi.hoisted(() => ({ signOut: vi.fn(), getClaims: vi.fn() }));
++const nav = vi.hoisted(() => ({ redirect: vi.fn((to: string): never => { throw new Error(`NEXT_REDIRECT ${to}`); }), revalidatePath: vi.fn(), logError: vi.fn() }));
++vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: sb }) }));
++vi.mock('next/navigation', () => ({ redirect: nav.redirect }));
++vi.mock('next/cache', () => ({ revalidatePath: nav.revalidatePath }));
++vi.mock('@/lib/logger', () => ({ logError: nav.logError, logInfo: vi.fn(), logWarn: vi.fn() }));
++vi.mock('@/lib/db/client', () => ({ pool: { query: vi.fn(() => { throw new Error('no DB in this test'); }) } }));
++const portal = vi.hoisted(() => ({ openParcelPortal: vi.fn() }));
++vi.mock('@/app/(maxbld)/parcel-tool/subscribe/actions', () => portal);
++
++import { maxbldSignOutAction } from '@/lib/supabase/maxbld-actions';
++import { invoices, managePlan, paymentMethods } from '@/app/(maxbld)/parcel-tool/(static)/account/actions';
++
++const ACTIONS_FILE = path.join(process.cwd(), 'src/lib/supabase/maxbld-actions.ts');
++const SESSION = { data: { claims: { sub: '11111111-2222-4333-8444-555555555555' } }, error: null };
++const NONE = { data: null, error: null };
++const signOutArgs = (src: string): string[] => [...src.matchAll(/\.signOut\(([^)]*)\)/g)].map((m) => (m[1] ?? '').replace(/\s+/g, ''));
++
++beforeEach(() => {
++  vi.clearAllMocks();
++  sb.signOut.mockReset();
++  sb.getClaims.mockReset();
++});
++
++describe('maxbldSignOutAction (web Log out)', () => {
++  it('(a) signs out this browser only: one call with { scope: "local" }', async () => {
++    sb.signOut.mockResolvedValue({ error: null });
++    await expect(maxbldSignOutAction()).rejects.toThrow('NEXT_REDIRECT /login');
++    expect(sb.signOut).toHaveBeenCalledTimes(1);
++    expect(sb.signOut).toHaveBeenCalledWith({ scope: 'local' });
++  });
++  it('(a) the source names one sign-out call, local; RED: a planted global scope or no argument is caught', () => {
++    expect(signOutArgs(fs.readFileSync(ACTIONS_FILE, 'utf8'))).toEqual(["{scope:'local'}"]);
++    expect(signOutArgs("auth.signOut({ scope: 'global' })")).not.toEqual(["{scope:'local'}"]);
++    expect(signOutArgs('auth.signOut()')).not.toEqual(["{scope:'local'}"]);
++  });
++  it('(b, d) lands on /login after clearing the page cache; no session re-read on success', async () => {
++    sb.signOut.mockResolvedValue({ error: null });
++    await expect(maxbldSignOutAction()).rejects.toThrow('NEXT_REDIRECT /login');
++    expect(nav.revalidatePath).toHaveBeenCalledTimes(1);
++    expect(nav.redirect).toHaveBeenCalledTimes(1);
++    expect(nav.revalidatePath.mock.invocationCallOrder[0] ?? Infinity).toBeLessThan(nav.redirect.mock.invocationCallOrder[0] ?? 0);
++    expect(sb.getClaims).not.toHaveBeenCalled();
++  });
++  it('(b) the redirect is the last statement of the action, outside any try/catch', () => {
++    const src = fs.readFileSync(ACTIONS_FILE, 'utf8');
++    const body = /export async function maxbldSignOutAction\(\): Promise<void> \{([\s\S]*?)\n\}/.exec(src)?.[1] ?? '';
++    expect(body).not.toBe('');
++    expect(body).not.toMatch(/\btry\b|\bcatch\b/);
++    const lines = body.trim().split('\n').map((l) => l.trim());
++    expect(lines[lines.length - 1]).toMatch(/^redirect\(/);
++  });
++  it('(c) a returned error with the session still present goes to /account?error=SIGN_OUT and logs', async () => {
++    sb.signOut.mockResolvedValue({ error: { message: 'refresh failed' } });
++    sb.getClaims.mockResolvedValue(SESSION);
++    await expect(maxbldSignOutAction()).rejects.toThrow('NEXT_REDIRECT /account?error=SIGN_OUT');
++    expect(nav.logError).toHaveBeenCalledTimes(1);
++  });
++  it('(c) a thrown sign-out with the session still present goes to /account?error=SIGN_OUT and logs', async () => {
++    sb.signOut.mockRejectedValue(new Error('network'));
++    sb.getClaims.mockResolvedValue(SESSION);
++    await expect(maxbldSignOutAction()).rejects.toThrow('NEXT_REDIRECT /account?error=SIGN_OUT');
++    expect(nav.logError).toHaveBeenCalledTimes(1);
++  });
++  it('(c) a failed sign-out whose session is gone still lands on /login', async () => {
++    sb.signOut.mockRejectedValue(new Error('network'));
++    sb.getClaims.mockResolvedValue(NONE);
++    await expect(maxbldSignOutAction()).rejects.toThrow('NEXT_REDIRECT /login');
++    sb.signOut.mockResolvedValue({ error: { message: 'x' } });
++    sb.getClaims.mockResolvedValue({ data: null, error: { message: 'no session' } });
++    await expect(maxbldSignOutAction()).rejects.toThrow('NEXT_REDIRECT /login');
++  });
++  it('(c) a session re-read that throws counts as still signed in: never a sign-out it cannot see', async () => {
++    sb.signOut.mockRejectedValue(new Error('network'));
++    sb.getClaims.mockRejectedValue(new Error('jwks'));
++    await expect(maxbldSignOutAction()).rejects.toThrow('NEXT_REDIRECT /account?error=SIGN_OUT');
++  });
++});
++
++describe('the web Account portal wrappers (task-468 B4)', () => {
++  const WRAPPERS = [['managePlan', managePlan, 'home'], ['paymentMethods', paymentMethods, 'payment_method_update'], ['invoices', invoices, 'home']] as const;
++  it.each(WRAPPERS)('(e) %s passes its closed flow', async (_n, fn, flow) => {
++    portal.openParcelPortal.mockResolvedValue({ error: 'NO_CUSTOMER' });
++    await expect(fn()).rejects.toThrow('NEXT_REDIRECT /account?error=NO_CUSTOMER');
++    expect(portal.openParcelPortal).toHaveBeenCalledTimes(1);
++    expect(portal.openParcelPortal).toHaveBeenCalledWith(flow);
++  });
++  it.each(['ACCOUNT_PENDING_DELETION', 'NO_CUSTOMER', 'STRIPE_NOT_CONFIGURED', 'PORTAL_NOT_CONFIGURED', 'UNEXPECTED'])('(f) the code %s redirects to /account?error=<CODE>', async (code) => {
++    for (const [, fn] of WRAPPERS) {
++      portal.openParcelPortal.mockResolvedValue({ error: code });
++      await expect(fn()).rejects.toThrow(`NEXT_REDIRECT /account?error=${code}`);
++    }
++  });
++  it('(f) NOT_SIGNED_IN goes to sign-in with /account as the return path', async () => {
++    portal.openParcelPortal.mockResolvedValue({ error: 'NOT_SIGNED_IN' });
++    for (const [, fn] of WRAPPERS) await expect(fn()).rejects.toThrow('NEXT_REDIRECT /login?redirect=/account');
++  });
++  it('(f) a portal url is the lib redirect (openParcelPortal), never /account', async () => {
++    portal.openParcelPortal.mockImplementation(async () => nav.redirect('https://billing.stripe.com/p/session/x'));
++    await expect(managePlan()).rejects.toThrow('NEXT_REDIRECT https://billing.stripe.com/p/session/x');
++    expect(nav.redirect).toHaveBeenCalledTimes(1);
++  });
++  it("(f) 'use server' first; each wrapper's redirect is its last statement, outside any try/catch; no display text; no form field read", () => {
++    const src = fs.readFileSync(path.join(process.cwd(), 'src/app/(maxbld)/parcel-tool/(static)/account/actions.ts'), 'utf8');
++    expect(src.split('\n').find((l) => l.trim() !== '' && !l.startsWith('//'))).toBe("'use server';");
++    for (const [name] of WRAPPERS) {
++      const body = new RegExp(`export async function ${name}\\(\\): Promise<void> \\{([\\s\\S]*?)\\n\\}`).exec(src)?.[1] ?? '';
++      expect([name, body !== '']).toEqual([name, true]);
++      expect(body).not.toMatch(/\btry\b|\bcatch\b/);
++      const lines = body.trim().split('\n').map((l) => l.trim());
++      expect(lines[lines.length - 1]).toMatch(/^redirect\(/);
++    }
++    const code = src.replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, ''); // comments may quote the spec; the code holds no display text
++    expect(code).not.toMatch(/['"`][A-Z][a-z]+ [a-z]+ [a-z]+/);
++    expect(code).not.toMatch(/FormData|form\.get|headers\(/);
++  });
++});
+diff --git a/src/tests/maxbld-account.security.test.ts b/src/tests/maxbld-account.security.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..81693ed238afa0f889da3669a8a355e61c125829
+--- /dev/null
++++ b/src/tests/maxbld-account.security.test.ts
+@@ -0,0 +1,111 @@
++// SPEC LINK: docs/specs/00_engineering_standards.md §5.2 (an auth-guarded, externally reachable page has a security test), docs/specs/02-web-admin/126_maxbld_surface_standard.md
++//            §11b.7 W8 (the web Account page), docs/specs/00-architecture/13_authentication.md §3.3 (Server Actions) and §3.5 (the middleware is
++//            presence-only; each page reads the session itself), docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-54, FE-60.
++//
++// task-468 T10 (MF-52 · McWeb card 8; PLAN-468-v1 section 5 T10 and section 6) · maxbld.ca /account, its Log out and its three billing posts:
++//   (a) signed out, at the middleware and again at the page itself (a foreign or expired cookie reads as no session), the visitor goes to sign-in
++//       with /account as the return path, and no read runs; the sign-in guard keeps that path;
++//   (b) a billing post with no session goes to sign-in with /account; Log out is a post (a Server Action), never a GET address;
++//   (c) hostile ?error= values fall to the stored state, are never echoed into the page, its content or its values, and are never a redirect target;
++//   (d) one user's email and plan never appear for another: the values come from the reads of the session uid and the session email only;
++//   (e) the mount exports force-dynamic (per user, never cached).
++// No DB, no Stripe, no network.
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import { NextRequest } from 'next/server';
++
++const UID = '11111111-2222-4333-8444-555555555555';
++const { session, usage, redirect, claims } = vi.hoisted(() => ({
++  session: vi.fn<() => Promise<string | null>>(),
++  usage: vi.fn(),
++  redirect: vi.fn((to: string): never => { throw new Error(`NEXT_REDIRECT ${to}`); }),
++  claims: { value: null as null | Record<string, unknown> },
++}));
++vi.mock('@/lib/supabase/middleware', async () => { const { NextResponse } = await import('next/server'); return { updateSession: vi.fn(async () => NextResponse.next()) }; });
++vi.mock('next/navigation', async (orig) => ({ ...(await orig<typeof import('next/navigation')>()), redirect }));
++vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
++vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logInfo: vi.fn(), logWarn: vi.fn() }));
++vi.mock('@/lib/auth/require-parcel-tool-page', () => ({ sessionUid: session }));
++vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: { getClaims: async () => ({ data: claims.value ? { claims: claims.value } : null, error: null }), signOut: vi.fn(async () => ({ error: null })) } }) }));
++const dbq = vi.hoisted(() => vi.fn(async (sql: string) => (/tos_accepted_at/.test(sql) ? { rows: [{ tos_accepted_at: '2026-11-01T00:00:00Z' }] }
++  : /FROM user_profiles/.test(sql) ? { rows: [{ stripe_customer_id: 'cus_1', account_deleted_at: null }] } : { rows: [{ plan_key: 'basic' }] })));
++vi.mock('@/lib/db/client', () => ({ pool: { query: dbq }, query: vi.fn(async () => []), withTransaction: vi.fn() }));
++vi.mock('@/lib/entitlements', async (orig) => ({ ...(await orig<typeof import('@/lib/entitlements')>()), readParcelToolUsage: usage }));
++
++type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- element props
++const ROW = (status: string | null): Json => ({ status, reportsUsed: 4, reportsLimit: 10, reportsLeft: 6, reportsLimitReached: false, resetsOn: null, resetsOnDisplay: '9 Dec 2026' });
++const params = (error?: unknown) => ({ searchParams: Promise.resolve(error === undefined ? {} : { error }) as Promise<Record<string, string | string[] | undefined>> });
++const accountPage = async () => (await import('@/app/(maxbld)/parcel-tool/(static)/account/page')).default;
++const EMAIL_A = ['a', 'example.invalid'].join('@');
++
++beforeEach(() => {
++  vi.clearAllMocks();
++  session.mockResolvedValue(UID);
++  claims.value = { sub: UID, email: EMAIL_A };
++  usage.mockResolvedValue(ROW('active'));
++});
++
++describe('(a) signed out, at the middleware and at the page', () => {
++  it('the middleware sends maxbld.ca /account to /login with /account as the return path', async () => {
++    const { middleware } = await import('@/middleware');
++    const res = await middleware(new NextRequest('https://maxbld.ca/account', { headers: { host: 'maxbld.ca' } }));
++    const loc = new URL(res.headers.get('location') ?? '');
++    expect([loc.host, loc.pathname, loc.searchParams.get('redirect')]).toEqual(['maxbld.ca', '/login', '/account']);
++  });
++  it('the page itself: no session (a foreign or expired cookie reads as none) goes to sign-in with /account; no read runs', async () => {
++    session.mockResolvedValue(null);
++    const Page = await accountPage();
++    await expect(Page(params())).rejects.toThrow('NEXT_REDIRECT /login?redirect=/account');
++    expect(usage).not.toHaveBeenCalled();
++    expect(dbq).not.toHaveBeenCalled();
++  });
++  it('the sign-in guard keeps /account as the return path (a host-table row)', async () => {
++    const { safeRedirectPath } = await import('@/lib/auth/safe-redirect');
++    expect(safeRedirectPath('/account', { maxbld: true })).toBe('/account');
++  });
++});
++
++describe('(b) the posts', () => {
++  it('a billing post with no session goes to sign-in with /account (the real portal lib answers NOT_SIGNED_IN for no uid)', async () => {
++    session.mockResolvedValue(null);
++    const { managePlan, paymentMethods, invoices } = await import('@/app/(maxbld)/parcel-tool/(static)/account/actions');
++    for (const fn of [managePlan, paymentMethods, invoices]) await expect(fn()).rejects.toThrow('NEXT_REDIRECT /login?redirect=/account');
++  });
++  it("Log out is a Server Action ('use server', a post), and no page or route under maxbld.ca serves a sign-out GET", () => {
++    const src = fs.readFileSync(path.join(process.cwd(), 'src/lib/supabase/maxbld-actions.ts'), 'utf8');
++    expect(src.split('\n').find((l) => l.trim() !== '')).toBe("'use server';");
++    const routes = fs.readFileSync(path.join(process.cwd(), 'src/lib/auth/host-policy.ts'), 'utf8');
++    expect(routes).not.toMatch(/path: '\/(logout|sign-out|signout)'/);
++  });
++});
++
++describe('(c) hostile ?error= values', () => {
++  it.each(['<script>alert(1)</script>', 'A'.repeat(5000), 'SIGN%5FOUT', 'SIGN_OUT\nX', 'Sign_Out', ['SIGN_OUT'], 'https://evil.example/', '//evil.example'])('%s falls to the stored state, is not echoed and is not a redirect target', async (bad) => {
++    const Page = await accountPage();
++    const el = await Page(params(bad));
++    const text = JSON.stringify(el);
++    expect(text).not.toContain(String(Array.isArray(bad) ? '\u0000' : bad).slice(0, 40));
++    expect(redirect).not.toHaveBeenCalled();
++    expect((el as { props: Json }).props.tree.props.testID).toBe('static-page');
++  });
++});
++
++describe('(d) one user never sees another', () => {
++  it('the values come from the session uid and the session email only', async () => {
++    const OTHER = '99999999-2222-4333-8444-555555555555';
++    session.mockResolvedValue(OTHER);
++    claims.value = { sub: OTHER, email: ['b', 'example.invalid'].join('@') };
++    const Page = await accountPage();
++    const el = (await Page(params())) as { props: Json };
++    expect(JSON.stringify(el.props.values)).not.toContain(EMAIL_A);
++    expect(usage).toHaveBeenCalledWith(expect.anything(), OTHER);
++    for (const c of dbq.mock.calls as unknown as Array<[string, unknown[]]>) expect(c[1]).toEqual([OTHER]);
++  });
++});
++
++describe('(e) the mount', () => {
++  it('exports force-dynamic', async () => {
++    expect((await import('@/app/(maxbld)/parcel-tool/(static)/account/page')).dynamic).toBe('force-dynamic');
++  });
++});
+diff --git a/src/tests/maxbld-auth.logic.test.ts b/src/tests/maxbld-auth.logic.test.ts
+index b616f487d7d279289ddb04a169e4bdcb7157475c..82f8e0c670beea4206db09aa9929ea85129f88d1 100644
+--- a/src/tests/maxbld-auth.logic.test.ts
++++ b/src/tests/maxbld-auth.logic.test.ts
+@@ -127,16 +127,18 @@ describe('the terms record (D-2 b)', () => {
+     expect(await maxbldAcceptTermsAction(true, '/parcel-tool')).toEqual({ code: 'expired' });
+     sb.getClaims.mockResolvedValue({ data: { claims: { sub: UID } }, error: null });
+     pg.query.mockResolvedValue({ rows: [] });
+-    expect(await maxbldAcceptTermsAction(true, '/dashboard')).toEqual({ code: 'done', next: '/parcel-tool' });
++    // task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). Prior pin: next '/parcel-tool'.
++    expect(await maxbldAcceptTermsAction(true, '/dashboard')).toEqual({ code: 'done', next: '/account' });
+     expect(await maxbldAcceptTermsAction(true, '/parcel-tool/123')).toEqual({ code: 'done', next: '/parcel-tool/123' });
+     pg.query.mockRejectedValue(new Error('pg down'));
+     expect(await maxbldAcceptTermsAction(true, '/parcel-tool')).toEqual({ code: 'generic' });
+   });
+   it('after sign-in the terms step comes first, carrying a MaxBLD target only', () => {
+-    expect(maxbldAfterSignIn(undefined)).toBe('/terms-accept?redirect=%2Fparcel-tool');
+-    expect(maxbldAfterSignIn('/dashboard')).toBe('/terms-accept?redirect=%2Fparcel-tool');
++    // task-468 B5 (MF-52 · McWeb card 8; dated 2026-11-28; RR-0544 Q1 A "Card 8 1A", MORNING-DECISIONS.md:2809): while the web lookup is off, a MaxBLD sign-in lands on Account (MAXBLD_POST_LOGIN = '/account'). Prior pins: '/terms-accept?redirect=%2Fparcel-tool' for no target, a scope-D target and a list.
++    expect(maxbldAfterSignIn(undefined)).toBe('/terms-accept?redirect=%2Faccount');
++    expect(maxbldAfterSignIn('/dashboard')).toBe('/terms-accept?redirect=%2Faccount');
+     expect(maxbldAfterSignIn('/parcel-tool/9')).toBe('/terms-accept?redirect=%2Fparcel-tool%2F9');
+-    expect(maxbldAfterSignIn(['/a', '/b'])).toBe('/terms-accept?redirect=%2Fparcel-tool');
++    expect(maxbldAfterSignIn(['/a', '/b'])).toBe('/terms-accept?redirect=%2Faccount');
+   });
+ });
+ 
+diff --git a/src/tests/maxbld-web-pages.logic.test.ts b/src/tests/maxbld-web-pages.logic.test.ts
+index 5d87214473a23da006134869f7ad72f48bab627d..ea8b78b099130f13bd11b1e61f7162914cb8223d 100644
+--- a/src/tests/maxbld-web-pages.logic.test.ts
++++ b/src/tests/maxbld-web-pages.logic.test.ts
+@@ -121,11 +121,20 @@ describe('R2 the fail-closed tripwire past the switch', () => {
+ });
+ 
+ describe('S the search page', () => {
+-  it('a plan holder gets the idle page, anyone else the unauthorized state', async () => {
++  // task-466 (MF-86 · McWeb card 7; dated 2026-11-28; PLAN-466-v1 B5, T11; RR-0501 "for McWeb also need to include wiring here", RR-0312 (b),
++  // RR-0454 item 4, RR-0523 Q2): a signed-in person with no plan is sent to the plans page /subscribe, which is the way to sign up those rulings
++  // asked for. Prior case: "anyone else the unauthorized state" (the dev sentinel, auth.dev = true, expected WEB_UNAUTHORIZED_SITUATION); the
++  // web unauthorized state and its goldens stay (the parity target of the phone's no-plan screen), reachable by a direct render only.
++  it('a plan holder gets the idle page; anyone else (the dev sentinel, or a uuid with no plan) is redirected to /subscribe', async () => {
+     const { default: Page } = await import('@/app/(maxbld)/parcel-tool/page');
+     auth.dev = true;
+-    const el = (await Page()) as { props: { situation: unknown } };
+-    expect(el.props.situation).toEqual(WEB_UNAUTHORIZED_SITUATION);
++    await expect(Page()).rejects.toThrow('NEXT_REDIRECT /subscribe');
++    expect(WEB_UNAUTHORIZED_SITUATION).toBeDefined();
++    vi.resetModules();
++    vi.doMock('@/lib/auth/require-parcel-tool-page', () => ({ requireParcelToolPage: async () => ({ uid: UID, entitled: false }) }));
++    const { default: PageNo } = await import('@/app/(maxbld)/parcel-tool/page');
++    await expect(PageNo()).rejects.toThrow('NEXT_REDIRECT /subscribe');
++    vi.doUnmock('@/lib/auth/require-parcel-tool-page');
+     vi.resetModules();
+     vi.doMock('@/lib/auth/require-parcel-tool-page', () => ({ requireParcelToolPage: async () => ({ uid: UID, entitled: true }) }));
+     const { default: Page2 } = await import('@/app/(maxbld)/parcel-tool/page');
+@@ -185,7 +194,14 @@ describe('L the live switch and the fences', () => {
+     all.push(path.join(ROOT, 'src/lib/surfaces/maxbld-support.ts'));
+     // MF-47 (dated 2026-11-14): 29 -> 30, the checkout and portal server actions parcel-tool/subscribe/actions.ts (found by the walk; they call the
+     // Stripe lib, never a lookup or a meter).
+-    expect(all.length).toBe(30);
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9): 30 -> 34, the three page mounts parcel-tool/subscribe/page.tsx, success/page.tsx and
++    // cancel/page.tsx (found by the walk) and their server module src/lib/surfaces/maxbld-subscribe.ts (added to the list: stored reads, never a
++    // lookup or a meter). Prior pin 30.
++    all.push(path.join(ROOT, 'src/lib/surfaces/maxbld-subscribe.ts'));
++    // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): 34 -> 37, the Account mount (static)/account/page.tsx and its actions.ts (found by the walk) and their server module
++    // src/lib/surfaces/maxbld-account.ts (added to the list: stored reads, never a lookup or a meter). Prior pin 34.
++    all.push(path.join(ROOT, 'src/lib/surfaces/maxbld-account.ts'));
++    expect(all.length).toBe(37);
+     for (const f of all) for (const [re, why] of BANNED) expect([path.relative(ROOT, f), why, re.test(fs.readFileSync(f, 'utf8'))]).toEqual([path.relative(ROOT, f), why, false]);
+   });
+   it('RED: each banned form is caught in a planted text', () => {
+diff --git a/src/tests/parcel-checkout-actions.infra.test.ts b/src/tests/parcel-checkout-actions.infra.test.ts
+index 666966b637b4b392156cdfe8f76b61c8762bf0f2..06ea4b1689f7dc9b14c37e83a931827e318189a5 100644
+--- a/src/tests/parcel-checkout-actions.infra.test.ts
++++ b/src/tests/parcel-checkout-actions.infra.test.ts
+@@ -13,7 +13,13 @@ const sessionUid = vi.fn();
+ vi.mock('@/lib/auth/require-parcel-tool-page', () => ({ sessionUid: () => sessionUid() }));
+ const createParcelCheckout = vi.fn();
+ const createParcelPortal = vi.fn();
+-vi.mock('@/lib/stripe/parcel-checkout', () => ({ createParcelCheckout: (...a: unknown[]) => createParcelCheckout(...a), createParcelPortal: (...a: unknown[]) => createParcelPortal(...a) }));
++// task-468: the real module's closed flow helper (portalFlowOf) is kept; only the two Stripe-calling functions are faked (no DB, no Stripe).
++vi.mock('@/lib/db/client', () => ({ pool: { query: vi.fn(() => { throw new Error('no DB in this test'); }) }, query: vi.fn(() => { throw new Error('no DB'); }), withTransaction: vi.fn(() => { throw new Error('no DB'); }) }));
++vi.mock('@/lib/stripe/parcel-checkout', async (orig) => ({
++  ...(await orig<typeof import('@/lib/stripe/parcel-checkout')>()),
++  createParcelCheckout: (...a: unknown[]) => createParcelCheckout(...a),
++  createParcelPortal: (...a: unknown[]) => createParcelPortal(...a),
++}));
+ vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
+ 
+ import { startParcelCheckout, openParcelPortal } from '@/app/(maxbld)/parcel-tool/subscribe/actions';
+@@ -56,6 +62,26 @@ describe('openParcelPortal', () => {
+   });
+ });
+ 
++// task-468 T3 (MF-52 · McWeb card 8; PLAN-468-v1 B2): openParcelPortal(flow) forwards only the two closed flows; anything else is 'home'.
++describe('openParcelPortal(flow) (task-468 T3)', () => {
++  it('forwards home and payment_method_update; no argument is home', async () => {
++    createParcelPortal.mockResolvedValue({ error: 'NO_CUSTOMER' });
++    await openParcelPortal('payment_method_update');
++    expect(createParcelPortal).toHaveBeenLastCalledWith('00000000-0000-0000-0000-0000000f0047', 'payment_method_update');
++    await openParcelPortal('home');
++    expect(createParcelPortal).toHaveBeenLastCalledWith('00000000-0000-0000-0000-0000000f0047', 'home');
++    await openParcelPortal();
++    expect(createParcelPortal).toHaveBeenLastCalledWith('00000000-0000-0000-0000-0000000f0047', 'home');
++  });
++  it('an unknown flow value reaches the lib as home', async () => {
++    createParcelPortal.mockResolvedValue({ error: 'NO_CUSTOMER' });
++    for (const v of ['subscription_cancel', '', 'PAYMENT_METHOD_UPDATE', { x: 1 }]) {
++      await openParcelPortal(v as unknown as 'home');
++      expect(createParcelPortal).toHaveBeenLastCalledWith('00000000-0000-0000-0000-0000000f0047', 'home');
++    }
++  });
++});
++
+ describe('structure locks', () => {
+   const src = fs.readFileSync(path.join(process.cwd(), 'src/app/(maxbld)/parcel-tool/subscribe/actions.ts'), 'utf8');
+   it("'use server' first; redirect( appears only after the last catch in each action; no display text", () => {
+diff --git a/src/tests/parcel-checkout.infra.test.ts b/src/tests/parcel-checkout.infra.test.ts
+index 79c836f094dee5d3f65a41766c4f5d41fc95756e..d7e5f62df715a818f9d7d97fa74ae2572bdf28f3 100644
+--- a/src/tests/parcel-checkout.infra.test.ts
++++ b/src/tests/parcel-checkout.infra.test.ts
+@@ -215,8 +215,11 @@ describe('the session parameters', () => {
+   it('success and cancel return to the fixed base (env), never a request value', async () => {
+     world();
+     await createParcelCheckout(UID, 'basic', NOW);
+-    expect(sessionArgs().success_url).toBe('https://staging.maxbld.test/parcel-tool');
+-    expect(sessionArgs().cancel_url).toBe('https://staging.maxbld.test/parcel-tool');
++    // task-466 (MF-86 · McWeb card 7; dated 2026-11-28; PLAN-466-v1 B5, T12): Stripe returns to the two pages built for it, the page after checkout
++    // and the cancel page (they exist from 911d9bd25). Prior pin: both '/parcel-tool' (the search page, before the pages existed).
++    expect(sessionArgs().success_url).toBe('https://staging.maxbld.test/subscribe/success');
++    expect(sessionArgs().cancel_url).toBe('https://staging.maxbld.test/subscribe/cancel');
++    expect(String(sessionArgs().success_url)).not.toMatch(/CHECKOUT_SESSION_ID|session_id/);
+   });
+   it('a missing base in a non-production environment fails loud (no session)', async () => {
+     world();
+@@ -261,10 +264,12 @@ describe('Stripe failures and the redirect guard', () => {
+ });
+ 
+ describe('the portal (K7, v1 fold 15)', () => {
+-  it('opens the portal on the stored customer with the MaxBLD configuration and the fixed return url', async () => {
++  // task-468 T2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B2, the last work commit): the portal returns to the web Account page, which
++  // exists from ac3a5eeb0. Prior pin: return_url 'https://staging.maxbld.test/parcel-tool' (the search page, before the page existed).
++  it('opens the portal on the stored customer with the MaxBLD configuration and the fixed return url (the web Account page)', async () => {
+     world({ profile: { email: null, stripe_customer_id: 'cus_old', account_deleted_at: null } });
+     expect(await createParcelPortal(UID)).toEqual({ url: 'https://billing.stripe.com/p/session/x' });
+-    expect(portalCreate).toHaveBeenCalledWith({ customer: 'cus_old', configuration: 'bpc_test', return_url: 'https://staging.maxbld.test/parcel-tool' });
++    expect(portalCreate).toHaveBeenCalledWith({ customer: 'cus_old', configuration: 'bpc_test', return_url: 'https://staging.maxbld.test/account' });
+   });
+   it.each([
+     ['not signed in', null, {}, 'NOT_SIGNED_IN'],
+@@ -279,6 +284,24 @@ describe('the portal (K7, v1 fold 15)', () => {
+     expect(await createParcelPortal(uid as string | null)).toEqual({ error: code });
+     expect(portalCreate).not.toHaveBeenCalled();
+   });
++  // task-468 T2 (MF-52 · McWeb card 8; PLAN-468-v1 B2): the portal takes a closed flow. 'home' (the default) opens the portal home and sends no
++  // flow_data; 'payment_method_update' sends Stripe's card-update flow (stripe 22.1.0 BillingPortal SessionCreateParams.FlowData.Type); any other
++  // value is treated as 'home'. The deleted-account refusals above stay before any Stripe call for every flow.
++  it('task-468 T2: the payment_method_update flow sends Stripe flow_data; home sends none; an unknown flow is home', async () => {
++    world({ profile: { email: null, stripe_customer_id: 'cus_old', account_deleted_at: null } });
++    expect(await createParcelPortal(UID, 'payment_method_update')).toEqual({ url: 'https://billing.stripe.com/p/session/x' });
++    expect(portalCreate).toHaveBeenLastCalledWith(expect.objectContaining({ customer: 'cus_old', configuration: 'bpc_test', flow_data: { type: 'payment_method_update' } }));
++    for (const flow of ['home', 'subscription_cancel', '', '__proto__'] as string[]) {
++      world({ profile: { email: null, stripe_customer_id: 'cus_old', account_deleted_at: null } });
++      expect(await createParcelPortal(UID, flow as 'home')).toEqual({ url: 'https://billing.stripe.com/p/session/x' });
++      expect(portalCreate.mock.lastCall?.[0]).not.toHaveProperty('flow_data');
++    }
++  });
++  it('task-468 T2: a deleted account is refused before Stripe on the card-update flow too', async () => {
++    world({ profile: { email: null, stripe_customer_id: 'cus_old', account_deleted_at: '2026-11-01T00:00:00Z' } });
++    expect(await createParcelPortal(UID, 'payment_method_update')).toEqual({ error: 'ACCOUNT_PENDING_DELETION' });
++    expect(portalCreate).not.toHaveBeenCalled();
++  });
+   it('a portal url on any other host is an error', async () => {
+     world({ profile: { email: null, stripe_customer_id: 'cus_old', account_deleted_at: null } });
+     portalCreate.mockResolvedValueOnce({ url: 'https://checkout.stripe.com/x' });
+diff --git a/src/tests/surfaces/admin-media.golden.test.ts b/src/tests/surfaces/admin-media.golden.test.ts
+index 6ab3cb576094e146facf0bfef6c4c190a3168f54..b3a2ccd58b9f5ae69f8df1cc1533ee74603d9a89 100644
+--- a/src/tests/surfaces/admin-media.golden.test.ts
++++ b/src/tests/surfaces/admin-media.golden.test.ts
+@@ -36,7 +36,9 @@ describe('T7 (a) the committed goldens equal a fresh build', () => {
+     // MF-46 stage C (restacked onto 34520a43b, dated 2026-11-11): the first web STATIC surfaces web_help, web_terms, web_privacy, web_maxbld_error (+4 converted) and the binding binding_web_static join. 56 -> 61 goldens.
+     // MF-76 (dated 2026-11-11; plan v3 §12 fold 14): the landing's 2 web goldens (static, degraded) join (49 -> 51).
+     // Dated 2026-11-25 (task-465 McFixV2.1; prior pin 70): + the search typing state partial (golden suggest) web golden: 70 -> 71.
+-    expect(fresh.size).toBe(71); // SRCH.A6 (task-320; dated 2026-11-19): 69 -> 70, the search state hit (golden reports_left) web golden; MF-19 plan v3 (2026-11-15): + the area form's 6 web goldens (63 -> 69); MF-76: + the landing's 2 web goldens
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the 11 web goldens of web_plans, web_checkout_success and web_checkout_cancel (71 -> 82).
++    // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens of web_account (82 -> 89).
++    expect(fresh.size).toBe(89); // SRCH.A6 (task-320; dated 2026-11-19): 69 -> 70, the search state hit (golden reports_left) web golden; MF-19 plan v3 (2026-11-15): + the area form's 6 web goldens (63 -> 69); MF-76: + the landing's 2 web goldens
+     for (const [p, text] of fresh) expect([p, fs.readFileSync(path.join(ROOT, p), 'utf8') === text]).toEqual([p, true]);
+   });
+   it('RED: a hand edit of one golden differs from the fresh build', () => {
+@@ -70,7 +72,7 @@ describe('T7 (b) coverage', () => {
+       // MF-76 (dated 2026-11-11): the MaxBLD landing.
+       // task-452 SEARCHFIX.4 (dated 2026-11-24): + the wall (mobile only).
+       // task-313 McApp card 1 (dated 2026-11-26): + the Opening (mobile only).
+-      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
++      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
+     for (const id of convertedIds(ROOT).filter((x) => JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, x)), 'utf8')).identity.platforms.includes('web'))) {
+       const d: Json = JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, id)), 'utf8'));
+       for (const s of d.states) {
+diff --git a/src/tests/surfaces/static-page.logic.test.ts b/src/tests/surfaces/static-page.logic.test.ts
+index 6f25a665ec4cf0a4cc3007d647ae2bd4b2fbc05b..0e4634d90ec977419e58433512462de03098d2d2 100644
+--- a/src/tests/surfaces/static-page.logic.test.ts
++++ b/src/tests/surfaces/static-page.logic.test.ts
+@@ -48,7 +48,9 @@ describe('T1 the page table against the contract', () => {
+   it('validates (examined pages printed)', () => {
+     expect([validate(TABLE), validate.errors ?? null]).toEqual([true, null]);
+     // MF-76 (dated 2026-11-11): + web_landing static and degraded (5 -> 7).
+-    expect(pagesOf().length).toBe(7);
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + web_plans (6 states), web_checkout_success (4), web_checkout_cancel (1): 7 -> 18.
++    // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account (7 states): 18 -> 25.
++    expect(pagesOf().length).toBe(25);
+   });
+   it('RED: each planted defect is refused', () => {
+     // SEARCHFIX.3 (task-451, dated 2026-11-24): web_help gains the header section first (H Q2), so its prose and footer move from [0], [1] to [1], [2].
+@@ -175,7 +177,10 @@ describe('T4 every link is a public host-table route with a page behind it', ()
+     const rel = internal.replace(/^\/parcel-tool/, '');
+     return [path.join(ROOT, PAGES_ROOT, rel, 'page.tsx'), path.join(ROOT, PAGES_ROOT, '(static)', rel, 'page.tsx')].some((f) => fs.existsSync(f));
+   };
+-  const hrefsOf = (kind: string): string[] => [...new Set(pagesOf().filter(([id]) => id !== 'web_landing').flatMap(([, , p]) => p.sections.filter((s: Json) => s.kind === kind).flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
++  // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the plans pages' links are pinned by src/tests/surfaces/web-subscribe.logic.test.ts against the same host table, like the landing's.
++  // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account, whose links are pinned by src/tests/surfaces/web-account.logic.test.ts (h) against the same host table.
++  const PLAIN_ONLY = new Set(['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account']);
++  const hrefsOf = (kind: string): string[] => [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.filter((s: Json) => s.kind === kind).flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
+   it('each footer href is a public maxbld.ca row rewritten to an existing internal page under (static); none is scope D', () => {
+     // MF-76 (dated 2026-11-11): the plain pages only; the landing's links (in-page anchors, /login, /signup with a plan, the help topic) are pinned
+     // by src/tests/surfaces/web-landing.logic.test.ts T5 against the same host table.
+@@ -189,7 +194,7 @@ describe('T4 every link is a public host-table route with a page behind it', ()
+   });
+   it('each header href is a public maxbld.ca row whose internal page exists; the plain pages hold no other link', () => {
+     expect(hrefsOf('hero')).toEqual(['/', '/login']);
+-    const all = [...new Set(pagesOf().filter(([id]) => id !== 'web_landing').flatMap(([, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
++    const all = [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
+     expect(all).toEqual(['/', '/help', '/login', '/privacy', '/terms']);
+     for (const h of hrefsOf('hero')) {
+       const row = matchMaxbldRoute(h);
+@@ -208,7 +213,10 @@ describe('T5 the plain pages are public (no gate)', () => {
+     // Dated 2026-11-11 (MF-46, plan v1 fold 4): + refused/page.tsx, the internal target of a refused maxbld.ca page path (it only calls notFound()).
+     // MF-76 (dated 2026-11-11): + the landing mount home/page.tsx (public, no gate; its errors reach error.tsx).
+     // Dated 2026-11-12 (MF-46 follow-up, Help & Support contact): + help/HelpPrefill.tsx, the help page's prefill island (no gate, renders nothing).
+-    expect(files.sort()).toEqual(['error.tsx', 'help/HelpPrefill.tsx', 'help/page.tsx', 'home/page.tsx', 'not-found.tsx', 'privacy/page.tsx', 'refused/page.tsx', 'terms/page.tsx']);
++    // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + account/page.tsx (its account/actions.ts is not a .tsx file). The Account page is NOT public: its host row is authenticated and it reads the session
++    // through src/lib/surfaces/maxbld-account.ts (accountSession); it never calls the plan gate (a person with no plan sees the no-plan state), so the
++    // check below still holds for it.
++    expect(files.sort()).toEqual(['account/page.tsx', 'error.tsx', 'help/HelpPrefill.tsx', 'help/page.tsx', 'home/page.tsx', 'not-found.tsx', 'privacy/page.tsx', 'refused/page.tsx', 'terms/page.tsx']);
+     for (const f of files) expect([f, gateImports(fs.readFileSync(path.join(ROOT, MOUNTS, f), 'utf8'))]).toEqual([f, []]);
+   });
+   it('RED: a planted gate import is caught', () => {
+@@ -316,3 +324,110 @@ describe('task-271 the closed screens action list and the page field (PLAN-271-v
+     expect([...EXPECTED, 'track']).not.toEqual(schema.$defs.action?.enum);
+   });
+ });
++
++// task-466 T4 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T4; RR-0541 "New parts. Approved", MORNING-DECISIONS.md:2791): the four new parts and the
++// Daylight look validate on a page built here (the plans pages themselves are pinned by T1 and T2 once they are in the table); each planted defect is
++// refused: an action with a free-text plan key, an action outside plans, a plan key on a link, a link without an href, a number in a part, an unknown look.
++describe('task-466 T4 the new parts and the Daylight look', () => {
++  const FOOT = { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] };
++  const page = (): Json => ({
++    look: 'daylight',
++    sections: [
++      { kind: 'prose', id: 'done', parts: [
++        { role: 'mark', content: 'done.mark' },
++        { role: 'title', content: 'done.title' },
++        { role: 'paragraph', content: 'done.reports', value: 'trial_reports' },
++        { role: 'item', content: 'done.plan', value: 'plan_name' },
++        { role: 'link', content: 'done.back', href: '/subscribe' },
++      ] },
++      { kind: 'plans', id: 'plans', parts: [
++        { role: 'name', content: 'plans.basic.name' },
++        { role: 'price', content: 'plans.basic.price', value: 'price_basic' },
++        { role: 'per', content: 'plans.per' },
++        { role: 'tax', content: 'plans.tax' },
++        { role: 'action', content: 'plans.basic.action', plan: 'basic' },
++      ] },
++      FOOT,
++    ],
++  });
++  const withPage = (p: Json): Json => { const t = clone(TABLE); t.pages.web_t4 = { static: p }; return t; };
++  it('a Daylight page with a mark, a link, prose values and a plan action validates', () => {
++    const t = withPage(page());
++    expect([validate(t), validate.errors ?? null]).toEqual([true, null]);
++  });
++  it('the closed lists: prose gains link and mark, plans gains action, the plan key is basic | pro, the look is daylight only', () => {
++    const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
++    // task-468 (FE-60, RR-0547; dated 2026-11-28): prose gains action (the act key), tested in the task-468 T4 block below. Prior pin: the eight roles without action.
++    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action']);
++    expect(roles('plans')).toEqual(['heading', 'intro', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
++    expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
++    expect(SCHEMA.$defs.page.properties.look).toEqual({ enum: ['daylight'] });
++  });
++  it('RED: each planted defect is refused', () => {
++    const plants: Array<[string, (p: Json) => void]> = [
++      ['an action with a free-text plan key', (p) => { p.sections[1].parts[4].plan = 'enterprise'; }],
++      ['an action with no plan key', (p) => { delete p.sections[1].parts[4].plan; }],
++      ['an action outside plans', (p) => { p.sections[0].parts.push({ role: 'action', content: 'x.y', plan: 'basic' }); }],
++      ['a plan key on a link', (p) => { p.sections[0].parts[4].plan = 'basic'; }],
++      ['an action with an href', (p) => { p.sections[1].parts[4].href = '/subscribe'; }],
++      ['a link without an href', (p) => { delete p.sections[0].parts[4].href; }],
++      ['a number in a part', (p) => { p.sections[0].parts[2].content = 9.99; }],
++      ['a number as a value name', (p) => { p.sections[0].parts[2].value = 10; }],
++      ['a mark without its glyph key', (p) => { delete p.sections[0].parts[0].content; }],
++      ['an unknown look', (p) => { p.look = 'dark'; }],
++      ['a typed amount', (p) => { p.sections[1].parts[1].text = '$9.99'; }],
++    ];
++    for (const [why, f] of plants) { const p = page(); f(p); expect([why, validate(withPage(p))]).toEqual([why, false]); }
++  });
++});
++
++// task-468 T4 (MF-52 · McWeb card 8; PLAN-468-v1 section 5 T4; FE-60, RR-0547 "1. approved - form button on web Account page", MORNING-DECISIONS.md:2830):
++// the action part grows by one closed key. An action carries exactly one of plan (basic | pro, in a plans section; FE-59 unchanged) or act
++// (sign_out | manage_plan | payment_methods | invoices, in a prose section); no other role carries either; an action never has an href.
++describe('task-468 T4 the act key of the action part', () => {
++  const FOOT = { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] };
++  const page = (): Json => ({
++    look: 'daylight',
++    sections: [
++      { kind: 'prose', id: 'plan', parts: [
++        { role: 'heading', content: 'account.plan_heading' },
++        { role: 'paragraph', content: 'account.count', value: 'count_line' },
++        { role: 'action', content: 'account.manage_plan', act: 'manage_plan' },
++        { role: 'action', content: 'account.payment_methods', act: 'payment_methods' },
++        { role: 'action', content: 'account.invoices', act: 'invoices' },
++        { role: 'action', content: 'account.logout', act: 'sign_out' },
++      ] },
++      { kind: 'plans', id: 'plans', parts: [
++        { role: 'name', content: 'plans.basic.name' },
++        { role: 'action', content: 'plans.basic.action', plan: 'basic' },
++      ] },
++      FOOT,
++    ],
++  });
++  const withPage = (p: Json): Json => { const t = clone(TABLE); t.pages.web_t4b = { static: p }; return t; };
++  it('a prose section with the four acts beside a plans section with a plan action validates', () => {
++    expect([validate(withPage(page())), validate.errors ?? null]).toEqual([true, null]);
++  });
++  it('the closed lists: prose gains action; the act list is the four; the plan list is unchanged', () => {
++    const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
++    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action']);
++    expect(roles('plans')).toEqual(['heading', 'intro', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
++    expect(SCHEMA.$defs.part.properties.act).toEqual({ enum: ['sign_out', 'manage_plan', 'payment_methods', 'invoices'] });
++    expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
++  });
++  it('RED: each planted defect is refused', () => {
++    const plants: Array<[string, (p: Json) => void]> = [
++      ['an action with both plan and act', (p) => { p.sections[0].parts[2].plan = 'basic'; }],
++      ['an action with neither', (p) => { delete p.sections[0].parts[2].act; }],
++      ['a plan action in a prose section', (p) => { p.sections[0].parts[2] = { role: 'action', content: 'x.y', plan: 'basic' }; }],
++      ['an act in a plans section', (p) => { p.sections[1].parts[1] = { role: 'action', content: 'x.y', act: 'sign_out' }; }],
++      ['an act outside the four', (p) => { p.sections[0].parts[5].act = 'delete_account'; }],
++      ['an act on a paragraph', (p) => { p.sections[0].parts[1].act = 'sign_out'; }],
++      ['an act on a footer link', (p) => { p.sections[2].parts[0].act = 'sign_out'; }],
++      ['an act action with an href', (p) => { p.sections[0].parts[5].href = '/login'; }],
++      ['a number in a part', (p) => { p.sections[0].parts[2].content = 9.99; }],
++      ['an act written as free text', (p) => { p.sections[0].parts[5].act = 'Log out'; }],
++    ];
++    for (const [why, f] of plants) { const p = page(); f(p); expect([why, validate(withPage(p))]).toEqual([why, false]); }
++  });
++});
+diff --git a/src/tests/surfaces/static-web-binding.ui.test.tsx b/src/tests/surfaces/static-web-binding.ui.test.tsx
+index 02be1560ecbcd160192b4cdaf8f75348622b7dbb..1b765e5c9345012df3352dab15b0c834fb2d39cf 100644
+--- a/src/tests/surfaces/static-web-binding.ui.test.tsx
++++ b/src/tests/surfaces/static-web-binding.ui.test.tsx
+@@ -17,6 +17,9 @@
+ //   (e) dated 2026-11-24 (SEARCHFIX.3, task-451; H Q2 and H Q4, GROUNDER-QUESTIONS.md:75, :77; help.html and terms-privacy.html:262 "MaxBLD home -> /; Log in -> /login";
+ //       plan ruling 8.5: both states of the error page): every plain page draws the header with the links / "MaxBLD" and /login "Log in" and keeps the
+ //       narrow column; RED: a title-less hero with any other part still throws.
++//   (g) dated 2026-11-28 (task-468, MF-52 · McWeb card 8; T5; FE-60, RR-0547 "1. approved - form button on web Account page", MORNING-DECISIONS.md:2830):
++//       an act part is a form with one submit button that posts no field, bound by name to the mount's server action; a missing action throws;
++//       an act needs the Daylight look; every control is lg (44 px); RED: a link drawn for an act, an act with a plan key.
+ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -33,7 +36,9 @@ const ROOT = process.cwd();
+ const GROOT = path.join(ROOT, 'src/tests/fixtures/surfaces');
+ // MF-76 (dated 2026-11-11): the landing's goldens need its server values and report views; they are rendered by src/tests/surfaces/web-landing.ui.test.tsx
+ // (the same render smoke, FE-33, with a fixture of the declared reads), so this file keeps the plain pages.
+-const IDS = Object.keys(STATIC_CONTENT).filter((id) => id !== 'web_landing');
++// task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the three plans pages need their server values and the plan action; they are rendered by src/tests/surfaces/web-subscribe.ui.test.tsx.
++// task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): web_account needs its server values and the four act actions; its goldens are rendered in block (g) below.
++const IDS = Object.keys(STATIC_CONTENT).filter((id) => !['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account'].includes(id));
+ const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id)).filter((f) => f.endsWith('.web.json')).sort()
+   .map((f) => JSON.parse(fs.readFileSync(path.join(GROOT, id, f), 'utf8')) as Json));
+ const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
+@@ -129,7 +134,8 @@ describe('(c) RED: planted defects throw', () => {
+     expect(plant((p) => { p.sections[1].parts[1].content = 9.99; })).toThrow('is not a content key');
+     // MF-76 (dated 2026-11-11): hero is a landing kind now; the planted unknown kind is one no row has added.
+     expect(plant((p) => { p.sections[1].kind = 'banner'; })).toThrow('unknown section kind "banner"');
+-    expect(plant((p) => { p.sections[1].parts[1].role = 'link'; p.sections[1].parts[1].href = '/help'; })).toThrow('role "link" is not a prose role');
++    // task-466 (dated 2026-11-28; RR-0541 "New parts. Approved"): `link` is a prose role now, so the planted role outside its kind is `cta` (a hero role).
++    expect(plant((p) => { p.sections[1].parts[1].role = 'cta'; p.sections[1].parts[1].href = '/help'; })).toThrow('role "cta" is not a prose role');
+     expect(plant((p) => { delete p.sections[2].parts[0].href; })).toThrow('href undefined is not allowed here');
+     expect(plant((p) => { p.sections[2].parts[0].href = '//evil.com'; })).toThrow('href "//evil.com" is not allowed here');
+     expect(plant((p) => { p.sections[2].parts[0].href = 'https://evil.com'; })).toThrow('is not allowed here');
+@@ -195,3 +201,252 @@ describe('(e) the plain pages carry the header links (SEARCHFIX.3 H Q2, H Q4; ta
+     expect(() => staticWebTree(page)).toThrow('a hero has a title');
+   });
+ });
++
++// task-466 T5 (MF-86 · McWeb card 7; PLAN-466-v1 section 5 T5; RR-0541 "Daylight only ... New parts. Approved", MORNING-DECISIONS.md:2791): the four
++// new parts and the Daylight look, on a page built here (the plans pages render in web-subscribe.ui.test.tsx). `action` is a form whose one submit
++// button carries the closed plan key (name plan, value basic) to the mount's choosePlan, with no click handler; `link` is a real link; the mark is
++// aria-hidden; a prose value fills its one slot; every control is lg (44 px); a Daylight page draws the report tokens on its screen and on every text
++// part, and nothing of the dark table; a page with no look is drawn as before (the plain pages' goldens of (a) are unchanged).
++describe('(f) task-466 the new parts and the Daylight look', () => {
++  const CONTENT: Record<string, string> = {
++    'done.mark': '✓', 'done.title': 'Your trial has started', 'done.reports': 'You have {value} reports in your free trial.', 'done.back': 'Back to plans',
++    'plans.basic.name': 'Basic', 'plans.basic.price': '{value}', 'plans.per': '/ month', 'plans.tax': 'CAD, plus HST', 'plans.basic.action': 'Choose Basic',
++    'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
++  };
++  const page = (look: 'daylight' | null = 'daylight'): StaticPage => ({
++    ...(look ? { look } : {}),
++    sections: [
++      { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
++      { kind: 'prose', id: 'done', parts: [
++        { role: 'mark', content: 'done.mark' },
++        { role: 'title', content: 'done.title' },
++        { role: 'paragraph', content: 'done.reports', value: 'trial_reports' },
++        { role: 'link', content: 'done.back', href: '/subscribe' },
++      ] },
++      { kind: 'plans', id: 'plans', parts: [
++        { role: 'name', content: 'plans.basic.name' },
++        { role: 'price', content: 'plans.basic.price', value: 'price_basic' },
++        { role: 'per', content: 'plans.per' },
++        { role: 'tax', content: 'plans.tax' },
++        { role: 'action', content: 'plans.basic.action', plan: 'basic' },
++      ] },
++      { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] },
++    ],
++  } as unknown as StaticPage);
++  const VALUES = { trial_reports: '10', price_basic: '$9.99' };
++  const choosePlan = async (_f: FormData): Promise<void> => undefined;
++  const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
++  /** The Daylight check: the screen carries the page token; every text-bearing node carries a report-* text colour; nothing of the dark table. */
++  const daylightProblems = (tree: StaticNode): string[] => {
++    const out: string[] = [];
++    if (!String(tree.props.className).includes('bg-report-page')) out.push('the screen is not bg-report-page');
++    for (const n of nodes(tree)) {
++      const cls = String(n.props.className ?? '');
++      if (/zinc|bg-zinc-950/.test(cls)) out.push(`${n.component} ${String(n.props.key)}: a dark class "${cls}"`);
++      if (['Text', 'Title', 'ListItem', 'Button'].includes(n.component) && !/\btext-report-[a-z-]+\b/.test(cls)) out.push(`${n.component} ${String(n.props.key)}: no report-* text colour`);
++    }
++    return out;
++  };
++  /** The action check on the html: one form per action, its one submit button named plan with the key; no onclick; never a link. */
++  const actionProblems = (html: string): string[] => {
++    const out: string[] = [];
++    const form = /<form\b[^>]*data-testid="static-action-basic"[^>]*>([\s\S]*?)<\/form>/.exec(html);
++    if (!form) return ['no form for the action'];
++    const buttons = form[1]!.match(/<button\b[^>]*>/g) ?? [];
++    if (buttons.length !== 1) out.push(`${buttons.length} buttons in the form`);
++    if (!/type="submit"/.test(buttons[0] ?? '') || !/name="plan"/.test(buttons[0] ?? '') || !/value="basic"/.test(buttons[0] ?? '')) out.push('the button does not submit plan=basic');
++    if (/onclick/i.test(form[0])) out.push('a click handler on the action');
++    if (/<a\b/.test(form[1]!)) out.push('a link drawn for an action');
++    return out;
++  };
++
++  it('action: a form with one submit button carrying plan=basic, no click handler; bound to the mount choosePlan', () => {
++    const tree = staticWebTree(page());
++    const form = nodes(tree).find((n) => n.props.testID === 'static-action-basic');
++    expect(form?.props.submit).toEqual({ action: 'choosePlan' });
++    render(provided(h(StaticBinding, { tree, content: CONTENT, values: VALUES, actions: { choosePlan } })));
++    const el = screen.getByTestId('static-action-basic');
++    expect(el.tagName).toBe('FORM');
++    const buttons = el.querySelectorAll('button');
++    expect(buttons).toHaveLength(1);
++    expect([buttons[0]!.getAttribute('type'), buttons[0]!.getAttribute('name'), buttons[0]!.getAttribute('value'), buttons[0]!.textContent]).toEqual(['submit', 'plan', 'basic', 'Choose Basic']);
++    expect(el.querySelectorAll('input')).toHaveLength(0);
++    expect(errors).toEqual([]);
++  });
++  it('action without the mount choosePlan throws at render (never a dead button)', () => {
++    expect(() => ssr(staticWebTree(page()), CONTENT, { values: VALUES })).toThrow('StaticBinding: no choosePlan action');
++  });
++  it('link is a real <a href>; the mark is aria-hidden; a prose value fills its one slot', () => {
++    render(provided(h(StaticBinding, { tree: staticWebTree(page()), content: CONTENT, values: VALUES, actions: { choosePlan } })));
++    const link = screen.getByText('Back to plans').closest('a');
++    expect(link?.getAttribute('href')).toBe('/subscribe');
++    const mark = screen.getByTestId('static-mark');
++    expect(mark.getAttribute('aria-hidden')).toBe('true');
++    expect(screen.getByText('You have 10 reports in your free trial.')).toBeDefined();
++    expect(screen.getByText('$9.99')).toBeDefined();
++  });
++  it('a prose value without its server value throws (the server leaves the part out); a prose value is never a number', () => {
++    expect(() => ssr(staticWebTree(page()), CONTENT, { values: { price_basic: '$9.99' }, actions: { choosePlan } })).toThrow('no server value "trial_reports"');
++    const p = clone(page()) as unknown as Json;
++    p.sections[1].parts[2].value = 10;
++    expect(() => staticWebTree(p as unknown as StaticPage)).toThrow('is not a declared read name');
++  });
++  it('every control is lg (44 px: bindings.json touch_targets.web.Button)', () => {
++    for (const n of nodes(staticWebTree(page())).filter((x) => x.component === 'Button')) expect([n.props.key, n.props.size]).toEqual([n.props.key, 'lg']);
++  });
++  it('the Daylight page: the report tokens on the screen and on every text part, nothing of the dark table; html carries bg-report-page', () => {
++    const tree = staticWebTree(page());
++    expect(daylightProblems(tree)).toEqual([]);
++    const html = ssr(tree, CONTENT, { values: VALUES, actions: { choosePlan } });
++    expect(html).toMatch(/<main[^>]*class="[^"]*bg-report-page/);
++    expect(html).not.toContain('bg-zinc-950');
++    expect(actionProblems(html)).toEqual([]);
++  });
++  it('a page with no look is drawn with the dark table, as before (the plain pages are unchanged)', () => {
++    const tree = staticWebTree(page(null));
++    expect(String(tree.props.className)).toBe('min-h-screen w-full bg-zinc-950');
++    expect(nodes(tree).some((n) => String(n.props.className ?? '').includes('report-'))).toBe(false);
++    const help = staticPage('web_help', 'static');
++    expect(JSON.stringify(staticWebTree(help.page))).not.toContain('report-');
++  });
++  it('RED (planted): a link drawn for an action and a Daylight page drawn with bg-zinc-950 are caught; an unknown look and a plan key on a link throw', () => {
++    const html = ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: { choosePlan } });
++    const planted = html.replace(/(<form\b[^>]*data-testid="static-action-basic"[^>]*>)/, '$1<a href="/signup?plan=basic">Choose Basic</a>');
++    expect(actionProblems(planted)).toContain('a link drawn for an action');
++    const dark = clone(staticWebTree(page()));
++    dark.props.className = 'min-h-screen w-full bg-zinc-950';
++    expect(daylightProblems(dark)).toEqual(expect.arrayContaining(['the screen is not bg-report-page']));
++    const look = clone(page()) as unknown as Json;
++    look.look = 'dark';
++    expect(() => staticWebTree(look as unknown as StaticPage)).toThrow('look "dark"');
++    const onLink = clone(page()) as unknown as Json;
++    onLink.sections[1].parts[3].plan = 'basic';
++    expect(() => staticWebTree(onLink as unknown as StaticPage)).toThrow('a plan key');
++    const free = clone(page()) as unknown as Json;
++    free.sections[2].parts[4].plan = 'enterprise';
++    expect(() => staticWebTree(free as unknown as StaticPage)).toThrow('a plan key');
++  });
++});
++
++describe('(g) task-468 the act form buttons (FE-60)', () => {
++  const CONTENT: Record<string, string> = {
++    'account.title': 'Account', 'account.count': '{value}', 'account.manage_plan': 'Manage plan', 'account.payment_methods': 'Payment methods',
++    'account.invoices': 'Invoices', 'account.logout': 'Log out', 'plans.basic.name': 'Basic', 'plans.basic.action': 'Choose Basic',
++    'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
++  };
++  const ACTS = [['manage_plan', 'managePlan', 'Manage plan'], ['payment_methods', 'paymentMethods', 'Payment methods'], ['invoices', 'invoices', 'Invoices'], ['sign_out', 'signOut', 'Log out']] as const;
++  const page = (look: 'daylight' | null = 'daylight'): StaticPage => ({
++    ...(look ? { look } : {}),
++    sections: [
++      { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
++      { kind: 'prose', id: 'plan', parts: [
++        { role: 'title', content: 'account.title' },
++        { role: 'paragraph', content: 'account.count', value: 'count_line' },
++        ...ACTS.map(([act, , ]) => ({ role: 'action', content: `account.${act === 'sign_out' ? 'logout' : act}`, act })),
++      ] },
++      { kind: 'plans', id: 'plans', parts: [{ role: 'name', content: 'plans.basic.name' }, { role: 'action', content: 'plans.basic.action', plan: 'basic' }] },
++      { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] },
++    ],
++  } as unknown as StaticPage);
++  const VALUES = { count_line: '4 of 10 reports used' };
++  const fn = async (): Promise<void> => undefined;
++  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, choosePlan: async (_f: FormData): Promise<void> => undefined };
++  const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
++  /** The act check on the html: one form per act, one submit button, no field posted (no name, no value, no input), no click handler, never a link. */
++  const actProblems = (html: string, act: string): string[] => {
++    const form = new RegExp(`<form\\b[^>]*data-testid="static-act-${act}"[^>]*>([\\s\\S]*?)</form>`).exec(html);
++    if (!form) return [`no form for ${act}`];
++    const out: string[] = [];
++    const buttons = form[1]?.match(/<button\b[^>]*>/g) ?? [];
++    if (buttons.length !== 1) out.push(`${buttons.length} buttons in the form`);
++    if (!/type="submit"/.test(buttons[0] ?? '')) out.push('the button does not submit');
++    if (/\bname=|\bvalue=/.test(buttons[0] ?? '') || /<input\b/.test(form[1] ?? '')) out.push('a field is posted');
++    if (/onclick/i.test(form[0])) out.push('a click handler on the act');
++    if (/<a\b/.test(form[1] ?? '')) out.push('a link drawn for an act');
++    return out;
++  };
++
++  it('each act is a form bound to the mount action of its name, with one submit button posting no field and no click handler', () => {
++    const tree = staticWebTree(page());
++    for (const [act, name] of ACTS) expect(nodes(tree).find((n) => n.props.testID === `static-act-${act}`)?.props.submit).toEqual({ action: name });
++    render(provided(h(StaticBinding, { tree, content: CONTENT, values: VALUES, actions: ACTIONS })));
++    for (const [act, , label] of ACTS) {
++      const el = screen.getByTestId(`static-act-${act}`);
++      expect(el.tagName).toBe('FORM');
++      const buttons = el.querySelectorAll('button');
++      expect(buttons).toHaveLength(1);
++      expect([buttons[0]?.getAttribute('type'), buttons[0]?.getAttribute('name'), buttons[0]?.getAttribute('value'), buttons[0]?.textContent]).toEqual(['submit', null, null, label]);
++      expect(el.querySelectorAll('input')).toHaveLength(0);
++    }
++    const html = ssr(tree, CONTENT, { values: VALUES, actions: ACTIONS });
++    for (const [act] of ACTS) expect([act, actProblems(html, act)]).toEqual([act, []]);
++    expect(screen.getByText('4 of 10 reports used')).toBeDefined();
++    expect(errors).toEqual([]);
++  });
++  it('the plan action beside it still renders as card 7 built it (plan=basic to choosePlan)', () => {
++    render(provided(h(StaticBinding, { tree: staticWebTree(page()), content: CONTENT, values: VALUES, actions: ACTIONS })));
++    const b = screen.getByTestId('static-action-basic').querySelector('button');
++    expect([b?.getAttribute('name'), b?.getAttribute('value')]).toEqual(['plan', 'basic']);
++  });
++  it('a tree naming an action the mount did not pass throws (never a dead button)', () => {
++    for (const [, name] of ACTS) {
++      const partial: Record<string, unknown> = { ...ACTIONS };
++      delete partial[name];
++      expect(() => ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: partial })).toThrow(`no ${name} action`);
++    }
++  });
++  it('every control is lg (44 px: bindings.json touch_targets.web.Button); the Daylight tokens on every act button', () => {
++    for (const n of nodes(staticWebTree(page())).filter((x) => x.component === 'Button')) {
++      expect([n.props.key, n.props.size]).toEqual([n.props.key, 'lg']);
++      expect(String(n.props.className)).toMatch(/\btext-report-[a-z-]+\b/);
++    }
++  });
++  it('an act on a page without the Daylight look throws (RR-0546: every web page is Daylight)', () => {
++    expect(() => staticWebTree(page(null))).toThrow('an act is drawn on a Daylight page only');
++  });
++  it('RED (planted): a link drawn for an act and a posted field are caught; an act with a plan key, an unknown act and an act in plans throw', () => {
++    const html = ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: ACTIONS });
++    expect(actProblems(html.replace(/(<form\b[^>]*data-testid="static-act-sign_out"[^>]*>)/, '$1<a href="/logout">Log out</a>'), 'sign_out')).toContain('a link drawn for an act');
++    expect(actProblems(html.replace(/(<form\b[^>]*data-testid="static-act-sign_out"[^>]*>)/, '$1<input name="uid" value="x">'), 'sign_out')).toContain('a field is posted');
++    const both = clone(page()) as unknown as Json;
++    both.sections[1].parts[2].plan = 'basic';
++    expect(() => staticWebTree(both as unknown as StaticPage)).toThrow('a plan key');
++    const unknown = clone(page()) as unknown as Json;
++    unknown.sections[1].parts[2].act = 'delete_account';
++    expect(() => staticWebTree(unknown as unknown as StaticPage)).toThrow('an act of');
++    const inPlans = clone(page()) as unknown as Json;
++    inPlans.sections[2].parts[1] = { role: 'action', content: 'plans.basic.action', act: 'sign_out' };
++    expect(() => staticWebTree(inPlans as unknown as StaticPage)).toThrow('a plan key');
++    const onLink = clone(page()) as unknown as Json;
++    onLink.sections[3].parts[0].act = 'sign_out';
++    expect(() => staticWebTree(onLink as unknown as StaticPage)).toThrow('a plan key');
++  });
++});
++
++describe('(g2) task-468 the web_account goldens render (T5, T8)', () => {
++  const dir = path.join(GROOT, 'web_account');
++  const goldens = (): Json[] => fs.readdirSync(dir).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Json);
++  const VALUES = { email: 'owner at example', plan_name: 'Basic', count_line: '4 of 10 reports used', reset_line: 'Your count resets on 9 Dec 2026.', deleted_line: "It's set to be deleted on 1 Dec 2026." };
++  const fn = async (): Promise<void> => undefined;
++  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn };
++  it('the seven goldens equal a fresh tree and render Daylight, every string present, no raw ref, Log out a form, every control 44 px', () => {
++    const gs = goldens();
++    expect(gs.map((g) => g.state)).toEqual(['degraded', 'empty', 'error', 'hit', 'miss', 'partial', 'unauthorized']);
++    for (const g of gs) {
++      const { page, content } = staticPage('web_account', g.state);
++      expect(staticWebTree(page)).toEqual(g.props);
++      const html = ssr(g.props as StaticNode, content, { values: VALUES, actions: ACTIONS });
++      for (const k of refsOf(g.props)) {
++        const text = (content[k] as string).replace('{value}', '');
++        expect([g.state, k, html.includes(text)]).toEqual([g.state, k, true]);
++      }
++      expect(html).not.toMatch(/\{"content"|\{value\}/);
++      expect(html).toMatch(/<main[^>]*class="[^"]*bg-report-page/);
++      expect(html).not.toContain('bg-zinc-950');
++      expect([g.state, /<form\b[^>]*data-testid="static-act-sign_out"/.test(html)]).toEqual([g.state, true]);
++      const buttons = (function walk(n: Json): Json[] { return [n, ...(n.children ?? []).flatMap((c: Json) => ('component' in c ? walk(c) : []))]; })(g.props).filter((n) => n.component === 'Button');
++      for (const b of buttons) expect([g.state, b.props.key, b.props.size]).toEqual([g.state, b.props.key, 'lg']);
++    }
++    expect(errors).toEqual([]);
++  });
++});
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index 7b064269ec1baa5373326ff9fd9ac78d08264c81..62439af9aa9ab81236a98d197a995721bcdbd9a1 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -245,7 +245,9 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
+     // SEARCHFIX.4 (task-452; dated 2026-11-24; RR-0444 MD:2290, RR-0455 MD:2357-2358): + the wall S-096 mobile_parcel_wall (converted 17 -> 18, in scope 33 -> 34; 2 mobile goldens rate_limited and unauthorized, 100 -> 102; +7 strings in mobile_parcel_wall.content.json, 436 -> 443; the second screens row, S-page 1 -> 2 of 2); measured with surface-validate --check before and after.
+     // task-313 McApp card 1 (dated 2026-11-26): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35).
+     // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (19 -> 20, parked 9 -> 8; prior pin 'converted 19, ... parked 9').
+-    expect(d.note).toBe('S-desc ok (examined 35 in scope: converted 20, pending 3, parked 8, report 4)'); // MF-19 plan v3 (2026-11-15): + report_lot_size_entry_area; MF-53: the map page converted; SEMI-B (dated 2026-11-13): + the one-question page
++    // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + web_plans S-098, web_checkout_success S-099, web_checkout_cancel S-100 (converted 20 -> 23, in scope 35 -> 38); prior pin 'examined 35 in scope: converted 20'.
++    // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account S-101 (converted 23 -> 24, in scope 38 -> 39); prior pin 'examined 38 in scope: converted 23'.
++    expect(d.note).toBe('S-desc ok (examined 39 in scope: converted 24, pending 3, parked 8, report 4)'); // MF-19 plan v3 (2026-11-15): + report_lot_size_entry_area; MF-53: the map page converted; SEMI-B (dated 2026-11-13): + the one-question page
+     // MF-37 (dated 2026-11-09): converted was empty with waits MF-37 until this commit; the counts move with the three admin media surfaces.
+     // MF-58 (dated 2026-11-10; ruling 2026-11-10 items 16 and 5): the search page legal line joins as one content key (154 -> 155 strings);
+     // red evidence docs/reports/red-evidence/MF-58/legal-line-red.txt.
+@@ -267,7 +269,7 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
+     // SEARCHFIX.4 round 2 (task-452; dated 2026-11-24; RR-0468 MD:2426-2430, Spec 128 rule 12): + the wall's error state (1 mobile golden, 102 -> 103; +1 string wall.error, 443 -> 444); measured with surface-validate --check before and after.
+     // McFixV2.1 (task-465; dated 2026-11-25; RR-0483 MD:2523, RR-0487 MD:2543, RR-0495 MD:2578-2579): + the search typing state partial (golden suggest, 2 goldens, 103 -> 105); search content -5 keys (list.rail, list.badge, list.select, list.select.label, search.prompt) +3 (list.hint, search.miss.hint, search.outside_toronto.title), 444 -> 442 strings.
+     // task-313 McApp card 1 (dated 2026-11-26; PLAN-313-v1 M6, T9; RR-0499 "1a", RR-0503 3 A): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35; 3 mobile goldens loading, offline and error, 105 -> 108; +8 strings in mobile_parcel_opening.content.json, 442 -> 450; the third screens row, S-page 2 -> 3 of 3; S-golden owed unchanged, the new states are phone-only); measured with surface-validate --check after (the before numbers are task-465's above).
+-    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (20 surfaces, 118 goldens)' }, { findings: [], note: 'S-sbind ok (20 surfaces, 479 strings)' }]); // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
++    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (24 surfaces, 136 goldens)' }, { findings: [], note: 'S-sbind ok (24 surfaces, 581 strings)' }]); // task-468 B5 part 2 (dated 2026-11-28; D-93): + nav.account on the three plans pages, hit.account and plans.cancel (576 -> 581). // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens and 24 content strings of web_account (prior 23 surfaces, 129 goldens, 552 strings). // task-466 B4 (dated 2026-11-28): + 6 landing price strings (546 -> 552); task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + 11 web goldens and 67 content strings of the three pages (prior 20 surfaces, 118 goldens, 479 strings). // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
+   });
+   it('every row the manifest names (waits and each pending row) is an open McFrontend queue heading', () => {
+     const m = rj(path.join(REPO, SCHEMA, 'converted-surfaces.json'));
+@@ -401,7 +403,7 @@ describe('C-3 bindings.json integrity', () => {
+     // SEARCHFIX.4 (task-452; dated 2026-11-24): + WallBinding.tsx (after PageTableBinding.tsx) and the wall's two mounts, the search page and the report route (25 -> 27).
+     // task-313 McApp card 1 (dated 2026-11-26): + OpeningBinding.tsx (after WallBinding.tsx) and the Opening's one mount, the MaxBLD front door MaxbldAppGate.tsx (15 -> 16 modules, 27 -> 28 mounts).
+     // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): + AccountBinding.tsx and the Account's two mounts, account.tsx and delete-account.tsx (16 -> 17 modules, 28 -> 30 mounts; prior pin [16, 8, 28]).
+-    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([17, 8, 30]); // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
++    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([17, 8, 34]); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the Account page mount (33 -> 34). // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three page mounts (30 -> 33). // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
+   });
+   it('RED (in memory): a glob as a path, a .ts module, a module under src/lib, an owner that does not own it, a promoted entry outside platform_shared', () => {
+     const owner = { identity: { owns: { components: [] } }, programme: { scope: 'parcel_admin' } };
+@@ -512,7 +514,7 @@ describe('C-7 schema closedness and the cutover (the closed render vocabulary gr
+     // MF-76 (dated 2026-11-11; plan v3 §12 fold 15): +1 SURFACE (web_buildo_landing, scope D: the old src/app/page.tsx knowledge; web_landing is repointed).
+     // SEARCHFIX.4 (task-452; dated 2026-11-24): +1 SURFACE (mobile_parcel_wall, S-096); found by the pre-commit related run, a pin the plan did not list.
+     // task-313 McApp card 1 (dated 2026-11-26): +1 SURFACE (mobile_parcel_opening, S-097); found by the pre-commit related run, a pin the plan did not list.
+-    expect(all.length).toBe(174); // task-384 STD.REPORT-OWN (dated 2026-11-20): +1 SURFACE (binding_web_report, the owner of the web report renderer files). MF-19 plan v3 (2026-11-15): +1 SURFACE (report_lot_size_entry_area). SEMI-B (dated 2026-11-13): +1 SURFACE (mobile_parcel_semi_question). MF-19: +2 SURFACE (admin_lot_size_revert, report_lot_size_entry), +2 CONTRACT (contract_parcels_lot_size_entry, contract_admin_lot_size_revert). MF-53: +1 promoted binding entry (binding_mobile_list); MF-48: +1 promoted binding entry; MF-44: +1 promoted binding entry (binding_web_search); MF-45: +1 CONTRACT (contract_parcels_entitlement, operator 2026-11-11 "4. ... we have the tokens now"); MF-37: +3 SURFACE, +3 CONTRACT, +2 promoted binding entries (was 141 at MF-42); MF-35: +1 promoted binding entry (shared_mobile_surface_binding); MF-40: +2 SURFACE, +3 CONTRACT
++    expect(all.length).toBe(178); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the web_account SURFACE descriptor (177 -> 178). // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three SURFACE descriptors (174 -> 177). // task-384 STD.REPORT-OWN (dated 2026-11-20): +1 SURFACE (binding_web_report, the owner of the web report renderer files). MF-19 plan v3 (2026-11-15): +1 SURFACE (report_lot_size_entry_area). SEMI-B (dated 2026-11-13): +1 SURFACE (mobile_parcel_semi_question). MF-19: +2 SURFACE (admin_lot_size_revert, report_lot_size_entry), +2 CONTRACT (contract_parcels_lot_size_entry, contract_admin_lot_size_revert). MF-53: +1 promoted binding entry (binding_mobile_list); MF-48: +1 promoted binding entry; MF-44: +1 promoted binding entry (binding_web_search); MF-45: +1 CONTRACT (contract_parcels_entitlement, operator 2026-11-11 "4. ... we have the tokens now"); MF-37: +3 SURFACE, +3 CONTRACT, +2 promoted binding entries (was 141 at MF-42); MF-35: +1 promoted binding entry (shared_mobile_surface_binding); MF-40: +2 SURFACE, +3 CONTRACT
+     expect(all.filter((f) => v(rj(f)).length > 0)).toEqual([]);
+     // MF-40 converted admin_placements; the non-generated FORM control is now binding_web_form (status new, no render.form).
+     // Regression guardian LOW-1 (MF-40 OUTPUT panel): binding_web_form is a platform_shared promoted binding entry, not a pending user-facing surface;
+
