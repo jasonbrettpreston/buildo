@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-DBJ335'
 created_date: '2026-11-28T14:16:00Z'
-updated_date: '2026-11-29T00:11:00Z'
+updated_date: '2026-11-29T00:27:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -33,7 +33,7 @@ DB job for task-269 (McApp card 3, saved lots; queue row MF-51): build job folde
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Job folder MF51-335 built from the shared parts, blocks hash-pinned, pin commit 4b1482035
+- [ ] #1 Job folder MF51-335 built from the shared parts, blocks hash-pinned, pin commit f68480cde (first pinned on 4b1482035, re-pinned 2026-11-28 under D-86; blocks digest dfc7960bba92)
 - [ ] #2 Rehearsal on the test stack passes end to end with hooks rc 0 and T1 green; REHEARSAL.pass written; test stack restored (r-restore)
 - [ ] #3 RUN.md gives the operator's dev commands; nothing is run on dev by a lane
 <!-- AC:END -->
@@ -66,4 +66,6 @@ DB job for task-269 (McApp card 3, saved lots; queue row MF-51): build job folde
 2026-11-28 BL-DBJ335: dev run of job MF51-335 done by the operator (his typed GO: OPERATOR-GO MF51-335; RR-0547, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2829-2832, verbatim "3. done."). Log ~/Buildo-scratch/dbjobs/MF51-335/dev/job.log: a first c1 at 10:05:59 local was REFUSED (SUITE.lock held; nothing written); the re-run: job.log:49 "10:07:56 c1 PASS: preconditions, locks, copies"; job.log:68 "Done: 1 applied, 0 skipped"; job.log:76 "10:07:56 c2 PASS: 335_user_tracked_lots.sql applied"; job.log:108 "10:07:57 c3 PASS: the post state matches" (client_grants 0, client_privs anon:f,f|authenticated:f,f, policies 0, rows 0, ledger checksum = pin); c4 released SUITE.lock and the dblock. No lane ran anything on dev. Owed after c4 (RUN.md:32): npm run db:generate from the dev DB and its commit (lane BL-MCAPP269).
 
 2026-11-28 output review round 1 on e5626635f: compliance lens once per rule list (plan-protocol, inc-1-2, ms-1-2), each split by lens-input into p1-p5 (diff 327,547 bytes from launch commit 62d6e07c8; after the fast-forward to wf2/board df10623a1 the range also carries the board's commits for task-265, 268/269, 466, 467, 468, 473, 474, 475, decisions 325-335 and rule-lists.json), context-r2.md; 15 outputs, 66 items (rule-lists.mjs findings), listed in docs/reports/lanes/2026-11-28/BL-DBJ335/FINDINGS.md; not ruled by the lane; grounder owed.
+
+2026-11-28 BL-DBJ335: output review round 1 corrections (grounder Cairn-Ground-O472, docs/reports/lanes/2026-11-28/BL-DBJ335/GROUNDER.md). (a) AC #1 now names the pin the job stands on, f68480cde with blocks digest dfc7960bba92; the first pin 4b1482035 failed the rehearsal and the re-pin is the orchestrator's pre-approved D-86 (~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md:488, REVOKE ALL ON user_tracked_lots FROM anon, authenticated). (b) The typed GO of the dev run is at ~/Buildo-scratch/dbjobs/MF51-335/dev/job.log:45 (10:07:56, go: OPERATOR-GO MF51-335); RR-0547 names the run at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2832 (3 he ran job MF51-335 on dev); no lane ran anything on dev. (c) The db:generate owed after c4 is done outside this lane's range: the diff handed over is ~/Buildo-scratch/dbjobs/MF51-335/teststack/generated-schema.diff (5824 lines, sha256 988101505eed, evidence only); lane BL-MCAPP269 hand-followed src/lib/db/generated/schema.ts and relations.ts from the operator's dev introspect in bd4cfbad8 (branch wf2/mcapp269, 2026-11-28 10:44:46 -0500, user_tracked_lots at schema.ts:3234); the introspect was the operator's run, db:generate only reads dev, so AC #3 holds. (d) Correction to the review note above: where it reads task-265, 268/269, 466 read task-265, 269, 466 (task-268 is not in the range); prior text kept.
 <!-- SECTION:NOTES:END -->
