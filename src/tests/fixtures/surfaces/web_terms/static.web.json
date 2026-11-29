@@ -81,6 +81,7 @@
             "props": {
               "key": "terms",
               "testID": "static-terms",
+              "id": "terms",
               "component": "section",
               "className": "gap-4"
             },
@@ -109,11 +110,150 @@
                     "content": "terms.intro"
                   }
                 ]
-              },
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "contents",
+              "testID": "static-contents",
+              "id": "contents",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-2",
+                  "key": "contents-0",
+                  "component": "h2",
+                  "className": "mt-4 text-xl font-semibold text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.heading"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "contents-1",
+                  "testID": "static-link-/terms#s1",
+                  "href": "/terms#s1",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "terms.s1.h"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "contents-2",
+                  "testID": "static-link-/terms#s2",
+                  "href": "/terms#s2",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "terms.s2.h"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "contents-3",
+                  "testID": "static-link-/terms#s3",
+                  "href": "/terms#s3",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "terms.s3.h"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "contents-4",
+                  "testID": "static-link-/terms#s4",
+                  "href": "/terms#s4",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "terms.s4.h"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "contents-5",
+                  "testID": "static-link-/terms#s5",
+                  "href": "/terms#s5",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "terms.s5.h"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "contents-6",
+                  "testID": "static-link-/terms#s6",
+                  "href": "/terms#s6",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "terms.s6.h"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "s1",
+              "testID": "static-s1",
+              "id": "s1",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "s1-0",
                   "component": "h2",
                   "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
@@ -126,7 +266,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-3",
+                  "key": "s1-1",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -138,14 +278,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "terms-4-list",
+                  "key": "s1-2-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-4",
+                      "key": "s1-2",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -157,7 +297,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-5",
+                      "key": "s1-3",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -169,7 +309,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-6",
+                      "key": "s1-4",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -181,7 +321,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-7",
+                      "key": "s1-5",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -195,7 +335,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-8",
+                  "key": "s1-6",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -207,7 +347,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-9",
+                  "key": "s1-7",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -219,14 +359,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "terms-10-list",
+                  "key": "s1-8-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-10",
+                      "key": "s1-8",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -238,7 +378,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-11",
+                      "key": "s1-9",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -250,7 +390,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-12",
+                      "key": "s1-10",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -262,7 +402,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-13",
+                      "key": "s1-11",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -274,7 +414,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-14",
+                      "key": "s1-12",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -288,7 +428,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-15",
+                  "key": "s1-13",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -300,7 +440,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-16",
+                  "key": "s1-14",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -310,9 +450,38 @@
                 ]
               },
               {
+                "component": "Button",
+                "props": {
+                  "key": "s1-15",
+                  "testID": "static-link-/terms#contents",
+                  "href": "/terms#contents",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.back"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "s2",
+              "testID": "static-s2",
+              "id": "s2",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
                 "component": "Text",
                 "props": {
-                  "key": "terms-17",
+                  "key": "s2-0",
                   "component": "h2",
                   "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
@@ -325,14 +494,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "terms-18-list",
+                  "key": "s2-1-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-18",
+                      "key": "s2-1",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -344,7 +513,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-19",
+                      "key": "s2-2",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -356,7 +525,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-20",
+                      "key": "s2-3",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -368,7 +537,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-21",
+                      "key": "s2-4",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -380,7 +549,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-22",
+                      "key": "s2-5",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -392,9 +561,38 @@
                 ]
               },
               {
+                "component": "Button",
+                "props": {
+                  "key": "s2-6",
+                  "testID": "static-link-/terms#contents",
+                  "href": "/terms#contents",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.back"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "s3",
+              "testID": "static-s3",
+              "id": "s3",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
                 "component": "Text",
                 "props": {
-                  "key": "terms-23",
+                  "key": "s3-0",
                   "component": "h2",
                   "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
@@ -407,7 +605,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-24",
+                  "key": "s3-1",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -419,7 +617,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-25",
+                  "key": "s3-2",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -431,14 +629,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "terms-26-list",
+                  "key": "s3-3-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-26",
+                      "key": "s3-3",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -450,7 +648,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-27",
+                      "key": "s3-4",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -462,7 +660,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-28",
+                      "key": "s3-5",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -474,7 +672,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-29",
+                      "key": "s3-6",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -488,7 +686,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-30",
+                  "key": "s3-7",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -500,14 +698,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "terms-31-list",
+                  "key": "s3-8-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-31",
+                      "key": "s3-8",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -519,7 +717,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-32",
+                      "key": "s3-9",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -531,7 +729,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-33",
+                      "key": "s3-10",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -543,7 +741,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-34",
+                      "key": "s3-11",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -557,7 +755,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-35",
+                  "key": "s3-12",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -569,7 +767,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-36",
+                  "key": "s3-13",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -579,9 +777,38 @@
                 ]
               },
               {
+                "component": "Button",
+                "props": {
+                  "key": "s3-14",
+                  "testID": "static-link-/terms#contents",
+                  "href": "/terms#contents",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.back"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "s4",
+              "testID": "static-s4",
+              "id": "s4",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
                 "component": "Text",
                 "props": {
-                  "key": "terms-37",
+                  "key": "s4-0",
                   "component": "h2",
                   "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
@@ -594,14 +821,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "terms-38-list",
+                  "key": "s4-1-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-38",
+                      "key": "s4-1",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -613,7 +840,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-39",
+                      "key": "s4-2",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -625,7 +852,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-40",
+                      "key": "s4-3",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -637,7 +864,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-41",
+                      "key": "s4-4",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -649,9 +876,38 @@
                 ]
               },
               {
+                "component": "Button",
+                "props": {
+                  "key": "s4-5",
+                  "testID": "static-link-/terms#contents",
+                  "href": "/terms#contents",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.back"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "s5",
+              "testID": "static-s5",
+              "id": "s5",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
                 "component": "Text",
                 "props": {
-                  "key": "terms-42",
+                  "key": "s5-0",
                   "component": "h2",
                   "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
@@ -664,7 +920,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-43",
+                  "key": "s5-1",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -676,14 +932,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "terms-44-list",
+                  "key": "s5-2-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-44",
+                      "key": "s5-2",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -695,7 +951,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-45",
+                      "key": "s5-3",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -707,7 +963,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-46",
+                      "key": "s5-4",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -719,7 +975,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-47",
+                      "key": "s5-5",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -731,7 +987,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "terms-48",
+                      "key": "s5-6",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -745,7 +1001,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-49",
+                  "key": "s5-7",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -755,9 +1011,38 @@
                 ]
               },
               {
+                "component": "Button",
+                "props": {
+                  "key": "s5-8",
+                  "testID": "static-link-/terms#contents",
+                  "href": "/terms#contents",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.back"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "s6",
+              "testID": "static-s6",
+              "id": "s6",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
                 "component": "Text",
                 "props": {
-                  "key": "terms-50",
+                  "key": "s6-0",
                   "component": "h2",
                   "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
@@ -770,12 +1055,29 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "terms-51",
+                  "key": "s6-1",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "content": "terms.s6.1"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "s6-2",
+                  "testID": "static-link-/terms#contents",
+                  "href": "/terms#contents",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.back"
                   }
                 ]
               }
@@ -862,6 +1164,19 @@
                     "content": "footer.legal"
                   }
                 ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "footer-copyright-0",
+                  "testID": "static-copyright",
+                  "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                },
+                "children": [
+                  {
+                    "content": "footer.copyright"
+                  }
+                ]
               }
             ]
           }
@@ -871,7 +1186,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json": "b1ee886f3f290083",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json": "59b15ece4b66294f",
       "scripts/surfaces/parcel_product/F06/surfaces/web_terms.descriptor.json": "a2000d19810662fe"
     }
   }

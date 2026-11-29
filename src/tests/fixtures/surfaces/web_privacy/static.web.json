@@ -81,6 +81,7 @@
             "props": {
               "key": "privacy",
               "testID": "static-privacy",
+              "id": "privacy",
               "component": "section",
               "className": "gap-4"
             },
@@ -109,11 +110,133 @@
                     "content": "privacy.intro"
                   }
                 ]
-              },
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "contents",
+              "testID": "static-contents",
+              "id": "contents",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-2",
+                  "key": "contents-0",
+                  "component": "h2",
+                  "className": "mt-4 text-xl font-semibold text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.heading"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "contents-1",
+                  "testID": "static-link-/privacy#s1",
+                  "href": "/privacy#s1",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "privacy.s1.h"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "contents-2",
+                  "testID": "static-link-/privacy#s2",
+                  "href": "/privacy#s2",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "privacy.s2.h"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "contents-3",
+                  "testID": "static-link-/privacy#s3",
+                  "href": "/privacy#s3",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "privacy.s3.h"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "contents-4",
+                  "testID": "static-link-/privacy#s4",
+                  "href": "/privacy#s4",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "privacy.s4.h"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "contents-5",
+                  "testID": "static-link-/privacy#s5",
+                  "href": "/privacy#s5",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "privacy.s5.h"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "s1",
+              "testID": "static-s1",
+              "id": "s1",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "s1-0",
                   "component": "h2",
                   "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
@@ -126,7 +249,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-3",
+                  "key": "s1-1",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -138,14 +261,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "privacy-4-list",
+                  "key": "s1-2-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-4",
+                      "key": "s1-2",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -157,7 +280,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-5",
+                      "key": "s1-3",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -169,7 +292,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-6",
+                      "key": "s1-4",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -183,7 +306,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-7",
+                  "key": "s1-5",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -195,7 +318,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-8",
+                  "key": "s1-6",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -207,7 +330,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-9",
+                  "key": "s1-7",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -219,7 +342,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-10",
+                  "key": "s1-8",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -231,7 +354,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-11",
+                  "key": "s1-9",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -243,7 +366,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-12",
+                  "key": "s1-10",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -255,14 +378,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "privacy-13-list",
+                  "key": "s1-11-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-13",
+                      "key": "s1-11",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -274,7 +397,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-14",
+                      "key": "s1-12",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -286,7 +409,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-15",
+                      "key": "s1-13",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -298,7 +421,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-16",
+                      "key": "s1-14",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -312,7 +435,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-17",
+                  "key": "s1-15",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -324,7 +447,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-18",
+                  "key": "s1-16",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -336,7 +459,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-19",
+                  "key": "s1-17",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -346,9 +469,38 @@
                 ]
               },
               {
+                "component": "Button",
+                "props": {
+                  "key": "s1-18",
+                  "testID": "static-link-/privacy#contents",
+                  "href": "/privacy#contents",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.back"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "s2",
+              "testID": "static-s2",
+              "id": "s2",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-20",
+                  "key": "s2-0",
                   "component": "h2",
                   "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
@@ -361,14 +513,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "privacy-21-list",
+                  "key": "s2-1-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-21",
+                      "key": "s2-1",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -380,7 +532,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-22",
+                      "key": "s2-2",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -392,7 +544,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-23",
+                      "key": "s2-3",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -404,7 +556,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-24",
+                      "key": "s2-4",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -416,9 +568,38 @@
                 ]
               },
               {
+                "component": "Button",
+                "props": {
+                  "key": "s2-5",
+                  "testID": "static-link-/privacy#contents",
+                  "href": "/privacy#contents",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.back"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "s3",
+              "testID": "static-s3",
+              "id": "s3",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-25",
+                  "key": "s3-0",
                   "component": "h2",
                   "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
@@ -431,7 +612,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-26",
+                  "key": "s3-1",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -443,14 +624,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "privacy-27-list",
+                  "key": "s3-2-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-27",
+                      "key": "s3-2",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -462,7 +643,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-28",
+                      "key": "s3-3",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -474,7 +655,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-29",
+                      "key": "s3-4",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -486,7 +667,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-30",
+                      "key": "s3-5",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -498,7 +679,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-31",
+                      "key": "s3-6",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -510,9 +691,38 @@
                 ]
               },
               {
+                "component": "Button",
+                "props": {
+                  "key": "s3-7",
+                  "testID": "static-link-/privacy#contents",
+                  "href": "/privacy#contents",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.back"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "s4",
+              "testID": "static-s4",
+              "id": "s4",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-32",
+                  "key": "s4-0",
                   "component": "h2",
                   "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
@@ -525,7 +735,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-33",
+                  "key": "s4-1",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -537,14 +747,14 @@
               {
                 "component": "List",
                 "props": {
-                  "key": "privacy-34-list",
+                  "key": "s4-2-list",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-34",
+                      "key": "s4-2",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -556,7 +766,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-35",
+                      "key": "s4-3",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -568,7 +778,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-36",
+                      "key": "s4-4",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -580,7 +790,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-37",
+                      "key": "s4-5",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -592,7 +802,7 @@
                   {
                     "component": "ListItem",
                     "props": {
-                      "key": "privacy-38",
+                      "key": "s4-6",
                       "className": "text-base leading-7 text-report-muted"
                     },
                     "children": [
@@ -604,9 +814,38 @@
                 ]
               },
               {
+                "component": "Button",
+                "props": {
+                  "key": "s4-7",
+                  "testID": "static-link-/privacy#contents",
+                  "href": "/privacy#contents",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.back"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "key": "s5",
+              "testID": "static-s5",
+              "id": "s5",
+              "component": "section",
+              "className": "gap-4"
+            },
+            "children": [
+              {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-39",
+                  "key": "s5-0",
                   "component": "h2",
                   "className": "mt-4 text-xl font-semibold text-report-ink"
                 },
@@ -619,7 +858,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-40",
+                  "key": "s5-1",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -631,7 +870,7 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-41",
+                  "key": "s5-2",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
@@ -643,12 +882,29 @@
               {
                 "component": "Text",
                 "props": {
-                  "key": "privacy-42",
+                  "key": "s5-3",
                   "className": "text-base leading-7 text-report-muted"
                 },
                 "children": [
                   {
                     "content": "privacy.s5.changes"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "s5-4",
+                  "testID": "static-link-/privacy#contents",
+                  "href": "/privacy#contents",
+                  "size": "lg",
+                  "variant": "light",
+                  "color": "amber",
+                  "className": "self-start rounded-xl bg-report-button text-report-ink"
+                },
+                "children": [
+                  {
+                    "content": "contents.back"
                   }
                 ]
               }
@@ -735,6 +991,19 @@
                     "content": "footer.legal"
                   }
                 ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "footer-copyright-0",
+                  "testID": "static-copyright",
+                  "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                },
+                "children": [
+                  {
+                    "content": "footer.copyright"
+                  }
+                ]
               }
             ]
           }
@@ -744,7 +1013,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json": "a43255981b091926",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json": "1dea05527845b5fc",
       "scripts/surfaces/parcel_product/F06/surfaces/web_privacy.descriptor.json": "d1cc839064aa9de8"
     }
   }

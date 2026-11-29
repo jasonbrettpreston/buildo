@@ -46,7 +46,8 @@
 // Daylight values (the report-* tokens of src/app/globals.css); the second table, the per-build swap and the page key `look` are retired, so a page
 // carrying `look` of any value throws and no dark table is left to fall back to. An act is drawn in a prose section of any page (the Daylight-only
 // throw went with the look). The one `boxes` key draws four boxes across above 1080 px, two down to 640 px and one on a phone, for the landing and
-// the plans page alike (landing-v11/src.html:314, :348, :377; Small Pages v8 plans.html:158).
+// the plans page alike (landing-v11/src.html:314, :348, :377; Small Pages v8 plans.html:158). Group B (PLAN-474-v1 T8): a prose section carries
+// its id (the anchor of a Contents entry and of Back to contents, terms-privacy.html:265-267), and the footer kind takes the shared copyright row.
 // Dated 2026-11-12 (MF-46 follow-up, McTest / next build): no 'use client' directive. The module has no hook and no state; the server mounts
 // call staticWebTree and render it, and a client boundary (error.tsx) imports it as a client module. With the directive, next build refused the
 // server call ("Attempted to call staticWebTree() from the server but staticWebTree is on the client").
@@ -227,7 +228,8 @@ const proseNode = (s: StaticSection): StaticNode => {
     } else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
     else kids.push(node('Button', { key, testID: 'static-retry', size: 'lg', variant: 'filled', color: 'amber', className: L.retry, onClick: { action: 'retry' } }, [txt(p)]));
   });
-  return node('Stack', { key: s.id, testID: `static-${s.id}`, component: 'section', className: L.prose }, kids);
+  // task-474 (FE-61 dated note; terms-privacy.html:265-267): a prose section carries its id, the anchor a Contents entry and Back to contents name.
+  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.prose }, kids);
 };
 
 // MF-91 (SRCH.FOOTER, task-332): the footer tree is the one shared builder (footerNode.ts), moved from here unchanged; this table is the static pages' layout.

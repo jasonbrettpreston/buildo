@@ -89,18 +89,20 @@ describe('T3 the legal sentence once on the web page, once on the mobile page', 
 });
 
 describe('T4 the static pages keep their footer shape', () => {
-  it('every static page: Stack footer with one Group of three links, then the legal line, as before the extraction', () => {
+  it('every static page: Stack footer with one Group of three links, then the legal line and the copyright row', () => {
     let seen = 0;
     for (const [id, state] of [['web_help', 'static'], ['web_terms', 'static'], ['web_privacy', 'static'], ['web_maxbld_error', 'error']] as const) {
       const tree = staticWebTree(staticPage(id, state).page) as unknown as Json;
       const footer = nodesOf(tree).find((n) => n.props.testID === 'static-footer') as Json;
       expect(footer.props, id).toEqual({ key: 'footer', testID: 'static-footer', component: 'footer', className: WEB_STATIC_LAYOUT.footer });
-      const [group, legal, ...rest] = footer.children as Json[];
+      // task-474 (dated 2026-11-29, PLAN-474-v1 T8; terms-privacy.html:268 "<span>© MaxBLD</span>"): the copyright row follows the legal line. Prior: [group, legal].
+      const [group, legal, copyright, ...rest] = footer.children as Json[];
       expect(rest, id).toEqual([]);
       expect(group, id).toEqual({ component: 'Group', props: { key: 'footer-links', className: WEB_STATIC_LAYOUT.links }, children: [
         ['/terms', 'footer.terms', 0], ['/privacy', 'footer.privacy', 1], ['/help', 'footer.help', 2],
       ].map(([href, key, i]) => ({ component: 'Button', props: { key: `footer-${i}`, testID: `static-link-${href}`, href, size: 'lg', variant: 'subtle', color: 'gray', className: WEB_STATIC_LAYOUT.link }, children: [{ content: key }] })) });
       expect(legal, id).toEqual({ component: 'Text', props: { key: 'footer-legal-0', testID: 'static-legal', className: WEB_STATIC_LAYOUT.legal }, children: [{ content: 'footer.legal' }] });
+      expect(copyright, id).toEqual({ component: 'Text', props: { key: 'footer-copyright-0', testID: 'static-copyright', className: WEB_STATIC_LAYOUT.legal }, children: [{ content: 'footer.copyright' }] });
       seen += 1;
     }
     expect(seen).toBeGreaterThanOrEqual(4);

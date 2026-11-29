@@ -81,6 +81,7 @@
             "props": {
               "key": "account",
               "testID": "static-account",
+              "id": "account",
               "component": "section",
               "className": "gap-4"
             },
@@ -134,6 +135,7 @@
             "props": {
               "key": "session",
               "testID": "static-session",
+              "id": "session",
               "component": "section",
               "className": "gap-4"
             },
@@ -252,6 +254,19 @@
                     "content": "footer.legal"
                   }
                 ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "footer-copyright-0",
+                  "testID": "static-copyright",
+                  "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                },
+                "children": [
+                  {
+                    "content": "footer.copyright"
+                  }
+                ]
               }
             ]
           }
@@ -261,7 +276,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "364dcb7f4b97db25",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "e6afc6034d3fd692",
       "scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json": "915c57a665343a71"
     }
   }

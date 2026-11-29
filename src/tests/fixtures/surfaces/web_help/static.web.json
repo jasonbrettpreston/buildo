@@ -81,6 +81,7 @@
             "props": {
               "key": "help",
               "testID": "static-help",
+              "id": "help",
               "component": "section",
               "className": "gap-4"
             },
@@ -313,6 +314,19 @@
                     "content": "footer.legal"
                   }
                 ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "footer-copyright-0",
+                  "testID": "static-copyright",
+                  "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                },
+                "children": [
+                  {
+                    "content": "footer.copyright"
+                  }
+                ]
               }
             ]
           }
@@ -322,7 +336,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json": "548f9c74d9564d86",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json": "762ab27bf316a6b3",
       "scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json": "a98d2ac367513978"
     }
   }

@@ -81,6 +81,7 @@
             "props": {
               "key": "done",
               "testID": "static-done",
+              "id": "done",
               "component": "section",
               "className": "gap-4"
             },
@@ -261,6 +262,19 @@
                     "content": "footer.legal"
                   }
                 ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "footer-copyright-0",
+                  "testID": "static-copyright",
+                  "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                },
+                "children": [
+                  {
+                    "content": "footer.copyright"
+                  }
+                ]
               }
             ]
           }
@@ -270,7 +284,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json": "b820df24241b0f08",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json": "5fef4a57084e6597",
       "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json": "f46a58584f2e26a9"
     }
   }

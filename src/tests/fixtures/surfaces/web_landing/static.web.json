@@ -1382,6 +1382,19 @@
                     "content": "footer.legal"
                   }
                 ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "footer-copyright-0",
+                  "testID": "static-copyright",
+                  "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                },
+                "children": [
+                  {
+                    "content": "footer.copyright"
+                  }
+                ]
               }
             ]
           }
@@ -1391,7 +1404,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json": "44c7c4f9cbe53aba",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json": "48adf12cfa07cd68",
       "scripts/surfaces/parcel_product/F06/surfaces/web_landing.descriptor.json": "2bdc58bd2b39fa2a"
     }
   }

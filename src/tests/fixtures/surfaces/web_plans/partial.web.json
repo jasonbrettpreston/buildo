@@ -81,6 +81,7 @@
             "props": {
               "key": "plans",
               "testID": "static-plans",
+              "id": "plans",
               "component": "section",
               "className": "gap-4"
             },
@@ -439,6 +440,7 @@
             "props": {
               "key": "more",
               "testID": "static-more",
+              "id": "more",
               "component": "section",
               "className": "gap-4"
             },
@@ -543,6 +545,19 @@
                     "content": "footer.legal"
                   }
                 ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "key": "footer-copyright-0",
+                  "testID": "static-copyright",
+                  "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                },
+                "children": [
+                  {
+                    "content": "footer.copyright"
+                  }
+                ]
               }
             ]
           }
@@ -552,7 +567,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json": "0ddb45fdeba32dab",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json": "c65eb99e13770020",
       "scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json": "1833ee0d57841952"
     }
   }

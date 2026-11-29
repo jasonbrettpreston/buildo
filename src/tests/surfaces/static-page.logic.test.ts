@@ -25,6 +25,7 @@ import Ajv2020Module from 'ajv/dist/2020.js';
 import { MAXBLD_ORIGIN, matchMaxbldRoute } from '@/lib/auth/host-policy';
 import { STATIC_CONTENT } from '@/lib/surfaces/maxbld-static';
 import { readSupportInbox, SUPPORT_INBOX_KEY } from '@/lib/surfaces/maxbld-support';
+import { staticWebTree, type StaticPage } from '@/components/surfaces/web/StaticBinding';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON documents
 const ROOT = process.cwd();
@@ -157,7 +158,9 @@ describe('T3 one footer, one legal line', () => {
   it('every page carries the same footer section; the texts are equal across the content files and equal the ruled short line', () => {
     const footers = pagesOf().map(([, , p]) => JSON.stringify(footerOf(p)));
     expect(new Set(footers).size).toBe(1);
-    expect(footerOf(TABLE.pages.web_help.static).parts.map((p: Json) => p.role)).toEqual(['link', 'link', 'link', 'legal']);
+    // task-474 (dated 2026-11-29, PLAN-474-v1 T8; Small Pages v8 .wfoot ends "<span>© MaxBLD</span>", terms-privacy.html:268, help.html:276): the
+    // one footer gains the copyright row last. Prior pin: ['link', 'link', 'link', 'legal'].
+    expect(footerOf(TABLE.pages.web_help.static).parts.map((p: Json) => p.role)).toEqual(['link', 'link', 'link', 'legal', 'copyright']);
     expect(problems(STATIC_CONTENT as Record<string, Record<string, string>>)).toEqual([]);
   });
   it('RED: one changed character of the legal line in one file fails', () => {
@@ -194,7 +197,10 @@ describe('T4 every link is a public host-table route with a page behind it', () 
   });
   it('each header href is a public maxbld.ca row whose internal page exists; the plain pages hold no other link', () => {
     expect(hrefsOf('hero')).toEqual(['/', '/login']);
-    const all = [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
+    // task-474 (dated 2026-11-29, PLAN-474-v1 T8): the Contents and Back to contents links of Terms and Privacy are in-page anchors of the page's own
+    // path, pinned by the T8 frame case below; every other link is as before.
+    const own: Record<string, string> = { web_terms: '/terms', web_privacy: '/privacy' };
+    const all = [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([id, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href && !(own[id] !== undefined && (x.href as string).startsWith(`${own[id]}#`))).map((x: Json) => x.href as string))))].sort();
     expect(all).toEqual(['/', '/help', '/login', '/privacy', '/terms']);
     for (const h of hrefsOf('hero')) {
       const row = matchMaxbldRoute(h);
@@ -430,5 +436,65 @@ describe('task-468 T4 the act key of the action part', () => {
       ['an act written as free text', (p) => { p.sections[0].parts[5].act = 'Log out'; }],
     ];
     for (const [why, f] of plants) { const p = page(); f(p); expect([why, validate(withPage(p))]).toEqual([why, false]); }
+  });
+});
+
+// task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 section 3 "The other pages" and T8; RR-0546 "All web is done in Daylight", RR-0533 the v8 mock
+// is the design, RR-0541 "All the mocks are approved"): Help (frame 18) and Terms and Privacy (frame 19) carry the header (MaxBLD home and Log in,
+// terms-privacy.html:262), the © row of the one footer (terms-privacy.html:268), and Terms and Privacy the Contents list (terms-privacy.html:265-266,
+// each entry a link to its section) and "Back to contents" under each section (terms-privacy.html:267). A Contents entry is the section's own
+// heading key (no new wording); a section is a prose section with an id, the anchor the entry names.
+describe('task-474 T8 the plain pages to frames 18 and 19', () => {
+  const PATHS: Record<string, string> = { web_terms: '/terms', web_privacy: '/privacy' };
+  const frameProblems = (table: Json, content: Record<string, Record<string, string>>): string[] => {
+    const out: string[] = [];
+    for (const id of ['web_help', 'web_terms', 'web_privacy']) {
+      const p = table.pages[id].static as Json;
+      const top = p.sections[0];
+      if (top?.kind !== 'hero' || JSON.stringify(top.parts) !== JSON.stringify([{ role: 'wordmark', content: 'nav.home', href: '/' }, { role: 'nav', content: 'nav.sign_in', href: '/login' }])) out.push(`${id}: no header (MaxBLD home, Log in)`);
+      const foot = footerOf(p);
+      if (JSON.stringify(foot?.parts.at(-1)) !== JSON.stringify({ role: 'copyright', content: 'footer.copyright' })) out.push(`${id}: no © row last in the footer`);
+      if (content[id]?.['footer.copyright'] !== '© MaxBLD') out.push(`${id}: footer.copyright is not "© MaxBLD"`);
+    }
+    for (const [id, own] of Object.entries(PATHS)) {
+      const p = table.pages[id].static as Json;
+      const ids = p.sections.map((s: Json) => s.id as string);
+      if (new Set(ids).size !== ids.length) out.push(`${id}: a section id repeats`);
+      const numbered = p.sections.filter((s: Json) => s.kind === 'prose' && s.parts[0]?.role === 'heading' && s.id !== 'contents');
+      const toc = p.sections.find((s: Json) => s.id === 'contents');
+      if (toc === undefined || toc.kind !== 'prose') { out.push(`${id}: no Contents section`); continue; }
+      if (JSON.stringify(toc.parts[0]) !== JSON.stringify({ role: 'heading', content: 'contents.heading' })) out.push(`${id}: the Contents heading is not first`);
+      const entries = toc.parts.slice(1) as Json[];
+      for (const e of entries) {
+        const target = typeof e.href === 'string' && e.href.startsWith(`${own}#`) ? e.href.slice(own.length + 1) : null;
+        const sec = p.sections.find((s: Json) => s.id === target);
+        if (e.role !== 'link' || sec === undefined) out.push(`${id}: Contents entry ${JSON.stringify(e.href)} names no section of the page`);
+        else if (sec.parts[0]?.content !== e.content) out.push(`${id}: Contents entry ${e.href} is not its section's heading`);
+      }
+      if (JSON.stringify(entries.map((e) => e.href)) !== JSON.stringify(numbered.map((s: Json) => `${own}#${s.id}`))) out.push(`${id}: Contents does not list every section in order`);
+      for (const s of numbered) if (JSON.stringify(s.parts.at(-1)) !== JSON.stringify({ role: 'link', content: 'contents.back', href: `${own}#contents` })) out.push(`${id}: section ${s.id} does not end with Back to contents`);
+      if (content[id]?.['contents.heading'] !== 'Contents' || content[id]?.['contents.back'] !== 'Back to contents') out.push(`${id}: the two Contents words are not the mock's`);
+    }
+    return out;
+  };
+  it('Help, Terms and Privacy carry the header, the © row and (Terms, Privacy) the Contents list with Back to contents; every entry names a section that exists', () => {
+    expect(frameProblems(TABLE, STATIC_CONTENT as Record<string, Record<string, string>>)).toEqual([]);
+    expect(validate(TABLE)).toBe(true);
+  });
+  it('a prose section is drawn with its id (the anchor a Contents entry names)', () => {
+    const tree = staticWebTree(TABLE.pages.web_terms.static as StaticPage);
+    const ids: string[] = [];
+    const walk = (n: Json): void => { if (n.props?.component === 'section' && typeof n.props.id === 'string') ids.push(n.props.id); for (const c of n.children ?? []) if (c && typeof c === 'object' && 'component' in c) walk(c); };
+    walk(tree as unknown as Json);
+    expect(ids).toEqual(expect.arrayContaining(['terms', 'contents', ...(TABLE.pages.web_terms.static.sections as Json[]).filter((s) => s.kind === 'prose').map((s) => s.id as string)]));
+  });
+  it('RED (planted): a Contents link to an absent id and a page without the © row are each caught', () => {
+    const t1 = clone(TABLE);
+    const toc = (t1.pages.web_terms.static.sections as Json[]).find((s) => s.id === 'contents') as Json;
+    toc.parts[1].href = '/terms#nowhere';
+    expect(frameProblems(t1, STATIC_CONTENT as Record<string, Record<string, string>>)).toContain('web_terms: Contents entry "/terms#nowhere" names no section of the page');
+    const t2 = clone(TABLE);
+    footerOf(t2.pages.web_help.static).parts.pop();
+    expect(frameProblems(t2, STATIC_CONTENT as Record<string, Record<string, string>>)).toContain('web_help: no © row last in the footer');
   });
 });
