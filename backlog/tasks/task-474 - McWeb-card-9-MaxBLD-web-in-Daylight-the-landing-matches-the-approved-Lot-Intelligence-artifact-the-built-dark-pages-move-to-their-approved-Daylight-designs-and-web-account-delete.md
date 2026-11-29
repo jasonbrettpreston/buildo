@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T16:02:00Z'
+updated_date: '2026-11-29T16:07:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -579,4 +579,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 Group D3 (lane BL-MCWEB474): the act list gains delete_account and keep_account (schema enum, ACT_ACTIONS, SUBMIT_ACTIONS through ACT_ACTIONS, StaticActions); Delete draws with the new actDanger key (the outlined row, text-report-no), Keep with the plan button's amber action key. web_account: the Delete account link (/account/delete) in its own section after Log out in the six states but pending deletion; the pending-deletion state draws opening.deleted.title and Keep (opening.deleted.keep) while days remain or the stored date is unreadable (windowExpired of the one home), else account.title, the date line and Log out only; KEEP_FAILED (a new closed code, neutral line elsewhere) draws account.keep_failed "We couldn't keep your account. Try again." above Keep. NEW surface web_account_delete S-102 (descriptor, content in the phone's words byte for byte, page rows static, error, unauthorized; census entry; converted manifest; bindings mounts), mounts (static)/account/delete/page.tsx (session first, a pending person sent to /account, Delete posts maxbldDeleteAccountAction) and (static)/account/deleted/page.tsx (the public page after Delete, no read); host rows /account/delete (authenticated) and /account/deleted (public) in host-policy.ts (owner y at push); goldens regenerated (10 web); registry and review queue regenerated; count pins moved (surface-conformance, surface-validate, admin-media goldens, maxbld-web-pages walk).
 
 2026-11-29 (orchestrator decision D-97 under the six criteria, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md, last section; precedents D-95, D-96, RR-0566): mobile/__tests__/fixtures/surfaces/mobile_parcel_account.goldens.json joins both Files lines, the generated phone copy of the mobile_parcel_account goldens (scripts/surfaces/emit-mobile-surfaces.mjs; one hash line per golden). Reason: D1 (c3df174d0) moved the evidence lines of mobile_parcel_account.descriptor.json and the goldens store that descriptor's hash (scripts/surfaces/screen-checks.mjs:295), so surface-conformance C-1 and surface-validate FE-13 were red from c3df174d0.
+
+2026-11-29 Group D4 (lane BL-MCWEB474): tests/e2e/scenarios.json, the web delete_account step re-owned from MF-52 to MF-100 with route /account/delete; it still waits on the MF-79 second pass (the signed-in browser journey), as the account step does. No red test: the catalogue lock (src/tests/mctest/catalogue.infra.test.ts:49) already requires every owner to be a queue row, and MF-100 is one.
 <!-- SECTION:NOTES:END -->
