@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T17:09:00Z'
+updated_date: '2026-11-29T17:11:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -388,6 +388,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 2026-11-29 fix: react-native-nitro-modules ~0.35.6 to ~0.36.5 (React Native 0.88 calls only installJSIBindingsWithRuntime:callInvoker:, RCTTurboModuleManager.mm:351-352; Nitro 0.35.6 implements only the one-argument form, NativeNitroModules+NewArch.mm:37; 0.36.2+ implements both). A must-not-move package moved because the build proved it must. Clean npm ci exit 0; typecheck 0 with and 0 without the route types; 75 suites / 1135 tests pass; current-checks ok (green-nitro-fix.out).
 
 2026-11-29 output review round 2 (whole range after the non-test Nitro fix): context-r5.md; diff from 3548e142f with the lockfile excluded (31 files, 89,984 bytes), one input; code-review lens out-code-review-p1.txt (sha256 2e9de0657bfb): 6 findings (2 MED, 2 LOW, 2 NIT) and 1 REJECT, VERDICT PASS on code correctness; FINDINGS.md untriaged. Round-2 grounder owed; task RUNNING.
+
+2026-11-29 second fresh-build proof PASSES on the simulator at 3110c8f92 (orchestrator, ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/fresh-build2/): npm ci rc 0 (expo 58.1.0, react-native 0.88.1, react-native-nitro-modules 0.36.5, react-native-mmkv 4.3.1); prebuild rc 0; SceneDelegate present, scene manifest 1, no hand-patch marks; pod install rc 0; xcodebuild BUILD SUCCEEDED; expo start --clear bundled 5023 modules; the app stays up at 30, 60 and 120 s with no 'Failed to install Nitro' and no ERROR line; the sign-in page is drawn; before.sha equals after.sha (24 files). Not proven: past the sign-in page, a device, Mobile CI. The Nitro move (react-native-nitro-modules ~0.35.6 to ~0.36.5, a must-not-move package moved because the build proved it must, task plan line 188) is ruled forced by the build and within the plan by grounder Cairn-Ground-O467. Round 2 ruled (GROUNDER.md sha256 a39851a05e63, TRIAGE.md sha256 782e9f4e7a96, replacing the round-1 files in the lane folder): 6 CONFIRMED (4 LOW, 2 NIT, all pile), 1 REJECTED; no fix; no third round; --outcomes: checked 6 ids. Open observation, not fixed: 19 dev-only warnings '[Reanimated] Dependencies should only be used on the web and are always ignored on native' (react-native-reanimated useDerivedValue.native.ts:35 and useAnimatedStyle.native.ts:52 warn when a dependency array is passed; @gorhom/bottom-sheet passes them, e.g. src/components/bottomSheet/BottomSheet.tsx:205-214; no app call site found by grep); also 3 expo-router invalid package.json warnings (inside expo-router) and 1 ImageBackground deprecation.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
