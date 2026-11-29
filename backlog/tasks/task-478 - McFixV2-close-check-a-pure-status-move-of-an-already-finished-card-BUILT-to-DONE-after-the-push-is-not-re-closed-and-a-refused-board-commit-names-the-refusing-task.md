@@ -4,11 +4,11 @@ title: >-
   McFixV2 close check: a pure status move of an already finished card (BUILT to
   DONE after the push) is not re-closed, and a refused board commit names the
   refusing task
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCFIX478'
 created_date: '2026-11-29T15:08:00Z'
-updated_date: '2026-11-29T17:06:00Z'
+updated_date: '2026-11-29T17:29:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -26,6 +26,8 @@ references:
   - compliance:inc-S backlog/docs/increments/doc-2 - Increment-S-requirements.md
   - compliance:ms-S backlog/milestones/m-1 - increment-1·b-search-[s].md
   - docs/reports/lanes/2026-11-29/BL-MCFIX478/REPORT.md
+  - docs/reports/lanes/2026-11-29/BL-MCFIX478/GROUNDER.md
+  - docs/reports/lanes/2026-11-29/BL-MCFIX478/TRIAGE.md
 type: fix
 ordinal: 172210
 ---
@@ -39,16 +41,16 @@ Files: scripts/hooks/check-lane-close.mjs, scripts/board/board-commit.zsh, scrip
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -282,6 +284,8 @@ regression#2 MED folded the whole notes bloc
 2026-11-29 output review round 3 (RR-0568 widening; whole range, same names): context-r5.md, out-code-review.txt sha256:989f0f78815d findings:5 (#1 BUG HIGH, #2 DEFER MED, #3 DEFER LOW, #4 DEFER LOW, #5 DEFER NIT); FINDINGS.md; grounder owed. Round 2's GROUNDER.md and TRIAGE.md moved out of the folder (grounder-r2/). Current-checks clean.
 
 2026-11-29 round 3 ruled by Cairn-Ground-O478: 4 CONFIRMED (3 LOW, 1 NIT, piled), 3 REJECTED; no fix. GROUNDER.md and TRIAGE.md of round 3 copied into the lane folder; --outcomes: checked 4 ids, rc 0. The Review round 3 line goes in the closing commit (the close counts HEAD's round lines; simulated).
+
+2026-11-29 round-3 GROUNDER.md replaced by the grounder's re-issue (sha256 35f52733bf96; was d7796ed30b58, kept as grounder-r3/GROUNDER-v1.md): the close strips stars and backticks from a verdict line before it reads the quote (check-lane-close.mjs:139), so the quotes of out-code-review#1 and #2 ending in ':*})' were refused as not on scripts/board/board-commit.zsh:15. Same verdicts; quotes without a star. --outcomes: checked 4 ids, rc 0.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -291,4 +295,8 @@ Review round 1: 1 fixed, 0 task, 0 ruling, 0 wontfix, 1 pile; grounder ~/Buildo-
 grounder#1 MED fixed 10569ac
 
 Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 0 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r2/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCFIX478/grounder-r2/TRIAGE.md
+
+What landed (RR-0565, operator 2026-11-29: "Recommendation accepted and let's add the done-mark problem. This is the only tooling fix permitted"; RR-0568, operator 2026-11-29: "4. yes add it - approved"): (a) scripts/hooks/check-lane-close.mjs: pureStatusMove and one skip line, so a card already finished at HEAD whose staged copy changes only the status (to another finished word), updated_date and the notes, in a commit that stages only backlog/ paths and whose HEAD is an ancestor of the board ref, is not re-closed (work 1bd4604f8, fix 10569aceb for grounder#1: a whole-line section marker inside the notes keeps the full close); (b) scripts/board/board-commit.zsh: the WARN line of a refused board commit holds its check-lane-close lines (1bd4604f8); (c) scripts/board/board-ff.zsh (RR-0568): the merge-skipped status line carries the last refusal (8847d717f). Tests T1-T13 in check-lane-close.logic.test.ts and board-jobs.logic.test.ts, each red first through the pre-commit related run, then green (1bd4604f8: 363 passed; 10569aceb: 359 passed; 8847d717f: 7 passed); all commits through the real hooks; station PASS on 22ec4c882; folded onto wf2/board as a2e448b2c. Principles served: standardization (one close rule for every finished card), observability (the refusing task is named in the log and the status file), accuracy (the full close still runs for any other change). Owed after BUILT: the post-fold proof of plan section 8 on the board (DONE edits of task-466, task-468, task-269 and the board job reading commit rc=0).
+
+Review round 3: 0 fixed, 0 task, 0 ruling, 0 wontfix, 4 pile; grounder docs/reports/lanes/2026-11-29/BL-MCFIX478/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCFIX478/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
