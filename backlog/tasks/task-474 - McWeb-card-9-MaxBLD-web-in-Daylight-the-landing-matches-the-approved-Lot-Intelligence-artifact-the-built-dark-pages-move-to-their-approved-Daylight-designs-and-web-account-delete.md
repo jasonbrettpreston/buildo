@@ -4,10 +4,11 @@ title: >-
   McWeb card 9: MaxBLD web in Daylight: the landing matches the approved Lot
   Intelligence artifact, the built dark pages move to their approved Daylight
   designs, and web account delete
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-28T17:12:00Z'
+updated_date: '2026-11-29T14:17:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -23,6 +24,19 @@ references:
   - docs/reports/reviews/task-474/seat-integration-1.md
   - docs/reports/reviews/task-474/seat-reality-check-1.md
   - docs/reports/reviews/task-474/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-1-2 backlog/docs/increments/doc-3 -
+    Increment-1-2-requirements.md
+  - >-
+    compliance:ms-1-2 backlog/milestones/m-2 -
+    increment-1·c-launch-shared-parts-[1-2].md
 type: build
 ordinal: 168210
 ---
@@ -444,7 +458,7 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scri
 
 STATUS: ready
 
-Plan review round 1: 98 folded, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/reviews/task-474/GROUNDER-PLAN.md; triage docs/reports/reviews/task-474/TRIAGE-PLAN.md
+Plan review round 1: 80 folded, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/reviews/task-474/GROUNDER-PLAN.md; triage docs/reports/reviews/task-474/TRIAGE-PLAN.md
 plan-compliance-inc-1-2#1 HIGH folded adds only the Show c
 plan-compliance-inc-1-2#2 HIGH folded is Q3 A's public pag
 plan-compliance-inc-1-2#4 MED folded through next/font/go
@@ -461,16 +475,6 @@ plan-compliance-mobile-98#3 HIGH folded RR-0549 is the fe.31
 plan-compliance-mobile-98#4 MED folded the lines would prom
 plan-compliance-mobile-98#5 MED folded fe.48 (HB:175) leave
 plan-compliance-mobile-98#6 MED folded this card builds no
-plan-compliance-mobile-99-p1#1 HIGH folded adds only the Show c
-plan-compliance-mobile-99-p1#2 HIGH folded are the signed-in co
-plan-compliance-mobile-99-p1#3 MED folded behind ONE public ho
-plan-compliance-mobile-99-p1#4 MED folded Kept: there is no /c
-plan-compliance-mobile-99-p1#5 MED folded Every visitor gets f
-plan-compliance-mobile-99-p1#6 MED folded (the public page of
-plan-compliance-mobile-99-p2#1 HIGH folded adds only the Show c
-plan-compliance-mobile-99-p2#2 HIGH folded is Q3 A's public pag
-plan-compliance-mobile-99-p2#3 HIGH folded Parts N1 to N5 are a
-plan-compliance-mobile-99-p2#4 MED folded the overage row is O
 plan-compliance-ms-1-2#1 HIGH folded adds only the Show c
 plan-compliance-ms-1-2#2 HIGH folded is Q3 A's public pag
 plan-compliance-ms-1-2#3 MED folded the lines would prom
@@ -485,12 +489,6 @@ plan-compliance-step-132#4 MED folded The known-gap commen
 plan-compliance-step-132#6 MED folded The search binding i
 plan-compliance-step-132#7 MED folded RR-0549 is the fe.31
 plan-compliance-step-132#8 MED folded the overage row is O
-plan-compliance-surface-136#1 MED folded no empty picture slo
-plan-compliance-surface-136#2 MED folded Acceptance 4 is read
-plan-compliance-surface-136#3 MED folded Planted: a Contents
-plan-compliance-surface-136#4 MED folded they keep their layo
-plan-compliance-surface-136#5 MED folded no per-section key a
-plan-compliance-surface-136#6 MED folded fe.53 first: the lan
 plan-engineering-eng-all#1 MED folded the two actions log
 plan-engineering-eng-all#2 MED folded each handler keeping
 plan-engineering-eng-all#3 MED folded No throttle is added
@@ -531,4 +529,6 @@ rg#5 MED folded the search and repor
 Dated note 2026-11-28 (M-246, prior text kept; RR-0548 · task-474 · Backlog; operator, verbatim: "Q1b Q2B Q3A")
 
 Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; operator, verbatim: "1-5 the with examples are much better. They are all approved")
+
+2026-11-29 taken on the board at lane launch (lane BL-MCWEB474, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb474, branch wf2/mcweb474), RR-0240
 <!-- SECTION:NOTES:END -->

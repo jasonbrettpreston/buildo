@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-25T19:49:00Z'
+updated_date: '2026-11-29T13:49:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -83,4 +83,6 @@ dependency not a plan task, dropped: MF-49
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): moved to the last increment (launch gate) by the operator's ruling on the Increment 1-C plan.
+
+2026-11-29 (RR-0560, operator: add to a future task): ten optional LOW descriptor pointer edits from the task-269 output review (grounder O269, ids out-code-review-p6#1, p6#2, p6#3, p5#1) were not applied on card 3. Apply them with this card's first descriptor edit: contract_parcels_tracked.descriptor.json sharing answer sole to shared, add surface and consumer mobile_parcel_detail, evidence mobile/app/(app)/parcel-tool/tracked.tsx:25 and [parcelId].tsx:46; add the hook lines of mobile/src/hooks/useTrackedLots.ts to the versioning evidence of the three contracts C-062, C-072, C-073; the same text in scripts/surfaces/_schema/census/contracts.json; then regenerate the surface registry. Exact old and new text: ~/Buildo-scratch/lanes-20261128/BL-MCAPP269/og/FIXES-269-optional.json (re-check each old string against HEAD first; task-265 edits the same descriptor before this card).
 <!-- SECTION:NOTES:END -->

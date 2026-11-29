@@ -4,7 +4,7 @@ title: 'McApp: Expo upgrade so the phone app builds on current Xcode with no han
 status: LATER
 assignee: []
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-28T17:42:00Z'
+updated_date: '2026-11-29T14:13:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -30,6 +30,7 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-101-1.json, docs
 <!-- AC:BEGIN -->
 - [ ] #1 The phone app builds and runs on the operator's phone from the project with no local patch
 - [ ] #2 Phone typecheck, phone tests and Mobile CI pass on the upgraded version
+- [ ] #3 The phone typecheck passes with and without the generated route types (RR-0561)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -138,11 +139,13 @@ Green baseline before commit 1, and no hop starts on a red base. (a) In the lane
 
 Commit 1, alone and first: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-101-1.json, docs/reports/panels/MF-101.json (a new file; MF-49's record is not touched, so card 1's evidence is kept) and the new row MF-101 in .cursor/MCFRONTEND-QUEUE.md (a heading in the form of MF-49 and MF-52, "McApp card 4, the Expo upgrade to SDK 58 so the phone app builds on current Xcode with no hand fix", a status line with an expiry, a dated note per Spec 137 rule 10 holding RR-0499 item 10, RR-0501 and RR-0544 verbatim, and the "Next free id" line moved to the id the ledger then gives). The prereg carries RULED register rows only and the totals of the newest prereg at build, as prereg-MF-49-1.json does ("committed alone and first"); it is the only bylaw-validation path in that commit (panel.mjs: a bootstrap commit has one such path, a prereg). No by-law move.
 
-Commit 2 (red): the four tests in section 4 (T1 to T4), with red evidence under docs/reports/reviews/task-467/ (T1 and T2 red on the lane base; T3 and T4 green on it and red under their plants). Same commit:
+Commit 2 (red): the four tests in section 4 (T1 to T4), with red evidence under docs/reports/reviews/task-467/ (T1 and T2 red on the lane base; T3 and T4 green on it and red under their plants), and the output of the phone typecheck run with the generated route types present, red with the typed-route errors that commit 2a fixes (RR-0561). Same commit:
 - A dated note in Spec 90 section 4, quoting RR-0544 verbatim: SDK 58, React Native 0.88, react-native-reanimated 4.7.1 with react-native-worklets 0.13.0 (the stack line at :37 says "v3", and the phone has run reanimated 4 since the Phase 0 commit 96e3d8cf5, 2026-04-22; the note records the measured version and leaves :37 as it is), the minimum OS iOS 16.4 (the SDK 56 changelog; the line at :12 says "iOS 16+" and the note says it is amended by this one), and "the app builds from the project with no edit under mobile/ios". The note also says which hand state remains: only the ignored credentials (GoogleService-Info.plist and the phone's public env values), copied from the main tree's mobile folder for the proof.
 - A dated note in Spec 98: the fresh-build proof and the Node floor in section 5, worded as the SDK 58 changelog words it ("22.13 or newer on the 22 line, 24.3 or newer on the 24 line, or Node.js 26 and later"; odd majors are not supported). The note must not contain the words `npm run lint` (src/tests/hooks-composition.infra.test.ts:613 pins that section).
 - Regenerate docs/reports/generated/rule-lists-by-kind.md. It records the byte size of Specs 90 and 98 (lines 41-42 there) and the pre-commit hook checks it.
 - Regenerate docs/specs/00-architecture/00_system_map.md only if the hook's map test fails. Write the notes without `src/` paths so it should not.
+
+Commit 2a (typed routes, ruled by the operator as RR-0561: "typed-royte fix approved"; the phone typecheck errors of the typed routes are fixed inside this card). Cause: mobile/app.json has experiments.typedRoutes true and mobile/tsconfig.json includes .expo/types and expo-env.d.ts, which Expo writes when the dev server starts (node_modules/@expo/cli/build/src/start/server/type-generation/startTypescriptTypeGeneration.js) and git ignores (mobile/.gitignore:7 and :10). A fresh worktree has neither file, so its typecheck passes; a worktree where the dev server ran fails with TS2345 ("Argument of type 'string' is not assignable to parameter of type 'RelativePathString | ExternalPathString | ...'") on every router call given a plain string. The push run a99a48fa6 logged 10 (~/Buildo-scratch/push-station/runs/a99a48fa6-20261128-211111/mobile-typecheck.log). Read again on the board head 92fab6e9d with the generated types present (tsc --noEmit, 2026-11-29) there are 8: card 3 rewrote mobile/app/(app)/parcel-tool/tracked.tsx, so its two logged sites (:61 and :99) are gone. The 8 call sites, all under mobile/app/ and mobile/src/ (already on the Files line, so the Files line does not change): mobile/app/(app)/parcel-tool/_layout.tsx:48, mobile/app/(app)/parcel-tool/disambiguate.tsx:38, mobile/app/(app)/parcel-tool/index.tsx:93, mobile/app/(app)/parcel-tool/semi-question.tsx:82, mobile/app/_layout.tsx:199, mobile/src/hooks/useParcelPageHooks.ts:22, mobile/src/hooks/useParcelPageHooks.ts:30 and mobile/src/hooks/useWallState.ts:28. Fix form, the one the repo already uses: the route string is cast with `as never` at the call, as mobile/app/(app)/parcel-tool/account.tsx:36 (`router.push(route as never)`), mobile/src/components/parcel/MaxbldAppGate.tsx:116, mobile/app/(app)/parcel-tool/tracked.tsx:39 and mobile/app/(app)/parcel-tool/delete-account.tsx:47 do. The repo has no Href import and no typed-route helper (grep of mobile/app and mobile/src, 2026-11-29), so no helper, type or component is added. A site the lane's own run finds beyond these 8 takes the same cast and is named in the commit message. Red first: in the lane, start the Expo dev server once in mobile (`npx expo start`, the start section 9 already uses; it writes mobile/.expo/types/router.d.ts and mobile/expo-env.d.ts) and stop it, then `npm run typecheck` must fail with the 8 TS2345 errors; the output is saved with the red evidence of commit 2. The generated files stay ignored and are never committed. After the casts the same typecheck is green with the generated files present, and green again after `rm -rf mobile/.expo/types mobile/expo-env.d.ts` (ignored files only), so it passes with and without the generated route types. UNVERIFIED: whether a command other than the dev server start (for example `npx expo prebuild`) also writes those two files; the lane uses the dev server start. The upgrade does not remove the cause: expo-router@58.0.33 build/typed-routes/types.d.ts:51-53 keeps the rule (Href is the generated union when the generated file declares `href`, and `string | HrefObject` otherwise) and @expo/cli@58.0.0 still ships build/src/start/server/type-generation/routes.js. UNVERIFIED: whether the SDK 58 generated file is as strict for a plain string as the SDK 54 one; so at each hop (commits 3 to 6) the typecheck is run with the generated types present, and a site it flags takes the same cast.
 
 Commits 3 to 5, one per SDK hop, 55 then 56 then 57: `npx expo install expo@^NN.0.0 --fix` in mobile, lockfile regenerated with legacy peer deps, then `npm run typecheck` and `npm run test:ci` (the whole phone suite, section 4) on Node v24.22.0 before the next hop; the hop values are the hop pins of section 2. After commit 3 `node scripts/surfaces/emit-mobile-surfaces.mjs --check` is run again (card 3 changed the phone goldens' sources). If a hop fails before its commit (`expo install`, the lockfile, typecheck) nothing is committed: restore the touched files with `git restore --source=HEAD --staged --worktree -- mobile/package.json mobile/package-lock.json mobile/app.json` plus the code files the hop edited, check that `git status --porcelain` is empty, and reinstall from the last good lockfile (`npm ci --legacy-peer-deps`) before the next try. Code fixes ride with their hop:
 - Hop 55: app.json drops `newArchEnabled` and `android.edgeToEdgeEnabled`. BlurredFeedPlaceholder gets `BlurTargetView` if typecheck or the docs demand it. The SDK 55 changelog calls that change non-breaking for the platforms already supported ("you can keep your current implementation as the introduced changes are non-breaking"), so on the iPhone the edit stays conditional.
@@ -294,19 +297,13 @@ None. Target, added package and Android are ruled by RR-0544. The row is ruled b
 
 STATUS: ready
 
-Plan review round 1: 69 folded, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/reviews/task-467/GROUNDER-PLAN.md; triage docs/reports/reviews/task-467/TRIAGE-PLAN.md
+Plan review round 1: 58 folded, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/reviews/task-467/GROUNDER-PLAN.md; triage docs/reports/reviews/task-467/TRIAGE-PLAN.md
 plan-compliance-inc-1-2#1 HIGH folded cannot prove "no loc
 plan-compliance-inc-1-2#2 MED folded so the run follows t
 plan-compliance-mobile-90#1 MED folded the phone has run re
 plan-compliance-mobile-90#2 MED folded the @sentry/react-na
 plan-compliance-mobile-90#4 MED folded with airplane mode o
 plan-compliance-mobile-90#5 MED folded key (Spec 90:77) and
-plan-compliance-mobile-99-p1#1 HIGH folded ruled in round 1 by
-plan-compliance-mobile-99-p1#2 MED folded says "iOS 16+" and t
-plan-compliance-mobile-99-p1#3 MED folded locked by offline.te
-plan-compliance-mobile-99-p1#4 MED folded apiClient.test.ts:25
-plan-compliance-mobile-99-p2#3 MED folded locked by offline.te
-plan-compliance-mobile-99-p2#4 MED folded apiClient.test.ts:25
 plan-compliance-ms-1-2#1 HIGH folded ruled in round 1 by
 plan-compliance-ms-1-2#3 MED folded exits are recorded a
 plan-compliance-ms-1-2#4 MED folded the TestFlight and s
@@ -314,9 +311,6 @@ plan-compliance-plan-protocol#1 HIGH folded made only after (a)
 plan-compliance-plan-protocol#2 MED folded ruled in round 1 by
 plan-compliance-plan-protocol#3 MED folded a GUESS: no measured
 plan-compliance-plan-protocol#4 MED folded are the only hand st
-plan-compliance-surface-136#1 MED folded This is a two-produc
-plan-compliance-surface-136#2 MED folded no public import pat
-plan-compliance-surface-136#5 MED folded ruled in round 1 by
 plan-engineering-eng-all#1 MED folded T4 mobile/__tests__/
 plan-engineering-eng-all#3 MED folded the 5 to 10 item sel
 plan-error-paths#1 MED folded one double tap on se

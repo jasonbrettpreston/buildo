@@ -3,11 +3,11 @@ id: TASK-472
 title: >-
   McApp card 3 DB job MF51-335: build and rehearse migration 335 (saved lots
   table) on the test stack; dev run waits for the operator's typed GO
-status: BUILT
+status: DONE
 assignee:
   - '@lane-BL-DBJ335'
 created_date: '2026-11-28T14:16:00Z'
-updated_date: '2026-11-29T00:30:00Z'
+updated_date: '2026-11-29T13:49:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -70,6 +70,8 @@ DB job for task-269 (McApp card 3, saved lots; queue row MF-51): build job folde
 2026-11-28 output review round 1 on e5626635f: compliance lens once per rule list (plan-protocol, inc-1-2, ms-1-2), each split by lens-input into p1-p5 (diff 327,547 bytes from launch commit 62d6e07c8; after the fast-forward to wf2/board df10623a1 the range also carries the board's commits for task-265, 268/269, 466, 467, 468, 473, 474, 475, decisions 325-335 and rule-lists.json), context-r2.md; 15 outputs, 66 items (rule-lists.mjs findings), listed in docs/reports/lanes/2026-11-28/BL-DBJ335/FINDINGS.md; not ruled by the lane; grounder owed.
 
 2026-11-28 BL-DBJ335: output review round 1 corrections (grounder Cairn-Ground-O472, docs/reports/lanes/2026-11-28/BL-DBJ335/GROUNDER.md). (a) AC #1 now names the pin the job stands on, f68480cde with blocks digest dfc7960bba92; the first pin 4b1482035 failed the rehearsal and the re-pin is the orchestrator's pre-approved D-86 (~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md:488, REVOKE ALL ON user_tracked_lots FROM anon, authenticated). (b) The typed GO of the dev run is at ~/Buildo-scratch/dbjobs/MF51-335/dev/job.log:45 (10:07:56, go: OPERATOR-GO MF51-335); RR-0547 names the run at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2832 (3 he ran job MF51-335 on dev); no lane ran anything on dev. (c) The db:generate owed after c4 is done outside this lane's range: the diff handed over is ~/Buildo-scratch/dbjobs/MF51-335/teststack/generated-schema.diff (5824 lines, sha256 988101505eed, evidence only); lane BL-MCAPP269 hand-followed src/lib/db/generated/schema.ts and relations.ts from the operator's dev introspect in bd4cfbad8 (branch wf2/mcapp269, 2026-11-28 10:44:46 -0500, user_tracked_lots at schema.ts:3234); the introspect was the operator's run, db:generate only reads dev, so AC #3 holds. (d) Correction to the review note above: where it reads task-265, 268/269, 466 read task-265, 269, 466 (task-268 is not in the range); prior text kept.
+
+2026-11-29: pushed (origin/wf1/mb-rulings 92fab6e9d).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
