@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T14:28:00Z'
+updated_date: '2026-11-29T14:30:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -535,4 +535,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 commit 0 (lane BL-MCWEB474): the MF-100 queue row (registered here, before any build commit, per Spec 126:72 and the MF-99 commit 0 form 0cb350264; the plan lists the row with the work, a departure recorded in the lane report), prereg-MF-100-1.json (round 212, claimed in ~/Buildo-scratch/ids/round-212; no by-law path, nothing moves; totals copied from prereg-MF-52-2.json) and the panel record docs/reports/panels/MF-100.json. Base wf2/board dd6ef7e91 holds cards 7, 8 and 3 folded. RR-0556 (MD:2874) approves the keep-failed sentence verbatim: "We couldn't keep your account. Try again.". The MF-100 row names task-476 for the sign-in pieces left out (RR-0548 Q2 B, RR-0557).
 
 2026-11-29 commit 1 (lane BL-MCWEB474): prereg-MF-100-2.json (round 213, claimed in ~/Buildo-scratch/ids/round-213), superseding prereg 1: rules gain FE-61 and FE-62 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), the two Spec 135 rows committed alone next; nothing else moves.
+
+2026-11-29 commit 2 (lane BL-MCWEB474): Spec 135 rows FE-61 (the one Daylight table; look retired; RULED by RR-0546, lock src/tests/surfaces/web-daylight.logic.test.ts) and FE-62 (parts N1 to N5; RULED by RR-0549, lock src/tests/surfaces/static-web-binding.ui.test.tsx), dated notes on FE-59 and FE-60, Next free id FE-63; Spec 136 and the generated files regenerate in the Group A commit.
 <!-- SECTION:NOTES:END -->
