@@ -7739,7 +7739,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Calls.** —
 
-**Components owned.** `src/components/surfaces/web/StaticBinding.tsx`
+**Components owned.** `src/components/surfaces/web/StaticBinding.tsx` · `src/components/surfaces/web/staticIcons.tsx`
 
 **Emits.** —
 
@@ -7789,7 +7789,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/components/surfaces/web/StaticBinding.tsx`
 
-> ⚠️ MF-46 stage C (operator D-2 (a), 2026-11-11 "1 y 2 y ..."; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns.
+> ⚠️ MF-46 stage C (operator D-2 (a), 2026-11-11 "1 y 2 y ..."; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns. task-474 (MF-100, RR-0571, D-99; dated 2026-11-29): it also owns src/components/surfaces/web/staticIcons.tsx, the closed icon list (FE-62 N1) the binding imports and renders, so R-13 totality holds for it.
 
 <a id="s-079"></a>
 
@@ -10645,7 +10645,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 
 Spec 128 **R-13**: every component file under `src/components/**` or `mobile/src/components/**` appears in exactly **one** surface's `owns.components[]`. A file claimed by two surfaces makes this generator throw; a file claimed by **none** is listed here. Review question 5 of §0.6.
 
-**This section must be empty.** It is asserted empty by `src/tests/surface-registry.infra.test.ts`. Today it is **not** — 12 of 79 component files have no declared owner, which is the measurement R-13 exists to retire, stated rather than hidden.
+**This section must be empty.** It is asserted empty by `src/tests/surface-registry.infra.test.ts`. Today it is **not** — 11 of 79 component files have no declared owner, which is the measurement R-13 exists to retire, stated rather than hidden.
 
 | Component file | Owner |
 |---|---|
@@ -10658,7 +10658,6 @@ Spec 128 **R-13**: every component file under `src/components/**` or `mobile/src
 | `src/components/admin/LeadDetailInspector.tsx` | **none** |
 | `src/components/admin/lead-inspector/CoaClassificationPanel.tsx` | **none** |
 | `src/components/admin/lead-inspector/LifecycleTimelinePanel.tsx` | **none** |
-| `src/components/surfaces/web/staticIcons.tsx` | **none** |
 | `src/components/ui/Badge.tsx` | **none** |
 | `src/components/ui/ScoreBadge.tsx` | **none** |
 
