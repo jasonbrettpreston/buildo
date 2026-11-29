@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:43:31.653Z file_sha256=1b5793c5af574edb654798896afcdf44b18e9b31b97bac2d73d36e0803d5210e prompt_sha256=6580c25ad731eaee2b3ff7bd11c2540800305fc33e9a325d5aaf86bc58463a58
+🔍 Lens review of docs/reports/reviews/task-265/in-plan-compliance-inc-L.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card description "called at the search pick (LOAD.1), on track (LS.4) and on owner input (6c.6 stores the owner rows in the 309 form for that lot until this task lands, then is rewired here)" — plan section 9 "Owner inputs call: 6c.6 (task-97)." and section 3 "task-97 (6c.6), WAITS ... Trigger 3 is wired there" — the third call site the card says is rewired here is deferred, so step 6 wires only two of three triggers — add a step 6b that rewires the owner-input path, or carry a dated note on the card that 6c.6 is unbuilt and the trigger is wired there
+
+BUG severity=HIGH — acceptance #3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — NONE — no section of the plan or its Files line declares `write_scope` or the brief front-matter, so this acceptance item has no step or artifact — add a step 0 item that writes the brief front-matter with `write_scope` equal to the 51-path line
+
+BUG severity=HIGH — card description "proven on the test stack, run on dev only after L.5b" — plan section 8 "Typed GO for the record-table migration on dev (the table only, empty), after the rehearsal passes." with section 3 "Each needs a dated note, or one of them is the DB job card" — the dev GO is gated on the rehearsal alone and L.5b (task-274) is absent from the gate while the plan proposes absorbing L.5a/L.5b — name task-274 as a precondition of the dev GO, or obtain a ruling that changes the gate
+
+BUG severity=MED — acceptance #2 "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465) — section 5 "write throws: see section 6." with section 6 "this plan's choice, for the panel to test" — the write-failure case is a pointer to an open choice, not a written expectation, so that red test is not written into the plan — write the expected assertion for the write-throw case in R1 and remove the open choice
+
+BUG severity=MED — acceptance #5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — plan UNVERIFIED "v1's test-stack counts, compute timings and long-form sizes: carried from v1, not re-measured (no database connection)." — carried figures feed section 10's size and load risks with no re-execution step in the fold — add the grounder re-measurement of those figures to the fold, or drop them from section 10
+
+BUG severity=MED — acceptance #1 "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109) read with "committed alone" — step 0 "the MB-38 one (with docs/reports/panels/MB-38.json), then the MF-48 one (with docs/reports/panels/MF-48.json)" — each pre-registration commit also carries a panel record, so neither is committed alone — put each pre-registration in a commit by itself and the panel records in a later commit
+
+DEFER severity=MED — acceptance #8 "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72) — plan "MF-48 (.cursor/MCFRONTEND-QUEUE.md:363, status DONE; LOAD.1 used it for the same lookup contract, commit b5d77c14b)" while step 8 edits three contract descriptors, the census and both 127 reports — new McFrontend work is started under a row that is already DONE, with no new-row step — open a live McFrontend row for the descriptor, census and 127 edits before the gate, or a dated note on MF-48 authorising them
+
+DEFER severity=LOW — card description "with its stamp (Layer 2 table_version, evaluator_version, settings sha)" — step 2 "layer2_table_version, layer2_evaluator_version, settings_sha, catalogue_sha, switchboard_sha (TEXT NOT NULL)" and R1 "each of the five stamp parts older" — two stamp parts beyond the three the card names become part of the stored contract — state that catalogue_sha and switchboard_sha are today's freshness inputs and the card's three stay inside them, or drop the two extras
+
+MET — card "red first: first open writes a record, second open reads it with no compute" — plan section 5 R1 — "first open, no record: one compute, one transaction, one upsert per option." and "second open: zero compute, the core never imported."
+MET — card "the migration id is claimed in the ID ledger (~/Buildo-scratch/ids) at the build pass, not named here" — plan section 4 step 0 — "claim by mkdir under ~/Buildo-scratch/ids: the next free migration" and step 2 "The next free migration, claimed at build"
+MET — RR-0331 "2. y" (meter stays in the lookup route) — plan section 6 — "Meter: unchanged, in the route. A store is not a use." with R5 "a store alone calls no meter"
+MET — RR-0543 "Why wouldnt we go with C.  Isn't that the plan?" — plan section 4 step 5 and R6 — "the Tracked Lots list (tracked.ts, the one call) read the record table only" and "a lot with only long-form rows reads \"Not yet evaluated\""
+MET — RR-0544 "1a 2 a - sotre on first open - just ensure this hasnt bee n built already" — plan section 2 — "0 files at each tip" and the quoted code comments naming task-265
+MET — RR-0323 D1 "5 c" (freshness compare left until stored records exist) — plan section 4 step 5 — "Freshness gains evaluator_version and settings sha", the compare lands with the record write
+MET — card "the price is ST.C1" and "no price" — plan section 4 step 2 column list and section 6 — "No price in the record."
+MET — doc-14 "No report elements of its own in elements-by-inc.json for this group." — plan section 7 — "Each entry of `fields` is one of the 128 fields the report declaration names with a catalogue source", no new report element is added
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 25   Unmet: 6
+Rules met: none
+
+---
+⏱  56823ms (56.8s)
+📊 Tokens — total: 23624, input: 12751, output: 10873, reasoning: 9331

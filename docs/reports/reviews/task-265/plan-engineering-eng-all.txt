@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-11-28T17:43:31.636Z file_sha256=20c157b00dea812ac0322ca870ebcc5c99e3bae22330337ec25c7a5a4d44e54f prompt_sha256=592b35eac8bc0db6ab385017f3449ca9e90171c71d087394648c8111a18cb4b4
+🔍 Lens review of docs/reports/reviews/task-265/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 3.2 Migration Rollback Safety "Every migration file in migrations/ MUST contain both UP and DOWN blocks so any schema change can be reversed with a single rollback" (repeated at 12.8 "All migrations must include a DOWN section that reverses the UP changes") — plan §4 step 2 "Comment-only DOWN. Written, not applied by the lane." — a comment cannot reverse a CREATE TABLE, so the one-rollback guarantee is unmet and the plan leans on the job's manual r-restore "it drops the table and the ledger row" instead of the migration — fix: DOWN runs "DROP TABLE parcel_report_records;" with the explicit user-confirmation comment validate-migration.js requires, and r-restore executes that DOWN rather than hand-held SQL.
+
+BUG severity=HIGH — 5.1 Typed Factories Only "You MUST always import typed factories from src/tests/factories.ts" with 11 "src/tests/factories.ts updated with new fields (§5.1)" — plan Files line (51 entries, "Checked against the logic of ~/Buildo-scratch/panel-tools/files-line-check.mjs") lists no src/tests/factories.ts while R1, R2 and R6 all seed record rows ("the list's fixture seeds a record row, not long-form rows") — fix: add src/tests/factories.ts to the files line with a typed report-record factory covering the 12 columns and use it in R1/R2/R6.
+
+BUG severity=HIGH — 2.1 The "Unhappy Path" Test Mandate "explicitly assert that the top layer recovers gracefully or returns a safe HTTP 500 without leaking the raw `.message`" — plan §5 R1 "compute throws: no write statement issued" and §6 "Compute fails: 500, Try again, nothing stored, nothing counted" — every error test is module-level; no route-level case asserts the 500 body carries a human-readable message and no raw err.message — fix: add to R5/parcel-routes.security.test.ts a forced compute failure asserting status 500 and a body without the thrown message, alongside the logError assertion.
+
+DEFER severity=MED — 10.2 Boundary Rules During Frontend Phase "Frontend WFs must NOT modify files in scripts/, migrations/, or scripts/lib/" — plan Files line "migrations/, ... scripts/analysis/proof-slices.json, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/..." on a card that also carries an MF-48 pre-registration and "docs/reports/panels/MF-48.json" (AC #8) — no line declares which half owns migrations/ and scripts/**, so the frontend boundary check cannot be walked — fix: one line naming the MB-38 backend lane as sole writer of migrations/ and scripts/**, and the MF-48 scope limited to descriptors, census and reports.
+
+DEFER severity=MED — 12.8 SQL Linting & Migration Safety "All NEW migration files must pass `sqlfluff lint --dialect postgres`" and "All NEW migrations must pass `scripts/validate-migration.js`" (checklist 11 "SQLFluff lint passes for new migration files (§12.8)") — plan §7 lists only "the gate and step-validate on the captures" — neither lint nor the migration validator appears as a step or a test — fix: add sqlfluff and validate-migration.js to step 2 and to the pre-apply checks in §7.
+
+DEFER severity=MED — 11 Database Impact = YES "`npm run typecheck` planned after `db:generate` (§8.2)" — plan §9 "schema.ts and relations.ts hand-followed from the dev introspect the operator runs (precedent bd4cfbad8)" — hand-edited generated files with no typecheck planned — fix: name a typecheck (or vitest related) run after the hand-follow, before the surface registry regeneration.
+
+DEFER severity=MED — 5.2 Test File Pattern "`*.infra.test.ts` | API routes, DB queries, external calls" — plan §5 "R1 `src/tests/report-record.logic.test.ts` (scripted pool, switch mocked on)" — a module that issues SQL, runs transactions and an upsert is placed in the pure-logic layer; only the 12-column shape is at the DB layer in R2 — fix: move the statement/transaction assertions of R1 into a `report-record.infra.test.ts` and keep only the pure stamp-compare and switch-off cases in the logic file.
+
+MET — 12.10 Real-DB Integration Tests — plan §5 "R2 `src/tests/db/parcel-report-records.db.test.ts` ... the one foreign key and its cascade" — the new FK with cascade lands with a real-Postgres test as the rule requires.
+MET — 4.3 Frontend Security (authorization server-side) — plan §6 "Class B: only the server reads or writes. RLS on, no policy, client grants revoked in the migration (D-86)." — the new table ships RLS on with client grants revoked.
+MET — 6.1 logError Mandate — plan §6 "log with logError, serve the page, count it" — the new write-failure path logs through logError, not console.error.
+MET — 8.1 API Route Export Rule — plan §4 step 3 "Writer, new `src/lib/parcels/report-record.ts`" — shared logic is extracted to src/lib, not exported from route.ts.
+MET — 5.3 Red-Green Test Cycle — plan §5 "Red: no module." and "Red: no table." — failing tests are specified before implementation.
+MET — 3.2 (Database Impact deliverable) — plan §4 step 2 "The next free migration, claimed at build: table `parcel_report_records`" — the migration file is a deliverable, not skipped.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 31   Unmet: 7
+
+---
+⏱  51416ms (51.4s)
+📊 Tokens — total: 33414, input: 24497, output: 8917, reasoning: 7603

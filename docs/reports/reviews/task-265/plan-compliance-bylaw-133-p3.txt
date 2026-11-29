@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:43:31.646Z file_sha256=e366c9c0b72ff3c5e3df3bbc0786f46e1a9052af86320d9946da7c82b8bc825d prompt_sha256=07785c77193e51d19388c037d56b584b1f5d4bd964d3ecdd76b2c35ac0f55db6
+🔍 Lens review of docs/reports/reviews/task-265/in-plan-compliance-bylaw-133-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card description "called at the search pick (LOAD.1), on track (LS.4) and on owner input (6c.6 stores the owner rows in the 309 form for that lot until this task lands, then is rewired here)" — plan §9 "Owner inputs call: 6c.6 (task-97)." — the third trigger named by the card is deferred whole, so the record writer is never called on owner input as the card requires the rewire here — add a step that calls ensureLotRecord at the owner-input write, or paste the ruling that moves trigger 3 to task-97
+
+BUG severity=HIGH — card "proven on the test stack, run on dev only after L.5b, ships at push 12" — plan §8 "Typed GO for the record-table migration on dev (the table only, empty), after the rehearsal passes." — the dev GO is sequenced on the rehearsal only, and §3 makes L.5b optional with "task-274 is the dev GO if it is used", so the dev run is not gated on L.5b — gate §8 and §3 on task-274 folding, or paste the superseding ruling
+
+DEFER severity=MED — RR-0485 "We should not send a report without pricing - the report needs to be complete." — plan §8 "Walk, phone-test switch on: open a new lot (animation runs); open it again (opens at once, no animation)" — the walk sends a stored report with no price and names no pricing gate, while §9 leaves "a report is not sent without pricing" open at ST.C1 — add a walk check that no report is sent without pricing, or state that the walk runs on a pricing-stubbed copy
+
+DEFER severity=MED — lc.29 "With consent, user-entered dimensions are stored beside the estimate snapshot (existing_house_reports) as an accuracy oracle." — plan §2 "`parcel_user_inputs` (migrations 305, 324): the owner's lot-size entry. Not a report record." — no step stores user-entered dimensions beside the estimate snapshot and existing_house_reports appears nowhere in the plan — name the oracle store in a step or a dated note deferring lc.29 to its own card
+
+DEFER severity=MED — AC #3 "`write_scope` declared in the brief" — NONE — the plan's only scope statement is the 51-path "Files:" line and it mentions write_scope nowhere, so the brief's front-matter block is not pre-declared — declare a write_scope block for the brief with paths and new-versus-existing flags
+
+DEFER severity=MED — plan §1 P7 (quoted) "METRIC numbers and codes only ... the trace and the per-field long form are NOT stored" — plan §10 "The record holds all six engine types with every field; P7 says 'the values the main page and See details show'." — the record stores fields no page or See details binds (17 bound of 128) and the clause question is left "for the panel to test" — bound the stored set to the declared bound fields, or paste a ruling that the full declared set satisfies P7
+
+DEFER severity=LOW — lc.30 "When the low-confidence label may drop" — NONE — cannot see the clause body, only its title and an empty enforcement line, so no plan line can be judged against it — paste the clause body before plan-lock
+
+DEFER severity=LOW — plan §1 P6 (quoted) "ONE record per (parcel, option) ... a recompute replaces the row" — plan §4 step 3 "delete options the lot no longer has" — removal of option rows is a behaviour no pasted clause or ruling names, and R2 asserts it — cite a ruling for the delete or leave the rows and filter at read
+
+MET — lc.28 — plan §5 "admin-report-preview-live (the settings-sha twin equals the core's hex)" — the only shared-math twin the plan adds is locked by the parity test that lc.28 names as its own enforcement, and no renovation math is touched
+MET — lc.31 — plan §7 "Rows in parcel_maxbld_scenarios are untouched and stay the cohort long form (P8)" — no step drops the enrich_parcels max-build columns, only the customer read moves off them
+MET — card "metric numbers and codes only, no price" — plan §4 "status TEXT NOT NULL and reason TEXT NULL ... fields JSONB NOT NULL" — no price, trace or user id column is created
+MET — card "the migration id is claimed in the ID ledger (~/Buildo-scratch/ids) at the build pass, not named here" — plan §4 "claim by mkdir under ~/Buildo-scratch/ids: the next free migration" — no migration number is named anywhere
+MET — RR-0544 "just ensure this hasnt bee n built already" — plan §2 "git grep ... 0 files at each tip" — the not-built check is run at all three tips and against git log -S
+MET — RR-0271 "ST.P1 at push 12 keeps the record write, read-before-compute and the stamp" — plan §4 "Read the record; current, serve it; otherwise compute, write, project" — read-before-compute and the stamped write both sit in the one writer, with R1's zero-compute second open
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 5
+Rules met: lc.28, lc.31
+
+---
+⏱  101934ms (101.9s)
+📊 Tokens — total: 36321, input: 18194, output: 18127, reasoning: 16899

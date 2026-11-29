@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:43:31.636Z file_sha256=76f9cc0aa2587e0470ad41f64a44e4c873c8cfb9c801509efb1234079165df03 prompt_sha256=5fdce242cf33510e0f0bed4bf9940b7a969c1d594390a48770b58a4c5d383483
+🔍 Lens review of docs/reports/reviews/task-265/in-plan-compliance-bylaw-133-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC#2 (docs/specs/00-architecture/08_agents.md:465) "are written INTO the plan and reviewed at PLAN altitude" — PLAN-265-v2 §5 R1 "write throws: see section 6" and §6 "this plan's choice, for the panel to test: log with logError, serve the page, count it ... The other choice is a 500." — clause unmet: the write-failure red test is never written with an expectation, because the behaviour it asserts is left undecided and pushed to the panel — fix: pick one outcome (serve the page, log, count, or 500) and write the R1 assertion for it at plan altitude.
+
+DEFER severity=MED — m.69 "Report-field totality: output ⇄ registry ⇄ rendered." — §7 "today's page binds 17 and the rest are declared See details and later-option elements" and §9 "See details bindings beyond today's: L.5 (task-258)" — the rendered leg is unmet: 111 of the 128 fields written per option have no rendered element at the moment the record is written, which §10 itself flags ("The record holds all six engine types with every field; P7 says \"the values the main page and See details show\"") — fix: store only the bound fields plus a declared expansion, or land the See details bindings before the record stores all 128.
+
+DEFER severity=MED — m.64 "Only permitted scenarios are shown; every other scenario is recorded, counted and never displayed." — §8 walk "Tracked Lots shows its size and \"Largest option: ...\"" with §4 step 2 "status TEXT NOT NULL and reason TEXT NULL (the option's `permitted` row)" — clause unmet: the plan never says the shown size and "Largest option" are taken over permitted options only, and names no count for the non-permitted ones, so a non-permitted option can be displayed — fix: state the display filter (permitted only) and add the recorded count of non-permitted options to the record or its list fixture.
+
+DEFER severity=MED — m.232 "Two closed status sets joined by one declared total map." — §4 step 2 "status TEXT NOT NULL and reason TEXT NULL (the option's `permitted` row)" with §7 "no other constraint" — clause unmet: the stored option status is free TEXT, neither closed set nor the total map is named, so an unmapped status can be stored — fix: name both closed sets and the total map in step 2, and add an R1/R2 case that a status outside the map is refused.
+
+DEFER severity=MED — AC#1 (.cursor/MCBYLAWS-QUEUE.md:109) "Pre-register the task's `rules[]` and expected moves" — §0 "Two first commits, each alone and each holding exactly one pre-registration file: the MB-38 one (with docs/reports/panels/MB-38.json), then the MF-48 one" — clause unmet: step 0 claims round numbers and files but never names the rules[] or the expected moves, so the pre-registration cannot be reviewed at plan altitude — fix: list the rules[] ids and each expected move (test or target, before to after) for prereg-MB-38-1 and prereg-MF-48-4 in §0.
+
+DEFER severity=LOW — A-MB38 (.cursor/MCBYLAWS-QUEUE.md:753) "no record is written to the record table for a sample lot" — §7 "open N lots through the real path with the switch mocked on, report bytes per lot and the stored-read time, then roll back or restore so the table ends empty" — the clause is unconditional as quoted and the rehearsal draw writes sample-lot records, which the plan never reconciles with it — fix: state that the draw is confined to the test stack inside BEGIN/ROLLBACK and that A-MB38's ban binds dev and the dev GO.
+
+DEFER severity=LOW — m.0 "Every field, gate, file and mode names the mistake it prevents or the reader it serves" — UNVERIFIED "Whether the consumer registry and the four pipeline specs move at all ... They are on the line so the commit is not stopped if they do." — clause unmet: five scope entries are carried with no reader or mistake named — fix: drop them from the Files line until a named statement reads a parcels column, or name the reader each serves.
+
+MET — m.71 — §2 "The switch is off in committed code: src/lib/surfaces/maxbld-web.ts:19 `MAXBLD_WEB_LIVE: boolean = false`" — no live report column moves before the L.6 shadow, because the swapped customer read sits behind the off switch.
+
+MET — m.45 — §5 R6 "a lot with only long-form rows reads \"Not yet evaluated\"" — an absent record is pending, not failed.
+
+MET — m.25 — §9 "Price at open: ST.C1 (task-277)" — the phase outputs not owed by this card are held in Not built here rather than delivered.
+
+MET — m.41 — §4 step 5 "the current settings sha comes from a new `src/lib/report-projection/settings-sha.ts`" — the new Phase 2 data dependency (a config read on every stored read) is named with its cost, not assumed.
+
+MET — m.246 — §8 "the MB-38 row's dated note naming the migration (the gate's id check)" — the record route is the dated note inside the status cell.
+
+REJECT — m.328 — accused of adding scope by building ST.P2's full stamp check and a settings-sha module — MD:1404 "moves with the storage record write (ST.P1)" and MD:704 "a record whose stamp differs from the current one is never served and is recomputed" name both, so no unruled scope is added.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 32   Unmet: 7
+Rules met: m.25, m.41, m.45, m.71, m.246, m.328
+
+---
+⏱  85204ms (85.2s)
+📊 Tokens — total: 51397, input: 36619, output: 14778, reasoning: 13436

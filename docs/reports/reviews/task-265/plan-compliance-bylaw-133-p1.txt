@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-28T17:43:31.679Z file_sha256=a658d75af3aaf50c99f9e59c3ba383caca8778e6af1188840b7a9b0fe7bebc96 prompt_sha256=9907199f6a38a559328dab728e20f291a4cbef98e05987549e8da43dee4fda9d
+🔍 Lens review of docs/reports/reviews/task-265/in-plan-compliance-bylaw-133-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — card description trigger 3 "on owner input (6c.6 stores the owner rows in the 309 form for that lot until this task lands, then is rewired here)" — PLAN-265-v2 section 9 "Owner inputs call: 6c.6 (task-97)." — trigger 3 is deferred to task-97, so when this card lands the owner-input path still writes the 309 form and the card's "then is rewired here" clause is unmet — add the 6c.6 rewire (one ensureLotRecord call at the owner-input write plus its red test) to step 6, or record an operator ruling that moves it out of this card.
+BUG severity=HIGH — card Estimate "proven on the test stack, run on dev only after L.5b, ships at push 12" — PLAN-265-v2 section 8 "Typed GO for the record-table migration on dev (the table only, empty), after the rehearsal passes." — the dev run is conditioned only on the rehearsal, and section 3 keeps L.5b optional ("task-274 is the dev GO if it is used"), so the card's L.5b condition is dropped — state in section 8 that the dev GO is L.5b (task-274), or cite the ruling that overrides it.
+DEFER severity=MED — AC #3 "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — NONE — no step produces the brief or declares write_scope, and the 51-path Files line is not a write_scope declaration, which matters because section 8 holds 29 scorecard paths off that line — add the brief with write_scope taken from the scope line as a step-0 artefact.
+DEFER severity=MED — AC #8 "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72) — PLAN-265-v2 "MF-48 (.cursor/MCFRONTEND-QUEUE.md:363, status DONE; LOAD.1 used it for the same lookup contract)" — the McFrontend half rides a DONE row while two touched descriptors are MF-51's, so no live row owns the work — claim or open the MF-51 row, or record the ruling that MF-48 carries it, before the MF pre-registration.
+DEFER severity=MED — RR-0485 "We should not send a report without pricing - the report needs to be complete." — PLAN-265-v2 section 9 "Price at open: ST.C1 (task-277). MD:2534 item 4 "a report is not sent without pricing" stays open there." — the first open this card wires serves and meters an unpriced report, so the ruling is unmet at the moment the card lands — gate the first-open send on the stored price, or record the operator's deferral on the card.
+MET — card description "write ONE record per (parcel, option) (unique key (parcel, option)" — PLAN-265-v2 section 4 step 2 "PRIMARY KEY (parcel_id, option_key)" — one row per parcel and option, and the key serves the read.
+MET — card description stamp "(Layer 2 table_version, evaluator_version, settings sha)" — PLAN-265-v2 section 4 step 2 "layer2_table_version, layer2_evaluator_version, settings_sha, catalogue_sha, switchboard_sha (TEXT NOT NULL)" — every named stamp part is a not-null column.
+MET — card description "the migration id is claimed in the ID ledger (~/Buildo-scratch/ids) at the build pass, not named here" — PLAN-265-v2 section 4 step 0 "At build, claim by mkdir under ~/Buildo-scratch/ids: the next free migration" — no number is named anywhere in the plan.
+MET — RR-0331 "Report meter stays in the lookup route" — PLAN-265-v2 section 6 "Meter: unchanged, in the route. A store is not a use." — the store moves no meter and the route keeps it.
+MET — MD:704 "no record for lots nobody opened; no all-lot headline fill" — PLAN-265-v2 section 7 "No backfill. No all-lot fill." — the table starts empty and only opened or tracked lots are written.
+MET — RR-0543 "Tracked Lots list source C (stored result only)" — PLAN-265-v2 section 4 step 5 "The customer producer (report-page.ts) and the Tracked Lots list (tracked.ts, the one call) read the record table only." — the list binds the stored record only.
+MET — RR-0544 "2 a - sotre on first open - just ensure this hasnt bee n built already" — PLAN-265-v2 section 2 "0 files at each tip. No branch of the 60 newest carries any of the names." — the "not built already" check is answered at all three tips.
+MET — m.183 "An exemption that removes every candidate answers "does not apply", never "not evaluated"." — PLAN-265-v2 section 4 step 2 "status TEXT NOT NULL and reason TEXT NULL (the option's `permitted` row)" — the engine's own answer word is stored, not a boolean, so the distinction survives the store.
+REJECT — m.431 — accused of side-stepping the PERM reading "a residential building type is permitted only through 10.20.20.10(1) read with 10.20.20.40(1)" — m.431 binds the step that reads the permission word in the engine, and this plan stores that word rather than re-deriving it.
+REJECT — m.63 — accused of breaching "every scenario is computed for every parcel" by writing lazily on open — MD:704 rules "no record for lots nobody opened", so the store's laziness is the ruled policy and the compute still runs every option for the lot it runs on.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 32   Unmet: 5
+Rules met: m.183, m.360
+
+---
+⏱  134533ms (134.5s)
+📊 Tokens — total: 54313, input: 29265, output: 25048, reasoning: 23684
