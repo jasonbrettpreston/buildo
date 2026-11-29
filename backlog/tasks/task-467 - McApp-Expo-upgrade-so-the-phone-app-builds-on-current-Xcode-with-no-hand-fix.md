@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T14:40:00Z'
+updated_date: '2026-11-29T14:48:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -372,4 +372,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 2026-11-29 commit 2a (RR-0561): the 8 router calls the generated route types refuse take the cast the repo already uses (as never, as at mobile/app/(app)/parcel-tool/account.tsx:36): app/(app)/parcel-tool/_layout.tsx:48, disambiguate.tsx:38, index.tsx:93, semi-question.tsx:82, app/_layout.tsx:199, src/hooks/useParcelPageHooks.ts:22 and :30, src/hooks/useWallState.ts:28 (under mobile/). The lane's own run listed exactly these 8, none beyond. Phone typecheck exit 0 with the generated types present and exit 0 with them moved away (green-2a-typecheck-with-routetypes.out, green-2a-typecheck-without-routetypes.out). Phone suite after the casts: 74 suites, 72 pass; the 2 red are T1 and T2 (red until hop 58).
 
 2026-11-29 commit 3 (hop 55): npx expo install expo@^55.0.0 then --fix (npm --legacy-peer-deps), expo 55.0.32 installed; values the hop pins of plan section 2 (react-native 0.83.10, react 19.2.0, reanimated 4.2.1, worklets 0.7.4, gesture-handler ~2.30.0, expo-router ~55.0.18, sentry ~7.11.0, netinfo 11.5.2, flash-list 2.0.2). expo install --fix also rewrote jest ^30.3.0 to ~29.7.0, @types/jest ^30.0.0 to 29.5.14 and @react-navigation/bottom-tabs to ^7.4.0: all three restored (must not move; bottom-tabs leaves at hop 56); react-test-renderer set equal to react (19.2.0). app.json drops newArchEnabled and android.edgeToEdgeEnabled; the three config plugins expo install added (expo-image, expo-sharing, expo-web-browser) and its reformat of UIBackgroundModes were not taken (not named by the card). BlurTargetView not added (typecheck did not ask). New mobile/__mocks__/react-native-maps.js: react-native-maps 1.27.2 looks up its native module at import and 13 suites failed to load under jest without it. Typecheck exit 0 with and without the generated route types; suite 74 suites, 72 pass, 1128 of 1131 tests (T1, T2 red until hop 58); statements 77.71%; emit-mobile-surfaces --check ok (8 surfaces, 55 goldens).
+
+2026-11-29 commit 4 (hop 56): expo 56.0.24; @react-navigation/bottom-tabs removed, the BottomTabBar import and its test mock move to expo-router/js-tabs (the codemod's own mapping, read from expo-codemod 58.0.2; running the codemod was refused by the session permission check); @react-native/jest-preset added here (^0.85.3), because jest-expo 56 refuses to load without it (RR-0544 '2 yes'); TypeScript 6 fixes: tsconfig types jest and node, nativewind-env.d.ts declares *.css, LeadMapPane.tsx absoluteFill; npm dedupe hoisted @expo/config-plugins for the google-signin plugin. Typecheck 0 with and 0 without the route types; suite 74 suites, 72 pass (T1, T2 red); statements 77.71%; emit-mobile-surfaces --check ok.
 <!-- SECTION:NOTES:END -->
