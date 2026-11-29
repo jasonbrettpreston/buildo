@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T15:33:00Z'
+updated_date: '2026-11-29T15:39:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -569,4 +569,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 Group D1 red (lane BL-MCWEB474): src/tests/account-deletion.infra.test.ts (T9 lib part: the closed outcomes, the Stripe marker, one cancel per account, no Stripe call on a keep of a kept account, one window constant and the four typed comparisons with a planted 29, no client importer) and src/tests/property/account-deletion-window.property.test.ts (fast-check: open below 30 days, closed at 30 and above) staged alone with the move set aside; refused attempt red-d1.out.
 
 2026-11-29 Group D1 (lane BL-MCWEB474): the pure move. NEW src/lib/auth/account-deletion.ts holds requestAccountDeletion and keepAccount, the two routes' bodies moved unchanged (same statements, order, log tags, the KNOWN GAP note, the rule not to clear cancel_at_period_end), DELETION_WINDOW_DAYS, daysElapsedSince and windowExpired (exactly the old daysElapsed >= 30); the routes keep their auth, try/catch and responses, every outcome mapped to the same status and body; the reactivate route keeps PROFILE_SELECT_SQL and runs it through the inTxn callback (CLOSED_INTERPOLATED_SET unchanged). The entitlement route and maxbld-account.ts read the one constant. src-sql-ledger.json regenerated; the descriptor and census evidence lines that cite the two routes by line remapped by their cited text to the new route or lib lines (contract_user_profile_delete, contract_user_profile_reactivate, shell_app_root, contract_parcels_entitlement, mobile_parcel_account, census contracts.json and mobile-product.json); the surface registry regenerated. Departure D17: the non-null pin of src/tests/non-null-assertion-comment.logic.test.ts is a ceiling whose header says only task-441 edits the list; the route now holds 0 of its 1 and the new file holds none, so the pin is not edited.
+
+2026-11-29 Group D2 red (lane BL-MCWEB474): src/tests/maxbld-account-actions.infra.test.ts (g)-(l) (T9 actions part: no session or a non-uuid id does nothing and goes to /login; no argument; delete calls the lib once then signs out scope local only after success then lands on /account/deleted; a thrown or no-profile delete signs nobody out and returns DELETE_FAILED; keep passes the uid alone and lands on /account, past the window too; a thrown keep or no row returns KEEP_FAILED; logError carries { uid, stage } only; redirects last outside try; next.config sets no serverActions.allowedOrigins and no auth cookie is SameSite none) staged alone with the actions unbuilt; refused attempt red-d2.out.
+
+2026-11-29 Group D2 (lane BL-MCWEB474): maxbldDeleteAccountAction and maxbldKeepAccountAction in src/lib/supabase/maxbld-actions.ts, no argument; the uid from the server client's getUser() with isUuid, else /login; delete calls requestAccountDeletion, then the existing signOutHere (scope local, the file's one sign-out call), then /account/deleted (a failed sign-out with the session present goes to /account?error=SIGN_OUT, the page's existing line); no_profile or a throw: DELETE_FAILED, no sign-out; keep calls keepAccount(uid) and lands on /account for kept, not deleted and past the window; not_found or a throw: KEEP_FAILED; logError '[maxbld/delete-account]' / '[maxbld/keep-account]' with { uid, stage } only; each redirect last, outside any try.
 <!-- SECTION:NOTES:END -->

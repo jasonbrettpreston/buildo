@@ -17,6 +17,13 @@
 // "an unexpected sign-out is a bug"), clears the page cache, then redirects to /login, last and outside any try/catch. A sign-out that fails
 // and leaves a session goes back to /account?error=SIGN_OUT (the page's one neutral line); a re-read that cannot see the session never claims
 // a sign-out. A form post, never a GET address (a link, an image or a prefetch cannot sign anyone out).
+// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D2; dated 2026-11-29): maxbldDeleteAccountAction and maxbldKeepAccountAction are the
+// web Account page's Delete and Keep (the acts delete_account and keep_account). Each takes no argument: the uid comes only from the server
+// client's getUser() (revocation-checked, Spec 13 section 3.2) with the isUuid guard, so no session or the dev sentinel does nothing and goes to
+// /login. Delete calls the one home (src/lib/auth/account-deletion.ts), then signs out THIS browser (the person's own press, as on the phone;
+// Spec 96 section 10 forbids only a forced sign-out), then lands on the public /account/deleted. Keep calls the same lib with the uid alone and
+// lands on /account (past the window the lib changes nothing). A failure returns a closed code: DELETE_FAILED to /account/delete, KEEP_FAILED
+// to /account; logged with { uid, stage } only. Each redirect is last and outside any try/catch.
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -27,10 +34,18 @@ import { MAXBLD_ORIGIN } from '@/lib/auth/host-policy';
 import { acceptTerms } from '@/lib/auth/maxbld-terms';
 import { safeRedirectPath } from '@/lib/auth/safe-redirect';
 import { fromRecovery } from '@/lib/auth/maxbld-recovery';
+import { keepAccount, requestAccountDeletion } from '@/lib/auth/account-deletion';
+import { isUuid } from '@/lib/entitlements';
 
 const TAG = '[auth/maxbld-actions]';
 const SIGNED_OUT_PATH = '/login';
 const SIGN_OUT_FAILED_PATH = '/account?error=SIGN_OUT';
+const DELETE_TAG = '[maxbld/delete-account]';
+const KEEP_TAG = '[maxbld/keep-account]';
+const DELETED_PATH = '/account/deleted';
+const DELETE_FAILED_PATH = '/account/delete?error=DELETE_FAILED';
+const ACCOUNT_PATH = '/account';
+const KEEP_FAILED_PATH = '/account?error=KEEP_FAILED';
 
 export type MaxbldCode = 'sent' | 'short' | 'expired' | 'required' | 'generic' | 'done';
 export interface MaxbldActionResult {
@@ -138,6 +153,62 @@ async function signOutHere(): Promise<string> {
 
 export async function maxbldSignOutAction(): Promise<void> {
   const next = await signOutHere();
+  revalidatePath('/', 'layout');
+  redirect(next);
+}
+
+/** The signed-in person's id, revocation-checked (getUser); null without a session, on an auth error, or for an id that is not a uuid. */
+async function verifiedUid(tag: string): Promise<string | null> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.getUser();
+    const id = !error && data.user ? data.user.id : null;
+    return id !== null && isUuid(id) ? id : null;
+  } catch (err) {
+    logError(tag, err, { stage: 'session' });
+    return null;
+  }
+}
+
+/** Schedules the account for deletion, then signs this browser out; returns where the visitor goes next. */
+async function deleteHere(): Promise<string> {
+  const uid = await verifiedUid(DELETE_TAG);
+  if (uid === null) return SIGNED_OUT_PATH;
+  try {
+    const outcome = await requestAccountDeletion(uid);
+    if (outcome === 'no_profile') {
+      logError(DELETE_TAG, new Error('no profile row'), { uid, stage: 'delete' });
+      return DELETE_FAILED_PATH;
+    }
+  } catch (err) {
+    logError(DELETE_TAG, err, { uid, stage: 'delete' });
+    return DELETE_FAILED_PATH;
+  }
+  return (await signOutHere()) === SIGNED_OUT_PATH ? DELETED_PATH : SIGN_OUT_FAILED_PATH;
+}
+
+/** Keeps the account inside the window; returns where the visitor goes next. */
+async function keepHere(): Promise<string> {
+  const uid = await verifiedUid(KEEP_TAG);
+  if (uid === null) return SIGNED_OUT_PATH;
+  try {
+    const outcome = await keepAccount(uid);
+    if (outcome.kind !== 'not_found') return ACCOUNT_PATH;
+    logError(KEEP_TAG, new Error('no profile row'), { uid, stage: 'keep' });
+  } catch (err) {
+    logError(KEEP_TAG, err, { uid, stage: 'keep' });
+  }
+  return KEEP_FAILED_PATH;
+}
+
+export async function maxbldDeleteAccountAction(): Promise<void> {
+  const next = await deleteHere();
+  revalidatePath('/', 'layout');
+  redirect(next);
+}
+
+export async function maxbldKeepAccountAction(): Promise<void> {
+  const next = await keepHere();
   revalidatePath('/', 'layout');
   redirect(next);
 }
