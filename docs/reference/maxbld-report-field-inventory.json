@@ -1,49 +1,7 @@
 {
   "constants": [],
   "db_constants": [],
-  "fields": [
-    {
-      "base_inputs": [],
-      "chain": [],
-      "column": null,
-      "constants": [],
-      "cuts": [],
-      "db_constants": [],
-      "derived": true,
-      "direct_bases": [],
-      "evidence": "—",
-      "flags": [
-        "derived_not_computed"
-      ],
-      "formatter": "coaRulingLabel",
-      "inline_literals": [],
-      "inputs": [],
-      "json_key": null,
-      "kind": null,
-      "label": "New Nearby CoA Ruling",
-      "label_how": "caption",
-      "layer2_reason": "unproduced",
-      "layer2_targets": [],
-      "logic_variables": [],
-      "payload": "lots[].newNearbyCoaRuling",
-      "producer": null,
-      "projection": "mobile/src/lib/trackedLots.ts:31 — DERIVED — no backing column. `null` means \"not computed\", not \"no\". TODO(contract).",
-      "render_sites": [
-        "mobile/src/components/parcel/TrackedLotRow.tsx:101"
-      ],
-      "rendered": true,
-      "section": "list_item",
-      "step": null,
-      "surface": "S-072",
-      "unresolved": [],
-      "upstream": [],
-      "variants": [
-        "aor"
-      ],
-      "whitelist": "contract_parcels_tracked (status: new)",
-      "witness": []
-    }
-  ],
+  "fields": [],
   "findings": [],
   "gates": [
     {
@@ -53,12 +11,10 @@
       "state": "PASS"
     },
     {
-      "failing": [
-        "S-072 lots[].newNearbyCoaRuling"
-      ],
+      "failing": [],
       "id": "RF-2",
       "question": "no rendered field is unproduced",
-      "state": "FAIL"
+      "state": "PASS"
     },
     {
       "failing": [],
@@ -68,8 +24,11 @@
     },
     {
       "failing": [
-        "S-072 lots[].maxBuildGfaSqm",
-        "S-072 lots[].maxCoaBuildGfaSqm"
+        "S-072 count",
+        "S-072 date",
+        "S-072 jurisdiction",
+        "S-072 lots",
+        "S-072 status"
       ],
       "id": "RF-4",
       "question": "every whitelisted field is rendered or listed payload-only",
@@ -82,12 +41,10 @@
       "state": "PASS"
     },
     {
-      "failing": [
-        "S-072 lots[].newNearbyCoaRuling"
-      ],
+      "failing": [],
       "id": "RF-6",
       "question": "every rendered field has a kind in the closed M-69 set",
-      "state": "FAIL"
+      "state": "PASS"
     },
     {
       "failing": [
@@ -184,12 +141,12 @@
       "sha256": "9f3caeb84373ef43"
     },
     {
-      "path": "mobile/src/components/parcel/TrackedLotRow.tsx",
-      "sha256": "2e08a00a8c69d7c7"
+      "path": "mobile/src/components/surfaces/TrackedBinding.tsx",
+      "sha256": "407bb7f9b7b6dff5"
     },
     {
       "path": "mobile/src/lib/trackedLots.ts",
-      "sha256": "3e7974f73db4e058"
+      "sha256": "a9a4f4f0de9ec0b5"
     },
     {
       "path": "scripts/lib/build-norms.js",
@@ -233,11 +190,11 @@
     },
     {
       "path": "scripts/surfaces/_schema/report-fields.decl.json",
-      "sha256": "a77f6101858e23d8"
+      "sha256": "5886ad04955c0fa3"
     },
     {
       "path": "scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json",
-      "sha256": "c8ed2d7e0e283e62"
+      "sha256": "ab60086de62b9c79"
     }
   ],
   "logic_variables": [],

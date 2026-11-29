@@ -1,0 +1,803 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:526a59240547153da930bbead19bf6204d98518ae56365331e1c8020282ff99c part 1 of 1 chunk 1 of 10
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 10 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md","docs/reference/maxbld-report-field-inventory.json","docs/reference/maxbld-report-field-inventory.md","docs/reports/2026-08-25-pilot1-assert-schema-assessment.md","docs/reports/2026-08-25-pilot2-load-ravines-assessment.md","docs/reports/2026-08-27-pilot3-link-massing-assessment.md","docs/reports/2026-08-28-pilot4-link-wsib-assessment.md","docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md","docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md","docs/reports/2026-08-30-pilot7-link-parcels-assessment.md","docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md","docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md","docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md","docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md","docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md","docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md","docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md","docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md","docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md","docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md","docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md","docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md","docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md","docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md","docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md","docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md","docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md","docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md","docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md","docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md","docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md","docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md","docs/reports/generated/rule-lists-by-kind.md","docs/reports/panels/MF-51.json","docs/reports/policy/policy-ledger.json","docs/specs/00-architecture/114_rls_policy_catalog.md","docs/specs/00-architecture/115_scheduling.md","docs/specs/00-architecture/117_maxbld_brand.md","docs/specs/01-pipeline/55_source_parcels.md","docs/specs/01-pipeline/65_enrich_parcels.md"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/.cursor/MCFRONTEND-QUEUE.md b/.cursor/MCFRONTEND-QUEUE.md
+index 70a10cb50e130f298268cdc919e782fc29d44212..463752d6bcf1ae8c275de01274f321223423428f 100644
+--- a/.cursor/MCFRONTEND-QUEUE.md
++++ b/.cursor/MCFRONTEND-QUEUE.md
+@@ -350,6 +350,7 @@ Status: WAITS (unverified 2026-11-17) · since 2026-11-17 · expires 2026-11-24
+   - Dated note 2026-11-11 (M-246, prior text kept; queue hygiene · McFrontend queue · lane R; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "2026-11-11 tonight McFrontend tasks"; evidence `~/Buildo-scratch/mcfrontend/QUEUE-REVIEW-20261110.md` §3 N6, §4): the three answers are ruled: one month, held as ONE configurable value; a card is required up front; 20 reports during the trial (record, "Operator rulings 2026-11-10 (second message): MF-53, free trial, report review"). The row text above is unchanged.
+   - Dated note 2026-11-12 (M-246, prior text kept; MF-47 · McFrontend queue · lane R; operator, verbatim: "queue y - discard the layer review 0-1 recap a 0-6 reseed y night y"; record `~/Buildo-scratch/queues-20261112/QUEUE-REVIEW.md` §6 and its "Operator ruling 2026-11-12" section): the plan predates the 2026-11-12 pricing and must be folded before build: R-D4 (Basic $9.99 a month for 10 reports, Pro $14.99 a month for 25) and its follow-ups (free trial 10 reports; extra reports $0.99 + HST as automatic overage with consent at checkout; a user-adjustable monthly cap, default 10 extra reports; no rollover), and the in-app purchase ruling (a), which is MF-70 (record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`). The heading is unchanged.
+   - Dated note 2026-11-14 (M-246, prior text kept; MF-47 · McFrontend queue · lane B1 (MF47-B1, branch `mf47-checkout`); operator, verbatim: "I'll accept the recommendation for both WF-83 and MF-47 - as long as it complaint and the new ruling if required is recorded" (2026-11-14); record `~/Buildo-scratch/mcfrontend/MF-47/DECISIONS.md`, "Ruled 2026-11-14 under the operator's acceptance", and the seat `~/Buildo-scratch/mcfrontend/MF-47/reality-check-1114.md`; build plan `~/Buildo-scratch/mcfrontend/MF-47/build-plan.md`): the checkout row is built as ruled, split from the overage row. IN: migration 322 (written, not applied: `plan_key`, `overage_cap`, the Pro allowance, trial 10 and Basic 10 re-set where still 20, `parcel_tool_trial_months`, `stripe_tax_enabled`, `parcel_tool_overage_enabled`, `parcel_tool_overage_cap_default` 10, `parcel_tool_meter_statement_timeout_ms` 5000, four empty Stripe id settings); the meter by plan and its 5 s transaction limit; the webhook trial writer and plan write; `parcel-checkout.ts` (checkout, portal) and the server actions; the admin `set_plan` path; McTest (Pro persona, stress allowance from the setting); the consent text as versioned PLACEHOLDER content. OUT (named, not decided): the plans, success and cancel pages (a separate ruled row, descriptor + content + goldens); the overage row (extras band, reporter and its telemetry, consent page, cap write; first decision: Stripe meter vs pending invoice items); any sweep of live subscriptions; the write-time bounds check, which waits on MF-64 (not duplicated); the landing's second plan number. Operator values still open: the Stripe price ids and portal configuration id (free-text settings are not saveable in the admin panel today), the cap maximum (no setting yet), the final consent sentence (also to the lawyer list MF-72), and the Stripe Tax registrations. FE rows: none. Citations refreshed: the exchange route linkage is `client_reference_id` :212, `metadata` :213, `subscription_data` :214; the report-limit mapping is `src/features/leads/api/error-mapping.ts:37`; MF-70 is at :472. Stripe test mode and the webhook drill (MF-81) can start after the orchestrator's DB job applies migration 322 and the operator sets the Stripe values.
++  - Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791`)): the plans, success and cancel pages named OUT of this row are built by MF-86 (task-466): /subscribe, /subscribe/success and /subscribe/cancel on maxbld.ca; the checkout's success_url and cancel_url move from /parcel-tool to the two return pages in the last work commit of task-466; the plans page posts the closed plan key to the existing startParcelCheckout through choosePlan.
+ 
+ **MF-49 MaxBLD mobile app: McApp card 1, the front door, inside the one Expo project (RR-0499 1a; departs from Spec 116 section 3) — LATER** (E)
+ Status: RUNNING · since 2026-11-26 · expires when task-313 is BUILT · next: station suite, output review and grounder of the work commit (lane BL-MCAPP313, task-313)
+@@ -382,7 +383,7 @@ Status: LATER · since 2026-11-11 · expires when MF-49 ships · next: Wait for
+   - Dated note 2026-11-11 (M-246, prior text kept; MF-46 · McFrontend queue · lane E; operator, verbatim: "7 y - buildo doesnt exist - focus on MaxBLD"; record `~/Buildo-scratch/mcfrontend/MF-46/DECISIONS.md`; OUTPUT panel `~/Buildo-scratch/mcfrontend/MF-46/panel-out/`, regression F1): MF-50 owns the navigation lock exceptions audit #29 and #30 (the Buildo web `LoginForm` sign-in/sign-up toggle), re-owned from MF-46 (`src/tests/surfaces/nav-by-route.logic.test.ts`); it removes them when the Buildo web sign-in is retired or routed. The row text above is unchanged.
+ 
+ **MF-51 MaxBLD Tracked Lots + CoA alerts: a tracked-lots API for `mobile_tracked_lots` (`/api/parcels/tracked` does not exist today; `src/app/api/parcels/` holds only `lookup/`, and the tracked screen shows example rows); an alert job that reads the CoA data the pipeline already loads; push and email delivery with an unsubscribe; web (W7) and app (A5) — LATER** (E)
+-Status: WAITS · since 2026-11-11 · expires when MF-49 ships · next: Plan then build after MF-49 shape settles (waits: MF-49 app, operator go for migration)
++Status: RUNNING · since 2026-11-28 · expires 2026-12-05 · next: task-269 output review, then the operator GO for migration 335 on dev and the generated schema; built: server 4b1482035, phone 4444fe564 and the report button (lane BL-MCAPP269)
+   - Lane E (+ DB lane). Waits on: MF-45 (`contract_parcels_tracked` declares `parcel_tool`), MF-44 (web), MF-49 (app), operator go for the migration. Flags: needs a migration (a tracked-lots table; operator DB job); reads the pipeline's CoA data read-only (no write to a pipeline table; where the job runs is set in its plan, and a job under `scripts/` takes the pipeline slot, Spec 126 §12.1 Placement). Done-condition: the example rows are gone and the screen reads the API; 401/403 tests; a tracked lot with a planted CoA update gets one alert and the lot is marked (same input twice, one alert); an unsubscribed user gets none; props goldens per state incl. empty; a failed send is visible. Size L.
+   - FE rows owned: none.
+   - Dated note 2026-11-09 (M-246; MaxBLD page set · McFrontend queue · lane R; operator, verbatim: "add teh two queue rows" and "some of these pages are confused between the MaxBLd and Buildo. ... (2) Saved Reports (provide Notifications to these lots COA updates) ..."; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator direction 2026-11-09: the MaxBLD page set"; page set Spec 126 §11b.7): row added by the page-set docs commit.
+@@ -392,9 +393,13 @@ Status: WAITS · since 2026-11-11 · expires when MF-49 ships · next: Plan then
+   - Dated note 2026-11-11 (M-246, prior text kept; queue hygiene · McFrontend queue · lane R; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "2026-11-11 tonight McFrontend tasks"; evidence `~/Buildo-scratch/mcfrontend/QUEUE-REVIEW-20261110.md` §4): MF-51 D-1 a: v1 is the list, the API, the track toggle and the latest-nearby-approval line; alert sending, the unsubscribe page, the alert preference and the "new" mark move to MF-59 (row of this date), so the heading's "push and email delivery with an unsubscribe" and the 2026-11-09 unsubscribe note above are carried by MF-59. D-2 a: "nearby" = same `neighbourhood_id` (the report's rule). D-9 a: remove = immediate DELETE + "Removed <address>" with Dismiss; no undo. Record, "Operator rulings 2026-11-10: MF-35 v3 and MF-51 decisions". The row text above is unchanged.
+   - Dated note 2026-11-11 (M-246, prior text kept; MF-48 · McFrontend queue · lane E; operator, verbatim: "just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations"; record `~/Buildo-scratch/mcfrontend/MF-48/DECISIONS.md`, D-2 (a), "ruled once for MF-48 and MF-51"): MF-51 D-B is answered by MF-48 D-2 (a): a second mobile archetype gets its own promoted owner entry and the ONE shared renderer `SurfaceRenderer.tsx` lists every archetype it renders (SEARCH and REPORT after MF-48; LIST after MF-51), the "one archetype per promoted entry" lock amended for the render half only (Spec 126 §11b.2 dated note 2026-11-11). MF-51 builds after MF-48 and rebases the shared lock lines (counts, the C-8m module list, `action()`). The row text above is unchanged.
+   - Dated note 2026-11-20 (M-246, prior text kept; MF-51 · McFrontend queue · lane BL-STN1, task-90 (ST.N1); operator, verbatim: "yes.  we need to run a panel on the tasks this impacts and how to set-it up properly per increment. I want to see this and the ruling - per increment and overall as the McStroage policy.  This needs to be updated and conflicting rulings removed." (2026-11-18, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:702-704) and "the McStroage policy was recently updated with the new direction - I just want to ensure the rules were updated as well. I dont want to be bound with stale McStorage" (2026-11-20, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1296); policy `backlog/docs/doc-16 - McStorage-policy-v2.md`, section 3 row "MF-51 plan.v2 line 58"): SUPERSEDED, prior text kept: line 58 of ~/Buildo-scratch/mcfrontend/MF-51/plan.v2.md ("Shown values bind to parcels.max_buildable_gfa_sqm, parcels.max_newbuild_coa_gfa_sqm"). It was already barred by FE-38 ("no old (legacy) values ever reach users"); the Tracked Lots list binds the two values of the lot's stored record (task LS.4, stored when the lot is tracked). The row's Status line is unchanged by this note (Spec 137 rule 3: the amendment lands no work on the row).
++  - Dated note 2026-11-28 (M-246, prior text kept; MF-51 · McFrontend queue · lane BL-MCAPP269, task-269; pre-approved decision D-86, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md, the same fix as migration 334, RR-0362): the Tracked Lots table is migration 335 (, id claimed in ~/Buildo-scratch/ids/mig-335, owner task-269), written by the server commit 4b1482035 and NOT applied to any database: job MF51-335 rehearses it on the test stack (Spec 08 section 11.8), then the operator types the GO on dev. The rehearsal found the default anon and authenticated grants on the new table (T1 case (d)); migration 335 now revokes them (D-86). This note names the job; it lands no work on the row, and the Status line is unchanged.
++  - Dated note 2026-11-28 (M-246, prior text kept: the status line "Status: WAITS · since 2026-11-11 · expires when MF-49 ships · next: Plan then build after MF-49 shape settles (waits: MF-49 app, operator go for migration)"; MF-51 · McFrontend queue · lane BL-MCAPP269, task-269; RR-0500, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2603, operator, verbatim: "2. build now."; RR-0535 :2760, RR-0542 :2796, RR-0543 :2802): v1 is built in the lane, not pushed: the table (migration 335, rehearsed on the test stack; the dev GO is the operator's), GET, POST and DELETE /api/parcels/tracked (stored results only), the converted Tracked Lots tab and the report's Track this lot. The alerts, the New mark, the unsubscribe page and W7 stay with MF-59 and McWeb; the favourite stays MF-55.
++  - Dated note 2026-11-28 (M-246, prior text kept; MF-51 · McFrontend queue · lane BL-MCAPP269, task-269; pre-approved decision D-92, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): migration 335 is applied on dev (job MF51-335, c1-c4 PASS) and the generated schema follows it (bd4cfbad8). Owed as the follow-up of the DB job, each a database read: the witness catalog recapture (docs/reports/witness/_catalog.json), after which user_tracked_lots leaves the src-sql-ledger uncatalogued list, and npm run db:docs (docs/specs/00-architecture/01_database_schema.md). The Status line is unchanged.
+ 
+ **MF-52 MaxBLD Account: profile, plan and reports used, notification settings (the MF-51 alerts), delete account (an app-store rule), support contact, Terms and Privacy links, sign out; plan changes link to the web; web (W8) and app (A6) — LATER** (E)
+-Status: RUNNING · since 2026-11-26 · expires when task-271 is BUILT · next: station suite, output review and grounder of the work commit (lane BL-MCAPP271, task-271)
++Status: RUNNING · since 2026-11-28 · expires when task-468 is BUILT · next: station suite, output review and grounder of the work commits (lane BL-MCWEB468, task-468); the owner y at the push (host-policy.ts); the operator reads the new sentences, turns on the portal's payment-method update and walks the page
++  - Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0496, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2583`, operator, verbatim: "signin/signout, Check-out/Account pages"; RR-0501, `MORNING-DECISIONS.md:2608`, verbatim: "for McWeb also need to include wiring here"; RR-0544, `MORNING-DECISIONS.md:2809`, verbatim: "Card 8 1A 2. a 3.b"; RR-0546, `MORNING-DECISIONS.md:2824`, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion"; RR-0547, `MORNING-DECISIONS.md:2830`, verbatim: "1. approved - form button on web Account page 2. approved 3. done.", his approving sentence for the form button): the status line read "Status: RUNNING · since 2026-11-26 · expires when task-271 is BUILT · next: station suite, output review and grounder of the work commit (lane BL-MCAPP271, task-271)" before this note. McWeb card 8 (task-468) builds the web Account (W8) at maxbld.ca /account (web_account, S-101, Daylight): the sign-in email and the plan name read-only, the reports used and the reset date in the phone's words, Manage plan, Payment methods and Invoices (form posts that open the Stripe portal; return to /account), the payment-failed sentence, and Log out (this browser only); a MaxBLD sign-in lands on Account while the web lookup is off (Q1 A). Register row FE-60 (the act key). Web delete account and Keep my account are McWeb card 9's (RR-0546), not this row's web build; the McTest delete_account step is re-owned in words to card 9. Full name editing, Notifications (MF-59), Tracked Lots (task-269, MF-51) and the extra-report limit stay later. The row text above is unchanged.
+   - Dated note 2026-11-26 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCAPP271, task-271; RR-0498 item 3, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2593`, operator, verbatim: "3. y"; RR-0526, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2722`, operator, verbatim: "approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)."): the status line read "Status: WAITS · since 2026-11-11 · expires 2026-11-18 · next: G1 #9 · Build after MF-47 lands (waits: MF-47 pricing copy, MF-51)" before this note. The first version of this row is RR-0498 item 3: sign-out, plan and reports used, delete account, support links (Help & Support, Terms, Privacy) on the phone, built by McApp card 2 (task-271, RR-0501); notification settings, the plan-change link and the Stripe portal come later (MF-59, task-466, task-71); the name and email (D-3 a) and the web Account (W8) are not built here (task-468 or a later card). RR-0526 approved the Account binding file (mobile/src/components/surfaces/AccountBinding.tsx). The row text above is unchanged.
+   - Dated note 2026-11-14 (M-246, prior text kept; McTest and McStorage fold of the triage rulings; operator, verbatim: "Mctesting needs to be part of the soultion"; `~/Buildo-scratch/queues-20261114/triage/RULINGS.md`): McTest checks that cover this row: deleted (catalogue owner MF-52). G1 is done when MF-22 (McTest product proof run) passes on the test stack.
+   - Lane E. Waits on: MF-45 (plan and reports used), MF-46 (Terms, Privacy, support pages), MF-47 (the plan-change link goes to the Stripe Customer Portal), MF-49 (app), MF-51 (notification settings), Security seat (delete account). Done-condition: `mobile_parcel_account` leaves the parked list; delete account removes the account and its tracked lots, with a test; no purchase control in the app (D-11); the Terms, Privacy and support links resolve; props goldens per state. Size M.
+@@ -521,6 +526,7 @@ Status: DONE · since 2026-11-12 · expires none · next: Flip heading via arm Q
+   - FE rows owned: the static page contract's STATIC data reads (Spec 128 §4 escalation, D-2 a), row number assigned at its docs commit.
+   - Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; record `~/Buildo-scratch/mcfrontend/MF-46/DECISIONS.md`; OUTPUT panel `~/Buildo-scratch/mcfrontend/MF-76/panel-out/`): built on wf1/mf46-1112b (prereg 1 then prereg 2 round 162, register row FE-37 67c3ab115, the landing c17da2b7b, OUTPUT folds 50b1b1cb1). Renders now: the hero, the processing demo (the shared loading state, only while Skip shows from the first paint), the sample on the shared report page, the trust figures (the five citywide lines from the stored row; 34 cost sources from the Spec 88 §3 list; the six build scenario types from web_landing.scenarios.json), the use cases, the steps and the four plan boxes WITHOUT prices. Waits (left out of the page): prices, the trial length and the D-6 post-trial line (MF-47), the Pro allowance (MF-45), the process-scene image (media library). Rulings owed (OUTPUT compliance): F4 the page carries two h1s (the hero and the embedded report's own title): accept by dated note, or render the report title as h2 on the landing; F7 the plans section and the hero terms "Card required", "Cancel any time" show with no price or trial length: keep with the launch gate, or leave them out of the page table until MF-47; F8 PostHog loads on the MaxBLD pages whenever its key is set (root Providers): exclude or disclose in Privacy. Launch gates added: each listed type live with a cost (coverage recorded; hero wording qualified if short), distinct scenario labels, the D-6 line, trial length, prices and the per-box trial line from Stripe with T4 changed to require them, report_check_skip_after_ms = 0, the production PostHog key state confirmed, the sample caption position on the lawyer list. The web search page's own yellow filled buttons (MF-44) carry the same contrast defect the landing fixed (F1): owed to MF-44/MF-52. The row text above is unchanged.
+   - Dated note 2026-11-12 (M-246, prior text kept; MF-76 · McFrontend queue · lane R; operator, verbatim: "queue y - discard the layer review 0-1 recap a 0-6 reseed y night y"; record `~/Buildo-scratch/queues-20261112/QUEUE-REVIEW.md` §6 and its "Operator ruling 2026-11-12" section): code landed on origin (`aad56b804`, `4501903ea`, 2026-11-11); the DONE flip waits the arm Q check (`MF-nn@sha`, its FE row not OWED). The heading is unchanged. The launch list's "lawyer check (MF-58, MF-72)": MF-72 is discarded by the operator (line 3 note of 2026-11-12).
++  - Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791`)): the landing's plan boxes show their prices (MF-86, task-466 B4, 37d013bec): Basic and Pro the amounts saved with the Stripe price ids (migration 336, readPlanDisplayPrices; no Stripe read on the page, MF-86 D-3 c), Pro its allowance, the trial box its length and the "Then Basic" line; the "plans from Stripe" of this row's heading is met through the saved amounts. The landing keeps its dark look (a Daylight restyle is not opened here).
+ 
+ **MF-77 R-18 declarations: declare an `auth_class_parity` check (severity FAIL) on every scope A-C descriptor that lacks one, research the session of the parked `advertiser_self_metrics`, and resolve `admin_data_quality` (an admin page over the public `/api/quality`) — LATER** (R)
+ Status: WAITS · since 2026-11-12 · expires when MF-49 ships · next: start: Declare checks on remaining descriptors and clear exceptions
+@@ -640,15 +646,17 @@ Status: RUNNING · since 2026-11-13 · expires 2026-11-22 · next: G1 #5 · McBy
+   - Dated note 2026-11-13 (M-246; K2 · McFrontend queue · lane HON; operator, verbatim: "all recommendations accepted. proceed with the plan"): row added by this commit; id claimed in the id ledger. The line "Next free id" is not moved by this lane (MF-84 is claimed by lane SEMI-B); the orchestrator moves it to MF-86 when both land.
+ 
+ **MF-86 Plans, success and cancel pages for checkout (the MF-47 pages row) — LATER** (E)
+-Status: WAITS · since 2026-11-15 · expires when MF-47 is pushed · next: G1 #2 · Build after MF-47 is pushed and migration 322 is applied; the price is a DB setting saved with the Stripe price ids and bound to the page (the key is added to migration 322) (waits: MF-47 push, MF47-322 dev run) · ruling: "D-3 c"
++Status: RUNNING · since 2026-11-28 · expires when task-466 is BUILT · next: station suite, output review and grounder of the work commits (lane BL-MCWEB466, task-466); the DB job of migration 336 (test-stack rehearsal, then the operator typed GO on dev); the operator saves the amounts in admin and walks the pages
+   - Dated note 2026-11-15 (M-246, prior text kept; MF-86 · McFrontend queue · lane MQ-ROWS; operator, verbatim: "D-3 c"): D-3 (c) ruled: the price comes from a DB setting saved with the Stripe price ids, so every value binds to a DB field; the key is added to migration 322. With the earlier ruling (D-1 (a), D-2 (a), D-4 (a), D-5 (a) approved) the plan ~/Buildo-scratch/mcfrontend/MF-86/plan.md is fully ruled. The line before this one read "OPERATOR ... next: G1 #2 · Operator picks D-3 (a) ... or (c) ...".
+   - Dated note 2026-11-15 (M-246, prior text kept; MF-86 · McFrontend queue · lane MF86-PLAN; operator, verbatim: "D-1 to D5 just to be clear they are to be built as per McFrontend protociols - schema's no code as with all pages.  Confirm - D-3 what's the downside of this recommenation. Approved as long as they are complaint and you can show that. Approved."): D-1 (a), D-2 (a), D-4 (a), D-5 (a) approved on the plan `~/Buildo-scratch/mcfrontend/MF-86/plan.md`, built as declared pages (STATIC archetype: page table rows, descriptors, content files, one generic schema role); D-3 open: (b) binds an API value, not a DB field (McFrontend: values bind to DB fields; exceptions only user inputs and ads).
+   - Dated note 2026-11-15 (M-246, prior text kept; MF-86 · McFrontend queue · lane MF86-PLAN; operator, verbatim: "y 2 3 4 add merged"): the plan lane started; the queue row exists.
++  - Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791`)): migration 336 (`migrations/336_maxbld_plan_display_prices.sql`, claimed in `~/Buildo-scratch/ids/mig-336`, committed 08441e968) inserts the two plan amount settings `parcel_tool_price_display_basic` and `parcel_tool_price_display_pro` that D-3 (c) named; migration 322 did not take the key (it is applied on dev), so the amounts are their own migration with a claimed number, as D-3 (c) says. Migration 336 is a DB job: rehearsal on the test stack, then the operator's typed GO on dev; the lane runs no migration.
+   - Dated note 2026-11-14 (M-246, prior text kept; McTest and McStorage fold of the triage rulings; operator, verbatim: "Mctesting needs to be part of the soultion"; `~/Buildo-scratch/queues-20261114/triage/RULINGS.md`): McTest checks that cover this row: none owned in the catalogue; covered through the MF-22 golden-25 run and the INV-* rows. G1 is done when MF-22 (McTest product proof run) passes on the test stack.
+   - Lane E. Source: operator 2026-11-13, verbatim: "approved as long as they are ocmplaint and you add the ruling if required" (MF-47 items 1-4; `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md` line 271; `~/Buildo-scratch/mcfrontend/MF-47/DECISIONS.md`). Id claimed in the id ledger (`~/Buildo-scratch/ids/MF-86`). Waits on: MF-47 (the checkout row, branch mf47-checkout).
+   - What: the pages row for the MF-47 checkout: the plans page, the success page and the cancel page. Not built; a plan comes first.
+   - Done-condition: set by the plan (nothing is built before the plan is ruled).
+   - Dated note 2026-11-14 (M-246; McQueue clean-up · McFrontend queue · lane MQ): row added by this commit; the id was claimed in the id ledger and had no row.
++  - Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791`)): built on the McLane card task-466 (PLAN-466-v1), commits c559fe017 (commit 0), 08441e968 (B1, migration 336), dec69974e, 0cd0d503a (prereg 2), 523856fe3 (FE-59), 4a6d8cd90 (B2), 911d9bd25 (B3), 37d013bec (B4), eb27303e0 (B5) and the return-address commit. The status line before this note read "Status: WAITS · since 2026-11-15 · expires when MF-47 is pushed · next: G1 #2 · Build after MF-47 is pushed and migration 322 is applied; ...". D-3 (c) is built as its own migration 336 (322 is applied on dev and took no price key): the two plan amounts saved with the Stripe price ids, checked against the Stripe price at the admin save, never read from Stripe on a page. The pages: web_plans S-098 /subscribe, web_checkout_success S-099 /subscribe/success (directs the buyer to the app, RR-0496), web_checkout_cancel S-100 /subscribe/cancel, all Daylight; the landing boxes show the saved prices; the search page sends a signed-in person with no plan to /subscribe; the checkout returns to the two new pages.
+ 
+ **MF-95 INPUTS.2: the McFrontend handbook (Spec 136) shows each line whole, a Current reading on 12 lines and 13 new OWED register rows — RUNNING** (E)
+ Status: RUNNING · since 2026-11-22 · expires 2026-11-29 · next: Land commits A (no clipping), B (12 Current readings) and C (13 OWED rows) (lane BL-HB430, task-430) · ruling: "Approved"
+diff --git a/docs/reference/maxbld-report-field-inventory.json b/docs/reference/maxbld-report-field-inventory.json
+index d85f43ff7acd2fc8ddba4a57db143c8eb0d28363..3d94e5656f926f8beecc1f97cf23368d46ae8e64 100644
+--- a/docs/reference/maxbld-report-field-inventory.json
++++ b/docs/reference/maxbld-report-field-inventory.json
+@@ -1,49 +1,7 @@
+ {
+   "constants": [],
+   "db_constants": [],
+-  "fields": [
+-    {
+-      "base_inputs": [],
+-      "chain": [],
+-      "column": null,
+-      "constants": [],
+-      "cuts": [],
+-      "db_constants": [],
+-      "derived": true,
+-      "direct_bases": [],
+-      "evidence": "—",
+-      "flags": [
+-        "derived_not_computed"
+-      ],
+-      "formatter": "coaRulingLabel",
+-      "inline_literals": [],
+-      "inputs": [],
+-      "json_key": null,
+-      "kind": null,
+-      "label": "New Nearby CoA Ruling",
+-      "label_how": "caption",
+-      "layer2_reason": "unproduced",
+-      "layer2_targets": [],
+-      "logic_variables": [],
+-      "payload": "lots[].newNearbyCoaRuling",
+-      "producer": null,
+-      "projection": "mobile/src/lib/trackedLots.ts:31 — DERIVED — no backing column. `null` means \"not computed\", not \"no\". TODO(contract).",
+-      "render_sites": [
+-        "mobile/src/components/parcel/TrackedLotRow.tsx:101"
+-      ],
+-      "rendered": true,
+-      "section": "list_item",
+-      "step": null,
+-      "surface": "S-072",
+-      "unresolved": [],
+-      "upstream": [],
+-      "variants": [
+-        "aor"
+-      ],
+-      "whitelist": "contract_parcels_tracked (status: new)",
+-      "witness": []
+-    }
+-  ],
++  "fields": [],
+   "findings": [],
+   "gates": [
+     {
+@@ -53,12 +11,10 @@
+       "state": "PASS"
+     },
+     {
+-      "failing": [
+-        "S-072 lots[].newNearbyCoaRuling"
+-      ],
++      "failing": [],
+       "id": "RF-2",
+       "question": "no rendered field is unproduced",
+-      "state": "FAIL"
++      "state": "PASS"
+     },
+     {
+       "failing": [],
+@@ -68,8 +24,11 @@
+     },
+     {
+       "failing": [
+-        "S-072 lots[].maxBuildGfaSqm",
+-        "S-072 lots[].maxCoaBuildGfaSqm"
++        "S-072 count",
++        "S-072 date",
++        "S-072 jurisdiction",
++        "S-072 lots",
++        "S-072 status"
+       ],
+       "id": "RF-4",
+       "question": "every whitelisted field is rendered or listed payload-only",
+@@ -82,12 +41,10 @@
+       "state": "PASS"
+     },
+     {
+-      "failing": [
+-        "S-072 lots[].newNearbyCoaRuling"
+-      ],
++      "failing": [],
+       "id": "RF-6",
+       "question": "every rendered field has a kind in the closed M-69 set",
+-      "state": "FAIL"
++      "state": "PASS"
+     },
+     {
+       "failing": [
+@@ -184,12 +141,12 @@
+       "sha256": "9f3caeb84373ef43"
+     },
+     {
+-      "path": "mobile/src/components/parcel/TrackedLotRow.tsx",
+-      "sha256": "2e08a00a8c69d7c7"
++      "path": "mobile/src/components/surfaces/TrackedBinding.tsx",
++      "sha256": "407bb7f9b7b6dff5"
+     },
+     {
+       "path": "mobile/src/lib/trackedLots.ts",
+-      "sha256": "3e7974f73db4e058"
++      "sha256": "a9a4f4f0de9ec0b5"
+     },
+     {
+       "path": "scripts/lib/build-norms.js",
+@@ -233,11 +190,11 @@
+     },
+     {
+       "path": "scripts/surfaces/_schema/report-fields.decl.json",
+-      "sha256": "a77f6101858e23d8"
++      "sha256": "5886ad04955c0fa3"
+     },
+     {
+       "path": "scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json",
+-      "sha256": "c8ed2d7e0e283e62"
++      "sha256": "ab60086de62b9c79"
+     }
+   ],
+   "logic_variables": [],
+diff --git a/docs/reference/maxbld-report-field-inventory.md b/docs/reference/maxbld-report-field-inventory.md
+index f4eb1e0d90c1020008b62389b35845c3bd46dc76..cecb1971f49f88141b113b297348563b84564b9f 100644
+--- a/docs/reference/maxbld-report-field-inventory.md
++++ b/docs/reference/maxbld-report-field-inventory.md
+@@ -16,18 +16,18 @@
+ | Gate | Question | State | Failing |
+ |---|---|---|---|
+ | RF-1 | every rendered calculated field has >= 1 chain node or is an input | PASS | — |
+-| RF-2 | no rendered field is unproduced | FAIL | S-072 lots[].newNearbyCoaRuling |
++| RF-2 | no rendered field is unproduced | PASS | — |
+ | RF-3 | every chain constant resolves to classified code-link leaves | PASS | — |
+-| RF-4 | every whitelisted field is rendered or listed payload-only | FAIL | S-072 lots[].maxBuildGfaSqm; S-072 lots[].maxCoaBuildGfaSqm |
++| RF-4 | every whitelisted field is rendered or listed payload-only | FAIL | S-072 count; S-072 date; S-072 jurisdiction; S-072 lots; S-072 status |
+ | RF-5 | no field reads its own prior value (self-loop) | PASS | — |
+-| RF-6 | every rendered field has a kind in the closed M-69 set | FAIL | S-072 lots[].newNearbyCoaRuling |
++| RF-6 | every rendered field has a kind in the closed M-69 set | PASS | — |
+ | RF-7 | every declared CoA twin resolves to a produced field | FAIL | menu:max_build ↔ menu:coa_build; menu:solar_max ↔ menu:solar_coa |
+ | RF-8 | the S-001 descriptor field_whitelist names every area column the consumer assembler sends | PASS | — |
+ | RF-9 | the declared inputs are closed both ways (real targets and logic variables; every key reaches a chain; no banned ref mapped; every scope param exists) | FAIL | lv:accessory_max_coverage_pct: matches no chain input (dead declaration); lv:car_footprint_sqm: matches no chain input (dead declaration); lv:garage_max_gfa_sqm: matches no chain input (dead declaration); lv:garage_min_footprint_sqm: matches no chain input (dead declaration); lv:garage_min_lot_sqm: matches no chain input (dead declaration); lv:garden_suite_max_gfa_sqm: matches no chain input (dead declaration); lv:garden_suite_min_lot_sqm: matches no chain input (dead declaration); lv:garden_suite_min_rear_yard_m: matches no chain input (dead declaration); lv:garden_suite_storeys: matches no chain input (dead declaration); lv:laneway_suite_max_gfa_sqm: matches no chain input (dead declaration); lv:laneway_suite_min_lot_sqm: matches no chain input (dead declaration); lv:laneway_suite_min_rear_yard_m: matches no chain input (dead declaration); lv:laneway_suite_storeys: matches no chain input (dead declaration); lv:max_build_lot_min_sqm: matches no chain input (dead declaration); lv:max_build_min_dimension_m: matches no chain input (dead declaration); lv:min_soft_landscaping_pct: matches no chain input (dead declaration); lv:storey_height_m: matches no chain input (dead declaration); node:coverage_cap: matches no chain input (dead declaration); node:flankage_setback: matches no chain input (dead declaration); node:front_setback: matches no chain input (dead declaration); node:length_m: matches no chain input (dead declaration); node:rear_setback: matches no chain input (dead declaration); node:side_setback: matches no chain input (dead declaration); parcels.bylaw_max_coverage_pct: matches no chain input (dead declaration); parcels.bylaw_max_fsi: matches no chain input (dead declaration); parcels.bylaw_max_height_m: matches no chain input (dead declaration); parcels.bylaw_max_stories: matches no chain input (dead declaration) |
+ | RF-10 | no rendered field reaches a vocab.banned_code_refs input | PASS | — |
+ | RF-11 | the generator raised no findings (unmapped render paths, unresolved refs, witness render failures, missing seed rows) | PASS | — |
+ 
+-**Rendered fields:** 1 (none 1) · **payload-only:** 0 · **constants on chains:** 0 named, 0 logic variables, 0 inline literals, 0 DB rows.
++**Rendered fields:** 0 () · **payload-only:** 0 · **constants on chains:** 0 named, 0 logic variables, 0 inline literals, 0 DB rows.
+ 
+ ## 1. Rendered calculated fields
+ 
+@@ -35,18 +35,11 @@
+ 
+ | # | Label | Payload → column | Render site | Format | Step (producer) | Kind | Variants | Layer-2 targets | Ev |
+ |---|---|---|---|---|---|---|---|---|---|
+-| T1 | New Nearby CoA Ruling | `lots[].newNearbyCoaRuling` → `— (no column)` | TrackedLotRow.tsx:101 | coaRulingLabel | — (—) | — | aor | none (unproduced) | — · derived_not_computed |
+ 
+ ## 2. Formula chains
+ 
+ Each node is `name` file:line — expression excerpt; SQL nodes are CTE/target aliases of the builder (`scope.alias`), JS nodes are def-use sites (`fn:name`). Base inputs are the transitive DB columns (through upstream produced columns).
+ 
+-### S-072 `lots[].newNearbyCoaRuling`
+-
+-- column — · step — · producer — · kind — · evidence —
+-- projection: mobile/src/lib/trackedLots.ts:31 — DERIVED — no backing column. `null` means "not computed", not "no". TODO(contract).
+-- base inputs: —
+-
+ ## 3. Constants on the chains
+ 
+ ### 3.1 Named constants (code-link classes)
+@@ -101,8 +94,8 @@ none
+ - `docs/reports/witness/enrich_parcels/post/sources_run1.trace.json` sha256 `cc5686e6c200d816`
+ - `migrations/205_archetype_cost_rates.sql` sha256 `9d8da50c991f1258`
+ - `migrations/248_parcel_cost_lines.sql` sha256 `9f3caeb84373ef43`
+-- `mobile/src/components/parcel/TrackedLotRow.tsx` sha256 `2e08a00a8c69d7c7`
+-- `mobile/src/lib/trackedLots.ts` sha256 `3e7974f73db4e058`
++- `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `407bb7f9b7b6dff5`
++- `mobile/src/lib/trackedLots.ts` sha256 `a9a4f4f0de9ec0b5`
+ - `scripts/lib/build-norms.js` sha256 `79277fd3c64dd57b`
+ - `scripts/lib/compute/compute-parcel-cost-estimates.js` sha256 `8c9c837f8bd4533a`
+ - `scripts/lib/compute/enrich-parcels.js` sha256 `8e76004b9bef01de`
+@@ -113,5 +106,5 @@ none
+ - `scripts/seeds/bylaw/vocab.json` sha256 `4963665b3644145a`
+ - `scripts/seeds/lineage-meta-snapshot.json` sha256 `dec51c67181e95e1`
+ - `scripts/seeds/logic_variables.json` sha256 `7f7051ea17653faa`
+-- `scripts/surfaces/_schema/report-fields.decl.json` sha256 `a77f6101858e23d8`
+-- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `c8ed2d7e0e283e62`
++- `scripts/surfaces/_schema/report-fields.decl.json` sha256 `5886ad04955c0fa3`
++- `scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json` sha256 `ab60086de62b9c79`
+diff --git a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md b/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
+index bdd1d88f9d2c9906b10bc90a6753ffcb22c1f603..72bb24d0727c56ad0682892c9d75b589edcc2838 100644
+--- a/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
++++ b/docs/reports/2026-08-25-pilot1-assert-schema-assessment.md
+@@ -474,7 +474,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_schema | PASS | min_migration=41 <= migrations count=316 |
++| 1 | assert_schema | PASS | min_migration=41 <= migrations count=318 |
+ | 2 | assert_schema | PASS | 3 declared, missing from seeds: none |
+ | 3 | assert_schema | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_schema | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md b/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
+index d698b770aef23591712feb740e605821819748c2..3fc72b8cce1c2c5a83486184c70ce2a82a96f476 100644
+--- a/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
++++ b/docs/reports/2026-08-25-pilot2-load-ravines-assessment.md
+@@ -493,7 +493,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_ravines | PASS | min_migration=167 <= migrations count=316 |
++| 1 | load_ravines | PASS | min_migration=167 <= migrations count=318 |
+ | 2 | load_ravines | PASS | 9 declared, missing from seeds: none |
+ | 3 | load_ravines | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_ravines | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-27-pilot3-link-massing-assessment.md b/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
+index 4684828222720b5dc4db6f99e176533379e9608e..05fe80aeba05aac1ad38fba30700e608b7bba31b 100644
+--- a/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
++++ b/docs/reports/2026-08-27-pilot3-link-massing-assessment.md
+@@ -544,7 +544,7 @@ Plan `.cursor/wf2_link_massing_nonzero_close_active_task.md` (operator-approved
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_massing | PASS | min_migration=81 <= migrations count=316 |
++| 1 | link_massing | PASS | min_migration=81 <= migrations count=318 |
+ | 2 | link_massing | PASS | 10 declared, missing from seeds: none |
+ | 3 | link_massing | PASS | retired=1 overlap-with-declared=none |
+ | 7 | link_massing | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md b/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
+index e0950b3a187d4315e02cbbe957640ad36c4d8099..6699c9a1f14bb93edf24ea031dc4631122e5ebe6 100644
+--- a/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
++++ b/docs/reports/2026-08-28-pilot4-link-wsib-assessment.md
+@@ -748,7 +748,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_wsib | PASS | min_migration=240 <= migrations count=316 |
++| 1 | link_wsib | PASS | min_migration=240 <= migrations count=318 |
+ | 2 | link_wsib | PASS | 10 declared, missing from seeds: none |
+ | 3 | link_wsib | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_wsib | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md b/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
+index a54765ccad7dd4e409456e45ec981438f2105487..d3830be98b78bcb52b211c3c34e0eab12cbd0df7 100644
+--- a/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
++++ b/docs/reports/2026-08-29-pilot5-link-parcel-addresses-assessment.md
+@@ -746,7 +746,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcel_addresses | PASS | min_migration=159 <= migrations count=316 |
++| 1 | link_parcel_addresses | PASS | min_migration=159 <= migrations count=318 |
+ | 2 | link_parcel_addresses | PASS | 7 declared, missing from seeds: none |
+ | 3 | link_parcel_addresses | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcel_addresses | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md b/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
+index caff305bd9abff51a20d4546b7286b6d2e76fc72..bb680925d0b6ff1ab23bf48fd16afa920adc7ae1 100644
+--- a/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
++++ b/docs/reports/2026-08-29-pilot6-compute-centroids-assessment.md
+@@ -1394,7 +1394,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | compute_centroids | PASS | min_migration=16 <= migrations count=316 |
++| 1 | compute_centroids | PASS | min_migration=16 <= migrations count=318 |
+ | 2 | compute_centroids | PASS | 3 declared, missing from seeds: none |
+ | 3 | compute_centroids | PASS | retired=0 overlap-with-declared=none |
+ | 7 | compute_centroids | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md b/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
+index c81b07e37e1d000b26732914a658da71c54bedb5..18a33b68cdac5795c82c8e076f94854112fcfee1 100644
+--- a/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
++++ b/docs/reports/2026-08-30-pilot7-link-parcels-assessment.md
+@@ -2333,7 +2333,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcels | PASS | min_migration=12 <= migrations count=316 |
++| 1 | link_parcels | PASS | min_migration=12 <= migrations count=318 |
+ | 2 | link_parcels | PASS | 8 declared, missing from seeds: none |
+ | 3 | link_parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcels | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md b/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
+index ddaa236135cf0f9a5a686a6bc55d4148df1252d6..b16ade6f9ccaf32c45986e75d94042ed754e930f 100644
+--- a/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
++++ b/docs/reports/2026-08-31-pilot8-refresh-snapshot-assessment.md
+@@ -788,7 +788,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | refresh_snapshot | PASS | min_migration=15 <= migrations count=316 |
++| 1 | refresh_snapshot | PASS | min_migration=15 <= migrations count=318 |
+ | 2 | refresh_snapshot | PASS | 10 declared, missing from seeds: none |
+ | 3 | refresh_snapshot | PASS | retired=0 overlap-with-declared=none |
+ | 7 | refresh_snapshot | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md b/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
+index 703a9d06c033a02e33c48a29a42568549250fed0..33a42f24bfb6cd73b21f7ec4adff3ec26f72b6df 100644
+--- a/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
++++ b/docs/reports/2026-09-04-pilot9-enrich-parcels-assessment.md
+@@ -1001,7 +1001,7 @@ Captures C1–C4 ran 2026-10-07/08 (C4 = the heal `--full`, pipeline runs 2365 +
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_parcels | PASS | min_migration=254 <= migrations count=316 |
++| 1 | enrich_parcels | PASS | min_migration=254 <= migrations count=318 |
+ | 2 | enrich_parcels | PASS | 52 declared, missing from seeds: none |
+ | 3 | enrich_parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_parcels | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md b/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
+index 87101daa7d68dcfe8a15e8cf50e6cd0e4bb853a0..c342eacba1494db9572fa21fd1f7c5231b00f9aa 100644
+--- a/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
++++ b/docs/reports/2026-09-11-batch1-i1-assert-global-coverage-assessment.md
+@@ -836,7 +836,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_global_coverage | PASS | min_migration=241 <= migrations count=316 |
++| 1 | assert_global_coverage | PASS | min_migration=241 <= migrations count=318 |
+ | 2 | assert_global_coverage | PASS | 25 declared, missing from seeds: none |
+ | 3 | assert_global_coverage | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_global_coverage | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md b/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
+index 1a4c5690cbd613a1a21b2a0057418fd642072567..4db3c1a43b949b0f60481add6f634d6ff013e138 100644
+--- a/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
++++ b/docs/reports/2026-09-12-batch1-i2-assert-data-bounds-assessment.md
+@@ -758,7 +758,7 @@ The 5 cases are preserved with the SAME claims, re-expressed against the new mec
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_data_bounds | PASS | min_migration=244 <= migrations count=316 |
++| 1 | assert_data_bounds | PASS | min_migration=244 <= migrations count=318 |
+ | 2 | assert_data_bounds | PASS | 33 declared, missing from seeds: none |
+ | 3 | assert_data_bounds | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_data_bounds | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md b/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
+index 962130fe07322a6643446429a09714216a287657..b15db8706411c36ee22ddef52f9421263ff2be35 100644
+--- a/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
++++ b/docs/reports/2026-09-14-batch1-i3-assert-engine-health-assessment.md
+@@ -341,7 +341,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_engine_health | PASS | min_migration=48 <= migrations count=316 |
++| 1 | assert_engine_health | PASS | min_migration=48 <= migrations count=318 |
+ | 2 | assert_engine_health | PASS | 8 declared, missing from seeds: none |
+ | 3 | assert_engine_health | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_engine_health | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md b/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
+index 5cb677795f4210c4d95d7b81611a68fafde9a17d..c9a33076619ae1045deb11b8a259fcf750a5cd1d 100644
+--- a/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
++++ b/docs/reports/2026-09-16-batch2-i4-link-neighbourhoods-assessment.md
+@@ -492,7 +492,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_neighbourhoods | PASS | min_migration=106 <= migrations count=316 |
++| 1 | link_neighbourhoods | PASS | min_migration=106 <= migrations count=318 |
+ | 2 | link_neighbourhoods | PASS | 5 declared, missing from seeds: none |
+ | 3 | link_neighbourhoods | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_neighbourhoods | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md b/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
+index 98fe3ab2961cabe96cd5dd4bc6da93c4f8923e5b..4e0d56e851a64234fa9d909d0284d9c846143343 100644
+--- a/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
++++ b/docs/reports/2026-09-16-batch2-i5-geocode-permits-assessment.md
+@@ -800,7 +800,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | geocode_permits | PASS | min_migration=18 <= migrations count=316 |
++| 1 | geocode_permits | PASS | min_migration=18 <= migrations count=318 |
+ | 2 | geocode_permits | PASS | 3 declared, missing from seeds: none |
+ | 3 | geocode_permits | PASS | retired=0 overlap-with-declared=none |
+ | 7 | geocode_permits | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md b/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
+index d5ebf00135c43daf17bcb8d44c18466e8b088d56..314228c6aeb45aa7594684b9072e319efaa9c8a1 100644
+--- a/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
++++ b/docs/reports/2026-09-18-batch2-p1-1-assert-parcel-sanity-assessment.md
+@@ -190,7 +190,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | assert_parcel_sanity | PASS | min_migration=244 <= migrations count=316 |
++| 1 | assert_parcel_sanity | PASS | min_migration=244 <= migrations count=318 |
+ | 2 | assert_parcel_sanity | PASS | 38 declared, missing from seeds: none |
+ | 3 | assert_parcel_sanity | PASS | retired=0 overlap-with-declared=none |
+ | 7 | assert_parcel_sanity | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md b/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
+index 43ab124b8f81f7eaef61ea6165dc3ba9600343e1..e94914e283dfbdc7cb07233536a172ba13c86ab5 100644
+--- a/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
++++ b/docs/reports/2026-09-18-batch2-p2-1-enrich-ravines-assessment.md
+@@ -578,7 +578,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_ravines | PASS | min_migration=244 <= migrations count=316 |
++| 1 | enrich_ravines | PASS | min_migration=244 <= migrations count=318 |
+ | 2 | enrich_ravines | PASS | 9 declared, missing from seeds: none |
+ | 3 | enrich_ravines | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_ravines | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md b/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
+index 97c3ed47b582c97d0d859e08dbb76c69b5e0c0cd..24ca800164384790d62439263edd72dae5e96846 100644
+--- a/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
++++ b/docs/reports/2026-09-20-batch2-p2-2-enrich-heritage-assessment.md
+@@ -379,7 +379,7 @@ The FLEET-2 recapture (ASSEMBLY §5, 2026-10-05/06) re-took this step's POST gol
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_heritage | PASS | min_migration=244 <= migrations count=316 |
++| 1 | enrich_heritage | PASS | min_migration=244 <= migrations count=318 |
+ | 2 | enrich_heritage | PASS | 10 declared, missing from seeds: none |
+ | 3 | enrich_heritage | PASS | retired=1 overlap-with-declared=none |
+ | 7 | enrich_heritage | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md b/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
+index daab4983afbe8eb2396859700c82b7947bde6bb6..e9e8d582239a02dbe33713648cc005e94b7213fa 100644
+--- a/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
++++ b/docs/reports/2026-09-21-batch2-p2-4-compute-parcel-cost-estimates-assessment.md
+@@ -606,7 +606,7 @@ POST `sources` / `standalone` were recaptured 2026-10-08 after the enrich_parcel
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | compute_parcel_cost_estimates | PASS | min_migration=201 <= migrations count=316 |
++| 1 | compute_parcel_cost_estimates | PASS | min_migration=201 <= migrations count=318 |
+ | 2 | compute_parcel_cost_estimates | PASS | 20 declared, missing from seeds: none |
+ | 3 | compute_parcel_cost_estimates | PASS | retired=0 overlap-with-declared=none |
+ | 7 | compute_parcel_cost_estimates | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md b/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
+index 9f8aab34f06157a801fef5317dbabde3db680efc..eced58db23d938a0c6270c923e73d6873f0b8de1 100644
+--- a/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
++++ b/docs/reports/2026-09-23-batch2-p3-1-address-points-assessment.md
+@@ -718,7 +718,7 @@ this doc pass, golden recapture, the forced-change proof, and landed the commit.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | address_points | PASS | min_migration=18 <= migrations count=316 |
++| 1 | address_points | PASS | min_migration=18 <= migrations count=318 |
+ | 2 | address_points | PASS | 6 declared, missing from seeds: none |
+ | 3 | address_points | PASS | retired=0 overlap-with-declared=none |
+ | 7 | address_points | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md b/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
+index 140ab8d6ff34b28f1e05a976519339860b45c586..3fa1eac4ba53a32b93a9731be99ea58c79aecd09 100644
+--- a/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-2-load-centreline-assessment.md
+@@ -628,7 +628,7 @@ No `table_state`, `invariants`, `verdict`, `records_total`, `records_new`, or `r
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_centreline | PASS | min_migration=175 <= migrations count=316 |
++| 1 | load_centreline | PASS | min_migration=175 <= migrations count=318 |
+ | 2 | load_centreline | PASS | 8 declared, missing from seeds: none |
+ | 3 | load_centreline | PASS | retired=1 overlap-with-declared=none |
+ | 7 | load_centreline | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md b/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
+index 20c3961245e7e5662d63d9fda611581b5e8dc9c3..0f88534cb577368d3ccf08a119d692c6bb08f09d 100644
+--- a/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-6-massing-assessment.md
+@@ -736,7 +736,7 @@ seat re-runs **before ②** and **before ③**.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | massing | PASS | min_migration=227 <= migrations count=316 |
++| 1 | massing | PASS | min_migration=227 <= migrations count=318 |
+ | 2 | massing | PASS | 7 declared, missing from seeds: none |
+ | 3 | massing | PASS | retired=0 overlap-with-declared=none |
+ | 7 | massing | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md b/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
+index fb21f9caa5ae0d88b4cfd49c20742e76ffde03a9..4b852545ee031247652d2fab7a1e5ec28a960eea 100644
+--- a/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
++++ b/docs/reports/2026-09-24-batch2-p3-7-parcels-assessment.md
+@@ -691,7 +691,7 @@ The commit ③ cutover seat, on rebasing this worktree onto `fff52b7a` to recapt
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | parcels | PASS | min_migration=11 <= migrations count=316 |
++| 1 | parcels | PASS | min_migration=11 <= migrations count=318 |
+ | 2 | parcels | PASS | 9 declared, missing from seeds: none |
+ | 3 | parcels | PASS | retired=0 overlap-with-declared=none |
+ | 7 | parcels | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md b/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
+index 0e23f64d8e88a901dec3c68b1cf9a1cbc99f45c5..adb962d55c8cdf73b95e6051886fc3a90ae87e73 100644
+--- a/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
++++ b/docs/reports/2026-09-28-batch2-p3-8-neighbourhoods-assessment.md
+@@ -998,7 +998,7 @@ count toward the 8; it is listed for completeness of the suite's `Tests 20 passe
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | neighbourhoods | PASS | min_migration=227 <= migrations count=316 |
++| 1 | neighbourhoods | PASS | min_migration=227 <= migrations count=318 |
+ | 2 | neighbourhoods | PASS | 4 declared, missing from seeds: none |
+ | 3 | neighbourhoods | PASS | retired=0 overlap-with-declared=none |
+ | 7 | neighbourhoods | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md b/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
+index 8a98745d9bfaa1f7f932b6b02212c087e7bc2e40..355845bbb0be4cad64f59a5c647d462c2b775c6c 100644
+--- a/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
++++ b/docs/reports/2026-09-29-batch2-p3-5-load-wsib-assessment.md
+@@ -680,7 +680,7 @@ The harness uses a fake pool, so the run wrote nothing to any database.
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_wsib | PASS | min_migration=66 <= migrations count=316 |
++| 1 | load_wsib | PASS | min_migration=66 <= migrations count=318 |
+ | 2 | load_wsib | PASS | 2 declared, missing from seeds: none |
+ | 3 | load_wsib | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_wsib | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md b/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
+index a53a14fbaf38ab33e3e9b7478663df3a93b44287..80077b55c0f1a0576633ba88cf8ba79631999a12 100644
+--- a/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
++++ b/docs/reports/2026-09-30-batch2-p3-10-enrich-centreline-assessment.md
+@@ -533,7 +533,7 @@ legacy full-shape reference for D2, though it is not a harness golden).
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | enrich_centreline | PASS | min_migration=225 <= migrations count=316 |
++| 1 | enrich_centreline | PASS | min_migration=225 <= migrations count=318 |
+ | 2 | enrich_centreline | PASS | 19 declared, missing from seeds: none |
+ | 3 | enrich_centreline | PASS | retired=0 overlap-with-declared=none |
+ | 7 | enrich_centreline | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md b/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
+index ada5f0e84463a8953f4a382b182f0c251ba5dbb7..dc3e6f18cd8f16cf4ed0fafbba48978c2706b2a7 100644
+--- a/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
++++ b/docs/reports/2026-09-30-batch2-p3-4-load-heritage-assessment.md
+@@ -781,7 +781,7 @@ Every table and column the LEGACY step's SQL touches (reads and writes, includin
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_heritage | PASS | min_migration=227 <= migrations count=316 |
++| 1 | load_heritage | PASS | min_migration=227 <= migrations count=318 |
+ | 2 | load_heritage | PASS | 7 declared, missing from seeds: none |
+ | 3 | load_heritage | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_heritage | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md b/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
+index 64c08f0f564c5da9f5264bf42fd0eb6be0447453..d3f74bf0392d4560adece5f54bd55038ca73a0e1 100644
+--- a/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
++++ b/docs/reports/2026-10-02-batch2-p3-3-load-zoning-assessment.md
+@@ -810,7 +810,7 @@ Transcribed from `.cursor/engine-briefs/zn-1-facts.md`; each bullet names the qu
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_zoning | PASS | min_migration=227 <= migrations count=316 |
++| 1 | load_zoning | PASS | min_migration=227 <= migrations count=318 |
+ | 2 | load_zoning | PASS | 15 declared, missing from seeds: none |
+ | 3 | load_zoning | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_zoning | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md b/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
+index 1e6d098106aa30e066d8a5e0fe36ab2f8a8ecc21..1409da464ca1590690c5bf72b6ce03a8da390f9e 100644
+--- a/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
++++ b/docs/reports/2026-10-16-batch3-p1-2-load-bylaw-map-areas-assessment.md
+@@ -147,7 +147,7 @@ The generated validation scorecard is appended at capture (H6 runbook step 3) by
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | load_bylaw_map_areas | PASS | min_migration=254 <= migrations count=316 |
++| 1 | load_bylaw_map_areas | PASS | min_migration=254 <= migrations count=318 |
+ | 2 | load_bylaw_map_areas | PASS | 0 declared, missing from seeds: none |
+ | 3 | load_bylaw_map_areas | PASS | retired=0 overlap-with-declared=none |
+ | 7 | load_bylaw_map_areas | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md b/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+index 6fe1731e608589266f2b9cea327bc6ab7fd9d9d2..b82cc25d82e2c215a2a6487c8e4ba933f6eb1f2b 100644
+--- a/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
++++ b/docs/reports/2026-10-16-batch3-p1-3-link-parcel-abutments-assessment.md
+@@ -136,7 +136,7 @@ measurement replacing notes `expected_shape` ("inferred, not measured").
+ 
+ | # | Scope | Pass | Detail |
+ |---|---|---|---|
+-| 1 | link_parcel_abutments | PASS | min_migration=255 <= migrations count=316 |
++| 1 | link_parcel_abutments | PASS | min_migration=255 <= migrations count=318 |
+ | 2 | link_parcel_abutments | PASS | 7 declared, missing from seeds: none |
+ | 3 | link_parcel_abutments | PASS | retired=0 overlap-with-declared=none |
+ | 7 | link_parcel_abutments | PASS | SPEC LINK header present=true |
+diff --git a/docs/reports/generated/rule-lists-by-kind.md b/docs/reports/generated/rule-lists-by-kind.md
+index df58de520671247208883580baba65c9a214da30..a3a55d11616da168481c8173149074a24eaa1f6c 100644
+--- a/docs/reports/generated/rule-lists-by-kind.md
++++ b/docs/reports/generated/rule-lists-by-kind.md
+@@ -25,12 +25,12 @@ Example Files line: `src/components/report/, scripts/surfaces/parcel_product/F02
+ | list | document | selection | characters | parts |
+ | --- | --- | --- | ---: | ---: |
+ | eng-all | docs/specs/00_engineering_standards.md | whole file | 46,613 | 1 |
+-| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 29,166 | 1 |
++| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 30,439 | 1 |
+ | step-132 | docs/specs/01-pipeline/132_step_standard_handbook.md | 2. Every step; 3. By archetype; 4. Cross-cutting; 6. Rules with no or partial machine check | 47,779 | 1 |
+ | plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+ | inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+ | ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 6 lists | | 159,679 | 6 |
++| total | 6 lists | | 160,952 | 6 |
+ 
+ ## phone
+ 
+@@ -40,14 +40,14 @@ Example Files line: `mobile/src/app/`; type build; milestone group [S].
+ | --- | --- | --- | ---: | ---: |
+ | mobile-90 | docs/specs/03-mobile/90_mobile_engineering_protocol.md | whole file | 14,097 | 1 |
+ | mobile-98 | docs/specs/03-mobile/98_mobile_testing_protocol.md | whole file | 12,027 | 1 |
+-| mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 91,110 | 2 |
+-| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 29,166 | 1 |
++| mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 91,857 | 2 |
++| surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 30,439 | 1 |
+ | eng-front | docs/specs/00_engineering_standards.md | 1. Architecture & UI Standards | 3,214 | 1 |
+ | eng-shared | docs/specs/00_engineering_standards.md | 2. Error Handling & Stability; 4. Security & API Contracts; 5. Testing Standards; 6. Centralized Logging; 7. Dual Code Path Safety; 8. Next.js & TypeScript Constraints; 10. Frontend/Backend Boundary; 11. Plan Compliance Checklist; 12. Frontend Foundation Tooling; 13. Observability Standards; 14. The Prevention Loop | 37,472 | 1 |
+ | plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+ | inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+ | ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 9 lists | | 223,207 | 10 |
++| total | 9 lists | | 225,227 | 10 |
+ 
+ ## storage
+ 
+diff --git a/docs/reports/panels/MF-51.json b/docs/reports/panels/MF-51.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a7cc4cc0cba235a45f176ba79ecc0b4aed46afab
+--- /dev/null
++++ b/docs/reports/panels/MF-51.json
+@@ -0,0 +1,38 @@
++{
++  "task": "MF-51",
++  "item": "McApp card 3, saving a lot (task-269): Tracked Lots list, API (GET, POST, DELETE /api/parcels/tracked), the own table user_tracked_lots (migration 335, Class B), the report button Track this lot / Tracked, the latest nearby CoA approval; the list reads stored results only (RR-0543); row words RR-0542; View report branded (RR-0538, RR-0539); no alerts (MF-59).",
++  "class": "E",
++  "stage": 8,
++  "date": "2026-11-28",
++  "head": "prereg 1 (round 208); commits 0, work",
++  "cards": [
++    "Operator, verbatim (RR-0500, MD:2603): \"2. build now.\".",
++    "Operator, verbatim (RR-0533, MD:2752): \"this new version is missing most of the key items\".",
++    "Operator, verbatim (RR-0535, MD:2761): \"Q0 A Q1 A Q2 A\".",
++    "Operator, verbatim (RR-0536, MD:2766): \"Q4 approved.\".",
++    "Operator, verbatim (RR-0538, MD:2775): \"1 A, 2, your reco eith A or C 3. Yes view report - but brand it!\".",
++    "Operator, verbatim (RR-0539, MD:2780): \"Recommendations accepted.\".",
++    "Operator, verbatim (RR-0542, MD:2796): \"1. Use the detached2 a yes 2b yes 1 approved\".",
++    "Operator, verbatim (RR-0543, MD:2802): \"Why wouldnt we go with C.  Isn't that the plan?\"."
++  ],
++  "plan": "PLAN-269-v6 on the task-269 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-269/context-r1.md (plan lens set and three seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-269/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 5 of the plan governs.",
++  "output": "OUTPUT review owed at the lane output stage, after the station suite on the work commit (RR-0467): the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-11-28/BL-MCAPP269/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder Cairn-Ground-P269",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [
++    "migration 335 on dev: the operator typed GO, after the test-stack rehearsal (Spec 08 section 11.8)"
++  ],
++  "followups": [
++    "the heart and Your favourite: MF-55, next increment (RR-0537)",
++    "the CoA size: L.5 (task-258)",
++    "the record write on track (ST.P1, task-265) and the updating state (ST.P3, task-140)",
++    "the New mark and alerts: MF-59 (task-270)"
++  ],
++  "evidence": "docs/reports/lanes/2026-11-28/BL-MCAPP269/",
++  "notes": []
++}
+diff --git a/docs/reports/policy/policy-ledger.json b/docs/reports/policy/policy-ledger.json
+index e6b10c57a3aa6d92ea0be7f9b8390161572be3dd..1f8d4c480e916f4574ce48ca25e658f0636c4fbb 100644
+--- a/docs/reports/policy/policy-ledger.json
++++ b/docs/reports/policy/policy-ledger.json
+@@ -30,6 +30,12 @@
+       "item": "mobile/src/components/surfaces/AccountBinding.tsx",
+       "ruling": "MD:2026-11-26:2722",
+       "quote": "approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)"
++    },
++    {
++      "rule": "chk3-new-component",
++      "item": "mobile/src/components/surfaces/TrackedBinding.tsx",
++      "ruling": "MD:2026-11-26:2760",
++      "quote": "Q0 A Q1 A Q2 A"
+     }
+   ]
+ }
+diff --git a/docs/specs/00-architecture/114_rls_policy_catalog.md b/docs/specs/00-architecture/114_rls_policy_catalog.md
+index 68640484b260ba3252fec61e557f2f7ae0b5afd4..bba5bb94df2d599910458bcbf6aa701a974c930c 100644
+--- a/docs/specs/00-architecture/114_rls_policy_catalog.md
++++ b/docs/specs/00-architecture/114_rls_policy_catalog.md
+@@ -64,6 +64,8 @@ definitional default-deny rule cannot go stale the same way (§6).
+ 
+ > Dated note 2026-11-11 (M-246, prior text kept; MF-19 · McFrontend queue · lane E; operator, verbatim: "all as recommmended" (MF-19 D-1..D-8, 2026-11-11); record `~/Buildo-scratch/mcfrontend/MF-19/DECISIONS.md`; plan `~/Buildo-scratch/mcfrontend/MF-19/plan.v2.md`): `parcel_user_inputs` (migration 305, the user lot-size entries) is Class B by the definitional default: RLS on, no policy. The entry route and the admin revert read and write through the owner connection after their own gates (session, the entry switch, the plan gate and the rate limit; verifyAdminAuth for the revert). `entered_by` and `reverted_by` are uuid FKs to `auth.users` ON DELETE SET NULL (the migration 300 `media_assets.uploaded_by` form). pgTAP: `supabase/tests/rls_class_b.test.sql` (plan 4 -> 6).
+ 
++> Dated note 2026-11-28 (M-246, prior text kept; MF-51 · task-269 · McFrontend queue; operator, verbatim: "Q0 A Q1 A Q2 A" (RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2761, the own table)): `user_tracked_lots` (migration 335, the Tracked Lots of a MaxBLD user) is Class B by the definitional default: RLS on, no policy, as `parcel_user_inputs`. The route `/api/parcels/tracked` reads and writes through the owner connection after its own gates (session, the parcel-tool gate, the rate limit), and every statement is bound to the session uid. `user_id` is a uuid FK to `auth.users` ON DELETE CASCADE and `parcel_id` a FK to `parcels(parcel_id)` ON DELETE CASCADE. pgTAP: `supabase/tests/rls_class_b.test.sql` (plan 6 -> 8).
++
+ 
+ > ⚠️ **AMENDMENT 2026-09-15 (WF1 "Spec 126/127/128 surface standard") — a FOURTH class. Additive: the three classes below are unchanged, and every existing table keeps its classification.**
+ >
+diff --git a/docs/specs/00-architecture/115_scheduling.md b/docs/specs/00-architecture/115_scheduling.md
+index d9b3ca3cf30e363f38e4d3b85ab7d498ae437c35..a25f6a9b1bf872ce6e168d611e0ba6c3fed0698e 100644
+--- a/docs/specs/00-architecture/115_scheduling.md
++++ b/docs/specs/00-architecture/115_scheduling.md
+@@ -781,6 +781,8 @@ current HEAD as of this spec).
+ 
+ > Dated note 2026-11-11 (M-246, prior text kept; MF-19 · McFrontend queue · lane E; operator, verbatim: "all as recommmended" (MF-19 D-1..D-8, 2026-11-11); record `~/Buildo-scratch/mcfrontend/MF-19/DECISIONS.md`; plan `~/Buildo-scratch/mcfrontend/MF-19/plan.v2.md`, D-7): `parcel_user_inputs` (migration 305) joins the tables the sweep reaches: its `entered_by` and `reverted_by` are ON DELETE SET NULL, so the per-user `DELETE FROM auth.users` keeps every lot-size entry (a shared fact that stays) and empties its author. The sweep function is unchanged; the job descriptor `job_offboarding_sweep_30day` lists the table in outputs.tables; the live-DB proof is `src/tests/db/parcel-user-inputs.db.test.ts` (f).
+ 
++> Dated note 2026-11-28 (M-246, prior text kept; MF-51 · task-269 · McFrontend queue; operator, verbatim: "Q0 A Q1 A Q2 A" (RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2761, the own table)): `user_tracked_lots` (migration 335, the Tracked Lots of a MaxBLD user) joins the tables the sweep reaches: its `user_id` is ON DELETE CASCADE, so the per-user `DELETE FROM auth.users` removes the user's tracked-lot rows. The sweep function is unchanged; the job descriptor `job_offboarding_sweep_30day` lists the table in outputs.tables; the live-DB proof is case (c) of the task-269 T1 db test, named in the job descriptor's outputs.tables evidence.
++
+ This table is **extensible without a spec amendment**: a new pg_cron job may be added
+ directly as a migration provided it satisfies the must-not-be-must-succeed constraint
+ above; it does not need to be enumerated here first. VACUUM/ANALYZE tuning beyond
+diff --git a/docs/specs/00-architecture/117_maxbld_brand.md b/docs/specs/00-architecture/117_maxbld_brand.md
+index eb2cba885bee62260f275ab13b6531b6640c8149..98d77de3c5a6e0446665cb649df46ac010df35fd 100644
+--- a/docs/specs/00-architecture/117_maxbld_brand.md
++++ b/docs/specs/00-architecture/117_maxbld_brand.md
+@@ -275,6 +275,8 @@ This is the **only navigation inside MaxBLD** — three tabs, Lookup · Tracked
+ 
+ ### 6.3 Surface application — S-072 `mobile_tracked_lots`
+ 
++> Dated note 2026-11-28 (task-269, McApp card 3; M-246, prior text kept; RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2760, operator, verbatim: "Q0 A Q1 A Q2 A"; RR-0542, :2796, "1. Use the detached2 a yes 2b yes 1 approved"; RR-0543, :2802, "Why wouldnt we go with C.  Isn't that the plan?"); RR-0538, :2775, "3. Yes view report - but brand it!"; RR-0539, :2780, "Recommendations accepted."): the dark S-072 token table below is superseded for the converted page, which uses the Daylight report tokens of the small pages v8 mock (prior text kept). Two uses are recorded here. (1) The report mark on a row: the 24-47 px glyph (house-mark-32) at 24 px on its white tile with the hairline, colours unchanged, then 8 px and "View report" at 14 px weight 600 in the row's ink, hidden from the screen reader; this is form A of Q-B (RR-0539), the mark without the full name. The lot shades and the house shade of the glyph have no phone token and sit in the Tracked Lots layout table beside the classes. (2) The one green, #1a7340 (report-ok, small pages DECISIONS item 11), is the dot on the latest nearby CoA approval pill.
++
+ Registry entry: [`S-072`](../../reports/generated/127-surface-registry.md#s-072) `mobile_tracked_lots`; archetype **LIST** per `docs/specs/02-web-admin/126_maxbld_surface_standard.md` §3.1; contract `C-062 contract_parcels_tracked`; feature module **F17 `tracked-lots`**. Implementation: `mobile/app/(app)/parcel-tool/tracked.tsx`, with `mobile/src/components/parcel/TrackedLotRow.tsx` and `TrackedLotsHeader.tsx` (both declared in the surface's `owns.components`).
+ 
+ This is the first MaxBLD surface that **stacks three layers** — a sticky header, a meta row, and a scrolling list of cards — so it needs two container levels where §6.1's search surface needed one. Tokens live in `TRACKED_LOTS_HEX` (`mobile/src/constants/parcelSearch.ts`), one definition site each, and again as surface-scoped shades rather than new §3.2 brand tokens, so §7's both-files-same-commit rule is not triggered.
+diff --git a/docs/specs/01-pipeline/55_source_parcels.md b/docs/specs/01-pipeline/55_source_parcels.md
+index 6ae78503e1ddc8c3766ff88ce52e45c49d5dfa9f..c80a827945a340d1a6ea26268b075a01aad04809 100644
+--- a/docs/specs/01-pipeline/55_source_parcels.md
++++ b/docs/specs/01-pipeline/55_source_parcels.md
+@@ -109,7 +109,7 @@ emitMeta writes — all `parcels` table columns including LEGACY 5 (still writte
+   - data (descriptor): `parcels` writes (migrations/011_parcels.sql)
+   - upstream: none
+   - downstream: assert_data_bounds · assert_global_coverage · assert_parcel_sanity · compute_centroids · compute_parcel_cost_estimates · enrich_centreline · enrich_heritage · enrich_parcels · enrich_ravines · link_massing · link_parcel_abutments · link_parcel_addresses · link_parcels
+-  - consumers: assert_data_bounds (records_meta audit_table) · parcels (records_meta parcels_load) · src/lib/leads/lead-inspect-query.ts (table parcels: 2 columns) · src/lib/parcels/lot-form.ts (table parcels: 2 columns) · src/lib/parcels/lot-map.ts (table parcels: 5 columns) · src/lib/parcels/lot-size-entry.ts (table parcels: 4 columns) · src/lib/parcels/lot-view.ts (table parcels: 2 columns) · src/lib/parcels/what-we-checked.ts (table parcels: 7 columns) · src/lib/report-projection/read-stored.ts (table parcels: 7 columns)
++  - consumers: assert_data_bounds (records_meta audit_table) · parcels (records_meta parcels_load) · src/lib/leads/lead-inspect-query.ts (table parcels: 2 columns) · src/lib/parcels/lot-form.ts (table parcels: 2 columns) · src/lib/parcels/lot-map.ts (table parcels: 5 columns) · src/lib/parcels/lot-size-entry.ts (table parcels: 4 columns) · src/lib/parcels/lot-view.ts (table parcels: 2 columns) · src/lib/parcels/tracked.ts (table parcels: 3 columns) · src/lib/parcels/what-we-checked.ts (table parcels: 7 columns) · src/lib/report-projection/read-stored.ts (table parcels: 7 columns)
+ <!-- /generated:target-files -->
+ - `scripts/lib/parcels-csv-drift.js` — the CSV header/null-fraction drift detector, shared with `assert_schema` (`EXPECTED_PARCEL_COLUMNS`) — its `0.10` null-address literal is a `assert-schema.descriptor.json` `fingerprint_inputs` entry, so it is NOT touched by this conversion (Rule 3 externalizes the boundary as a config value on the compute side instead; see the descriptor's `null_address_pct` check).
+ - `scripts/lib/address-normalizers.js` — the shared JOIN-key normalizer, also consumed by Spec 54's loader.
+diff --git a/docs/specs/01-pipeline/65_enrich_parcels.md b/docs/specs/01-pipeline/65_enrich_parcels.md
+index 4a9ce35be09edd3715d1617b260cfc5cf59ed0e6..deb471151154ad8582bd9b2256a81e4ec3814b88 100644
+--- a/docs/specs/01-pipeline/65_enrich_parcels.md
++++ b/docs/specs/01-pipeline/65_enrich_parcels.md
+@@ -339,7 +339,7 @@ Every test file carries the `SPEC LINK` header.
+   - data (descriptor): `building_footprints` reads (migrations/023_building_footprints.sql); `bylaw_map_areas` reads (migrations/254_bylaw_map_areas_sixplex.sql); `coa_applications` reads (migrations/009_coa_applications.sql); `enrich_parcels_pass3_scope` writes (migrations/240_phase_b_massing_watermark_and_pass3_scope.sql); `neighbourhood_build_norms` reads (migrations/199_neighbourhood_build_norms.sql); `neighbourhood_storey_norms` reads (migrations/195_neighbourhood_storey_norms.sql); `neighbourhoods` reads (migrations/013_neighbourhoods.sql); `parcel_buildings` reads (migrations/024_parcel_buildings.sql); `parcels` reads+writes (migrations/011_parcels.sql); `permits` reads (migrations/001_permits.sql); `zoning_building_setback_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_bylaw_areas` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_height_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_lot_coverage_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_parking_zone_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_area_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_policy_road_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_priority_retail_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_queenstw_eat_overlay` reads (migrations/164_zoning_bylaw_tables.sql); `zoning_rooming_house_overlay` reads (migrations/164_zoning_bylaw_tables.sql)
+   - upstream: enrich_centreline · enrich_heritage · enrich_ravines · link_massing · load_zoning · massing · neighbourhoods · parcels
+   - downstream: assert_global_coverage · assert_parcel_sanity · compute_parcel_cost_estimates · link_massing · link_parcel_abutments
+-  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 1 column)
++  - consumers: scripts/run-chain.js (records_meta deferred) · src/lib/parcels/lot-map.ts (table parcels: 1 column) · src/lib/parcels/tracked.ts (table parcels: 1 column) · src/lib/parcels/what-we-checked.ts (table parcels: 1 column) · src/lib/report-projection/read-stored.ts (table parcels: 1 column)
+ <!-- /generated:target-files -->
+ - `scripts/lib/zoning-precedence.js` (NEW)
+ - `scripts/lib/max-build.js` (NEW v1.1 — setback table, constants, `MAX_BUILD_COLS`, SQL fragments)
+

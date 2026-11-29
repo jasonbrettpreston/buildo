@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T02:05:00.273Z file_sha256=6620c64661e4f6b9779d5c78e5804e7b8709267aa6b35fa166e1f949ca2023a0 prompt_sha256=274069116304dd5c465866c08041ecda24edf703d09e2cd7664d83257c221285
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p8.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json `"tracked.remove_label": "Remove {address}"` — the interface note types the field as `address|null` (and RR-0542 gives the "Address not published" case), so a lot with no published address renders the accessibility label "Remove " with no noun, and `tracked.removed` / `tracked.remove_failed` have the same hole — add an address-less variant of the three strings, or fall back to the parcel id in the label slot.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json `"tracked.meta": "{n} tracked lots · {jurisdiction}"` — the response is typed with `jurisdiction|null` while the only jurisdiction-bearing strings interpolate it and the empty line hardcodes `"tracked.meta_empty": "Toronto, ON"`, so a non-empty list with a null jurisdiction draws "N tracked lots · " with a dangling separator — add a null/empty variant of the meta line or make `jurisdiction` non-null in TrackedListResponseSchema.
+
+DEFER severity=NIT — scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json `"tracked.max_coa": "Max CoA build {v}"` — the paste states the CoA size slot is "empty until the engine has it" and the wire shape pins `maxCoaBuild: null`, so the `{v}` branch of this template cannot be drawn today; it is dead content until L.5 (task-258) — keep it only with a dated note naming task-258, or drop the key.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json `"answer": "sole"` with `"why": "The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it"` — the answer says one reader while the why names two and `sharing.surfaces` lists only `mobile_tracked_lots`; the descriptor contradicts itself — name both surfaces under `sharing.surfaces` and change the answer, or drop the report-button reader from the why.
+
+DEFER severity=NIT — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json `"favourite_scenario_key"` (inputs.tables[0].columns) — `notes` says it "ships unused" (MF-55) and no `field_whitelist` entry returns it, so the descriptor declares a column as read that nothing uses — drop it from `columns` until MF-55, or mark it unread in the same block.
+
+DEFER severity=NIT — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_add.descriptor.json `"(ON CONFLICT DO NOTHING on the primary key)"` — the sibling descriptor types the uniqueness as UNIQUE (user_id, parcel_id), which need not be the primary key, and migrations/335 cannot be seen in this chunk — word it as "the unique key (user_id, parcel_id)" so the claim is checkable against the migration.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none
+
+
+---
+⏱  69120ms (69.1s)
+📊 Tokens — total: 42495, input: 30058, output: 12437, reasoning: 11666

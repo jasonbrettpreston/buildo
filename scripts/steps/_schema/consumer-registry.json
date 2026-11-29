@@ -5236,6 +5236,78 @@
       "source": "src_sql"
     },
     {
+      "consumer": "src/lib/parcels/tracked.ts",
+      "producer": "coa",
+      "kind": "table",
+      "key": "coa_applications.address",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/tracked.ts",
+      "producer": "coa",
+      "kind": "table",
+      "key": "coa_applications.application_number",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/tracked.ts",
+      "producer": "coa",
+      "kind": "table",
+      "key": "coa_applications.decision",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/tracked.ts",
+      "producer": "coa",
+      "kind": "table",
+      "key": "coa_applications.decision_date",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/tracked.ts",
+      "producer": "enrich_parcels",
+      "kind": "table",
+      "key": "parcels.neighbourhood_id",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/tracked.ts",
+      "producer": "link_coa_to_parcels",
+      "kind": "table",
+      "key": "coa_applications.neighbourhood_id",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/tracked.ts",
+      "producer": "parcels",
+      "kind": "table",
+      "key": "parcels.address_number",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/tracked.ts",
+      "producer": "parcels",
+      "kind": "table",
+      "key": "parcels.linear_name_full",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
+      "consumer": "src/lib/parcels/tracked.ts",
+      "producer": "parcels",
+      "kind": "table",
+      "key": "parcels.parcel_id",
+      "value": "any",
+      "source": "src_sql"
+    },
+    {
       "consumer": "src/lib/parcels/what-we-checked.ts",
       "producer": "coa",
       "kind": "table",

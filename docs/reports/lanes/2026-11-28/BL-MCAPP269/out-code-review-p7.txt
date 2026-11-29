@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T02:05:00.264Z file_sha256=648cb71b7c5249b75c959183067773d73d795a1828f4387c72893f93d85337b8 prompt_sha256=5de23dc475d564fa335f325d6a9e3c02763ed248446ff8b35fdbdc9db22303d5
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p7.txt (model: deepseek-reasoner)
+
+BUG/DEFER findings (material is JSON descriptors and census for chunk 7 of 10, no executable code present):
+
+DEFER severity=NIT — scripts/surfaces/_schema/converted-surfaces.json "$comment" "expected_count moves 25 -> 29 (the four new parcel_product SURFACE rows)" — the arithmetic contradicts the immediately preceding note "expected_count moves 25 -> 27 (one parcel_admin and one parcel_product SURFACE row)"; two runs cannot both start at 25, and four added surfaces on top of 27 would be 31, which is what the later MF-76 note ("31 after the restack onto 34520a43b") records — correct the MF-46 start value to 27 -> 31 or delete the arithmetic from the historical note.
+
+DEFER severity=LOW — scripts/surfaces/_schema/census/mobile-product.json "loc": 0, — a zero LOC is declared for a surface whose x-draft.files lists a host (tracked.tsx), a binding (TrackedBinding.tsx), a lib (trackedLots.ts) and a hook (useTrackedLots.ts); if any consumer sums or gates on loc this understates the surface, so either set the measured value or drop the key.
+
+REJECT — scripts/surfaces/_schema/census/mobile-product.json "nearbyCoa", "status", "date", "address" — looks like the nested nearbyCoa sub-fields are flattened in beside the lot's own address — the flat whitelist is the declared form (departure "the contract whitelist names its wire keys flat… the wire shape is unchanged"), so no missing field.
+
+REJECT — scripts/surfaces/_schema/census/mobile-product.json "field_whitelist" includes "maxCoaBuild" while the descriptor limitation says "maxCoaBuild: z.null()" — looks like a whitelisted field that can never carry a value (dead wire entry) — the key is a live wire key that task-258 populates, so it is correctly declared, not dead.
+
+VERDICT: PASS on code correctness (no CRIT/HIGH defects in this metadata chunk; no code, types, error handling, or dead branches are present to fault).
+
+---
+⏱  58589ms (58.6s)
+📊 Tokens — total: 35949, input: 25585, output: 10364, reasoning: 9886

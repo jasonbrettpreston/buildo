@@ -28,6 +28,8 @@ jest.mock('@/store/authStore', () => ({
   useAuthStore: Object.assign(jest.fn(() => 'tok-1'), { getState: () => ({ accessToken: 'tok-1' }), setState: jest.fn() }),
 }));
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn() }));
+// task-269 (PLAN-269-v6 M6): the route's Track this lot reads the tracked list; it is held out here, so these cases count the report reads only.
+jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) }));
 
 import { fetchWithAuth } from '@/lib/apiClient';
 import { ApiError, ReportLimitError } from '@/lib/errors';

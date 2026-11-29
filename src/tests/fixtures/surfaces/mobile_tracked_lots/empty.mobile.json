@@ -1,0 +1,561 @@
+{
+  "surface": "mobile_tracked_lots",
+  "state": "empty",
+  "target": "mobile",
+  "covers": [
+    "empty"
+  ],
+  "situation": "empty",
+  "props": {
+    "component": "SafeAreaView",
+    "props": {
+      "className": "flex-1 bg-report-page",
+      "edges": {
+        "top": "additive"
+      },
+      "testID": "parcel-tracked-screen"
+    },
+    "children": [
+      {
+        "component": "View",
+        "props": {
+          "key": "top",
+          "className": "min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4"
+        },
+        "children": [
+          {
+            "component": "Text",
+            "props": {
+              "key": "title",
+              "className": "flex-1 text-[22px] leading-[28px] font-bold text-report-ink",
+              "role": "header"
+            },
+            "children": [
+              {
+                "content": "tracked.title"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "ScrollView",
+        "props": {
+          "key": "scroll",
+          "className": "flex-1",
+          "contentContainerStyle": {
+            "paddingBottom": 106,
+            "alignItems": "center"
+          }
+        },
+        "children": [
+          {
+            "component": "View",
+            "props": {
+              "key": "column",
+              "testID": "parcel-tracked-column",
+              "className": "w-full gap-6 px-4 pt-6",
+              "style": {
+                "maxWidth": 448
+              }
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "meta",
+                  "testID": "parcel-tracked-meta",
+                  "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-wider text-report-soft"
+                },
+                "children": [
+                  {
+                    "content": "tracked.meta_empty"
+                  }
+                ]
+              },
+              {
+                "component": "View",
+                "props": {
+                  "key": "drawing",
+                  "testID": "parcel-tracked-drawing",
+                  "className": "w-full overflow-hidden rounded-[20px] bg-report-card shadow-report-card",
+                  "role": "img",
+                  "accessibilityLabel": {
+                    "content": "tracked.empty_drawing"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Svg",
+                    "props": {
+                      "key": "drawing-svg",
+                      "viewBox": "0 0 358 196",
+                      "width": "100%",
+                      "height": "196"
+                    },
+                    "children": [
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "ground-1",
+                          "points": "0,0 358,0 358,196 0,196",
+                          "fill": "#ede8de"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "lot-1",
+                          "points": "-14,18 34,18 34,146 -14,146",
+                          "fill": "#f7f4ee",
+                          "stroke": "#ddd5c7"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shadow-1",
+                          "points": "-2,51 28,51 28,103 -2,103",
+                          "fill": "rgba(70,50,20,.12)"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "house-1",
+                          "points": "-5,46 25,46 25,98 -5,98",
+                          "fill": "#ffffff",
+                          "stroke": "#d9d0c1"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shrub-1",
+                          "points": "-6.1,125 2.1,125 5,127.9 5,136.1 2.1,139 -6.1,139 -9,136.1 -9,127.9",
+                          "fill": "#d9ddc8",
+                          "stroke": "#c3c9ad"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "lot-2",
+                          "points": "34,18 82,18 82,146 34,146",
+                          "fill": "#f7f4ee",
+                          "stroke": "#ddd5c7"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shadow-2",
+                          "points": "45,55 77,55 77,120 45,120",
+                          "fill": "rgba(70,50,20,.12)"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "house-2",
+                          "points": "42,50 74,50 74,115 42,115",
+                          "fill": "#ffffff",
+                          "stroke": "#d9d0c1"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shrub-2",
+                          "points": "63.31,124 72.69,124 76,127.31 76,136.69 72.69,140 63.31,140 60,136.69 60,127.31",
+                          "fill": "#d9ddc8",
+                          "stroke": "#c3c9ad"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "lot-3",
+                          "points": "82,18 130,18 130,146 82,146",
+                          "fill": "#f7f4ee",
+                          "stroke": "#ddd5c7"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shadow-3",
+                          "points": "92,59 126,59 126,119 92,119",
+                          "fill": "rgba(70,50,20,.12)"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "house-3",
+                          "points": "89,54 123,54 123,114 89,114",
+                          "fill": "#ffffff",
+                          "stroke": "#d9d0c1"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shrub-3",
+                          "points": "88.73,123 99.27,123 103,126.73 103,137.27 99.27,141 88.73,141 85,137.27 85,126.73",
+                          "fill": "#d9ddc8",
+                          "stroke": "#c3c9ad"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "lot-4",
+                          "points": "130,18 178,18 178,146 130,146",
+                          "fill": "#f7f4ee",
+                          "stroke": "#ddd5c7"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shadow-4",
+                          "points": "141.5,51 172.5,51 172.5,106 141.5,106",
+                          "fill": "rgba(70,50,20,.12)"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "house-4",
+                          "points": "138.5,46 169.5,46 169.5,101 138.5,101",
+                          "fill": "#ffffff",
+                          "stroke": "#d9d0c1"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shrub-4",
+                          "points": "159.9,125 168.1,125 171,127.9 171,136.1 168.1,139 159.9,139 157,136.1 157,127.9",
+                          "fill": "#d9ddc8",
+                          "stroke": "#c3c9ad"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "lot-5",
+                          "points": "178,18 226,18 226,146 178,146",
+                          "fill": "#fdfcf9",
+                          "stroke": "#ddd5c7"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shrub-5",
+                          "points": "185.31,124 194.69,124 198,127.31 198,136.69 194.69,140 185.31,140 182,136.69 182,127.31",
+                          "fill": "#d9ddc8",
+                          "stroke": "#c3c9ad"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "lot-6",
+                          "points": "226,18 274,18 274,146 226,146",
+                          "fill": "#f7f4ee",
+                          "stroke": "#ddd5c7"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shadow-5",
+                          "points": "238,59 268,59 268,122 238,122",
+                          "fill": "rgba(70,50,20,.12)"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "house-5",
+                          "points": "235,54 265,54 265,117 235,117",
+                          "fill": "#ffffff",
+                          "stroke": "#d9d0c1"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shrub-6",
+                          "points": "254.73,123 265.27,123 269,126.73 269,137.27 265.27,141 254.73,141 251,137.27 251,126.73",
+                          "fill": "#d9ddc8",
+                          "stroke": "#c3c9ad"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "lot-7",
+                          "points": "274,18 322,18 322,146 274,146",
+                          "fill": "#f7f4ee",
+                          "stroke": "#ddd5c7"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shadow-6",
+                          "points": "285,51 317,51 317,109 285,109",
+                          "fill": "rgba(70,50,20,.12)"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "house-6",
+                          "points": "282,46 314,46 314,104 282,104",
+                          "fill": "#ffffff",
+                          "stroke": "#d9d0c1"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shrub-7",
+                          "points": "281.9,125 290.1,125 293,127.9 293,136.1 290.1,139 281.9,139 279,136.1 279,127.9",
+                          "fill": "#d9ddc8",
+                          "stroke": "#c3c9ad"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "lot-8",
+                          "points": "322,18 370,18 370,146 322,146",
+                          "fill": "#f7f4ee",
+                          "stroke": "#ddd5c7"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shadow-7",
+                          "points": "332,55 366,55 366,108 332,108",
+                          "fill": "rgba(70,50,20,.12)"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "house-7",
+                          "points": "329,50 363,50 363,103 329,103",
+                          "fill": "#ffffff",
+                          "stroke": "#d9d0c1"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shrub-8",
+                          "points": "351.31,124 360.69,124 364,127.31 364,136.69 360.69,140 351.31,140 348,136.69 348,127.31",
+                          "fill": "#d9ddc8",
+                          "stroke": "#c3c9ad"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "ground-2",
+                          "points": "0,150 358,150 358,156 0,156",
+                          "fill": "#f4f1eb"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "ground-3",
+                          "points": "0,156 358,156 358,196 0,196",
+                          "fill": "#e4ded3"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shadow-8",
+                          "points": "189,55 221,55 221,115 189,115",
+                          "fill": "rgba(70,50,20,.12)"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "this-house",
+                          "points": "186,50 218,50 218,110 186,110",
+                          "fill": "#ffffff",
+                          "stroke": "#d9d0c1"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "shadow-9",
+                          "points": "195,123 215,123 215,139 195,139",
+                          "fill": "rgba(70,50,20,.12)"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "house-8",
+                          "points": "192,118 212,118 212,134 192,134",
+                          "fill": "#ffffff",
+                          "stroke": "#d9d0c1"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgPolygon",
+                        "props": {
+                          "key": "this-lot-line",
+                          "points": "178,18 226,18 226,146 178,146",
+                          "fill": "none",
+                          "stroke": "#1d1b18",
+                          "strokeWidth": "2.5"
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "SvgLine",
+                        "props": {
+                          "key": "road-line",
+                          "x1": "0",
+                          "y1": "176",
+                          "x2": "358",
+                          "y2": "176",
+                          "stroke": "#ffffff",
+                          "strokeWidth": "2",
+                          "strokeDasharray": "14 12"
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "View",
+                "props": {
+                  "key": "empty-head",
+                  "className": "w-full gap-2"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "empty-title",
+                      "className": "text-[18px] leading-[24px] font-bold text-report-ink",
+                      "role": "header"
+                    },
+                    "children": [
+                      {
+                        "content": "tracked.empty_title"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "empty-body",
+                      "className": "text-[16px] leading-[24px] font-normal text-report-muted"
+                    },
+                    "children": [
+                      {
+                        "content": "tracked.empty_body"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "search",
+                  "testID": "parcel-tracked-search",
+                  "variant": "default",
+                  "className": "min-h-[48px] w-full rounded-xl",
+                  "accessibilityRole": "button",
+                  "accessibilityLabel": {
+                    "content": "tracked.empty_action"
+                  },
+                  "onPress": {
+                    "action": "push",
+                    "route": "/(app)/parcel-tool"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "search-text",
+                      "className": "text-[16px] leading-[24px] font-bold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "tracked.empty_action"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fingerprint": {
+    "files": {
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json": "3a9aa2f7434ae976",
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json": "ed2176a910b55f8e"
+    }
+  }
+}

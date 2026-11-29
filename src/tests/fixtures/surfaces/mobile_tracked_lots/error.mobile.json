@@ -1,0 +1,119 @@
+{
+  "surface": "mobile_tracked_lots",
+  "state": "error",
+  "target": "mobile",
+  "covers": [
+    "error"
+  ],
+  "situation": "error",
+  "props": {
+    "component": "SafeAreaView",
+    "props": {
+      "className": "flex-1 bg-report-page",
+      "edges": {
+        "top": "additive"
+      },
+      "testID": "parcel-tracked-screen"
+    },
+    "children": [
+      {
+        "component": "View",
+        "props": {
+          "key": "top",
+          "className": "min-h-[56px] w-full flex-row items-center gap-2 border-b border-report-line bg-report-page px-4"
+        },
+        "children": [
+          {
+            "component": "Text",
+            "props": {
+              "key": "title",
+              "className": "flex-1 text-[22px] leading-[28px] font-bold text-report-ink",
+              "role": "header"
+            },
+            "children": [
+              {
+                "content": "tracked.title"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "ScrollView",
+        "props": {
+          "key": "scroll",
+          "className": "flex-1",
+          "contentContainerStyle": {
+            "paddingBottom": 106,
+            "alignItems": "center"
+          }
+        },
+        "children": [
+          {
+            "component": "View",
+            "props": {
+              "key": "column",
+              "testID": "parcel-tracked-column",
+              "className": "w-full gap-6 px-4 pt-6",
+              "style": {
+                "maxWidth": 448
+              }
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "error",
+                  "testID": "parcel-tracked-error",
+                  "className": "text-[14px] leading-[20px] font-normal text-report-no",
+                  "role": "alert"
+                },
+                "children": [
+                  {
+                    "content": "tracked.error"
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "key": "retry",
+                  "testID": "parcel-tracked-retry",
+                  "variant": "outline",
+                  "className": "min-h-[48px] w-full rounded-xl bg-report-button dark:bg-report-button border-report-button-border dark:border-report-button-border",
+                  "accessibilityRole": "button",
+                  "accessibilityLabel": {
+                    "content": "tracked.retry"
+                  },
+                  "onPress": {
+                    "action": "retry"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "retry-text",
+                      "className": "text-[16px] leading-[24px] font-semibold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "tracked.retry"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fingerprint": {
+    "files": {
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json": "3a9aa2f7434ae976",
+      "scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.descriptor.json": "ed2176a910b55f8e"
+    }
+  }
+}

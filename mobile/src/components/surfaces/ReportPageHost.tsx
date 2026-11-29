@@ -16,11 +16,13 @@
 // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 6): with no page shown and a checked view, the host draws the loading screen (checkedProps) for the
 // screen the route picked; the clock, the give-up and the pick mark come in as props from the route's hook (useReportScreen), so the host holds no timer.
 // View report calls onOpen (no auto-open, no Skip). The bar names the lot (address). Back and Back to search share one first-press guard: two taps pop once.
+// task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): once the page is drawn, the bar carries Track this lot; the
+// route passes its state and onTrack (the save_lot action); the host draws it on the page only, never on a loading, ending or wall screen.
 import * as React from 'react';
 import { BackHandler, View } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetView, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, type CheckedView, type LifecycleState, type PageView, type ReportScreen, type ReportUi } from '@/components/surfaces/ReportBinding';
+import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, type CheckedView, type LifecycleState, type PageView, type ReportScreen, type ReportUi, type TrackState } from '@/components/surfaces/ReportBinding';
 import { REPORT_HEX as H, REPORT_PAGE_LAYOUT as L } from '@/constants/reportPage';
 import type { WallView } from '@/hooks/useWallState';
 
@@ -37,10 +39,12 @@ export const REPORT_UI = {
 
 /** task-452 SEARCHFIX.4: `wall` (from useWallState) is the report-limit or reactivate wall of a refused lookup, drawn with its own tree, content, data and
  *  actions (this host's content lacks the wall keys and ReportActions lack push). It replaces the lifecycle only while no report is shown. */
-export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen }: {
+export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall, screen, checked, lineElapsedMs = 0, address = null, onOpen, track = null }: {
   view: PageView | null; lifecycle: LifecycleState; content: Record<string, string>; onRetry: () => void; onBack: () => void; wall?: WallView | null;
   /** task-267: the loading screen the route picked (reportScreenState), the server's checked view (null: no lines), the line clock and the lot's address. */
   screen?: ReportScreen; checked?: CheckedView | null; lineElapsedMs?: number; address?: string | null; onOpen?: () => void;
+  /** task-269: the Track this lot button of a drawn page (null: no button). */
+  track?: { state: TrackState; onTrack: () => void } | null;
 }) {
   const [ui, setUi] = React.useState<ReportUi>(REPORT_UI_CLOSED);
   const leaving = React.useRef(false);
@@ -50,7 +54,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   const Sheet = COMPONENTS['BottomSheet'];
   const SheetBody = COMPONENTS['BottomSheetView'];
   const Backdrop = COMPONENTS['BottomSheetBackdrop'];
-  const actions: ReportActions & Pick<SurfaceActions, 'submit'> = {
+  const actions: ReportActions & Pick<SurfaceActions, 'submit' | 'save_lot'> = {
     toggle_panel: (option, panel) => setUi((u) => REPORT_UI.togglePanel(u, option, panel)),
     toggle_how: (option) => setUi((u) => REPORT_UI.toggleHow(u, option)),
     open_sheet: () => setSheetOpen(true),
@@ -59,6 +63,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
     retry: onRetry,
     back: () => { if (leaving.current) return; leaving.current = true; onBack(); },
     submit: () => onOpen?.(), // task-267: View report
+    save_lot: () => track?.onTrack(), // task-269: Track this lot
   };
   const detailOpen = view?.layout.details_view === 'sheet' && (Object.values(ui.panel).some((p) => p !== null) || Object.values(ui.how).some((h) => h));
   React.useEffect(() => {
@@ -68,7 +73,7 @@ export function ReportPageHost({ view, lifecycle, content, onRetry, onBack, wall
   }, [sheetOpen, detailOpen]);
   const backdrop = React.useCallback((p: BottomSheetBackdropProps) => <Backdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />, [Backdrop]);
   const screenData = { contract: {}, derived: { checked: checked ?? null, address } };
-  const top = <Renderer tree={backProps(Boolean(address)) as SurfaceTree} content={content} data={screenData} actions={actions} />;
+  const top = <Renderer tree={backProps(Boolean(address), view !== null && track !== null ? track.state : null) as SurfaceTree} content={content} data={screenData} actions={actions} />;
   if (view === null) {
     const loading = checked && screen && screen !== 'view' ? checkedProps(checked, lineElapsedMs, screen) : lifecycleProps(lifecycle);
     return (

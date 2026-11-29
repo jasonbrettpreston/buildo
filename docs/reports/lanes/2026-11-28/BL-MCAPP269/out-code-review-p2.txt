@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T02:05:00.262Z file_sha256=8f0b3eb752543ac1fcf6aa71cb9904784edd19419b50b6b5bc26a780deb0915d prompt_sha256=f7da95f127a03f7c8c0be1ed3eaba27a0bed4b5d37350f6b093d24aba245a8d2
+🔍 Lens review of docs/reports/lanes/2026-11-28/BL-MCAPP269/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — docs/specs/02-web-admin/136_mcfrontend_handbook.md:8 "Do not edit by hand: `--check` and `src/tests/surfaces/handbook-rule-map.logic.test.ts` fail on a stale file." — the change hand-adds fe.59 and fe.60 and moves both counts from 58 to 60 in a GENERATED file, while the task's own note says "the Spec 136 fe.38 dated note is not written: Spec 136 is GENERATED (scripts/surfaces/generate-surface-handbook.mjs from surface-rule-map.json and the Spec 135 rows), neither of which is on the Files line", so the two new lines can only cite register rows that the same Files line excludes — put the Spec 135 rows fe.59/fe.60 and the generator on the Files line, then produce 136 with `node scripts/surfaces/generate-surface-handbook.mjs --write`.
+
+DEFER severity=MED — migrations/335_user_tracked_lots.sql:24 "jurisdiction            TEXT         NOT NULL DEFAULT 'Toronto, ON'," — the header states "the POST never sets it, so it takes the column default", so every tracked lot in any municipality stores and renders "3 tracked lots · Toronto, ON" — set jurisdiction from the lot in the POST and drop the hardcoded default, or make the column nullable and render the place only when it is known.
+
+DEFER severity=LOW — migrations/335_user_tracked_lots.sql:7 "favourite_scenario_key is the place of the favourite (MF-55, next increment, RR-0537); nothing writes it in this card." — a column with no writer and no reader, added to a table whose DOWN is comment-only, cannot be removed except by a forward migration — add the column in the increment that reads it, not here.
+
+DEFER severity=LOW — mobile/__tests__/trackedLotRowLegacyHide.behaviour.test.tsx:27 "const actions: SurfaceActions = { change_input: NOOP, set_input: NOOP, retry: NOOP, select: NOOP, push: NOOP, back: NOOP, toggle_manage: NOOP, remove_lot: NOOP, dismiss_notice: NOOP };" — the same change adds four surface actions ("toggle_manage, remove_lot, dismiss_notice and save_lot each call their host function once") but this SurfaceActions literal carries three, so if save_lot is a required member this file does not type-check — add "save_lot: NOOP" (or state in the file why the fourth is not needed here).
+
+DEFER severity=LOW — mobile/__tests__/reportPage.behaviour.test.tsx:29 "jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ accessToken: 't' }) }));" — diverges from the neighbour's shape in the same change, mobile/__tests__/reportChecked.behaviour.test.tsx:28 "useAuthStore: Object.assign(jest.fn(() => 'tok-1'), { getState: () => ({ accessToken: 'tok-1' }), setState: jest.fn() })", so any code in this graph that reads useAuthStore.getState() throws "not a function" — reuse the neighbour's Object.assign shape so both suites mock the store the same way.
+
+DEFER severity=NIT — mobile/__tests__/reportPage.behaviour.test.tsx:244 "render(<ReportPageHost view={withView ? view('page_v21') : null} lifecycle=\"loading\" content={CONTENT} onRetry={NOOP} onBack={NOOP} track={track} />);" — the case is titled "on a drawn page the bar carries Track this lot" yet feeds lifecycle="loading", so a bar that draws the button on a page that is not drawn still passes — use a settled lifecycle in that case and add one with lifecycle="error" and a non-null view expecting no button.
+
+REJECT — migrations/335_user_tracked_lots.sql:43 "REVOKE ALL ON user_tracked_lots FROM anon, authenticated;" — looks like it would take away the app's own read path — correct, because the table is Class B server-only through the owner connection and RLS carries no policy, so no client role needs a grant.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none at CRIT or HIGH; the two MED items (hand-edited generated handbook, hardcoded jurisdiction default) should be fixed before merge but neither is a correctness break on its own.
+
+---
+⏱  151145ms (151.1s)
+📊 Tokens — total: 63084, input: 34455, output: 28629, reasoning: 27615

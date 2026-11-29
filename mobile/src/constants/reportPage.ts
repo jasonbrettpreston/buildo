@@ -44,6 +44,13 @@ export const REPORT_PAGE_LAYOUT = {
   // (the ready line and View report; the centred spinner and words, RR-0491's one change; the failure or no-report sentence and its button).
   bar: 'min-h-[44px] flex-row items-center gap-[8px]',
   barTitle: 'flex-1 text-[15px] leading-[20px] font-bold text-report-ink',
+  // task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot at the right of the bar (the report's
+  // outline button style, as Retry), Tracked once saved (disabled, muted), and the failed-save sentence under the bar in the refused red.
+  track: 'min-h-[44px] ml-auto rounded-[12px] border border-report-button-border bg-report-button px-[12px] h-auto shadow-none opacity-100 active:bg-report-line',
+  trackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+  tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100',
+  trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted',
+  trackFailed: 'px-[8px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
   check: 'flex-1 gap-[18px] bg-report-page px-[16px] pb-[24px] pt-[20px]',
   checkLabel: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-quiet',
   checkLines: 'gap-[9px]',

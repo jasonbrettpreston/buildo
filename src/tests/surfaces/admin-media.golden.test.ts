@@ -72,7 +72,7 @@ describe('T7 (b) coverage', () => {
       // MF-76 (dated 2026-11-11): the MaxBLD landing.
       // task-452 SEARCHFIX.4 (dated 2026-11-24): + the wall (mobile only).
       // task-313 McApp card 1 (dated 2026-11-26): + the Opening (mobile only).
-      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
+      'web_help', 'web_terms', 'web_privacy', 'web_maxbld_error', 'web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account', 'mobile_tracked_lots']); // merge of cards 7 and 8 into card 3 (dated 2026-11-28; tasks 269, 466, 468): the union of both lists (task-466 + web_plans, web_checkout_success, web_checkout_cancel; task-468 + web_account; task-269 + Tracked Lots, mobile only; prior pin ended at mobile_parcel_account) // task-271 (dated 2026-11-26): + the Account // MF-53: + the map page (mobile only); MF-19: +2 FORM surfaces
     for (const id of convertedIds(ROOT).filter((x) => JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, x)), 'utf8')).identity.platforms.includes('web'))) {
       const d: Json = JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, id)), 'utf8'));
       for (const s of d.states) {
@@ -100,7 +100,7 @@ describe('T7 (c) the page passes plain data only', () => {
 describe('T7 (d) non-web targets fail closed', () => {
   it('every converted surface with a mobile target names its mobile golden test, and that file exists', () => {
     const mobile = convertedIds(ROOT).filter((id) => JSON.parse(fs.readFileSync(path.join(ROOT, descriptorFile(ROOT, id)), 'utf8')).identity.platforms.includes('mobile'));
-    expect(mobile).toEqual(['mobile_parcel_search', 'mobile_parcel_disambiguation_map', 'mobile_parcel_semi_question', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account']); // task-271 (dated 2026-11-26): + the Account // task-313 (dated 2026-11-26): + the Opening // MF-53: + the map page; SEMI-B: + the one-question page; task-452 (dated 2026-11-24): + the wall
+    expect(mobile).toEqual(['mobile_parcel_search', 'mobile_parcel_disambiguation_map', 'mobile_parcel_semi_question', 'mobile_parcel_wall', 'mobile_parcel_opening', 'mobile_parcel_account', 'mobile_tracked_lots']); // task-269 McApp card 3 (dated 2026-11-28): + Tracked Lots // task-271 (dated 2026-11-26): + the Account // task-313 (dated 2026-11-26): + the Opening // MF-53: + the map page; SEMI-B: + the one-question page; task-452 (dated 2026-11-24): + the wall
     for (const id of mobile) expect([id, fs.existsSync(path.join(ROOT, MOBILE_GOLDEN_TESTS[id] ?? 'none'))]).toEqual([id, true]);
   });
   it('RED: a mobile target with no declared test, and a pdf target, throw', () => {

@@ -6,6 +6,9 @@
 //   - no session: 401 UNAUTHORIZED, no pool query, no rate-limit call (the auth call comes first);
 //   - a ?uid=<OTHER> parameter is ignored: every read, the rate-limit key and the lot-size insert carry the session uid only.
 // Mocked-route harness, the mocks of parcels-entitlement.infra.test.ts, parcel-lookup-gate.infra.test.ts and parcels-lot-size-route.infra.test.ts.
+// task-269 T3 (MF-51, PLAN-269-v6 section 5): the Tracked Lots route (GET, POST, DELETE /api/parcels/tracked) joins the list: 401 first, the
+// uid parameter ignored, 403 for a no-plan and a cancelled_pending_deletion account on every verb before any tracked-lot read or write, 400, 429,
+// a 500 with no raw error text, the meter untouched by POST and DELETE, and no admin lineage key in a GET body.
 // task-454: the lookup and entitlement routes read their limits through readSearchSettings (one shared ANY read on logic_variables, told from
 // the other reads by its bound keys) and answer 500 when a row is missing, so the pool answers that read with the seed defaults, and every served
 // case also asserts the status is not 500 (a missing settings answer cannot pass as a handled request). No database, no network.
@@ -52,6 +55,7 @@ import { LOT_SIZE_SETTING_KEYS } from '@/lib/parcels/lot-size-entry';
 import { GET as lookupGET } from '@/app/api/parcels/lookup/route';
 import { GET as entitlementGET } from '@/app/api/parcels/entitlement/route';
 import { POST as lotSizePOST } from '@/app/api/parcels/lot-size/route';
+import { GET as trackedGET, POST as trackedPOST, DELETE as trackedDELETE } from '@/app/api/parcels/tracked/route';
 
 const UID = '00000000-0000-0000-0000-0000000456a1';
 const OTHER = '00000000-0000-0000-0000-0000000456ff';
@@ -79,6 +83,11 @@ function db(): void {
     if (/FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes(LOT_SIZE_SETTING_KEYS.enabled)) {
       return { rows: LOT_SIZE_SETTINGS, rowCount: LOT_SIZE_SETTINGS.length };
     }
+    // task-269 T3: the Tracked Lots route (the switch is off in committed code, so the list makes no stored read)
+    if (/FROM user_tracked_lots t/.test(text)) return { rows: [], rowCount: 0 };
+    if (/SELECT 1 FROM parcels WHERE parcel_id = \$1/.test(text)) return { rows: [{ '?column?': 1 }], rowCount: 1 };
+    if (/INSERT INTO user_tracked_lots/.test(text)) return { rows: [{ parcel_id: (params as unknown[])[1] }], rowCount: 1 };
+    if (/DELETE FROM user_tracked_lots/.test(text)) return { rows: [], rowCount: 0 };
     // task-271 T1: the entitlement route reads account_deleted_at by the session uid (default: no row)
     if (/FROM user_profiles/.test(text)) return { rows: [], rowCount: 0 };
     if (/FROM entitlements/.test(text)) {
@@ -108,7 +117,11 @@ const ROUTES: Array<[string, () => Promise<Response>, (qs: string) => Promise<Re
   ['GET /api/parcels/entitlement', () => entitlementGET(req('/api/parcels/entitlement', '', 'GET')), (qs) => entitlementGET(req('/api/parcels/entitlement', qs, 'GET'))],
   ['POST /api/parcels/lot-size', () => lotSizePOST(req('/api/parcels/lot-size', '', 'POST', { parcel_id: 'P-1', lot_area_value: 3120, lot_area_unit: 'sqft' })),
     (qs) => lotSizePOST(req('/api/parcels/lot-size', qs, 'POST', { parcel_id: 'P-1', lot_area_value: 3120, lot_area_unit: 'sqft' }))],
+  ['GET /api/parcels/tracked', () => trackedGET(req('/api/parcels/tracked', '', 'GET')), (qs) => trackedGET(req('/api/parcels/tracked', qs, 'GET'))],
+  ['POST /api/parcels/tracked', () => trackedPOST(req('/api/parcels/tracked', '', 'POST', { parcel_id: 'P-1' })), (qs) => trackedPOST(req('/api/parcels/tracked', qs, 'POST', { parcel_id: 'P-1' }))],
+  ['DELETE /api/parcels/tracked', () => trackedDELETE(req('/api/parcels/tracked', '', 'DELETE', { parcel_id: 'P-1' })), (qs) => trackedDELETE(req('/api/parcels/tracked', qs, 'DELETE', { parcel_id: 'P-1' }))],
 ];
+const TRACKED = ROUTES.slice(3);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -150,5 +163,80 @@ describe('parcel routes: a uid parameter is ignored', () => {
     expect(insert).toBeDefined();
     expect(JSON.stringify(insert)).toContain(UID);
     expect(JSON.stringify(insert)).not.toContain(OTHER);
+  });
+});
+
+describe('task-269 T3: the Tracked Lots route as an attacker reaches it', () => {
+  const trackedCalls = (): unknown[][] => poolQuery.mock.calls.filter((c) => /user_tracked_lots|SELECT 1 FROM parcels/.test(String(c[0])));
+  it('the POST insert carries the session uid, never a ?uid parameter', async () => {
+    const res = await TRACKED[1]![2](`uid=${OTHER}`);
+    expect(res.status).toBe(200);
+    const insert = poolQuery.mock.calls.find((c) => /INSERT INTO user_tracked_lots/.test(String(c[0])));
+    expect(insert?.[1]).toEqual([UID, 'P-1']);
+  });
+  it('another user\'s lot: the DELETE is scoped by the session uid (it can only ever remove the caller\'s own row)', async () => {
+    await TRACKED[2]![1]();
+    const del = poolQuery.mock.calls.find((c) => /DELETE FROM user_tracked_lots/.test(String(c[0])))!;
+    expect(String(del[0])).toMatch(/WHERE user_id = \$1 AND parcel_id = \$2/);
+    expect(del[1]).toEqual([UID, 'P-1']);
+  });
+  it.each(TRACKED)('%s: a no-plan account is 403 before any tracked-lot read or write', async (_n, call) => {
+    poolQuery.mockImplementation(async (text: string) => {
+      if (/FROM entitlements/.test(text)) return { rows: [], rowCount: 0 };
+      if (/FROM logic_variables WHERE variable_key = ANY/.test(text)) return { rows: Object.entries(SEARCH_DEFAULTS).map(([variable_key, variable_value]) => ({ variable_key, variable_value })) };
+      throw new Error(`unexpected pool query: ${text}`);
+    });
+    vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: null } as never);
+    const res = await call();
+    expect(res.status).toBe(403);
+    expect(trackedCalls()).toHaveLength(0);
+    expect(vi.mocked(withRateLimit)).not.toHaveBeenCalled();
+  });
+  it.each(TRACKED)('%s: a cancelled_pending_deletion account is 403 before any tracked-lot read or write', async (_n, call) => {
+    poolQuery.mockImplementation(async (text: string) => {
+      if (/FROM entitlements/.test(text)) return { rows: [{ status: 'cancelled_pending_deletion', trial_started_at: null }], rowCount: 1 };
+      throw new Error(`unexpected pool query: ${text}`);
+    });
+    vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: 'cancelled_pending_deletion' } as never);
+    const res = await call();
+    expect(res.status).toBe(403);
+    expect(trackedCalls()).toHaveLength(0);
+  });
+  it.each(['POST', 'DELETE'] as const)('%s: a bad body is 400 (strict parse: an extra key, a missing id)', async (verb) => {
+    const call = verb === 'POST' ? trackedPOST : trackedDELETE;
+    for (const body of [{ parcel_id: 'P-1', user_id: OTHER }, {}, { parcel_id: 7 }, null]) {
+      const res = await call(req('/api/parcels/tracked', '', verb, body));
+      expect(res.status).toBe(400);
+    }
+    expect(trackedCalls()).toHaveLength(0);
+  });
+  it.each(TRACKED)('%s: the rate limit refusing is 429 with no tracked-lot read or write', async (_n, call) => {
+    vi.mocked(withRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0 } as never);
+    const res = await call();
+    expect(res.status).toBe(429);
+    expect(trackedCalls()).toHaveLength(0);
+  });
+  it.each(TRACKED)('%s: a database failure is 500 with no raw error text in the body', async (_n, call) => {
+    const base = poolQuery.getMockImplementation()!;
+    poolQuery.mockImplementation(async (text: string, params?: unknown) => {
+      if (/user_tracked_lots|SELECT 1 FROM parcels/.test(text)) throw new Error('connection to 10.0.0.9 refused: secret detail');
+      return base(text, params);
+    });
+    const res = await call();
+    expect(res.status).toBe(500);
+    expect(JSON.stringify(await res.json())).not.toContain('secret detail');
+  });
+  it('two POSTs and two DELETEs leave usage_events and the entitlement counter untouched', async () => {
+    await TRACKED[1]![1]();
+    await TRACKED[1]![1]();
+    await TRACKED[2]![1]();
+    await TRACKED[2]![1]();
+    const writes = [...poolQuery.mock.calls, ...txQuery.mock.calls].filter((c) => /INSERT INTO usage_events|UPDATE entitlements|INSERT INTO entitlements/.test(String(c[0])));
+    expect(writes).toHaveLength(0);
+  });
+  it('a GET body carries no key of the admin lineage', async () => {
+    const res = await TRACKED[0]![1]();
+    const body = JSON.stringify(await res.json());
+    for (const k of ['freshness', '"fields"', 'stored_status', 'lineage']) expect(body).not.toContain(k);
   });
 });

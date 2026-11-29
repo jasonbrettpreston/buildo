@@ -10,13 +10,17 @@
 // route (the MF-53 rule, NAV-AUDIT #3). The old hand-built screen, its sponsor slot and its phone formatting are retired (MF-74 Q2 i).
 // task-267 LOAD.2 + task-317 LOAD.4 (PLAN-267-v2 step 7): the reads and the clock come from useReportScreen (the fast read first, then the report read);
 // the screen is reportScreenState over their stable signals (no isFetching); the wall stays the first branch while no page is shown.
-import React from 'react';
+// task-269 McApp card 3 (PLAN-269-v6 M6; RR-0535 Q2 A, MORNING-DECISIONS.md:2760; RR-0536 :2766): Track this lot. The list query ['parcel-tracked'] says
+// whether the lot is tracked already (it opens reading Tracked); a press posts once (a second press while it runs posts nothing); a 200 reads Tracked and
+// refreshes the list; a failure leaves Track this lot with "We couldn't track this lot. Try again.".
+import React, { useCallback, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { ReportPageHost } from '@/components/surfaces/ReportPageHost';
 import { REPORT_SLICE, reportScreenState } from '@/components/surfaces/ReportBinding';
 import { useReportScreen } from '@/hooks/useParcelLookup';
 import { useGoBack, useSettledRedirect } from '@/hooks/useParcelPageHooks';
 import { useWallState } from '@/hooks/useWallState';
+import { useTrackedLots, useTrackedLotWrites } from '@/hooks/useTrackedLots';
 import { needsSemiQuestion, semiQuestionRoute, SEMI_PARAM } from '@/lib/lotForm';
 
 export default function ParcelReportScreen() {
@@ -39,11 +43,26 @@ export default function ParcelReportScreen() {
     gaveUp: r.gaveUp, answeredThisVisit: r.answeredThisVisit && !ask, opened: r.opened, linesFull: r.linesFull,
   });
   const onBack = useGoBack();
+  const trackedList = useTrackedLots();
+  const { track: postTrack } = useTrackedLotWrites();
+  const [saved, setSaved] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const saving = useRef(false);
+  const onTrack = useCallback(() => {
+    if (saving.current || !parcelId) return;
+    saving.current = true;
+    postTrack(parcelId)
+      .then(() => { setSaved(true); setSaveFailed(false); })
+      .catch(() => setSaveFailed(true))
+      .finally(() => { saving.current = false; });
+  }, [parcelId, postTrack]);
+  const tracked = saved || (trackedList.data?.lots.some((l) => l.parcelId === parcelId) ?? false);
   const waiting = view === null && wallKind === 'wait';
   return (
     <ReportPageHost
       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
       screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={r.address} onOpen={r.open}
+      track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }}
     />
   );
 }

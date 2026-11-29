@@ -1,0 +1,56 @@
+/** @jest-environment node */
+// SPEC LINK: docs/specs/03-mobile/90_mobile_engineering_protocol.md §13 (Zod boundary), docs/specs/03-mobile/99_mobile_state_architecture.md §4 B1,
+//            docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38 (no legacy value reaches a user).
+//
+// task-269 McApp card 3 (PLAN-269-v6 M1, T7) · the boundary schema of GET /api/parcels/tracked on the phone, the server's whitelist
+// (src/app/api/parcels/tracked/types.ts): strict; optionId and maxBuild both null or both strings; optionUnits null or a whole number above 0, and null when
+// optionId is null; address a string or null; maxCoaBuild always null; a payload carrying a legacy key is refused. fetchTrackedLots parses the envelope's data.
+jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
+const mockFetch = jest.fn();
+jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
+jest.mock('@/store/authStore', () => ({ useAuthStore: jest.fn() }));
+
+import { TrackedListSchema, TrackedLotSchema, fetchTrackedLots } from '@/hooks/useTrackedLots';
+
+const row = (over: Record<string, unknown> = {}) => ({
+  parcelId: 'P-17', address: '17 Brindle Court', optionId: 'o3', optionUnits: 4, maxBuild: '2,282 sq ft · 212 m²', maxCoaBuild: null,
+  nearbyCoa: { status: 'found', address: '23 Brindle Ct', date: '3 Mar 2026' }, ...over,
+});
+const ok = (over: Record<string, unknown>) => TrackedLotSchema.safeParse(row(over)).success;
+
+describe('T7 the tracked-lots boundary schema', () => {
+  it('a served row parses; a row with no size parses with the three fields null', () => {
+    expect(ok({})).toBe(true);
+    expect(ok({ optionId: null, optionUnits: null, maxBuild: null })).toBe(true);
+  });
+  it('optionId and maxBuild are both null or both strings', () => {
+    expect(ok({ optionId: null })).toBe(false);
+    expect(ok({ maxBuild: null })).toBe(false);
+  });
+  it('optionUnits is null or a whole number above 0, and null when optionId is null', () => {
+    expect(ok({ optionUnits: 0 })).toBe(false);
+    expect(ok({ optionUnits: 2.5 })).toBe(false);
+    expect(ok({ optionUnits: null })).toBe(true);
+    expect(ok({ optionId: null, maxBuild: null, optionUnits: 4 })).toBe(false);
+  });
+  it('address is a string or null, never empty; maxCoaBuild is always null', () => {
+    expect(ok({ address: null })).toBe(true);
+    expect(ok({ address: '' })).toBe(false);
+    expect(ok({ maxCoaBuild: '3,122 sq ft · 290 m²' })).toBe(false);
+  });
+  it('EI-D1 (fe.38): a payload still carrying a legacy key is refused (strict)', () => {
+    expect(ok({ maxBuildGfaSqm: 4123 })).toBe(false);
+    expect(ok({ maxCoaBuildGfaSqm: 6317 })).toBe(false);
+    expect(TrackedListSchema.safeParse({ lots: [], count: 0, jurisdiction: null, newNearbyCoaRuling: true }).success).toBe(false);
+  });
+  it('the nearby status is one of found, none and not_evaluated', () => {
+    expect(ok({ nearbyCoa: { status: 'new', address: null, date: null } })).toBe(false);
+  });
+  it('fetchTrackedLots reads GET /api/parcels/tracked and returns the parsed data; a drifted shape throws', async () => {
+    mockFetch.mockResolvedValueOnce({ data: { lots: [row()], count: 1, jurisdiction: 'Toronto, ON' } });
+    await expect(fetchTrackedLots()).resolves.toEqual({ lots: [row()], count: 1, jurisdiction: 'Toronto, ON' });
+    expect(mockFetch).toHaveBeenCalledWith('/api/parcels/tracked');
+    mockFetch.mockResolvedValueOnce({ data: { lots: [row({ maxBuildGfaSqm: 4123 })], count: 1, jurisdiction: null } });
+    await expect(fetchTrackedLots()).rejects.toThrow('Tracked lots response failed schema validation');
+  });
+});
