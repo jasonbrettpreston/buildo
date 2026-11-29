@@ -4,11 +4,11 @@ title: >-
   McFixV2 close check: a pure status move of an already finished card (BUILT to
   DONE after the push) is not re-closed, and a refused board commit names the
   refusing task
-status: BUILT
+status: DONE
 assignee:
   - '@lane-BL-MCFIX478'
 created_date: '2026-11-29T15:08:00Z'
-updated_date: '2026-11-29T17:29:00Z'
+updated_date: '2026-11-29T19:46:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -286,6 +286,8 @@ regression#2 MED folded the whole notes bloc
 2026-11-29 round 3 ruled by Cairn-Ground-O478: 4 CONFIRMED (3 LOW, 1 NIT, piled), 3 REJECTED; no fix. GROUNDER.md and TRIAGE.md of round 3 copied into the lane folder; --outcomes: checked 4 ids, rc 0. The Review round 3 line goes in the closing commit (the close counts HEAD's round lines; simulated).
 
 2026-11-29 round-3 GROUNDER.md replaced by the grounder's re-issue (sha256 35f52733bf96; was d7796ed30b58, kept as grounder-r3/GROUNDER-v1.md): the close strips stars and backticks from a verdict line before it reads the quote (check-lane-close.mjs:139), so the quotes of out-code-review#1 and #2 ending in ':*})' were refused as not on scripts/board/board-commit.zsh:15. Same verdicts; quotes without a star. --outcomes: checked 4 ids, rc 0.
+
+2026-11-29: pushed (origin/wf1/mb-rulings 431530676).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
