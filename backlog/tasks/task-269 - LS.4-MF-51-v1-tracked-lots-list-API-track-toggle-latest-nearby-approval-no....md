@@ -3,11 +3,11 @@ id: TASK-269
 title: >-
   LS.4 MF-51 v1 tracked lots: list, API, track toggle, latest nearby approval
   (no...
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCAPP269'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-29T02:22:00Z'
+updated_date: '2026-11-29T02:42:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -461,4 +461,6 @@ Review round 1: 3 fixed, 0 task, 0 ruling, 0 wontfix, 23 pile; grounder ~/Buildo
 out-code-review-p9#1 MED fixed c936f0835 (round 1)
 
 g269#1 MED fixed c936f0835 (round 1)
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 19 pile; grounder docs/reports/lanes/2026-11-28/BL-MCAPP269/GROUNDER.md; triage docs/reports/lanes/2026-11-28/BL-MCAPP269/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
