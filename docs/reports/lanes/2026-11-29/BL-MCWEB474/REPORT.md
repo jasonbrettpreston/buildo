@@ -138,3 +138,17 @@ STATUS: blocked (Files line: mobile/__tests__/fixtures/surfaces/mobile_parcel_ac
 - Compliance lens: none (every resolved list is output_off). No GROUNDER.md (grounder owed).
 
 STATUS: ready-for-grounder
+
+## Round-1 fix (grounder FIXES.md Groups 1 and 2 only)
+- Red: descriptors alone; generate-surface-registry --check: DESCRIPTOR DRIFT, 2 files (red-r1fix.out).
+- a42ea18ad: census rows + registry --write; check clean (181 rows); current-checks green (current-checks-r1fix.txt). Hooks rc=0 (green-r1fix.out). g474#1 (D14) and D22 left with the operator; grounder files not recorded; no round 2 yet.
+
+## Walk list note (RR-0567)
+- Known and owed to task-479, not to be reported again on the walk: the landing sample frame bar, the marked trial box, the landing footer band with wordmark and Pricing, and the Delete account link colour (red in the mock, the prose link class today); also the phone pages not yet Daylight.
+
+## Output review round 2 (whole range, same names)
+- Context context-r4.md (after the round-1 records); the same diff command at f353836bf, 83 files, 9 chunks (p9 new).
+- Code-review lens, 9 outputs, 39 findings: 2 HIGH, 3 MED, 23 LOW, 11 NIT (FINDINGS.md). The two HIGH (p4#1, p4#2) are on the web_account unauthorized row (the keep parts and the two titles; departure D24: readAccount keeps one title and filters by the window); for the grounder, not ruled by the lane.
+- Current-checks at f353836bf all rc=0 (current-checks-f353836bf.txt).
+
+STATUS: ready-for-grounder-r2

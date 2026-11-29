@@ -1,25 +1,19 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:14:17.277Z file_sha256=69ee51a8af5393879659fd657f9d9e36f7bc7f1694e1796a0cc373790e5b3159 prompt_sha256=e72cfe63b7d9e8e19b8e52c338c8b1a2e589c2ae3e17f4479ae14bd6efa2246a
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:54:54.058Z file_sha256=4dd23b378f8b72c67d766f483bf31ceb3c8bbe2b000a6ecb7affe766c86f7ec8 prompt_sha256=b35a1cbca1434aee6d5b21c73210d4fe4afafffe09a5af50399faa68436f9754
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p3.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — scripts/surfaces/_schema/census/contracts.json:~30922 "src/app/api/user-profile/reactivate/route.ts:37, :172)" — the success pick-by-name evidence still cites :172 while the same descriptor moved its "hit" from :172 to :60 ("hit: src/app/api/user-profile/reactivate/route.ts:60"), and the route now ends by :67, so :172 cannot hold the response — replace ":172" with ":60" so the 28-field projection evidence matches the states list.
+BUG-free data review below. Four findings, all with quotes from the pasted hunks.
 
-BUG severity=HIGH — scripts/surfaces/_schema/census/mobile-product.json:~13217 "src/lib/auth/account-deletion.ts:85" — remap of the old "src/app/api/user-profile/reactivate/route.ts:161" (the SET account_deleted_at = NULL write) landed in the request-deletion region, while this same chunk's contracts.json maps that exact statement to "src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL" — change the citation to :295-302.
+DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json (reactivate "tables") "src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)" — the same block is cited as starting one line later in the sibling census row: scripts/surfaces/_schema/census/mobile-product.json "src/lib/auth/account-deletion.ts:274-293", so one of the two remapped rows is off by one line for the identical per-product restore statement — re-measure the block once and make both census rows cite the same start line.
 
-DEFER severity=MED — scripts/surfaces/_schema/census/contracts.json:~30257 "error: src/lib/auth/account-deletion.ts:132-138" — delete's error state points into the lib while its 500 is emitted by the route ("src/app/api/user-profile/delete/route.ts:41 (500)"), whereas the parallel reactivate row keeps the error state at the route range (":61-67 (500)") — align the two mappings, or state in the why that the lib range is the throw and :41 the response, so the census evidence reads one file per state.
+DEFER severity=LOW — scripts/surfaces/_schema/census/web-product.json (new web_account_delete, "sharing") "src/app/(maxbld)/parcel-tool/subscribe/page.tsx" — this evidence line sits under "why": "It renders no contract." and "surfaces": [], and the subscribe page has nothing to do with the delete page: a copy-paste of the neighbouring surface's evidence that proves nothing — replace it with the two pages of the row ("src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx") or drop the evidence to the row's own file.
 
-DEFER severity=LOW — scripts/surfaces/_schema/census/web-product.json:~7845 "src/app/(maxbld)/parcel-tool/subscribe/page.tsx" — the new web_account_delete row's sharing evidence cites the subscribe page to prove "It renders no contract" — cite the delete page (or deleted page) itself, the same file used in offers/metering, otherwise the evidence line proves nothing about this surface.
+DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json (delete "states") "error: src/lib/auth/account-deletion.ts:132-138" — this row's own envelope evidence cites the 500 at "src/app/api/user-profile/delete/route.ts:41 (500)", while the sibling reactivate contract's error states all cite route response lines (":47-52 (400 NOT_DELETED), :53-58 (400 RECOVERY_WINDOW_EXPIRED), :61-67 (500)"); either the lib has an error-return at 132-138 that should be described as such, or the state should cite route.ts:41 — confirm against the file, the reaction lens cannot see it.
 
-DEFER severity=LOW — scripts/surfaces/_schema/census/web-product.json:~7843 "src/lib/surfaces/maxbld-account.ts — readProfile (readAccountDelete)" — the row names two functions for one read (docs.data_story says "readProfile in maxbld-account.ts", evidence.contracts says "(readAccountDelete)") — the grounder must confirm which symbol exists and cite that one name, since a citation naming an absent helper is unfalsifiable evidence.
+DEFER severity=NIT — scripts/surfaces/_schema/converted-surfaces.json "expected_count": 40 — the file's own $comment records each move ("expected_count moves 38 -> 39" for task-468 web_account) and the added member "web_account_delete" bumps the count with no dated note, so the next reader cannot tell what moved the count from 39 to 40 — add a dated note naming task-474 and 39 -> 40, as the neighbouring notes do.
 
-DEFER severity=LOW — scripts/surfaces/_schema/converted-surfaces.json:7 "expected_count": 40 — every prior count move in this file carries a dated note in $comment ("expected_count moves 38 -> 39"), and the 39 -> 40 move with web_account_delete adds none — append the dated note so the count is auditable against the same convention the surrounding text follows.
-
-VERDICT: FAIL on code correctness
-Top 3 defects (if FAIL):
-- contracts.json reactivate response projection still cites route.ts:172, a line the same descriptor renumbers to :60
-- mobile-product.json remaps the account_deleted_at = NULL write to account-deletion.ts:85 where the sibling census puts it at :295-302
-- delete's error state is attributed to a lib range while its 500 response line is on the route, unlike the parallel reactivate row
+VERDICT: PASS on code correctness
 
 ---
-⏱  41943ms (41.9s)
-📊 Tokens — total: 31736, input: 24447, output: 7289, reasoning: 6534
+⏱  79872ms (79.9s)
+📊 Tokens — total: 38731, input: 24993, output: 13738, reasoning: 13171

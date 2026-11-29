@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:48a0f52d0f6719092b84f1f2ef4d031c7bc9b5495cebfc79e8a2c5c3266fae01 part 1 of 1 chunk 4 of 8
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/static-page.json","scripts/surfaces/_schema/static-page.schema.json","scripts/surfaces/_schema/surface-rule-map.json","scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json","scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_maxbld_error.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json","scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:fa6f5c123719bf4b8221be5396d85ab6dc941727ff0e91516fae755f7a5eb3ea part 1 of 1 chunk 4 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/static-page.json","scripts/surfaces/_schema/static-page.schema.json","scripts/surfaces/_schema/surface-rule-map.json","scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json","scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_maxbld_error.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json","scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -1910,7 +1910,7 @@ index 6f39587eca813562545fb041e5efe2665129351c..b7d83bff1a2023c683d46fcf79d2468d
    "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
    "footer.privacy": "Privacy Policy",
 diff --git a/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json b/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
-index d1766051df05abcb6a5bafebc4b7223e78363125..8f2302d20152057b0931ee1c618224cec11f89d2 100644
+index d1766051df05abcb6a5bafebc4b7223e78363125..af258172be617db317a63b93461ad7d2936bb877 100644
 --- a/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
 +++ b/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
 @@ -17,7 +17,7 @@
@@ -1936,7 +1936,7 @@ index d1766051df05abcb6a5bafebc4b7223e78363125..8f2302d20152057b0931ee1c618224ce
          "owner_spec": "docs/specs/03-mobile/95_mobile_user_profiles.md",
          "evidence": [
 -          "src/app/api/user-profile/reactivate/route.ts:161",
-+          "src/lib/auth/account-deletion.ts:85",
++          "src/lib/auth/account-deletion.ts:295-302",
            "src/lib/userProfile.schema.ts:85-122",
            "migrations/230_rls_class_a_entitlements.sql:62-68"
          ]

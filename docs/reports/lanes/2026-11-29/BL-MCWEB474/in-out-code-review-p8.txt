@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:d3172e0236fd9ac08ee8697eec0287eee5b823705e5b79375dff0783eafae2d2 part 1 of 1 chunk 8 of 8
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 8 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/static-web-binding.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/surface-validate.logic.test.ts","src/tests/surfaces/web-account.logic.test.ts","src/tests/surfaces/web-daylight.logic.test.ts","src/tests/surfaces/web-landing.logic.test.ts","src/tests/surfaces/web-landing.ui.test.tsx","src/tests/surfaces/web-subscribe.logic.test.ts","src/tests/surfaces/web-subscribe.ui.test.tsx","tests/e2e/scenarios.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:6d8cbddea1d3601424db963ead1511081c1c7bf293be0125207bb2b022ef39f7 part 1 of 1 chunk 8 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 8 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/static-web-binding.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/surface-validate.logic.test.ts","src/tests/surfaces/web-account.logic.test.ts","src/tests/surfaces/web-daylight.logic.test.ts","src/tests/surfaces/web-landing.logic.test.ts","src/tests/surfaces/web-landing.ui.test.tsx","src/tests/surfaces/web-subscribe.logic.test.ts","src/tests/surfaces/web-subscribe.ui.test.tsx"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -869,22 +869,4 @@ index eb5de15ce55888fee9935749c1e2567f50151fb3..290a2665ee2ae5b5c55e6ab5b2fbb69f
  // task-468 (D-94; dated 2026-11-28; station fail ~/Buildo-scratch/push-station/fail/563b8019ea555cc66f2642a12b8089519618b887.fail, T14 :61): the html is
  // decoded by the whole table React escapes text with (escapeTextForBrowser, node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:688-717:
  // & < > " '), so every content string compares raw; the approved "Cancel any time in Account > Manage plan." (RR-0553) holds a ">". &amp; last, so an
-diff --git a/tests/e2e/scenarios.json b/tests/e2e/scenarios.json
-index 0800a3d0cb1d239ef2bfc2d5d7cece42a7e5ef06..e4dd108188ed4869d548ce550dd124ef5cbeffc8 100644
---- a/tests/e2e/scenarios.json
-+++ b/tests/e2e/scenarios.json
-@@ -369,10 +369,10 @@
-         },
-         {
-           "step": "delete_account",
--          "route": "account (W8, not set)",
--          "owner": "MF-52",
-+          "route": "/account/delete",
-+          "owner": "MF-100",
-           "status": "waits",
--          "waits_on": "McWeb card 9 \"MaxBLD web in Daylight\" (RR-0546: web account delete joins that card; not cut yet); the web Account page of task-468 has no Delete link (RR-0544 Q3 B)"
-+          "waits_on": "MF-79 second pass (the signed-in browser journey; the nightly harness is later, RR-0498 item 4); the page is built by MF-100 (task-474, 2026-11-29: the Delete account link on /account, the delete page /account/delete and the public page after Delete /account/deleted; RR-0546)"
-         }
-       ],
-       "host": "maxbld.ca"
 

@@ -1,10 +1,10 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:4db8182be14d30a7e28f76bcefb2ac93a7e518d14926170062ec9972bd5f43b7 part 1 of 1 chunk 3 of 8
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/census/contracts.json","scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/_schema/census/web-product.json","scripts/surfaces/_schema/converted-surfaces.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:66d8b72f8a5abc8422db7e925680ceb2ed15f79b134396bbbdffa26af37b0718 part 1 of 1 chunk 3 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/census/contracts.json","scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/_schema/census/web-product.json","scripts/surfaces/_schema/converted-surfaces.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/scripts/surfaces/_schema/census/contracts.json b/scripts/surfaces/_schema/census/contracts.json
-index accb5c16e545e31075490160f04d48ac21c1a9ad..7e37940b5e587b96166ce802ba8d2277ac64e4cb 100644
+index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838dbd40bb7 100644
 --- a/scripts/surfaces/_schema/census/contracts.json
 +++ b/scripts/surfaces/_schema/census/contracts.json
 @@ -23052,7 +23052,7 @@
@@ -370,7 +370,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..7e37940b5e587b96166ce802ba8d2277
          "blocking": false,
          "when": "post",
 -        "why": "The response is an explicit pick-by-name of 28 field(s) (src/app/api/user-profile/reactivate/route.ts:24 (same CLIENT_SAFE_JOINED_SELECT as /api/user-profile), src/lib/userProfile.schema.ts:85-112, :120-122, src/app/api/user-profile/reactivate/route.ts:168, :172), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
-+        "why": "The response is an explicit pick-by-name of 28 field(s) (src/app/api/user-profile/reactivate/route.ts:22 (same CLIENT_SAFE_JOINED_SELECT as /api/user-profile), src/lib/userProfile.schema.ts:85-112, src/lib/auth/account-deletion.ts:255-257, src/app/api/user-profile/reactivate/route.ts:37, :172), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
++        "why": "The response is an explicit pick-by-name of 28 field(s) (src/app/api/user-profile/reactivate/route.ts:22 (same CLIENT_SAFE_JOINED_SELECT as /api/user-profile), src/lib/userProfile.schema.ts:85-112, src/lib/auth/account-deletion.ts:255-257, src/app/api/user-profile/reactivate/route.ts:37, :60), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
        },
        {
          "id": "contract_user_profile_reactivate__schema_declared",
@@ -434,7 +434,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..7e37940b5e587b96166ce802ba8d2277
        }
      ],
 diff --git a/scripts/surfaces/_schema/census/mobile-product.json b/scripts/surfaces/_schema/census/mobile-product.json
-index 97f52b5ab47ba546093595695c0732c08a13f9c3..1d00a629ec27524485d77a252c35e1471b2f2304 100644
+index 97f52b5ab47ba546093595695c0732c08a13f9c3..0493de9eae1e55dbc36eb7eb9ad4edb2e4ae2c0b 100644
 --- a/scripts/surfaces/_schema/census/mobile-product.json
 +++ b/scripts/surfaces/_schema/census/mobile-product.json
 @@ -5989,7 +5989,7 @@
@@ -478,7 +478,7 @@ index 97f52b5ab47ba546093595695c0732c08a13f9c3..1d00a629ec27524485d77a252c35e147
            "owner_spec": "docs/specs/03-mobile/95_mobile_user_profiles.md",
            "evidence": [
 -            "src/app/api/user-profile/reactivate/route.ts:161",
-+            "src/lib/auth/account-deletion.ts:85",
++            "src/lib/auth/account-deletion.ts:295-302",
              "src/lib/userProfile.schema.ts:85-122",
              "migrations/230_rls_class_a_entitlements.sql:62-68"
            ]

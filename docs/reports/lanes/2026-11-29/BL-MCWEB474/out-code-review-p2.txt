@@ -1,26 +1,19 @@
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:14:17.279Z file_sha256=317727b064e7514e3bf17ba206fdda06e4b9b56f03bda3b38830c5944a1f5864 prompt_sha256=197b549444803073f48731f8050547fb4fbf697bcf9b04ea01a118c0d3ddd7d1
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:54:54.049Z file_sha256=660e4ae7390d320044bbcfc61ad2506aad39464c74fb744eed9561dad28a19b5 prompt_sha256=47f87fd4027eee4a3854053cfd2cafa1dbeaa5dbfbd5eadb402be0ac7b42f251
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p2.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json "\"We couldn't keep your account. Try again.\"\"\")"," — the tail has two escaped quotes and then a bare quote, so the JSON string closes before `)`, leaving `)` and the next `"` outside any string and the file is not parseable JSON (same tail in prereg-MF-100-1.json) — fix: end the value `...Try again.\"\")"` so the parenthesis stays inside the string.
+DEFER severity=MED — scripts/steps/_schema/src-sql-ledger.json:1334 "      \"statements\": 0," — the reactivate entry keeps "      \"interpolated\": 1," and class "interpolated" while statements, fingerprints, reads and writes are all emptied; the removed delete entry held 5 statements = 5 fingerprints and the new lib entry holds 9 = 9, so 0 statements with 1 interpolated statement contradicts itself, and the plan note says the route keeps PROFILE_SELECT_SQL — regenerate the ledger and confirm whether PROFILE_SELECT_SQL still lives in that route (then its statement/read columns must reappear), otherwise drop the empty entry the way the delete route's was dropped.
 
-DEFER severity=MED — scripts/steps/_schema/src-sql-ledger.json "\"statements\": 0," with "\"interpolated\": 1," and "\"reads\": {}" / "\"writes\": {}" — the reactivate route is now recorded as touching zero statements and zero tables while the plan note says it "keeps PROFILE_SELECT_SQL and runs it through the inTxn callback"; statements 0 with interpolated 1 and class "interpolated" cannot all be true — fix: rerun the ledger generator on the landed route and reconcile class, statements, interpolated, fingerprints, reads and writes (if the SQL moved, interpolated must be 0; if it stayed, its fingerprint and the entitlements/user_profiles reads must stay).
+REJECT — mobile/tailwind.config.js:60 "        'report-wordmark': '#b45309', // BLD of the wordmark, large text only (artifact --wm)" — it reads as dead code, since the comment above the block says "(no phone page uses them)" — correct by design: report-colours.logic.test.ts:13 requires a phone twin per --color-report-* key and the note records orchestrator decision D3 for exactly these tokens, so the keys are deliberately unreferenced.
 
-DEFER severity=LOW — scripts/steps/_schema/src-sql-ledger.json "\"src/app/api/user-profile/delete/route.ts\": {" — the whole entry is deleted while the route file still exists and keeps its auth, try/catch and responses, so any consumer walking ledger rows per route now sees that route as unmapped — confirm the ledger is defined as SQL-bearing files only (then removal is correct) and that no every-route-has-a-row check reads it.
+DEFER severity=LOW — scripts/surfaces/_schema/bindings.json:2 "\"mapping.web.STATIC, modules, non_display_keys and touch_targets are unchanged: Delete and Keep are two more act forms" — FE-62 names a new .tsx as the icon home ("inline svg by closed name in src/components/surfaces/web/staticIcons.tsx") while modules[] gains no entry for it, though the same $comment defines "modules[] are exact .tsx files under the R-13 component roots, each owned by a promoted ... entry" — confirm the C-2 checks do not require every .tsx under the roots to be a listed module (cannot see scripts/surfaces/screen-checks.mjs), else the new file is unowned.
 
-DEFER severity=LOW — scripts/surfaces/_schema/bindings.json "\"surface\": \"web_account_delete\"" on both "parcel-tool/(static)/account/delete/page.tsx" and "parcel-tool/(static)/account/deleted/page.tsx" — one surface key now binds an authenticated page and a public page with no read; if a check keys mounts by surface name only one path is judged — confirm the mount consumer iterates the array (the mobile_parcel_account two-mount precedent suggests it does), otherwise split the public page into its own surface.
+DEFER severity=LOW — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json:2 "\"every total below is copied from prereg-MF-52-2.json, the newest prereg\"" — the later file in this same diff cites "\"the MF-86 prereg 2 form, 0cd0d503a\"", so an MF-86 prereg 2 exists and MF-52-2 may no longer be the newest prereg — name the actual newest prereg the totals came from, or state why MF-52-2 is the base.
 
-DEFER severity=NIT — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json "\"the two Spec 135 register rows committed alone next. Committed alone directly before that commit.\"" — the sentence is duplicated and self-referential inside the field that is the audit record of commit order — fix: state once that the two rows are committed alone directly before the Group A commit.
+NIT — docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:84 "FE-31 (library imports only); fe.46 (new part is an operator ruling); FE-60" — the only lowercase dotted id in a Ruling cell; every sibling citation in the register uses the FE- form (FE-31, FE-37, FE-59, FE-60) — if the id is FE-46, write FE-46 so a case-sensitive id reader matches it.
 
-REJECT — mobile/tailwind.config.js "\"report-band\": \"#ebe5da\"," (with report-wordmark, report-amber-hi, report-small, report-deep) — looks like dead code, the comment itself says "no phone page uses them" — correct because the tokens are required data, not code: the plan note records "report-colours.logic.test.ts:13 requires a twin per --color-report-* key" and D3 lists mobile/tailwind.config.js in the Files line, so the unused keys are a lock-driven twin set.
-
-VERDICT: FAIL on code correctness
-
-Top 3 defects (if FAIL):
-- prereg-MF-100-2.json RR-0556 line: the escape sequence closes the JSON string before `)`, so the prereg file does not parse
-- src-sql-ledger.json reactivate route: statements 0, interpolated 1, class interpolated and empty reads/writes contradict each other and the claim that PROFILE_SELECT_SQL stays
-- src-sql-ledger.json: the delete route entry is dropped entirely while the route file remains, leaving that route unmapped for any per-route ledger reader
+VERDICT: PASS on code correctness
 
 ---
-⏱  113657ms (113.7s)
-📊 Tokens — total: 54181, input: 34465, output: 19716, reasoning: 18867
+⏱  88336ms (88.3s)
+📊 Tokens — total: 50224, input: 35008, output: 15216, reasoning: 14532

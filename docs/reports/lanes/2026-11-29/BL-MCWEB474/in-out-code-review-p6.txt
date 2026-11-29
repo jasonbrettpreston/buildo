@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:69adcd340a1bc7802ae926da672475c3315f5c656f7969630dc9bf41cd412526 part 1 of 1 chunk 6 of 8
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 8 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/components/surfaces/web/SearchBinding.tsx","src/components/surfaces/web/StaticBinding.tsx","src/components/surfaces/web/staticIcons.tsx","src/lib/auth/account-deletion.ts","src/lib/auth/host-policy.ts","src/lib/supabase/maxbld-actions.ts","src/lib/surfaces/maxbld-account.ts","src/lib/surfaces/maxbld-landing.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:c111bfd49be470012c2a078c960e632b6117cb0eecf6b8e97766dc0a5460bb00 part 1 of 1 chunk 6 of 9
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/components/surfaces/web/SearchBinding.tsx","src/components/surfaces/web/StaticBinding.tsx","src/components/surfaces/web/staticIcons.tsx","src/lib/auth/account-deletion.ts","src/lib/auth/host-policy.ts","src/lib/supabase/maxbld-actions.ts","src/lib/surfaces/maxbld-account.ts"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -1224,40 +1224,4 @@ index 45ea3065277bd93d944a8823305e91bbb35bb395..54665f04772bf0e275db48ed8b131114
 +  const { page, content } = staticPage(ACCOUNT_DELETE, state);
 +  return { surface: ACCOUNT_DELETE, state, page, content, values: {} };
 +}
-diff --git a/src/lib/surfaces/maxbld-landing.ts b/src/lib/surfaces/maxbld-landing.ts
-index a75c4ebdb22fbdbf31e593b840f3bfe948bc917b..3ff1dceee104d2dfb76ef095fa002239c6cbf480 100644
---- a/src/lib/surfaces/maxbld-landing.ts
-+++ b/src/lib/surfaces/maxbld-landing.ts
-@@ -53,7 +53,9 @@ export const SAMPLE_HREF = '/#sample';
- const SLOT = '{value}';
- 
- /** The declared server reads of the landing (the page table's `value` names plus the citywide lines). */
--export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro'] as const;
-+// task-474 (MF-100, FE-62 N4): + sample_address, the sample's own made-up address (web_landing.sample.json, the address the demo already shows), read
-+// from the committed file like the scenario list: the step 1 search pill.
-+export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro', 'sample_address'] as const;
- 
- const fmt = (n: number): string => n.toLocaleString('en-CA');
- 
-@@ -68,6 +70,7 @@ export function fileValues(): StaticValues {
-     scenario_list: scenarioList(),
-     scenarios: fmt(scenarios.scenarios.length),
-     cost_sources: fmt(costSources.sources.length),
-+    sample_address: sample.address,
-   };
- }
- 
-@@ -156,8 +159,10 @@ export async function readLanding(db: Queryable): Promise<Landing> {
-   return { state, page: landingPage(state, values, report), content, values, report };
- }
- 
--/** The document metadata from content: the wordmark and the tagline ("MaxBLD Lot Intelligence"); the description is the hero sub line. */
-+/** The document metadata from content: the wordmark and the tagline ("MaxBLD Lot Intelligence"); the description is the hero sub line (task-474:
-+ * its three parts, joined in page order). */
- export function landingMetadata(): { title: string; description: string } {
-   const c = content as Record<string, string>;
--  return { title: `${c['nav.home']} ${c['hero.tagline']}`, description: String(c['hero.sub']).replace(SLOT, () => scenarioList()) };
-+  const sub = ['hero.sub.lead', 'hero.sub.em', 'hero.sub.rest'].map((k) => String(c[k])).join('');
-+  return { title: `${c['nav.home']} ${c['hero.tagline']}`, description: sub.replace(SLOT, () => scenarioList()) };
- }
 

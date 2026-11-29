@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T16:54:00Z'
+updated_date: '2026-11-29T16:59:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -590,6 +590,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 round-1 fix (lane BL-MCWEB474; grounder Cairn-Ground-O474 FIXES.md Groups 1 and 2, the MEDs p3#1, p3#2, g474#2): the reactivate contract's response citation reads reactivate/route.ts:37, :60 (the response return at HEAD; was :172) in contract_user_profile_reactivate.descriptor.json and its census row in census/contracts.json; the keep write is cited at src/lib/auth/account-deletion.ts:295-302 (the UPDATE user_profiles SET account_deleted_at = NULL of keepAccount; was :85, the delete write) in shell_app_root.descriptor.json and its census row in census/mobile-product.json. Red: the descriptors alone, generate-surface-registry --check named both as descriptor drift (red-r1fix.out); green: the census rows, --write, the check clean (181 rows); current-checks green.
 
 2026-11-29 g474#1 and D22 (lane BL-MCWEB474; RR-0567, operator, verbatim: "follo-up card approved for card 9, 2. same follow up card - add it 3 3. add this to the follow card as well 4. yes add it - approved", MORNING-DECISIONS.md:2932): a dated note in Spec 126 §11b.7 records that the landing's sample frame bar (landing-v11/src.html:138, :429-435), the marked trial box (:316, :521-523), the landing footer band with wordmark and Pricing (:331-336, :536-546) and the red Delete account link (small-pages-v8/account.html:130, :282) are NOT built by card 9 and are owed to task-479, gaps not accepted differences; a dated note in Spec 117 scopes the Daylight note: the web is done by card 9, the phone's remaining pages are owed to task-479 (RR-0545, RR-0546 unchanged).
+
+2026-11-29 output review round 2 (lane BL-MCWEB474): context-r4.md; the code-review lens on 9 lens-input chunks of the whole task diff at f353836bf, under the round-1 names; 39 findings (2 HIGH, 3 MED, 23 LOW, 11 NIT) in docs/reports/lanes/2026-11-29/BL-MCWEB474/FINDINGS.md. Grounder owed (round 2).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

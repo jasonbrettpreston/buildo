@@ -1,0 +1,14 @@
+surfaces ok (8 surfaces, 55 goldens)
+rc=0
+[surface-registry] clean — no drift (181 rows, 181 descriptors)
+rc=0
+rule-lists: docs/reports/generated/rule-lists-by-kind.md is current
+rc=0
+theme ok (10 pairs, 9 shades)
+rc=0
+[surface-handbook] docs/specs/02-web-admin/136_mcfrontend_handbook.md is up to date (62 rules)
+rc=0
+surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states 
+rc=0
+typecheck rc=0
+phone typecheck rc=0

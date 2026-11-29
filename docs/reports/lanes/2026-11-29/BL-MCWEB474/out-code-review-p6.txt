@@ -1,20 +1,24 @@
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:14:17.279Z file_sha256=87b3b20c324ec07c47eb26e5308b92d7b316c9b55c2b9c2e7630f95d151048ed prompt_sha256=99ea23b096152b55903e9f92ba7eacbdee6696ed07ce7b33c5ea2552d8728089
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:54:54.051Z file_sha256=634e956bd091b9a9de77db881043c8eb9ae5a922e8a1e906f625fb32190259a0 prompt_sha256=42199f3655ffbb2cb93dde61396333bee71a92913b4e4d799101a7508ce252ef
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p6.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — src/components/surfaces/web/StaticBinding.tsx "if (more.length || typeof tpl !== 'string' || tpl.split(SLOT).length !== 2 || !isObj(p.value)) return fail('a two-level figure is a template with exactly one {value} slot and its value');" — twoLevels then reads "const v = valueOf(p.value.derived, ctx.values);", but checkPart pins every part value to a string read name ("typeof p.value !== 'string' || !VALUE.test(p.value)") and textNode spreads the part into the node props ("const textNode = (p: StaticPart, props: Json): StaticNode => node('Text', { ...p"), so props.value is that string, isObj is false and every two-level figure (the landing band) throws at render; the tail of the textNode line is cut in this chunk so cannot see if it rebuilds value — fix: test typeof p.value !== 'string' and call valueOf(p.value, ctx.values), or wrap value in derived() at the call site in figuresNode.
-DEFER severity=MED — src/lib/surfaces/maxbld-landing.ts "const sub = ['hero.sub.lead', 'hero.sub.em', 'hero.sub.rest'].map((k) => String(c[k])).join('');" — any one of the three new keys missing from content renders the literal "undefined" into the meta description, silently, where the file's neighbours fail loudly on a missing piece (footerOf2 "report.footer ?? fail('no footer text (the server leaves this part out)')") — fail or drop the segment when a key is absent.
-DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx "return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.band }, [...head, list]);" — the heading branch now pushes into list.children, so the only head.push in figuresNode is gone and the spread is dead — delete the head array in figuresNode and return list alone.
-DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx "const icon = (name: string, key: string, className: string): StaticNode => node('Icon', { key, name, className });" — the closed list exports StaticIconName but the binding helper takes string, so a typo such as 'chevronn' compiles and only throws at render — take StaticIconName as the parameter type (StaticIcon itself keeps string because the name comes from JSON props).
-DEFER severity=LOW — src/lib/auth/account-deletion.ts "/** Whole days elapsed since the deletion stamp (a fraction; the comparison is the caller's, unchanged). */" — the comment claims whole days and a fraction at once while the function returns a fraction — reword to "days elapsed since the deletion stamp (a fraction; the comparison is the caller's, unchanged)".
-DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx "const open = at === null || Number.isNaN(at.getTime()) || !windowExpired(daysElapsedSince(at));" — the account page now decides the window twice (here and in keepAccount) from the same helpers, so the drawn Keep and the accepted Keep can only agree if Date.now() is read once; they use separate calls — fine today, but consider passing one nowMs into daysElapsedSince on both sides.
+BUG/DEFER/REJECT findings only, each quoting the line it rests on.
 
-VERDICT: FAIL on code correctness
+DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx (figuresNode) "return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.band }, [...head, list]);" — this diff deleted the only write to `head` ("if (p.role === 'heading') { if (list.children.length) fail(...); head.push(headNode(p, key)); }" became a push into `list.children`), so `[...head, list]` is always `[list]` and `head` is a dead local — drop the `const head: StaticNode[] = []` declaration and spread `list` alone, or keep the heading in `head` as before.
+
+DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx (optionRows) "const rows: Array<Record<string, string>> = [];" — the row type promises every key is a present string, yet the very next lines read "<Text className={L.optionTitle}>{r.title ?? ''}</Text>" and "[r.max, r.value, r.unit].filter((x) => x !== undefined && x !== '')", so the declared type contradicts the use (a missing `item.max`/`item.unit` part yields `undefined`) — type the rows as `Array<Partial<Record<'label' | 'title' | 'max' | 'value' | 'unit', string>>>` and the `?? ''`/`!== undefined` guards stop lying.
+
+DEFER severity=NIT — src/components/surfaces/web/StaticBinding.tsx (heroNode) "if (p.role !== 'caption' && p.role !== 'sample') sample = null;" — since the one-sample guard moved to "if (media.some((m) => m.props.id === 'sample')) fail(...)", `sample` is written here and then only read by "media.push(sample)" on the line that assigns it, so this reset and the nullable `let sample` are vestigial — make it a `const sample = node(...)` inside the sample branch.
+
+DEFER severity=NIT — src/components/surfaces/web/StaticBinding.tsx (heroNode) "if (run === null) { run = node('Text', { key: `${key}-run`, testID: 'landing-sub', className: L.sub }); copy.push(run); }" — a hero whose sub line is interrupted by a non-sub/emphasis part (for example a cta) starts a second run and emits a second node with the same `data-testid="landing-sub"` (keys differ, ids do not) — derive the testID from the run index or pin one run per hero.
+
+DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx (twoLevels) "if (more.length || typeof tpl !== 'string' || tpl.split(SLOT).length !== 2 || !isObj(p.value)) return fail('a two-level figure is a template with exactly one {value} slot and its value');" — this requires the figure node's `value` prop to be an object because the next line reads "const v = valueOf(p.value.derived, ctx.values);", while `checkPart` treats a part's `value` as a plain read-name string ("if (p.value !== undefined && (typeof p.value !== 'string' || !VALUE.test(p.value))) fail(...)") and the shared call site reads "const raw = filled(n.children.map(...), p.value, ctx.values);" — I cannot see `textNode` in this chunk, so confirm it stores `value: derived(p.value)` on the node; if it spreads the part unchanged, every figure throws at render.
+
+VERDICT: PASS on code correctness
+
 Top 3 defects (if FAIL):
-- twoLevels requires props.value to be an object ref while checkPart and textNode make it the string read name, so the figure guard throws for every two-level figure
-- landingMetadata joins three content keys with String(), turning a missing key into "undefined" in the page description with no throw and no log
-- figuresNode keeps and spreads a head array that nothing can populate after the heading moved into the list
+- none at CRIT or HIGH; the four items above are dead code and type-honesty at LOW/NIT
 
 ---
-⏱  206773ms (206.8s)
-📊 Tokens — total: 73026, input: 35191, output: 37835, reasoning: 36978
+⏱  227719ms (227.7s)
+📊 Tokens — total: 78061, input: 35032, output: 43029, reasoning: 42149

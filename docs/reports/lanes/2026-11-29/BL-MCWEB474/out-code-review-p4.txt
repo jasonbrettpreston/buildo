@@ -1,23 +1,22 @@
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:14:17.278Z file_sha256=151ef387c9dbba74517c7cfb797c919d63d3bff4cd366d24238b18780577733a prompt_sha256=949c1bb3e44a5b9c18fcc35196cbaabe76fe183ae2f3205f0001da2708ffe24f
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:54:54.047Z file_sha256=82381def2677600b536c8b95c9ede30084194af8f4816828ae973f47de124ae2 prompt_sha256=d6c2bd79c5b617c40fd4986b9d68fb1301c22e3410147d4463ff196525d3e8d3
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p4.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json "readProfile (readAccountDelete)" — the surface names its one read two ways (docs.data_story says "readProfile in maxbld-account.ts", inputs.evidence says "readProfile (readAccountDelete)"); I cannot see the module, so one of the two names is wrong and the evidence does not identify the function — fix to the one exported name and use it in both places.
+BUG severity=HIGH — scripts/surfaces/_schema/static-page.json pages.web_account.unauthorized "content": "account.keep_failed" (and "opening.deleted.title", act "keep_account") — the unauthorized row lists the keep-failed sentence, the "Keep your account?" title and the Keep action unconditionally; a static`pages` row has no per-part condition (the schema's `when` is `screens`-only), so a normal pending-deletion visit draws "We couldn't keep your account. Try again." before anything failed and past-30-days still shows Keep — gate these parts on the windowExpired/KEEP_FAILED read the mount computes (or split pending from past-window into two states)
+BUG severity=HIGH — scripts/surfaces/_schema/static-page.json pages.web_account.unauthorized "content": "account.title" plus "content": "opening.deleted.title" — two `title` parts in one prose section render together ("Account" and "Keep your account?"), contradicting D3 "else account.title ... only"; make the two titles mutually exclusive per the same read rather than both rows in one state
+DEFER severity=MED — scripts/surfaces/_schema/static-page.schema.json "$comment": "a page is exactly { sections } and a look of any value is refused (additionalProperties false)" — the diff removes the `look` property but the page object as pasted closes right after `properties` with no `"additionalProperties": false`, so a stray `look` is silently accepted, not refused — add `"additionalProperties": false` to the page state schema
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.json "The plan prices, the trial length, the Pro allowance and the post-trial line are not in the page until their readers exist ... no typed value" — the landing rows now name value "trial_length" and "price_basic", so this retained sentence contradicts the data — add a dated note superseding it, per the file's own "prior text kept" convention
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.schema.json "sign_out | manage_plan | payment_methods | invoices" — the `act` enum now also carries delete_account and keep_account but the closed-list prose still enumerates only four; the 2026-11-29 note covers look/emphasis/visual, not the two new acts — extend the enumerated list or add a dated note
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json "id": "web_account_delete_footer_parity", "kind": "render_target_parity" — a footer-equality check typed as render_target_parity; cannot see the closed check-kind list, so confirm the kind matches what the footer check needs (the `why` is about footer text parity, not render targets)
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.json "content": "plans.offer.length", "value": "trial_length" and "content": "hero.term.length", "value": "trial_length" — the same trial_length read feeds both a hero term "{value} free" and a plans emphasis "{value} free with "; cannot see the template slot enforcement, but if the read formats differently per call a shared read may double-format — confirm one declared read serves both slots
+REJECT — scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json "opening.deleted.keep": "Keep my account" — prefix "opening." looks foreign in an "account."-keyed file — it is a content key of this surface's own file and every key is used in pages.web_account.unauthorized, so no dead key
 
-DEFER severity=MED — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json "The page after Delete is the public row /account/deleted (the person is signed out at that moment) and reads no session." — guards.session.answer is "authenticated" for a surface that also owns a public route, and the one auth_class_parity check names only the confirm row, so a consumer reading guards.session gets a value that is false for /account/deleted — scope the authenticated answer to the confirm route or give the public page its own row/check.
-
-DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json "opening.deleted.title": "Keep your account?" — keys in the phone opening page's `opening.` namespace enter a file whose every other key is `account.`, `footer.` or `nav.` (neighbour "account.keep_failed"), duplicating the mobile keep strings — rename to account.keep.title / account.keep.cta, or read the phone keys from one home.
-
-DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json "id": "web_account_delete_footer_parity" — a footer/legal-line parity check filed under "kind": "render_target_parity", so a runner that dispatches on check kind will not run it as a footer check; I cannot see the closed kind list or the sibling web_account descriptor — give it the footer/content parity kind its neighbour uses.
-
-REJECT — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.content.json "account.delete": "Delete account" — one key used as the prose title and as the form button label looks like a copied key — the page row needs the same words in both roles (role title and role action, act delete_account), so one key is correct.
-
-REJECT — scripts/surfaces/_schema/static-page.json "role": "title", "content": "opening.deleted.title" — a second title plus an unconditional keep act and the keep-failed line in the pending-deletion section look like both branches drawing at once — the D3 note makes StaticBinding hide them on windowExpired of the one constant, and its T10 plants Keep past the window, so the row carries both branches deliberately.
-
-VERDICT: PASS on code correctness
-
-Top 3 defects (if FAIL): none, no CRIT or HIGH finding; the two MED items are descriptor metadata that the grounder should confirm against src/lib/surfaces/maxbld-account.ts and the host table.
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- unauthorized account row draws account.keep_failed (failure sentence) and Keep unconditionally, with no per-part condition in a static page row
+- unauthorized account row draws two title parts (account.title and opening.deleted.title) at once, contradicting the pending/past-window split
+- the `look` key is removed from the page schema but not refused (no additionalProperties:false), so a stray look is silently accepted despite the dated claim
 
 ---
-⏱  120371ms (120.4s)
-📊 Tokens — total: 54670, input: 33763, output: 20907, reasoning: 20233
+⏱  170776ms (170.8s)
+📊 Tokens — total: 65820, input: 34297, output: 31523, reasoning: 30600

@@ -1,28 +1,19 @@
-◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:14:17.278Z file_sha256=0e861c860cde334ecb1cc89e0f9315aa0a80d6b2b9798af07269ec5927c599b4 prompt_sha256=d2a455d6a434742b869d9bda03ef939d6c50caf52b426ada2e7f833eb90fd49a
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:54:54.047Z file_sha256=936011e19d6c03f314635596e9de9bef17e7b99c28cf05f8cfb310f268ee39f6 prompt_sha256=06eb0c3596d54b41307dd96cd5d5e6b14d37a282a997a079e0b28f8192e0cf05
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-BUG severity=CRIT — none in this chunk; every line under review is a markdown record, a generated table or a panel JSON, so there is no code to type or error-handle here.
-
-DEFER severity=LOW — `docs/specs/00-architecture/117_maxbld_brand.md` "A dark MaxBLD page is a defect, never an option." — the note replaces the dark default "for every MaxBLD web and app page" while §4.2 of the same file keeps the mobile app on "the dark zinc scale", so one file now asserts two palettes for the app and this card leaves the phone untouched — add the phone's row to the note, or scope the sentence to the web pages this card draws.
-
-DEFER severity=LOW — `docs/specs/00-architecture/00_system_map.md` (row 97) "`src/app/api/user-profile/delete/route.ts`, `src/app/api/user-profile/reactivate/route.ts`" — rows 95 and 96 gained `src/lib/auth/account-deletion.ts` for the moved route bodies while row 97, which names the same two routes, was left alone, so the map says the deletion logic lives in the route under one spec and in the lib under two — list `src/lib/auth/account-deletion.ts` on row 97 too, or record why row 97 is exempt.
-
-DEFER severity=LOW — `docs/specs/00-architecture/00_system_map.md` (row 95) "`src/lib/auth/account-deletion.ts`, `src/lib/supabase/maxbld-actions.ts`" — `maxbld-actions.ts` is now mapped to the Mobile User Profiles spec although the actions it carries are the web posts named in the Spec 126 note "a form post, `maxbldDeleteAccountAction`", so the map sends a reader to a phone spec for the web entry points — name the file on the web surface spec row as well.
-
-DEFER severity=LOW — `.cursor/MCFRONTEND-QUEUE.md` MF-100 note "Prereg: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json (round 212, nothing moves)." — the row claims "FE rows owned: FE-61, FE-62" but those ids are created by prereg 2, which "superseding prereg 1: rules gain FE-61 and FE-62" (implementation notes, round 213), so the queue record points at the superseded prereg for its own FE claim — cite `prereg-MF-100-2.json` beside prereg 1 in the row.
-
-DEFER severity=NIT — `docs/specs/02-web-admin/126_maxbld_surface_standard.md` "the rows of this table read for the pages this card changes are `web_landing` (STATIC, MF-46), `web_login` (existing, shared, MF-46), terms (MF-46) and `web_subscribe*` (hosted, MF-47)" — two entries are resolvable surfaces and two are not (a bare page name with no row id, and a wildcard), so a list of "rows read" cannot be resolved to descriptors — name the terms row id and the three subscribe rows (S-098, S-099, S-100) the way the MF-86 note does.
-
-REJECT — `.cursor/MCFRONTEND-QUEUE.md:5` "Next free id: **MF-102**" — the first value skips MF-101, which reads like an id burned without a row — correct: the same note states "MF-101 is held by lane BL-MCAPP467 (task-467, not landed on this branch; id claimed in ~/Buildo-scratch/ids/MF-101)", and the file's own 2026-11-23 note skipped MF-97 the same way.
-
-REJECT — `docs/reports/generated/rule-lists-by-kind.md` "| total | 9 lists | | 226,713 | 10 |" — the totals and the +1,486 growth look hand-edited in a generated file — correct: the nine listed counts sum to 226,713 and the six web counts to 162,438, each exactly 1,486 above the old total, matching surface-136's 30,439 to 31,925, and the surface-136 row is identical in the web and phone sections.
-
+```
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md "Status: RUNNING · since 2026-11-29 · expires 2026-12-06 · next: Merge wf2/board into the lane branch, then the output review round 1 and its grounder (lane BL-MCWEB474, task-474; Groups A to E landed)" — the row still lists the output review round 1 as next while the same task record records round 1 filed with 41 findings and only the grounder owed, and the panel verdict still reads "PLAN RULED; OUTPUT owed" — rewrite next as "the output grounder, then BUILT" and move the panel verdict on in the same commit
+DEFER severity=LOW — docs/specs/02-web-admin/128_surface_standard_policy.md "the web Account codes gain `KEEP_FAILED` (read only from the closed list, never echoed)" — the closed-code note records only KEEP_FAILED, but the new page's error state is DELETE_FAILED (Spec 126 note: "a failure is the error state (`?error=DELETE_FAILED`)"), so the closed list note and the built surface disagree — name DELETE_FAILED in the Spec 128 note or state where it is already registered
+DEFER severity=LOW — docs/specs/00-architecture/00_system_map.md "| 95 | ... `src/lib/auth/account-deletion.ts`, `src/lib/supabase/maxbld-actions.ts` ... | `src/tests/user-profiles.infra.test.ts`, `src/tests/user-profiles.security.test.ts`, `src/tests/user-profiles-schema.infra.test.ts` | ACTIVE |" — rows 95 and 96 gain the new producer files but not one of the tests the Files line adds (account-deletion.infra.test.ts, maxbld-account-actions.infra.test.ts, user-profile-delete-stripe.infra.test.ts), so the map points at new sources with no test reference — re-run npm run system-map against the generator and confirm those tests belong nowhere (cannot see the generator, so this is a reference-completeness gap, not a proven omission)
+REJECT — docs/specs/00-architecture/00_system_map.md "`src/tests/surfaces/*.test.ts`, ... `src/tests/surfaces/static-web-binding.ui.test.tsx`, `src/tests/surfaces/web-daylight.logic.test.ts`" — the explicit web-daylight path looks like a duplicate of the wildcard already on the 135 row — harmless and correct: the row is generated by npm run system-map (its drift test system-map.infra.test.ts) and both entries are the tool's output, so it is not a hand-added dead entry
+NIT severity=NIT — docs/specs/02-web-admin/126_maxbld_surface_standard.md "RR-0545, verbatim: \"ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page\" (MORNING-DECISIONS.md:2819)" — the quote drops the operator's opening words "Regarding the McWeb line-up " that the MF-100 panel card quotes in full, so a "verbatim" quote is silently truncated — quote it whole or mark the elision
+NIT severity=NIT — docs/specs/00-architecture/117_maxbld_brand.md "the approved page card9-parts.html:3 and :19 loads and draws 800" — the citation gives a bare file name where every neighbouring evidence line gives a resolvable path (compare Spec 126: "`~/Buildo-scratch/mcfrontend/landing-v11/src.html:138`") — give the full path so the evidence can be re-read
 VERDICT: PASS on code correctness
-
 Top 3 defects (if FAIL):
 - none
+```
 
 ---
-⏱  106981ms (107.0s)
-📊 Tokens — total: 53132, input: 34115, output: 19017, reasoning: 18026
+⏱  67158ms (67.2s)
+📊 Tokens — total: 47241, input: 35244, output: 11997, reasoning: 11147
