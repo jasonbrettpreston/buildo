@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T17:07:00Z'
+updated_date: '2026-11-29T17:09:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -38,6 +38,9 @@ references:
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
   - docs/reports/lanes/2026-11-29/BL-MCWEB474/REPORT.md
+  - docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md
+  - docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
+  - docs/reports/lanes/2026-11-29/BL-MCWEB474/FINDINGS.md
 type: build
 ordinal: 168210
 ---
@@ -592,6 +595,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 g474#1 and D22 (lane BL-MCWEB474; RR-0567, operator, verbatim: "follo-up card approved for card 9, 2. same follow up card - add it 3 3. add this to the follow card as well 4. yes add it - approved", MORNING-DECISIONS.md:2932): a dated note in Spec 126 §11b.7 records that the landing's sample frame bar (landing-v11/src.html:138, :429-435), the marked trial box (:316, :521-523), the landing footer band with wordmark and Pricing (:331-336, :536-546) and the red Delete account link (small-pages-v8/account.html:130, :282) are NOT built by card 9 and are owed to task-479, gaps not accepted differences; a dated note in Spec 117 scopes the Daylight note: the web is done by card 9, the phone's remaining pages are owed to task-479 (RR-0545, RR-0546 unchanged).
 
 2026-11-29 output review round 2 (lane BL-MCWEB474): context-r4.md; the code-review lens on 9 lens-input chunks of the whole task diff at f353836bf, under the round-1 names; 39 findings (2 HIGH, 3 MED, 23 LOW, 11 NIT) in docs/reports/lanes/2026-11-29/BL-MCWEB474/FINDINGS.md. Grounder owed (round 2).
+
+2026-11-29 (lane BL-MCWEB474, on the orchestrator's word): the Review round 2 line is taken out of the Final Summary and moves into the closing commit, because the close numbers the current round as 1 plus the Review round lines already in HEAD's Final Summary (scripts/hooks/check-lane-close.mjs:285-287); with the round 2 line committed before the close, the close asked for a round 3 line, which would mislabel the record.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -602,6 +607,4 @@ out-code-review-p3#1 MED fixed a42ea18ad
 out-code-review-p3#2 MED fixed a42ea18ad
 g474#2 MED fixed a42ea18ad
 g474#1 MED fixed 434e44659
-
-Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 23 pile; grounder docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
