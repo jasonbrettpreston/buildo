@@ -7,6 +7,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
+import { createHash } from 'node:crypto';
+
+/** task-474 T6: sha256 of renderToStaticMarkup(<LoginForm/>) (the Buildo screen) on the file before card 9's first edit. */
+const BUILDO_LOGIN_SHA256 = '03f898f9427251f087e02af18840d2a8e5fe40c5ace3f5acf57b0cff6a9066f5';
 
 const sb = vi.hoisted(() => ({
   signUp: vi.fn(),
@@ -179,6 +183,12 @@ describe('the shared LoginForm, MaxBLD variant', () => {
     const h = renderToStaticMarkup(createElement(LoginForm, {}));
     expect(h).toContain('Sign In to MaxBLD');
     expect(h).not.toContain(AUTH_TEXT['login.forgot']);
+  });
+  // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 T6): the Buildo branch of the shared file is pinned byte for byte (sha256 of its markup),
+  // taken on the unedited file before renderMaxbld moves to Daylight; any change to the Buildo screen turns this red.
+  it('the Buildo screen markup is byte-identical to before card 9 (sha256 pin)', () => {
+    const h = renderToStaticMarkup(createElement(LoginForm, {}));
+    expect(createHash('sha256').update(h).digest('hex')).toBe(BUILDO_LOGIN_SHA256);
   });
 });
 

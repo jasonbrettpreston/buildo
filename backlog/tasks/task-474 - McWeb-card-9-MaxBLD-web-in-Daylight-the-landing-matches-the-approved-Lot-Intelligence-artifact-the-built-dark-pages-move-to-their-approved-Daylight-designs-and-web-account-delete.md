@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T14:30:00Z'
+updated_date: '2026-11-29T14:37:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -537,4 +537,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 commit 1 (lane BL-MCWEB474): prereg-MF-100-2.json (round 213, claimed in ~/Buildo-scratch/ids/round-213), superseding prereg 1: rules gain FE-61 and FE-62 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), the two Spec 135 rows committed alone next; nothing else moves.
 
 2026-11-29 commit 2 (lane BL-MCWEB474): Spec 135 rows FE-61 (the one Daylight table; look retired; RULED by RR-0546, lock src/tests/surfaces/web-daylight.logic.test.ts) and FE-62 (parts N1 to N5; RULED by RR-0549, lock src/tests/surfaces/static-web-binding.ui.test.tsx), dated notes on FE-59 and FE-60, Next free id FE-63; Spec 136 and the generated files regenerate in the Group A commit.
+
+2026-11-29 Group A red (lane BL-MCWEB474): tests first, staged alone with this task file (T1 maxbld-web-pages, T2 web-daylight, T3 static/search/subscribe/landing bindings under the light provider, T4/T5 web-daylight-colour-only with the 37 *.web.pre.json copies, T6 maxbld-auth Buildo pin and MaxBLD Daylight, T12 look pins rewritten); the refused commit attempt is the red evidence (lane dir red-groupA.out).
+
+2026-11-29 A0 (lane BL-MCWEB474): the Buildo branch of LoginForm pinned byte for byte (sha256 03f898f94272... of renderToStaticMarkup(<LoginForm/>), read from the red attempt on the unedited file), committed green alone before the first edit of LoginForm.tsx (PLAN-474-v1 T6).
 <!-- SECTION:NOTES:END -->
