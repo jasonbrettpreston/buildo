@@ -102,3 +102,15 @@ describe('the Log in page and its parts are Daylight (commit 4)', () => {
     expect(src).toMatch(/className=\{AUTH_PAGE\.tagline\}/);
   });
 });
+
+describe('Create account, Confirm and the sheet parts are Daylight (commit 5)', () => {
+  const FILES = ['app/(auth)/sign-up.tsx', 'app/(auth)/confirm.tsx', 'src/components/auth/AccountLinkingSheet.tsx', 'src/components/auth/PhoneInputField.tsx', 'src/components/auth/OtpInputField.tsx'];
+  it.each(FILES)('%s holds no legacy dark token (nor the old light-on-dark text hexes)', (f) => {
+    expect(legacyTokens(read(f))).toEqual([]);
+    expect(read(f)).not.toMatch(/#f4f4f5|#f87171|#f59e0b/i);
+  });
+  it.each(['app/(auth)/sign-up.tsx', 'app/(auth)/confirm.tsx'])('%s takes the lockup from authPage.ts (RR-0583)', (f) => {
+    expect(read(f)).toMatch(/className=\{AUTH_PAGE\.wordmark\}/);
+    expect(read(f)).toMatch(/className=\{AUTH_PAGE\.tagline\}/);
+  });
+});

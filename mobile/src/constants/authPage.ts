@@ -22,6 +22,12 @@ export const AUTH_HEX = {
   sheetHandle: '#e9e3d8',
   /** A link underline (.link text-decoration-color --field-b, :141; iOS only, departure D4). */
   underline: '#8a8172',
+  /** A text button's underline (.btn.g text-decoration-color --soft, :129; iOS only). */
+  underlineSoft: '#655f55',
+  /** The tick on the ticked terms box (white on ink). */
+  tick: '#ffffff',
+  /** The account-linking sheet's mark (--amber-t). */
+  mark: '#9a4a07',
 } as const;
 
 /** The mock's shadow lists (React Native 0.88 boxShadow takes the whole CSS list). */
@@ -46,6 +52,10 @@ export const AUTH_PAGE = {
   tagline: 'text-[12px] leading-[16px] font-semibold tracking-[1.68px] uppercase text-report-muted',
   /** h1 (:72). */
   title: 'text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink',
+  /** .head (:68): the title and its lead, 8 apart. */
+  head: 'gap-[8px]',
+  /** A value inside the lead (the typed address): the lead's own colour; the mock's dashed field underline is reviewer notation (FE-05), not drawn. */
+  leadValue: 'text-report-muted',
   /** .lead (:78). */
   lead: 'text-[16px] leading-[24px] text-report-muted',
   /** .form (:105) and .field (:106). */
@@ -79,6 +89,15 @@ export const AUTH_PAGE = {
   /** .btn:disabled (:135). */
   disabled: 'min-h-[48px] w-full items-center justify-center rounded-[12px] bg-report-stage border border-report-line px-[16px]',
   disabledText: 'text-[16px] leading-[24px] font-semibold text-report-soft',
+  /** .btn.g (:129, :131): a text button on the left axis, 44 high, 600 16/24 ink, underlined in --soft (D4). */
+  textButton: 'min-h-[44px] self-start justify-center',
+  textButtonText: 'text-[16px] leading-[24px] font-semibold text-report-ink underline',
+  /** The terms row (create-account.html:269; login.html:117-121): 44 high, a 22 px box with the ink accent, 12 apart, 14/20 in --t2. */
+  termsRow: 'min-h-[44px] flex-row items-center gap-[12px]',
+  termsMark: 'h-[22px] w-[22px] items-center justify-center rounded-[4px] border-2 border-report-field bg-report-card',
+  termsMarkOn: 'h-[22px] w-[22px] items-center justify-center rounded-[4px] border-2 border-report-ink bg-report-ink',
+  termsText: 'flex-1 text-[14px] leading-[20px] text-report-muted',
+  termsLink: 'font-semibold text-report-ink underline',
   /** .btns (:138). */
   buttons: 'gap-[12px]',
   /** .or (:170-171). */

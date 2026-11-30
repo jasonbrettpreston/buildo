@@ -298,13 +298,13 @@ describe('task-479 the Log in page is Small Pages v8 login.html (commit 4)', () 
   });
 });
 
-describe('task-271 sign-up: the link back to sign-in (nav lock row 22)', () => {
+describe('task-271 sign-up: the link back to log in (nav lock row 22)', () => {
   const src = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-up.tsx'), 'utf8');
   it('the link has a role and a label, goes back with history and replaces without it, and is 44 px', () => {
     const at = src.indexOf('testID="sign-in-link"');
     const block = src.slice(src.lastIndexOf('<Pressable', at), src.indexOf('>', at) + 1);
     expect(block).toContain('accessibilityRole="button"');
-    expect(block).toContain('accessibilityLabel="Sign in"');
+    expect(block).toContain('accessibilityLabel="Log in"'); // task-479 commit 5: the link reads Log in (create-account.html:273)
     expect(block).toContain("router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in')");
     expect(block).toContain('className="min-h-[44px] justify-center"');
   });

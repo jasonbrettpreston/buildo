@@ -16,11 +16,17 @@
 //   - 'same-device'  — PKCE code verifier missing/mismatched (link opened on a
 //                      different device/install, or AsyncStorage cleared since
 //                      signUp()) → "open on the device you signed up with" copy
-import { View, Text, Pressable, ActivityIndicator } from 'react-native';
+// Dated 2026-11-30 (task-479, PLAN-479-phone-now commit 5; RR-0582, MORNING-DECISIONS.md:3006; RR-0583, :3010): both states sit on the auth frame of
+// Small Pages v8 (create-account.html state 5): the Log in lockup in the same place, the title (Link expired, or Almost there for the same-device
+// case) and its lead, and Back to log in as the mock's text button. Link expired takes the mock's words (Ask for a new link.); its Send a new link
+// button is task-476's (departure D9). While the code is exchanged the frame shows the lockup and Confirming your email…
+import { View, Text, Pressable, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { exchangeConfirmationCode, type ConfirmFailureReason } from '@/lib/confirmEmail';
+import { openMaxbldPage } from '@/lib/maxbldHelp';
+import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE } from '@/constants/authPage';
 
 type ConfirmStatus = 'exchanging' | ConfirmFailureReason;
 
@@ -48,44 +54,72 @@ export default function ConfirmScreen() {
     });
   }, [params.code]);
 
+  const lockup = (
+    <View className={AUTH_PAGE.lockup}>
+      <Text className={AUTH_PAGE.wordmark} testID="auth-wordmark">
+        {AUTH_COPY.wordmarkMax}
+        <Text className={AUTH_PAGE.wordmarkBld} style={{ color: AUTH_HEX.wordmark }}>{AUTH_COPY.wordmarkBld}</Text>
+      </Text>
+      <Text className={AUTH_PAGE.tagline}>{AUTH_COPY.tagline}</Text>
+    </View>
+  );
+
   if (status === 'exchanging') {
     return (
-      <SafeAreaView className="flex-1 bg-zinc-950">
-        <View className="flex-1 items-center justify-center px-6" testID="confirm-exchanging">
-          <ActivityIndicator size="small" color="#f59e0b" />
-          <Text className="text-zinc-400 text-sm text-center mt-4">
-            Confirming your email…
-          </Text>
-        </View>
+      <SafeAreaView className={AUTH_PAGE.screen} testID="confirm-screen">
+        <ScrollView contentContainerStyle={AUTH_SCREEN_STYLE}>
+          {lockup}
+          <View className="flex-row items-center gap-[8px]" testID="confirm-exchanging">
+            <ActivityIndicator size="small" color={AUTH_HEX.spinner} />
+            <Text className={AUTH_PAGE.lead}>Confirming your email…</Text>
+          </View>
+        </ScrollView>
       </SafeAreaView>
     );
   }
 
   const isSameDevice = status === 'same-device';
   return (
-    <SafeAreaView className="flex-1 bg-zinc-950">
-      <View
-        className="flex-1 items-center justify-center px-6"
-        testID={isSameDevice ? 'confirm-error-same-device' : 'confirm-error-invalid'}
-      >
-        <Text className="text-zinc-100 text-base font-bold text-center mb-2">
-          {isSameDevice ? 'Almost there' : 'Link expired'}
-        </Text>
-        <Text className="text-zinc-400 text-sm text-center mb-8 leading-relaxed">
-          {isSameDevice
-            ? 'Open this link on the device you signed up with, or request a new confirmation email from the sign-up screen.'
-            : 'This confirmation link is invalid or has expired. Sign up again or request a new confirmation email.'}
-        </Text>
-        <Pressable
-          onPress={() => router.replace('/(auth)/sign-in')}
-          className="bg-amber-500 active:bg-amber-600 rounded-2xl py-4 px-8 items-center min-h-[52px] justify-center"
-          accessibilityRole="button"
-          accessibilityLabel="Back to sign in"
-          testID="confirm-back-to-sign-in"
-        >
-          <Text className="text-zinc-950 font-semibold text-sm">Back to sign in</Text>
-        </Pressable>
-      </View>
+    <SafeAreaView className={AUTH_PAGE.screen} testID="confirm-screen">
+      <ScrollView contentContainerStyle={AUTH_SCREEN_STYLE} testID={isSameDevice ? 'confirm-error-same-device' : 'confirm-error-invalid'}>
+        {lockup}
+        <View className={AUTH_PAGE.head}>
+          <Text className={AUTH_PAGE.title} accessibilityRole="header">{isSameDevice ? 'Almost there' : 'Link expired'}</Text>
+          <Text className={AUTH_PAGE.lead}>
+            {isSameDevice
+              ? 'Open this link on the device you signed up with, or request a new confirmation email from the sign-up screen.'
+              : 'Ask for a new link.'}
+          </Text>
+        </View>
+        <View className={AUTH_PAGE.buttons}>
+          <Pressable
+            onPress={() => router.replace('/(auth)/sign-in')}
+            className={AUTH_PAGE.textButton}
+            accessibilityRole="button"
+            accessibilityLabel="Back to log in"
+            testID="confirm-back-to-sign-in"
+          >
+            <Text className={AUTH_PAGE.textButtonText} style={{ textDecorationColor: AUTH_HEX.underlineSoft }}>Back to log in</Text>
+          </Pressable>
+        </View>
+        <View className={AUTH_PAGE.foot}>
+          <View className={AUTH_PAGE.footLinks}>
+            {AUTH_COPY.footer.map((f) => (
+              <Pressable
+                key={f.page}
+                onPress={() => { void openMaxbldPage(f.page); }}
+                className={AUTH_PAGE.footLink}
+                accessibilityRole="link"
+                accessibilityLabel={f.label}
+                testID={`auth-footer-${f.page}`}
+              >
+                <Text className={AUTH_PAGE.footLinkText}>{f.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text className={AUTH_PAGE.footCopy}>{AUTH_COPY.copyright}</Text>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

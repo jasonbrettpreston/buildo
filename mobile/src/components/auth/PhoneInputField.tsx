@@ -5,7 +5,9 @@
 //
 // This component supports CA only at launch — primary market is Canadian
 // tradespeople. Country switching is a future enhancement when warranted.
+// task-479 (PLAN-479-phone-now commit 5; RR-0546, MORNING-DECISIONS.md:2824 "Every web or app page is in Dayligtht - no confusion"): the box in Daylight, as the auth family box (authPage.ts): white, 1 px #8a8172, radius 12; the +1 part on the tile colour behind a 1 px line.
 import { View, Text, TextInput } from 'react-native';
+import { AUTH_HEX } from '@/constants/authPage';
 import { useCallback } from 'react';
 
 interface PhoneInputFieldProps {
@@ -43,16 +45,17 @@ export function PhoneInputField({ value, onChange, editable = true }: PhoneInput
   );
 
   return (
-    <View className="bg-zinc-800 rounded-xl overflow-hidden flex-row mx-4">
-      <View className="bg-zinc-700 px-4 py-4 flex-row items-center">
-        <Text className="text-zinc-100 text-base">🇨🇦  +1</Text>
+    <View className="min-h-[50px] flex-row overflow-hidden rounded-[12px] border border-report-field bg-report-card">
+      <View className="flex-row items-center bg-report-tile px-[16px]">
+        <Text className="text-[16px] text-report-ink">🇨🇦  +1</Text>
       </View>
-      <View className="w-px bg-zinc-600" />
+      <View className="w-px bg-report-line" />
       <TextInput
-        className="flex-1 px-4 py-4 text-zinc-100 text-base"
+        className="flex-1 px-[16px] text-[16px] text-report-ink"
         keyboardType="phone-pad"
         placeholder="416-555-1234"
-        placeholderTextColor="#71717a"
+        placeholderTextColor={AUTH_HEX.placeholder}
+        selectionColor={AUTH_HEX.caret}
         value={display}
         onChangeText={handleChange}
         maxLength={12} // 10 digits + 2 hyphens
