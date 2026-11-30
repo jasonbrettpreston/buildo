@@ -299,10 +299,20 @@ describe('task-474 walk fix step 2b: the sample frame still parts and Know the l
   it('the frame bar: the house mark and "Sample report" left; "Report ready" and the Skip pill to /#sample right; 56 px and a hairline', async () => {
     const { html } = await render('static');
     const bar = /data-testid="landing-frame-bar"[\s\S]*?<\/a>/.exec(html)?.[0] ?? '';
-    expect(bar).toMatch(/data-icon="house"[\s\S]*Sample report[\s\S]*Report ready[\s\S]*href="\/#sample"[\s\S]*Skip/);
+    // session 11 step 2: the label is one content string; the words after the first sit in their own span (prior pin: "Sample report" in one run)
+    expect(bar).toMatch(/data-icon="house"[\s\S]*Sample<span[^>]*> report<\/span>[\s\S]*Report ready[\s\S]*href="\/#sample"[\s\S]*Skip/);
     for (const c of ['min-h-14', 'border-b', 'border-report-line']) expect([c, classOf(html, 'landing-frame-bar').includes(c)]).toEqual([c, true]);
     const skip = /<a[^>]*href="\/#sample"[^>]*>(?:(?!<\/a>)[\s\S])*Skip/.exec(bar)?.[0] ?? '';
     for (const c of ['min-h-11', 'rounded-full', 'bg-report-tile', 'focus-visible:outline-2']) expect([c, skip.includes(c)]).toEqual([c, true]);
+  });
+  // Session 11 step 2 (C3): on a phone the bar label reads "Sample" (index.html:473 .fb-x { display:none } at <=640, :536 Sample<span class="fb-x">
+  // report</span>). One content key still (sample.bar); the binding splits the resolved text as it does for the wordmark and the TM sign (brandOf, tmOf).
+  it('the frame bar label: "Sample report", the words after the first hidden at <=640 so a phone reads "Sample"', async () => {
+    const { html } = await render('static');
+    const bar = /data-testid="landing-frame-bar"[\s\S]*?<\/a>/.exec(html)?.[0] ?? '';
+    const tail = /Sample<span class="([^"]*)"[^>]*> report<\/span>/.exec(bar);
+    expect(tail?.[1]?.split(' ')).toContain('max-[640px]:hidden');
+    expect(bar.replace(/<[^>]+>/g, '')).toContain('Sample report');
   });
   it('the frame keeps the artifact height (562, 582 on a phone, 542 at 360) and scrolls; the demo sits in the rounded inset stage; the caption is outside the card', async () => {
     const { html } = await render('static');

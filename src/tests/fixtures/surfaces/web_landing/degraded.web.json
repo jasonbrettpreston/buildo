@@ -451,7 +451,8 @@
                                         "component": "Text",
                                         "props": {
                                           "key": "hero-17-t",
-                                          "component": "span"
+                                          "component": "span",
+                                          "narrowTail": true
                                         },
                                         "children": [
                                           {

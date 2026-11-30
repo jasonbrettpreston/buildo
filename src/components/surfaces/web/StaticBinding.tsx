@@ -157,6 +157,7 @@ export const WEB_STATIC_LAYOUT = {
   // task-474 walk fix step 1: the one header bar (landing-v11 .nav src.html:108-111; v8 .state.web .top): full width, white at .94, hairline, 64 px.
   bar: 'sticky top-0 z-10 w-full border-b border-report-line bg-report-card/95 shadow-report-small backdrop-blur',
   barInner: 'h-16 flex-nowrap items-center justify-between gap-4 max-[640px]:h-14', // task-474 walk fix step 2a (landing-v11/src.html:109, :355: 64 px, 56 on a phone)
+  narrowHide: 'max-[640px]:hidden', // session 11 step 2: the frame bar label's words after the first (landing-v11/index.html:473 .fb-x, :536)
   navHide: 'max-[640px]:hidden', // task-474 walk fix step 2a (landing-v11/src.html:355 .nl a.hide-s: the in-page links hide on a phone)
   navLinks: 'flex-nowrap items-center gap-1', // src.html:110 .nl gap 4
   wordmark: 'inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber max-[640px]:text-[22px] max-[360px]:text-xl', // src.html:90, :355, :388
@@ -449,7 +450,7 @@ const heroNode = (s: StaticSection): StaticNode => {
       if (terms === null) { terms = node('List', { key: `${key}-terms`, testID: 'landing-terms', className: L.terms }); actOf().children.push(terms); }
       (terms as StaticNode).children.push(node('ListItem', { key, className: L.term }, [textNode(p, { key: `${key}-t`, component: 'span' })]));
     } else if (p.role === 'legal') copy.push(textNode(p, { key, testID: 'static-legal', className: L.fine }));
-    else if (p.role === 'frame') barL.push(node('Group', { key, className: L.frameLabel }, [icon('house', `${key}-i`, L.frameIcon), textNode(p, { key: `${key}-t`, component: 'span' })]));
+    else if (p.role === 'frame') barL.push(node('Group', { key, className: L.frameLabel }, [icon('house', `${key}-i`, L.frameIcon), textNode(p, { key: `${key}-t`, component: 'span', narrowTail: true })]));
     else if (p.role === 'status') barR.push(textNode(p, { key, component: 'span', testID: 'landing-status', className: L.frameStatus })); // step D (b): the sample engine writes its status here
     else if (p.role === 'skip') barR.push(node('Text', { key, testID: `static-link-${p.href}`, href: p.href, className: L.skip }, [icon('skip', `${key}-i`, L.skipIcon), txt(p)]));
     else if (p.role === 'scene') stage.push(node('Picture', { key, testID: 'landing-scene', image: derived('scene') }));
@@ -841,6 +842,12 @@ const twoLevels = (n: StaticNode, ctx: Ctx): ReactNode => {
  * with the sign small and raised; the words are the content string as written (FE-18); a string without the sign is drawn as it is. */
 const TM_EDGE = /(\S+™)/;
 const TM_WORD = /^(\S+)(™)$/;
+/** Session 11 step 2 (C3): the first word, then the rest in a span hidden on a phone (the artifact's frame bar label, index.html:536 .fb-x). */
+const tailOf = (c: ReactNode, key: string): ReactNode[] => {
+  if (typeof c !== 'string') return [c];
+  const at = c.indexOf(' ');
+  return at <= 0 ? [c] : [c.slice(0, at), <Text key={key} component="span" inherit className={L.narrowHide}>{c.slice(at)}</Text>];
+};
 const tmOf = (c: ReactNode, key: string): ReactNode[] => {
   if (typeof c !== 'string') return [c];
   return c.split(TM_EDGE).filter((piece) => piece !== '').map((piece, i) => {
@@ -925,7 +932,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
   if (n.component === 'Text' && p.boldUnit === true) return boldUnit(n, ctx);
   const raw = filled(n.children.map((c) => (isObj(c) && 'component' in c ? renderStaticNode(c as StaticNode, ctx) : resolveStaticRef(c, ctx.content, ctx.values))), p.value, ctx.values);
   const kids = p.brand === true ? raw.flatMap((c, i) => brandOf(c, `${String(p.key)}-b${i}`)) // task-474: the two-tone wordmark
-    : p.tm === true ? raw.flatMap((c, i) => tmOf(c, `${String(p.key)}-t${i}`)) : raw; // task-474 walk fix step 3A: the word with the trademark sign
+    : p.tm === true ? raw.flatMap((c, i) => tmOf(c, `${String(p.key)}-t${i}`)) // task-474 walk fix step 3A: the word with the trademark sign
+    : p.narrowTail === true ? raw.flatMap((c, i) => tailOf(c, `${String(p.key)}-n${i}`)) : raw; // session 11 step 2: "Sample" on a phone
   const k = p.key as string | undefined; // React keys are passed by name, never spread
   const base = defined({ 'data-testid': p.testID, className: p.className });
   switch (n.component) {
