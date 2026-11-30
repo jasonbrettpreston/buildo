@@ -1,8 +1,75 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:0cd0bb991881187a6569d474bcbf4f14648f0c7aa59c9f31694478be62e4f853 part 1 of 1 chunk 2 of 4
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/daylightApp.test.ts","mobile/__tests__/errorBoundary.behaviour.test.tsx","mobile/__tests__/maxbldHelp.test.ts","mobile/__tests__/parcelShelf.behaviour.test.tsx","mobile/__tests__/signIn.behaviour.test.tsx","mobile/__tests__/signUp.behaviour.test.tsx","mobile/__tests__/spec99.mandates.lint.test.ts","mobile/__tests__/useAuth.test.ts","mobile/app.json","mobile/app/(app)/parcel-tool/_layout.tsx"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:aa032d7fae9664f5a95b780584ec6920768c0c1c60e34d2c90d17307d1b721cb part 1 of 1 chunk 2 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/03-mobile/93_mobile_auth.md","mobile/__tests__/appIcon.test.ts","mobile/__tests__/daylightApp.test.ts","mobile/__tests__/errorBoundary.behaviour.test.tsx","mobile/__tests__/maxbldHelp.test.ts","mobile/__tests__/parcelShelf.behaviour.test.tsx","mobile/__tests__/signIn.behaviour.test.tsx"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/03-mobile/93_mobile_auth.md b/docs/specs/03-mobile/93_mobile_auth.md
+index fb77399c25af877697cd0518386e575bad65526a..f6175181334b854203bd26eb81c52a82e70e160a 100644
+--- a/docs/specs/03-mobile/93_mobile_auth.md
++++ b/docs/specs/03-mobile/93_mobile_auth.md
+@@ -205,6 +205,8 @@ The auth screens are the first branded experience. They must feel premium and tr
+ 
+ ---
+ 
++> Dated note 2026-11-30 (task-479, PLAN-479-phone-now commit 4; M-246, prior text kept; RR-0575 (b), ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2971, operator, verbatim: "(b) UPdate the Sign-In Page to Dalylight mode - App- LOG IN"; RR-0582, :3006, "They should follow or be exactly the same are the MAxBLD Small Pages"; RR-0583, :3010, "MAX BLD logo and tagline line need to be in the same place - modularize the build"; RR-0546, :2824): the MaxBLD Log in page is Small Pages v8 login.html in Daylight, value by value; the dark design language, the sign-in layout, the Apple and Google button blocks and the shared TextInput style of this section are superseded for `mobile/app/(auth)/sign-in.tsx` and kept as written. Paper ground, top aligned on the left axis (48 under the safe area, 16 at the sides, 24 between groups); the two-tone lockup (Max in ink, BLD #b45309) and the tagline Lot Intelligence, from one set of classes in `mobile/src/constants/authPage.ts` used by the three auth pages; the title Log in; labelled boxes (white, 1 px #8a8172, radius 12; a 2 px #9a4a07 border when focused; #b3261e when wrong) with Show; Forgot password? opening the web reset page (maxbld.ca/reset-password, `openResetPassword` in `mobile/src/lib/maxbldHelp.ts`) in the in-app browser sheet; Log in (amber, ink 700 16/24, 48 high) that reads Logging in… at 0.85 while busy, in place of the spinner; the error 14/20 on the left under the password box, the password cleared and the email kept; "or"; Continue with Google (white, 1 px #d9d0c1, the words only); Apple's own button, type CONTINUE, style WHITE_OUTLINE, radius 12, height 48, iPhone only; "New to MaxBLD? Create account"; the footer Terms of Service, Privacy Policy, Help & Support and © MaxBLD. `mapSupabaseError` takes the mock's words for `invalid_credentials` ("Wrong email or password. Try again or reset your password.") and `weak_password` ("Use at least 6 characters."); the code sample of section 5 keeps the old words as written. Named departures: plan section 9B of task-479 (D1 font, D3 Apple, D4 underline offset, D5 letter spacing in points, D6 focus border).
++
+ ### Sign-In Screen Layout
+ 
+ File: `mobile/app/(auth)/sign-in.tsx`
+@@ -489,6 +491,14 @@ plus the native `android/build.gradle:9` and `android/app/build.gradle:186` goog
+ - Order is critical: the deletion request (§3.6 Step 3) must succeed first → then `supabase.auth.signOut()`. If the request fails, show error toast and abort — do NOT sign out.
+ - After sign-out: navigate `/(auth)/sign-in`. Server state is authoritative; no `?deleted=true` URL param needed.
+ 
++> Dated note 2026-11-30 (task-479, PLAN-479-phone-now commit 5; M-246, prior text kept; RR-0582, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3006, operator, verbatim: "They should follow or be exactly the same are the MAxBLD Small Pages"; RR-0594, :3064, "sounds good!"): the MaxBLD Create account page (`mobile/app/(auth)/sign-up.tsx`) is Small Pages v8 create-account.html in Daylight, with the Log in lockup in the same place: Create your account and "One account for maxbld.ca and the app.", Full name ("Your name or team", sent as the sign-up metadata `full_name`, which nothing reads yet), Email, Password with Show and the hint "At least 6 characters.", the terms box (an unticked box refuses with "Tick the box to continue.", the web's words, carried question Q1; the phone records nothing, since confirmations are ON and signUp returns no session; the record is task-474's server check), Create account / Creating account…, "Already have an account? Log in" and the footer. **Confirm password is removed** (the reason: the mock draws Show in its place, and a mistyped password is now recoverable on the phone through Forgot password?, which opens the web reset page since commit 4; plan regression#1). A password under 6 characters reads "Use at least 6 characters." under a red box. Check your email takes the mock's Resend link, Back to log in and "Not there? Check your spam folder. Wrong address? Use a different email". The Confirm page (`confirm.tsx`) sits on the same frame: Link expired with "Ask for a new link." and Back to log in (Send a new link and Email confirmed are task-476's, departure D9). The account-linking sheet and the Confirm page read Log in where they read Sign in ("Back to log in", "Log in with your original method"). Google and Apple join Create account in commit 6.
++
++> Dated note 2026-11-30 (task-479, PLAN-479-phone-now commit 6; M-246, prior text kept; RR-0582, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3006, operator, verbatim: "They should follow or be exactly the same are the MAxBLD Small Pages"): Create account shows "or", Continue with Google and Apple's own Continue button (iPhone only) under Create account, as Small Pages v8 create-account.html draws them; "No 4-button stack — sign-up is always method-specific" in Step 5 is superseded for these two buttons and kept as written. The Apple and Google handlers, the account-linking state (the pending identity, the expected email, the attempted method), the sheet's ref and the one in-flight guard live in `mobile/src/hooks/useProviderSignIn.ts`, moved unchanged from `sign-in.tsx`; both pages mount the Account Linking Bottom Sheet from it, so an `email_exists` answer on Create account opens the same sheet. Its primary action on Create account returns to the Log in page (back with history, else replace); the pending identity belongs to the page that caught it, so a link after the original sign-in happens only when both happen on Log in.
++
++> Dated note 2026-11-30 (task-479; M-246, prior text kept; RR-0605 item 3, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3109, operator, verbatim: "3. yes", in answer to putting Google's G logo back on Continue with Google): Continue with Google carries Google's G mark again (20 px, the four brand colours, 12 px before the words), as the button had it before task-479 commit 4; the words "Continue with Google" are unchanged. This replaces "the words only" in the commit 4 note above for the Google button and is a ruled departure from Small Pages v8 (task-479 departure D10).
++
++> Dated note 2026-11-30 (task-479; M-246, prior text kept; RR-0612 item 5, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3140, operator, verbatim: "5. yes", in answer to "Create account on the phone: must Google and Apple wait for the terms tick?"): on Create account, Continue with Google and Continue with Apple wait for the terms box as the Create account button does. Unticked, a tap opens no Google or Apple sheet and shows "Tick the box to continue." under the box, the same words, error line and check as Create account (one check in sign-up.tsx); ticking the box clears it. Log in is unchanged. This replaces the commit 6 choice recorded in the task-479 notes (Google and Apple did not wait for the box) and is a ruled departure from Small Pages v8, whose note A9 ties the box to the Create account button only (task-479 departure D11).
++
+ ### Testing Gates
+ 
+ - **Unit (7 files, `mobile/__tests__/`):**
+diff --git a/mobile/__tests__/appIcon.test.ts b/mobile/__tests__/appIcon.test.ts
+index 7a6a2f374272d95ea641cfb527dc43c965812591..db5949a99a9b26a88fbe1422c4d6ef6584a5c547 100644
+--- a/mobile/__tests__/appIcon.test.ts
++++ b/mobile/__tests__/appIcon.test.ts
+@@ -45,10 +45,31 @@ describe('the phone icon (task-313 M9)', () => {
+   it('the three files exist, none is a template, icon.png is 1024 opaque, the adaptive foreground is 1024', () => {
+     expect(iconProblems(REAL)).toEqual([]);
+   });
+-  it('the Android adaptive background is the paper colour #f4f1eb; the splash keeps #09090b and no image (M7)', () => {
+-    const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo;
++  // task-479 (PLAN-479-phone-now commit 3; RR-0546): the splash is the paper colour, still no image (the image is RR-0575 (a), the later half).
++  // RR-0605 item 2 (MORNING-DECISIONS.md:3109, "2. Add"): SDK 58 reads the splash only from the expo-splash-screen plugin entry (withSplashScreen does
++  // nothing without props; @expo/prebuild-config has no splash step), so the colour lives there and the root splash key is gone.
++  it('the Android adaptive background is the paper colour #f4f1eb; the splash is the expo-splash-screen entry, paper #f4f1eb and no image', () => {
++    const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo as { splash?: unknown; plugins: unknown[] };
+     expect(app.android.adaptiveIcon.backgroundColor).toBe('#f4f1eb');
+-    expect(raw.splash).toEqual({ resizeMode: 'contain', backgroundColor: '#09090b' });
++    expect(raw.splash).toBeUndefined();
++    const entries = raw.plugins.filter((p) => Array.isArray(p) && p[0] === 'expo-splash-screen');
++    expect(entries).toEqual([['expo-splash-screen', { backgroundColor: '#f4f1eb', resizeMode: 'contain' }]]);
++  });
++  // RR-0605 item 2: both packages at the versions SDK 58 pins (expo/bundledNativeModules.json, what `npx expo install` picks), in package.json and the
++  // lock; expo-system-ui has no app.json entry (prebuild applies it once installed); nothing hides the splash by hand (it hides on the first render).
++  it('expo-splash-screen and expo-system-ui are installed at the SDK 58 versions; no hand hide of the splash', () => {
++    const pkg = JSON.parse(fs.readFileSync(path.join(MOBILE, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
++    const lock = JSON.parse(fs.readFileSync(path.join(MOBILE, 'package-lock.json'), 'utf8')) as { packages: Record<string, { version?: string; dependencies?: Record<string, string> }> };
++    const sdk = JSON.parse(fs.readFileSync(require.resolve('expo/bundledNativeModules.json'), 'utf8')) as Record<string, string>;
++    for (const name of ['expo-splash-screen', 'expo-system-ui']) {
++      expect([name, pkg.dependencies[name]]).toEqual([name, sdk[name]]);
++      expect([name, lock.packages[''].dependencies?.[name]]).toEqual([name, sdk[name]]);
++      expect([name, lock.packages[`node_modules/${name}`]?.version?.split('.')[0]]).toEqual([name, '58']);
++    }
++    const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo as { plugins: unknown[] };
++    expect(raw.plugins.some((p) => p === 'expo-system-ui' || (Array.isArray(p) && p[0] === 'expo-system-ui'))).toBe(false);
++    const layout = fs.readFileSync(path.join(MOBILE, 'app/_layout.tsx'), 'utf8');
++    expect(layout).not.toMatch(/preventAutoHideAsync|hideAsync/);
+   });
+   it('planted: a copy of a template file under the icon name is found', () => {
+     const tmpl = read('assets/splash-icon.png');
 diff --git a/mobile/__tests__/daylightApp.test.ts b/mobile/__tests__/daylightApp.test.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..29a6c12187b52191f0eeea1de210a49f0cea995f
@@ -781,519 +848,4 @@ index c6c152dbdf663310c55c8938964276dc7885f5fb..2257f171c635ac9d5b8d47e0cf0e62fd
      expect(block).toContain("router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in')");
      expect(block).toContain('className="min-h-[44px] justify-center"');
    });
-diff --git a/mobile/__tests__/signUp.behaviour.test.tsx b/mobile/__tests__/signUp.behaviour.test.tsx
-new file mode 100644
-index 0000000000000000000000000000000000000000..88ece6ba0e59de22d7effdfb650987b4fa31d560
---- /dev/null
-+++ b/mobile/__tests__/signUp.behaviour.test.tsx
-@@ -0,0 +1,379 @@
-+// SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §4 and §5 Step 5 (dated notes 2026-11-30), docs/specs/03-mobile/98_mobile_testing_protocol.md §4
-+//            (behaviour tests), docs/specs/00-architecture/117_maxbld_brand.md §6 and §7 (Daylight).
-+//
-+// task-479 (PLAN-479-phone-now commit 5; RR-0582, MORNING-DECISIONS.md:3006 "They should follow or be exactly the same are the MAxBLD Small Pages";
-+// RR-0583, :3010; RR-0594, :3064 "sounds good!"): Create account is Small Pages v8 create-account.html, value by value: the same lockup and place as
-+// Log in, the title Create your account and its lead, Full name, Email, Password with Show and the hint At least 6 characters., the terms box, Create
-+// account, Already have an account? Log in, the footer. Confirm password is gone (Forgot password? landed in commit 4, regression#1). A short password
-+// reads Use at least 6 characters. under a red box (state 2); an unticked box reads Tick the box to continue. (carried question Q1, the web's words);
-+// a second press while busy does not call signUp again. Check your email (state 3): Resend link, Back to log in, Not there? ... Use a different email.
-+// The Confirm page (state 5): Link expired, Ask for a new link., Back to log in (Send a new link is task-476's, departure D9). The pages render
-+// inside a 375 px View.
-+// task-479 commit 6 (RR-0582): or, Continue with Google and Apple's own Continue button (iOS only, D3) under Create account, as the mock draws them
-+// (create-account.html:272-273; focus order Create account, Google, Apple, Log in); both come from src/hooks/useProviderSignIn.ts with the linking
-+// sheet, so an email that already has an account opens the same sheet here, and one guard covers Create account, Google and Apple.
-+// task-479 (RR-0612 item 5, MORNING-DECISIONS.md:3140 "5. yes"; ruled departure D11 from the mock's note A9): Google and Apple wait for the terms
-+// box as Create account does: unticked, a tap opens no picker and shows Tick the box to continue. under the box; Log in is unchanged.
-+require('react-native-css-interop/test');
-+import * as React from 'react';
-+import { Keyboard, Platform, View } from 'react-native';
-+import fs from 'node:fs';
-+import path from 'node:path';
-+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-+
-+jest.mock('react-native-safe-area-context', () => {
-+  const { View } = jest.requireActual('react-native');
-+  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
-+});
-+const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) };
-+let mockParams: Record<string, string> = {};
-+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
-+jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), NotificationFeedbackType: { Success: 'success', Error: 'error' } }));
-+jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
-+jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureMessage: jest.fn(), addBreadcrumb: jest.fn() }));
-+const mockAppleSignIn = jest.fn();
-+jest.mock('expo-apple-authentication', () => {
-+  const R = jest.requireActual('react');
-+  const { View } = jest.requireActual('react-native');
-+  return {
-+    AppleAuthenticationButton: (p: Record<string, unknown>) => R.createElement(View, { testID: 'apple-button', ...p }),
-+    AppleAuthenticationButtonType: { SIGN_IN: 0, CONTINUE: 1, SIGN_UP: 2 },
-+    AppleAuthenticationButtonStyle: { WHITE: 0, WHITE_OUTLINE: 1, BLACK: 2 },
-+    AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
-+    signInAsync: (...a: unknown[]) => mockAppleSignIn(...a),
-+  };
-+});
-+const mockGoogleSignIn = jest.fn();
-+jest.mock('@react-native-google-signin/google-signin', () => ({ GoogleSignin: { configure: jest.fn(), hasPlayServices: jest.fn(async () => true), signIn: (...a: unknown[]) => mockGoogleSignIn(...a) }, isSuccessResponse: (r: { type?: string } | undefined) => r?.type === 'success', isErrorWithCode: () => false, statusCodes: {} }));
-+jest.mock('@/lib/appleAuth', () => ({ prepareAppleNonce: jest.fn(async () => ({ rawNonce: 'raw-nonce', hashedNonce: 'hashed-nonce' })) }));
-+jest.mock('@/components/auth/GoogleSignInButton', () => {
-+  const R = jest.requireActual('react');
-+  const { Pressable } = jest.requireActual('react-native');
-+  return { GoogleSignInButton: (p: { onPress: () => void; label?: string }) => R.createElement(Pressable, { testID: 'google-button', onPress: p.onPress, accessibilityLabel: p.label }) };
-+});
-+const mockSheetExpand = jest.fn();
-+const mockSheetClose = jest.fn();
-+jest.mock('@/components/auth/AccountLinkingSheet', () => {
-+  const R = jest.requireActual('react');
-+  const { Pressable } = jest.requireActual('react-native');
-+  return {
-+    AccountLinkingSheet: R.forwardRef((p: { newMethod: string; onLinkPress: () => void }, ref: unknown) => {
-+      R.useImperativeHandle(ref, () => ({ expand: mockSheetExpand, close: mockSheetClose }));
-+      return R.createElement(Pressable, { testID: 'linking-sheet-back', onPress: p.onLinkPress, accessibilityHint: p.newMethod });
-+    }),
-+  };
-+});
-+const mockSignUp = jest.fn();
-+const mockIdToken = jest.fn();
-+jest.mock('@/lib/supabase', () => ({ supabase: { auth: { signUp: (...a: unknown[]) => mockSignUp(...a), signInWithIdToken: (...a: unknown[]) => mockIdToken(...a), linkIdentity: jest.fn() } } }));
-+const mockTrack = jest.fn();
-+jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
-+const mockResend = jest.fn(async () => ({ ok: true, message: 'We sent a new link.' }));
-+const mockExchange = jest.fn();
-+jest.mock('@/lib/confirmEmail', () => ({ resendSignupConfirmation: (...a: unknown[]) => mockResend(...(a as [])), exchangeConfirmationCode: (...a: unknown[]) => mockExchange(...a) }));
-+const mockOpenPage = jest.fn(async () => undefined);
-+jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpenPage(...(a as [])), openResetPassword: jest.fn() }));
-+jest.mock('@/components/auth/PhoneInputField', () => ({ PhoneInputField: () => null }));
-+jest.mock('@/components/auth/OtpInputField', () => ({ OtpInputField: () => null }));
-+
-+const SignUp = require('../app/(auth)/sign-up').default as React.ComponentType;
-+const Confirm = require('../app/(auth)/confirm').default as React.ComponentType;
-+const Page = () => <View style={{ width: 375 }}><SignUp /></View>;
-+const cls = (id: string) => String(screen.getByTestId(id).props.className);
-+const fill = (name: string, email: string, pw: string) => {
-+  fireEvent.changeText(screen.getByTestId('signup-name-input'), name);
-+  fireEvent.changeText(screen.getByTestId('signup-email-input'), email);
-+  fireEvent.changeText(screen.getByTestId('signup-password-input'), pw);
-+};
-+
-+beforeEach(() => {
-+  mockGoogleSignIn.mockReset(); mockAppleSignIn.mockReset(); mockIdToken.mockReset(); mockTrack.mockClear(); mockSheetExpand.mockClear(); mockSheetClose.mockClear();
-+  mockSignUp.mockReset(); mockResend.mockClear(); mockExchange.mockReset(); mockOpenPage.mockClear(); mockParams = {};
-+  mockRouter.push.mockClear(); mockRouter.replace.mockClear(); mockRouter.back.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(false);
-+  jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
-+});
-+afterEach(() => jest.restoreAllMocks());
-+
-+describe('Create account is Small Pages v8 create-account.html (commit 5)', () => {
-+  it('the lockup is the Log in lockup (same classes, same place, RR-0583); the title and lead are the mock\'s', () => {
-+    render(<Page />);
-+    expect(screen.getByText('MaxBLD')).toBeTruthy();
-+    expect(String(screen.getByTestId('auth-wordmark').props.className)).toContain('text-[24px] leading-[28px] font-extrabold tracking-[-0.72px] text-report-ink');
-+    expect(screen.getByText('BLD').props.style).toEqual(expect.objectContaining({ color: '#b45309' }));
-+    expect(String(screen.getByText('Lot Intelligence').props.className)).toContain('uppercase');
-+    const h = screen.getByRole('header', { name: 'Create your account' });
-+    expect(String(h.props.className)).toContain('text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink');
-+    expect(String(screen.getByText('One account for maxbld.ca and the app.').props.className)).toContain('text-[16px] leading-[24px] text-report-muted');
-+    expect(screen.getByTestId('signup-scroll').props.contentContainerStyle).toEqual({ flexGrow: 1, paddingTop: 48, paddingHorizontal: 16, paddingBottom: 32, gap: 24 });
-+    expect(cls('signup-screen')).toContain('bg-report-page');
-+  });
-+  it('Full name, Email, Password with their placeholders; Show; the hint; no Confirm password', () => {
-+    render(<Page />);
-+    for (const l of ['Full name', 'Email', 'Password']) expect(String(screen.getByText(l).props.className)).toContain('text-[14px] leading-[20px] font-semibold text-report-muted');
-+    expect(screen.getByTestId('signup-name-input').props.placeholder).toBe('Your name or team');
-+    expect(screen.getByTestId('signup-email-input').props.placeholder).toBe('you@example.com');
-+    expect(screen.getByTestId('signup-password-input').props.placeholder).toBe('Password');
-+    expect(screen.getByTestId('signup-password-input').props.textContentType).toBe('newPassword');
-+    expect(screen.queryByTestId('signup-confirm-input')).toBeNull();
-+    expect(screen.queryByPlaceholderText('Confirm password')).toBeNull();
-+    expect(String(screen.getByText('At least 6 characters.').props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
-+    fireEvent.press(screen.getByRole('button', { name: 'Show password' }));
-+    expect(screen.getByTestId('signup-password-input').props.secureTextEntry).toBe(false);
-+    for (const b of ['signup-name-box', 'signup-email-box', 'signup-password-box']) expect(cls(b)).toContain('border border-report-field');
-+  });
-+  it('the terms box: a 44 px checkbox row, 14/20 #4d4841, with the two links opening the web pages', () => {
-+    render(<Page />);
-+    const box = screen.getByRole('checkbox');
-+    expect(box.props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
-+    expect(String(box.props.className)).toContain('min-h-[44px]');
-+    expect(String(screen.getByTestId('signup-terms-mark').props.className)).toContain('h-[22px] w-[22px] items-center justify-center rounded-[2px] border bg-report-card');
-+    // the picture pair (create-account.html:269 at 390): the unticked box is the native checkbox the mock renders, 1 px #767676, radius 2
-+    expect(screen.getByTestId('signup-terms-mark').props.style).toEqual(expect.objectContaining({ borderColor: '#767676' }));
-+    fireEvent.press(box);
-+    expect(screen.getByRole('checkbox').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
-+    expect(String(screen.getByTestId('signup-terms-mark').props.className)).toContain('bg-report-ink');
-+    fireEvent.press(screen.getByTestId('signup-terms-terms'));
-+    fireEvent.press(screen.getByTestId('signup-terms-privacy'));
-+    expect(mockOpenPage.mock.calls).toEqual([['terms'], ['privacy']]);
-+  });
-+  it('a short password: Use at least 6 characters. under a red password box, no call', async () => {
-+    render(<Page />);
-+    fill('A', 'a@example.invalid', '123');
-+    fireEvent.press(screen.getByRole('checkbox'));
-+    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
-+    expect(mockSignUp).not.toHaveBeenCalled();
-+    const e = screen.getByTestId('signup-error');
-+    expect(within(e).getByText('Use at least 6 characters.')).toBeTruthy();
-+    expect(String(e.props.className)).toContain('text-[14px] leading-[20px] text-report-no');
-+    expect(cls('signup-password-box')).toContain('border-report-no');
-+    expect(screen.queryByText('At least 6 characters.')).toBeNull();
-+  });
-+  it('an unticked box: Tick the box to continue. under the box, no call', async () => {
-+    render(<Page />);
-+    fill('A', 'a@example.invalid', '123456');
-+    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
-+    expect(mockSignUp).not.toHaveBeenCalled();
-+    expect(String(screen.getByTestId('signup-terms-error').props.className)).toContain('text-report-no');
-+    expect(screen.getByText('Tick the box to continue.')).toBeTruthy();
-+  });
-+  it('Create account sends the email, the password, the redirect and the full name; a second press while busy does not call again', async () => {
-+    let finish: (v: unknown) => void = () => undefined;
-+    mockSignUp.mockImplementation(() => new Promise((r) => { finish = r; }));
-+    render(<Page />);
-+    expect(cls('signup-submit')).toContain('min-h-[48px] w-full items-center justify-center rounded-[12px] bg-report-amber');
-+    fill('Harbourline Realty Team', 'a@example.invalid', '123456');
-+    fireEvent.press(screen.getByRole('checkbox'));
-+    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
-+    expect(screen.getByText('Creating account…')).toBeTruthy();
-+    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
-+    expect(mockSignUp).toHaveBeenCalledTimes(1);
-+    expect(mockSignUp).toHaveBeenCalledWith({ email: 'a@example.invalid', password: '123456', options: { emailRedirectTo: 'maxbld://auth/confirm', data: { full_name: 'Harbourline Realty Team' } } });
-+    await act(async () => { finish({ data: { session: null }, error: null }); });
-+    expect(screen.getByTestId('signup-check-email')).toBeTruthy();
-+  });
-+  it('Already have an account? then Log in: a 44 px link, back with history else replace', () => {
-+    render(<Page />);
-+    expect(String(screen.getByText('Already have an account?').props.className)).toContain('text-[14px] leading-[20px] text-report-muted');
-+    const l = screen.getByTestId('sign-in-link');
-+    expect([l.props.accessibilityRole, l.props.accessibilityLabel]).toEqual(['button', 'Log in']);
-+    fireEvent.press(l);
-+    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
-+    const src = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-up.tsx'), 'utf8');
-+    expect(src).toMatch(/testID="sign-in-link"[\s\S]{0,40}className="min-h-\[44px\] justify-center"|className="min-h-\[44px\] justify-center"[\s\S]{0,40}testID="sign-in-link"/);
-+  });
-+  it('the footer: three links open the web pages; © MaxBLD', () => {
-+    render(<Page />);
-+    for (const [label, page] of [['Terms of Service', 'terms'], ['Privacy Policy', 'privacy'], ['Help & Support', 'help']] as const) {
-+      fireEvent.press(screen.getByRole('link', { name: label }));
-+      expect(mockOpenPage).toHaveBeenLastCalledWith(page);
-+    }
-+    expect(screen.getByText('© MaxBLD')).toBeTruthy();
-+  });
-+});
-+
-+describe('Create account: or, Continue with Google and Continue with Apple (commit 6, create-account.html:272-273)', () => {
-+  type N = { props: Record<string, unknown>; children: N[] | null };
-+  const googleOk = { type: 'success', data: { idToken: 'google-id-token', user: { email: 'a@example.invalid' } } };
-+  const ids = () => {
-+    const out: string[] = [];
-+    const walk = (n: N | string | null): void => {
-+      if (n === null || typeof n === 'string') return;
-+      const id = n.props?.testID;
-+      if (typeof id === 'string' && !out.includes(id)) out.push(id);
-+      for (const c of n.children ?? []) walk(c as N);
-+    };
-+    walk(screen.toJSON() as unknown as N);
-+    return out;
-+  };
-+  it('or sits between two 1 px lines, 13/18 #655f55; Google reads Continue with Google; the order is Create account, or, Google, Apple, Log in', () => {
-+    jest.replaceProperty(Platform, 'OS', 'ios');
-+    render(<Page />);
-+    expect(String(screen.getByText('or').props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
-+    expect(screen.getAllByTestId('or-line').map((n) => String(n.props.className))).toEqual(['h-px flex-1 bg-report-line', 'h-px flex-1 bg-report-line']);
-+    expect(screen.getByTestId('google-button').props.accessibilityLabel).toBe('Continue with Google');
-+    const seq = ['signup-submit', 'or-line', 'google-button', 'apple-button', 'sign-in-link'].map((id) => ids().indexOf(id));
-+    expect(seq.every((v) => v >= 0)).toBe(true);
-+    expect([...seq].sort((a, b) => a - b)).toEqual(seq);
-+  });
-+  it('iOS: Apple\'s own button, type CONTINUE, style WHITE_OUTLINE, radius 12, 48 high (D3); Android: none', () => {
-+    jest.replaceProperty(Platform, 'OS', 'ios');
-+    const { unmount } = render(<Page />);
-+    const a = screen.getByTestId('apple-button');
-+    expect([a.props.buttonType, a.props.buttonStyle, a.props.cornerRadius]).toEqual([1, 1, 12]);
-+    expect(a.props.style).toEqual({ width: '100%', height: 48 });
-+    unmount();
-+    jest.replaceProperty(Platform, 'OS', 'android');
-+    render(<Page />);
-+    expect(screen.queryByTestId('apple-button')).toBeNull();
-+    expect(screen.getByTestId('google-button')).toBeTruthy();
-+  });
-+  it('Check your email shows no Google or Apple (the form state only)', async () => {
-+    mockSignUp.mockResolvedValue({ data: { session: null }, error: null });
-+    render(<Page />);
-+    fill('A', 'a@example.invalid', '123456');
-+    fireEvent.press(screen.getByRole('checkbox'));
-+    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
-+    expect(screen.getByTestId('signup-check-email')).toBeTruthy();
-+    expect(screen.queryByTestId('google-button')).toBeNull();
-+  });
-+  it('Google: the token goes to the server with no nonce; a provider error shows the mapped words in the error line', async () => {
-+    mockGoogleSignIn.mockResolvedValue(googleOk);
-+    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
-+    render(<Page />);
-+    fireEvent.press(screen.getByRole('checkbox'));
-+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
-+    expect(mockIdToken).toHaveBeenCalledWith({ provider: 'google', token: 'google-id-token' });
-+    expect(within(screen.getByTestId('signup-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
-+    expect(mockTrack).toHaveBeenCalledWith('auth_method_failed', { method: 'google', code: 'over_request_rate_limit' });
-+    expect(mockSignUp).not.toHaveBeenCalled();
-+  });
-+  it('Google with an email that already has an account opens the linking sheet naming Google; Back to log in goes to Log in', async () => {
-+    mockGoogleSignIn.mockResolvedValue(googleOk);
-+    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'email_exists' } });
-+    render(<Page />);
-+    fireEvent.press(screen.getByRole('checkbox'));
-+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
-+    expect(mockSheetExpand).toHaveBeenCalledTimes(1);
-+    expect(screen.getByTestId('linking-sheet-back').props.accessibilityHint).toBe('Google');
-+    expect(mockTrack).toHaveBeenCalledWith('auth_account_link_shown', { new_method: 'google' });
-+    expect(screen.queryByTestId('signup-error')).toBeNull();
-+    fireEvent.press(screen.getByTestId('linking-sheet-back'));
-+    expect(mockSheetClose).toHaveBeenCalledTimes(1);
-+    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
-+  });
-+  it('Google: a second tap while the first is in flight does not open the picker again', async () => {
-+    let finish: (v: unknown) => void = () => undefined;
-+    mockGoogleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
-+    render(<Page />);
-+    fireEvent.press(screen.getByRole('checkbox'));
-+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
-+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
-+    expect(mockGoogleSignIn).toHaveBeenCalledTimes(1);
-+    await act(async () => { finish({ type: 'cancelled', data: null }); });
-+  });
-+  it('Apple (iOS): the hash goes to Apple and the raw nonce to the server; a provider error shows; a second tap opens nothing', async () => {
-+    jest.replaceProperty(Platform, 'OS', 'ios');
-+    let finish: (v: unknown) => void = () => undefined;
-+    mockAppleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
-+    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
-+    render(<Page />);
-+    fireEvent.press(screen.getByRole('checkbox'));
-+    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
-+    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
-+    expect(mockAppleSignIn).toHaveBeenCalledTimes(1);
-+    expect(mockAppleSignIn).toHaveBeenCalledWith(expect.objectContaining({ nonce: 'hashed-nonce' }));
-+    await act(async () => { finish({ identityToken: 'apple-id-token', email: 'a@example.invalid' }); });
-+    expect(mockIdToken).toHaveBeenCalledWith({ provider: 'apple', token: 'apple-id-token', nonce: 'raw-nonce' });
-+    expect(within(screen.getByTestId('signup-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
-+  });
-+  it('RR-0612 item 5: unticked, Google and Apple open no picker and show Tick the box to continue. under the box; ticking clears it and Google goes', async () => {
-+    jest.replaceProperty(Platform, 'OS', 'ios');
-+    mockGoogleSignIn.mockResolvedValue({ type: 'cancelled', data: null });
-+    render(<Page />);
-+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
-+    expect(mockGoogleSignIn).not.toHaveBeenCalled();
-+    expect(mockIdToken).not.toHaveBeenCalled();
-+    const e = screen.getByTestId('signup-terms-error');
-+    expect(within(e).getByText('Tick the box to continue.')).toBeTruthy();
-+    expect(String(e.props.className)).toContain('text-[14px] leading-[20px] text-report-no');
-+    expect(screen.queryByTestId('signup-error')).toBeNull();
-+    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
-+    expect(mockAppleSignIn).not.toHaveBeenCalled();
-+    expect(screen.getByTestId('signup-terms-error')).toBeTruthy();
-+    fireEvent.press(screen.getByRole('checkbox'));
-+    expect(screen.queryByTestId('signup-terms-error')).toBeNull();
-+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
-+    expect(mockGoogleSignIn).toHaveBeenCalledTimes(1);
-+  });
-+  it('one guard: Google while Create account is in flight starts nothing, and Create account while Google is in flight sends nothing', async () => {
-+    let finishUp: (v: unknown) => void = () => undefined;
-+    mockSignUp.mockImplementation(() => new Promise((r) => { finishUp = r; }));
-+    render(<Page />);
-+    fill('A', 'a@example.invalid', '123456');
-+    fireEvent.press(screen.getByRole('checkbox'));
-+    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
-+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
-+    expect(mockGoogleSignIn).not.toHaveBeenCalled();
-+    await act(async () => { finishUp({ data: { session: null }, error: { code: 'over_request_rate_limit' } }); });
-+    let finishG: (v: unknown) => void = () => undefined;
-+    mockGoogleSignIn.mockImplementation(() => new Promise((r) => { finishG = r; }));
-+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
-+    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
-+    expect(mockSignUp).toHaveBeenCalledTimes(1);
-+    await act(async () => { finishG({ type: 'cancelled', data: null }); });
-+  });
-+});
-+
-+describe('Check your email (create-account.html state 3)', () => {
-+  const toCheck = async () => {
-+    mockSignUp.mockResolvedValue({ data: { session: null }, error: null });
-+    render(<Page />);
-+    fill('A', 'a@example.invalid', '123456');
-+    fireEvent.press(screen.getByRole('checkbox'));
-+    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
-+  };
-+  it('the title, the lead with the address, Resend link, Back to log in and the Not there? line', async () => {
-+    await toCheck();
-+    expect(screen.getByRole('header', { name: 'Check your email' })).toBeTruthy();
-+    expect(screen.getByText(/We sent a link to/)).toBeTruthy();
-+    expect(screen.getByText('a@example.invalid')).toBeTruthy();
-+    expect(screen.getByText(/Open it on this device to finish\./)).toBeTruthy();
-+    expect(cls('signup-resend')).toContain('bg-report-button border border-report-button-border');
-+    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
-+    expect(mockResend).toHaveBeenCalledWith('a@example.invalid');
-+    expect(screen.getByTestId('signup-resend-message')).toBeTruthy();
-+    fireEvent.press(screen.getByRole('button', { name: 'Back to log in' }));
-+    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
-+    expect(String(screen.getByText(/Not there\? Check your spam folder\. Wrong address\?/).props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
-+  });
-+  it('Use a different email returns to the form with the typed values', async () => {
-+    await toCheck();
-+    fireEvent.press(screen.getByTestId('signup-different-email'));
-+    expect(screen.queryByTestId('signup-check-email')).toBeNull();
-+    expect(screen.getByTestId('signup-email-input').props.value).toBe('a@example.invalid');
-+  });
-+});
-+
-+describe('Confirm (create-account.html state 5)', () => {
-+  it('a missing code: Link expired, Ask for a new link., Back to log in replaces to log in', async () => {
-+    mockParams = {};
-+    render(<View style={{ width: 375 }}><Confirm /></View>);
-+    await act(async () => undefined);
-+    expect(screen.getByRole('header', { name: 'Link expired' })).toBeTruthy();
-+    expect(screen.getByText('Ask for a new link.')).toBeTruthy();
-+    expect(screen.getByText('MaxBLD')).toBeTruthy();
-+    const b = screen.getByTestId('confirm-back-to-sign-in');
-+    expect(b.props.accessibilityLabel).toBe('Back to log in');
-+    fireEvent.press(b);
-+    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
-+    expect(String(screen.getByTestId('confirm-screen').props.className)).toContain('bg-report-page');
-+  });
-+  it('the same-device failure keeps its own words on the same frame', async () => {
-+    mockParams = { code: 'x' };
-+    mockExchange.mockResolvedValue({ ok: false, reason: 'same-device' });
-+    render(<Confirm />);
-+    await act(async () => undefined);
-+    expect(screen.getByTestId('confirm-error-same-device')).toBeTruthy();
-+    expect(screen.getByRole('header', { name: 'Almost there' })).toBeTruthy();
-+  });
-+});
-diff --git a/mobile/__tests__/spec99.mandates.lint.test.ts b/mobile/__tests__/spec99.mandates.lint.test.ts
-index db1c7772ab5bac2b76c4ee8915287bf6763fed83..3bedc57fc3ce34f478daad5fefb465a8981d19df 100644
---- a/mobile/__tests__/spec99.mandates.lint.test.ts
-+++ b/mobile/__tests__/spec99.mandates.lint.test.ts
-@@ -447,11 +447,18 @@ const MANDATES: Mandate[] = [
-       // emit auth_method_attempted + at least one of {succeeded, failed}
-       // in sign-in.tsx. Phone is 2-step (SMS+OTP) — succeeded fires from
-       // handleVerifyOtp, failed can fire from either step.
-+      // task-479 commit 6 (RR-0582): the apple and google handlers live in
-+      // src/hooks/useProviderSignIn.ts (Log in and Create account share it),
-+      // so their cases read that file; email and phone stay on sign-in.tsx.
-+      // The regexes are unchanged.
-       const path1 = path.join(MOBILE_ROOT, 'app/(auth)/sign-in.tsx');
-       const src = stripComments(readOrEmpty(path1));
-       if (!src) return 'mobile/app/(auth)/sign-in.tsx missing';
-+      const hookPath = path.join(MOBILE_ROOT, 'src/hooks/useProviderSignIn.ts');
-+      const hookSrc = stripComments(readOrEmpty(hookPath));
-+      if (!hookSrc) return 'mobile/src/hooks/useProviderSignIn.ts missing';
- 
--      const checks: Array<[string, RegExp]> = [
-+      const providerChecks: Array<[string, RegExp]> = [
-         // Apple
-         ['apple attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]apple['"]/],
-         ['apple succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]apple['"]/],
-@@ -460,6 +467,13 @@ const MANDATES: Mandate[] = [
-         ['google attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
-         ['google succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
-         ['google failed', /track\(\s*['"]auth_method_failed['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
-+      ];
-+      for (const [label, pattern] of providerChecks) {
-+        if (!pattern.test(hookSrc)) {
-+          return `useProviderSignIn.ts missing track() for ${label} — Spec 99 §7.7 requires every auth method to emit attempted + at least one outcome`;
-+        }
-+      }
-+      const checks: Array<[string, RegExp]> = [
-         // Email
-         ['email attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]email['"]/],
-         ['email succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]email['"]/],
-diff --git a/mobile/__tests__/useAuth.test.ts b/mobile/__tests__/useAuth.test.ts
-index 4aad1455b6a66ad0f8665f25dc966cb2b76aed2e..5ff0df9ca3fdba2096297680e290a10bb06814aa 100644
---- a/mobile/__tests__/useAuth.test.ts
-+++ b/mobile/__tests__/useAuth.test.ts
-@@ -468,8 +468,12 @@ describe('initSupabaseAuthListener', () => {
- });
- 
- describe('mapSupabaseError', () => {
--  it('returns user-facing message for invalid credentials', () => {
--    expect(mapSupabaseError('invalid_credentials')).toBe('Incorrect email or password.');
-+  // task-479 (PLAN-479-phone-now commit 4; RR-0582): the words of Small Pages v8 login.html:302 and create-account.html:286.
-+  it('returns user-facing message for invalid credentials (the mock sentence)', () => {
-+    expect(mapSupabaseError('invalid_credentials')).toBe('Wrong email or password. Try again or reset your password.');
-+  });
-+  it('a weak password reads as the client check does: Use at least 6 characters.', () => {
-+    expect(mapSupabaseError('weak_password')).toBe('Use at least 6 characters.');
-   });
- 
-   it('returns rate-limit message for all three GoTrue rate-limit codes', () => {
-@@ -620,15 +624,17 @@ describe('nonce contracts (Spec 93 §2.3 + P2-F3.1 verification)', () => {
-     expect(sent).not.toHaveProperty('nonce');
-   });
- 
--  it('sign-in.tsx wires Apple WITH nonce and Google WITHOUT (source lock)', () => {
-+  it('useProviderSignIn.ts wires Apple WITH nonce and Google WITHOUT (source lock)', () => {
-     // Static source-scan (repo pattern: storeReset.coverage.test.ts) pinning
-     // the call-site shapes inside the screen, which has no RTL harness.
-+    // task-479 commit 6 (RR-0582): the two handlers moved from sign-in.tsx to
-+    // the hook Log in and Create account share; the regexes are unchanged.
-     // eslint-disable-next-line @typescript-eslint/no-require-imports
-     const fs = require('fs') as typeof import('fs');
-     // eslint-disable-next-line @typescript-eslint/no-require-imports
-     const path = require('path') as typeof import('path');
-     const src = fs.readFileSync(
--      path.resolve(__dirname, '../app/(auth)/sign-in.tsx'),
-+      path.resolve(__dirname, '../src/hooks/useProviderSignIn.ts'),
-       'utf-8',
-     );
-     // Apple: fresh pair per attempt, hash to Apple, raw to Supabase.
-diff --git a/mobile/app.json b/mobile/app.json
-index 61b4baf45f428015cfe7bc15d09aa396cf1cc79e..013a7044684929c50d368fe4ae63e6ec39f84383 100644
---- a/mobile/app.json
-+++ b/mobile/app.json
-@@ -6,11 +6,7 @@
-     "scheme": "maxbld",
-     "orientation": "portrait",
-     "icon": "./assets/icon.png",
--    "userInterfaceStyle": "automatic",
--    "splash": {
--      "resizeMode": "contain",
--      "backgroundColor": "#09090b"
--    },
-+    "userInterfaceStyle": "light",
-     "ios": {
-       "supportsTablet": true,
-       "bundleIdentifier": "ca.maxbld.app",
-@@ -42,6 +38,13 @@
-     "plugins": [
-       "expo-router",
-       "expo-font",
-+      [
-+        "expo-splash-screen",
-+        {
-+          "backgroundColor": "#f4f1eb",
-+          "resizeMode": "contain"
-+        }
-+      ],
-       [
-         "expo-notifications",
-         {
-diff --git a/mobile/app/(app)/parcel-tool/_layout.tsx b/mobile/app/(app)/parcel-tool/_layout.tsx
-index 431a57c58e2abb19d99fab84b1cf351ec1a1ed38..30006cc484b3bb24f45a9d3e73acbc2af01313b1 100644
---- a/mobile/app/(app)/parcel-tool/_layout.tsx
-+++ b/mobile/app/(app)/parcel-tool/_layout.tsx
-@@ -34,7 +34,7 @@ import { View } from 'react-native';
- import { Stack, useRouter, usePathname } from 'expo-router';
- import { ParcelShelf } from '@/components/parcel/ParcelShelf';
- import { activeParcelTab, PARCEL_TAB_ROUTE, type ParcelTab } from '@/lib/parcelSearchMatch';
--import { PARCEL_SHELF_HEX } from '@/constants/parcelSearch';
-+import { SHELF_HEX } from '@/constants/shelf';
- 
- export default function ParcelToolLayout() {
-   const router = useRouter();
-@@ -51,7 +51,7 @@ export default function ParcelToolLayout() {
-   );
- 
-   return (
--    <View style={{ flex: 1, backgroundColor: PARCEL_SHELF_HEX.screen }}>
-+    <View style={{ flex: 1, backgroundColor: SHELF_HEX.screen }}>
-       <Stack screenOptions={{ headerShown: false }}>
-         <Stack.Screen name="index" />
-         <Stack.Screen name="[parcelId]" />
 

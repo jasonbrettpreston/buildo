@@ -1,8 +1,523 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:f5b70aa3d2c522e7b358f82d82b348abb043e8db8050f18174f4d885cc2a2646 part 1 of 1 chunk 3 of 4
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/app/(auth)/confirm.tsx","mobile/app/(auth)/sign-in.tsx","mobile/app/(auth)/sign-up.tsx","mobile/app/_layout.tsx","mobile/global.css","mobile/maestro/auth.yaml","mobile/maestro/sign-up.yaml","mobile/package.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:72fddf2c5b2f883a23c8d124b29d709f72f40e5201f98e0b3f7fcfde6a78a352 part 1 of 1 chunk 3 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/signUp.behaviour.test.tsx","mobile/__tests__/spec99.mandates.lint.test.ts","mobile/__tests__/useAuth.test.ts","mobile/app.json","mobile/app/(app)/parcel-tool/_layout.tsx","mobile/app/(auth)/confirm.tsx","mobile/app/(auth)/sign-in.tsx"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/__tests__/signUp.behaviour.test.tsx b/mobile/__tests__/signUp.behaviour.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..88ece6ba0e59de22d7effdfb650987b4fa31d560
+--- /dev/null
++++ b/mobile/__tests__/signUp.behaviour.test.tsx
+@@ -0,0 +1,379 @@
++// SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §4 and §5 Step 5 (dated notes 2026-11-30), docs/specs/03-mobile/98_mobile_testing_protocol.md §4
++//            (behaviour tests), docs/specs/00-architecture/117_maxbld_brand.md §6 and §7 (Daylight).
++//
++// task-479 (PLAN-479-phone-now commit 5; RR-0582, MORNING-DECISIONS.md:3006 "They should follow or be exactly the same are the MAxBLD Small Pages";
++// RR-0583, :3010; RR-0594, :3064 "sounds good!"): Create account is Small Pages v8 create-account.html, value by value: the same lockup and place as
++// Log in, the title Create your account and its lead, Full name, Email, Password with Show and the hint At least 6 characters., the terms box, Create
++// account, Already have an account? Log in, the footer. Confirm password is gone (Forgot password? landed in commit 4, regression#1). A short password
++// reads Use at least 6 characters. under a red box (state 2); an unticked box reads Tick the box to continue. (carried question Q1, the web's words);
++// a second press while busy does not call signUp again. Check your email (state 3): Resend link, Back to log in, Not there? ... Use a different email.
++// The Confirm page (state 5): Link expired, Ask for a new link., Back to log in (Send a new link is task-476's, departure D9). The pages render
++// inside a 375 px View.
++// task-479 commit 6 (RR-0582): or, Continue with Google and Apple's own Continue button (iOS only, D3) under Create account, as the mock draws them
++// (create-account.html:272-273; focus order Create account, Google, Apple, Log in); both come from src/hooks/useProviderSignIn.ts with the linking
++// sheet, so an email that already has an account opens the same sheet here, and one guard covers Create account, Google and Apple.
++// task-479 (RR-0612 item 5, MORNING-DECISIONS.md:3140 "5. yes"; ruled departure D11 from the mock's note A9): Google and Apple wait for the terms
++// box as Create account does: unticked, a tap opens no picker and shows Tick the box to continue. under the box; Log in is unchanged.
++require('react-native-css-interop/test');
++import * as React from 'react';
++import { Keyboard, Platform, View } from 'react-native';
++import fs from 'node:fs';
++import path from 'node:path';
++import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
++
++jest.mock('react-native-safe-area-context', () => {
++  const { View } = jest.requireActual('react-native');
++  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
++});
++const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) };
++let mockParams: Record<string, string> = {};
++jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
++jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), NotificationFeedbackType: { Success: 'success', Error: 'error' } }));
++jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
++jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureMessage: jest.fn(), addBreadcrumb: jest.fn() }));
++const mockAppleSignIn = jest.fn();
++jest.mock('expo-apple-authentication', () => {
++  const R = jest.requireActual('react');
++  const { View } = jest.requireActual('react-native');
++  return {
++    AppleAuthenticationButton: (p: Record<string, unknown>) => R.createElement(View, { testID: 'apple-button', ...p }),
++    AppleAuthenticationButtonType: { SIGN_IN: 0, CONTINUE: 1, SIGN_UP: 2 },
++    AppleAuthenticationButtonStyle: { WHITE: 0, WHITE_OUTLINE: 1, BLACK: 2 },
++    AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
++    signInAsync: (...a: unknown[]) => mockAppleSignIn(...a),
++  };
++});
++const mockGoogleSignIn = jest.fn();
++jest.mock('@react-native-google-signin/google-signin', () => ({ GoogleSignin: { configure: jest.fn(), hasPlayServices: jest.fn(async () => true), signIn: (...a: unknown[]) => mockGoogleSignIn(...a) }, isSuccessResponse: (r: { type?: string } | undefined) => r?.type === 'success', isErrorWithCode: () => false, statusCodes: {} }));
++jest.mock('@/lib/appleAuth', () => ({ prepareAppleNonce: jest.fn(async () => ({ rawNonce: 'raw-nonce', hashedNonce: 'hashed-nonce' })) }));
++jest.mock('@/components/auth/GoogleSignInButton', () => {
++  const R = jest.requireActual('react');
++  const { Pressable } = jest.requireActual('react-native');
++  return { GoogleSignInButton: (p: { onPress: () => void; label?: string }) => R.createElement(Pressable, { testID: 'google-button', onPress: p.onPress, accessibilityLabel: p.label }) };
++});
++const mockSheetExpand = jest.fn();
++const mockSheetClose = jest.fn();
++jest.mock('@/components/auth/AccountLinkingSheet', () => {
++  const R = jest.requireActual('react');
++  const { Pressable } = jest.requireActual('react-native');
++  return {
++    AccountLinkingSheet: R.forwardRef((p: { newMethod: string; onLinkPress: () => void }, ref: unknown) => {
++      R.useImperativeHandle(ref, () => ({ expand: mockSheetExpand, close: mockSheetClose }));
++      return R.createElement(Pressable, { testID: 'linking-sheet-back', onPress: p.onLinkPress, accessibilityHint: p.newMethod });
++    }),
++  };
++});
++const mockSignUp = jest.fn();
++const mockIdToken = jest.fn();
++jest.mock('@/lib/supabase', () => ({ supabase: { auth: { signUp: (...a: unknown[]) => mockSignUp(...a), signInWithIdToken: (...a: unknown[]) => mockIdToken(...a), linkIdentity: jest.fn() } } }));
++const mockTrack = jest.fn();
++jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
++const mockResend = jest.fn(async () => ({ ok: true, message: 'We sent a new link.' }));
++const mockExchange = jest.fn();
++jest.mock('@/lib/confirmEmail', () => ({ resendSignupConfirmation: (...a: unknown[]) => mockResend(...(a as [])), exchangeConfirmationCode: (...a: unknown[]) => mockExchange(...a) }));
++const mockOpenPage = jest.fn(async () => undefined);
++jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpenPage(...(a as [])), openResetPassword: jest.fn() }));
++jest.mock('@/components/auth/PhoneInputField', () => ({ PhoneInputField: () => null }));
++jest.mock('@/components/auth/OtpInputField', () => ({ OtpInputField: () => null }));
++
++const SignUp = require('../app/(auth)/sign-up').default as React.ComponentType;
++const Confirm = require('../app/(auth)/confirm').default as React.ComponentType;
++const Page = () => <View style={{ width: 375 }}><SignUp /></View>;
++const cls = (id: string) => String(screen.getByTestId(id).props.className);
++const fill = (name: string, email: string, pw: string) => {
++  fireEvent.changeText(screen.getByTestId('signup-name-input'), name);
++  fireEvent.changeText(screen.getByTestId('signup-email-input'), email);
++  fireEvent.changeText(screen.getByTestId('signup-password-input'), pw);
++};
++
++beforeEach(() => {
++  mockGoogleSignIn.mockReset(); mockAppleSignIn.mockReset(); mockIdToken.mockReset(); mockTrack.mockClear(); mockSheetExpand.mockClear(); mockSheetClose.mockClear();
++  mockSignUp.mockReset(); mockResend.mockClear(); mockExchange.mockReset(); mockOpenPage.mockClear(); mockParams = {};
++  mockRouter.push.mockClear(); mockRouter.replace.mockClear(); mockRouter.back.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(false);
++  jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
++});
++afterEach(() => jest.restoreAllMocks());
++
++describe('Create account is Small Pages v8 create-account.html (commit 5)', () => {
++  it('the lockup is the Log in lockup (same classes, same place, RR-0583); the title and lead are the mock\'s', () => {
++    render(<Page />);
++    expect(screen.getByText('MaxBLD')).toBeTruthy();
++    expect(String(screen.getByTestId('auth-wordmark').props.className)).toContain('text-[24px] leading-[28px] font-extrabold tracking-[-0.72px] text-report-ink');
++    expect(screen.getByText('BLD').props.style).toEqual(expect.objectContaining({ color: '#b45309' }));
++    expect(String(screen.getByText('Lot Intelligence').props.className)).toContain('uppercase');
++    const h = screen.getByRole('header', { name: 'Create your account' });
++    expect(String(h.props.className)).toContain('text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink');
++    expect(String(screen.getByText('One account for maxbld.ca and the app.').props.className)).toContain('text-[16px] leading-[24px] text-report-muted');
++    expect(screen.getByTestId('signup-scroll').props.contentContainerStyle).toEqual({ flexGrow: 1, paddingTop: 48, paddingHorizontal: 16, paddingBottom: 32, gap: 24 });
++    expect(cls('signup-screen')).toContain('bg-report-page');
++  });
++  it('Full name, Email, Password with their placeholders; Show; the hint; no Confirm password', () => {
++    render(<Page />);
++    for (const l of ['Full name', 'Email', 'Password']) expect(String(screen.getByText(l).props.className)).toContain('text-[14px] leading-[20px] font-semibold text-report-muted');
++    expect(screen.getByTestId('signup-name-input').props.placeholder).toBe('Your name or team');
++    expect(screen.getByTestId('signup-email-input').props.placeholder).toBe('you@example.com');
++    expect(screen.getByTestId('signup-password-input').props.placeholder).toBe('Password');
++    expect(screen.getByTestId('signup-password-input').props.textContentType).toBe('newPassword');
++    expect(screen.queryByTestId('signup-confirm-input')).toBeNull();
++    expect(screen.queryByPlaceholderText('Confirm password')).toBeNull();
++    expect(String(screen.getByText('At least 6 characters.').props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
++    fireEvent.press(screen.getByRole('button', { name: 'Show password' }));
++    expect(screen.getByTestId('signup-password-input').props.secureTextEntry).toBe(false);
++    for (const b of ['signup-name-box', 'signup-email-box', 'signup-password-box']) expect(cls(b)).toContain('border border-report-field');
++  });
++  it('the terms box: a 44 px checkbox row, 14/20 #4d4841, with the two links opening the web pages', () => {
++    render(<Page />);
++    const box = screen.getByRole('checkbox');
++    expect(box.props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
++    expect(String(box.props.className)).toContain('min-h-[44px]');
++    expect(String(screen.getByTestId('signup-terms-mark').props.className)).toContain('h-[22px] w-[22px] items-center justify-center rounded-[2px] border bg-report-card');
++    // the picture pair (create-account.html:269 at 390): the unticked box is the native checkbox the mock renders, 1 px #767676, radius 2
++    expect(screen.getByTestId('signup-terms-mark').props.style).toEqual(expect.objectContaining({ borderColor: '#767676' }));
++    fireEvent.press(box);
++    expect(screen.getByRole('checkbox').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
++    expect(String(screen.getByTestId('signup-terms-mark').props.className)).toContain('bg-report-ink');
++    fireEvent.press(screen.getByTestId('signup-terms-terms'));
++    fireEvent.press(screen.getByTestId('signup-terms-privacy'));
++    expect(mockOpenPage.mock.calls).toEqual([['terms'], ['privacy']]);
++  });
++  it('a short password: Use at least 6 characters. under a red password box, no call', async () => {
++    render(<Page />);
++    fill('A', 'a@example.invalid', '123');
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(mockSignUp).not.toHaveBeenCalled();
++    const e = screen.getByTestId('signup-error');
++    expect(within(e).getByText('Use at least 6 characters.')).toBeTruthy();
++    expect(String(e.props.className)).toContain('text-[14px] leading-[20px] text-report-no');
++    expect(cls('signup-password-box')).toContain('border-report-no');
++    expect(screen.queryByText('At least 6 characters.')).toBeNull();
++  });
++  it('an unticked box: Tick the box to continue. under the box, no call', async () => {
++    render(<Page />);
++    fill('A', 'a@example.invalid', '123456');
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(mockSignUp).not.toHaveBeenCalled();
++    expect(String(screen.getByTestId('signup-terms-error').props.className)).toContain('text-report-no');
++    expect(screen.getByText('Tick the box to continue.')).toBeTruthy();
++  });
++  it('Create account sends the email, the password, the redirect and the full name; a second press while busy does not call again', async () => {
++    let finish: (v: unknown) => void = () => undefined;
++    mockSignUp.mockImplementation(() => new Promise((r) => { finish = r; }));
++    render(<Page />);
++    expect(cls('signup-submit')).toContain('min-h-[48px] w-full items-center justify-center rounded-[12px] bg-report-amber');
++    fill('Harbourline Realty Team', 'a@example.invalid', '123456');
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(screen.getByText('Creating account…')).toBeTruthy();
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(mockSignUp).toHaveBeenCalledTimes(1);
++    expect(mockSignUp).toHaveBeenCalledWith({ email: 'a@example.invalid', password: '123456', options: { emailRedirectTo: 'maxbld://auth/confirm', data: { full_name: 'Harbourline Realty Team' } } });
++    await act(async () => { finish({ data: { session: null }, error: null }); });
++    expect(screen.getByTestId('signup-check-email')).toBeTruthy();
++  });
++  it('Already have an account? then Log in: a 44 px link, back with history else replace', () => {
++    render(<Page />);
++    expect(String(screen.getByText('Already have an account?').props.className)).toContain('text-[14px] leading-[20px] text-report-muted');
++    const l = screen.getByTestId('sign-in-link');
++    expect([l.props.accessibilityRole, l.props.accessibilityLabel]).toEqual(['button', 'Log in']);
++    fireEvent.press(l);
++    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
++    const src = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-up.tsx'), 'utf8');
++    expect(src).toMatch(/testID="sign-in-link"[\s\S]{0,40}className="min-h-\[44px\] justify-center"|className="min-h-\[44px\] justify-center"[\s\S]{0,40}testID="sign-in-link"/);
++  });
++  it('the footer: three links open the web pages; © MaxBLD', () => {
++    render(<Page />);
++    for (const [label, page] of [['Terms of Service', 'terms'], ['Privacy Policy', 'privacy'], ['Help & Support', 'help']] as const) {
++      fireEvent.press(screen.getByRole('link', { name: label }));
++      expect(mockOpenPage).toHaveBeenLastCalledWith(page);
++    }
++    expect(screen.getByText('© MaxBLD')).toBeTruthy();
++  });
++});
++
++describe('Create account: or, Continue with Google and Continue with Apple (commit 6, create-account.html:272-273)', () => {
++  type N = { props: Record<string, unknown>; children: N[] | null };
++  const googleOk = { type: 'success', data: { idToken: 'google-id-token', user: { email: 'a@example.invalid' } } };
++  const ids = () => {
++    const out: string[] = [];
++    const walk = (n: N | string | null): void => {
++      if (n === null || typeof n === 'string') return;
++      const id = n.props?.testID;
++      if (typeof id === 'string' && !out.includes(id)) out.push(id);
++      for (const c of n.children ?? []) walk(c as N);
++    };
++    walk(screen.toJSON() as unknown as N);
++    return out;
++  };
++  it('or sits between two 1 px lines, 13/18 #655f55; Google reads Continue with Google; the order is Create account, or, Google, Apple, Log in', () => {
++    jest.replaceProperty(Platform, 'OS', 'ios');
++    render(<Page />);
++    expect(String(screen.getByText('or').props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
++    expect(screen.getAllByTestId('or-line').map((n) => String(n.props.className))).toEqual(['h-px flex-1 bg-report-line', 'h-px flex-1 bg-report-line']);
++    expect(screen.getByTestId('google-button').props.accessibilityLabel).toBe('Continue with Google');
++    const seq = ['signup-submit', 'or-line', 'google-button', 'apple-button', 'sign-in-link'].map((id) => ids().indexOf(id));
++    expect(seq.every((v) => v >= 0)).toBe(true);
++    expect([...seq].sort((a, b) => a - b)).toEqual(seq);
++  });
++  it('iOS: Apple\'s own button, type CONTINUE, style WHITE_OUTLINE, radius 12, 48 high (D3); Android: none', () => {
++    jest.replaceProperty(Platform, 'OS', 'ios');
++    const { unmount } = render(<Page />);
++    const a = screen.getByTestId('apple-button');
++    expect([a.props.buttonType, a.props.buttonStyle, a.props.cornerRadius]).toEqual([1, 1, 12]);
++    expect(a.props.style).toEqual({ width: '100%', height: 48 });
++    unmount();
++    jest.replaceProperty(Platform, 'OS', 'android');
++    render(<Page />);
++    expect(screen.queryByTestId('apple-button')).toBeNull();
++    expect(screen.getByTestId('google-button')).toBeTruthy();
++  });
++  it('Check your email shows no Google or Apple (the form state only)', async () => {
++    mockSignUp.mockResolvedValue({ data: { session: null }, error: null });
++    render(<Page />);
++    fill('A', 'a@example.invalid', '123456');
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(screen.getByTestId('signup-check-email')).toBeTruthy();
++    expect(screen.queryByTestId('google-button')).toBeNull();
++  });
++  it('Google: the token goes to the server with no nonce; a provider error shows the mapped words in the error line', async () => {
++    mockGoogleSignIn.mockResolvedValue(googleOk);
++    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
++    render(<Page />);
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockIdToken).toHaveBeenCalledWith({ provider: 'google', token: 'google-id-token' });
++    expect(within(screen.getByTestId('signup-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
++    expect(mockTrack).toHaveBeenCalledWith('auth_method_failed', { method: 'google', code: 'over_request_rate_limit' });
++    expect(mockSignUp).not.toHaveBeenCalled();
++  });
++  it('Google with an email that already has an account opens the linking sheet naming Google; Back to log in goes to Log in', async () => {
++    mockGoogleSignIn.mockResolvedValue(googleOk);
++    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'email_exists' } });
++    render(<Page />);
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockSheetExpand).toHaveBeenCalledTimes(1);
++    expect(screen.getByTestId('linking-sheet-back').props.accessibilityHint).toBe('Google');
++    expect(mockTrack).toHaveBeenCalledWith('auth_account_link_shown', { new_method: 'google' });
++    expect(screen.queryByTestId('signup-error')).toBeNull();
++    fireEvent.press(screen.getByTestId('linking-sheet-back'));
++    expect(mockSheetClose).toHaveBeenCalledTimes(1);
++    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
++  });
++  it('Google: a second tap while the first is in flight does not open the picker again', async () => {
++    let finish: (v: unknown) => void = () => undefined;
++    mockGoogleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
++    render(<Page />);
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockGoogleSignIn).toHaveBeenCalledTimes(1);
++    await act(async () => { finish({ type: 'cancelled', data: null }); });
++  });
++  it('Apple (iOS): the hash goes to Apple and the raw nonce to the server; a provider error shows; a second tap opens nothing', async () => {
++    jest.replaceProperty(Platform, 'OS', 'ios');
++    let finish: (v: unknown) => void = () => undefined;
++    mockAppleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
++    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
++    render(<Page />);
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
++    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
++    expect(mockAppleSignIn).toHaveBeenCalledTimes(1);
++    expect(mockAppleSignIn).toHaveBeenCalledWith(expect.objectContaining({ nonce: 'hashed-nonce' }));
++    await act(async () => { finish({ identityToken: 'apple-id-token', email: 'a@example.invalid' }); });
++    expect(mockIdToken).toHaveBeenCalledWith({ provider: 'apple', token: 'apple-id-token', nonce: 'raw-nonce' });
++    expect(within(screen.getByTestId('signup-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
++  });
++  it('RR-0612 item 5: unticked, Google and Apple open no picker and show Tick the box to continue. under the box; ticking clears it and Google goes', async () => {
++    jest.replaceProperty(Platform, 'OS', 'ios');
++    mockGoogleSignIn.mockResolvedValue({ type: 'cancelled', data: null });
++    render(<Page />);
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockGoogleSignIn).not.toHaveBeenCalled();
++    expect(mockIdToken).not.toHaveBeenCalled();
++    const e = screen.getByTestId('signup-terms-error');
++    expect(within(e).getByText('Tick the box to continue.')).toBeTruthy();
++    expect(String(e.props.className)).toContain('text-[14px] leading-[20px] text-report-no');
++    expect(screen.queryByTestId('signup-error')).toBeNull();
++    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
++    expect(mockAppleSignIn).not.toHaveBeenCalled();
++    expect(screen.getByTestId('signup-terms-error')).toBeTruthy();
++    fireEvent.press(screen.getByRole('checkbox'));
++    expect(screen.queryByTestId('signup-terms-error')).toBeNull();
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockGoogleSignIn).toHaveBeenCalledTimes(1);
++  });
++  it('one guard: Google while Create account is in flight starts nothing, and Create account while Google is in flight sends nothing', async () => {
++    let finishUp: (v: unknown) => void = () => undefined;
++    mockSignUp.mockImplementation(() => new Promise((r) => { finishUp = r; }));
++    render(<Page />);
++    fill('A', 'a@example.invalid', '123456');
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockGoogleSignIn).not.toHaveBeenCalled();
++    await act(async () => { finishUp({ data: { session: null }, error: { code: 'over_request_rate_limit' } }); });
++    let finishG: (v: unknown) => void = () => undefined;
++    mockGoogleSignIn.mockImplementation(() => new Promise((r) => { finishG = r; }));
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(mockSignUp).toHaveBeenCalledTimes(1);
++    await act(async () => { finishG({ type: 'cancelled', data: null }); });
++  });
++});
++
++describe('Check your email (create-account.html state 3)', () => {
++  const toCheck = async () => {
++    mockSignUp.mockResolvedValue({ data: { session: null }, error: null });
++    render(<Page />);
++    fill('A', 'a@example.invalid', '123456');
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++  };
++  it('the title, the lead with the address, Resend link, Back to log in and the Not there? line', async () => {
++    await toCheck();
++    expect(screen.getByRole('header', { name: 'Check your email' })).toBeTruthy();
++    expect(screen.getByText(/We sent a link to/)).toBeTruthy();
++    expect(screen.getByText('a@example.invalid')).toBeTruthy();
++    expect(screen.getByText(/Open it on this device to finish\./)).toBeTruthy();
++    expect(cls('signup-resend')).toContain('bg-report-button border border-report-button-border');
++    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
++    expect(mockResend).toHaveBeenCalledWith('a@example.invalid');
++    expect(screen.getByTestId('signup-resend-message')).toBeTruthy();
++    fireEvent.press(screen.getByRole('button', { name: 'Back to log in' }));
++    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
++    expect(String(screen.getByText(/Not there\? Check your spam folder\. Wrong address\?/).props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
++  });
++  it('Use a different email returns to the form with the typed values', async () => {
++    await toCheck();
++    fireEvent.press(screen.getByTestId('signup-different-email'));
++    expect(screen.queryByTestId('signup-check-email')).toBeNull();
++    expect(screen.getByTestId('signup-email-input').props.value).toBe('a@example.invalid');
++  });
++});
++
++describe('Confirm (create-account.html state 5)', () => {
++  it('a missing code: Link expired, Ask for a new link., Back to log in replaces to log in', async () => {
++    mockParams = {};
++    render(<View style={{ width: 375 }}><Confirm /></View>);
++    await act(async () => undefined);
++    expect(screen.getByRole('header', { name: 'Link expired' })).toBeTruthy();
++    expect(screen.getByText('Ask for a new link.')).toBeTruthy();
++    expect(screen.getByText('MaxBLD')).toBeTruthy();
++    const b = screen.getByTestId('confirm-back-to-sign-in');
++    expect(b.props.accessibilityLabel).toBe('Back to log in');
++    fireEvent.press(b);
++    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
++    expect(String(screen.getByTestId('confirm-screen').props.className)).toContain('bg-report-page');
++  });
++  it('the same-device failure keeps its own words on the same frame', async () => {
++    mockParams = { code: 'x' };
++    mockExchange.mockResolvedValue({ ok: false, reason: 'same-device' });
++    render(<Confirm />);
++    await act(async () => undefined);
++    expect(screen.getByTestId('confirm-error-same-device')).toBeTruthy();
++    expect(screen.getByRole('header', { name: 'Almost there' })).toBeTruthy();
++  });
++});
+diff --git a/mobile/__tests__/spec99.mandates.lint.test.ts b/mobile/__tests__/spec99.mandates.lint.test.ts
+index db1c7772ab5bac2b76c4ee8915287bf6763fed83..3bedc57fc3ce34f478daad5fefb465a8981d19df 100644
+--- a/mobile/__tests__/spec99.mandates.lint.test.ts
++++ b/mobile/__tests__/spec99.mandates.lint.test.ts
+@@ -447,11 +447,18 @@ const MANDATES: Mandate[] = [
+       // emit auth_method_attempted + at least one of {succeeded, failed}
+       // in sign-in.tsx. Phone is 2-step (SMS+OTP) — succeeded fires from
+       // handleVerifyOtp, failed can fire from either step.
++      // task-479 commit 6 (RR-0582): the apple and google handlers live in
++      // src/hooks/useProviderSignIn.ts (Log in and Create account share it),
++      // so their cases read that file; email and phone stay on sign-in.tsx.
++      // The regexes are unchanged.
+       const path1 = path.join(MOBILE_ROOT, 'app/(auth)/sign-in.tsx');
+       const src = stripComments(readOrEmpty(path1));
+       if (!src) return 'mobile/app/(auth)/sign-in.tsx missing';
++      const hookPath = path.join(MOBILE_ROOT, 'src/hooks/useProviderSignIn.ts');
++      const hookSrc = stripComments(readOrEmpty(hookPath));
++      if (!hookSrc) return 'mobile/src/hooks/useProviderSignIn.ts missing';
+ 
+-      const checks: Array<[string, RegExp]> = [
++      const providerChecks: Array<[string, RegExp]> = [
+         // Apple
+         ['apple attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]apple['"]/],
+         ['apple succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]apple['"]/],
+@@ -460,6 +467,13 @@ const MANDATES: Mandate[] = [
+         ['google attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
+         ['google succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
+         ['google failed', /track\(\s*['"]auth_method_failed['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
++      ];
++      for (const [label, pattern] of providerChecks) {
++        if (!pattern.test(hookSrc)) {
++          return `useProviderSignIn.ts missing track() for ${label} — Spec 99 §7.7 requires every auth method to emit attempted + at least one outcome`;
++        }
++      }
++      const checks: Array<[string, RegExp]> = [
+         // Email
+         ['email attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]email['"]/],
+         ['email succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]email['"]/],
+diff --git a/mobile/__tests__/useAuth.test.ts b/mobile/__tests__/useAuth.test.ts
+index 4aad1455b6a66ad0f8665f25dc966cb2b76aed2e..5ff0df9ca3fdba2096297680e290a10bb06814aa 100644
+--- a/mobile/__tests__/useAuth.test.ts
++++ b/mobile/__tests__/useAuth.test.ts
+@@ -468,8 +468,12 @@ describe('initSupabaseAuthListener', () => {
+ });
+ 
+ describe('mapSupabaseError', () => {
+-  it('returns user-facing message for invalid credentials', () => {
+-    expect(mapSupabaseError('invalid_credentials')).toBe('Incorrect email or password.');
++  // task-479 (PLAN-479-phone-now commit 4; RR-0582): the words of Small Pages v8 login.html:302 and create-account.html:286.
++  it('returns user-facing message for invalid credentials (the mock sentence)', () => {
++    expect(mapSupabaseError('invalid_credentials')).toBe('Wrong email or password. Try again or reset your password.');
++  });
++  it('a weak password reads as the client check does: Use at least 6 characters.', () => {
++    expect(mapSupabaseError('weak_password')).toBe('Use at least 6 characters.');
+   });
+ 
+   it('returns rate-limit message for all three GoTrue rate-limit codes', () => {
+@@ -620,15 +624,17 @@ describe('nonce contracts (Spec 93 §2.3 + P2-F3.1 verification)', () => {
+     expect(sent).not.toHaveProperty('nonce');
+   });
+ 
+-  it('sign-in.tsx wires Apple WITH nonce and Google WITHOUT (source lock)', () => {
++  it('useProviderSignIn.ts wires Apple WITH nonce and Google WITHOUT (source lock)', () => {
+     // Static source-scan (repo pattern: storeReset.coverage.test.ts) pinning
+     // the call-site shapes inside the screen, which has no RTL harness.
++    // task-479 commit 6 (RR-0582): the two handlers moved from sign-in.tsx to
++    // the hook Log in and Create account share; the regexes are unchanged.
+     // eslint-disable-next-line @typescript-eslint/no-require-imports
+     const fs = require('fs') as typeof import('fs');
+     // eslint-disable-next-line @typescript-eslint/no-require-imports
+     const path = require('path') as typeof import('path');
+     const src = fs.readFileSync(
+-      path.resolve(__dirname, '../app/(auth)/sign-in.tsx'),
++      path.resolve(__dirname, '../src/hooks/useProviderSignIn.ts'),
+       'utf-8',
+     );
+     // Apple: fresh pair per attempt, hash to Apple, raw to Supabase.
+diff --git a/mobile/app.json b/mobile/app.json
+index 61b4baf45f428015cfe7bc15d09aa396cf1cc79e..013a7044684929c50d368fe4ae63e6ec39f84383 100644
+--- a/mobile/app.json
++++ b/mobile/app.json
+@@ -6,11 +6,7 @@
+     "scheme": "maxbld",
+     "orientation": "portrait",
+     "icon": "./assets/icon.png",
+-    "userInterfaceStyle": "automatic",
+-    "splash": {
+-      "resizeMode": "contain",
+-      "backgroundColor": "#09090b"
+-    },
++    "userInterfaceStyle": "light",
+     "ios": {
+       "supportsTablet": true,
+       "bundleIdentifier": "ca.maxbld.app",
+@@ -42,6 +38,13 @@
+     "plugins": [
+       "expo-router",
+       "expo-font",
++      [
++        "expo-splash-screen",
++        {
++          "backgroundColor": "#f4f1eb",
++          "resizeMode": "contain"
++        }
++      ],
+       [
+         "expo-notifications",
+         {
+diff --git a/mobile/app/(app)/parcel-tool/_layout.tsx b/mobile/app/(app)/parcel-tool/_layout.tsx
+index 431a57c58e2abb19d99fab84b1cf351ec1a1ed38..30006cc484b3bb24f45a9d3e73acbc2af01313b1 100644
+--- a/mobile/app/(app)/parcel-tool/_layout.tsx
++++ b/mobile/app/(app)/parcel-tool/_layout.tsx
+@@ -34,7 +34,7 @@ import { View } from 'react-native';
+ import { Stack, useRouter, usePathname } from 'expo-router';
+ import { ParcelShelf } from '@/components/parcel/ParcelShelf';
+ import { activeParcelTab, PARCEL_TAB_ROUTE, type ParcelTab } from '@/lib/parcelSearchMatch';
+-import { PARCEL_SHELF_HEX } from '@/constants/parcelSearch';
++import { SHELF_HEX } from '@/constants/shelf';
+ 
+ export default function ParcelToolLayout() {
+   const router = useRouter();
+@@ -51,7 +51,7 @@ export default function ParcelToolLayout() {
+   );
+ 
+   return (
+-    <View style={{ flex: 1, backgroundColor: PARCEL_SHELF_HEX.screen }}>
++    <View style={{ flex: 1, backgroundColor: SHELF_HEX.screen }}>
+       <Stack screenOptions={{ headerShown: false }}>
+         <Stack.Screen name="index" />
+         <Stack.Screen name="[parcelId]" />
 diff --git a/mobile/app/(auth)/confirm.tsx b/mobile/app/(auth)/confirm.tsx
 index 98d40fc77c631fedd86873ce17e225abcdd8ac65..110d783ef7e1e7ede7c97ce68a90b54f77064756 100644
 --- a/mobile/app/(auth)/confirm.tsx
@@ -960,873 +1475,4 @@ index d9d333c861cbbf17deeb4933c8b2b550fc0fe388..50e2eab9bbc9b9d4d1ca71d4f19d6901
      </SafeAreaView>
    );
  }
-diff --git a/mobile/app/(auth)/sign-up.tsx b/mobile/app/(auth)/sign-up.tsx
-index aedb16a29d3fea3692e8998c779df527d4123c8a..81c18cae8af61171c459857b9814fcbbe11fb94a 100644
---- a/mobile/app/(auth)/sign-up.tsx
-+++ b/mobile/app/(auth)/sign-up.tsx
-@@ -1,10 +1,23 @@
- // SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §4 Email Sign-Up, §5 Step 5
--//             (P2-D4 amendment — email confirmations ON + "check your email" state)
--import { View, Text, Pressable, ActivityIndicator, TextInput, Keyboard } from 'react-native';
-+//             (P2-D4 amendment — email confirmations ON + "check your email" state; dated notes 2026-11-30)
-+// Dated 2026-11-30 (task-479, PLAN-479-phone-now commit 5; RR-0582, MORNING-DECISIONS.md:3006 "They should follow or be exactly the same are the
-+// MAxBLD Small Pages"; RR-0583, :3010; RR-0594, :3064 "sounds good!"): the page is Small Pages v8 create-account.html in Daylight: the Log in lockup
-+// in the same place, Create your account and its lead, Full name, Email, Password with Show and the hint, the terms box (refuses unticked with the
-+// web's words, carried question Q1; records nothing: confirmations are ON so signUp returns no session, the record is task-474's server check),
-+// Create account / Creating account…, Already have an account? Log in, the footer; Check your email with Resend link, Back to log in and Use a
-+// different email. Confirm password is removed in the same commit set as Forgot password (commit 4, regression#1). The full name travels in the
-+// sign-up metadata (options.data.full_name); nothing reads it yet. Google and Apple join in commit 6. Classes from src/constants/authPage.ts.
-+// Dated 2026-11-30 (task-479 commit 6; RR-0582, :3006): or, Continue with Google and Apple's own Continue button (iPhone only, D3) under Create
-+// account as create-account.html:272-273 draws them (focus order Create account, Google, Apple, Log in), from src/hooks/useProviderSignIn.ts with
-+// the account-linking sheet; one in-flight guard covers Create account, Google and Apple. The sheet's Back to log in goes to the Log in page.
-+// Dated 2026-11-30 (task-479; RR-0612 item 5, MORNING-DECISIONS.md:3140 "5. yes"; ruled departure D11 from the mock's note A9): Google and Apple
-+// wait for the terms box as Create account does (one check, requireTerms: Tick the box to continue. under the box). Log in is unchanged.
-+import { View, Text, Pressable, ActivityIndicator, TextInput, Keyboard, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
- import { SafeAreaView } from 'react-native-safe-area-context';
- import { useState, useRef, useCallback, useEffect } from 'react';
- import { useRouter, useLocalSearchParams } from 'expo-router';
- import * as Haptics from 'expo-haptics';
-+import * as AppleAuthentication from 'expo-apple-authentication';
- import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
- import { supabase } from '@/lib/supabase';
- import { mapSupabaseError } from '@/lib/supabaseErrors';
-@@ -13,6 +26,12 @@ import { PHONE_AUTH_ENABLED, resolveSignUpMethod, type SignUpMethod } from '@/li
- import { track } from '@/lib/analytics';
- import { PhoneInputField } from '@/components/auth/PhoneInputField';
- import { OtpInputField } from '@/components/auth/OtpInputField';
-+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
-+import { AccountLinkingSheet } from '@/components/auth/AccountLinkingSheet';
-+import { useProviderSignIn } from '@/hooks/useProviderSignIn';
-+import { Check } from 'lucide-react-native';
-+import { openMaxbldPage } from '@/lib/maxbldHelp';
-+import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE, AUTH_SHADOW } from '@/constants/authPage';
- 
- type PhoneStage = 'input' | 'otp' | 'backup-email';
- 
-@@ -33,11 +52,16 @@ export default function SignUpScreen() {
- 
-   const [method, setMethod] = useState<SignUpMethod>(initialMethod);
-   const [errorMessage, setErrorMessage] = useState('');
-+  // task-479: where the error sits and which boxes turn red (create-account.html:286; the terms line under the box).
-+  const [errorTarget, setErrorTarget] = useState<'fields' | 'password' | 'terms' | null>(null);
-+  const [focused, setFocused] = useState<'name' | 'email' | 'password' | null>(null);
-+  const [showPassword, setShowPassword] = useState(false);
-+  const [termsTicked, setTermsTicked] = useState(false);
-+  const [fullName, setFullName] = useState('');
- 
-   // Email state
-   const [email, setEmail] = useState('');
-   const [password, setPassword] = useState('');
--  const [confirmPassword, setConfirmPassword] = useState('');
-   const [emailLoading, setEmailLoading] = useState(false);
- 
-   // P2-D4 "check your email" state: signUp() resolves with session: null
-@@ -84,6 +108,29 @@ export default function SignUpScreen() {
-     return () => clearInterval(id);
-   }, [resendCooldown]);
- 
-+  // task-479 commit 6: Google, Apple and the linking sheet; the guard holds this page's own flags too.
-+  const { googleLoading, isAuthenticating, handleAppleSignIn, handleGoogleSignIn, linkingSheet, closeLinkingSheet } = useProviderSignIn({
-+    pageBusy: emailLoading || phoneLoading || otpLoading,
-+    setErrorMessage,
-+  });
-+
-+  // The sheet's primary action (Spec 93 §4): back to the Log in page, where the user picks the original method.
-+  const handleLinkingBackToLogIn = useCallback(() => {
-+    closeLinkingSheet();
-+    if (router.canGoBack()) router.back();
-+    else router.replace('/(auth)/sign-in');
-+  }, [closeLinkingSheet, router]);
-+
-+  // RR-0612 item 5: the one terms check for Create account, Google and Apple (the words carried question Q1 took, RR-0605 item 5).
-+  const requireTerms = useCallback(() => {
-+    if (termsTicked) return true;
-+    setErrorMessage('Tick the box to continue.');
-+    setErrorTarget('terms');
-+    return false;
-+  }, [termsTicked]);
-+  const handleGoogleWithTerms = useCallback(() => { if (requireTerms()) void handleGoogleSignIn(); }, [requireTerms, handleGoogleSignIn]);
-+  const handleAppleWithTerms = useCallback(() => { if (requireTerms()) void handleAppleSignIn(); }, [requireTerms, handleAppleSignIn]);
-+
-   const handleAuthError = useCallback(async (err: unknown) => {
-     const code = (err as { code?: string }).code;
-     const message = mapSupabaseError(code);
-@@ -92,21 +139,30 @@ export default function SignUpScreen() {
-   }, []);
- 
-   const handleEmailSignUp = useCallback(async () => {
-+    Keyboard.dismiss();
-+    // task-479: a second press while busy starts nothing (commit 6: nor while Google or Apple is in flight).
-+    if (isAuthenticating) return;
-     if (!email || !password) {
-       setErrorMessage('Enter your email and password.');
-+      setErrorTarget('fields');
-       return;
-     }
--    if (password !== confirmPassword) {
--      setErrorMessage('Passwords do not match.');
-+    // task-479 (create-account.html:286): the client check reads as the server error does (supabaseErrors.ts weak_password).
-+    if (password.length < 6) {
-+      setErrorMessage('Use at least 6 characters.');
-+      setErrorTarget('password');
-       return;
-     }
-+    // task-479 (RR-0594; carried question Q1: the web's words, web_login.content.json:55)
-+    if (!requireTerms()) return;
-     try {
-       setEmailLoading(true);
-       setErrorMessage('');
-+      setErrorTarget(null);
-       const { data, error } = await supabase.auth.signUp({
-         email,
-         password,
--        options: { emailRedirectTo: EMAIL_CONFIRM_REDIRECT },
-+        options: { emailRedirectTo: EMAIL_CONFIRM_REDIRECT, data: { full_name: fullName.trim() } },
-       });
-       if (error) throw error;
-       track('signup_completed', { method: 'email' });
-@@ -120,11 +176,12 @@ export default function SignUpScreen() {
-       // If a session DID arrive (confirmations toggled off in some env),
-       // the auth listener fires and AuthGate routes to onboarding.
-     } catch (err) {
-+      setErrorTarget('fields');
-       await handleAuthError(err);
-     } finally {
-       setEmailLoading(false);
-     }
--  }, [email, password, confirmPassword, handleAuthError]);
-+  }, [email, password, requireTerms, fullName, isAuthenticating, handleAuthError]);
- 
-   const handleResendConfirmation = useCallback(async () => {
-     // [verify-pass fold] Resend affordance: mail-provider security scanners
-@@ -223,144 +280,284 @@ export default function SignUpScreen() {
-     setBackupLoading(false);
-   }, [backupEmail]);
- 
-+  // The red box (create-account.html:286): the password after a short password; email and password after an empty form or a server refusal.
-+  const boxClass = (field: 'name' | 'email' | 'password') =>
-+    (field === 'password' && errorTarget === 'password') || (field !== 'name' && errorTarget === 'fields')
-+      ? AUTH_PAGE.boxBad
-+      : focused === field
-+        ? AUTH_PAGE.boxFocus
-+        : AUTH_PAGE.box;
-+
-+  const lockup = (
-+    <View className={AUTH_PAGE.lockup}>
-+      <Text className={AUTH_PAGE.wordmark} testID="auth-wordmark">
-+        {AUTH_COPY.wordmarkMax}
-+        <Text className={AUTH_PAGE.wordmarkBld} style={{ color: AUTH_HEX.wordmark }}>{AUTH_COPY.wordmarkBld}</Text>
-+      </Text>
-+      <Text className={AUTH_PAGE.tagline}>{AUTH_COPY.tagline}</Text>
-+    </View>
-+  );
-+
-+  const footer = (
-+    <View className={AUTH_PAGE.foot}>
-+      <View className={AUTH_PAGE.footLinks}>
-+        {AUTH_COPY.footer.map((f) => (
-+          <Pressable
-+            key={f.page}
-+            onPress={() => { void openMaxbldPage(f.page); }}
-+            className={AUTH_PAGE.footLink}
-+            accessibilityRole="link"
-+            accessibilityLabel={f.label}
-+            testID={`auth-footer-${f.page}`}
-+          >
-+            <Text className={AUTH_PAGE.footLinkText}>{f.label}</Text>
-+          </Pressable>
-+        ))}
-+      </View>
-+      <Text className={AUTH_PAGE.footCopy}>{AUTH_COPY.copyright}</Text>
-+    </View>
-+  );
-+
-   return (
--    <SafeAreaView className="flex-1 bg-zinc-950">
--      <View className="flex-1 px-6">
--        {/* Wordmark — same as sign-in but mb-10 (text-only "MaxBLD", P2-F5.4) */}
--        <View className="items-center mb-10 mt-10">
--          <Text className="text-zinc-100 text-2xl font-bold">MaxBLD</Text>
--        </View>
-+    <SafeAreaView className={AUTH_PAGE.screen} testID="signup-screen">
-+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-+      <ScrollView contentContainerStyle={AUTH_SCREEN_STYLE} keyboardShouldPersistTaps="handled" testID="signup-scroll">
-+        {/* task-479 (RR-0583): the lockup in the same place and classes as Log in */}
-+        {lockup}
- 
-         {method === 'email' && awaitingConfirmation && (
--          <View className="w-full" testID="signup-check-email">
--            <Text
--              className="text-zinc-100 text-xl font-bold mb-4"
--              accessibilityRole="header"
--            >
--              Check your email
--            </Text>
--            <Text className="text-zinc-400 text-sm mb-6 leading-relaxed">
--              We sent a confirmation link to{' '}
--              <Text className="text-zinc-100">{email}</Text>. Open it on this
--              device to finish creating your account.
--            </Text>
--            <Pressable
--              onPress={() => {
--                void handleResendConfirmation();
--              }}
--              disabled={resendLoading}
--              style={{ opacity: resendLoading ? 0.7 : 1 }}
--              className="bg-zinc-900 border border-zinc-700 rounded-2xl py-4 w-full items-center min-h-[52px] justify-center"
--              accessibilityRole="button"
--              accessibilityLabel="Resend confirmation email"
--              testID="signup-resend"
--            >
--              {resendLoading ? (
--                <ActivityIndicator size="small" color="#71717a" />
--              ) : (
--                <Text className="text-zinc-100 text-sm font-semibold">
--                  Resend confirmation email
--                </Text>
-+          <>
-+            <View className={AUTH_PAGE.head} testID="signup-check-email">
-+              <Text className={AUTH_PAGE.title} accessibilityRole="header">Check your email</Text>
-+              <Text className={AUTH_PAGE.lead}>
-+                We sent a link to <Text className={AUTH_PAGE.leadValue}>{email}</Text>. Open it on this device to finish.
-+              </Text>
-+            </View>
-+            <View className={AUTH_PAGE.buttons}>
-+              <Pressable
-+                onPress={() => {
-+                  void handleResendConfirmation();
-+                }}
-+                disabled={resendLoading}
-+                style={{ opacity: resendLoading ? 0.85 : 1, boxShadow: AUTH_SHADOW.secondary }}
-+                className={AUTH_PAGE.secondary}
-+                accessibilityRole="button"
-+                accessibilityLabel="Resend link"
-+                accessibilityState={{ busy: resendLoading }}
-+                testID="signup-resend"
-+              >
-+                <Text className={AUTH_PAGE.secondaryText}>{resendLoading ? 'Sending…' : 'Resend link'}</Text>
-+              </Pressable>
-+              {resendMessage.length > 0 && (
-+                <Text className={AUTH_PAGE.hint} testID="signup-resend-message">{resendMessage}</Text>
-               )}
--            </Pressable>
--            {resendMessage.length > 0 && (
--              <Text className="text-zinc-500 text-xs text-center mt-3" testID="signup-resend-message">
--                {resendMessage}
-+              <Pressable
-+                onPress={() => router.replace('/(auth)/sign-in')}
-+                className={AUTH_PAGE.textButton}
-+                accessibilityRole="button"
-+                accessibilityLabel="Back to log in"
-+                testID="signup-back-to-log-in"
-+              >
-+                <Text className={AUTH_PAGE.textButtonText} style={{ textDecorationColor: AUTH_HEX.underlineSoft }}>Back to log in</Text>
-+              </Pressable>
-+            </View>
-+            <Text className={AUTH_PAGE.hint}>
-+              Not there? Check your spam folder. Wrong address?{' '}
-+              <Text
-+                className={AUTH_PAGE.termsLink}
-+                style={{ textDecorationColor: AUTH_HEX.underline }}
-+                onPress={() => { setAwaitingConfirmation(false); setResendMessage(''); }}
-+                accessibilityRole="link"
-+                testID="signup-different-email"
-+              >
-+                Use a different email
-               </Text>
--            )}
--          </View>
-+            </Text>
-+          </>
-         )}
- 
-         {method === 'email' && !awaitingConfirmation && (
--          <View className="w-full">
--            <Text
--              className="text-zinc-100 text-xl font-bold mb-6"
--              testID="signup-header"
--              accessibilityRole="header"
--            >
--              Create your account
--            </Text>
--            <TextInput
--              className="bg-zinc-800 rounded-xl px-4 py-3.5 text-zinc-100 text-base mb-3"
--              placeholder="Email"
--              placeholderTextColor="#71717a"
--              value={email}
--              onChangeText={setEmail}
--              keyboardType="email-address"
--              autoCapitalize="none"
--              autoComplete="email"
--              textContentType="emailAddress"
--              testID="signup-email-input"
--            />
--            <TextInput
--              className="bg-zinc-800 rounded-xl px-4 py-3.5 text-zinc-100 text-base mb-3"
--              placeholder="Password"
--              placeholderTextColor="#71717a"
--              value={password}
--              onChangeText={setPassword}
--              secureTextEntry
--              autoComplete="new-password"
--              textContentType="newPassword"
--              testID="signup-password-input"
--            />
--            <TextInput
--              className="bg-zinc-800 rounded-xl px-4 py-3.5 text-zinc-100 text-base mb-3"
--              placeholder="Confirm password"
--              placeholderTextColor="#71717a"
--              value={confirmPassword}
--              onChangeText={setConfirmPassword}
--              secureTextEntry
--              autoComplete="new-password"
--              testID="signup-confirm-input"
--            />
-+          <>
-+            <View className={AUTH_PAGE.head}>
-+              <Text className={AUTH_PAGE.title} testID="signup-header" accessibilityRole="header">Create your account</Text>
-+              <Text className={AUTH_PAGE.lead}>One account for maxbld.ca and the app.</Text>
-+            </View>
-+            <View className={AUTH_PAGE.form}>
-+              <View className={AUTH_PAGE.field}>
-+                <Text className={AUTH_PAGE.label} nativeID="signup-name-label">Full name</Text>
-+                <View className={boxClass('name')} testID="signup-name-box">
-+                  <TextInput
-+                    className={AUTH_PAGE.input}
-+                    placeholder="Your name or team"
-+                    placeholderTextColor={AUTH_HEX.placeholder}
-+                    selectionColor={AUTH_HEX.caret}
-+                    value={fullName}
-+                    onChangeText={setFullName}
-+                    onFocus={() => setFocused('name')}
-+                    onBlur={() => setFocused(null)}
-+                    autoComplete="name"
-+                    textContentType="name"
-+                    accessibilityLabel="Full name"
-+                    accessibilityLabelledBy="signup-name-label"
-+                    testID="signup-name-input"
-+                  />
-+                </View>
-+              </View>
-+              <View className={AUTH_PAGE.field}>
-+                <Text className={AUTH_PAGE.label} nativeID="signup-email-label">Email</Text>
-+                <View className={boxClass('email')} testID="signup-email-box">
-+                  <TextInput
-+                    className={AUTH_PAGE.input}
-+                    placeholder="you@example.com"
-+                    placeholderTextColor={AUTH_HEX.placeholder}
-+                    selectionColor={AUTH_HEX.caret}
-+                    value={email}
-+                    onChangeText={setEmail}
-+                    onFocus={() => setFocused('email')}
-+                    onBlur={() => setFocused(null)}
-+                    keyboardType="email-address"
-+                    autoCapitalize="none"
-+                    autoComplete="email"
-+                    textContentType="emailAddress"
-+                    accessibilityLabel="Email"
-+                    accessibilityLabelledBy="signup-email-label"
-+                    testID="signup-email-input"
-+                  />
-+                </View>
-+              </View>
-+              <View className={AUTH_PAGE.field}>
-+                <Text className={AUTH_PAGE.label} nativeID="signup-password-label">Password</Text>
-+                <View className={boxClass('password')} testID="signup-password-box">
-+                  <TextInput
-+                    className={AUTH_PAGE.input}
-+                    placeholder="Password"
-+                    placeholderTextColor={AUTH_HEX.placeholder}
-+                    selectionColor={AUTH_HEX.caret}
-+                    value={password}
-+                    onChangeText={setPassword}
-+                    onFocus={() => setFocused('password')}
-+                    onBlur={() => setFocused(null)}
-+                    secureTextEntry={!showPassword}
-+                    autoComplete="new-password"
-+                    textContentType="newPassword"
-+                    accessibilityLabel="Password"
-+                    accessibilityLabelledBy="signup-password-label"
-+                    accessibilityHint="At least 6 characters."
-+                    testID="signup-password-input"
-+                  />
-+                  <Pressable
-+                    onPress={() => setShowPassword((v) => !v)}
-+                    className={AUTH_PAGE.show}
-+                    accessibilityRole="button"
-+                    accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-+                    accessibilityState={{ selected: showPassword }}
-+                    testID="signup-password-show"
-+                  >
-+                    <Text className={AUTH_PAGE.showText} style={{ textDecorationColor: AUTH_HEX.underline }}>{showPassword ? 'Hide' : 'Show'}</Text>
-+                  </Pressable>
-+                </View>
-+                {/* The hint before typing (create-account.html:268); the error takes its place (:286) */}
-+                {errorMessage.length > 0 && errorTarget !== 'terms' ? (
-+                  <Text className={AUTH_PAGE.error} accessibilityRole="alert" testID="signup-error">{errorMessage}</Text>
-+                ) : (
-+                  <Text className={AUTH_PAGE.hint}>At least 6 characters.</Text>
-+                )}
-+              </View>
-+              <View>
-+                <Pressable
-+                  onPress={() => { setTermsTicked((v) => !v); if (errorTarget === 'terms') { setErrorMessage(''); setErrorTarget(null); } }}
-+                  className={AUTH_PAGE.termsRow}
-+                  accessibilityRole="checkbox"
-+                  accessibilityState={{ checked: termsTicked }}
-+                  accessibilityLabel="I agree to the Terms of Service and Privacy Policy."
-+                  testID="signup-terms"
-+                >
-+                  <View className={termsTicked ? AUTH_PAGE.termsMarkOn : AUTH_PAGE.termsMark} style={termsTicked ? undefined : { borderColor: AUTH_HEX.checkEdge }} testID="signup-terms-mark">
-+                    {termsTicked && <Check size={16} color={AUTH_HEX.tick} strokeWidth={3} />}
-+                  </View>
-+                  <Text className={AUTH_PAGE.termsText}>
-+                    I agree to the{' '}
-+                    <Text className={AUTH_PAGE.termsLink} style={{ textDecorationColor: AUTH_HEX.underline }} onPress={() => { void openMaxbldPage('terms'); }} testID="signup-terms-terms">Terms of Service</Text>
-+                    {' '}and{' '}
-+                    <Text className={AUTH_PAGE.termsLink} style={{ textDecorationColor: AUTH_HEX.underline }} onPress={() => { void openMaxbldPage('privacy'); }} testID="signup-terms-privacy">Privacy Policy</Text>
-+                    .
-+                  </Text>
-+                </Pressable>
-+                {errorTarget === 'terms' && errorMessage.length > 0 && (
-+                  <Text className={AUTH_PAGE.error} accessibilityRole="alert" testID="signup-terms-error">{errorMessage}</Text>
-+                )}
-+              </View>
-+              <Pressable
-+                onPress={handleEmailSignUp}
-+                disabled={emailLoading}
-+                style={{ opacity: emailLoading ? 0.85 : 1, boxShadow: AUTH_SHADOW.primary }}
-+                className={AUTH_PAGE.primary}
-+                accessibilityRole="button"
-+                accessibilityLabel="Create account"
-+                accessibilityState={{ busy: emailLoading }}
-+                testID="signup-submit"
-+              >
-+                <Text className={AUTH_PAGE.primaryText}>{emailLoading ? 'Creating account…' : 'Create account'}</Text>
-+              </Pressable>
-+              {/* D15 / P2-D1 entry point (b): the in-page phone toggle is
-+                  render-gated. The sheet + OTP flow below stays fully wired. */}
-+              {PHONE_AUTH_ENABLED && (
-+                <Pressable
-+                  onPress={() => setMethod('phone')}
-+                  className={AUTH_PAGE.textButton}
-+                >
-+                  <Text className={AUTH_PAGE.linksText}>
-+                    Or <Text className={AUTH_PAGE.termsLink}>sign up with phone</Text>
-+                  </Text>
-+                </Pressable>
-+              )}
-+            </View>
-+
-+            {/* create-account.html:272-273: or, then Google and Apple, as on Log in (the same classes and the same two buttons) */}
-+            <View className={AUTH_PAGE.orRow}>
-+              <View className={AUTH_PAGE.orLine} testID="or-line" />
-+              <Text className={AUTH_PAGE.orText}>or</Text>
-+              <View className={AUTH_PAGE.orLine} testID="or-line" />
-+            </View>
-+            <View className={AUTH_PAGE.buttons}>
-+              <GoogleSignInButton
-+                onPress={handleGoogleWithTerms}
-+                loading={googleLoading}
-+                label="Continue with Google"
-+              />
-+              {/* Continue with Apple on iPhone only; Apple's own button (Spec 93 :238, departure D3) */}
-+              {Platform.OS === 'ios' && (
-+                <AppleAuthentication.AppleAuthenticationButton
-+                  buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-+                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
-+                  cornerRadius={12}
-+                  style={{ width: '100%', height: 48 }}
-+                  onPress={handleAppleWithTerms}
-+                />
-+              )}
-+            </View>
-+          </>
-+        )}
-+
-+        {!awaitingConfirmation && (
-+          <View className={AUTH_PAGE.links}>
-+            <Text className={AUTH_PAGE.linksText}>Already have an account?</Text>
-+            {/* task-271 M9 (nav lock row 22; RR-0521): a role and a label, back when there is history (sign-in opens sign-up by push), 44 px */}
-             <Pressable
--              onPress={handleEmailSignUp}
--              disabled={emailLoading}
--              style={{ opacity: emailLoading ? 0.7 : 1 }}
--              className="bg-amber-500 active:bg-amber-600 rounded-2xl py-4 w-full items-center mt-4 min-h-[52px] justify-center"
-+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in'))}
-               accessibilityRole="button"
--              accessibilityLabel="Create account"
--              testID="signup-submit"
-+              accessibilityLabel="Log in"
-+              testID="sign-in-link"
-+              className="min-h-[44px] justify-center"
-             >
--              {emailLoading ? (
--                <ActivityIndicator size="small" color="#71717a" />
--              ) : (
--                <Text className="text-zinc-950 font-semibold text-sm">Create account</Text>
--              )}
-+              <Text className={AUTH_PAGE.linkText} style={{ textDecorationColor: AUTH_HEX.underline }}>Log in</Text>
-             </Pressable>
--            {/* D15 / P2-D1 entry point (b): the in-page phone toggle is
--                render-gated. The sheet + OTP flow below stays fully wired. */}
--            {PHONE_AUTH_ENABLED && (
--              <Pressable
--                onPress={() => setMethod('phone')}
--                className="mt-4 items-center"
--              >
--                <Text className="text-zinc-500 text-sm">
--                  Or <Text className="text-amber-500">sign up with phone</Text>
--                </Text>
--              </Pressable>
--            )}
--            {errorMessage.length > 0 && (
--              <Text className="text-red-400 text-xs text-center mt-4">{errorMessage}</Text>
--            )}
-           </View>
-         )}
- 
--        <View className="absolute bottom-12 left-6 right-6">
--          {/* task-271 M9 (nav lock row 22; RR-0521): a role and a label, back when there is history (sign-in opens sign-up by push), 44 px */}
--          <Pressable
--            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in'))}
--            accessibilityRole="button"
--            accessibilityLabel="Sign in"
--            testID="sign-in-link"
--            className="min-h-[44px] justify-center"
--          >
--            <Text className="text-zinc-500 text-sm text-center">
--              Already have an account? <Text className="text-amber-500">Sign in</Text>
--            </Text>
--          </Pressable>
--        </View>
--      </View>
-+        {footer}
-+      </ScrollView>
-+      </KeyboardAvoidingView>
- 
-       {/* Phone sheet — input, OTP, backup-email stages */}
-       <BottomSheet
-@@ -369,8 +566,8 @@ export default function SignUpScreen() {
-         snapPoints={['65%']}
-         enablePanDownToClose
-         keyboardBehavior="interactive"
--        backgroundStyle={{ backgroundColor: '#18181b' }}
--        handleIndicatorStyle={{ backgroundColor: '#3f3f46' }}
-+        backgroundStyle={{ backgroundColor: AUTH_HEX.sheet }}
-+        handleIndicatorStyle={{ backgroundColor: AUTH_HEX.sheetHandle }}
-         onChange={(idx) => {
-           if (idx === -1 && method === 'phone') {
-             // Closing the sheet returns the user to email signup, not silently dismissing them.
-@@ -384,10 +581,10 @@ export default function SignUpScreen() {
-         <BottomSheetView style={{ flex: 1, padding: 16 }}>
-           {phoneStage === 'input' && (
-             <>
--              <Text className="text-zinc-100 text-base font-bold text-center mb-2">
-+              <Text className={AUTH_PAGE.sheetTitle}>
-                 Sign up with your phone
-               </Text>
--              <Text className="text-zinc-500 text-sm text-center mb-6">
-+              <Text className={AUTH_PAGE.sheetLead}>
-                 We&apos;ll text you a 6-digit code.
-               </Text>
-               <PhoneInputField
-@@ -398,28 +595,28 @@ export default function SignUpScreen() {
-               <Pressable
-                 onPress={handleSendCode}
-                 disabled={phoneLoading}
--                style={{ opacity: phoneLoading ? 0.7 : 1 }}
--                className="bg-amber-500 active:bg-amber-600 rounded-2xl py-4 mx-4 mt-4 items-center min-h-[52px] justify-center"
-+                style={{ opacity: phoneLoading ? 0.85 : 1, boxShadow: AUTH_SHADOW.primary }}
-+                className={`${AUTH_PAGE.primary} mt-[16px]`}
-                 accessibilityRole="button"
-                 testID="signup-send-code"
-               >
-                 {phoneLoading ? (
--                  <ActivityIndicator size="small" color="#71717a" />
-+                  <ActivityIndicator size="small" color={AUTH_HEX.spinner} />
-                 ) : (
--                  <Text className="text-zinc-950 font-semibold text-sm">Send code</Text>
-+                  <Text className={AUTH_PAGE.primaryText}>Send code</Text>
-                 )}
-               </Pressable>
--              {errorMessage.length > 0 && (
--                <Text className="text-red-400 text-xs text-center mt-2">{errorMessage}</Text>
-+              {method === 'phone' && errorMessage.length > 0 && (
-+                <Text className={AUTH_PAGE.sheetError}>{errorMessage}</Text>
-               )}
-             </>
-           )}
-           {phoneStage === 'otp' && (
-             <>
--              <Text className="text-zinc-100 text-base font-bold text-center mb-2">
-+              <Text className={AUTH_PAGE.sheetTitle}>
-                 Enter the code
-               </Text>
--              <Text className="text-zinc-500 text-sm text-center mb-6">
-+              <Text className={AUTH_PAGE.sheetLead}>
-                 6-digit code sent to {phoneNumber}.
-               </Text>
-               <OtpInputField
-@@ -431,18 +628,19 @@ export default function SignUpScreen() {
-                 autoFocus
-               />
-               {otpLoading && (
--                <View className="mt-4 items-center">
--                  <ActivityIndicator size="small" color="#71717a" />
-+                <View className="mt-[16px] items-start">
-+                  <ActivityIndicator size="small" color={AUTH_HEX.spinner} />
-                 </View>
-               )}
--              {errorMessage.length > 0 && (
--                <Text className="text-red-400 text-xs text-center mt-2">{errorMessage}</Text>
-+              {method === 'phone' && errorMessage.length > 0 && (
-+                <Text className={AUTH_PAGE.sheetError}>{errorMessage}</Text>
-               )}
--              <View className="mt-6 items-center">
-+              <View className="mt-[24px] items-start">
-                 {resendCooldown > 0 ? (
--                  <Text className="text-zinc-600 text-xs">Resend in {resendCooldown}s</Text>
-+                  <Text className={AUTH_PAGE.sheetQuiet}>Resend in {resendCooldown}s</Text>
-                 ) : (
-                   <Pressable
-+                    className={AUTH_PAGE.link}
-                     onPress={() => {
-                       // Re-trigger SMS for the same number rather than reset
-                       // back to the input screen.
-@@ -451,8 +649,8 @@ export default function SignUpScreen() {
-                       void handleSendCode();
-                     }}
-                   >
--                    <Text className="text-zinc-600 text-xs">
--                      Didn&apos;t receive it? <Text className="text-amber-500">Resend</Text>
-+                    <Text className={AUTH_PAGE.linksText}>
-+                      Didn&apos;t receive it? <Text className={AUTH_PAGE.linkText}>Resend</Text>
-                     </Text>
-                   </Pressable>
-                 )}
-@@ -461,16 +659,17 @@ export default function SignUpScreen() {
-           )}
-           {phoneStage === 'backup-email' && (
-             <>
--              <Text className="text-zinc-100 text-base font-bold text-center mb-2">
-+              <Text className={AUTH_PAGE.sheetTitle}>
-                 One more step
-               </Text>
--              <Text className="text-zinc-500 text-xs mb-1">
-+              <Text className={AUTH_PAGE.label}>
-                 Recovery email — in case you lose phone access
-               </Text>
-               <TextInput
--                className="bg-zinc-800 rounded-xl px-4 py-3.5 text-zinc-100 text-base mb-3"
-+                className={`${AUTH_PAGE.box} mt-[8px] mb-[16px]`}
-                 placeholder="you@example.com"
--                placeholderTextColor="#71717a"
-+                placeholderTextColor={AUTH_HEX.placeholder}
-+                selectionColor={AUTH_HEX.caret}
-                 value={backupEmail}
-                 onChangeText={setBackupEmail}
-                 keyboardType="email-address"
-@@ -482,24 +681,27 @@ export default function SignUpScreen() {
-               <Pressable
-                 onPress={handleSubmitBackupEmail}
-                 disabled={backupLoading}
--                style={{ opacity: backupLoading ? 0.7 : 1 }}
--                className="bg-amber-500 active:bg-amber-600 rounded-2xl py-4 items-center min-h-[52px] justify-center"
-+                style={{ opacity: backupLoading ? 0.85 : 1, boxShadow: AUTH_SHADOW.primary }}
-+                className={AUTH_PAGE.primary}
-                 accessibilityRole="button"
-                 testID="signup-backup-submit"
-               >
-                 {backupLoading ? (
--                  <ActivityIndicator size="small" color="#71717a" />
-+                  <ActivityIndicator size="small" color={AUTH_HEX.spinner} />
-                 ) : (
--                  <Text className="text-zinc-950 font-semibold text-sm">Continue</Text>
-+                  <Text className={AUTH_PAGE.primaryText}>Continue</Text>
-                 )}
-               </Pressable>
--              {errorMessage.length > 0 && (
--                <Text className="text-red-400 text-xs text-center mt-2">{errorMessage}</Text>
-+              {method === 'phone' && errorMessage.length > 0 && (
-+                <Text className={AUTH_PAGE.sheetError}>{errorMessage}</Text>
-               )}
-             </>
-           )}
-         </BottomSheetView>
-       </BottomSheet>
-+
-+      {/* Account linking sheet (Spec 93 §4), from useProviderSignIn */}
-+      <AccountLinkingSheet {...linkingSheet} onLinkPress={handleLinkingBackToLogIn} />
-     </SafeAreaView>
-   );
- }
-diff --git a/mobile/app/_layout.tsx b/mobile/app/_layout.tsx
-index 8072e6e135439d12d1c2b837a63486a9f90cb68d..c99c041933b202003562f28c83fc304ce6f11a74 100644
---- a/mobile/app/_layout.tsx
-+++ b/mobile/app/_layout.tsx
-@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
- import { View, Text, TouchableOpacity, Modal, ActivityIndicator, LogBox, Linking } from 'react-native';
- import { Stack, useRouter, useSegments, useRootNavigationState } from 'expo-router';
- import { GestureHandlerRootView } from 'react-native-gesture-handler';
-+import { StatusBar } from 'expo-status-bar';
- import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
- import * as Notifications from 'expo-notifications';
- import * as Sentry from '@sentry/react-native';
-@@ -482,11 +483,16 @@ function NotificationHandlers() {
-   );
- }
- 
-+// task-479 (PLAN-479-phone-now commit 3; RR-0546, MORNING-DECISIONS.md:2824): the MaxBLD pages are Daylight, so the status bar draws dark icons
-+// on the light ground; the lead app (not reachable, RR-0499) keeps its light icons on its dark screens. One StatusBar, at the root.
-+const STATUS_BAR_STYLE = APP_PRODUCT === 'parcel_tool' ? 'dark' : 'light';
-+
- export default function RootLayout() {
-   trackRender('RootLayout');
-   return (
-     <ErrorBoundary>
-       <GestureHandlerRootView style={{ flex: 1 }}>
-+        <StatusBar style={STATUS_BAR_STYLE} />
-         <PersistQueryClientProvider
-           client={queryClient}
-           persistOptions={{
-diff --git a/mobile/global.css b/mobile/global.css
-index d965f9b66225791ce917d381c286bdb660768461..865c88421839c6ce89111d82cd62d26156dcca24 100644
---- a/mobile/global.css
-+++ b/mobile/global.css
-@@ -2,47 +2,47 @@
- @tailwind components;
- @tailwind utilities;
- 
--/* GENERATED by scripts/surfaces/emit-mobile-theme.mjs from scripts/surfaces/_schema/mobile-theme.json — do not edit (input_sha 891612e94bde9d6c) */
-+/* GENERATED by scripts/surfaces/emit-mobile-theme.mjs from scripts/surfaces/_schema/mobile-theme.json — do not edit (input_sha 1777c558ff211016) */
- @layer base {
-   :root {
--    --background: 240.0 6.7% 5.9%;
--    --foreground: 240.0 4.8% 95.9%;
--    --card-foreground: 240.0 4.8% 95.9%;
--    --popover-foreground: 240.0 4.8% 95.9%;
--    --accent-foreground: 240.0 4.8% 95.9%;
--    --secondary-foreground: 240.0 4.8% 95.9%;
--    --card: 240.0 5.9% 10.0%;
--    --popover: 240.0 5.9% 10.0%;
-+    --background: 40.0 29.0% 93.9%;
-+    --foreground: 36.0 9.4% 10.4%;
-+    --card-foreground: 36.0 9.4% 10.4%;
-+    --popover-foreground: 36.0 9.4% 10.4%;
-+    --accent-foreground: 36.0 9.4% 10.4%;
-+    --secondary-foreground: 36.0 9.4% 10.4%;
-+    --card: 0.0 0.0% 100.0%;
-+    --popover: 0.0 0.0% 100.0%;
-     --primary: 37.7 92.1% 50.2%;
--    --ring: 37.7 92.1% 50.2%;
--    --primary-foreground: 35.5 100.0% 13.9%;
--    --secondary: 240.0 3.7% 15.9%;
--    --muted: 240.0 3.7% 15.9%;
--    --accent: 240.0 3.7% 15.9%;
--    --muted-foreground: 240.0 5.0% 64.9%;
--    --destructive: 0.0 84.2% 60.2%;
--    --border: 260.0 2.8% 21.0%;
--    --input: 240.0 5.2% 19.0%;
-+    --ring: 37.5 9.5% 49.4%;
-+    --primary-foreground: 36.0 9.4% 10.4%;
-+    --secondary: 40.0 37.5% 96.9%;
-+    --muted: 40.0 37.5% 96.9%;
-+    --accent: 40.0 37.5% 96.9%;
-+    --muted-foreground: 37.5 8.6% 36.5%;
-+    --destructive: 3.2 71.3% 41.0%;
-+    --border: 38.8 27.9% 88.0%;
-+    --input: 37.5 9.5% 49.4%;
-   }
- 
-   .dark:root {
--    --background: 240.0 6.7% 5.9%;
--    --foreground: 240.0 4.8% 95.9%;
--    --card-foreground: 240.0 4.8% 95.9%;
--    --popover-foreground: 240.0 4.8% 95.9%;
--    --accent-foreground: 240.0 4.8% 95.9%;
--    --secondary-foreground: 240.0 4.8% 95.9%;
--    --card: 240.0 5.9% 10.0%;
--    --popover: 240.0 5.9% 10.0%;
-+    --background: 40.0 29.0% 93.9%;
-+    --foreground: 36.0 9.4% 10.4%;
-+    --card-foreground: 36.0 9.4% 10.4%;
-+    --popover-foreground: 36.0 9.4% 10.4%;
-+    --accent-foreground: 36.0 9.4% 10.4%;
-+    --secondary-foreground: 36.0 9.4% 10.4%;
-+    --card: 0.0 0.0% 100.0%;
-+    --popover: 0.0 0.0% 100.0%;
-     --primary: 37.7 92.1% 50.2%;
--    --ring: 37.7 92.1% 50.2%;
--    --primary-foreground: 35.5 100.0% 13.9%;
--    --secondary: 240.0 3.7% 15.9%;
--    --muted: 240.0 3.7% 15.9%;
--    --accent: 240.0 3.7% 15.9%;
--    --muted-foreground: 240.0 5.0% 64.9%;
--    --destructive: 0.0 84.2% 60.2%;
--    --border: 260.0 2.8% 21.0%;
--    --input: 240.0 5.2% 19.0%;
-+    --ring: 37.5 9.5% 49.4%;
-+    --primary-foreground: 36.0 9.4% 10.4%;
-+    --secondary: 40.0 37.5% 96.9%;
-+    --muted: 40.0 37.5% 96.9%;
-+    --accent: 40.0 37.5% 96.9%;
-+    --muted-foreground: 37.5 8.6% 36.5%;
-+    --destructive: 3.2 71.3% 41.0%;
-+    --border: 38.8 27.9% 88.0%;
-+    --input: 37.5 9.5% 49.4%;
-   }
- }
-diff --git a/mobile/maestro/auth.yaml b/mobile/maestro/auth.yaml
-index f67396957852fab1996236395a7747219c9565c9..0d8d2b4bfbc6493adbe6d4e7d32bf0118d877264 100644
---- a/mobile/maestro/auth.yaml
-+++ b/mobile/maestro/auth.yaml
-@@ -15,8 +15,9 @@ appId: ca.maxbld.app
-     visible: "MaxBLD"
-     timeout: 45000
- # On Android the Apple button is hidden — assert the always-present Google button.
--- assertVisible: "Sign in with Google"
--- tapOn: "Continue with Email"
-+# task-479 (Small Pages v8 login.html:272): the button reads Continue with Google; the boxes are on the page (task-271 M9), so the old
-+# Continue with Email step is gone and the flow taps the page's own ids.
-+- assertVisible: "Continue with Google"
- - tapOn:
-     id: "email-input"
- - inputText: "test@buildo.app"
-@@ -33,4 +34,4 @@ appId: ca.maxbld.app
- - tapOn: "Settings"
- - tapOn:
-     id: "sign-out-button"
--- assertVisible: "Sign in with Google"
-+- assertVisible: "Continue with Google"
-diff --git a/mobile/maestro/sign-up.yaml b/mobile/maestro/sign-up.yaml
-index 78d075dd70825f0e6218c35644bbe63fc943ceba..e31402c39804d2882cfe83623850876b76be89fc 100644
---- a/mobile/maestro/sign-up.yaml
-+++ b/mobile/maestro/sign-up.yaml
-@@ -44,9 +44,9 @@ appId: ca.maxbld.app
- - tapOn:
-     id: "signup-password-input"
- - inputText: "TestPassword123!"
-+# task-479 (Small Pages v8 create-account.html:264-270): Confirm password is gone (Show replaces it); the terms box must be ticked.
- - tapOn:
--    id: "signup-confirm-input"
--- inputText: "TestPassword123!"
-+    id: "signup-terms"
- - tapOn:
-     id: "signup-submit"
- # Successful signup → AuthGate sees onboarding_complete=false → routes to
-diff --git a/mobile/package.json b/mobile/package.json
-index 338f5c237412bc646c1635c77cd74bee5593141e..c20d246b817bfa70f0e5c2433f3f18e51b245129 100644
---- a/mobile/package.json
-+++ b/mobile/package.json
-@@ -40,7 +40,9 @@
-     "expo-notifications": "~58.1.10",
-     "expo-router": "~58.0.33",
-     "expo-sharing": "~58.0.24",
-+    "expo-splash-screen": "~58.0.15",
-     "expo-status-bar": "~58.0.5",
-+    "expo-system-ui": "~58.0.7",
-     "expo-web-browser": "~58.1.0",
-     "fast-deep-equal": "^3.1.3",
-     "input-otp-native": "^0.6.0",
 

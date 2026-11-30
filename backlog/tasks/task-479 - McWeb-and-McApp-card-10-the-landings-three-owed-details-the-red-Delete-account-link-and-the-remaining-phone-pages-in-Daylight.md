@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T19:23:00Z'
+updated_date: '2026-11-30T19:24:00Z'
 labels:
   - McWeb
   - McApp
@@ -312,6 +312,8 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 2026-11-30, session 5, the NAV fix: tests first in src/tests/surfaces/nav-by-route.logic.test.ts: two disclosure entries for Create account's error line (Pressable#signup-submit, setErrorTarget('fields') count 2 and setErrorTarget('password') count 1, audit 24, the result of a submit as the Check your email state), the task-271 T11 case reads [17, 21, 24] (prior value and title kept as text), and a real-file case: the two terms links carry the link role and the role removed is reported (NAV-2). Then sign-up.tsx: accessibilityRole="link" on the Terms of Service and Privacy Policy links, as the Use a different email link in the same file already has.
 
 2026-11-30, session 5, the NAV fix evidence: red lane proof/red-fix-r2.out (the commit attempt with the lock edits and this task file only, refused: 5 failed, the two terms links unexplained (NAV-2), RED #29 and #30 at 3, T11 [17, 21, 24, undefined], the new real-file case); green lane proof/green-fix-r2.out (the landed commit: the lock with the page).
+
+2026-11-30, session 5, review round 2 inputs (whole task range, base 7058e77cb, tip a171b127d, 42 paths with docs/reports/generated/rule-lists-by-kind.md and src/tests/surfaces/nav-by-route.logic.test.ts; mobile/package-lock.json exempt): context docs/reports/reviews/task-479/context-r5.md (backlog-brief.mjs), lens-input cut the diff into 5 chunks, in-out-code-review-p1..p5.txt in docs/reports/lanes/2026-11-30/BL-MCAPP479/ under the round 1 names (p5 new). The orchestrator runs the code-review lens on each (RR-0612 item 1); out-code-review-p1..p4.txt in the folder are round 1 until overwritten; a grounder not the lane writes the new GROUNDER.md and TRIAGE.md (round 1 kept at the Final Summary line).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
