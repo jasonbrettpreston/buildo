@@ -2183,7 +2183,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 | 14 | `offers` | `none` | It renders no sponsored placement. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
 | 15 | `metering` | `none` | No usage_events write and no quota. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
 | 16 | `config` | `none` | It reads no logic variable; the 30-day window is the typed constant of src/lib/auth/account-deletion.ts, pinned equal to the sentence. — `src/lib/auth/account-deletion.ts — DELETION_WINDOW_DAYS` |
-| 17 | `sharing` | `none` | It renders no contract. — `src/app/(maxbld)/parcel-tool/subscribe/page.tsx` |
+| 17 | `sharing` | `none` | It renders no contract. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
 | 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 19 | `deviations` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 20 | `limitations` | `UNRESEARCHED` | **UNRESEARCHED** |

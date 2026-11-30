@@ -537,7 +537,7 @@ describe('T15 no cookie for a signed-out GET / on maxbld.ca', () => {
 describe('task-474: the server sends the landing option rows (report.options)', () => {
   type View = ReturnType<typeof sampleView>;
   const items = (v: View): string[] => v.sections.filter((s) => s.kind === 'summary').flatMap((s) => s.parts).filter((p) => p.role === 'item.label').map((p) => String(p.text));
-  it('optionsView keeps at most three items; RED (planted): a summary of five items is cut to its first three, other sections untouched', () => {
+  it('optionsView keeps at most three items; RED (planted): a summary of more than three items is cut to its first three, other sections untouched', () => {
     expect(LANDING_OPTION_ROWS).toBe(3);
     const v = sampleView();
     expect(v.sections.some((s) => s.kind === 'summary')).toBe(true);

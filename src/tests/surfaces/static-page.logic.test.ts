@@ -62,9 +62,9 @@ describe('T1 the page table against the contract', () => {
       ['a number as content', (t) => { t.pages.web_help.static.sections[1].parts[0].content = 9.99; }],
       // MF-76 (dated 2026-11-11): hero is a landing kind now, so the planted unknown kind is one no row has added.
       ['an unknown kind', (t) => { t.pages.web_help.static.sections[1].kind = 'banner'; }],
-      ['a role outside its kind', (t) => { t.pages.web_help.static.sections[2].parts[3].role = 'paragraph'; }],
-      ['a link with no href', (t) => { delete t.pages.web_help.static.sections[2].parts[1].href; }], // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the footer starts with the legal line now; prior parts[0]
-      ['an off-origin href', (t) => { t.pages.web_help.static.sections[2].parts[0].href = '//evil.com'; }],
+      ['a role outside its kind', (t) => { t.pages.web_help.static.sections[4].parts[0].role = 'paragraph'; }],
+      ['a link with no href', (t) => { delete t.pages.web_help.static.sections[4].parts[1].href; }], // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the footer starts with the legal line now; prior parts[0]
+      ['an off-origin href', (t) => { t.pages.web_help.static.sections[4].parts[1].href = '//evil.com'; }],
       // task-474 session 13 (RR-0586): the lead sentence is gone, so parts[1] is a mailto; the planted href and topic go on the title (parts[0]). Prior: parts[1].
       ['an href on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[0].href = '/help'; }],
       // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): web_help's help section is the title alone, so the typed value goes on the title and each mailto defect is planted on a mailto part

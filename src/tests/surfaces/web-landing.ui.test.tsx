@@ -293,7 +293,7 @@ describe('task-474 walk fix step 2a: the bar on a phone and the hero', () => {
 
 // task-474 walk fix step 2b (RR-0581; dated 2026-11-30): the sample frame's still parts and Know the lot, values from landing-v11/src.html
 // (:136-146 .frame, .frame-bar, .ctl, .dm-prog, .cap; :152-153 .dm, .stage; :238-262 section, .h2, .lede, .split, .uses; phone :338-372). The
-// animation inside the frame is not built here (it waits for rulings).
+// animation inside the frame is tested in the blocks below.
 describe('task-474 walk fix step 2b: the sample frame still parts and Know the lot', () => {
   const classOf = (html: string, testid: string): string => new RegExp(`data-testid="${testid}"[^>]*class="([^"]*)"`).exec(html)?.[1] ?? new RegExp(`class="([^"]*)"[^>]*data-testid="${testid}"`).exec(html)?.[1] ?? '';
   it('the frame bar: the house mark and "Sample report" left; "Report ready" and the Skip pill to /#sample right; 56 px and a hairline', async () => {

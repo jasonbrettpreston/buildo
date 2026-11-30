@@ -177,7 +177,7 @@ describe('task-474 session 16 the plans boxes as the v8 frame', () => {
   it('below the boxes: the foot lines 13/18; the sample report and Questions? Help & Support text links 13/18', () => {
     for (const st of ['static', 'empty', 'partial']) {
       const ns = all(st);
-      for (const f of ns.filter((n) => ['plans.foot', 'plans.cancel'].includes(keyOf(n)[0] ?? '') && n.component === 'Text')) expect([st, f.props.className]).toEqual([st, 'text-[13px] leading-[18px] text-report-soft']);
+      const feet = ns.filter((n) => ['plans.foot', 'plans.cancel'].includes(keyOf(n)[0] ?? '') && n.component === 'Text'); expect(feet.length).toBeGreaterThan(0); for (const f of feet) expect([st, f.props.className]).toEqual([st, 'text-[13px] leading-[18px] text-report-soft']);
       const more = ns.find((n) => n.props.testID === 'static-more')!;
       // task-474 session 17 step 1 (plans.html:282, frame 2 Had a plan before): no sample report link for a person who had a plan (prior: both states).
       const links: [string[], string][] = st === 'partial' ? [[['plans.help'], '/help']] : [[['plans.sample'], '/#sample'], [['plans.help'], '/help']];

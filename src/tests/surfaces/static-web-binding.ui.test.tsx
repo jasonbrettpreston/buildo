@@ -333,7 +333,7 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
     expect(daylightProblems(help)).toEqual([]);
     expect(JSON.stringify(help)).not.toMatch(/zinc-|amber-500|text-white|bg-black/);
   });
-  it('RED (planted): a link drawn for an action and a Daylight page drawn with bg-zinc-950 are caught; an unknown look and a plan key on a link throw', () => {
+  it('RED (planted): a link drawn for an action and a Daylight page drawn with bg-zinc-950 are caught; a page carrying look, of any value, and a plan key on a link throw', () => {
     const html = ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: { choosePlan } });
     const planted = html.replace(/(<form\b[^>]*data-testid="static-action-basic"[^>]*>)/, '$1<a href="/signup?plan=basic">Choose Basic</a>');
     expect(actionProblems(planted)).toContain('a link drawn for an action');
@@ -546,7 +546,7 @@ describe('(s1) task-474 step 1: the shared header bar, footer, column widths, te
     const foot = byTest(t, 'static-footer') as N;
     expect(foot).toBeDefined();
     const kids = foot.children as N[];
-    expect(kids.map((k) => k.props.testID ?? k.component)).toEqual(['static-legal', kids[1]?.props.testID ?? kids[1]?.component, 'static-copyright']);
+    expect(kids.map((k) => k.props.testID ?? k.component)).toEqual(['static-legal', 'Group', 'static-copyright']);
     const links = all(foot).filter((n) => typeof n.props.href === 'string');
     expect(links.map((l) => l.component)).toEqual(['Button', 'Button', 'Button']);
     for (const l of links) { expect(cls(l)).toMatch(/text-\[13px\]/); expect(cls(l)).toMatch(/\bmin-h-11\b/); }
