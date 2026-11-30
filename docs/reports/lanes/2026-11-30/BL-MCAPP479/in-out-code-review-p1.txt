@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:3d7d1f88e4edae90a429336e8553e8e068331a2009eaf1124a2aa051f948a781 part 1 of 1 chunk 1 of 5
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:dceec69b77b675328ab2657806528ea4c7fa93ecb2ce0eb79fa741623be75ccb part 1 of 1 chunk 1 of 5
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md","backlog/tasks/task-479 - McWeb-and-McApp-card-10-the-landings-three-owed-details-the-red-Delete-account-link-and-the-remaining-phone-pages-in-Daylight.md","docs/reports/generated/rule-lists-by-kind.md","docs/reports/panels/MF-103.json","docs/specs/00-architecture/117_maxbld_brand.md","docs/specs/03-mobile/90_mobile_engineering_protocol.md"]
 
 
@@ -30,7 +30,7 @@ index 0005e35e66cef8ca715739232125acb8c00c9199..4fcc98a31b90a42267d5fb0fdd5122b4
  Status: DONE · since 2026-11-11 · expires none · next: none
    - Lane G. Waits on: MF-40 (landed with the 409 recorded inside the 400 row). Done-condition: the schema enum, validator and types regenerated (--emit-descriptors, plain run, --check clean); the two contract rows carry a 409 class; a planted unknown class still fails; Spec 126 §11b.2 dated note; a Spec 128 §4 escalation record for the closed-list growth. Size S.
 diff --git a/backlog/tasks/task-479 - McWeb-and-McApp-card-10-the-landings-three-owed-details-the-red-Delete-account-link-and-the-remaining-phone-pages-in-Daylight.md b/backlog/tasks/task-479 - McWeb-and-McApp-card-10-the-landings-three-owed-details-the-red-Delete-account-link-and-the-remaining-phone-pages-in-Daylight.md
-index 029bb4d8951c502486c3a895aeefbc7c0f893a8b..8685e731721acfa45a7d8d4dc6e4976577ccfb08 100644
+index 029bb4d8951c502486c3a895aeefbc7c0f893a8b..cccea2dad3afa3ed2a30c4ff3765faa7fa9cfdaf 100644
 --- a/backlog/tasks/task-479 - McWeb-and-McApp-card-10-the-landings-three-owed-details-the-red-Delete-account-link-and-the-remaining-phone-pages-in-Daylight.md	
 +++ b/backlog/tasks/task-479 - McWeb-and-McApp-card-10-the-landings-three-owed-details-the-red-Delete-account-link-and-the-remaining-phone-pages-in-Daylight.md	
 @@ -7,7 +7,7 @@ status: RUNNING
@@ -38,7 +38,7 @@ index 029bb4d8951c502486c3a895aeefbc7c0f893a8b..8685e731721acfa45a7d8d4dc6e49765
    - '@lane-BL-MCAPP479'
  created_date: '2026-11-29T16:50:00Z'
 -updated_date: '2026-11-30T16:49:00Z'
-+updated_date: '2026-11-30T19:23:00Z'
++updated_date: '2026-11-30T19:24:00Z'
  labels:
    - McWeb
    - McApp
@@ -79,7 +79,7 @@ index 029bb4d8951c502486c3a895aeefbc7c0f893a8b..8685e731721acfa45a7d8d4dc6e49765
  
  ## 7. Queue row and MF id
  Needed: two paths are under the frontend globs. The board's next free id reads MF-102 (.cursor/MCFRONTEND-QUEUE.md:5), claimed by task-480 (~/Buildo-scratch/ids/MF-102 exists), so this lane claims MF-103 today in ~/Buildo-scratch/ids. Commit 0 carries the row, prereg-MF-103-1 and the panel record. The held half (Opening, splash image, icon) later runs under the same row with prereg-MF-103-2, the pattern card 9 uses (MF-100-1, -2).
-@@ -244,4 +249,75 @@ reality-check#11 MED folded RULED (RR-0582), bui
+@@ -244,4 +249,77 @@ reality-check#11 MED folded RULED (RR-0582), bui
  2026-11-30 (orchestrator, told to the operator the same turn; not a ruling): the plan's first deliverable is one table of every Small Pages v8 frame, web and phone, marked built in Daylight, built but dark, or not built, with the card that owns it; a frame with no owner is brought to the operator as a gap.
  
  2026-11-30 taken on the board at lane launch (lane BL-MCAPP479, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp479, branch wf2/mcapp479), RR-0240
@@ -146,6 +146,8 @@ index 029bb4d8951c502486c3a895aeefbc7c0f893a8b..8685e731721acfa45a7d8d4dc6e49765
 +2026-11-30, session 5, the NAV fix: tests first in src/tests/surfaces/nav-by-route.logic.test.ts: two disclosure entries for Create account's error line (Pressable#signup-submit, setErrorTarget('fields') count 2 and setErrorTarget('password') count 1, audit 24, the result of a submit as the Check your email state), the task-271 T11 case reads [17, 21, 24] (prior value and title kept as text), and a real-file case: the two terms links carry the link role and the role removed is reported (NAV-2). Then sign-up.tsx: accessibilityRole="link" on the Terms of Service and Privacy Policy links, as the Use a different email link in the same file already has.
 +
 +2026-11-30, session 5, the NAV fix evidence: red lane proof/red-fix-r2.out (the commit attempt with the lock edits and this task file only, refused: 5 failed, the two terms links unexplained (NAV-2), RED #29 and #30 at 3, T11 [17, 21, 24, undefined], the new real-file case); green lane proof/green-fix-r2.out (the landed commit: the lock with the page).
++
++2026-11-30, session 5, review round 2 inputs (whole task range, base 7058e77cb, tip a171b127d, 42 paths with docs/reports/generated/rule-lists-by-kind.md and src/tests/surfaces/nav-by-route.logic.test.ts; mobile/package-lock.json exempt): context docs/reports/reviews/task-479/context-r5.md (backlog-brief.mjs), lens-input cut the diff into 5 chunks, in-out-code-review-p1..p5.txt in docs/reports/lanes/2026-11-30/BL-MCAPP479/ under the round 1 names (p5 new). The orchestrator runs the code-review lens on each (RR-0612 item 1); out-code-review-p1..p4.txt in the folder are round 1 until overwritten; a grounder not the lane writes the new GROUNDER.md and TRIAGE.md (round 1 kept at the Final Summary line).
  <!-- SECTION:NOTES:END -->
 +
 +## Final Summary
