@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T16:55:00Z'
+updated_date: '2026-11-30T17:01:00Z'
 labels:
   - McWeb
   - McApp
@@ -267,4 +267,10 @@ Measured count (first step of Part 3), dark tokens found by `grep -Eo "zinc-[0-9
 Not built on the phone, no owner (gaps for the operator, not questions): update-app.html, the ask-for-a-link and set-password pages.
 
 2026-11-30, commit 1 (shelf and the lock): red then green with `npm run test:ci -- --coverage=false <files>` in mobile (the pre-commit related run covers src/ and scripts/ only, .husky/pre-commit:69-72, so it never runs a phone test; the task-467 lane precedent). Red: proof/red-1.out (5 lock cases fail, the behaviour suite cannot load shelf.ts); green: proof/green-1.out (3 suites, 26 tests, with the unedited daylightSearchPages golden). The lane links mobile/node_modules to the SDK 58 install of ~/Buildo-wt-fresh467 (same package-lock as HEAD); the shared ~/Buildo/mobile/node_modules is still SDK 54 and fails typecheck on expo-router/js-tabs.
+
+2026-11-30, commit 2 red attempt: conformance C-11m plants retargeted (report-no source hex; report-field on --secondary 3.62) and the lock theme case added, staged alone with the task file; the pre-commit related run is the red proof (proof/red-2.out).
+
+2026-11-30, commit 2 (theme): red proof/red-2.out (the pre-commit related run: C-11m RED case fails at surface-conformance.logic.test.ts:751, 1 failed | 64 passed); green: mobile-theme.json roles to report-* keys, emit-mobile-theme.mjs --write (18 roles, 8 pairs) and --check ok, the lock 12 passed (proof/green-2-mobile.out); Spec 117 section 7 and Spec 90 Theme Constraint dated notes.
+
+2026-11-30, commit 2 deviation: the Spec 90 Theme Constraint dated note (plan commit 2) is NOT landed. Editing Spec 90 makes docs/reports/generated/rule-lists-by-kind.md stale (rule-lists page check in pre-commit) and regenerating it is refused by check-task-files: "docs/reports/generated/rule-lists-by-kind.md is outside the Files: line of task-479 ... Declare it on the task or move it to its own task." The note text is kept at ~/Buildo-scratch/lanes-20261130/BL-MCAPP479/spec90-with-note.md for the orchestrator (a Files line change on the card).
 <!-- SECTION:NOTES:END -->

@@ -44,3 +44,27 @@ describe('the bottom shelf is Daylight (commit 1)', () => {
     expect(read('src/constants/shelf.ts')).not.toMatch(/^\s*import\s/m);
   });
 });
+
+describe('the default library theme is Daylight (commit 2)', () => {
+  const theme = JSON.parse(read('../scripts/surfaces/_schema/mobile-theme.json')) as { roles: Record<string, { file: string; key: string; object?: string }>; contrast: { pairs: Array<{ fg: string; bg: string }> } };
+  const MAP: Record<string, string> = {
+    '--background': 'report-page', '--foreground': 'report-ink', '--card-foreground': 'report-ink', '--popover-foreground': 'report-ink',
+    '--accent-foreground': 'report-ink', '--secondary-foreground': 'report-ink', '--card': 'report-card', '--popover': 'report-card',
+    '--primary': 'report-amber', '--ring': 'report-field', '--primary-foreground': 'report-count-ink', '--secondary': 'report-tile',
+    '--muted': 'report-tile', '--accent': 'report-tile', '--muted-foreground': 'report-soft', '--destructive': 'report-no',
+    '--border': 'report-line', '--input': 'report-field',
+  };
+  it('every role names a report-* key of mobile/tailwind.config.js (the 18 roles of plan section 2)', () => {
+    expect(Object.fromEntries(Object.entries(theme.roles).map(([r, v]) => [r, `${v.file}#${v.key}`]))).toEqual(
+      Object.fromEntries(Object.entries(MAP).map(([r, k]) => [r, `mobile/tailwind.config.js#${k}`])),
+    );
+  });
+  it('the pair primary on background as text is gone (amber on paper is 1.91)', () => {
+    expect(theme.contrast.pairs.some((p) => p.fg === '--primary' && p.bg === '--background')).toBe(false);
+  });
+  it('global.css carries the paper ground and the ink text', () => {
+    const css = read('global.css');
+    expect(css).toMatch(/--background: 40.0 29.0% 93.9%;/);
+    expect(css).toMatch(/--foreground: 36.0 9.4% 10.4%;/);
+  });
+});
