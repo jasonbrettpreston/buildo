@@ -3,11 +3,11 @@ id: TASK-479
 title: >-
   McWeb and McApp card 10: the landing's three owed details, the red Delete
   account link, and the remaining phone pages in Daylight
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T19:39:00Z'
+updated_date: '2026-11-30T19:58:00Z'
 labels:
   - McWeb
   - McApp
@@ -318,6 +318,8 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 2026-11-30, session 5 close: review round 2 (whole range, context-r5.md, five chunks, lens run by the orchestrator, RR-0612 item 1): 28 findings; a separate grounder ruled 12 CONFIRMED (4 LOW, 8 NIT, all pile) and 16 REJECTED (both HIGHs and all three MEDs), no code change, and ruled the two NAV disclosure entries (audit 24) right with no operator ruling required (RR-0615 left it to that ruling). The two git-ignored GoogleService-Info.plist files (mobile/ and mobile/ios/MaxBLD/) that failed src/tests/streetview-key.infra.test.ts at the station were moved out of the worktree, unopened, on RR-0615 to ~/Buildo-scratch/lanes-20261130/BL-MCAPP479/held-plist/ (README there has the restore commands). Current-checks at the close: lane proof/current-checks-close-r2.out (emit-mobile-surfaces, generate-surface-registry, rule-lists page: all rc 0).
 
 2026-11-30, session 5, fix after the round 2 close: the push station on 65ec7398a failed at mobile-tests, one case (run 65ec7398a-20261130-143726 mobile-tests.log; lane proof/red-fix-r3-station.txt): mobile/__tests__/signUp.behaviour.test.tsx 'the footer: three links open the web pages' found two links named Terms of Service, because the NAV fix (86141b4bd) gave the terms-box links the link role and they carry the same names as the footer's links. Same name, same destination (openMaxbldPage('terms'), ('privacy')) is no fault under the rules read for the NAV fix, so the query was ambiguous: the case now takes each footer link by its own existing id auth-footer-<page> and still pins its role link and its name (the form of the Log in link case in the same file), on the same line (no cited line moves). Test-only fix; the whole phone set run by the lane from mobile/ with test:ci: 79 suites, 1220 tests passed (lane proof/phone-all-fix-r3.out). Gate path: the test-only NO ROUND 2 form (task-470, RR-0511): the card stays RUNNING until the station passes on the fix commit and its STATION.pass is committed in the lane folder; then the close (BUILT).
+
+2026-11-30, session 5 close after the test-only fix: the station passed on 428d54524 (run by the orchestrator; pass file ~/Buildo-scratch/push-station/pass/428d5452474d19634bb72940f1aaaca0a8553e99.pass), committed unedited as docs/reports/lanes/2026-11-30/BL-MCAPP479/STATION.pass in a6bdaef61 (the test-only no round 2 form, task-470, RR-0511); the round 2 outputs and GROUNDER.md stand (no cited line moved: the fix changed signUp.behaviour.test.tsx:187 in place). Task BUILT.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -328,4 +330,8 @@ First half of card 10 (PLAN-479-phone-now): the phone Log in, Create account and
 Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261130/BL-MCAPP479/grounder/r1/GROUNDER.md (round 1 as ruled, outputs at efc75e012); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261130/BL-MCAPP479/grounder/r1/TRIAGE.md
 
 Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 12 pile; grounder docs/reports/lanes/2026-11-30/BL-MCAPP479/GROUNDER.md; triage docs/reports/lanes/2026-11-30/BL-MCAPP479/TRIAGE.md
+
+No third review round ran (two at most, RR-0385): the line below is the close check's label for the re-close after the test-only fix 428d54524 (the footer link test), which the push station passed (STATION.pass); the rulings are round 2's, unchanged.
+
+Review round 3: 0 fixed, 0 task, 0 ruling, 0 wontfix, 12 pile; grounder docs/reports/lanes/2026-11-30/BL-MCAPP479/GROUNDER.md; triage docs/reports/lanes/2026-11-30/BL-MCAPP479/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->

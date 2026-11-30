@@ -64,3 +64,13 @@ GROUNDER.md (sha256 ddea19de4bce) and TRIAGE.md (9cc5cf8cae32) copied unedited. 
 The two plist files were moved out of the worktree, unopened, on RR-0615 to held-plist/ (README there has the restore commands).
 Current-checks at the close: proof/current-checks-close-r2.out (all rc=0).
 STATUS: task-479 BUILT (first half); station owed (orchestrator)
+
+## Session 5, fix after the round-2 close (2026-11-30)
+Station on 65ec7398a failed at mobile-tests (1 of 1220): the footer case's getByRole('link', { name: 'Terms of Service' }) found two links after the
+NAV fix. Same name and same destination is no fault (no rule found; fe.36 asks a role and a name), so the query was ambiguous: the case takes each
+footer link by its id auth-footer-<page> and pins role and name (428d54524, test only, same line). Whole phone set 79 suites, 1220 tests passed
+(proof/phone-all-fix-r3.out). Station PASS on 428d54524 (run by the orchestrator), STATION.pass committed a6bdaef61 (test-only form, task-470).
+STATUS: task-479 BUILT (first half)
+Close check gap (noted for task-483, the later tooling task): check-lane-close numbers a test-only re-close (STATION.pass after the round-2 close) as a new
+round and refused the close without a "Review round 3" line. On the orchestrator's decision (pre-approved-decisions rule, logged for the operator), the
+Final Summary carries that line, preceded by a sentence that no third review round ran and the rulings are round 2's.
