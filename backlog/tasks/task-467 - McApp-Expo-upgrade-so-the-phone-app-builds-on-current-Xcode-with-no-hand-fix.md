@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-30T15:24:00Z'
+updated_date: '2026-11-30T15:28:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -392,6 +392,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 2026-11-29 second fresh-build proof PASSES on the simulator at 3110c8f92 (orchestrator, ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/fresh-build2/): npm ci rc 0 (expo 58.1.0, react-native 0.88.1, react-native-nitro-modules 0.36.5, react-native-mmkv 4.3.1); prebuild rc 0; SceneDelegate present, scene manifest 1, no hand-patch marks; pod install rc 0; xcodebuild BUILD SUCCEEDED; expo start --clear bundled 5023 modules; the app stays up at 30, 60 and 120 s with no 'Failed to install Nitro' and no ERROR line; the sign-in page is drawn; before.sha equals after.sha (24 files). Not proven: past the sign-in page, a device, Mobile CI. The Nitro move (react-native-nitro-modules ~0.35.6 to ~0.36.5, a must-not-move package moved because the build proved it must, task plan line 188) is ruled forced by the build and within the plan by grounder Cairn-Ground-O467. Round 2 ruled (GROUNDER.md sha256 a39851a05e63, TRIAGE.md sha256 782e9f4e7a96, replacing the round-1 files in the lane folder): 6 CONFIRMED (4 LOW, 2 NIT, all pile), 1 REJECTED; no fix; no third round; --outcomes: checked 6 ids. Open observation, not fixed: 19 dev-only warnings '[Reanimated] Dependencies should only be used on the web and are always ignored on native' (react-native-reanimated useDerivedValue.native.ts:35 and useAnimatedStyle.native.ts:52 warn when a dependency array is passed; @gorhom/bottom-sheet passes them, e.g. src/components/bottomSheet/BottomSheet.tsx:205-214; no app call site found by grep); also 3 expo-router invalid package.json warnings (inside expo-router) and 1 ImageBackground deprecation.
 
 2026-11-30 station fail on the folded board cd4a41c5e (2 of 29,917, src/tests/surfaces/nav-tab-switch.logic.test.ts A and B): the RR-0561 cast made the #1 audited tab push read router.push(PARCEL_TAB_ROUTE[tab] as never) (mobile/app/(app)/parcel-tool/_layout.tsx:48, commit 564f51fa6); the scan's isTab saw an AsExpression and found 0 tab pushes, so the #1 allow entry matched 0 (A) and the planted stale case returned two miscounts (B). Not an fe.51 breach: the same audited push, owner MF-49/MF-50. Test-only fix under pre-approved decision D-100: the scan looks through as, satisfies, ! and parentheses, the #1 entry carries the cast text, plant B gains the cast form; src/tests/surfaces/nav-tab-switch.logic.test.ts joins both Files lines by the CLI. Re-derived by a node scan over every tracked mobile/app and mobile/src file: old scan 0 findings, new scan exactly 1 (the #1 push).
+
+2026-11-30 output review round 3 (whole range after the D-100 test-only fix cf21531f4; D-100 addition allows it): context-r6.md; diff from 3548e142f with the Files line (now with src/tests/surfaces/nav-tab-switch.logic.test.ts) and the exempt paths out (32 files, 93,866 bytes), one input; code-review lens out-code-review-p1.txt: 5 findings (1 MED, 2 LOW, 2 NIT), 2 REJECT, VERDICT PASS on code correctness; none touches cf21531f4. FINDINGS.md untriaged; round-3 grounder owed; task RUNNING.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
