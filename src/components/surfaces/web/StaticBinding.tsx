@@ -201,7 +201,7 @@ export const WEB_STATIC_LAYOUT = {
   // task-474 walk fix step 2d (src.html:275-302, :376-377): the section 96 (64 on a phone); three columns, gap 32, 48 under the heading (one column of
   // 560 at 1080; gap 48, 40 under the heading on a phone); each step: the framed picture panel (.vis), then the number (on the title), title, text.
   stepsSection: 'gap-0 py-24 scroll-mt-20 max-[640px]:py-16',
-  steps: 'mt-12 grid grid-cols-3 gap-8 [counter-reset:s] max-[1080px]:max-w-[560px] max-[1080px]:grid-cols-1 max-[640px]:mt-10 max-[640px]:gap-12',
+  steps: 'mt-12 grid list-none grid-cols-3 gap-8 ps-0 [counter-reset:s] max-[1080px]:max-w-[560px] max-[1080px]:grid-cols-1 max-[640px]:mt-10 max-[640px]:gap-12',
   step: 'flex flex-col [counter-increment:s]',
   stepBox: 'gap-0',
   vis: 'mb-6 h-[248px] flex-none items-center justify-center rounded-[20px] p-6 bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.07)] max-[640px]:h-[228px] max-[640px]:p-4', // src.html:280-281 .vis
@@ -230,7 +230,7 @@ export const WEB_STATIC_LAYOUT = {
   // task-474 walk fix step 2c (src.html:264-273, :343-345, :370-373, :390): the band 64 (48 on a phone); a 20-column sheet: the heading 10, the big
   // figures 5, the five citywide figures 4 (one row); two columns at 1080 (the heading and the last tile the full row), one at 360.
   band: 'mx-[calc(50%-50vw)] scroll-mt-20 bg-report-band px-[calc(50vw-50%)] py-16 max-[640px]:py-12',
-  figureList: 'grid grid-cols-[repeat(20,minmax(0,1fr))] gap-px overflow-hidden rounded-[24px] bg-report-line text-report-ink shadow-report-card max-[1080px]:grid-cols-2 max-[360px]:grid-cols-1',
+  figureList: 'grid grid-cols-[repeat(20,minmax(0,1fr))] list-none gap-px ps-0 overflow-hidden rounded-[24px] bg-report-line text-report-ink shadow-report-card max-[1080px]:grid-cols-2 max-[360px]:grid-cols-1',
   figureHead: 'flex min-h-[176px] flex-col justify-end bg-report-tile p-6 [grid-column:span_10/span_10] max-[1080px]:min-h-0 max-[1080px]:[grid-column:1/-1] max-[640px]:p-4',
   figureH2: 'text-balance text-[48px] leading-[52px] font-extrabold tracking-[-.035em] text-report-ink max-[640px]:text-4xl max-[640px]:leading-10 max-[360px]:text-[32px] max-[360px]:leading-9',
   figure: 'flex min-h-[176px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_5/span_5] max-[1080px]:min-h-0 max-[1080px]:[grid-column:span_1/span_1] max-[640px]:p-4',

@@ -331,7 +331,8 @@ describe('task-474 walk fix step 2c: the trust sheet', () => {
   it('heading 10, big 5 + 5, five small tiles of 4 in one row; each tile a number over its label; the band padding 64 (48 on a phone)', async () => {
     const { html, values } = await render('static');
     const sheet = /data-testid="landing-figures"[^>]*class="([^"]*)"/.exec(html)?.[1] ?? /class="([^"]*)"[^>]*data-testid="landing-figures"/.exec(html)?.[1] ?? '';
-    for (const c of ['grid-cols-[repeat(20,minmax(0,1fr))]', 'max-[1080px]:grid-cols-2', 'max-[360px]:grid-cols-1']) expect([c, sheet.includes(c)]).toEqual([c, true]);
+    // task-474 walk fix step 2d (dated 2026-11-30): the sheet and the steps list start at the content edge (no list indent; the walk picture showed 20 px).
+    for (const c of ['grid-cols-[repeat(20,minmax(0,1fr))]', 'max-[1080px]:grid-cols-2', 'max-[360px]:grid-cols-1', 'ps-0']) expect([c, sheet.includes(c)]).toEqual([c, true]);
     expect((html.match(/\[grid-column:span_10\/span_10\]/g) ?? []).length).toBe(1);
     expect((html.match(/\[grid-column:span_5\/span_5\]/g) ?? []).length).toBe(2);
     expect((html.match(/\[grid-column:span_4\/span_4\]/g) ?? []).length).toBe(5);
@@ -351,7 +352,7 @@ describe('task-474 walk fix step 2d: the steps', () => {
   it('each picture is a framed panel above its number and title; the number is on the title (after the panel); three columns, one at 1080', async () => {
     const { html } = await render('static');
     const list = /data-testid="landing-how-items"[^>]*class="([^"]*)"/.exec(html)?.[1] ?? /class="([^"]*)"[^>]*data-testid="landing-how-items"/.exec(html)?.[1] ?? '';
-    for (const c of ['grid-cols-3', 'gap-8', 'mt-12', 'max-[1080px]:grid-cols-1']) expect([c, list.includes(c)]).toEqual([c, true]);
+    for (const c of ['grid-cols-3', 'gap-8', 'mt-12', 'max-[1080px]:grid-cols-1', 'ps-0']) expect([c, list.includes(c)]).toEqual([c, true]);
     const vis = html.match(/data-testid="landing-vis"[^>]*class="[^"]*h-\[248px\][^"]*max-\[640px\]:h-\[228px\]/g) ?? html.match(/class="[^"]*h-\[248px\][^"]*max-\[640px\]:h-\[228px\][^"]*"[^>]*data-testid="landing-vis"/g) ?? [];
     expect(vis.length).toBe(2); // step 1 and step 2 (step 3's alert card is the next step)
     const step1 = /data-testid="landing-vis"[\s\S]*?<\/h3>/.exec(html)?.[0] ?? '';
