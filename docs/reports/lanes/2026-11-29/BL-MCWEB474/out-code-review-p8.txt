@@ -1,23 +1,25 @@
-◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T17:27:43.189Z file_sha256=2c4f9916c2254c9f9ec0d806ef75813f71d3fce65c0e2d8ff59ef6ef43f3bd7a prompt_sha256=7541e9c73182080374ecdb9bd215d627ff611423961a7fe65011cbe95025a7f1
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:03:48.029Z file_sha256=3414894704d1155e085b458f1d32389663ab801eb10a7ca43582d0180377b1c3 prompt_sha256=a1c98be3785d0b278e60af52980f5b044572c75fc1a66599d3e953c92fc6f8ca
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p8.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — src/tests/surfaces/static-page.logic.test.ts:486 "if (n.props?.component === 'section' && typeof n.props.id === 'string') ids.push(n.props.id);" — the walk reads component off `props`, but this same file's node walker proves the node shape is `{ component, props, children }` ("n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))" and "n.props.testID"), so `n.props.component` is undefined, `ids` stays empty, and the `expect(ids).toEqual(expect.arrayContaining([...]))` fails; cannot see StaticBinding but the internal helper is decisive — fix: test `n.component === 'section'` and read `n.props.id`.
+DEFER severity=MED — src/components/surfaces/web/sampleScene.ts "const NARROW = fwin.clientWidth > 0 && fwin.clientWidth < 400;" — the narrow layout (NARROW, ROW_H, VIS, the --fh height and the 'narrow' class) is computed once at start and never recomputed, while onResize only re-measures and re-renders, so crossing 400 px leaves 28 px rows in a 5-row box (overlap and clip) until reload — move the NARROW/ROW_H/VIS/--fh/class work into a small function called by both start and onResize.
 
-DEFER severity=MED — src/tests/surfaces/web-daylight.logic.test.ts:40 "const end = t.indexOf('\n  async function ', start + 1);" — the header comment says slice to "the next function at the same indent", but the code stops only at the next *async* function, so a sync sibling (the Buildo render noted to "keep its own classes") is swallowed into the MaxBLD slice and its dark classes would fail the check — fix: match the next `\n  (async )?function ` at the two-space indent.
+DEFER severity=LOW — src/components/surfaces/web/sampleScene.ts "const VIEW = 'app' as 'app' | 'web';" — the constant is pinned to 'app' behind a cast, so the two 'web' comparisons ("fy = lerp(fy, VIEW === 'web' ? 0.52 : 0.54, o);" and "const mask = t >= T_READY && VIEW === 'app' ? 'none' : '';") are unreachable branches and the union type is a lie — type it as the literal 'app' and delete the dead 'web' arms, or take it as a parameter when task-481 needs it.
 
-DEFER severity=LOW — src/tests/surfaces/static-page.logic.test.ts:480 "const ids = p.sections.map((s: Json) => s.id as string);" with "if (new Set(ids).size !== ids.length)" — sections that carry no `id` (a hero, the footer) all map to `undefined`, so two id-less sections emit a false "a section id repeats" — fix: filter to defined ids before the duplicate check.
+DEFER severity=LOW — src/components/surfaces/web/sampleScene.ts "options.push({ n: i + 1, label: text('item.label'), name: text('item.title'), size: parseInt(value.text.replace(/[^0-9]/g, ''), 10) });" — a ref value with no digits yields size NaN, which flows into ANIM, builtShare and fmt(n) and prints "NaN" in the label; the sibling alertView already guards that a ref carries a size — skip the item when the parsed size is not finite (or throw, as the sample is a committed file).
 
-DEFER severity=NIT — src/tests/surfaces/web-account.logic.test.ts:469 "expect(pub).not.toMatch(/supabase|@\/lib\/db|accountSession|sessionUid|searchParams|cookies|headers/);" — the bare `headers`/`cookies` alternatives match a comment or word in the file, so a page that reads nothing can still fail the "reads no session" check — fix: anchor to import/usage shapes such as `from '@/lib/supabase` or `headers()`.
+DEFER severity=LOW — src/components/surfaces/web/sampleScene.ts "const shown = ix(OPTIONS, show - 1, { n: 0, label: '', name: '', size: 0 });" — show counts built options (ANIM indices), the lookup reads OPTIONS, and the file's own comment says ANIM is meant to be only the sized options, so the label would name a different option the moment the two lists differ — read the label from ix(ANIM, show - 1, ...) so both sides index the same list.
 
-REJECT — src/tests/surfaces/static-page.logic.test.ts:201 "const own: Record<string, string> = { web_terms: '/terms', web_privacy: '/privacy' };" — excluding `/terms#...` and `/privacy#...` from the `all` link list looks like it hides broken anchors — correct, because T8's frameProblems separately requires every Contents entry to name an existing section id.
+DEFER severity=LOW — src/tests/LoginForm.ui.test.tsx "expect([pw.type, first!.getAttribute('aria-pressed')]).toEqual(['password', 'false']);" — the block adds several non-null assertions (first!, second!, document.getElementById('mx-name')!) and an unchecked "as HTMLInputElement" cast with no explaining comment, which is what src/tests/non-null-assertion-comment.logic.test.ts pins elsewhere in this task's diff — replace them with an expect on the element being present, or add the one-line comment the pin asks for.
 
-VERDICT: FAIL on code correctness
-Top 3 defects (if FAIL):
-- The T8 section-id walk reads `n.props.component` instead of `n.component`, leaving `ids` empty and the new prose-id test red.
-- The renderMaxbld slice stops at the next async function, not the next function, so a sync Buildo sibling leaks into the MaxBLD scan.
-- The section-id duplicate check treats multiple id-less sections as a repeat, a possible false positive.
+DEFER severity=NIT — src/components/surfaces/web/sampleScene.ts "let t0 = 0, raf = 0, state = 'idle', rvOn = false, H0 = 0;" — H0 is written in fitHeight ("H0 = scroller.offsetHeight; if (H0 > 0)") and never read outside that statement, so it is a function-scope variable with no consumer — make it a local const inside fitHeight.
+
+DEFER severity=NIT — src/components/surfaces/web/sampleScene.ts "measure(); if (state === 'idle') render(0); else if (state === 'seek') render(T_READY);" — a resize while paused on seek(ms) throws the seeked moment away and redraws T_READY, so the pictured frame no longer matches what was asked for — remember the last seeked t and re-render that.
+
+REJECT — src/components/surfaces/web/sampleScene.ts "const LAST_CELL = cells.findIndex((c) => thumbN(c) === ANIM[NOPT - 1]?.n);" — looks like an unchecked -1 index that would break the fold — -1 is safe: no cell matches "i === LAST_CELL", so every cell takes the deal branch and ANIM[NOPT - 1] is only reached through the optional chain.
+
+VERDICT: PASS on code correctness
 
 ---
-⏱  166202ms (166.2s)
-📊 Tokens — total: 68872, input: 35635, output: 33237, reasoning: 32525
+⏱  137588ms (137.6s)
+📊 Tokens — total: 96093, input: 69576, output: 26517, reasoning: 25548

@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:07:26.603Z file_sha256=e698c4324b27ea22ed956afbd04ad4705ba405773433e6ecb26799440962ecad prompt_sha256=479a16d8ab16e8133b84d4a6753d15b89cb7754846e85e906da4eece2c933954
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p10.txt (model: deepseek-reasoner)
+
+```
+BUG severity=HIGH — src/tests/surfaces/surface-validate.logic.test.ts "· S-sbind ok (26 surfaces, 667 strings) · S-page ok (4 of 4 screens)" vs src/tests/surfaces/surface-conformance.logic.test.ts "{ findings: [], note: 'S-sbind ok (26 surfaces, 669 strings)' }" — the two locks pin different string counts for the same arm over the same merged tree (both already agree on 26 surfaces and 148 goldens), so one of the two suites must be red on the committed tree — settle the count by rerunning surface-validate --check on the merged tree and make surface-validate.logic.test.ts quote the same 669 string note surface-conformance pins
+DEFER severity=MED — src/tests/surfaces/web-account.logic.test.ts "expect(await readAccountDelete(db({ stripe_customer_id: null, account_deleted_at: '2026-11-01T12:00:00Z' }) as never, UID, undefined)).toEqual({ redirect: '/account' })" — the pending-person redirect is decided by the 30 day window but this case runs on the real clock, while its own neighbours in the same file fake it ("vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z'), toFake: ['Date'] })"), so from 2026-12-02 the row is past the window and the assertion flips — wrap the case in vi.useFakeTimers({ now: ..., toFake: ['Date'] }) with a finally vi.useRealTimers(), as the two window cases above do
+DEFER severity=LOW — src/tests/surfaces/static-web-binding.ui.test.tsx "expect(kids.map((k) => k.props.testID ?? k.component)).toEqual(['static-legal', kids[1]?.props.testID ?? kids[1]?.component, 'static-copyright'])" — the middle element compares index 1 with itself, so the assertion cannot catch a wrong middle footer child and the v8 "legal, links, copyright" order is only half pinned — compare against a literal expected value (the links row's testID or component) instead of kids[1]
+DEFER severity=LOW — src/tests/surfaces/static-web-binding.ui.test.tsx "const plansState = Object.keys(STATIC_CONTENT).includes('web_plans') ? 'empty' : 'static'" — the condition reads content ids, not the page table states, so it is a dead branch that picks a state for an unrelated reason, and the same case then only asserts not 608/768/480 and never the 1120 column its title claims — key the state off the page table (or the literal 'empty') and assert the plans column is the full-width class the title names
+DEFER severity=NIT — src/tests/surfaces/static-web-binding.ui.test.tsx "it('RED (planted): a link drawn for an action and a Daylight page drawn with bg-zinc-950 are caught; an unknown look and a plan key on a link throw'" — the title still says an unknown look throws, but the loop now plants both 'dark' and 'daylight' and any look is refused — retitle to "a page carrying look, of any value, throws"
+DEFER severity=NIT — src/tests/surfaces/web-landing.logic.test.ts "it('optionsView keeps at most three items; RED (planted): a summary of five items is cut to its first three, other sections untouched'" — the plant duplicates every item part of an eight-option sample, so sixteen items are cut to three, not five — retitle or plant exactly five items so the name describes the fixture
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- The S-sbind string count is pinned twice with different values (667 in surface-validate.logic.test.ts, 669 in surface-conformance.logic.test.ts), so one lock is red on the merged tree
+- The readAccountDelete redirect case runs on the real clock against a fixed 2026-11-01 deletion date, so it silently becomes wrong once the 30 day window closes
+- The footer order assertion compares the middle child to itself, leaving the drawn footer order effectively unpinned
+```
+
+---
+⏱  107380ms (107.4s)
+📊 Tokens — total: 79440, input: 57413, output: 22027, reasoning: 21092

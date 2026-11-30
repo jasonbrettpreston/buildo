@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:07:26.603Z file_sha256=a6d221ea42b5d4be884e5d0f46ecaad73748d1ff920d8e8cb12abedc64cd6afa prompt_sha256=cf30c71529b620bbf12afd1bfd56319182e215da46270b339152ab7171361a07
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p11.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/surfaces/web-landing.ui.test.tsx "expect(css).toMatch(/\.landing-frame \[data-block="checked-open"\] \{ display: none; \}/);" — this test locks a selector whose markup the same file proves is gone ("expect(html).not.toMatch(/data-block="checked/);"), so globals.css keeps a rule that can never match (the checked-skip pin below it is the same) — delete the two landing-frame checked-* rules and these two assertions together.
+
+DEFER severity=LOW — src/tests/surfaces/web-landing.ui.test.tsx "const textOf = (html: string): string => html.replace(/<[^>]+>/g, '');" — inserting textOf and its doc comment between the "The landing html of one state, with the server values and views of the fixture" JSDoc and "const render = async" leaves that doc attached to textOf instead of render — move the textOf declaration above the render JSDoc.
+
+DEFER severity=LOW — src/tests/surfaces/web-landing.ui.test.tsx "const act = /data-testid=\"landing-act\"[^>]*>([\\s\\S]*?)<\\/ul>/.exec(html)?.[1] ?? '';" — a local const named act shadows the act imported from @testing-library/react for that whole test body, so any act() call added there would be a string call — rename it to actBlock.
+
+DEFER severity=LOW — src/tests/surfaces/web-subscribe.ui.test.tsx "for (const f of ns.filter((n) => ['plans.foot', 'plans.cancel'].includes(keyOf(n)[0] ?? '') && n.component === 'Text')) expect([st, f.props.className]).toEqual([st, 'text-[13px] leading-[18px] text-report-soft']);" — the loop asserts nothing when the filter comes back empty (wrong component, missing part), so a regression passes silently — assert the filtered length first (two for static and empty, one for partial).
+
+DEFER severity=NIT — src/tests/surfaces/web-subscribe.ui.test.tsx "delete p.sections[1].parts[2].value;" — the planted fault picks the fact part by hardcoded index, so a change in part order deletes the wrong value — find the part by role "fact" instead.
+
+DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx "expect(html.indexOf('href=\"/signup\"')).toBeLessThan(html.indexOf('<h1'));" — passes vacuously when either marker is absent, both indexOf returning -1 — assert both indices are greater than -1 before the comparison.
+
+DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx "// animation inside the frame is not built here (it waits for rulings)." — the describe comment says the animation is not built while the same file's step D (b) block builds and tests it — update the comment.
+
+REJECT — src/tests/surfaces/web-landing.ui.test.tsx "expect(li).toContain('div&gt;span]:w-full'); // the class [&>div>span]:w-full as the server html escapes it" — an escaped > inside a class expectation reads like a typo — React writes &gt; for > in attribute values and this file's decode does not touch it, so the expected string is the rendered form.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  134640ms (134.6s)
+📊 Tokens — total: 84709, input: 55992, output: 28717, reasoning: 27951

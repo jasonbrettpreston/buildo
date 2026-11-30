@@ -1,21 +1,23 @@
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T17:27:43.188Z file_sha256=39a41090e192b28bedfa231c98fbac12850b8996f7bb7db5d3dacaed83e7412e prompt_sha256=1be15b6471dd233f4f46d80dd79e32e0afc2e368ab88590fa6cb75f74eef100e
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:00:21.081Z file_sha256=593cfd1f0f1625387b7c8b13cf71017248f32d63fd43845ddadf85a665c8373c prompt_sha256=82e1af76f0f95176bad283b106e6f3ff6368851ab77ac009a9e2ffe2f64a0bec
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p3.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — scripts/surfaces/_schema/census/contracts.json:30256 "src/app/api/user-profile/delete/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT" — this diff moves every write and every failure path of this contract into src/lib/auth/account-deletion.ts (":66-72 — SET account_deleted_at", ":94-98 — failure path only"), yet files[]/emits still claim the route was read in full, so a log or capture added in the new writer would sit outside the audited scope — add src/lib/auth/account-deletion.ts to the contract's files[] and extend the emits scope to it.
+DEFER severity=MED — scripts/surfaces/_schema/census/web-product.json "src/app/(maxbld)/parcel-tool/subscribe/page.tsx" — the new web_account_delete row's sharing.evidence cites the subscribe page, not the delete page, a copy-paste from web_plans that mislabels which file renders (no) contract — change it to "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx" or leave the array empty.
 
-DEFER severity=LOW — scripts/surfaces/_schema/census/contracts.json:30556 "The handler returns 404 at src/lib/auth/account-deletion.ts:48; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline." — the sibling contract keeps its 404 in the handler ("The handler returns 404 at src/app/api/user-profile/reactivate/route.ts:43") and the D1 note says "the routes keep their auth, try/catch and responses", so the delete 404 (and the "error: src/lib/auth/account-deletion.ts:132-138" against the ":41 (500)" class) now cites the lib outcome line for a status the route emits — cite the route line that maps no_profile to 404 and the route's 500, and keep only the outcome branches in the lib pointers.
+DEFER severity=LOW — scripts/surfaces/_schema/census/web-product.json "the support inbox setting in logic_variables (migration 314), read per request" — the same row's new notes say "the form carries no mail read and has no action" and the purpose says no mail link, so the declared per-request read is now dead — amend data_story to state the read is declared but unused, matching the notes.
 
-DEFER severity=LOW — scripts/surfaces/_schema/census/web-product.json web_account_delete sharing.evidence "src/app/(maxbld)/parcel-tool/subscribe/page.tsx" — the evidence for "It renders no contract" cites a different surface's page (the subscribe page), so nothing there supports the claim — cite the delete/deleted page or scripts/surfaces/_schema/static-page.json.
+DEFER severity=NIT — scripts/surfaces/_schema/census/contracts.json "src/lib/report-projection/read-stored.ts:166 (readStoredRecord, ST.P1)" — this adds the same function to the tracked-lots tables evidence already cited one line above as "src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)", a duplicate reference — drop the redundant line.
 
-DEFER severity=LOW — scripts/surfaces/_schema/census/web-product.json web_account_delete docs.data_story "Its one read is the profile deletion date (readProfile in maxbld-account.ts)" vs evidence.contracts "its one read runs on the server in src/lib/surfaces/maxbld-account.ts (readAccountDelete)" — the same read is named two different ways in one entry, so one of the two names is dead evidence — keep the one name the file exports and use it in both places.
+DEFER severity=LOW — scripts/surfaces/_schema/converted-surfaces.json "expected_count": 40 — the count moves 39 to 40 and web_account_delete joins converted, but no dated note is appended to $comment (which ends "...expected_count moves 38 -> 39"), unlike every prior change — add the dated task-474 note recording the 39 -> 40 move.
 
-DEFER severity=NIT — scripts/surfaces/_schema/census/web-product.json web_account_delete x-draft.files "src/lib/surfaces/maxbld-account.ts" — x-draft.files lists maxbld-account.ts but not static-page.json, while evidence.files lists static-page.json but not maxbld-account.ts, so the two file sets of the same surface disagree — make the two lists one set.
+REJECT — scripts/surfaces/_schema/census/contracts.json "it writes 2 tables: the `usage_events` row and the lot's `parcel_report_records` rows" — looks like the "writes one" prior sentence now contradicts it — it is the dated-note convention (prior text kept, then correction), so both are intentional.
 
-VERDICT: PASS on code correctness
-
-Both edited JSON files parse cleanly in the diff (the previous array element gains its comma at "status": "unreviewed" before the new entry, and the mounts array gains its comma before the two new rows); the remaining defects are evidence-pointer precision, not broken data.
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- web_account_delete sharing.evidence cites the subscribe page instead of the delete page
+- web_help data_story still declares a per-request support_inbox read that no page performs
+- converted-surfaces expected_count bump to 40 lacks the dated note every prior change carries
 
 ---
-⏱  92457ms (92.5s)
-📊 Tokens — total: 48097, input: 31888, output: 16209, reasoning: 15511
+⏱  119710ms (119.7s)
+📊 Tokens — total: 74165, input: 49277, output: 24888, reasoning: 24361

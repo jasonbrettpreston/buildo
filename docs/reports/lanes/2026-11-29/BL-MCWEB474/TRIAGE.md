@@ -1,30 +1,48 @@
-# TRIAGE BL-MCWEB474 (task-474), ROUND 3 (grounder Cairn-Ground-O474, round 3, after the station failure D-98): 29 CONFIRMED (1 MED, 11 LOW, 17 NIT) and 14 REJECTED over 43 lens ids; no CRITICAL and no HIGH stands (p4#1, p6#1 and p8#1 are REJECTED). One MED stands: p1#1 (the MF-100 queue row FE rows owned line does not match the form the DONE check reads); RR-0385 gives no round after this one, so it takes ruling:RR-0385 and goes to the operator with the one-line fix named in FIXES.md. The other 28 CONFIRMED are LOW or NIT and are recorded (pile). Rounds 1 and 2 are kept at ~/Buildo-scratch/lanes-20261129/BL-MCWEB474/grounder-r1/ and grounder-r2/.
-out-code-review-p1#1 ruling:RR-0385
-out-code-review-p1#2 pile:"the Spec 126 note says N1 to N4 where FE-62 says N1 to N5; wording only, the acts are in the 128 note (RR-0385 round 3, LOW or NIT)"
-out-code-review-p1#3 pile:"the queue row next field is stale; record keeping that moves at the close, repeat of round 2 p1#1 (RR-0385 round 3, LOW or NIT)"
-out-code-review-p1#4 pile:"the panel record escapes the quoted operator words twice; a record only, the file still parses (RR-0385 round 3, LOW or NIT)"
-out-code-review-p2#1 pile:"the phone pin of 40 counts 38 colours and 2 shadows under a colour label; the exact colour set is pinned by report-colours.logic.test.ts, so a lost colour is still caught (RR-0385 round 3, LOW or NIT)"
-out-code-review-p2#2 pile:"the card 8 closed server-action list is not extended in the card 9 note while the code is; wording only (RR-0385 round 3, LOW or NIT)"
-out-code-review-p2#3 pile:"the 128 note and the FE-62 row describe the visual role in different words for the same enum value; wording only (RR-0385 round 3, LOW or NIT)"
-out-code-review-p3#1 pile:"the delete contract emits prose names the route while the writes moved to the lib; the lib was read and holds no Sentry, analytics or ledger insert, so the sentence is incomplete not false (RR-0385 round 3, LOW or NIT)"
-out-code-review-p3#2 pile:"the delete descriptor 404 sentence was false at launch and the D1 remap carried it, D18; repeat of round 2 p5#1 (RR-0385 round 3, LOW or NIT)"
-out-code-review-p3#3 pile:"the sharing evidence of web_account_delete cites the plans page copied from sibling rows; an evidence pointer only (RR-0385 round 3, LOW or NIT)"
-out-code-review-p4#3 pile:"the converted-surfaces comment lacks the dated 39 to 40 note; repeat of round 1 p3#6, wording only (RR-0385 round 3, LOW or NIT)"
-out-code-review-p4#5 pile:"the footer check prose predates the copyright row D9 while the check still holds; prose incomplete not false (RR-0385 round 3, LOW or NIT)"
-out-code-review-p5#2 pile:"the file-convention favicon and the explicit icons entry may both be emitted; cosmetic, UNVERIFIED without a browser, the walk checks the favicon in the tab (RR-0385 round 3, LOW or NIT)"
-out-code-review-p5#3 pile:"the public deleted page names its surface by a literal where the sibling imports the constant; tidy only, repeat of round 2 p5#3 (RR-0385 round 3, LOW or NIT)"
-out-code-review-p6#2 pile:"figuresNode keeps an empty head array that is spread into the stack; dead code, repeat of rounds 1 and 2 (RR-0385 round 3, LOW or NIT)"
-out-code-review-p6#3 pile:"the items doc comment omits the visual that the code also starts an item at; doc comment only (RR-0385 round 3, LOW or NIT)"
-out-code-review-p6#4 pile:"the daysElapsedSince comment says whole days and a fraction at once; wording, repeat of round 1 p6#5 (RR-0385 round 3, LOW or NIT)"
-out-code-review-p7#1 pile:"a getUser error is treated as no session without a log; observability only, nothing is deleted or kept on that path (RR-0385 round 3, LOW or NIT)"
-out-code-review-p7#3 pile:"the server-only walk covers direct importers only; no client file imports maxbld-account today, so a lock gap not a live fault (RR-0385 round 3, LOW or NIT)"
-out-code-review-p7#4 pile:"landingMetadata joins three content keys and would print undefined if one were removed; keys are committed, repeat of rounds 1 and 2 (RR-0385 round 3, LOW or NIT)"
-out-code-review-p7#5 pile:"an unchecked cast in LoginForm.ui.test.tsx; a missing id would still be a red test, repeat of round 1 p7#3 (RR-0385 round 3, LOW or NIT)"
-out-code-review-p7#6 pile:"the client-import lock needs the directive first and 37 client files start with comments; none imports the module today, repeat of round 1 p7#4 (RR-0385 round 3, LOW or NIT)"
-out-code-review-p7#7 pile:"the icon row planted RED is a tautology; the real icon row proof resolves the path, repeat of rounds 1 and 2 (RR-0385 round 3, LOW or NIT)"
-out-code-review-p8#4 pile:"the public page source check matches the bare words headers and cookies; green today, brittle only (RR-0385 round 3, LOW or NIT)"
-out-code-review-p9#1 pile:"the render doc comment sits above the textOf comment; wording only, repeat of round 2 p8#4 (RR-0385 round 3, LOW or NIT)"
-out-code-review-p9#2 pile:"the cost sources figure is put into a RegExp unescaped; the fixture is a plain number, repeat of round 1 p8#4 (RR-0385 round 3, LOW or NIT)"
-out-code-review-p9#3 pile:"a cast hides undefined from find in the landing test; a renamed kind would still be a red test (RR-0385 round 3, LOW or NIT)"
-out-code-review-p9#4 pile:"textOf is recomputed for every piece of every key; cost only (RR-0385 round 3, LOW or NIT)"
-out-code-review-p9#5 pile:"one read repeats process.cwd where the file defines ROOT; wording, repeat of round 2 p8#8 (RR-0385 round 3, LOW or NIT)"
+# TRIAGE BL-MCWEB474 (task-474), ROUND 6 (grounder Cairn-Ground-O474-R6, the output review round r6 at the tip 21011a954): 47 CONFIRMED (2 HIGH, 4 MED, 26 LOW, 15 NIT) and 16 REJECTED over 63 lens ids. 11 fixed (cheap same-line edits listed as FIXES in GROUNDER.md; the placeholder <SHA> in each fixed line is replaced by the fix commit sha, a commit that touches the path named, before the close check), 1 ruling (p4#1: the four Help question rows link to answers that are not written, the approved design built as ordered by RR-0586; the orchestrator files RR-0586 as a decision record, none exists under backlog/decisions) and 35 pile. The HIGH p10#1 (surface-validate.logic.test.ts pins 667 strings, the tip prints 669, conformance pins 669) is FIXED by the same-line edit. RR-0385 gives no round after this one.
+out-code-review-p1#2 fixed:6cc4be6d4 .cursor/MCFRONTEND-QUEUE.md
+out-code-review-p1#6 pile:"the MF-100 Status line next field is stale; the line is replaced at the close flip (Spec 137 rule 1 and 3), repeat of round 3 p1#3, record keeping only (RR-0385 round 6, LOW)"
+out-code-review-p2#1 pile:"the phone pin of 40 counts 38 colours and 2 shadows under a colour label; the exact colour set is pinned by report-colours.logic.test.ts:42 and :45, repeat of round 3 p2#1 (RR-0385 round 6, LOW)"
+out-code-review-p3#1 fixed:6cc4be6d4 scripts/surfaces/_schema/census/web-product.json
+out-code-review-p3#2 pile:"the web_help data_story still states the declared inbox read that no part makes since RR-0620 item 2, which keeps it in the contract unused; stale prose, decided with the Help send task-476 (RR-0385 round 6, LOW)"
+out-code-review-p3#3 pile:"the duplicate readStoredRecord reference in contracts.json is task-265 board content (commit 4fa169ce0) that arrived by the board merge, not this card work; no action here (RR-0385 round 6, NIT)"
+out-code-review-p3#4 pile:"converted-surfaces.json has no dated note for the 39 to 40 move; wording only, repeat of round 1 p3#6 and round 3 p4#3 (RR-0385 round 6, LOW)"
+out-code-review-p4#1 ruling:RR-0586
+out-code-review-p4#2 pile:"the Enterprise Contact us link names a Help topic that is not an option and lands on General without breaking; re-pointing five hrefs and goldens waits for the Help send task-476 (RR-0385 round 6, LOW)"
+out-code-review-p4#3 pile:"the web_help descriptor still declares the inbox read that RR-0620 item 2 keeps in the contract unused; stale prose, same family as p3#2, decided with the Help send task-476 (RR-0385 round 6, LOW)"
+out-code-review-p4#4 fixed:6cc4be6d4 scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json
+out-code-review-p4#6 pile:"the schema comment says four roles carry no content key while visual is a fifth; sentence only (RR-0385 round 6, NIT)"
+out-code-review-p5#1 pile:"the sample capture holds a Size per unit includes row with a duplicated figure that the landing never draws; the sample is illustrative by RR-0602 and is replaced by task-16 (RR-0385 round 6, LOW)"
+out-code-review-p6#1 pile:"the summary rebuild in the capture generator copies text without a kind check; the committed sample has no part without text and --check compares the whole file; harden with task-16 (RR-0385 round 6, LOW)"
+out-code-review-p6#3 pile:"the unused map parameter s in LandingSampleAnimation has no compiler or lint effect; tidy only (RR-0385 round 6, NIT)"
+out-code-review-p6#4 pile:"applyIllustrative types ill as non-optional but reads it as optional; an absent block fails loudly and the committed sample has one; typing tidy (RR-0385 round 6, LOW)"
+out-code-review-p7#1 pile:"figuresNode keeps an empty head array that is spread into the stack; dead code, repeat of round 3 p6#2 (RR-0385 round 6, NIT)"
+out-code-review-p7#2 pile:"four WEB_STATIC_LAYOUT keys have no reader; harmless dead keys, delete when StaticBinding is next edited, for example by task-480 (RR-0385 round 6, LOW)"
+out-code-review-p7#3 pile:"the hint branch reuses the form ends at its send message for a misplaced hint; diagnostic wording on a build-defect throw only (RR-0385 round 6, LOW)"
+out-code-review-p7#4 pile:"only the first hero gets the wordmark and nav only check; no committed page has a second hero (counted); defensive only (RR-0385 round 6, LOW)"
+out-code-review-p7#5 pile:"landing ticks all carry a value slot today and keepValued drops an unread one; the boldUnit throw is a build-defect guard only (RR-0385 round 6, LOW)"
+out-code-review-p7#6 pile:"the title null guard in heroNode cannot fire because only titled heroes reach it; dead guard (RR-0385 round 6, NIT)"
+out-code-review-p7#8 pile:"landingPlans runs plansNode only for its checks and discards the tree; a cost and a drift risk, none today (RR-0385 round 6, NIT)"
+out-code-review-p8#1 pile:"the narrow layout is computed once at start as in the approved artifact index.html:1185-1187; a resize across 400 px keeps it; fix with the shared engine card task-481 (RR-0385 round 6, LOW)"
+out-code-review-p8#2 pile:"VIEW is pinned to app so the web arms cannot run; the engine mode switch is kept for the shared engine of RR-0608 and task-481 (RR-0385 round 6, LOW)"
+out-code-review-p8#3 pile:"a summary ref without digits would give a NaN size; the committed sample has numeric sizes for every item so none today (RR-0385 round 6, LOW)"
+out-code-review-p8#6 pile:"H0 is a function scope variable read only inside fitHeight; tidy only (RR-0385 round 6, NIT)"
+out-code-review-p8#7 pile:"a resize while paused on seek redraws T_READY; seek is a test and walk hook, not a person control (RR-0385 round 6, NIT)"
+out-code-review-p9#1 fixed:6cc4be6d4 src/tests/surfaces/static-page.logic.test.ts
+out-code-review-p9#2 fixed:6cc4be6d4 src/tests/surfaces/static-page.logic.test.ts
+out-code-review-p9#3 pile:"the planted icon row case filters a local copy and is a tautology; the real row proof above it can fail; repeat of round 3 p7#7 (RR-0385 round 6, LOW)"
+out-code-review-p9#4 pile:"the signed out plans case does not assert TRY_AGAIN absent but asserts no status read and no account link, which is where the code acts; test hygiene (RR-0385 round 6, LOW)"
+out-code-review-p9#5 pile:"the non-null bangs in the colour ratio case give a TypeError instead of a named failure; still red, key set pinned at :42 (RR-0385 round 6, LOW)"
+out-code-review-p9#6 pile:"a dead disjunct in the terms box absence case; the includes check carries the claim (RR-0385 round 6, NIT)"
+out-code-review-p9#7 pile:"the mailto plants spread a fresh literal to override one field; duplication only (RR-0385 round 6, NIT)"
+out-code-review-p9#8 pile:"two assertions exercise a local helper only and the third reads the route resolver; test hygiene (RR-0385 round 6, NIT)"
+out-code-review-p10#1 fixed:6cc4be6d4 src/tests/surfaces/surface-validate.logic.test.ts
+out-code-review-p10#3 fixed:6cc4be6d4 src/tests/surfaces/static-web-binding.ui.test.tsx
+out-code-review-p10#4 pile:"a dead ternary picks the plans state and the 1120 column is asserted only as not 608, 768 or 480; the case still fails for a narrow class; tidy (RR-0385 round 6, LOW)"
+out-code-review-p10#5 fixed:6cc4be6d4 src/tests/surfaces/static-web-binding.ui.test.tsx
+out-code-review-p10#6 fixed:6cc4be6d4 src/tests/surfaces/web-landing.logic.test.ts
+out-code-review-p11#1 pile:"two inert css guard rules and their two assertions match nothing in the landing frame; harmless, remove them together when the frame is next edited (RR-0385 round 6, LOW)"
+out-code-review-p11#2 pile:"the render doc comment sits above the textOf comment; wording only, repeat of round 3 p9#1 (RR-0385 round 6, LOW)"
+out-code-review-p11#3 pile:"a local const named act shadows the imported act inside one test body that never calls it; hygiene (RR-0385 round 6, LOW)"
+out-code-review-p11#4 fixed:6cc4be6d4 src/tests/surfaces/web-subscribe.ui.test.tsx
+out-code-review-p11#5 pile:"the planted fault picks the fact part by index; a changed order turns the case red rather than silently green; hygiene (RR-0385 round 6, NIT)"
+out-code-review-p11#7 fixed:6cc4be6d4 src/tests/surfaces/web-landing.ui.test.tsx

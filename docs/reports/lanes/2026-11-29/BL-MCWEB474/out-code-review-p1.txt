@@ -1,21 +1,23 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T17:27:43.189Z file_sha256=d9c5006dbf497411ffeac2eb82215724b4db35ea3f2327bd87158ebd88b52afe prompt_sha256=b5beff701728fe1b846425b59c41934c5dc0ef825c915cc6f5322e9cf6101fcd
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:00:21.080Z file_sha256=ea69513d9ce52d48183549d887c52e9b0c0f2a8dc6c710188259759ef8e1cbfe prompt_sha256=c68d9556e71b13629650f0b855ec49038549b36ad37d196dcef13e39402c08e5
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — .cursor/MCFRONTEND-QUEUE.md "  - FE rows owned: FE-61, FE-62 (landed alone by this card)." — the trailing parenthetical and the full stop after it break the arm Q form this same file defines ("those words, ids with two digits, a closing full stop; no other prose on the line"), so the future DONE flip is refused — write "  - FE rows owned: FE-61, FE-62." and move "(landed alone by this card)" into the Done-condition bullet.
+BUG severity=CRIT — none, this chunk contains no executable code — the whole chunk is markdown and one JSON record, so no wrong condition, unchecked cast, unlogged catch or unreachable branch exists to find here — no fix, the code half of task-474 lives in later chunks. (Not a finding form, ignore; findings below.)
 
-DEFER severity=LOW — docs/specs/02-web-admin/126_maxbld_surface_standard.md "with the closed parts N1 to N4 of RR-0549 (FE-62)" — the register row this note cites is recorded as "FE-62 (parts N1 to N5" in the lane notes, so the note drops one locked part — state the range as N1 to N5, or name which of the five parts is not in FE-62.
+DEFER severity=MED — .cursor/MCFRONTEND-QUEUE.md "  - FE rows owned: FE-61, FE-62 (landed alone by this card)." — the file's own form allows only "  - FE rows owned: FE-nn, FE-mm." with a closing full stop and "no other prose on the line", so the trailing parenthetical breaks the declared machine form — delete "(landed alone by this card)" and say it in the dated note instead.
 
-DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md "next: Merge wf2/board into the lane branch, then the output review round 1 and its grounder" — rounds 1 and 2 are recorded as already filed and the card is back to RUNNING for the D-98 phone-suite fix, so the next step named is stale and hides the actual open item — name the D-98 test-only fix and the round 2 grounder in next.
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md "**MF-101 MaxBLD mobile app: McApp card 4 ... — LATER** (E)" plus "Status: OPERATOR · since 2026-11-30 · expires 2026-12-07" — heading status and Status line disagree, and the file says the heading carries the status, so a reader gets LATER from one line and OPERATOR from the next, while the row body says task-467 is BUILT and pushed — make the heading read OPERATOR to match the Status line and the body.
 
-DEFER severity=NIT — docs/reports/panels/MF-100.json "\\\"We couldn't keep your account. Try again.\\\"" — the inner quotation is escaped twice, so the parsed card text carries literal backslashes — escape it once, as \"We couldn't keep your account. Try again.\".
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md "**MF-101 ... — LATER** (E)" and "**MF-103 ... — RUNNING** (E)" inserted directly before "**MF-54 The closed error-class list gains 409 ...**" — new rows are placed between MF-53 and MF-54 and break the ascending id order the file keeps everywhere else, while MF-100 was correctly appended after MF-99 — move both rows to follow the MF-100 row below MF-99.
 
-REJECT — .cursor/MCFRONTEND-QUEUE.md "Next free id: **MF-102** (ids are never reused)" — the line appears to skip MF-101, which has no row in this file — the new note states MF-101 is held by lane BL-MCAPP467 (task-467, not landed on this branch) and claimed in ~/Buildo-scratch/ids/MF-101, the same form as MF-94 and MF-97 above, so 102 is the correct first value.
+DEFER severity=LOW — docs/specs/02-web-admin/126_maxbld_surface_standard.md "the `mailto` role and the inbox read stay in the contract, used by no page" — the diff declares a contract role and a setting with no consumer, i.e. dead surface capability kept alive, and the record contradicts itself against "The six older topic mail links stay as built and hidden" — either remove the role and the setting or pin the unused state with a test that fails if a page starts using it.
 
-REJECT — docs/reports/generated/rule-lists-by-kind.md "| total | 6 lists | | 162,438 | 6 |" — a regenerated total is the kind of number that drifts silently — the delta equals the surface-136 change (30,439 to 31,925, +1,486), the six rows sum to 162,438 and the phone table's 226,713 sums the same way, so both totals are correct.
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md "next: the output review round 1 and its grounder (lane BL-MCWEB474, task-474; Groups A to E and the walk steps landed; wf2/board e20b5974f merged into the lane branch)" — the same material records "2026-11-29 round 3 ruled" and the failed 2026-11-30 walk, so the row's next field is stale by two rounds — restate next as the walk-fix plan's stage.
 
-VERDICT: PASS on code correctness
+REJECT — docs/reports/generated/rule-lists-by-kind.md "| total | 9 lists | | 229,754 | 10 |" — the total looks hand-moved against the four per-list deltas — 225,227 + 1,930 (mobile-90) + 1,110 (mobile-98) + 1,487 (surface-136) = 229,754, and the eng total 160,952 + 1,487 = 162,439, both exact, so the regenerated arithmetic is consistent.
+
+VERDICT: PASS on code correctness (no CRIT or HIGH: this chunk is docs and one JSON panel, no executable code to be wrong, and its one machine-read line defect is MED).
 
 ---
-⏱  73137ms (73.1s)
-📊 Tokens — total: 49131, input: 35030, output: 14101, reasoning: 13479
+⏱  38741ms (38.7s)
+📊 Tokens — total: 61915, input: 54898, output: 7017, reasoning: 6201

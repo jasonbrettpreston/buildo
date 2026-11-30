@@ -1,21 +1,27 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T17:27:43.188Z file_sha256=2bee4421d0688ff0cfffb5be6045f3eda4f483d95f27a9e37b8d45addfb7bebc prompt_sha256=7c91ad1f5e3efbb44b36cb2c9960b3635642c6f50a7af998c9c7caf51a3a5f7e
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:00:21.080Z file_sha256=4d86c448f813b788d7f263f1c07a1b14ac7f7512efddaf21b8e0185a56ec0004 prompt_sha256=0041fad2f4502a70c621e7450ebc4707ad0b296f6a14f6b6d1529b60ab7575bb
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p4.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — scripts/surfaces/_schema/static-page.json:3283 `"content": "opening.deleted.title"` — the pending-deletion prose section now carries this second title beside the retained `"content": "account.title"` (line 3279), so the section draws two titles though the stated design is that opening.deleted.title replaces account.title in the days-remaining branch — remove the account.title part from the unauthorized state, or split the two branches into two state rows.
-DEFER severity=MED — scripts/surfaces/_schema/static-page.json:3292 `"content": "account.keep_failed"` — the failure sentence sits in the state's parts with no condition, so every pending-deletion render shows "We couldn't keep your account. Try again." even when no keep was attempted — give KEEP_FAILED its own state row (or drop the part) and select it from the action outcome.
-DEFER severity=LOW — scripts/surfaces/_schema/converted-surfaces.json:7 `"expected_count": 40` — the manifest's own convention records every count move with a dated note, and the last note ends `expected_count moves 38 -> 39.` with nothing for 39 -> 40 or for web_account_delete — add the dated task-474 note naming S-102 and the 39 -> 40 move.
-DEFER severity=LOW — scripts/surfaces/_schema/static-page.json (web_landing hero) `-        "content": "hero.sub"` and `-        "content": "hero.term.cancel"` — the hero now names hero.sub.lead, hero.sub.em, hero.sub.rest, hero.after, plans.offer.* and the items visuals instead, so these keys and their content-file entries may be orphaned — confirm web_landing.content.json drops hero.sub and hero.term.cancel and carries hero.after, plans.offer.length and plans.offer.rest (that file is not in this chunk, cannot see).
-DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json `"why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page"` — the check it describes is stale, the page table it pins now also draws `"role": "copyright"` on every footer (static-page.json) — restate the check to include the © row so the parity pin matches what is drawn.
-DEFER severity=NIT — scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json `"opening.deleted.keep": "Keep my account"` — the two new keys carry the phone opening page's prefix among this file's account.* keys (`"account.delete": "Delete account"`) — rename to account.* or record the deliberate reuse of the phone words.
-REJECT — scripts/surfaces/_schema/static-page.json `"role": "visual"` (items, no content) — looks like it breaks the "every shown text is a content key" rule and the schema's `required: ["content"]` — it is correct because the new branch in static-page.schema.json (lines 299-335) exempts only the visual role via `"not": { "properties": { "content": true }, "required": ["content"] }` and still requires content for every other role.
+BUG severity=HIGH — scripts/surfaces/_schema/static-page.json `"href": "/help#figures"` — pages.web_help.static holds only the title, questions, contact and footer sections, so none of figures, variance, reports-counted or cancel exists as a section id and all four question rows link nowhere — add the four answer sections with those ids (or drop the hrefs until the answers are written).
+
+DEFER severity=MED — scripts/surfaces/_schema/static-page.json `"href": "/help#topic=enterprise"` — the Help form's Topic select now offers only help.form.topic.general, help.form.topic.wrong_lot and help.form.topic.billing, so the Enterprise "Contact us" prefill names an option that does not exist and lands with no topic picked — add an enterprise option to the select or point the Enterprise link at /help#contact.
+
+DEFER severity=MED — scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json `"Its one value is a declared server read (Spec 128 §4 dated note 2026-11-11, FE-37): the support inbox setting in logic_variables (migration 314), read per request"` — the page table no longer carries any value part (the mailto parts are gone and the form reads nothing), so the descriptor still declares a read the surface never makes while its own purpose says "the form carries no mail read" — drop the value clause from data_story and the logic_variables row, or state support_inbox is declared but unread.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json `"src/app/(maxbld)/parcel-tool/subscribe/page.tsx"` — the sharing block for a surface whose pages are account/delete and account/deleted cites the subscribe page, a copy-paste from another descriptor — cite src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx.
+
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.json `no page carries a mailto part (the role stays in the contract)` — after this diff no page or content file uses the mailto role or the support_inbox read, so the role, its topic list and the read are dead contract entries — kept deliberately by RR-0620 item 2, so record it and leave it.
+
+DEFER severity=NIT — scripts/surfaces/_schema/static-page.json `Four roles carry no content key` — the items roles now include visual, which also carries no content key (the schema's own else branch forbids content on it), so the count is five — update the sentence to name visual as the fifth.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json `"measured": "src/lib/auth/account-deletion.ts:150-177"` — the three remapped citations (57-98, 150-177 and delete/route.ts:14) cannot be checked here (cannot see src/lib/auth/account-deletion.ts or the route), and they must line up with the moved bodies — grounder to confirm each range against the tree before merge.
 
 VERDICT: FAIL on code correctness
 Top 3 defects (if FAIL):
-- web_account.unauthorized draws two titles, account.title and opening.deleted.title, in one parts array
-- account.keep_failed is unconditional in the unauthorized state, so the failure sentence always renders
-- the converted manifest moves 39 -> 40 with no dated note, breaking the file's own recorded-conversion convention
+- The four Common questions links on /help point at anchors (#figures, #variance, #reports-counted, #cancel) that no section on the page carries.
+- The plans Enterprise link still pre-fills #topic=enterprise although the Help Topic select has no enterprise option.
+- web_help.descriptor.json still declares the support_inbox server read that the page no longer makes.
 
 ---
-⏱  125745ms (125.7s)
-📊 Tokens — total: 56265, input: 34466, output: 21799, reasoning: 20980
+⏱  206846ms (206.8s)
+📊 Tokens — total: 94138, input: 55715, output: 38423, reasoning: 37620

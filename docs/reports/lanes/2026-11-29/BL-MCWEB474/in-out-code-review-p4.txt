@@ -1,47 +1,162 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:6de19b09196bcfbd63b9ec8dd40e508b7f2e197b6ae7f18ca3689df2660b2cd7 part 1 of 1 chunk 4 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/converted-surfaces.json","scripts/surfaces/_schema/static-page.json","scripts/surfaces/_schema/static-page.schema.json","scripts/surfaces/_schema/surface-rule-map.json","scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json","scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:c147b661c4e40a9cf6048bcf2f5a51a1705253853d9368a16e1d8636a0648c56 part 1 of 1 chunk 4 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/static-page.json","scripts/surfaces/_schema/static-page.schema.json","scripts/surfaces/_schema/surface-rule-map.json","scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json","scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
-diff --git a/scripts/surfaces/_schema/converted-surfaces.json b/scripts/surfaces/_schema/converted-surfaces.json
-index 453cf68dce3629051bce79ebe7753a8490ff57fd..990d1ab3ccb235834f51411253bb50911cfd5729 100644
---- a/scripts/surfaces/_schema/converted-surfaces.json
-+++ b/scripts/surfaces/_schema/converted-surfaces.json
-@@ -2,9 +2,9 @@
-   "$comment": "MF-42 (FE-31, P42-D5 a, P42-D8): the converted manifest. Every in-scope SURFACE descriptor (kind SURFACE, programme.scope in scope.programme_scopes) is in exactly one list; REPORT archetypes only in report. converted lists surfaces rendered from descriptors (status generated); pending_conversion names the queue row that converts each; parked and report are declared, not derived. waits is required while converted is empty and names the open row that converts the first surface; the lock (surface-conformance.logic.test.ts C-1) checks each named row is an open queue heading. Shape: screen-data.schema.json#/definitions/manifest. Read by scripts/surfaces/screen-checks.mjs (SV-DESC). overlay_sponsor_slot (Spec 126 11b.3: through MF-20) is listed under parked, not pending: MF-20 is DONE (MF-20@7b152d7e1) and rendered the ad slots through the REPORT path, while this SLOT descriptor stays status exists; a pending entry naming a DONE row is the stale state the C-1 queue check refuses (measured at build, ffb6b0610). Parked until a row converts it; operator confirmation owed (MF-42 hand-back). Dated note 2026-11-09 (prior text kept; operator, verbatim: \"yes\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md, \"Operator answers 2026-11-09 (push 14/15 items)\"): confirmed: the sponsor slot and the report ad slot are one slot. overlay_sponsor_slot stays parked. mobile/src/components/parcel/SponsorSlot.tsx (rendered at mobile/app/(app)/parcel-tool/[parcelId].tsx:227) is retired when the mobile parcel report screen converts to the report renderer, and the MF-20 ad slot replaces it there. No new row, no code. Dated note 2026-11-09 (MF-37; prior text kept): the first three converted surfaces are admin_media, admin_media_upload and admin_media_delete; waits is removed now that converted is not empty, and expected_count moves 20 -> 23 (the three new parcel_admin SURFACE rows). Dated note 2026-11-10 (MF-35; prior text kept): mobile_parcel_search is converted (the MaxBLD search page and its inline address list); mobile_parcel_disambiguation_map stays pending and its row moves MF-35 -> MF-53 (the map page row; queue notes on MF-35 and MF-53 of this date), so the C-1 queue check names an open row when MF-35 flips DONE. expected_count is unchanged: the promoted binding entry shared_mobile_surface_binding is platform_shared, outside the programme scopes. Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 5): admin_placements (the offer FORM), admin_offers (LIST) and admin_advertiser_entry (FORM) are converted; admin_placements leaves pending_conversion, and expected_count moves 23 -> 25 (the two new parcel_admin SURFACE rows). Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): admin_lot_size_revert (FORM, the audited admin revert, D-4) and report_lot_size_entry (FORM, the user lot-size entry, declared and goldened; its mount in the report sheet waits for the entry switch flip, D-6) are converted; expected_count moves 25 -> 27 (one parcel_admin and one parcel_product SURFACE row). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) and round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 13, 16, 22): the MaxBLD plain pages web_help, web_terms and web_privacy and their error and not-found page web_maxbld_error are converted (the first web STATIC surfaces, through binding_web_static); expected_count moves 25 -> 29 (the four new parcel_product SURFACE rows). web_landing stays pending: the v9 landing is its own row (MF-76, D-1 (a)); its row field still names MF-46 until the queue owner moves it. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 14 and 15): web_landing is converted (the MaxBLD landing on maxbld.ca, through binding_web_static with the landing kinds) and leaves pending_conversion (its row field named MF-46; the landing is MF-76). expected_count is unchanged by MF-76 (31 after the restack onto 34520a43b, which brought MF-19 and MF-53): the former web_landing knowledge (src/app/page.tsx, the Buildo lead-gen page) moved to its own scope-D descriptor web_buildo_landing (estate_other), outside the programme scopes. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): mobile_parcel_account (S-073, the Account tab and the Delete account page) is converted (LIST, the rows of screens.mobile_parcel_account) and leaves parked; expected_count is unchanged (35). Dated note 2026-11-28 (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)): mobile_tracked_lots (S-072, the Tracked Lots tab) is converted (LIST, the tree of TrackedBinding.tsx) and leaves parked; expected_count is unchanged (35). Dated note 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541): web_plans (S-098), web_checkout_success (S-099) and web_checkout_cancel (S-100) are new parcel_product SURFACE rows, converted at birth (descriptor + content + the web STATIC binding); expected_count moves 35 -> 38. Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0547, RR-0544): web_account (S-101, the web Account page at maxbld.ca /account) is a new parcel_product SURFACE row, converted at birth (descriptor + content + the web STATIC binding); expected_count moves 38 -> 39.",
-   "scope": {
-     "programme_scopes": ["parcel_product", "parcel_admin"],
--    "expected_count": 39
-+    "expected_count": 40
-   },
--  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "web_plans", "web_checkout_success", "web_checkout_cancel", "web_account", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account", "mobile_tracked_lots"],
-+  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "web_plans", "web_checkout_success", "web_checkout_cancel", "web_account", "web_account_delete", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account", "mobile_tracked_lots"],
-   "pending_conversion": [
-     { "id": "admin_surface_registry", "row": "MF-30" },
-     { "id": "admin_drift_status", "row": "MF-30" },
 diff --git a/scripts/surfaces/_schema/static-page.json b/scripts/surfaces/_schema/static-page.json
-index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51bc11a439f 100644
+index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..19f9ae471e354c07618ac06bc0f2b040b2afa9ce 100644
 --- a/scripts/surfaces/_schema/static-page.json
 +++ b/scripts/surfaces/_schema/static-page.json
 @@ -1,5 +1,5 @@
  {
 - "$comment": "MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.2 and section 12 folds 16, 18, 22; v1 section 3.2 and folds 4, 8): THE page table of the STATIC web pages, one page per surface per declared state, sections in screen order. Contract: static-page.schema.json (closed kinds prose and footer). Every part names a content key of the surface's own content file beside its descriptor (scripts/surfaces/parcel_product/F06/surfaces/<id>.content.json); a link names a same-origin path on the host table (src/lib/auth/host-policy.ts). The footer is the same on every page (Terms, Privacy, Help & Support, the short legal line, ruling L-R3 \"This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.\"), pinned equal across the content files by src/tests/surfaces/static-page.logic.test.ts. Help & Support has no mail link yet: the support inbox is ONE admin setting (Spec 126 section 11b.7 dated note 2026-11-11 item 3) that does not exist on the tip; the link lands with it. Dated note 2026-11-24 (SEARCHFIX.3, task-451, R5; prior sentence kept): the sentence before is stale: Help & Support has its mail links (the role mailto, one per topic, reading the one setting support_inbox through src/lib/surfaces/maxbld-support.ts, MF-46 follow-up 2026-11-12); a link is left out only while the setting is unset. Read by src/lib/surfaces/maxbld-static.ts and the golden builder src/tests/surfaces/surface-goldens.ts. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\", D-6 (a) and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 sections 3.5, 12, 13a, 13b): web_landing, the MaxBLD landing on maxbld.ca /, in two states: static (the stored citywide row read) and degraded (it is missing, zero or its reader threw: the citywide figures and the processing demo are left out, never a 500). Value parts name the declared server reads of src/lib/surfaces/maxbld-landing.ts; a read that fails leaves its part out on the server. The plan prices, the trial length, the Pro allowance and the post-trial line are not in the page until their readers exist (MF-47 Stripe price reader and parcel_tool_trial_months, MF-45 Pro limit): no typed value. The footer is the plain pages' footer, the same section. Dated note 2026-11-20 (PAGE.TABLE, task-390): `screens` holds the INTERACTIVE pages as rows (contract: static-page.schema.json, `screens`); the first is the phone semi question page. Rows name content keys of the surface's own content file; the `when` flags are the closed list SEMI_QUESTION_FLAG_NAMES of its binding. Dated note 2026-11-24 (SEARCHFIX.3, task-451; H Q2 and H Q4, docs/reports/reviews/mcfixreborn-g3/GROUNDER-QUESTIONS.md:75, :77; small-pages-v8 help.html and terms-privacy.html:262 \"MaxBLD home -> /; Log in -> /login\"; plan ruling 8.5): every plain page (web_help, web_terms, web_privacy, and both states of web_maxbld_error) opens with a header section, kind hero with only the wordmark (nav.home, /) and one nav link (nav.sign_in \"Log in\", /login); the binding draws a hero with no title as the header alone and keeps the narrow column. Dated note 2026-11-26 (task-313, McApp card 1; PLAN-313-v1 M6; RR-0499 \"1a\" own start-up screen, RR-0503 3 A): the third screens row is the phone Opening page mobile_parcel_opening, drawn by the MaxBLD front door (mobile/src/components/parcel/MaxbldAppGate.tsx) while the first entitlement read has no answer: two header lines (the plain wordmark and the tagline), Connecting… for the whole loading state, one notice and Try again for offline and for error; no Help & Support and no footer (no open_help action and no screens footer kind). Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541, operator, verbatim: \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791)): + web_plans (empty, partial, error, hit, degraded, unauthorized), web_checkout_success (hit, static, loading, miss) and web_checkout_cancel (static), each look daylight, each value a declared read of src/lib/surfaces/maxbld-subscribe.ts (PLANS_READS, SUCCESS_READS). Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0544 Q1 A, Q2 A, Q3 B; RR-0547 the form button; Spec 126 §11b.7 W8): pages.web_account, the web Account page at maxbld.ca /account, Daylight, seven states (hit, partial past_due with the payment-failed sentence and its Payment methods button, miss plan with no count, empty no plan with the plans link, degraded read failed with Try again as a link to /account, unauthorized pending deletion with the date line, error an action did not work with one neutral line); every state ends with the Log out act; the three billing acts are left out on the server when there is no stored Stripe customer, the account is deleted or the plan is admin_managed; no delete or keep control (McWeb card 9). Dated note 2026-11-28 (task-468 B5 part 2, MF-52 · McWeb card 8; D-93; RR-0541, the approved plans mock): the three plans pages (web_plans, web_checkout_success, web_checkout_cancel) gain the header Account link (/account) in every state; the plans hit state gains Go to Account under You already have a plan (plans.html:304); the first-plan and had-a-plan states gain Cancel any time in Account > Manage plan. after the plans foot (plans.html:269). The hit line Manage it in Account. is not built (RR-0541 Q3's ruled line replaces it).",
-+ "$comment": "MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.2 and section 12 folds 16, 18, 22; v1 section 3.2 and folds 4, 8): THE page table of the STATIC web pages, one page per surface per declared state, sections in screen order. Contract: static-page.schema.json (closed kinds prose and footer). Every part names a content key of the surface's own content file beside its descriptor (scripts/surfaces/parcel_product/F06/surfaces/<id>.content.json); a link names a same-origin path on the host table (src/lib/auth/host-policy.ts). The footer is the same on every page (Terms, Privacy, Help & Support, the short legal line, ruling L-R3 \"This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.\"), pinned equal across the content files by src/tests/surfaces/static-page.logic.test.ts. Help & Support has no mail link yet: the support inbox is ONE admin setting (Spec 126 section 11b.7 dated note 2026-11-11 item 3) that does not exist on the tip; the link lands with it. Dated note 2026-11-24 (SEARCHFIX.3, task-451, R5; prior sentence kept): the sentence before is stale: Help & Support has its mail links (the role mailto, one per topic, reading the one setting support_inbox through src/lib/surfaces/maxbld-support.ts, MF-46 follow-up 2026-11-12); a link is left out only while the setting is unset. Read by src/lib/surfaces/maxbld-static.ts and the golden builder src/tests/surfaces/surface-goldens.ts. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\", D-6 (a) and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 sections 3.5, 12, 13a, 13b): web_landing, the MaxBLD landing on maxbld.ca /, in two states: static (the stored citywide row read) and degraded (it is missing, zero or its reader threw: the citywide figures and the processing demo are left out, never a 500). Value parts name the declared server reads of src/lib/surfaces/maxbld-landing.ts; a read that fails leaves its part out on the server. The plan prices, the trial length, the Pro allowance and the post-trial line are not in the page until their readers exist (MF-47 Stripe price reader and parcel_tool_trial_months, MF-45 Pro limit): no typed value. The footer is the plain pages' footer, the same section. Dated note 2026-11-20 (PAGE.TABLE, task-390): `screens` holds the INTERACTIVE pages as rows (contract: static-page.schema.json, `screens`); the first is the phone semi question page. Rows name content keys of the surface's own content file; the `when` flags are the closed list SEMI_QUESTION_FLAG_NAMES of its binding. Dated note 2026-11-24 (SEARCHFIX.3, task-451; H Q2 and H Q4, docs/reports/reviews/mcfixreborn-g3/GROUNDER-QUESTIONS.md:75, :77; small-pages-v8 help.html and terms-privacy.html:262 \"MaxBLD home -> /; Log in -> /login\"; plan ruling 8.5): every plain page (web_help, web_terms, web_privacy, and both states of web_maxbld_error) opens with a header section, kind hero with only the wordmark (nav.home, /) and one nav link (nav.sign_in \"Log in\", /login); the binding draws a hero with no title as the header alone and keeps the narrow column. Dated note 2026-11-26 (task-313, McApp card 1; PLAN-313-v1 M6; RR-0499 \"1a\" own start-up screen, RR-0503 3 A): the third screens row is the phone Opening page mobile_parcel_opening, drawn by the MaxBLD front door (mobile/src/components/parcel/MaxbldAppGate.tsx) while the first entitlement read has no answer: two header lines (the plain wordmark and the tagline), Connecting… for the whole loading state, one notice and Try again for offline and for error; no Help & Support and no footer (no open_help action and no screens footer kind). Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541, operator, verbatim: \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791)): + web_plans (empty, partial, error, hit, degraded, unauthorized), web_checkout_success (hit, static, loading, miss) and web_checkout_cancel (static), each look daylight, each value a declared read of src/lib/surfaces/maxbld-subscribe.ts (PLANS_READS, SUCCESS_READS). Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0544 Q1 A, Q2 A, Q3 B; RR-0547 the form button; Spec 126 §11b.7 W8): pages.web_account, the web Account page at maxbld.ca /account, Daylight, seven states (hit, partial past_due with the payment-failed sentence and its Payment methods button, miss plan with no count, empty no plan with the plans link, degraded read failed with Try again as a link to /account, unauthorized pending deletion with the date line, error an action did not work with one neutral line); every state ends with the Log out act; the three billing acts are left out on the server when there is no stored Stripe customer, the account is deleted or the plan is admin_managed; no delete or keep control (McWeb card 9). Dated note 2026-11-28 (task-468 B5 part 2, MF-52 · McWeb card 8; D-93; RR-0541, the approved plans mock): the three plans pages (web_plans, web_checkout_success, web_checkout_cancel) gain the header Account link (/account) in every state; the plans hit state gains Go to Account under You already have a plan (plans.html:304); the first-plan and had-a-plan states gain Cancel any time in Account > Manage plan. after the plans foot (plans.html:269). The hit line Manage it in Account. is not built (RR-0541 Q3's ruled line replaces it). Dated note 2026-11-29 (task-474, MF-100 · McWeb card 9; RR-0546 \"All web is done in Daylight\", RR-0533 and RR-0541 the v8 mocks are the design; PLAN-474-v1 section 3 and T8): the one footer gains the copyright row last (footer.copyright \"© MaxBLD\", Small Pages v8 .wfoot, terms-privacy.html:268) on every page; web_terms and web_privacy are split into the title and intro section, a Contents section (contents.heading \"Contents\", then one link per numbered section, its text the section heading key, its href /terms#sN or /privacy#sN; terms-privacy.html:265-266) and one prose section per numbered heading (id sN, the anchor) ending with Back to contents (contents.back, /terms#contents or /privacy#contents; terms-privacy.html:267). The legal text is unchanged. Dated note 2026-11-29 (task-474, MF-100 · McWeb card 9, Group C; RR-0545 \"ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page\"; PLAN-474-v1 section 3): web_landing draws as landing-v11. The top bar's Start free trial is a cta before the title (the small button); the sub line is three parts (sub, emphasis, sub: FE-62 N3, OQ:1039), MaxBLD two-tone; the trial terms are the artifact's four (the length, the reports, Card required, the Then Basic line hero.after; the reads trial_length and price_basic, left out with their read); steps 1 and 2 open with a visual (FE-62 N4: the search pill showing sample_address, the sample's own made-up address; the first three option rows of the sample view); the plans offer is one line of three parts (two emphasis, one intro). Every page's wordmark is two-tone (the trailing capitals of its content word in report-wordmark).",
++ "$comment": "MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.2 and section 12 folds 16, 18, 22; v1 section 3.2 and folds 4, 8): THE page table of the STATIC web pages, one page per surface per declared state, sections in screen order. Contract: static-page.schema.json (closed kinds prose and footer). Every part names a content key of the surface's own content file beside its descriptor (scripts/surfaces/parcel_product/F06/surfaces/<id>.content.json); a link names a same-origin path on the host table (src/lib/auth/host-policy.ts). The footer is the same on every page (Terms, Privacy, Help & Support, the short legal line, ruling L-R3 \"This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.\"), pinned equal across the content files by src/tests/surfaces/static-page.logic.test.ts. Help & Support has no mail link yet: the support inbox is ONE admin setting (Spec 126 section 11b.7 dated note 2026-11-11 item 3) that does not exist on the tip; the link lands with it. Dated note 2026-11-24 (SEARCHFIX.3, task-451, R5; prior sentence kept): the sentence before is stale: Help & Support has its mail links (the role mailto, one per topic, reading the one setting support_inbox through src/lib/surfaces/maxbld-support.ts, MF-46 follow-up 2026-11-12); a link is left out only while the setting is unset. Read by src/lib/surfaces/maxbld-static.ts and the golden builder src/tests/surfaces/surface-goldens.ts. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\", D-6 (a) and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 sections 3.5, 12, 13a, 13b): web_landing, the MaxBLD landing on maxbld.ca /, in two states: static (the stored citywide row read) and degraded (it is missing, zero or its reader threw: the citywide figures and the processing demo are left out, never a 500). Value parts name the declared server reads of src/lib/surfaces/maxbld-landing.ts; a read that fails leaves its part out on the server. The plan prices, the trial length, the Pro allowance and the post-trial line are not in the page until their readers exist (MF-47 Stripe price reader and parcel_tool_trial_months, MF-45 Pro limit): no typed value. The footer is the plain pages' footer, the same section. Dated note 2026-11-20 (PAGE.TABLE, task-390): `screens` holds the INTERACTIVE pages as rows (contract: static-page.schema.json, `screens`); the first is the phone semi question page. Rows name content keys of the surface's own content file; the `when` flags are the closed list SEMI_QUESTION_FLAG_NAMES of its binding. Dated note 2026-11-24 (SEARCHFIX.3, task-451; H Q2 and H Q4, docs/reports/reviews/mcfixreborn-g3/GROUNDER-QUESTIONS.md:75, :77; small-pages-v8 help.html and terms-privacy.html:262 \"MaxBLD home -> /; Log in -> /login\"; plan ruling 8.5): every plain page (web_help, web_terms, web_privacy, and both states of web_maxbld_error) opens with a header section, kind hero with only the wordmark (nav.home, /) and one nav link (nav.sign_in \"Log in\", /login); the binding draws a hero with no title as the header alone and keeps the narrow column. Dated note 2026-11-26 (task-313, McApp card 1; PLAN-313-v1 M6; RR-0499 \"1a\" own start-up screen, RR-0503 3 A): the third screens row is the phone Opening page mobile_parcel_opening, drawn by the MaxBLD front door (mobile/src/components/parcel/MaxbldAppGate.tsx) while the first entitlement read has no answer: two header lines (the plain wordmark and the tagline), Connecting… for the whole loading state, one notice and Try again for offline and for error; no Help & Support and no footer (no open_help action and no screens footer kind). Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541, operator, verbatim: \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791)): + web_plans (empty, partial, error, hit, degraded, unauthorized), web_checkout_success (hit, static, loading, miss) and web_checkout_cancel (static), each look daylight, each value a declared read of src/lib/surfaces/maxbld-subscribe.ts (PLANS_READS, SUCCESS_READS). Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0544 Q1 A, Q2 A, Q3 B; RR-0547 the form button; Spec 126 §11b.7 W8): pages.web_account, the web Account page at maxbld.ca /account, Daylight, seven states (hit, partial past_due with the payment-failed sentence and its Payment methods button, miss plan with no count, empty no plan with the plans link, degraded read failed with Try again as a link to /account, unauthorized pending deletion with the date line, error an action did not work with one neutral line); every state ends with the Log out act; the three billing acts are left out on the server when there is no stored Stripe customer, the account is deleted or the plan is admin_managed; no delete or keep control (McWeb card 9). Dated note 2026-11-28 (task-468 B5 part 2, MF-52 · McWeb card 8; D-93; RR-0541, the approved plans mock): the three plans pages (web_plans, web_checkout_success, web_checkout_cancel) gain the header Account link (/account) in every state; the plans hit state gains Go to Account under You already have a plan (plans.html:304); the first-plan and had-a-plan states gain Cancel any time in Account > Manage plan. after the plans foot (plans.html:269). The hit line Manage it in Account. is not built (RR-0541 Q3's ruled line replaces it). Dated note 2026-11-29 (task-474, MF-100 · McWeb card 9; RR-0546 \"All web is done in Daylight\", RR-0533 and RR-0541 the v8 mocks are the design; PLAN-474-v1 section 3 and T8): the one footer gains the copyright row last (footer.copyright \"© MaxBLD\", Small Pages v8 .wfoot, terms-privacy.html:268) on every page; web_terms and web_privacy are split into the title and intro section, a Contents section (contents.heading \"Contents\", then one link per numbered section, its text the section heading key, its href /terms#sN or /privacy#sN; terms-privacy.html:265-266) and one prose section per numbered heading (id sN, the anchor) ending with Back to contents (contents.back, /terms#contents or /privacy#contents; terms-privacy.html:267). The legal text is unchanged. Dated note 2026-11-29 (task-474, MF-100 · McWeb card 9, Group C; RR-0545 \"ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page\"; PLAN-474-v1 section 3): web_landing draws as landing-v11. The top bar's Start free trial is a cta before the title (the small button); the sub line is three parts (sub, emphasis, sub: FE-62 N3, OQ:1039), MaxBLD two-tone; the trial terms are the artifact's four (the length, the reports, Card required, the Then Basic line hero.after; the reads trial_length and price_basic, left out with their read); steps 1 and 2 open with a visual (FE-62 N4: the search pill showing sample_address, the sample's own made-up address; the first three option rows of the sample view); the plans offer is one line of three parts (two emphasis, one intro). Every page's wordmark is two-tone (the trailing capitals of its content word in report-wordmark). Dated 2026-11-30 (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594); Small Pages v8 plans.html:262): web_plans gains static, the signed-out plans page: the first-plan page (as empty) with the header Log in (nav.sign_in, /login) in place of Account; maxbld.ca /subscribe is a public row. Dated 2026-11-30 (task-474 session 15 (dated 2026-11-30; RR-0620 item 2), operator \"2. yes\", the orchestrator's reading: the six older Help topic mail links come off): web_help's help section is the title alone; no page carries a mailto part (the role stays in the contract). The SEARCHFIX.3 sentence above on the mail links is the prior text. Dated 2026-11-30 (task-474 session 16; RR-0533 the Small Pages v8 mock is the design, plans.html:265, :269): in web_plans static and empty the trial box ticks are three (plans.trial.card becomes a tick; + plans.trial.extra \"Extra reports need a paid plan\") and plans.trial.email \"We’ll email you before your trial ends.\" follows the Then line; the more section of static, empty and partial gains plans.help \"Questions? Help & Support\" (/help). The two extra-report lines and the business line of the mock are not in the page: no stored value is read for them. Dated 2026-11-30 (task-474 session 17 step 0; RR-0589, MORNING-DECISIONS.md:3039-3041): the trial box tick plans.trial.extra (\"Extra reports need a paid plan\") comes off web_plans static and empty; the session 16 sentence above adding it is the prior text. Dated 2026-11-30 (task-474 session 17 step 1; Small Pages v8 plans.html:282, frame 2 Had a plan before): web_plans partial drops the \"See a sample report\" link (prior: both states carried it).",
   "pages": {
    "web_help": {
     "static": {
-@@ -92,6 +92,10 @@
+@@ -27,46 +27,93 @@
         {
-         "role": "legal",
-         "content": "footer.legal"
+         "role": "title",
+         "content": "help.title"
++       }
++      ]
++     },
++     {
++      "kind": "prose",
++      "id": "questions",
++      "parts": [
++       {
++        "role": "heading",
++        "content": "help.questions.heading"
+        },
+        {
+-        "role": "paragraph",
+-        "content": "help.intro"
++        "role": "question",
++        "content": "help.q.figures",
++        "href": "/help#figures"
 +       },
 +       {
++        "role": "question",
++        "content": "help.q.variance",
++        "href": "/help#variance"
++       },
++       {
++        "role": "question",
++        "content": "help.q.reports_counted",
++        "href": "/help#reports-counted"
++       },
++       {
++        "role": "question",
++        "content": "help.q.cancel",
++        "href": "/help#cancel"
++       }
++      ]
++     },
++     {
++      "kind": "prose",
++      "id": "contact",
++      "parts": [
++       {
++        "role": "heading",
++        "content": "help.contact.heading"
++       },
++       {
++        "role": "select",
++        "content": "help.form.topic"
++       },
++       {
++        "role": "option",
++        "content": "help.form.topic.general",
++        "topic": "general"
++       },
++       {
++        "role": "option",
++        "content": "help.form.topic.wrong_lot",
++        "topic": "wrong-lot"
++       },
++       {
++        "role": "option",
++        "content": "help.form.topic.billing",
++        "topic": "billing"
++       },
++       {
++        "role": "email",
++        "content": "help.form.email"
+        },
+        {
+-        "role": "mailto",
+-        "content": "help.mailto.general",
+-        "topic": "general",
+-        "value": "support_inbox"
++        "role": "placeholder",
++        "content": "help.form.email.placeholder"
+        },
+        {
+-        "role": "mailto",
+-        "content": "help.mailto.address_match",
+-        "topic": "address_match",
+-        "value": "support_inbox"
++        "role": "hint",
++        "content": "help.form.email.hint"
+        },
+        {
+-        "role": "mailto",
+-        "content": "help.mailto.wrong_lot",
+-        "topic": "wrong-lot",
+-        "value": "support_inbox"
++        "role": "message",
++        "content": "help.form.message"
+        },
+        {
+-        "role": "mailto",
+-        "content": "help.mailto.lot_match",
+-        "topic": "lot_match",
+-        "value": "support_inbox"
++        "role": "placeholder",
++        "content": "help.form.message.placeholder"
+        },
+        {
+-        "role": "mailto",
+-        "content": "help.mailto.billing",
+-        "topic": "billing",
+-        "value": "support_inbox"
++        "role": "send",
++        "content": "help.form.send"
+        },
+        {
+-        "role": "mailto",
+-        "content": "help.mailto.enterprise",
+-        "topic": "enterprise",
+-        "value": "support_inbox"
++        "role": "hint",
++        "content": "help.form.note"
+        }
+       ]
+      },
+@@ -74,6 +121,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -90,8 +141,8 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
 +        "role": "copyright",
 +        "content": "footer.copyright"
         }
        ]
       }
-@@ -128,7 +132,53 @@
+@@ -128,7 +179,53 @@
         {
          "role": "paragraph",
          "content": "terms.intro"
@@ -65,12 +180,12 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
 +        "role": "link",
 +        "content": "terms.s2.h",
 +        "href": "/terms#s2"
-        },
++       },
 +       {
 +        "role": "link",
 +        "content": "terms.s3.h",
 +        "href": "/terms#s3"
-+       },
+        },
 +       {
 +        "role": "link",
 +        "content": "terms.s4.h",
@@ -95,7 +210,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "heading",
          "content": "terms.s1.h"
-@@ -189,6 +239,17 @@
+@@ -189,6 +286,17 @@
          "role": "paragraph",
          "content": "terms.s1.changes"
         },
@@ -113,7 +228,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "heading",
          "content": "terms.s2.h"
-@@ -213,6 +274,17 @@
+@@ -213,6 +321,17 @@
          "role": "item",
          "content": "terms.s2.5"
         },
@@ -131,7 +246,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "heading",
          "content": "terms.s3.h"
-@@ -269,6 +341,17 @@
+@@ -269,6 +388,17 @@
          "role": "paragraph",
          "content": "terms.s3.manage"
         },
@@ -149,7 +264,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "heading",
          "content": "terms.s4.h"
-@@ -289,6 +372,17 @@
+@@ -289,6 +419,17 @@
          "role": "item",
          "content": "terms.s4.4"
         },
@@ -167,7 +282,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "heading",
          "content": "terms.s5.h"
-@@ -321,6 +415,17 @@
+@@ -321,6 +462,17 @@
          "role": "paragraph",
          "content": "terms.s5.suspend"
         },
@@ -185,7 +300,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "heading",
          "content": "terms.s6.h"
-@@ -328,6 +433,11 @@
+@@ -328,6 +480,11 @@
         {
          "role": "paragraph",
          "content": "terms.s6.1"
@@ -197,18 +312,29 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         }
        ]
       },
-@@ -353,6 +463,10 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
+@@ -335,6 +492,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
 +       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -351,8 +512,8 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
 +        "role": "copyright",
 +        "content": "footer.copyright"
         }
        ]
       }
-@@ -389,7 +503,48 @@
+@@ -389,7 +550,48 @@
         {
          "role": "paragraph",
          "content": "privacy.intro"
@@ -232,12 +358,12 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
 +        "role": "link",
 +        "content": "privacy.s2.h",
 +        "href": "/privacy#s2"
-        },
++       },
 +       {
 +        "role": "link",
 +        "content": "privacy.s3.h",
 +        "href": "/privacy#s3"
-+       },
+        },
 +       {
 +        "role": "link",
 +        "content": "privacy.s4.h",
@@ -257,7 +383,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "heading",
          "content": "privacy.s1.h"
-@@ -462,6 +617,17 @@
+@@ -462,6 +664,17 @@
          "role": "paragraph",
          "content": "privacy.s1.security"
         },
@@ -275,7 +401,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "heading",
          "content": "privacy.s2.h"
-@@ -482,6 +648,17 @@
+@@ -482,6 +695,17 @@
          "role": "item",
          "content": "privacy.s2.4"
         },
@@ -293,7 +419,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "heading",
          "content": "privacy.s3.h"
-@@ -510,6 +687,17 @@
+@@ -510,6 +734,17 @@
          "role": "item",
          "content": "privacy.s3.5"
         },
@@ -311,7 +437,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "heading",
          "content": "privacy.s4.h"
-@@ -538,6 +726,17 @@
+@@ -538,6 +773,17 @@
          "role": "item",
          "content": "privacy.s4.5"
         },
@@ -329,7 +455,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "heading",
          "content": "privacy.s5.h"
-@@ -553,6 +752,11 @@
+@@ -553,6 +799,11 @@
         {
          "role": "paragraph",
          "content": "privacy.s5.changes"
@@ -341,40 +467,73 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         }
        ]
       },
-@@ -578,6 +782,10 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
+@@ -560,6 +811,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
 +       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -576,8 +831,8 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
 +        "role": "copyright",
 +        "content": "footer.copyright"
         }
        ]
       }
-@@ -643,6 +851,10 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
+@@ -625,6 +880,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
 +       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -641,8 +900,8 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
 +        "role": "copyright",
 +        "content": "footer.copyright"
         }
        ]
       }
-@@ -702,6 +914,10 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
+@@ -684,6 +943,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
 +       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -700,8 +963,8 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
 +        "role": "copyright",
 +        "content": "footer.copyright"
         }
        ]
       }
-@@ -736,7 +952,7 @@
+@@ -736,7 +999,7 @@
          "href": "/login"
         },
         {
@@ -383,7 +542,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
          "content": "nav.trial",
          "href": "/signup"
         },
-@@ -754,7 +970,15 @@
+@@ -754,7 +1017,15 @@
         },
         {
          "role": "sub",
@@ -400,7 +559,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
          "value": "scenario_list"
         },
         {
-@@ -762,6 +986,11 @@
+@@ -762,6 +1033,11 @@
          "content": "hero.cta",
          "href": "/signup"
         },
@@ -412,7 +571,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "term",
          "content": "hero.term.reports",
-@@ -773,7 +1002,8 @@
+@@ -773,12 +1049,26 @@
         },
         {
          "role": "term",
@@ -422,7 +581,25 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         },
         {
          "role": "legal",
-@@ -877,6 +1107,10 @@
+         "content": "footer.legal"
+        },
++       {
++        "role": "frame",
++        "content": "sample.bar"
++       },
++       {
++        "role": "status",
++        "content": "sample.status"
++       },
++       {
++        "role": "skip",
++        "content": "sample.skip",
++        "href": "/#sample"
++       },
+        {
+         "role": "scene"
+        },
+@@ -877,6 +1167,10 @@
          "role": "heading",
          "content": "how.heading"
         },
@@ -433,7 +610,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "title",
          "content": "how.1.title"
-@@ -885,6 +1119,9 @@
+@@ -885,6 +1179,9 @@
          "role": "text",
          "content": "how.1.text"
         },
@@ -443,7 +620,28 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "title",
          "content": "how.2.title"
-@@ -914,6 +1151,20 @@
+@@ -894,7 +1191,19 @@
+         "content": "how.2.text"
+        },
+        {
+-        "role": "picture"
++        "role": "alert",
++        "content": "how.3.new",
++        "value": "sample_address"
++       },
++       {
++        "role": "bigger",
++        "content": "how.3.bigger",
++        "value": "sample_bigger"
++       },
++       {
++        "role": "nearby",
++        "content": "how.3.nearby",
++        "value": "sample_nearby"
+        },
+        {
+         "role": "title",
+@@ -914,6 +1223,20 @@
          "role": "heading",
          "content": "plans.heading"
         },
@@ -464,18 +662,29 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "name",
          "content": "plans.trial.name"
-@@ -1037,6 +1288,10 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
+@@ -1019,6 +1342,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
 +       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -1035,8 +1362,8 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
 +        "role": "copyright",
 +        "content": "footer.copyright"
         }
        ]
       }
-@@ -1069,7 +1324,7 @@
+@@ -1069,7 +1396,7 @@
          "href": "/login"
         },
         {
@@ -484,7 +693,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
          "content": "nav.trial",
          "href": "/signup"
         },
-@@ -1087,7 +1342,15 @@
+@@ -1087,7 +1414,15 @@
         },
         {
          "role": "sub",
@@ -501,7 +710,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
          "value": "scenario_list"
         },
         {
-@@ -1095,6 +1358,11 @@
+@@ -1095,6 +1430,11 @@
          "content": "hero.cta",
          "href": "/signup"
         },
@@ -513,7 +722,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "term",
          "content": "hero.term.reports",
-@@ -1106,7 +1374,8 @@
+@@ -1106,18 +1446,32 @@
         },
         {
          "role": "term",
@@ -523,7 +732,34 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         },
         {
          "role": "legal",
-@@ -1203,6 +1472,10 @@
+         "content": "footer.legal"
+        },
+        {
+-        "role": "scene"
++        "role": "frame",
++        "content": "sample.bar"
+        },
+        {
+-        "role": "sample",
+-        "content": "sample.region"
++        "role": "status",
++        "content": "sample.status"
++       },
++       {
++        "role": "skip",
++        "content": "sample.skip",
++        "href": "/#sample"
++       },
++       {
++        "role": "scene"
++       },
++       {
++        "role": "sample",
++        "content": "sample.region"
+        },
+        {
+         "role": "caption",
+@@ -1203,6 +1557,10 @@
          "role": "heading",
          "content": "how.heading"
         },
@@ -534,7 +770,7 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "title",
          "content": "how.1.title"
-@@ -1211,6 +1484,9 @@
+@@ -1211,6 +1569,9 @@
          "role": "text",
          "content": "how.1.text"
         },
@@ -544,7 +780,28 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "title",
          "content": "how.2.title"
-@@ -1240,6 +1516,20 @@
+@@ -1220,7 +1581,19 @@
+         "content": "how.2.text"
+        },
+        {
+-        "role": "picture"
++        "role": "alert",
++        "content": "how.3.new",
++        "value": "sample_address"
++       },
++       {
++        "role": "bigger",
++        "content": "how.3.bigger",
++        "value": "sample_bigger"
++       },
++       {
++        "role": "nearby",
++        "content": "how.3.nearby",
++        "value": "sample_nearby"
+        },
+        {
+         "role": "title",
+@@ -1240,6 +1613,20 @@
          "role": "heading",
          "content": "plans.heading"
         },
@@ -565,18 +822,29 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
         {
          "role": "name",
          "content": "plans.trial.name"
-@@ -1363,6 +1653,10 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
+@@ -1345,6 +1732,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
 +       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -1361,8 +1752,8 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
 +        "role": "copyright",
 +        "content": "footer.copyright"
         }
        ]
       }
-@@ -1371,7 +1665,6 @@
+@@ -1371,7 +1762,6 @@
    },
    "web_plans": {
     "empty": {
@@ -584,417 +852,286 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
      "sections": [
       {
        "kind": "hero",
-@@ -1546,13 +1839,16 @@
+@@ -1423,7 +1813,7 @@
+         "value": "trial_reports"
+        },
         {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "partial": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -1698,13 +1994,16 @@
+-        "role": "note",
++        "role": "tick",
+         "content": "plans.trial.card"
+        },
         {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "error": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -1769,13 +2068,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "hit": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -1834,13 +2136,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "degraded": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -1894,13 +2199,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "unauthorized": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -1954,6 +2262,10 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-@@ -1962,7 +2274,6 @@
-   },
-   "web_checkout_success": {
-    "hit": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -2035,13 +2346,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "static": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -2114,13 +2428,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "loading": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -2179,13 +2496,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "miss": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -2244,6 +2564,10 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-@@ -2252,7 +2576,6 @@
-   },
-   "web_checkout_cancel": {
-    "static": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -2311,6 +2634,10 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-@@ -2319,7 +2646,6 @@
-   },
-   "web_account": {
-    "hit": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -2413,6 +2739,17 @@
-        }
-       ]
-      },
-+     {
-+      "kind": "prose",
-+      "id": "delete",
-+      "parts": [
-+       {
-+        "role": "link",
-+        "content": "account.delete",
-+        "href": "/account/delete"
-+       }
-+      ]
-+     },
-      {
-       "kind": "footer",
-       "id": "footer",
-@@ -2435,13 +2772,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "partial": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -2539,6 +2879,17 @@
-        }
-       ]
-      },
-+     {
-+      "kind": "prose",
-+      "id": "delete",
-+      "parts": [
-+       {
-+        "role": "link",
-+        "content": "account.delete",
-+        "href": "/account/delete"
-+       }
-+      ]
-+     },
-      {
-       "kind": "footer",
-       "id": "footer",
-@@ -2561,13 +2912,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "miss": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -2651,6 +3005,17 @@
-        }
-       ]
-      },
-+     {
-+      "kind": "prose",
-+      "id": "delete",
-+      "parts": [
-+       {
-+        "role": "link",
-+        "content": "account.delete",
-+        "href": "/account/delete"
-+       }
-+      ]
-+     },
-      {
-       "kind": "footer",
-       "id": "footer",
-@@ -2673,13 +3038,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "empty": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -2752,6 +3120,17 @@
-        }
-       ]
-      },
-+     {
-+      "kind": "prose",
-+      "id": "delete",
-+      "parts": [
-+       {
-+        "role": "link",
-+        "content": "account.delete",
-+        "href": "/account/delete"
-+       }
-+      ]
-+     },
-      {
-       "kind": "footer",
-       "id": "footer",
-@@ -2774,13 +3153,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "degraded": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -2828,6 +3210,17 @@
-        }
-       ]
-      },
-+     {
-+      "kind": "prose",
-+      "id": "delete",
-+      "parts": [
-+       {
-+        "role": "link",
-+        "content": "account.delete",
-+        "href": "/account/delete"
-+       }
-+      ]
-+     },
-      {
-       "kind": "footer",
-       "id": "footer",
-@@ -2850,13 +3243,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
-+       },
-+       {
-+        "role": "copyright",
-+        "content": "footer.copyright"
-        }
-       ]
-      }
-     ]
-    },
-    "unauthorized": {
--    "look": "daylight",
-     "sections": [
-      {
-       "kind": "hero",
-@@ -2882,10 +3278,23 @@
-         "role": "title",
-         "content": "account.title"
+@@ -1436,6 +1826,10 @@
+         "content": "plans.trial.then",
+         "value": "price_basic"
         },
 +       {
-+        "role": "title",
-+        "content": "opening.deleted.title"
++        "role": "note",
++        "content": "plans.trial.email"
 +       },
         {
-         "role": "paragraph",
-         "content": "account.deleted",
-         "value": "deleted_line"
+         "role": "name",
+         "content": "plans.basic.name"
+@@ -1521,6 +1915,11 @@
+         "role": "link",
+         "content": "plans.sample",
+         "href": "/#sample"
 +       },
 +       {
-+        "role": "paragraph",
-+        "content": "account.keep_failed"
++        "role": "link",
++        "content": "plans.help",
++        "href": "/help"
+        }
+       ]
+      },
+@@ -1528,6 +1927,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -1544,15 +1947,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+    "partial": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -1671,8 +2073,8 @@
+       "parts": [
+        {
+         "role": "link",
+-        "content": "plans.sample",
+-        "href": "/#sample"
++        "content": "plans.help",
++        "href": "/help"
+        }
+       ]
+      },
+@@ -1680,6 +2082,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -1696,15 +2102,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+-   "error": {
+-    "look": "daylight",
++   "static": {
+     "sections": [
+      {
+       "kind": "hero",
+@@ -1717,32 +2122,151 @@
+        },
+        {
+         "role": "nav",
+-        "content": "nav.account",
+-        "href": "/account"
++        "content": "nav.sign_in",
++        "href": "/login"
+        }
+       ]
+      },
+      {
+       "kind": "prose",
+-      "id": "error",
++      "id": "plans",
+       "parts": [
+        {
+         "role": "title",
+-        "content": "error.title",
+-        "value": "trial_length"
++        "content": "plans.title"
+        },
+        {
+         "role": "paragraph",
+-        "content": "error.body"
++        "content": "plans.lead.trial",
++        "value": "trial_length"
++       }
++      ]
++     },
++     {
++      "kind": "plans",
++      "id": "boxes",
++      "parts": [
++       {
++        "role": "name",
++        "content": "plans.trial.name"
++       },
++       {
++        "role": "note",
++        "content": "plans.trial.length",
++        "value": "trial_length"
++       },
++       {
++        "role": "tick",
++        "content": "plans.trial.reports",
++        "value": "trial_reports"
++       },
++       {
++        "role": "tick",
++        "content": "plans.trial.card"
 +       },
 +       {
 +        "role": "action",
-+        "content": "opening.deleted.keep",
-+        "act": "keep_account"
-        }
-       ]
-      },
-@@ -2922,13 +3331,16 @@
-        {
-         "role": "legal",
-         "content": "footer.legal"
++        "content": "plans.trial.action",
++        "plan": "basic"
 +       },
 +       {
++        "role": "note",
++        "content": "plans.trial.then",
++        "value": "price_basic"
++       },
++       {
++        "role": "note",
++        "content": "plans.trial.email"
++       },
++       {
++        "role": "name",
++        "content": "plans.basic.name"
++       },
++       {
++        "role": "price",
++        "content": "plans.price",
++        "value": "price_basic"
++       },
++       {
++        "role": "per",
++        "content": "plans.per"
++       },
++       {
++        "role": "tax",
++        "content": "plans.tax"
++       },
++       {
++        "role": "tick",
++        "content": "plans.basic.reports",
++        "value": "basic_reports"
++       },
++       {
++        "role": "action",
++        "content": "plans.basic.action",
++        "plan": "basic"
++       },
++       {
++        "role": "name",
++        "content": "plans.pro.name"
++       },
++       {
++        "role": "price",
++        "content": "plans.price",
++        "value": "price_pro"
++       },
++       {
++        "role": "per",
++        "content": "plans.per"
++       },
++       {
++        "role": "tax",
++        "content": "plans.tax"
++       },
++       {
++        "role": "tick",
++        "content": "plans.pro.reports",
++        "value": "pro_reports"
++       },
++       {
++        "role": "action",
++        "content": "plans.pro.action",
++        "plan": "pro"
++       },
++       {
++        "role": "name",
++        "content": "plans.enterprise.name"
++       },
++       {
++        "role": "note",
++        "content": "plans.enterprise.note"
+        },
+        {
+         "role": "link",
+-        "content": "error.retry",
+-        "href": "/subscribe"
++        "content": "plans.enterprise.link",
++        "href": "/help#topic=enterprise"
++       },
++       {
++        "role": "foot",
++        "content": "plans.foot"
+        },
++       {
++        "role": "foot",
++        "content": "plans.cancel"
++       }
++      ]
++     },
++     {
++      "kind": "prose",
++      "id": "more",
++      "parts": [
+        {
+         "role": "link",
+-        "content": "error.help",
++        "content": "plans.sample",
++        "href": "/#sample"
++       },
++       {
++        "role": "link",
++        "content": "plans.help",
+         "href": "/help"
+        }
+       ]
+@@ -1751,6 +2275,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -1767,15 +2295,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
 +        "role": "copyright",
 +        "content": "footer.copyright"
         }
@@ -1002,23 +1139,200 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
       }
      ]
     },
-    "error": {
+-   "hit": {
 -    "look": "daylight",
++   "error": {
      "sections": [
       {
        "kind": "hero",
-@@ -3026,6 +3438,96 @@
+@@ -1795,20 +2322,26 @@
+      },
+      {
+       "kind": "prose",
+-      "id": "hit",
++      "id": "error",
+       "parts": [
+        {
+         "role": "title",
+-        "content": "hit.title"
++        "content": "error.title",
++        "value": "trial_length"
+        },
+        {
+         "role": "paragraph",
+-        "content": "app.line"
++        "content": "error.body"
+        },
+        {
+         "role": "link",
+-        "content": "hit.account",
+-        "href": "/account"
++        "content": "error.retry",
++        "href": "/subscribe"
++       },
++       {
++        "role": "link",
++        "content": "error.help",
++        "href": "/help"
         }
        ]
       },
-+     {
-+      "kind": "prose",
-+      "id": "delete",
-+      "parts": [
+@@ -1816,6 +2349,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -1832,15 +2369,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+-   "degraded": {
+-    "look": "daylight",
++   "hit": {
+     "sections": [
+      {
+       "kind": "hero",
+@@ -1860,15 +2396,20 @@
+      },
+      {
+       "kind": "prose",
+-      "id": "degraded",
++      "id": "hit",
+       "parts": [
+        {
+         "role": "title",
+-        "content": "degraded.title"
++        "content": "hit.title"
+        },
+        {
+         "role": "paragraph",
+-        "content": "degraded.body"
++        "content": "app.line"
++       },
 +       {
 +        "role": "link",
-+        "content": "account.delete",
-+        "href": "/account/delete"
++        "content": "hit.account",
++        "href": "/account"
+        }
+       ]
+      },
+@@ -1876,6 +2417,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -1892,15 +2437,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+-   "unauthorized": {
+-    "look": "daylight",
++   "degraded": {
+     "sections": [
+      {
+       "kind": "hero",
+@@ -1920,15 +2464,15 @@
+      },
+      {
+       "kind": "prose",
+-      "id": "pending",
++      "id": "degraded",
+       "parts": [
+        {
+         "role": "title",
+-        "content": "pending.title"
++        "content": "degraded.title"
+        },
+        {
+         "role": "paragraph",
+-        "content": "pending.body"
++        "content": "degraded.body"
+        }
+       ]
+      },
+@@ -1936,6 +2480,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -1952,8 +2500,71 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
++       }
++      ]
++     }
++    ]
++   },
++   "unauthorized": {
++    "sections": [
++     {
++      "kind": "hero",
++      "id": "top",
++      "parts": [
++       {
++        "role": "wordmark",
++        "content": "nav.home",
++        "href": "/"
++       },
++       {
++        "role": "nav",
++        "content": "nav.account",
++        "href": "/account"
++       }
++      ]
++     },
++     {
++      "kind": "prose",
++      "id": "pending",
++      "parts": [
++       {
++        "role": "title",
++        "content": "pending.title"
++       },
++       {
++        "role": "paragraph",
++        "content": "pending.body"
 +       }
 +      ]
 +     },
@@ -1026,6 +1340,10 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
 +      "kind": "footer",
 +      "id": "footer",
 +      "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
 +       {
 +        "role": "link",
 +        "content": "footer.terms",
@@ -1042,9 +1360,588 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
 +        "href": "/help"
 +       },
 +       {
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+@@ -1962,7 +2573,6 @@
+   },
+   "web_checkout_success": {
+    "hit": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2017,6 +2627,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
 +        "role": "legal",
 +        "content": "footer.legal"
 +       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -2033,15 +2647,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+    "static": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2072,17 +2685,17 @@
+         "content": "plan.title"
+        },
+        {
+-        "role": "item",
++        "role": "fact",
+         "content": "plan.name",
+         "value": "plan_name"
+        },
+        {
+-        "role": "item",
++        "role": "fact",
+         "content": "plan.reports",
+         "value": "reports_limit"
+        },
+        {
+-        "role": "item",
++        "role": "fact",
+         "content": "plan.next",
+         "value": "next_billing"
+        },
+@@ -2096,6 +2709,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -2112,15 +2729,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+    "loading": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2161,6 +2777,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -2177,15 +2797,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+    "miss": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2226,6 +2845,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -2242,8 +2865,8 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+@@ -2252,7 +2875,6 @@
+   },
+   "web_checkout_cancel": {
+    "static": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2283,7 +2905,7 @@
+         "content": "cancel.body"
+        },
+        {
+-        "role": "link",
++        "role": "primary",
+         "content": "cancel.back",
+         "href": "/subscribe"
+        }
+@@ -2293,6 +2915,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -2309,8 +2935,8 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+@@ -2319,7 +2945,6 @@
+   },
+   "web_account": {
+    "hit": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2356,7 +2981,7 @@
+         "content": "account.profile_heading"
+        },
+        {
+-        "role": "paragraph",
++        "role": "fact",
+         "content": "account.email",
+         "value": "email"
+        }
+@@ -2371,7 +2996,7 @@
+         "content": "account.plan_heading"
+        },
+        {
+-        "role": "paragraph",
++        "role": "fact",
+         "content": "account.plan_name",
+         "value": "plan_name"
+        },
+@@ -2413,10 +3038,25 @@
+        }
+       ]
+      },
++     {
++      "kind": "prose",
++      "id": "delete",
++      "parts": [
++       {
++        "role": "link",
++        "content": "account.delete",
++        "href": "/account/delete"
++       }
++      ]
++     },
+      {
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -2433,15 +3073,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+    "partial": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2487,7 +3126,7 @@
+         "content": "account.profile_heading"
+        },
+        {
+-        "role": "paragraph",
++        "role": "fact",
+         "content": "account.email",
+         "value": "email"
+        }
+@@ -2502,7 +3141,7 @@
+         "content": "account.plan_heading"
+        },
+        {
+-        "role": "paragraph",
++        "role": "fact",
+         "content": "account.plan_name",
+         "value": "plan_name"
+        },
+@@ -2539,10 +3178,25 @@
+        }
+       ]
+      },
++     {
++      "kind": "prose",
++      "id": "delete",
++      "parts": [
++       {
++        "role": "link",
++        "content": "account.delete",
++        "href": "/account/delete"
++       }
++      ]
++     },
+      {
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -2559,15 +3213,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+    "miss": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2604,7 +3257,7 @@
+         "content": "account.profile_heading"
+        },
+        {
+-        "role": "paragraph",
++        "role": "fact",
+         "content": "account.email",
+         "value": "email"
+        }
+@@ -2619,7 +3272,7 @@
+         "content": "account.plan_heading"
+        },
+        {
+-        "role": "paragraph",
++        "role": "fact",
+         "content": "account.plan_name",
+         "value": "plan_name"
+        },
+@@ -2651,10 +3304,25 @@
+        }
+       ]
+      },
++     {
++      "kind": "prose",
++      "id": "delete",
++      "parts": [
++       {
++        "role": "link",
++        "content": "account.delete",
++        "href": "/account/delete"
++       }
++      ]
++     },
+      {
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -2671,15 +3339,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+    "empty": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2716,7 +3383,7 @@
+         "content": "account.profile_heading"
+        },
+        {
+-        "role": "paragraph",
++        "role": "fact",
+         "content": "account.email",
+         "value": "email"
+        }
+@@ -2752,10 +3419,25 @@
+        }
+       ]
+      },
++     {
++      "kind": "prose",
++      "id": "delete",
++      "parts": [
++       {
++        "role": "link",
++        "content": "account.delete",
++        "href": "/account/delete"
++       }
++      ]
++     },
+      {
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -2772,15 +3454,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+    "degraded": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2828,10 +3509,25 @@
+        }
+       ]
+      },
++     {
++      "kind": "prose",
++      "id": "delete",
++      "parts": [
++       {
++        "role": "link",
++        "content": "account.delete",
++        "href": "/account/delete"
++       }
++      ]
++     },
+      {
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -2848,15 +3544,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+    "unauthorized": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2882,17 +3577,24 @@
+         "role": "title",
+         "content": "account.title"
+        },
++       {
++        "role": "title",
++        "content": "opening.deleted.title"
++       },
+        {
+         "role": "paragraph",
+         "content": "account.deleted",
+         "value": "deleted_line"
+-       }
+-      ]
+-     },
+-     {
+-      "kind": "prose",
+-      "id": "session",
+-      "parts": [
++       },
++       {
++        "role": "paragraph",
++        "content": "account.keep_failed"
++       },
++       {
++        "role": "action",
++        "content": "opening.deleted.keep",
++        "act": "keep_account"
++       },
+        {
+         "role": "action",
+         "content": "account.sign_out",
+@@ -2904,6 +3606,10 @@
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -2920,15 +3626,14 @@
+         "href": "/help"
+        },
+        {
+-        "role": "legal",
+-        "content": "footer.legal"
++        "role": "copyright",
++        "content": "footer.copyright"
+        }
+       ]
+      }
+     ]
+    },
+    "error": {
+-    "look": "daylight",
+     "sections": [
+      {
+       "kind": "hero",
+@@ -2969,7 +3674,7 @@
+         "content": "account.profile_heading"
+        },
+        {
+-        "role": "paragraph",
++        "role": "fact",
+         "content": "account.email",
+         "value": "email"
+        }
+@@ -2984,7 +3689,7 @@
+         "content": "account.plan_heading"
+        },
+        {
+-        "role": "paragraph",
++        "role": "fact",
+         "content": "account.plan_name",
+         "value": "plan_name"
+        },
+@@ -3026,10 +3731,25 @@
+        }
+       ]
+      },
++     {
++      "kind": "prose",
++      "id": "delete",
++      "parts": [
++       {
++        "role": "link",
++        "content": "account.delete",
++        "href": "/account/delete"
++       }
++      ]
++     },
+      {
+       "kind": "footer",
+       "id": "footer",
+       "parts": [
++       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
+        {
+         "role": "link",
+         "content": "footer.terms",
+@@ -3045,9 +3765,232 @@
+         "content": "footer.help",
+         "href": "/help"
+        },
 +       {
 +        "role": "copyright",
 +        "content": "footer.copyright"
@@ -1101,13 +1998,28 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
 +       }
 +      ]
 +     },
-      {
-       "kind": "footer",
-       "id": "footer",
-@@ -3048,6 +3550,154 @@
++     {
++      "kind": "footer",
++      "id": "footer",
++      "parts": [
         {
          "role": "legal",
          "content": "footer.legal"
++       },
++       {
++        "role": "link",
++        "content": "footer.terms",
++        "href": "/terms"
++       },
++       {
++        "role": "link",
++        "content": "footer.privacy",
++        "href": "/privacy"
++       },
++       {
++        "role": "link",
++        "content": "footer.help",
++        "href": "/help"
 +       },
 +       {
 +        "role": "copyright",
@@ -1172,6 +2084,10 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
 +      "id": "footer",
 +      "parts": [
 +       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
++       {
 +        "role": "link",
 +        "content": "footer.terms",
 +        "href": "/terms"
@@ -1185,10 +2101,6 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
 +        "role": "link",
 +        "content": "footer.help",
 +        "href": "/help"
-+       },
-+       {
-+        "role": "legal",
-+        "content": "footer.legal"
 +       },
 +       {
 +        "role": "copyright",
@@ -1235,6 +2147,10 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
 +      "id": "footer",
 +      "parts": [
 +       {
++        "role": "legal",
++        "content": "footer.legal"
++       },
++       {
 +        "role": "link",
 +        "content": "footer.terms",
 +        "href": "/terms"
@@ -1250,17 +2166,13 @@ index a495a717a0e6a71ce8bf6d9b63d2e5c7c4fbfd34..aaa050a117a6ce90c41dae0a2fdcb51b
 +        "href": "/help"
 +       },
 +       {
-+        "role": "legal",
-+        "content": "footer.legal"
-+       },
-+       {
 +        "role": "copyright",
 +        "content": "footer.copyright"
         }
        ]
       }
 diff --git a/scripts/surfaces/_schema/static-page.schema.json b/scripts/surfaces/_schema/static-page.schema.json
-index 25504c30524957b40d256e4dbb597ea53baf1038..a773e1a80a49adb9e23e6e240a06f49bb195d640 100644
+index 25504c30524957b40d256e4dbb597ea53baf1038..2315132cb9ed2f8bfb63fa6d30f05b7b500c20aa 100644
 --- a/scripts/surfaces/_schema/static-page.schema.json
 +++ b/scripts/surfaces/_schema/static-page.schema.json
 @@ -2,7 +2,7 @@
@@ -1268,7 +2180,7 @@ index 25504c30524957b40d256e4dbb597ea53baf1038..a773e1a80a49adb9e23e6e240a06f49b
    "$id": "static-page.schema.json",
    "title": "MaxBLD static page (archetype STATIC, web)",
 -  "$comment": "MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.2 and section 12 fold 18; D-2 (a) operator \"1 y 2 y ...\" 2026-11-11). THE one home of the static page contract: the page table scripts/surfaces/_schema/static-page.json holds one page per STATIC surface per state, in screen order. CLOSED section kinds and part roles, mirroring report-page.schema.json (FE-34): MF-46 uses `prose` (a title, headings, paragraphs, list items and, on an error page, the one retry action) and `footer` (the links Terms, Privacy, Help & Support and the short legal line). The MaxBLD landing row (MF-76) adds hero, figures, items and plans by its own ruling. Every shown text is a content key of the surface's own content file (FE-18), never a value typed here and never a number (FE-05; a number fails this schema and throws in the binding). A link is a same-origin path (the host table decides where it leads). Read by src/components/surfaces/web/StaticBinding.tsx (the kinds and roles) and src/tests/surfaces/static-page.logic.test.ts (AJV over the table). Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a) and D-2 (a), round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\", then \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.2, section 12 fold 18, sections 13a and 13b): the landing kinds join the closed list: hero (nav and wordmark links, the tagline, the title and its accent, the sub line, the main link, the trial terms, the short legal line, the processing demo, the sample report region with its caption, and the process scene slot), figures (a heading, figures and the citywide group of the report loading state), items (a heading, a lede, then items: label, title, text and the one report picture) and plans (a heading, then boxes: name, price, per, tax, tick, note, link; a section foot). A part may name `value`, a declared server read of its surface: its content is then a template with exactly one {value} slot, filled on the server with a server-formatted string (FE-05; the FE-35 pattern; Spec 128 section 4 escalation of this date: a STATIC page may read declared stored values on the server). A price part is followed in its box by its per and tax parts (drip pricing, s.74.01(1.1)). Four roles carry no content key: checked (the citywide lines, MF-62 content, one home), demo (the shared loading state), picture (the report picture) and scene (a media-library image slot, nothing until an asset is set). A link may carry one query parameter and one fragment (/signup?plan=basic, /help#topic=enterprise, /#pricing); the host table still decides where it leads. Still content keys only, never a number. Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable. Ensure the least amount of code and use schema's\"; DECISIONS-v1 D-6 (a), plan v1 fold 8): prose gains the role mailto, a mail link to the one support inbox. Its content is the visible label (also the mail subject); its topic is one of a closed list; its value is the declared server read support_inbox (FE-37, migration 314), never an address or an href in the data. The server leaves a mailto part out while the inbox is unset (the value mechanism of MF-76). Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"; Spec 126 section 0a principle 1 and section 11b.2): a top-level `screens` joins `pages`: one INTERACTIVE page per surface (surface id -> prefix, contract, sections), its block order, texts, actions and the block shown under a named flag are rows. CLOSED section kinds bar, status, text, notice, choices and button; a `when` is ONE positive flag name (a name, never an expression, a negation or a list) from the closed per-surface list the surface's binding declares (checked by static-page.logic.test.ts T9); `targets` is a subset of web and mobile (default both); action and icon are closed lists; every shown text is a content key, never a typed value or a number. Derivation (the flags and values), geometry, input state and fetch stay code; the class tables stay typed per platform. Read by mobile/src/components/surfaces/PageTableBinding.tsx through the generated slice (scripts/surfaces/emit-mobile-surfaces.mjs); the web static pages and `pages` are untouched. Dated note 2026-11-20 (PAGE.TABLE fix round, task-390): a screen names its `binding` (the module whose closed name lists the rows may use; scripts/surfaces/surface-validate.mjs arm S-page checks every flag, value, vars path, contract and content leaf against it at build time), may name `targets` for the whole screen, and a choices row names its action payload key `arg` (a closed list, so the builder holds no page-specific name). Dated note 2026-11-20 (PAGE.TABLE round 3, task-390; grounder resolution under the operator delegation, MORNING-DECISIONS.md:1476): the field `targets` is renamed `platforms`, values web and mobile only, the same word and closed list as the surface descriptor's identity.platforms (Spec 126:238-248; scripts/surfaces/_schema/surface.schema.json identity.platforms). It is optional on a screen and on a section; absent means both; the phone builder draws a section only when it lists mobile. Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541, operator, verbatim: \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791), the four new parts approved; Spec 128 section 4 dated note 2026-11-28): (1) plans role `action`: a form whose submit button carries one closed plan key `plan` (basic | pro) to the function the mount passes (the retry pattern; MF-86 D-1 a); no other part carries `plan`; (2) prose role `link`: a same-origin link outside the header, a plan box or the footer (the existing link node); (3) prose role `mark`: the decorative check mark, its glyph a content key, drawn aria-hidden; (4) a prose title, heading, paragraph or item may name `value` (FE-37, one {value} slot, a server-formatted string; never a number); (5) the page key `look`, closed to `daylight`: the page is drawn with the Daylight class table (the report-* tokens); a page with no look is drawn as before. Dated 2026-11-28 (task-468, MF-52 · McWeb card 8; FE-60; RR-0547, operator, verbatim: \"1. approved - form button on web Account page 2. approved 3. done.\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830), the form button with its four closed actions; Spec 128 section 4 dated note 2026-11-28): the action part grows by one closed key. The prose roles gain `action`; an action carries exactly one of `plan` (basic | pro, in a plans section only; FE-59 unchanged) or `act` (sign_out | manage_plan | payment_methods | invoices, in a prose section only); no other role carries either. An act part is a form whose one submit button posts no field to the mount's server action of that name; it has no href.",
-+  "$comment": "MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.2 and section 12 fold 18; D-2 (a) operator \"1 y 2 y ...\" 2026-11-11). THE one home of the static page contract: the page table scripts/surfaces/_schema/static-page.json holds one page per STATIC surface per state, in screen order. CLOSED section kinds and part roles, mirroring report-page.schema.json (FE-34): MF-46 uses `prose` (a title, headings, paragraphs, list items and, on an error page, the one retry action) and `footer` (the links Terms, Privacy, Help & Support and the short legal line). The MaxBLD landing row (MF-76) adds hero, figures, items and plans by its own ruling. Every shown text is a content key of the surface's own content file (FE-18), never a value typed here and never a number (FE-05; a number fails this schema and throws in the binding). A link is a same-origin path (the host table decides where it leads). Read by src/components/surfaces/web/StaticBinding.tsx (the kinds and roles) and src/tests/surfaces/static-page.logic.test.ts (AJV over the table). Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a) and D-2 (a), round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\", then \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.2, section 12 fold 18, sections 13a and 13b): the landing kinds join the closed list: hero (nav and wordmark links, the tagline, the title and its accent, the sub line, the main link, the trial terms, the short legal line, the processing demo, the sample report region with its caption, and the process scene slot), figures (a heading, figures and the citywide group of the report loading state), items (a heading, a lede, then items: label, title, text and the one report picture) and plans (a heading, then boxes: name, price, per, tax, tick, note, link; a section foot). A part may name `value`, a declared server read of its surface: its content is then a template with exactly one {value} slot, filled on the server with a server-formatted string (FE-05; the FE-35 pattern; Spec 128 section 4 escalation of this date: a STATIC page may read declared stored values on the server). A price part is followed in its box by its per and tax parts (drip pricing, s.74.01(1.1)). Four roles carry no content key: checked (the citywide lines, MF-62 content, one home), demo (the shared loading state), picture (the report picture) and scene (a media-library image slot, nothing until an asset is set). A link may carry one query parameter and one fragment (/signup?plan=basic, /help#topic=enterprise, /#pricing); the host table still decides where it leads. Still content keys only, never a number. Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable. Ensure the least amount of code and use schema's\"; DECISIONS-v1 D-6 (a), plan v1 fold 8): prose gains the role mailto, a mail link to the one support inbox. Its content is the visible label (also the mail subject); its topic is one of a closed list; its value is the declared server read support_inbox (FE-37, migration 314), never an address or an href in the data. The server leaves a mailto part out while the inbox is unset (the value mechanism of MF-76). Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"; Spec 126 section 0a principle 1 and section 11b.2): a top-level `screens` joins `pages`: one INTERACTIVE page per surface (surface id -> prefix, contract, sections), its block order, texts, actions and the block shown under a named flag are rows. CLOSED section kinds bar, status, text, notice, choices and button; a `when` is ONE positive flag name (a name, never an expression, a negation or a list) from the closed per-surface list the surface's binding declares (checked by static-page.logic.test.ts T9); `targets` is a subset of web and mobile (default both); action and icon are closed lists; every shown text is a content key, never a typed value or a number. Derivation (the flags and values), geometry, input state and fetch stay code; the class tables stay typed per platform. Read by mobile/src/components/surfaces/PageTableBinding.tsx through the generated slice (scripts/surfaces/emit-mobile-surfaces.mjs); the web static pages and `pages` are untouched. Dated note 2026-11-20 (PAGE.TABLE fix round, task-390): a screen names its `binding` (the module whose closed name lists the rows may use; scripts/surfaces/surface-validate.mjs arm S-page checks every flag, value, vars path, contract and content leaf against it at build time), may name `targets` for the whole screen, and a choices row names its action payload key `arg` (a closed list, so the builder holds no page-specific name). Dated note 2026-11-20 (PAGE.TABLE round 3, task-390; grounder resolution under the operator delegation, MORNING-DECISIONS.md:1476): the field `targets` is renamed `platforms`, values web and mobile only, the same word and closed list as the surface descriptor's identity.platforms (Spec 126:238-248; scripts/surfaces/_schema/surface.schema.json identity.platforms). It is optional on a screen and on a section; absent means both; the phone builder draws a section only when it lists mobile. Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541, operator, verbatim: \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791), the four new parts approved; Spec 128 section 4 dated note 2026-11-28): (1) plans role `action`: a form whose submit button carries one closed plan key `plan` (basic | pro) to the function the mount passes (the retry pattern; MF-86 D-1 a); no other part carries `plan`; (2) prose role `link`: a same-origin link outside the header, a plan box or the footer (the existing link node); (3) prose role `mark`: the decorative check mark, its glyph a content key, drawn aria-hidden; (4) a prose title, heading, paragraph or item may name `value` (FE-37, one {value} slot, a server-formatted string; never a number); (5) the page key `look`, closed to `daylight`: the page is drawn with the Daylight class table (the report-* tokens); a page with no look is drawn as before. Dated 2026-11-28 (task-468, MF-52 · McWeb card 8; FE-60; RR-0547, operator, verbatim: \"1. approved - form button on web Account page 2. approved 3. done.\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830), the form button with its four closed actions; Spec 128 section 4 dated note 2026-11-28): the action part grows by one closed key. The prose roles gain `action`; an action carries exactly one of `plan` (basic | pro, in a plans section only; FE-59 unchanged) or `act` (sign_out | manage_plan | payment_methods | invoices, in a prose section only); no other role carries either. An act part is a form whose one submit button posts no field to the mount's server action of that name; it has no href. Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-61; RR-0546, operator, verbatim: \"All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824); prior text kept): the page key look of (5) is retired: every page draws the one Daylight table, so a page is exactly { sections } and a look of any value is refused (additionalProperties false). Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-62 N3 and N4, RR-0549 \"1-5 the with examples are much better. They are all approved\", MORNING-DECISIONS.md:2842): hero and plans gain the role emphasis (N3: emphasised words inside the sub line or the plans offer; consecutive sub or intro and emphasis parts draw as one paragraph); items gains the role visual (N4: a step picture built from existing text parts, no content key: with a value, the search pill showing that server value; without one, the first three option rows of the sample report).",
++  "$comment": "MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.2 and section 12 fold 18; D-2 (a) operator \"1 y 2 y ...\" 2026-11-11). THE one home of the static page contract: the page table scripts/surfaces/_schema/static-page.json holds one page per STATIC surface per state, in screen order. CLOSED section kinds and part roles, mirroring report-page.schema.json (FE-34): MF-46 uses `prose` (a title, headings, paragraphs, list items and, on an error page, the one retry action) and `footer` (the links Terms, Privacy, Help & Support and the short legal line). The MaxBLD landing row (MF-76) adds hero, figures, items and plans by its own ruling. Every shown text is a content key of the surface's own content file (FE-18), never a value typed here and never a number (FE-05; a number fails this schema and throws in the binding). A link is a same-origin path (the host table decides where it leads). Read by src/components/surfaces/web/StaticBinding.tsx (the kinds and roles) and src/tests/surfaces/static-page.logic.test.ts (AJV over the table). Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a) and D-2 (a), round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\", then \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.2, section 12 fold 18, sections 13a and 13b): the landing kinds join the closed list: hero (nav and wordmark links, the tagline, the title and its accent, the sub line, the main link, the trial terms, the short legal line, the processing demo, the sample report region with its caption, and the process scene slot), figures (a heading, figures and the citywide group of the report loading state), items (a heading, a lede, then items: label, title, text and the one report picture) and plans (a heading, then boxes: name, price, per, tax, tick, note, link; a section foot). A part may name `value`, a declared server read of its surface: its content is then a template with exactly one {value} slot, filled on the server with a server-formatted string (FE-05; the FE-35 pattern; Spec 128 section 4 escalation of this date: a STATIC page may read declared stored values on the server). A price part is followed in its box by its per and tax parts (drip pricing, s.74.01(1.1)). Four roles carry no content key: checked (the citywide lines, MF-62 content, one home), demo (the shared loading state), picture (the report picture) and scene (a media-library image slot, nothing until an asset is set). A link may carry one query parameter and one fragment (/signup?plan=basic, /help#topic=enterprise, /#pricing); the host table still decides where it leads. Still content keys only, never a number. Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable. Ensure the least amount of code and use schema's\"; DECISIONS-v1 D-6 (a), plan v1 fold 8): prose gains the role mailto, a mail link to the one support inbox. Its content is the visible label (also the mail subject); its topic is one of a closed list; its value is the declared server read support_inbox (FE-37, migration 314), never an address or an href in the data. The server leaves a mailto part out while the inbox is unset (the value mechanism of MF-76). Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"; Spec 126 section 0a principle 1 and section 11b.2): a top-level `screens` joins `pages`: one INTERACTIVE page per surface (surface id -> prefix, contract, sections), its block order, texts, actions and the block shown under a named flag are rows. CLOSED section kinds bar, status, text, notice, choices and button; a `when` is ONE positive flag name (a name, never an expression, a negation or a list) from the closed per-surface list the surface's binding declares (checked by static-page.logic.test.ts T9); `targets` is a subset of web and mobile (default both); action and icon are closed lists; every shown text is a content key, never a typed value or a number. Derivation (the flags and values), geometry, input state and fetch stay code; the class tables stay typed per platform. Read by mobile/src/components/surfaces/PageTableBinding.tsx through the generated slice (scripts/surfaces/emit-mobile-surfaces.mjs); the web static pages and `pages` are untouched. Dated note 2026-11-20 (PAGE.TABLE fix round, task-390): a screen names its `binding` (the module whose closed name lists the rows may use; scripts/surfaces/surface-validate.mjs arm S-page checks every flag, value, vars path, contract and content leaf against it at build time), may name `targets` for the whole screen, and a choices row names its action payload key `arg` (a closed list, so the builder holds no page-specific name). Dated note 2026-11-20 (PAGE.TABLE round 3, task-390; grounder resolution under the operator delegation, MORNING-DECISIONS.md:1476): the field `targets` is renamed `platforms`, values web and mobile only, the same word and closed list as the surface descriptor's identity.platforms (Spec 126:238-248; scripts/surfaces/_schema/surface.schema.json identity.platforms). It is optional on a screen and on a section; absent means both; the phone builder draws a section only when it lists mobile. Dated 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541, operator, verbatim: \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791), the four new parts approved; Spec 128 section 4 dated note 2026-11-28): (1) plans role `action`: a form whose submit button carries one closed plan key `plan` (basic | pro) to the function the mount passes (the retry pattern; MF-86 D-1 a); no other part carries `plan`; (2) prose role `link`: a same-origin link outside the header, a plan box or the footer (the existing link node); (3) prose role `mark`: the decorative check mark, its glyph a content key, drawn aria-hidden; (4) a prose title, heading, paragraph or item may name `value` (FE-37, one {value} slot, a server-formatted string; never a number); (5) the page key `look`, closed to `daylight`: the page is drawn with the Daylight class table (the report-* tokens); a page with no look is drawn as before. Dated 2026-11-28 (task-468, MF-52 · McWeb card 8; FE-60; RR-0547, operator, verbatim: \"1. approved - form button on web Account page 2. approved 3. done.\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830), the form button with its four closed actions; Spec 128 section 4 dated note 2026-11-28): the action part grows by one closed key. The prose roles gain `action`; an action carries exactly one of `plan` (basic | pro, in a plans section only; FE-59 unchanged) or `act` (sign_out | manage_plan | payment_methods | invoices, in a prose section only); no other role carries either. An act part is a form whose one submit button posts no field to the mount's server action of that name; it has no href. Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-61; RR-0546, operator, verbatim: \"All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824); prior text kept): the page key look of (5) is retired: every page draws the one Daylight table, so a page is exactly { sections } and a look of any value is refused (additionalProperties false). Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-62 N3 and N4, RR-0549 \"1-5 the with examples are much better. They are all approved\", MORNING-DECISIONS.md:2842): hero and plans gain the role emphasis (N3: emphasised words inside the sub line or the plans offer; consecutive sub or intro and emphasis parts draw as one paragraph); items gains the role visual (N4: a step picture built from existing text parts, no content key: with a value, the search pill showing that server value; without one, the first three option rows of the sample report). Dated 2026-11-30 (task-474 session 13; RR-0586 \"Help page questions and contact form built now as drawn; the server part that sends comes later\", WALK-FINDINGS-20261130.md:10; Small Pages v8 help.html:316-336): prose gains question (a hairline row link to an in-page help anchor; it carries an href) and the contact form roles select, option, email, message, placeholder, hint and send; an option carries a listed topic and reads no value (the mailto rule's else); the order is checked by the binding (an option follows its select, a placeholder or hint follows an email or message, a form ends at its send). Dated 2026-11-30 (task-474 session 18; RR-0629 Q2 \"build now\" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 3 Cancelled :293 .btn.p): prose gains primary, a same-origin link (it carries an href) drawn as the full-width amber button (v8 .btn.p, the plan button's look); one amber action per screen (v8 :125), checked by the binding (a second primary, or a primary beside Keep my account, throws). Dated 2026-11-30 (task-474 session 18; RR-0629 Q2 \"build now\" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 2 Your plan has started :265 dl.rows, :180-185 .rows): prose gains fact, one ruled label-and-value row: the content key is the label (no {value} slot) and the required value names the stored read drawn beside it; consecutive facts are one dl; a fact whose read is not stored is left out by the server (keepValued), never invented.",
    "type": "object",
    "additionalProperties": false,
    "required": [
@@ -1284,7 +2196,26 @@ index 25504c30524957b40d256e4dbb597ea53baf1038..a773e1a80a49adb9e23e6e240a06f49b
          }
        }
      },
-@@ -156,7 +151,8 @@
+@@ -114,7 +109,17 @@
+                   "mailto",
+                   "link",
+                   "mark",
+-                  "action"
++                  "action",
++                  "question",
++                  "select",
++                  "option",
++                  "email",
++                  "message",
++                  "placeholder",
++                  "hint",
++                  "send",
++                  "primary",
++                  "fact"
+                 ]
+               }
+             },
+@@ -156,7 +161,8 @@
                "role": {
                  "enum": [
                    "link",
@@ -1294,7 +2225,7 @@ index 25504c30524957b40d256e4dbb597ea53baf1038..a773e1a80a49adb9e23e6e240a06f49b
                  ]
                }
              }
-@@ -214,7 +210,9 @@
+@@ -214,7 +220,9 @@
              "sign_out",
              "manage_plan",
              "payment_methods",
@@ -1305,7 +2236,19 @@ index 25504c30524957b40d256e4dbb597ea53baf1038..a773e1a80a49adb9e23e6e240a06f49b
            ]
          }
        },
-@@ -301,13 +299,40 @@
+@@ -228,7 +236,10 @@
+                   "link",
+                   "nav",
+                   "wordmark",
+-                  "cta"
++                  "cta",
++                  "skip",
++                  "question",
++                  "primary"
+                 ]
+               }
+             },
+@@ -301,13 +312,40 @@
              }
            },
            "else": {
@@ -1352,7 +2295,90 @@ index 25504c30524957b40d256e4dbb597ea53baf1038..a773e1a80a49adb9e23e6e240a06f49b
            }
          },
          {
-@@ -499,6 +524,7 @@
+@@ -374,15 +412,48 @@
+             ]
+           },
+           "else": {
+-            "type": "object",
+-            "not": {
++            "if": {
++              "type": "object",
++              "properties": {
++                "role": {
++                  "enum": [
++                    "option"
++                  ]
++                }
++              },
++              "required": [
++                "role"
++              ]
++            },
++            "then": {
+               "type": "object",
+               "properties": {
+                 "topic": true
+               },
+               "required": [
+                 "topic"
+-              ]
++              ],
++              "not": {
++                "type": "object",
++                "properties": {
++                  "value": true
++                },
++                "required": [
++                  "value"
++                ]
++              }
++            },
++            "else": {
++              "type": "object",
++              "not": {
++                "type": "object",
++                "properties": {
++                  "topic": true
++                },
++                "required": [
++                  "topic"
++                ]
++              }
+             }
+           }
+         },
+@@ -466,6 +537,30 @@
+               ]
+             }
+           }
++        },
++        {
++          "if": {
++            "type": "object",
++            "properties": {
++              "role": {
++                "enum": [
++                  "fact"
++                ]
++              }
++            },
++            "required": [
++              "role"
++            ]
++          },
++          "then": {
++            "type": "object",
++            "properties": {
++              "value": true
++            },
++            "required": [
++              "value"
++            ]
++          }
+         }
+       ]
+     },
+@@ -499,12 +594,16 @@
                    "title",
                    "accent",
                    "sub",
@@ -1360,17 +2386,29 @@ index 25504c30524957b40d256e4dbb597ea53baf1038..a773e1a80a49adb9e23e6e240a06f49b
                    "cta",
                    "term",
                    "legal",
-@@ -576,7 +602,8 @@
+                   "demo",
+                   "sample",
+                   "caption",
++                  "frame",
++                  "status",
++                  "skip",
+                   "scene"
+                 ]
+               }
+@@ -576,7 +675,11 @@
                    "label",
                    "title",
                    "text",
 -                  "picture"
 +                  "picture",
-+                  "visual"
++                  "visual",
++                  "alert",
++                  "bigger",
++                  "nearby"
                  ]
                }
              }
-@@ -610,6 +637,7 @@
+@@ -610,6 +713,7 @@
                  "enum": [
                    "heading",
                    "intro",
@@ -1462,23 +2500,30 @@ index 74c4475add9edc8d7368a67c0d7609e1c8d178f4..a1a1a7bbd4896ebdc7e8a25387fe83e5
        },
        {
 diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json
-index d08bc0cca3b9aac4db67902006c0dfa9cdea7262..44d41f9157397d698748efd36244f7891a3474ea 100644
+index d08bc0cca3b9aac4db67902006c0dfa9cdea7262..a7418e84c111e9fbf5e428ea8d1c215a5e349b9f 100644
 --- a/scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json
 +++ b/scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json
-@@ -1,10 +1,12 @@
+@@ -1,26 +1,31 @@
  {
    "account.action_failed": "That didn't work. Try again.",
    "account.count": "{value}",
 +  "account.delete": "Delete account",
    "account.deleted": "{value}",
-   "account.email": "Email: {value}",
+-  "account.email": "Email: {value}",
++  "account.email": "Email",
    "account.failed.text": "We couldn't load your plan.",
    "account.invoices": "Invoices",
 +  "account.keep_failed": "We couldn't keep your account. Try again.",
    "account.manage_plan": "Manage plan",
    "account.no_plan.text": "This account has no active plan yet.",
    "account.payment_failed": "Payment failed. Update your card. You keep access while we retry.",
-@@ -17,10 +19,13 @@
+   "account.payment_methods": "Payment methods",
+   "account.plan_heading": "Plan",
+-  "account.plan_name": "Plan: {value}",
++  "account.plan_name": "Plan",
+   "account.plans_link": "See the plans",
+   "account.profile_heading": "Profile",
+   "account.reset": "{value}",
    "account.retry": "Try again",
    "account.sign_out": "Log out",
    "account.title": "Account",
@@ -1791,8 +2836,30 @@ index 0db690d29ef14b4e4dfd446ba7bc8ad28026fce5..f201128e627ac0f98f81818f73aa7ccd
    "footer.help": "Help & Support",
    "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
    "footer.privacy": "Privacy Policy",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.descriptor.json b/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.descriptor.json
+index 2d98f6b3e8cb9a8cb27c134530645cb5b112818d..d7fcd1a1120c6109a9aa8ed79bf9841968dcef60 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.descriptor.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.descriptor.json
+@@ -2,7 +2,7 @@
+   "kind": "SURFACE",
+   "status": "generated",
+   "docs": {
+-    "purpose": "The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans.",
++    "purpose": "The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans as the one amber button.",
+     "data_story": "This surface reaches **no API contract at all**: every word is a content key of its own content file, laid out by its page in the static page table.",
+     "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
+   },
+@@ -206,7 +206,7 @@
+   "deviations": "none",
+   "limitations": [],
+   "interpretation": "none",
+-  "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++  "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\"). Dated 2026-11-30 (task-474 session 18; RR-0629 Q2 \"build now\" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 3 Cancelled :293 .btn.p): Back to plans is the new prose role primary, the full-width amber button (prior: a text link).",
+   "x-draft": {
+     "shard": "web-product",
+     "files": [
 diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json
-index 3462e81840f5aaef21660cba7807d7e3f66ce361..ecfd5a291c0827898549f39832d4cbefbb6cadb5 100644
+index 3462e81840f5aaef21660cba7807d7e3f66ce361..c32a24de760cafe07199d310032b4421f6252ac1 100644
 --- a/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json
 +++ b/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json
 @@ -4,6 +4,7 @@
@@ -1803,14 +2870,164 @@ index 3462e81840f5aaef21660cba7807d7e3f66ce361..ecfd5a291c0827898549f39832d4cbef
    "footer.help": "Help & Support",
    "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
    "footer.privacy": "Privacy Policy",
+@@ -12,9 +13,9 @@
+   "miss.plans": "See the plans",
+   "miss.title": "No active plan",
+   "nav.home": "MaxBLD",
+-  "plan.name": "Plan: {value}",
+-  "plan.next": "Next billing date: {value}",
+-  "plan.reports": "Reports this month: {value}",
++  "plan.name": "Plan",
++  "plan.next": "Next billing date",
++  "plan.reports": "Reports this month",
+   "plan.title": "Your plan has started",
+   "trial.after": "After that you pay {value} + HST a month.",
+   "trial.ends": "Your free trial ends on {value}.",
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json b/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json
+index 13d6d1cefa3c97b5277bd419b7b7fd212edd877e..c6e61f2c4b9e7b91a52d985876ece0103358d92e 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json
+@@ -295,7 +295,7 @@
+   "deviations": "none",
+   "limitations": [],
+   "interpretation": "none",
+-  "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++  "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\"). Dated 2026-11-30 (task-474 session 18; RR-0629 Q2 \"build now\" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 2 Your plan has started :265 dl.rows, :180-185 .rows): a paid plan's page (static) draws Plan, Reports this month and Next billing date as the new prose role fact, label-and-value rows with rules (prior: \"Label: value\" list lines); the values are the reads already declared (plan_name, reports_limit, next_billing), a row with no stored value is left out; the frame draws no price row.",
+   "x-draft": {
+     "shard": "web-product",
+     "files": [
 diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json
-index 21c8d90592d9cc242e027af18d3528a8c685fda4..3d630d2a09ffe1429ce3929bbce0c0f9f7938536 100644
+index 21c8d90592d9cc242e027af18d3528a8c685fda4..9acf48479198bee62a396f3d7b399f3ae6515f0c 100644
 --- a/scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json
 +++ b/scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json
-@@ -1,4 +1,5 @@
+@@ -1,15 +1,26 @@
  {
 +  "footer.copyright": "© MaxBLD",
    "footer.help": "Help & Support",
    "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
    "footer.privacy": "Privacy Policy",
+   "footer.terms": "Terms of Service",
+-  "help.intro": "Contact us about a report, a wrong address or lot, billing or an Enterprise plan.",
+-  "help.mailto.address_match": "Report incorrect address match",
+-  "help.mailto.billing": "Ask about billing",
+-  "help.mailto.enterprise": "Ask about the Enterprise plan",
+-  "help.mailto.general": "Email support",
+-  "help.mailto.lot_match": "Report incorrect lot match",
+-  "help.mailto.wrong_lot": "Wrong address or lot",
++  "help.contact.heading": "Contact us",
++  "help.form.email": "Your email",
++  "help.form.email.hint": "We reply to this address.",
++  "help.form.email.placeholder": "you@example.com",
++  "help.form.message": "Message",
++  "help.form.message.placeholder": "How can we help?",
++  "help.form.note": "We reply by email.",
++  "help.form.send": "Send message",
++  "help.form.topic": "Topic",
++  "help.form.topic.billing": "Billing",
++  "help.form.topic.general": "General",
++  "help.form.topic.wrong_lot": "Wrong address or lot",
++  "help.q.cancel": "How do I cancel?",
++  "help.q.figures": "How do you work out the figures?",
++  "help.q.reports_counted": "How are reports counted?",
++  "help.q.variance": "Why does my lot show “with a variance”?",
++  "help.questions.heading": "Common questions",
+   "help.title": "Help & Support",
+   "nav.home": "MaxBLD",
+   "nav.sign_in": "Log in"
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json b/scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json
+index 737ce9222faa2dff8302e47b427fadbbd40445a5..3a1d4c3e82c97485e152a76c7981368e10fd35c1 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json
+@@ -2,7 +2,7 @@
+   "kind": "SURFACE",
+   "status": "generated",
+   "docs": {
+-    "purpose": "The MaxBLD Help & Support page on maxbld.ca: what support covers, and one mail link per topic to the one operator-set support inbox (Spec 126 §11b.7 dated note 2026-11-11 item 3; §11b.3 dated note 2026-11-12). Until the inbox is set no link and no address is shown.",
++    "purpose": "The MaxBLD Help & Support page on maxbld.ca: the common questions, the Contact us form (Topic, Your email, Message, Send message) and one mail link per topic to the one operator-set support inbox (Spec 126 §11b.7 dated note 2026-11-11 item 3; §11b.3 dated note 2026-11-12). Dated 2026-11-30 (task-474 session 15 (dated 2026-11-30; RR-0620 item 2)): the mail links are off; the page shows no mail link and no address; the previous sentence's mail links and the next sentence's inbox wording are the prior text. Until the inbox is set no mail link and no address is shown. The form is drawn with Send disabled with or without the inbox: nothing is mailed or posted until the server send exists (task-476; dated 2026-11-30, RR-0589 item 2; prior text: \"with it, Send opens a mail to the inbox\").",
+     "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its one value is a declared server read (Spec 128 §4 dated note 2026-11-11, FE-37): the support inbox setting in logic_variables (migration 314), read per request; the prefill (topic, query, lot) travels in the URL fragment and is read on the client.",
+     "under_126": "**CONVERTED** (MF-46 stage C): descriptor + content + the one web STATIC binding (Spec 126 §11b.1). It owns no component."
+   },
+@@ -227,7 +227,7 @@
+   "deviations": "none",
+   "limitations": [],
+   "interpretation": "none",
+-  "notes": "MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 §12 folds 16, 18, 22; operator round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"). Dated 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ...\"): one mailto part per topic, the inbox a server read (migration 314).",
++  "notes": "MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 §12 folds 16, 18, 22; operator round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"). Dated 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ...\"): one mailto part per topic, the inbox a server read (migration 314). Dated 2026-11-30 (task-474 session 13; RR-0586 \"Help page questions and contact form built now as drawn; the server part that sends comes later\", WALK-FINDINGS-20261130.md:10; Small Pages v8 help.html:316-336): the lead sentence is gone; the page gains Common questions (four row links to /help#figures, #variance, #reports-counted, #cancel) and the Contact us form, new prose roles question, select, option, email, message, placeholder, hint and send of static-page.schema.json, drawn by the static binding with NativeSelect, TextInput and Textarea (bindings.json mapping.web.STATIC). The form is a mail link to the same support_inbox read (method get to mailto:<inbox>, subject and body); it reads and writes nothing else, so inputs, outputs, state and emits are unchanged. Dated 2026-11-30 (task-474 session 15; RR-0589 item 2, operator \"2. No\" to Send opening the person's email): the previous sentence no longer holds; the form carries no mail read and has no action, and Send is disabled with or without the inbox until the server send exists (task-476); inputs, outputs, state and emits are unchanged.",
+   "x-draft": {
+     "shard": "web-product",
+     "files": [
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json
+index 558277d4f05a645845244f0282508cbbb26070d4..60aabe869d668cb1a7805cb9941a05424aac862e 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json
+@@ -2,22 +2,29 @@
+   "figures.cost_sources": "{value} cost sources researched",
+   "figures.heading": "Sized. Costed. Sourced.",
+   "figures.scenarios": "{value} build scenarios modelled",
++  "footer.copyright": "© MaxBLD",
+   "footer.help": "Help & Support",
+   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+   "footer.privacy": "Privacy Policy",
+   "footer.terms": "Terms of Service",
+   "hero.accent": "possible!",
++  "hero.after": "Then {value} / month, CAD, plus HST. Cancel any time.",
+   "hero.cta": "Start free trial",
+-  "hero.sub": "Costed MaxBLD scenarios for the specific lot you enter: {value}.",
++  "hero.sub.em": "the specific lot you enter",
++  "hero.sub.lead": "Costed MaxBLD scenarios for ",
++  "hero.sub.rest": ": {value}.",
+   "hero.tagline": "Lot Intelligence",
+-  "hero.term.cancel": "Cancel any time",
+   "hero.term.card": "Card required",
++  "hero.term.length": "{value} free",
+   "hero.term.reports": "{value} reports",
+   "hero.title": "Show your clients what’s ",
+   "how.1.text": "Just the street address.",
+   "how.1.title": "Enter a Toronto address",
+   "how.2.text": "Each option sized and costed.",
+-  "how.2.title": "Get The Building Possibilities Report",
++  "how.2.title": "Get The Building Possibilities Report™",
++  "how.3.bigger": "Can you build bigger? Now up to {value} sq ft",
++  "how.3.nearby": "Approved nearby · {value}",
++  "how.3.new": "New",
+   "how.3.text": "Track a lot. We flag nearby approvals and what they could add.",
+   "how.3.title": "Get alerts on new possibilities",
+   "how.heading": "From one address to costed options.",
+@@ -32,8 +39,11 @@
+   "plans.enterprise.link": "Contact us",
+   "plans.enterprise.name": "Enterprise",
+   "plans.enterprise.note": "Call for a quote",
+-  "plans.foot": "All plans include Tracked Lots and alerts when the Committee of Adjustment approves nearby.",
++  "plans.foot": "All plans include Tracked Lots and alerts when the Committee of Adjustment approves nearby. Unused reports don’t carry over.",
+   "plans.heading": "Try it on your next listing.",
++  "plans.offer.length": "{value} free with ",
++  "plans.offer.reports": "{value} reports.",
++  "plans.offer.rest": " Then pick the plan that fits how many lots you run.",
+   "plans.per": "/ month",
+   "plans.price": "{value}",
+   "plans.pro.link": "Choose Pro",
+@@ -46,17 +56,20 @@
+   "plans.trial.note": "Card required",
+   "plans.trial.then": "Then Basic, {value} / month, CAD, plus HST. Cancel any time.",
+   "plans.trial.tick": "{value} reports",
++  "sample.bar": "Sample report",
+   "sample.caption": "Sample report. Address and figures are illustrative.",
+   "sample.region": "Sample report, made-up address, illustrative figures",
++  "sample.skip": "Skip",
++  "sample.status": "Report ready",
+   "uses.1.label": "Listing appointment",
+   "uses.1.text": "Show the max size and build cost.",
+-  "uses.1.title": "What could a buyer build here?",
++  "uses.1.title": "“What could a buyer build here?”",
+   "uses.2.label": "At a showing",
+   "uses.2.text": "Show what a variance could add.",
+-  "uses.2.title": "Could we build bigger here?",
++  "uses.2.title": "“Could we build bigger here?”",
+   "uses.3.label": "Comparing a shortlist",
+   "uses.3.text": "Run each lot. Compare the options.",
+-  "uses.3.title": "Which lot has the most potential?",
++  "uses.3.title": "“Which lot has the most potential?”",
+   "uses.heading": "Know the lot before the showing.",
+   "uses.lede": "A lot sells on what it could become."
+ }
 

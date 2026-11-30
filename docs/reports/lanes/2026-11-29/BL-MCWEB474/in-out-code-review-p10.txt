@@ -1,0 +1,1206 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:e0781bec57f10b614336a2a68116e9afebe2913ec31a5d8caf7c8c49c80872ce part 1 of 1 chunk 10 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 10 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/static-web-binding.ui.test.tsx","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/surface-validate.logic.test.ts","src/tests/surfaces/web-account.logic.test.ts","src/tests/surfaces/web-daylight.logic.test.ts","src/tests/surfaces/web-landing.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/surfaces/static-web-binding.ui.test.tsx b/src/tests/surfaces/static-web-binding.ui.test.tsx
+index 1b765e5c9345012df3352dab15b0c834fb2d39cf..f992b51456fb06d68d5ac41ff72eef41a419d08e 100644
+--- a/src/tests/surfaces/static-web-binding.ui.test.tsx
++++ b/src/tests/surfaces/static-web-binding.ui.test.tsx
+@@ -5,8 +5,8 @@
+ //            roles; a number throws), docs/specs/02-web-admin/33_web_admin_engineering_protocol.md section 9 (44 px).
+ //
+ // MF-46 stage C · the web STATIC render smoke (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 §12 fold 13; operator D-2 (a) 2026-11-11). Cases:
+-//   (a) every committed STATIC web golden equals a fresh staticWebTree of its page and renders through the one provider (dark, as the parcel-tool
+-//       layout): no throw, no console error, every content string it names present, no raw ref left, the footer links are real <a href> routes;
++//   (a) every committed STATIC web golden equals a fresh staticWebTree of its page and renders through the one provider (light, as the parcel-tool
++//       layout, dated 2026-11-29 task-474 FE-61; it read dark before): no throw, no console error, every content string it names present, no raw ref left, the footer links are real <a href> routes;
+ //   (b) the error state's Try again runs the mount's retry (the boundary reset); with no retry given the button is disabled;
+ //   (c) RED: an unknown component, a missing content key, a number as content, an unknown section kind, a role outside its kind, a link with no
+ //       or an off-origin href, and an unknown action each throw.
+@@ -19,7 +19,21 @@
+ //       narrow column; RED: a title-less hero with any other part still throws.
+ //   (g) dated 2026-11-28 (task-468, MF-52 · McWeb card 8; T5; FE-60, RR-0547 "1. approved - form button on web Account page", MORNING-DECISIONS.md:2830):
+ //       an act part is a form with one submit button that posts no field, bound by name to the mount's server action; a missing action throws;
+-//       an act needs the Daylight look; every control is lg (44 px); RED: a link drawn for an act, an act with a plan key.
++//       every control is lg (44 px); RED: a link drawn for an act, an act with a plan key. Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; PLAN-474-v1
++//       T3 and T12; FE-61, RR-0546 "Every web or app page is in Dayligtht - no confusion"): the page key look is retired: every page draws the one
++//       Daylight table, a page carrying look of any value throws, and an act is drawn in a prose section of any page (the Daylight-only throw is gone).
++//   (h) dated 2026-11-30 (task-474 session 13; RR-0586 "Help page questions and contact form built now as drawn; the server part that sends comes
++//       later", WALK-FINDINGS-20261130.md:10; Small Pages v8 help.html:316-336, frame 4 Signed out): the help page has no lead sentence; Common
++//       questions is four hairline rows (real links to /help#...); Contact us is one form: Topic (a native select, name subject: General, Wrong
++//       address or lot, Billing), Your email (its hint under it), Message (name body, its placeholder), Send message, then "We reply by email.".
++//       Send does what the page did before: with the inbox the form is a mail link (method get to mailto:<inbox>, subject and body); nothing is
++//       posted to a server; with no inbox the form is drawn and Send is disabled. The prefill fills the topic and the message. RED: an option
++//       outside a select, a placeholder after a select, a form with no Send, an option topic outside the list throw.
++//       Dated 2026-11-30 (task-474 session 15; RR-0589 item 2, operator "2. No" to "should Send message open the person's email until the server
++//       part exists", MORNING-DECISIONS.md:3039-3041): Send never opens the person's email. The form has no mail action (no action, no method)
++//       and Send is a disabled submit (the native disabled state), whether or not the inbox is set, until the server send exists (task-476).
++//       The sentence "Send does what the page did before: with the inbox the form is a mail link (method get to mailto:<inbox>, subject and
++//       body)" above is the prior text, kept; it no longer holds.
+ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -38,10 +52,11 @@ const GROOT = path.join(ROOT, 'src/tests/fixtures/surfaces');
+ // (the same render smoke, FE-33, with a fixture of the declared reads), so this file keeps the plain pages.
+ // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the three plans pages need their server values and the plan action; they are rendered by src/tests/surfaces/web-subscribe.ui.test.tsx.
+ // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): web_account needs its server values and the four act actions; its goldens are rendered in block (g) below.
+-const IDS = Object.keys(STATIC_CONTENT).filter((id) => !['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account'].includes(id));
++// task-474 (dated 2026-11-29): + web_account_delete (its goldens render in (g3)).
++const IDS = Object.keys(STATIC_CONTENT).filter((id) => !['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account', 'web_account_delete'].includes(id));
+ const GOLDENS: Json[] = IDS.flatMap((id) => fs.readdirSync(path.join(GROOT, id)).filter((f) => f.endsWith('.web.json')).sort()
+   .map((f) => JSON.parse(fs.readFileSync(path.join(GROOT, id, f), 'utf8')) as Json));
+-const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'dark', children: el });
++const provided = (el: ReactElement): ReactElement => h(AdminMantineProvider, { scheme: 'light', children: el });
+ const decode = (s: string): string => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+ // MF-46 follow-up (dated 2026-11-12): a reserved test domain, joined at run time so no address is ever written into the repo (the inbox is a setting).
+ const INBOX = ['support', 'example.invalid'].join('@');
+@@ -117,7 +132,8 @@ describe('(c) RED: planted defects throw', () => {
+     expect(() => ssr(bad, content)).toThrow('StaticBinding: unmapped component "Card"');
+     const act = staticWebTree(clone(staticPage('web_maxbld_error', 'error')).page);
+     // SEARCHFIX.3 (task-451, dated 2026-11-24): the error page opens with the header section (H Q4, ruling 8.5), so its prose moves from children[0] to [1].
+-    const prose = (act.children[0] as StaticNode).children[1] as StaticNode;
++    // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the page is [bar, container > column, footer band]; the prose is the column's first section. Prior: (act.children[0]).children[1].
++    const prose = ((act.children[1] as StaticNode).children[0] as StaticNode).children[0] as StaticNode;
+     (prose.children[2] as StaticNode).props.onClick = { action: 'push', route: '/x' };
+     expect(() => ssr(act, STATIC_CONTENT.web_maxbld_error as Record<string, string>)).toThrow('StaticBinding: unknown action');
+   });
+@@ -125,57 +141,63 @@ describe('(c) RED: planted defects throw', () => {
+     const { page, content } = base();
+     const tree = staticWebTree(page);
+     const missing = { ...content };
+-    delete missing['help.intro'];
+-    expect(() => ssr(tree, missing)).toThrow('StaticBinding: unknown content key "help.intro"');
+-    expect(() => ssr(tree, { ...content, 'help.intro': 9.99 as unknown as string })).toThrow('StaticBinding: content "help.intro" is not a string');
++    // task-474 session 13 (RR-0586): the lead sentence help.intro is gone (help.html:316 draws none); the planted key is the title. Prior: help.intro.
++    delete missing['help.title'];
++    expect(() => ssr(tree, missing)).toThrow('StaticBinding: unknown content key "help.title"');
++    expect(() => ssr(tree, { ...content, 'help.title': 9.99 as unknown as string })).toThrow('StaticBinding: content "help.title" is not a string');
+   });
+   it('a number as a part content, an unknown kind, a role outside its kind, a link with no href or an off-origin href throw in the tree', () => {
+     const plant = (f: (p: Json) => void): (() => StaticNode) => { const { page } = base(); f(page as unknown as Json); return () => staticWebTree(page); };
+-    expect(plant((p) => { p.sections[1].parts[1].content = 9.99; })).toThrow('is not a content key');
++    // task-474 session 15 RR-0620 item 2 (dated 2026-11-30): the help section is the title alone, so the plants on it use parts[0]; prior parts[1].
++    expect(plant((p) => { p.sections[1].parts[0].content = 9.99; })).toThrow('is not a content key');
+     // MF-76 (dated 2026-11-11): hero is a landing kind now; the planted unknown kind is one no row has added.
+     expect(plant((p) => { p.sections[1].kind = 'banner'; })).toThrow('unknown section kind "banner"');
+     // task-466 (dated 2026-11-28; RR-0541 "New parts. Approved"): `link` is a prose role now, so the planted role outside its kind is `cta` (a hero role).
+-    expect(plant((p) => { p.sections[1].parts[1].role = 'cta'; p.sections[1].parts[1].href = '/help'; })).toThrow('role "cta" is not a prose role');
+-    expect(plant((p) => { delete p.sections[2].parts[0].href; })).toThrow('href undefined is not allowed here');
+-    expect(plant((p) => { p.sections[2].parts[0].href = '//evil.com'; })).toThrow('href "//evil.com" is not allowed here');
++    expect(plant((p) => { p.sections[1].parts[0].role = 'cta'; p.sections[1].parts[0].href = '/help'; })).toThrow('role "cta" is not a prose role');
++    // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the footer starts with the legal line now, so the planted link is parts[1]; prior parts[0].
++    expect(plant((p) => { delete p.sections[2].parts[1].href; })).toThrow('href undefined is not allowed here');
++    expect(plant((p) => { p.sections[2].parts[1].href = '//evil.com'; })).toThrow('href "//evil.com" is not allowed here');
+     expect(plant((p) => { p.sections[2].parts[0].href = 'https://evil.com'; })).toThrow('is not allowed here');
+-    expect(plant((p) => { p.sections[1].parts[1].href = '/help'; })).toThrow('href "/help" is not allowed here');
++    expect(plant((p) => { p.sections[1].parts[0].href = '/help'; })).toThrow('href "/help" is not allowed here');
+     expect(plant((p) => { p.sections[1].extra = 1; })).toThrow('unknown key "extra"');
+     expect(plant((p) => { p.sections = []; })).toThrow('at least one section');
+   });
+ });
+ 
+ describe('(d) the Help & Support mail links (MF-46 follow-up, dated 2026-11-12)', () => {
+-  const TOPICS = ['general', 'address_match', 'lot_match', 'billing', 'enterprise'];
+-  it('with the inbox: one real mailto link per topic, the encoded label as the subject; with none: no link, the page still renders', () => {
++  // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): the Help page carries no mail link, with or without the inbox; the mailto role stays in the contract and is tested on a planted part.
++  // Prior first test: 'with the inbox: one real mailto link per topic, the encoded label as the subject; with none: no link, the page still renders'.
++  const withLink = (page: StaticPage): StaticPage => { const p = clone(page) as unknown as Json; p.sections[1].parts.push({ role: 'mailto', content: 'help.title', topic: 'general', value: 'support_inbox' }); return p as unknown as StaticPage; };
++  it('the Help page has no mail link and no help.mailto content, with or without the inbox; the page still renders', () => {
+     const { page, content } = staticPage('web_help', 'static');
+     const html = ssr(staticWebTree(page), content);
+-    for (const t of TOPICS) {
+-      const label = content[`help.mailto.${t}`] as string;
+-      expect(html).toContain(`href="mailto:${INBOX}?subject=${encodeURIComponent(label)}" data-topic="${t}"`);
+-    }
++    expect([html.includes('mailto:'), html.includes('data-topic='), Object.keys(content).some((k) => k.startsWith('help.mailto.'))]).toEqual([false, false, false]);
++    expect(ssr(staticWebTree(withLink(page)), content)).toContain(`href="mailto:${INBOX}?subject=${encodeURIComponent(content['help.title'] as string)}" data-topic="general"`);
+     const none = ssr(staticWebTree(keepValued(page, {})), content, { values: {} });
+     expect([none.includes('mailto:'), none.includes(content['help.title'] as string)]).toEqual([false, true]);
+     expect(errors).toEqual([]);
+   });
+-  it('the prefill: the fragment values, cleaned and encoded, become the body of the fragment topic link only', () => {
++  // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): no mail link to prefill; the cleaned values fill the form's message and the topic picks its option (Prior: the fragment topic link's body).
++  it('the prefill: the fragment values, cleaned, fill the message; no mail link exists to carry them', () => {
+     const { page, content } = staticPage('web_help', 'static');
+-    window.location.hash = `#topic=address_match&q=${encodeURIComponent('1 Main St\r\nbcc: x')}&parcel=${encodeURIComponent('&cc=y')}`;
+-    render(provided(h('div', null, h(StaticBinding, { tree: staticWebTree(page), content, values: { support_inbox: INBOX } }), h(HelpPrefill))));
+-    const href = (t: string): string => (screen.getByTestId(`static-mailto-${t}`) as HTMLAnchorElement).getAttribute('href') ?? '';
+-    expect(href('address_match').split('&body=')[1]).toBe(encodeURIComponent('1 Main St bcc: x\n&cc=y'));
+-    expect(href('address_match').match(/&/g)).toHaveLength(1);
+-    expect(href('general')).not.toContain('&body=');
++    window.location.hash = `#topic=wrong-lot&q=${encodeURIComponent('1 Main St\r\nbcc: x')}&parcel=${encodeURIComponent('&cc=y')}`;
++    const { container } = render(provided(h('div', null, h(StaticBinding, { tree: staticWebTree(page), content, values: { support_inbox: INBOX } }), h(HelpPrefill))));
++    expect(container.querySelectorAll('a[href^="mailto:"], a[data-topic]').length).toBe(0);
++    expect((container.querySelector('textarea[name="body"]') as HTMLTextAreaElement).value).toBe('1 Main St bcc: x\n&cc=y');
++    expect((container.querySelector('select[data-topics]') as HTMLSelectElement).value).toBe(content['help.form.topic.wrong_lot']);
+     expect([cleanValue('a\u0000b\u007f\u0085c'), cleanValue('x'.repeat(PREFILL_MAX + 9)).length, cleanValue(null)]).toEqual(['a b c', PREFILL_MAX, '']);
+     window.location.hash = '';
+   });
+   it('RED: a mailto without its value throws at render; a topic outside the list or on a paragraph throws in the tree', () => {
+-    const { page, content } = staticPage('web_help', 'static');
++    // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): planted on the pushed mailto part (parts[1]); prior: the page's own parts[2].
++    const { page: real, content } = staticPage('web_help', 'static');
++    const page = withLink(real);
+     expect(() => ssr(staticWebTree(page), content, { values: {} })).toThrow('StaticBinding: no server value "support_inbox"');
+     const plant = (f: (p: Json) => void): (() => StaticNode) => { const p = clone(page) as unknown as Json; f(p); return () => staticWebTree(p as unknown as StaticPage); };
+-    expect(plant((p) => { p.sections[1].parts[2].topic = 'sales'; })).toThrow('a mailto has a listed topic');
+-    expect(plant((p) => { p.sections[1].parts[1].topic = 'general'; })).toThrow('no other part has a topic');
+-    expect(plant((p) => { p.sections[1].parts[2].value = 'other'; })).toThrow('a mailto has a listed topic and the read support_inbox');
++    expect(plant((p) => { p.sections[1].parts[1].topic = 'sales'; })).toThrow('a mailto has a listed topic');
++    // task-474 session 13: parts[1] is a mailto now (the lead sentence is gone), so the planted topic is on the title. Prior: parts[1].
++    expect(plant((p) => { p.sections[1].parts[0].topic = 'general'; })).toThrow('no other part has a topic');
++    expect(plant((p) => { p.sections[1].parts[1].value = 'other'; })).toThrow('a mailto has a listed topic and the read support_inbox');
+   });
+ });
+ 
+@@ -186,11 +208,12 @@ describe('(e) the plain pages carry the header links (SEARCHFIX.3 H Q2, H Q4; ta
+     const html = ssr(staticWebTree(page), content, { actions: { retry: () => undefined } });
+     const header = /<header\b[^>]*>([\s\S]*?)<\/header>/.exec(html);
+     expect(header).not.toBeNull();
+-    expect(header![1]).toMatch(/<a\b[^>]*href="\/"[^>]*>[\s\S]*?MaxBLD[\s\S]*?<\/a>/);
++    // task-474 (dated 2026-11-29; FE-61 dated note; v8 help.html "Max<b>BLD</b>"): the wordmark is two-tone, BLD in report-wordmark. Prior pin: the plain text MaxBLD inside the link.
++    expect(header![1]).toMatch(/<a\b[^>]*href="\/"[^>]*>[\s\S]*?Max<span[^>]*text-report-wordmark[^>]*>BLD<\/span>[\s\S]*?<\/a>/);
+     expect(header![1]).toMatch(/<a\b[^>]*href="\/login"[^>]*>[\s\S]*?Log in[\s\S]*?<\/a>/);
+     expect([content['nav.home'], content['nav.sign_in']]).toEqual(['MaxBLD', 'Log in']);
+     expect(html.indexOf('<header')).toBeLessThan(html.indexOf('data-testid="static-footer"'));
+-    expect(html).toContain('max-w-2xl');
++    expect(html).toMatch(/max-w-\[(608|768)px\]/); // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the v8 608 column, 768 with Contents; prior 'max-w-2xl'
+     expect(html).not.toContain('max-w-6xl');
+     expect(html.match(/<h1\b/g)?.length ?? 0).toBeLessThanOrEqual(1);
+     expect(errors).toEqual([]);
+@@ -213,8 +236,7 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
+     'plans.basic.name': 'Basic', 'plans.basic.price': '{value}', 'plans.per': '/ month', 'plans.tax': 'CAD, plus HST', 'plans.basic.action': 'Choose Basic',
+     'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
+   };
+-  const page = (look: 'daylight' | null = 'daylight'): StaticPage => ({
+-    ...(look ? { look } : {}),
++  const page = (): StaticPage => ({
+     sections: [
+       { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
+       { kind: 'prose', id: 'done', parts: [
+@@ -302,12 +324,14 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
+     expect(html).not.toContain('bg-zinc-950');
+     expect(actionProblems(html)).toEqual([]);
+   });
+-  it('a page with no look is drawn with the dark table, as before (the plain pages are unchanged)', () => {
+-    const tree = staticWebTree(page(null));
+-    expect(String(tree.props.className)).toBe('min-h-screen w-full bg-zinc-950');
+-    expect(nodes(tree).some((n) => String(n.props.className ?? '').includes('report-'))).toBe(false);
+-    const help = staticPage('web_help', 'static');
+-    expect(JSON.stringify(staticWebTree(help.page))).not.toContain('report-');
++  // task-474 (FE-61): the prior case read "a page with no look is drawn with the dark table"; the dark table is gone, so every page is Daylight.
++  it('every page draws the one Daylight table: the plain help page carries bg-report-page and report-* text colours, nothing of a dark class', () => {
++    const tree = staticWebTree(page());
++    expect(String(tree.props.className)).toBe('min-h-screen w-full gap-0 bg-report-page text-report-ink'); // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): + gap-0 (the bar, column and band touch)
++    const help = staticWebTree(staticPage('web_help', 'static').page);
++    expect(String(help.props.className)).toBe('min-h-screen w-full gap-0 bg-report-page text-report-ink'); // task-474 walk fix step 1: + gap-0
++    expect(daylightProblems(help)).toEqual([]);
++    expect(JSON.stringify(help)).not.toMatch(/zinc-|amber-500|text-white|bg-black/);
+   });
+   it('RED (planted): a link drawn for an action and a Daylight page drawn with bg-zinc-950 are caught; an unknown look and a plan key on a link throw', () => {
+     const html = ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: { choosePlan } });
+@@ -316,9 +340,12 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
+     const dark = clone(staticWebTree(page()));
+     dark.props.className = 'min-h-screen w-full bg-zinc-950';
+     expect(daylightProblems(dark)).toEqual(expect.arrayContaining(['the screen is not bg-report-page']));
+-    const look = clone(page()) as unknown as Json;
+-    look.look = 'dark';
+-    expect(() => staticWebTree(look as unknown as StaticPage)).toThrow('look "dark"');
++    // task-474 (FE-61): a page carrying look, of any value, is refused (the key is retired).
++    for (const v of ['dark', 'daylight']) {
++      const look = clone(page()) as unknown as Json;
++      look.look = v;
++      expect(() => staticWebTree(look as unknown as StaticPage)).toThrow('a page is { sections: [...] }');
++    }
+     const onLink = clone(page()) as unknown as Json;
+     onLink.sections[1].parts[3].plan = 'basic';
+     expect(() => staticWebTree(onLink as unknown as StaticPage)).toThrow('a plan key');
+@@ -331,12 +358,13 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
+ describe('(g) task-468 the act form buttons (FE-60)', () => {
+   const CONTENT: Record<string, string> = {
+     'account.title': 'Account', 'account.count': '{value}', 'account.manage_plan': 'Manage plan', 'account.payment_methods': 'Payment methods',
+-    'account.invoices': 'Invoices', 'account.logout': 'Log out', 'plans.basic.name': 'Basic', 'plans.basic.action': 'Choose Basic',
++    'account.invoices': 'Invoices', 'account.logout': 'Log out', 'account.delete_account': 'Delete account', 'account.keep_account': 'Keep my account', 'plans.basic.name': 'Basic', 'plans.basic.action': 'Choose Basic',
+     'footer.terms': 'Terms of Service', 'footer.legal': 'This is an estimate.', 'nav.home': 'MaxBLD',
+   };
+-  const ACTS = [['manage_plan', 'managePlan', 'Manage plan'], ['payment_methods', 'paymentMethods', 'Payment methods'], ['invoices', 'invoices', 'Invoices'], ['sign_out', 'signOut', 'Log out']] as const;
+-  const page = (look: 'daylight' | null = 'daylight'): StaticPage => ({
+-    ...(look ? { look } : {}),
++  const ACTS = [['manage_plan', 'managePlan', 'Manage plan'], ['payment_methods', 'paymentMethods', 'Payment methods'], ['invoices', 'invoices', 'Invoices'], ['sign_out', 'signOut', 'Log out'],
++    // task-474 (MF-100, N5, RR-0549; dated 2026-11-29): + the two acts of web delete; prior list the four of card 8.
++    ['delete_account', 'deleteAccount', 'Delete account'], ['keep_account', 'keepAccount', 'Keep my account']] as const;
++  const page = (): StaticPage => ({
+     sections: [
+       { kind: 'hero', id: 'top', parts: [{ role: 'wordmark', content: 'nav.home', href: '/' }] },
+       { kind: 'prose', id: 'plan', parts: [
+@@ -350,7 +378,7 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
+   } as unknown as StaticPage);
+   const VALUES = { count_line: '4 of 10 reports used' };
+   const fn = async (): Promise<void> => undefined;
+-  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, choosePlan: async (_f: FormData): Promise<void> => undefined };
++  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, deleteAccount: fn, keepAccount: fn, choosePlan: async (_f: FormData): Promise<void> => undefined };
+   const nodes = (n: StaticNode): StaticNode[] => [n, ...n.children.flatMap((c) => ('component' in c ? nodes(c as StaticNode) : []))];
+   /** The act check on the html: one form per act, one submit button, no field posted (no name, no value, no input), no click handler, never a link. */
+   const actProblems = (html: string, act: string): string[] => {
+@@ -401,8 +429,20 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
+       expect(String(n.props.className)).toMatch(/\btext-report-[a-z-]+\b/);
+     }
+   });
+-  it('an act on a page without the Daylight look throws (RR-0546: every web page is Daylight)', () => {
+-    expect(() => staticWebTree(page(null))).toThrow('an act is drawn on a Daylight page only');
++  it('task-474 (N5): Delete is the outlined row in the destructive colour (actDanger, report-no); Keep is the amber primary of the plan button', () => {
++    const tree = staticWebTree(page());
++    const cls = (act: string): string => String(nodes(tree).find((n) => n.props.testID === `static-act-${act}-button`)?.props.className);
++    expect(cls('delete_account')).toMatch(/\bborder\b/);
++    expect(cls('delete_account')).toMatch(/\btext-report-no\b/);
++    expect(cls('delete_account')).not.toMatch(/\btext-report-ink\b/);
++    expect(cls('keep_account')).toMatch(/\bbg-report-amber\b/);
++    expect(cls('keep_account')).toBe(String(nodes(tree).find((n) => n.props.testID === 'static-choose-basic')?.props.className));
++  });
++  // task-474 (FE-61, FE-60 dated note 2026-11-29): the prior case read "an act on a page without the Daylight look throws"; every page is Daylight now.
++  it('an act is drawn in a prose section of any page; the act buttons carry the Daylight classes', () => {
++    const tree = staticWebTree(page());
++    expect(String(tree.props.className)).toContain('bg-report-page');
++    expect(JSON.stringify(tree)).not.toMatch(/zinc-/);
+   });
+   it('RED (planted): a link drawn for an act and a posted field are caught; an act with a plan key, an unknown act and an act in plans throw', () => {
+     const html = ssr(staticWebTree(page()), CONTENT, { values: VALUES, actions: ACTIONS });
+@@ -412,7 +452,7 @@ describe('(g) task-468 the act form buttons (FE-60)', () => {
+     both.sections[1].parts[2].plan = 'basic';
+     expect(() => staticWebTree(both as unknown as StaticPage)).toThrow('a plan key');
+     const unknown = clone(page()) as unknown as Json;
+-    unknown.sections[1].parts[2].act = 'delete_account';
++    unknown.sections[1].parts[2].act = 'reactivate'; // task-474 (dated 2026-11-29): delete_account is in the list now; prior plant 'delete_account'
+     expect(() => staticWebTree(unknown as unknown as StaticPage)).toThrow('an act of');
+     const inPlans = clone(page()) as unknown as Json;
+     inPlans.sections[2].parts[1] = { role: 'action', content: 'plans.basic.action', act: 'sign_out' };
+@@ -428,7 +468,7 @@ describe('(g2) task-468 the web_account goldens render (T5, T8)', () => {
+   const goldens = (): Json[] => fs.readdirSync(dir).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Json);
+   const VALUES = { email: 'owner at example', plan_name: 'Basic', count_line: '4 of 10 reports used', reset_line: 'Your count resets on 9 Dec 2026.', deleted_line: "It's set to be deleted on 1 Dec 2026." };
+   const fn = async (): Promise<void> => undefined;
+-  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn };
++  const ACTIONS = { signOut: fn, managePlan: fn, paymentMethods: fn, invoices: fn, keepAccount: fn }; // task-474: + keepAccount (the pending-deletion Keep)
+   it('the seven goldens equal a fresh tree and render Daylight, every string present, no raw ref, Log out a form, every control 44 px', () => {
+     const gs = goldens();
+     expect(gs.map((g) => g.state)).toEqual(['degraded', 'empty', 'error', 'hit', 'miss', 'partial', 'unauthorized']);
+@@ -450,3 +490,237 @@ describe('(g2) task-468 the web_account goldens render (T5, T8)', () => {
+     expect(errors).toEqual([]);
+   });
+ });
++
++describe('(g3) task-474 the web_account_delete goldens render (T10)', () => {
++  const dir = path.join(GROOT, 'web_account_delete');
++  const goldens = (): Json[] => fs.readdirSync(dir).filter((f) => f.endsWith('.web.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Json);
++  const fn = async (): Promise<void> => undefined;
++  it('the three goldens equal a fresh tree and render Daylight, every string present; Delete is a form in static and error, the page after Delete (unauthorized) has none', () => {
++    const gs = goldens();
++    expect(gs.map((g) => g.state)).toEqual(['error', 'static', 'unauthorized']);
++    for (const g of gs) {
++      const { page, content } = staticPage('web_account_delete', g.state);
++      expect(staticWebTree(page)).toEqual(g.props);
++      const html = ssr(g.props as StaticNode, content, { values: {}, actions: { deleteAccount: fn } });
++      for (const k of refsOf(g.props)) expect([g.state, k, html.includes(content[k] as string)]).toEqual([g.state, k, true]);
++      expect(html).toMatch(/<main[^>]*class="[^"]*bg-report-page/);
++      expect([g.state, /<form\b[^>]*data-testid="static-act-delete_account"/.test(html)]).toEqual([g.state, g.state !== 'unauthorized']);
++    }
++    expect(errors).toEqual([]);
++  });
++});
++
++// task-474 walk fix step 1 (RR-0583 "modularize the build"; RR-0581, RR-0582; dated 2026-11-30): the shared parts of every static page.
++//   the one header bar (full width, 64 px, sticky; the wordmark and the nav are text links, not buttons), outside the content column;
++//   the footer in its drawn layout (v8 .wfoot: the legal line, then the 13/18 links, then the copyright), full width, outside the column; its links
++//   stay the shared footer builder's Buttons (footerNode.ts unchanged, site-footer.logic T13), restyled by the static layout only;
++//   the column width from the page content (v8: 608 the forms, 768 a page with Contents, 1120 the plans and the landing, 480 the focus pages);
++//   the type scale (v8: h1 28/34 700, h2 18/24 700, body 16/24). Prior layout: one centred max-w-2xl column holding the header and the footer.
++describe('(s1) task-474 step 1: the shared header bar, footer, column widths, text links and type scale', () => {
++  type N = StaticNode;
++  const all = (n: N): N[] => [n, ...n.children.flatMap((c) => ('component' in c ? all(c as N) : []))];
++  const tree = (id: string, st: string): N => staticWebTree(staticPage(id, st).page);
++  const byTest = (t: N, id: string): N | undefined => all(t).find((n) => n.props.testID === id);
++  const cls = (n: N | undefined): string => String(n?.props.className ?? '');
++  it('the bar is the first child of the page, full width and 64 px; its wordmark and nav links are text links (no Button)', () => {
++    for (const [id, st] of [['web_help', 'static'], ['web_terms', 'static'], ['web_landing', 'static'], ['web_account_delete', 'unauthorized']] as const) {
++      const t = tree(id, st);
++      const bar = t.children[0] as N;
++      expect([id, bar.props.testID, bar.props.component]).toEqual([id, 'static-bar', 'header']);
++      expect(cls(bar)).toMatch(/\bsticky\b/);
++      expect(cls(bar)).toMatch(/\bw-full\b/);
++      expect(all(bar).some((n) => /\bh-16\b/.test(cls(n)))).toBe(true);
++      const links = all(bar).filter((n) => typeof n.props.href === 'string');
++      expect(links.length).toBeGreaterThan(0);
++      for (const l of links.filter((n) => n.props.testID !== 'static-link-/signup')) {
++        expect([id, l.props.href, l.component]).toEqual([id, l.props.href, 'Text']);
++        expect(cls(l)).toMatch(/\bmin-h-11\b/); // 44 px hit area (Spec 126 floor)
++        expect(cls(l)).toMatch(/focus-visible:outline/);
++      }
++    }
++  });
++  it('the footer is the last child of the page, outside the column: legal line, then the 13/18 links, then the copyright', () => {
++    const t = tree('web_help', 'static');
++    const band = t.children[t.children.length - 1] as N;
++    expect(cls(band)).toMatch(/\bw-full\b/);
++    const foot = byTest(t, 'static-footer') as N;
++    expect(foot).toBeDefined();
++    const kids = foot.children as N[];
++    expect(kids.map((k) => k.props.testID ?? k.component)).toEqual(['static-legal', kids[1]?.props.testID ?? kids[1]?.component, 'static-copyright']);
++    const links = all(foot).filter((n) => typeof n.props.href === 'string');
++    expect(links.map((l) => l.component)).toEqual(['Button', 'Button', 'Button']);
++    for (const l of links) { expect(cls(l)).toMatch(/text-\[13px\]/); expect(cls(l)).toMatch(/\bmin-h-11\b/); }
++    const column = byTest(t, 'static-column') as N;
++    expect(all(column).some((n) => n.props.testID === 'static-footer' || n.props.testID === 'static-bar')).toBe(false);
++  });
++  it('the column width comes from the page content: 608, 768 with Contents, 1120 with plans and on the landing, 480 with the mark', () => {
++    const w = (id: string, st: string): string => cls(byTest(tree(id, st), 'static-column'));
++    expect(w('web_help', 'static')).toMatch(/max-w-\[608px\]/);
++    expect(w('web_terms', 'static')).toMatch(/max-w-\[768px\]/);
++    expect(w('web_privacy', 'static')).toMatch(/max-w-\[768px\]/);
++    expect(w('web_landing', 'static')).not.toMatch(/max-w-\[(608|768|480)px\]/);
++    expect(w('web_checkout_success', 'static')).toMatch(/max-w-\[480px\]/);
++    const plansState = Object.keys(STATIC_CONTENT).includes('web_plans') ? 'empty' : 'static';
++    expect(w('web_plans', plansState)).not.toMatch(/max-w-\[(608|768|480)px\]/);
++  });
++  it('the type scale: h1 28/34 bold, h2 18/24 bold, body 16/24 (v8 help.html:73-78)', () => {
++    const t = tree('web_terms', 'static');
++    expect(cls(byTest(t, 'static-title'))).toMatch(/text-\[28px\].*leading-\[34px\]|leading-\[34px\].*text-\[28px\]/);
++    const h2 = all(t).find((n) => n.props.component === 'h2' && /\bmt-/.test(cls(n)));
++    expect(cls(h2)).toMatch(/\btext-lg\b/);
++    expect(cls(h2)).toMatch(/\bleading-6\b/);
++    const p = all(t).find((n) => n.component === 'Text' && /text-report-muted/.test(cls(n)) && n.props.component === undefined && n.props.href === undefined);
++    expect(cls(p)).toMatch(/\bleading-6\b/);
++  });
++  it('rendered: no Mantine button class on the bar wordmark or the nav links; the footer reads legal line first', () => {
++    const { page, content } = staticPage('web_help', 'static');
++    const html = ssr(staticWebTree(page), content);
++    const bar = /<header[^>]*data-testid="static-bar"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
++    const foot = /<footer[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
++    expect(bar).not.toBe('');
++    expect(foot).not.toBe('');
++    expect(bar).not.toMatch(/mantine-Button-root/);
++    expect(foot.indexOf('data-testid="static-legal"')).toBeLessThan(foot.indexOf('href="/terms"'));
++  });
++});
++
++
++// (h) task-474 session 13 (RR-0586; help.html:316-336): the questions and the contact form, as drawn.
++describe('(h) task-474 session 13: Help questions and the contact form (RR-0586)', () => {
++  const help = (): { page: StaticPage; content: Record<string, string> } => clone(staticPage('web_help', 'static'));
++  const rolesOf = (page: StaticPage, id: string): string[] => (page.sections.find((x) => x.id === id)?.parts ?? []).map((p) => p.role);
++  it('the page: the title alone before the mail links (no lead sentence), then the questions and the contact sections', () => {
++    const { page, content } = help();
++    expect(rolesOf(page, 'help')[0]).toBe('title');
++    expect(rolesOf(page, 'help')).not.toContain('paragraph');
++    expect(Object.hasOwn(content, 'help.intro')).toBe(false);
++    expect(page.sections.map((x) => x.id)).toEqual(['top', 'help', 'questions', 'contact', 'footer']);
++    expect(rolesOf(page, 'questions')).toEqual(['heading', 'question', 'question', 'question', 'question']);
++    expect(rolesOf(page, 'contact')).toEqual(['heading', 'select', 'option', 'option', 'option', 'email', 'placeholder', 'hint', 'message', 'placeholder', 'send', 'hint']);
++  });
++  // Session 15 (RR-0589 item 2): prior title "... the form a mail link (get, subject, body), every label, placeholder and hint drawn, Send enabled".
++  it('with the inbox: four question rows, the form drawn with no mail action, every label, placeholder and hint drawn, Send disabled', () => {
++    const { page, content } = help();
++    render(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: { support_inbox: INBOX } })));
++    const rows = screen.getByTestId('static-questions-rows');
++    expect([...rows.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent])).toEqual([
++      ['/help#figures', content['help.q.figures']], ['/help#variance', content['help.q.variance']],
++      ['/help#reports-counted', content['help.q.reports_counted']], ['/help#cancel', content['help.q.cancel']],
++    ]);
++    const form = screen.getByTestId('static-contact-form') as HTMLFormElement;
++    // Session 15: prior ['FORM', `mailto:${INBOX}`, 'get']; the form has no mail action with the inbox set.
++    expect([form.tagName, form.getAttribute('action'), form.getAttribute('method'), form.outerHTML.includes('mailto:')]).toEqual(['FORM', null, null, false]);
++    const select = screen.getByLabelText(content['help.form.topic'] as string) as HTMLSelectElement;
++    expect([select.tagName, select.name, [...select.options].map((o) => o.value)]).toEqual(['SELECT', 'subject', [content['help.form.topic.general'], content['help.form.topic.wrong_lot'], content['help.form.topic.billing']]]);
++    const email = screen.getByLabelText(content['help.form.email'] as string) as HTMLInputElement;
++    expect([email.type, email.placeholder, email.name]).toEqual(['email', content['help.form.email.placeholder'], '']);
++    const body = screen.getByLabelText(content['help.form.message'] as string) as HTMLTextAreaElement;
++    expect([body.tagName, body.name, body.placeholder]).toEqual(['TEXTAREA', 'body', content['help.form.message.placeholder']]);
++    expect(screen.getByText(content['help.form.email.hint'] as string)).toBeTruthy();
++    expect(screen.getByText(content['help.form.note'] as string)).toBeTruthy();
++    const send = screen.getByTestId('static-send') as HTMLButtonElement;
++    // Session 15: prior send.disabled false; Send is switched off (native disabled) until the server send exists (task-476).
++    expect([send.type, send.disabled, send.matches(':disabled'), send.textContent, form.contains(send)]).toEqual(['submit', true, true, content['help.form.send'], true]);
++    expect(screen.queryAllByTestId(/^static-mailto-/)).toEqual([]); // RR-0620 item 2 (dated 2026-11-30): the older topic links are off; prior: they stayed, hidden
++    expect(errors).toEqual([]);
++  });
++  it('with no inbox (keepValued): the form is still drawn, with no action, and Send is disabled (nothing is sent anywhere)', () => {
++    const { page, content } = help();
++    render(provided(h(StaticBinding, { tree: staticWebTree(keepValued(page, {})), content, values: {} })));
++    const form = screen.getByTestId('static-contact-form') as HTMLFormElement;
++    expect([form.getAttribute('action'), form.getAttribute('method'), (screen.getByTestId('static-send') as HTMLButtonElement).disabled]).toEqual([null, null, true]);
++    expect(screen.queryAllByTestId(/^static-mailto-/)).toEqual([]);
++  });
++  it('session 15 (RR-0589 item 2): the tree gives the form and Send no mail read, with or without the inbox', () => {
++    const { page } = help();
++    const nodes = (n: unknown): Array<{ props: Record<string, unknown> }> => (n !== null && typeof n === 'object' && 'props' in n
++      ? [n as { props: Record<string, unknown> }, ...((n as { children?: unknown[] }).children ?? []).flatMap(nodes)] : []);
++    for (const tree of [staticWebTree(page), staticWebTree(keepValued(page, {}))]) {
++      const all = nodes(tree);
++      const form = all.filter((x) => x.props.testID === 'static-contact-form' || x.props.testID === 'static-send');
++      expect([form.length, form.some((x) => 'mailto' in x.props), form.find((x) => x.props.testID === 'static-send')?.props.disabled]).toEqual([2, false, true]);
++    }
++  });
++  it('the prefill: the fragment topic picks its option and the cleaned values fill the message', () => {
++    const { page, content } = help();
++    window.location.hash = `#topic=billing&q=${encodeURIComponent('1 Main St\r\nbcc: x')}`;
++    render(provided(h('div', null, h(StaticBinding, { tree: staticWebTree(page), content, values: { support_inbox: INBOX } }), h(HelpPrefill))));
++    const select = screen.getByLabelText(content['help.form.topic'] as string) as HTMLSelectElement;
++    const body = screen.getByLabelText(content['help.form.message'] as string) as HTMLTextAreaElement;
++    expect([select.value, body.value]).toEqual([content['help.form.topic.billing'], '1 Main St bcc: x']);
++    window.location.hash = '';
++  });
++  it('seen in the 1440 pair: the Topic chevron is the one down chevron (help.html:328 .chev, the icon list), and the two headings sit on the .section gap (no extra top margin)', () => {
++    const { page, content } = help();
++    render(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: { support_inbox: INBOX } })));
++    const wrap = (screen.getByLabelText(content['help.form.topic'] as string) as HTMLSelectElement).parentElement as HTMLElement;
++    expect(wrap.querySelector('svg path')?.getAttribute('d')).toBe('M3 6l5 5 5-5');
++    for (const id of ['questions', 'contact']) expect([id, screen.getByTestId(`static-${id}`).querySelector('h2')?.className.includes('mt-4')]).toEqual([id, false]);
++    expect(screen.getByTestId('static-help').querySelector('h1')).toBeTruthy();
++  });
++  it('RED: an option outside a select, a placeholder after a select, a form with no Send, an option topic outside the list throw', () => {
++    const plant = (f: (p: Json) => void): (() => StaticNode) => { const { page } = help(); f(page as unknown as Json); return () => staticWebTree(page); };
++    const at = (p: Json): Json[] => (p.sections as Json[]).find((x) => x.id === 'contact')?.parts as Json[];
++    expect(plant((p) => { at(p).splice(1, 1); })).toThrow('an option follows its select');
++    expect(plant((p) => { at(p).splice(2, 0, { role: 'placeholder', content: 'help.form.message.placeholder' }); })).toThrow('a placeholder follows an email or a message');
++    expect(plant((p) => { const x = at(p); x.splice(x.findIndex((q) => q.role === 'send'), 1); })).toThrow('a form ends at its send');
++    expect(plant((p) => { (at(p)[2] as Json).topic = 'sales'; })).toThrow('an option has a listed topic');
++    expect(plant((p) => { delete (at(p)[2] as Json).topic; })).toThrow('an option has a listed topic');
++  });
++});
++
++// (i) task-474 session 14 step 1 (terms-privacy.html:262-266, :82 .sec-h, :226-227 .toc): Terms and Privacy as drawn. The title is the mock's
++// ("Terms of Service", "Privacy Policy"; prior "MaxBLD Terms of Service", "MaxBLD Privacy Policy"); the Contents label is the small-caps section
++// label (12/16 600 .06em, soft); the entries are one ordered list (the list draws the numbers, grey t2) of plain ink links (400, no underline,
++// 44 px rows). An entry is its section's heading key (FE-61 T8 pin); the list draws its number, so the heading's own "N. " is not drawn twice and
++// must equal the entry's place. The legal wording is unchanged.
++describe('(i) task-474 session 14 step 1: the Terms and Privacy Contents and titles as drawn', () => {
++  const PAGES: Array<[string, string, string]> = [['web_terms', 'Terms of Service', '/terms'], ['web_privacy', 'Privacy Policy', '/privacy']];
++  it('the titles are the mock\'s', () => {
++    for (const [id, title] of PAGES) {
++      const { page, content } = staticPage(id, 'static');
++      render(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: {} })));
++      expect([id, screen.getByTestId('static-title').textContent]).toEqual([id, title]);
++      cleanup();
++    }
++  });
++  it('Contents: a small-caps label over one ordered list of plain ink links, the number drawn by the list', () => {
++    for (const [id, , own] of PAGES) {
++      const { page, content } = staticPage(id, 'static');
++      render(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: {} })));
++      const toc = screen.getByTestId('static-contents');
++      const label = toc.querySelector('h2') as HTMLElement;
++      expect([id, label.textContent]).toEqual([id, 'Contents']);
++      for (const c of ['uppercase', 'text-xs', 'leading-4', 'font-semibold', 'tracking-[.06em]', 'text-report-soft']) expect([id, c, label.className.split(/\s+/).includes(c)]).toEqual([id, c, true]);
++      const ol = toc.querySelector('ol') as HTMLElement;
++      expect([id, ol === null]).toEqual([id, false]);
++      for (const c of ['list-decimal', 'text-report-muted']) expect([id, c, ol.className.split(/\s+/).includes(c)]).toEqual([id, c, true]);
++      const entries = (page.sections.find((s) => s.id === 'contents')?.parts ?? []).filter((p) => p.role === 'link');
++      const links = Array.from(ol.querySelectorAll('li a'));
++      expect([id, links.length]).toEqual([id, entries.length]);
++      links.forEach((a, i) => {
++        const heading = content[entries[i]?.content as string] as string;
++        expect([id, a.textContent, a.getAttribute('href')]).toEqual([id, heading.replace(/^\d+\.\s+/, ''), `${own}#s${i + 1}`]);
++        const k = a.className.split(/\s+/);
++        expect([id, i, k.includes('text-report-ink'), k.includes('min-h-11'), k.includes('underline'), k.includes('font-semibold'), k.includes('hover:underline')]).toEqual([id, i, true, true, false, false, true]);
++      });
++      cleanup();
++    }
++  });
++  it('Back to contents stays the small underlined text link outside the list', () => {
++    const { page, content } = staticPage('web_terms', 'static');
++    render(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: {} })));
++    const back = screen.getAllByText('Back to contents');
++    expect(back.length).toBeGreaterThan(0);
++    for (const b of back) { expect(b.closest('ol')).toBeNull(); expect(b.className.split(/\s+/)).toContain('underline'); }
++  });
++  it('RED: a Contents entry whose heading number is not its place throws', () => {
++    const { page } = staticPage('web_terms', 'static');
++    const p = clone(page);
++    const toc = p.sections.find((s) => s.id === 'contents') as { parts: Json[] };
++    [toc.parts[1], toc.parts[2]] = [toc.parts[2] as Json, toc.parts[1] as Json];
++    const content = { ...STATIC_CONTENT.web_terms } as Record<string, string>;
++    const tree = staticWebTree(p as StaticPage);
++    expect(() => renderToStaticMarkup(provided(h(StaticBinding, { tree, content, values: {} })))).toThrow('a Contents entry is numbered by its place');
++  });
++});
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index 14814fef2138bd60370e963903bd50f5176d6da0..4cb0c7491272ffae3fc12ccd6134e0d8b8ca1164 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -249,7 +249,8 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
+     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + web_plans S-098, web_checkout_success S-099, web_checkout_cancel S-100 (converted 20 -> 23, in scope 35 -> 38); prior pin 'examined 35 in scope: converted 20'.
+     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account S-101 (converted 23 -> 24, in scope 38 -> 39); prior pin 'examined 38 in scope: converted 23'.
+     // merge of wf2/board a99a48fa6 (cards 7 and 8) into card 3 (dated 2026-11-28; tasks 269, 466, 468; lane BL-MCAPP269): S-desc measured on the merged tree: S-desc ok (examined 39 in scope: converted 25, pending 3, parked 7, report 4) (card 3 converted 21/parked 7 at examined 35; the board converted 24/parked 8 at examined 39).
+-    expect(d.note).toBe('S-desc ok (examined 39 in scope: converted 25, pending 3, parked 7, report 4)'); // MF-19 plan v3 (2026-11-15): + report_lot_size_entry_area; MF-53: the map page converted; SEMI-B (dated 2026-11-13): + the one-question page
++    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): converted 25 -> 26, in scope 39 -> 40; prior pin 'examined 39 in scope: converted 25'.
++    expect(d.note).toBe('S-desc ok (examined 40 in scope: converted 26, pending 3, parked 7, report 4)'); // MF-19 plan v3 (2026-11-15): + report_lot_size_entry_area; MF-53: the map page converted; SEMI-B (dated 2026-11-13): + the one-question page
+     // MF-37 (dated 2026-11-09): converted was empty with waits MF-37 until this commit; the counts move with the three admin media surfaces.
+     // MF-58 (dated 2026-11-10; ruling 2026-11-10 items 16 and 5): the search page legal line joins as one content key (154 -> 155 strings);
+     // red evidence docs/reports/red-evidence/MF-58/legal-line-red.txt.
+@@ -273,7 +274,12 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
+     // task-313 McApp card 1 (dated 2026-11-26; PLAN-313-v1 M6, T9; RR-0499 "1a", RR-0503 3 A): + the Opening S-097 mobile_parcel_opening (converted 18 -> 19, in scope 34 -> 35; 3 mobile goldens loading, offline and error, 105 -> 108; +8 strings in mobile_parcel_opening.content.json, 442 -> 450; the third screens row, S-page 2 -> 3 of 3; S-golden owed unchanged, the new states are phone-only); measured with surface-validate --check after (the before numbers are task-465's above).
+     // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + S-072 mobile_tracked_lots (8 mobile goldens, 118 -> 126; +32 strings in mobile_tracked_lots.content.json, 479 -> 511); measured with surface-validate --check after (prior pin 20 surfaces, 118 goldens, 479 strings).
+     // merge of wf2/board a99a48fa6 (cards 7 and 8) into card 3 (dated 2026-11-28; tasks 269, 466, 468; lane BL-MCAPP269): measured with surface-validate --check: S-screen ok (25 surfaces, 144 goldens), S-sbind ok (25 surfaces, 613 strings) (card 3 21/126/511; the board 24/136/581).
+-    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (25 surfaces, 144 goldens)' }, { findings: [], note: 'S-sbind ok (25 surfaces, 613 strings)' }]); // task-468 B5 part 2 (dated 2026-11-28; D-93): + nav.account on the three plans pages, hit.account and plans.cancel (576 -> 581). // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens and 24 content strings of web_account (prior 23 surfaces, 129 goldens, 552 strings). // task-466 B4 (dated 2026-11-28): + 6 landing price strings (546 -> 552); task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + 11 web goldens and 67 content strings of the three pages (prior 20 surfaces, 118 goldens, 479 strings). // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
++    // task-474 (dated 2026-11-29; McWeb card 9 Groups B and C): the static pages' new content keys (contents.*, footer.copyright, the landing's split sub line,
++    // trial terms and offer line) move the string count 613 -> 632; no finding.
++    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): 3 web goldens (144 -> 147), the new content file and the Account page's four new keys (632 -> 650 strings); measured with the arms on the tree; prior pin 25 surfaces, 144 goldens, 632 strings.
++    // task-474 walk fix step 2b (dated 2026-11-30; RR-0581): + sample.bar, sample.status, sample.skip on the landing (the frame bar, src.html:432-433). Strings 650 -> 653; prior pin '650 strings'.
++    // task-474 walk fix step 3A (RR-0599 item 4, RR-0601; dated 2026-11-30): three landing strings (how.3.new, how.3.bigger, how.3.nearby). Strings 653 -> 656; prior pin '653 strings'.
++    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (26 surfaces, 148 goldens)' }, { findings: [], note: 'S-sbind ok (26 surfaces, 669 strings)' }]); // task-474 merge of wf2/board e20b5974f (dated 2026-11-30): measured with surface-validate --check on the merged tree, 669 strings (667 -> 669; the board moved no web string, the two are the lane's sessions 17-19 content moves: the ruled trial tick off, the paid-plan rows, the Account rows; this pin was not in those commits' related runs); prior pin 667. // task-474 session 15 RR-0620 item 2 (dated 2026-11-30): the six Help mail link labels off (673 -> 667); prior pin 673. // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + the web_plans static golden (147 -> 148) and its strings (656 -> 673, measured with the arm on the tree); prior pin 147 goldens, 656 strings. // task-468 B5 part 2 (dated 2026-11-28; D-93): + nav.account on the three plans pages, hit.account and plans.cancel (576 -> 581). // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens and 24 content strings of web_account (prior 23 surfaces, 129 goldens, 552 strings). // task-466 B4 (dated 2026-11-28): + 6 landing price strings (546 -> 552); task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + 11 web goldens and 67 content strings of the three pages (prior 20 surfaces, 118 goldens, 479 strings). // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
+   });
+   it('every row the manifest names (waits and each pending row) is an open McFrontend queue heading', () => {
+     const m = rj(path.join(REPO, SCHEMA, 'converted-surfaces.json'));
+@@ -409,7 +415,8 @@ describe('C-3 bindings.json integrity', () => {
+     // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): + AccountBinding.tsx and the Account's two mounts, account.tsx and delete-account.tsx (16 -> 17 modules, 28 -> 30 mounts; prior pin [16, 8, 28]).
+     // task-269 McApp card 3 (dated 2026-11-28; PLAN-269-v6 M2-M5; RR-0535): + TrackedBinding.tsx and the Tracked Lots mount tracked.tsx (17 -> 18 modules, 30 -> 31 mounts; prior pin [17, 8, 30]).
+     // merge of wf2/board a99a48fa6 (cards 7 and 8) into card 3 (dated 2026-11-28; tasks 269, 466, 468; lane BL-MCAPP269): [modules, promoted_entries, mounts] measured from bindings.json: [18, 8, 35] (card 3 [18, 8, 31]; the board [17, 8, 34]).
+-    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([18, 8, 35]); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the Account page mount (33 -> 34). // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three page mounts (30 -> 33). // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
++    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): + its two mounts (35 -> 37).
++    expect([B.modules.length, B.promoted_entries.length, B.mounts.length]).toEqual([18, 8, 37]); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the Account page mount (33 -> 34). // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three page mounts (30 -> 33). // PAGE.TABLE (dated 2026-11-20, task-390): + PageTableBinding.tsx (the shared phone page-table builder; operator "yes approved", MORNING-DECISIONS.md:1444); task-384 STD.REPORT-OWN (dated 2026-11-20): + the three web report renderer files and their promoted entry binding_web_report. SEMI-B (dated 2026-11-13): + SemiQuestionBinding.tsx and the question page mount; MF-53: + LotMapBinding.tsx, binding_mobile_list, the map page mount; // MF-40: +5 mounts (the placements page, client mount, error boundary); MF-19: +3 (the admin lot-size page, client mount, error boundary)
+   });
+   it('RED (in memory): a glob as a path, a .ts module, a module under src/lib, an owner that does not own it, a promoted entry outside platform_shared', () => {
+     const owner = { identity: { owns: { components: [] } }, programme: { scope: 'parcel_admin' } };
+@@ -522,7 +529,8 @@ describe('C-7 schema closedness and the cutover (the closed render vocabulary gr
+     // task-313 McApp card 1 (dated 2026-11-26): +1 SURFACE (mobile_parcel_opening, S-097); found by the pre-commit related run, a pin the plan did not list.
+     // task-269 McApp card 3 (dated 2026-11-28): +2 CONTRACT descriptors (contract_parcels_tracked_add C-072 and contract_parcels_tracked_remove C-073, server commit 4b1482035, whose related run did not reach this test); found by the pre-commit related run of the phone commit, a pin the plan did not list (prior pin 174).
+     // merge of wf2/board a99a48fa6 (cards 7 and 8) into card 3 (dated 2026-11-28; tasks 269, 466, 468; lane BL-MCAPP269): the descriptor walk measured 180 (card 3 176; the board 178).
+-    expect(all.length).toBe(180); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the web_account SURFACE descriptor (177 -> 178). // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three SURFACE descriptors (174 -> 177). // task-384 STD.REPORT-OWN (dated 2026-11-20): +1 SURFACE (binding_web_report, the owner of the web report renderer files). MF-19 plan v3 (2026-11-15): +1 SURFACE (report_lot_size_entry_area). SEMI-B (dated 2026-11-13): +1 SURFACE (mobile_parcel_semi_question). MF-19: +2 SURFACE (admin_lot_size_revert, report_lot_size_entry), +2 CONTRACT (contract_parcels_lot_size_entry, contract_admin_lot_size_revert). MF-53: +1 promoted binding entry (binding_mobile_list); MF-48: +1 promoted binding entry; MF-44: +1 promoted binding entry (binding_web_search); MF-45: +1 CONTRACT (contract_parcels_entitlement, operator 2026-11-11 "4. ... we have the tokens now"); MF-37: +3 SURFACE, +3 CONTRACT, +2 promoted binding entries (was 141 at MF-42); MF-35: +1 promoted binding entry (shared_mobile_surface_binding); MF-40: +2 SURFACE, +3 CONTRACT
++    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): + its SURFACE descriptor (180 -> 181).
++    expect(all.length).toBe(181); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the web_account SURFACE descriptor (177 -> 178). // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the three SURFACE descriptors (174 -> 177). // task-384 STD.REPORT-OWN (dated 2026-11-20): +1 SURFACE (binding_web_report, the owner of the web report renderer files). MF-19 plan v3 (2026-11-15): +1 SURFACE (report_lot_size_entry_area). SEMI-B (dated 2026-11-13): +1 SURFACE (mobile_parcel_semi_question). MF-19: +2 SURFACE (admin_lot_size_revert, report_lot_size_entry), +2 CONTRACT (contract_parcels_lot_size_entry, contract_admin_lot_size_revert). MF-53: +1 promoted binding entry (binding_mobile_list); MF-48: +1 promoted binding entry; MF-44: +1 promoted binding entry (binding_web_search); MF-45: +1 CONTRACT (contract_parcels_entitlement, operator 2026-11-11 "4. ... we have the tokens now"); MF-37: +3 SURFACE, +3 CONTRACT, +2 promoted binding entries (was 141 at MF-42); MF-35: +1 promoted binding entry (shared_mobile_surface_binding); MF-40: +2 SURFACE, +3 CONTRACT
+     expect(all.filter((f) => v(rj(f)).length > 0)).toEqual([]);
+     // MF-40 converted admin_placements; the non-generated FORM control is now binding_web_form (status new, no render.form).
+     // Regression guardian LOW-1 (MF-40 OUTPUT panel): binding_web_form is a platform_shared promoted binding entry, not a pending user-facing surface;
+@@ -563,7 +571,11 @@ describe('C-7 schema closedness and the cutover (the closed render vocabulary gr
+ // the ONE named exception of C-8: the web STATIC binding embeds the shared REPORT renderers (the loading state, its picture, the v21 page) by exact
+ // name AND exact module, never re-drawn and never a mapping.web entry. Any other name, a look-alike module or another archetype still fails (RED below).
+ export const SHARED_REPORT_RENDERERS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+-  STATIC: { ReportView: '@/components/report/ReportView', Picture: '@/components/report/ReportView', ReportPage: '@/components/report/ReportPage' },
++  // task-474 (dated 2026-11-29; FE-62 N1, RR-0549 "They are all approved"): + StaticIcon, the closed icon list of the static page (staticIcons.tsx, the one
++  // place a static-page svg is drawn), by exact name and module like the report renderers.
++  // task-474 step D (dated 2026-11-30; RR-0601, RR-0603): + LandingSampleAnimation, the landing sample box as the artifact plays it (one client file,
++  // illustrative), by exact name and module like StaticIcon.
++  STATIC: { ReportView: '@/components/report/ReportView', Picture: '@/components/report/ReportView', ReportPage: '@/components/report/ReportPage', StaticIcon: '@/components/surfaces/web/staticIcons', LandingSampleAnimation: '@/components/surfaces/web/LandingSampleAnimation' },
+ };
+ export const mappingProblems = (text: string, file: string, allowed: string[], libs: string[] = B.libraries.web, shared: Readonly<Record<string, string>> = {}): string[] => {
+   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+@@ -748,11 +760,13 @@ describe('C-11m the generated mobile theme (MF-35; scripts/surfaces/emit-mobile-
+     const withSpec = (f: (s: Json) => void): string[] => { const s = structuredClone(spec); f(s); return T.checkTheme(REPO, { specText: JSON.stringify(s) }).lines; };
+     expect(T.checkTheme(REPO, { cssText: css.replace('--input: ', '--input:  ') }).lines).toEqual(['GEN-HAND-EDIT mobile/global.css']);
+     expect(T.checkTheme(REPO, { jsText: js.replace("card: {", "borderRadius: { lg: '8px' },\n  card: {") }).lines).toEqual(['GEN-HAND-EDIT mobile/theme.rnr.generated.js']);
+-    expect(T.checkTheme(REPO, { configText: cfg.replace("'red-alert': '#ef4444'", "'red-alert': '#ef4445'") }).lines).toEqual(['GEN-STALE mobile/global.css', 'GEN-STALE mobile/theme.rnr.generated.js']);
++    expect(T.checkTheme(REPO, { configText: cfg.replace("'report-no': '#b3261e'", "'report-no': '#b3261f'") }).lines).toEqual(['GEN-STALE mobile/global.css', 'GEN-STALE mobile/theme.rnr.generated.js']);
+     expect(T.checkTheme(REPO, { constantsText: `import x from 'y';\n${consts}` }).lines).toContain('GEN-SOURCE-IMPORT mobile/src/constants/parcelSearch.ts: the constants file must stay import-free');
+     expect(withSpec((s) => { s.roles['--destructive'] = { file: 'mobile/tailwind.config.js', key: 'red-gone' }; })).toContain('GEN-SOURCE --destructive: mobile/tailwind.config.js has no colour key red-gone');
+-    expect(withSpec((s) => { s.roles['--muted-foreground'] = { file: 'mobile/tailwind.config.js', key: 'text-muted' }; s.contrast.pairs.push({ fg: '--muted-foreground', bg: '--secondary', role: 'text' }); }))
+-      .toContain('THEME-CONTRAST --muted-foreground/--secondary: 3.08 < 4.5');
++    // task-479 (Daylight theme, PLAN-479-phone-now commit 2): the plant moves to the Daylight control edge, report-field as text on the tile
++    // (the old text-muted plant no longer fails on report-tile: 4.56); the source-hex plant moves from red-alert to report-no, the --destructive source.
++    expect(withSpec((s) => { s.roles['--muted-foreground'] = { file: 'mobile/tailwind.config.js', key: 'report-field' }; s.contrast.pairs.push({ fg: '--muted-foreground', bg: '--secondary', role: 'text' }); }))
++      .toContain('THEME-CONTRAST --muted-foreground/--secondary: 3.62 < 4.5');
+     expect(T.toHsl('#f59e0b', 0)).toBe('38 92% 50%');
+     expect(T.hslToHex('38 92% 50%')).not.toBe('#f59e0b');
+     expect(T.hslToHex(T.toHsl('#f59e0b'))).toBe('#f59e0b');
+diff --git a/src/tests/surfaces/surface-validate.logic.test.ts b/src/tests/surfaces/surface-validate.logic.test.ts
+index 5cca94bc42c0bfe28fda877098431b4cb2f09d68..8c1e1ddd919d81a6a96a536ab716aa1f1f43e187 100644
+--- a/src/tests/surfaces/surface-validate.logic.test.ts
++++ b/src/tests/surfaces/surface-validate.logic.test.ts
+@@ -99,9 +99,13 @@ describe('FE-13 surface-validate gate: real tree', () => {
+     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account (converted 23 -> 24, in scope 38 -> 39, 129 -> 136 goldens, 552 -> 576 strings).
+     // task-269 McApp card 3 (dated 2026-11-28): Tracked Lots S-072 converted (converted 20 -> 21, parked 8 -> 7; 8 goldens and 32 strings), measured with surface-validate --check.
+     // merge of wf2/board a99a48fa6 (cards 7 and 8) into card 3 (dated 2026-11-28; tasks 269, 466, 468; lane BL-MCAPP269): the stdout measured with surface-validate --check on the merged tree.
+-    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 39 in scope: converted 25, pending 3, parked 7, report 4) · S-screen ok (25 surfaces, 144 goldens) · S-sbind ok (25 surfaces, 613 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt)
++    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): examined 39 -> 40, converted 25 -> 26, 144 -> 147 goldens; strings 613 -> 650 (632 after this card's Groups B and C, which left this pin at 613; the arms measured on the tree). Prior pin '... converted 25 ... 144 goldens ... 613 strings'.
++    // task-474 walk fix step 2b (dated 2026-11-30; RR-0581): + sample.bar, sample.status, sample.skip on the landing (the frame bar, src.html:432-433). Strings 650 -> 653; prior pin '650 strings'.
++    // task-474 walk fix step 3A (RR-0599 item 4, RR-0601; dated 2026-11-30): three landing strings (how.3.new, how.3.bigger, how.3.nearby). Strings 653 -> 656; prior pin '653 strings'.
++    // task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0620 item 2): + the web_plans static golden (147 -> 148 goldens; its strings 656 -> 673) and the six Help mail link labels off (673 -> 667); measured with surface-validate on the tree. Prior pin '147 goldens', '656 strings'.
++    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 40 in scope: converted 26, pending 3, parked 7, report 4) · S-screen ok (26 surfaces, 148 goldens) · S-sbind ok (26 surfaces, 667 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt)
+     expect(r.stdout.startsWith('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · ')).toBe(true);
+-    expect(r.stdout).toContain('S-desc ok (examined 39 in scope:'); // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): 38 -> 39, web_account // task-466 (dated 2026-11-28): 35 -> 38, the three plans pages
++    expect(r.stdout).toContain('S-desc ok (examined 40 in scope:'); // task-474 McWeb card 9 (dated 2026-11-29): 39 -> 40, web_account_delete // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): 38 -> 39, web_account // task-466 (dated 2026-11-28): 35 -> 38, the three plans pages
+   });
+ 
+   it('MF-42: a missing screen-checks.mjs gives four unavailable lines, the REPORT arms still report, exit 1 (no stack)', () => {
+diff --git a/src/tests/surfaces/web-account.logic.test.ts b/src/tests/surfaces/web-account.logic.test.ts
+index 8bc2c0bfa7618dfa8b754cb6f17186d7a4a1943e..9e6e84661c69175ac571cb16aba2509bc526cc57 100644
+--- a/src/tests/surfaces/web-account.logic.test.ts
++++ b/src/tests/surfaces/web-account.logic.test.ts
+@@ -18,6 +18,11 @@
+ //   (g) every read binds the session uid as its only parameter; the gate: no session to sign-in, no terms to the terms step, both with /account;
+ //   (h) the declared reads equal the page table's value names; every link is a host-table row with a page; the mount exports force-dynamic and reads
+ //       the session first; web only; the content file has no http, www, $ or digit.
++// task-474 T10 (MF-100 · McWeb card 9; PLAN-474-v1 Group D, D3; RR-0546, RR-0548 Q3 A, RR-0549 N5; dated 2026-11-29): the Delete account link in every
++// state but pending deletion; the pending-deletion state draws "Keep your account?" and Keep whenever days remain or the stored date is missing, and
++// the date line and Log out only past the window (planted: a Keep shown past the window); KEEP_FAILED draws the keep-failed sentence there; no link
++// to the plans while pending; the web_account_delete page (static, error, and unauthorized: the page after Delete) in the phone's words byte for byte, its 30 days equal to the one
++// constant; the page after Delete reads no session and no row. The prior pins of card 8 that excluded delete and keep are flipped (dated below).
+ // Fixtures are inline (the card 7 web-subscribe.logic pattern): src/tests/factories.ts is not on the card's Files line.
+ import { beforeEach, describe, expect, it, vi } from 'vitest';
+ import fs from 'node:fs';
+@@ -37,7 +42,7 @@ vi.mock('@/lib/supabase/server', () => ({
+ }));
+ 
+ import {
+-  ACCOUNT_CODE_STATE, ACCOUNT_READS, accountCode, accountRedirect, accountSession, LOGIN_TO_ACCOUNT, readAccount, readSessionEmail, TERMS_TO_ACCOUNT,
++  ACCOUNT_DELETE, ACCOUNT_CODE_STATE, ACCOUNT_READS, readAccountDelete, accountCode, accountRedirect, accountSession, LOGIN_TO_ACCOUNT, readAccount, readSessionEmail, TERMS_TO_ACCOUNT,
+ } from '@/lib/surfaces/maxbld-account';
+ import type { ServedPage } from '@/lib/surfaces/maxbld-subscribe';
+ import { matchMaxbldRoute } from '@/lib/auth/host-policy';
+@@ -49,6 +54,8 @@ const TABLE = rj('scripts/surfaces/_schema/static-page.json');
+ const WEB = rj('scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json') as Record<string, string>;
+ const PHONE = rj('scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.content.json') as Record<string, string>;
+ const OPENING = rj('scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_opening.content.json') as Record<string, string>;
++const DEL = rj('scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.content.json') as Record<string, string>;
++const LOGIN = rj('scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json') as Record<string, string>;
+ const UID = '11111111-2222-4333-8444-555555555555';
+ const OTHER = '99999999-2222-4333-8444-555555555555';
+ // A reserved test domain, joined at run time so no address is ever written into the repo.
+@@ -100,20 +107,66 @@ describe('(a) the state of each stored status, no row, a deleted profile and a t
+     expect(keys(p)).not.toContain('account.no_plan.text');
+     expect(keys(p)).not.toContain('account.count');
+   });
+-  it('a deleted profile reads unauthorized whatever the status, with the date line of the phone and Log out only; no billing row, no keep', async () => {
+-    usage.mockResolvedValue(ROW('active'));
+-    const p = served(await readAccount(db({ stripe_customer_id: 'cus_1', account_deleted_at: '2026-11-01T12:00:00Z' }) as never, UID, EMAIL, undefined));
+-    expect(p.state).toBe('unauthorized');
+-    expect(acts(p)).toEqual(['sign_out']);
+-    expect(p.values.deleted_line).toBe(OPENING['opening.deleted.text']?.replace('{date}', '1 Dec 2026'));
+-    expect(JSON.stringify(p.page)).not.toMatch(/keep_account|delete_account|delete_page|"account\.delete"/);
+-  });
+-  it('a pending-deletion status with no account_deleted_at: no date sentence, Log out alone', async () => {
++  // task-474 (D3, dated 2026-11-29): the two cases below read "Log out only; no keep" and "Log out alone" under card 8; Keep is drawn now.
++  it('a deleted profile inside the window reads unauthorized whatever the status: "Keep your account?", the date line, Keep and Log out; no billing row, no Delete', async () => {
++    vi.useFakeTimers({ now: new Date('2026-11-29T12:00:00Z'), toFake: ['Date'] });
++    try {
++      usage.mockResolvedValue(ROW('active'));
++      const p = served(await readAccount(db({ stripe_customer_id: 'cus_1', account_deleted_at: '2026-11-01T12:00:00Z' }) as never, UID, EMAIL, undefined));
++      expect(p.state).toBe('unauthorized');
++      expect(acts(p)).toEqual(['keep_account', 'sign_out']);
++      expect(p.values.deleted_line).toBe(OPENING['opening.deleted.text']?.replace('{date}', '1 Dec 2026'));
++      expect(keys(p).filter((k) => /title$/.test(k))).toEqual(['opening.deleted.title']);
++      expect(keys(p)).not.toContain('account.keep_failed');
++      expect(keys(p)).not.toContain('account.delete');
++    } finally { vi.useRealTimers(); }
++  });
++  it('past the window: the date line and Log out only, titled Account; RED (planted): a Keep shown past the window is caught', async () => {
++    vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z'), toFake: ['Date'] });
++    try {
++      const p = served(await readAccount(db({ stripe_customer_id: 'cus_1', account_deleted_at: '2026-11-01T12:00:00Z' }) as never, UID, EMAIL, 'KEEP_FAILED'));
++      const keepPast = (x: ServedPage): boolean => acts(x).includes('keep_account');
++      expect([p.state, keepPast(p), acts(p)]).toEqual(['unauthorized', false, ['sign_out']]);
++      expect(keys(p).filter((k) => /title$/.test(k))).toEqual(['account.title']);
++      expect(keys(p)).not.toContain('account.keep_failed');
++      const planted = { ...p, page: { ...p.page, sections: [...p.page.sections, { kind: 'prose', id: 'x', parts: [{ role: 'action', content: 'opening.deleted.keep', act: 'keep_account' }] }] } } as unknown as ServedPage;
++      expect(keepPast(planted)).toBe(true);
++    } finally { vi.useRealTimers(); }
++  });
++  it('a pending-deletion status with no account_deleted_at: no date sentence; Keep is drawn (the server window check decides) and Log out', async () => {
+     usage.mockResolvedValue({ status: 'cancelled_pending_deletion', ...NO_COUNTS });
+     const p = served(await readAccount(db() as never, UID, EMAIL, undefined));
+-    expect([p.state, p.values.deleted_line, acts(p)]).toEqual(['unauthorized', undefined, ['sign_out']]);
++    expect([p.state, p.values.deleted_line, acts(p)]).toEqual(['unauthorized', undefined, ['keep_account', 'sign_out']]);
+     expect(keys(p)).not.toContain('account.deleted');
+   });
++  it('KEEP_FAILED draws the keep-failed sentence above Keep in the pending-deletion state only; no link to the plans while pending', async () => {
++    usage.mockResolvedValue({ status: 'cancelled_pending_deletion', ...NO_COUNTS });
++    const p = served(await readAccount(db() as never, UID, EMAIL, 'KEEP_FAILED'));
++    const k = keys(p);
++    expect(k).toContain('account.keep_failed');
++    expect(k.indexOf('account.keep_failed')).toBeLessThan(k.indexOf('opening.deleted.keep'));
++    expect(parts(p).filter((x) => x.href === '/subscribe')).toEqual([]);
++    expect(WEB['account.keep_failed']).toBe("We couldn't keep your account. Try again.");
++    expect(accountCode('KEEP_FAILED')).toBe('KEEP_FAILED');
++  });
++  it('the Delete account link to /account/delete in every state but pending deletion', async () => {
++    const del = (x: ServedPage): number => parts(x).filter((y) => y.role === 'link' && y.href === '/account/delete' && y.content === 'account.delete').length;
++    const cases: Array<[unknown, Profile, unknown]> = [
++      [ROW('active'), undefined as unknown as Profile, undefined], [ROW('past_due'), undefined as unknown as Profile, undefined],
++      [{ status: 'expired', ...NO_COUNTS }, undefined as unknown as Profile, undefined], [{ status: null, ...NO_COUNTS }, undefined as unknown as Profile, undefined],
++      [ROW('active'), undefined as unknown as Profile, 'SIGN_OUT'], [ROW('something_new'), undefined as unknown as Profile, undefined],
++    ];
++    const states: string[] = [];
++    for (const [u, prof, code] of cases) {
++      usage.mockResolvedValue(u);
++      const p = served(await readAccount(db(prof) as never, UID, EMAIL, code));
++      states.push(p.state);
++      expect([p.state, del(p)]).toEqual([p.state, 1]);
++    }
++    expect(states.sort()).toEqual(['degraded', 'empty', 'error', 'hit', 'miss', 'partial']);
++    usage.mockResolvedValue({ status: 'cancelled_pending_deletion', ...NO_COUNTS });
++    expect(del(served(await readAccount(db() as never, UID, EMAIL, undefined)))).toBe(0);
++  });
+   it('a usage read that throws, or a profile read that throws, is degraded: the failed line, Try again and Log out; never a 500, logged', async () => {
+     usage.mockRejectedValue(new Error('db down'));
+     const a = served(await readAccount(db() as never, UID, EMAIL, undefined));
+@@ -247,15 +300,22 @@ describe('(e) the shared-wording lock and the excluded phone keys', () => {
+   it('every key web_account shares with the phone Account and opening has the same text, and the shared set is the ruled one', () => {
+     expect(sharedProblems(WEB)).toEqual([]);
+     expect(Object.keys(WEB).filter((k) => Object.hasOwn(PHONE, k) || Object.hasOwn(OPENING, k)).sort()).toEqual(
+-      ['account.failed.text', 'account.no_plan.text', 'account.retry', 'account.sign_out', 'account.title'],
++      // task-474 (dated 2026-11-29): + account.delete, opening.deleted.title, opening.deleted.keep; prior set the five of card 8.
++      ['account.delete', 'account.failed.text', 'account.no_plan.text', 'account.retry', 'account.sign_out', 'account.title', 'opening.deleted.keep', 'opening.deleted.title'],
+     );
+   });
+   it('RED (planted): one changed word is caught', () => {
+     expect(sharedProblems({ ...WEB, 'account.sign_out': 'Sign out' })).toEqual(['account.sign_out: "Sign out" is not the phone\'s "Log out"']);
+   });
+-  it('the excluded phone keys are absent (delete, the delete page, back, "managed on the web")', () => {
+-    expect(Object.keys(WEB).filter((k) => k === 'account.delete' || k.startsWith('account.delete_page.') || k === 'account.back' || k === 'account.plan.managed')).toEqual([]);
+-    expect(Object.values(WEB).join('\n')).not.toMatch(/managed on the web|Delete account|Keep my account/);
++  // task-474 (dated 2026-11-29; T12): card 8's exclusion flips: delete, the delete page and back are required now (the delete page holds the page's
++  // words); only "managed on the web" stays out. Prior case: "the excluded phone keys are absent (delete, the delete page, back, ...)".
++  it('the delete words are required, in the phone\'s words byte for byte; "managed on the web" stays out', () => {
++    expect(WEB['account.delete']).toBe(PHONE['account.delete']);
++    const pageKeys = ['account.delete', 'account.back', 'account.delete_page.what', 'account.delete_page.window', 'account.delete_page.failed', 'account.delete_page.keep'];
++    for (const k of pageKeys) expect([k, DEL[k]]).toEqual([k, PHONE[k]]);
++    expect(sharedProblems(DEL)).toEqual([]);
++    expect(Object.keys({ ...WEB, ...DEL }).filter((k) => k === 'account.plan.managed')).toEqual([]);
++    expect(Object.values({ ...WEB, ...DEL }).join('\n')).not.toMatch(/managed on the web/);
+   });
+   it('the content file has no http, www, $ or digit (the shared footer keeps the ruled legal line L-R3, pinned in static-page.logic T3)', () => {
+     expect(Object.entries(WEB).filter(([k, v]) => !k.startsWith('footer.') && /http|www|\$|\d/.test(v))).toEqual([]);
+@@ -270,12 +330,12 @@ describe('(f) the closed code table and the neutral line', () => {
+     const block = /export type PortalErrorCode =([\s\S]*?);/.exec(src)?.[1] ?? '';
+     return [...block.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1] as string);
+   };
+-  const totalProblems = (table: Record<string, string>): string[] => [...unionCodes(), 'SIGN_OUT'].filter((c) => !Object.hasOwn(table, c)).map((c) => `no state for ${c}`);
++  const totalProblems = (table: Record<string, string>): string[] => [...unionCodes(), 'SIGN_OUT', 'KEEP_FAILED'].filter((c) => !Object.hasOwn(table, c)).map((c) => `no state for ${c}`);
+   it('the table is total over the six portal codes and SIGN_OUT, with the planned states', () => {
+     expect(unionCodes().sort()).toEqual([...CODES].sort());
+     expect(totalProblems(ACCOUNT_CODE_STATE)).toEqual([]);
+     expect(ACCOUNT_CODE_STATE).toEqual({
+-      NOT_SIGNED_IN: 'login', ACCOUNT_PENDING_DELETION: 'unauthorized', NO_CUSTOMER: 'error', STRIPE_NOT_CONFIGURED: 'error', PORTAL_NOT_CONFIGURED: 'error', UNEXPECTED: 'error', SIGN_OUT: 'error',
++      NOT_SIGNED_IN: 'login', ACCOUNT_PENDING_DELETION: 'unauthorized', NO_CUSTOMER: 'error', STRIPE_NOT_CONFIGURED: 'error', PORTAL_NOT_CONFIGURED: 'error', UNEXPECTED: 'error', SIGN_OUT: 'error', KEEP_FAILED: 'error', // task-474: + KEEP_FAILED (drawn in the pending-deletion state)
+     });
+   });
+   it('RED (planted): a table with one code dropped is caught', () => {
+@@ -339,13 +399,17 @@ describe('(h) the declared reads, the links, the mount, web only', () => {
+     const names = [...new Set(pagesOf().flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.value).map((x: Json) => x.value as string))))].sort();
+     expect(names).toEqual([...ACCOUNT_READS].sort());
+     expect(Object.keys(TABLE.pages.web_account).sort()).toEqual(['degraded', 'empty', 'error', 'hit', 'miss', 'partial', 'unauthorized']);
+-    for (const p of pagesOf()) expect(p.look).toBe('daylight');
++    // task-474 (FE-61, dated 2026-11-29): the page key look is retired; prior pin read each state's look as daylight.
++    for (const p of pagesOf()) expect(Object.keys(p)).toEqual(['sections']);
+   });
+-  it('every state draws Log out; no state draws a delete or keep control', () => {
++  // task-474 (dated 2026-11-29): prior case "no state draws a delete or keep control"; now Keep only in unauthorized, Delete in the other six.
++  it('every state draws Log out; Keep only in the pending-deletion state; the Delete link in the other six; no delete act on the Account page', () => {
+     for (const [st, p] of Object.entries(TABLE.pages.web_account as Json)) {
+       const ps = (p as Json).sections.flatMap((s: Json) => s.parts);
+       expect([st, ps.filter((x: Json) => x.act === 'sign_out').length]).toEqual([st, 1]);
+-      expect(JSON.stringify(p)).not.toMatch(/keep_account|delete_account|delete_page|"account\.delete"/);
++      expect([st, ps.filter((x: Json) => x.act === 'keep_account').length]).toEqual([st, st === 'unauthorized' ? 1 : 0]);
++      expect([st, ps.filter((x: Json) => x.href === '/account/delete').length]).toEqual([st, st === 'unauthorized' ? 0 : 1]);
++      expect([st, ps.filter((x: Json) => x.act === 'delete_account').length]).toEqual([st, 0]);
+     }
+   });
+   it('every link is a maxbld.ca host-table row whose internal page exists', () => {
+@@ -355,7 +419,7 @@ describe('(h) the declared reads, the links, the mount, web only', () => {
+       return [path.join(ROOT, PAGES_ROOT, rel, 'page.tsx'), path.join(ROOT, PAGES_ROOT, '(static)', rel, 'page.tsx')].some((f) => fs.existsSync(f));
+     };
+     const hrefs = [...new Set(pagesOf().flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
+-    expect(hrefs).toEqual(['/', '/account', '/help', '/privacy', '/subscribe', '/terms']);
++    expect(hrefs).toEqual(['/', '/account', '/account/delete', '/help', '/privacy', '/subscribe', '/terms']); // task-474: + /account/delete
+     for (const h of hrefs) {
+       const row = matchMaxbldRoute(h);
+       expect([h, typeof row?.internal === 'string' && pageExists(row.internal)]).toEqual([h, true]);
+@@ -367,9 +431,67 @@ describe('(h) the declared reads, the links, the mount, web only', () => {
+     // The session and the terms gate come first (accountSession: sessionUid, then accountRedirect), before any read.
+     expect(text).toMatch(/const session = await accountSession\(pool\);\n\s*if \('redirect' in session\) redirect\(session\.redirect\);/);
+     expect(text.indexOf('accountSession(pool)')).toBeLessThan(text.indexOf('readAccount('));
+-    expect(text).toMatch(/actions=\{\{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices \}\}/);
++    expect(text).toMatch(/actions=\{\{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices, keepAccount: maxbldKeepAccountAction \}\}/); // task-474: + Keep
+   });
+   it('web only: the descriptor targets the web', () => {
+     expect(rj('scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json').identity.platforms).toEqual(['web']);
+   });
+ });
++
++describe('(i) task-474 the web_account_delete page (D3, T10)', () => {
++  const pages = (): Record<string, Json> => TABLE.pages.web_account_delete as Record<string, Json>;
++  const ps = (st: string): Json[] => (pages()[st] as Json).sections.flatMap((s: Json) => s.parts);
++  it('three states: static and error (the confirm), unauthorized (the public page after Delete: the closed state name of a signed-out visitor; the plan named it scheduled)', () => {
++    expect(Object.keys(pages()).sort()).toEqual(['error', 'static', 'unauthorized']);
++    expect(ACCOUNT_DELETE).toBe('web_account_delete');
++  });
++  it('the confirm: title, the two sentences, Delete (a form post) and Keep my account (a link back to Account); error adds the failed sentence', () => {
++    for (const st of ['static', 'error']) {
++      const k = ps(st).map((x) => x.content);
++      expect([st, ps(st).filter((x) => x.role === 'action').map((x) => x.act)]).toEqual([st, ['delete_account']]);
++      expect([st, ps(st).filter((x) => x.content === 'account.delete_page.keep').map((x) => [x.role, x.href])]).toEqual([st, [['link', '/account']]]);
++      expect(k).toEqual(expect.arrayContaining(['account.delete', 'account.delete_page.what', 'account.delete_page.window']));
++      expect([st, k.includes('account.delete_page.failed')]).toEqual([st, st === 'error']);
++    }
++  });
++  it('unauthorized (after Delete): the title, the window sentence and Back to log in to /login; no act and no value', () => {
++    const p = ps('unauthorized');
++    expect(p.filter((x) => x.role === 'action')).toEqual([]);
++    expect(p.filter((x) => x.value !== undefined)).toEqual([]);
++    expect(DEL['account.scheduled.title']).toBe('Account scheduled for deletion');
++    expect(DEL['back.login']).toBe(LOGIN['back.login']);
++    expect(p.filter((x) => x.content === 'back.login').map((x) => x.href)).toEqual(['/login']);
++    expect(p.map((x) => x.content)).toContain('account.delete_page.window');
++  });
++  it('the 30 days of the window sentence equal the one constant', async () => {
++    const { DELETION_WINDOW_DAYS } = await import('@/lib/auth/account-deletion');
++    expect(DEL['account.delete_page.window']?.match(/\d+/g)).toEqual([String(DELETION_WINDOW_DAYS)]);
++  });
++  it('readAccountDelete: the confirm for a person not pending; DELETE_FAILED the error state; a pending person is sent to /account', async () => {
++    const a = await readAccountDelete(db() as never, UID, undefined);
++    expect('redirect' in a ? a : [a.surface, a.state]).toEqual(['web_account_delete', 'static']);
++    const b = await readAccountDelete(db() as never, UID, 'DELETE_FAILED');
++    expect('redirect' in b ? b : b.state).toBe('error');
++    const c = await readAccountDelete(db() as never, UID, 'Anything else');
++    expect('redirect' in c ? c : c.state).toBe('static');
++    expect(await readAccountDelete(db({ stripe_customer_id: null, account_deleted_at: '2026-11-01T12:00:00Z' }) as never, UID, undefined)).toEqual({ redirect: '/account' });
++  });
++  it('the mounts: the confirm reads the session first and passes Delete only; the page after Delete reads no session and no row', () => {
++    const conf = fs.readFileSync(path.join(ROOT, 'src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx'), 'utf8');
++    expect(conf).toMatch(/export const dynamic = 'force-dynamic';/);
++    expect(conf.indexOf('accountSession(pool)')).toBeGreaterThan(-1);
++    expect(conf.indexOf('accountSession(pool)')).toBeLessThan(conf.indexOf('readAccountDelete('));
++    expect(conf).toMatch(/actions=\{\{ deleteAccount: maxbldDeleteAccountAction \}\}/);
++    const pub = fs.readFileSync(path.join(ROOT, 'src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx'), 'utf8');
++    expect(pub).not.toMatch(/supabase|@\/lib\/db|accountSession|sessionUid|searchParams|cookies|headers/);
++    expect(pub).toMatch(/staticPage\('web_account_delete', 'unauthorized'\)/);
++    expect(pub).not.toMatch(/maxbld-account/);
++  });
++  it('every link of the page is a maxbld.ca host-table row; web only; no http, www, $ or digit beyond the window', () => {
++    const hrefs = [...new Set(Object.keys(pages()).flatMap((st) => ps(st).filter((x) => x.href).map((x) => x.href as string)))].sort();
++    expect(hrefs).toEqual(['/', '/account', '/help', '/login', '/privacy', '/terms']);
++    for (const h of hrefs) expect([h, matchMaxbldRoute(h) !== null]).toEqual([h, true]);
++    expect(rj('scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json').identity.platforms).toEqual(['web']);
++    expect(Object.entries(DEL).filter(([k, v]) => !k.startsWith('footer.') && k !== 'account.delete_page.window' && /http|www|\$|\d/.test(v))).toEqual([]);
++  });
++});
+diff --git a/src/tests/surfaces/web-daylight.logic.test.ts b/src/tests/surfaces/web-daylight.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d515d1331b742d018b9a291358bfff99439c896
+--- /dev/null
++++ b/src/tests/surfaces/web-daylight.logic.test.ts
+@@ -0,0 +1,116 @@
++// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-61 (every MaxBLD web page draws from ONE class table, and it is
++//            Daylight; the page key look is retired), FE-62 N2 (Inter on the MaxBLD web pages, the parcel-tool layout only);
++//            docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.4; docs/specs/00-architecture/117_maxbld_brand.md §3.4 dated note 2026-11-29.
++//
++// task-474 McWeb card 9 (PLAN-474-v1 T2; RR-0546, operator, verbatim: "All web is done in Daylight.  Every web or app page is in Dayligtht - no
++// confusion"; RR-0558: "There are no dark pages - stop creating them - there is only daylight"). The lock of FE-61:
++//   (1) no file among the two web bindings and src/app/(maxbld)/parcel-tool/** (the sign-in pages, terms-accept, the plain pages, the search page),
++//       and no text of LoginForm's renderMaxbld (sliced by its function boundaries: the Buildo branch of the shared file keeps its own classes),
++//       holds a dark class (zinc-, bg-black, text-white, amber-500) or a dark scheme;
++//   (2) no web golden of a MaxBLD page holds one either;
++//   (3) the static page schema has no `look`, and a page carrying one is refused;
++//   (4) every class naming report-* resolves to a key of src/app/globals.css;
++//   (5) the parcel-tool layout loads Inter at 400, 600, 700 and 800 (next/font/google) and src/app/layout.tsx (shared with Buildo) does not.
++// Each check has its planted case: a text-zinc-300 put back, a page with look, an unknown report-* token.
++import fs from 'node:fs';
++import path from 'node:path';
++import { describe, expect, it } from 'vitest';
++import { staticWebTree, type StaticPage } from '@/components/surfaces/web/StaticBinding';
++import schema from '../../../scripts/surfaces/_schema/static-page.schema.json';
++
++const ROOT = path.resolve(__dirname, '../../..');
++const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
++const walk = (rel: string): string[] => fs.readdirSync(path.join(ROOT, rel), { withFileTypes: true }).flatMap((e) => {
++  const r = path.posix.join(rel, e.name);
++  return e.isDirectory() ? walk(r) : [r];
++});
++
++/** The dark forms: a dark class, or a forced dark colour scheme. */
++const DARK: Array<[RegExp, string]> = [
++  [/zinc-/, 'a zinc class'],
++  [/\bbg-black\b/, 'bg-black'],
++  [/\btext-white\b/, 'text-white'],
++  [/amber-500/, 'amber-500 (the Daylight amber is report-amber)'],
++  [/forceColorScheme="dark"|scheme="dark"|scheme:\s*'dark'|color-scheme:\s*dark/, 'a dark colour scheme'],
++];
++const darkIn = (text: string): string[] => DARK.filter(([re]) => re.test(text)).map(([, why]) => why);
++
++/** The MaxBLD branch of the shared sign-in form: from `function renderMaxbld(` to the next function at the same indent. */
++const renderMaxbld = (): string => {
++  const t = read('src/components/auth/LoginForm.tsx');
++  const start = t.indexOf('  function renderMaxbld(');
++  const end = t.indexOf('\n  async function ', start + 1);
++  if (start < 0 || end < 0) throw new Error('renderMaxbld not found');
++  return t.slice(start, end);
++};
++
++const SCANNED = (): string[] => [
++  'src/components/surfaces/web/StaticBinding.tsx',
++  'src/components/surfaces/web/SearchBinding.tsx',
++  ...walk('src/app/(maxbld)/parcel-tool').filter((f) => /\.(tsx?|css)$/.test(f)),
++];
++
++describe('FE-61 (1) no dark class or dark scheme in the MaxBLD web code', () => {
++  it('the two web bindings and every file under parcel-tool hold none (non-vacuous: the sign-in pages and terms-accept are in the walk)', () => {
++    const files = SCANNED();
++    expect(files).toContain('src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx');
++    expect(files).toContain('src/app/(maxbld)/parcel-tool/layout.tsx');
++    for (const f of files) expect([f, darkIn(read(f))]).toEqual([f, []]);
++  });
++  it('the MaxBLD branch of LoginForm holds none', () => {
++    const t = renderMaxbld();
++    expect(t).toContain("t['login.forgot']");
++    expect(darkIn(t)).toEqual([]);
++  });
++  it('RED (planted): a text-zinc-300 put back, bg-black, text-white, amber-500 and a dark scheme are each caught', () => {
++    expect(darkIn('<p className="mt-2 text-zinc-300">')).toEqual(['a zinc class']);
++    expect(darkIn('bg-black text-white bg-amber-500')).toEqual(['bg-black', 'text-white', 'amber-500 (the Daylight amber is report-amber)']);
++    expect(darkIn('<ColorSchemeScript forceColorScheme="dark" />')).toEqual(['a dark colour scheme']);
++  });
++});
++
++describe('FE-61 (2) no web golden of a MaxBLD page holds a dark class', () => {
++  const goldens = (): string[] => walk('src/tests/fixtures/surfaces').filter((f) => /\/(web_[a-z_]+|mobile_parcel_search)\/[a-z_]+\.web\.json$/.test(f));
++  it('every web golden of web_* and the web search page is free of them (non-vacuous)', () => {
++    const g = goldens();
++    expect(g.length).toBeGreaterThanOrEqual(19);
++    expect(g).toContain('src/tests/fixtures/surfaces/web_landing/static.web.json');
++    expect(g).toContain('src/tests/fixtures/surfaces/mobile_parcel_search/static.web.json');
++    for (const f of g) expect([f, darkIn(read(f))]).toEqual([f, []]);
++  });
++});
++
++describe('FE-61 (3) the page key look is retired', () => {
++  it('the schema has no look; no page of the page table carries one', () => {
++    expect(Object.keys(schema.$defs.page.properties)).toEqual(['sections']);
++    expect(read('scripts/surfaces/_schema/static-page.json')).not.toMatch(/"look"\s*:/);
++  });
++  it('RED (planted): a page carrying look, of any value, is refused by the binding', () => {
++    const sections = [{ kind: 'prose', id: 'p', parts: [{ role: 'title', content: 'x.title' }] }];
++    expect(() => staticWebTree({ sections } as StaticPage)).not.toThrow();
++    for (const look of ['daylight', 'dark']) expect(() => staticWebTree({ sections, look } as unknown as StaticPage)).toThrow('a page is { sections: [...] }');
++  });
++});
++
++describe('FE-61 (4) every report-* class resolves to a key of globals.css', () => {
++  const css = read('src/app/globals.css');
++  const keys = new Set([...css.matchAll(/--(?:color|shadow)-(report-[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
++  const used = (text: string): string[] => [...text.matchAll(/(?:^|[\s"'`:])(?:bg|text|border|outline|ring|shadow|accent|fill|stroke|divide|decoration)-(report-[a-z0-9-]+)/g)].map((m) => m[1] as string);
++  it('the bindings, the parcel-tool tree and renderMaxbld name only declared report-* keys (non-vacuous)', () => {
++    const all = [...SCANNED().map(read), renderMaxbld()].flatMap(used);
++    expect(all).toContain('report-page');
++    for (const k of all) expect([k, keys.has(k)]).toEqual([k, true]);
++  });
++  it('RED (planted): an unknown report-* token is caught', () => {
++    expect(used('className="bg-report-nope"').map((k) => keys.has(k))).toEqual([false]);
++  });
++});
++
++describe('FE-62 N2 Inter on the MaxBLD web pages only', () => {
++  it('the parcel-tool layout loads Inter at 400, 600, 700 and 800 through next/font/google; the shared root layout does not', () => {
++    const web = read('src/app/(maxbld)/parcel-tool/layout.tsx');
++    expect(web).toMatch(/import \{ Inter \} from 'next\/font\/google';/);
++    expect(web).toMatch(/weight:\s*\['400',\s*'600',\s*'700',\s*'800'\]/);
++    expect(read('src/app/layout.tsx')).not.toMatch(/next\/font\/google|\bInter\(/);
++  });
++});
+diff --git a/src/tests/surfaces/web-landing.logic.test.ts b/src/tests/surfaces/web-landing.logic.test.ts
+index 35e3f9673ae6c8bab7a42b89749d70be371588cd..760769771e6def754a5bb67b71621375a7143eaf 100644
+--- a/src/tests/surfaces/web-landing.logic.test.ts
++++ b/src/tests/surfaces/web-landing.logic.test.ts
+@@ -35,8 +35,10 @@ import * as logger from '@/lib/logger';
+ import { staticWebTree, type StaticPage } from '@/components/surfaces/web/StaticBinding';
+ import { citywideLines } from '@/lib/parcels/what-we-checked';
+ import { REPORT_CHECK_KEYS } from '@/lib/parcels/report-check-pace';
+-import { citywideTexts, fileValues, LANDING_READS, landingMetadata, readCitywide, readLanding, scenarioList } from '@/lib/surfaces/maxbld-landing';
+-import { captureLandingSample, LANDING_SAMPLE } from '../../../scripts/surfaces/report-page-capture';
++import { alertView, citywideTexts, fileValues, LANDING_OPTION_ROWS, LANDING_READS, landingMetadata, optionsView, readCitywide, readLanding, sampleBigger, sampleNearby, sampleView, scenarioList } from '@/lib/surfaces/maxbld-landing';
++import { applyIllustrative, capturePages, captureLandingSample, LANDING_SAMPLE, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
++import { buildPage } from '@/lib/surfaces/report/core';
++import { reportCtx } from '@/lib/surfaces/report/data';
+ import { FIXTURE_LIMITS, FIXTURE_ROW, fixtureDb } from './web-landing-fixture';
+ import { tidyPlans } from '@/lib/surfaces/maxbld-static';
+ 
+@@ -91,14 +93,15 @@ describe('T1 the contract (static page kinds, values as reads)', () => {
+   });
+   it('RED: the binding refuses an accent before its title, a price without per and tax, a per without a price, a part outside a box, a bad read', () => {
+     const page = (f: (p: Json) => void): (() => unknown) => { const p = clone(STATIC) as unknown as Json; f(p); return () => staticWebTree(p as StaticPage); };
++// task-474 (dated 2026-11-29; PLAN-474-v1 Group C): the plans section opens with the offer line (two emphasis and one intro), so each plant moves three parts down.
+     const plans = (p: Json): Json[] => p.sections[4].parts;
+     expect(page((p) => { const h = p.sections[0].parts; const t = h.findIndex((x: Json) => x.role === 'title'); [h[t], h[t + 1]] = [h[t + 1], h[t]]; })).toThrow('an accent follows the title');
+-    expect(page((p) => { plans(p).splice(2, 0, { role: 'price', content: 'plans.trial.name', value: 'trial_reports' }); })).toThrow('a price is followed by its per and tax parts');
+-    expect(page((p) => { plans(p).splice(2, 0, { role: 'per', content: 'plans.trial.name' }); })).toThrow('a per sits between its price and its tax');
+-    expect(page((p) => { plans(p).splice(1, 0, { role: 'tick', content: 'plans.trial.tick', value: 'trial_reports' }); })).toThrow('a tick outside a box');
++    expect(page((p) => { plans(p).splice(5, 0, { role: 'price', content: 'plans.trial.name', value: 'trial_reports' }); })).toThrow('a price is followed by its per and tax parts');
++    expect(page((p) => { plans(p).splice(5, 0, { role: 'per', content: 'plans.trial.name' }); })).toThrow('a per sits between its price and its tax');
++    expect(page((p) => { plans(p).splice(4, 0, { role: 'tick', content: 'plans.trial.tick', value: 'trial_reports' }); })).toThrow('a tick outside a box');
+     expect(page((p) => { p.sections[0].parts[8].value = 'Trial-Reports'; })).toThrow('is not a declared read name');
+     // The good order passes: price, per, tax.
+-    expect(page((p) => { plans(p).splice(2, 0, { role: 'price', content: 'plans.trial.tick', value: 'trial_reports' }, { role: 'per', content: 'plans.trial.name' }, { role: 'tax', content: 'plans.trial.note' }); })).not.toThrow();
++    expect(page((p) => { plans(p).splice(5, 0, { role: 'price', content: 'plans.trial.tick', value: 'trial_reports' }, { role: 'per', content: 'plans.trial.name' }, { role: 'tax', content: 'plans.trial.note' }); })).not.toThrow();
+   });
+ });
+ 
+@@ -188,11 +191,15 @@ describe('T3 one source per number', () => {
+     const lines = citywideLines(FIXTURE_ROW, UNIVERSE.rows);
+     const texts = citywideTexts(lines);
+     const tpl = PRESENTATION.states.checked.lines.citywide as Record<string, string>;
+-    expect(Object.keys(texts)).toEqual(Object.keys(tpl).map((k) => `checked.citywide.${k}`));
+-    expect(texts['checked.citywide.regulations']).toBe(String(tpl.regulations).replace('{value}', Number(UNIVERSE.rows).toLocaleString('en-CA')));
++    // task-474 walk fix step 2c (dated 2026-11-30; landing-v11/src.html:268-272, a big number over a small label): each template is split at its one
++    // slot on the server into the value (checked.citywide.<k>) and the label (checked.citywide.<k>.label); the two joined are the demo line. Prior pin:
++    // one key per line, the filled template, equal to the demo line.
++    expect(Object.keys(texts)).toEqual(Object.keys(tpl).flatMap((k) => [`checked.citywide.${k}`, `checked.citywide.${k}.label`]));
++    expect(texts['checked.citywide.regulations']).toBe(Number(UNIVERSE.rows).toLocaleString('en-CA'));
++    expect(texts['checked.citywide.regulations.label']).toBe(String(tpl.regulations).replace('{value}', '').trim());
+     const l = await readLanding(fixtureDb('ok'));
+-    const demo = (l.report.demo?.checked?.groups[0]?.lines ?? []).map((x) => [`checked.citywide.${x.key}`, x.text]);
+-    expect(Object.fromEntries(demo)).toEqual(texts);
++    const demo = (l.report.demo?.checked?.groups[0]?.lines ?? []).map((x) => [x.key, x.text]);
++    expect(Object.fromEntries(demo)).toEqual(Object.fromEntries(Object.keys(tpl).map((k) => [k, `${texts[`checked.citywide.${k}`]} ${texts[`checked.citywide.${k}.label`]}`])));
+     // The labels are not copied into the landing's content (one home).
+     for (const t of Object.values(tpl)) expect(Object.values(CONTENT)).not.toContain(t);
+   });
+@@ -255,7 +262,8 @@ describe('T4 pricing text', () => {
+       expect(pricingProblems(CONTENT, page)).toEqual([]);
+       const plans = page.sections.find((s) => s.kind === 'plans') as StaticPage['sections'][number];
+       expect(plans.parts.filter((p) => p.role === 'price').map((p) => p.value)).toEqual(['price_basic', 'price_pro']);
+-      expect(plans.parts.filter((p) => p.value === 'trial_length' || p.value === 'pro_reports').map((p) => p.value)).toEqual(['trial_length', 'pro_reports']);
++      // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + the offer line's trial_length.
++      expect(plans.parts.filter((p) => p.value === 'trial_length' || p.value === 'pro_reports').map((p) => p.value)).toEqual(['trial_length', 'trial_length', 'pro_reports']);
+       expect(plans.parts.some((p) => p.content === 'plans.trial.then' && p.value === 'price_basic')).toBe(true);
+     }
+     expect(Object.entries(CONTENT).filter(([, t]) => t !== LEGAL && /\d/.test(t.split('{value}').join(''))).map(([k]) => k)).toEqual([]); // the ruled disclaimer is exempt as an exact string (T2)
+@@ -279,7 +287,7 @@ describe('T4 pricing text', () => {
+   it('RED: "Plus GST", a typed "$29", a price with no tax line', () => {
+     const c = { ...CONTENT, 'plans.basic.price': '{value}', 'plans.basic.per': '/ month', 'plans.basic.tax': 'Plus GST', 'hero.term.card': 'From $29' };
+     const p = clone(STATIC);
+-    (p.sections[4] as Json).parts.splice(6, 0, { role: 'price', content: 'plans.basic.price', value: 'plan_reports' }, { role: 'per', content: 'plans.basic.per' }, { role: 'tax', content: 'plans.basic.tax' });
++    (p.sections[4] as Json).parts.splice(9, 0, { role: 'price', content: 'plans.basic.price', value: 'plan_reports' }, { role: 'per', content: 'plans.basic.per' }, { role: 'tax', content: 'plans.basic.tax' });
+     expect(pricingProblems(c, p)).toEqual([
+       'hero.term.card: price text outside the plans section and the hero post-trial line', 'hero.term.card: a typed price',
+       'plans.basic.tax: the tax words are "CAD, plus HST" (L-R4)',
+@@ -313,7 +321,8 @@ describe('T5 every control is a real link', () => {
+     expect(linkProblems(STATIC)).toEqual([]);
+     expect(linkProblems(DEGRADED)).toEqual([]);
+     const hrefs = [...new Set(parts(STATIC).filter((p) => p.href).map((p) => p.href as string))].sort();
+-    expect(hrefs).toEqual(['/', '/#how', '/#pricing', '/help', '/help#topic=enterprise', '/login', '/privacy', '/signup', '/signup?plan=basic', '/signup?plan=pro', '/terms']);
++    // task-474 walk fix step 2b (dated 2026-11-30): + /#sample, the frame bar's Skip (an anchor that exists: the sample region); prior list without it.
++    expect(hrefs).toEqual(['/', '/#how', '/#pricing', '/#sample', '/help', '/help#topic=enterprise', '/login', '/privacy', '/signup', '/signup?plan=basic', '/signup?plan=pro', '/terms']);
+   });
+   it('RED: /contact, a plan that is not declared, an anchor that does not exist', () => {
+     const p = clone(STATIC);
+@@ -351,6 +360,70 @@ describe('T8 the sample tree is regenerated, never hand-edited', () => {
+   });
+ });
+ 
++// task-474 RR-0602 (operator, 2026-11-30: "the sample report should have all fakes number to illustrate what a real one would look like"; RR-0603
++// "exactly - you got it"): the landing sample reads as the artifact shows it (landing-v11/index.html :36-48 the sample data, :636-644 the steps):
++// Option 1, 2, 3 with the artifact's names; Max build 1,650 and 4,137 (Option 1 not evaluated, as the artifact draws it); the alert figure 3,122;
++// the nearby pill "Approved nearby · 12 Sample Ave". The values live in the sample file's own illustrative field (landing-only, data, no digit in
++// content), applied by captureLandingSample after buildPage. The real report page capture (capturePages) is byte-identical to its committed goldens.
++describe('task-474 RR-0602 the sample reads as the artifact', () => {
++  it('the real report page goldens: capturePages rebuilds every committed golden byte for byte (the illustrative field is landing-only)', () => {
++    const pages = capturePages(ROOT);
++    expect(pages.size).toBeGreaterThan(0);
++    for (const [name, text] of pages) expect(text, name).toBe(fs.readFileSync(path.join(ROOT, PAGE_GOLDEN_DIR, name), 'utf8'));
++    const src = fs.readFileSync(path.join(ROOT, 'scripts/surfaces/report-page-capture.ts'), 'utf8');
++    const pagesSrc = src.slice(src.indexOf('export const capturePages'), src.indexOf('export const LANDING_SAMPLE'));
++    expect(pagesSrc).toContain('buildPage(g.response_fixture, reportCtx)');
++    expect(pagesSrc).not.toMatch(/illustrative/i); // the real page capture never reads the landing field
++    expect(src.match(/applyIllustrative\(buildPage/g)?.length).toBe(1); // applied once: the landing sample
++  });
++  // Session 9 (RR-0604 "The report should be the rull report with all options and no coming soo section"; RR-0609 "yes 8 options"; dated
++  // 2026-11-30, supersedes the three-option pin): the sample is the full report: eight options in the operator's order, every one sized and filled
++  // with illustrative values, the summary heading "8 options", no coming-soon section, and no pending, "not yet" or empty-dash text anywhere.
++  const EIGHT = ['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex (4 Units)', 'House with a Secondary Suite', 'Garden Suite',
++    'Laneway Suite', 'Renovation (Rear Addition)', 'Houseplex (6 Units)'];
++  it('the option rows: all eight options, labels, names and illustrative max build values; Option 2 and 3 keep the artifact values', () => {
++    const summary = sampleView().sections.find((x) => x.kind === 'summary');
++    const by = (role: string): string[] => (summary?.parts ?? []).filter((p) => p.role === role).map((p) => p.text);
++    expect(by('heading')).toEqual(['8 options']);
++    expect(by('item.label')).toEqual(['Option 1', 'Option 2', 'Option 3', 'Option 4', 'Option 5', 'Option 6', 'Option 7', 'Option 8']);
++    expect(by('item.title')).toEqual(EIGHT);
++    expect((summary?.parts ?? []).filter((p) => p.kind === 'ref' && p.role === 'item.value').map((p) => p.text))
++      .toEqual(['2,480', '1,650', '4,137', '2,950', '1,280', '1,180', '640', '5,420']);
++    expect(by('item.max')).toEqual(Array(8).fill('Max build:'));
++  });
++  it('the full report: the option sections o1 to o8 in order, each titled; no coming-soon section; nothing pending, "not yet" or "—" anywhere', () => {
++    const v = sampleView();
++    const opts = v.sections.filter((x) => x.kind === 'option');
++    expect(opts.map((x) => x.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
++    expect(opts.map((x) => x.parts.find((p) => p.role === 'title')?.text)).toEqual(EIGHT);
++    expect(v.sections.filter((x) => x.kind === 'coming_soon')).toEqual([]);
++    const all = v.sections.flatMap((x) => x.parts.map((p) => ({ at: `${x.id}.${p.role}`, kind: p.kind, text: p.text })));
++    expect(all.filter((p) => p.kind === 'pending')).toEqual([]);
++    expect(all.filter((p) => /not yet|coming soon/i.test(p.text))).toEqual([]);
++    expect(all.filter((p) => p.text === '—' || p.text === '')).toEqual([]);
++    const row = (id: string, role: string): string | undefined => opts.find((x) => x.id === id)?.parts.find((p) => p.role === role)?.text;
++    expect([row('o1', 'size.value'), row('o1', 'size.m2'), row('o8', 'size.value'), row('o8', 'cost.value')]).toEqual(['2,480', '230 m²', '5,420', '$2,710,000']);
++  });
++  it('the alert card: its option is the one the sample names (Option 2, as the artifact), the figure 3,122 and the nearby 12 Sample Ave', () => {
++    const row = alertView(sampleView()).sections[0]?.parts.map((p) => p.text);
++    expect(row).toEqual(['Option 2', 'Detached House (Flat Roof)']);
++    expect([sampleBigger(), sampleNearby()]).toEqual(['3,122', '12 Sample Ave']);
++    expect(CONTENT['how.3.nearby']).toBe('Approved nearby · {value}');
++    expect(CONTENT['how.3.nearby']).not.toMatch(/\d/);
++  });
++  it('RED (planted): a key that names no part throws; a part left pending or a cloned value left unfilled is refused', () => {
++    const s = rj(LANDING_SAMPLE);
++    const ill = s.illustrative;
++    const raw = (): ReturnType<typeof buildPage> => buildPage(s.response_fixture, reportCtx); // the page as built, before the illustrative pass
++    expect(() => applyIllustrative(raw(), { ...ill, sections: { ...ill.sections, o9: { label: 'Option 9' } } })).toThrow(/o9/);
++    const o5 = { ...ill.options[4], parts: Object.fromEntries(Object.entries(ill.options[4].parts as Record<string, string>).filter(([k]) => k !== 'size.value')) };
++    expect(() => applyIllustrative(raw(), { ...ill, options: ill.options.map((o: { id: string }) => (o.id === 'o5' ? o5 : o)) })).toThrow(/o5\.size\.value/);
++    const noNote = Object.fromEntries(Object.entries(ill.common as Record<string, string>).filter(([k]) => k !== 'cost.panel.note'));
++    expect(() => applyIllustrative(raw(), { ...ill, common: noNote })).toThrow(/left pending: .*o1\.cost\.panel\.note/);
++    expect(() => applyIllustrative(raw(), ill)).not.toThrow();
++  });
++});
++
+ // ---- T9 the reveal and reduced motion -------------------------------------------------------------------------------------------------------
+ const block = (css: string, start: RegExp): string => {
+   const m = start.exec(css);
+@@ -428,8 +501,11 @@ describe('T14 a reader that throws', () => {
+     const db = fixtureDb('throws');
+     const l = await readLanding(db);
+     expect(l.state).toBe('degraded');
+-    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'scenario_list', 'scenarios']);
+-    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources'].includes(p.value))).toEqual([]);
++    // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + sample_address, a committed-file value like the scenario list (FE-62 N4).
++    // task-474 walk fix step 3A (RR-0601; dated 2026-11-30): + sample_bigger, the alert card's sample figure from the committed sample.
++    // task-474 RR-0602 (dated 2026-11-30): + sample_nearby, the nearby pill's sample address from the sample's illustrative field. Prior pin: five keys.
++    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'sample_address', 'sample_bigger', 'sample_nearby', 'scenario_list', 'scenarios']);
++    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources', 'sample_address', 'sample_bigger', 'sample_nearby'].includes(p.value))).toEqual([]);
+     expect(parts(l.page).filter((p) => p.role === 'per' || p.role === 'tax')).toEqual([]);
+     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): + the trial months and the saved amounts read (each logged once, its parts left out).
+     expect(err.mock.calls.map((c) => (c[2] as Json).read).sort()).toEqual(['citywide', 'plan_prices', 'report_limits', 'trial_months']);
+@@ -437,7 +513,8 @@ describe('T14 a reader that throws', () => {
+   });
+   it('RED: with the readers healthy the allowance parts and the citywide group are there', async () => {
+     const l = await readLanding(fixtureDb('ok'));
+-    expect([l.state, parts(l.page).filter((p) => p.value === 'trial_reports').length, parts(l.page).some((p) => p.role === 'checked')]).toEqual(['static', 2, true]);
++    // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + the offer line's trial_reports (prior: 2).
++    expect([l.state, parts(l.page).filter((p) => p.value === 'trial_reports').length, parts(l.page).some((p) => p.role === 'checked')]).toEqual(['static', 3, true]);
+   });
+ });
+ 
+@@ -453,3 +530,27 @@ describe('T15 no cookie for a signed-out GET / on maxbld.ca', () => {
+     vi.unstubAllEnvs();
+   });
+ });
++
++// task-474 (MF-100; RR-0571 "yes to both - let me walk it", MORNING-DECISIONS.md:2949; Spec 126 §5.3 the server projects; FE-05): the three-row cap of the
++// landing option rows is the server's: optionsView keeps the first LANDING_OPTION_ROWS items of the summary section (an item starts at each item.label),
++// leaves every other section as it is, and readLanding sends it as report.options; the binding draws what it receives (no count in the binding).
++describe('task-474: the server sends the landing option rows (report.options)', () => {
++  type View = ReturnType<typeof sampleView>;
++  const items = (v: View): string[] => v.sections.filter((s) => s.kind === 'summary').flatMap((s) => s.parts).filter((p) => p.role === 'item.label').map((p) => String(p.text));
++  it('optionsView keeps at most three items; RED (planted): a summary of five items is cut to its first three, other sections untouched', () => {
++    expect(LANDING_OPTION_ROWS).toBe(3);
++    const v = sampleView();
++    expect(v.sections.some((s) => s.kind === 'summary')).toBe(true);
++    const more = (s: View['sections'][number]) => s.parts.filter((p) => p.role.startsWith('item.')).map((p) => ({ ...p, text: `${String(p.text)} x` }));
++    const five = { ...v, sections: v.sections.map((s) => (s.kind === 'summary' ? { ...s, parts: [...s.parts, ...more(s)] } : s)) } as View;
++    expect(items(five).length).toBeGreaterThan(LANDING_OPTION_ROWS);
++    const cut = optionsView(five);
++    expect(items(cut)).toEqual(items(five).slice(0, LANDING_OPTION_ROWS));
++    expect(cut.sections.filter((s) => s.kind !== 'summary')).toEqual(five.sections.filter((s) => s.kind !== 'summary'));
++  });
++  it('readLanding sends report.options as the trimmed sample view', async () => {
++    const l = await readLanding(fixtureDb('ok'));
++    expect(l.report.options).toEqual(optionsView(sampleView()));
++    expect(items(l.report.options as View).length).toBeLessThanOrEqual(LANDING_OPTION_ROWS);
++  });
++});
+

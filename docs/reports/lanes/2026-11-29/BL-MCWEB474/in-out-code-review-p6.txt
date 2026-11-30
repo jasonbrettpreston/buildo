@@ -1,10 +1,1324 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:afc68bfa7a69ce9ee895a22a2ef7189b745e074aa6e1e9a3094f41230f765970 part 1 of 1 chunk 6 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/components/auth/LoginForm.tsx","src/components/surfaces/web/SearchBinding.tsx","src/components/surfaces/web/StaticBinding.tsx","src/components/surfaces/web/staticIcons.tsx","src/lib/auth/account-deletion.ts"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:595b1e8b2fdfdc8888ba7082c73597b6196371c5f9e809782dae62b4f47904c1 part 1 of 1 chunk 6 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json","scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json","scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json","scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json","scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json","scripts/surfaces/report-page-capture.ts","src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/page.tsx","src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx","src/app/(maxbld)/parcel-tool/icon.svg","src/app/(maxbld)/parcel-tool/layout.tsx","src/app/(maxbld)/parcel-tool/subscribe/actions.ts","src/app/(maxbld)/parcel-tool/subscribe/page.tsx","src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx","src/app/api/parcels/entitlement/route.ts","src/app/api/user-profile/delete/route.ts","src/app/api/user-profile/reactivate/route.ts","src/app/globals.css","src/components/auth/LoginForm.tsx","src/components/surfaces/web/LandingSampleAnimation.tsx","src/components/surfaces/web/SearchBinding.tsx"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json b/scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json
+index b3c60c2fc69d57126ba219bd867a132be186a17e..f725ed75b21ff5deefaf16aef9b3a09a88742140 100644
+--- a/scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json
++++ b/scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json
+@@ -26,7 +26,10 @@
+     ],
+     "owns": {
+       "components": [
+-        "src/components/surfaces/web/StaticBinding.tsx"
++        "src/components/surfaces/web/StaticBinding.tsx",
++        "src/components/surfaces/web/staticIcons.tsx",
++        "src/components/surfaces/web/LandingSampleAnimation.tsx",
++        "src/components/surfaces/web/sampleScene.ts"
+       ]
+     },
+     "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
+@@ -191,7 +194,7 @@
+   "deviations": "none",
+   "limitations": [],
+   "interpretation": "none",
+-  "notes": "MF-46 stage C (operator D-2 (a), 2026-11-11 \"1 y 2 y ...\"; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns.",
++  "notes": "MF-46 stage C (operator D-2 (a), 2026-11-11 \"1 y 2 y ...\"; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns. task-474 (MF-100, RR-0571, D-99; dated 2026-11-29): it also owns src/components/surfaces/web/staticIcons.tsx, the closed icon list (FE-62 N1) the binding imports and renders, so R-13 totality holds for it. task-474 step D (dated 2026-11-30; RR-0601): it also owns src/components/surfaces/web/LandingSampleAnimation.tsx, the landing sample animation the binding renders for the hero demo part. Session 9 (RR-0608, RR-0609; dated 2026-11-30): it also owns src/components/surfaces/web/sampleScene.ts, the one web scene engine that wrapper starts.",
+   "x-draft": {
+     "shard": "web-product",
+     "files": [
+diff --git a/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json b/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
+index d1766051df05abcb6a5bafebc4b7223e78363125..af258172be617db317a63b93461ad7d2936bb877 100644
+--- a/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
++++ b/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
+@@ -17,7 +17,7 @@
+     ],
+     "tables": [
+       "src/app/api/user-profile/route.ts:51",
+-      "src/app/api/user-profile/reactivate/route.ts:139-170"
++      "src/lib/auth/account-deletion.ts:274-304"
+     ],
+     "gate": [
+       "mobile/app/_layout.tsx:144-235",
+@@ -122,7 +122,7 @@
+         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+         "evidence": [
+           "src/app/api/user-profile/route.ts:51",
+-          "src/app/api/user-profile/reactivate/route.ts:139-158",
++          "src/lib/auth/account-deletion.ts:274-293",
+           "migrations/228_entitlements.sql:21-35",
+           "src/lib/entitlements/index.ts:68"
+         ]
+@@ -151,7 +151,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/03-mobile/95_mobile_user_profiles.md",
+         "evidence": [
+-          "src/app/api/user-profile/reactivate/route.ts:161",
++          "src/lib/auth/account-deletion.ts:295-302",
+           "src/lib/userProfile.schema.ts:85-122",
+           "migrations/230_rls_class_a_entitlements.sql:62-68"
+         ]
+@@ -168,7 +168,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+         "evidence": [
+-          "src/app/api/user-profile/reactivate/route.ts:139-158",
++          "src/lib/auth/account-deletion.ts:274-293",
+           "migrations/228_entitlements.sql:21-35",
+           "src/lib/entitlements/index.ts:68"
+         ]
+diff --git a/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json b/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json
+index fe3dae64bee80232fe585d0490aa6005ae69973d..672a92d6a87fd8dd18bc27009a4bd11b42aaac6c 100644
+--- a/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json
++++ b/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json
+@@ -11,27 +11,27 @@
+       "src/app/api/user-profile/delete/route.ts:1"
+     ],
+     "contracts": [
+-      "src/app/api/user-profile/delete/route.ts:22 (POST export)",
++      "src/app/api/user-profile/delete/route.ts:14 (POST export)",
+       "src/lib/api/with-api-envelope.ts:27-52"
+     ],
+     "tables": [
+-      "src/app/api/user-profile/delete/route.ts:32-35",
+-      "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
+-      "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
+-      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
++      "src/lib/auth/account-deletion.ts:41-44",
++      "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
++      "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
++      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
+       "src/lib/db/generated/schema.ts — every table named here is present in the introspected drizzle schema"
+     ],
+     "gate": [
+       "src/lib/auth/route-guard.ts — fail-closed default — no arm matches '/api/user-profile'",
+       "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path → \"authenticated\"",
+-      "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++      "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+     ],
+     "states": [
+-      "hit: src/app/api/user-profile/delete/route.ts:127",
+-      "hit (already deleted, no-op): src/app/api/user-profile/delete/route.ts:45-47",
+-      "unauthorized: src/app/api/user-profile/delete/route.ts:24-29",
+-      "miss: src/app/api/user-profile/delete/route.ts:37-42",
+-      "error: src/app/api/user-profile/delete/route.ts:128-134"
++      "hit: src/lib/auth/account-deletion.ts:131",
++      "hit (already deleted, no-op): src/lib/auth/account-deletion.ts:54-56",
++      "unauthorized: src/app/api/user-profile/delete/route.ts:16-21",
++      "miss: src/lib/auth/account-deletion.ts:46-51",
++      "error: src/lib/auth/account-deletion.ts:132-138"
+     ],
+     "emits": [
+       "src/app/api/user-profile/delete/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+@@ -67,7 +67,7 @@
+     "answer": "app_outputs",
+     "why": "It reads 1 table(s) directly; none is written by a pipeline step — they are written by API routes, jobs or migration seeds — but the input is still the database, not another contract.",
+     "evidence": [
+-      "src/app/api/user-profile/delete/route.ts:32-35",
++      "src/lib/auth/account-deletion.ts:41-44",
+       "docs/specs/00-architecture/00_system_map.md:80",
+       "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+     ],
+@@ -87,7 +87,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+         "evidence": [
+-          "src/app/api/user-profile/delete/route.ts:32-35",
++          "src/lib/auth/account-deletion.ts:41-44",
+           "docs/specs/00-architecture/00_system_map.md:80",
+           "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -98,11 +98,11 @@
+     "answer": "contract_only",
+     "why": "This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile.",
+     "evidence": [
+-      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
++      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
+       "migrations/228_entitlements.sql:21",
+       "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-      "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
+-      "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
++      "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
++      "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
+       "docs/specs/00-architecture/00_system_map.md:80",
+       "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+     ],
+@@ -118,7 +118,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+         "evidence": [
+-          "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
++          "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
+           "migrations/228_entitlements.sql:21",
+           "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -134,8 +134,8 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+         "evidence": [
+-          "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
+-          "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
++          "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
++          "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
+           "docs/specs/00-architecture/00_system_map.md:80",
+           "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -146,7 +146,7 @@
+     "answer": "server_only",
+     "why": "A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself.",
+     "evidence": [
+-      "src/app/api/user-profile/delete/route.ts:22 (POST export)",
++      "src/app/api/user-profile/delete/route.ts:14 (POST export)",
+       "src/lib/api/with-api-envelope.ts:27-52"
+     ],
+     "fields": []
+@@ -155,7 +155,7 @@
+     "answer": "live",
+     "why": "Every read runs against the base tables on each request — there is no cache layer between the handler and the database.",
+     "evidence": [
+-      "src/app/api/user-profile/delete/route.ts:32-35",
++      "src/lib/auth/account-deletion.ts:41-44",
+       "docs/specs/00-architecture/00_system_map.md:80",
+       "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+     ],
+@@ -167,7 +167,7 @@
+       "why": "classifyRoute(\"/api/user-profile/delete\") returns \"authenticated\" (executed 2026-09-15); the handler re-verifies the caller in-process.",
+       "evidence": [
+         "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path",
+-        "getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++        "getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+       ]
+     },
+     "rls_class": {
+@@ -200,7 +200,7 @@
+       "severity": "FAIL",
+       "blocking": true,
+       "when": "pre",
+-      "why": "guards.session must equal classifyRoute(\"/api/user-profile/delete\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates). Locked by user-profile-delete-stripe.infra.test.ts, user-profiles.infra.test.ts."
++      "why": "guards.session must equal classifyRoute(\"/api/user-profile/delete\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates). Locked by user-profile-delete-stripe.infra.test.ts, user-profiles.infra.test.ts."
+     },
+     {
+       "id": "contract_user_profile_delete__error_envelope",
+@@ -216,7 +216,7 @@
+       "severity": "FAIL",
+       "blocking": false,
+       "when": "post",
+-      "why": "The response is an explicit pick-by-name of 1 field(s) (src/app/api/user-profile/delete/route.ts:46 (idempotent early return), src/app/api/user-profile/delete/route.ts:127 (normal success)), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
++      "why": "The response is an explicit pick-by-name of 1 field(s) (src/lib/auth/account-deletion.ts:55 (idempotent early return), src/lib/auth/account-deletion.ts:131 (normal success)), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
+     },
+     {
+       "id": "contract_user_profile_delete__schema_declared",
+@@ -252,23 +252,23 @@
+     "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape.",
+     "evidence": [
+       "src/lib/api/with-api-envelope.ts:27-52",
+-      "src/app/api/user-profile/delete/route.ts:26",
+-      "src/app/api/user-profile/delete/route.ts:39",
+-      "src/app/api/user-profile/delete/route.ts:46",
+-      "src/app/api/user-profile/delete/route.ts:127",
+-      "src/app/api/user-profile/delete/route.ts:131",
+-      "src/app/api/user-profile/delete/route.ts:26 (401)",
+-      "src/app/api/user-profile/delete/route.ts:39 (404)",
+-      "src/app/api/user-profile/delete/route.ts:131 (500)"
++      "src/app/api/user-profile/delete/route.ts:18",
++      "src/lib/auth/account-deletion.ts:48",
++      "src/lib/auth/account-deletion.ts:55",
++      "src/lib/auth/account-deletion.ts:131",
++      "src/app/api/user-profile/delete/route.ts:41",
++      "src/app/api/user-profile/delete/route.ts:18 (401)",
++      "src/lib/auth/account-deletion.ts:48 (404)",
++      "src/app/api/user-profile/delete/route.ts:41 (500)"
+     ],
+     "classes": [
+       {
+         "class": "401",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:26 (code UNAUTHORIZED)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:18 (code UNAUTHORIZED)"
+       },
+       {
+         "class": "500",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:131 (code INTERNAL_ERROR)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:41 (code INTERNAL_ERROR)"
+       }
+     ]
+   },
+@@ -332,7 +332,7 @@
+     },
+     {
+       "what": "error classes outside the closed set are not representable: 404",
+-      "measured": "The handler returns 404 at src/app/api/user-profile/delete/route.ts:39; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
++      "measured": "The handler returns 404 at src/lib/auth/account-deletion.ts:48; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
+       "check_id": "contract_user_profile_delete__error_envelope"
+     },
+     {
+diff --git a/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json b/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json
+index 7f302e73644066800446e374041ae2b1b4f38567..4cf2a9966742dc2fc257c2ee1cf55a819cece52f 100644
+--- a/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json
++++ b/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json
+@@ -11,32 +11,32 @@
+       "src/app/api/user-profile/reactivate/route.ts:1"
+     ],
+     "contracts": [
+-      "src/app/api/user-profile/reactivate/route.ts:26 (POST export)",
++      "src/app/api/user-profile/reactivate/route.ts:24 (POST export)",
+       "src/lib/api/with-api-envelope.ts:27-52"
+     ],
+     "tables": [
+-      "src/app/api/user-profile/reactivate/route.ts:41-43",
+-      "src/app/api/user-profile/reactivate/route.ts:24 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + :120-122; executed at :168",
++      "src/lib/auth/account-deletion.ts:190-192",
++      "src/app/api/user-profile/reactivate/route.ts:22 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + src/lib/auth/account-deletion.ts:255-257; executed at :37",
+       "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+       "src/lib/userProfile.schema.ts:122",
+-      "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
+-      "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/app/api/user-profile/reactivate/route.ts:101",
+-      "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/app/api/user-profile/reactivate/route.ts:135 with status 'admin_managed'",
+-      "src/app/api/user-profile/reactivate/route.ts:138-143 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
+-      "src/app/api/user-profile/reactivate/route.ts:151-156 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
+-      "src/app/api/user-profile/reactivate/route.ts:160-167 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
++      "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
++      "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/lib/auth/account-deletion.ts:236",
++      "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/lib/auth/account-deletion.ts:270 with status 'admin_managed'",
++      "src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
++      "src/lib/auth/account-deletion.ts:286-291 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
++      "src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
+       "src/lib/db/generated/schema.ts — every table named here is present in the introspected drizzle schema"
+     ],
+     "gate": [
+       "src/lib/auth/route-guard.ts — fail-closed default — no arm matches '/api/user-profile'",
+       "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path → \"authenticated\"",
+-      "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:27; null -> 401 at :28-33 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++      "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:25; null -> 401 at :26-31 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+     ],
+     "states": [
+-      "hit: src/app/api/user-profile/reactivate/route.ts:172",
+-      "unauthorized: src/app/api/user-profile/reactivate/route.ts:28-33",
+-      "miss: src/app/api/user-profile/reactivate/route.ts:45-50 (no profile row -> 404)",
+-      "error: src/app/api/user-profile/reactivate/route.ts:54-59 (400 NOT_DELETED), :63-68 (400 RECOVERY_WINDOW_EXPIRED), :173-179 (500)"
++      "hit: src/app/api/user-profile/reactivate/route.ts:60",
++      "unauthorized: src/app/api/user-profile/reactivate/route.ts:26-31",
++      "miss: src/app/api/user-profile/reactivate/route.ts:41-46 (no profile row -> 404)",
++      "error: src/app/api/user-profile/reactivate/route.ts:47-52 (400 NOT_DELETED), :53-58 (400 RECOVERY_WINDOW_EXPIRED), :61-67 (500)"
+     ],
+     "emits": [
+       "src/app/api/user-profile/reactivate/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+@@ -75,14 +75,14 @@
+     "evidence": [
+       "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+       "src/lib/userProfile.schema.ts:122",
+-      "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
++      "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
+       "migrations/228_entitlements.sql:21",
+       "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-      "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/app/api/user-profile/reactivate/route.ts:101",
++      "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/lib/auth/account-deletion.ts:236",
+       "docs/specs/00-architecture/00_system_map.md:94",
+       "docs/reference/data-lineage-map.md:646 — table present, no pipeline producer listed",
+       "docs/reference/data-lineage-map.md — no `## `logic_variables`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-      "src/app/api/user-profile/reactivate/route.ts:41-43"
++      "src/lib/auth/account-deletion.ts:190-192"
+     ],
+     "contract_ref": [],
+     "query_key": [],
+@@ -129,7 +129,7 @@
+         "evidence": [
+           "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+           "src/lib/userProfile.schema.ts:122",
+-          "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
++          "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
+           "migrations/228_entitlements.sql:21",
+           "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -143,7 +143,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/02-web-admin/86_control_panel.md",
+         "evidence": [
+-          "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/app/api/user-profile/reactivate/route.ts:101",
++          "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/lib/auth/account-deletion.ts:236",
+           "docs/specs/00-architecture/00_system_map.md:94",
+           "docs/reference/data-lineage-map.md:646 — table present, no pipeline producer listed",
+           "docs/reference/data-lineage-map.md — no `## `logic_variables`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+@@ -184,8 +184,8 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+         "evidence": [
+-          "src/app/api/user-profile/reactivate/route.ts:41-43",
+-          "src/app/api/user-profile/reactivate/route.ts:24 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + :120-122; executed at :168",
++          "src/lib/auth/account-deletion.ts:190-192",
++          "src/app/api/user-profile/reactivate/route.ts:22 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + src/lib/auth/account-deletion.ts:255-257; executed at :37",
+           "docs/specs/00-architecture/00_system_map.md:80",
+           "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -196,12 +196,12 @@
+     "answer": "contract_only",
+     "why": "This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile.",
+     "evidence": [
+-      "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/app/api/user-profile/reactivate/route.ts:135 with status 'admin_managed'",
+-      "src/app/api/user-profile/reactivate/route.ts:138-143 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
+-      "src/app/api/user-profile/reactivate/route.ts:151-156 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
++      "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/lib/auth/account-deletion.ts:270 with status 'admin_managed'",
++      "src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
++      "src/lib/auth/account-deletion.ts:286-291 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
+       "migrations/228_entitlements.sql:21",
+       "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-      "src/app/api/user-profile/reactivate/route.ts:160-167 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
++      "src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
+       "docs/specs/00-architecture/00_system_map.md:80",
+       "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+     ],
+@@ -221,9 +221,9 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+         "evidence": [
+-          "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/app/api/user-profile/reactivate/route.ts:135 with status 'admin_managed'",
+-          "src/app/api/user-profile/reactivate/route.ts:138-143 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
+-          "src/app/api/user-profile/reactivate/route.ts:151-156 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
++          "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/lib/auth/account-deletion.ts:270 with status 'admin_managed'",
++          "src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
++          "src/lib/auth/account-deletion.ts:286-291 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
+           "migrations/228_entitlements.sql:21",
+           "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -239,7 +239,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+         "evidence": [
+-          "src/app/api/user-profile/reactivate/route.ts:160-167 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
++          "src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
+           "docs/specs/00-architecture/00_system_map.md:80",
+           "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -250,7 +250,7 @@
+     "answer": "server_only",
+     "why": "A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself.",
+     "evidence": [
+-      "src/app/api/user-profile/reactivate/route.ts:26 (POST export)",
++      "src/app/api/user-profile/reactivate/route.ts:24 (POST export)",
+       "src/lib/api/with-api-envelope.ts:27-52"
+     ],
+     "fields": []
+@@ -261,7 +261,7 @@
+     "evidence": [
+       "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+       "src/lib/userProfile.schema.ts:122",
+-      "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
++      "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
+       "migrations/228_entitlements.sql:21"
+     ],
+     "offline": "none"
+@@ -272,7 +272,7 @@
+       "why": "classifyRoute(\"/api/user-profile/reactivate\") returns \"authenticated\" (executed 2026-09-15); the handler re-verifies the caller in-process.",
+       "evidence": [
+         "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path",
+-        "getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:27; null -> 401 at :28-33 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++        "getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:25; null -> 401 at :26-31 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+       ]
+     },
+     "rls_class": {
+@@ -306,7 +306,7 @@
+       "severity": "FAIL",
+       "blocking": true,
+       "when": "pre",
+-      "why": "guards.session must equal classifyRoute(\"/api/user-profile/reactivate\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:27; null -> 401 at :28-33 (deleg). Locked by reactivate-stripe.infra.test.ts, user-profiles.infra.test.ts."
++      "why": "guards.session must equal classifyRoute(\"/api/user-profile/reactivate\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:25; null -> 401 at :26-31 (deleg). Locked by reactivate-stripe.infra.test.ts, user-profiles.infra.test.ts."
+     },
+     {
+       "id": "contract_user_profile_reactivate__error_envelope",
+@@ -322,7 +322,7 @@
+       "severity": "FAIL",
+       "blocking": false,
+       "when": "post",
+-      "why": "The response is an explicit pick-by-name of 28 field(s) (src/app/api/user-profile/reactivate/route.ts:24 (same CLIENT_SAFE_JOINED_SELECT as /api/user-profile), src/lib/userProfile.schema.ts:85-112, :120-122, src/app/api/user-profile/reactivate/route.ts:168, :172), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
++      "why": "The response is an explicit pick-by-name of 28 field(s) (src/app/api/user-profile/reactivate/route.ts:22 (same CLIENT_SAFE_JOINED_SELECT as /api/user-profile), src/lib/userProfile.schema.ts:85-112, src/lib/auth/account-deletion.ts:255-257, src/app/api/user-profile/reactivate/route.ts:37, :60), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
+     },
+     {
+       "id": "contract_user_profile_reactivate__schema_declared",
+@@ -358,28 +358,28 @@
+     "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape.",
+     "evidence": [
+       "src/lib/api/with-api-envelope.ts:27-52",
+-      "src/app/api/user-profile/reactivate/route.ts:30",
+-      "src/app/api/user-profile/reactivate/route.ts:47",
+-      "src/app/api/user-profile/reactivate/route.ts:56",
+-      "src/app/api/user-profile/reactivate/route.ts:172",
+-      "src/app/api/user-profile/reactivate/route.ts:176",
+-      "src/app/api/user-profile/reactivate/route.ts:30 (401)",
+-      "src/app/api/user-profile/reactivate/route.ts:47 (404)",
+-      "src/app/api/user-profile/reactivate/route.ts:56 (400)",
+-      "src/app/api/user-profile/reactivate/route.ts:65 (400)"
++      "src/app/api/user-profile/reactivate/route.ts:28",
++      "src/app/api/user-profile/reactivate/route.ts:43",
++      "src/app/api/user-profile/reactivate/route.ts:49",
++      "src/app/api/user-profile/reactivate/route.ts:60",
++      "src/app/api/user-profile/reactivate/route.ts:64",
++      "src/app/api/user-profile/reactivate/route.ts:28 (401)",
++      "src/app/api/user-profile/reactivate/route.ts:43 (404)",
++      "src/app/api/user-profile/reactivate/route.ts:49 (400)",
++      "src/app/api/user-profile/reactivate/route.ts:55 (400)"
+     ],
+     "classes": [
+       {
+         "class": "401",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:30 (code UNAUTHORIZED)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:28 (code UNAUTHORIZED)"
+       },
+       {
+         "class": "400",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:56 (code NOT_DELETED)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:49 (code NOT_DELETED)"
+       },
+       {
+         "class": "500",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:176 (code INTERNAL_ERROR)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:64 (code INTERNAL_ERROR)"
+       }
+     ]
+   },
+@@ -413,7 +413,7 @@
+     "answer": "logic_variables",
+     "why": "It consumes 1 operator-editable tunable(s) from the logic_variables table rather than a literal in code.",
+     "evidence": [
+-      "src/lib/entitlements/index.ts:308 (read); reached from src/app/api/user-profile/reactivate/route.ts:101",
++      "src/lib/entitlements/index.ts:308 (read); reached from src/lib/auth/account-deletion.ts:236",
+       "migrations/092_control_panel.sql:27"
+     ],
+     "logic_variables": [
+@@ -452,7 +452,7 @@
+     },
+     {
+       "what": "error classes outside the closed set are not representable: 404",
+-      "measured": "The handler returns 404 at src/app/api/user-profile/reactivate/route.ts:47; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
++      "measured": "The handler returns 404 at src/app/api/user-profile/reactivate/route.ts:43; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
+       "check_id": "contract_user_profile_reactivate__error_envelope"
+     }
+   ],
+diff --git a/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json b/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json
+index ed0dc1970cf393869ef7ffb0ced329538e0e5fda..f755ebc2c948c39bcf17dc2387c98ed5650e8ac0 100644
+--- a/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json
++++ b/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-46 · the MaxBLD strings of the shared web sign-in screen (web_login, Spec 126 §11b.3: existing Buildo literals exempt by listed path; new MaxBLD strings from content). Source: the approved small-pages v7 mocks (operator 2026-11-11, verbatim: \"(1) Opening - Good (2) Log in - Good (3) Good (4) Good\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md \"Small pages v7.1 review\") and the login layout ruling (queue MF-46 dated note 2026-11-09: email + password, Forgot password, Log In, then Google; Create account link; no Remember me; tagline). Left out (plan v1 fold 6; plan v3 §12 fold 5): the link lifetime and the password minimum (GoTrue enforces both), Apple (the iOS app only), Show password and Resend link (no ruling). One text for every sign-up and reset outcome (no account enumeration).",
++  "$comment": "MF-46 · the MaxBLD strings of the shared web sign-in screen (web_login, Spec 126 §11b.3: existing Buildo literals exempt by listed path; new MaxBLD strings from content). Source: the approved small-pages v7 mocks (operator 2026-11-11, verbatim: \"(1) Opening - Good (2) Log in - Good (3) Good (4) Good\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md \"Small pages v7.1 review\") and the login layout ruling (queue MF-46 dated note 2026-11-09: email + password, Forgot password, Log In, then Google; Create account link; no Remember me; tagline). Left out (plan v1 fold 6; plan v3 §12 fold 5): the link lifetime and the password minimum (GoTrue enforces both), Apple (the iOS app only), Show password and Resend link (no ruling). One text for every sign-up and reset outcome (no account enumeration). Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; RR-0548, operator, verbatim: \"Q1b Q2B Q3A\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2835), read as Q2 B: Show on passwords, the hint line, the busy label; prior text kept): Show password is now ruled and built (password.show, password.show.label, Small Pages v8 login.html:267), and the hint password.hint \"At least 6 characters.\" (create-account.html:268, reset-password.html:289) names the GoTrue minimum, which is supabase/config.toml minimum_password_length = 6: the one digit in this file, pinned to that setting by src/tests/maxbld-auth.logic.test.ts. The confirm hint reuses set.mismatch. Resend stays out (task-476). Dated 2026-11-30 (task-474 session 12 step 5b, RR-0582 \"must match Small Pages v8 exactly\"): field.email.placeholder \"you@example.com\" (login.html:266, create-account.html:267, reset-password.html:266), the one value with an @ (an example address, not a real one); the password boxes show their own label as the placeholder, as every frame draws it. Step 5c (RR-0582, RR-0586): field.name.placeholder \"Your name or team\" (create-account.html:266); the Create account terms box reuses the terms.agree.* and terms.required keys.",
+   "wordmark.max": "Max",
+   "wordmark.bld": "BLD",
+   "tagline": "Lot Intelligence",
+@@ -7,6 +7,11 @@
+   "field.email": "Email",
+   "field.password": "Password",
+   "field.name": "Full name",
++  "field.email.placeholder": "you@example.com",
++  "field.name.placeholder": "Your name or team",
++  "password.show": "Show",
++  "password.show.label": "Show password",
++  "password.hint": "At least 6 characters.",
+   "login.forgot": "Forgot password?",
+   "login.submit": "Log in",
+   "login.busy": "Logging in…",
+diff --git a/scripts/surfaces/report-page-capture.ts b/scripts/surfaces/report-page-capture.ts
+index 7db46ed8c401422c483b2712284ed68ff775e7c8..180ca607eecf328d0352ad539c9e356978ccc2ba 100644
+--- a/scripts/surfaces/report-page-capture.ts
++++ b/scripts/surfaces/report-page-capture.ts
+@@ -52,14 +52,97 @@ export const capturePages = (root: string): Map<string, string> => {
+ // (the page contract has no address field yet: the report's own address part stays pending). Before launch it is regenerated from one typical real
+ // lot with only the address changed (launch gate 4).
+ export const LANDING_SAMPLE = 'scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json';
++// task-474 RR-0602 (operator 2026-11-30, "the sample report should have all fakes number to illustrate what a real one would look like"; RR-0603):
++// the sample's own `illustrative` field (landing-only data) fills the sample so it reads as a real report. Session 9 (RR-0604 "The report should be
++// the rull report with all options and no coming soo section"; RR-0609 "yes 8 options"): the field holds the eight options in order. An option
++// with `from` is a new section cloned from that built option (its value keys renamed, its scenario set) and every cloned value part must be
++// refilled; a part is filled from the option's own key `<role>#<brief>` or `<role>`, else the fills shared by every option (`common`).
++// `sections` fills a named section the same way; `drop` leaves sections out (the coming-soon list). The summary items are rebuilt from the
++// option sections in order (one item per option, the shape of the first sized item). It throws on a key that names no part, a cloned value left
++// unfilled, or any part left pending or empty ("—"). capturePages never calls this: the real report page and its goldens are unchanged.
++type Fills = Record<string, string>;
++const fillOf = (p: Json, own: Fills, common: Fills, used: Set<string>, tag: string): string | undefined => {
++  for (const [src, pre] of [[own, tag], [common, 'common']] as Array<[Fills, string]>) {
++    for (const k of [`${String(p.role)}#${String(p.brief)}`, String(p.role)]) {
++      if (src[k] !== undefined) { used.add(`${pre}.${k}`); return src[k]; }
++    }
++  }
++  return undefined;
++};
++const filled = (sec: Json, own: Fills, common: Fills, used: Set<string>, mustValues: boolean): Json => ({
++  ...sec,
++  parts: (sec.parts as Json[]).map((p) => {
++    const text = fillOf(p, own, common, used, String(sec.id));
++    if (text !== undefined) return { role: p.role, brief: p.brief, kind: 'content', text };
++    if (mustValues && p.kind === 'value') throw new Error(`landing sample: ${String(sec.id)}.${String(p.role)} (${String(p.brief)}) is a cloned value left unfilled`);
++    return p;
++  }),
++});
++export const applyIllustrative = (tree: Json, ill: Json): Json => {
++  const common = (ill?.common ?? {}) as Fills;
++  const named = (ill?.sections ?? {}) as Record<string, Fills>;
++  const drop = new Set((ill?.drop ?? []) as string[]);
++  const options = (ill?.options ?? []) as Array<{ id: string; from?: string; scenario?: string; parts: Fills }>;
++  const used = new Set<string>();
++  const src = tree.sections as Json[];
++  const byId = new Map(src.map((x) => [String(x.id), x]));
++  const lastOpt = [...src].reverse().find((x) => x.kind === 'option');
++  const clone = (o: (typeof options)[number]): Json => {
++    const t = byId.get(String(o.from));
++    if (t?.kind !== 'option') throw new Error(`landing sample: ${o.id} is cloned from ${String(o.from)}, which is not a built option`);
++    const parts = (t.parts as Json[]).map((p) => (typeof p.key === 'string' ? { ...p, key: p.key.replace(`${String(o.from)}.`, `${o.id}.`) } : { ...p }));
++    return filled({ ...t, id: o.id, scenario: o.scenario ?? t.scenario, parts }, o.parts, common, used, true);
++  };
++  const own = (id: string): Fills | undefined => options.find((o) => o.id === id && o.from === undefined)?.parts;
++  const out: Json[] = [];
++  for (const x of src) {
++    const id = String(x.id);
++    if (drop.has(id)) { used.add(`drop.${id}`); continue; }
++    if (x.kind === 'option') out.push(filled(x, own(id) ?? {}, common, used, false));
++    else if (named[id] !== undefined) out.push(filled(x, named[id], {}, used, false));
++    else out.push(x);
++    if (x === lastOpt) out.push(...options.filter((o) => o.from !== undefined).map(clone));
++  }
++  // The summary: one item per option section, in order, in the shape of the first sized item (label, title, max, value, unit).
++  const opts = out.filter((x) => x.kind === 'option');
++  const sections = out.map((x) => {
++    if (x.kind !== 'summary') return x;
++    const ps = x.parts as Json[];
++    const items: Json[][] = [];
++    for (const p of ps) { if (p.role === 'item.label') items.push([]); items.at(-1)?.push(p); }
++    const shape = items.find((it) => it.some((p) => p.role === 'item.value' && p.kind === 'ref'));
++    if (shape === undefined) throw new Error('landing sample: the summary has no sized item to rebuild from');
++    const head = ps.slice(0, ps.findIndex((p) => p.role === 'item.label'));
++    const rebuilt = opts.flatMap((o) => shape.map((p) => {
++      if (p.kind !== 'ref') return { ...p, option: o.id };
++      const ref = String(p.ref);
++      const part = (o.parts as Json[]).find((q) => q.role === ref);
++      if (part === undefined) throw new Error(`landing sample: ${String(o.id)} has no ${ref} for the summary`);
++      return { ...p, option: o.id, text: part.text };
++    }));
++    return { ...x, parts: [...head, ...rebuilt] };
++  });
++  const keys = [
++    ...Object.keys(common).map((k) => `common.${k}`),
++    ...Object.entries(named).flatMap(([id, f]) => Object.keys(f).map((k) => `${id}.${k}`)),
++    ...options.flatMap((o) => Object.keys(o.parts).map((k) => `${o.id}.${k}`)),
++    ...[...drop].map((id) => `drop.${id}`),
++  ];
++  const unused = keys.filter((k) => !used.has(k));
++  if (unused.length) throw new Error(`landing sample: illustrative keys name no part: ${unused.join(', ')}`);
++  const left = sections.flatMap((x) => (x.parts as Json[]).filter((p) => p.kind === 'pending' || p.text === '—').map((p) => `${String(x.id)}.${String(p.role)}`));
++  if (left.length) throw new Error(`landing sample: parts left pending: ${left.join(', ')}`);
++  return { ...tree, sections };
++};
++
+ export const captureLandingSample = (root: string): string => {
+   const files: Record<string, string> = {};
+   for (const p of PAGE_FP_FILES) files[p] = sha16(path.join(root, p));
+   const g = readJson(path.join(root, LANDING_SAMPLE)) as Json;
+   const next = {
+-    harness: g.harness, spec: g.spec, surface: g.surface, address: g.address,
++    harness: g.harness, spec: g.spec, surface: g.surface, address: g.address, illustrative: g.illustrative,
+     response_fixture: g.response_fixture,
+-    rendered_tree: buildPage(g.response_fixture, reportCtx),
++    rendered_tree: applyIllustrative(buildPage(g.response_fixture, reportCtx), g.illustrative),
+     fingerprint: { response_fixture: sha16Text(g.response_fixture), files },
+   };
+   return `${JSON.stringify(next, null, 2)}\n`;
+diff --git a/src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx b/src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8bb3ec52916f49821711207e3cde4cf043e0b91
+--- /dev/null
++++ b/src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx
+@@ -0,0 +1,28 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b (mount file), 11b.7 W8 (/account); docs/specs/03-mobile/96_mobile_subscription.md
++//            section 10 (the 30-day window); docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-31 (a mount file holds no display text),
++//            FE-60 (the act form buttons).
++//
++// task-474 (MF-100 · McWeb card 9; PLAN-474-v1 Group D, D3; RR-0546 "1 yes and add teh account delete") · the web delete page (mount file of
++// web_account_delete, states static and error, archetype STATIC, Daylight). Signed in only: maxbld.ca /account/delete is an authenticated host-table
++// row rewritten here (src/lib/auth/host-policy.ts). The session and the terms are read first (accountSession, as the Account page); a person already
++// pending deletion is sent to /account (its Keep). Delete posts to its server action; Keep my account is a link back to Account. In the (static)
++// group, so a failed read reaches the plain pages' error boundary. Per user, never cached.
++import type { Metadata } from 'next';
++import { redirect } from 'next/navigation';
++import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBinding';
++import { pool } from '@/lib/db/client';
++import { maxbldDeleteAccountAction } from '@/lib/supabase/maxbld-actions';
++import { ACCOUNT_DELETE, accountSession, readAccountDelete } from '@/lib/surfaces/maxbld-account';
++import { staticTitle } from '@/lib/surfaces/maxbld-static';
++
++export const metadata: Metadata = { title: staticTitle(ACCOUNT_DELETE, 'static') };
++export const dynamic = 'force-dynamic';
++
++export default async function MaxbldAccountDeletePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
++  const session = await accountSession(pool);
++  if ('redirect' in session) redirect(session.redirect);
++  const { error } = await searchParams;
++  const served = await readAccountDelete(pool, session.uid, error);
++  if ('redirect' in served) redirect(served.redirect);
++  return <StaticBinding tree={staticWebTree(served.page)} content={served.content} actions={{ deleteAccount: maxbldDeleteAccountAction }} />;
++}
+diff --git a/src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx b/src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a284ccc466bd77e54719b1ea516dcf1539755a0
+--- /dev/null
++++ b/src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx
+@@ -0,0 +1,16 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b (mount file); docs/specs/03-mobile/96_mobile_subscription.md section 10;
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-31 (a mount file holds no display text).
++//
++// task-474 (MF-100 · McWeb card 9; PLAN-474-v1 Group D, D3; RR-0548 Q3 A) · the public page after Delete (web_account_delete, state unauthorized: the closed state name of a signed-out visitor, surface.schema.json):
++// "Account scheduled for deletion", the window sentence and Back to log in. The person is signed out at that moment, so it reads nothing per request
++// and is drawn from the committed page row alone. maxbld.ca /account/deleted is a public host-table row rewritten here.
++import type { Metadata } from 'next';
++import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBinding';
++import { staticPage, staticTitle } from '@/lib/surfaces/maxbld-static';
++
++export const metadata: Metadata = { title: staticTitle('web_account_delete', 'unauthorized') };
++
++export default function MaxbldAccountDeletedPage() {
++  const { page, content } = staticPage('web_account_delete', 'unauthorized');
++  return <StaticBinding tree={staticWebTree(page)} content={content} />;
++}
+diff --git a/src/app/(maxbld)/parcel-tool/(static)/account/page.tsx b/src/app/(maxbld)/parcel-tool/(static)/account/page.tsx
+index 546744970cfe282a55711fa3d1f5a8f017c52f18..e7db88c40d676a012173d57d826d17f6718b1535 100644
+--- a/src/app/(maxbld)/parcel-tool/(static)/account/page.tsx
++++ b/src/app/(maxbld)/parcel-tool/(static)/account/page.tsx
+@@ -12,7 +12,7 @@ import type { Metadata } from 'next';
+ import { redirect } from 'next/navigation';
+ import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBinding';
+ import { pool } from '@/lib/db/client';
+-import { maxbldSignOutAction } from '@/lib/supabase/maxbld-actions';
++import { maxbldKeepAccountAction, maxbldSignOutAction } from '@/lib/supabase/maxbld-actions';
+ import { ACCOUNT, accountSession, readAccount, readSessionEmail } from '@/lib/surfaces/maxbld-account';
+ import { staticTitle } from '@/lib/surfaces/maxbld-static';
+ import { invoices, managePlan, paymentMethods } from './actions';
+@@ -26,5 +26,5 @@ export default async function MaxbldAccountPage({ searchParams }: { searchParams
+   const [{ error }, email] = await Promise.all([searchParams, readSessionEmail()]);
+   const served = await readAccount(pool, session.uid, email, error);
+   if ('redirect' in served) redirect(served.redirect);
+-  return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} actions={{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices }} />;
++  return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} actions={{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices, keepAccount: maxbldKeepAccountAction }} />;
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx b/src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx
+index d689e625275eb10704d93e724beb4a8bb6502581..d0d927d7867cfdc89e5c13d281bcc647cfcc0065 100644
+--- a/src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx
++++ b/src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx
+@@ -6,6 +6,9 @@
+ // §2.8: `q` never logged). On mount it adds the cleaned, encoded values as the mail body of the one mail link whose data-topic is the fragment's
+ // topic (general when none). Each value has CR, LF and every control character turned into a space and is capped, then URI-encoded, so no mail
+ // header (cc, bcc) can be injected; nothing is ever written as HTML. It renders nothing.
++// Dated 2026-11-30 (task-474 session 13; RR-0586, Small Pages v8 help.html:297-314 "From report it"): the contact form takes the same prefill: the
++// Topic select picks the option of the fragment topic (the select's data-topics, in option order; a topic it does not list leaves General), and an
++// empty Message takes the cleaned body (a value, never HTML).
+ import { useEffect } from 'react';
+ 
+ /** The longest prefill value kept (characters). */
+@@ -27,13 +30,16 @@ export function prefillOf(hash: string): { topic: string; body: string } {
+   return { topic: p.get('topic') ?? 'general', body: [p.get('q'), p.get('parcel')].map(cleanValue).filter(Boolean).join('\n') };
+ }
+ 
++// task-474 session 15 (dated 2026-11-30; RR-0620 item 2): the page has no mail link, so the prefill writes no mail body into a link (prior: the fragment topic link's body); it picks the Topic option and fills the message.
+ export function HelpPrefill(): null {
+   useEffect(() => {
+     const { topic, body } = prefillOf(window.location.hash);
++    const select = document.querySelector<HTMLSelectElement>('select[data-topics]');
++    const at = (select?.dataset.topics ?? '').split(' ').indexOf(topic);
++    if (select && at >= 0) select.selectedIndex = at;
+     if (!body) return;
+-    for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-topic]')) {
+-      if (a.dataset.topic === topic) a.href = `${a.href.split('&body=')[0]}&body=${encodeURIComponent(body)}`; // idempotent (a re-run effect)
+-    }
++    const message = document.querySelector<HTMLTextAreaElement>('textarea[name="body"]');
++    if (message && message.value === '') message.value = body;
+   }, []);
+   return null;
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/icon.svg b/src/app/(maxbld)/parcel-tool/icon.svg
+new file mode 100644
+index 0000000000000000000000000000000000000000..441f40b62409e3e8aaf8f36c8a1ad36a3193ebbe
+--- /dev/null
++++ b/src/app/(maxbld)/parcel-tool/icon.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="2"/><path d="M7 20V12l7-5 7 5v8" fill="none" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/></svg>
+diff --git a/src/app/(maxbld)/parcel-tool/layout.tsx b/src/app/(maxbld)/parcel-tool/layout.tsx
+index 017251c575b53f2a604c63b01fd5559bcb150465..20fc701c8a2189fe5af15273192be0e4d8250a2e 100644
+--- a/src/app/(maxbld)/parcel-tool/layout.tsx
++++ b/src/app/(maxbld)/parcel-tool/layout.tsx
+@@ -1,19 +1,35 @@
+ // SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b.4 (Mantine CSS in @layer mantine beside Tailwind 4; Spec 33 amendment
+-//            2026-11-09), 11b.3 dated note 2026-11-11 (MF-44: the nested (maxbld) layout of the MaxBLD web pages, no root-layout move).
++//            2026-11-09), 11b.3 dated note 2026-11-11 (MF-44: the nested (maxbld) layout of the MaxBLD web pages, no root-layout move);
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-61 (one Daylight table), FE-62 N2 (Inter on the MaxBLD web pages).
+ //
+ // MF-44 · the MaxBLD web pages' provider layout (listed in bindings.json providers): the layered library sheet, the colour-scheme script and the
+-// one provider module, forced dark (the S-002 search page is dark, Spec 117 §6.1). It reads nothing and gates nothing: each page gates itself first
+-// (require-parcel-tool-page.ts). The admin layout beside it keeps its forced light scheme (MF-37 batch C-2); nothing here is group-level.
++// one provider module. It reads nothing and gates nothing: each page gates itself first (require-parcel-tool-page.ts). The admin layout beside it
++// keeps its own forced light scheme (MF-37 batch C-2); nothing here is group-level.
++// Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-61; RR-0546, operator, verbatim: "All web is done in Daylight.  Every web or app page is in
++// Dayligtht - no confusion"; prior text kept as text: "forced dark (the S-002 search page is dark, Spec 117 §6.1)"): the scheme is forced light, so
++// Mantine's own text and controls default to ink on paper on every page under this layout (the sign-in pages, terms-accept, the plain pages, the
++// landing and the search page); the wrapper paints the paper ground and the ink text (report-page, report-ink) and carries the Inter class
++// (FE-62 N2, RR-0549: next/font/google at 400, 600, 700 and 800, as the approved artifact loads it), here only: src/app/layout.tsx is Buildo's.
++// Dated 2026-11-29 (task-474 Group C; FE-62 N1): the favicon is the house mark, linked at /icon.svg (a public host-table row rewritten to the committed
++// src/app/(maxbld)/parcel-tool/icon.svg; the internal path would meet the authenticated /parcel-tool prefix row on maxbld.ca).
++import type { Metadata } from 'next';
+ import type { ReactNode } from 'react';
+ import '@mantine/core/styles.layer.css';
+ import { ColorSchemeScript } from '@mantine/core';
++import { Inter } from 'next/font/google';
+ import { AdminMantineProvider } from '@/components/surfaces/web/AdminMantineProvider';
+ 
++export const metadata: Metadata = { icons: { icon: '/icon.svg' } };
++
++const inter = Inter({ subsets: ['latin'], weight: ['400', '600', '700', '800'], display: 'swap' });
++
+ export default function MaxbldParcelToolLayout({ children }: { children: ReactNode }) {
+   return (
+     <>
+-      <ColorSchemeScript forceColorScheme="dark" />
+-      <AdminMantineProvider scheme="dark">{children}</AdminMantineProvider>
++      <ColorSchemeScript forceColorScheme="light" />
++      <AdminMantineProvider scheme="light">
++        <div className={`${inter.className} min-h-screen bg-report-page text-report-ink`}>{children}</div>
++      </AdminMantineProvider>
+     </>
+   );
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/subscribe/actions.ts b/src/app/(maxbld)/parcel-tool/subscribe/actions.ts
+index 0db68258a2f86eefefb404c232cbd74691016330..db80c20c3a655502e332032207755d092070dea4 100644
+--- a/src/app/(maxbld)/parcel-tool/subscribe/actions.ts
++++ b/src/app/(maxbld)/parcel-tool/subscribe/actions.ts
+@@ -15,7 +15,7 @@
+ import { redirect } from 'next/navigation';
+ import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
+ import { logError } from '@/lib/logger';
+-import { LOGIN_TO_PLANS } from '@/lib/surfaces/maxbld-subscribe';
++import { SIGNUP_TO_PLANS } from '@/lib/surfaces/maxbld-subscribe';
+ import {
+   createParcelCheckout,
+   createParcelPortal,
+@@ -46,7 +46,8 @@ export async function startParcelCheckout(planKey: string): Promise<{ error: Che
+ export async function choosePlan(form: FormData): Promise<void> {
+   const plan = form.get('plan');
+   const result = await startParcelCheckout(typeof plan === 'string' ? plan : '');
+-  redirect(result.error === 'NOT_SIGNED_IN' ? LOGIN_TO_PLANS : `/subscribe?error=${result.error}`);
++  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): signed out the plan button goes to create account with the plans as the return path (prior LOGIN_TO_PLANS); nothing is created.
++  redirect(result.error === 'NOT_SIGNED_IN' ? SIGNUP_TO_PLANS : `/subscribe?error=${result.error}`);
+ }
+ 
+ /** Opens the MaxBLD Customer Portal on a closed flow (task-468: 'home' or 'payment_method_update'; any other value is 'home'); returns a
+diff --git a/src/app/(maxbld)/parcel-tool/subscribe/page.tsx b/src/app/(maxbld)/parcel-tool/subscribe/page.tsx
+index 4a48e30c809682cce9f90a3acfd968f7b004201c..6984bb418d5604d24e014b456c699805aaeba58b 100644
+--- a/src/app/(maxbld)/parcel-tool/subscribe/page.tsx
++++ b/src/app/(maxbld)/parcel-tool/subscribe/page.tsx
+@@ -2,6 +2,8 @@
+ //            docs/specs/02-web-admin/33_web_admin_engineering_protocol.md section 8 (a server page gates itself first),
+ //            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-31 (a mount file holds no display text), FE-37, FE-59.
+ //
++// task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): the page is public now: maxbld.ca /subscribe is a public row and a signed-out visitor sees the signed-out state (web_plans static);
++// the sentences below about signed in only and the sign-in redirect are the prior text.
+ // task-466 (MF-86 · McWeb card 7) · the MaxBLD plans page (mount file of web_plans, archetype STATIC, Daylight). Signed in only: maxbld.ca /subscribe
+ // is an authenticated host-table row rewritten here (src/lib/auth/host-policy.ts); the session is read first (a signed-out visitor goes to sign-in
+ // with this page as the return path). It does not call the entitlement gate: a plan holder sees "You already have a plan", never a redirect, so the
+@@ -13,17 +15,17 @@ import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBi
+ import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
+ import { pool } from '@/lib/db/client';
+ import { staticTitle } from '@/lib/surfaces/maxbld-static';
+-import { LOGIN_TO_PLANS, PLANS, readPlans } from '@/lib/surfaces/maxbld-subscribe';
++import { PLANS, readPlans } from '@/lib/surfaces/maxbld-subscribe';
+ import { choosePlan } from './actions';
+ 
+ export const metadata: Metadata = { title: staticTitle(PLANS, 'empty') };
+ export const dynamic = 'force-dynamic';
+ 
+ export default async function MaxbldPlansPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
++  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): public; signed out it renders the signed-out state (prior: a signed-out visitor was redirected to sign-in).
+   const uid = await sessionUid();
+-  if (!uid) redirect(LOGIN_TO_PLANS);
+   const { error } = await searchParams;
+-  const served = await readPlans(pool, uid, error);
++  const served = await readPlans(pool, uid ?? null, error);
+   if ('redirect' in served) redirect(served.redirect);
+   return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} actions={{ choosePlan }} />;
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx b/src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx
+index 42e88d1ae0b385ede6db94be95305711a210ebb0..e8c41d71fb3c300703be536cc55f9b6e2b356aff 100644
+--- a/src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx
++++ b/src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx
+@@ -3,6 +3,7 @@
+ //            ~/Buildo-scratch/mcfrontend/MF-46/DECISIONS-v1.md D-2 (b).
+ //
+ // MF-46 · the one checkbox (CASL: the terms box carries no marketing consent and is never pre-ticked). Every string from content.
++// Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-61; RR-0546): Daylight, the report-* tokens; the same one box, words and links.
+ import Link from 'next/link';
+ import { useRouter } from 'next/navigation';
+ import { useState } from 'react';
+@@ -14,7 +15,7 @@ export function TermsAcceptClient({ target }: { target: string }) {
+   const [agreed, setAgreed] = useState(false);
+   const [error, setError] = useState('');
+   const [busy, setBusy] = useState(false);
+-  const quiet = 'underline underline-offset-4 text-zinc-100';
++  const quiet = 'underline underline-offset-4 text-report-ink';
+ 
+   async function submit(e: React.FormEvent) {
+     e.preventDefault();
+@@ -34,19 +35,19 @@ export function TermsAcceptClient({ target }: { target: string }) {
+   }
+ 
+   return (
+-    <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-zinc-100">
++    <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-report-ink">
+       <h1 className="text-[28px]/[34px] font-bold tracking-tight">{t['terms.title']}</h1>
+-      <p className="mt-2 text-zinc-300">{t['terms.lead']}</p>
++      <p className="mt-2 text-report-muted">{t['terms.lead']}</p>
+       <form onSubmit={submit} className="mt-6 space-y-4">
+-        <label htmlFor="mx-terms" className="flex min-h-[44px] items-start gap-3 text-zinc-200">
+-          <input id="mx-terms" type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-5 w-5 accent-amber-500" />
++        <label htmlFor="mx-terms" className="flex min-h-[44px] items-start gap-3 text-report-ink">
++          <input id="mx-terms" type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-5 w-5 accent-report-amber" />
+           <span>
+             {t['terms.agree.before']} <Link className={quiet} href="/terms">{t['terms.agree.terms']}</Link> {t['terms.agree.and']}{' '}
+             <Link className={quiet} href="/privacy">{t['terms.agree.privacy']}</Link>
+           </span>
+         </label>
+-        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+-        <button type="submit" disabled={busy} className="w-full min-h-[48px] rounded-xl bg-amber-500 text-zinc-950 font-bold hover:bg-amber-400 disabled:opacity-60">
++        {error && <p role="alert" className="text-sm text-report-no">{error}</p>}
++        <button type="submit" disabled={busy} className="w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber-hi disabled:opacity-60">
+           {t['terms.submit']}
+         </button>
+       </form>
+diff --git a/src/app/api/parcels/entitlement/route.ts b/src/app/api/parcels/entitlement/route.ts
+index c7437a049bec4ba77ff9bb50cf6e2e79117983a2..d6322b5441a3dbb80e856e4779e55fcbabfc3ef6 100644
+--- a/src/app/api/parcels/entitlement/route.ts
++++ b/src/app/api/parcels/entitlement/route.ts
+@@ -35,10 +35,10 @@ import { readParcelToolUsage } from '@/lib/entitlements';
+ import { logInfo } from '@/lib/logger';
+ import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+ import { ParcelToolEntitlementResponseSchema } from './types';
++import { DELETION_WINDOW_DAYS } from '@/lib/auth/account-deletion'; // task-474 (MF-100, D1): the one window constant (prior: typed here)
+ 
+ const TAG = '[api/parcel-entitlement]';
+ const RATE_WINDOW_SEC = 60; // "a minute"; the count is a setting (task-454)
+-const DELETION_WINDOW_DAYS = 30; // task-271: the typed window of user-profile/route.ts and reactivate/route.ts (Spec 97 section 3)
+ const DAY_MS = 86_400_000;
+ const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' } as const;
+ 
+diff --git a/src/app/api/user-profile/delete/route.ts b/src/app/api/user-profile/delete/route.ts
+index 7c98e1b73a3ed07ec1ebb820880058f74aaba101..d404906afc06c93916d26c9aa3a9bcf8de96b273 100644
+--- a/src/app/api/user-profile/delete/route.ts
++++ b/src/app/api/user-profile/delete/route.ts
+@@ -1,23 +1,15 @@
+ // SPEC LINK: docs/specs/03-mobile/95_mobile_user_profiles.md §5 API Contract §6.3 Deletion
+ //            docs/specs/02-web-admin/20_stripe_web_checkout.md §6 (delete-time cancel)
++//
++// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D1; dated 2026-11-29): the deletion body moved UNCHANGED to src/lib/auth/account-deletion.ts
++// (requestAccountDeletion: the create-if-missing insert, the locked transaction, the orphan-subscription marker, the delete-time Stripe cancel and
++// its failure marker, and the KNOWN GAP note on sessions), so the web Account page's server action and this route share one implementation. This
++// route keeps its auth, its overarching try/catch and its responses: every outcome maps to the same status and body as before.
+ import { NextRequest, NextResponse } from 'next/server';
+ import { withApiEnvelope } from '@/lib/api/with-api-envelope';
+ import { getUserIdFromSession } from '@/lib/auth/get-user';
+-import { query, withTransaction } from '@/lib/db/client';
++import { requestAccountDeletion } from '@/lib/auth/account-deletion';
+ import { logError } from '@/lib/logger';
+-import { markAllEntitlementsCancelledPendingDeletion } from '@/lib/entitlements';
+-// cancelAllStripeSubscriptions (period-end, P26-26D) is the SHARED helper in
+-// @/lib/stripe/client so the delete-time cancel and the admin retry-cancel
+-// route stay byte-identical. Delete-time semantics: schedule
+-// cancel_at_period_end for every live sub (the deleter keeps the paid period;
+-// billing stops at period end — Spec 20 §6). Stripe fires
+-// customer.subscription.updated now and .deleted LATER at period end; the
+-// webhook's `IS DISTINCT FROM 'cancelled_pending_deletion'` fence keeps both
+-// from overwriting the deletion state. Reactivation within the 30-day window
+-// restores the LIVE Stripe status (WF3 2026-07-14): if the period-end sub is
+-// still live it lands 'active'/'past_due', else 'expired' — see
+-// reactivate/route.ts + Spec 95 §6.4.
+-import { cancelAllStripeSubscriptions } from '@/lib/stripe/client';
+ 
+ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
+   const uid = await getUserIdFromSession(request);
+@@ -29,149 +21,15 @@ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
+   }
+ 
+   try {
+-    // Create-if-missing (WF3 2026-11-11, MF-52 D-1 a; the pattern at
+-    // user-profile/route.ts:141). Sign-up creates only a `profiles` row
+-    // (migration 226:35-45), so a user who never hit PATCH /api/user-profile
+-    // has no user_profiles row. The old 404 here meant that user could not
+-    // delete their account in the app (App Store 5.1.1(v)).
+-    await query(`INSERT INTO user_profiles (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`, [uid]);
+-
+-    // Entitlements swap (`.cursor/phase1_plan.md` Item 4 W5): deletion is
+-    // account-level — account_deleted_at on user_profiles PLUS a fan-out to
+-    // EVERY entitlement row the user has (no product filter, deliberately:
+-    // 'cancelled_pending_deletion' must block re-subscribe on all products).
+-    // Both writes commit together or not at all (fold: withTransaction added
+-    // this phase — a mid-write failure must not leave a deleted account with
+-    // live entitlements, or vice versa). The row is read FOR UPDATE inside the
+-    // same transaction (panel security F6), so the idempotency check, the
+-    // stored Stripe customer and the write all use one locked row.
+-    const outcome = await withTransaction(async (client) => {
+-      const locked = await client.query<{ account_deleted_at: string | null; stripe_customer_id: string | null }>(
+-        `SELECT account_deleted_at, stripe_customer_id FROM user_profiles WHERE user_id = $1 FOR UPDATE`,
+-        [uid],
+-      );
+-      const row = locked.rows[0];
+-      if (!row) return { kind: 'no_profile' as const };
+-
+-      // Idempotency: already deleted → 200
+-      if (row.account_deleted_at) return { kind: 'already_deleted' as const };
+-
+-      // A subscription with no stored customer (panel security F1): checkout
+-      // could create a Stripe Customer it failed to store, so the cancel below
+-      // has nothing to call. Mark the debt with the existing
+-      // stripe_cancel_failed_at marker so the operator sweep
+-      // (docs/runbook/stripe_cancel_failed_sweep.md) cancels it by hand.
+-      let orphanSubscriptionId: string | null = null;
+-      if (!row.stripe_customer_id) {
+-        const subs = await client.query<{ stripe_subscription_id: string }>(
+-          `SELECT stripe_subscription_id FROM entitlements
+-           WHERE user_id = $1 AND stripe_subscription_id IS NOT NULL
+-           LIMIT 1`,
+-          [uid],
+-        );
+-        orphanSubscriptionId = subs.rows[0]?.stripe_subscription_id ?? null;
+-      }
+-
+-      await client.query(
+-        `UPDATE user_profiles
+-         SET account_deleted_at = NOW(),
+-             stripe_cancel_failed_at = CASE WHEN $2 THEN NOW() ELSE stripe_cancel_failed_at END,
+-             updated_at = NOW()
+-         WHERE user_id = $1`,
+-        [uid, orphanSubscriptionId !== null],
+-      );
+-      await markAllEntitlementsCancelledPendingDeletion(client, uid);
+-      return {
+-        kind: 'deleted' as const,
+-        stripeCustomerId: row.stripe_customer_id,
+-        orphanSubscriptionId,
+-      };
+-    });
+-
+-    if (outcome.kind === 'no_profile') {
+-      // The insert above ran, so a missing row here is data corruption (same
+-      // handling as subscribe/session's no_profile branch).
+-      logError('[user-profile/delete]', new Error('No user_profiles row after create-if-missing'), {
+-        event: 'data_inconsistency',
+-        uid,
+-      });
++    const outcome = await requestAccountDeletion(uid);
++    if (outcome === 'no_profile') {
++      // Logged in the lib (event data_inconsistency), as before.
+       return NextResponse.json(
+         { data: null, error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' }, meta: null },
+         { status: 500 },
+       );
+     }
+-    if (outcome.kind === 'already_deleted') {
+-      return NextResponse.json({ data: { ok: true }, error: null, meta: null });
+-    }
+-
+-    if (outcome.orphanSubscriptionId) {
+-      logError('[user-profile/delete]', new Error('Subscription has no stored Stripe customer; cancel marked for the operator sweep'), {
+-        uid,
+-        stage: 'stripe_cancel_no_customer',
+-        stripe_subscription_id: outcome.orphanSubscriptionId,
+-      });
+-    }
+-
+-    // Delete-time Stripe cancel (P26-26D): schedule cancel_at_period_end for
+-    // every live subscription (user ruling 2026-07-12 — deleter keeps the paid
+-    // period; billing stops at period end). Loud-non-fatal: a Stripe outage must not block the
+-    // user's right to delete — the failure is logged AND durably marked in
+-    // stripe_cancel_failed_at so the operator sweep
+-    // (docs/runbook/stripe_cancel_failed_sweep.md) retries it. Without the
+-    // marker, a swallowed failure means a deleted user keeps getting billed.
+-    const stripeCustomerId = outcome.stripeCustomerId;
+-    if (stripeCustomerId) {
+-      try {
+-        await cancelAllStripeSubscriptions(stripeCustomerId);
+-      } catch (stripeErr) {
+-        logError('[user-profile/delete]', stripeErr, {
+-          uid,
+-          stage: 'stripe_cancel',
+-          stripe_customer_id: stripeCustomerId,
+-        });
+-        try {
+-          await query(
+-            `UPDATE user_profiles SET stripe_cancel_failed_at = NOW(), updated_at = NOW()
+-             WHERE user_id = $1`,
+-            [uid],
+-          );
+-        } catch (markerErr) {
+-          // Even the marker write failed — the logError above is the last
+-          // line of visibility; the sweep also cross-checks Stripe directly.
+-          logError('[user-profile/delete]', markerErr, { uid, stage: 'stripe_cancel_marker' });
+-        }
+-      }
+-    }
+-
+-    // KNOWN GAP, intentionally NOT implemented as a ban — flagged for
+-    // Security sign-off rather than shipped as a guess (P1-G5 Admin-SDK-
+-    // successor site for Firebase's `revokeRefreshTokens`).
+-    //
+-    // `@supabase/supabase-js`'s GoTrueAdminApi (confirmed via source read of
+-    // this installed version) has NO "invalidate all existing sessions for
+-    // a user id, without blocking future sign-in" method:
+-    //   - `admin.signOut(jwt, scope)` takes the USER'S OWN live JWT (which
+-    //     this server-side deletion flow does not have), not a uid — it
+-    //     cannot be called here at all.
+-    //   - `admin.updateUserById(uid, { ban_duration })` is the closest
+-    //     primitive but is semantically WRONG for this call site: it blocks
+-    //     the account from EVER signing in again until unbanned, which
+-    //     directly conflicts with this route's own 30-day reactivation
+-    //     window (`user-profile/reactivate/route.ts` restores the account
+-    //     — banning here with no matching unban on that path would
+-    //     permanently lock out every reactivated user, a worse regression
+-    //     than leaving the existing session live for its natural ~1hr
+-    //     expiry).
+-    // Net effect: a deleted user's already-issued access token remains
+-    // valid until its own natural expiry (unchanged Supabase default ~1hr)
+-    // instead of being force-revoked immediately. DB state
+-    // (`account_deleted_at`) is authoritative and already gates every
+-    // route that matters; this is a narrower blast radius than the
+-    // Firebase-era immediate revocation, not a correctness bug in the
+-    // deletion itself. Revisit if/when a wave touches
+-    // `user-profile/reactivate/route.ts` and can implement ban+unban as a
+-    // matched pair.
+-
++    // deleted, or already_deleted (idempotent: 200).
+     return NextResponse.json({ data: { ok: true }, error: null, meta: null });
+   } catch (err) {
+     logError('[user-profile/delete]', err, { uid });
+diff --git a/src/app/api/user-profile/reactivate/route.ts b/src/app/api/user-profile/reactivate/route.ts
+index c39e3012fb63bebef46049afab0d284ba9d34a00..eede1af01688a96c2597102bdfb98731b0ad6dbe 100644
+--- a/src/app/api/user-profile/reactivate/route.ts
++++ b/src/app/api/user-profile/reactivate/route.ts
+@@ -7,19 +7,17 @@
+ // product's row gets its real live status back; any product still stuck in
+ // 'cancelled_pending_deletion' with no live subscription falls to 'expired'
+ // (the catch-all — nothing is left stuck in the deletion state).
++// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D1; dated 2026-11-29): the body moved UNCHANGED to src/lib/auth/account-deletion.ts
++// (keepAccount: the profile read, the 30-day check, the live Stripe status read, the restore transaction; cancel_at_period_end is still NOT
++// cleared, RULED 2026-07-14, review_followups D3). The client-safe profile select below stays here and runs inside that transaction through the
++// callback; every outcome maps to the same status and body as before.
+ import { NextRequest, NextResponse } from 'next/server';
+ import { withApiEnvelope } from '@/lib/api/with-api-envelope';
+ import { getUserIdFromSession } from '@/lib/auth/get-user';
+-import { query, pool, withTransaction } from '@/lib/db/client';
++import { keepAccount } from '@/lib/auth/account-deletion';
+ import { logError } from '@/lib/logger';
+-import { getStripeClient, deriveEffectiveStripeStatusByProduct, type StripeManagedStatus } from '@/lib/stripe/client';
+ import { CLIENT_SAFE_JOINED_SELECT } from '@/lib/userProfile.schema';
+-import {
+-  LEAD_GEN_ENTITLEMENT_JOIN,
+-  upsertEntitlementStatus,
+-  isUuid,
+-  type Product,
+-} from '@/lib/entitlements';
++import { LEAD_GEN_ENTITLEMENT_JOIN } from '@/lib/entitlements';
+ 
+ const PROFILE_SELECT_SQL = `SELECT ${CLIENT_SAFE_JOINED_SELECT} FROM user_profiles up ${LEAD_GEN_ENTITLEMENT_JOIN} WHERE up.user_id = $1`;
+ 
+@@ -33,143 +31,33 @@ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
+   }
+ 
+   try {
+-    const rows = await query<{
+-      account_deleted_at: string | null;
+-      account_preset: string | null;
+-      stripe_customer_id: string | null;
+-    }>(
+-      `SELECT account_deleted_at, account_preset, stripe_customer_id FROM user_profiles WHERE user_id = $1`,
+-      [uid],
+-    );
++    // P24-24A — the response returns only the client-safe column list,
++    // matching the /api/user-profile GET+PATCH convention.
++    const outcome = await keepAccount(uid, async (client) => {
++      const full = await client.query<Record<string, unknown>>(PROFILE_SELECT_SQL, [uid]);
++      return full.rows[0] ?? null;
++    });
+ 
+-    if (rows.length === 0) {
++    if (outcome.kind === 'not_found') {
+       return NextResponse.json(
+         { data: null, error: { code: 'NOT_FOUND', message: 'Profile not found' }, meta: null },
+         { status: 404 },
+       );
+     }
+-
+-    const { account_deleted_at, account_preset, stripe_customer_id } = rows[0]!;
+-
+-    if (!account_deleted_at) {
++    if (outcome.kind === 'not_deleted') {
+       return NextResponse.json(
+         { data: null, error: { code: 'NOT_DELETED', message: 'Account is not in a deleted state' }, meta: null },
+         { status: 400 },
+       );
+     }
+-
+-    const deletedAt = new Date(account_deleted_at);
+-    const daysElapsed = (Date.now() - deletedAt.getTime()) / 86_400_000;
+-    if (daysElapsed >= 30) {
++    if (outcome.kind === 'window_expired') {
+       return NextResponse.json(
+         { data: null, error: { code: 'RECOVERY_WINDOW_EXPIRED', message: '30-day recovery window has passed' }, meta: null },
+         { status: 400 },
+       );
+     }
+ 
+-    // Determine the per-product statuses to restore.
+-    //  - Manufacturer is a comp/admin_managed account, independent of Stripe —
+-    //    it must NEVER see the consumer paywall, so it skips the Stripe read.
+-    //    admin_managed is restored on lead_gen specifically (the only product
+-    //    a manufacturer account holds in the single-product window — plan
+-    //    Item 4 W4's stated assumption); any OTHER product's row still falls
+-    //    through the catch-all below so nothing stays deletion-stuck.
+-    //  - Everyone else: because delete now schedules PERIOD-END cancel (the
+-    //    2026-07-12 ruling), subs stay LIVE until period end. A user who
+-    //    reactivates within that already-paid window should get each product's
+-    //    real live status back (RULED 2026-07-14 — review_followups D3), not
+-    //    be forced to re-subscribe. deriveEffectiveStripeStatusByProduct is
+-    //    the money-loop SSOT (shared with the admin reconcile route). We do
+-    //    NOT clear cancel_at_period_end — access lasts the remaining paid
+-    //    period, then lapses to 'expired' via the period-end `.deleted`
+-    //    webhook unless the user re-subscribes.
+-    //  - LOUD-NON-FATAL: a Stripe outage / unconfigured key must never block
+-    //    reactivation — fall back to the expired catch-all and log. The
+-    //    account is restored either way; a subsequent webhook or admin
+-    //    reconcile corrects the status. (Stripe I/O happens BEFORE the
+-    //    transaction — §R9, never hold a txn across network calls.)
+-    let restoredByProduct = new Map<Product, StripeManagedStatus>();
+-    const isManufacturer = account_preset === 'manufacturer';
+-    if (!isManufacturer && stripe_customer_id) {
+-      try {
+-        const stripe = getStripeClient();
+-        const subs = await stripe.subscriptions.list({
+-          customer: stripe_customer_id,
+-          status: 'all',
+-          limit: 100,
+-        });
+-        restoredByProduct = await deriveEffectiveStripeStatusByProduct(pool, subs.data);
+-      } catch (stripeErr) {
+-        logError('[user-profile/reactivate] live Stripe status read failed; defaulting to expired', stripeErr, {
+-          uid,
+-        });
+-        restoredByProduct = new Map();
+-      }
+-    }
+-
+-    // Stripe bookkeeping on reactivation (P26 review + WF3 2026-07-14 round-2):
+-    //   - stripe_cancel_failed_at = NULL: retire any moot delete-time cancel
+-    //     debt (the user is staying). Known edge: if the delete-time cancel
+-    //     itself FAILED, the sub was never scheduled to cancel, so clearing the
+-    //     marker leaves a fully-live sub — benign (favors the user; nothing left
+-    //     to retry-cancel once reactivated). Spec 95 §6.4 Known Failure Modes
+-    //     (Regression Guardian F3).
+-    //   - last_stripe_event_at = NOW() on every touched entitlement row:
+-    //     RE-STAMP the out-of-order watermark to the reactivation instant — do
+-    //     NOT clear it to NULL. On the live-restore path the customer/sub ids
+-    //     are UNCHANGED, so the superseded-subscription fence passes for every
+-    //     event and the watermark is the ONLY guard against a stale/delayed
+-    //     same-subscription event (e.g. an already-resolved
+-    //     invoice.payment_failed) downgrading the freshly-restored status.
+-    //     NULL would DISABLE it (`last_stripe_event_at IS NULL OR ... <` is
+-    //     unconditionally true — Regression Guardian). NOW() keeps it
+-    //     forward-only: the genuine future period-end `.deleted`
+-    //     (created > now) still applies; stale events are rejected. Applied to
+-    //     the catch-all too, for the same reason (judgment call — the plan's
+-    //     catch-all SQL omitted it, but the fence rationale is identical).
+-    const updated = await withTransaction(async (client) => {
+-      // isUuid guard: pre-229 dev uid shapes cannot key an entitlements row
+-      // (UUID FK) — the account-level restore below still applies.
+-      if (isUuid(uid)) {
+-        if (isManufacturer) {
+-          await upsertEntitlementStatus(client, uid, 'lead_gen', 'admin_managed');
+-        } else {
+-          for (const [product, status] of restoredByProduct) {
+-            await client.query(
+-              `UPDATE entitlements
+-               SET status = $3, last_stripe_event_at = NOW(), updated_at = NOW()
+-               WHERE user_id = $1 AND product = $2`,
+-              [uid, product, status],
+-            );
+-          }
+-        }
+-        // Catch-all: any product with no live Stripe subscription found leaves
+-        // the deletion state as 'expired' — nothing stays stuck (plan Item 4
+-        // W4). Ordering matters: the per-product restores above have already
+-        // moved their rows OFF 'cancelled_pending_deletion', so this only
+-        // touches the genuinely unrestored rows.
+-        await client.query(
+-          `UPDATE entitlements
+-           SET status = 'expired', last_stripe_event_at = NOW(), updated_at = NOW()
+-           WHERE user_id = $1 AND status = 'cancelled_pending_deletion'`,
+-          [uid],
+-        );
+-      }
+-      // P24-24A — the response returns only the client-safe column list,
+-      // matching the /api/user-profile GET+PATCH convention.
+-      await client.query(
+-        `UPDATE user_profiles
+-         SET account_deleted_at = NULL,
+-             stripe_cancel_failed_at = NULL,
+-             updated_at = NOW()
+-         WHERE user_id = $1`,
+-        [uid],
+-      );
+-      const full = await client.query<Record<string, unknown>>(PROFILE_SELECT_SQL, [uid]);
+-      return full.rows[0] ?? null;
+-    });
+-
+-    return NextResponse.json({ data: updated, error: null, meta: null });
++    return NextResponse.json({ data: outcome.profile, error: null, meta: null });
+   } catch (err) {
+     logError('[user-profile/reactivate]', err, { uid });
+     return NextResponse.json(
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 3169d46e87cb7f3cb423cd7b56b97682d8664847..ad06dced63f853d4f1ba11d05fa4a8c8d6e7b2e2 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -1,6 +1,9 @@
+ /* MF-37 (Spec 33 amendment 2026-11-09): the cascade order. Mantine and mantine-datatable sheets (imported only by the admin provider layout, layered) sit after Tailwind base and before components/utilities, so utilities still win. */
+ @layer theme, base, mantine, mantine-datatable, components, utilities;
+ @import "tailwindcss";
++/* task-474 step D (RR-0601): the landing sample animation styles (one file beside LandingSampleAnimation.tsx; imported here so the node scripts
++   that read the binding never load a stylesheet). */
++@import "../components/surfaces/web/landing-sample.css";
+ 
+ /* Pipeline tile attention flash — pulses background color (not opacity)
+    so the effect is visible on white-on-white layouts. */
+@@ -121,6 +124,12 @@
+   --color-report-field: #8a8172; /* control edges at 3:1 (mock --field; operator fix 4, 2026-11-14) */
+   --shadow-report-card: 0 1px 2px rgba(70,50,20,.05), 0 10px 28px -6px rgba(70,50,20,.10), 0 28px 60px -24px rgba(70,50,20,.14); /* option cards and the lot-size box (mock --sh-2; operator fix 5) */
+   --color-report-no-ring: #b3261e59; /* refused pill border .35 */
++  /* task-474 (MF-100, McWeb card 9; RR-0545, RR-0546; orchestrator decision D3, 2026-11-29): the approved Lot Intelligence landing (landing-v11/src.html:63-72) uses three colours and two shadows the report mock lacks; each colour has its twin in mobile/tailwind.config.js (report-colours.logic.test.ts). */
++  --color-report-band: #ebe5da; /* the band behind the figures and the footer (artifact --band) */
++  --color-report-wordmark: #b45309; /* BLD of the wordmark, large text only (artifact --wm; 4.45:1 on paper, 4.01:1 on the band) */
++  --color-report-amber-hi: #fbbf24; /* the main button hover (artifact --amber-hi) */
++  --shadow-report-small: 0 1px 2px rgba(70,50,20,.06), 0 1px 1px rgba(70,50,20,.03); /* artifact --sh-1 */
++  --shadow-report-deep: 0 2px 4px rgba(70,50,20,.06), 0 24px 64px -12px rgba(70,50,20,.22); /* artifact --sh-3: the sample frame and the trial plan box */
+ 
+   /* Semantic token aliases (Procore-inspired construction material naming) */
+   --color-amber-hardhat: #F59E0B;
+@@ -188,6 +197,15 @@
+   .report-check-verb, .report-check-skip { display: none; }
+ }
+ 
++/* task-474 (MF-100; PLAN-474-v1 section 3 Hand-off, R-D3 "one hand-off": the report must not arrive twice): in the landing's one frame the demo is
++   followed by the sample itself, so the shared loading view's "View report" link is not drawn there (display none: out of the page and the tab
++   order). Skip stays. The shared view is unchanged everywhere else (src/components/report/ReportView.tsx is not this card's file). Locked by
++   src/tests/surfaces/web-landing.logic.test.ts (task-474 T7). */
++.landing-frame [data-block="checked-open"] { display: none; }
++/* task-474 walk fix step 2b (RR-0581; landing-v11/src.html:143, :433): the frame bar draws the one Skip pill (to #sample); the loading view's own quiet
++   Skip link is not drawn inside the frame (display none), so the frame has one Skip. */
++.landing-frame [data-block="checked-skip"] { display: none; }
++
+ /* MF-76 (Spec 126 11b.3 dated note 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.3, section 12 fold 9): the landing's
+    sample region fades in when the processing demo ends, at the server's minimum --reveal (set only when the demo is shown). Opacity only, never
+    display: the sample stays in the accessibility tree and keyboard-reachable; one run, never infinite. The hidden start comes only from fill-mode
 diff --git a/src/components/auth/LoginForm.tsx b/src/components/auth/LoginForm.tsx
-index 29bd5f8d5e2140de1e663f6e57dcc2cae6da2ec6..a6cf7a624e570255f0505818fd72e7ae7ef75411 100644
+index 29bd5f8d5e2140de1e663f6e57dcc2cae6da2ec6..572b7639378f099b69d0f3a476d3841cbe477c5f 100644
 --- a/src/components/auth/LoginForm.tsx
 +++ b/src/components/auth/LoginForm.tsx
 @@ -63,6 +63,8 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
@@ -16,7 +1330,26 @@ index 29bd5f8d5e2140de1e663f6e57dcc2cae6da2ec6..a6cf7a624e570255f0505818fd72e7ae
  
    // MFA step-up state. `mfaFactorId` non-null is what switches the form into
    // the code-entry view. `mfaChallengeId` is re-fetched on every attempt
-@@ -195,12 +197,27 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+@@ -130,12 +132,18 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+   // MaxBLD screen state (unused by the Buildo screen).
+   const [confirm, setConfirm] = useState('');
+   const [outcome, setOutcome] = useState<'' | 'sent' | 'done' | 'expired'>('');
++  // task-474 step 5c (RR-0586, RR-0605 item 5): the Create account terms box; unticked, the button stays enabled and names the box.
++  const [agreed, setAgreed] = useState(false);
+ 
+   async function handleMaxbldSubmit(e: React.FormEvent) {
+     e.preventDefault();
+     if (!variant) return;
+     const t = variant.text;
+     setError('');
++    if (variant.mode === 'signup' && !agreed) {
++      setError(t['terms.required']);
++      return;
++    }
+     if (variant.mode === 'set' && password !== confirm) {
+       setError(t['set.mismatch']);
+       return;
+@@ -195,12 +203,32 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
      setMfaError('');
    }
  
@@ -29,51 +1362,69 @@ index 29bd5f8d5e2140de1e663f6e57dcc2cae6da2ec6..a6cf7a624e570255f0505818fd72e7ae
 -    const label = 'block text-sm font-medium text-zinc-200 mb-2';
 -    const primary = 'w-full min-h-[48px] rounded-xl bg-amber-500 text-zinc-950 font-bold hover:bg-amber-400 disabled:opacity-60';
 -    const quiet = 'inline-flex min-h-[44px] items-center text-zinc-100 underline-offset-4 hover:underline';
-+    const field = 'w-full min-h-[48px] px-3 rounded-xl bg-report-card border border-report-field text-report-ink focus:outline-none focus:ring-2 focus:ring-report-amber';
-+    const label = 'block text-sm font-medium text-report-ink mb-2';
-+    const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber-hi disabled:opacity-60';
++    // task-474 step 5b (RR-0582; Small Pages v8 login.html:107-109, 127, 141): labels 600 14/20 t2, fields 12/16 inside with grey placeholders,
++    // the amber button with its shadow (the navCta pattern), and the bold underlined text link.
++    const field = 'w-full min-h-[48px] px-4 py-3 rounded-xl bg-report-card border border-report-field text-[16px]/[24px] text-report-ink placeholder:text-report-soft focus:outline-none focus:ring-2 focus:ring-report-amber';
++    const label = 'text-[14px]/[20px] font-semibold text-report-muted';
++    const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-[16px]/[24px] text-report-count-ink font-bold shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi disabled:opacity-60';
++    const inlineLink = 'font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink'; // a link inside a sentence (.link)
++    const link = 'inline-flex min-h-[44px] items-center font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink';
 +    const quiet = 'inline-flex min-h-[44px] items-center text-report-ink underline-offset-4 hover:underline';
++    const footLink = 'inline-flex min-h-[44px] items-center text-report-muted no-underline hover:text-report-ink'; // login.html:174 .foot a
 +    // task-474 (RR-0548 Q2 B; Small Pages v8 login.html:267, create-account.html:268, reset-password.html:289-290): a password box with its Show
 +    // control (a type=button toggle of this box only, aria-pressed) and, where the frame draws one, its hint line under the box.
 +    const passwordBox = (id: string, text: string, value: string, set: (x: string) => void, autoComplete: string, hint?: string) => (
-+      <div>
++      <div className="grid gap-2">
 +        <label htmlFor={id} className={label}>{text}</label>
 +        <div className="relative">
-+          <input id={id} type={shown[id] === true ? 'text' : 'password'} autoComplete={autoComplete} required value={value} onChange={(e) => set(e.target.value)} className={`${field} pr-20`} {...(hint === undefined ? {} : { 'aria-describedby': `${id}-h` })} />
-+          <button type="button" aria-pressed={shown[id] === true} aria-label={t['password.show.label']} onClick={() => setShown((s) => ({ ...s, [id]: s[id] !== true }))} className="absolute inset-y-0 right-0 inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 text-sm font-semibold text-report-ink underline-offset-4 hover:underline">{t['password.show']}</button>
++          <input id={id} type={shown[id] === true ? 'text' : 'password'} placeholder={text} autoComplete={autoComplete} required value={value} onChange={(e) => set(e.target.value)} className={`${field} pr-20`} {...(hint === undefined ? {} : { 'aria-describedby': `${id}-h` })} />
++          <button type="button" aria-pressed={shown[id] === true} aria-label={t['password.show.label']} onClick={() => setShown((s) => ({ ...s, [id]: s[id] !== true }))} className="absolute inset-y-0 right-4 inline-flex min-h-[44px] min-w-[44px] items-center justify-end text-[14px]/[20px] font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink">{t['password.show']}</button>
 +        </div>
-+        {hint !== undefined && <p id={`${id}-h`} className="mt-1 text-sm text-report-soft">{hint}</p>}
++        {hint !== undefined && <p id={`${id}-h`} className="text-[13px]/[18px] text-report-soft">{hint}</p>}
 +      </div>
 +    );
      const KEYS: Record<LoginVariant['mode'], { title: AuthKey; submit: AuthKey; busy: AuthKey }> = {
        login: { title: 'login.title', submit: 'login.submit', busy: 'login.busy' },
        signup: { title: 'signup.title', submit: 'signup.submit', busy: 'signup.busy' },
-@@ -210,8 +227,8 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+@@ -210,8 +238,8 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
      const k = KEYS[v.mode];
      const status = (title: string, body: string, href: string, link: string) => (
        <section aria-live="polite">
 -        <h1 className="text-[22px]/[28px] font-bold text-zinc-100">{title}</h1>
 -        <p className="mt-2 text-zinc-300">{body}</p>
-+        <h1 className="text-[22px]/[28px] font-bold text-report-ink">{title}</h1>
++        <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{title}</h1>
 +        <p className="mt-2 text-report-muted">{body}</p>
          <Link className={quiet} href={href}>{link}</Link>
        </section>
      );
-@@ -223,9 +240,9 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+@@ -223,67 +251,69 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
      else
        body = (
          <>
 -          <h1 className="text-[28px]/[34px] font-bold tracking-tight text-zinc-100">{t[k.title]}</h1>
 -          {v.mode === 'signup' && <p className="mt-2 text-zinc-300">{t['signup.lead']}</p>}
 -          {v.mode === 'reset' && <p className="mt-2 text-zinc-300">{t['reset.lead']}</p>}
-+          <h1 className="text-[28px]/[34px] font-bold tracking-tight text-report-ink">{t[k.title]}</h1>
-+          {v.mode === 'signup' && <p className="mt-2 text-report-muted">{t['signup.lead']}</p>}
-+          {v.mode === 'reset' && <p className="mt-2 text-report-muted">{t['reset.lead']}</p>}
-           <form onSubmit={handleMaxbldSubmit} className="mt-6 space-y-4">
+-          <form onSubmit={handleMaxbldSubmit} className="mt-6 space-y-4">
++          <div className="grid gap-2">
++            <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{t[k.title]}</h1>
++            {v.mode === 'signup' && <p className="text-report-muted">{t['signup.lead']}</p>}
++            {v.mode === 'reset' && <p className="text-report-muted">{t['reset.lead']}</p>}
++          </div>
++          <form onSubmit={handleMaxbldSubmit} className="grid gap-4">
              {v.mode === 'signup' && (
-               <div>
-@@ -239,33 +256,23 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
-                 <input id="mx-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+-              <div>
++              <div className="grid gap-2">
+                 <label htmlFor="mx-name" className={label}>{t['field.name']}</label>
+-                <input id="mx-name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className={field} />
++                <input id="mx-name" type="text" placeholder={t['field.name.placeholder']} autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className={field} />
+               </div>
+             )}
+             {v.mode !== 'set' && (
+-              <div>
++              <div className="grid gap-2">
+                 <label htmlFor="mx-email" className={label}>{t['field.email']}</label>
+-                <input id="mx-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
++                <input id="mx-email" type="email" placeholder={t['field.email.placeholder']} autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
                </div>
              )}
 -            {v.mode !== 'reset' && (
@@ -87,49 +1438,162 @@ index 29bd5f8d5e2140de1e663f6e57dcc2cae6da2ec6..a6cf7a624e570255f0505818fd72e7ae
 -                <label htmlFor="mx-confirm" className={label}>{t['set.field.confirm']}</label>
 -                <input id="mx-confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} className={field} />
 -              </div>
--            )}
 +            {v.mode !== 'reset' && passwordBox('mx-password', v.mode === 'set' ? t['set.field.password'] : t['field.password'], password, setPassword, v.mode === 'login' ? 'current-password' : 'new-password', v.mode === 'login' ? undefined : t['password.hint'])}
-+            {v.mode === 'set' && passwordBox('mx-confirm', t['set.field.confirm'], confirm, setConfirm, 'new-password', t['set.mismatch'])}
-             {v.mode === 'login' && <Link className={quiet} href="/reset-password">{t['login.forgot']}</Link>}
++            {v.mode === 'signup' && (
++              // task-474 step 5c (create-account.html:269, .form .sw :114-121; the terms step's box, TermsAcceptClient.tsx): the box first, 22, 12 apart.
++              <label htmlFor="mx-terms" className="flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted">
++                <input id="mx-terms" type="checkbox" className="h-[22px] w-[22px] flex-none accent-report-ink" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
++                <span>{t['terms.agree.before']} <Link className={inlineLink} href="/terms">{t['terms.agree.terms']}</Link> {t['terms.agree.and']} <Link className={inlineLink} href="/privacy">{t['terms.agree.privacy']}</Link>.</span>
++              </label>
+             )}
+-            {v.mode === 'login' && <Link className={quiet} href="/reset-password">{t['login.forgot']}</Link>}
 -            {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
++            {v.mode === 'set' && passwordBox('mx-confirm', t['set.field.confirm'], confirm, setConfirm, 'new-password', t['set.mismatch'])}
++            {v.mode === 'login' && <div className="-my-2 flex text-[14px]/[20px]"><Link className={link} href="/reset-password">{t['login.forgot']}</Link></div>}
 +            {error && <p role="alert" className="text-sm text-report-no">{error}</p>}
              <button type="submit" disabled={loading} className={primary}>
                {loading ? t[k.busy] : t[k.submit]}
              </button>
++            {/* task-474 step 5d (reset-password.html:268, .btn.g :129, :131): Back to log in, the text button under Send reset link. */}
++            {v.mode === 'reset' && <Link className="inline-flex min-h-[44px] items-center justify-self-start text-[16px]/[24px] font-semibold text-report-ink underline underline-offset-4 decoration-report-soft hover:decoration-report-ink" href="/login">{t['back.login']}</Link>}
            </form>
            {(v.mode === 'login' || v.mode === 'signup') && (
              <>
 -              <p className="my-4 text-center text-sm text-zinc-400">{t['or']}</p>
 -              <button type="button" onClick={handleMaxbldGoogle} disabled={loading} className="w-full min-h-[48px] rounded-xl border border-zinc-600 bg-zinc-800 text-zinc-100 font-semibold hover:bg-zinc-700 disabled:opacity-60">
-+              <p className="my-4 text-center text-sm text-report-soft">{t['or']}</p>
-+              <button type="button" onClick={handleMaxbldGoogle} disabled={loading} className="w-full min-h-[48px] rounded-xl border border-report-button-border bg-report-button text-report-ink font-semibold hover:bg-report-tile disabled:opacity-60">
++              <div className="flex items-center gap-3 text-[13px]/[18px] text-report-soft before:h-px before:flex-1 before:bg-report-line before:content-[''] after:h-px after:flex-1 after:bg-report-line after:content-['']">{t['or']}</div>
++              <button type="button" onClick={handleMaxbldGoogle} disabled={loading} className="w-full min-h-[48px] rounded-xl border border-report-button-border bg-report-button text-[16px]/[24px] text-report-ink font-semibold shadow-report-small hover:bg-report-tile disabled:opacity-60">
                  {t['google']}
                </button>
              </>
            )}
 -          <p className="mt-6 text-sm text-zinc-300">
-+          <p className="mt-6 text-sm text-report-muted">
-             {v.mode === 'login' && (<>{t['login.create.prompt']} <Link className={quiet} href="/signup">{t['login.create.link']}</Link></>)}
-             {v.mode === 'signup' && (<>{t['signup.login.prompt']} <Link className={quiet} href="/login">{t['signup.login.link']}</Link></>)}
-             {v.mode === 'reset' && <Link className={quiet} href="/login">{t['back.login']}</Link>}
-@@ -273,13 +280,13 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+-            {v.mode === 'login' && (<>{t['login.create.prompt']} <Link className={quiet} href="/signup">{t['login.create.link']}</Link></>)}
+-            {v.mode === 'signup' && (<>{t['signup.login.prompt']} <Link className={quiet} href="/login">{t['signup.login.link']}</Link></>)}
+-            {v.mode === 'reset' && <Link className={quiet} href="/login">{t['back.login']}</Link>}
+-          </p>
++          {v.mode === 'login' && <div className="flex flex-wrap items-center gap-x-2 text-[14px]/[20px] text-report-muted"><span>{t['login.create.prompt']}</span><Link className={link} href="/signup">{t['login.create.link']}</Link></div>}
++          {v.mode === 'signup' && <div className="flex flex-wrap items-center gap-x-2 text-[14px]/[20px] text-report-muted"><span>{t['signup.login.prompt']}</span><Link className={link} href="/login">{t['signup.login.link']}</Link></div>}
          </>
        );
      return (
 -      <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-zinc-100">
-+      <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-report-ink">
-         <p className="text-[24px]/[28px] font-extrabold tracking-tight" aria-label={`${t['wordmark.max']}${t['wordmark.bld']}`}>
+-        <p className="text-[24px]/[28px] font-extrabold tracking-tight" aria-label={`${t['wordmark.max']}${t['wordmark.bld']}`}>
 -          {t['wordmark.max']}<span className="text-amber-500">{t['wordmark.bld']}</span>
-+          {t['wordmark.max']}<span className="text-report-amber-ink">{t['wordmark.bld']}</span>
-         </p>
+-        </p>
 -        <p className="mb-8 text-sm text-zinc-400">{t['tagline']}</p>
-+        <p className="mb-8 text-sm text-report-soft">{t['tagline']}</p>
++      // task-474 step 5a (RR-0582, RR-0583; Small Pages v8 login.html:60-63, 84-86, 172-175, 246, 263, 274): the 430 column, the wordmark
++      // block with its tagline, and the small footer (links in one row, the copyright under them), the same on every sign-in route.
++      <div className="w-full max-w-[430px] mx-auto px-4 pt-12 pb-8 flex flex-col gap-6 text-report-ink">
++        <div role="img" aria-label={`${t['wordmark.max']}${t['wordmark.bld']}, ${t['tagline']}`} className="grid justify-items-start gap-1">
++          <span aria-hidden="true" className="text-[24px]/[28px] font-extrabold tracking-[-.03em] text-report-ink">{t['wordmark.max']}<b className="font-extrabold text-report-wordmark">{t['wordmark.bld']}</b></span>
++          <span aria-hidden="true" className="text-[12px]/[16px] font-semibold tracking-[.14em] uppercase text-report-muted">{t['tagline']}</span>
++        </div>
          {body}
 -        <nav aria-label="Footer" className="mt-12 flex flex-wrap gap-x-4 text-sm text-zinc-400">
-+        <nav aria-label="Footer" className="mt-12 flex flex-wrap gap-x-4 text-sm text-report-soft">
-           <Link className={quiet} href="/terms">{t['footer.terms']}</Link>
-           <Link className={quiet} href="/privacy">{t['footer.privacy']}</Link>
-           <Link className={quiet} href="/help">{t['footer.help']}</Link>
+-          <Link className={quiet} href="/terms">{t['footer.terms']}</Link>
+-          <Link className={quiet} href="/privacy">{t['footer.privacy']}</Link>
+-          <Link className={quiet} href="/help">{t['footer.help']}</Link>
+-          <span className="inline-flex min-h-[44px] items-center">{t['footer.copyright']}</span>
++        <nav aria-label="Footer" className="mt-2 grid justify-items-start text-[13px]/[18px] text-report-soft">
++          <div className="flex flex-wrap gap-x-4">
++            <Link className={footLink} href="/terms">{t['footer.terms']}</Link>
++            <Link className={footLink} href="/privacy">{t['footer.privacy']}</Link>
++            <Link className={footLink} href="/help">{t['footer.help']}</Link>
++          </div>
++          <span>{t['footer.copyright']}</span>
+         </nav>
+       </div>
+     );
+diff --git a/src/components/surfaces/web/LandingSampleAnimation.tsx b/src/components/surfaces/web/LandingSampleAnimation.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb8c070d0d936dfc4752b7f592a39795da770de4
+--- /dev/null
++++ b/src/components/surfaces/web/LandingSampleAnimation.tsx
+@@ -0,0 +1,83 @@
++'use client';
++// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (the scene engine it starts, sampleScene.ts, is the one exempt
++//            file; this wrapper carries no maths), docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b.3 (web_landing).
++//
++// task-474 step D (RR-0601, RR-0602, RR-0603, RR-0604; McWeb card 9): the landing's sample box as the approved Lot Intelligence artifact draws and
++// plays it (~/Buildo-scratch/mcfrontend/landing-v11/index.html :533-560 markup). Session 9 step 1 (RR-0608, RR-0609): the thin wrapper. The scene
++// engine is the one web engine in sampleScene.ts; this file holds the markup (data-part names the engine drives), the checklist facts read from the
++// server's demo view, and the useEffect that starts the engine on this component's root. Texts come from the server's demo view (the citywide
++// lines, their verbs, the ready line) and the committed sample's option rows. Its styles are landing-sample.css, imported by src/app/globals.css.
++// Rendered by StaticBinding.tsx for the hero's demo part (a named exception of FE-31 C-8, surface-conformance SHARED_REPORT_RENDERERS).
++// Session 10 step A (RR-0608): the cover (the report top the fold builds and the end settles, index.html:557) in the sample view's words; the
++// engine draws its pictures, the fold, Skip / Replay and the hand-off to the scrollable sample. Left: the calm (reduced motion) view.
++import { useEffect, useRef } from 'react';
++import type { PageView, ReportView as LoadingView } from '@/lib/surfaces/report/core';
++import type { StaticValues } from '@/components/surfaces/web/StaticBinding';
++import { fillThumbs, LOT_STEPS, sceneCoverOf, sceneOptionsOf, startSample, type SampleController, type Step } from '@/components/surfaces/web/sampleScene';
++
++/** One checklist line: the key, the working verb, and the done fact split at its number (the number is the count-up target, drawn bold). */
++type Fact = { key: string; verb: string; num: string; rest: string };
++
++const factsOf = (demo: LoadingView, values: StaticValues): Fact[] =>
++  (demo.checked?.groups ?? []).flatMap((g) => g.lines.map((x) => {
++    const num = values[`checked.${g.key}.${x.key}`];
++    if (num === undefined || !x.text.startsWith(num)) throw new Error(`landing sample: the fact ${g.key}.${x.key} does not start with its value`);
++    return { key: x.key, verb: x.verb, num, rest: x.text.slice(num.length) };
++  }));
++
++const Tick = () => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
++type Hooked = Window & { __lsaDemo?: SampleController };
++// the report mark (brand lockup, index.html:557 .bpr-mark): the white tile with the lot and the house, drawn as the artifact draws it
++const Mark = () => (
++  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x=".25" y=".25" width="31.5" height="31.5" rx="7" fill="#ffffff" stroke="#e9e3d8" strokeWidth=".5" /><path d="M3 21.5L16 29V30.7L3 23.2Z" fill="#e6dfd2" /><path d="M16 29L29 21.5V23.2L16 30.7Z" fill="#d8d0c2" /><path d="M3 21.5L16 14L29 21.5L16 29Z" fill="#f8f6f1" /><path d="M6.2 21.5L16 15.84L25.8 21.5L16 27.16Z" fill="#f59e0b" fillOpacity=".22" stroke="#d98a00" strokeWidth=".8" strokeLinejoin="round" /><path d="M16 25.6L22.93 21.6L27.2 22.4L20.4 26.4Z" fill="#46321e" fillOpacity=".16" /><path d="M9.94 22.1L16 25.6V18.6L12.97 12.35L9.94 15.1Z" fill="#ffffff" /><path d="M16 25.6L22.93 21.6V14.6L16 18.6Z" fill="#ddd4c6" /><path d="M12.97 12.35L19.9 8.35L22.93 14.6L16 18.6Z" fill="#efe8dc" /><path d="M9.94 22.1L16 25.6L22.93 21.6V14.6L19.9 8.35L12.97 12.35L9.94 15.1Z M16 25.6V18.6L12.97 12.35 M16 18.6L22.93 14.6" fill="none" stroke="#8a8172" strokeOpacity=".55" strokeWidth=".55" strokeLinejoin="round" /></svg>
++);
++
++/** The sample box: the stage (the scene svg; the mark, the option label and the by-law card over it), the checklist box below it with the ready line. */
++export function LandingSampleAnimation({ demo, values, sample }: { demo: LoadingView; values: StaticValues; sample?: PageView | undefined }) {
++  const facts = factsOf(demo, values);
++  const { options, words } = sceneOptionsOf(sample);
++  const cv = sceneCoverOf(sample);
++  const ready = demo.checked?.ready.text ?? '';
++  const ref = useRef<HTMLDivElement>(null);
++  useEffect(() => {
++    const root = ref.current;
++    if (root === null) return undefined;
++    const steps: Step[] = [...facts.map((f) => ({ active: f.verb, done: [{ t: f.num, num: true }, { t: f.rest }] })), ...LOT_STEPS];
++    const c = startSample(root, { steps, options, words, ready });
++    fillThumbs(document, cv.cells.map((x) => x.id)); // session 10 step B: the step 2 rows, the alert card row and the sample's option cards
++    (window as Hooked).__lsaDemo = c;
++    return () => { c.destroy(); if ((window as Hooked).__lsaDemo === c) delete (window as Hooked).__lsaDemo; };
++  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- the props are the server's, fixed for the page's life; the engine starts once
++  return (
++    <div className="lsa" data-testid="landing-demo" ref={ref}>
++      {/* session 11 step 1: the gradients and blurs, in an svg that stays drawn (the stage svg is display:none in the report view; index.html:505) */}
++      <svg className="lsa-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
++        <defs>
++          <radialGradient id="lsa-sph" cx=".36" cy=".32" r=".75"><stop offset="0" stopColor="#f6f7f0" /><stop offset=".55" stopColor="#dfe2d3" /><stop offset="1" stopColor="#c4c8b3" /></radialGradient>
++          <filter id="lsa-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".45" /></filter>
++          <filter id="lsa-softer" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" /></filter>
++          <radialGradient id="lsa-sage" cx=".36" cy=".32" r=".75"><stop offset="0" stopColor="#f4f6ec" /><stop offset=".55" stopColor="#d9ddc8" /><stop offset="1" stopColor="#b9c0a4" /></radialGradient>
++        </defs>
++      </svg>
++      <div className="stage" data-part="stage">
++        <svg data-part="sv" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of the process: the city, the street, a typical lot, the by-law search, then each option built as a card model and folded into the report. It is not this lot.">
++          <g data-part="flipg"><g data-part="cam"><g data-part="city" /><g data-part="dyn" /></g></g>
++        </svg>
++        <div className="ovl"><div className="wmk" data-part="wmk" aria-hidden="true">Max<b>BLD</b></div>
++          <div className="lab" data-part="lab" aria-hidden="true"><div className="lab-in" data-part="labIn"><span className="lab-o" data-part="labO" /><span className="lab-t" data-part="labT" /><span className="lab-m">{words.max} <b data-part="labN">0</b> {words.unit}</span></div></div>
++          <div className="bl" data-part="bl" aria-hidden="true"><div className="bl-h"><span>Zoning By-law 569-2013</span><span>Toronto</span></div><div className="bl-bar"><i data-part="blBar" /></div><div className="bl-win"><div className="bl-roll" data-part="blRoll" /></div></div>
++          {/* session 10 step A (RR-0608): the report top the fold builds and the end settles (index.html:557); the engine draws each cell's picture */}
++          <div className="cover" data-part="cover"><i className="cv-bg" data-part="cvbg" /><header className="rc-cover" aria-labelledby="lsa-rc-title"><p className="rc-wm" aria-hidden="true">Max<b>BLD</b></p>
++            <h2 className="bpr-cover" id="lsa-rc-title"><span className="bpr-mark" aria-hidden="true"><Mark /></span><span className="bpr-n">{cv.titleHead}<span className="bpr-r">{cv.titleLast}<span className="bpr-tm">™</span></span></span></h2>
++            <p className="rc-addr"><span className="rc-v">{cv.address}</span></p>
++            <nav className="rc-glance" aria-label={cv.heading}><ol className="rc-gl">{cv.cells.map((c) => <li key={c.id}><a className="rc-gi" href={`#${c.id}`} tabIndex={-1}><span className="rc-th" data-thumb={c.n} /><span className="rc-gt"><span className="rc-go">{c.label}</span><span className="rc-gn">{c.name}</span><span className="rc-gs">{`${c.max} `}<b><span className="rc-v">{c.value}</span>{` ${c.unit}`}</b></span></span></a></li>)}</ol></nav></header></div>
++        </div>
++      </div>
++      <div className="fwin" data-part="fwin"><p className="ready" data-part="ready">{ready}</p><div className="fclip" data-part="fclip"><ol className="facts" data-part="facts" aria-label="Checks for this lot" aria-busy="true">
++        {facts.map((f) => <li key={f.key} data-key={f.key} data-verb={f.verb}><span className="ic" aria-hidden="true"><Tick /></span><span className="tx"><b className="num">{f.num}</b>{f.rest}</span></li>)}
++        {LOT_STEPS.map((s, i) => <li key={`lot-${i}`}><span className="ic" aria-hidden="true"><Tick /></span><span className="tx" /></li>)}
++      </ol></div></div>
++      <div className="end" />
++    </div>
++  );
++}
 diff --git a/src/components/surfaces/web/SearchBinding.tsx b/src/components/surfaces/web/SearchBinding.tsx
 index 27b699de10ed2470c15f4f84def7d51260fbbd61..f8d82981b3f375e027ddd59ada812e298c52c151 100644
 --- a/src/components/surfaces/web/SearchBinding.tsx
@@ -226,930 +1690,4 @@ index 27b699de10ed2470c15f4f84def7d51260fbbd61..f8d82981b3f375e027ddd59ada812e29
  } as const;
  const L = WEB_SEARCH_LAYOUT;
  /** The Help & Support page: the public maxbld.ca row /help (src/lib/auth/host-policy.ts; the page table's footer link). */
-diff --git a/src/components/surfaces/web/StaticBinding.tsx b/src/components/surfaces/web/StaticBinding.tsx
-index a61069d95363149b5002c3d5a1f67ff99160326c..a097fbf4dd138f25d5a42a2c5ad34b47954a3895 100644
---- a/src/components/surfaces/web/StaticBinding.tsx
-+++ b/src/components/surfaces/web/StaticBinding.tsx
-@@ -41,6 +41,24 @@
- // name list); a tree naming an action the mount did not pass throws. An act is drawn on a Daylight page only (RR-0546), so its two classes (the
- // quiet text button of Log out, the full-width row of the three billing acts, account.html:281 and :398-401) live in the Daylight table; the dark
- // table carries the same keys for its type only, and a page without the look that names an act throws.
-+// Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; N5, RR-0549): the act list of the note above gains delete_account (deleteAccount, the delete
-+// page) and keep_account (keepAccount, the pending-deletion Account page): Delete draws with actDanger, Keep with the amber action key.
-+// Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-61, RR-0546 "All web is done in Daylight.  Every web or app page is in Dayligtht - no
-+// confusion", MORNING-DECISIONS.md:2824; FE-60 dated note 2026-11-29): ONE class table, and it is Daylight. WEB_STATIC_LAYOUT takes card 7's
-+// Daylight values (the report-* tokens of src/app/globals.css); the second table, the per-build swap and the page key `look` are retired, so a page
-+// carrying `look` of any value throws and no dark table is left to fall back to. An act is drawn in a prose section of any page (the Daylight-only
-+// throw went with the look). The one `boxes` key draws four boxes across above 1080 px, two down to 640 px and one on a phone, for the landing and
-+// the plans page alike (landing-v11/src.html:314, :348, :377; Small Pages v8 plans.html:158). Group B (PLAN-474-v1 T8): a prose section carries
-+// its id (the anchor of a Contents entry and of Back to contents, terms-privacy.html:265-267), and the footer kind takes the shared copyright row.
-+// Group C (PLAN-474-v1 section 3 "Landing: landing-v11 against the built page"; FE-62 N1, N3, N4, RR-0549): the landing draws as the approved Lot
-+// Intelligence artifact (landing-v11/src.html). (1) N1: an `Icon` node names one icon of the closed list (staticIcons.tsx); the tagline carries the
-+// house mark, the main link the arrow, a plan tick the tick, the step 1 pill the search glass. (2) The wordmark is two-tone on every page: the trailing capitals of
-+// its content word ("MaxBLD") in report-wordmark (large text only); the sub line's first span draws MaxBLD the same way. (3) N3: consecutive sub and emphasis parts (hero) or intro and emphasis parts (plans) draw as ONE
-+// paragraph of spans, each with its own {value}; an emphasis span is semibold ink (OQ:1039). (4) A cta before the title is the top bar's small
-+// button. (5) N4: an items part `visual` is the step picture: with a value, the search pill showing it; without one, the first three option rows of
-+// the sample report (the server's sample view, as sent: no maths); an item starts at a label, a visual, or a title that follows neither. (6) The
-+// figure is drawn in two levels from its one template: the server value large, the rest of the template small. (7) An items section with a lede is
-+// the split layout (heading and lede left, the items as one card right); one without is the numbered steps (numbers from list order, CSS counters).
- // Dated 2026-11-12 (MF-46 follow-up, McTest / next build): no 'use client' directive. The module has no hook and no state; the server mounts
- // call staticWebTree and render it, and a client boundary (error.tsx) imports it as a client module. With the directive, next build refused the
- // server call ("Attempted to call staticWebTree() from the server but staticWebTree is on the client").
-@@ -50,6 +68,7 @@ import { Button, Group, List, ListItem, Stack, Text, Title } from '@mantine/core
- import { Picture, ReportView } from '@/components/report/ReportView';
- import { ReportPage } from '@/components/report/ReportPage';
- import { footerNode, type FooterLayout, type FooterText } from '@/components/surfaces/web/footerNode';
-+import { StaticIcon } from '@/components/surfaces/web/staticIcons';
- import type { PageView, ReportView as LoadingView, ViewImage } from '@/lib/surfaces/report/core';
- import schema from '../../../../scripts/surfaces/_schema/static-page.schema.json';
- import presentation from '../../../../scripts/surfaces/_schema/report-presentation.json';
-@@ -58,7 +77,7 @@ export type StaticRef = { content: string } | { derived: string };
- export type StaticNode = { component: string; props: Record<string, unknown>; children: Array<StaticNode | StaticRef> };
- export type StaticPart = { role: string; content?: string; href?: string; value?: string; group?: string; topic?: string; plan?: string; act?: string };
- export type StaticSection = { kind: string; id: string; parts: StaticPart[] };
--export type StaticPage = { sections: StaticSection[]; look?: string };
-+export type StaticPage = { sections: StaticSection[] };
- 
- type Json = Record<string, unknown>;
- const isObj = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
-@@ -75,14 +94,14 @@ const HREF = new RegExp(schema.$defs.part.properties.href.pattern);
- const KEY = new RegExp(schema.$defs.part.properties.content.pattern);
- const SECTION_KEYS = ['kind', 'id', 'parts'];
- const PART_KEYS = ['role', 'content', 'href', 'value', 'group', 'topic', 'plan', 'act'];
--/** task-466: the closed plan keys of an action and the closed page looks (the schema; one home). */
-+/** task-466: the closed plan keys of an action (the schema; one home). */
- const PLAN_KEYS: readonly string[] = schema.$defs.part.properties.plan.enum;
- /** task-468: the closed acts of a prose action (the schema; one home) and the mount server action each posts to (one closed name list). */
- const ACTS: readonly string[] = schema.$defs.part.properties.act.enum;
--const ACT_ACTIONS: Readonly<Record<string, 'signOut' | 'managePlan' | 'paymentMethods' | 'invoices'>> = { sign_out: 'signOut', manage_plan: 'managePlan', payment_methods: 'paymentMethods', invoices: 'invoices' };
-+// task-474 (MF-100, N5, RR-0549; dated 2026-11-29): + delete_account (the delete page) and keep_account (the pending-deletion Account page).
-+const ACT_ACTIONS: Readonly<Record<string, 'signOut' | 'managePlan' | 'paymentMethods' | 'invoices' | 'deleteAccount' | 'keepAccount'>> = { sign_out: 'signOut', manage_plan: 'managePlan', payment_methods: 'paymentMethods', invoices: 'invoices', delete_account: 'deleteAccount', keep_account: 'keepAccount' };
- const SUBMIT_ACTIONS = ['choosePlan', ...Object.values(ACT_ACTIONS)] as const;
- type SubmitAction = (typeof SUBMIT_ACTIONS)[number];
--const LOOKS: readonly string[] = schema.$defs.page.properties.look.enum;
- const VALUE = new RegExp(schema.$defs.part.properties.value.pattern);
- /** The roles that carry an href and the roles that carry no content key, read from the schema's part rules (one home). */
- const [LINK_RULE, BARE_RULE, , MAILTO_RULE] = schema.$defs.part.allOf;
-@@ -95,77 +114,12 @@ const MAILTO_READ: string = (MAILTO_RULE?.then.properties as { value?: { const:
- const CITYWIDE_KEYS: readonly string[] = Object.keys(presentation.states.checked.lines.citywide);
- const SLOT = '{value}';
- 
--/** The web layout table: Tailwind class strings (full literals), dark, as the MaxBLD search page (Spec 117 §6.1 palette). */
--export const WEB_STATIC_LAYOUT = {
--  screen: 'min-h-screen w-full bg-zinc-950',
--  column: 'mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16',
--  prose: 'gap-4',
--  title: 'text-3xl font-bold tracking-tight text-zinc-100',
--  heading: 'mt-4 text-xl font-semibold text-zinc-100',
--  paragraph: 'text-base leading-7 text-zinc-300',
--  list: 'text-base leading-7 text-zinc-300',
--  item: 'text-base leading-7 text-zinc-300',
--  retry: 'mt-2 self-start rounded-xl',
--  mailto: 'self-start rounded-xl', // dated 2026-11-12 (MF-46 Help & Support contact)
--  footer: 'gap-3 border-t border-zinc-800 pt-6',
--  links: 'gap-2',
--  link: 'rounded-xl text-zinc-300',
--  legal: 'text-[13px] leading-[18px] font-normal text-zinc-400',
--  // MF-76: the landing (wider column; the report regions keep their own report-* colours).
--  wide: 'mx-auto w-full max-w-6xl gap-16 px-4 pt-4 pb-16',
--  hero: 'gap-10',
--  nav: 'justify-between gap-2',
--  navLinks: 'gap-1',
--  wordmark: 'rounded-xl text-lg font-extrabold text-zinc-100',
--  navLink: 'rounded-xl text-zinc-300',
--  heroGrid: 'grid gap-10 md:grid-cols-2 md:items-start',
--  heroCopy: 'gap-5',
--  tagline: 'text-sm font-semibold uppercase tracking-[.12em] text-amber-400',
--  h1: 'text-4xl font-extrabold tracking-tight text-zinc-100 md:text-5xl',
--  accent: 'text-amber-400',
--  sub: 'text-lg leading-7 text-zinc-300',
--  cta: 'self-start rounded-xl',
--  terms: 'text-sm leading-6 text-zinc-300',
--  term: 'text-sm leading-6 text-zinc-300',
--  media: 'gap-3',
--  sample: 'landing-sample max-h-[640px] overflow-y-auto rounded-[20px] border border-zinc-800 bg-report-page focus-visible:outline-2 focus-visible:outline-amber-400',
--  caption: 'text-[13px] leading-[18px] text-zinc-400',
--  section: 'gap-6 scroll-mt-20',
--  h2: 'text-3xl font-bold tracking-tight text-zinc-100',
--  lede: 'text-lg leading-7 text-zinc-300',
--  itemList: 'grid gap-6 md:grid-cols-3',
--  itemBox: 'gap-2',
--  itemLabel: 'text-sm font-semibold uppercase tracking-[.08em] text-zinc-400',
--  h3: 'text-xl font-semibold text-zinc-100',
--  itemText: 'text-base leading-7 text-zinc-300',
--  figureList: 'grid gap-4 text-zinc-100 md:grid-cols-2',
--  figure: 'text-xl font-semibold text-zinc-100',
--  boxes: 'grid gap-4 md:grid-cols-4',
--  box: 'gap-3 rounded-[20px] border border-zinc-800 bg-zinc-900 p-5',
--  price: 'text-3xl font-bold text-zinc-100',
--  per: 'text-base text-zinc-300',
--  tax: 'text-sm text-zinc-400',
--  note: 'text-sm text-zinc-400',
--  boxLink: 'mt-auto rounded-xl',
--  foot: 'text-base text-zinc-300',
--  // task-466: the new parts (prose link, mark, the plan action form and its button).
--  proseLink: 'self-start rounded-xl',
--  mark: 'text-4xl leading-none text-emerald-400',
--  form: 'mt-auto',
--  action: 'w-full rounded-xl',
--  // task-468: the act parts are drawn on a Daylight page only (a page without the look that names an act throws); these keep the table's type.
--  actForm: 'w-full',
--  signOut: 'self-start rounded-xl text-zinc-300',
--  billingRow: 'w-full rounded-xl text-zinc-100',
--} as const;
--type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
--
- /**
-- * task-466 (RR-0541 "Daylight only"): the Daylight table, the same keys built from the report-* tokens of src/app/globals.css (the Daylight B values,
-- * MF-83). It replaces the dark table WHOLE for a page with `look: daylight`, the screen included (bg-report-page, text-report-ink). Every text part
-- * names a report-* text colour and every button its colours, because the parcel-tool layout forces Mantine's dark scheme (light default text).
-+ * The web layout table: Tailwind class strings (full literals), Daylight (FE-61): the report-* tokens of src/app/globals.css (the Daylight B values,
-+ * MF-83), the same values card 7 built as its Daylight table (task-466, RR-0541). Every text part names a report-* text colour and every button its
-+ * colours, so a part never falls back to a library default. Prior text kept as text: "dark, as the MaxBLD search page (Spec 117 §6.1 palette)".
-  */
--export const WEB_DAYLIGHT_LAYOUT: Layout = {
-+export const WEB_STATIC_LAYOUT = {
-   screen: 'min-h-screen w-full bg-report-page text-report-ink',
-   column: 'mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16',
-   prose: 'gap-4',
-@@ -175,40 +129,72 @@ export const WEB_DAYLIGHT_LAYOUT: Layout = {
-   list: 'text-base leading-7 text-report-muted',
-   item: 'text-base leading-7 text-report-muted',
-   retry: 'mt-2 self-start rounded-xl bg-report-amber text-report-count-ink',
--  mailto: 'self-start rounded-xl text-report-ink',
-+  mailto: 'self-start rounded-xl text-report-ink', // dated 2026-11-12 (MF-46 Help & Support contact)
-   footer: 'gap-3 border-t border-report-line pt-6',
-   links: 'gap-2',
-   link: 'rounded-xl text-report-muted',
-   legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
-+  // MF-76: the landing (wider column; the report regions keep their own report-* colours).
-   wide: 'mx-auto w-full max-w-6xl gap-16 px-4 pt-4 pb-16',
-   hero: 'gap-10',
-   nav: 'justify-between gap-2',
-   navLinks: 'gap-1',
--  wordmark: 'rounded-xl text-lg font-extrabold text-report-ink',
-+  wordmark: 'rounded-xl text-lg font-extrabold tracking-tight text-report-ink',
-+  wordmarkBld: 'text-report-wordmark', // task-474: BLD of the two-tone wordmark (artifact --wm, large text only)
-+  topBar: 'sticky top-0 z-10 -mx-4 min-h-16 justify-between gap-2 border-b border-report-line bg-report-card/95 px-4 backdrop-blur', // task-474 (src.html:108-109)
-+  navCta: 'rounded-xl bg-report-amber text-report-count-ink hover:bg-report-amber-hi', // task-474: the top bar's Start free trial (src.html:408)
-   navLink: 'rounded-xl text-report-muted',
-   heroGrid: 'grid gap-10 md:grid-cols-2 md:items-start',
-   heroCopy: 'gap-5',
--  tagline: 'text-sm font-semibold uppercase tracking-[.12em] text-report-option-label',
--  h1: 'text-4xl font-extrabold tracking-tight text-report-ink md:text-5xl',
--  accent: 'text-report-option-label',
--  sub: 'text-lg leading-7 text-report-muted',
--  cta: 'self-start rounded-xl bg-report-amber text-report-count-ink',
--  terms: 'text-sm leading-6 text-report-muted',
--  term: 'text-sm leading-6 text-report-muted',
--  media: 'gap-3',
--  sample: 'landing-sample max-h-[640px] overflow-y-auto rounded-[20px] border border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
--  caption: 'text-[13px] leading-[18px] text-report-soft',
-+  tagline: 'flex items-center gap-3 text-[28px] leading-8 font-bold tracking-tight text-report-ink', // task-474: the lockup (src.html:122-123)
-+  taglineIcon: 'h-7 w-7 flex-none text-report-wordmark',
-+  h1: 'max-w-[11ch] text-5xl font-extrabold tracking-tight text-report-ink md:text-[64px] md:leading-[68px]', // task-474 (src.html:124)
-+  accent: 'text-report-amber-ink',
-+  sub: 'max-w-[36ch] text-xl leading-8 text-report-muted', // task-474 (src.html:126-127)
-+  emphasis: 'font-semibold text-report-ink',
-+  brand: 'font-extrabold tracking-tight text-report-ink',
-+  cta: 'min-w-[300px] self-start rounded-xl bg-report-amber text-report-count-ink hover:bg-report-amber-hi max-[640px]:w-full', // task-474 (src.html:128-129, :360)
-+  ctaIcon: 'ml-2 h-5 w-5',
-+  terms: 'flex flex-wrap gap-x-3 gap-y-1 text-sm leading-5 text-report-muted', // task-474 (src.html:130-133)
-+  term: 'text-sm leading-5 text-report-muted first:font-semibold first:text-report-ink last:basis-full',
-+  fine: 'border-t border-report-button-border pt-4 text-[15px] leading-[22px] text-report-muted', // task-474: the fine print under a hairline (src.html:134)
-+  media: 'landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep', // task-474: one frame (src.html:137)
-+  sample: 'landing-sample max-h-[640px] overflow-y-auto border-t border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
-+  caption: 'px-4 py-3 text-[13px] leading-[18px] text-report-soft',
-   section: 'gap-6 scroll-mt-20',
--  h2: 'text-3xl font-bold tracking-tight text-report-ink',
-+  h2: 'text-3xl font-extrabold tracking-tight text-report-ink md:text-[40px] md:leading-[44px]',
-+  // task-474: the split section (src.html:256-262) and the numbered steps (src.html:277-288).
-+  split: 'grid gap-10 scroll-mt-20 md:grid-cols-[5fr_7fr] md:items-start',
-+  splitHead: 'gap-3',
-+  usesList: 'divide-y divide-report-line rounded-[24px] bg-report-card px-8 py-2 shadow-report-card',
-+  usesItem: 'grid gap-1 py-6 md:grid-cols-[180px_1fr]',
-+  usesLabel: 'text-sm font-semibold text-report-soft md:row-span-2',
-+  usesTitle: 'text-[22px] leading-[30px] font-bold text-report-ink',
-+  steps: 'grid gap-8 [counter-reset:s] md:grid-cols-3',
-+  step: 'flex flex-col gap-3 [counter-increment:s] before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:font-bold before:text-report-amber-ink before:content-[counter(s)]',
-+  pill: 'min-h-[52px] w-full max-w-[300px] flex-nowrap items-center gap-2 rounded-full bg-report-card px-4 shadow-report-card ring-1 ring-report-field',
-+  pillIcon: 'h-5 w-5 flex-none text-report-muted',
-+  pillText: 'min-w-0 flex-1 truncate text-base text-report-ink',
-+  options: 'gap-2',
-+  optionRow: 'gap-1 rounded-xl bg-report-card p-3 shadow-report-small ring-1 ring-report-line',
-+  optionLabel: 'text-xs font-semibold uppercase tracking-[.08em] text-report-amber-ink',
-+  optionTitle: 'text-sm font-semibold text-report-ink',
-+  optionMax: 'text-sm text-report-muted',
-   lede: 'text-lg leading-7 text-report-muted',
-   itemList: 'grid gap-6 md:grid-cols-3',
-   itemBox: 'gap-2',
-   itemLabel: 'text-sm font-semibold uppercase tracking-[.08em] text-report-soft',
-   h3: 'text-xl font-semibold text-report-ink',
-   itemText: 'text-base leading-7 text-report-muted',
--  figureList: 'grid gap-4 text-report-ink md:grid-cols-2',
--  figure: 'text-xl font-semibold text-report-ink',
--  boxes: 'grid gap-4 md:grid-cols-2',
-+  // task-474: the band and its one sheet (src.html:265-273); the figure in two levels.
-+  band: 'mx-[calc(50%-50vw)] scroll-mt-20 bg-report-band px-[calc(50vw-50%)] py-16',
-+  figureList: 'grid gap-px overflow-hidden rounded-[24px] bg-report-line text-report-ink shadow-report-card sm:grid-cols-2 lg:grid-cols-4',
-+  figureHead: 'flex min-h-[176px] flex-col justify-end bg-report-tile p-6 sm:col-span-2',
-+  figureH2: 'text-[40px] leading-[44px] font-extrabold tracking-tight text-report-ink',
-+  figure: 'flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink',
-+  figureValue: 'block text-[48px] leading-[52px] font-bold tracking-tight text-report-amber-ink',
-+  figureLabel: 'block text-[15px] leading-[22px] font-normal text-report-muted',
-+  boxes: 'grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4',
-   box: 'gap-3 rounded-[20px] border border-report-line bg-report-card p-5',
-   price: 'text-3xl font-bold text-report-ink',
-   per: 'text-base text-report-muted',
-@@ -216,6 +202,10 @@ export const WEB_DAYLIGHT_LAYOUT: Layout = {
-   note: 'text-sm text-report-soft',
-   boxLink: 'mt-auto rounded-xl text-report-ink',
-   foot: 'text-base text-report-muted',
-+  offer: 'max-w-[40ch] text-[19px] leading-[30px] text-report-muted', // task-474 (src.html:312-313)
-+  tick: 'flex-nowrap items-start gap-2',
-+  tickIcon: 'mt-1 h-5 w-5 flex-none text-report-ok',
-+  // task-466: the new parts (prose link, mark, the plan action form and its button).
-   proseLink: 'self-start rounded-xl bg-report-button text-report-ink',
-   mark: 'text-4xl leading-none text-report-ok',
-   form: 'mt-auto',
-@@ -224,9 +214,12 @@ export const WEB_DAYLIGHT_LAYOUT: Layout = {
-   actForm: 'w-full',
-   signOut: 'self-start rounded-xl text-report-muted',
-   billingRow: 'w-full rounded-xl border border-report-line bg-report-card text-report-ink',
--};
--/** The table of the page being built (set by staticWebTree for the length of one synchronous build, then restored). */
--let L: Layout = WEB_STATIC_LAYOUT;
-+  // task-474 (N5; delete-account.html .btn.d, color var(--err)): Delete is the outlined row in the destructive colour; Keep uses `action` (the amber primary).
-+  actDanger: 'w-full rounded-xl border border-report-line bg-report-card text-report-no',
-+} as const;
-+type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
-+/** The one table (FE-61). */
-+const L: Layout = WEB_STATIC_LAYOUT;
- 
- const ref = (content: string): StaticRef => ({ content });
- const node = (component: string, props: Json, children: StaticNode['children'] = []): StaticNode => ({ component, props, children });
-@@ -239,12 +232,18 @@ const textNode = (p: StaticPart, props: Json): StaticNode => node('Text', { ...p
- const linkNode = (p: StaticPart, key: string, variant: string, color: string, className: string): StaticNode =>
-   node('Button', { key, testID: `static-link-${p.href}`, href: p.href, size: 'lg', variant, color, className }, [txt(p)]);
- 
-+/** task-474 (FE-62 N1): a decorative icon of the closed list (staticIcons.tsx). */
-+const icon = (name: string, key: string, className: string): StaticNode => node('Icon', { key, name, className });
-+/** task-474 (FE-62 N3): one paragraph of spans from consecutive run parts (sub or intro, and emphasis); each span fills its own {value}. */
-+const runSpan = (p: StaticPart, key: string, brand: boolean): StaticNode => textNode(p, { key, component: 'span', ...(p.role === 'emphasis' ? { className: L.emphasis } : {}), ...(brand ? { brand: true } : {}) });
-+
- const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
-   if (!isObj(p)) return fail(`${at}: a part is not an object`);
-   for (const k of Object.keys(p)) if (!PART_KEYS.includes(k)) fail(`${at}: unknown key "${k}"`);
-   if (typeof p.role !== 'string' || !(STATIC_KINDS[kind] ?? []).includes(p.role)) fail(`${at}: role ${JSON.stringify(p.role)} is not a ${kind} role`);
-   const bare = BARE_ROLES.includes(p.role as string);
--  if (bare ? p.content !== undefined || p.value !== undefined : typeof p.content !== 'string' || !KEY.test(p.content)) fail(`${at}: content ${JSON.stringify(p.content)} is not a content key (a value is never typed into a page)`);
-+  const visual = p.role === 'visual'; // task-474 (FE-62 N4): no content key; an optional value (the pill)
-+  if (bare ? p.content !== undefined || p.value !== undefined : visual ? p.content !== undefined : typeof p.content !== 'string' || !KEY.test(p.content)) fail(`${at}: content ${JSON.stringify(p.content)} is not a content key (a value is never typed into a page)`);
-   if (LINK_ROLES.includes(p.role as string) ? typeof p.href !== 'string' || !HREF.test(p.href) : p.href !== undefined) fail(`${at}: href ${JSON.stringify(p.href)} is not allowed here`);
-   if (p.value !== undefined && (typeof p.value !== 'string' || !VALUE.test(p.value))) fail(`${at}: value ${JSON.stringify(p.value)} is not a declared read name`);
-   if (p.role === 'checked' ? p.group !== 'citywide' : p.group !== undefined) fail(`${at}: group ${JSON.stringify(p.group)} is not allowed here`);
-@@ -278,17 +277,19 @@ const proseNode = (s: StaticSection): StaticNode => {
-     else if (p.role === 'action') {
-       // task-468 (FE-60): a form whose one submit button posts no field; bound by name to the mount's server action at render.
-       const quiet = p.act === 'sign_out';
-+      const cls = quiet ? L.signOut : p.act === 'delete_account' ? L.actDanger : p.act === 'keep_account' ? L.action : L.billingRow; // task-474 (N5)
-       kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: L.actForm }, [
--        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : 'default', color: quiet ? 'gray' : 'dark', className: quiet ? L.signOut : L.billingRow }, [txt(p)]),
-+        node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls }, [txt(p)]),
-       ]));
-     } else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
-     else kids.push(node('Button', { key, testID: 'static-retry', size: 'lg', variant: 'filled', color: 'amber', className: L.retry, onClick: { action: 'retry' } }, [txt(p)]));
-   });
--  return node('Stack', { key: s.id, testID: `static-${s.id}`, component: 'section', className: L.prose }, kids);
-+  // task-474 (FE-61 dated note; terms-privacy.html:265-267): a prose section carries its id, the anchor a Contents entry and Back to contents name.
-+  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.prose }, kids);
- };
- 
- // MF-91 (SRCH.FOOTER, task-332): the footer tree is the one shared builder (footerNode.ts), moved from here unchanged; this table is the static pages' layout.
--// task-466: read from the table of the page being built (the Daylight page draws the same footer with its own classes).
-+// task-466: read from the one table (task-474, FE-61: there is no second table).
- const staticFooter = (): FooterLayout => ({ footer: L.footer, links: L.links, link: L.link, legal: L.legal, line: L.legal, copyright: L.legal });
- const footerOf = (s: StaticSection): StaticNode => footerNode(s, staticFooter(), 'static');
- 
-@@ -304,26 +305,33 @@ const heroNode = (s: StaticSection): StaticNode => {
-   let title: StaticNode | null = null;
-   let terms: StaticNode | null = null;
-   let sample: StaticNode | null = null;
-+  let run: StaticNode | null = null;
-   s.parts.forEach((p, i) => {
-     const key = `${s.id}-${i}`;
-     if (p.role !== 'term') terms = null;
-+    if (p.role !== 'sub' && p.role !== 'emphasis') run = null;
-     if (p.role !== 'caption' && p.role !== 'sample') sample = null;
--    if (p.role === 'wordmark') nav.push(linkNode(p, key, 'subtle', 'gray', L.wordmark));
-+    if (p.role === 'wordmark') { const w = linkNode(p, key, 'subtle', 'gray', L.wordmark); w.props.brand = true; nav.push(w); } // task-474: two-tone
-     else if (p.role === 'nav') links.push(linkNode(p, key, 'subtle', 'gray', L.navLink));
--    else if (p.role === 'tagline') copy.push(textNode(p, { key, className: L.tagline }));
-+    else if (p.role === 'cta' && title === null) links.push(linkNode(p, key, 'filled', 'amber', L.navCta)); // task-474: the top bar's button
-+    else if (p.role === 'tagline') copy.push(node('Text', { key, className: L.tagline }, [icon('house', `${key}-i`, L.taglineIcon), txt(p)]));
-     else if (p.role === 'title') { title = node('Title', { key, testID: 'static-title', className: L.h1 }, [txt(p)]); copy.push(title); }
-     else if (p.role === 'accent') {
-       if (title === null) fail(`${s.id}: an accent follows the title`);
-       (title as StaticNode).children.push(node('Text', { key, component: 'span', className: L.accent }, [txt(p)]));
--    } else if (p.role === 'sub') copy.push(textNode(p, { key, className: L.sub }));
--    else if (p.role === 'cta') copy.push(linkNode(p, key, 'filled', 'amber', L.cta));
-+    } else if (p.role === 'sub' || p.role === 'emphasis') {
-+      // task-474 (FE-62 N3): the sub line is one paragraph of spans; its first span draws MaxBLD as the two-tone wordmark.
-+      if (run === null) { run = node('Text', { key: `${key}-run`, testID: 'landing-sub', className: L.sub }); copy.push(run); }
-+      (run as StaticNode).children.push(runSpan(p, key, (run as StaticNode).children.length === 0));
-+    } else if (p.role === 'cta') copy.push(node('Button', { key, testID: `static-link-${p.href}`, href: p.href, size: 'lg', variant: 'filled', color: 'amber', className: L.cta }, [txt(p), icon('arrow', `${key}-i`, L.ctaIcon)]));
-     else if (p.role === 'term') {
-       if (terms === null) { terms = node('List', { key: `${key}-terms`, testID: 'landing-terms', className: L.terms }); copy.push(terms); }
-       (terms as StaticNode).children.push(node('ListItem', { key, className: L.term }, [textNode(p, { key: `${key}-t`, component: 'span' })]));
--    } else if (p.role === 'legal') copy.push(textNode(p, { key, testID: 'static-legal', className: L.legal }));
-+    } else if (p.role === 'legal') copy.push(textNode(p, { key, testID: 'static-legal', className: L.fine }));
-     else if (p.role === 'scene') media.push(node('Picture', { key, testID: 'landing-scene', image: derived('scene') }));
-     else if (p.role === 'demo') media.push(node('ReportView', { key, testID: 'landing-demo', view: derived('demo') }));
-     else if (p.role === 'sample') {
-+      if (media.some((m) => m.props.id === 'sample')) fail(`${s.id}: a hero has one sample region`); // task-474: one frame, one arrival (R-D3)
-       sample = node('Stack', { key, id: 'sample', testID: 'landing-sample', component: 'section', tabIndex: 0, label: txt(p), className: L.sample }, [node('ReportPage', { key: `${key}-page`, view: derived('sample') })]);
-       media.push(sample);
-     } else {
-@@ -338,7 +346,7 @@ const heroNode = (s: StaticSection): StaticNode => {
-   }
-   if (title === null) fail(`${s.id}: a hero has a title`);
-   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'header', className: L.hero }, [
--    node('Group', { key: `${s.id}-nav`, component: 'nav', className: L.nav }, [...nav, node('Group', { key: `${s.id}-links`, className: L.navLinks }, links)]),
-+    node('Group', { key: `${s.id}-nav`, component: 'nav', className: L.topBar }, [...nav, node('Group', { key: `${s.id}-links`, className: L.navLinks }, links)]),
-     node('Group', { key: `${s.id}-grid`, className: L.heroGrid }, [
-       node('Stack', { key: `${s.id}-copy`, className: L.heroCopy }, copy),
-       node('Stack', { key: `${s.id}-media`, className: L.media }, media),
-@@ -356,17 +364,20 @@ const figuresNode = (s: StaticSection): StaticNode => {
-   const list = node('List', { key: `${s.id}-list`, testID: 'landing-figures', className: L.figureList });
-   s.parts.forEach((p, i) => {
-     const key = `${s.id}-${i}`;
--    if (p.role === 'heading') { if (list.children.length) fail(`${s.id}: the heading comes first`); head.push(headNode(p, key)); }
--    else if (p.role === 'figure') list.children.push(node('ListItem', { key, className: L.figure }, [textNode(p, { key: `${key}-t`, component: 'span' })]));
-+    // task-474: the heading is the sheet's first cell; a figure is drawn in two levels (value large, the rest of its template small).
-+    if (p.role === 'heading') { if (list.children.length) fail(`${s.id}: the heading comes first`); list.children.push(node('ListItem', { key: `${key}-head`, className: L.figureHead }, [textNode(p, { key, component: 'h2', className: L.figureH2 })])); }
-+    else if (p.role === 'figure') list.children.push(node('ListItem', { key, className: L.figure }, [textNode(p, { key: `${key}-t`, component: 'span', levels: true })]));
-     else for (const k of CITYWIDE_KEYS) list.children.push(node('ListItem', { key: `${key}-${k}`, testID: `landing-checked-${k}`, className: L.figure }, [derived(`checked.${p.group}.${k}`)]));
-   });
--  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, list]);
-+  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.band }, [...head, list]);
- };
- 
- /** items: the heading and lede, then items; an item starts at a label, or at a title not right after a label. */
- const itemsNode = (s: StaticSection): StaticNode => {
-   const head: StaticNode[] = [];
--  const list = node('List', { key: `${s.id}-list`, testID: `landing-${s.id}-items`, className: L.itemList });
-+  // task-474: a section with a lede is the split layout (one card of rows); one without is the numbered steps.
-+  const split = s.parts.some((p) => p.role === 'lede');
-+  const list = node('List', { key: `${s.id}-list`, testID: `landing-${s.id}-items`, className: split ? L.usesList : L.steps });
-   let item: StaticNode | null = null;
-   let prev = '';
-   s.parts.forEach((p, i) => {
-@@ -375,19 +386,25 @@ const itemsNode = (s: StaticSection): StaticNode => {
-       if (item !== null) fail(`${s.id}: the heading and lede come before the items`);
-       head.push(headNode(p, key));
-     } else {
--      if (p.role === 'label' || (p.role === 'title' && prev !== 'label')) {
--        item = node('Stack', { key: `${key}-item`, className: L.itemBox });
--        list.children.push(node('ListItem', { key: `${key}-li` }, [item]));
-+      if (p.role === 'label' || p.role === 'visual' || (p.role === 'title' && prev !== 'label' && prev !== 'visual')) {
-+        item = node('Stack', { key: `${key}-item`, className: split ? L.usesItem : L.itemBox });
-+        list.children.push(node('ListItem', { key: `${key}-li`, ...(split ? {} : { className: L.step }) }, [item]));
-       }
-       if (item === null) fail(`${s.id}: a ${p.role} outside an item`);
-       const box = item as StaticNode;
--      if (p.role === 'label') box.children.push(textNode(p, { key, className: L.itemLabel }));
--      else if (p.role === 'title') box.children.push(textNode(p, { key, component: 'h3', className: L.h3 }));
-+      if (p.role === 'label') box.children.push(textNode(p, { key, className: split ? L.usesLabel : L.itemLabel }));
-+      else if (p.role === 'title') box.children.push(textNode(p, { key, component: 'h3', className: split ? L.usesTitle : L.h3 }));
-+      else if (p.role === 'visual') box.children.push(p.value === undefined
-+        // FE-62 N4: the first three option rows of the sample report, drawn at render from the server's sample view.
-+        ? node('Stack', { key, testID: 'landing-options', options: derived('sample'), className: L.options })
-+        // FE-62 N4: the search pill showing the server value (the sample's own address).
-+        : node('Group', { key, testID: 'landing-pill', className: L.pill }, [icon('search', `${key}-i`, L.pillIcon), node('Text', { key: `${key}-t`, component: 'span', className: L.pillText }, [derived(p.value)])]));
-       else if (p.role === 'text') box.children.push(textNode(p, { key, className: L.itemText }));
-       else box.children.push(node('Picture', { key, testID: 'landing-picture', image: derived('picture') }));
-     }
-     prev = p.role;
-   });
-+  if (split) return node('Group', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.split }, [node('Stack', { key: `${s.id}-head`, className: L.splitHead }, head), list]);
-   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, list]);
- };
- 
-@@ -398,6 +415,7 @@ const plansNode = (s: StaticSection): StaticNode => {
-   const boxes = node('Group', { key: `${s.id}-boxes`, testID: 'landing-plans', className: L.boxes });
-   const foot: StaticNode[] = [];
-   let box: StaticNode | null = null;
-+  let offer: StaticNode | null = null;
-   let before = '';
-   const order = (role: string): void => {
-     if (before === 'price' && role !== 'per') fail(`${s.id}: a price is followed by its per and tax parts`);
-@@ -409,9 +427,15 @@ const plansNode = (s: StaticSection): StaticNode => {
-   s.parts.forEach((p, i) => {
-     const key = `${s.id}-${i}`;
-     order(p.role);
--    if (p.role === 'heading' || p.role === 'intro') {
-+    if (p.role !== 'intro' && p.role !== 'emphasis') offer = null;
-+    if (p.role === 'heading' || p.role === 'intro' || p.role === 'emphasis') {
-       if (box !== null) fail(`${s.id}: the heading and intro come before the boxes`);
--      head.push(headNode(p, key));
-+      if (p.role === 'heading') head.push(headNode(p, key));
-+      else {
-+        // task-474 (FE-62 N3): the offer line is one paragraph of spans (src.html:518).
-+        if (offer === null) { offer = node('Text', { key: `${key}-run`, testID: 'landing-offer', className: L.offer }); head.push(offer); }
-+        (offer as StaticNode).children.push(runSpan(p, key, false));
-+      }
-       return;
-     }
-     if (p.role === 'foot') { foot.push(textNode(p, { key, className: L.foot })); return; }
-@@ -423,7 +447,7 @@ const plansNode = (s: StaticSection): StaticNode => {
-     else if (p.role === 'price') b.children.push(textNode(p, { key, testID: 'landing-price', className: L.price }));
-     else if (p.role === 'per') b.children.push(textNode(p, { key, className: L.per }));
-     else if (p.role === 'tax') b.children.push(textNode(p, { key, testID: 'landing-tax', className: L.tax }));
--    else if (p.role === 'tick') b.children.push(textNode(p, { key, className: L.itemText }));
-+    else if (p.role === 'tick') b.children.push(node('Group', { key: `${key}-g`, className: L.tick }, [icon('tick', `${key}-i`, L.tickIcon), textNode(p, { key, className: L.itemText })]));
-     else if (p.role === 'note') b.children.push(textNode(p, { key, className: L.note }));
-     else if (p.role === 'action') {
-       // task-466 (D-1 a): a form whose one submit button carries the closed plan key; bound to the mount's choosePlan at render.
-@@ -440,19 +464,8 @@ const KIND_NODES: Record<string, (s: StaticSection) => StaticNode> = { prose: pr
- 
- /** The props tree of one page. Sections in table order; every shown text a content ref or a server value ref. */
- export function staticWebTree(page: StaticPage): StaticNode {
--  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections' && k !== 'look')) fail('a page is { sections: [...] } with at least one section');
--  // task-466: the closed look picks the table for this one synchronous build; the dark table is restored after it, so no other page sees it.
--  if (page.look !== undefined && !LOOKS.includes(page.look)) fail(`look ${JSON.stringify(page.look)} is not one of ${LOOKS.join(' | ')}`);
--  const prev = L;
--  L = page.look === 'daylight' ? WEB_DAYLIGHT_LAYOUT : WEB_STATIC_LAYOUT;
--  try {
--    return buildTree(page);
--  } finally {
--    L = prev;
--  }
--}
--
--function buildTree(page: StaticPage): StaticNode {
-+  // task-474 (FE-61): a page is exactly { sections }; the retired key look, of any value, throws here.
-+  if (!isObj(page) || !Array.isArray(page.sections) || page.sections.length === 0 || Object.keys(page).some((k) => k !== 'sections')) fail('a page is { sections: [...] } with at least one section');
-   const sections = page.sections.map((s, i): StaticSection => {
-     const at = `section ${i}`;
-     if (!isObj(s)) return fail(`${at}: not an object`);
-@@ -464,8 +477,6 @@ function buildTree(page: StaticPage): StaticNode {
-   });
-   // SEARCHFIX.3 (task-451): the landing is a page with a titled hero; a plain page's header hero keeps the narrow column.
-   const landing = sections.some((s) => s.kind === 'hero' && s.parts.some((p) => p.role === 'title'));
--  // task-468 (RR-0546 "Every web or app page is in Dayligtht"): an act is drawn on a Daylight page only.
--  if (L !== WEB_DAYLIGHT_LAYOUT && sections.some((s) => s.parts.some((p) => p.act !== undefined))) fail('an act is drawn on a Daylight page only (look: daylight)');
-   return node('Stack', { key: 'page', testID: 'static-page', component: 'main', className: L.screen }, [
-     node('Stack', { key: 'column', className: landing ? L.wide : L.column }, sections.map((s) => (KIND_NODES[s.kind] as (x: StaticSection) => StaticNode)(s))),
-   ]);
-@@ -482,6 +493,9 @@ export type StaticActions = {
-   managePlan: () => void | Promise<void>;
-   paymentMethods: () => void | Promise<void>;
-   invoices: () => void | Promise<void>;
-+  /** task-474: the web delete page's Delete and the pending-deletion Account page's Keep (the act forms post no field). */
-+  deleteAccount: () => void | Promise<void>;
-+  keepAccount: () => void | Promise<void>;
- };
- /** MF-76: the server's values (each a server-formatted string, FE-05) and the shared report views the landing embeds. */
- export type StaticValues = Record<string, string>;
-@@ -540,15 +554,75 @@ const reportOf = <K extends keyof StaticReport>(ref: unknown, name: K, report: S
- 
- const footerOf2 = (report: StaticReport): FooterText => report.footer ?? fail('no footer text (the server leaves this part out)');
- 
-+/** task-474: the two-tone wordmark (Small Pages v8 and landing-v11 draw "Max<b>BLD</b>"). In a string child, a word made of a capitalised part and a
-+ * trailing run of capitals (the content's "MaxBLD") is drawn with that run in report-wordmark; the words come from content as before (FE-18), and a
-+ * string with no such word is drawn as it is. */
-+const BRAND = /\b([A-Z][a-z]+)([A-Z]{2,})\b/g;
-+const brandOf = (c: ReactNode, key: string): ReactNode[] => {
-+  if (typeof c !== 'string') return [c];
-+  const out: ReactNode[] = [];
-+  let at = 0;
-+  for (const m of c.matchAll(BRAND)) {
-+    if (m.index > at) out.push(c.slice(at, m.index));
-+    out.push(<Text key={`${key}-${m.index}`} component="span" inherit className={L.brand}>{m[1]}<Text component="span" inherit className={L.wordmarkBld}>{m[2]}</Text></Text>);
-+    at = m.index + m[0].length;
-+  }
-+  if (at < c.length) out.push(c.slice(at));
-+  return out;
-+};
-+
-+/** task-474: the figure in two levels from its one template: the server value (large), then the rest of the template (small). */
-+const twoLevels = (n: StaticNode, ctx: Ctx): ReactNode => {
-+  const p = n.props;
-+  const [tpl, ...more] = n.children.map((c) => resolveStaticRef(c, ctx.content, ctx.values));
-+  if (more.length || typeof tpl !== 'string' || tpl.split(SLOT).length !== 2 || !isObj(p.value)) return fail('a two-level figure is a template with exactly one {value} slot and its value');
-+  const v = valueOf(p.value.derived, ctx.values);
-+  return (
-+    <Text key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className, component: p.component })}>
-+      <Text component="span" inherit className={L.figureValue}>{v}</Text>
-+      <Text component="span" inherit className={L.figureLabel}>{tpl.replace(SLOT, '')}</Text>
-+    </Text>
-+  );
-+};
-+
-+/** task-474 (FE-62 N4): the first three option rows of the sample report, from the server's sample view as sent (label, name, the max build
-+ * line): the summary section's item parts, a row at each item.label. No sample view throws (the server leaves the part out). */
-+const OPTION_ROWS = 3;
-+const optionRows = (n: StaticNode, ctx: Ctx): ReactNode => {
-+  const p = n.props;
-+  const view = reportOf(p.options, 'sample', ctx.report);
-+  const rows: Array<Record<string, string>> = [];
-+  for (const part of view.sections.find((s) => s.kind === 'summary')?.parts ?? []) {
-+    if (part.role === 'item.label') rows.push({});
-+    const row = rows[rows.length - 1];
-+    if (row !== undefined && part.role.startsWith('item.')) row[part.role.slice('item.'.length)] = part.text;
-+  }
-+  if (rows.length === 0) return fail('the sample view has no summary items');
-+  return (
-+    <Stack key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className })}>
-+      {rows.slice(0, OPTION_ROWS).map((r, i) => (
-+        <Stack key={`${String(p.key)}-${i}`} className={L.optionRow}>
-+          <Text className={L.optionLabel}>{r.label ?? ''}</Text>
-+          <Text className={L.optionTitle}>{r.title ?? ''}</Text>
-+          <Text className={L.optionMax}>{[r.max, r.value, r.unit].filter((x) => x !== undefined && x !== '').join(' ')}</Text>
-+        </Stack>
-+      ))}
-+    </Stack>
-+  );
-+};
-+
- /** One tree node -> its mapped Mantine part. Every element below is a listed library component (bindings.json mapping.web.STATIC) or, by exact
-  * name and module, one of the shared REPORT renderers (MF-76; Spec 126 §11b.1, FE-07). */
- function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
-   const p = n.props;
--  const kids = filled(n.children.map((c) => (isObj(c) && 'component' in c ? renderStaticNode(c as StaticNode, ctx) : resolveStaticRef(c, ctx.content, ctx.values))), p.value, ctx.values);
-+  if (n.component === 'Text' && p.levels === true) return twoLevels(n, ctx);
-+  const raw = filled(n.children.map((c) => (isObj(c) && 'component' in c ? renderStaticNode(c as StaticNode, ctx) : resolveStaticRef(c, ctx.content, ctx.values))), p.value, ctx.values);
-+  const kids = p.brand === true ? raw.flatMap((c, i) => brandOf(c, `${String(p.key)}-b${i}`)) : raw; // task-474: the two-tone wordmark
-   const k = p.key as string | undefined; // React keys are passed by name, never spread
-   const base = defined({ 'data-testid': p.testID, className: p.className });
-   switch (n.component) {
-     case 'Stack': {
-+      if (p.options !== undefined) return optionRows(n, ctx);
-       if (p.submit !== undefined) {
-         // task-466: the plan action's form, bound to the mount's server action; a missing action throws (never a dead button).
-         // task-468: the submit names one of the closed list (choosePlan and the four act actions), each the mount's function of that name.
-@@ -600,6 +674,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
-       const click = handler(p.onClick, ctx);
-       return <Button key={k} {...base} {...look} {...defined({ onClick: click })} disabled={click === undefined}>{kids}</Button>;
-     }
-+    case 'Icon':
-+      return <StaticIcon key={k} name={String(p.name)} className={typeof p.className === 'string' ? p.className : undefined} />;
-     case 'ReportView':
-       return <ReportView key={k} view={reportOf(p.view, 'demo', ctx.report)} />;
-     case 'ReportPage':
-diff --git a/src/components/surfaces/web/staticIcons.tsx b/src/components/surfaces/web/staticIcons.tsx
-new file mode 100644
-index 0000000000000000000000000000000000000000..02e3c807b78f0f455a09ea9166211a853aee723c
---- /dev/null
-+++ b/src/components/surfaces/web/staticIcons.tsx
-@@ -0,0 +1,35 @@
-+// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-62 (parts N1 to N5; N1 the closed icon list), FE-34 (closed names;
-+//            an unknown name throws), docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.2 (refs only; the page names an icon, never draws one).
-+//
-+// task-474 (MF-100 · McWeb card 9; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved",
-+// ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2842) · N1: the closed icon list of the web static page. The shapes are the approved Lot
-+// Intelligence artifact's own (~/Buildo-scratch/mcfrontend/landing-v11/src.html: the house mark :417, the arrow :421, the tick :521, the bell :508,
-+// the search glass :503, the chevron :463), drawn in currentColor so the caller's report-* text class colours them. Every icon is decorative
-+// (aria-hidden): its meaning is the text beside it. A page row never carries an svg; the binding names an icon from this list and an unknown name
-+// throws (nothing is skipped silently). This module is the one place a static-page svg is drawn (the binding itself renders listed parts only, C-8).
-+import type { ReactElement } from 'react';
-+
-+const PATHS = {
-+  house: { box: '0 0 28 28', width: 2, d: ['M7 20V12l7-5 7 5v8'], rect: true },
-+  arrow: { box: '0 0 20 20', width: 2, d: ['M4 10h12M11 5l5 5-5 5'], rect: false },
-+  tick: { box: '0 0 24 24', width: 3, d: ['M5 12l5 5L20 7'], rect: false },
-+  bell: { box: '0 0 20 20', width: 1.6, d: ['M5 8a5 5 0 0 1 10 0c0 5 2 6 2 6H3s2-1 2-6M8.5 17a1.7 1.7 0 0 0 3 0'], rect: false },
-+  search: { box: '0 0 24 24', width: 1.75, d: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-3.5-3.5'], rect: false },
-+  chevron: { box: '0 0 16 16', width: 1.75, d: ['M3 6l5 5 5-5'], rect: false },
-+} as const;
-+
-+export type StaticIconName = keyof typeof PATHS;
-+/** The closed list (FE-62 N1). */
-+export const STATIC_ICON_NAMES = Object.keys(PATHS) as StaticIconName[];
-+
-+/** One decorative icon by its closed name; an unknown name throws. */
-+export function StaticIcon({ name, className }: { name: string; className?: string | undefined }): ReactElement {
-+  if (!Object.hasOwn(PATHS, name)) throw new Error(`staticIcons: unknown icon "${name}" (the closed list is ${STATIC_ICON_NAMES.join(', ')})`);
-+  const p = PATHS[name as StaticIconName];
-+  return (
-+    <svg viewBox={p.box} fill="none" stroke="currentColor" strokeWidth={p.width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-icon={name} className={className}>
-+      {p.rect ? <rect x="1" y="1" width="26" height="26" rx="6" /> : null}
-+      {p.d.map((d) => <path key={d} d={d} />)}
-+    </svg>
-+  );
-+}
-diff --git a/src/lib/auth/account-deletion.ts b/src/lib/auth/account-deletion.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..5d56eea59c8cd1eec1fb5ea3ac7b09f7edb5905b
---- /dev/null
-+++ b/src/lib/auth/account-deletion.ts
-@@ -0,0 +1,308 @@
-+// SPEC LINK: docs/specs/03-mobile/95_mobile_user_profiles.md §6.3 Deletion, §6.4 Reactivation; docs/specs/03-mobile/96_mobile_subscription.md §10
-+//            (the 30-day window; a pending-deletion person is not signed out); docs/specs/02-web-admin/20_stripe_web_checkout.md §6 (delete-time cancel).
-+//
-+// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D1; RR-0546 "1 yes and add teh account delete", MORNING-DECISIONS.md:2824) · the ONE home
-+// of account deletion and keep. The bodies of POST /api/user-profile/delete and POST /api/user-profile/reactivate moved here UNCHANGED (a pure
-+// move: same statements, same order, same log tags), so the phone's routes and the web's server actions call one implementation. Each returns a
-+// closed outcome; the routes map each outcome to the same status and body as before. Server only: no client file imports this module (pinned by
-+// src/tests/account-deletion.infra.test.ts). The one interpolated statement of keep (the client-safe profile select) stays in the reactivate route
-+// and runs through the inTxn callback it passes (scripts/analysis/src-sql-ledger.mjs CLOSED_INTERPOLATED_SET is unchanged).
-+import type { PoolClient } from 'pg';
-+import { query, pool, withTransaction } from '@/lib/db/client';
-+import { logError } from '@/lib/logger';
-+import { markAllEntitlementsCancelledPendingDeletion, upsertEntitlementStatus, isUuid, type Product } from '@/lib/entitlements';
-+// cancelAllStripeSubscriptions (period-end, P26-26D) is the SHARED helper in
-+// @/lib/stripe/client so the delete-time cancel and the admin retry-cancel
-+// route stay byte-identical. Delete-time semantics: schedule
-+// cancel_at_period_end for every live sub (the deleter keeps the paid period;
-+// billing stops at period end — Spec 20 §6). Stripe fires
-+// customer.subscription.updated now and .deleted LATER at period end; the
-+// webhook's `IS DISTINCT FROM 'cancelled_pending_deletion'` fence keeps both
-+// from overwriting the deletion state. Reactivation within the 30-day window
-+// restores the LIVE Stripe status (WF3 2026-07-14): if the period-end sub is
-+// still live it lands 'active'/'past_due', else 'expired' — see
-+// keepAccount below + Spec 95 §6.4.
-+import { cancelAllStripeSubscriptions, getStripeClient, deriveEffectiveStripeStatusByProduct, type StripeManagedStatus } from '@/lib/stripe/client';
-+
-+/** The recovery window in days (Spec 97 section 3; typed, not a setting). The keep check below is `daysElapsed >= DELETION_WINDOW_DAYS`. */
-+export const DELETION_WINDOW_DAYS = 30;
-+const DAY_MS = 86_400_000;
-+
-+/** Whole days elapsed since the deletion stamp (a fraction; the comparison is the caller's, unchanged). */
-+export const daysElapsedSince = (deletedAt: Date, nowMs: number = Date.now()): number => (nowMs - deletedAt.getTime()) / DAY_MS;
-+/** The window has passed: exactly the reactivate route's `daysElapsed >= 30`. */
-+export const windowExpired = (daysElapsed: number): boolean => daysElapsed >= DELETION_WINDOW_DAYS;
-+
-+export type DeleteOutcome = 'deleted' | 'already_deleted' | 'no_profile';
-+export type KeepOutcome<P> = { kind: 'kept'; profile: P | null } | { kind: 'not_found' } | { kind: 'not_deleted' } | { kind: 'window_expired' };
-+
-+/** Schedules the account for deletion (moved unchanged from POST /api/user-profile/delete). Throws on a database failure (the caller logs it). */
-+export async function requestAccountDeletion(uid: string): Promise<DeleteOutcome> {
-+  // Create-if-missing (WF3 2026-11-11, MF-52 D-1 a; the pattern at
-+  // user-profile/route.ts:141). Sign-up creates only a `profiles` row
-+  // (migration 226:35-45), so a user who never hit PATCH /api/user-profile
-+  // has no user_profiles row. The old 404 here meant that user could not
-+  // delete their account in the app (App Store 5.1.1(v)).
-+  await query(`INSERT INTO user_profiles (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`, [uid]);
-+
-+  // Entitlements swap (`.cursor/phase1_plan.md` Item 4 W5): deletion is
-+  // account-level — account_deleted_at on user_profiles PLUS a fan-out to
-+  // EVERY entitlement row the user has (no product filter, deliberately:
-+  // 'cancelled_pending_deletion' must block re-subscribe on all products).
-+  // Both writes commit together or not at all (fold: withTransaction added
-+  // this phase — a mid-write failure must not leave a deleted account with
-+  // live entitlements, or vice versa). The row is read FOR UPDATE inside the
-+  // same transaction (panel security F6), so the idempotency check, the
-+  // stored Stripe customer and the write all use one locked row.
-+  const outcome = await withTransaction(async (client) => {
-+    const locked = await client.query<{ account_deleted_at: string | null; stripe_customer_id: string | null }>(
-+      `SELECT account_deleted_at, stripe_customer_id FROM user_profiles WHERE user_id = $1 FOR UPDATE`,
-+      [uid],
-+    );
-+    const row = locked.rows[0];
-+    if (!row) return { kind: 'no_profile' as const };
-+
-+    // Idempotency: already deleted → 200
-+    if (row.account_deleted_at) return { kind: 'already_deleted' as const };
-+
-+    // A subscription with no stored customer (panel security F1): checkout
-+    // could create a Stripe Customer it failed to store, so the cancel below
-+    // has nothing to call. Mark the debt with the existing
-+    // stripe_cancel_failed_at marker so the operator sweep
-+    // (docs/runbook/stripe_cancel_failed_sweep.md) cancels it by hand.
-+    let orphanSubscriptionId: string | null = null;
-+    if (!row.stripe_customer_id) {
-+      const subs = await client.query<{ stripe_subscription_id: string }>(
-+        `SELECT stripe_subscription_id FROM entitlements
-+         WHERE user_id = $1 AND stripe_subscription_id IS NOT NULL
-+         LIMIT 1`,
-+        [uid],
-+      );
-+      orphanSubscriptionId = subs.rows[0]?.stripe_subscription_id ?? null;
-+    }
-+
-+    await client.query(
-+      `UPDATE user_profiles
-+       SET account_deleted_at = NOW(),
-+           stripe_cancel_failed_at = CASE WHEN $2 THEN NOW() ELSE stripe_cancel_failed_at END,
-+           updated_at = NOW()
-+       WHERE user_id = $1`,
-+      [uid, orphanSubscriptionId !== null],
-+    );
-+    await markAllEntitlementsCancelledPendingDeletion(client, uid);
-+    return {
-+      kind: 'deleted' as const,
-+      stripeCustomerId: row.stripe_customer_id,
-+      orphanSubscriptionId,
-+    };
-+  });
-+
-+  if (outcome.kind === 'no_profile') {
-+    // The insert above ran, so a missing row here is data corruption (same
-+    // handling as subscribe/session's no_profile branch).
-+    logError('[user-profile/delete]', new Error('No user_profiles row after create-if-missing'), {
-+      event: 'data_inconsistency',
-+      uid,
-+    });
-+    return 'no_profile';
-+  }
-+  if (outcome.kind === 'already_deleted') return 'already_deleted';
-+
-+  if (outcome.orphanSubscriptionId) {
-+    logError('[user-profile/delete]', new Error('Subscription has no stored Stripe customer; cancel marked for the operator sweep'), {
-+      uid,
-+      stage: 'stripe_cancel_no_customer',
-+      stripe_subscription_id: outcome.orphanSubscriptionId,
-+    });
-+  }
-+
-+  // Delete-time Stripe cancel (P26-26D): schedule cancel_at_period_end for
-+  // every live subscription (user ruling 2026-07-12 — deleter keeps the paid
-+  // period; billing stops at period end). Loud-non-fatal: a Stripe outage must not block the
-+  // user's right to delete — the failure is logged AND durably marked in
-+  // stripe_cancel_failed_at so the operator sweep
-+  // (docs/runbook/stripe_cancel_failed_sweep.md) retries it. Without the
-+  // marker, a swallowed failure means a deleted user keeps getting billed.
-+  const stripeCustomerId = outcome.stripeCustomerId;
-+  if (stripeCustomerId) {
-+    try {
-+      await cancelAllStripeSubscriptions(stripeCustomerId);
-+    } catch (stripeErr) {
-+      logError('[user-profile/delete]', stripeErr, {
-+        uid,
-+        stage: 'stripe_cancel',
-+        stripe_customer_id: stripeCustomerId,
-+      });
-+      try {
-+        await query(
-+          `UPDATE user_profiles SET stripe_cancel_failed_at = NOW(), updated_at = NOW()
-+           WHERE user_id = $1`,
-+          [uid],
-+        );
-+      } catch (markerErr) {
-+        // Even the marker write failed — the logError above is the last
-+        // line of visibility; the sweep also cross-checks Stripe directly.
-+        logError('[user-profile/delete]', markerErr, { uid, stage: 'stripe_cancel_marker' });
-+      }
-+    }
-+  }
-+
-+  // KNOWN GAP, intentionally NOT implemented as a ban — flagged for
-+  // Security sign-off rather than shipped as a guess (P1-G5 Admin-SDK-
-+  // successor site for Firebase's `revokeRefreshTokens`).
-+  //
-+  // `@supabase/supabase-js`'s GoTrueAdminApi (confirmed via source read of
-+  // this installed version) has NO "invalidate all existing sessions for
-+  // a user id, without blocking future sign-in" method:
-+  //   - `admin.signOut(jwt, scope)` takes the USER'S OWN live JWT (which
-+  //     this server-side deletion flow does not have), not a uid — it
-+  //     cannot be called here at all.
-+  //   - `admin.updateUserById(uid, { ban_duration })` is the closest
-+  //     primitive but is semantically WRONG for this call site: it blocks
-+  //     the account from EVER signing in again until unbanned, which
-+  //     directly conflicts with this route's own 30-day reactivation
-+  //     window (`user-profile/reactivate/route.ts` restores the account
-+  //     — banning here with no matching unban on that path would
-+  //     permanently lock out every reactivated user, a worse regression
-+  //     than leaving the existing session live for its natural ~1hr
-+  //     expiry).
-+  // Net effect: a deleted user's already-issued access token remains
-+  // valid until its own natural expiry (unchanged Supabase default ~1hr)
-+  // instead of being force-revoked immediately. DB state
-+  // (`account_deleted_at`) is authoritative and already gates every
-+  // route that matters; this is a narrower blast radius than the
-+  // Firebase-era immediate revocation, not a correctness bug in the
-+  // deletion itself. Revisit if/when a wave touches
-+  // `user-profile/reactivate/route.ts` and can implement ban+unban as a
-+  // matched pair.
-+
-+    return 'deleted';
-+}
-+
-+/** Keeps an account inside the window (moved unchanged from POST /api/user-profile/reactivate). `inTxn` runs inside the restore transaction (the
-+ * route's client-safe profile select); the web action passes none. Throws on a database failure (the caller logs it). */
-+export async function keepAccount<P>(uid: string, inTxn?: (client: PoolClient) => Promise<P | null>): Promise<KeepOutcome<P>> {
-+  const rows = await query<{
-+    account_deleted_at: string | null;
-+    account_preset: string | null;
-+    stripe_customer_id: string | null;
-+  }>(
-+    `SELECT account_deleted_at, account_preset, stripe_customer_id FROM user_profiles WHERE user_id = $1`,
-+    [uid],
-+  );
-+
-+  const first = rows[0];
-+  if (first === undefined) return { kind: 'not_found' };
-+
-+  const { account_deleted_at, account_preset, stripe_customer_id } = first;
-+
-+  if (!account_deleted_at) return { kind: 'not_deleted' };
-+
-+  const deletedAt = new Date(account_deleted_at);
-+  const daysElapsed = daysElapsedSince(deletedAt);
-+  if (windowExpired(daysElapsed)) return { kind: 'window_expired' };
-+
-+  // Determine the per-product statuses to restore.
-+  //  - Manufacturer is a comp/admin_managed account, independent of Stripe —
-+  //    it must NEVER see the consumer paywall, so it skips the Stripe read.
-+  //    admin_managed is restored on lead_gen specifically (the only product
-+  //    a manufacturer account holds in the single-product window — plan
-+  //    Item 4 W4's stated assumption); any OTHER product's row still falls
-+  //    through the catch-all below so nothing stays deletion-stuck.
-+  //  - Everyone else: because delete now schedules PERIOD-END cancel (the
-+  //    2026-07-12 ruling), subs stay LIVE until period end. A user who
-+  //    reactivates within that already-paid window should get each product's
-+  //    real live status back (RULED 2026-07-14 — review_followups D3), not
-+  //    be forced to re-subscribe. deriveEffectiveStripeStatusByProduct is
-+  //    the money-loop SSOT (shared with the admin reconcile route). We do
-+  //    NOT clear cancel_at_period_end — access lasts the remaining paid
-+  //    period, then lapses to 'expired' via the period-end `.deleted`
-+  //    webhook unless the user re-subscribes.
-+  //  - LOUD-NON-FATAL: a Stripe outage / unconfigured key must never block
-+  //    reactivation — fall back to the expired catch-all and log. The
-+  //    account is restored either way; a subsequent webhook or admin
-+  //    reconcile corrects the status. (Stripe I/O happens BEFORE the
-+  //    transaction — §R9, never hold a txn across network calls.)
-+  let restoredByProduct = new Map<Product, StripeManagedStatus>();
-+  const isManufacturer = account_preset === 'manufacturer';
-+  if (!isManufacturer && stripe_customer_id) {
-+    try {
-+      const stripe = getStripeClient();
-+      const subs = await stripe.subscriptions.list({
-+        customer: stripe_customer_id,
-+        status: 'all',
-+        limit: 100,
-+      });
-+      restoredByProduct = await deriveEffectiveStripeStatusByProduct(pool, subs.data);
-+    } catch (stripeErr) {
-+      logError('[user-profile/reactivate] live Stripe status read failed; defaulting to expired', stripeErr, {
-+        uid,
-+      });
-+      restoredByProduct = new Map();
-+    }
-+  }
-+
-+  // Stripe bookkeeping on reactivation (P26 review + WF3 2026-07-14 round-2):
-+  //   - stripe_cancel_failed_at = NULL: retire any moot delete-time cancel
-+  //     debt (the user is staying). Known edge: if the delete-time cancel
-+  //     itself FAILED, the sub was never scheduled to cancel, so clearing the
-+  //     marker leaves a fully-live sub — benign (favors the user; nothing left
-+  //     to retry-cancel once reactivated). Spec 95 §6.4 Known Failure Modes
-+  //     (Regression Guardian F3).
-+  //   - last_stripe_event_at = NOW() on every touched entitlement row:
-+  //     RE-STAMP the out-of-order watermark to the reactivation instant — do
-+  //     NOT clear it to NULL. On the live-restore path the customer/sub ids
-+  //     are UNCHANGED, so the superseded-subscription fence passes for every
-+  //     event and the watermark is the ONLY guard against a stale/delayed
-+  //     same-subscription event (e.g. an already-resolved
-+  //     invoice.payment_failed) downgrading the freshly-restored status.
-+  //     NULL would DISABLE it (`last_stripe_event_at IS NULL OR ... <` is
-+  //     unconditionally true — Regression Guardian). NOW() keeps it
-+  //     forward-only: the genuine future period-end `.deleted`
-+  //     (created > now) still applies; stale events are rejected. Applied to
-+  //     the catch-all too, for the same reason (judgment call — the plan's
-+  //     catch-all SQL omitted it, but the fence rationale is identical).
-+  const updated = await withTransaction(async (client) => {
-+    // isUuid guard: pre-229 dev uid shapes cannot key an entitlements row
-+    // (UUID FK) — the account-level restore below still applies.
-+    if (isUuid(uid)) {
-+      if (isManufacturer) {
-+        await upsertEntitlementStatus(client, uid, 'lead_gen', 'admin_managed');
-+      } else {
-+        for (const [product, status] of restoredByProduct) {
-+          await client.query(
-+            `UPDATE entitlements
-+             SET status = $3, last_stripe_event_at = NOW(), updated_at = NOW()
-+             WHERE user_id = $1 AND product = $2`,
-+            [uid, product, status],
-+          );
-+        }
-+      }
-+      // Catch-all: any product with no live Stripe subscription found leaves
-+      // the deletion state as 'expired' — nothing stays stuck (plan Item 4
-+      // W4). Ordering matters: the per-product restores above have already
-+      // moved their rows OFF 'cancelled_pending_deletion', so this only
-+      // touches the genuinely unrestored rows.
-+      await client.query(
-+        `UPDATE entitlements
-+         SET status = 'expired', last_stripe_event_at = NOW(), updated_at = NOW()
-+         WHERE user_id = $1 AND status = 'cancelled_pending_deletion'`,
-+        [uid],
-+      );
-+    }
-+    // P24-24A — the response returns only the client-safe column list,
-+    // matching the /api/user-profile GET+PATCH convention.
-+    await client.query(
-+      `UPDATE user_profiles
-+       SET account_deleted_at = NULL,
-+           stripe_cancel_failed_at = NULL,
-+           updated_at = NOW()
-+       WHERE user_id = $1`,
-+      [uid],
-+    );
-+    return inTxn ? inTxn(client) : null;
-+  });
-+
-+
-+  return { kind: 'kept', profile: updated };
-+}
 

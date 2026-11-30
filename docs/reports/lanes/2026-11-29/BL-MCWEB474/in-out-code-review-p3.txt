@@ -1,35 +1,64 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:10cf76b878610984323314c25915ecee06feae99890ce58b1f558a1f04f8705d part 1 of 1 chunk 3 of 9
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 9 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/bindings.json","scripts/surfaces/_schema/census/contracts.json","scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/_schema/census/web-product.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:95cfaaf9e7af9ad328a1f6ffff3526abc84b7a2a72a76c535d1a597899a4d8e2 part 1 of 1 chunk 3 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/census/contracts.json","scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/_schema/census/web-product.json","scripts/surfaces/_schema/converted-surfaces.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
-diff --git a/scripts/surfaces/_schema/bindings.json b/scripts/surfaces/_schema/bindings.json
-index d9113473d160efd130f1b4970c47f5dacc12cd9e..fb73b6c25f38be186d92ade22eb5c6297800ab83 100644
---- a/scripts/surfaces/_schema/bindings.json
-+++ b/scripts/surfaces/_schema/bindings.json
-@@ -1,5 +1,5 @@
- {
--  "$comment": "MF-42 (FE-31; plan.min cut 5, P42-D9 a): the one data home of the binding boundary. libraries = the MaxBLD-new UI packages (one tier); they may be imported only by a listed binding module, a listed provider, a test file or the vendor dir. A converted surface's mount file (mounts[]) may import only a framework package (framework[]), a binding module or a project-internal path (mount_internal[], relative paths included), never a UI library or any other package. modules[] are exact .tsx files under the R-13 component roots, each owned by a promoted platform_shared census entry (promoted_entries[]). ref_kinds and non_display_keys judge golden props (SV-SBIND); widget_types judges render.form (SV-DESC). Shape: screen-data.schema.json#/definitions/bindings. Read by scripts/surfaces/screen-checks.mjs and the FE-31 and FE-05 locks. Dated note 2026-11-09 (MF-37; D-23, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): mapping.web is the closed list of JSX element names each web binding module may render per archetype (FE-31 C-8); RJSF's Mantine theme renders FileInput, NumberInput, TextInput, Select and the submit Button itself, so those names document what a FORM shows rather than JSX in our modules. touch_targets.web lists the Mantine size values that reach 44 px (FE-31 C-9), measured from @mantine/core 9.8.0: inputs and Button lg 50 px, xl 60 px; CloseButton and ActionIcon lg 34 px, xl 44 px. ref_kinds gains contract (FE-32): a golden value {\"contract\": \"<contract_id>.<field>\"} names a field of a CONTRACT descriptor's inputs.field_whitelist. Dated note 2026-11-09 (MF-37; operator \"a, 1-3 approved\"): the web library is Mantine 8.3.18 / mantine-datatable 8.3.13; the touch_targets values were re-measured on @mantine/core 8.3.18 styles.css (--button-height-lg and --input-height-lg 3.125rem, xl 3.75rem; --cb-size-xl and --ai-size-xl 2.75rem = 44 px) and are unchanged. Dated note 2026-11-10 (MF-35; the binding standard, Spec 126 §11b.2 dated note 2026-11-10 item (5); plan ~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md §2): the first mobile binding. modules gains mobile/src/components/surfaces/SurfaceRenderer.tsx and SearchBinding.tsx (archetype SEARCH, owner shared_mobile_surface_binding, promoted); mounts gains the search screen; mount_internal gains @/hooks/ and @/store/ (the screen reads the lookup hook and the recent-searches store); edges is the safe-area EdgeRecord {top: additive}, equal to the legacy edges [top] (an array of strings under a non-display key reads as display text to SV-SBIND); ref_kinds gains derived (P35-D14 a: a declared deviation with a closed list of names, checked by the mobile golden test); non_display_keys gains the React Native prop names that carry no display text (measured with SV-SBIND on the goldens). mapping.mobile.SEARCH is the closed component table of SurfaceRenderer.tsx: its COMPONENTS literal has exactly these keys, each an imported library part (FE-31 C-8 mobile half). touch_targets.mobile names the className token that reaches 44 px on Button and Input: NativeWind's rem is 14 here, so min-h-11 is 38.5 px and only min-h-[44px] is 44 (plan v2 F-A; FE-31 C-9 mobile half). Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 3 item 5 and S3): mapping.web.FORM gains Textarea and DateInput, which RJSF's Mantine theme renders for the offer form's textarea and date widgets (documentation of what a FORM shows, as for the other RJSF names; no Checkbox: trim 4). mounts gain the admin placements page files. MF-44 (dated 2026-11-11; operator \"01-a 0-2 b as long as they are complaint\"; Spec 126 §11b.5): + the web SEARCH module src/components/surfaces/web/SearchBinding.tsx (owner binding_web_search), mapping.web.SEARCH, the web search mounts (the page, its client mount, the not-found and error boundaries of src/app/(maxbld)/parcel-tool) and the parcel-tool provider layout. Dated note 2026-11-11 (MF-48; operator, verbatim: \"just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations\"; ~/Buildo-scratch/mcfrontend/MF-48/DECISIONS.md D-2 a, D-3 a, D-4 a; Spec 126 §11b.2 and §11b.4 dated notes 2026-11-11): the mobile REPORT binding. modules gains ReportBinding.tsx and ReportPageHost.tsx (archetype REPORT, owner binding_mobile_report, promoted); the shared renderer SurfaceRenderer.tsx lists SEARCH and REPORT (the one-archetype rule amended for the render half only). mapping.mobile.REPORT is the renderer's closed REPORT list (a subset of its SEARCH parts, so its COMPONENTS table is unchanged); mapping.mobile.REPORT_HOST is the host's table (FE-31 C-8m host list: the existing @gorhom/bottom-sheet and the shared renderer; libraries.mobile is not extended, a lane finding: seven Buildo-app files import the sheet). ref_kinds gains part ({\"part\": \"<section id>.<part index>.<role>\"} into MF-57's pageViewOf view; <id>.ad.value|disclosure). non_display_keys gains option and panel (the toggle_panel action's arguments) and pressBehavior (the sheet backdrop), measured on the MF-48 goldens and host. Dated note 2026-11-11 (MF-53; operator 2026-11-11, verbatim: \"\\\"choose your lot\\\" and \\\"address issues\\\" screens should be built now and we should only be using the new report obviosuly\"; plan ~/Buildo-scratch/mcfrontend/MF-53/plan.v4.md §3, §8 items 1-2): the first mobile LIST binding, for S-071 mobile_parcel_disambiguation_map (render.projection map). modules gains mobile/src/components/surfaces/LotMapBinding.tsx (archetype LIST, owner the new promoted entry binding_mobile_list, the MF-48 D-2 a form) and SurfaceRenderer.tsx (the render half, owner shared_mobile_surface_binding) renders SEARCH, REPORT and LIST; mapping.mobile.LIST is the closed table of the map page, adding react-native-maps' own MapView, Polygon and Marker (configured by props; no hand-built part). libraries.mobile is NOT extended with react-native-maps: two Buildo-app files import it (LeadMapPane.tsx, map.tsx), the MF-48 L-1 precedent; the renderer imports it as a layout part (FE-31 C-8m MOBILE_PARTS). mounts gains the map page; non_display_keys gains the react-native-maps prop names that carry no display text. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-4): mounts gain the admin lot-size page files (page, client mount, error boundary) of admin_lot_size_revert; report_lot_size_entry has no mount until the entry switch flips (D-6). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) \"1 y 2 y ...\" 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 fold 13; Spec 126 section 11b.5): + the first web STATIC module src/components/surfaces/web/StaticBinding.tsx (owner binding_web_static, promoted), mapping.web.STATIC (the closed list it renders: Stack, Group, Title, Text, List, ListItem and Button; a link is a Button rendered as the Next Link, a real route), and the mounts of the MaxBLD plain pages under src/app/(maxbld)/parcel-tool/(static)/ (Help & Support, Terms, Privacy, and the error and not-found boundaries of web_maxbld_error). No new library; non_display_keys unchanged. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 12, 13): mounts gains the landing (web_landing, parcel-tool/(static)/home/page.tsx; its errors reach the plain pages' boundary, already mounted). mapping.web.STATIC is unchanged: the landing kinds render with the same Mantine parts; the two report regions are the shared REPORT renderers (ReportView, its Picture, ReportPage), embedded by exact name and module as a named exception of the FE-31 C-8 lock (Spec 126 section 11b.1: REPORT keeps the landed renderer; FE-07), never a mapping entry. Server values are {\"derived\": <read>} refs (the existing kind, a closed list: the landing's declared reads). non_display_keys gains tabIndex (the sample region's keyboard stop, 0). Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ... Ensure the least amount of code and use schema's\"): non_display_keys gains topic (a mailto node's topic, one of the closed list in static-page.schema.json, never text); the mail address is a {\"derived\": \"support_inbox\"} ref (the existing kind). Dated note 2026-11-19 (task-353 SUITE.FIX-2): touch_targets.mobile.Button gains min-h-[48px] beside min-h-[44px] (Input stays min-h-[44px] only): the semi question page (SRCH.SEMI, task-319, MF-93) draws Continue and Try again at 48 px in the mock the operator approved (RR-0309, MORNING-DECISIONS.md:1199); the 44 px is a floor (Spec 126 line 351, Spec 128 line 265) and 48 reaches it; orchestrator decision under the pre-approved criteria, MORNING-DECISIONS.md:1227 (not an operator ruling). The check C-9m still requires exactly one min-h- token on the list; nothing under 44 is listed. Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · D13; operator, verbatim: \"3 a\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0321), his answer to option (a), 48 px as built, of the table put to him at :1398): the 48 px of Continue and Try again on the semi page is now the operator's ruling. The words \"orchestrator decision under the pre-approved criteria ... (not an operator ruling)\" in the 2026-11-19 note above were true when written and are superseded by this ruling for the 48 px; they are kept as written. No value of the list changes. Dated note 2026-11-20 (task-384 STD.REPORT-OWN, lane BL-REPORTOWN2; the item put to the operator at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1421, \"3. Leave the reports as components, and bring them under the existing checks (task 384).\", and his words at :1422, verbatim: \"approved [the five items pasted] - remember the app is not beign used - we are in development\"; resolved by a separate grounder under the delegation at :1476): module_roots gains src/components/report/ (a frontend glob, mcbylaws/protected-paths.json dated note of this date); modules gains ReportPage.tsx, ReportView.tsx and ReportPageToggles.tsx (archetype REPORT, owner the promoted entry binding_web_report), so FE-31 C-2b and C-8 judge the web REPORT renderer. It stays a component (Spec 126 section 11b.1: REPORT keeps the landed renderer): mapping.web gets no REPORT list, so its structural C-2b and C-8 findings are pinned per file and per kind in src/tests/surfaces/surface-conformance.logic.test.ts (REPORT_RENDERER_PIN, shrink-only, both directions). C-9 judges golden nodes, not files, and does not reach these three files. Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"): modules gains mobile/src/components/surfaces/PageTableBinding.tsx (archetype LIST, owner binding_mobile_list), the pure builder that draws the rows of a `screens` entry of static-page.json into the props tree SurfaceRenderer.tsx already draws; it renders only components of mapping.mobile.LIST and imports nothing. mapping, mounts and touch_targets are unchanged. Dated note 2026-11-25 (task-465 McFixV2.1; operator RR-0483, MORNING-DECISIONS.md:2523, verbatim: \"your typed search does not execute until you press enter or select an address\"; RR-0487 :2543 \"465 Mock  approved\"): non_display_keys gains onSubmitEditing (the mobile search field Enter key; the plan names it, step 4), the action data {\"action\": \"submit\"}, never display text. The web twin prop onSubmit is not listed: SV-SBIND does not judge an object value under a key it does not list (the plan adds it only if SV-SBIND asks). mapping, modules and touch_targets are unchanged. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): modules gains mobile/src/components/surfaces/AccountBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-073 mobile_parcel_account; mounts gain its two mounts, the Account tab (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (delete-account.tsx); non_display_keys gains page (the open_page action data, one of the closed list help, terms, privacy in static-page.schema.json, never text), keep and go (the target value names of Keep my account and Delete account, the push precedent of route). mapping and touch_targets are unchanged. Dated note 2026-11-28 (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)): modules gains mobile/src/components/surfaces/TrackedBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-072 mobile_tracked_lots; mounts gain its mount, the Tracked Lots tab (mobile/app/(app)/parcel-tool/tracked.tsx); mapping.mobile.LIST gains Svg, SvgPolygon and SvgLine, the react-native-svg parts the renderer already maps for REPORT (the report mark beside View report, RR-0539 Q-B A, and the empty page's lot drawing, as frame 14 draws them). non_display_keys is unchanged (parcelId was already listed). touch_targets is unchanged. Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0547, MORNING-DECISIONS.md:2830): mounts gain the web Account page (web_account, parcel-tool/(static)/account/page.tsx). mapping.web.STATIC, modules, non_display_keys and touch_targets are unchanged: the act forms of FE-60 are drawn with the listed Stack and Button under the existing keys (submit, type).",
-+  "$comment": "MF-42 (FE-31; plan.min cut 5, P42-D9 a): the one data home of the binding boundary. libraries = the MaxBLD-new UI packages (one tier); they may be imported only by a listed binding module, a listed provider, a test file or the vendor dir. A converted surface's mount file (mounts[]) may import only a framework package (framework[]), a binding module or a project-internal path (mount_internal[], relative paths included), never a UI library or any other package. modules[] are exact .tsx files under the R-13 component roots, each owned by a promoted platform_shared census entry (promoted_entries[]). ref_kinds and non_display_keys judge golden props (SV-SBIND); widget_types judges render.form (SV-DESC). Shape: screen-data.schema.json#/definitions/bindings. Read by scripts/surfaces/screen-checks.mjs and the FE-31 and FE-05 locks. Dated note 2026-11-09 (MF-37; D-23, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): mapping.web is the closed list of JSX element names each web binding module may render per archetype (FE-31 C-8); RJSF's Mantine theme renders FileInput, NumberInput, TextInput, Select and the submit Button itself, so those names document what a FORM shows rather than JSX in our modules. touch_targets.web lists the Mantine size values that reach 44 px (FE-31 C-9), measured from @mantine/core 9.8.0: inputs and Button lg 50 px, xl 60 px; CloseButton and ActionIcon lg 34 px, xl 44 px. ref_kinds gains contract (FE-32): a golden value {\"contract\": \"<contract_id>.<field>\"} names a field of a CONTRACT descriptor's inputs.field_whitelist. Dated note 2026-11-09 (MF-37; operator \"a, 1-3 approved\"): the web library is Mantine 8.3.18 / mantine-datatable 8.3.13; the touch_targets values were re-measured on @mantine/core 8.3.18 styles.css (--button-height-lg and --input-height-lg 3.125rem, xl 3.75rem; --cb-size-xl and --ai-size-xl 2.75rem = 44 px) and are unchanged. Dated note 2026-11-10 (MF-35; the binding standard, Spec 126 §11b.2 dated note 2026-11-10 item (5); plan ~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md §2): the first mobile binding. modules gains mobile/src/components/surfaces/SurfaceRenderer.tsx and SearchBinding.tsx (archetype SEARCH, owner shared_mobile_surface_binding, promoted); mounts gains the search screen; mount_internal gains @/hooks/ and @/store/ (the screen reads the lookup hook and the recent-searches store); edges is the safe-area EdgeRecord {top: additive}, equal to the legacy edges [top] (an array of strings under a non-display key reads as display text to SV-SBIND); ref_kinds gains derived (P35-D14 a: a declared deviation with a closed list of names, checked by the mobile golden test); non_display_keys gains the React Native prop names that carry no display text (measured with SV-SBIND on the goldens). mapping.mobile.SEARCH is the closed component table of SurfaceRenderer.tsx: its COMPONENTS literal has exactly these keys, each an imported library part (FE-31 C-8 mobile half). touch_targets.mobile names the className token that reaches 44 px on Button and Input: NativeWind's rem is 14 here, so min-h-11 is 38.5 px and only min-h-[44px] is 44 (plan v2 F-A; FE-31 C-9 mobile half). Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 3 item 5 and S3): mapping.web.FORM gains Textarea and DateInput, which RJSF's Mantine theme renders for the offer form's textarea and date widgets (documentation of what a FORM shows, as for the other RJSF names; no Checkbox: trim 4). mounts gain the admin placements page files. MF-44 (dated 2026-11-11; operator \"01-a 0-2 b as long as they are complaint\"; Spec 126 §11b.5): + the web SEARCH module src/components/surfaces/web/SearchBinding.tsx (owner binding_web_search), mapping.web.SEARCH, the web search mounts (the page, its client mount, the not-found and error boundaries of src/app/(maxbld)/parcel-tool) and the parcel-tool provider layout. Dated note 2026-11-11 (MF-48; operator, verbatim: \"just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations\"; ~/Buildo-scratch/mcfrontend/MF-48/DECISIONS.md D-2 a, D-3 a, D-4 a; Spec 126 §11b.2 and §11b.4 dated notes 2026-11-11): the mobile REPORT binding. modules gains ReportBinding.tsx and ReportPageHost.tsx (archetype REPORT, owner binding_mobile_report, promoted); the shared renderer SurfaceRenderer.tsx lists SEARCH and REPORT (the one-archetype rule amended for the render half only). mapping.mobile.REPORT is the renderer's closed REPORT list (a subset of its SEARCH parts, so its COMPONENTS table is unchanged); mapping.mobile.REPORT_HOST is the host's table (FE-31 C-8m host list: the existing @gorhom/bottom-sheet and the shared renderer; libraries.mobile is not extended, a lane finding: seven Buildo-app files import the sheet). ref_kinds gains part ({\"part\": \"<section id>.<part index>.<role>\"} into MF-57's pageViewOf view; <id>.ad.value|disclosure). non_display_keys gains option and panel (the toggle_panel action's arguments) and pressBehavior (the sheet backdrop), measured on the MF-48 goldens and host. Dated note 2026-11-11 (MF-53; operator 2026-11-11, verbatim: \"\\\"choose your lot\\\" and \\\"address issues\\\" screens should be built now and we should only be using the new report obviosuly\"; plan ~/Buildo-scratch/mcfrontend/MF-53/plan.v4.md §3, §8 items 1-2): the first mobile LIST binding, for S-071 mobile_parcel_disambiguation_map (render.projection map). modules gains mobile/src/components/surfaces/LotMapBinding.tsx (archetype LIST, owner the new promoted entry binding_mobile_list, the MF-48 D-2 a form) and SurfaceRenderer.tsx (the render half, owner shared_mobile_surface_binding) renders SEARCH, REPORT and LIST; mapping.mobile.LIST is the closed table of the map page, adding react-native-maps' own MapView, Polygon and Marker (configured by props; no hand-built part). libraries.mobile is NOT extended with react-native-maps: two Buildo-app files import it (LeadMapPane.tsx, map.tsx), the MF-48 L-1 precedent; the renderer imports it as a layout part (FE-31 C-8m MOBILE_PARTS). mounts gains the map page; non_display_keys gains the react-native-maps prop names that carry no display text. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-4): mounts gain the admin lot-size page files (page, client mount, error boundary) of admin_lot_size_revert; report_lot_size_entry has no mount until the entry switch flips (D-6). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) \"1 y 2 y ...\" 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 fold 13; Spec 126 section 11b.5): + the first web STATIC module src/components/surfaces/web/StaticBinding.tsx (owner binding_web_static, promoted), mapping.web.STATIC (the closed list it renders: Stack, Group, Title, Text, List, ListItem and Button; a link is a Button rendered as the Next Link, a real route), and the mounts of the MaxBLD plain pages under src/app/(maxbld)/parcel-tool/(static)/ (Help & Support, Terms, Privacy, and the error and not-found boundaries of web_maxbld_error). No new library; non_display_keys unchanged. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 12, 13): mounts gains the landing (web_landing, parcel-tool/(static)/home/page.tsx; its errors reach the plain pages' boundary, already mounted). mapping.web.STATIC is unchanged: the landing kinds render with the same Mantine parts; the two report regions are the shared REPORT renderers (ReportView, its Picture, ReportPage), embedded by exact name and module as a named exception of the FE-31 C-8 lock (Spec 126 section 11b.1: REPORT keeps the landed renderer; FE-07), never a mapping entry. Server values are {\"derived\": <read>} refs (the existing kind, a closed list: the landing's declared reads). non_display_keys gains tabIndex (the sample region's keyboard stop, 0). Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ... Ensure the least amount of code and use schema's\"): non_display_keys gains topic (a mailto node's topic, one of the closed list in static-page.schema.json, never text); the mail address is a {\"derived\": \"support_inbox\"} ref (the existing kind). Dated note 2026-11-19 (task-353 SUITE.FIX-2): touch_targets.mobile.Button gains min-h-[48px] beside min-h-[44px] (Input stays min-h-[44px] only): the semi question page (SRCH.SEMI, task-319, MF-93) draws Continue and Try again at 48 px in the mock the operator approved (RR-0309, MORNING-DECISIONS.md:1199); the 44 px is a floor (Spec 126 line 351, Spec 128 line 265) and 48 reaches it; orchestrator decision under the pre-approved criteria, MORNING-DECISIONS.md:1227 (not an operator ruling). The check C-9m still requires exactly one min-h- token on the list; nothing under 44 is listed. Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · D13; operator, verbatim: \"3 a\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0321), his answer to option (a), 48 px as built, of the table put to him at :1398): the 48 px of Continue and Try again on the semi page is now the operator's ruling. The words \"orchestrator decision under the pre-approved criteria ... (not an operator ruling)\" in the 2026-11-19 note above were true when written and are superseded by this ruling for the 48 px; they are kept as written. No value of the list changes. Dated note 2026-11-20 (task-384 STD.REPORT-OWN, lane BL-REPORTOWN2; the item put to the operator at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1421, \"3. Leave the reports as components, and bring them under the existing checks (task 384).\", and his words at :1422, verbatim: \"approved [the five items pasted] - remember the app is not beign used - we are in development\"; resolved by a separate grounder under the delegation at :1476): module_roots gains src/components/report/ (a frontend glob, mcbylaws/protected-paths.json dated note of this date); modules gains ReportPage.tsx, ReportView.tsx and ReportPageToggles.tsx (archetype REPORT, owner the promoted entry binding_web_report), so FE-31 C-2b and C-8 judge the web REPORT renderer. It stays a component (Spec 126 section 11b.1: REPORT keeps the landed renderer): mapping.web gets no REPORT list, so its structural C-2b and C-8 findings are pinned per file and per kind in src/tests/surfaces/surface-conformance.logic.test.ts (REPORT_RENDERER_PIN, shrink-only, both directions). C-9 judges golden nodes, not files, and does not reach these three files. Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"): modules gains mobile/src/components/surfaces/PageTableBinding.tsx (archetype LIST, owner binding_mobile_list), the pure builder that draws the rows of a `screens` entry of static-page.json into the props tree SurfaceRenderer.tsx already draws; it renders only components of mapping.mobile.LIST and imports nothing. mapping, mounts and touch_targets are unchanged. Dated note 2026-11-25 (task-465 McFixV2.1; operator RR-0483, MORNING-DECISIONS.md:2523, verbatim: \"your typed search does not execute until you press enter or select an address\"; RR-0487 :2543 \"465 Mock  approved\"): non_display_keys gains onSubmitEditing (the mobile search field Enter key; the plan names it, step 4), the action data {\"action\": \"submit\"}, never display text. The web twin prop onSubmit is not listed: SV-SBIND does not judge an object value under a key it does not list (the plan adds it only if SV-SBIND asks). mapping, modules and touch_targets are unchanged. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): modules gains mobile/src/components/surfaces/AccountBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-073 mobile_parcel_account; mounts gain its two mounts, the Account tab (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (delete-account.tsx); non_display_keys gains page (the open_page action data, one of the closed list help, terms, privacy in static-page.schema.json, never text), keep and go (the target value names of Keep my account and Delete account, the push precedent of route). mapping and touch_targets are unchanged. Dated note 2026-11-28 (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)): modules gains mobile/src/components/surfaces/TrackedBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-072 mobile_tracked_lots; mounts gain its mount, the Tracked Lots tab (mobile/app/(app)/parcel-tool/tracked.tsx); mapping.mobile.LIST gains Svg, SvgPolygon and SvgLine, the react-native-svg parts the renderer already maps for REPORT (the report mark beside View report, RR-0539 Q-B A, and the empty page's lot drawing, as frame 14 draws them). non_display_keys is unchanged (parcelId was already listed). touch_targets is unchanged. Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0547, MORNING-DECISIONS.md:2830): mounts gain the web Account page (web_account, parcel-tool/(static)/account/page.tsx). mapping.web.STATIC, modules, non_display_keys and touch_targets are unchanged: the act forms of FE-60 are drawn with the listed Stack and Button under the existing keys (submit, type). Dated note 2026-11-29 (task-474, MF-100 · McWeb card 9; RR-0546 \"1 yes and add teh account delete\", MORNING-DECISIONS.md:2824; RR-0548 Q3 A): mounts gain the web delete page and the public page after Delete (web_account_delete, parcel-tool/(static)/account/delete/page.tsx and account/deleted/page.tsx). mapping.web.STATIC, modules, non_display_keys and touch_targets are unchanged: Delete and Keep are two more act forms (N5, RR-0549) drawn with the listed Stack and Button.",
-   "libraries": {
-     "web": ["@mantine/core", "@mantine/hooks", "@mantine/dates", "@mantine/dropzone", "@mantine/carousel", "mantine-datatable", "@rjsf/core", "@rjsf/mantine", "@rjsf/utils", "@rjsf/validator-ajv8"],
-     "mobile": ["@rn-primitives/*"]
-@@ -64,7 +64,9 @@
-     { "surface": "web_plans", "path": "src/app/(maxbld)/parcel-tool/subscribe/page.tsx" },
-     { "surface": "web_checkout_success", "path": "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx" },
-     { "surface": "web_checkout_cancel", "path": "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx" },
--    { "surface": "web_account", "path": "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx" }
-+    { "surface": "web_account", "path": "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx" },
-+    { "surface": "web_account_delete", "path": "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx" },
-+    { "surface": "web_account_delete", "path": "src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx" }
-   ],
-   "providers": ["src/components/surfaces/web/AdminMantineProvider.tsx", "src/app/(maxbld)/admin/layout.tsx", "src/app/(maxbld)/parcel-tool/layout.tsx"],
-   "promoted_entries": ["binding_web_form", "binding_web_list", "binding_web_search", "shared_mobile_surface_binding", "binding_mobile_report", "binding_mobile_list", "binding_web_static", "binding_web_report"],
 diff --git a/scripts/surfaces/_schema/census/contracts.json b/scripts/surfaces/_schema/census/contracts.json
-index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838dbd40bb7 100644
+index accb5c16e545e31075490160f04d48ac21c1a9ad..192f7d794ed69504ba44a6c905f56cd28faa3de2 100644
 --- a/scripts/surfaces/_schema/census/contracts.json
 +++ b/scripts/surfaces/_schema/census/contracts.json
-@@ -23052,7 +23052,7 @@
+@@ -22031,7 +22031,7 @@
+     "status": "exists",
+     "docs": {
+       "purpose": "Lets a paying subscriber search for a property by address, or pick a specific close match, and see the estimated construction costs and nearby neighbourhood build activity for that property.",
+-      "data_story": "It reads 7 tables through inputs.tables — `parcels`, `address_points`, `parcel_address_points`, `coa_applications`, `user_profiles`, `entitlements` and `logic_variables` — and besides them `usage_events` (the meter) and (MB-44 W, task-123, only while the web live switch is on; it is off) the stored report rows `parcel_maxbld_scenarios` and the Layer 2 stamps `bylaw_resolution_lot_stamps` — and writes one: a `usage_events` row (`property_view`) for each new lot a `parcel_tool` holder opens in the billing month (MF-45). Its response is an explicit pick-by-name projection of the 95 names in inputs.field_whitelist, so a column added to a table upstream does not leak into the client by accident. It is called from 1 place: `mobile/src/hooks/useParcelLookup.ts`. Dated 2026-11-11 (MF-53): every response also names its `resolution`; for multi_parcel and unlinked only, a `map` block (lot outlines from parcels.geom, area by the report rule area_sqft_m2_dot from lot_size_sqm, frontage by len1 from frontage_m, zoning_zn_string, centroid_lat/lng, the address pin from address_points.latitude/longitude, a start view, and on unlinked the neighbour outlines within the logic-variable radius). The map is not metered. Dated 2026-11-12 (MF-48 Stage B; operator \"Ball y\", B-3 a; Spec 100 §3.2 dated note): a hit also carries `page`, the mobile report page view built on the server by MF-57's core (pageViewOf(buildPage(response))) from the lot's producer response (src/lib/parcels/report-page.ts); it is null for every lot until MB-44 serves a producer, absent of meaning on candidates, a miss or a dangling id (null), and .strict() at every level (target, layout, sections, parts, ad). \"It reads no table today and changes no meter.\" Corrected 2026-11-20 (M-246, FIX.SPECS · task-376; the prior sentence is kept in quotation marks; operator, verbatim, 2026-11-19, RR-0278, decision-81, MORNING-DECISIONS.md:1082: \"it shouldn't count the report unless the report is produced. I should only be charged a report if I find the address and lot I'm looking for and a report is produced\"): the first half stopped being true with the dated notes of 2026-11-19 below (the stored reads of MB-44 W and the one-lot compute of LOAD.1, both behind the web live switch), and the second half with the report-produced meter: a parcel_tool hit counts one report only when its `page` is produced; a hit with no `page` (candidates, a miss, a map, a dangling id, an unsure lot held before its semi question, a lot with no stored or computed page) counts nothing (logged not_produced, semi_pending or not_evaluated). The held page and the `semi=answered` request key are the design of task-360 and task-319, not an operator ruling: RR-0278 does not rule the semi flag. See Spec 100 section 3.2 dated note 2026-11-20. Dated 2026-11-19 (LOAD.1, task-266, M-246): while the web live switch is on (it is off), a hit whose stored page is missing or stale is computed in memory by the Layer 3 step's own core (src/lib/parcels/report-compute.ts), which reads for that one lot, besides the stored tables above, the Layer 2 results `bylaw_resolution_results` and `bylaw_resolution_option_results`, the lookups `bylaw_resolution_units` and `bylaw_resolution_texts`, `parcel_abutments`, `parcel_maxbld_population`, the lot geometry and street columns of `parcels`, and the validated step settings of `logic_variables`; it writes nothing (the record write is ST.P1), adds no response key, and a lot with no Layer 2 stamp stays a miss. Dated 2026-11-24 (SEARCHFIX.1, task-449; operator, verbatim, RR-0442, MORNING-DECISIONS.md:2276: \"It should open on an exact match and we have a different process for address mistakes\"; RR-0443 c, :2284: \"What happens with a partial address? Similar to an address mistake they need to select from the available addresses that are close\"): exact match opens; a typeahead, a street type or direction conflict, a unit, letter or dash form, and a mistype list. A lot opens (`unique`) on the exact read, or on a one-row typeahead that is the typed address in full; every other one-row leftover is `text_candidates`. No `resolution` value is added and the meter is unchanged. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): the q form only finds the lot: it sends page null and runs neither the stored read nor the compute; the report is read or computed once, on the parcelId read the pick opens. The fast read (the request flag fast=1, parcelId only, never with semi; the semi=answered precedent) sends the stored page if there is one, else whatWeChecked: the What we checked view of the lot (readWhatWeChecked, built by MF-57's core into ViewChecked, href null), else nothing; it never computes.",
++      "data_story": "It reads 7 tables through inputs.tables — `parcels`, `address_points`, `parcel_address_points`, `coa_applications`, `user_profiles`, `entitlements` and `logic_variables` — and besides them `usage_events` (the meter) and (MB-44 W, task-123, only while the web live switch is on; it is off) the stored report rows `parcel_maxbld_scenarios` and the Layer 2 stamps `bylaw_resolution_lot_stamps` — and writes one: a `usage_events` row (`property_view`) for each new lot a `parcel_tool` holder opens in the billing month (MF-45). Its response is an explicit pick-by-name projection of the 95 names in inputs.field_whitelist, so a column added to a table upstream does not leak into the client by accident. It is called from 1 place: `mobile/src/hooks/useParcelLookup.ts`. Dated 2026-11-11 (MF-53): every response also names its `resolution`; for multi_parcel and unlinked only, a `map` block (lot outlines from parcels.geom, area by the report rule area_sqft_m2_dot from lot_size_sqm, frontage by len1 from frontage_m, zoning_zn_string, centroid_lat/lng, the address pin from address_points.latitude/longitude, a start view, and on unlinked the neighbour outlines within the logic-variable radius). The map is not metered. Dated 2026-11-12 (MF-48 Stage B; operator \"Ball y\", B-3 a; Spec 100 §3.2 dated note): a hit also carries `page`, the mobile report page view built on the server by MF-57's core (pageViewOf(buildPage(response))) from the lot's producer response (src/lib/parcels/report-page.ts); it is null for every lot until MB-44 serves a producer, absent of meaning on candidates, a miss or a dangling id (null), and .strict() at every level (target, layout, sections, parts, ad). \"It reads no table today and changes no meter.\" Corrected 2026-11-20 (M-246, FIX.SPECS · task-376; the prior sentence is kept in quotation marks; operator, verbatim, 2026-11-19, RR-0278, decision-81, MORNING-DECISIONS.md:1082: \"it shouldn't count the report unless the report is produced. I should only be charged a report if I find the address and lot I'm looking for and a report is produced\"): the first half stopped being true with the dated notes of 2026-11-19 below (the stored reads of MB-44 W and the one-lot compute of LOAD.1, both behind the web live switch), and the second half with the report-produced meter: a parcel_tool hit counts one report only when its `page` is produced; a hit with no `page` (candidates, a miss, a map, a dangling id, an unsure lot held before its semi question, a lot with no stored or computed page) counts nothing (logged not_produced, semi_pending or not_evaluated). The held page and the `semi=answered` request key are the design of task-360 and task-319, not an operator ruling: RR-0278 does not rule the semi flag. See Spec 100 section 3.2 dated note 2026-11-20. Dated 2026-11-19 (LOAD.1, task-266, M-246): while the web live switch is on (it is off), a hit whose stored page is missing or stale is computed in memory by the Layer 3 step's own core (src/lib/parcels/report-compute.ts), which reads for that one lot, besides the stored tables above, the Layer 2 results `bylaw_resolution_results` and `bylaw_resolution_option_results`, the lookups `bylaw_resolution_units` and `bylaw_resolution_texts`, `parcel_abutments`, `parcel_maxbld_population`, the lot geometry and street columns of `parcels`, and the validated step settings of `logic_variables`; it writes nothing (the record write is ST.P1), adds no response key, and a lot with no Layer 2 stamp stays a miss. Dated 2026-11-24 (SEARCHFIX.1, task-449; operator, verbatim, RR-0442, MORNING-DECISIONS.md:2276: \"It should open on an exact match and we have a different process for address mistakes\"; RR-0443 c, :2284: \"What happens with a partial address? Similar to an address mistake they need to select from the available addresses that are close\"): exact match opens; a typeahead, a street type or direction conflict, a unit, letter or dash form, and a mistype list. A lot opens (`unique`) on the exact read, or on a one-row typeahead that is the typed address in full; every other one-row leftover is `text_candidates`. No `resolution` value is added and the meter is unchanged. Dated 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4, MF-99, lane BL-MCFIX267; RR-0485 MD:2533, RR-0491 MD:2563, RR-0492 MD:2567, RR-0493 MD:2571, RR-0494 MD:2575, RR-0497 MD:2588): the q form only finds the lot: it sends page null and runs neither the stored read nor the compute; the report is read or computed once, on the parcelId read the pick opens. The fast read (the request flag fast=1, parcelId only, never with semi; the semi=answered precedent) sends the stored page if there is one, else whatWeChecked: the What we checked view of the lot (readWhatWeChecked, built by MF-57's core into ViewChecked, href null), else nothing; it never computes. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is now read from the record table `parcel_report_records` (migration 337; src/lib/report-projection/read-stored.ts readStoredRecord, with the current settings sha from the step's own config read, src/lib/report-projection/settings-sha.ts), no longer from `parcel_maxbld_scenarios`; a record is served only when its whole stamp is current. On a miss the one-lot compute runs (src/lib/parcels/report-record.ts readOrComputeLot) and the route writes that lot's record (writeLotRecord, one transaction, one row per drawn option) only AFTER the meter answers counted, already_counted or unmetered: a refused or uncounted open stores nothing (RR-0278). So it writes two tables: the `usage_events` row and the lot's `parcel_report_records` rows. A store is not a use: the meter is unchanged. The fast read (fast=1) still never computes or writes. All of it only while the web live switch is on; it is off.",
+       "under_126": "Becomes a **CONTRACT descriptor** of archetype `QUERY`. It declares its `database.reads[]` with named columns, its response projection as an explicit whitelist, its auth class, its rate bucket and its staleness — and `outputs.writes` is forced to `\"none\"`. Its `consumers[]` becomes the edge list of the fan-out graph — the join nothing in this estate holds today."
+     },
+     "evidence": {
+@@ -22540,7 +22540,7 @@
+     },
+     "outputs": {
+       "answer": "contract_only",
+-      "why": "This route IS the mutation contract: it writes 1 table(s) synchronously (the usage_events property_view row through openReport; the user_profiles insert of getCurrentUserContext runs only in dev mode for dev-user, src/lib/auth/get-user-context.ts:84) inside the request and returns the result — there is no optimistic client-side flip to reconcile.",
++      "why": "This route IS the mutation contract: it writes 2 table(s) synchronously (the usage_events property_view row through openReport, and after the meter the lot's parcel_report_records rows, ST.P1; the user_profiles insert of getCurrentUserContext runs only in dev mode for dev-user, src/lib/auth/get-user-context.ts:84) inside the request and returns the result — there is no optimistic client-side flip to reconcile. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): it also writes the lot's parcel_report_records rows after the meter (src/app/api/parcels/lookup/route.ts:138, src/lib/parcels/report-record.ts:167), never on limit_reached, not_entitled, semi_pending, not_evaluated or not_produced.",
+       "evidence": [
+         "src/app/api/parcels/lookup/route.ts:102-114",
+         "src/lib/entitlements/index.ts:590-609"
+@@ -22565,6 +22565,32 @@
+             "src/lib/entitlements/index.ts:590-609",
+             "migrations/303_parcel_tool_entitlement_usage.sql"
+           ]
++        },
++        {
++          "table": "parcel_report_records",
++          "columns": [
++            "parcel_pk",
++            "option_key",
++            "layer2_table_version",
++            "layer2_evaluator_version",
++            "settings_sha",
++            "catalogue_sha",
++            "switchboard_sha",
++            "building_types_sha",
++            "shape_sha",
++            "input_stamp",
++            "fields",
++            "content_sha",
++            "computed_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
++          "evidence": [
++            "src/lib/parcels/report-record.ts:45 (UPSERT_SQL)",
++            "src/app/api/parcels/lookup/route.ts:138",
++            "migrations/337_parcel_report_records.sql"
++          ]
+         }
+       ]
+     },
+@@ -23052,7 +23078,7 @@
            "owner_spec": "docs/specs/03-mobile/97_mobile_settings_notifications_offboarding.md",
            "evidence": [
              "src/app/api/parcels/entitlement/route.ts:66-69",
@@ -38,7 +67,126 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
            ]
          },
          {
-@@ -30232,27 +30232,27 @@
+@@ -23381,7 +23407,7 @@
+     "status": "exists",
+     "docs": {
+       "purpose": "The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report (\"Max build\"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line.",
+-      "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters.",
++      "data_story": "It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads \"Not yet evaluated\" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads \"Not yet evaluated\". It still writes nothing and never meters.",
+       "under_126": "A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived \"new nearby ruling\" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a)."
+     },
+     "evidence": {
+@@ -23396,9 +23422,10 @@
+       ],
+       "tables": [
+         "src/lib/parcels/tracked.ts:55-70 (TRACKED_LIST_SQL)",
+-        "src/lib/report-projection/read-stored.ts:60-73 (readStoredPage)",
++        "src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)",
+         "src/lib/entitlements/index.ts:622 (readCountedParcelRefs)",
+-        "migrations/335_user_tracked_lots.sql"
++        "migrations/335_user_tracked_lots.sql",
++        "src/lib/report-projection/read-stored.ts:166 (readStoredRecord, ST.P1)"
+       ],
+       "gate": [
+         "src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'",
+@@ -23445,11 +23472,12 @@
+     },
+     "inputs": {
+       "answer": "app_outputs",
+-      "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window.",
++      "why": "It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is the record table parcel_report_records (src/lib/report-projection/read-stored.ts:166 readStoredRecord), not parcel_maxbld_scenarios.",
+       "evidence": [
+         "src/lib/parcels/tracked.ts:55-70",
+         "src/lib/report-projection/read-stored.ts:60-73",
+-        "src/lib/entitlements/index.ts:622"
++        "src/lib/entitlements/index.ts:622",
++        "src/lib/report-projection/read-stored.ts:166 (readStoredRecord)"
+       ],
+       "contract_ref": [],
+       "query_key": [
+@@ -23560,6 +23588,30 @@
+           "evidence": [
+             "src/lib/entitlements/index.ts:622 (readCountedParcelRefs, read-only)"
+           ]
++        },
++        {
++          "table": "parcel_report_records",
++          "columns": [
++            "option_key",
++            "layer2_table_version",
++            "layer2_evaluator_version",
++            "settings_sha",
++            "catalogue_sha",
++            "switchboard_sha",
++            "building_types_sha",
++            "shape_sha",
++            "input_stamp",
++            "fields",
++            "content_sha"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
++          "evidence": [
++            "src/lib/report-projection/read-stored.ts:42 (RECORD_SQL)",
++            "src/lib/parcels/tracked.ts:153 (listTrackedLots)",
++            "migrations/337_parcel_report_records.sql"
++          ]
+         }
+       ]
+     },
+@@ -23846,7 +23898,7 @@
+     "status": "exists",
+     "docs": {
+       "purpose": "Tracks one lot for the signed-in MaxBLD user: the report's Track this lot button (RR-0535 Q2 A) adds the lot to their Tracked Lots.",
+-      "data_story": "It checks the lot exists in `parcels` (404 if not) and inserts one `user_tracked_lots` row (user, lot) with ON CONFLICT DO NOTHING, so POST twice is one row and both answer 200. The jurisdiction takes its column default; no scenario key is read. It is the call point task-265 (ST.P1, trigger 2) fills with the stored-record write; nothing else is written now.",
++      "data_story": "It checks the lot exists in `parcels` (404 if not) and inserts one `user_tracked_lots` row (user, lot) with ON CONFLICT DO NOTHING, so POST twice is one row and both answer 200. The jurisdiction takes its column default; no scenario key is read. It is the call point task-265 (ST.P1, trigger 2) fills with the stored-record write; nothing else is written now. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): after the row is inserted or found, the POST calls storeTrackedRecord (src/lib/parcels/tracked.ts:197; src/app/api/parcels/tracked/route.ts:93), which makes the lot's record current (ensureLotRecord) only while the live switch is on and only for a lot already counted in the caller's current report window; any other lot is inserted and nothing is computed or stored. A failed store is logged and the POST still answers 200. The meter is never touched.",
+       "under_126": "A CONTRACT descriptor of archetype `MUTATION`. The body is the .strict() TrackedLotBodySchema ({ parcel_id } only: no jurisdiction, no scenario key, no user id from a client); the response is the .strict() TrackedWriteResponseSchema { parcelId, tracked }. The report meter is never touched. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3)."
+     },
+     "evidence": {
+@@ -23937,7 +23989,7 @@
+     },
+     "outputs": {
+       "answer": "direct_db",
+-      "why": "One INSERT ... ON CONFLICT DO NOTHING of the caller's (user_id, parcel_id); never a report, never usage_events.",
++      "why": "One INSERT ... ON CONFLICT DO NOTHING of the caller's (user_id, parcel_id); never a report, never usage_events. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): for a counted lot whose record is not current it also writes that lot's parcel_report_records rows (src/lib/parcels/tracked.ts:197); never usage_events.",
+       "evidence": [
+         "src/lib/parcels/tracked.ts:71-72",
+         "src/lib/parcels/tracked.ts:165-175"
+@@ -23957,6 +24009,32 @@
+             "src/lib/parcels/tracked.ts:71-72",
+             "src/lib/parcels/tracked.ts:165-175"
+           ]
++        },
++        {
++          "table": "parcel_report_records",
++          "columns": [
++            "parcel_pk",
++            "option_key",
++            "layer2_table_version",
++            "layer2_evaluator_version",
++            "settings_sha",
++            "catalogue_sha",
++            "switchboard_sha",
++            "building_types_sha",
++            "shape_sha",
++            "input_stamp",
++            "fields",
++            "content_sha",
++            "computed_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
++          "evidence": [
++            "src/lib/parcels/tracked.ts:197 (storeTrackedRecord)",
++            "src/lib/parcels/report-record.ts:190 (ensureLotRecord)",
++            "migrations/337_parcel_report_records.sql"
++          ]
+         }
+       ]
+     },
+@@ -30232,27 +30310,27 @@
          "src/app/api/user-profile/delete/route.ts:1"
        ],
        "contracts": [
@@ -77,7 +225,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
        ],
        "emits": [
          "src/app/api/user-profile/delete/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
-@@ -30288,7 +30288,7 @@
+@@ -30288,7 +30366,7 @@
        "answer": "app_outputs",
        "why": "It reads 1 table(s) directly; none is written by a pipeline step — they are written by API routes, jobs or migration seeds — but the input is still the database, not another contract.",
        "evidence": [
@@ -86,7 +234,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          "docs/specs/00-architecture/00_system_map.md:80",
          "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
        ],
-@@ -30308,7 +30308,7 @@
+@@ -30308,7 +30386,7 @@
            "chain_position": "n/a",
            "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
            "evidence": [
@@ -95,7 +243,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
              "docs/specs/00-architecture/00_system_map.md:80",
              "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
            ]
-@@ -30319,11 +30319,11 @@
+@@ -30319,11 +30397,11 @@
        "answer": "contract_only",
        "why": "This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile.",
        "evidence": [
@@ -110,7 +258,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          "docs/specs/00-architecture/00_system_map.md:80",
          "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
        ],
-@@ -30339,7 +30339,7 @@
+@@ -30339,7 +30417,7 @@
            "chain_position": "n/a",
            "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
            "evidence": [
@@ -119,7 +267,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
              "migrations/228_entitlements.sql:21",
              "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
            ]
-@@ -30355,8 +30355,8 @@
+@@ -30355,8 +30433,8 @@
            "chain_position": "n/a",
            "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
            "evidence": [
@@ -130,7 +278,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
              "docs/specs/00-architecture/00_system_map.md:80",
              "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
            ]
-@@ -30367,7 +30367,7 @@
+@@ -30367,7 +30445,7 @@
        "answer": "server_only",
        "why": "A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself.",
        "evidence": [
@@ -139,7 +287,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          "src/lib/api/with-api-envelope.ts:27-52"
        ],
        "fields": []
-@@ -30376,7 +30376,7 @@
+@@ -30376,7 +30454,7 @@
        "answer": "live",
        "why": "Every read runs against the base tables on each request — there is no cache layer between the handler and the database.",
        "evidence": [
@@ -148,7 +296,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          "docs/specs/00-architecture/00_system_map.md:80",
          "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
        ],
-@@ -30388,7 +30388,7 @@
+@@ -30388,7 +30466,7 @@
          "why": "classifyRoute(\"/api/user-profile/delete\") returns \"authenticated\" (executed 2026-09-15); the handler re-verifies the caller in-process.",
          "evidence": [
            "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path",
@@ -157,7 +305,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          ]
        },
        "rls_class": {
-@@ -30421,7 +30421,7 @@
+@@ -30421,7 +30499,7 @@
          "severity": "FAIL",
          "blocking": true,
          "when": "pre",
@@ -166,7 +314,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
        },
        {
          "id": "contract_user_profile_delete__error_envelope",
-@@ -30437,7 +30437,7 @@
+@@ -30437,7 +30515,7 @@
          "severity": "FAIL",
          "blocking": false,
          "when": "post",
@@ -175,7 +323,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
        },
        {
          "id": "contract_user_profile_delete__schema_declared",
-@@ -30473,23 +30473,23 @@
+@@ -30473,23 +30551,23 @@
        "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape.",
        "evidence": [
          "src/lib/api/with-api-envelope.ts:27-52",
@@ -209,7 +357,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          }
        ]
      },
-@@ -30553,7 +30553,7 @@
+@@ -30553,7 +30631,7 @@
        },
        {
          "what": "error classes outside the closed set are not representable: 404",
@@ -218,7 +366,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          "check_id": "contract_user_profile_delete__error_envelope"
        },
        {
-@@ -30608,32 +30608,32 @@
+@@ -30608,32 +30686,32 @@
          "src/app/api/user-profile/reactivate/route.ts:1"
        ],
        "contracts": [
@@ -265,7 +413,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
        ],
        "emits": [
          "src/app/api/user-profile/reactivate/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
-@@ -30672,14 +30672,14 @@
+@@ -30672,14 +30750,14 @@
        "evidence": [
          "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
          "src/lib/userProfile.schema.ts:122",
@@ -283,7 +431,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
        ],
        "contract_ref": [],
        "query_key": [],
-@@ -30726,7 +30726,7 @@
+@@ -30726,7 +30804,7 @@
            "evidence": [
              "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
              "src/lib/userProfile.schema.ts:122",
@@ -292,7 +440,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
              "migrations/228_entitlements.sql:21",
              "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
            ]
-@@ -30740,7 +30740,7 @@
+@@ -30740,7 +30818,7 @@
            "chain_position": "n/a",
            "owner_spec": "docs/specs/02-web-admin/86_control_panel.md",
            "evidence": [
@@ -301,7 +449,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
              "docs/specs/00-architecture/00_system_map.md:94",
              "docs/reference/data-lineage-map.md:646 — table present, no pipeline producer listed",
              "docs/reference/data-lineage-map.md — no `## `logic_variables`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
-@@ -30781,8 +30781,8 @@
+@@ -30781,8 +30859,8 @@
            "chain_position": "n/a",
            "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
            "evidence": [
@@ -312,7 +460,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
              "docs/specs/00-architecture/00_system_map.md:80",
              "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
            ]
-@@ -30793,12 +30793,12 @@
+@@ -30793,12 +30871,12 @@
        "answer": "contract_only",
        "why": "This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile.",
        "evidence": [
@@ -329,7 +477,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          "docs/specs/00-architecture/00_system_map.md:80",
          "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
        ],
-@@ -30818,9 +30818,9 @@
+@@ -30818,9 +30896,9 @@
            "chain_position": "n/a",
            "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
            "evidence": [
@@ -342,7 +490,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
              "migrations/228_entitlements.sql:21",
              "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
            ]
-@@ -30836,7 +30836,7 @@
+@@ -30836,7 +30914,7 @@
            "chain_position": "n/a",
            "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
            "evidence": [
@@ -351,7 +499,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
              "docs/specs/00-architecture/00_system_map.md:80",
              "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
            ]
-@@ -30847,7 +30847,7 @@
+@@ -30847,7 +30925,7 @@
        "answer": "server_only",
        "why": "A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself.",
        "evidence": [
@@ -360,7 +508,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          "src/lib/api/with-api-envelope.ts:27-52"
        ],
        "fields": []
-@@ -30858,7 +30858,7 @@
+@@ -30858,7 +30936,7 @@
        "evidence": [
          "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
          "src/lib/userProfile.schema.ts:122",
@@ -369,7 +517,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          "migrations/228_entitlements.sql:21"
        ],
        "offline": "none"
-@@ -30869,7 +30869,7 @@
+@@ -30869,7 +30947,7 @@
          "why": "classifyRoute(\"/api/user-profile/reactivate\") returns \"authenticated\" (executed 2026-09-15); the handler re-verifies the caller in-process.",
          "evidence": [
            "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path",
@@ -378,7 +526,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          ]
        },
        "rls_class": {
-@@ -30903,7 +30903,7 @@
+@@ -30903,7 +30981,7 @@
          "severity": "FAIL",
          "blocking": true,
          "when": "pre",
@@ -387,7 +535,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
        },
        {
          "id": "contract_user_profile_reactivate__error_envelope",
-@@ -30919,7 +30919,7 @@
+@@ -30919,7 +30997,7 @@
          "severity": "FAIL",
          "blocking": false,
          "when": "post",
@@ -396,7 +544,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
        },
        {
          "id": "contract_user_profile_reactivate__schema_declared",
-@@ -30955,28 +30955,28 @@
+@@ -30955,28 +31033,28 @@
        "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape.",
        "evidence": [
          "src/lib/api/with-api-envelope.ts:27-52",
@@ -437,7 +585,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          }
        ]
      },
-@@ -31010,7 +31010,7 @@
+@@ -31010,7 +31088,7 @@
        "answer": "logic_variables",
        "why": "It consumes 1 operator-editable tunable(s) from the logic_variables table rather than a literal in code.",
        "evidence": [
@@ -446,7 +594,7 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          "migrations/092_control_panel.sql:27"
        ],
        "logic_variables": [
-@@ -31049,7 +31049,7 @@
+@@ -31049,7 +31127,7 @@
        },
        {
          "what": "error classes outside the closed set are not representable: 404",
@@ -455,8 +603,53 @@ index accb5c16e545e31075490160f04d48ac21c1a9ad..d78ac46ea1a787234aff40a280de2838
          "check_id": "contract_user_profile_reactivate__error_envelope"
        }
      ],
+@@ -33659,7 +33737,7 @@
+     "status": "new",
+     "docs": {
+       "purpose": "Stores one user lot-size entry for one lot, once (D-1 a): its own record that wins over the City value for every viewer; the City value stays. Closed while the entry switch is off (403 ENTRY_OFF, D-6).",
+-      "data_story": "It reads the switch and settings, then the lot and its active entry, checks the D-2 range and the D-3 City ratio on the server, and inserts one parcel_user_inputs row (source user, entered_at) in one transaction.",
++      "data_story": "It reads the switch and settings, then the lot and its active entry, checks the D-2 range and the D-3 City ratio on the server, and inserts one parcel_user_inputs row (source user, entered_at) in one transaction. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): after the insert commits, the route calls ensureLotRecord (src/lib/parcels/report-record.ts:190; src/app/api/parcels/lot-size/route.ts:92): the record is stamped with the active entry, so the new entry makes the lot's record stale and it is recomputed and written to `parcel_report_records`; a failed store is logged and the POST still answers. While the entry switch is off the route answers ENTRY_OFF first and calls nothing.",
+       "under_126": "A MUTATION CONTRACT; idempotency by the partial unique index (a second entry or a lost race is 409 with the stored entry)."
+     },
+     "evidence": {
+@@ -33753,7 +33831,34 @@
+         "migrations/305_parcel_user_inputs.sql — parcel_user_inputs (Class B, one active entry per lot, history kept, author SET NULL on erasure) and the five MF-19 logic variables"
+       ],
+       "contract_ref": [],
+-      "tables": []
++      "tables": [
++        {
++          "table": "parcel_report_records",
++          "columns": [
++            "parcel_pk",
++            "option_key",
++            "layer2_table_version",
++            "layer2_evaluator_version",
++            "settings_sha",
++            "catalogue_sha",
++            "switchboard_sha",
++            "building_types_sha",
++            "shape_sha",
++            "input_stamp",
++            "fields",
++            "content_sha",
++            "computed_at"
++          ],
++          "producing_steps": "none",
++          "chain_position": "n/a",
++          "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
++          "evidence": [
++            "src/app/api/parcels/lot-size/route.ts:92",
++            "src/lib/parcels/report-record.ts:190 (ensureLotRecord)",
++            "migrations/337_parcel_report_records.sql"
++          ]
++        }
++      ]
+     },
+     "state": {
+       "answer": "server_only",
 diff --git a/scripts/surfaces/_schema/census/mobile-product.json b/scripts/surfaces/_schema/census/mobile-product.json
-index 97f52b5ab47ba546093595695c0732c08a13f9c3..0493de9eae1e55dbc36eb7eb9ad4edb2e4ae2c0b 100644
+index 97f52b5ab47ba546093595695c0732c08a13f9c3..50b5c4bc5042d62cc7c33ea00ea507b906a28671 100644
 --- a/scripts/surfaces/_schema/census/mobile-product.json
 +++ b/scripts/surfaces/_schema/census/mobile-product.json
 @@ -5989,7 +5989,7 @@
@@ -475,6 +668,26 @@ index 97f52b5ab47ba546093595695c0732c08a13f9c3..0493de9eae1e55dbc36eb7eb9ad4edb2
 -        "measured": "src/app/api/user-profile/delete/route.ts:146-173",
 +        "measured": "src/lib/auth/account-deletion.ts:150-177",
          "check_id": "mobile_parcel_account_delete_once"
+       }
+     ],
+@@ -9486,7 +9486,7 @@
+         "mobile/src/hooks/useTrackedLots.ts — useTrackedLotWrites (DELETE /api/parcels/tracked; POST is the report's Track this lot)"
+       ],
+       "tables": [
+-        "src/lib/parcels/tracked.ts — listTrackedLots (user_tracked_lots, migration 335, joined to parcels and coa_applications; the stored report through readStoredPage)"
++        "src/lib/parcels/tracked.ts — listTrackedLots (user_tracked_lots, migration 335, joined to parcels and coa_applications; the stored record through readStoredRecord (parcel_report_records, migration 337))"
+       ],
+       "gate": [
+         "mobile/src/lib/appShell.ts — decideMaxbldGate",
+@@ -9792,8 +9792,8 @@
+         "check_id": "trackedlots_empty_size_not_evaluated"
+       },
+       {
+-        "what": "Until task-265 stores records, only a lot with a current stored record shows a size (1,921 of 496,536 lots on the test database, 2026-11-28); with the live switch off every row reads \"Not yet evaluated\".",
+-        "measured": "src/lib/parcels/tracked.ts — listTrackedLots (readStoredPage, pageForVerdict)",
++        "what": "Until task-265 stores records, only a lot with a current stored record shows a size (1,921 of 496,536 lots on the test database, 2026-11-28); with the live switch off every row reads \"Not yet evaluated\". Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): task-265 stores records: a lot shows a size once it has a current record in parcel_report_records, written when the lot is opened (counted), tracked (counted) or given an owner entry; a lot with only long-form rows reads \"Not yet evaluated\". With the live switch off every row reads \"Not yet evaluated\".",
++        "measured": "src/lib/parcels/tracked.ts — listTrackedLots (readStoredRecord, pageForVerdict)",
+         "check_id": "trackedlots_empty_size_not_evaluated"
        }
      ],
 @@ -13080,7 +13080,7 @@
@@ -514,10 +727,132 @@ index 97f52b5ab47ba546093595695c0732c08a13f9c3..0493de9eae1e55dbc36eb7eb9ad4edb2
              "src/lib/entitlements/index.ts:68"
            ]
 diff --git a/scripts/surfaces/_schema/census/web-product.json b/scripts/surfaces/_schema/census/web-product.json
-index 7e17987c78cea48ad68b920fabf9b449c92bdeb7..a5ba77daf728abda594c078b3fc9b4457cad3b88 100644
+index 7e17987c78cea48ad68b920fabf9b449c92bdeb7..f5be1528183f93f00b3d26e052d9f1157732ea70 100644
 --- a/scripts/surfaces/_schema/census/web-product.json
 +++ b/scripts/surfaces/_schema/census/web-product.json
-@@ -7840,5 +7840,263 @@
+@@ -5220,7 +5220,10 @@
+       ],
+       "owns": {
+         "components": [
+-          "src/components/surfaces/web/StaticBinding.tsx"
++          "src/components/surfaces/web/StaticBinding.tsx",
++          "src/components/surfaces/web/staticIcons.tsx",
++          "src/components/surfaces/web/LandingSampleAnimation.tsx",
++          "src/components/surfaces/web/sampleScene.ts"
+         ]
+       },
+       "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
+@@ -5385,7 +5388,7 @@
+     "deviations": "none",
+     "limitations": [],
+     "interpretation": "none",
+-    "notes": "MF-46 stage C (operator D-2 (a), 2026-11-11 \"1 y 2 y ...\"; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns.",
++    "notes": "MF-46 stage C (operator D-2 (a), 2026-11-11 \"1 y 2 y ...\"; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns. task-474 (MF-100, RR-0571, D-99; dated 2026-11-29): it also owns src/components/surfaces/web/staticIcons.tsx, the closed icon list (FE-62 N1) the binding imports and renders, so R-13 totality holds for it. task-474 step D (dated 2026-11-30; RR-0601): it also owns src/components/surfaces/web/LandingSampleAnimation.tsx, the landing sample animation the binding renders for the hero demo part. Session 9 (RR-0608, RR-0609; dated 2026-11-30): it also owns src/components/surfaces/web/sampleScene.ts, the one web scene engine that wrapper starts.",
+     "x-draft": {
+       "shard": "web-product",
+       "files": [
+@@ -5647,7 +5650,7 @@
+     "kind": "SURFACE",
+     "status": "generated",
+     "docs": {
+-      "purpose": "The MaxBLD Help & Support page on maxbld.ca: what support covers, and one mail link per topic to the one operator-set support inbox (Spec 126 §11b.7 dated note 2026-11-11 item 3; §11b.3 dated note 2026-11-12). Until the inbox is set no link and no address is shown.",
++      "purpose": "The MaxBLD Help & Support page on maxbld.ca: the common questions, the Contact us form (Topic, Your email, Message, Send message) and one mail link per topic to the one operator-set support inbox (Spec 126 §11b.7 dated note 2026-11-11 item 3; §11b.3 dated note 2026-11-12). Dated 2026-11-30 (task-474 session 15 (dated 2026-11-30; RR-0620 item 2)): the mail links are off; the page shows no mail link and no address; the previous sentence's mail links and the next sentence's inbox wording are the prior text. Until the inbox is set no mail link and no address is shown. The form is drawn with Send disabled with or without the inbox: nothing is mailed or posted until the server send exists (task-476; dated 2026-11-30, RR-0589 item 2; prior text: \"with it, Send opens a mail to the inbox\").",
+       "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its one value is a declared server read (Spec 128 §4 dated note 2026-11-11, FE-37): the support inbox setting in logic_variables (migration 314), read per request; the prefill (topic, query, lot) travels in the URL fragment and is read on the client.",
+       "under_126": "**CONVERTED** (MF-46 stage C): descriptor + content + the one web STATIC binding (Spec 126 §11b.1). It owns no component."
+     },
+@@ -5872,7 +5875,7 @@
+     "deviations": "none",
+     "limitations": [],
+     "interpretation": "none",
+-    "notes": "MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 §12 folds 16, 18, 22; operator round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"). Dated 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ...\"): one mailto part per topic, the inbox a server read (migration 314).",
++    "notes": "MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 §12 folds 16, 18, 22; operator round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"). Dated 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ...\"): one mailto part per topic, the inbox a server read (migration 314). Dated 2026-11-30 (task-474 session 13; RR-0586 \"Help page questions and contact form built now as drawn; the server part that sends comes later\", WALK-FINDINGS-20261130.md:10; Small Pages v8 help.html:316-336): the lead sentence is gone; the page gains Common questions (four row links to /help#figures, #variance, #reports-counted, #cancel) and the Contact us form, new prose roles question, select, option, email, message, placeholder, hint and send of static-page.schema.json, drawn by the static binding with NativeSelect, TextInput and Textarea (bindings.json mapping.web.STATIC). The form is a mail link to the same support_inbox read (method get to mailto:<inbox>, subject and body); it reads and writes nothing else, so inputs, outputs, state and emits are unchanged. Dated 2026-11-30 (task-474 session 15; RR-0589 item 2, operator \"2. No\" to Send opening the person's email): the previous sentence no longer holds; the form carries no mail read and has no action, and Send is disabled with or without the inbox until the server send exists (task-476); inputs, outputs, state and emits are unchanged.",
+     "x-draft": {
+       "shard": "web-product",
+       "files": [
+@@ -6589,7 +6592,7 @@
+     "kind": "SURFACE",
+     "status": "generated",
+     "docs": {
+-      "purpose": "The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder \"You already have a plan\" and the line sending them to the app.",
++      "purpose": "The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder \"You already have a plan\" and the line sending them to the app. Dated 2026-11-30 (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594)): reachable signed out: the state static shows the first-plan boxes with the header Log in; a signed-out plan button goes to create account (/signup?redirect=/subscribe).",
+       "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status of the row (the state), the trial length, the allowances, the price ids and the amounts saved with them (migration 336). No Stripe read on the page (D-3 c).",
+       "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
+     },
+@@ -6608,7 +6611,7 @@
+         "logic_variables — variable_key, variable_value, variable_value_json"
+       ],
+       "gate": [
+-        "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe"
++        "src/lib/auth/host-policy.ts — the public row /subscribe → /parcel-tool/subscribe (task-474 session 15; prior: the authenticated row)"
+       ],
+       "states": [
+         "scripts/surfaces/_schema/static-page.json — pages.web_plans"
+@@ -6729,12 +6732,12 @@
+     },
+     "guards": {
+       "session": {
+-        "answer": "authenticated",
+-        "why": "Signed in only on maxbld.ca: the authenticated row /subscribe → /parcel-tool/subscribe; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
++        "answer": "anon",
++        "why": "Public on maxbld.ca (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594); prior answer authenticated): the public row /subscribe → /parcel-tool/subscribe; the page reads the session first and, with none, serves the signed-out state static (no status row read, ?error= ignored). It does not call requireParcelToolPage: the state comes from the stored row. A plan button posts to choosePlan, which creates nothing without a session and sends the visitor to /signup?redirect=/subscribe.",
+         "evidence": [
+-          "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe",
+-          "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
+-          "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
++          "src/lib/auth/host-policy.ts — the public row /subscribe → /parcel-tool/subscribe",
++          "src/tests/host-policy.logic.test.ts — /subscribe is a public row; success and cancel stay authenticated",
++          "src/tests/subscribe.security.test.ts — signed out the plans page renders the signed-out state and reads no status row"
+         ]
+       },
+       "rls_class": {
+@@ -6766,7 +6769,7 @@
+         "severity": "FAIL",
+         "blocking": true,
+         "when": "pre",
+-        "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe → /parcel-tool/subscribe); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
++        "why": "Spec 128 R-18: guards.session equals the host table's class for the page (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): anon, the public row /subscribe → /parcel-tool/subscribe; prior authenticated); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
+       },
+       {
+         "id": "web_plans_footer_parity",
+@@ -6788,6 +6791,10 @@
+         "name": "partial",
+         "golden": "partial"
+       },
++      {
++        "name": "static",
++        "golden": "static"
++      },
+       {
+         "name": "error",
+         "golden": "error"
+@@ -7233,7 +7240,7 @@
+     "deviations": "none",
+     "limitations": [],
+     "interpretation": "none",
+-    "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++    "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\"). Dated 2026-11-30 (task-474 session 18; RR-0629 Q2 \"build now\" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 2 Your plan has started :265 dl.rows, :180-185 .rows): a paid plan's page (static) draws Plan, Reports this month and Next billing date as the new prose role fact, label-and-value rows with rules (prior: \"Label: value\" list lines); the values are the reads already declared (plan_name, reports_limit, next_billing), a row with no stored value is left out; the frame draws no price row.",
+     "x-draft": {
+       "shard": "web-product",
+       "files": [
+@@ -7264,7 +7271,7 @@
+     "kind": "SURFACE",
+     "status": "generated",
+     "docs": {
+-      "purpose": "The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans.",
++      "purpose": "The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans as the one amber button.",
+       "data_story": "This surface reaches **no API contract at all**: every word is a content key of its own content file, laid out by its page in the static page table.",
+       "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
+     },
+@@ -7468,7 +7475,7 @@
+     "deviations": "none",
+     "limitations": [],
+     "interpretation": "none",
+-    "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\").",
++    "notes": "task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): \"Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved\"; RR-0496 (MD:2583): \"Directing people to use the app after purchasing.\"). Dated 2026-11-30 (task-474 session 18; RR-0629 Q2 \"build now\" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 3 Cancelled :293 .btn.p): Back to plans is the new prose role primary, the full-width amber button (prior: a text link).",
+     "x-draft": {
+       "shard": "web-product",
+       "files": [
+@@ -7840,5 +7847,263 @@
          "status": "unreviewed"
        }
      }
@@ -781,4 +1116,20 @@ index 7e17987c78cea48ad68b920fabf9b449c92bdeb7..a5ba77daf728abda594c078b3fc9b445
 +    }
    }
  ]
+diff --git a/scripts/surfaces/_schema/converted-surfaces.json b/scripts/surfaces/_schema/converted-surfaces.json
+index 453cf68dce3629051bce79ebe7753a8490ff57fd..990d1ab3ccb235834f51411253bb50911cfd5729 100644
+--- a/scripts/surfaces/_schema/converted-surfaces.json
++++ b/scripts/surfaces/_schema/converted-surfaces.json
+@@ -2,9 +2,9 @@
+   "$comment": "MF-42 (FE-31, P42-D5 a, P42-D8): the converted manifest. Every in-scope SURFACE descriptor (kind SURFACE, programme.scope in scope.programme_scopes) is in exactly one list; REPORT archetypes only in report. converted lists surfaces rendered from descriptors (status generated); pending_conversion names the queue row that converts each; parked and report are declared, not derived. waits is required while converted is empty and names the open row that converts the first surface; the lock (surface-conformance.logic.test.ts C-1) checks each named row is an open queue heading. Shape: screen-data.schema.json#/definitions/manifest. Read by scripts/surfaces/screen-checks.mjs (SV-DESC). overlay_sponsor_slot (Spec 126 11b.3: through MF-20) is listed under parked, not pending: MF-20 is DONE (MF-20@7b152d7e1) and rendered the ad slots through the REPORT path, while this SLOT descriptor stays status exists; a pending entry naming a DONE row is the stale state the C-1 queue check refuses (measured at build, ffb6b0610). Parked until a row converts it; operator confirmation owed (MF-42 hand-back). Dated note 2026-11-09 (prior text kept; operator, verbatim: \"yes\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md, \"Operator answers 2026-11-09 (push 14/15 items)\"): confirmed: the sponsor slot and the report ad slot are one slot. overlay_sponsor_slot stays parked. mobile/src/components/parcel/SponsorSlot.tsx (rendered at mobile/app/(app)/parcel-tool/[parcelId].tsx:227) is retired when the mobile parcel report screen converts to the report renderer, and the MF-20 ad slot replaces it there. No new row, no code. Dated note 2026-11-09 (MF-37; prior text kept): the first three converted surfaces are admin_media, admin_media_upload and admin_media_delete; waits is removed now that converted is not empty, and expected_count moves 20 -> 23 (the three new parcel_admin SURFACE rows). Dated note 2026-11-10 (MF-35; prior text kept): mobile_parcel_search is converted (the MaxBLD search page and its inline address list); mobile_parcel_disambiguation_map stays pending and its row moves MF-35 -> MF-53 (the map page row; queue notes on MF-35 and MF-53 of this date), so the C-1 queue check names an open row when MF-35 flips DONE. expected_count is unchanged: the promoted binding entry shared_mobile_surface_binding is platform_shared, outside the programme scopes. Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 5): admin_placements (the offer FORM), admin_offers (LIST) and admin_advertiser_entry (FORM) are converted; admin_placements leaves pending_conversion, and expected_count moves 23 -> 25 (the two new parcel_admin SURFACE rows). Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"): admin_lot_size_revert (FORM, the audited admin revert, D-4) and report_lot_size_entry (FORM, the user lot-size entry, declared and goldened; its mount in the report sheet waits for the entry switch flip, D-6) are converted; expected_count moves 25 -> 27 (one parcel_admin and one parcel_product SURFACE row). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) and round 2026-11-11 \"1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 13, 16, 22): the MaxBLD plain pages web_help, web_terms and web_privacy and their error and not-found page web_maxbld_error are converted (the first web STATIC surfaces, through binding_web_static); expected_count moves 25 -> 29 (the four new parcel_product SURFACE rows). web_landing stays pending: the v9 landing is its own row (MF-76, D-1 (a)); its row field still names MF-46 until the queue owner moves it. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\" and the all-scenarios ruling; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 14 and 15): web_landing is converted (the MaxBLD landing on maxbld.ca, through binding_web_static with the landing kinds) and leaves pending_conversion (its row field named MF-46; the landing is MF-76). expected_count is unchanged by MF-76 (31 after the restack onto 34520a43b, which brought MF-19 and MF-53): the former web_landing knowledge (src/app/page.tsx, the Buildo lead-gen page) moved to its own scope-D descriptor web_buildo_landing (estate_other), outside the programme scopes. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): mobile_parcel_account (S-073, the Account tab and the Delete account page) is converted (LIST, the rows of screens.mobile_parcel_account) and leaves parked; expected_count is unchanged (35). Dated note 2026-11-28 (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)): mobile_tracked_lots (S-072, the Tracked Lots tab) is converted (LIST, the tree of TrackedBinding.tsx) and leaves parked; expected_count is unchanged (35). Dated note 2026-11-28 (task-466, MF-86 · McWeb card 7; RR-0541): web_plans (S-098), web_checkout_success (S-099) and web_checkout_cancel (S-100) are new parcel_product SURFACE rows, converted at birth (descriptor + content + the web STATIC binding); expected_count moves 35 -> 38. Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0547, RR-0544): web_account (S-101, the web Account page at maxbld.ca /account) is a new parcel_product SURFACE row, converted at birth (descriptor + content + the web STATIC binding); expected_count moves 38 -> 39.",
+   "scope": {
+     "programme_scopes": ["parcel_product", "parcel_admin"],
+-    "expected_count": 39
++    "expected_count": 40
+   },
+-  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "web_plans", "web_checkout_success", "web_checkout_cancel", "web_account", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account", "mobile_tracked_lots"],
++  "converted": ["admin_media", "admin_media_upload", "admin_media_delete", "mobile_parcel_search", "admin_placements", "admin_offers", "admin_advertiser_entry", "mobile_parcel_disambiguation_map", "mobile_parcel_semi_question", "admin_lot_size_revert", "report_lot_size_entry", "report_lot_size_entry_area", "web_help", "web_terms", "web_privacy", "web_maxbld_error", "web_landing", "web_plans", "web_checkout_success", "web_checkout_cancel", "web_account", "web_account_delete", "mobile_parcel_wall", "mobile_parcel_opening", "mobile_parcel_account", "mobile_tracked_lots"],
+   "pending_conversion": [
+     { "id": "admin_surface_registry", "row": "MF-30" },
+     { "id": "admin_drift_status", "row": "MF-30" },
 
