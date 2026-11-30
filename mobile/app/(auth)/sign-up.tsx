@@ -444,7 +444,7 @@ export default function SignUpScreen() {
                   accessibilityLabel="I agree to the Terms of Service and Privacy Policy."
                   testID="signup-terms"
                 >
-                  <View className={termsTicked ? AUTH_PAGE.termsMarkOn : AUTH_PAGE.termsMark} testID="signup-terms-mark">
+                  <View className={termsTicked ? AUTH_PAGE.termsMarkOn : AUTH_PAGE.termsMark} style={termsTicked ? undefined : { borderColor: AUTH_HEX.checkEdge }} testID="signup-terms-mark">
                     {termsTicked && <Check size={16} color={AUTH_HEX.tick} strokeWidth={3} />}
                   </View>
                   <Text className={AUTH_PAGE.termsText}>

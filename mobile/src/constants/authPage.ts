@@ -24,6 +24,8 @@ export const AUTH_HEX = {
   underline: '#8a8172',
   /** A text button's underline (.btn.g text-decoration-color --soft, :129; iOS only). */
   underlineSoft: '#655f55',
+  /** The unticked terms box edge, measured on the mock's own 390 px shot (create-account.png, the native checkbox the mock draws). */
+  checkEdge: '#767676',
   /** The tick on the ticked terms box (white on ink). */
   tick: '#ffffff',
   /** The account-linking sheet's mark (--amber-t). */
@@ -94,8 +96,9 @@ export const AUTH_PAGE = {
   textButtonText: 'text-[16px] leading-[24px] font-semibold text-report-ink underline',
   /** The terms row (create-account.html:269; login.html:117-121): 44 high, a 22 px box with the ink accent, 12 apart, 14/20 in --t2. */
   termsRow: 'min-h-[44px] flex-row items-center gap-[12px]',
-  termsMark: 'h-[22px] w-[22px] items-center justify-center rounded-[4px] border-2 border-report-field bg-report-card',
-  termsMarkOn: 'h-[22px] w-[22px] items-center justify-center rounded-[4px] border-2 border-report-ink bg-report-ink',
+  /** The unticked box as the mock renders it at 390 (the native checkbox: 1 px AUTH_HEX.checkEdge, radius 2); ticked: ink with a white tick. */
+  termsMark: 'h-[22px] w-[22px] items-center justify-center rounded-[2px] border bg-report-card',
+  termsMarkOn: 'h-[22px] w-[22px] items-center justify-center rounded-[2px] border border-report-ink bg-report-ink',
   termsText: 'flex-1 text-[14px] leading-[20px] text-report-muted',
   termsLink: 'font-semibold text-report-ink underline',
   /** .btns (:138). */

@@ -86,7 +86,9 @@ describe('Create account is Small Pages v8 create-account.html (commit 5)', () =
     const box = screen.getByRole('checkbox');
     expect(box.props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
     expect(String(box.props.className)).toContain('min-h-[44px]');
-    expect(String(screen.getByTestId('signup-terms-mark').props.className)).toContain('h-[22px] w-[22px]');
+    expect(String(screen.getByTestId('signup-terms-mark').props.className)).toContain('h-[22px] w-[22px] items-center justify-center rounded-[2px] border bg-report-card');
+    // the picture pair (create-account.html:269 at 390): the unticked box is the native checkbox the mock renders, 1 px #767676, radius 2
+    expect(screen.getByTestId('signup-terms-mark').props.style).toEqual(expect.objectContaining({ borderColor: '#767676' }));
     fireEvent.press(box);
     expect(screen.getByRole('checkbox').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
     expect(String(screen.getByTestId('signup-terms-mark').props.className)).toContain('bg-report-ink');
