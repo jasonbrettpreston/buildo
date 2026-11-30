@@ -6,6 +6,9 @@
 // §2.8: `q` never logged). On mount it adds the cleaned, encoded values as the mail body of the one mail link whose data-topic is the fragment's
 // topic (general when none). Each value has CR, LF and every control character turned into a space and is capped, then URI-encoded, so no mail
 // header (cc, bcc) can be injected; nothing is ever written as HTML. It renders nothing.
+// Dated 2026-11-30 (task-474 session 13; RR-0586, Small Pages v8 help.html:297-314 "From report it"): the contact form takes the same prefill: the
+// Topic select picks the option of the fragment topic (the select's data-topics, in option order; a topic it does not list leaves General), and an
+// empty Message takes the cleaned body (a value, never HTML).
 import { useEffect } from 'react';
 
 /** The longest prefill value kept (characters). */
@@ -30,7 +33,12 @@ export function prefillOf(hash: string): { topic: string; body: string } {
 export function HelpPrefill(): null {
   useEffect(() => {
     const { topic, body } = prefillOf(window.location.hash);
+    const select = document.querySelector<HTMLSelectElement>('select[data-topics]');
+    const at = (select?.dataset.topics ?? '').split(' ').indexOf(topic);
+    if (select && at >= 0) select.selectedIndex = at;
     if (!body) return;
+    const message = document.querySelector<HTMLTextAreaElement>('textarea[name="body"]');
+    if (message && message.value === '') message.value = body;
     for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-topic]')) {
       if (a.dataset.topic === topic) a.href = `${a.href.split('&body=')[0]}&body=${encodeURIComponent(body)}`; // idempotent (a re-run effect)
     }

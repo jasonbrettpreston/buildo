@@ -1535,7 +1535,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `S-088` · scope `parcel_product` · feature `F06` · build order 1064 · batch `B2` · review `unreviewed` — The MaxBLD web front door (Spec 126 §11b.7 W9; business requirement 5): a plain page of maxbld.ca.
 
-**What it is.** The MaxBLD Help & Support page on maxbld.ca: what support covers, and one mail link per topic to the one operator-set support inbox (Spec 126 §11b.7 dated note 2026-11-11 item 3; §11b.3 dated note 2026-11-12). Until the inbox is set no link and no address is shown.
+**What it is.** The MaxBLD Help & Support page on maxbld.ca: the common questions, the Contact us form (Topic, Your email, Message, Send message) and one mail link per topic to the one operator-set support inbox (Spec 126 §11b.7 dated note 2026-11-11 item 3; §11b.3 dated note 2026-11-12). Until the inbox is set no mail link and no address is shown, and the form is drawn with Send disabled; with it, Send opens a mail to the inbox (nothing is posted to a server).
 
 **What it reads and writes.** This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its one value is a declared server read (Spec 128 §4 dated note 2026-11-11, FE-37): the support inbox setting in logic_variables (migration 314), read per request; the prefill (topic, query, lot) travels in the URL fragment and is read on the client.
 
@@ -1601,7 +1601,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/(maxbld)/parcel-tool/(static)/help/page.tsx` · `src/lib/surfaces/maxbld-support.ts`
 
-> ⚠️ MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 §12 folds 16, 18, 22; operator round 2026-11-11 "1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y"). Dated 2026-11-12 (MF-46 follow-up, Help & Support contact; operator "All recommendations accepted ..."): one mailto part per topic, the inbox a server read (migration 314).
+> ⚠️ MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 §12 folds 16, 18, 22; operator round 2026-11-11 "1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y"). Dated 2026-11-12 (MF-46 follow-up, Help & Support contact; operator "All recommendations accepted ..."): one mailto part per topic, the inbox a server read (migration 314). Dated 2026-11-30 (task-474 session 13; RR-0586 "Help page questions and contact form built now as drawn; the server part that sends comes later", WALK-FINDINGS-20261130.md:10; Small Pages v8 help.html:316-336): the lead sentence is gone; the page gains Common questions (four row links to /help#figures, #variance, #reports-counted, #cancel) and the Contact us form, new prose roles question, select, option, email, message, placeholder, hint and send of static-page.schema.json, drawn by the static binding with NativeSelect, TextInput and Textarea (bindings.json mapping.web.STATIC). The form is a mail link to the same support_inbox read (method get to mailto:<inbox>, subject and body); it reads and writes nothing else, so inputs, outputs, state and emits are unchanged.
 
 <a id="s-091"></a>
 

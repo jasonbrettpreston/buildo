@@ -63,14 +63,20 @@ describe('T1 the page table against the contract', () => {
       ['a role outside its kind', (t) => { t.pages.web_help.static.sections[2].parts[3].role = 'paragraph'; }],
       ['a link with no href', (t) => { delete t.pages.web_help.static.sections[2].parts[1].href; }], // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the footer starts with the legal line now; prior parts[0]
       ['an off-origin href', (t) => { t.pages.web_help.static.sections[2].parts[0].href = '//evil.com'; }],
-      ['an href on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[1].href = '/help'; }],
+      // task-474 session 13 (RR-0586): the lead sentence is gone, so parts[1] is a mailto; the planted href and topic go on the title (parts[0]). Prior: parts[1].
+      ['an href on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[0].href = '/help'; }],
       ['a value typed into a part', (t) => { t.pages.web_help.static.sections[1].parts[1].text = 'Hello'; }],
       // MF-46 follow-up (dated 2026-11-12): the mailto role (parts 2-6 of web_help).
       ['a mailto without a topic', (t) => { delete t.pages.web_help.static.sections[1].parts[2].topic; }],
       ['a mailto topic outside the list', (t) => { t.pages.web_help.static.sections[1].parts[2].topic = 'sales'; }],
       ['a mailto reading another value', (t) => { t.pages.web_help.static.sections[1].parts[2].value = 'other'; }],
       ['a mailto with an href', (t) => { t.pages.web_help.static.sections[1].parts[2].href = '/help'; }],
-      ['a topic on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[1].topic = 'general'; }],
+      ['a topic on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[0].topic = 'general'; }],
+      // task-474 session 13 (RR-0586; help.html:316-336): the contact form parts (sections[3] of web_help: heading, select, option x3, ...).
+      ['an option with no topic', (t) => { delete t.pages.web_help.static.sections[3].parts[2].topic; }],
+      ['an option topic outside the list', (t) => { t.pages.web_help.static.sections[3].parts[2].topic = 'sales'; }],
+      ['an option reading a value', (t) => { t.pages.web_help.static.sections[3].parts[2].value = 'support_inbox'; }],
+      ['a question with no href', (t) => { delete t.pages.web_help.static.sections[2].parts[1].href; }],
       // PAGE.TABLE (task-390): the interactive screens; sections of mobile_parcel_semi_question: 0 bar, 1 status, 2-4 notices, 5 text, 6 choices, 7 button.
       ['a screen section of an unknown kind', (t) => { t.screens.mobile_parcel_semi_question.sections[1].kind = 'banner'; }],
       ['a number as screen content', (t) => { t.screens.mobile_parcel_semi_question.sections[1].content = 9.99; }],
@@ -202,7 +208,8 @@ describe('T4 every link is a public host-table route with a page behind it', () 
     expect(hrefsOf('hero')).toEqual(['/', '/login']);
     // task-474 (dated 2026-11-29, PLAN-474-v1 T8): the Contents and Back to contents links of Terms and Privacy are in-page anchors of the page's own
     // path, pinned by the T8 frame case below; every other link is as before.
-    const own: Record<string, string> = { web_terms: '/terms', web_privacy: '/privacy' };
+    // task-474 session 13 (RR-0586; help.html:322-325): the Help question rows are in-page anchors of /help, so web_help joins the own-path list.
+    const own: Record<string, string> = { web_terms: '/terms', web_privacy: '/privacy', web_help: '/help' };
     const all = [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([id, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href && !(own[id] !== undefined && (x.href as string).startsWith(`${own[id]}#`))).map((x: Json) => x.href as string))))].sort();
     expect(all).toEqual(['/', '/help', '/login', '/privacy', '/terms']);
     for (const h of hrefsOf('hero')) {
@@ -245,7 +252,10 @@ describe('T6 legal text parity (plan v3 §12 fold 22) and the support inbox ruli
     const all = Object.entries(contents).flatMap(([id, c]) => Object.entries(c).map(([k, v]) => [id, k, v] as [string, string, string]));
     for (const [id, k, v] of all) {
       if (/\[TO CONFIRM|\{date\}|\[[A-Z ]+\]/.test(v)) out.push(`${id} ${k}: an unfilled placeholder`);
-      if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|mailto:/i.test(v)) out.push(`${id} ${k}: an email address (the inbox is one admin setting)`);
+      // task-474 session 13 (RR-0586; help.html:330 placeholder "you@example.com", as web_login field.email.placeholder): a .placeholder key may show
+      // an address at the reserved example domain (RFC 2606), never a real one; every other address is still a finding.
+      const example = k.endsWith('.placeholder') && /^[a-z]+@example\.com$/.test(v);
+      if (!example && /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|mailto:/i.test(v)) out.push(`${id} ${k}: an email address (the inbox is one admin setting)`);
       if (/analytics/i.test(v)) out.push(`${id} ${k}: an analytics claim`);
       if (/\bone (monthly )?plan\b/i.test(v)) out.push(`${id} ${k}: "one plan" (four plans are ruled, L-R4)`);
     }
@@ -368,7 +378,8 @@ describe('task-466 T4 the new parts and the Daylight look', () => {
   it('the closed lists: prose gains link and mark, plans gains action, the plan key is basic | pro; the page has no look (FE-61)', () => {
     const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
     // task-468 (FE-60, RR-0547; dated 2026-11-28): prose gains action (the act key), tested in the task-468 T4 block below. Prior pin: the eight roles without action.
-    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action']);
+    // task-474 session 13 (RR-0586; help.html:316-336): + question (a hairline row link) and the contact form roles. Prior pin: the nine roles ending action.
+    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action', 'question', 'select', 'option', 'email', 'message', 'placeholder', 'hint', 'send']);
     // task-474 (FE-62 N3, RR-0549; dated 2026-11-29): plans gains emphasis after intro (the offer line). Prior pin: the list without emphasis.
     expect(roles('plans')).toEqual(['heading', 'intro', 'emphasis', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
     expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
@@ -422,7 +433,8 @@ describe('task-468 T4 the act key of the action part', () => {
   });
   it('the closed lists: prose gains action; the act list is the four; the plan list is unchanged', () => {
     const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
-    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action']);
+    // task-474 session 13 (RR-0586; help.html:316-336): + question (a hairline row link) and the contact form roles. Prior pin: the nine roles ending action.
+    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action', 'question', 'select', 'option', 'email', 'message', 'placeholder', 'hint', 'send']);
     // task-474 (FE-62 N3, RR-0549; dated 2026-11-29): plans gains emphasis after intro (the offer line). Prior pin: the list without emphasis.
     expect(roles('plans')).toEqual(['heading', 'intro', 'emphasis', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
     // task-474 (N5, RR-0549; dated 2026-11-29): + delete_account, keep_account; prior pin the four of card 8.

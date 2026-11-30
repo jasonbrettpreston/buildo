@@ -59,12 +59,19 @@
 // the sample report (the server's sample view, as sent: no maths); an item starts at a label, a visual, or a title that follows neither. (6) The
 // figure is drawn in two levels from its one template: the server value large, the rest of the template small. (7) An items section with a lede is
 // the split layout (heading and lede left, the items as one card right); one without is the numbered steps (numbers from list order, CSS counters).
+// Dated 2026-11-30 (task-474 session 13; RR-0586 "Help page questions and contact form built now as drawn; the server part that sends comes later",
+// WALK-FINDINGS-20261130.md:10; Small Pages v8 help.html:316-336): the prose roles question (a hairline row link, .rows :180-183) and the contact
+// form: select (Topic, then its options, each a listed topic), email, message (each with an optional placeholder; an email's hint is drawn under
+// it), send (closes the form) and hint (outside a form, the 13/18 small line). The fields are the listed Mantine NativeSelect, TextInput and Textarea
+// in the sign-in form's field, label and button styles (LoginForm.tsx:213-215). Send does what the page did before: with the support inbox the form
+// is a mail link (method get to mailto:<inbox>: the select is the subject, the message the body; the HTML mailto form, no script); with no inbox the
+// form is drawn without an action and Send is disabled. Nothing is posted to a server (the sending server part comes later).
 // Dated 2026-11-12 (MF-46 follow-up, McTest / next build): no 'use client' directive. The module has no hook and no state; the server mounts
 // call staticWebTree and render it, and a client boundary (error.tsx) imports it as a client module. With the directive, next build refused the
 // server call ("Attempted to call staticWebTree() from the server but staticWebTree is on the client").
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Button, Group, List, ListItem, Stack, Text, Title } from '@mantine/core';
+import { Button, Group, List, ListItem, NativeSelect, Stack, Text, Textarea, TextInput, Title } from '@mantine/core';
 import { Picture, ReportView } from '@/components/report/ReportView';
 import { ReportPage } from '@/components/report/ReportPage';
 import { footerNode, type FooterLayout, type FooterText } from '@/components/surfaces/web/footerNode';
@@ -314,6 +321,19 @@ export const WEB_STATIC_LAYOUT = {
   billingRow: 'w-full rounded-xl border border-report-line bg-report-card text-report-ink',
   // task-474 (N5; delete-account.html .btn.d, color var(--err)): Delete is the outlined row in the destructive colour; Keep uses `action` (the amber primary).
   actDanger: 'w-full rounded-xl border border-report-line bg-report-card text-report-no',
+  // task-474 session 13 (RR-0586; help.html .section :66 gap 12, .rows :180-183, .form :105-111, .small :79, .btn.p :127): the Help questions and
+  // contact form; the field, label and Send classes are the sign-in form's (LoginForm.tsx:213-215).
+  block: 'gap-3',
+  rows: 'gap-0 border-b border-report-line',
+  row: 'flex min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3 text-base leading-6 text-report-ink no-underline hover:bg-report-tile focus-visible:outline-2 focus-visible:outline-report-amber',
+  contactForm: 'gap-4',
+  fieldLabel: 'mb-2 text-[14px]/[20px] font-semibold text-report-muted',
+  fieldInput: 'h-12 w-full min-h-[48px] px-4 py-3 rounded-xl bg-report-card border border-report-field text-[16px]/[24px] text-report-ink placeholder:text-report-soft focus:outline-none focus:ring-2 focus:ring-report-amber',
+  fieldSelect: 'h-12 w-full min-h-[48px] ps-4 rounded-xl bg-report-card border border-report-field text-[16px]/[24px] text-report-ink focus:outline-none focus:ring-2 focus:ring-report-amber',
+  fieldArea: 'w-full min-h-[120px] px-4 py-3 rounded-xl bg-report-card border border-report-field text-[16px]/[24px] text-report-ink placeholder:text-report-soft focus:outline-none focus:ring-2 focus:ring-report-amber',
+  fieldHint: 'mt-2 text-[13px]/[18px] text-report-soft',
+  send: 'h-12 w-full min-h-[48px] rounded-xl bg-report-amber text-[16px]/[24px] text-report-count-ink font-bold shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi disabled:opacity-60',
+  hint: 'text-[13px] leading-[18px] text-report-soft',
 } as const;
 type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
 /** The one table (FE-61). */
@@ -348,7 +368,9 @@ const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
   if (LINK_ROLES.includes(p.role as string) ? typeof p.href !== 'string' || !HREF.test(p.href) : p.href !== undefined) fail(`${at}: href ${JSON.stringify(p.href)} is not allowed here`);
   if (p.value !== undefined && (typeof p.value !== 'string' || !VALUE.test(p.value))) fail(`${at}: value ${JSON.stringify(p.value)} is not a declared read name`);
   if (p.role === 'checked' ? p.group !== 'citywide' : p.group !== undefined) fail(`${at}: group ${JSON.stringify(p.group)} is not allowed here`);
-  if (p.role === 'mailto' ? !TOPICS.includes(p.topic as string) || p.value !== MAILTO_READ : p.topic !== undefined) fail(`${at}: a mailto has a listed topic and the read ${MAILTO_READ}; no other part has a topic`);
+  if (p.role === 'mailto' ? !TOPICS.includes(p.topic as string) || p.value !== MAILTO_READ : p.role !== 'option' && p.topic !== undefined) fail(`${at}: a mailto has a listed topic and the read ${MAILTO_READ}; no other part has a topic`);
+  // task-474 session 13 (RR-0586): an option of the contact form's select carries a listed topic and reads no value.
+  if (p.role === 'option' && (!TOPICS.includes(p.topic as string) || p.value !== undefined)) fail(`${at}: an option has a listed topic and reads no value`);
   // task-468 (FE-60): exactly one of plan (a plans section) or act (a prose section) on an action; neither anywhere else.
   const actionOk = kind === 'plans' ? PLAN_KEYS.includes(p.plan as string) && p.act === undefined : ACTS.includes(p.act as string) && p.plan === undefined;
   if (p.role === 'action' ? !actionOk : p.plan !== undefined || p.act !== undefined) fail(`${at}: an action carries a plan key of ${PLAN_KEYS.join(' | ')} in a plans section or an act of ${ACTS.join(' | ')} in a prose section, exactly one; no other part has a plan key or an act`);
@@ -359,11 +381,60 @@ const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
 const valued = (p: StaticPart, component: string, props: Json): StaticNode =>
   node(component, { ...props, ...(p.value === undefined ? {} : { value: derived(p.value) }) }, [txt(p)]);
 
+/** task-474 session 13 (RR-0586; help.html:322-334): the Help question rows and the contact form; true when the part was one of them. */
+const FORM_ROLES = ['select', 'option', 'email', 'message', 'placeholder', 'send'];
+type Contact = { rows: StaticNode | null; form: StaticNode | null; field: StaticNode | null };
+const contactPart = (s: StaticSection, p: StaticPart, key: string, kids: StaticNode[], c: Contact): boolean => {
+  if (p.role !== 'question') c.rows = null;
+  if (p.role === 'question') {
+    if (c.rows === null) { c.rows = node('Stack', { key: `${key}-rows`, testID: `static-${s.id}-rows`, className: L.rows }); kids.push(c.rows); }
+    c.rows.children.push(textLink(p, key, L.row));
+    return true;
+  }
+  if (p.role === 'hint' && (c.form === null || c.field?.component !== 'TextInput' || c.field.props.description !== undefined)) {
+    if (c.form !== null) fail(`${s.id}: a form ends at its send`);
+    kids.push(valued(p, 'Text', { key, className: L.hint }));
+    return true;
+  }
+  if (!FORM_ROLES.includes(p.role) && p.role !== 'hint') { if (c.form !== null) fail(`${s.id}: a form ends at its send`); return false; }
+  if (p.role === 'option') {
+    if (c.field?.component !== 'NativeSelect') fail(`${s.id}: an option follows its select`);
+    const f = c.field as StaticNode;
+    f.children.push(txt(p));
+    f.props.topics = [f.props.topics, p.topic].filter(Boolean).join(' ');
+    return true;
+  }
+  if (p.role === 'placeholder' || p.role === 'hint') {
+    if (c.field === null || c.field.component === 'NativeSelect' || c.field.props[p.role === 'hint' ? 'description' : 'placeholder'] !== undefined) fail(`${s.id}: a placeholder follows an email or a message`);
+    (c.field as StaticNode).props[p.role === 'hint' ? 'description' : 'placeholder'] = txt(p);
+    return true;
+  }
+  if (c.form === null) {
+    if (p.role === 'send') fail(`${s.id}: a send closes a form`);
+    c.form = node('Stack', { key: `${key}-form`, testID: 'static-contact-form', component: 'form', mailto: derived(MAILTO_READ), className: L.contactForm });
+    kids.push(c.form);
+  }
+  const form = c.form as StaticNode;
+  if (p.role === 'send') {
+    form.children.push(node('Button', { key, testID: 'static-send', type: 'submit', mailto: derived(MAILTO_READ), size: 'lg', variant: 'filled', color: 'amber', className: L.send }, [txt(p)]));
+    c.form = null; c.field = null;
+    return true;
+  }
+  const at = { key, testID: `static-field-${p.role}`, size: 'lg', label: txt(p) };
+  c.field = p.role === 'select' ? node('NativeSelect', { ...at, name: 'subject' })
+    : p.role === 'email' ? node('TextInput', { ...at, type: 'email', autoComplete: 'email' })
+      : node('Textarea', { ...at, name: 'body' });
+  form.children.push(c.field);
+  return true;
+};
+
 const proseNode = (s: StaticSection): StaticNode => {
   const kids: StaticNode[] = [];
   let list: StaticNode | null = null;
+  const contact: Contact = { rows: null, form: null, field: null };
   s.parts.forEach((p, i) => {
     const key = `${s.id}-${i}`;
+    if (contactPart(s, p, key, kids, contact)) { list = null; return; }
     if (p.role === 'item') {
       if (list === null) { list = node('List', { key: `${key}-list`, className: L.list }); kids.push(list); }
       list.children.push(valued(p, 'ListItem', { key, className: L.item }));
@@ -385,8 +456,11 @@ const proseNode = (s: StaticSection): StaticNode => {
     } else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
     else kids.push(node('Button', { key, testID: 'static-retry', size: 'lg', variant: 'filled', color: 'amber', className: L.retry, onClick: { action: 'retry' } }, [txt(p)]));
   });
+  if (contact.form !== null) fail(`${s.id}: a form ends at its send`);
   // task-474 (FE-61 dated note; terms-privacy.html:265-267): a prose section carries its id, the anchor a Contents entry and Back to contents name.
-  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.prose }, kids);
+  // task-474 session 13: a section of question rows or a form keeps the v8 .section gap (12).
+  const block = s.parts.some((p) => p.role === 'question' || p.role === 'select');
+  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: block ? L.block : L.prose }, kids);
 };
 
 // MF-91 (SRCH.FOOTER, task-332): the footer tree is the one shared builder (footerNode.ts), moved from here unchanged; this table is the static pages' layout.
@@ -806,6 +880,13 @@ const reportOf = <K extends keyof StaticReport>(ref: unknown, name: K, report: S
   return v as NonNullable<StaticReport[K]>;
 };
 
+/** task-474 session 13: the support inbox of the contact form, or undefined when the server sent none (the form is drawn, Send disabled). */
+const mailOf = (m: unknown, values: StaticValues): string | undefined => {
+  const name = isObj(m) ? m.derived : undefined;
+  if (name !== MAILTO_READ) return fail(`not the ${MAILTO_READ} read: ${JSON.stringify(m)}`);
+  return Object.hasOwn(values, name) ? valueOf(name, values) : undefined;
+};
+
 const footerOf2 = (report: StaticReport): FooterText => report.footer ?? fail('no footer text (the server leaves this part out)');
 
 /** task-474: the two-tone wordmark (Small Pages v8 and landing-v11 draw "Max<b>BLD</b>"). In a string child, a word made of a capitalised part and a
@@ -939,6 +1020,12 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
   switch (n.component) {
     case 'Stack': {
       if (p.options !== undefined) return optionRows(n, ctx);
+      if (p.mailto !== undefined) {
+        // task-474 session 13: the contact form; with the inbox a mail link (get: the subject and body fields), with none no action at all.
+        const inbox = mailOf(p.mailto, ctx.values);
+        const formProps: Record<string, unknown> = inbox === undefined ? {} : { action: `mailto:${inbox}`, method: 'get' };
+        return <Stack key={k} {...base} component="form" {...formProps}>{kids}</Stack>;
+      }
       if (p.submit !== undefined) {
         // task-466: the plan action's form, bound to the mount's server action; a missing action throws (never a dead button).
         // task-468: the submit names one of the closed list (choosePlan and the four act actions), each the mount's function of that name.
@@ -974,6 +1061,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
       return <ListItem key={k} {...base}>{kids}</ListItem>;
     case 'Button': {
       const look = defined({ size: p.size, variant: p.variant, color: p.color });
+      // task-474 session 13: Send of the contact form; disabled when the server sent no inbox.
+      if (p.type === 'submit' && p.mailto !== undefined) return <Button key={k} {...base} {...look} type="submit" disabled={mailOf(p.mailto, ctx.values) === undefined}>{kids}</Button>;
       if (p.mailto !== undefined) {
         // A real mail link (126 §0b item 11): the server's inbox, the label as the encoded subject; the prefill island adds the body.
         const inbox = valueOf(isObj(p.mailto) ? p.mailto.derived : undefined, ctx.values);
@@ -995,6 +1084,23 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
       }
       const click = handler(p.onClick, ctx);
       return <Button key={k} {...base} {...look} {...defined({ onClick: click })} disabled={click === undefined}>{kids}</Button>;
+    }
+    case 'NativeSelect':
+    case 'TextInput':
+    case 'Textarea': {
+      // task-474 session 13 (RR-0586): a field of the contact form: its label above, the input, its hint under it (v8 .field); every word from content.
+      const word = (r: unknown): string | undefined => (r === undefined ? undefined : resolveStaticRef(r, ctx.content));
+      const input = n.component === 'NativeSelect' ? L.fieldSelect : n.component === 'Textarea' ? L.fieldArea : L.fieldInput;
+      const field = {
+        ...base,
+        ...defined({ size: p.size, name: p.name, type: p.type, autoComplete: p.autoComplete, placeholder: word(p.placeholder), description: word(p.description) }),
+        label: word(p.label),
+        classNames: { label: L.fieldLabel, input, description: L.fieldHint },
+        inputWrapperOrder: ['label', 'input', 'description', 'error'] as Array<'label' | 'input' | 'description' | 'error'>,
+      };
+      if (n.component === 'NativeSelect') return <NativeSelect key={k} {...field} data={kids.map(String)} data-topics={String(p.topics ?? '')} />;
+      if (n.component === 'Textarea') return <Textarea key={k} {...field} />;
+      return <TextInput key={k} {...field} />;
     }
     case 'Icon':
       return <StaticIcon key={k} name={String(p.name)} className={typeof p.className === 'string' ? p.className : undefined} />;

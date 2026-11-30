@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T19:28:00Z'
+updated_date: '2026-11-30T19:36:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1059,6 +1059,8 @@ Session 8 (2026-11-30) step D (b) RR-0604: red tests first (web-landing.ui step 
 2026-11-30 session 12 step 5c fix (by the pictures): the terms box links are plain inline links so the sentence wraps as drawn (create-account.html:269); prior: 44 high link blocks split it over three lines.
 
 2026-11-30 session 12 step 5d (RR-0582): Reset your password frame 1: Back to log in is the text button inside the form under Send reset link (reset-password.html:268, .btn.g). Prior: a 14 plain link under the form. The sent, saved and expired states and the set-password page are not changed this session: they need a live action or a recovery session to picture (no database).
+
+Session 13 step 1 (2026-11-30; RR-0586, WALK-FINDINGS-20261130.md:10): Help as Small Pages v8 help.html:316-336 draws it: the lead sentence help.intro removed; Common questions (four hairline row links /help#figures, #variance, #reports-counted, #cancel); Contact us form (Topic native select name subject: General, Wrong address or lot, Billing; Your email + hint; Message textarea name body; Send message; We reply by email.). New part, named reason RR-0586: prose roles question, select, option, email, message, placeholder, hint, send; mapping.web.STATIC + NativeSelect, TextInput, Textarea (touch_targets lg). Send as built before: with the inbox the form is a mail link (get to mailto:<inbox>); no inbox: drawn, Send disabled; nothing posted to a server.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

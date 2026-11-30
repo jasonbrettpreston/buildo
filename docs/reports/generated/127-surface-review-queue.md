@@ -756,7 +756,7 @@ Registry detail: [`S-088`](../../../docs/reports/generated/127-surface-registry.
 
 **1. What does it do, and for whom?**
 
-The MaxBLD Help & Support page on maxbld.ca: what support covers, and one mail link per topic to the one operator-set support inbox (Spec 126 §11b.7 dated note 2026-11-11 item 3; §11b.3 dated note 2026-11-12). Until the inbox is set no link and no address is shown.
+The MaxBLD Help & Support page on maxbld.ca: the common questions, the Contact us form (Topic, Your email, Message, Send message) and one mail link per topic to the one operator-set support inbox (Spec 126 §11b.7 dated note 2026-11-11 item 3; §11b.3 dated note 2026-11-12). Until the inbox is set no mail link and no address is shown, and the form is drawn with Send disabled; with it, Send opens a mail to the inbox (nothing is posted to a server).
 
 **2. Which tables and columns, produced by which step?**
 

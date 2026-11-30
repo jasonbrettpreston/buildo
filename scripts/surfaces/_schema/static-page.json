@@ -29,10 +29,6 @@
         "content": "help.title"
        },
        {
-        "role": "paragraph",
-        "content": "help.intro"
-       },
-       {
         "role": "mailto",
         "content": "help.mailto.general",
         "topic": "general",
@@ -67,6 +63,93 @@
         "content": "help.mailto.enterprise",
         "topic": "enterprise",
         "value": "support_inbox"
+       }
+      ]
+     },
+     {
+      "kind": "prose",
+      "id": "questions",
+      "parts": [
+       {
+        "role": "heading",
+        "content": "help.questions.heading"
+       },
+       {
+        "role": "question",
+        "content": "help.q.figures",
+        "href": "/help#figures"
+       },
+       {
+        "role": "question",
+        "content": "help.q.variance",
+        "href": "/help#variance"
+       },
+       {
+        "role": "question",
+        "content": "help.q.reports_counted",
+        "href": "/help#reports-counted"
+       },
+       {
+        "role": "question",
+        "content": "help.q.cancel",
+        "href": "/help#cancel"
+       }
+      ]
+     },
+     {
+      "kind": "prose",
+      "id": "contact",
+      "parts": [
+       {
+        "role": "heading",
+        "content": "help.contact.heading"
+       },
+       {
+        "role": "select",
+        "content": "help.form.topic"
+       },
+       {
+        "role": "option",
+        "content": "help.form.topic.general",
+        "topic": "general"
+       },
+       {
+        "role": "option",
+        "content": "help.form.topic.wrong_lot",
+        "topic": "wrong-lot"
+       },
+       {
+        "role": "option",
+        "content": "help.form.topic.billing",
+        "topic": "billing"
+       },
+       {
+        "role": "email",
+        "content": "help.form.email"
+       },
+       {
+        "role": "placeholder",
+        "content": "help.form.email.placeholder"
+       },
+       {
+        "role": "hint",
+        "content": "help.form.email.hint"
+       },
+       {
+        "role": "message",
+        "content": "help.form.message"
+       },
+       {
+        "role": "placeholder",
+        "content": "help.form.message.placeholder"
+       },
+       {
+        "role": "send",
+        "content": "help.form.send"
+       },
+       {
+        "role": "hint",
+        "content": "help.form.note"
        }
       ]
      },

@@ -112,21 +112,9 @@
                     ]
                   },
                   {
-                    "component": "Text",
-                    "props": {
-                      "key": "help-1",
-                      "className": "text-base leading-6 text-report-muted"
-                    },
-                    "children": [
-                      {
-                        "content": "help.intro"
-                      }
-                    ]
-                  },
-                  {
                     "component": "Button",
                     "props": {
-                      "key": "help-2",
+                      "key": "help-1",
                       "testID": "static-mailto-general",
                       "topic": "general",
                       "mailto": {
@@ -146,7 +134,7 @@
                   {
                     "component": "Button",
                     "props": {
-                      "key": "help-3",
+                      "key": "help-2",
                       "testID": "static-mailto-address_match",
                       "topic": "address_match",
                       "mailto": {
@@ -166,7 +154,7 @@
                   {
                     "component": "Button",
                     "props": {
-                      "key": "help-4",
+                      "key": "help-3",
                       "testID": "static-mailto-wrong-lot",
                       "topic": "wrong-lot",
                       "mailto": {
@@ -186,7 +174,7 @@
                   {
                     "component": "Button",
                     "props": {
-                      "key": "help-5",
+                      "key": "help-4",
                       "testID": "static-mailto-lot_match",
                       "topic": "lot_match",
                       "mailto": {
@@ -206,7 +194,7 @@
                   {
                     "component": "Button",
                     "props": {
-                      "key": "help-6",
+                      "key": "help-5",
                       "testID": "static-mailto-billing",
                       "topic": "billing",
                       "mailto": {
@@ -226,7 +214,7 @@
                   {
                     "component": "Button",
                     "props": {
-                      "key": "help-7",
+                      "key": "help-6",
                       "testID": "static-mailto-enterprise",
                       "topic": "enterprise",
                       "mailto": {
@@ -240,6 +228,228 @@
                     "children": [
                       {
                         "content": "help.mailto.enterprise"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "key": "questions",
+                  "testID": "static-questions",
+                  "id": "questions",
+                  "component": "section",
+                  "className": "gap-3"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "questions-0",
+                      "component": "h2",
+                      "className": "mt-4 text-lg leading-6 font-bold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "help.questions.heading"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "key": "questions-1-rows",
+                      "testID": "static-questions-rows",
+                      "className": "gap-0 border-b border-report-line"
+                    },
+                    "children": [
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "questions-1",
+                          "testID": "static-link-/help#figures",
+                          "href": "/help#figures",
+                          "className": "flex min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3 text-base leading-6 text-report-ink no-underline hover:bg-report-tile focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "help.q.figures"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "questions-2",
+                          "testID": "static-link-/help#variance",
+                          "href": "/help#variance",
+                          "className": "flex min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3 text-base leading-6 text-report-ink no-underline hover:bg-report-tile focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "help.q.variance"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "questions-3",
+                          "testID": "static-link-/help#reports-counted",
+                          "href": "/help#reports-counted",
+                          "className": "flex min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3 text-base leading-6 text-report-ink no-underline hover:bg-report-tile focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "help.q.reports_counted"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "questions-4",
+                          "testID": "static-link-/help#cancel",
+                          "href": "/help#cancel",
+                          "className": "flex min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3 text-base leading-6 text-report-ink no-underline hover:bg-report-tile focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "help.q.cancel"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "key": "contact",
+                  "testID": "static-contact",
+                  "id": "contact",
+                  "component": "section",
+                  "className": "gap-3"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "contact-0",
+                      "component": "h2",
+                      "className": "mt-4 text-lg leading-6 font-bold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "help.contact.heading"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "key": "contact-1-form",
+                      "testID": "static-contact-form",
+                      "component": "form",
+                      "mailto": {
+                        "derived": "support_inbox"
+                      },
+                      "className": "gap-4"
+                    },
+                    "children": [
+                      {
+                        "component": "NativeSelect",
+                        "props": {
+                          "key": "contact-1",
+                          "testID": "static-field-select",
+                          "size": "lg",
+                          "label": {
+                            "content": "help.form.topic"
+                          },
+                          "name": "subject",
+                          "topics": "general wrong-lot billing"
+                        },
+                        "children": [
+                          {
+                            "content": "help.form.topic.general"
+                          },
+                          {
+                            "content": "help.form.topic.wrong_lot"
+                          },
+                          {
+                            "content": "help.form.topic.billing"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "TextInput",
+                        "props": {
+                          "key": "contact-5",
+                          "testID": "static-field-email",
+                          "size": "lg",
+                          "label": {
+                            "content": "help.form.email"
+                          },
+                          "type": "email",
+                          "autoComplete": "email",
+                          "placeholder": {
+                            "content": "help.form.email.placeholder"
+                          },
+                          "description": {
+                            "content": "help.form.email.hint"
+                          }
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "Textarea",
+                        "props": {
+                          "key": "contact-8",
+                          "testID": "static-field-message",
+                          "size": "lg",
+                          "label": {
+                            "content": "help.form.message"
+                          },
+                          "name": "body",
+                          "placeholder": {
+                            "content": "help.form.message.placeholder"
+                          }
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "key": "contact-10",
+                          "testID": "static-send",
+                          "type": "submit",
+                          "mailto": {
+                            "derived": "support_inbox"
+                          },
+                          "size": "lg",
+                          "variant": "filled",
+                          "color": "amber",
+                          "className": "h-12 w-full min-h-[48px] rounded-xl bg-report-amber text-[16px]/[24px] text-report-count-ink font-bold shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi disabled:opacity-60"
+                        },
+                        "children": [
+                          {
+                            "content": "help.form.send"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "contact-11",
+                      "className": "text-[13px] leading-[18px] text-report-soft"
+                    },
+                    "children": [
+                      {
+                        "content": "help.form.note"
                       }
                     ]
                   }
@@ -368,8 +578,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json": "762ab27bf316a6b3",
-      "scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json": "a98d2ac367513978"
+      "scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json": "d0ff880f7a023555",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json": "1c4924ce76c77bb7"
     }
   }
 }

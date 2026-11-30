@@ -22,6 +22,13 @@
 //       every control is lg (44 px); RED: a link drawn for an act, an act with a plan key. Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; PLAN-474-v1
 //       T3 and T12; FE-61, RR-0546 "Every web or app page is in Dayligtht - no confusion"): the page key look is retired: every page draws the one
 //       Daylight table, a page carrying look of any value throws, and an act is drawn in a prose section of any page (the Daylight-only throw is gone).
+//   (h) dated 2026-11-30 (task-474 session 13; RR-0586 "Help page questions and contact form built now as drawn; the server part that sends comes
+//       later", WALK-FINDINGS-20261130.md:10; Small Pages v8 help.html:316-336, frame 4 Signed out): the help page has no lead sentence; Common
+//       questions is four hairline rows (real links to /help#...); Contact us is one form: Topic (a native select, name subject: General, Wrong
+//       address or lot, Billing), Your email (its hint under it), Message (name body, its placeholder), Send message, then "We reply by email.".
+//       Send does what the page did before: with the inbox the form is a mail link (method get to mailto:<inbox>, subject and body); nothing is
+//       posted to a server; with no inbox the form is drawn and Send is disabled. The prefill fills the topic and the message. RED: an option
+//       outside a select, a placeholder after a select, a form with no Send, an option topic outside the list throw.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -129,9 +136,10 @@ describe('(c) RED: planted defects throw', () => {
     const { page, content } = base();
     const tree = staticWebTree(page);
     const missing = { ...content };
-    delete missing['help.intro'];
-    expect(() => ssr(tree, missing)).toThrow('StaticBinding: unknown content key "help.intro"');
-    expect(() => ssr(tree, { ...content, 'help.intro': 9.99 as unknown as string })).toThrow('StaticBinding: content "help.intro" is not a string');
+    // task-474 session 13 (RR-0586): the lead sentence help.intro is gone (help.html:316 draws none); the planted key is the title. Prior: help.intro.
+    delete missing['help.title'];
+    expect(() => ssr(tree, missing)).toThrow('StaticBinding: unknown content key "help.title"');
+    expect(() => ssr(tree, { ...content, 'help.title': 9.99 as unknown as string })).toThrow('StaticBinding: content "help.title" is not a string');
   });
   it('a number as a part content, an unknown kind, a role outside its kind, a link with no href or an off-origin href throw in the tree', () => {
     const plant = (f: (p: Json) => void): (() => StaticNode) => { const { page } = base(); f(page as unknown as Json); return () => staticWebTree(page); };
@@ -179,7 +187,8 @@ describe('(d) the Help & Support mail links (MF-46 follow-up, dated 2026-11-12)'
     expect(() => ssr(staticWebTree(page), content, { values: {} })).toThrow('StaticBinding: no server value "support_inbox"');
     const plant = (f: (p: Json) => void): (() => StaticNode) => { const p = clone(page) as unknown as Json; f(p); return () => staticWebTree(p as unknown as StaticPage); };
     expect(plant((p) => { p.sections[1].parts[2].topic = 'sales'; })).toThrow('a mailto has a listed topic');
-    expect(plant((p) => { p.sections[1].parts[1].topic = 'general'; })).toThrow('no other part has a topic');
+    // task-474 session 13: parts[1] is a mailto now (the lead sentence is gone), so the planted topic is on the title. Prior: parts[1].
+    expect(plant((p) => { p.sections[1].parts[0].topic = 'general'; })).toThrow('no other part has a topic');
     expect(plant((p) => { p.sections[1].parts[2].value = 'other'; })).toThrow('a mailto has a listed topic and the read support_inbox');
   });
 });
@@ -567,3 +576,65 @@ describe('(s1) task-474 step 1: the shared header bar, footer, column widths, te
   });
 });
 
+
+// (h) task-474 session 13 (RR-0586; help.html:316-336): the questions and the contact form, as drawn.
+describe('(h) task-474 session 13: Help questions and the contact form (RR-0586)', () => {
+  const help = (): { page: StaticPage; content: Record<string, string> } => clone(staticPage('web_help', 'static'));
+  const rolesOf = (page: StaticPage, id: string): string[] => (page.sections.find((x) => x.id === id)?.parts ?? []).map((p) => p.role);
+  it('the page: the title alone before the mail links (no lead sentence), then the questions and the contact sections', () => {
+    const { page, content } = help();
+    expect(rolesOf(page, 'help')[0]).toBe('title');
+    expect(rolesOf(page, 'help')).not.toContain('paragraph');
+    expect(Object.hasOwn(content, 'help.intro')).toBe(false);
+    expect(page.sections.map((x) => x.id)).toEqual(['top', 'help', 'questions', 'contact', 'footer']);
+    expect(rolesOf(page, 'questions')).toEqual(['heading', 'question', 'question', 'question', 'question']);
+    expect(rolesOf(page, 'contact')).toEqual(['heading', 'select', 'option', 'option', 'option', 'email', 'placeholder', 'hint', 'message', 'placeholder', 'send', 'hint']);
+  });
+  it('with the inbox: four question rows, the form a mail link (get, subject, body), every label, placeholder and hint drawn, Send enabled', () => {
+    const { page, content } = help();
+    render(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: { support_inbox: INBOX } })));
+    const rows = screen.getByTestId('static-questions-rows');
+    expect([...rows.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent])).toEqual([
+      ['/help#figures', content['help.q.figures']], ['/help#variance', content['help.q.variance']],
+      ['/help#reports-counted', content['help.q.reports_counted']], ['/help#cancel', content['help.q.cancel']],
+    ]);
+    const form = screen.getByTestId('static-contact-form') as HTMLFormElement;
+    expect([form.tagName, form.getAttribute('action'), form.getAttribute('method')]).toEqual(['FORM', `mailto:${INBOX}`, 'get']);
+    const select = screen.getByLabelText(content['help.form.topic'] as string) as HTMLSelectElement;
+    expect([select.tagName, select.name, [...select.options].map((o) => o.value)]).toEqual(['SELECT', 'subject', [content['help.form.topic.general'], content['help.form.topic.wrong_lot'], content['help.form.topic.billing']]]);
+    const email = screen.getByLabelText(content['help.form.email'] as string) as HTMLInputElement;
+    expect([email.type, email.placeholder, email.name]).toEqual(['email', content['help.form.email.placeholder'], '']);
+    const body = screen.getByLabelText(content['help.form.message'] as string) as HTMLTextAreaElement;
+    expect([body.tagName, body.name, body.placeholder]).toEqual(['TEXTAREA', 'body', content['help.form.message.placeholder']]);
+    expect(screen.getByText(content['help.form.email.hint'] as string)).toBeTruthy();
+    expect(screen.getByText(content['help.form.note'] as string)).toBeTruthy();
+    const send = screen.getByTestId('static-send') as HTMLButtonElement;
+    expect([send.type, send.disabled, send.textContent, form.contains(send)]).toEqual(['submit', false, content['help.form.send'], true]);
+    expect(errors).toEqual([]);
+  });
+  it('with no inbox (keepValued): the form is still drawn, with no action, and Send is disabled (nothing is sent anywhere)', () => {
+    const { page, content } = help();
+    render(provided(h(StaticBinding, { tree: staticWebTree(keepValued(page, {})), content, values: {} })));
+    const form = screen.getByTestId('static-contact-form') as HTMLFormElement;
+    expect([form.getAttribute('action'), (screen.getByTestId('static-send') as HTMLButtonElement).disabled]).toEqual([null, true]);
+    expect(screen.queryAllByTestId(/^static-mailto-/)).toEqual([]);
+  });
+  it('the prefill: the fragment topic picks its option and the cleaned values fill the message', () => {
+    const { page, content } = help();
+    window.location.hash = `#topic=billing&q=${encodeURIComponent('1 Main St\r\nbcc: x')}`;
+    render(provided(h('div', null, h(StaticBinding, { tree: staticWebTree(page), content, values: { support_inbox: INBOX } }), h(HelpPrefill))));
+    const select = screen.getByLabelText(content['help.form.topic'] as string) as HTMLSelectElement;
+    const body = screen.getByLabelText(content['help.form.message'] as string) as HTMLTextAreaElement;
+    expect([select.value, body.value]).toEqual([content['help.form.topic.billing'], '1 Main St bcc: x']);
+    window.location.hash = '';
+  });
+  it('RED: an option outside a select, a placeholder after a select, a form with no Send, an option topic outside the list throw', () => {
+    const plant = (f: (p: Json) => void): (() => StaticNode) => { const { page } = help(); f(page as unknown as Json); return () => staticWebTree(page); };
+    const at = (p: Json): Json[] => (p.sections as Json[]).find((x) => x.id === 'contact')?.parts as Json[];
+    expect(plant((p) => { at(p).splice(1, 1); })).toThrow('an option follows its select');
+    expect(plant((p) => { at(p).splice(2, 0, { role: 'placeholder', content: 'help.form.message.placeholder' }); })).toThrow('a placeholder follows an email or a message');
+    expect(plant((p) => { const x = at(p); x.splice(x.findIndex((q) => q.role === 'send'), 1); })).toThrow('a form ends at its send');
+    expect(plant((p) => { (at(p)[2] as Json).topic = 'sales'; })).toThrow('an option has a listed topic');
+    expect(plant((p) => { delete (at(p)[2] as Json).topic; })).toThrow('an option has a listed topic');
+  });
+});
