@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T16:51:00Z'
+updated_date: '2026-11-30T16:55:00Z'
 labels:
   - McWeb
   - McApp
@@ -265,4 +265,6 @@ Measured count (first step of Part 3), dark tokens found by `grep -Eo "zinc-[0-9
 | src/components/shared/NotificationToast.tsx | 0 by this scan | named gap, owner task-270 |
 | scripts/surfaces/_schema/mobile-theme.json, mobile/global.css, app.json splash #09090b | theme roles dark | task-479 |
 Not built on the phone, no owner (gaps for the operator, not questions): update-app.html, the ask-for-a-link and set-password pages.
+
+2026-11-30, commit 1 (shelf and the lock): red then green with `npm run test:ci -- --coverage=false <files>` in mobile (the pre-commit related run covers src/ and scripts/ only, .husky/pre-commit:69-72, so it never runs a phone test; the task-467 lane precedent). Red: proof/red-1.out (5 lock cases fail, the behaviour suite cannot load shelf.ts); green: proof/green-1.out (3 suites, 26 tests, with the unedited daylightSearchPages golden). The lane links mobile/node_modules to the SDK 58 install of ~/Buildo-wt-fresh467 (same package-lock as HEAD); the shared ~/Buildo/mobile/node_modules is still SDK 54 and fails typecheck on expo-router/js-tabs.
 <!-- SECTION:NOTES:END -->

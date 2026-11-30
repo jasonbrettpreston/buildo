@@ -1,0 +1,46 @@
+/** @jest-environment node */
+// SPEC LINK: docs/specs/00-architecture/117_maxbld_brand.md §6.1 and §7 (Daylight tokens), docs/specs/03-mobile/90_mobile_engineering_protocol.md (Theme
+//            Constraint), task-479 (PLAN-479-phone-now commit 1 onward; RR-0546, MORNING-DECISIONS.md:2824 "Every web or app page is in Dayligtht -
+//            no confusion"; RR-0582, :3006 "exactly the same are the MAxBLD Small Pages").
+//
+// The Daylight lock for the MaxBLD phone pages that task-479 moves off the dark palette. It reads each named source file as text and refuses a
+// legacy dark token: a zinc, red-NNN or amber-NNN palette class, the bg-feed ground, or a hex of the old dark palette. It grows commit by commit
+// (the shelf in commit 1; the theme, app.json, ErrorBoundary and the auth pages later). Named exemptions, not scanned: PARCEL_SEARCH_TOKENS and the
+// tables left in src/constants/parcelSearch.ts (task-480's file, read only here), src/components/shared/NotificationToast.tsx (a named gap, owner
+// task-270) and the lead-app files (not MaxBLD pages, RR-0499).
+import fs from 'node:fs';
+import path from 'node:path';
+
+const MOBILE = path.resolve(__dirname, '..');
+const read = (p: string): string => fs.readFileSync(path.join(MOBILE, p), 'utf8');
+
+/** The legacy dark tokens: palette classes of the dark theme and the hexes of the old zinc / feed palette. */
+const LEGACY_CLASS = /\b(?:bg|text|border|ring|fill|stroke|placeholder|divide|from|to|via)-(?:zinc-\d{2,3}|red-\d{3}|amber-\d{3}|feed)\b/g;
+const DARK_HEX = /#(?:09090b|0e0e10|131315|18181b|27272a|3f3f46|52525b|71717a|a1a1aa|9ca3af)\b|rgba\(\s*19\s*,\s*19\s*,\s*21/gi;
+
+export function legacyTokens(src: string): string[] {
+  return [...(src.match(LEGACY_CLASS) ?? []), ...(src.match(DARK_HEX) ?? [])];
+}
+
+describe('the lock scanner itself (planted cases)', () => {
+  it('finds each planted legacy token', () => {
+    expect(legacyTokens('className="bg-zinc-950 text-red-400 border-amber-500 bg-feed"')).toEqual(['bg-zinc-950', 'text-red-400', 'border-amber-500', 'bg-feed']);
+    expect(legacyTokens("{ screen: '#0e0e10', shelf: 'rgba(19,19,21,0.95)', border: '#27272a', inactive: '#9ca3af' }")).toHaveLength(4);
+  });
+  it('passes the Daylight report-* classes and hexes', () => {
+    expect(legacyTokens('className="bg-report-page text-report-ink border-report-line" color="#655f55" bg="#f4f1eb"')).toEqual([]);
+  });
+});
+
+describe('the bottom shelf is Daylight (commit 1)', () => {
+  const FILES = ['src/components/parcel/ParcelShelf.tsx', 'src/constants/shelf.ts', 'app/(app)/parcel-tool/_layout.tsx'];
+  it.each(FILES)('%s holds no legacy dark token', (f) => {
+    expect(legacyTokens(read(f))).toEqual([]);
+  });
+  it.each(FILES)('%s reads neither PARCEL_SHELF_HEX nor PARCEL_SEARCH_HEX (the shelf values live in shelf.ts)', (f) => {
+    expect(read(f)).not.toMatch(/PARCEL_SHELF_HEX|PARCEL_SEARCH_HEX/);
+  });
+  it('shelf.ts imports nothing (the theme emitter evaluates constants files import-free)', () => {
+    expect(read('src/constants/shelf.ts')).not.toMatch(/^\s*import\s/m);
+  });
+});

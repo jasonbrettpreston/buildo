@@ -34,7 +34,7 @@ import { View } from 'react-native';
 import { Stack, useRouter, usePathname } from 'expo-router';
 import { ParcelShelf } from '@/components/parcel/ParcelShelf';
 import { activeParcelTab, PARCEL_TAB_ROUTE, type ParcelTab } from '@/lib/parcelSearchMatch';
-import { PARCEL_SHELF_HEX } from '@/constants/parcelSearch';
+import { SHELF_HEX } from '@/constants/shelf';
 
 export default function ParcelToolLayout() {
   const router = useRouter();
@@ -51,7 +51,7 @@ export default function ParcelToolLayout() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: PARCEL_SHELF_HEX.screen }}>
+    <View style={{ flex: 1, backgroundColor: SHELF_HEX.screen }}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="[parcelId]" />
