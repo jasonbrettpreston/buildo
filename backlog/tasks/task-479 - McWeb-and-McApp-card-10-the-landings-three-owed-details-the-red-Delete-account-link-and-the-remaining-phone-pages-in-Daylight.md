@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T16:49:00Z'
+updated_date: '2026-11-30T16:51:00Z'
 labels:
   - McWeb
   - McApp
@@ -244,4 +244,25 @@ reality-check#11 MED folded RULED (RR-0582), bui
 2026-11-30 (orchestrator, told to the operator the same turn; not a ruling): the plan's first deliverable is one table of every Small Pages v8 frame, web and phone, marked built in Daylight, built but dark, or not built, with the card that owns it; a frame with no owner is brought to the operator as a gap.
 
 2026-11-30 taken on the board at lane launch (lane BL-MCAPP479, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp479, branch wf2/mcapp479), RR-0240
+
+2026-11-30, commit 0 (lane BL-MCAPP479): MF-103 queue row, prereg-MF-103-1 (round 218) and docs/reports/panels/MF-103.json. Rulings the build rests on, verbatim (MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): RR-0575 (MD:2971) "(b) UPdate the Sign-In Page to Dalylight mode - App- LOG IN"; RR-0581 (MD:3002) "1-3 approved." (item 3: the landing details and the red Delete account link return to task-474; this lane builds the phone half only); RR-0582 (MD:3006) "They should follow or be exactly the same are the MAxBLD Small Pages"; RR-0583 (MD:3010) "MAX BLD logo and tagline line need to be in the same place - modularize the build"; RR-0586 item 3 (MD:3025) "3. Leave it off" (the web only; the phone keeps Apple, login.html:329); RR-0594 (MD:3064) "sounds good!" (the box on create account; recording is the task-474 server check). Cut: Opening page, icon and splash image are the later half (prereg MF-103-2). Spec 126 row A1 reading (orchestrator plan, not a ruling): 126:1057 calls the sign-in pages shared, 126:930 keeps the (auth) screens unconverted, so the redraw changes no declaration or binding.
+
+Measured count (first step of Part 3), dark tokens found by `grep -Eo "zinc-[0-9]+|neutral-[89]00|#0[0-9a-f]{5}|#1[0-9a-f]{5}|bg-black|slate-9[0-9]{2}"` at 7058e77cb, per phone file, with owner:
+| file | dark tokens | owner |
+| app/(auth)/sign-in.tsx | 24 | task-479 (this lane) |
+| app/(auth)/sign-up.tsx | 32 | task-479 |
+| app/(auth)/confirm.tsx | 6 | task-479 |
+| src/components/auth/AccountLinkingSheet.tsx | 5 | task-479 |
+| src/components/auth/PhoneInputField.tsx | 5 | task-479 |
+| src/components/auth/GoogleSignInButton.tsx | 3 | task-479 |
+| src/components/auth/OtpInputField.tsx | 0 by this scan (grey classes; restyled with the family) | task-479 |
+| src/components/ErrorBoundary.tsx | 2 | task-479 |
+| src/components/parcel/ParcelShelf.tsx | 0 in file; reads PARCEL_SHELF_HEX (#0e0e10, #27272a) | task-479 (moves to src/constants/shelf.ts) |
+| app/_layout.tsx | 10 (reactivation modal, profile retry: lead-app only) | not MaxBLD (RR-0499) |
+| app/(app)/parcel-tool/* (8 screens) | 0 | done (task-322 and later) |
+| app/(app)/[lead], [flight-job], flight-board, index, map, settings, _layout | 59, 25, 11, 9, 4, 49, 1 | lead app, not MaxBLD (RR-0499) |
+| app/(onboarding)/* (7 screens) | 8 to 19 each | lead-app path (getResumePath.ts:81), not MaxBLD |
+| src/components/shared/NotificationToast.tsx | 0 by this scan | named gap, owner task-270 |
+| scripts/surfaces/_schema/mobile-theme.json, mobile/global.css, app.json splash #09090b | theme roles dark | task-479 |
+Not built on the phone, no owner (gaps for the operator, not questions): update-app.html, the ask-for-a-link and set-password pages.
 <!-- SECTION:NOTES:END -->
