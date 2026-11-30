@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-30T15:28:00Z'
+updated_date: '2026-11-30T15:31:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -394,6 +394,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 2026-11-30 station fail on the folded board cd4a41c5e (2 of 29,917, src/tests/surfaces/nav-tab-switch.logic.test.ts A and B): the RR-0561 cast made the #1 audited tab push read router.push(PARCEL_TAB_ROUTE[tab] as never) (mobile/app/(app)/parcel-tool/_layout.tsx:48, commit 564f51fa6); the scan's isTab saw an AsExpression and found 0 tab pushes, so the #1 allow entry matched 0 (A) and the planted stale case returned two miscounts (B). Not an fe.51 breach: the same audited push, owner MF-49/MF-50. Test-only fix under pre-approved decision D-100: the scan looks through as, satisfies, ! and parentheses, the #1 entry carries the cast text, plant B gains the cast form; src/tests/surfaces/nav-tab-switch.logic.test.ts joins both Files lines by the CLI. Re-derived by a node scan over every tracked mobile/app and mobile/src file: old scan 0 findings, new scan exactly 1 (the #1 push).
 
 2026-11-30 output review round 3 (whole range after the D-100 test-only fix cf21531f4; D-100 addition allows it): context-r6.md; diff from 3548e142f with the Files line (now with src/tests/surfaces/nav-tab-switch.logic.test.ts) and the exempt paths out (32 files, 93,866 bytes), one input; code-review lens out-code-review-p1.txt: 5 findings (1 MED, 2 LOW, 2 NIT), 2 REJECT, VERDICT PASS on code correctness; none touches cf21531f4. FINDINGS.md untriaged; round-3 grounder owed; task RUNNING.
+
+2026-11-30 output review round 3 ruled by the separate grounder (GROUNDER.md sha256 e7929927c4d3, TRIAGE.md sha256 970864a3968e, copied unchanged into docs/reports/lanes/2026-11-29/BL-MCAPP467/, replacing round 2's): 4 CONFIRMED (3 LOW, 1 NIT, all pile), 1 REJECTED, none MED or above; cf21531f4 reviewed as right and minimal. check-lane-close.mjs --outcomes: checked 4 ids.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
