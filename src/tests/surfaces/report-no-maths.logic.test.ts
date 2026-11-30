@@ -79,7 +79,9 @@ const walk = (dir: string): string[] => {
   });
 };
 // task-474 step D (RR-0601; Spec 135 FE-05 dated note 2026-11-30): the one exempt file, by exact repo path (the illustrative landing animation).
-const EXEMPT: readonly string[] = ['src/components/surfaces/web/LandingSampleAnimation.tsx'];
+// Session 9 (RR-0608, RR-0609; dated 2026-11-30): the engine moved unchanged into the one web scene engine module sampleScene.ts; the exempt path
+// follows it, and LandingSampleAnimation.tsx (the thin wrapper, no maths) is no longer exempt.
+const EXEMPT: readonly string[] = ['src/components/surfaces/web/sampleScene.ts'];
 const notExempt = (root: string) => (f: string): boolean => !EXEMPT.includes(path.relative(root, f));
 const scanTree = (root: string): { files: string[]; findings: Finding[] } => {
   const files = DIRS.flatMap((d) => walk(path.join(root, d))).filter(notExempt(root));
@@ -260,8 +262,12 @@ describe('task-474 step D: the exempt list is exactly the landing sample animati
     fs.mkdirSync(path.join(root, path.dirname(rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), 'export const f = (a: number, b: number) => a * b + 2;\n');
   };
-  it('the list names one path, the animation file', () => {
-    expect(EXEMPT).toEqual(['src/components/surfaces/web/LandingSampleAnimation.tsx']);
+  it('the list names one path, the scene engine module (session 9: the engine moved out of the wrapper unchanged)', () => {
+    expect(EXEMPT).toEqual(['src/components/surfaces/web/sampleScene.ts']);
+  });
+  it('the thin wrapper LandingSampleAnimation.tsx carries no maths (it is not exempt; zero findings on the real file)', () => {
+    const rel = 'src/components/surfaces/web/LandingSampleAnimation.tsx';
+    expect(scanSource(fs.readFileSync(path.join(ROOT, rel), 'utf8'), rel)).toEqual([]);
   });
   it('RED sandbox (modules): the exempt file with maths passes; a listed neighbour with the same maths still fails', () => {
     const root = fs.mkdtempSync(path.join(tmpRoot, 'exempt-mod-'));
@@ -272,7 +278,7 @@ describe('task-474 step D: the exempt list is exactly the landing sample animati
   });
   it('RED sandbox (the walk): a file under a projection directory with the exempt file name is NOT skipped (exact path only)', () => {
     const root = fs.mkdtempSync(path.join(tmpRoot, 'exempt-walk-'));
-    const near = path.join(DIRS[1] as string, 'LandingSampleAnimation.tsx');
+    const near = path.join(DIRS[1] as string, 'sampleScene.ts');
     plant(root, near);
     expect([...new Set(scanTree(root).findings.map((f) => f.file))]).toEqual([near]);
   });

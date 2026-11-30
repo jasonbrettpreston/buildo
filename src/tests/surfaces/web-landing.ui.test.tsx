@@ -23,7 +23,7 @@ import { AdminMantineProvider } from '../../components/surfaces/web/AdminMantine
 import { StaticBinding, staticWebTree, type StaticNode, type StaticReport, type StaticValues } from '../../components/surfaces/web/StaticBinding';
 import { optionsView, readLanding, sampleView } from '../../lib/surfaces/maxbld-landing';
 import { act, cleanup, render as mount } from '@testing-library/react';
-import { sceneOptionsOf, timesOf, type SampleController } from '../../components/surfaces/web/LandingSampleAnimation';
+import { sceneOptionsOf, timesOf, type SampleController } from '../../components/surfaces/web/sampleScene';
 import { STATIC_CONTENT, staticPage } from '../../lib/surfaces/maxbld-static';
 import { fixtureDb } from './web-landing-fixture';
 import { StaticIcon } from '../../components/surfaces/web/staticIcons';
@@ -569,6 +569,19 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     const src = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/LandingSampleAnimation.tsx'), 'utf8');
     expect(src).not.toMatch(/@ts-nocheck/);
     expect(src).toMatch(/useEffect\(/);
+  });
+
+  // Session 9 (RR-0608 "are hope you are not building two different one", RR-0609): ONE web scene engine, a neutral module (no React, no client
+  // marker) the landing uses now and task-481 imports later; LandingSampleAnimation.tsx is the thin wrapper (markup, useEffect) and holds no engine.
+  it('the split: the engine lives in sampleScene.ts (no React, no JSX); the wrapper imports it and declares none of it', () => {
+    const eng = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/sampleScene.ts'), 'utf8');
+    expect(eng).not.toMatch(/@ts-nocheck/);
+    expect(eng).not.toMatch(/from 'react'/);
+    expect(eng).not.toMatch(/^'use client';/);
+    for (const name of ['startSample', 'sceneOptionsOf', 'timesOf', 'cityLayer', 'specsAll']) expect(eng).toMatch(new RegExp(`(function|const) ${name}\\b`));
+    const wrap = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/LandingSampleAnimation.tsx'), 'utf8');
+    expect(wrap).toMatch(/from '@\/components\/surfaces\/web\/sampleScene';/);
+    for (const name of ['startSample', 'sceneOptionsOf', 'timesOf', 'cityLayer', 'specsAll', 'TIMING']) expect(wrap).not.toMatch(new RegExp(`(function|const) ${name}\\b`));
   });
 
   it('starts at t = 0: the city and the lot drawn, the first line working, "Building the sample", the progress line at 0; 35% in view plays', async () => {

@@ -44,7 +44,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
   Status: OWED · lock owed: src/tests/surfaces/budget.infra.test.ts
 
 - **fe.05** P4 Single source: the front end may show more, never derive differently; every number from McBylaws; no maths in the UI.
-  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +2 dated notes
+  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +3 dated notes
 
 - **fe.06** P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags.
   Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +2 dated notes

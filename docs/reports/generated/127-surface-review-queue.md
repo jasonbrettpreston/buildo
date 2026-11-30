@@ -4904,7 +4904,7 @@ Nothing — every field is answered with a why and a citation.
 
 **9. What would removing it delete?**
 
-It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 3 owned component(s): `src/components/surfaces/web/StaticBinding.tsx` · `src/components/surfaces/web/staticIcons.tsx` · `src/components/surfaces/web/LandingSampleAnimation.tsx`. Every table it touches is touched by something else, so removing it orphans none.
+It is 1 of 12 entr(ies) in feature `F14`. Removing it deletes 4 owned component(s): `src/components/surfaces/web/StaticBinding.tsx` · `src/components/surfaces/web/staticIcons.tsx` · `src/components/surfaces/web/LandingSampleAnimation.tsx` · `src/components/surfaces/web/sampleScene.ts`. Every table it touches is touched by something else, so removing it orphans none.
 
 ---
 
