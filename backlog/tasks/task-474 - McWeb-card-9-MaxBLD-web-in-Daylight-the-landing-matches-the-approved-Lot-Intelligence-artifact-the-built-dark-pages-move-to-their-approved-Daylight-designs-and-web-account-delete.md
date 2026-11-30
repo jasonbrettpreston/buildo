@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T16:07:00Z'
+updated_date: '2026-11-30T16:10:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -989,6 +989,10 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 walk fix step 1 (lane BL-MCWEB474; RR-0583, RR-0593): StaticBinding.tsx draws the one header bar (full width, 64 px, sticky, white .95 with hairline; wordmark 800 24/28 and nav 500 15/20 as text links, 44 px, focus-visible; the landing's small Start free trial stays a button) from the page's first hero, the content in one container (artifact .c: max 1224, gutter 32/16) with the column width read from the content (608; 768 with Contents; the whole container on the landing and plans; 480 with the mark), and the footer in a full-width band (v8 .wfoot: page colour with a hairline; the landing on the band colour) in the order legal, links (13/18, still the shared builder's Buttons; footerNode.ts unchanged), copyright (the 28 footer rows of static-page.json reordered); prose links are underlined text links (v8 .link); the type scale is v8 (h1 28/34, h2 18/24, body 16/24). bindings.json dated note. 28 web goldens regenerated.
 
 2026-11-30 (lane BL-MCWEB474): RR-0594 added under the walk fix plan as a dated addition; src/app/auth/callback/route.ts and src/tests/parcel-checkout.infra.test.ts join both Files lines.
+
+2026-11-30 walk fix step 2a red (lane BL-MCWEB474): web-landing.ui.test.tsx pins the bar on a phone (the in-page links hide at 640, 56 px) and the hero (spans inherit the line size so possible! is headline size; h1 800 64/68, 44/48 on a phone; the main button and the facts in one grid; centred facts with dots), values from landing-v11/src.html :96-135 and :352-367; staged alone with the change set aside; refused attempt red-step2a.out.
+
+2026-11-30 walk fix step 2a (lane BL-MCWEB474): the bar on a phone (in-page links hidden at 640, 56 px, the small button .btn.p.sm) and the hero to landing-v11/src.html values (lockup 700 28/32; h1 800 64/68 -.038em, 12ch at 1080, 44/48 at 640, 38/42 at 360; sub 20/32, 17/27 on a phone; the main button 52 px 700 17/24 with its shadow and the trial facts in one inline grid, the facts centred 500 14/20 with a dot between them and the Then line on its own row; fine print 15/22 under a hairline; the copy column sticky at 88 px above 1080; on a phone the sample comes under the button and the fine print after it). A Text span now inherits the font of its line (Mantine Text set 16 px on every span: why possible! and the sub line were small). The landing goldens regenerated.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

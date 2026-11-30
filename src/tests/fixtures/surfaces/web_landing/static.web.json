@@ -28,7 +28,7 @@
             "props": {
               "key": "hero-bar-c",
               "component": "nav",
-              "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8 h-16 flex-nowrap items-center justify-between gap-4"
+              "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8 h-16 flex-nowrap items-center justify-between gap-4 max-[640px]:h-14"
             },
             "children": [
               {
@@ -37,7 +37,7 @@
                   "key": "hero-0",
                   "testID": "static-link-/",
                   "href": "/",
-                  "className": "inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber",
+                  "className": "inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber max-[640px]:text-[22px] max-[360px]:text-xl",
                   "brand": true
                 },
                 "children": [
@@ -59,7 +59,7 @@
                       "key": "hero-1",
                       "testID": "static-link-/#how",
                       "href": "/#how",
-                      "className": "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] leading-5 font-medium text-report-muted no-underline hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
+                      "className": "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] leading-5 font-medium text-report-muted no-underline hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber max-[640px]:hidden"
                     },
                     "children": [
                       {
@@ -73,7 +73,7 @@
                       "key": "hero-2",
                       "testID": "static-link-/#pricing",
                       "href": "/#pricing",
-                      "className": "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] leading-5 font-medium text-report-muted no-underline hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
+                      "className": "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] leading-5 font-medium text-report-muted no-underline hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber max-[640px]:hidden"
                     },
                     "children": [
                       {
@@ -104,7 +104,7 @@
                       "size": "lg",
                       "variant": "filled",
                       "color": "amber",
-                      "className": "rounded-xl bg-report-amber text-report-count-ink hover:bg-report-amber-hi"
+                      "className": "ml-2 h-11 min-h-11 rounded-xl bg-report-amber px-4 text-[15px] leading-5 font-bold text-report-count-ink shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.22)] hover:bg-report-amber-hi max-[640px]:ml-0 max-[360px]:px-3 max-[360px]:text-sm"
                     },
                     "children": [
                       {
@@ -140,28 +140,28 @@
                   "testID": "static-hero",
                   "id": "hero",
                   "component": "header",
-                  "className": "gap-10"
+                  "className": "gap-0 pt-6 pb-24 max-[640px]:pb-16"
                 },
                 "children": [
                   {
                     "component": "Group",
                     "props": {
                       "key": "hero-grid",
-                      "className": "grid gap-10 md:grid-cols-2 md:items-start"
+                      "className": "grid grid-cols-[minmax(0,1fr)_560px] items-start gap-16 max-[1080px]:grid-cols-1 max-[1080px]:gap-12 max-[640px]:gap-0"
                     },
                     "children": [
                       {
                         "component": "Stack",
                         "props": {
                           "key": "hero-copy",
-                          "className": "gap-5"
+                          "className": "sticky top-[88px] gap-0 pt-6 max-[1080px]:static max-[1080px]:pt-0 max-[640px]:contents"
                         },
                         "children": [
                           {
                             "component": "Text",
                             "props": {
                               "key": "hero-5",
-                              "className": "flex items-center gap-3 text-[28px] leading-8 font-bold tracking-tight text-report-ink"
+                              "className": "flex items-center gap-3 text-[28px] leading-8 font-bold tracking-[-.02em] text-report-ink max-[640px]:text-[22px] max-[640px]:leading-7"
                             },
                             "children": [
                               {
@@ -169,7 +169,7 @@
                                 "props": {
                                   "key": "hero-5-i",
                                   "name": "house",
-                                  "className": "h-7 w-7 flex-none text-report-wordmark"
+                                  "className": "h-7 w-7 flex-none text-report-wordmark max-[640px]:h-6 max-[640px]:w-6"
                                 },
                                 "children": []
                               },
@@ -183,7 +183,7 @@
                             "props": {
                               "key": "hero-6",
                               "testID": "static-title",
-                              "className": "max-w-[11ch] text-5xl font-extrabold tracking-tight text-report-ink md:text-[64px] md:leading-[68px]"
+                              "className": "mt-4 max-w-[11ch] text-balance text-[64px] leading-[68px] font-extrabold tracking-[-.038em] text-report-ink max-[1080px]:max-w-[12ch] max-[640px]:text-[44px] max-[640px]:leading-[48px] max-[640px]:tracking-[-.035em] max-[360px]:text-[38px] max-[360px]:leading-[42px]"
                             },
                             "children": [
                               {
@@ -209,7 +209,7 @@
                             "props": {
                               "key": "hero-8-run",
                               "testID": "landing-sub",
-                              "className": "max-w-[36ch] text-xl leading-8 text-report-muted"
+                              "className": "mt-6 max-w-[36ch] text-xl leading-8 text-report-muted text-pretty max-[640px]:mt-4 max-[640px]:text-[17px] max-[640px]:leading-[27px]"
                             },
                             "children": [
                               {
@@ -256,127 +256,137 @@
                             ]
                           },
                           {
-                            "component": "Button",
+                            "component": "Stack",
                             "props": {
-                              "key": "hero-11",
-                              "testID": "static-link-/signup",
-                              "href": "/signup",
-                              "size": "lg",
-                              "variant": "filled",
-                              "color": "amber",
-                              "className": "min-w-[300px] self-start rounded-xl bg-report-amber text-report-count-ink hover:bg-report-amber-hi max-[640px]:w-full"
+                              "key": "hero-act",
+                              "testID": "landing-act",
+                              "className": "mt-8 inline-grid justify-items-stretch gap-3 self-start max-[640px]:mt-6 max-[640px]:grid max-[640px]:w-full max-[640px]:self-stretch"
                             },
                             "children": [
                               {
-                                "content": "hero.cta"
-                              },
-                              {
-                                "component": "Icon",
+                                "component": "Button",
                                 "props": {
-                                  "key": "hero-11-i",
-                                  "name": "arrow",
-                                  "className": "ml-2 h-5 w-5"
-                                },
-                                "children": []
-                              }
-                            ]
-                          },
-                          {
-                            "component": "List",
-                            "props": {
-                              "key": "hero-12-terms",
-                              "testID": "landing-terms",
-                              "className": "flex flex-wrap gap-x-3 gap-y-1 text-sm leading-5 text-report-muted"
-                            },
-                            "children": [
-                              {
-                                "component": "ListItem",
-                                "props": {
-                                  "key": "hero-12",
-                                  "className": "text-sm leading-5 text-report-muted first:font-semibold first:text-report-ink last:basis-full"
+                                  "key": "hero-11",
+                                  "testID": "static-link-/signup",
+                                  "href": "/signup",
+                                  "size": "lg",
+                                  "variant": "filled",
+                                  "color": "amber",
+                                  "className": "h-[52px] min-h-[52px] min-w-[300px] rounded-xl bg-report-amber px-6 text-[17px] leading-6 font-bold text-report-count-ink shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.22)] hover:bg-report-amber-hi max-[640px]:w-full max-[640px]:min-w-0"
                                 },
                                 "children": [
                                   {
-                                    "component": "Text",
+                                    "content": "hero.cta"
+                                  },
+                                  {
+                                    "component": "Icon",
                                     "props": {
-                                      "key": "hero-12-t",
-                                      "component": "span",
-                                      "value": {
-                                        "derived": "trial_length"
-                                      }
+                                      "key": "hero-11-i",
+                                      "name": "arrow",
+                                      "className": "ml-2 h-5 w-5"
                                     },
-                                    "children": [
-                                      {
-                                        "content": "hero.term.length"
-                                      }
-                                    ]
+                                    "children": []
                                   }
                                 ]
                               },
                               {
-                                "component": "ListItem",
+                                "component": "List",
                                 "props": {
-                                  "key": "hero-13",
-                                  "className": "text-sm leading-5 text-report-muted first:font-semibold first:text-report-ink last:basis-full"
+                                  "key": "hero-12-terms",
+                                  "testID": "landing-terms",
+                                  "className": "flex flex-wrap justify-center gap-x-0 gap-y-0.5 text-center text-sm leading-5 font-medium text-report-muted max-[640px]:text-[15px] max-[640px]:leading-[22px]"
                                 },
                                 "children": [
                                   {
-                                    "component": "Text",
+                                    "component": "ListItem",
                                     "props": {
-                                      "key": "hero-13-t",
-                                      "component": "span",
-                                      "value": {
-                                        "derived": "trial_reports"
-                                      }
+                                      "key": "hero-12",
+                                      "className": "before:mx-2 before:text-report-soft before:content-['·'] first:font-semibold first:text-report-ink first:before:content-none last:basis-full last:before:content-none"
                                     },
                                     "children": [
                                       {
-                                        "content": "hero.term.reports"
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "hero-12-t",
+                                          "component": "span",
+                                          "value": {
+                                            "derived": "trial_length"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "content": "hero.term.length"
+                                          }
+                                        ]
                                       }
                                     ]
-                                  }
-                                ]
-                              },
-                              {
-                                "component": "ListItem",
-                                "props": {
-                                  "key": "hero-14",
-                                  "className": "text-sm leading-5 text-report-muted first:font-semibold first:text-report-ink last:basis-full"
-                                },
-                                "children": [
+                                  },
                                   {
-                                    "component": "Text",
+                                    "component": "ListItem",
                                     "props": {
-                                      "key": "hero-14-t",
-                                      "component": "span"
+                                      "key": "hero-13",
+                                      "className": "before:mx-2 before:text-report-soft before:content-['·'] first:font-semibold first:text-report-ink first:before:content-none last:basis-full last:before:content-none"
                                     },
                                     "children": [
                                       {
-                                        "content": "hero.term.card"
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "hero-13-t",
+                                          "component": "span",
+                                          "value": {
+                                            "derived": "trial_reports"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "content": "hero.term.reports"
+                                          }
+                                        ]
                                       }
                                     ]
-                                  }
-                                ]
-                              },
-                              {
-                                "component": "ListItem",
-                                "props": {
-                                  "key": "hero-15",
-                                  "className": "text-sm leading-5 text-report-muted first:font-semibold first:text-report-ink last:basis-full"
-                                },
-                                "children": [
+                                  },
                                   {
-                                    "component": "Text",
+                                    "component": "ListItem",
                                     "props": {
-                                      "key": "hero-15-t",
-                                      "component": "span",
-                                      "value": {
-                                        "derived": "price_basic"
-                                      }
+                                      "key": "hero-14",
+                                      "className": "before:mx-2 before:text-report-soft before:content-['·'] first:font-semibold first:text-report-ink first:before:content-none last:basis-full last:before:content-none"
                                     },
                                     "children": [
                                       {
-                                        "content": "hero.after"
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "hero-14-t",
+                                          "component": "span"
+                                        },
+                                        "children": [
+                                          {
+                                            "content": "hero.term.card"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "ListItem",
+                                    "props": {
+                                      "key": "hero-15",
+                                      "className": "before:mx-2 before:text-report-soft before:content-['·'] first:font-semibold first:text-report-ink first:before:content-none last:basis-full last:before:content-none"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "hero-15-t",
+                                          "component": "span",
+                                          "value": {
+                                            "derived": "price_basic"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "content": "hero.after"
+                                          }
+                                        ]
                                       }
                                     ]
                                   }
@@ -389,7 +399,7 @@
                             "props": {
                               "key": "hero-16",
                               "testID": "static-legal",
-                              "className": "border-t border-report-button-border pt-4 text-[15px] leading-[22px] text-report-muted"
+                              "className": "mt-8 max-w-[46ch] border-t border-report-button-border pt-4 text-[15px] leading-[22px] text-report-muted max-[640px]:order-2 max-[640px]:mt-6"
                             },
                             "children": [
                               {
@@ -403,7 +413,7 @@
                         "component": "Stack",
                         "props": {
                           "key": "hero-media",
-                          "className": "landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep"
+                          "className": "landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep max-[640px]:order-1 max-[640px]:mt-8 max-[640px]:rounded-[20px]"
                         },
                         "children": [
                           {

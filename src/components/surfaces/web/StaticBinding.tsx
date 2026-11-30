@@ -143,31 +143,33 @@ export const WEB_STATIC_LAYOUT = {
   legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
   // MF-76: the landing (wider column; the report regions keep their own report-* colours).
   wide: 'w-full gap-16 pt-4 pb-16', // the landing and the plans: the whole container (1160 inside the gutters)
-  hero: 'gap-10',
+  hero: 'gap-0 pt-6 pb-24 max-[640px]:pb-16', // task-474 walk fix step 2a (landing-v11/src.html:118 .hero 24 / 96; phone 64)
   // task-474 walk fix step 1: the one header bar (landing-v11 .nav src.html:108-111; v8 .state.web .top): full width, white at .94, hairline, 64 px.
   bar: 'sticky top-0 z-10 w-full border-b border-report-line bg-report-card/95 shadow-report-small backdrop-blur',
-  barInner: 'h-16 flex-nowrap items-center justify-between gap-4',
+  barInner: 'h-16 flex-nowrap items-center justify-between gap-4 max-[640px]:h-14', // task-474 walk fix step 2a (landing-v11/src.html:109, :355: 64 px, 56 on a phone)
+  navHide: 'max-[640px]:hidden', // task-474 walk fix step 2a (landing-v11/src.html:355 .nl a.hide-s: the in-page links hide on a phone)
   navLinks: 'flex-nowrap items-center gap-1', // src.html:110 .nl gap 4
-  wordmark: 'inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber', // src.html:90 .wm 800 24/28 -.03em
+  wordmark: 'inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber max-[640px]:text-[22px] max-[360px]:text-xl', // src.html:90, :355, :388
   wordmarkBld: 'text-report-wordmark', // task-474: BLD of the two-tone wordmark (artifact --wm, large text only)
 
-  navCta: 'rounded-xl bg-report-amber text-report-count-ink hover:bg-report-amber-hi', // task-474: the top bar's Start free trial (src.html:408)
+  navCta: 'ml-2 h-11 min-h-11 rounded-xl bg-report-amber px-4 text-[15px] leading-5 font-bold text-report-count-ink shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.22)] hover:bg-report-amber-hi max-[640px]:ml-0 max-[360px]:px-3 max-[360px]:text-sm', // src.html:96-99, :105-112 .btn.p.sm
   navLink: 'inline-flex min-h-11 items-center rounded-full px-3 text-[15px] leading-5 font-medium text-report-muted no-underline hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber', // src.html:110-111 .nl a 500 15/20
-  heroGrid: 'grid gap-10 md:grid-cols-2 md:items-start',
-  heroCopy: 'gap-5',
-  tagline: 'flex items-center gap-3 text-[28px] leading-8 font-bold tracking-tight text-report-ink', // task-474: the lockup (src.html:122-123)
-  taglineIcon: 'h-7 w-7 flex-none text-report-wordmark',
-  h1: 'max-w-[11ch] text-5xl font-extrabold tracking-tight text-report-ink md:text-[64px] md:leading-[68px]', // task-474 (src.html:124)
+  heroGrid: 'grid grid-cols-[minmax(0,1fr)_560px] items-start gap-16 max-[1080px]:grid-cols-1 max-[1080px]:gap-12 max-[640px]:gap-0', // task-474 walk fix step 2a (landing-v11/src.html:120, :340, :381)
+  heroCopy: 'sticky top-[88px] gap-0 pt-6 max-[1080px]:static max-[1080px]:pt-0 max-[640px]:contents', // task-474 walk fix step 2a (landing-v11/src.html:121 .copy, :341, :381)
+  tagline: 'flex items-center gap-3 text-[28px] leading-8 font-bold tracking-[-.02em] text-report-ink max-[640px]:text-[22px] max-[640px]:leading-7', // task-474 walk fix step 2a (landing-v11/src.html:122, :356)
+  taglineIcon: 'h-7 w-7 flex-none text-report-wordmark max-[640px]:h-6 max-[640px]:w-6',
+  h1: 'mt-4 max-w-[11ch] text-balance text-[64px] leading-[68px] font-extrabold tracking-[-.038em] text-report-ink max-[1080px]:max-w-[12ch] max-[640px]:text-[44px] max-[640px]:leading-[48px] max-[640px]:tracking-[-.035em] max-[360px]:text-[38px] max-[360px]:leading-[42px]', // task-474 walk fix step 2a (landing-v11/src.html:124, :342, :358, :389)
   accent: 'text-report-amber-ink',
-  sub: 'max-w-[36ch] text-xl leading-8 text-report-muted', // task-474 (src.html:126-127)
+  sub: 'mt-6 max-w-[36ch] text-xl leading-8 text-report-muted text-pretty max-[640px]:mt-4 max-[640px]:text-[17px] max-[640px]:leading-[27px]', // task-474 walk fix step 2a (landing-v11/src.html:126, :359)
   emphasis: 'font-semibold text-report-ink',
   brand: 'font-extrabold tracking-tight text-report-ink',
-  cta: 'min-w-[300px] self-start rounded-xl bg-report-amber text-report-count-ink hover:bg-report-amber-hi max-[640px]:w-full', // task-474 (src.html:128-129, :360)
+  act: 'mt-8 inline-grid justify-items-stretch gap-3 self-start max-[640px]:mt-6 max-[640px]:grid max-[640px]:w-full max-[640px]:self-stretch', // task-474 walk fix step 2a (landing-v11/src.html:128-129 .act, :360)
+  cta: 'h-[52px] min-h-[52px] min-w-[300px] rounded-xl bg-report-amber px-6 text-[17px] leading-6 font-bold text-report-count-ink shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.22)] hover:bg-report-amber-hi max-[640px]:w-full max-[640px]:min-w-0', // task-474 walk fix step 2a (landing-v11/src.html:96-99, :129)
   ctaIcon: 'ml-2 h-5 w-5',
-  terms: 'flex flex-wrap gap-x-3 gap-y-1 text-sm leading-5 text-report-muted', // task-474 (src.html:130-133)
-  term: 'text-sm leading-5 text-report-muted first:font-semibold first:text-report-ink last:basis-full',
-  fine: 'border-t border-report-button-border pt-4 text-[15px] leading-[22px] text-report-muted', // task-474: the fine print under a hairline (src.html:134)
-  media: 'landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep', // task-474: one frame (src.html:137)
+  terms: 'flex flex-wrap justify-center gap-x-0 gap-y-0.5 text-center text-sm leading-5 font-medium text-report-muted max-[640px]:text-[15px] max-[640px]:leading-[22px]', // task-474 walk fix step 2a (landing-v11/src.html:130, :366)
+  term: "before:mx-2 before:text-report-soft before:content-['·'] first:font-semibold first:text-report-ink first:before:content-none last:basis-full last:before:content-none", // task-474 walk fix step 2a (landing-v11/src.html:131-133: a dot between facts, the Then line on its own row)
+  fine: 'mt-8 max-w-[46ch] border-t border-report-button-border pt-4 text-[15px] leading-[22px] text-report-muted max-[640px]:order-2 max-[640px]:mt-6', // task-474 walk fix step 2a (landing-v11/src.html:134, :363, :381)
+  media: 'landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep max-[640px]:order-1 max-[640px]:mt-8 max-[640px]:rounded-[20px]', // task-474 walk fix step 2a (landing-v11/src.html:137, :366, :381)
   sample: 'landing-sample max-h-[640px] overflow-y-auto border-t border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
   caption: 'px-4 py-3 text-[13px] leading-[18px] text-report-soft',
   section: 'gap-6 scroll-mt-20',
@@ -316,6 +318,9 @@ const heroNode = (s: StaticSection): StaticNode => {
   let terms: StaticNode | null = null;
   let sample: StaticNode | null = null;
   let run: StaticNode | null = null;
+  // task-474 walk fix step 2a (src.html:128-129 .act): the main button and the trial facts share one inline grid.
+  let act: StaticNode | null = null;
+  const actOf = (): StaticNode => { if (act === null) { act = node('Stack', { key: `${s.id}-act`, testID: 'landing-act', className: L.act }); copy.push(act); } return act; };
   s.parts.forEach((p, i) => {
     const key = `${s.id}-${i}`;
     if (p.role !== 'term') terms = null;
@@ -331,9 +336,9 @@ const heroNode = (s: StaticSection): StaticNode => {
       // task-474 (FE-62 N3): the sub line is one paragraph of spans; its first span draws MaxBLD as the two-tone wordmark.
       if (run === null) { run = node('Text', { key: `${key}-run`, testID: 'landing-sub', className: L.sub }); copy.push(run); }
       (run as StaticNode).children.push(runSpan(p, key, (run as StaticNode).children.length === 0));
-    } else if (p.role === 'cta') copy.push(node('Button', { key, testID: `static-link-${p.href}`, href: p.href, size: 'lg', variant: 'filled', color: 'amber', className: L.cta }, [txt(p), icon('arrow', `${key}-i`, L.ctaIcon)]));
+    } else if (p.role === 'cta') actOf().children.push(node('Button', { key, testID: `static-link-${p.href}`, href: p.href, size: 'lg', variant: 'filled', color: 'amber', className: L.cta }, [txt(p), icon('arrow', `${key}-i`, L.ctaIcon)]));
     else if (p.role === 'term') {
-      if (terms === null) { terms = node('List', { key: `${key}-terms`, testID: 'landing-terms', className: L.terms }); copy.push(terms); }
+      if (terms === null) { terms = node('List', { key: `${key}-terms`, testID: 'landing-terms', className: L.terms }); actOf().children.push(terms); }
       (terms as StaticNode).children.push(node('ListItem', { key, className: L.term }, [textNode(p, { key: `${key}-t`, component: 'span' })]));
     } else if (p.role === 'legal') copy.push(textNode(p, { key, testID: 'static-legal', className: L.fine }));
     else if (p.role === 'scene') media.push(node('Picture', { key, testID: 'landing-scene', image: derived('scene') }));
@@ -366,7 +371,7 @@ const barNode = (s: StaticSection): StaticNode => {
     const key = `${s.id}-${i}`;
     if (p.role === 'title') titled = true;
     if (p.role === 'wordmark') { const w = textLink(p, key, L.wordmark); w.props.brand = true; left.push(w); }
-    else if (p.role === 'nav') right.push(textLink(p, key, L.navLink));
+    else if (p.role === 'nav') right.push(textLink(p, key, typeof p.href === 'string' && p.href.includes('#') ? `${L.navLink} ${L.navHide}` : L.navLink));
     else if (p.role === 'cta' && !titled) right.push(linkNode(p, key, 'filled', 'amber', L.navCta));
   });
   return node('Group', { key: `${s.id}-bar`, testID: 'static-bar', component: 'header', className: L.bar }, [
@@ -687,7 +692,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
         return <Text key={k} {...base} component={Link} href={p.href}>{kids}</Text>;
       }
       // task-466: the decorative mark is hidden from assistive technology (its meaning is the title beside it).
-      return <Text key={k} {...base} {...defined({ component: p.component, 'aria-hidden': p.decorative === true ? 'true' : undefined })}>{kids}</Text>;
+      // task-474 walk fix step 2a: a span takes the font of its line (Mantine Text otherwise sets its own 16 px size on a span).
+      return <Text key={k} {...base} {...defined({ component: p.component, inherit: p.component === 'span' ? true : undefined, 'aria-hidden': p.decorative === true ? 'true' : undefined })}>{kids}</Text>;
     case 'List':
       return <List key={k} {...base}>{kids}</List>;
     case 'ListItem':

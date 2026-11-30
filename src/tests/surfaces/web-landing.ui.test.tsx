@@ -170,7 +170,8 @@ describe('(d) RED: planted faults throw (the server leaves a failed part out; th
     // task-474 (dated 2026-11-29): the cost sources figure is drawn in two levels, whose own check refuses a template without its value.
     expect(() => ssr(bare, values, report)).toThrow('a two-level figure is a template with exactly one {value} slot and its value');
     // task-474 (FE-61, dated 2026-11-29): the planted fault finds the tagline by its Daylight class (prior: text-amber-400 of the retired dark table).
-    const extra = JSON.parse(JSON.stringify(tree).replace('"className":"flex items-center gap-3 text-[28px] leading-8 font-bold tracking-tight text-report-ink"', '"className":"x","value":{"derived":"scenarios"}')) as StaticNode;
+    // task-474 walk fix step 2a (dated 2026-11-30): the tagline class is the artifact value (src.html:122, :356); prior 'tracking-tight' and no phone size.
+    const extra = JSON.parse(JSON.stringify(tree).replace('"className":"flex items-center gap-3 text-[28px] leading-8 font-bold tracking-[-.02em] text-report-ink max-[640px]:text-[22px] max-[640px]:leading-7"', '"className":"x","value":{"derived":"scenarios"}')) as StaticNode;
     expect(() => ssr(extra, values, report)).toThrow('a value fills a template with exactly one {value} slot');
   });
 });
@@ -244,3 +245,35 @@ describe('task-474 T7 the landing to the Lot Intelligence artifact', () => {
     expect(() => renderToStaticMarkup(h(StaticIcon, { name: 'star' }))).toThrow('staticIcons: unknown icon "star"');
   });
 });
+
+// task-474 walk fix step 2a (RR-0581; RR-0583; dated 2026-11-30): the bar on a phone and the hero, values from landing-v11/src.html
+// (:96-135, :352-367): How it works and Pricing hide at 640 (.nl a.hide-s), the bar is 56 px there; "possible!" and every span of the sub line and the
+// trial facts take the size of their line (Mantine Text spans inherit); h1 800 64/68 -.038em (44/48 on a phone); sub 20/32; the main button and the
+// facts in one inline grid (the button as wide as the widest fact line), the facts centred with a dot between them and the Then line under them.
+describe('task-474 walk fix step 2a: the bar on a phone and the hero', () => {
+  it('the in-page nav links hide at 640 and the bar is 56 px there', async () => {
+    const { html } = await render('static');
+    const bar = /<header[^>]*data-testid="static-bar"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+    for (const href of ['/#how', '/#pricing']) expect([href, new RegExp(`<a[^>]*href="${href.replace('/', '\\/')}"[^>]*class="[^"]*max-\\[640px\\]:hidden`).test(bar) || new RegExp(`<a[^>]*class="[^"]*max-\\[640px\\]:hidden[^"]*"[^>]*href="${href.replace('/', '\\/')}"`).test(bar)]).toEqual([href, true]);
+    expect(bar).toMatch(/max-\[640px\]:h-14/);
+  });
+  it('"possible!" and the sub line spans inherit the size of their line (no Mantine default size on a span)', async () => {
+    const { html } = await render('static');
+    expect(html).toMatch(/<span[^>]*data-inherit="true"[^>]*>possible!<\/span>/);
+    const sub = /data-testid="landing-sub"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+    expect(sub).not.toBe('');
+    for (const span of sub.match(/<span\b[^>]*>/g) ?? []) expect(span).toMatch(/data-inherit="true"/);
+  });
+  it('h1 800 64/68 -.038em, 44/48 on a phone; the main button and the facts in one grid; the facts centred with dots', async () => {
+    const { html } = await render('static');
+    const h1 = /<h1[^>]*class="([^"]*)"/.exec(html)?.[1] ?? '';
+    for (const c of ['text-[64px]', 'leading-[68px]', 'font-extrabold', 'tracking-[-.038em]', 'max-[640px]:text-[44px]', 'max-[640px]:leading-[48px]']) expect([c, h1.includes(c)]).toEqual([c, true]);
+    const act = /data-testid="landing-act"[^>]*>([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
+    expect(act).toMatch(/Start free trial/);
+    expect(act).toMatch(/data-testid="landing-terms"/);
+    const terms = /data-testid="landing-terms"[^>]*class="([^"]*)"/.exec(html)?.[1] ?? /class="([^"]*)"[^>]*data-testid="landing-terms"/.exec(html)?.[1] ?? '';
+    expect(terms).toMatch(/justify-center/);
+    expect(html).toMatch(/before:content-\['·'\]/);
+  });
+});
+
