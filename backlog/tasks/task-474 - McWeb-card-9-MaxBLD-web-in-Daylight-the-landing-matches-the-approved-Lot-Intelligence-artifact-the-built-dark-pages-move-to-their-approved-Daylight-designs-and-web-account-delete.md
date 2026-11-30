@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T19:11:00Z'
+updated_date: '2026-11-30T19:17:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1049,6 +1049,8 @@ Session 8 (2026-11-30) step D (b) RR-0604: red tests first (web-landing.ui step 
 2026-11-30 session 11 step 3 (C5): reduced motion is the calm view as the artifact (index.html:1376-1387): the end drawn settled (allDone), the report view without its settle animation, the .calm class, no Skip or Replay; play under reduced motion stays calm; a change to reduced motion goes calm. Prior: toEnd at once.
 
 2026-11-30 session 11 step 4 (C4, RR-0609), difference 1: Option 2 is the Processing demo's drawing (what-we-checked-demo.html:537-542: three floors stay, a fourth storey grows, a flat lid roofF2 drops; Option 3 lifts both). Prior: the landing v11 drawing.
+
+2026-11-30 session 12 step 5a (RR-0582, RR-0583): the sign-in shell as Small Pages v8 login.html draws it: the 430 column (48 top, 16 sides, 32 bottom, 24 between groups), the wordmark block (24/28 800, BLD in the wordmark amber, tagline 12/16 600 .14em uppercase), the h1 22/28, the small footer (13/18, links in one row 16 apart, copyright on its own line). Prior: a 400 column, sentence-case tagline, 28/34 h1, footer links and copyright in one row.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

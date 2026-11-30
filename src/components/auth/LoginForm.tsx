@@ -206,6 +206,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     const label = 'block text-sm font-medium text-report-ink mb-2';
     const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber-hi disabled:opacity-60';
     const quiet = 'inline-flex min-h-[44px] items-center text-report-ink underline-offset-4 hover:underline';
+    const footLink = 'inline-flex min-h-[44px] items-center text-report-muted no-underline hover:text-report-ink'; // login.html:174 .foot a
     // task-474 (RR-0548 Q2 B; Small Pages v8 login.html:267, create-account.html:268, reset-password.html:289-290): a password box with its Show
     // control (a type=button toggle of this box only, aria-pressed) and, where the frame draws one, its hint line under the box.
     const passwordBox = (id: string, text: string, value: string, set: (x: string) => void, autoComplete: string, hint?: string) => (
@@ -227,7 +228,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     const k = KEYS[v.mode];
     const status = (title: string, body: string, href: string, link: string) => (
       <section aria-live="polite">
-        <h1 className="text-[22px]/[28px] font-bold text-report-ink">{title}</h1>
+        <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{title}</h1>
         <p className="mt-2 text-report-muted">{body}</p>
         <Link className={quiet} href={href}>{link}</Link>
       </section>
@@ -240,7 +241,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     else
       body = (
         <>
-          <h1 className="text-[28px]/[34px] font-bold tracking-tight text-report-ink">{t[k.title]}</h1>
+          <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{t[k.title]}</h1>
           {v.mode === 'signup' && <p className="mt-2 text-report-muted">{t['signup.lead']}</p>}
           {v.mode === 'reset' && <p className="mt-2 text-report-muted">{t['reset.lead']}</p>}
           <form onSubmit={handleMaxbldSubmit} className="mt-6 space-y-4">
@@ -280,17 +281,21 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
         </>
       );
     return (
-      <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-report-ink">
-        <p className="text-[24px]/[28px] font-extrabold tracking-tight" aria-label={`${t['wordmark.max']}${t['wordmark.bld']}`}>
-          {t['wordmark.max']}<span className="text-report-amber-ink">{t['wordmark.bld']}</span>
-        </p>
-        <p className="mb-8 text-sm text-report-soft">{t['tagline']}</p>
-        {body}
-        <nav aria-label="Footer" className="mt-12 flex flex-wrap gap-x-4 text-sm text-report-soft">
-          <Link className={quiet} href="/terms">{t['footer.terms']}</Link>
-          <Link className={quiet} href="/privacy">{t['footer.privacy']}</Link>
-          <Link className={quiet} href="/help">{t['footer.help']}</Link>
-          <span className="inline-flex min-h-[44px] items-center">{t['footer.copyright']}</span>
+      // task-474 step 5a (RR-0582, RR-0583; Small Pages v8 login.html:60-63, 84-86, 172-175, 246, 263, 274): the 430 column, the wordmark
+      // block with its tagline, and the small footer (links in one row, the copyright under them), the same on every sign-in route.
+      <div className="w-full max-w-[430px] mx-auto px-4 pt-12 pb-8 flex flex-col gap-6 text-report-ink">
+        <div role="img" aria-label={`${t['wordmark.max']}${t['wordmark.bld']}, ${t['tagline']}`} className="grid justify-items-start gap-1">
+          <span aria-hidden="true" className="text-[24px]/[28px] font-extrabold tracking-[-.03em] text-report-ink">{t['wordmark.max']}<b className="font-extrabold text-report-wordmark">{t['wordmark.bld']}</b></span>
+          <span aria-hidden="true" className="text-[12px]/[16px] font-semibold tracking-[.14em] uppercase text-report-muted">{t['tagline']}</span>
+        </div>
+        <div>{body}</div>
+        <nav aria-label="Footer" className="mt-2 grid justify-items-start text-[13px]/[18px] text-report-soft">
+          <div className="flex flex-wrap gap-x-4">
+            <Link className={footLink} href="/terms">{t['footer.terms']}</Link>
+            <Link className={footLink} href="/privacy">{t['footer.privacy']}</Link>
+            <Link className={footLink} href="/help">{t['footer.help']}</Link>
+          </div>
+          <span>{t['footer.copyright']}</span>
         </nav>
       </div>
     );

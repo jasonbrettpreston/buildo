@@ -237,3 +237,37 @@ describe('the MaxBLD auth content', () => {
     }
   });
 });
+
+// task-474 McWeb card 9 step 5a (session 12, dated 2026-11-30; RR-0582 "must match Small Pages v8 exactly", RR-0583 one shared wordmark,
+// tagline and footer; REVIEW-A items 1, 2, 8, 10): the sign-in shell as Small Pages v8 login.html draws it at every width: the 430 column
+// (.state max-width 430 centred, .screen.auth 48 top, 16 sides, 32 bottom, 24 between groups: login.html:60-63, 246), the wordmark block
+// (.wm grid gap 4; .w 800 24/28 -.03em, BLD in the wordmark amber; .t 600 12/16 .14em uppercase t2: login.html:84-86, 263), the h1 700 22/28
+// -.01em (login.html:72) and the small footer (.foot 8 more above, 13/18 t3; links t2, 16 apart, no underline; "© MaxBLD" on its own line
+// under them: login.html:172-175, 274).
+describe('task-474 step 5a: the sign-in shell as Small Pages v8 draws it', () => {
+  const html = (mode: LoginVariant['mode']): string =>
+    renderToStaticMarkup(createElement(LoginForm, { variant: { mode, text: AUTH_TEXT, afterSignIn: '/parcel-tool' } }));
+  const cls = (h: string, re: RegExp): string => (re.exec(h)?.[1] ?? '').split(/\s+/).sort().join(' ');
+  const set = (s: string): string => s.split(/\s+/).sort().join(' ');
+  it('the column, the wordmark block and the tagline sit the same on every mode', () => {
+    for (const m of ['login', 'signup', 'reset', 'set'] as const) {
+      const h = html(m);
+      expect([m, cls(h, /^<div class="([^"]+)"/)]).toEqual([m, set('mx-auto flex w-full max-w-[430px] flex-col gap-6 px-4 pt-12 pb-8 text-report-ink')]);
+      expect([m, cls(h, /<div role="img" aria-label="MaxBLD, Lot Intelligence" class="([^"]+)"/)]).toEqual([m, set('grid justify-items-start gap-1')]);
+      expect([m, cls(h, /<span aria-hidden="true" class="([^"]+)">Max<b/)]).toEqual([m, set('text-[24px]/[28px] font-extrabold tracking-[-.03em] text-report-ink')]);
+      expect([m, /<b class="font-extrabold text-report-wordmark">BLD<\/b>/.test(h)]).toEqual([m, true]);
+      expect([m, cls(h, /<span aria-hidden="true" class="([^"]+)">Lot Intelligence</)]).toEqual([m, set('text-[12px]/[16px] font-semibold tracking-[.14em] uppercase text-report-muted')]);
+      expect([m, cls(h, /<h1 class="([^"]+)"/)]).toEqual([m, set('text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink')]);
+    }
+  });
+  it('the footer: three small links in one row, then the copyright on its own line', () => {
+    for (const m of ['login', 'signup', 'reset', 'set'] as const) {
+      const h = html(m);
+      const foot = /<nav aria-label="Footer" class="([^"]+)"><div class="([^"]+)">(.*?)<\/div><span>([^<]+)<\/span><\/nav>/.exec(h);
+      expect([m, set(foot?.[1] ?? ''), set(foot?.[2] ?? ''), foot?.[4]]).toEqual([m, set('mt-2 grid justify-items-start text-[13px]/[18px] text-report-soft'), set('flex flex-wrap gap-x-4'), AUTH_TEXT['footer.copyright']]);
+      const links = [...(foot?.[3] ?? '').matchAll(/<a class="([^"]+)" href="([^"]+)">([^<]+)</g)].map((x) => `${set(x[1] as string)}|${x[2]}|${x[3]}`);
+      const link = set('inline-flex min-h-[44px] items-center text-report-muted no-underline hover:text-report-ink');
+      expect([m, links]).toEqual([m, [`${link}|/terms|Terms of Service`, `${link}|/privacy|Privacy Policy`, `${link}|/help|Help &amp; Support`]]);
+    }
+  });
+});
