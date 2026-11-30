@@ -350,6 +350,11 @@ export const WEB_STATIC_LAYOUT = {
   fieldHint: 'mt-2 text-[13px]/[18px] text-report-soft',
   send: 'h-12 w-full min-h-[48px] rounded-xl bg-report-amber text-[16px]/[24px] text-report-count-ink font-bold shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi disabled:opacity-60',
   hint: 'text-[13px] leading-[18px] text-report-soft',
+  // task-474 session 18 (dated 2026-11-30; RR-0629 Q2 "build now" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 2 Your plan has started :265 dl.rows, :180-185 .rows): the fact row (.rows > div: 52 tall, 12 padding, the rule above; the dl keeps L.rows, the rule
+  // under the last), its dt (muted 16/24, left as :151) and its dd (600 16/24, right, tabular).
+  fact: 'flex-nowrap min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3',
+  factLabel: 'text-left text-base leading-6 text-report-muted',
+  factValue: 'm-0 text-right text-base leading-6 font-semibold tabular-nums text-report-ink',
   blockHeading: 'text-lg leading-6 font-bold text-report-ink', // v8 h2 700 18/24 on the .section gap (:66-67), no top margin
   chevron: 'h-[18px] w-[18px] text-report-muted', // v8 .in .chev (:113): t2, 18
   // task-474 session 14 step 1 (terms-privacy.html:82 .sec-h, :226-227 .toc): the Contents label and its one ordered list of plain ink links.
@@ -398,6 +403,8 @@ const checkPart = (p: unknown, kind: string, at: string): StaticPart => {
   if (p.role === 'mailto' ? !TOPICS.includes(p.topic as string) || p.value !== MAILTO_READ : p.role !== 'option' && p.topic !== undefined) fail(`${at}: a mailto has a listed topic and the read ${MAILTO_READ}; no other part has a topic`);
   // task-474 session 13 (RR-0586): an option of the contact form's select carries a listed topic and reads no value.
   if (p.role === 'option' && (!TOPICS.includes(p.topic as string) || p.value !== undefined)) fail(`${at}: an option has a listed topic and reads no value`);
+  // task-474 session 18 (RR-0629 Q2): a fact draws a stored read beside its label, so it names one.
+  if (p.role === 'fact' && p.value === undefined) fail(`${at}: a fact names its stored value`);
   // task-468 (FE-60): exactly one of plan (a plans section) or act (a prose section) on an action; neither anywhere else.
   const actionOk = kind === 'plans' ? PLAN_KEYS.includes(p.plan as string) && p.act === undefined : ACTS.includes(p.act as string) && p.plan === undefined;
   if (p.role === 'action' ? !actionOk : p.plan !== undefined || p.act !== undefined) fail(`${at}: an action carries a plan key of ${PLAN_KEYS.join(' | ')} in a plans section or an act of ${ACTS.join(' | ')} in a prose section, exactly one; no other part has a plan key or an act`);
@@ -458,6 +465,7 @@ const contactPart = (s: StaticSection, p: StaticPart, key: string, kids: StaticN
 const proseNode = (s: StaticSection): StaticNode => {
   const kids: StaticNode[] = [];
   let list: StaticNode | null = null;
+  let facts: StaticNode | null = null; // task-474 session 18: the one dl of consecutive fact rows
   const contact: Contact = { rows: null, form: null, field: null };
   // task-474 session 13: a section of question rows or a form keeps the v8 .section gap (12) and its h2 has no top margin.
   const block = s.parts.some((p) => p.role === 'question' || p.role === 'select');
@@ -480,7 +488,18 @@ const proseNode = (s: StaticSection): StaticNode => {
   }
   s.parts.forEach((p, i) => {
     const key = `${s.id}-${i}`;
-    if (contactPart(s, p, key, kids, contact)) { list = null; return; }
+    if (contactPart(s, p, key, kids, contact)) { list = null; facts = null; return; }
+    // task-474 session 18 (dated 2026-11-30; RR-0629 Q2; checkout-return.html:265): a fact is one ruled row, the label from content and the stored read.
+    if (p.role === 'fact') {
+      list = null;
+      if (facts === null) { facts = node('Stack', { key: `${key}-dl`, testID: 'static-facts', component: 'dl', className: L.rows }); kids.push(facts); }
+      facts.children.push(node('Group', { key, testID: `static-fact-${p.value}`, component: 'div', className: L.fact }, [
+        node('Text', { key: `${key}-l`, component: 'dt', className: L.factLabel }, [txt(p)]),
+        node('Text', { key: `${key}-v`, component: 'dd', className: L.factValue }, [derived(p.value as string)]),
+      ]));
+      return;
+    }
+    facts = null;
     if (p.role === 'item') {
       if (list === null) { list = node('List', { key: `${key}-list`, className: L.list }); kids.push(list); }
       list.children.push(valued(p, 'ListItem', { key, className: L.item }));

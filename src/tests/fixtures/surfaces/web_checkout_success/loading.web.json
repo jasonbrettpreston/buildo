@@ -262,8 +262,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json": "5fef4a57084e6597",
-      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json": "f46a58584f2e26a9"
+      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json": "af6753ed64f8a7a4",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json": "44754c1e7dfdcfa0"
     }
   }
 }

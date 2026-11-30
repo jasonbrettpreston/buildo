@@ -17,7 +17,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { cleanup } from '@testing-library/react';
 import { AdminMantineProvider } from '../../components/surfaces/web/AdminMantineProvider';
 import { StaticBinding, staticWebTree, type StaticNode } from '../../components/surfaces/web/StaticBinding';
-import { staticPage } from '../../lib/surfaces/maxbld-static';
+import { keepValued, staticPage } from '../../lib/surfaces/maxbld-static';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- golden JSON
 const ROOT = process.cwd();
@@ -245,5 +245,46 @@ describe('task-474 session 18 the cancel page Back to plans as the full-width am
     const keep = structuredClone(staticPage('web_checkout_cancel', 'static').page) as Json;
     keep.sections[1].parts.push({ role: 'action', content: 'cancel.back', act: 'keep_account' });
     expect(() => staticWebTree(keep as never)).toThrow('one amber action per screen');
+  });
+});
+
+// task-474 session 18 Q2b (dated 2026-11-30; RR-0629 Q2 "build now": the new part the frame draws; Small Pages v8 checkout-return.html frame 2 Your plan
+// has started :265 <dl class="rows"> Plan / Reports this month / Next billing date, :180-185 .rows (52 tall, 12 padding, a rule above each row and
+// under the last; dt muted 16/24; dd 600 16/24 right, tabular), :151 .screen.focus .rows text-align left): the prose role fact is one ruled row, the
+// label from content and the value the stored read it names; a row whose read is not stored is left out by the server (keepValued), never invented.
+describe('task-474 session 18 the page after purchase for a paid plan as label-and-value rows', () => {
+  const tree = (values?: Record<string, string>): StaticNode => {
+    const { page } = staticPage('web_checkout_success', 'static');
+    return staticWebTree(values === undefined ? page : keepValued(page, values));
+  };
+  it('one dl of three ruled rows in the frame order: Plan, Reports this month, Next billing date', () => {
+    const ns = nodes(tree());
+    const dl = ns.find((n) => n.props.testID === 'static-facts')!;
+    expect([dl.component, dl.props.component, dl.props.className]).toEqual(['Stack', 'dl', 'gap-0 border-b border-report-line']);
+    const rows = dl.children as StaticNode[];
+    expect(rows.map((r) => [r.component, r.props.testID, r.props.component, r.props.className])).toEqual(['plan_name', 'reports_limit', 'next_billing'].map((v) => [
+      'Group', `static-fact-${v}`, 'div', 'flex-nowrap min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3',
+    ]));
+    for (const r of rows) {
+      const [dt, dd] = r.children as StaticNode[];
+      expect([dt!.props.component, dt!.props.className, dd!.props.component, dd!.props.className]).toEqual(['dt', 'text-left text-base leading-6 text-report-muted', 'dd', 'm-0 text-right text-base leading-6 font-semibold tabular-nums text-report-ink']);
+    }
+    expect(ns.some((n) => n.component === 'List')).toBe(false);
+  });
+  it('rendered: each label in its dt and the stored value in its dd; no "Label: value" line is left', () => {
+    const html = ssr(tree(), staticPage('web_checkout_success', 'static').content);
+    for (const [label, value] of [['Plan', 'Basic'], ['Reports this month', '10'], ['Next billing date', '11 Dec 2026']]) {
+      expect(html).toMatch(new RegExp(`<dt\\b[^>]*>${label}</dt><dd\\b[^>]*>${value}</dd>`));
+    }
+    expect(html).not.toMatch(/Plan: |Next billing date: |Reports this month: /);
+  });
+  it('a row whose read is not stored is left out, never invented', () => {
+    const rows = nodes(tree({ plan_name: 'Basic', reports_limit: '10' })).find((n) => n.props.testID === 'static-facts')!.children as StaticNode[];
+    expect(rows.map((r) => r.props.testID)).toEqual(['static-fact-plan_name', 'static-fact-reports_limit']);
+  });
+  it('a fact names its stored value; a fact with none throws', () => {
+    const p = structuredClone(staticPage('web_checkout_success', 'static').page) as Json;
+    delete p.sections[1].parts[2].value;
+    expect(() => staticWebTree(p as never)).toThrow('a fact names its stored value');
   });
 });

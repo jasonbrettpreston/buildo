@@ -126,54 +126,122 @@
                     ]
                   },
                   {
-                    "component": "List",
+                    "component": "Stack",
                     "props": {
-                      "key": "done-2-list",
-                      "className": "text-base leading-6 text-report-muted"
+                      "key": "done-2-dl",
+                      "testID": "static-facts",
+                      "component": "dl",
+                      "className": "gap-0 border-b border-report-line"
                     },
                     "children": [
                       {
-                        "component": "ListItem",
+                        "component": "Group",
                         "props": {
                           "key": "done-2",
-                          "className": "text-base leading-6 text-report-muted",
-                          "value": {
-                            "derived": "plan_name"
-                          }
+                          "testID": "static-fact-plan_name",
+                          "component": "div",
+                          "className": "flex-nowrap min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3"
                         },
                         "children": [
                           {
-                            "content": "plan.name"
+                            "component": "Text",
+                            "props": {
+                              "key": "done-2-l",
+                              "component": "dt",
+                              "className": "text-left text-base leading-6 text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "plan.name"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "done-2-v",
+                              "component": "dd",
+                              "className": "m-0 text-right text-base leading-6 font-semibold tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "derived": "plan_name"
+                              }
+                            ]
                           }
                         ]
                       },
                       {
-                        "component": "ListItem",
+                        "component": "Group",
                         "props": {
                           "key": "done-3",
-                          "className": "text-base leading-6 text-report-muted",
-                          "value": {
-                            "derived": "reports_limit"
-                          }
+                          "testID": "static-fact-reports_limit",
+                          "component": "div",
+                          "className": "flex-nowrap min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3"
                         },
                         "children": [
                           {
-                            "content": "plan.reports"
+                            "component": "Text",
+                            "props": {
+                              "key": "done-3-l",
+                              "component": "dt",
+                              "className": "text-left text-base leading-6 text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "plan.reports"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "done-3-v",
+                              "component": "dd",
+                              "className": "m-0 text-right text-base leading-6 font-semibold tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "derived": "reports_limit"
+                              }
+                            ]
                           }
                         ]
                       },
                       {
-                        "component": "ListItem",
+                        "component": "Group",
                         "props": {
                           "key": "done-4",
-                          "className": "text-base leading-6 text-report-muted",
-                          "value": {
-                            "derived": "next_billing"
-                          }
+                          "testID": "static-fact-next_billing",
+                          "component": "div",
+                          "className": "flex-nowrap min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3"
                         },
                         "children": [
                           {
-                            "content": "plan.next"
+                            "component": "Text",
+                            "props": {
+                              "key": "done-4-l",
+                              "component": "dt",
+                              "className": "text-left text-base leading-6 text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "plan.next"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "done-4-v",
+                              "component": "dd",
+                              "className": "m-0 text-right text-base leading-6 font-semibold tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "derived": "next_billing"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -316,8 +384,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json": "5fef4a57084e6597",
-      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json": "f46a58584f2e26a9"
+      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json": "af6753ed64f8a7a4",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json": "44754c1e7dfdcfa0"
     }
   }
 }

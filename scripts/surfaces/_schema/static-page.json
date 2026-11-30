@@ -2685,17 +2685,17 @@
         "content": "plan.title"
        },
        {
-        "role": "item",
+        "role": "fact",
         "content": "plan.name",
         "value": "plan_name"
        },
        {
-        "role": "item",
+        "role": "fact",
         "content": "plan.reports",
         "value": "reports_limit"
        },
        {
-        "role": "item",
+        "role": "fact",
         "content": "plan.next",
         "value": "next_billing"
        },

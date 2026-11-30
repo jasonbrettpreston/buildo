@@ -1969,7 +1969,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx` · `src/lib/surfaces/maxbld-subscribe.ts`
 
-> ⚠️ task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved"; RR-0496 (MD:2583): "Directing people to use the app after purchasing.").
+> ⚠️ task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved"; RR-0496 (MD:2583): "Directing people to use the app after purchasing."). Dated 2026-11-30 (task-474 session 18; RR-0629 Q2 "build now" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 2 Your plan has started :265 dl.rows, :180-185 .rows): a paid plan's page (static) draws Plan, Reports this month and Next billing date as the new prose role fact, label-and-value rows with rules (prior: "Label: value" list lines); the values are the reads already declared (plan_name, reports_limit, next_billing), a row with no stored value is left out; the frame draws no price row.
 
 <a id="s-100"></a>
 
