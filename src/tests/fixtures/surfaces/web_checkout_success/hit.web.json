@@ -85,7 +85,7 @@
             "props": {
               "key": "column",
               "testID": "static-column",
-              "className": "mx-auto w-full max-w-[480px] gap-6 py-12"
+              "className": "mx-auto w-full max-w-[480px] gap-8 py-12 text-center"
             },
             "children": [
               {
@@ -104,7 +104,7 @@
                       "key": "done-0",
                       "testID": "static-mark",
                       "decorative": true,
-                      "className": "text-4xl leading-none text-report-ok"
+                      "className": "grid size-14 place-items-center self-center rounded-full bg-report-ok-fill text-2xl leading-none text-report-ok"
                     },
                     "children": [
                       {
@@ -129,7 +129,7 @@
                     "component": "Text",
                     "props": {
                       "key": "done-2",
-                      "className": "text-base leading-6 text-report-muted",
+                      "className": "text-base leading-6 text-report-muted -mt-2",
                       "value": {
                         "derived": "reports_limit"
                       }

@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T20:53:00Z'
+updated_date: '2026-11-30T20:57:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1079,6 +1079,8 @@ Session 16 step 1 (2026-11-30; RR-0622/RR-0623 the price ids set on the local te
 Session 17 step 0 (2026-11-30; the orchestrator's look at the 1b-plans pair; RR-0589, MORNING-DECISIONS.md:3039-3041 "We are removing the Extra reports need a paid plan and you can set the montly limit"): the trial box's tick "Extra reports need a paid plan" comes off web_plans (static, empty; the part and its content key plans.trial.extra). No web content file carries either ruled sentence (new test over every scripts/surfaces/**/web_*.content.json). The missing "$0.99" extra-report lines (the boxes' "Extra reports $0.99 each" ticks and the "If you go over ..." foot) stay out by the same ruling: recorded, not added. The plans title and lead 8 apart as plans.html:68 .head draws them (the lead -mt-2 in the 16 gap section; scoped to the plans section, the held error pages and terms keep 16). "Questions? Help & Support" stays one whole link: drawing plain "Questions? " then the link needs a new part role (text then link on one line) in the page table contract; no existing role does it, so it is left and reported.
 
 Session 17 step 1 (2026-11-30; RR-0622/RR-0623 persona sign-in on the local test stack): Plans signed in as mctest-noplan (frame 1 First plan) and mctest-cancelled (frame 2 Had a plan before), pictured at 1440 and true 390 (~/Buildo-scratch/lanes-20261130/web-walk-474/lane/step14/1a-*, 1b-*). Fixed: below 900 px the plans screen pads 24 top and 32 bottom as plans.html:62 .screen draws it (48 from 900, :247); prior 48 at every width. Frame 2 draws no "See a sample report" link: the partial (had a plan) state drops it. Kept by a later ruling: "Cancel any time in Account > Manage plan." in frame 2 (RR-0553 approved it as the plans pages' second foot line; frame 2 omits it). Still differs: the ruled-out extra-report lines (RR-0589), the business line (no value read), "Questions? " not split from its link (needs a new part role), the 44 px hit area of the two small links (fe 44 px rule) spaces them wider than the 13/18 lines of the frame, the footer spacing (footerNode.ts, not edited), the header shows Account when signed in (frame drawn signed out).
+
+Session 17 step 2a (2026-11-30): the page after purchase pictured signed in as mctest-trial (hit, Small Pages v8 checkout-return.html frame 1) and mctest-paid (static, frame 2) at 1440 and true 390 (step14/2a-*, 2b-*). Fixed: the focus column centred with the 32 gap (:147-152 .screen.focus; prior left-aligned, 24 gap); the mark the 56 px pale green circle, centred (:152, :225 .ok-mark; prior a bare 36 px glyph, left); the trial lead 8 under the title (:68 .head). Departures by ruling: no Go to Lookup button and the operator's app line in place of "Using the app? Log in with the same account." (RR-0541 Page after purchase A). Still differs: the trial frame's lead and small lines ("You have 10 reports until ...", "Billing starts ...") against the built three 16/24 lines; the paid frame's label and value rows with rules against the built list "Plan: Basic" (both need new content or a rows part; not built here); the header's Lookup and Tracked Lots links (held shared header, task-480).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

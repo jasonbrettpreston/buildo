@@ -186,3 +186,23 @@ describe('task-474 session 16 the plans boxes as the v8 frame', () => {
     }
   });
 });
+
+// task-474 session 17 step 2 (dated 2026-11-30; RR-0622/RR-0623 pictured signed in as mctest-trial and mctest-paid; Small Pages v8 checkout-return.html
+// :147-152 .screen.focus centred with its 32 gap, :225 .ok-mark the 56 px pale green circle, :68 .head the title and the lead 8 apart): the page after
+// purchase is the centred focus column; the mark is the circle (prior: a bare 36 px glyph, left); the trial lead sits 8 under the title (prior 16).
+describe('task-474 session 17 the page after purchase as the v8 frame', () => {
+  const all = (st: string): StaticNode[] => nodes(staticWebTree(staticPage('web_checkout_success', st).page));
+  it('the focus column is centred with the 32 gap; the mark the 56 px pale green circle, centred', () => {
+    for (const st of ['hit', 'static']) {
+      const ns = all(st);
+      expect([st, ns.find((n) => n.props.testID === 'static-column')!.props.className]).toEqual([st, 'mx-auto w-full max-w-[480px] gap-8 py-12 text-center']);
+      expect([st, ns.find((n) => n.props.testID === 'static-mark')!.props.className]).toEqual([st, 'grid size-14 place-items-center self-center rounded-full bg-report-ok-fill text-2xl leading-none text-report-ok']);
+    }
+  });
+  it('the trial lead 8 under the title', () => {
+    const sec = all('hit').find((n) => n.props.testID === 'static-done')!;
+    const kids = sec.children as StaticNode[];
+    const t = kids.findIndex((n) => n.props.testID === 'static-title');
+    expect(kids[t + 1]!.props.className).toBe('text-base leading-6 text-report-muted -mt-2');
+  });
+});

@@ -138,7 +138,7 @@ export const WEB_STATIC_LAYOUT = {
   container: 'mx-auto w-full max-w-[1224px] px-4 md:px-8',
   column: 'w-full max-w-[608px] gap-8 pt-12 pb-16', // v8 .state.web .screen (608), the forms and plain pages
   read: 'w-full max-w-[768px] gap-8 pt-12 pb-16', // v8 .screen.wide (768), a page with Contents (Terms, Privacy)
-  focus: 'mx-auto w-full max-w-[480px] gap-6 py-12', // v8 .screen.focus, a page with the mark (checkout return)
+  focus: 'mx-auto w-full max-w-[480px] gap-8 py-12 text-center', // v8 .screen.focus, a page with the mark (checkout return); session 17 step 2a (checkout-return.html:147): centred, the 32 gap (prior left, 24)
   prose: 'gap-4',
   title: 'text-[28px] leading-[34px] font-bold tracking-[-.02em] text-report-ink', // v8 h1.big 700 28/34 -.02em
   heading: 'mt-4 text-lg leading-6 font-bold text-report-ink', // v8 h2 700 18/24
@@ -328,7 +328,7 @@ export const WEB_STATIC_LAYOUT = {
   offer: 'max-w-[40ch] text-[19px] leading-[30px] text-report-muted', // task-474 (src.html:312-313)
   // task-466: the new parts (prose link, mark, the plan action form and its button).
   proseLink: 'inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber', // v8 .link (help.html:141), a text link
-  mark: 'text-4xl leading-none text-report-ok',
+  mark: 'grid size-14 place-items-center self-center rounded-full bg-report-ok-fill text-2xl leading-none text-report-ok', // session 17 step 2a (checkout-return.html:152, :225 .ok-mark): the 56 px pale green circle, centred (prior 'text-4xl leading-none text-report-ok')
   form: 'mt-auto',
   // task-468 (account.html:281 "btn g", the tertiary Log out; :398-401 the full-width billing rows, without the chevron glyph: no part draws it).
   actForm: 'w-full',
@@ -361,7 +361,7 @@ type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
 const L: Layout = WEB_STATIC_LAYOUT;
 
 /** task-474 session 17 step 0: the prose sections whose title and lead are one v8 .head (gap 8), each checked against its frame. */
-const LEAD_SECTIONS: readonly string[] = ['plans'];
+const LEAD_SECTIONS: readonly string[] = ['plans', 'done']; // session 17 step 2a: + done (checkout-return.html:264 .head)
 
 const ref = (content: string): StaticRef => ({ content });
 const node = (component: string, props: Json, children: StaticNode['children'] = []): StaticNode => ({ component, props, children });
