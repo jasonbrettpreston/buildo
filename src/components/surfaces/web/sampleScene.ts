@@ -89,7 +89,7 @@ export const LOT_STEPS: Step[] = [
   { active: 'Loading heritage records', done: [{ t: 'Not heritage designated' }] },
   { active: 'Matching nearby applications', done: [{ t: 'No Committee of Adjustment decisions within 25 m yet' }] },
   { active: 'Measuring the lot', done: [{ t: 'Lot area: ' }, { t: '2,749', num: true }, { t: ' sq ft (' }, { t: '255', num: true }, { t: ' m²)' }] },
-  { active: 'Matching by-law limits', done: [{ t: '196', num: true }, { t: ' by-law checks across ' }, { t: '5', bold: true }, { t: ' house types' }] },
+  { active: 'Matching by-law limits', done: [{ t: '196', num: true }, { t: ' by-law checks across ' }, { t: '8', bold: true }, { t: ' house types' }] },   // RR-0612 item 6: 8 (the artifact's sTypes 5)
 ];
 // Real Zoning By-law 569-2013 regulation ids and article titles (docs/reference/bylaw-provisions.json). The roll flicks past, then settles.
 const ROLL = ['10.20.30.10|Lot Area', '150.8.60.20|Setbacks', '10.20.40.20|Building Length', '150.7.60.40|Height', '10.20.30.20|Lot Frontage', '150.7.60.50|Floor Area',

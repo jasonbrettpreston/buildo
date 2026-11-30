@@ -651,6 +651,9 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect(demo.state).toBe('done');
     expect(lis.map((li) => li.className)).toEqual(Array(10).fill(''));
     expect(lis[8]?.querySelector('.tx')?.textContent).toBe('Lot area: 2,749 sq ft (255 m²)');
+    // RR-0612 item 6 ("change to 8 house types", dated 2026-11-30): the sample's last line counts across the eight house types it builds; prior: 5
+    // (the artifact's shared/sample-lot.mjs HOUSE_TYPES, index.html:43 sTypes). The sample only; the real report's line is unchanged.
+    expect(lis[9]?.querySelector('.tx')?.textContent).toBe('196 by-law checks across 8 house types');
     expect(q('[data-part="ready"]').textContent).toBe('The Building Possibilities Report for 24 Sample Avenue is ready.');
     expect(q('[data-part="ready"]').style.opacity).toBe('1');
     expect(q('[data-testid="landing-status"]').textContent).toBe('Report ready');
