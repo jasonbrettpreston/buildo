@@ -100,7 +100,8 @@ describe('(a) the two goldens render (FE-33)', () => {
     // task-474 (dated 2026-11-29): the trust heading is the sheet's first cell (its own class); prior pin: 4 h2s at text-3xl.
     // task-474 walk fix step 2b (dated 2026-11-30): the section h2 is the artifact .h2 (700 40/48, max 22ch); prior pin: 3 h2s at text-3xl and 1 at text-[40px].
     // task-474 walk fix step 3A (dated 2026-11-30): the steps heading has no measure (src.html:276); prior pin 3 (uses, how, pricing).
-    expect((html.match(/<h2\b[^>]*class="[^"]*max-w-\[22ch\]/g) ?? []).length).toBe(2); // uses, pricing (the report's own h2s are inside the sample)
+    // task-474 walk fix step 3B (dated 2026-11-30): the close heading is .final .h2 (14ch, src.html:312); prior pin 2 (uses, pricing).
+    expect((html.match(/<h2\b[^>]*class="[^"]*max-w-\[22ch\]/g) ?? []).length).toBe(1); // uses (the report's own h2s are inside the sample)
     expect((withoutReportPage(html).match(/<h2\b/g) ?? []).length).toBe(4); // + trust
     expect(textOf(html)).toContain(`Costed MaxBLD scenarios for the specific lot you enter: ${values.scenario_list}.`);
     expect(html.split(LEGAL).length - 1).toBe(2 + 1); // the hero, the footer, and the report's own legal line inside the sample
@@ -144,8 +145,8 @@ describe('(c) plans with the saved prices; pictures only when the server sends o
     const { html } = await render('static');
     expect(html.match(/data-testid="landing-plan-/g)).toHaveLength(4);
     expect(html.match(/data-testid="landing-price"/g)).toHaveLength(2);
-    for (const t of ['$9.99', '$14.99', '/ month', 'CAD, plus HST', '1 month free', 'Then Basic, $9.99 / month, CAD, plus HST.', 'Up to 40 reports a month']) expect(html).toContain(t);
-    for (const t of ['Free trial', 'Basic', 'Pro', 'Enterprise', 'Call for a quote', 'Up to 25 reports a month']) expect(html).toContain(t);
+    for (const t of ['$9.99', '$14.99', '/ month', 'CAD, plus HST', '1 month free', 'Then Basic, $9.99 / month, CAD, plus HST.', 'Up to 40 reports a month']) expect(textOf(html)).toContain(t); // task-474 walk fix step 3B (dated 2026-11-30): on the page text (the tick's value and unit are bold); prior: the html
+    for (const t of ['Free trial', 'Basic', 'Pro', 'Enterprise', 'Call for a quote', 'Up to 25 reports a month']) expect(textOf(html)).toContain(t); // task-474 walk fix step 3B (dated 2026-11-30): on the page text; prior: the html
   });
   it('the step picture and the scene are the report Picture when an image is sent, and absent from the page when not', async () => {
     const { html } = await render('static');
@@ -403,5 +404,46 @@ describe('task-474 walk fix step 3A: the steps as the artifact draws them', () =
     const { html } = await render('static');
     expect(html).toMatch(/<h3[^>]*>Get The Building Possibilities <span[^>]*text-report-amber-ink[^>]*>Report<span[^>]*text-\[\.46em\][^>]*>™<\/span><\/span>/);
     expect(textOf(html)).toContain('Get The Building Possibilities Report™');
+  });
+});
+
+// task-474 walk fix step 3B (RR-0599 items 5, 6, 8; RR-0600 item 9; dated 2026-11-30): the landing's close and plans drawn as the artifact
+// (landing-v11/src.html :311-329, phone :378-379): the section 96 with a top hairline; the heading 800 56/60 at 14ch (38/42 on a phone); four
+// equal white cards (radius 20, padding 24, gap 16, button at the bottom), the trial card ringed amber with the amber button, the others the white
+// outlined button; the price and "/ month" on one line (800 36/40, small 500 16/24), the tax line under (13/18); the ticks over a hairline with the
+// value and its unit word in ink 600 (.ticks b). The plans page keeps its own class set.
+describe('task-474 walk fix step 3B: the close and the plans', () => {
+  const section = async (): Promise<string> => {
+    const { html } = await render('static');
+    return /<section[^>]*id="pricing"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+  };
+  it('the section 96 with a top hairline; the heading 800 56/60 at 14ch (38/42 on a phone)', async () => {
+    const s = await section();
+    const cls = /^<section[^>]*class="([^"]*)"/.exec(s)?.[1] ?? '';
+    for (const c of ['py-24', 'border-t', 'border-report-line']) expect([c, cls.split(' ').includes(c)]).toEqual([c, true]);
+    expect(s).toMatch(/<h2[^>]*class="[^"]*max-w-\[14ch\][^"]*text-\[56px\][^"]*leading-\[60px\][^"]*font-extrabold[^"]*max-\[640px\]:text-\[38px\][^"]*"[^>]*>Try it on your next listing\./);
+  });
+  it('four equal cards: four columns gap 16 (two at 1080, one at 640), each white, radius 20, padding 24, a column; the first ringed amber', async () => {
+    const s = await section();
+    expect(s).toMatch(/data-testid="landing-plans"[^>]*class="[^"]*grid-cols-4[^"]*gap-4[^"]*max-\[1080px\]:grid-cols-2[^"]*max-\[640px\]:grid-cols-1|class="[^"]*grid-cols-4[^"]*gap-4[^"]*max-\[1080px\]:grid-cols-2[^"]*max-\[640px\]:grid-cols-1[^"]*"[^>]*data-testid="landing-plans"/);
+    const cards = s.match(/class="[^"]*rounded-\[20px\][^"]*bg-report-card[^"]*p-6[^"]*"/g) ?? [];
+    expect(cards.length).toBe(4);
+    expect((s.match(/ring-2 ring-inset ring-report-amber/g) ?? []).length).toBe(1);
+    expect(s).not.toMatch(/border border-report-line bg-report-card p-5/);
+  });
+  it('the price and "/ month" on one line, the tax under; the trial headline is the same figure size, Card required under it', async () => {
+    const s = await section();
+    expect(s).toMatch(/<p[^>]*text-\[36px\][^>]*leading-10[^>]*font-extrabold[^>]*>(<span[^>]*>)?\$9\.99(<\/span>)?<small[^>]*ms-\[\.25em\][^>]*text-base[^>]*leading-6[^>]*font-medium[^>]*>\/ month<\/small><\/p>/);
+    expect(s).toMatch(/\/ month<\/small><\/p><p[^>]*text-\[13px\][^>]*leading-\[18px\][^>]*>CAD, plus HST/);
+    expect(s).toMatch(/text-\[36px\][^>]*>1 month free<\/p><p[^>]*text-\[13px\][^>]*>Card required/);
+    expect(s).toMatch(/text-\[28px\][^>]*leading-\[34px\][^>]*>Call for a quote/);
+  });
+  it('the ticks over a hairline; the value and its unit word in ink 600; the buttons at the bottom (the trial amber with its arrow, the rest outlined)', async () => {
+    const s = await section();
+    expect(s).toMatch(/border-t border-report-line pt-4/);
+    expect(s).toMatch(/Up to <b[^>]*font-semibold[^>]*text-report-ink[^>]*>40 reports<\/b> a month/);
+    expect(s).toMatch(/<p[^>]*><b[^>]*>[\d,]+ reports<\/b><\/p>/); // the trial tick: the whole line is the value and its unit
+    expect(s).toMatch(/Then Basic, \$9\.99 \/ month, CAD, plus HST\. Cancel any time\.[\s\S]*?Start free trial[\s\S]*?data-icon="arrow"/);
+    expect((s.match(/ring-1 ring-inset ring-report-button-border/g) ?? []).length).toBe(3);
   });
 });

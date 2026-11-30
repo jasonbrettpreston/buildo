@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T16:48:00Z'
+updated_date: '2026-11-30T16:52:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1005,6 +1005,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 walk fix step 3A (RR-0599 item 4): the steps drawn as the artifact markup (landing-v11/src.html:275-310, :500-511): heading on one line (max-width none, :276); each step stretches its column; the built step picture out; step 3 the alert card (.acard: bell + sample address, New, one option row, Approved nearby pill) without the 'Now up to N sq ft' line (no engine source; ruling owed); 'Report' amber ink with a small TM (index.html .bpr-r/.bpr-tm).
 
 2026-11-30 step 3A follow-up: each step label takes the full column width (step 1's panel was 259 of 365 in the 1440 picture). Correction to the step 3A note and commit d4c18831e's message: by RR-0601 the alert card DOES draw 'Can you build bigger? Now up to <b>N sq ft</b>', N the largest sized option of the committed sample (sample_bigger, server); the nearby pill reads 'Approved nearby' (the artifact's '· 12 Sample Ave' is a typed number, FE-05; it waits on the sample regeneration, RR-0602).
+
+2026-11-30 walk fix step 3B (RR-0599 items 5, 6, 8; RR-0600 item 9): the landing plans as the artifact (src.html:311-329, :378-379): section 96 + hairline, heading 800 56/60 14ch, four equal cards (ring on the trial, amber vs outlined buttons at the bottom), price and / month on one line with the tax under, ticks over a hairline with the value and unit word in ink 600. Landing-only class set; the plans page unchanged.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

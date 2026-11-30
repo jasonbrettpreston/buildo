@@ -257,6 +257,30 @@ export const WEB_STATIC_LAYOUT = {
   figureSmall: 'flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_4/span_4] max-[1080px]:[grid-column:span_1/span_1] max-[1080px]:last:[grid-column:1/-1] max-[640px]:min-h-0 max-[640px]:p-4',
   figureSmallValue: 'block text-[34px] leading-10 font-bold tracking-[-.025em] tabular-nums text-report-ink max-[640px]:text-2xl max-[640px]:leading-[30px]',
   boxes: 'grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4',
+  // task-474 walk fix step 3B (landing-v11/src.html:311-329, phone :378-379; RR-0599 items 5, 6, 8, RR-0600 item 9): the landing's close and plans.
+  // The plans page keeps the class set above; the landing is told apart as the column width is (a titled hero, staticWebTree).
+  lpSection: 'gap-0 border-t border-report-line py-24 scroll-mt-20', // .final 96, a top hairline
+  lpH2: 'max-w-[14ch] text-[56px] leading-[60px] font-extrabold tracking-[-.035em] text-report-ink max-[640px]:text-[38px] max-[640px]:leading-[42px]',
+  lpOffer: 'mt-4 max-w-[40ch] text-[19px] leading-[30px] text-report-muted max-[640px]:text-[17px] max-[640px]:leading-[27px]',
+  lpBoxes: 'mt-12 grid grid-cols-4 gap-4 max-[1080px]:grid-cols-2 max-[640px]:mt-8 max-[640px]:grid-cols-1',
+  lpBox: 'flex-col flex-nowrap gap-4 rounded-[20px] bg-report-card p-6 shadow-report-card max-[640px]:px-4',
+  lpTrial: 'ring-2 ring-inset ring-report-amber shadow-[0_2px_4px_rgba(70,50,20,.06),0_24px_64px_-12px_rgba(70,50,20,.22)]', // .plan-card.trial (--sh-3)
+  lpH3: 'text-base leading-[22px] font-bold text-report-ink',
+  lpPrice: 'grid gap-0.5',
+  lpFigure: 'text-[36px] leading-10 font-extrabold tracking-[-.03em] tabular-nums text-report-ink',
+  lpQuote: 'text-[28px] leading-[34px] font-extrabold tracking-[-.03em] text-report-ink', // .price b.q
+  lpPer: 'ms-[.25em] text-base leading-6 font-medium tracking-normal text-report-muted',
+  lpTax: 'text-[13px] leading-[18px] text-report-soft',
+  lpThen: 'text-sm leading-5 text-report-muted',
+  lpTicks: 'flex-1 gap-2 border-t border-report-line pt-4',
+  lpTick: 'grid grid-cols-[18px_minmax(0,1fr)] items-start gap-2',
+  lpTickIcon: 'mt-[3px] h-4 w-4 text-report-ok',
+  lpTickText: 'text-[15px] leading-[22px] text-report-muted',
+  lpBold: 'font-semibold text-report-ink',
+  lpBtnP: 'mt-auto h-[52px] min-h-[52px] w-full rounded-xl bg-report-amber px-6 text-[17px] leading-6 font-bold text-report-count-ink shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.22)] hover:bg-report-amber-hi',
+  lpBtnIcon: 'ms-2 h-[18px] w-[18px] flex-none',
+  lpBtnS: 'mt-auto h-11 min-h-11 w-full rounded-xl bg-report-card px-4 text-[15px] leading-5 font-semibold text-report-ink ring-1 ring-inset ring-report-button-border shadow-[0_1px_2px_rgba(70,50,20,.06)] hover:bg-report-tile',
+  lpFoot: 'mt-6 text-[15px] leading-[22px] text-report-muted',
   box: 'gap-3 rounded-[20px] border border-report-line bg-report-card p-5',
   price: 'text-3xl font-bold text-report-ink',
   per: 'text-base text-report-muted',
@@ -530,7 +554,8 @@ const itemsNode = (s: StaticSection): StaticNode => {
 
 /** plans: the heading and intro, then boxes (a box starts at its name), then the foot. A price is followed by its per and tax parts (drip
  * pricing, Competition Act s.74.01(1.1)): a price without them, or a per or tax without a price, throws. */
-const plansNode = (s: StaticSection): StaticNode => {
+const plansNode = (s: StaticSection, landing = false): StaticNode => {
+  if (landing) return landingPlans(s);
   const head: StaticNode[] = [];
   const boxes = node('Group', { key: `${s.id}-boxes`, testID: 'landing-plans', className: L.boxes });
   const foot: StaticNode[] = [];
@@ -580,6 +605,66 @@ const plansNode = (s: StaticSection): StaticNode => {
   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, boxes, ...foot]);
 };
 
+/** task-474 walk fix step 3B (landing-v11/src.html:311-329): the landing's plans, the same parts and the same order rules (plansNode's checks run
+ * first on the same section), drawn as the artifact: in each card the name, then the price block (the price with its per on one line and the tax
+ * under, or a headline note straight after the name, at the figure size when it carries a server value and the quote size when not, with a note
+ * straight after it as its small line), the ticks over a hairline (the value and its unit word in ink 600), the other notes, and the card's
+ * button last at the bottom; the first card (the trial, .plan-card.trial) ringed amber with the amber button. */
+const landingPlans = (s: StaticSection): StaticNode => {
+  plansNode(s); // the shared checks (order, foot last, a part outside a box) throw here first
+  const head: StaticNode[] = [];
+  const boxes = node('Group', { key: `${s.id}-boxes`, testID: 'landing-plans', className: L.lpBoxes });
+  const foot: StaticNode[] = [];
+  let offer: StaticNode | null = null;
+  let box: StaticNode | null = null;
+  let buttons: StaticNode[] = [];
+  let price: StaticNode | null = null;
+  let ticks: StaticNode | null = null;
+  let prev = '';
+  const close = (): void => { if (box !== null) box.children.push(...buttons); buttons = []; };
+  s.parts.forEach((p, i) => {
+    const key = `${s.id}-${i}`;
+    if (p.role === 'heading') head.push(textNode(p, { key, component: 'h2', className: L.lpH2 }));
+    else if (p.role === 'intro' || p.role === 'emphasis') {
+      if (offer === null) { offer = node('Text', { key: `${key}-run`, testID: 'landing-offer', className: L.lpOffer }); head.push(offer); }
+      (offer as StaticNode).children.push(runSpan(p, key, false));
+    } else if (p.role === 'foot') { close(); foot.push(textNode(p, { key, className: L.lpFoot })); }
+    else if (p.role === 'name') {
+      close();
+      const first = boxes.children.length === 0;
+      box = node('Stack', { key: `${key}-box`, testID: `landing-plan-${key}`, className: first ? `${L.lpBox} ${L.lpTrial}` : L.lpBox });
+      boxes.children.push(box);
+      box.children.push(textNode(p, { key, component: 'h3', className: L.lpH3 }));
+      price = null; ticks = null;
+    } else {
+      const b = box as StaticNode;
+      const first = boxes.children[0] === b;
+      if (p.role === 'price') {
+        price = node('Stack', { key: `${key}-price`, className: L.lpPrice }, [node('Text', { key: `${key}-b`, className: L.lpFigure }, [textNode(p, { key, testID: 'landing-price', component: 'span' })])]);
+        b.children.push(price);
+      } else if (p.role === 'per') ((price as StaticNode).children[0] as StaticNode).children.push(textNode(p, { key, component: 'small', className: L.lpPer }));
+      else if (p.role === 'tax') (price as StaticNode).children.push(textNode(p, { key, testID: 'landing-tax', className: L.lpTax }));
+      else if (p.role === 'note' && prev === 'name') {
+        price = node('Stack', { key: `${key}-price`, className: L.lpPrice }, [textNode(p, { key, className: p.value === undefined ? L.lpQuote : L.lpFigure })]);
+        b.children.push(price);
+      } else if (p.role === 'note' && prev === 'note' && price !== null && price.children.length === 1 && ticks === null) price.children.push(textNode(p, { key, className: L.lpTax }));
+      else if (p.role === 'note') b.children.push(textNode(p, { key, className: L.lpThen }));
+      else if (p.role === 'tick') {
+        if (ticks === null) { ticks = node('Stack', { key: `${key}-ticks`, className: L.lpTicks }); b.children.push(ticks); }
+        ticks.children.push(node('Group', { key: `${key}-g`, className: L.lpTick }, [icon('tick', `${key}-i`, L.lpTickIcon), textNode(p, { key, className: L.lpTickText, boldUnit: true })]));
+      } else if (p.role === 'action') buttons.push(node('Stack', { key, testID: `static-action-${p.plan}`, component: 'form', submit: { action: 'choosePlan' }, className: L.form }, [
+        node('Button', { key: `${key}-b`, testID: `static-choose-${p.plan}`, type: 'submit', name: 'plan', option: p.plan, size: 'lg', variant: 'filled', color: 'amber', className: first ? L.lpBtnP : L.lpBtnS }, [txt(p)]),
+      ]));
+      else buttons.push(first
+        ? node('Button', { key, testID: `static-link-${p.href}`, href: p.href, size: 'lg', variant: 'filled', color: 'amber', className: L.lpBtnP }, [txt(p), icon('arrow', `${key}-i`, L.lpBtnIcon)])
+        : linkNode(p, key, 'default', 'gray', L.lpBtnS));
+    }
+    prev = p.role;
+  });
+  close();
+  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.lpSection }, [...head, boxes, ...foot]);
+};
+
 const KIND_NODES: Record<string, (s: StaticSection) => StaticNode> = { prose: proseNode, footer: footerOf, hero: heroNode, figures: figuresNode, items: itemsNode, plans: plansNode };
 
 /** The props tree of one page. Sections in table order; every shown text a content ref or a server value ref. */
@@ -612,7 +697,7 @@ export function staticWebTree(page: StaticPage): StaticNode {
   return node('Stack', { key: 'page', testID: 'static-page', component: 'main', className: L.screen }, [
     ...(head === undefined ? [] : [barNode(head)]),
     node('Stack', { key: 'container', className: L.container }, [
-      node('Stack', { key: 'column', testID: 'static-column', className: width }, body.map((s) => (KIND_NODES[s.kind] as (x: StaticSection) => StaticNode)(s))),
+      node('Stack', { key: 'column', testID: 'static-column', className: width }, body.map((s) => (s.kind === 'plans' ? plansNode(s, landing) : (KIND_NODES[s.kind] as (x: StaticSection) => StaticNode)(s)))),
     ]),
     ...(foot === undefined ? [] : [node('Stack', { key: 'footer-band', className: landing ? L.footBandLanding : L.footBand }, [
       node('Stack', { key: 'footer-c', className: L.container }, [footerOf(foot)]),
@@ -751,6 +836,22 @@ const boldTail = (n: StaticNode, ctx: Ctx): ReactNode => {
   );
 };
 
+/** task-474 walk fix step 3B (src.html:327 .ticks b; RR-0600 item 9): a template with one {value} slot drawn with the value and the word after it in
+ * bold, ink 600 ("Up to <b>10 reports</b> a month"); the value is the server's (FE-05). */
+const UNIT_WORD = /^(\s*\S*)([\s\S]*)$/;
+const boldUnit = (n: StaticNode, ctx: Ctx): ReactNode => {
+  const p = n.props;
+  const [tpl, ...more] = n.children.map((c) => resolveStaticRef(c, ctx.content, ctx.values));
+  if (more.length || typeof tpl !== 'string' || tpl.indexOf(SLOT) < 0 || tpl.indexOf(SLOT) !== tpl.lastIndexOf(SLOT) || !isObj(p.value)) return fail('a bold-unit line is a template with exactly one {value} slot and its value');
+  const [lead, after] = tpl.split(SLOT) as [string, string];
+  const [, unit, rest] = UNIT_WORD.exec(after) ?? [];
+  return (
+    <Text key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className })}>
+      {lead}<Text component="b" inherit className={L.lpBold}>{valueOf(p.value.derived, ctx.values)}{unit}</Text>{rest}
+    </Text>
+  );
+};
+
 /** task-474 (FE-62 N4): the option rows of the sample report, from the server's options view as sent (label, name, the max build line): the
  * summary section's item parts, a row at each item.label. The server sends the first three (maxbld-landing.ts, RR-0571); no view throws. */
 // task-474 walk fix step 3A: the alert card's row is the same row from the server's alert view (its first sized option); the node's own children (the
@@ -791,6 +892,7 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
   const p = n.props;
   if (n.component === 'Text' && p.levels === true) return twoLevels(n, ctx);
   if (n.component === 'Text' && p.bold === true) return boldTail(n, ctx);
+  if (n.component === 'Text' && p.boldUnit === true) return boldUnit(n, ctx);
   const raw = filled(n.children.map((c) => (isObj(c) && 'component' in c ? renderStaticNode(c as StaticNode, ctx) : resolveStaticRef(c, ctx.content, ctx.values))), p.value, ctx.values);
   const kids = p.brand === true ? raw.flatMap((c, i) => brandOf(c, `${String(p.key)}-b${i}`)) // task-474: the two-tone wordmark
     : p.tm === true ? raw.flatMap((c, i) => tmOf(c, `${String(p.key)}-t${i}`)) : raw; // task-474 walk fix step 3A: the word with the trademark sign
