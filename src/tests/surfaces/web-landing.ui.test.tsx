@@ -451,3 +451,17 @@ describe('task-474 walk fix step 3B: the close and the plans', () => {
     expect((s.match(/ring-1 ring-inset ring-report-button-border/g) ?? []).length).toBe(3);
   });
 });
+
+// task-474 walk fix step 3C (RR-0599 item 7; dated 2026-11-30): the landing's footer laid out as the artifact (landing-v11/src.html :331-336,
+// :539-545): the top row (the wordmark left; Pricing and the footer links right), then the legal line (72ch, t2), then the copyright; 14/22,
+// 48 above and 64 below, on the band. The one shared footer section and its texts are unchanged (footerNode.ts unedited; T3 in
+// static-page.logic.test.ts): the wordmark and Pricing are the bar's own parts (nav.home; the bar link to the plans section).
+describe('task-474 walk fix step 3C: the landing footer', () => {
+  it('the top row (wordmark, then Pricing and the three footer links), then the legal line, then the copyright; 14/22, 48 above and 64 below', async () => {
+    const { html } = await render('static');
+    const f = /data-testid="static-footer"[\s\S]*$/.exec(html)?.[0] ?? '';
+    expect(f).toMatch(/data-testid="landing-footer-top"[\s\S]*?Max<span[^>]*>BLD<\/span>[\s\S]*?href="\/#pricing"[^>]*>[\s\S]*?Pricing[\s\S]*?href="\/terms"[\s\S]*?href="\/privacy"[\s\S]*?href="\/help"[\s\S]*?data-testid="static-legal"[\s\S]*?data-testid="static-copyright"/);
+    expect(html).toMatch(/class="[^"]*pt-12[^"]*pb-16[^"]*"[^>]*data-testid="static-footer"|data-testid="static-footer"[^>]*class="[^"]*pt-12[^"]*pb-16/);
+    expect(f).toMatch(/data-testid="static-legal"[^>]*class="[^"]*max-w-\[72ch\]|class="[^"]*max-w-\[72ch\][^"]*"[^>]*data-testid="static-legal"/);
+  });
+});

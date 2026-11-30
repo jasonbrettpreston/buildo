@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T17:01:00Z'
+updated_date: '2026-11-30T17:04:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1009,6 +1009,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 walk fix step 3B (RR-0599 items 5, 6, 8; RR-0600 item 9): the landing plans as the artifact (src.html:311-329, :378-379): section 96 + hairline, heading 800 56/60 14ch, four equal cards (ring on the trial, amber vs outlined buttons at the bottom), price and / month on one line with the tax under, ticks over a hairline with the value and unit word in ink 600. Landing-only class set; the plans page unchanged.
 
 2026-11-30 step 3B follow-up (the 1440 picture): the cards stretched to one height (items-stretch; Mantine Group centred them), the heading balanced (.h2 text-wrap balance), the close hairline the full width (.final border-top on the full-width section).
+
+2026-11-30 walk fix step 3C (RR-0599 item 7): the landing footer laid out as the artifact (src.html:331-336, :539-545): top row wordmark left, Pricing and the footer links right; legal (72ch); copyright; 14/22, 48/64, on the band. The one shared footer section and texts unchanged (footerNode.ts unedited, T3): the wordmark and Pricing are the bar's own parts. The artifact's short words Terms / Privacy are not drawn (the shared footer texts read Terms of Service / Privacy Policy on every page, T3): a ruling is owed.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

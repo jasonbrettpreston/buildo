@@ -138,6 +138,14 @@ export const WEB_STATIC_LAYOUT = {
   footer: 'gap-2 py-6', // v8 .wfoot: 24 px padding, 8 px gap (the band and its hairline are footBand)
   footBand: 'w-full border-t border-report-line bg-report-page', // v8 .wfoot, full width
   footBandLanding: 'w-full bg-report-band', // landing-v11 footer (src.html:331), full width on the band colour
+  // task-474 walk fix step 3C (src.html:331-336): the landing footer: 48 above, 64 below, 14/22 t3; the top row (wordmark left, links right, wrapping),
+  // the links t2 with a 24 gap (8 between rows), each 44 px; the legal line 72ch t2; the copyright t3.
+  lfFooter: 'gap-4 pt-12 pb-16 text-sm leading-[22px] text-report-soft',
+  lfTop: 'flex-wrap items-center justify-between gap-4',
+  lfLinks: 'flex-wrap gap-x-6 gap-y-2',
+  lfLink: 'h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber',
+  lfLegal: 'max-w-[72ch] text-sm leading-[22px] font-normal text-report-muted',
+  lfCopy: 'text-sm leading-[22px] font-normal text-report-soft',
   links: 'flex-wrap gap-x-6 gap-y-0', // v8 .wfoot .ln column-gap 24
   link: 'h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber', // v8 .wfoot a 13/18 t2, 44 px
   legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
@@ -381,6 +389,22 @@ const proseNode = (s: StaticSection): StaticNode => {
 // task-466: read from the one table (task-474, FE-61: there is no second table).
 const staticFooter = (): FooterLayout => ({ footer: L.footer, links: L.links, link: L.link, legal: L.legal, line: L.legal, copyright: L.legal });
 const footerOf = (s: StaticSection): StaticNode => footerNode(s, staticFooter(), 'static');
+
+/** task-474 walk fix step 3C (RR-0599 item 7; landing-v11/src.html:331-336, :539-545): the landing footer: the one shared footer section drawn by
+ * footerNode (unedited; T3 one footer, one wording), laid out as the artifact: the top row (the bar's wordmark left; the bar's link to the plans
+ * section, then the footer links, right), then the legal line and the copyright. No footer text or part is added. */
+const landingFooter = (s: StaticSection, bar: StaticSection | undefined, plansId: string | undefined): StaticNode => {
+  const f = footerNode(s, { footer: L.lfFooter, links: L.lfLinks, link: L.lfLink, legal: L.lfLegal, line: L.lfLegal, copyright: L.lfCopy }, 'static') as StaticNode;
+  const links = (f.children.find((c) => isObj(c) && (c as StaticNode).component === 'Group') as StaticNode | undefined) ?? fail('the footer has no links');
+  const parts = bar?.parts ?? [];
+  const mark = parts.find((p) => p.role === 'wordmark');
+  const toPlans = parts.find((p) => p.role === 'nav' && plansId !== undefined && typeof p.href === 'string' && p.href.endsWith(`#${plansId}`));
+  if (toPlans !== undefined) links.children.unshift(node('Button', { key: `${s.id}-plans`, testID: `static-link-${toPlans.href}`, href: toPlans.href, size: 'lg', variant: 'subtle', color: 'gray', className: L.lfLink }, [txt(toPlans)]));
+  const left: StaticNode[] = [];
+  if (mark !== undefined) { const w = textLink(mark, `${s.id}-mark`, L.wordmark); w.props.brand = true; left.push(w); }
+  const top = node('Group', { key: `${s.id}-top`, testID: 'landing-footer-top', className: L.lfTop }, [...left, links]);
+  return { ...f, children: [top, ...f.children.filter((c) => c !== links)] };
+};
 
 // ---- MF-76: the landing kinds ------------------------------------------------------------------------------------------------------------------
 
@@ -700,7 +724,7 @@ export function staticWebTree(page: StaticPage): StaticNode {
       node('Stack', { key: 'column', testID: 'static-column', className: width }, body.map((s) => (s.kind === 'plans' ? plansNode(s, landing) : (KIND_NODES[s.kind] as (x: StaticSection) => StaticNode)(s)))),
     ]),
     ...(foot === undefined ? [] : [node('Stack', { key: 'footer-band', className: landing ? L.footBandLanding : L.footBand }, [
-      node('Stack', { key: 'footer-c', className: L.container }, [footerOf(foot)]),
+      node('Stack', { key: 'footer-c', className: L.container }, [landing ? landingFooter(foot, head, body.find((s) => s.kind === 'plans')?.id) : footerOf(foot)]),
     ])]),
   ]);
 }

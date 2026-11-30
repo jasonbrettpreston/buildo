@@ -1877,15 +1877,117 @@
                   "key": "footer",
                   "testID": "static-footer",
                   "component": "footer",
-                  "className": "gap-2 py-6"
+                  "className": "gap-4 pt-12 pb-16 text-sm leading-[22px] text-report-soft"
                 },
                 "children": [
+                  {
+                    "component": "Group",
+                    "props": {
+                      "key": "footer-top",
+                      "testID": "landing-footer-top",
+                      "className": "flex-wrap items-center justify-between gap-4"
+                    },
+                    "children": [
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "footer-mark",
+                          "testID": "static-link-/",
+                          "href": "/",
+                          "className": "inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber max-[640px]:text-[22px] max-[360px]:text-xl",
+                          "brand": true
+                        },
+                        "children": [
+                          {
+                            "content": "nav.home"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Group",
+                        "props": {
+                          "key": "footer-links",
+                          "className": "flex-wrap gap-x-6 gap-y-2"
+                        },
+                        "children": [
+                          {
+                            "component": "Button",
+                            "props": {
+                              "key": "footer-plans",
+                              "testID": "static-link-/#pricing",
+                              "href": "/#pricing",
+                              "size": "lg",
+                              "variant": "subtle",
+                              "color": "gray",
+                              "className": "h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
+                            },
+                            "children": [
+                              {
+                                "content": "nav.pricing"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Button",
+                            "props": {
+                              "key": "footer-0",
+                              "testID": "static-link-/terms",
+                              "href": "/terms",
+                              "size": "lg",
+                              "variant": "subtle",
+                              "color": "gray",
+                              "className": "h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
+                            },
+                            "children": [
+                              {
+                                "content": "footer.terms"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Button",
+                            "props": {
+                              "key": "footer-1",
+                              "testID": "static-link-/privacy",
+                              "href": "/privacy",
+                              "size": "lg",
+                              "variant": "subtle",
+                              "color": "gray",
+                              "className": "h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
+                            },
+                            "children": [
+                              {
+                                "content": "footer.privacy"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Button",
+                            "props": {
+                              "key": "footer-2",
+                              "testID": "static-link-/help",
+                              "href": "/help",
+                              "size": "lg",
+                              "variant": "subtle",
+                              "color": "gray",
+                              "className": "h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
+                            },
+                            "children": [
+                              {
+                                "content": "footer.help"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
                   {
                     "component": "Text",
                     "props": {
                       "key": "footer-legal-0",
                       "testID": "static-legal",
-                      "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                      "className": "max-w-[72ch] text-sm leading-[22px] font-normal text-report-muted"
                     },
                     "children": [
                       {
@@ -1894,71 +1996,11 @@
                     ]
                   },
                   {
-                    "component": "Group",
-                    "props": {
-                      "key": "footer-links",
-                      "className": "flex-wrap gap-x-6 gap-y-0"
-                    },
-                    "children": [
-                      {
-                        "component": "Button",
-                        "props": {
-                          "key": "footer-0",
-                          "testID": "static-link-/terms",
-                          "href": "/terms",
-                          "size": "lg",
-                          "variant": "subtle",
-                          "color": "gray",
-                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
-                        },
-                        "children": [
-                          {
-                            "content": "footer.terms"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Button",
-                        "props": {
-                          "key": "footer-1",
-                          "testID": "static-link-/privacy",
-                          "href": "/privacy",
-                          "size": "lg",
-                          "variant": "subtle",
-                          "color": "gray",
-                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
-                        },
-                        "children": [
-                          {
-                            "content": "footer.privacy"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Button",
-                        "props": {
-                          "key": "footer-2",
-                          "testID": "static-link-/help",
-                          "href": "/help",
-                          "size": "lg",
-                          "variant": "subtle",
-                          "color": "gray",
-                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
-                        },
-                        "children": [
-                          {
-                            "content": "footer.help"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
                     "component": "Text",
                     "props": {
                       "key": "footer-copyright-0",
                       "testID": "static-copyright",
-                      "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                      "className": "text-sm leading-[22px] font-normal text-report-soft"
                     },
                     "children": [
                       {
