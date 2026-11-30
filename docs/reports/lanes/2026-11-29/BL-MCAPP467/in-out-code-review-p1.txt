@@ -1,0 +1,1054 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:967c565bdeb352236cf8b3fcf2ce8ccca482b9368388f8f1bcc4f3cdd9282585 part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md",".github/workflows/mobile-ci.yml","docs/reports/generated/rule-lists-by-kind.md","docs/reports/panels/MF-101.json","docs/specs/03-mobile/90_mobile_engineering_protocol.md","docs/specs/03-mobile/98_mobile_testing_protocol.md","mobile/__mocks__/react-native-maps.js","mobile/__tests__/expoSdkPins.test.ts","mobile/__tests__/flightCardSwipe.ui.test.tsx","mobile/__tests__/maxbldAppGate.behaviour.test.tsx","mobile/__tests__/maxbldHelp.test.ts","mobile/__tests__/nativeProjectConfig.test.ts","mobile/__tests__/nitroJsiHook.test.ts","mobile/__tests__/notificationHandler.behaviour.test.tsx","mobile/app.json","mobile/app/(app)/_layout.tsx","mobile/app/(app)/parcel-tool/_layout.tsx","mobile/app/(app)/parcel-tool/disambiguate.tsx","mobile/app/(app)/parcel-tool/index.tsx","mobile/app/(app)/parcel-tool/semi-question.tsx","mobile/app/_layout.tsx","mobile/nativewind-env.d.ts","mobile/package.json","mobile/scripts/safe-start.mjs","mobile/src/components/feed/FlightCard.tsx","mobile/src/components/feed/LeadMapPane.tsx","mobile/src/components/feed/SearchPermitsSheet.tsx","mobile/src/hooks/useParcelPageHooks.ts","mobile/src/hooks/useWallState.ts","mobile/tsconfig.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-101-1.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/.cursor/MCFRONTEND-QUEUE.md b/.cursor/MCFRONTEND-QUEUE.md
+index 463752d6bcf1ae8c275de01274f321223423428f..e772cc8621e56659d3e82d0cf7a43b845f209c91 100644
+--- a/.cursor/MCFRONTEND-QUEUE.md
++++ b/.cursor/MCFRONTEND-QUEUE.md
+@@ -2,7 +2,7 @@
+ 
+ Pointer 2026-11-14 (M-246, prior text kept; McQueue · McFrontend queue · lane MQ; operator, verbatim: "a - let's do it but it needs to properly point to the tasks - it was too much work to bring them into a central location"): the homes of every queue, the status line form and the queue rules are in Spec 137 (`docs/specs/00-architecture/137_mcqueue.md`). This file stays the home of its own rows.
+ 
+-This file is the ONE source of MF task ids. A task not listed here is not done. Next free id: **MF-100** (ids are never reused). Dated note 2026-11-25 (M-246, prior text kept; MF-99 · McFrontend queue · lane BL-MCFIX267, task-267; RR-0491, operator, verbatim: "Teh mock looks great! 1 Change (1) Still building - Loading the report shuld be centered horizontally as opposed to left justified. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2563`)): the line read "Next free id: **MF-99**" before this note. MF-99 is taken by the MF-62 follow-up row of task-267 and task-317 (id claimed in ~/Buildo-scratch/ids/MF-99); next free id **MF-100**, now also the first value on the line, the one tools read. Dated note 2026-11-23 (M-246, prior text kept; MF-98 · McFrontend queue · lane BL-HB367, task-367; RR-0385, operator, verbatim: "My only direction is the task 367 the handbook rules are key." (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1913`)): the line read "Next free id: **MF-97**" before this note. MF-97 is held by lane BL-FEDB442 (task-442, not yet landed; id claimed in ~/Buildo-scratch/ids/MF-97) and MF-98 is taken by the COMPLY.3 row (id claimed in ~/Buildo-scratch/ids/MF-98); next free id **MF-99**, now also the first value on the line, the one tools read; whichever of the two rows lands second rewrites this line by dated note to one past the larger id (task-367 plan section 7). Dated note 2026-11-23 (M-246, prior text kept; MF-97 · McFrontend queue · lane BL-FEDB442, task-442; RR-0405, operator, verbatim: "option a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2052`)): the line read "Next free id: **MF-97**" before this note. MF-97 is taken by the FINAL.7 row (id claimed in ~/Buildo-scratch/ids/MF-97); next free id **MF-98**, now also the first value on the line, the one tools read. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1993`)): the line read "Next free id: **MF-96**" before this note. MF-96 is taken by the FINAL.9 row (id claimed in ~/Buildo-scratch/ids/MF-96); next free id **MF-97**, now also the first value on the line, the one tools read. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1903`)): the line read "Next free id: **MF-94**" before this note. MF-94 is held by lane BL-MFRULES (task-388, not yet landed; id claimed in ~/Buildo-scratch/ids/MF-94) and MF-95 is taken by the INPUTS.2 row (id claimed in ~/Buildo-scratch/ids/MF-95); next free id **MF-96**, now also the first value on the line, the one tools read. Dated note 2026-11-19 (M-246, prior text kept; MF-93 · McFrontend queue · lane BL-SEMI2; operator, verbatim: "Mock looks good - just the questions \"Is this house one half of a semi\" should extend out as far as the boxes beneath - from a width perspective." (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1188`; orchestrator reading, flagged and not the operator's words: the mock draws Q1, Q2 and Q4, so "Mock looks good" is taken to answer those three as drawn; Q3, curly apostrophes, is a copy change the mock does not draw and is NOT answered)): the line read "Next free id: **MF-93**" before this note. MF-93 is taken by the SRCH.SEMI stage 2 row (id claimed in ~/Buildo-scratch/ids/MF-93); next free id **MF-94**, now also the first value on the line, the one tools read. Dated note 2026-11-13 (M-246, prior text kept; MF-85 · McFrontend queue · lane HON; operator, verbatim: "all recommendations accepted. proceed with the plan"): the line read "Next free id: **MF-85**" before this note. MF-85 is taken by the report honesty row; next free id **MF-86**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; McTest · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's", McTest D-10 a; ids by orchestrator D-53 and the id ledger ~/Buildo-scratch/ids): the line read "Next free id: **MF-78**" before this note (MF-77 is the R-18 declarations row of the MF-46 follow-up). MF-78..MF-82 are taken by the five McTest rows; next free id **MF-83**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; MF-46 follow-up · McFrontend queue · lane E; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable. Ensure the least amount of code and use schema's"): the line read "Next free id: **MF-77**" before this note; MF-77 is taken by the R-18 declarations row, so the first value on the line is MF-78. Dated note 2026-11-11 (M-246, prior text kept; MF-46 · McFrontend queue · lane E; operator, verbatim: "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y", item 1): the line read "Next free id: **MF-76**" before this note; MF-76 is taken by the MaxBLD landing row split from MF-46, so the first value on the line is MF-77. Dated note 2026-11-11 (M-246, prior text kept; MF-62 · McFrontend queue · lane E; operator, verbatim: "Mf-62 - yes"): the line read "Next free id: **MF-62**" before this note; MF-62 is taken by the "What we checked" row, so the first value on the line is MF-63. Dated note 2026-11-06 (M-246, prior text kept; operator "yes. proceed", D-9 b): MF-34 is taken by the MF-24 split; next free id **MF-35**. Dated note 2026-11-09 (prior text kept; operator, verbatim: "yes Shall I add the search-pair conversion as a queue row placed after MF-15"): MF-35 is taken by the search-pair conversion row; next free id **MF-36**. Dated note 2026-11-09 (prior text kept; MF-16 · McFrontend queue · lane T): MF-36 is taken by the MF-16 split (budget and variants); next free id **MF-37**. Dated note 2026-11-09 (prior text kept; McFrontend Phase 2 · McFrontend queue · lane R-MF41; operator rulings as quoted in the section "Phase 2" dated note): MF-37..MF-50 are taken by the McFrontend Phase 2 rows; next free id **MF-51**. MF-27..MF-29 stay unused. Dated note 2026-11-09 (M-246, prior text kept; MaxBLD page set · McFrontend queue · lane R; operator, verbatim: "add teh two queue rows"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator direction 2026-11-09: the MaxBLD page set"; D-08 form): the line read "Next free id: **MF-34**" before this note (the first value had not followed the notes after it, whose last value was MF-51). MF-51 and MF-52 are taken by the MaxBLD page set rows (Tracked Lots and CoA alerts; Account); next free id **MF-53**, now also the first value on the line, the one tools read. Dated note 2026-11-09 (M-246, prior text kept; choose-your-lot map page · McFrontend queue · push-17 lane; operator, verbatim: "recommendation accepted let's add this to the task list. Are we missing any other web pages? The outstanding web page is the report itself?"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the same answer, item 2; D-08 form): the line read "Next free id: **MF-53**" before this note. MF-53 is taken by the map "choose your lot" row; next free id **MF-54**, now also the first value on the line, the one tools read. Dated note 2026-11-10 (M-246, prior text kept; MF-40 OUTPUT panel · McFrontend queue · lane MF-40 build; operator, verbatim: "MF-40 - yes an ad can run without an end date, b teh admin? c. yes d. doesnt matter", answer c; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator answers 2026-11-10: MF-40 OUTPUT panel questions"): the line read "Next free id: **MF-54**" before this note. MF-54 is taken by the 409 error-class row; next free id **MF-55**, now also the first value on the line, the one tools read. Dated note 2026-11-10 (M-246, prior text kept; heart an option and share link · McFrontend queue · lane R; operator, verbatim: "Let's add 4 to the queue." and "share link b"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "2026-11-10 shell items + heart" and "2026-11-10 share link"): the line read "Next free id: **MF-55**" before this note. MF-55 is taken by the favourite-option row and MF-56 by the share-link row; next free id **MF-57**, now also the first value on the line, the one tools read. Dated note 2026-11-11 (M-246, prior text kept; tonight McFrontend tasks · McFrontend queue · lane R; operator, verbatim: "did we add some new tasks from the McFrontend - I dont care about the McFrontend queue review - I want tasks added for tongihts run that are ready - McFront-end tasks.  Teh report page should be ready as well"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "2026-11-11 tonight McFrontend tasks"): the line read "Next free id: **MF-57**" before this note. MF-57 is taken by the report page v21 row, MF-58 by the mobile search legal line, MF-59 by CoA alert delivery, MF-60 by the intersection follow-up and MF-61 by serving offers into reports; next free id **MF-62**, now also the first value on the line, the one tools read. Dated note 2026-11-11 (M-246, prior text kept; navigation lock · McFrontend queue · lane R; operator, verbatim: "yes" to the navigation lock, record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the 2026-11-11 navigation entries): the line read "Next free id: **MF-62**" before this note. MF-62..MF-74 are held by unpushed lanes and MF-75 is taken by the navigation lock row; next free id **MF-76**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; queue review · McFrontend queue · lane R; operator, verbatim: "queue y - discard the layer review 0-1 recap a 0-6 reseed y night y"; record `~/Buildo-scratch/queues-20261112/QUEUE-REVIEW.md` §6 and its "Operator ruling 2026-11-12" section): the line read "Next free id: **MF-83**" before this note. MF-63..MF-71 land by this commit, the rows of the never-landed queue-owed commit `c941c7761` (wf1/queue-owed-1111b) re-cut unchanged onto the tip and claimed in the id ledger. **MF-72 (the lawyer review of Terms and Privacy) is discarded by the operator on 2026-11-12** (the verbatim word above, "discard the layer review", recorded as the lawyer review row): its row is not added and the id stays retired, never reused. MF-73 is the admin preview wiring row; MF-74 is held by MF-48 Stage B (claimed in the id ledger by wf1/mf48b-1112) and its row lands with that commit; MF-83 is the report Daylight B row; next free id **MF-84**, now also the first value on the line, the one tools read. Dated note 2026-11-14 (M-246, prior text kept; McQueue clean-up · McFrontend queue · lane MQ): the first value on this line read "**MF-86**" before this note. MF-86 and MF-87 are claimed in the id ledger (`~/Buildo-scratch/ids/MF-86`, `MF-87`) and their rows are added below MF-85; next free id **MF-88**.
++This file is the ONE source of MF task ids. A task not listed here is not done. Next free id: **MF-102** (ids are never reused). Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`)): the line read "Next free id: **MF-100**" before this note. MF-100 is held by lane BL-MCWEB474 (task-474, not yet landed; id claimed in ~/Buildo-scratch/ids/MF-100) and MF-101 is taken by the McApp card 4 row (id claimed in ~/Buildo-scratch/ids/MF-101); next free id **MF-102**, now also the first value on the line, the one tools read; whichever of the two rows lands second keeps the larger value. Dated note 2026-11-25 (M-246, prior text kept; MF-99 · McFrontend queue · lane BL-MCFIX267, task-267; RR-0491, operator, verbatim: "Teh mock looks great! 1 Change (1) Still building - Loading the report shuld be centered horizontally as opposed to left justified. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2563`)): the line read "Next free id: **MF-99**" before this note. MF-99 is taken by the MF-62 follow-up row of task-267 and task-317 (id claimed in ~/Buildo-scratch/ids/MF-99); next free id **MF-100**, now also the first value on the line, the one tools read. Dated note 2026-11-23 (M-246, prior text kept; MF-98 · McFrontend queue · lane BL-HB367, task-367; RR-0385, operator, verbatim: "My only direction is the task 367 the handbook rules are key." (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1913`)): the line read "Next free id: **MF-97**" before this note. MF-97 is held by lane BL-FEDB442 (task-442, not yet landed; id claimed in ~/Buildo-scratch/ids/MF-97) and MF-98 is taken by the COMPLY.3 row (id claimed in ~/Buildo-scratch/ids/MF-98); next free id **MF-99**, now also the first value on the line, the one tools read; whichever of the two rows lands second rewrites this line by dated note to one past the larger id (task-367 plan section 7). Dated note 2026-11-23 (M-246, prior text kept; MF-97 · McFrontend queue · lane BL-FEDB442, task-442; RR-0405, operator, verbatim: "option a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2052`)): the line read "Next free id: **MF-97**" before this note. MF-97 is taken by the FINAL.7 row (id claimed in ~/Buildo-scratch/ids/MF-97); next free id **MF-98**, now also the first value on the line, the one tools read. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1993`)): the line read "Next free id: **MF-96**" before this note. MF-96 is taken by the FINAL.9 row (id claimed in ~/Buildo-scratch/ids/MF-96); next free id **MF-97**, now also the first value on the line, the one tools read. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1903`)): the line read "Next free id: **MF-94**" before this note. MF-94 is held by lane BL-MFRULES (task-388, not yet landed; id claimed in ~/Buildo-scratch/ids/MF-94) and MF-95 is taken by the INPUTS.2 row (id claimed in ~/Buildo-scratch/ids/MF-95); next free id **MF-96**, now also the first value on the line, the one tools read. Dated note 2026-11-19 (M-246, prior text kept; MF-93 · McFrontend queue · lane BL-SEMI2; operator, verbatim: "Mock looks good - just the questions \"Is this house one half of a semi\" should extend out as far as the boxes beneath - from a width perspective." (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1188`; orchestrator reading, flagged and not the operator's words: the mock draws Q1, Q2 and Q4, so "Mock looks good" is taken to answer those three as drawn; Q3, curly apostrophes, is a copy change the mock does not draw and is NOT answered)): the line read "Next free id: **MF-93**" before this note. MF-93 is taken by the SRCH.SEMI stage 2 row (id claimed in ~/Buildo-scratch/ids/MF-93); next free id **MF-94**, now also the first value on the line, the one tools read. Dated note 2026-11-13 (M-246, prior text kept; MF-85 · McFrontend queue · lane HON; operator, verbatim: "all recommendations accepted. proceed with the plan"): the line read "Next free id: **MF-85**" before this note. MF-85 is taken by the report honesty row; next free id **MF-86**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; McTest · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's", McTest D-10 a; ids by orchestrator D-53 and the id ledger ~/Buildo-scratch/ids): the line read "Next free id: **MF-78**" before this note (MF-77 is the R-18 declarations row of the MF-46 follow-up). MF-78..MF-82 are taken by the five McTest rows; next free id **MF-83**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; MF-46 follow-up · McFrontend queue · lane E; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable. Ensure the least amount of code and use schema's"): the line read "Next free id: **MF-77**" before this note; MF-77 is taken by the R-18 declarations row, so the first value on the line is MF-78. Dated note 2026-11-11 (M-246, prior text kept; MF-46 · McFrontend queue · lane E; operator, verbatim: "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y", item 1): the line read "Next free id: **MF-76**" before this note; MF-76 is taken by the MaxBLD landing row split from MF-46, so the first value on the line is MF-77. Dated note 2026-11-11 (M-246, prior text kept; MF-62 · McFrontend queue · lane E; operator, verbatim: "Mf-62 - yes"): the line read "Next free id: **MF-62**" before this note; MF-62 is taken by the "What we checked" row, so the first value on the line is MF-63. Dated note 2026-11-06 (M-246, prior text kept; operator "yes. proceed", D-9 b): MF-34 is taken by the MF-24 split; next free id **MF-35**. Dated note 2026-11-09 (prior text kept; operator, verbatim: "yes Shall I add the search-pair conversion as a queue row placed after MF-15"): MF-35 is taken by the search-pair conversion row; next free id **MF-36**. Dated note 2026-11-09 (prior text kept; MF-16 · McFrontend queue · lane T): MF-36 is taken by the MF-16 split (budget and variants); next free id **MF-37**. Dated note 2026-11-09 (prior text kept; McFrontend Phase 2 · McFrontend queue · lane R-MF41; operator rulings as quoted in the section "Phase 2" dated note): MF-37..MF-50 are taken by the McFrontend Phase 2 rows; next free id **MF-51**. MF-27..MF-29 stay unused. Dated note 2026-11-09 (M-246, prior text kept; MaxBLD page set · McFrontend queue · lane R; operator, verbatim: "add teh two queue rows"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator direction 2026-11-09: the MaxBLD page set"; D-08 form): the line read "Next free id: **MF-34**" before this note (the first value had not followed the notes after it, whose last value was MF-51). MF-51 and MF-52 are taken by the MaxBLD page set rows (Tracked Lots and CoA alerts; Account); next free id **MF-53**, now also the first value on the line, the one tools read. Dated note 2026-11-09 (M-246, prior text kept; choose-your-lot map page · McFrontend queue · push-17 lane; operator, verbatim: "recommendation accepted let's add this to the task list. Are we missing any other web pages? The outstanding web page is the report itself?"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the same answer, item 2; D-08 form): the line read "Next free id: **MF-53**" before this note. MF-53 is taken by the map "choose your lot" row; next free id **MF-54**, now also the first value on the line, the one tools read. Dated note 2026-11-10 (M-246, prior text kept; MF-40 OUTPUT panel · McFrontend queue · lane MF-40 build; operator, verbatim: "MF-40 - yes an ad can run without an end date, b teh admin? c. yes d. doesnt matter", answer c; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator answers 2026-11-10: MF-40 OUTPUT panel questions"): the line read "Next free id: **MF-54**" before this note. MF-54 is taken by the 409 error-class row; next free id **MF-55**, now also the first value on the line, the one tools read. Dated note 2026-11-10 (M-246, prior text kept; heart an option and share link · McFrontend queue · lane R; operator, verbatim: "Let's add 4 to the queue." and "share link b"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "2026-11-10 shell items + heart" and "2026-11-10 share link"): the line read "Next free id: **MF-55**" before this note. MF-55 is taken by the favourite-option row and MF-56 by the share-link row; next free id **MF-57**, now also the first value on the line, the one tools read. Dated note 2026-11-11 (M-246, prior text kept; tonight McFrontend tasks · McFrontend queue · lane R; operator, verbatim: "did we add some new tasks from the McFrontend - I dont care about the McFrontend queue review - I want tasks added for tongihts run that are ready - McFront-end tasks.  Teh report page should be ready as well"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "2026-11-11 tonight McFrontend tasks"): the line read "Next free id: **MF-57**" before this note. MF-57 is taken by the report page v21 row, MF-58 by the mobile search legal line, MF-59 by CoA alert delivery, MF-60 by the intersection follow-up and MF-61 by serving offers into reports; next free id **MF-62**, now also the first value on the line, the one tools read. Dated note 2026-11-11 (M-246, prior text kept; navigation lock · McFrontend queue · lane R; operator, verbatim: "yes" to the navigation lock, record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the 2026-11-11 navigation entries): the line read "Next free id: **MF-62**" before this note. MF-62..MF-74 are held by unpushed lanes and MF-75 is taken by the navigation lock row; next free id **MF-76**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; queue review · McFrontend queue · lane R; operator, verbatim: "queue y - discard the layer review 0-1 recap a 0-6 reseed y night y"; record `~/Buildo-scratch/queues-20261112/QUEUE-REVIEW.md` §6 and its "Operator ruling 2026-11-12" section): the line read "Next free id: **MF-83**" before this note. MF-63..MF-71 land by this commit, the rows of the never-landed queue-owed commit `c941c7761` (wf1/queue-owed-1111b) re-cut unchanged onto the tip and claimed in the id ledger. **MF-72 (the lawyer review of Terms and Privacy) is discarded by the operator on 2026-11-12** (the verbatim word above, "discard the layer review", recorded as the lawyer review row): its row is not added and the id stays retired, never reused. MF-73 is the admin preview wiring row; MF-74 is held by MF-48 Stage B (claimed in the id ledger by wf1/mf48b-1112) and its row lands with that commit; MF-83 is the report Daylight B row; next free id **MF-84**, now also the first value on the line, the one tools read. Dated note 2026-11-14 (M-246, prior text kept; McQueue clean-up · McFrontend queue · lane MQ): the first value on this line read "**MF-86**" before this note. MF-86 and MF-87 are claimed in the id ledger (`~/Buildo-scratch/ids/MF-86`, `MF-87`) and their rows are added below MF-85; next free id **MF-88**.
+ 
+ Form copied from `.cursor/MCBYLAWS-QUEUE.md`: ten stages, status words DONE · RUNNING · WAITS · OPERATOR · HELD · LATER, lanes R rulings · G gates · E one-writer build · T tests · P product, reference practice `MF-nn (item) · McFrontend queue · lane X · stage N`. Arm Q today reads the McBylaws queue only (headings `**MB-nn ... - STATUS**` with `MB-nn@sha`); converting these tables to that form, and teaching arm Q a second queue, is MF-24. Dated note 2026-11-06 (M-246, prior text kept; operator "yes. proceed", D-9 b; MF-24a): the tables below are now in that form: one heading `**MF-nn <task> — <STATUS>** (lane)` per task, then one bullet that keeps every table cell (the status cell as it was, WAITS, Done-condition). A DONE heading cites `MF-nn@sha`: MF-01, MF-05 and MF-07 landed in the McFrontend Phase 0 documents commit a95246407, MF-09 in the McBylaws queue note 7f04f5b6a. Arm Q reads this file (prefix MF) at push and CI for a range that changes it or a surface path. Bullets never start with `- MF-` (that is the DONE-list form). Dated note 2026-11-09 (M-246, prior text kept; MF-34 · McFrontend queue · lane G; operator, verbatim: "approve D-1 - D-8 as recommended"): a DONE heading's block (to the next `**MF-nn` heading or any `#` line) holds exactly one bullet `  - FE rows owned: none.` or `  - FE rows owned: FE-nn, FE-mm.` (those words, ids with two digits, a closing full stop; no other prose on the line) naming the Spec 135 rows whose lock that task builds; arm Q refuses a DONE heading without it, or whose listed row is OWED or absent from Spec 135. `none` means the task builds no lock (MF-01 and MF-07 landed rulings; the locks for FE-16 and FE-20..22 belong to later tasks). Whether a declaration is complete and honest is judged by the McBylaws owner review at each DONE flip. Dated note 2026-11-19 (M-246, prior text kept; task-1 BL.0 · McIncrement plan · lane BL-R4 · stage R4; operator, verbatim, RR-0205: "yes of course"; RR-0219: "approved. ensure that all the relevant specs are updated"): where the work is a task of the increment plan (`backlog/`, Spec 137 McLane note), the reference practice gains `task-N` beside the row: `task-N · MF-nn (item) · McFrontend queue · lane X · stage N`. The row stays the record for MF-nn; the pilot board parser tolerates the added token (FLAGS.md).
+ 
+@@ -425,6 +425,12 @@ Status: DONE · since 2026-11-12 · expires none · next: Flip heading via arm Q
+   - Dated note 2026-11-19 (M-246, prior text kept; MF-53 · McFrontend queue · lane BL-C12, task-321 follow-up: Help topics; orchestrator reading under the build-with-existing-bindings rule, flagged for the operator, not an operator ruling): the links use the Help page's built topics, topic lot_match ("Report incorrect lot match") for the lot-map link and topic address_match ("Report incorrect address match") for the three address-notice links (scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json:7, :11), because v8 names the topic wrong-lot, which the Help page does not have; the v8 href is a design example. No change to the Help page. The note above that names wrong-lot is superseded for the topic only.
+   - Dated note 2026-11-24 (M-246, prior text kept; MF-53 · McFrontend queue · lane BL-SFX3, task-451 SEARCHFIX.3; operator RR-0444, verbatim: `(c) Add the "Not available - good catach` (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2290); RR-0446, verbatim: `04  leave it as it is` (MORNING-DECISIONS.md:2302); fold plan docs/reports/reviews/mcfixreborn-fold/FOLD-PLAN.md:57 (V1) and doc-2 C.7, B.6, B.7): the BL-LOTCARD note above ("at the back" is not data and is not used) is superseded: a lot with no fronting street reads "Lot B · no building · at the back" or "Lot A · has the house · at the back" (the street name column is the data; MORNING-DECISIONS.md:776). The BL-C12 follow-up note above (the topics lot_match and address_match, because the Help page had no wrong-lot) ends: the Help page has the topic wrong-lot since task-450, so every link of the page opens it, and the no-lot message ends "Try a nearby address or report it." with "report it" an inline link to the same topic. The card's screen-reader label is its visible text (lead line and area, no frontage or zoning); an implausible lot size (outside LOT_SIZE_PLAUSIBLE_M2) is sent as a null area and reads "Not available". The several-lots map stays as built: no neighbour lots. The old Help topics stay on the Help page.
+ 
++**MF-101 MaxBLD mobile app: McApp card 4, the Expo upgrade to SDK 58 so the phone app builds on current Xcode with no hand fix (RR-0499 item 10; RR-0544 card 4) — LATER** (E)
++Status: RUNNING · since 2026-11-29 · expires when task-467 is BUILT · next: red tests, the typed-route casts (RR-0561), the four SDK hops 55 to 58, output review and grounder (lane BL-MCAPP467, task-467); then the fresh simulator build, the operator push and the Mobile CI run on the pushed ref
++  - Dated note 2026-11-29 (M-246; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0499 item 10, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2598`, operator, verbatim: "10. upgrade"; RR-0501, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608`, operator, verbatim: "So we have four mega tasks for McApp - that looks good and three for McWeb. Let's do the McApp first and then McWeb as you suggested. approved if optimized and properly labelled and organized"; RR-0544, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`, operator, verbatim: "Card 4 1a 2 yes 3 a" (put as "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.", :2813)): row added by this commit (id claimed in the id ledger, ~/Buildo-scratch/ids/MF-101). A row of its own, not MF-49, because the upgrade is wider than MF-49's row (Spec 126:72 "Wider scope than the row is a new row, not a longer brief"; Spec 137 rule 2, 137_mcqueue.md:95). Phone-walk finding 10 (2026-11-25): on Xcode 27 the SDK 54 app needed a local hand patch (the scene set-up) to launch; SDK 58 uses the scene life cycle by default. iPhone proof only; Android is not proven on this row.
++  - Lane E. Waits on: none. Done-condition: phone typecheck (with and without the generated route types, RR-0561) and phone tests pass on SDK 58; Mobile CI green on the pushed lane ref; the fresh build from the project launches on the iOS 27.2 simulator with no file under mobile/ios edited; acceptance 1 (the operator's phone) only after his device walk. Size L.
++  - FE rows owned: none.
++
+ **MF-54 The closed error-class list gains 409: `surface.schema.json` `errors.classes[].class` adds `409` (a conflict the client must reload for, e.g. a stale `updated_at`), the binding standard (Spec 126 §11b.2) names it, and `contract_admin_offer_upsert` (STALE_OFFER) and `contract_admin_advertiser_upsert` (ADVERTISER_ID_TAKEN) move their 409 out of the 400 class row — DONE 2026-11-11 (MF-54@e915c8ff3)** (G)
+ Status: DONE · since 2026-11-11 · expires none · next: none
+   - Lane G. Waits on: MF-40 (landed with the 409 recorded inside the 400 row). Done-condition: the schema enum, validator and types regenerated (--emit-descriptors, plain run, --check clean); the two contract rows carry a 409 class; a planted unknown class still fails; Spec 126 §11b.2 dated note; a Spec 128 §4 escalation record for the closed-list growth. Size S.
+diff --git a/.github/workflows/mobile-ci.yml b/.github/workflows/mobile-ci.yml
+index f7915c563d96f0d950b7d09fd3bb0ceecc97b264..c67c64e2cf4578ccacfff4460270c92936e45b8c 100644
+--- a/.github/workflows/mobile-ci.yml
++++ b/.github/workflows/mobile-ci.yml
+@@ -23,7 +23,7 @@ jobs:
+       - uses: actions/checkout@v4
+       - uses: actions/setup-node@v4
+         with:
+-          node-version: '20'
++          node-version: '22'
+           cache: 'npm'
+           cache-dependency-path: mobile/package-lock.json
+       - run: npm ci --legacy-peer-deps
+@@ -42,7 +42,7 @@ jobs:
+       - uses: actions/checkout@v4
+       - uses: actions/setup-node@v4
+         with:
+-          node-version: '20'
++          node-version: '22'
+           cache: 'npm'
+           cache-dependency-path: mobile/package-lock.json
+       - run: npm ci --legacy-peer-deps
+@@ -72,7 +72,7 @@ jobs:
+       - uses: actions/checkout@v4
+       - uses: actions/setup-node@v4
+         with:
+-          node-version: '20'
++          node-version: '22'
+           cache: 'npm'
+           cache-dependency-path: mobile/package-lock.json
+       - run: npm ci --legacy-peer-deps
+diff --git a/docs/reports/generated/rule-lists-by-kind.md b/docs/reports/generated/rule-lists-by-kind.md
+index a3a55d11616da168481c8173149074a24eaa1f6c..6122550f9f2811dcdb22be190341b69a54e84c5b 100644
+--- a/docs/reports/generated/rule-lists-by-kind.md
++++ b/docs/reports/generated/rule-lists-by-kind.md
+@@ -38,8 +38,8 @@ Example Files line: `mobile/src/app/`; type build; milestone group [S].
+ 
+ | list | document | selection | characters | parts |
+ | --- | --- | --- | ---: | ---: |
+-| mobile-90 | docs/specs/03-mobile/90_mobile_engineering_protocol.md | whole file | 14,097 | 1 |
+-| mobile-98 | docs/specs/03-mobile/98_mobile_testing_protocol.md | whole file | 12,027 | 1 |
++| mobile-90 | docs/specs/03-mobile/90_mobile_engineering_protocol.md | whole file | 15,338 | 1 |
++| mobile-98 | docs/specs/03-mobile/98_mobile_testing_protocol.md | whole file | 13,137 | 1 |
+ | mobile-99 | docs/specs/03-mobile/99_mobile_state_architecture.md | whole file | 91,857 | 2 |
+ | surface-136 | docs/specs/02-web-admin/136_mcfrontend_handbook.md | 2. Rules | 30,439 | 1 |
+ | eng-front | docs/specs/00_engineering_standards.md | 1. Architecture & UI Standards | 3,214 | 1 |
+@@ -47,7 +47,7 @@ Example Files line: `mobile/src/app/`; type build; milestone group [S].
+ | plan-protocol | docs/specs/00-architecture/plan-protocol.md | whole file | 8,825 | 1 |
+ | inc-S | backlog/docs/increments/doc-2 - Increment-S-requirements.md | whole file | 24,787 | 1 |
+ | ms-S | backlog/milestones/m-1 - increment-1·b-search-[s].md | Project objectives; Increment objectives; Objectives | 2,509 | 1 |
+-| total | 9 lists | | 225,227 | 10 |
++| total | 9 lists | | 227,578 | 10 |
+ 
+ ## storage
+ 
+diff --git a/docs/reports/panels/MF-101.json b/docs/reports/panels/MF-101.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb99b46dbe749fe8218505e94660c9f0deab6987
+--- /dev/null
++++ b/docs/reports/panels/MF-101.json
+@@ -0,0 +1,34 @@
++{
++  "task": "MF-101",
++  "item": "McApp card 4 (task-467): the Expo upgrade from SDK 54 to SDK 58 in four hops (55, 56, 57, 58) so the phone app builds and launches on Xcode 27 with no hand patch (the scene life cycle is the SDK 58 default); one added dev package @react-native/jest-preset (RR-0544 \"2 yes\"); one removed package @react-navigation/bottom-tabs; iPhone proof only (RR-0544 \"3 a\"); the typed-route casts of RR-0561 at the router calls that pass a plain string.",
++  "class": "E",
++  "stage": 8,
++  "date": "2026-11-29",
++  "head": "prereg 1 (round 214); commits 1, 2, 2a, 3 to 6",
++  "cards": [
++    "Operator, verbatim (RR-0499, MD:2598): \"10. upgrade\".",
++    "Operator, verbatim (RR-0544, MD:2809): \"Card 4 1a 2 yes 3 a\".",
++    "Operator, verbatim (RR-0561, MD:2900): \"typed-royte fix approved\"."
++  ],
++  "plan": "PLAN-467-v2 on the task-467 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-467/context-r1.md (plan lens set and three seats); every finding ruled by the separate plan grounder in docs/reports/reviews/task-467/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 4 of the plan governs.",
++  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-11-29/BL-MCAPP467/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder Cairn-Ground-P467",
++    "DeepSeek output lens set (owed at output)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [
++    "the fresh-build proof on the iOS 27.2 simulator and the device walk (plan section 7): orchestrator and operator steps",
++    "the Mobile CI run on the pushed lane ref (plan section 3): after the operator push"
++  ],
++  "followups": [
++    "Android build proof: the going-live cards 287, 16, 15 (RR-0544 \"3 a\")",
++    "the EAS Update job runtimeVersion before the first push to main that touches mobile: the going-live cards",
++    "Spec 97:330 names useBottomTabBarHeight from the removed package: a follow-up note",
++    "removing the reanimated shim in metro.config.js: its own card"
++  ],
++  "evidence": "docs/reports/lanes/2026-11-29/BL-MCAPP467/",
++  "notes": []
++}
+diff --git a/docs/specs/03-mobile/90_mobile_engineering_protocol.md b/docs/specs/03-mobile/90_mobile_engineering_protocol.md
+index ce709602e02e0195e336db498a9e70836ba6ca55..05827f18f48711739d8d70c95fa57f956caabb37 100644
+--- a/docs/specs/03-mobile/90_mobile_engineering_protocol.md
++++ b/docs/specs/03-mobile/90_mobile_engineering_protocol.md
+@@ -50,6 +50,8 @@ You must strictly adhere to the following stack:
+ * **Hardware:** `expo-location`, `expo-notifications`, `expo-haptics`.
+ * **Infrastructure:** EAS (Expo Application Services) for CI/CD builds (`eas build`) and Over-The-Air updates (`eas update`).
+ 
++> Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`; put as "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.", :2813)): the phone app moves to Expo SDK 58 (expo 58.1.0), React Native 0.88, react-native-reanimated 4.7.1 with react-native-worklets 0.13.0, and react-native-gesture-handler 3. The "v3" on the Core Native UI line above is left as it is; the app has run reanimated 4 since the Phase 0 commit 96e3d8cf5 (2026-04-22), and this note records the version. The minimum OS is iOS 16.4 (the SDK 56 changelog: "Minimum iOS / tvOS bumped to 16.4"); this note amends the "iOS 16+" of section 2. SDK 58 generates the UIKit scene life cycle that Xcode 27 requires (SceneDelegate.swift and a UIApplicationSceneManifest entry), so the app builds from the project with no edit under mobile/ios. The only hand state left for a local build is the ignored credentials (GoogleService-Info.plist and the phone's public env values), copied from the main tree's mobile folder. iPhone proof only (RR-0544 "3 a"); the Android build is not proven by this note.
++
+ ## 5. Strict Anti-Patterns (NEVER DO THESE)
+ If you attempt to use any of the following web paradigms in this project, you have failed:
+ * **NO HTML/DOM:** Never use `<div>`, `<span>`, `<a>`, `<p>`, or `<button>`. 
+diff --git a/docs/specs/03-mobile/98_mobile_testing_protocol.md b/docs/specs/03-mobile/98_mobile_testing_protocol.md
+index c7761047de80dddb2a74ea7700ca7d79c2eaf5f1..6c9fb3898969be4dd2ed356354459131dbe36af5 100644
+--- a/docs/specs/03-mobile/98_mobile_testing_protocol.md
++++ b/docs/specs/03-mobile/98_mobile_testing_protocol.md
+@@ -125,6 +125,8 @@ The boundaries below are illustrative examples within those mandates.
+ 
+ > Dated note 2026-11-24 (task-463, RR-0462, step 5 of the approved quick plan): there is no phone lint step. The phone app has no lint tool installed, so the lint item is removed from this list and the unused `lint` script from `mobile/package.json`.
+ 
++> Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`; put as "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.", :2813)): the Node floor. Expo SDK 58 tooling requires Node "22.13 or newer on the 22 line, 24.3 or newer on the 24 line, or Node.js 26 and later"; odd-numbered majors such as 23 and 25 are not supported. Mobile CI runs Node 22 in every job. The fresh-build proof: a phone build counts as built with no local patch only when it is made in a fresh worktree that never held mobile/ios: right after `npx expo prebuild --platform ios --clean`, SceneDelegate.swift exists, Info.plist holds UIApplicationSceneManifest and no file under mobile/ios carries a LOCAL TEST PATCH mark; the sha256 list of the files under mobile/ios (Pods and build left out) taken before and after pod install and the simulator build shows no difference. mobile/ios is ignored by git, so these commands, not git status, are the proof.
++
+ ## 6. Historical Context & Past Issues
+ To prevent future developers from falling into the same local development traps, we document the major environment issues that forced the transition to this protocol.
+ 
+diff --git a/mobile/__mocks__/react-native-maps.js b/mobile/__mocks__/react-native-maps.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..af08b1d470ae9c08ea0a272f7b31df08580a2862
+--- /dev/null
++++ b/mobile/__mocks__/react-native-maps.js
+@@ -0,0 +1,25 @@
++// Jest mock for react-native-maps (task-467, Expo SDK 55 hop: react-native-maps 1.27 looks up its native TurboModule with
++// TurboModuleRegistry.getEnforcing when it is imported, and the Node test environment has no native binary, so every test that imports
++// SurfaceRenderer failed to load). Each part renders a plain View that keeps its props and children; the part name is on rnmPart, as in
++// the lot map page test's own mock (__tests__/lotMapPage.behaviour.test.tsx), which still overrides this one there.
++'use strict';
++
++const React = require('react');
++const { View } = require('react-native');
++
++const part = (name) => {
++  const C = (props) => React.createElement(View, { ...props, testID: props.testID ?? `rnm-${name}`, rnmPart: name }, props.children);
++  C.displayName = name;
++  return C;
++};
++
++module.exports = {
++  __esModule: true,
++  default: part('MapView'),
++  Marker: part('Marker'),
++  Polygon: part('Polygon'),
++  Polyline: part('Polyline'),
++  Circle: part('Circle'),
++  PROVIDER_DEFAULT: undefined,
++  PROVIDER_GOOGLE: 'google',
++};
+diff --git a/mobile/__tests__/expoSdkPins.test.ts b/mobile/__tests__/expoSdkPins.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d5474a25ae7b2ee3444927b4cf3884d945cc92e
+--- /dev/null
++++ b/mobile/__tests__/expoSdkPins.test.ts
+@@ -0,0 +1,94 @@
++/** @jest-environment node */
++// SPEC LINK: docs/specs/03-mobile/90_mobile_engineering_protocol.md §4 (the tech stack; dated note 2026-11-29: Expo SDK 58).
++//
++// task-467 McApp card 4 (PLAN-467-v2 section 4, T1; RR-0499 "10. upgrade", RR-0544 "Card 4 1a 2 yes 3 a"): mobile/package.json is on Expo SDK 58.
++// Reads package.json, package-lock.json and the INSTALLED expo package (bundledNativeModules.json, its own dependency on babel-preset-expo), so it
++// needs a real install. Asserts: expo major 58 (spec and installed); every direct dependency Expo's table lists satisfies the table's range;
++// react-test-renderer equals react; @react-navigation/bottom-tabs is gone; @react-native/jest-preset is present (the one added package, RR-0544
++// "2 yes"); the lockfile resolves expo, react-native and react inside package.json's ranges; every direct dependency is in the table, in the
++// must-not-move list below or in the handled set; babel-preset-expo equals expo's own range; expo.install.exclude names only typescript. A plant
++// (one wrong pin on an in-memory copy) turns it red. node fs only.
++import fs from 'node:fs';
++import path from 'node:path';
++
++const MOBILE = path.resolve(__dirname, '..');
++type Pkg = { dependencies?: Record<string, string>; devDependencies?: Record<string, string>; expo?: { install?: { exclude?: string[] } } };
++type Lock = { packages: Record<string, { version?: string }> };
++
++/** Not in Expo's table; held where they are (plan section 3, "Must NOT move"). */
++export const MUST_NOT_MOVE = [
++  '@react-native-async-storage/async-storage', '@gorhom/bottom-sheet', 'nativewind', 'tailwindcss', 'react-native-mmkv', 'react-native-nitro-modules',
++  '@react-native-google-signin/google-signin', 'lucide-react-native', 'posthog-react-native', 'input-otp-native', '@rn-primitives/slot',
++  '@testing-library/react-native', 'jest', '@types/jest', '@supabase/supabase-js', '@tanstack/query-async-storage-persister', '@tanstack/react-query',
++  '@tanstack/react-query-persist-client', '@tanstack/query-sync-storage-persister', 'zustand', 'zod', 'react-hook-form', '@hookform/resolvers',
++  'fast-deep-equal', 'react-native-url-polyfill', 'class-variance-authority', 'clsx', 'tailwind-merge',
++];
++/** Moved by the card but checked by their own rule below, not by the table (plan section 3, package moves). */
++const HANDLED = ['expo', 'react-test-renderer', 'babel-preset-expo', '@types/react', 'typescript', '@react-native/jest-preset'];
++
++const parse = (v: string): number[] | null => {
++  const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v);
++  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
++};
++/** True when version v (x.y.z) is inside range r: 'x.y.z' exact, '~x.y.z' same minor, '^x.y.z' same major (same minor under 1.0.0). */
++export function inRange(v: string, r: string): boolean {
++  const op = r[0] === '~' || r[0] === '^' ? r[0] : '';
++  const want = parse(r.slice(op.length));
++  const have = parse(v);
++  if (!want || !have) return false;
++  if (op === '') return have.join('.') === want.join('.');
++  const ge = have[0] > want[0] || (have[0] === want[0] && (have[1] > want[1] || (have[1] === want[1] && have[2] >= want[2])));
++  if (!ge) return false;
++  if (op === '~') return have[0] === want[0] && have[1] === want[1];
++  return want[0] === 0 ? have[0] === 0 && have[1] === want[1] : have[0] === want[0];
++}
++/** The lowest version a package.json spec allows (the spec with its ~ or ^ removed). */
++const floor = (spec: string): string => spec.replace(/^[~^]/, '');
++
++export function pinProblems(pkg: Pkg, lock: Lock, table: Record<string, string>, expoDeps: Record<string, string>, installedExpo: string): string[] {
++  const out: string[] = [];
++  const deps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
++  const expoSpec = deps.expo ?? '';
++  if (parse(floor(expoSpec))?.[0] !== 58) out.push(`expo spec ${expoSpec} is not SDK 58`);
++  if (parse(installedExpo)?.[0] !== 58) out.push(`installed expo ${installedExpo} is not SDK 58`);
++  for (const [name, spec] of Object.entries(deps)) {
++    if (table[name] !== undefined && !inRange(floor(spec), table[name])) out.push(`${name} ${spec} is outside the SDK table range ${table[name]}`);
++    if (table[name] === undefined && !MUST_NOT_MOVE.includes(name) && !HANDLED.includes(name)) out.push(`${name} is in neither the SDK table nor the must-not-move list`);
++  }
++  if (deps['react-test-renderer'] !== deps.react) out.push(`react-test-renderer ${deps['react-test-renderer']} does not equal react ${deps.react}`);
++  if (deps['@react-navigation/bottom-tabs'] !== undefined) out.push('@react-navigation/bottom-tabs is still a dependency');
++  if (deps['@react-native/jest-preset'] === undefined) out.push('@react-native/jest-preset is missing');
++  for (const name of ['expo', 'react-native', 'react']) {
++    const locked = lock.packages[`node_modules/${name}`]?.version ?? '';
++    if (!deps[name] || !inRange(locked, deps[name])) out.push(`lockfile ${name} ${locked} is outside package.json ${deps[name]}`);
++  }
++  if (deps['babel-preset-expo'] !== expoDeps['babel-preset-expo']) out.push(`babel-preset-expo ${deps['babel-preset-expo']} does not equal expo's ${expoDeps['babel-preset-expo']}`);
++  const exclude = pkg.expo?.install?.exclude ?? [];
++  for (const name of exclude) if (name !== 'typescript') out.push(`expo.install.exclude holds ${name}`);
++  return out;
++}
++
++const read = <T>(p: string): T => JSON.parse(fs.readFileSync(p, 'utf8')) as T;
++const pkgText = fs.readFileSync(path.join(MOBILE, 'package.json'), 'utf8');
++const lock = read<Lock>(path.join(MOBILE, 'package-lock.json'));
++const expoDir = path.dirname(require.resolve('expo/package.json', { paths: [MOBILE] }));
++const table = read<Record<string, string>>(path.join(expoDir, 'bundledNativeModules.json'));
++const expoPkg = read<{ version: string; dependencies: Record<string, string> }>(path.join(expoDir, 'package.json'));
++
++describe('Expo SDK 58 pins (task-467 T1)', () => {
++  it('package.json, the lockfile and the installed expo agree on SDK 58', () => {
++    expect(pinProblems(JSON.parse(pkgText) as Pkg, lock, table, expoPkg.dependencies, expoPkg.version)).toEqual([]);
++  });
++  it('a plant (react-native pinned outside the table) turns it red', () => {
++    const planted = JSON.parse(pkgText) as Pkg;
++    planted.dependencies = { ...(planted.dependencies ?? {}), 'react-native': '0.10.0' };
++    expect(pinProblems(planted, lock, table, expoPkg.dependencies, expoPkg.version).join('\n')).toMatch(/react-native 0\.10\.0 is outside the SDK table range/);
++  });
++  it('the range helper reads exact, tilde and caret ranges', () => {
++    expect(inRange('58.1.3', '~58.1.0')).toBe(true);
++    expect(inRange('58.2.0', '~58.1.0')).toBe(false);
++    expect(inRange('0.13.0', '0.13.0')).toBe(true);
++    expect(inRange('2.3.2', '^2.0.2')).toBe(true);
++    expect(inRange('0.14.0', '^0.13.0')).toBe(false);
++  });
++});
+diff --git a/mobile/__tests__/flightCardSwipe.ui.test.tsx b/mobile/__tests__/flightCardSwipe.ui.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..59f2599f1fbce92371a63bb0a558d142bec097c1
+--- /dev/null
++++ b/mobile/__tests__/flightCardSwipe.ui.test.tsx
+@@ -0,0 +1,81 @@
++// SPEC LINK: docs/specs/03-mobile/90_mobile_engineering_protocol.md §4 (the tech stack; dated note 2026-11-29: Expo SDK 58, react-native-gesture-handler 3),
++//            docs/specs/03-mobile/77_mobile_crm_flight_board.md §3.2 (the card), §4.1 (swipe left to remove).
++//
++// task-467 McApp card 4 (PLAN-467-v2 section 4, T4): FlightCard (the lead app's flight board card) renders at a 375 px width inside its swipe
++// wrapper, and the swipe action's Remove button fires onRemove. react-native-gesture-handler 3.3.0 has no root Swipeable export, so at hop 58 the
++// card moves to ReanimatedSwipeable; this test is green on SDK 54 with Swipeable, red at hop 58 until the move, green after. The real gesture-handler
++// is used with its own jest setup on SDK 54; reanimated (its native worklets part is absent under jest), react-native-mmkv and the haptics are mocked;
++// on SDK 58 ReanimatedSwipeable is stood in for (below).
++require('react-native-gesture-handler/jestSetup');
++require('react-native-css-interop/test');
++import * as React from 'react';
++import { View } from 'react-native';
++import { fireEvent, render, screen } from '@testing-library/react-native';
++import type { FlightBoardItem } from '@/lib/schemas';
++
++jest.mock('react-native-reanimated', () => {
++  const { View } = jest.requireActual('react-native');
++  const id = (v: unknown) => v;
++  const createAnimatedComponent = id;
++  return {
++    __esModule: true,
++    default: { View, createAnimatedComponent },
++    createAnimatedComponent,
++    useSharedValue: (v: unknown) => ({ value: v }),
++    useAnimatedStyle: () => ({}),
++    withSequence: id, withTiming: id, withDelay: (_d: number, v: unknown) => v,
++    runOnJS: (f: unknown) => f,
++    Easing: { out: id, inOut: id, ease: undefined, cubic: undefined },
++  };
++});
++// SDK 58 (task-467 hop 58): the card's ReanimatedSwipeable needs the native worklets runtime, which jest does not have, so it is
++// stood in for by a wrapper that draws the card and its right actions and hands them the methods object (close). On SDK 54 the
++// card used the root Swipeable and this stand-in was not read.
++const mockClose = jest.fn();
++jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
++  const R = jest.requireActual('react');
++  const { View } = jest.requireActual('react-native');
++  const Swipeable = R.forwardRef((props: { children?: unknown; renderRightActions?: (p: unknown, t: unknown, m: unknown) => unknown }, ref: unknown) => {
++    const methods = { close: mockClose, openLeft: jest.fn(), openRight: jest.fn(), reset: jest.fn() };
++    R.useImperativeHandle(ref, () => methods);
++    return R.createElement(View, null, props.children, props.renderRightActions?.({ value: 0 }, { value: 0 }, methods));
++  });
++  return { __esModule: true, default: Swipeable };
++});
++jest.mock('react-native-mmkv', () => ({ createMMKV: () => ({ getBoolean: () => true, set: jest.fn() }) }));
++const mockHeavy = jest.fn();
++jest.mock('@/lib/haptics', () => ({ heavyImpact: () => mockHeavy() }));
++
++const { FlightCard } = require('@/components/feed/FlightCard') as typeof import('@/components/feed/FlightCard');
++
++const ITEM = {
++  permit_num: '24 123456 BLD',
++  revision_num: '00',
++  address: '12 Example Ave',
++  lifecycle_phase: 'Framing',
++  lifecycle_stalled: false,
++  predicted_start: null,
++  p25_days: null,
++  p75_days: null,
++  temporal_group: 'on_the_horizon',
++  updated_at: '2026-11-01T00:00:00Z',
++} as unknown as FlightBoardItem;
++
++describe('FlightCard swipe wrapper (task-467 T4)', () => {
++  it('renders its content at 375 px and the swipe action Remove fires onRemove', () => {
++    const onRemove = jest.fn();
++    const onPress = jest.fn();
++    render(
++      <View style={{ width: 375 }}>
++        <FlightCard item={ITEM} index={1} onPress={onPress} onRemove={onRemove} />
++      </View>,
++    );
++    expect(screen.getByText('12 Example Ave')).toBeTruthy();
++    expect(screen.getByText('24 123456 BLD')).toBeTruthy();
++    fireEvent.press(screen.getByTestId('flight-card-1'));
++    expect(onPress).toHaveBeenCalledTimes(1);
++    fireEvent.press(screen.getByLabelText('Remove from board'));
++    expect(onRemove).toHaveBeenCalledTimes(1);
++    expect(onRemove).toHaveBeenCalledWith(ITEM);
++  });
++});
+diff --git a/mobile/__tests__/maxbldAppGate.behaviour.test.tsx b/mobile/__tests__/maxbldAppGate.behaviour.test.tsx
+index 64a072c0f9224f4788f4f37936d3048639d28b49..e9826b922f5e657c937bab5d46f3a60f778b13bd 100644
+--- a/mobile/__tests__/maxbldAppGate.behaviour.test.tsx
++++ b/mobile/__tests__/maxbldAppGate.behaviour.test.tsx
+@@ -47,7 +47,7 @@ const mockTrack = jest.fn();
+ jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
+ // The lead layout's modules: empty parts (LeadAppLayout is never mounted in this build; the test pins that).
+ jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'View' }, useAnimatedStyle: () => ({}), useSharedValue: () => ({ value: 0 }), withTiming: (v: unknown) => v, useDerivedValue: () => ({ value: 0 }), Easing: { out: () => undefined, cubic: undefined }, runOnJS: (f: unknown) => f }));
+-jest.mock('@react-navigation/bottom-tabs', () => ({ BottomTabBar: () => null }));
++jest.mock('expo-router/js-tabs', () => ({ BottomTabBar: () => null }));
+ jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: mockInvalidate }) }));
+ jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
+ jest.mock('@sentry/react-native', () => ({ captureException: (...a: unknown[]) => mockCapture(...a) }));
+diff --git a/mobile/__tests__/maxbldHelp.test.ts b/mobile/__tests__/maxbldHelp.test.ts
+index 2fc86990d97c0d86abb16e8dbc8c4937ca01b667..ab3cd648f51f462dc2ce5c05beb122c41da8231a 100644
+--- a/mobile/__tests__/maxbldHelp.test.ts
++++ b/mobile/__tests__/maxbldHelp.test.ts
+@@ -25,7 +25,7 @@ describe('maxbldHelp', () => {
+   });
+   it('openHelp opens that URL in the in-app browser sheet and does not leave the app through Linking', async () => {
+     open.mockResolvedValue({ type: 'dismiss' });
+-    const link = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
++    const link = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+     await openHelp('address_match', '1 Main St');
+     expect(open).toHaveBeenCalledTimes(1);
+     expect(open).toHaveBeenCalledWith('https://maxbld.ca/help#topic=address_match&q=1%20Main%20St');
+diff --git a/mobile/__tests__/nativeProjectConfig.test.ts b/mobile/__tests__/nativeProjectConfig.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..eae35a4f4a4361f3b066f484607032e042786eec
+--- /dev/null
++++ b/mobile/__tests__/nativeProjectConfig.test.ts
+@@ -0,0 +1,82 @@
++/** @jest-environment node */
++// SPEC LINK: docs/specs/03-mobile/90_mobile_engineering_protocol.md §4 (the tech stack; dated note 2026-11-29: Expo SDK 58, no edit under mobile/ios),
++//            §8 (the location permission text), §11 (the Sentry plugin).
++//
++// task-467 McApp card 4 (PLAN-467-v2 section 4, T2; RR-0544 "Card 4 1a 2 yes 3 a"): the native project config the SDK 58 prebuild reads.
++// app.json has no newArchEnabled and no android.edgeToEdgeEnabled (both left app.json at SDK 55); every node-version in mobile-ci.yml is 22.13 or newer
++// on the 22 line or an even major of 24 or more (the SDK 58 engines refuse odd majors and Node 20); the INSTALLED expo/template.tgz holds a
++// SceneDelegate.swift (the scene life cycle that Xcode 27 requires, generated by prebuild; read in memory with zlib and the 512-byte tar headers;
++// the test fails, never skips, if the archive is absent); and the app.json edits keep the location permission text and the Sentry plugin entry.
++// A plant (newArchEnabled put back into an in-memory copy of app.json) turns it red. It writes nothing.
++import fs from 'node:fs';
++import path from 'node:path';
++import zlib from 'node:zlib';
++
++const MOBILE = path.resolve(__dirname, '..');
++type AppJson = { expo: { newArchEnabled?: unknown; android?: { edgeToEdgeEnabled?: unknown }; ios?: { infoPlist?: Record<string, unknown> }; plugins?: unknown[] } };
++
++export function appJsonProblems(app: AppJson): string[] {
++  const out: string[] = [];
++  if (app.expo.newArchEnabled !== undefined) out.push('app.json still sets newArchEnabled');
++  if (app.expo.android?.edgeToEdgeEnabled !== undefined) out.push('app.json still sets android.edgeToEdgeEnabled');
++  if (!app.expo.ios?.infoPlist?.NSLocationWhenInUseUsageDescription) out.push('app.json lost ios.infoPlist.NSLocationWhenInUseUsageDescription');
++  const plugins = app.expo.plugins ?? [];
++  if (!plugins.some((p) => p === '@sentry/react-native' || (Array.isArray(p) && p[0] === '@sentry/react-native'))) out.push('app.json lost the @sentry/react-native plugin');
++  return out;
++}
++
++/** Every node-version in the workflow text; a version passes when it is 22.13+ on the 22 line, or an even major of 24 or more. */
++export function nodeVersionProblems(yml: string): string[] {
++  const found = [...yml.matchAll(/node-version:\s*['"]?([0-9][0-9.x]*)['"]?/g)].map((m) => m[1]);
++  const jobs = (yml.match(/uses:\s*actions\/setup-node@/g) ?? []).length;
++  const out: string[] = [];
++  if (found.length === 0 || found.length !== jobs) out.push(`${found.length} node-version lines for ${jobs} setup-node steps`);
++  for (const v of found) {
++    const [maj, min] = v.split('.').map((s) => Number(s));
++    const ok = maj === 22 ? Number.isNaN(min) || min === undefined || min >= 13 : maj >= 24 && maj % 2 === 0;
++    if (!ok) out.push(`node-version ${v} is not allowed by SDK 58`);
++  }
++  return out;
++}
++
++/** The entry names of a gzipped tar archive (ustar headers: name at 0..99, prefix at 345..499, size octal at 124..135). */
++export function tarNames(tgz: Buffer): string[] {
++  const tar = zlib.gunzipSync(tgz);
++  const names: string[] = [];
++  let off = 0;
++  while (off + 512 <= tar.length) {
++    const h = tar.subarray(off, off + 512);
++    if (h.every((b) => b === 0)) break;
++    const field = (a: number, b: number) => h.subarray(a, b).toString('utf8').replace(/\0.*$/s, '');
++    const prefix = field(345, 500);
++    names.push(prefix ? `${prefix}/${field(0, 100)}` : field(0, 100));
++    const size = parseInt(field(124, 136).trim() || '0', 8);
++    off += 512 + Math.ceil(size / 512) * 512;
++  }
++  return names;
++}
++
++const appText = fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8');
++const yml = fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/mobile-ci.yml'), 'utf8');
++const expoDir = path.dirname(require.resolve('expo/package.json', { paths: [MOBILE] }));
++
++describe('native project config for SDK 58 (task-467 T2)', () => {
++  it('app.json: no newArchEnabled, no edgeToEdgeEnabled; the permission text and the Sentry plugin kept', () => {
++    expect(appJsonProblems(JSON.parse(appText) as AppJson)).toEqual([]);
++  });
++  it('a plant (newArchEnabled put back) turns it red', () => {
++    const planted = JSON.parse(appText) as AppJson;
++    planted.expo.newArchEnabled = true;
++    expect(appJsonProblems(planted)).toContain('app.json still sets newArchEnabled');
++  });
++  it('mobile-ci.yml: every job runs a Node that SDK 58 accepts', () => {
++    expect(nodeVersionProblems(yml)).toEqual([]);
++    expect(nodeVersionProblems("uses: actions/setup-node@v4\nnode-version: '23'")).toEqual(['node-version 23 is not allowed by SDK 58']);
++    expect(nodeVersionProblems("uses: actions/setup-node@v4\nnode-version: '22.12'")).toEqual(['node-version 22.12 is not allowed by SDK 58']);
++  });
++  it('the installed expo template generates a SceneDelegate.swift (the scene life cycle)', () => {
++    const tgz = path.join(expoDir, 'template.tgz');
++    expect(fs.existsSync(tgz)).toBe(true);
++    expect(tarNames(fs.readFileSync(tgz)).some((n) => /\/ios\/[^/]+\/SceneDelegate\.swift$/.test(n))).toBe(true);
++  });
++});
+diff --git a/mobile/__tests__/nitroJsiHook.test.ts b/mobile/__tests__/nitroJsiHook.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b44ada1a89be2a553a48ac152fd9906b4a9a81a1
+--- /dev/null
++++ b/mobile/__tests__/nitroJsiHook.test.ts
+@@ -0,0 +1,47 @@
++/** @jest-environment node */
++// SPEC LINK: docs/specs/03-mobile/90_mobile_engineering_protocol.md §4 (the tech stack; dated note 2026-11-29: Expo SDK 58, React Native 0.88),
++//            §4 Local Persistence (react-native-mmkv, which runs on react-native-nitro-modules).
++//
++// task-467 McApp card 4, fresh-build proof fix (2026-11-29): on the iOS 27.2 simulator the SDK 58 build threw at import
++// "Failed to install Nitro: installJSIBindingsWithRuntime: was not called - JSI Bindings could not be installed!" (react-native-mmkv ->
++// react-native-nitro-modules). React Native 0.88's RCTTurboModuleManager.mm calls only the two-argument hook
++// installJSIBindingsWithRuntime:callInvoker: (the one-argument fallback of React Native 0.81 is gone); react-native-nitro-modules 0.35.x
++// implements only the one-argument form, and 0.36.2 is the first release that implements both. Asserts, on the INSTALLED packages:
++// react-native's turbo module manager calls the two-argument hook; the installed Nitro implements it; mobile/package.json pins Nitro at
++// 0.36.2 or newer. A plant (the spec put back to ~0.35.6 on an in-memory copy) turns it red. node fs only.
++import fs from 'node:fs';
++import path from 'node:path';
++
++const MOBILE = path.resolve(__dirname, '..');
++const pkgDir = (name: string): string => path.dirname(require.resolve(`${name}/package.json`, { paths: [MOBILE] }));
++const TWO_ARG = /installJSIBindingsWithRuntime:\s*\(\s*(?:facebook::)?jsi::Runtime\s*&\s*\)\s*\w+\s+callInvoker:/;
++
++/** True when a package.json spec's floor (its ~ or ^ removed) is 0.36.2 or newer. */
++export function nitroSpecOk(spec: string): boolean {
++  const m = /^[~^]?(\d+)\.(\d+)\.(\d+)$/.exec(spec);
++  if (!m) return false;
++  const [maj, min, pat] = [Number(m[1]), Number(m[2]), Number(m[3])];
++  return maj > 0 || min > 36 || (min === 36 && pat >= 2);
++}
++
++const pkgText = fs.readFileSync(path.join(MOBILE, 'package.json'), 'utf8');
++const nitroSpec = (text: string): string => (JSON.parse(text) as { dependencies: Record<string, string> }).dependencies['react-native-nitro-modules'] ?? '';
++
++describe('Nitro installs its JSI bindings on React Native 0.88 (task-467)', () => {
++  it('react-native 0.88 calls the two-argument hook installJSIBindingsWithRuntime:callInvoker:', () => {
++    const mgr = fs.readFileSync(path.join(pkgDir('react-native'), 'ReactCommon/react/nativemodule/core/platform/ios/ReactCommon/RCTTurboModuleManager.mm'), 'utf8');
++    expect(mgr).toContain('respondsToSelector:@selector(installJSIBindingsWithRuntime:callInvoker:)');
++  });
++  it('the installed react-native-nitro-modules implements that hook', () => {
++    const mm = fs.readFileSync(path.join(pkgDir('react-native-nitro-modules'), 'ios/turbomodule/NativeNitroModules+NewArch.mm'), 'utf8');
++    expect(TWO_ARG.test(mm)).toBe(true);
++  });
++  it('mobile/package.json pins react-native-nitro-modules at 0.36.2 or newer', () => {
++    expect(nitroSpecOk(nitroSpec(pkgText))).toBe(true);
++  });
++  it('a plant (the spec back to ~0.35.6) turns the pin red', () => {
++    expect(nitroSpecOk(nitroSpec(pkgText.replace(/"react-native-nitro-modules": "[^"]+"/, '"react-native-nitro-modules": "~0.35.6"')))).toBe(false);
++    expect(nitroSpecOk('~0.36.5')).toBe(true);
++    expect(nitroSpecOk('~0.36.1')).toBe(false);
++  });
++});
+diff --git a/mobile/__tests__/notificationHandler.behaviour.test.tsx b/mobile/__tests__/notificationHandler.behaviour.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a3db00bfa551bf52a2dcaf8ffcfed961bd1c44c
+--- /dev/null
++++ b/mobile/__tests__/notificationHandler.behaviour.test.tsx
+@@ -0,0 +1,57 @@
++// SPEC LINK: docs/specs/03-mobile/90_mobile_engineering_protocol.md §4 (the tech stack; dated note 2026-11-29: Expo SDK 58),
++//            docs/specs/03-mobile/92_mobile_engagement_hardware.md §4.2 (foreground pushes show the in-app toast, not the OS banner).
++//
++// task-467 McApp card 4 (PLAN-467-v2 section 4, T3): the SDK 58 changelog says "foreground notifications are now shown by default unless your
++// setNotificationHandler says otherwise". The root layout (mobile/app/_layout.tsx) says otherwise: it imports with expo-notifications mocked so the
++// argument of setNotificationHandler is captured; its handleNotification must answer false for the banner, the list, the sound and the badge (the
++// silent-foreground intent written beside the handler). Every other import of the root layout is mocked to an empty part, so the test proves only
++// the handler. A plant (one key true) turns the check red.
++type Behaviour = Record<string, unknown>;
++type Handler = { handleNotification: (n: unknown) => Promise<Behaviour> };
++let mockHandler: Handler | null = null;
++
++jest.mock('../global.css', () => ({}));
++jest.mock('expo-notifications', () => ({
++  setNotificationHandler: (h: Handler) => { mockHandler = h; },
++  addNotificationResponseReceivedListener: () => ({ remove: () => undefined }),
++  addNotificationReceivedListener: () => ({ remove: () => undefined }),
++}));
++jest.mock('@sentry/react-native', () => ({ init: jest.fn(), captureException: jest.fn(), captureMessage: jest.fn() }));
++jest.mock('expo-router', () => ({ Stack: () => null, useRouter: () => ({}), useSegments: () => [], useRootNavigationState: () => undefined }));
++jest.mock('react-native-gesture-handler', () => ({ GestureHandlerRootView: () => null }));
++jest.mock('@tanstack/react-query-persist-client', () => ({ PersistQueryClientProvider: () => null }));
++jest.mock('@/lib/queryClient', () => ({ queryClient: {} }));
++jest.mock('@/lib/mmkvPersister', () => ({ mmkvPersister: {} }));
++jest.mock('@/lib/persistFilter', () => ({ shouldDehydrateQueryFn: () => true }));
++jest.mock('@/store/authStore', () => ({ useAuthStore: () => undefined, initSupabaseAuthListener: () => () => undefined }));
++jest.mock('@/lib/confirmEmail', () => ({ parseConfirmDeepLink: () => null }));
++jest.mock('@/store/notificationStore', () => ({ useNotificationStore: () => undefined }));
++jest.mock('@/hooks/useUserProfile', () => ({ useUserProfile: () => ({}) }));
++jest.mock('@/store/onboardingStore', () => ({ useOnboardingStore: { getState: () => ({}) } }));
++jest.mock('@/lib/apiClient', () => ({ AccountDeletedError: class {}, ApiError: class {}, fetchWithAuth: jest.fn() }));
++jest.mock('@/lib/pushTokens', () => ({ registerPushToken: jest.fn() }));
++jest.mock('@/lib/haptics', () => ({ successNotification: jest.fn() }));
++jest.mock('@/components/shared/NotificationToast', () => ({ NotificationToast: () => null }));
++jest.mock('@/components/ErrorBoundary', () => ({ ErrorBoundary: () => null }));
++jest.mock('@/lib/debug/stateDebug', () => ({ trackRender: jest.fn(), useDepsTracker: jest.fn(), wireStoreLogging: jest.fn() }));
++jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
++jest.mock('@/lib/queryTelemetry', () => ({ logQueryInvalidate: jest.fn() }));
++jest.mock('@/lib/auth/decideAuthGateRoute', () => ({ decideAuthGateRoute: () => ({ kind: 'wait' }) }));
++jest.mock('@/lib/appShell', () => ({ APP_PRODUCT: 'parcel_tool' }));
++jest.mock('@/components/paywall/SubscriptionLoadingGuard', () => ({ SubscriptionLoadingGuard: () => null }));
++
++const SILENT = ['shouldShowBanner', 'shouldShowList', 'shouldPlaySound', 'shouldSetBadge'];
++/** The keys of a handler answer that are not false (the silent-foreground intent wants none). */
++export const notSilent = (b: Behaviour): string[] => SILENT.filter((k) => b[k] !== false);
++
++describe('the root notification handler stays silent in the foreground (task-467 T3)', () => {
++  it('the root layout registers a handler whose answer is false for banner, list, sound and badge', async () => {
++    require('../app/_layout');
++    expect(mockHandler).not.toBeNull();
++    const answer = await (mockHandler as Handler).handleNotification({});
++    expect(notSilent(answer)).toEqual([]);
++  });
++  it('a plant (the banner key true) turns the check red', () => {
++    expect(notSilent({ shouldShowBanner: true, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false })).toEqual(['shouldShowBanner']);
++  });
++});
+diff --git a/mobile/app.json b/mobile/app.json
+index 8f4661260596f46c9166bee9dbae98e3b9985e31..61b4baf45f428015cfe7bc15d09aa396cf1cc79e 100644
+--- a/mobile/app.json
++++ b/mobile/app.json
+@@ -7,7 +7,6 @@
+     "orientation": "portrait",
+     "icon": "./assets/icon.png",
+     "userInterfaceStyle": "automatic",
+-    "newArchEnabled": true,
+     "splash": {
+       "resizeMode": "contain",
+       "backgroundColor": "#09090b"
+@@ -29,7 +28,6 @@
+       },
+       "package": "ca.maxbld.app",
+       "googleServicesFile": "./google-services.json",
+-      "edgeToEdgeEnabled": true,
+       "predictiveBackGestureEnabled": false,
+       "permissions": [
+         "android.permission.ACCESS_FINE_LOCATION",
+diff --git a/mobile/app/(app)/_layout.tsx b/mobile/app/(app)/_layout.tsx
+index b075e46d5d6b96c9187d474e83210d360f7b1347..93cbeb0bf107b7bcf880b750b6c138346085e1d8 100644
+--- a/mobile/app/(app)/_layout.tsx
++++ b/mobile/app/(app)/_layout.tsx
+@@ -24,7 +24,7 @@ import Animated, {
+   Easing,
+   runOnJS,
+ } from 'react-native-reanimated';
+-import { BottomTabBar, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
++import { BottomTabBar, type BottomTabBarProps } from 'expo-router/js-tabs';
+ import { useQueryClient } from '@tanstack/react-query';
+ import { ErrorBoundary } from '@/components/ErrorBoundary';
+ import { useNotificationStore } from '@/store/notificationStore';
+diff --git a/mobile/app/(app)/parcel-tool/_layout.tsx b/mobile/app/(app)/parcel-tool/_layout.tsx
+index 03cb1e6fefb205d39143024b18bca68ce92241c5..431a57c58e2abb19d99fab84b1cf351ec1a1ed38 100644
+--- a/mobile/app/(app)/parcel-tool/_layout.tsx
++++ b/mobile/app/(app)/parcel-tool/_layout.tsx
+@@ -45,7 +45,7 @@ export default function ParcelToolLayout() {
+   const onSelect = useCallback(
+     (tab: ParcelTab) => {
+       if (tab === active) return;
+-      router.push(PARCEL_TAB_ROUTE[tab]);
++      router.push(PARCEL_TAB_ROUTE[tab] as never);
+     },
+     [router, active],
+   );
+diff --git a/mobile/app/(app)/parcel-tool/disambiguate.tsx b/mobile/app/(app)/parcel-tool/disambiguate.tsx
+index aa6cff49d3a32d5745b987753eebc1c158960b7b..9d4bfc767c715523acc100d536695991d681db13 100644
+--- a/mobile/app/(app)/parcel-tool/disambiguate.tsx
++++ b/mobile/app/(app)/parcel-tool/disambiguate.tsx
+@@ -35,7 +35,7 @@ export default function ParcelDisambiguationScreen() {
+   useSettledRedirect(situation.navigate, isFetching);
+   const goBack = useGoBack();
+ 
+-  const push = useCallback((route: string) => router.push(route), [router]);
++  const push = useCallback((route: string) => router.push(route as never), [router]);
+   const actions = useMemo(
+     () => ({
+       change_input: () => undefined,
+diff --git a/mobile/app/(app)/parcel-tool/index.tsx b/mobile/app/(app)/parcel-tool/index.tsx
+index 089afa543679b8cc2ce5327e8339a231a53757bc..82a1b81b166439f787c2d07f8e526e4e2fc4835d 100644
+--- a/mobile/app/(app)/parcel-tool/index.tsx
++++ b/mobile/app/(app)/parcel-tool/index.tsx
+@@ -90,7 +90,7 @@ export default function ParcelSearchScreen() {
+     (route: string) => {
+       addRecent(submitted ?? debounced);
+       pushedRef.current = true;
+-      router.push(route);
++      router.push(route as never);
+     },
+     [addRecent, submitted, debounced, router],
+   );
+diff --git a/mobile/app/(app)/parcel-tool/semi-question.tsx b/mobile/app/(app)/parcel-tool/semi-question.tsx
+index fc9e632cd45d76dfda0c0b2d3dbc51f022d788fc..42a31bd86fef499afcf04f290cc1dbe010609e4c 100644
+--- a/mobile/app/(app)/parcel-tool/semi-question.tsx
++++ b/mobile/app/(app)/parcel-tool/semi-question.tsx
+@@ -79,7 +79,7 @@ export default function SemiQuestionScreen() {
+     if (!mountedRef.current) return;
+     storeLookup(id, result);
+     markRedirected();
+-    router.replace(route);
++    router.replace(route as never);
+   }, [id, answerLookup, storeLookup, router, markRedirected]);
+ 
+   const actions = useMemo(
+diff --git a/mobile/app/_layout.tsx b/mobile/app/_layout.tsx
+index c8f4786ed0e9cd768f50195e696b6f04684d3a2f..8072e6e135439d12d1c2b837a63486a9f90cb68d 100644
+--- a/mobile/app/_layout.tsx
++++ b/mobile/app/_layout.tsx
+@@ -196,7 +196,7 @@ function AuthGate() {
+             reason: 'auth_gate_routing_effect',
+           });
+         }
+-        router.replace(decision.to);
++        router.replace(decision.to as never);
+         if (decision.sideEffect === 'registerPushToken') {
+           void registerPushToken().catch((err) => {
+             Sentry.captureException(err, {
+@@ -364,7 +364,7 @@ function EmailConfirmLinkCatcher() {
+   trackRender('EmailConfirmLinkCatcher');
+   const router = useRouter();
+   useEffect(() => {
+-    const handleUrl = (url: string | null) => {
++    const handleUrl = (url: string | null | undefined) => {
+       if (!url) return;
+       const parsed = parseConfirmDeepLink(url);
+       if (!parsed) return;
+diff --git a/mobile/nativewind-env.d.ts b/mobile/nativewind-env.d.ts
+index a13e3136bbdc993c243204b43c51b01bf9194106..b1eb3e31128ad7a08ca19543c6df3f014673b462 100644
+--- a/mobile/nativewind-env.d.ts
++++ b/mobile/nativewind-env.d.ts
+@@ -1 +1,4 @@
+ /// <reference types="nativewind/types" />
++
++// task-467 (TypeScript 6, SDK 56 hop): side-effect imports are checked, so the global stylesheet import in app/_layout.tsx needs a module declaration.
++declare module '*.css';
+diff --git a/mobile/package.json b/mobile/package.json
+index 514e8a08e724cc8c12d515d46e99f13d3d5ab258..338f5c237412bc646c1635c77cd74bee5593141e 100644
+--- a/mobile/package.json
++++ b/mobile/package.json
+@@ -16,66 +16,66 @@
+     "@gorhom/bottom-sheet": "^5.2.10",
+     "@hookform/resolvers": "^5.2.2",
+     "@react-native-async-storage/async-storage": "^2.2.0",
+-    "@react-native-community/netinfo": "11.4.1",
+-    "@react-native-community/slider": "5.0.1",
++    "@react-native-community/netinfo": "12.0.1",
++    "@react-native-community/slider": "5.2.1",
+     "@react-native-google-signin/google-signin": "13.3.1",
+-    "@react-navigation/bottom-tabs": "^7.15.11",
+     "@rn-primitives/slot": "1.5.2",
+-    "@sentry/react-native": "~7.2.0",
+-    "@shopify/flash-list": "^2.3.1",
++    "@sentry/react-native": "~8.28.1",
++    "@shopify/flash-list": "~2.3.2",
+     "@supabase/supabase-js": "2.110.7",
+     "@tanstack/query-async-storage-persister": "^5.99.2",
+     "@tanstack/react-query": "^5.99.2",
+     "@tanstack/react-query-persist-client": "^5.99.2",
+     "class-variance-authority": "0.7.1",
+     "clsx": "2.1.1",
+-    "expo": "~54.0.33",
+-    "expo-apple-authentication": "~8.0.8",
+-    "expo-blur": "~15.0.8",
+-    "expo-crypto": "~15.0.9",
+-    "expo-font": "~14.0.11",
+-    "expo-haptics": "~15.0.8",
+-    "expo-image": "~3.0.11",
+-    "expo-linking": "~8.0.12",
+-    "expo-location": "~19.0.8",
+-    "expo-notifications": "~0.32.16",
+-    "expo-router": "~6.0.23",
+-    "expo-sharing": "~14.0.8",
+-    "expo-status-bar": "~3.0.9",
+-    "expo-web-browser": "~15.0.11",
++    "expo": "~58.1.0",
++    "expo-apple-authentication": "~58.0.3",
++    "expo-blur": "~58.0.6",
++    "expo-crypto": "~58.0.9",
++    "expo-font": "~58.0.12",
++    "expo-haptics": "~58.0.8",
++    "expo-image": "~58.0.19",
++    "expo-linking": "~58.0.17",
++    "expo-location": "~58.0.23",
++    "expo-notifications": "~58.1.10",
++    "expo-router": "~58.0.33",
++    "expo-sharing": "~58.0.24",
++    "expo-status-bar": "~58.0.5",
++    "expo-web-browser": "~58.1.0",
+     "fast-deep-equal": "^3.1.3",
+     "input-otp-native": "^0.6.0",
+     "lucide-react-native": "~1.8.0",
+     "nativewind": "^4.2.3",
+     "posthog-react-native": "^4.42.4",
+-    "react": "19.1.0",
++    "react": "19.3.0",
+     "react-hook-form": "^7.73.1",
+-    "react-native": "0.81.5",
+-    "react-native-gesture-handler": "~2.28.0",
+-    "react-native-maps": "1.20.1",
++    "react-native": "0.88.1",
++    "react-native-gesture-handler": "~3.3.0",
++    "react-native-maps": "1.29.11",
+     "react-native-mmkv": "^4.3.1",
+-    "react-native-nitro-modules": "~0.35.6",
+-    "react-native-reanimated": "~4.1.1",
+-    "react-native-safe-area-context": "~5.6.0",
+-    "react-native-screens": "~4.16.0",
+-    "react-native-svg": "15.12.1",
++    "react-native-nitro-modules": "~0.36.5",
++    "react-native-reanimated": "4.7.1",
++    "react-native-safe-area-context": "~5.11.1",
++    "react-native-screens": "~4.30.1",
++    "react-native-svg": "15.16.0",
+     "react-native-url-polyfill": "^2.0.0",
+-    "react-native-worklets": "~0.8.1",
++    "react-native-worklets": "0.13.0",
+     "tailwind-merge": "3.7.0",
+     "tailwindcss": "^3.4.19",
+     "zod": "^4.3.6",
+     "zustand": "^5.0.12"
+   },
+   "devDependencies": {
++    "@react-native/jest-preset": "^0.88.1",
+     "@tanstack/query-sync-storage-persister": "^5.100.9",
+     "@testing-library/react-native": "13.3.3",
+     "@types/jest": "^30.0.0",
+-    "@types/react": "~19.1.0",
+-    "babel-preset-expo": "^55.0.18",
++    "@types/react": "~19.3.0",
++    "babel-preset-expo": "~58.0.27",
+     "jest": "^30.3.0",
+-    "jest-expo": "~54.0.0",
+-    "react-test-renderer": "19.1.0",
+-    "typescript": "~5.9.2"
++    "jest-expo": "~58.0.16",
++    "react-test-renderer": "19.3.0",
++    "typescript": "~6.0.3"
+   },
+   "private": true,
+   "jest": {
+diff --git a/mobile/scripts/safe-start.mjs b/mobile/scripts/safe-start.mjs
+index 852753fbff02979bebc6231edd42b59abccf9174..f1ca7d554c82ac510f1ea55be72d9d1639e11558 100644
+--- a/mobile/scripts/safe-start.mjs
++++ b/mobile/scripts/safe-start.mjs
+@@ -45,7 +45,7 @@ function runQuiet(cmd, options = {}) {
+ 
+ check('Node version', () => {
+   const v = process.versions.node.split('.').map(Number);
+-  if (v[0] < 18) throw new Error(`Node ${process.versions.node} — Expo SDK 54 requires Node 18+`);
++  if (v[0] < 22) throw new Error(`Node ${process.versions.node} — Expo SDK 58 requires Node 22+`);
+   return `v${process.versions.node}`;
+ });
+ 
+diff --git a/mobile/src/components/feed/FlightCard.tsx b/mobile/src/components/feed/FlightCard.tsx
+index f636cd1125ed05793e66169286018b9856a4172e..d5d3efe09bb0a83d1f327476d5d1327119eab7ef 100644
+--- a/mobile/src/components/feed/FlightCard.tsx
++++ b/mobile/src/components/feed/FlightCard.tsx
+@@ -1,13 +1,14 @@
+ // SPEC LINK: docs/specs/03-mobile/77_mobile_crm_flight_board.md §3.2 Card Layout
+ // Airport departure board card: date right-anchored (non-negotiable).
+-// Swipe left reveals red Remove panel (80px threshold).
++// Swipe left reveals red Remove panel (80px threshold). task-467 (Expo SDK 58): react-native-gesture-handler 3 has no root
++// Swipeable export, so the card uses its ReanimatedSwipeable with the same props.
+ // Amber update flash overlay for background-updated permits (Spec 92 §4.4).
+ // First-time swipe affordance hint: on the very first Flight Board session the
+ // first card bounces left-then-right to teach the swipe gesture. MMKV-gated so
+ // it fires at most once per install.
+ import React, { useRef, useEffect } from 'react';
+ import { View, Text, Pressable } from 'react-native';
+-import { Swipeable } from 'react-native-gesture-handler';
++import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+ import Animated, {
+   useSharedValue,
+   useAnimatedStyle,
+@@ -49,7 +50,7 @@ interface Props {
+ }
+ 
+ export function FlightCard({ item, index, onPress, onRemove, hasUpdate }: Props) {
+-  const swipeRef = useRef<Swipeable>(null);
++  const swipeRef = useRef<SwipeableMethods>(null);
+   const bgOpacity = useSharedValue(0);
+   const hintTranslateX = useSharedValue(0);
+   // Haptic fire-once guard — onSwipeableWillOpen can fire repeatedly as the
+diff --git a/mobile/src/components/feed/LeadMapPane.tsx b/mobile/src/components/feed/LeadMapPane.tsx
+index 7edd9f146c9012f070b11e63635bf7b8ec2b2934..3a20fb25872c585ee1bbc6c896ece6e8e885912e 100644
+--- a/mobile/src/components/feed/LeadMapPane.tsx
++++ b/mobile/src/components/feed/LeadMapPane.tsx
+@@ -76,9 +76,9 @@ function LeadMapPaneInner({ permits, initialRegion, onRegionChangeComplete, onMa
+   const overflowCount = mappableAll.length - mappablePermits.length;
+ 
+   return (
+-    <View style={StyleSheet.absoluteFillObject}>
++    <View style={StyleSheet.absoluteFill}>
+       <MapView
+-        style={StyleSheet.absoluteFillObject}
++        style={StyleSheet.absoluteFill}
+         initialRegion={initialRegion}
+         customMapStyle={DARK_MAP_STYLE}
+         mapType="standard"
+diff --git a/mobile/src/components/feed/SearchPermitsSheet.tsx b/mobile/src/components/feed/SearchPermitsSheet.tsx
+index ce843717615d4b9a85037e505c91718cc3b230a7..cbb4523a98be42c8c8a2daf4cd23d92c39f05040 100644
+--- a/mobile/src/components/feed/SearchPermitsSheet.tsx
++++ b/mobile/src/components/feed/SearchPermitsSheet.tsx
+@@ -151,7 +151,7 @@ export function SearchPermitsSheet({ visible, onClose }: Props) {
+               <Text className="text-zinc-600 text-xs text-center mt-8 font-mono">
+                 Type 2+ characters to search
+               </Text>
+-            ) : null
++            ) : undefined
+           }
+           contentContainerStyle={{ paddingBottom: 40 }}
+         />
+diff --git a/mobile/src/hooks/useParcelPageHooks.ts b/mobile/src/hooks/useParcelPageHooks.ts
+index d8ed009437b489cf0f6a27047302d1ca3d18743d..4ee87e016a6318ad3ad77cab48554dfd543dc80a 100644
+--- a/mobile/src/hooks/useParcelPageHooks.ts
++++ b/mobile/src/hooks/useParcelPageHooks.ts
+@@ -19,7 +19,7 @@ export function useSettledRedirect(target: string | null, isFetching: boolean):
+   useEffect(() => {
+     if (isFetching || target === null || redirectedRef.current) return;
+     redirectedRef.current = true;
+-    router.replace(target);
++    router.replace(target as never);
+   }, [target, isFetching, router]);
+   return useCallback(() => { redirectedRef.current = true; }, []);
+ }
+@@ -27,7 +27,7 @@ export function useSettledRedirect(target: string | null, isFetching: boolean):
+ /** NAV-AUDIT-20261111 #64: back when there is history; a cold open (deep link) replaces with the Lookup route so it can never strand the user. */
+ export function useGoBack(): () => void {
+   const router = useRouter();
+-  return useCallback(() => (router.canGoBack() ? router.back() : router.replace(PARCEL_TAB_ROUTE.lookup)), [router]);
++  return useCallback(() => (router.canGoBack() ? router.back() : router.replace(PARCEL_TAB_ROUTE.lookup as never)), [router]);
+ }
+ 
+ /** The value after `ms` of no change (the search page's config.debounce_ms, so typeahead does not burn the rate bucket). Starts at the first value. */
+diff --git a/mobile/src/hooks/useWallState.ts b/mobile/src/hooks/useWallState.ts
+index 9969c29fbb0380c9366ee4b78867bf5ad4abdfba..7ed1483a714e4593b52eefc6031a67dd999f4293 100644
+--- a/mobile/src/hooks/useWallState.ts
++++ b/mobile/src/hooks/useWallState.ts
+@@ -25,7 +25,7 @@ export function useWallState(error: unknown): WallState {
+   const { data, isFetching, isError } = useParcelEntitlement();
+   const kind = searchWall(error, { data, isFetching, isError });
+   const actions = useMemo<SurfaceActions>(
+-    () => ({ change_input: NOOP, set_input: NOOP, retry: NOOP, select: NOOP, back: NOOP, push: (route: string) => router.navigate(route) }),
++    () => ({ change_input: NOOP, set_input: NOOP, retry: NOOP, select: NOOP, back: NOOP, push: (route: string) => router.navigate(route as never) }),
+     [router],
+   );
+   const reportsLimit = data?.reportsLimit ?? null;
+diff --git a/mobile/tsconfig.json b/mobile/tsconfig.json
+index ccbbfa0eec662b31c2585087b6f752a0087207d4..7ebe06f1005c3101ce9c14da8bf1039e88d2aab8 100644
+--- a/mobile/tsconfig.json
++++ b/mobile/tsconfig.json
+@@ -3,6 +3,10 @@
+   "compilerOptions": {
+     "strict": true,
+     "noImplicitAny": true,
++    "types": [
++      "jest",
++      "node"
++    ],
+     "paths": {
+       "@/*": [
+         "./src/*"
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-101-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-101-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..423cd12545d7e3cdda1d0725bcc938a7360bc8a6
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-101-1.json
+@@ -0,0 +1,104 @@
++{
++ "$comment": "Pre-registration, task MF-101 (McApp card 4, the Expo upgrade to SDK 58 so the phone app builds on current Xcode with no hand fix; task-467; lane BL-MCAPP467), prereg 1, committed alone and first with the MF-101 queue row and the panel record, before the work commits (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine path is touched, so every total below is copied from prereg-MF-52-2.json, the newest prereg on this branch. rules[] holds RULED register rows only (Spec 135), the same set as the app row MF-49 prereg 1: FE-05 (no maths on the phone), FE-18 (every displayed field binds to a source), FE-31 (pages stay descriptor + content + existing library components; the upgrade adds no component), FE-36 (navigation is a route; the typed-route casts of RR-0561 keep every route string as it is). The operator rulings the plan rests on are listed in `rulings` (plan PLAN-467-v2 section 1); the expected test names are listed in `expected_tests` (plan section 4). In-file round 214 (claimed in ~/Buildo-scratch/ids/round-214).",
++ "schema": "coa-round-prereg-v1",
++ "round": 214,
++ "task": "MF-101",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-31",
++  "FE-36"
++ ],
++ "rulings": [
++  "RR-0499 (MD:2598 \"10. upgrade\")",
++  "RR-0501 (MD:2608)",
++  "RR-0544 (MD:2809 \"Card 4 1a 2 yes 3 a\")",
++  "RR-0561 (MD:2900 \"typed-royte fix approved\")"
++ ],
++ "plan_ref": "backlog task-467 Implementation Plan (PLAN-467-v2 as folded after plan review round 1, sections 1, 3 and 4; Plan hash 91189030b9c3); docs/reports/reviews/task-467/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "mobile/__tests__/expoSdkPins.test.ts (T1, new)",
++  "mobile/__tests__/nativeProjectConfig.test.ts (T2, new)",
++  "mobile/__tests__/notificationHandler.behaviour.test.tsx (T3, new)",
++  "mobile/__tests__/flightCardSwipe.ui.test.tsx (T4, new)",
++  "mobile/__tests__/maxbldAppGate.behaviour.test.tsx (the tab bar mock moves at hop 56)",
++  "mobile/__tests__/offline.test.ts (lock: the persister filter)",
++  "mobile/__tests__/apiClient.test.ts (lock: the 401 refresh and retry)",
++  "mobile/__tests__/*.golden.test.ts (locks: unchanged)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+

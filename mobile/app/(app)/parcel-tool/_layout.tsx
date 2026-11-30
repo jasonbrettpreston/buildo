@@ -45,7 +45,7 @@ export default function ParcelToolLayout() {
   const onSelect = useCallback(
     (tab: ParcelTab) => {
       if (tab === active) return;
-      router.push(PARCEL_TAB_ROUTE[tab]);
+      router.push(PARCEL_TAB_ROUTE[tab] as never);
     },
     [router, active],
   );

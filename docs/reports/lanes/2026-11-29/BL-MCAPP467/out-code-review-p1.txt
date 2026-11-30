@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T16:59:56.637Z file_sha256=141160bb2cda38f927c58ae92fb1be93ac98b2133580995327e80b5dc321c226 prompt_sha256=7d69723f973168dfff5691ef0d70c9002977091c249a0c2c039a563e2a129df9
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCAPP467/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 9075 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 18668 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 28408 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 38143 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 47986 chars, answer 0 chars, 75s
+DEFER severity=MED — mobile/scripts/safe-start.mjs:48 "if (v[0] < 22)" — the guard accepts Node 22.0 through 22.12, which SDK 58 refuses (the new Spec 98 note says "22.13 or newer on the 22 line", and nativeProjectConfig.test.ts:35 itself rejects "22.12"), so a dev on 22.12 passes the check and fails later in the toolchain — widen it to `if (v[0] < 22 || (v[0] === 22 && v[1] < 13))` and say "requires Node 22.13+ on the 22 line".
+DEFER severity=MED — mobile/tsconfig.json:6 "\"types\": [" — the array adds "node" but mobile/package.json devDependencies holds only "@types/jest" and "@types/react" (no @types/node between them), so the typecheck rests on a hoisted transitive copy and a lockfile refresh that drops it breaks with "Cannot find type definition file for 'node'" — add "@types/node" to mobile/package.json devDependencies.
+DEFER severity=LOW — mobile/__tests__/nativeProjectConfig.test.ts:35 "const ok = maj === 22 ? Number.isNaN(min) || min === undefined || min >= 13 : maj >= 24 && maj % 2 === 0;" — the 24 branch accepts 24.0 and 24.2 though the spec node it checks says "24.3 or newer on the 24 line", so the helper and the rule it enforces disagree — use `maj === 24 ? (min ?? 0) >= 3 : maj > 24 && maj % 2 === 0`.
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md:429 "Status: RUNNING · since 2026-11-29 · expires when task-467 is BUILT" — the heading of the same row reads "— LATER" while this line reads RUNNING, and the file's own rule makes the heading status word the one arm Q reads, so the row has two statuses — set the heading word to RUNNING (or the status line to LATER) so they agree.
+DEFER severity=NIT — mobile/__tests__/flightCardSwipe.ui.test.tsx:67 "it('renders its content at 375 px and the swipe action Remove fires onRemove', () => {" — no assertion reads the width, the "<View style={{ width: 375 }}>" wrapper is inert and the name claims a check the test never performs — assert the wrapper's width style or drop "at 375 px" from the name.
+DEFER severity=NIT — mobile/__tests__/expoSdkPins.test.ts:20 "/** Not in Expo's table; held where they are (plan section 3, \"Must NOT move\"). */" — react-native-nitro-modules sits on that list but this same diff moves it ("react-native-nitro-modules": "~0.35.6" to "~0.36.5" in mobile/package.json), so the comment states something untrue of the tree — add the dated note naming the build proof that moved it, or drop the "held where they are" phrase.
+REJECT — mobile/app/(app)/parcel-tool/_layout.tsx:48 "router.push(PARCEL_TAB_ROUTE[tab] as never)" — the cast looks like it hides a route-type mismatch — the value is a member of the PARCEL_TAB_ROUTE constant table, so it is a valid route at runtime, and the cast is the ruled fix (RR-0561) following the existing repo pattern at mobile/app/(app)/parcel-tool/account.tsx:36.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  85790ms (85.8s)
+📊 Tokens — total: 49819, input: 33729, output: 16090, reasoning: 15261

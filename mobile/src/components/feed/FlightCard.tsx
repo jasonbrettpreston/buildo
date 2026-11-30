@@ -1,13 +1,14 @@
 // SPEC LINK: docs/specs/03-mobile/77_mobile_crm_flight_board.md §3.2 Card Layout
 // Airport departure board card: date right-anchored (non-negotiable).
-// Swipe left reveals red Remove panel (80px threshold).
+// Swipe left reveals red Remove panel (80px threshold). task-467 (Expo SDK 58): react-native-gesture-handler 3 has no root
+// Swipeable export, so the card uses its ReanimatedSwipeable with the same props.
 // Amber update flash overlay for background-updated permits (Spec 92 §4.4).
 // First-time swipe affordance hint: on the very first Flight Board session the
 // first card bounces left-then-right to teach the swipe gesture. MMKV-gated so
 // it fires at most once per install.
 import React, { useRef, useEffect } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Swipeable } from 'react-native-gesture-handler';
+import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -49,7 +50,7 @@ interface Props {
 }
 
 export function FlightCard({ item, index, onPress, onRemove, hasUpdate }: Props) {
-  const swipeRef = useRef<Swipeable>(null);
+  const swipeRef = useRef<SwipeableMethods>(null);
   const bgOpacity = useSharedValue(0);
   const hintTranslateX = useSharedValue(0);
   // Haptic fire-once guard — onSwipeableWillOpen can fire repeatedly as the

@@ -25,7 +25,7 @@ export function useWallState(error: unknown): WallState {
   const { data, isFetching, isError } = useParcelEntitlement();
   const kind = searchWall(error, { data, isFetching, isError });
   const actions = useMemo<SurfaceActions>(
-    () => ({ change_input: NOOP, set_input: NOOP, retry: NOOP, select: NOOP, back: NOOP, push: (route: string) => router.navigate(route) }),
+    () => ({ change_input: NOOP, set_input: NOOP, retry: NOOP, select: NOOP, back: NOOP, push: (route: string) => router.navigate(route as never) }),
     [router],
   );
   const reportsLimit = data?.reportsLimit ?? null;

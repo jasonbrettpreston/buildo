@@ -1,0 +1,12 @@
+present_rc=0
+typecheck_with=0
+typecheck_without=0
+testci=0
+All files                     |   77.71 |    76.44 |    78.9 |   77.43 |                                                                                                 
+Test Suites: 74 passed, 74 total
+Tests:       1131 passed, 1131 total
+(hopcheck.sh on the clean install: present_rc = the generated route types existed for the typecheck_with run; typecheck_with and typecheck_without are npm run typecheck exits; testci = npm run test:ci exit)
+npm ci --legacy-peer-deps on an empty mobile/node_modules: exit 0; expo 58.1.0
+jest --listTests: 74 files before hop 58 and 74 after, no difference
+root-side golden captures (tsx --tsconfig mobile/tsconfig.json): search goldens ok (12), lotmap goldens ok (11), semi-question goldens ok (8)
+npx expo export --platform ios (output outside the repo): exit 0, one Hermes bundle (11MB); expo-router 58.0.33 lists ./js-tabs in its exports map

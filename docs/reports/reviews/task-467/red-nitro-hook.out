@@ -1,0 +1,44 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/nitroJsiHook.test.ts
+
+FAIL __tests__/nitroJsiHook.test.ts
+  ● Nitro installs its JSI bindings on React Native 0.88 (task-467) › the installed react-native-nitro-modules implements that hook
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      35 |   it('the installed react-native-nitro-modules implements that hook', () => {
+      36 |     const mm = fs.readFileSync(path.join(pkgDir('react-native-nitro-modules'), 'ios/turbomodule/NativeNitroModules+NewArch.mm'), 'utf8');
+    > 37 |     expect(TWO_ARG.test(mm)).toBe(true);
+         |                              ^
+      38 |   });
+      39 |   it('mobile/package.json pins react-native-nitro-modules at 0.36.2 or newer', () => {
+      40 |     expect(nitroSpecOk(nitroSpec(pkgText))).toBe(true);
+
+      at Object.toBe (__tests__/nitroJsiHook.test.ts:37:30)
+
+  ● Nitro installs its JSI bindings on React Native 0.88 (task-467) › mobile/package.json pins react-native-nitro-modules at 0.36.2 or newer
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      38 |   });
+      39 |   it('mobile/package.json pins react-native-nitro-modules at 0.36.2 or newer', () => {
+    > 40 |     expect(nitroSpecOk(nitroSpec(pkgText))).toBe(true);
+         |                                             ^
+      41 |   });
+      42 |   it('a plant (the spec back to ~0.35.6) turns the pin red', () => {
+      43 |     expect(nitroSpecOk(nitroSpec(pkgText.replace(/"react-native-nitro-modules": "[^"]+"/, '"react-native-nitro-modules": "~0.35.6"')))).toBe(false);
+
+      at Object.toBe (__tests__/nitroJsiHook.test.ts:40:45)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 passed, 4 total
+Snapshots:   0 total
+Time:        0.297 s
+Ran all test suites matching __tests__/nitroJsiHook.test.ts.

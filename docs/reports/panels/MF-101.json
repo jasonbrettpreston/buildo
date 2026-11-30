@@ -1,0 +1,34 @@
+{
+  "task": "MF-101",
+  "item": "McApp card 4 (task-467): the Expo upgrade from SDK 54 to SDK 58 in four hops (55, 56, 57, 58) so the phone app builds and launches on Xcode 27 with no hand patch (the scene life cycle is the SDK 58 default); one added dev package @react-native/jest-preset (RR-0544 \"2 yes\"); one removed package @react-navigation/bottom-tabs; iPhone proof only (RR-0544 \"3 a\"); the typed-route casts of RR-0561 at the router calls that pass a plain string.",
+  "class": "E",
+  "stage": 8,
+  "date": "2026-11-29",
+  "head": "prereg 1 (round 214); commits 1, 2, 2a, 3 to 6",
+  "cards": [
+    "Operator, verbatim (RR-0499, MD:2598): \"10. upgrade\".",
+    "Operator, verbatim (RR-0544, MD:2809): \"Card 4 1a 2 yes 3 a\".",
+    "Operator, verbatim (RR-0561, MD:2900): \"typed-royte fix approved\"."
+  ],
+  "plan": "PLAN-467-v2 on the task-467 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-467/context-r1.md (plan lens set and three seats); every finding ruled by the separate plan grounder in docs/reports/reviews/task-467/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 4 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-11-29/BL-MCAPP467/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder Cairn-Ground-P467",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "the fresh-build proof on the iOS 27.2 simulator and the device walk (plan section 7): orchestrator and operator steps",
+    "the Mobile CI run on the pushed lane ref (plan section 3): after the operator push"
+  ],
+  "followups": [
+    "Android build proof: the going-live cards 287, 16, 15 (RR-0544 \"3 a\")",
+    "the EAS Update job runtimeVersion before the first push to main that touches mobile: the going-live cards",
+    "Spec 97:330 names useBottomTabBarHeight from the removed package: a follow-up note",
+    "removing the reanimated shim in metro.config.js: its own card"
+  ],
+  "evidence": "docs/reports/lanes/2026-11-29/BL-MCAPP467/",
+  "notes": []
+}

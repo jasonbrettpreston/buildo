@@ -196,7 +196,7 @@ function AuthGate() {
             reason: 'auth_gate_routing_effect',
           });
         }
-        router.replace(decision.to);
+        router.replace(decision.to as never);
         if (decision.sideEffect === 'registerPushToken') {
           void registerPushToken().catch((err) => {
             Sentry.captureException(err, {
@@ -364,7 +364,7 @@ function EmailConfirmLinkCatcher() {
   trackRender('EmailConfirmLinkCatcher');
   const router = useRouter();
   useEffect(() => {
-    const handleUrl = (url: string | null) => {
+    const handleUrl = (url: string | null | undefined) => {
       if (!url) return;
       const parsed = parseConfirmDeepLink(url);
       if (!parsed) return;

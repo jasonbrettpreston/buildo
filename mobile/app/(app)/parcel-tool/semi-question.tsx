@@ -79,7 +79,7 @@ export default function SemiQuestionScreen() {
     if (!mountedRef.current) return;
     storeLookup(id, result);
     markRedirected();
-    router.replace(route);
+    router.replace(route as never);
   }, [id, answerLookup, storeLookup, router, markRedirected]);
 
   const actions = useMemo(

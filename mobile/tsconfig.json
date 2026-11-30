@@ -3,6 +3,10 @@
   "compilerOptions": {
     "strict": true,
     "noImplicitAny": true,
+    "types": [
+      "jest",
+      "node"
+    ],
     "paths": {
       "@/*": [
         "./src/*"

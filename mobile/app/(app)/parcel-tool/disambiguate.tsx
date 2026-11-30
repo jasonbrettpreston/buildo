@@ -35,7 +35,7 @@ export default function ParcelDisambiguationScreen() {
   useSettledRedirect(situation.navigate, isFetching);
   const goBack = useGoBack();
 
-  const push = useCallback((route: string) => router.push(route), [router]);
+  const push = useCallback((route: string) => router.push(route as never), [router]);
   const actions = useMemo(
     () => ({
       change_input: () => undefined,
