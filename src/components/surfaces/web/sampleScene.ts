@@ -39,6 +39,24 @@ export function sceneOptionsOf(view: PageView | undefined): { options: SceneOpti
   return { options, words };
 }
 
+/** Session 10 step A: the report top the fold builds (the artifact's cover, index.html:557), in the sample view's own words: its title, its
+ * address, the summary's heading (the cover nav's name) and one cell per summary item (the option id it links to, its label, name, max line). */
+export type SceneCell = { id: string; n: number; label: string; name: string; max: string; value: string; unit: string };
+/** titleHead / titleLast: the title split before its last word (the lockup draws the last word in amber ink with the small TM). */
+export type SceneCover = { titleHead: string; titleLast: string; address: string; heading: string; cells: SceneCell[] };
+export function sceneCoverOf(view: PageView | undefined): SceneCover {
+  const sec = (kind: string) => view?.sections.find((s) => s.kind === kind);
+  const textOf = (kind: string, role: string): string => sec(kind)?.parts.find((p) => p.role === role)?.text ?? '';
+  const parts = sec('summary')?.parts ?? [];
+  const ids = [...new Set(parts.flatMap((p) => (p.option ? [p.option] : [])))];
+  const cells = ids.map((id, i) => {
+    const at = (role: string): string => parts.find((p) => p.option === id && p.role === role)?.text ?? '';
+    return { id, n: i + 1, label: at('item.label'), name: at('item.title'), max: at('item.max'), value: at('item.value'), unit: at('item.unit') };
+  });
+  const title = textOf('title', 'title'), sp = title.lastIndexOf(' ');
+  return { titleHead: title.slice(0, sp + 1), titleLast: title.slice(sp + 1), address: textOf('address', 'address'), heading: textOf('summary', 'heading'), cells };
+}
+
 /* ---------- the artifact's scene engine (index.html :690-1335), typed ---------- */
 export const TIMING = {
   approach: { end: 4300, slowAtStreet: 0.55 },            // city → street → lot in one move; eases through street level
@@ -352,9 +370,89 @@ type ModelOpt = { noNeighbours?: boolean | undefined; ctxOp?: number | undefined
 type Drawn = { key: number; z: number; fp: readonly number[]; svg: string };
 type CtxMemo = { drawn: Drawn[]; sh: string; shFade: string; treeDone?: boolean | undefined; treeDrawn: Drawn[]; treeSh: string };
 
-/** The engine's hooks (the artifact's window.__demo, wire.js): seek(ms) renders that exact moment and pauses. */
-export type SampleController = { TIMING: typeof TIMING; T_FOLD: number; T_READY: number; T_DONE: number; seek: (ms: number) => void; play: () => void; toEnd: () => void; readonly state: string; destroy: () => void };
-export type SampleModel = { steps: Step[]; options: SceneOption[]; words: SceneWords; ready: string };
+const CTX_MEMO = new Map<string, CtxMemo>();   // static context (neighbours, trees) per angle and height: built once, reused while nothing changes
+/* the model layer at time t */
+function modelSVG(st: ModelState, pieces: PieceAt[], opt: ModelOpt = {}): string {
+  const g = st.g, out: string[] = [];
+  // turntable and plinth
+  if (st.disc > 0.001) {
+    const Rr = 20, c0 = S(0, 0, Math.max(0, st.dz - 0.9)), c1 = S(0, 0, st.dz), cs0 = S(st.dz * SV[0], st.dz * SV[1], 0), rx = Rr * Math.SQRT2 * C30, ry = Rr * Math.SQRT2 * 0.5;
+    const dsc = st.discScale == null ? 1 : st.discScale;
+    out.push(`<g opacity="${f1(st.disc)}" transform="translate(${f1(c1[0])} ${f1(c1[1])}) scale(${f1(dsc)}) translate(${f1(-c1[0])} ${f1(-c1[1])})"><ellipse cx="${f1(cs0[0] + 3)}" cy="${f1(cs0[1] + 2)}" rx="${f1(rx * 1.04)}" ry="${f1(ry * 1.06)}" fill="rgb(96,78,50)" fill-opacity="${f1(0.17 - st.dz * 0.012)}" filter="url(#lsa-softer)"/>`
+      + `<path d="M${f1(c0[0] - rx)} ${f1(c1[1])}V${f1(c0[1])}A${f1(rx)} ${f1(ry)} 0 0 0 ${f1(c0[0] + rx)} ${f1(c0[1])}V${f1(c1[1])}Z" fill="#dcd8d0"/>`
+      + `<ellipse cx="${f1(c1[0])}" cy="${f1(c1[1])}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#efede8" stroke="rgba(110,92,64,.18)" stroke-width=".6"/>`);
+    const nd = [-30, -24, -18].map((a) => R(PIV[0] + 18.5 * Math.cos(a * D2R), PIV[1] + 18.5 * Math.sin(a * D2R), st.dz));
+    out.push(`<path d="M${nd.map(pt).join('L')}" fill="none" stroke="#b9ae9b" stroke-width="1.6" stroke-linecap="round"/></g>`);
+  }
+  const bodyAt = out.length;
+  if (st.plinth > 0.001) {
+    const pf = faces(boxS([PLINTH[0], PLINTH[1], PLINTH[2], PLINTH[3], st.dz, g]), MAT.slab).out;
+    out.push(`<g opacity="${f1(st.plinth)}">${pf.map((f) => `<path d="${f.d}" fill="${f.col}"/>`).join('')}`
+      + `<path d="${flatD(PLINTH[0], PLINTH[1], LD, LD + LANE, g)}" fill="${toHex(mixC(hex('#efede8'), hex('#f7e5c0'), st.lane || 0))}"/><path d="${flatD(PLINTH[0], PLINTH[1], -6, -2.2, g)}" fill="#efede8"/>`
+      + `<path d="M${pt(R(0, 0, g))}L${pt(R(0, LD, g))}M${pt(R(LW, 0, g))}L${pt(R(LW, LD, g))}" stroke="rgba(110,92,64,.2)" stroke-width=".6" fill="none"/></g>`);
+  }
+  if (st.block > 0.001) out.push(`<path d="${flatD(BX0, BX0 + BW, 0, BD, 0.36)}" fill="none" stroke="#e08a00" stroke-opacity="${f1(st.block)}" stroke-width="1.5"/>`);
+  if (st.lot > 0.001) out.push(`<path d="${flatD(0, LW, 0, LD, g + 0.01)}" class="lotp" fill="#f59e0b" fill-opacity="${f1(0.24 * st.lot * (st.fill == null ? 1 : st.fill))}" stroke="#e08a00" stroke-opacity="${f1(st.lot)}" stroke-width="1.5"/>`);
+  // items: neighbours, trees, pieces; shadows first, then painter-sorted solids
+  const items: Array<{ s: Solid; mat: Mat; op: number; fp: B6 }> = [];
+  const nb = opt.noNeighbours ? [] : NEIGHBOURS;
+  const nOp = opt.ctxOp == null ? (st.ctx == null ? 0.62 : st.ctx) : opt.ctxOp;
+  const sk = 1 - (st.sink || 0);   // neighbours sink into the plinth before the fold
+  const ck = `${cs},${sn},${g},${sk},${nOp},${opt.treeOp},${opt.noTrees ? 1 : 0},${nb.length}`;
+  let ctxC = CTX_MEMO.get(ck);
+  if (!ctxC) {
+    const made: CtxMemo = { drawn: [], sh: '', shFade: '', treeDrawn: [], treeSh: '' };
+    for (const n of nb) { const b: B6 = [n.b[0], n.b[1], n.b[2], n.b[3], n.b[4] * sk + g, n.b[5] * sk + g]; const so = solidOf(n.k, b, n.ax), F = faces(so, MAT[n.m]), d = shadowD(so.p, g);
+      if (nOp >= 0.999) made.sh += d; else if (nOp > 0.02) made.shFade += `<path d="${d}" fill-opacity="${f1(0.15 * nOp)}"/>`;
+      made.drawn.push({ key: F.key, z: F.z, fp: b, svg: (nOp < 0.999 ? `<g opacity="${f1(nOp)}">` : '') + F.out.map((f) => `<path d="${f.d}" fill="${f.col}"/>`).join('') + (nOp < 0.999 ? '</g>' : '') }); }
+    if (CTX_MEMO.size > 400) CTX_MEMO.clear();
+    CTX_MEMO.set(ck, made);
+    ctxC = made;
+  }
+  for (const p of pieces) { const b: B6 = [p.b[0], p.b[1], p.b[2], p.b[3], p.b[4] + g, p.b[5] + g]; items.push({ s: solidOf(p.k, b, p.ax), mat: p.mat, op: p.op, fp: b }); }
+  let sh = ctxC.sh, shFade = ctxC.shFade;
+  const drawn = ctxC.drawn.slice();
+  const treesFresh = !ctxC.treeDone;
+  for (const it of items) {
+    const F = faces(it.s, it.mat); const d = shadowD(it.s.p, g);
+    if (it.op >= 0.999) sh += d; else if (it.op > 0.02) shFade += `<path d="${d}" fill-opacity="${f1(0.15 * it.op)}"/>`;
+    drawn.push({ key: F.key, z: F.z, fp: it.fp, svg: (it.op < 0.999 ? `<g opacity="${f1(it.op)}">` : '') + F.out.map((f) => `<path d="${f.d}" fill="${f.col}"/>`).join('') + (it.op < 0.999 ? '</g>' : '') });
+  }
+  if (ctxC.treeDone) { drawn.push(...ctxC.treeDrawn); sh += ctxC.treeSh; }
+  else { ctxC.treeDrawn = []; ctxC.treeSh = ''; ctxC.treeDone = true; }
+  if (treesFresh && !opt.noTrees && opt.treeOp !== 0) for (const tr of TREES) {
+    const [x, y, r] = tr, cz = g + (1.1 + r) * sk, c = R(x, y, cz), s = S(c[0], c[1], c[2]), b0 = S(c[0], c[1], g);
+    if (opt.treeOp == null || opt.treeOp > 0.5) { const tsd = sphereShadow(x, y, cz, r, g); sh += tsd; ctxC.treeSh += tsd; }
+    const tdr: Drawn = { key: c[0] + c[1], z: g, fp: [x - r, x + r, y - r, y + r], svg: (opt.treeOp != null && opt.treeOp < 1 ? `<g opacity="${f1(opt.treeOp)}">` : '<g>') + `<path d="M${f1(b0[0])} ${f1(b0[1])}V${f1(s[1] + r * 0.6)}" stroke="#c9bfad" stroke-width="1.2"/><circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="${r}" fill="url(#lsa-sph)" stroke="rgba(110,92,64,.14)" stroke-width=".5"/></g>` }; drawn.push(tdr); ctxC.treeDrawn.push(tdr);
+  }
+  // painter order: solids whose footprints overlap (stacked floors, a piece sliding under others) paint bottom-up; otherwise far to near
+  const fp = (d: Drawn, i: number): number => ix(d.fp, i, 0);
+  const over = (a: Drawn, b: Drawn): boolean => fp(a, 0) < fp(b, 1) - 0.05 && fp(b, 0) < fp(a, 1) - 0.05 && fp(a, 2) < fp(b, 3) - 0.05 && fp(b, 2) < fp(a, 3) - 0.05;
+  drawn.sort((a, b) => (over(a, b) && Math.abs(a.z - b.z) > 0.05 ? a.z - b.z : a.key - b.key || a.z - b.z));
+  out.push(`<g fill="rgb(96,78,50)" ${opt.flat ? '' : 'filter="url(#lsa-soft)"'}><path d="${sh}" fill-opacity=".15"/>${shFade}</g>`);
+  out.push(`<g stroke="rgba(104,86,58,.26)" stroke-width=".7" stroke-linejoin="round">${drawn.map((d) => d.svg).join('')}</g>`);
+  if (st.body != null && st.body < 0.999) return out.slice(0, bodyAt).join('') + (st.body > 0.003 ? `<g opacity="${f1(st.body)}">${out.slice(bodyAt).join('')}</g>` : '');
+  return out.join('');
+}
+
+/* Session 10 step A (RR-0604 (2), RR-0608): the option pictures. The artifact's cover cells show each option as a white-card model on its plinth with
+   the neighbours and trees, at the option's report angle, every one in one shared frame so they compare (shared/iso-model.mjs, ISO_VB at
+   index.html:1180). Here they are the engine's own drawing (modelSVG over the option's pieces), so the cover and the scene are one world. */
+const ISO_VB = [-32.91, -20.86, 74.36, 45.36] as const;
+let thumbSpecs: Spec[] | null = null;
+/** Option n's picture (1-based, the report numbering): an svg string in the shared frame (class rc-svg; the cover cell sizes it). */
+export function thumbSVG(n: number): string {
+  thumbSpecs ??= specsAll();
+  setTheta(ix(ISO_TH, n - 1, THETA_CITY));
+  const pcs: PieceAt[] = ix(thumbSpecs, n, spec([])).pieces.map((p) => ({ k: p.k, b: p.b, ax: p.ax, mat: MAT[p.m], op: 1 }));
+  const body = modelSVG({ g: 0.6, dz: 0, disc: 0, plinth: 1, lot: 1, fill: 0.83, block: 0 }, pcs, { ctxOp: 0.72 });
+  return `<svg class="rc-svg" viewBox="${ISO_VB.join(' ')}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${body}</svg>`;
+}
+
+/** The engine's hooks (the artifact's window.__demo, wire.js): seek(ms) renders that exact moment and pauses; replay plays again from 0. */
+export type SampleController = { TIMING: typeof TIMING; T_FOLD: number; T_READY: number; T_DONE: number; seek: (ms: number) => void; play: () => void; replay: () => void; toEnd: () => void; readonly state: string; destroy: () => void };
+/** onReady (task-481): called each time the report is ready (the end of a play, Skip, or the end at once). */
+export type SampleModel = { steps: Step[]; options: SceneOption[]; words: SceneWords; ready: string; onReady?: (() => void) | undefined };
 
 /** Starts the scene engine on the sample box's root: draws t = 0, plays once when the box is 35% in view, ends at once when it leaves mid-play. */
 export function startSample(root: HTMLElement, model: SampleModel): SampleController {
@@ -363,8 +461,14 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
   const sv = part<SVGSVGElement>('sv'), flipg = part<SVGGElement>('flipg'), cam = part<SVGGElement>('cam'), city = part<SVGGElement>('city'), dyn = part<SVGGElement>('dyn');
   const lab = part<HTMLElement>('lab'), labIn = part<HTMLElement>('labIn'), labO = part<HTMLElement>('labO'), labT = part<HTMLElement>('labT'), labN = part<HTMLElement>('labN');
   const bl = part<HTMLElement>('bl'), blRoll = part<HTMLElement>('blRoll'), blBar = part<HTMLElement>('blBar'), wmk = part<HTMLElement>('wmk');
-  const frame = root.closest('.landing-frame');
+  const cover = part<HTMLElement>('cover'), cvbg = part<HTMLElement>('cvbg');
+  const cvhead = [...cover.querySelectorAll<HTMLElement>('.rc-wm, .bpr-cover, .rc-addr')];
+  const cells = [...cover.querySelectorAll<HTMLAnchorElement>('.rc-gi')];
+  const frame = root.closest<HTMLElement>('.landing-frame');
   const status = frame?.querySelector<HTMLElement>('[data-testid="landing-status"]') ?? null, progI = frame?.querySelector<HTMLElement>('.lsa-prog-fill') ?? null;
+  // the report view's scroller (the frame's demo area), the sample that continues under the cover, and the frame bar's Skip / Replay link
+  const scroller = root.parentElement, sample = frame?.querySelector<HTMLElement>('#sample') ?? null;
+  const ctl = frame?.querySelector<HTMLAnchorElement>('[data-testid="landing-frame-bar"] a[href="/#sample"]') ?? null;
   const VIEW = 'app' as 'app' | 'web';
   const STEPS = model.steps;
   const OPTIONS = model.options;
@@ -372,8 +476,9 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
   const NOPT = ANIM.length, LANE_K = (ANIM.findIndex((o) => o.n === 6) + 1) || 99;
   const { T_FOLD, T_READY, T_DONE } = timesOf(NOPT);
   const THETA = ANIM.map((o) => ix(ISO_TH, o.n - 1, THETA_CITY));   // each built option stops at its report thumbnail angle
-  // The fold builds the report top (the cover); until the cover lands (the next sub-step) nothing folds and the last model holds.
-  const COVER = false;
+  // The fold builds the report top (the cover, session 10 step A); the last built option's model shrinks into its own cell.
+  const thumbN = (c: Element): number => Number(c.querySelector<HTMLElement>('[data-thumb]')?.dataset.thumb ?? 0);
+  const LAST_CELL = cells.findIndex((c) => thumbN(c) === ANIM[NOPT - 1]?.n);
 
   const SPECS_ALL = specsAll();
   const SPECS: Spec[] = [ix(SPECS_ALL, 0, spec([])), ...ANIM.map((o) => ix(SPECS_ALL, o.n, spec([])))];
@@ -418,70 +523,6 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
     return res;
   }
 
-  const CTX_MEMO = new Map<string, CtxMemo>();   // static context (neighbours, trees) per angle and height: built once, reused while nothing changes
-  /* the model layer at time t */
-  function modelSVG(st: ModelState, pieces: PieceAt[], opt: ModelOpt = {}): string {
-    const g = st.g, out: string[] = [];
-    // turntable and plinth
-    if (st.disc > 0.001) {
-      const Rr = 20, c0 = S(0, 0, Math.max(0, st.dz - 0.9)), c1 = S(0, 0, st.dz), cs0 = S(st.dz * SV[0], st.dz * SV[1], 0), rx = Rr * Math.SQRT2 * C30, ry = Rr * Math.SQRT2 * 0.5;
-      const dsc = st.discScale == null ? 1 : st.discScale;
-      out.push(`<g opacity="${f1(st.disc)}" transform="translate(${f1(c1[0])} ${f1(c1[1])}) scale(${f1(dsc)}) translate(${f1(-c1[0])} ${f1(-c1[1])})"><ellipse cx="${f1(cs0[0] + 3)}" cy="${f1(cs0[1] + 2)}" rx="${f1(rx * 1.04)}" ry="${f1(ry * 1.06)}" fill="rgb(96,78,50)" fill-opacity="${f1(0.17 - st.dz * 0.012)}" filter="url(#lsa-softer)"/>`
-        + `<path d="M${f1(c0[0] - rx)} ${f1(c1[1])}V${f1(c0[1])}A${f1(rx)} ${f1(ry)} 0 0 0 ${f1(c0[0] + rx)} ${f1(c0[1])}V${f1(c1[1])}Z" fill="#dcd8d0"/>`
-        + `<ellipse cx="${f1(c1[0])}" cy="${f1(c1[1])}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#efede8" stroke="rgba(110,92,64,.18)" stroke-width=".6"/>`);
-      const nd = [-30, -24, -18].map((a) => R(PIV[0] + 18.5 * Math.cos(a * D2R), PIV[1] + 18.5 * Math.sin(a * D2R), st.dz));
-      out.push(`<path d="M${nd.map(pt).join('L')}" fill="none" stroke="#b9ae9b" stroke-width="1.6" stroke-linecap="round"/></g>`);
-    }
-    const bodyAt = out.length;
-    if (st.plinth > 0.001) {
-      const pf = faces(boxS([PLINTH[0], PLINTH[1], PLINTH[2], PLINTH[3], st.dz, g]), MAT.slab).out;
-      out.push(`<g opacity="${f1(st.plinth)}">${pf.map((f) => `<path d="${f.d}" fill="${f.col}"/>`).join('')}`
-        + `<path d="${flatD(PLINTH[0], PLINTH[1], LD, LD + LANE, g)}" fill="${toHex(mixC(hex('#efede8'), hex('#f7e5c0'), st.lane || 0))}"/><path d="${flatD(PLINTH[0], PLINTH[1], -6, -2.2, g)}" fill="#efede8"/>`
-        + `<path d="M${pt(R(0, 0, g))}L${pt(R(0, LD, g))}M${pt(R(LW, 0, g))}L${pt(R(LW, LD, g))}" stroke="rgba(110,92,64,.2)" stroke-width=".6" fill="none"/></g>`);
-    }
-    if (st.block > 0.001) out.push(`<path d="${flatD(BX0, BX0 + BW, 0, BD, 0.36)}" fill="none" stroke="#e08a00" stroke-opacity="${f1(st.block)}" stroke-width="1.5"/>`);
-    if (st.lot > 0.001) out.push(`<path d="${flatD(0, LW, 0, LD, g + 0.01)}" class="lotp" fill="#f59e0b" fill-opacity="${f1(0.24 * st.lot * (st.fill == null ? 1 : st.fill))}" stroke="#e08a00" stroke-opacity="${f1(st.lot)}" stroke-width="1.5"/>`);
-    // items: neighbours, trees, pieces; shadows first, then painter-sorted solids
-    const items: Array<{ s: Solid; mat: Mat; op: number; fp: B6 }> = [];
-    const nb = opt.noNeighbours ? [] : NEIGHBOURS;
-    const nOp = opt.ctxOp == null ? (st.ctx == null ? 0.62 : st.ctx) : opt.ctxOp;
-    const sk = 1 - (st.sink || 0);   // neighbours sink into the plinth before the fold
-    const ck = `${cs},${sn},${g},${sk},${nOp},${opt.treeOp},${opt.noTrees ? 1 : 0},${nb.length}`;
-    let ctxC = CTX_MEMO.get(ck);
-    if (!ctxC) {
-      const made: CtxMemo = { drawn: [], sh: '', shFade: '', treeDrawn: [], treeSh: '' };
-      for (const n of nb) { const b: B6 = [n.b[0], n.b[1], n.b[2], n.b[3], n.b[4] * sk + g, n.b[5] * sk + g]; const so = solidOf(n.k, b, n.ax), F = faces(so, MAT[n.m]), d = shadowD(so.p, g);
-        if (nOp >= 0.999) made.sh += d; else if (nOp > 0.02) made.shFade += `<path d="${d}" fill-opacity="${f1(0.15 * nOp)}"/>`;
-        made.drawn.push({ key: F.key, z: F.z, fp: b, svg: (nOp < 0.999 ? `<g opacity="${f1(nOp)}">` : '') + F.out.map((f) => `<path d="${f.d}" fill="${f.col}"/>`).join('') + (nOp < 0.999 ? '</g>' : '') }); }
-      if (CTX_MEMO.size > 400) CTX_MEMO.clear();
-      CTX_MEMO.set(ck, made);
-      ctxC = made;
-    }
-    for (const p of pieces) { const b: B6 = [p.b[0], p.b[1], p.b[2], p.b[3], p.b[4] + g, p.b[5] + g]; items.push({ s: solidOf(p.k, b, p.ax), mat: p.mat, op: p.op, fp: b }); }
-    let sh = ctxC.sh, shFade = ctxC.shFade;
-    const drawn = ctxC.drawn.slice();
-    const treesFresh = !ctxC.treeDone;
-    for (const it of items) {
-      const F = faces(it.s, it.mat); const d = shadowD(it.s.p, g);
-      if (it.op >= 0.999) sh += d; else if (it.op > 0.02) shFade += `<path d="${d}" fill-opacity="${f1(0.15 * it.op)}"/>`;
-      drawn.push({ key: F.key, z: F.z, fp: it.fp, svg: (it.op < 0.999 ? `<g opacity="${f1(it.op)}">` : '') + F.out.map((f) => `<path d="${f.d}" fill="${f.col}"/>`).join('') + (it.op < 0.999 ? '</g>' : '') });
-    }
-    if (ctxC.treeDone) { drawn.push(...ctxC.treeDrawn); sh += ctxC.treeSh; }
-    else { ctxC.treeDrawn = []; ctxC.treeSh = ''; ctxC.treeDone = true; }
-    if (treesFresh && !opt.noTrees && opt.treeOp !== 0) for (const tr of TREES) {
-      const [x, y, r] = tr, cz = g + (1.1 + r) * sk, c = R(x, y, cz), s = S(c[0], c[1], c[2]), b0 = S(c[0], c[1], g);
-      if (opt.treeOp == null || opt.treeOp > 0.5) { const tsd = sphereShadow(x, y, cz, r, g); sh += tsd; ctxC.treeSh += tsd; }
-      const tdr: Drawn = { key: c[0] + c[1], z: g, fp: [x - r, x + r, y - r, y + r], svg: (opt.treeOp != null && opt.treeOp < 1 ? `<g opacity="${f1(opt.treeOp)}">` : '<g>') + `<path d="M${f1(b0[0])} ${f1(b0[1])}V${f1(s[1] + r * 0.6)}" stroke="#c9bfad" stroke-width="1.2"/><circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="${r}" fill="url(#lsa-sph)" stroke="rgba(110,92,64,.14)" stroke-width=".5"/></g>` }; drawn.push(tdr); ctxC.treeDrawn.push(tdr);
-    }
-    // painter order: solids whose footprints overlap (stacked floors, a piece sliding under others) paint bottom-up; otherwise far to near
-    const fp = (d: Drawn, i: number): number => ix(d.fp, i, 0);
-    const over = (a: Drawn, b: Drawn): boolean => fp(a, 0) < fp(b, 1) - 0.05 && fp(b, 0) < fp(a, 1) - 0.05 && fp(a, 2) < fp(b, 3) - 0.05 && fp(b, 2) < fp(a, 3) - 0.05;
-    drawn.sort((a, b) => (over(a, b) && Math.abs(a.z - b.z) > 0.05 ? a.z - b.z : a.key - b.key || a.z - b.z));
-    out.push(`<g fill="rgb(96,78,50)" ${opt.flat ? '' : 'filter="url(#lsa-soft)"'}><path d="${sh}" fill-opacity=".15"/>${shFade}</g>`);
-    out.push(`<g stroke="rgba(104,86,58,.26)" stroke-width=".7" stroke-linejoin="round">${drawn.map((d) => d.svg).join('')}</g>`);
-    if (st.body != null && st.body < 0.999) return out.slice(0, bodyAt).join('') + (st.body > 0.003 ? `<g opacity="${f1(st.body)}">${out.slice(bodyAt).join('')}</g>` : '');
-    return out.join('');
-  }
 
   /* The camera: one continuous move. Scale interpolates in log space; the target follows the scale so the lot holds its place on screen while the
      city falls away (no swing). It eases through street level. */
@@ -539,6 +580,13 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
 
   /* DOM */
   city.innerHTML = cityLayer();
+  // the cover pictures (index.html:1156-1181): each cell's option drawn by the engine; THUMB holds where the camera target sits in each picture
+  const THUMB = cells.map((c) => {
+    const n = thumbN(c), th = c.querySelector<HTMLElement>('[data-thumb]');
+    if (th) th.innerHTML = thumbSVG(n);
+    setTheta(ix(ISO_TH, n - 1, THETA_CITY)); const fr = optFrame(0, 0.6, n);
+    return { x0: ISO_VB[0], y0: ISO_VB[1], w: ISO_VB[2], h: ISO_VB[3], p: [fr.cx, fr.cy] as P2 };
+  });
   // by-law rows
   blRoll.innerHTML = ROLL.concat(SETTLED).map((r, i) => { const [id, title] = r.split('|'); return `<div class="bl-r${i >= ROLL.length ? ' set' : ''}"><span>${id}</span><span>${title}</span><i class="ck">${i >= ROLL.length ? TICK : ''}</i></div>`; }).join('');
   const setRows = [...blRoll.querySelectorAll<HTMLElement>('.set')];
@@ -581,10 +629,10 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
       lane: Math.sin(Math.PI * prog(t, O.start + (LANE_K - 1) * O.each + 250, O.each - 250)) * 0.9,
       block: prog(t, TIMING.blockGlow.in, TIMING.blockGlow.fade) * (1 - prog(t, TIMING.blockGlow.out, TIMING.blockGlow.fade)),
       lot: eOut(prog(t, TIMING.lotTint.in, TIMING.lotTint.fade)), ctx: 1, fill: lerp(1, 0.22, eInOut(prog(t, O.start - 200, 900))) };
-    const q6 = !COVER ? 0 : opt.allDone ? 1 : eInOut(prog(t, T_FOLD + F.flip, F.flipDur));
+    const q6 = opt.allDone ? 1 : eInOut(prog(t, T_FOLD + F.flip, F.flipDur));
     const modelOp = 1 - cl((q6 - 0.9) / 0.1);   // stays opaque while it shrinks; hands over to cell 6 only once the sizes match
     st.body = modelOp;
-    const fd = COVER ? eIn(prog(t, T_FOLD - F.clear, F.clear)) : 0; st.sink = fd; st.disc *= 1 - (COVER ? eInOut(prog(t, T_FOLD + F.discOut, F.discDur)) : 0); st.ctx = 1 - cl((fd - 0.7) / 0.3);
+    const fd = eIn(prog(t, T_FOLD - F.clear, F.clear)); st.sink = fd; st.disc *= 1 - eInOut(prog(t, T_FOLD + F.discOut, F.discDur)); st.ctx = 1 - cl((fd - 0.7) / 0.3);
     const pcs = piecesAt(t), mo: ModelOpt = { treeOp: 1 - cl((fd - 0.7) / 0.3) };
     const dk = th + '|' + JSON.stringify(st) + '|' + mo.treeOp + '|' + pcs.map((p) => p.b.map(f1).join(',') + p.op + p.mat[0][0]).join(';');
     if (dk !== lastDynKey) { dyn.innerHTML = modelOp > 0.003 || st.disc > 0.003 ? modelSVG(st, pcs, mo) : ''; lastDynKey = dk; }
@@ -616,15 +664,54 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
       else if (k > 1) { const q = eOut(prog(tl, swapAt, 300)); to = q; ty = 10 * (1 - q); labOp = 1; }
       else { const q = eOut(prog(tl, swapAt, O.labelIn)); labOp = q; labY = 12 * (1 - q); }
       labIn.style.setProperty('--to', String(f1(to))); labIn.style.setProperty('--ty', f1(ty) + 'px');
-      const fq = COVER ? prog(t, T_FOLD, F.labelOut) : 0; if (fq > 0) { labOp *= 1 - fq; labY -= 8 * fq; }
+      const fq = prog(t, T_FOLD, F.labelOut); if (fq > 0) { labOp *= 1 - fq; labY -= 8 * fq; }
       const shown = ix(OPTIONS, show - 1, { n: 0, label: '', name: '', size: 0 });
       if (show !== lastLab) { labO.textContent = shown.label; labT.textContent = shown.name; lastLab = show; }
       const n = show === k ? shown.size * builtShare(k, tl) : shown.size;   // 0 until the first piece moves; ends as the roof lands
       labN.textContent = fmt(n);
     }
     lab.style.opacity = String(f1(labOp)); labIn.style.transform = `translateY(${f1(labY)}px)`;
-    wmk.style.opacity = String(f1(0.88 * (1 - (COVER ? prog(t, T_FOLD, 300) : 0)) * (1 - cl(+bl.style.opacity))));
-    flipg.setAttribute('transform', ''); sv.style.zIndex = '';
+
+    // the finish (index.html:1257-1296): the model shrinks into its own cell, the others are dealt from the turntable into theirs, then the white card rises behind them
+    const fit = Math.min(1, (H - 20) / (cover.offsetHeight || 1));
+    const folding = t >= T_FOLD || opt.allDone === true;
+    cover.style.opacity = folding ? '1' : '0';
+    cover.style.transform = `translateY(-50%) scale(${f1(fit)})`;
+    const bp = opt.allDone ? 1 : eOut(prog(t, T_FOLD + F.card, F.cardDur));
+    cvbg.style.opacity = String(f1(opt.allDone ? 1 : eInOut(prog(t, T_FOLD + F.card, F.cardDur))));
+    cvbg.style.transform = `translateY(${f1((1 - bp) * 30)}px) rotateX(${f1((1 - bp) * 20)}deg) scale(${f1(0.96 + 0.04 * bp)})`;
+    cover.style.setProperty('--sh', String(f1(bp)));
+    const hp = opt.allDone ? 1 : eOut(prog(t, T_FOLD + F.head, F.headDur));
+    cvhead.forEach((e) => { e.style.opacity = String(f1(hp)); e.style.transform = `translateY(${f1((1 - hp) * 8)}px)`; });
+    wmk.style.opacity = String(f1(0.88 * (1 - prog(t, T_FOLD, 300)) * (1 - cl(+bl.style.opacity))));
+    if (!folding || opt.allDone) { flipg.setAttribute('transform', ''); sv.style.zIndex = ''; }
+    if (folding) {
+      const cx = W / 2, cy = H * c.fy, ccx = cover.offsetLeft + cover.offsetWidth / 2, ccy = cover.offsetTop;
+      sv.style.zIndex = q6 < 1 && !opt.allDone ? '2' : '';
+      cells.forEach((el, i) => {
+        const th = el.firstElementChild, cap = el.lastElementChild, m = THUMB[i];
+        if (!(th instanceof HTMLElement) || !(cap instanceof HTMLElement) || m === undefined) return;
+        const tw = th.offsetWidth, thh = th.offsetHeight, sc0 = Math.min(tw / m.w, thh / m.h) || 1;
+        // where the camera target sits inside this picture, relative to its centre
+        const dx0 = (tw - m.w * sc0) / 2 + (m.p[0] - m.x0) * sc0 - tw / 2, dy0 = (thh - m.h * sc0) / 2 + (m.p[1] - m.y0) * sc0 - thh / 2;
+        const ex = ccx + (th.offsetLeft + tw / 2 - cover.offsetWidth / 2) * fit, ey = ccy + (th.offsetTop + thh / 2 - cover.offsetHeight / 2) * fit;
+        const k0 = (c.s * K) / (sc0 * fit);
+        let q: number, op: number;
+        if (i === LAST_CELL) { // the live model scales as one group into this cell, then the picture takes over
+          const ql = opt.allDone ? 1 : prog(t, T_FOLD + F.flip, F.flipDur), qs = 1 - Math.pow(1 - ql, 3);   // shrink leads, travel follows
+          const fx = ex + dx0 * fit, fy2 = ey + dy0 * fit, m6 = Math.exp(lerp(0, Math.log(1 / k0), qs));
+          flipg.setAttribute('transform', q6 > 0 && q6 < 1 ? `translate(${f1(lerp(cx, fx, q6))} ${f1(lerp(cy, fy2, q6))}) scale(${m6.toFixed(4)}) translate(${f1(-cx)} ${f1(-cy)})` : '');
+          q = 1; op = cl((q6 - 0.88) / 0.12);
+        } else { q = eOut(prog(t, T_FOLD + F.deal + i * F.dealStep, F.dealDur)); op = cl(q * 3); }
+        if (opt.allDone) { q = 1; op = 1; }
+        const k = i === LAST_CELL ? lerp(k0, 1, q) : lerp(0.85, 1, q);   // the others rise into their own cells from just below
+        const tx = i === LAST_CELL ? ((cx - ex) / fit - k * dx0) * (1 - q) : 0, ty = i === LAST_CELL ? ((cy - ey) / fit - k * dy0) * (1 - q) : 20 * (1 - q);
+        th.style.opacity = String(f1(op)); th.style.transform = q >= 1 ? 'none' : `translate(${f1(tx)}px, ${f1(ty)}px) scale(${f1(k)})`;
+        th.style.zIndex = q < 1 ? '2' : '';
+        const cq = opt.allDone ? 1 : cl((prog(t, T_FOLD + F.head, F.headDur) - 0.2) / 0.8) * (i === LAST_CELL ? cl((t - (T_FOLD + F.flip + F.flipDur)) / 160) : cl((q - 0.7) / 0.3));
+        cap.style.opacity = String(f1(cq)); cap.style.transform = `translateY(${f1((1 - cq) * 4)}px)`;
+      });
+    }
 
     // facts: each appears, works, resolves with a count-up; the window keeps the newest in view
     let off = 0;
@@ -664,33 +751,97 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
     ready.style.opacity = String(f1(rq)); ready.style.transform = `translateY(${f1((1 - rq) * 4)}px)`;
   }
 
-  /* playback (wire.js): plays once when the box is 35% in view; ends at once when it leaves mid-play; seek(ms) for the render checks */
-  let t0 = 0, raf = 0, state = 'idle';
+  /* playback (wire.js; index.html:1332-1397). Plays once when the box is 35% in view; ends at once when it leaves mid-play; Skip while playing,
+     Replay after (the frame bar link, a plain link to /#sample without the script); seek(ms) for the render checks. R-D3 (one hand-off): at the end
+     the cover settles as the top of the full sample in the same frame (the report view, .rv), which keeps its height and scrolls, with
+     "Scroll the sample" under it. */
+  let t0 = 0, raf = 0, state = 'idle', rvOn = false, H0 = 0;
+  const SKIP_D = 'M3 3l6 5-6 5zM12 3v10', REPLAY_D = 'M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3';
   const say = (s: string): void => { if (status) status.textContent = s; };
+  const mode = (run: boolean): void => {
+    if (ctl === null) return;
+    const word = [...ctl.childNodes].find((n) => n.nodeType === 3);
+    if (word) word.textContent = run ? 'Skip' : 'Replay';
+    ctl.querySelector('path')?.setAttribute('d', run ? SKIP_D : REPLAY_D);
+    ctl.setAttribute('aria-label', run ? 'Skip to the sample report' : 'Replay the sample');
+  };
+  // the "Scroll the sample" strip under the scroller (index.html:596; a link to the sample, as every landing control)
+  const hint = document.createElement('div');
+  hint.className = 'lsa-hint'; hint.dataset.part = 'schint'; hint.hidden = true;
+  hint.innerHTML = '<a href="#sample" class="lsa-hint-a"><span>Scroll the sample</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6l5 5 5-5"/></svg></a>';
+  const hintA = hint.firstElementChild as HTMLAnchorElement, hintL = hintA.firstElementChild as HTMLElement;
+  if (frame) { frame.append(hint); frame.classList.add('lsa-on'); }
+  const atEnd = (): boolean => scroller !== null && scroller.scrollHeight > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 24;
+  const hintSync = (): void => { const e = rvOn && atEnd(); hintL.textContent = e ? 'Back to the top' : 'Scroll the sample'; hintA.classList.toggle('up', e); };
+  const fitHeight = (): void => { if (scroller === null || !hint.isConnected) return; scroller.style.height = ''; H0 = scroller.offsetHeight; if (H0 > 0) scroller.style.height = `${H0 - hint.offsetHeight}px`; };
+  const enterRV = (animate: boolean): void => {
+    const a = cover.getBoundingClientRect();
+    rvOn = true; root.classList.add('rv'); frame?.classList.add('lsa-rv'); cells.forEach((x) => x.removeAttribute('tabindex'));
+    hint.hidden = false; fitHeight();
+    // the cover's parts at rest (the engine left them mid-transform)
+    cover.style.transform = 'none'; cover.style.opacity = '1'; cover.style.setProperty('--sh', '1');
+    cvbg.style.transform = 'none'; cvbg.style.opacity = '1'; cvhead.forEach((e) => { e.style.transform = 'none'; e.style.opacity = '1'; });
+    cells.forEach((c) => { const th = c.firstElementChild, cap = c.lastElementChild;
+      if (th instanceof HTMLElement) { th.style.transform = 'none'; th.style.opacity = '1'; th.style.zIndex = ''; }
+      if (cap instanceof HTMLElement) { cap.style.opacity = '1'; cap.style.transform = 'none'; } });
+    flipg.setAttribute('transform', ''); sv.style.zIndex = '';
+    if (scroller) scroller.scrollTop = 0;
+    hintSync();
+    if (!animate || !a.width || typeof cover.animate !== 'function') return;
+    const b = cover.getBoundingClientRect(), k = a.width / b.width;
+    cover.animate([{ transformOrigin: '0 0', transform: `translate(${(a.left - b.left).toFixed(1)}px, ${(a.top - b.top).toFixed(1)}px) scale(${k.toFixed(4)})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 760, easing: 'cubic-bezier(.16,1,.3,1)' });
+    sample?.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 260, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+  };
+  const exitRV = (): void => {
+    cells.forEach((x) => (x.tabIndex = -1)); rvOn = false; root.classList.remove('rv'); frame?.classList.remove('lsa-rv');
+    hint.hidden = true; if (scroller) { scroller.scrollTop = 0; scroller.style.height = ''; }
+  };
   const stop = (): void => { cancelAnimationFrame(raf); };
   const resetState = (): void => { liState.fill(''); lastLab = -1; lastCityOp = -1; lastDynKey = ''; };
   const setProg = (t: number): void => { if (progI) progI.style.transform = `scaleX(${Math.min(1, Math.max(0, t) / T_READY).toFixed(3)})`; };
-  const done = (): void => { state = 'done'; say('Report ready'); setProg(T_READY); };
-  const loop = (now: number): void => { const t = now - t0; render(t); setProg(t); if (t < T_DONE) raf = requestAnimationFrame(loop); else done(); };
+  const done = (animate: boolean): void => { state = 'done'; mode(false); say('Report ready'); setProg(T_READY); enterRV(animate); model.onReady?.(); };
+  const loop = (now: number): void => { const t = now - t0; render(t); setProg(t); if (t < T_DONE) raf = requestAnimationFrame(loop); else done(true); };
   const play = (): void => {
-    stop(); resetState(); measure();
-    state = 'playing'; say('Building the sample');
+    stop(); exitRV(); resetState(); measure();
+    state = 'playing'; mode(true); say('Building the sample');
     t0 = performance.now(); raf = requestAnimationFrame(loop);
   };
-  const toEnd = (): void => { stop(); measure(); render(T_DONE); done(); };
-  const seek = (ms: number): void => { stop(); state = 'seek'; measure(); resetState(); render(ms); setProg(ms); };
+  const toEnd = (): void => { stop(); exitRV(); measure(); render(T_DONE); done(false); };
+  const seek = (ms: number): void => { stop(); exitRV(); state = 'seek'; measure(); resetState(); render(ms); setProg(ms); mode(false); };
+  const onCtl = (e: MouseEvent): void => { e.preventDefault(); if (state === 'done' || state === 'seek') play(); else toEnd(); };
+  const onHint = (e: MouseEvent): void => {
+    e.preventDefault(); if (scroller === null) return;
+    const b: ScrollBehavior = mq?.matches ? 'auto' : 'smooth';
+    if (atEnd()) scroller.scrollTo({ top: 0, behavior: b }); else scroller.scrollBy({ top: scroller.clientHeight * 0.8, behavior: b });
+  };
+  // the cover's option links (#oN) scroll inside the frame, not the page
+  const onCover = (e: MouseEvent): void => {
+    const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
+    if (a === null) return; e.preventDefault(); if (!rvOn || scroller === null) return;
+    const to = document.getElementById(a.getAttribute('href')?.slice(1) ?? ''); if (to === null) return;
+    scroller.scrollTo({ top: scroller.scrollTop + to.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12, behavior: mq?.matches ? 'auto' : 'smooth' });
+  };
+  ctl?.addEventListener('click', onCtl); hintA.addEventListener('click', onHint); cover.addEventListener('click', onCover);
+  scroller?.addEventListener('scroll', hintSync, { passive: true });
   const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const hasIO = typeof IntersectionObserver !== 'undefined';
   const io = hasIO ? new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio >= 0.35 && state === 'idle') play(); }); }, { threshold: [0, 0.35] }) : null;
   const ioOut = hasIO ? new IntersectionObserver((es) => { if (es[0] && !es[0].isIntersecting && state === 'playing') toEnd(); }) : null;
   // reduced motion, or no IntersectionObserver: the end at once (the calm view itself is a later sub-step)
   if (mq?.matches || !io || !ioOut) toEnd();
-  else { measure(); render(0); setProg(0); say('Building the sample'); io.observe(root); ioOut.observe(root); }
-  const onResize = (): void => { measure(); if (state === 'idle') render(0); else if (state === 'seek' || state === 'done') render(state === 'done' ? T_DONE : T_READY); };
+  else { measure(); render(0); setProg(0); mode(true); say('Building the sample'); io.observe(root); ioOut.observe(root); }
+  const onResize = (): void => {
+    if (rvOn) { fitHeight(); hintSync(); return; }
+    measure(); if (state === 'idle') render(0); else if (state === 'seek') render(T_READY);
+  };
   window.addEventListener('resize', onResize);
   return {
-    TIMING, T_FOLD, T_READY, T_DONE, seek, play, toEnd,
+    TIMING, T_FOLD, T_READY, T_DONE, seek, play, replay: play, toEnd,
     get state() { return state; },
-    destroy: () => { stop(); io?.disconnect(); ioOut?.disconnect(); window.removeEventListener('resize', onResize); },
+    destroy: () => {
+      stop(); io?.disconnect(); ioOut?.disconnect(); window.removeEventListener('resize', onResize);
+      ctl?.removeEventListener('click', onCtl); hintA.removeEventListener('click', onHint); cover.removeEventListener('click', onCover); scroller?.removeEventListener('scroll', hintSync);
+      exitRV(); hint.remove(); frame?.classList.remove('lsa-on');
+    },
   };
 }

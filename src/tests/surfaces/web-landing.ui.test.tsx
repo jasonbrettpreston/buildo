@@ -23,7 +23,7 @@ import { AdminMantineProvider } from '../../components/surfaces/web/AdminMantine
 import { StaticBinding, staticWebTree, type StaticNode, type StaticReport, type StaticValues } from '../../components/surfaces/web/StaticBinding';
 import { readLanding, sampleView } from '../../lib/surfaces/maxbld-landing';
 import { act, cleanup, render as mount } from '@testing-library/react';
-import { sceneOptionsOf, timesOf, type SampleController } from '../../components/surfaces/web/sampleScene';
+import { LOT_STEPS, sceneOptionsOf, startSample, thumbSVG, timesOf, type SampleController } from '../../components/surfaces/web/sampleScene';
 import { STATIC_CONTENT, staticPage } from '../../lib/surfaces/maxbld-static';
 import { fixtureDb } from './web-landing-fixture';
 import { StaticIcon } from '../../components/surfaces/web/staticIcons';
@@ -104,7 +104,8 @@ describe('(a) the two goldens render (FE-33)', () => {
     // task-474 walk fix step 3A (dated 2026-11-30): the steps heading has no measure (src.html:276); prior pin 3 (uses, how, pricing).
     // task-474 walk fix step 3B (dated 2026-11-30): the close heading is .final .h2 (14ch, src.html:312); prior pin 2 (uses, pricing).
     expect((html.match(/<h2\b[^>]*class="[^"]*max-w-\[22ch\]/g) ?? []).length).toBe(1); // uses (the report's own h2s are inside the sample)
-    expect((withoutReportPage(html).match(/<h2\b/g) ?? []).length).toBe(4); // + trust
+    // Session 10 step A (RR-0608, dated 2026-11-30): + the sample's cover title (the report top the animation folds into, index.html:557 h2.bpr-cover); prior pin 4.
+    expect((withoutReportPage(html).match(/<h2\b/g) ?? []).length).toBe(state === 'static' ? 5 : 4); // + trust, + the cover (with the demo)
     expect(textOf(html)).toContain(`Costed MaxBLD scenarios for the specific lot you enter: ${values.scenario_list}.`);
     expect(html.split(LEGAL).length - 1).toBe(2 + 1); // the hero, the footer, and the report's own legal line inside the sample
     expect(errors).toEqual([]);
@@ -124,7 +125,9 @@ describe('(b) controls, the demo and the sample region', () => {
     expect(html).toMatch(/<a [^>]*href="\/#sample"[^>]*>(?:(?!<\/a>)[\s\S])*Skip/);
     expect(html).not.toMatch(/aria-live=/);
     const hrefs = [...new Set([...outside.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]))].sort();
-    expect(hrefs).toEqual(['/', '/#how', '/#pricing', '/#sample', '/help', '/help#topic=enterprise', '/login', '/privacy', '/signup', '/signup?plan=basic', '/signup?plan=pro', '/terms']);
+    // Session 10 step A (RR-0608, dated 2026-11-30): + the cover's eight option links into the sample (index.html:557 a.rc-gi #option-N; here the
+    // sample's own option ids); prior pin began at '/'.
+    expect(hrefs).toEqual(['#o1', '#o2', '#o3', '#o4', '#o5', '#o6', '#o7', '#o8', '/', '/#how', '/#pricing', '/#sample', '/help', '/help#topic=enterprise', '/login', '/privacy', '/signup', '/signup?plan=basic', '/signup?plan=pro', '/terms']);
   });
   it('the sample region is a named, keyboard-reachable section#sample that fades in at the server minimum; its caption follows', async () => {
     const { html } = await render('static');
@@ -652,5 +655,103 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect(q('[data-part="ready"]').style.opacity).toBe('1');
     expect(q('[data-testid="landing-status"]').textContent).toBe('Report ready');
     expect(q('.lsa-prog-fill').style.transform).toBe('scaleX(1.000)');
+  });
+
+  // Session 10 step A (RR-0608 "ending of the animation needs to jump to the branded report summary like the artifact ... Nor is the building
+  // possibilites report brand with an icon and the summary is not without images", RR-0604 (2)): the fold builds the report top, the cover
+  // (landing-v11/index.html:557), and the end settles it as the top of the full sample (index.html:1333-1365, the report view).
+  it('server markup: the cover over the stage: the MaxBLD mark, the lockup with its icon and small TM, the address, a cell per option', async () => {
+    const { html } = await render('static');
+    const cover = /<div class="cover" data-part="cover">[\s\S]*?<\/nav><\/header><\/div>/.exec(html)?.[0] ?? '';
+    expect(cover).toMatch(/^<div class="cover" data-part="cover"><i class="cv-bg" data-part="cvbg"><\/i><header class="rc-cover" aria-labelledby="lsa-rc-title">/);
+    expect(cover).toMatch(/<p class="rc-wm" aria-hidden="true">Max<b>BLD<\/b><\/p>/);
+    expect(cover).toMatch(/<h2 class="bpr-cover" id="lsa-rc-title"><span class="bpr-mark" aria-hidden="true"><svg[^>]*viewBox="0 0 32 32"[\s\S]*?<\/svg><\/span><span class="bpr-n">The Building Possibilities <span class="bpr-r">Report<span class="bpr-tm">™<\/span><\/span><\/span><\/h2>/);
+    expect(cover).toMatch(/<p class="rc-addr"><span class="rc-v">24 Sample Avenue, Toronto<\/span><\/p><nav class="rc-glance" aria-label="8 options"><ol class="rc-gl">/);
+    const cells = [...cover.matchAll(/<li><a class="rc-gi" href="#(o\d)" tabindex="-1"><span class="rc-th" data-thumb="(\d)"><\/span><span class="rc-gt"><span class="rc-go">([^<]+)<\/span><span class="rc-gn">([^<]+)<\/span><span class="rc-gs">Max build: <b><span class="rc-v">([^<]+)<\/span> sq ft<\/b><\/span><\/span><\/a><\/li>/g)].map((m) => m.slice(1).join('|'));
+    expect(cells).toEqual([
+      'o1|1|Option 1|Detached House (Pitched Roof)|2,480', 'o2|2|Option 2|Detached House (Flat Roof)|1,650', 'o3|3|Option 3|Houseplex (4 Units)|4,137',
+      'o4|4|Option 4|House with a Secondary Suite|2,950', 'o5|5|Option 5|Garden Suite|1,280', 'o6|6|Option 6|Laneway Suite|1,180',
+      'o7|7|Option 7|Renovation (Rear Addition)|640', 'o8|8|Option 8|Houseplex (6 Units)|5,420',
+    ]);
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8');
+    for (const rule of [
+      '.lsa .cover { position:absolute; left:50%; top:50%; width:var(--cw); margin-left:calc(var(--cw) / -2); opacity:0; isolation:isolate; perspective:900px; perspective-origin:50% 100%; --cw:calc(100% - 16px) }',
+      '.bpr-tm { font-size:.46em; font-weight:500; letter-spacing:0; line-height:0; position:relative; top:-.78em; margin-left:.08em }',
+      '.lsa .rc-gl { list-style:none; margin:4px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 8px }',
+      '.lsa.rv .stage > svg, .lsa.rv .wmk, .lsa.rv .lab, .lsa.rv .bl, .lsa.rv .fwin { display:none }',
+      '.landing-frame.lsa-rv .landing-sample [data-section="title"], .landing-frame.lsa-rv .landing-sample [data-section="address"], .landing-frame.lsa-rv .landing-sample [data-section="summary"] { display:none }',
+    ]) expect([rule, css.includes(rule)]).toEqual([rule, true]);
+  });
+
+  it('the cover pictures: each cell holds the engine drawing of its option (thumbSVG) at its report angle, in one shared frame', async () => {
+    const { q } = await live();
+    const ths = [...q('[data-part="cover"]').querySelectorAll<HTMLElement>('[data-thumb]')];
+    expect(ths).toHaveLength(8);
+    ths.forEach((t, i) => {
+      const ref = document.createElement('div'); ref.innerHTML = thumbSVG(i + 1); // the same string, as the DOM serialises it
+      expect(t.innerHTML).toBe(ref.innerHTML);
+      expect(t.innerHTML).toMatch(/^<svg class="rc-svg" viewBox="-32.91 -20.86 74.36 45.36" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">/);
+      expect(t.innerHTML).toMatch(/<path d="M/);
+      expect(t.innerHTML).not.toMatch(/NaN/);
+    });
+    expect(new Set(ths.map((t) => t.innerHTML)).size).toBe(8);
+  });
+
+  it('the fold: from T_FOLD the cover shows, its card rises and the cells are dealt; at the end the report view: the cover settled over the full sample', async () => {
+    const { demo, q } = await live();
+    act(() => demo.seek(demo.T_FOLD - 100));
+    expect(q('[data-part="cover"]').style.opacity).toBe('0');
+    act(() => demo.seek(demo.T_FOLD + 900));
+    expect(q('[data-part="cover"]').style.opacity).toBe('1');
+    expect(Number(q('[data-part="cvbg"]').style.opacity)).toBeGreaterThan(0.5);
+    act(() => demo.toEnd());
+    const lsa = q('.lsa'), frame = q('.landing-frame');
+    expect(lsa.classList.contains('rv')).toBe(true);
+    expect(frame.classList.contains('lsa-rv')).toBe(true);
+    expect([q('[data-part="cover"]').style.opacity, q('[data-part="cover"]').style.transform]).toEqual(['1', 'none']);
+    q('[data-part="cover"]').querySelectorAll<HTMLElement>('.rc-th').forEach((t) => expect([t.style.opacity, t.style.transform]).toEqual(['1', 'none']));
+    q('[data-part="cover"]').querySelectorAll<HTMLAnchorElement>('a.rc-gi').forEach((a) => expect(a.hasAttribute('tabindex')).toBe(false));
+    const hint = q('[data-part="schint"]');
+    expect(hint.hidden).toBe(false);
+    expect(hint.querySelector('a')?.getAttribute('href')).toBe('#sample');
+    expect(hint.textContent).toBe('Scroll the sample');
+  });
+
+  it('Skip while playing, Replay after (index.html:1343): the frame bar link changes its word, label and icon; Skip jumps to the end; Replay plays from 0', async () => {
+    const { demo, q } = await live();
+    const ctl = q('[data-testid="landing-frame-bar"] a[href="/#sample"]');
+    expect([ctl.textContent, ctl.getAttribute('aria-label')]).toEqual(['Skip', 'Skip to the sample report']);
+    act(() => { ios.forEach((cb) => cb([{ isIntersecting: true, intersectionRatio: 0.4 }])); });
+    expect(demo.state).toBe('playing');
+    act(() => { ctl.click(); });
+    expect(demo.state).toBe('done');
+    expect([ctl.textContent, ctl.getAttribute('aria-label')]).toEqual(['Replay', 'Replay the sample']);
+    expect(ctl.querySelector('path')?.getAttribute('d')).toBe('M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3');
+    expect(q('.lsa').classList.contains('rv')).toBe(true);
+    act(() => { ctl.click(); });
+    expect(demo.state).toBe('playing');
+    expect([ctl.textContent, ctl.getAttribute('aria-label')]).toEqual(['Skip', 'Skip to the sample report']);
+    expect(ctl.querySelector('path')?.getAttribute('d')).toBe('M3 3l6 5-6 5zM12 3v10');
+    expect(q('.lsa').classList.contains('rv')).toBe(false);
+    expect(q('[data-part="schint"]').hidden).toBe(true);
+    act(() => demo.toEnd());
+    act(() => demo.replay());
+    expect(demo.state).toBe('playing');
+  });
+
+  it('for task-481: startSample takes an onReady callback, called once when the report is ready', async () => {
+    const { q } = await live();
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = q('.lsa').cloneNode(true) as HTMLElement;
+    host.append(root);
+    const onReady = vi.fn();
+    const { options, words } = sceneOptionsOf(sampleView());
+    const c = startSample(root, { steps: LOT_STEPS, options, words, ready: 'Ready.', onReady });
+    expect(onReady).not.toHaveBeenCalled();
+    c.toEnd();
+    expect(onReady).toHaveBeenCalledTimes(1);
+    c.destroy();
+    host.remove();
   });
 });

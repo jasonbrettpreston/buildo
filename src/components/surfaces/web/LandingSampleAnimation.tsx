@@ -8,12 +8,12 @@
 // server's demo view, and the useEffect that starts the engine on this component's root. Texts come from the server's demo view (the citywide
 // lines, their verbs, the ready line) and the committed sample's option rows. Its styles are landing-sample.css, imported by src/app/globals.css.
 // Rendered by StaticBinding.tsx for the hero's demo part (a named exception of FE-31 C-8, surface-conformance SHARED_REPORT_RENDERERS).
-// Step D (b) leaves out, for the next sub-steps (RR-0604 order): the fold into the report top (the cover and its option pictures; until it lands the
-// last built model stays on the turntable at the end), Skip and the hand-off to the scrollable sample, and the calm (reduced motion) view.
+// Session 10 step A (RR-0608): the cover (the report top the fold builds and the end settles, index.html:557) in the sample view's words; the
+// engine draws its pictures, the fold, Skip / Replay and the hand-off to the scrollable sample. Left: the calm (reduced motion) view.
 import { useEffect, useRef } from 'react';
 import type { PageView, ReportView as LoadingView } from '@/lib/surfaces/report/core';
 import type { StaticValues } from '@/components/surfaces/web/StaticBinding';
-import { LOT_STEPS, sceneOptionsOf, startSample, type SampleController, type Step } from '@/components/surfaces/web/sampleScene';
+import { LOT_STEPS, sceneCoverOf, sceneOptionsOf, startSample, type SampleController, type Step } from '@/components/surfaces/web/sampleScene';
 
 /** One checklist line: the key, the working verb, and the done fact split at its number (the number is the count-up target, drawn bold). */
 type Fact = { key: string; verb: string; num: string; rest: string };
@@ -27,11 +27,16 @@ const factsOf = (demo: LoadingView, values: StaticValues): Fact[] =>
 
 const Tick = () => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 type Hooked = Window & { __lsaDemo?: SampleController };
+// the report mark (brand lockup, index.html:557 .bpr-mark): the white tile with the lot and the house, drawn as the artifact draws it
+const Mark = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x=".25" y=".25" width="31.5" height="31.5" rx="7" fill="#ffffff" stroke="#e9e3d8" strokeWidth=".5" /><path d="M3 21.5L16 29V30.7L3 23.2Z" fill="#e6dfd2" /><path d="M16 29L29 21.5V23.2L16 30.7Z" fill="#d8d0c2" /><path d="M3 21.5L16 14L29 21.5L16 29Z" fill="#f8f6f1" /><path d="M6.2 21.5L16 15.84L25.8 21.5L16 27.16Z" fill="#f59e0b" fillOpacity=".22" stroke="#d98a00" strokeWidth=".8" strokeLinejoin="round" /><path d="M16 25.6L22.93 21.6L27.2 22.4L20.4 26.4Z" fill="#46321e" fillOpacity=".16" /><path d="M9.94 22.1L16 25.6V18.6L12.97 12.35L9.94 15.1Z" fill="#ffffff" /><path d="M16 25.6L22.93 21.6V14.6L16 18.6Z" fill="#ddd4c6" /><path d="M12.97 12.35L19.9 8.35L22.93 14.6L16 18.6Z" fill="#efe8dc" /><path d="M9.94 22.1L16 25.6L22.93 21.6V14.6L19.9 8.35L12.97 12.35L9.94 15.1Z M16 25.6V18.6L12.97 12.35 M16 18.6L22.93 14.6" fill="none" stroke="#8a8172" strokeOpacity=".55" strokeWidth=".55" strokeLinejoin="round" /></svg>
+);
 
 /** The sample box: the stage (the scene svg; the mark, the option label and the by-law card over it), the checklist box below it with the ready line. */
 export function LandingSampleAnimation({ demo, values, sample }: { demo: LoadingView; values: StaticValues; sample?: PageView | undefined }) {
   const facts = factsOf(demo, values);
   const { options, words } = sceneOptionsOf(sample);
+  const cv = sceneCoverOf(sample);
   const ready = demo.checked?.ready.text ?? '';
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -56,6 +61,11 @@ export function LandingSampleAnimation({ demo, values, sample }: { demo: Loading
         <div className="ovl"><div className="wmk" data-part="wmk" aria-hidden="true">Max<b>BLD</b></div>
           <div className="lab" data-part="lab" aria-hidden="true"><div className="lab-in" data-part="labIn"><span className="lab-o" data-part="labO" /><span className="lab-t" data-part="labT" /><span className="lab-m">{words.max} <b data-part="labN">0</b> {words.unit}</span></div></div>
           <div className="bl" data-part="bl" aria-hidden="true"><div className="bl-h"><span>Zoning By-law 569-2013</span><span>Toronto</span></div><div className="bl-bar"><i data-part="blBar" /></div><div className="bl-win"><div className="bl-roll" data-part="blRoll" /></div></div>
+          {/* session 10 step A (RR-0608): the report top the fold builds and the end settles (index.html:557); the engine draws each cell's picture */}
+          <div className="cover" data-part="cover"><i className="cv-bg" data-part="cvbg" /><header className="rc-cover" aria-labelledby="lsa-rc-title"><p className="rc-wm" aria-hidden="true">Max<b>BLD</b></p>
+            <h2 className="bpr-cover" id="lsa-rc-title"><span className="bpr-mark" aria-hidden="true"><Mark /></span><span className="bpr-n">{cv.titleHead}<span className="bpr-r">{cv.titleLast}<span className="bpr-tm">™</span></span></span></h2>
+            <p className="rc-addr"><span className="rc-v">{cv.address}</span></p>
+            <nav className="rc-glance" aria-label={cv.heading}><ol className="rc-gl">{cv.cells.map((c) => <li key={c.id}><a className="rc-gi" href={`#${c.id}`} tabIndex={-1}><span className="rc-th" data-thumb={c.n} /><span className="rc-gt"><span className="rc-go">{c.label}</span><span className="rc-gn">{c.name}</span><span className="rc-gs">{`${c.max} `}<b><span className="rc-v">{c.value}</span>{` ${c.unit}`}</b></span></span></a></li>)}</ol></nav></header></div>
         </div>
       </div>
       <div className="fwin" data-part="fwin"><p className="ready" data-part="ready">{ready}</p><div className="fclip" data-part="fclip"><ol className="facts" data-part="facts" aria-label="Checks for this lot" aria-busy="true">
