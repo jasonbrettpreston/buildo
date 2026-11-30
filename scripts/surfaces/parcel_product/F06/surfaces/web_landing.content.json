@@ -23,7 +23,7 @@
   "how.2.text": "Each option sized and costed.",
   "how.2.title": "Get The Building Possibilities Report™",
   "how.3.bigger": "Can you build bigger? Now up to {value} sq ft",
-  "how.3.nearby": "Approved nearby",
+  "how.3.nearby": "Approved nearby · {value}",
   "how.3.new": "New",
   "how.3.text": "Track a lot. We flag nearby approvals and what they could add.",
   "how.3.title": "Get alerts on new possibilities",

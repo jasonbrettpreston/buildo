@@ -56,7 +56,7 @@ const SLOT = '{value}';
 /** The declared server reads of the landing (the page table's `value` names plus the citywide lines). */
 // task-474 (MF-100, FE-62 N4): + sample_address, the sample's own made-up address (web_landing.sample.json, the address the demo already shows), read
 // from the committed file like the scenario list: the step 1 search pill.
-export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro', 'sample_address', 'sample_bigger'] as const;
+export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro', 'sample_address', 'sample_bigger', 'sample_nearby'] as const;
 
 const fmt = (n: number): string => n.toLocaleString('en-CA');
 
@@ -72,7 +72,8 @@ export function fileValues(): StaticValues {
     scenarios: fmt(scenarios.scenarios.length),
     cost_sources: fmt(costSources.sources.length),
     sample_address: sample.address,
-    sample_bigger: sampleBigger(sampleView()), // task-474 walk fix step 3A (RR-0601): the alert card's sample figure
+    sample_bigger: sampleBigger(), // task-474 walk fix step 3A (RR-0601): the alert card's sample figure
+    sample_nearby: sampleNearby(), // task-474 RR-0602: the nearby pill's sample address
   };
 }
 
@@ -161,21 +162,27 @@ export function alertView(view: PageView): PageView {
     if (p.role === 'item.label') items.push([]);
     items.at(-1)?.push(p);
   }
-  const sized = items.find((it) => it.some((p) => p.role === 'item.value' && p.text !== ''));
+  // task-474 RR-0602: a sized item carries its value as a ref (a not-evaluated option's value is the contract's content text, not a size).
+  const sized = items.find((it) => it.some((p) => p.role === 'item.value' && p.kind === 'ref' && p.text !== ''));
   if (sized === undefined) throw new Error('maxbld-landing: the sample view has no sized option');
   const parts = sized.filter((p) => p.role === 'item.label' || p.role === 'item.title');
   return { ...view, sections: [{ ...summary, parts }] };
 }
 
-/** task-474 walk fix step 3A (RR-0601, operator 2026-11-30: "its just a sample so the numbers don't matter at all"): the alert card's "Now up to
- * N sq ft" figure is the largest sized option of the committed sample, its text as the sample view formats it (the artifact draws an
- * illustrative figure, index.html MAXBLD.sBig). No sized option throws (a committed-file defect, as sampleView). */
-export function sampleBigger(view: PageView): string {
-  const sized = (view.sections.find((s) => s.kind === 'summary')?.parts ?? []).filter((p) => p.role === 'item.value' && p.text !== '');
-  const size = (t: string): number => Number(t.replace(/,/g, ''));
-  const top = sized.reduce<string | undefined>((best, p) => (best === undefined || size(p.text) > size(best) ? p.text : best), undefined);
-  if (top === undefined) throw new Error('maxbld-landing: the sample view has no sized option');
-  return top;
+/** task-474 walk fix step 3A (RR-0601, operator 2026-11-30: "its just a sample so the numbers don't matter at all"); RR-0602 (dated 2026-11-30,
+ * supersedes "the largest sized option"): the alert card's "Now up to N sq ft" figure and the nearby pill's address are the committed sample's own
+ * illustrative values (web_landing.sample.json illustrative.bigger and .nearby; the artifact's index.html MAXBLD.sBig and src.html:509), read as
+ * written. A missing value throws (a committed-file defect, as sampleView). */
+const illustrative = (key: 'bigger' | 'nearby'): string => {
+  const v = (sample as { illustrative?: Record<string, unknown> }).illustrative?.[key];
+  if (typeof v !== 'string' || v === '') throw new Error(`maxbld-landing: the sample has no illustrative ${key}`);
+  return v;
+};
+export function sampleBigger(): string {
+  return illustrative('bigger');
+}
+export function sampleNearby(): string {
+  return illustrative('nearby');
 }
 
 /** The page of one state with every part whose value or view is absent left out (a section left with no parts is left out too). */

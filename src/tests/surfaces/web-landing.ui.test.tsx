@@ -394,10 +394,12 @@ describe('task-474 walk fix step 3A: the steps as the artifact draws them', () =
     const { html } = await render('static');
     expect((html.match(/data-testid="landing-vis"/g) ?? []).length).toBe(3);
     const card = /data-testid="landing-alert"[\s\S]*?<\/h3>/.exec(html)?.[0] ?? '';
-    expect(card).toMatch(/data-icon="bell"[\s\S]*24 Sample Avenue[\s\S]*>New<[\s\S]*data-testid="landing-alert-row"[\s\S]*data-icon="house"[\s\S]*Approved nearby</);
+    expect(card).toMatch(/data-icon="bell"[\s\S]*24 Sample Avenue[\s\S]*>New<[\s\S]*data-testid="landing-alert-row"[\s\S]*data-icon="house"[\s\S]*Approved nearby/); // RR-0602: the pill text continues with the sample address
     const row = /data-testid="landing-alert-row"[\s\S]*?Approved nearby/.exec(html)?.[0] ?? '';
     expect(row).not.toMatch(/Max build/);
-    expect(row).toMatch(/Can you build bigger\? Now up to <b[^>]*>4,435 sq ft<\/b>/);
+    // task-474 RR-0602 (dated 2026-11-30): the sample's illustrative figure and nearby address, the option as the artifact (Option 2). Prior pin: 4,435.
+    expect(row).toMatch(/Option 2[\s\S]*Detached House \(Flat Roof\)[\s\S]*Can you build bigger\? Now up to <b[^>]*>3,122 sq ft<\/b>/);
+    expect(card).toMatch(/Approved nearby · 12 Sample Ave</);
     expect(html).not.toMatch(/data-testid="landing-picture"/);
   });
   it('"Report" in the step 2 title is amber ink with a small raised TM; the words are the content string as written', async () => {

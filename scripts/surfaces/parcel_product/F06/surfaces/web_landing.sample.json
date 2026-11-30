@@ -3,6 +3,19 @@
   "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7",
   "surface": "web_landing",
   "address": "24 Sample Avenue",
+  "illustrative": {
+    "why": "RR-0602, RR-0603 (2026-11-30): the landing sample is illustrative throughout, filled as the artifact shows it (landing-v11/index.html:36-48, :636-644). Landing-only: applied by captureLandingSample after buildPage; the real report page never reads it.",
+    "parts": {
+      "o1.label": "Option 1",
+      "o1.title": "Detached House (Pitched Roof)",
+      "o2.label": "Option 2",
+      "o2.title": "Detached House (Flat Roof)",
+      "o3.label": "Option 3",
+      "o3.title": "Houseplex (4 Units)"
+    },
+    "bigger": "3,122",
+    "nearby": "12 Sample Ave"
+  },
   "response_fixture": {
     "page": "v21",
     "synthetic": true,
@@ -14,20 +27,20 @@
       "o1.row.storeys": "3",
       "o1.row.footprint": "1,292 sq ft (120 m²)",
       "o1.row.homes": "1",
-      "o2.size.value": "2,885",
+      "o2.size.value": "1,650",
       "o2.size.unit": "sq ft",
-      "o2.size.m2": "268 m²",
-      "o2.row.max": "2,885 sq ft (268 m²)",
+      "o2.size.m2": "153 m²",
+      "o2.row.max": "1,650 sq ft (153 m²)",
       "o2.row.storeys": "3",
       "o2.row.footprint": "1,292 sq ft (120 m²)",
       "o2.row.homes": "1",
-      "o3.size.value": "4,435",
+      "o3.size.value": "4,137",
       "o3.size.unit": "sq ft",
-      "o3.size.m2": "412 m²",
+      "o3.size.m2": "384 m²",
       "o3.unit.value": "739",
       "o3.unit.unit": "sq ft",
       "o3.unit.m2": "69 m²",
-      "o3.row.max": "4,435 sq ft (412 m²)",
+      "o3.row.max": "4,137 sq ft (384 m²)",
       "o3.row.units": "6",
       "o3.row.unit_size": "739 sq ft (69 m²)",
       "o3.row.bedrooms": "12",
@@ -36,7 +49,10 @@
       "lot.size": "3,057 sq ft · 284 m²",
       "sheet.record": "3,057 sq ft · 284 m²",
       "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed"
-    }
+    },
+    "not_evaluated": [
+      "o1"
+    ]
   },
   "rendered_tree": {
     "page": "v21",
@@ -84,7 +100,7 @@
             "kind": "ref",
             "option": "o1",
             "ref": "label",
-            "text": "not yet estimated"
+            "text": "Option 1"
           },
           {
             "role": "item.title",
@@ -92,31 +108,15 @@
             "kind": "ref",
             "option": "o1",
             "ref": "title",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "item.max",
-            "brief": "A4",
-            "kind": "content",
-            "content": "summary.max",
-            "option": "o1",
-            "text": "Max build:"
+            "text": "Detached House (Pitched Roof)"
           },
           {
             "role": "item.value",
             "brief": "A4",
-            "kind": "ref",
+            "kind": "content",
+            "content": "summary.not_evaluated",
             "option": "o1",
-            "ref": "size.value",
-            "text": "2,670"
-          },
-          {
-            "role": "item.unit",
-            "brief": "A4",
-            "kind": "ref",
-            "option": "o1",
-            "ref": "size.unit",
-            "text": "sq ft"
+            "text": "Not yet estimated"
           },
           {
             "role": "item.label",
@@ -124,7 +124,7 @@
             "kind": "ref",
             "option": "o2",
             "ref": "label",
-            "text": "not yet estimated"
+            "text": "Option 2"
           },
           {
             "role": "item.title",
@@ -132,7 +132,7 @@
             "kind": "ref",
             "option": "o2",
             "ref": "title",
-            "text": "not yet estimated"
+            "text": "Detached House (Flat Roof)"
           },
           {
             "role": "item.max",
@@ -148,7 +148,7 @@
             "kind": "ref",
             "option": "o2",
             "ref": "size.value",
-            "text": "2,885"
+            "text": "1,650"
           },
           {
             "role": "item.unit",
@@ -164,7 +164,7 @@
             "kind": "ref",
             "option": "o3",
             "ref": "label",
-            "text": "not yet estimated"
+            "text": "Option 3"
           },
           {
             "role": "item.title",
@@ -172,7 +172,7 @@
             "kind": "ref",
             "option": "o3",
             "ref": "title",
-            "text": "not yet estimated"
+            "text": "Houseplex (4 Units)"
           },
           {
             "role": "item.max",
@@ -188,7 +188,7 @@
             "kind": "ref",
             "option": "o3",
             "ref": "size.value",
-            "text": "4,435"
+            "text": "4,137"
           },
           {
             "role": "item.unit",
@@ -208,16 +208,14 @@
           {
             "role": "label",
             "brief": "B1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Option 1"
           },
           {
             "role": "title",
             "brief": "B2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Detached House (Pitched Roof)"
           },
           {
             "role": "spec_label",
@@ -744,16 +742,14 @@
           {
             "role": "label",
             "brief": "B1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Option 2"
           },
           {
             "role": "title",
             "brief": "B2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Detached House (Flat Roof)"
           },
           {
             "role": "tag",
@@ -792,7 +788,7 @@
             "field": "gfa_flat_m2",
             "key": "o2.size.value",
             "rule": "area_sqft",
-            "text": "2,885"
+            "text": "1,650"
           },
           {
             "role": "size.unit",
@@ -810,7 +806,7 @@
             "field": "gfa_flat_m2",
             "key": "o2.size.m2",
             "rule": "area_m2",
-            "text": "268 m²"
+            "text": "153 m²"
           },
           {
             "role": "size.button",
@@ -919,7 +915,7 @@
             "field": "gfa_flat_m2",
             "key": "o2.row.max",
             "rule": "area_sqft_m2_paren",
-            "text": "2,885 sq ft (268 m²)"
+            "text": "1,650 sq ft (153 m²)"
           },
           {
             "role": "size.row.label",
@@ -1288,16 +1284,14 @@
           {
             "role": "label",
             "brief": "B1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Option 3"
           },
           {
             "role": "title",
             "brief": "B2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Houseplex (4 Units)"
           },
           {
             "role": "spec_label",
@@ -1329,7 +1323,7 @@
             "field": "gfa_max_m2",
             "key": "o3.size.value",
             "rule": "area_sqft",
-            "text": "4,435"
+            "text": "4,137"
           },
           {
             "role": "size.unit",
@@ -1347,7 +1341,7 @@
             "field": "gfa_max_m2",
             "key": "o3.size.m2",
             "rule": "area_m2",
-            "text": "412 m²"
+            "text": "384 m²"
           },
           {
             "role": "size.button",
@@ -1506,7 +1500,7 @@
             "field": "gfa_max_m2",
             "key": "o3.row.max",
             "rule": "area_sqft_m2_paren",
-            "text": "4,435 sq ft (412 m²)"
+            "text": "4,137 sq ft (384 m²)"
           },
           {
             "role": "size.row.label",
@@ -1989,7 +1983,7 @@
     ]
   },
   "fingerprint": {
-    "response_fixture": "23861442812ce15d",
+    "response_fixture": "e4d12e852a3ddbb9",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "83f21d237a12c9b6",

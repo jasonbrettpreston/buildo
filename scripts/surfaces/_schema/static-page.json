@@ -1155,7 +1155,8 @@
        },
        {
         "role": "nearby",
-        "content": "how.3.nearby"
+        "content": "how.3.nearby",
+        "value": "sample_nearby"
        },
        {
         "role": "title",
@@ -1544,7 +1545,8 @@
        },
        {
         "role": "nearby",
-        "content": "how.3.nearby"
+        "content": "how.3.nearby",
+        "value": "sample_nearby"
        },
        {
         "role": "title",

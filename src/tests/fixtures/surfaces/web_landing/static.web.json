@@ -1407,7 +1407,10 @@
                                         "props": {
                                           "key": "how-9",
                                           "component": "span",
-                                          "className": "inline-flex items-center gap-1.5 self-start whitespace-nowrap rounded-full bg-report-tile py-[3px] ps-2 pe-2.5 text-xs leading-4 font-semibold text-report-ink ring-1 ring-inset ring-report-button-border before:h-[7px] before:w-[7px] before:flex-none before:rounded-full before:bg-report-ok before:content-[\"\"]"
+                                          "className": "inline-flex items-center gap-1.5 self-start whitespace-nowrap rounded-full bg-report-tile py-[3px] ps-2 pe-2.5 text-xs leading-4 font-semibold text-report-ink ring-1 ring-inset ring-report-button-border before:h-[7px] before:w-[7px] before:flex-none before:rounded-full before:bg-report-ok before:content-[\"\"]",
+                                          "value": {
+                                            "derived": "sample_nearby"
+                                          }
                                         },
                                         "children": [
                                           {
@@ -2209,7 +2212,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json": "e1f994b13c5ab296",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json": "5abbbf0bb59206a7",
       "scripts/surfaces/parcel_product/F06/surfaces/web_landing.descriptor.json": "2bdc58bd2b39fa2a"
     }
   }

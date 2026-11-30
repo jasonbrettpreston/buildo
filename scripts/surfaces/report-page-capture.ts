@@ -52,14 +52,37 @@ export const capturePages = (root: string): Map<string, string> => {
 // (the page contract has no address field yet: the report's own address part stays pending). Before launch it is regenerated from one typical real
 // lot with only the address changed (launch gate 4).
 export const LANDING_SAMPLE = 'scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json';
+// task-474 RR-0602 (operator 2026-11-30, "the sample report should have all fakes number to illustrate what a real one would look like"; RR-0603):
+// the sample's own `illustrative` field (landing-only data) fills the parts the page contract leaves pending (each option's label and title, as the
+// artifact names them). A key is `<option section id>.<role>`; the part becomes a content-kind part with the illustrative text, and every summary
+// ref to it carries the same text. A key that names no built part throws (never a silent no-op). capturePages never calls this: the real report
+// page and its goldens are unchanged.
+export const applyIllustrative = (tree: Json, ill: Json): Json => {
+  const parts = (ill?.parts ?? {}) as Record<string, string>;
+  const used = new Set<string>();
+  const sections = (tree.sections as Json[]).map((s) => ({
+    ...s,
+    parts: (s.parts as Json[]).map((p) => {
+      const own = `${String(s.id)}.${String(p.role)}`;
+      const ref = s.kind === 'summary' && p.kind === 'ref' ? `${String(p.option)}.${String(p.ref)}` : undefined;
+      if (s.kind === 'option' && parts[own] !== undefined) { used.add(own); return { role: p.role, brief: p.brief, kind: 'content', text: parts[own] }; }
+      if (ref !== undefined && parts[ref] !== undefined) return { ...p, text: parts[ref] };
+      return p;
+    }),
+  }));
+  const unused = Object.keys(parts).filter((k) => !used.has(k));
+  if (unused.length) throw new Error(`landing sample: illustrative keys name no built option part: ${unused.join(', ')}`);
+  return { ...tree, sections };
+};
+
 export const captureLandingSample = (root: string): string => {
   const files: Record<string, string> = {};
   for (const p of PAGE_FP_FILES) files[p] = sha16(path.join(root, p));
   const g = readJson(path.join(root, LANDING_SAMPLE)) as Json;
   const next = {
-    harness: g.harness, spec: g.spec, surface: g.surface, address: g.address,
+    harness: g.harness, spec: g.spec, surface: g.surface, address: g.address, illustrative: g.illustrative,
     response_fixture: g.response_fixture,
-    rendered_tree: buildPage(g.response_fixture, reportCtx),
+    rendered_tree: applyIllustrative(buildPage(g.response_fixture, reportCtx), g.illustrative),
     fingerprint: { response_fixture: sha16Text(g.response_fixture), files },
   };
   return `${JSON.stringify(next, null, 2)}\n`;

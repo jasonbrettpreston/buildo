@@ -35,8 +35,8 @@ import * as logger from '@/lib/logger';
 import { staticWebTree, type StaticPage } from '@/components/surfaces/web/StaticBinding';
 import { citywideLines } from '@/lib/parcels/what-we-checked';
 import { REPORT_CHECK_KEYS } from '@/lib/parcels/report-check-pace';
-import { citywideTexts, fileValues, LANDING_OPTION_ROWS, LANDING_READS, landingMetadata, optionsView, readCitywide, readLanding, sampleView, scenarioList } from '@/lib/surfaces/maxbld-landing';
-import { captureLandingSample, LANDING_SAMPLE } from '../../../scripts/surfaces/report-page-capture';
+import { alertView, citywideTexts, fileValues, LANDING_OPTION_ROWS, LANDING_READS, landingMetadata, optionsView, readCitywide, readLanding, sampleBigger, sampleNearby, sampleView, scenarioList } from '@/lib/surfaces/maxbld-landing';
+import { applyIllustrative, capturePages, captureLandingSample, LANDING_SAMPLE, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
 import { FIXTURE_LIMITS, FIXTURE_ROW, fixtureDb } from './web-landing-fixture';
 import { tidyPlans } from '@/lib/surfaces/maxbld-static';
 
@@ -358,6 +358,48 @@ describe('T8 the sample tree is regenerated, never hand-edited', () => {
   });
 });
 
+// task-474 RR-0602 (operator, 2026-11-30: "the sample report should have all fakes number to illustrate what a real one would look like"; RR-0603
+// "exactly - you got it"): the landing sample reads as the artifact shows it (landing-v11/index.html :36-48 the sample data, :636-644 the steps):
+// Option 1, 2, 3 with the artifact's names; Max build 1,650 and 4,137 (Option 1 not evaluated, as the artifact draws it); the alert figure 3,122;
+// the nearby pill "Approved nearby · 12 Sample Ave". The values live in the sample file's own illustrative field (landing-only, data, no digit in
+// content), applied by captureLandingSample after buildPage. The real report page capture (capturePages) is byte-identical to its committed goldens.
+describe('task-474 RR-0602 the sample reads as the artifact', () => {
+  it('the real report page goldens: capturePages rebuilds every committed golden byte for byte (the illustrative field is landing-only)', () => {
+    const pages = capturePages(ROOT);
+    expect(pages.size).toBeGreaterThan(0);
+    for (const [name, text] of pages) expect(text, name).toBe(fs.readFileSync(path.join(ROOT, PAGE_GOLDEN_DIR, name), 'utf8'));
+    const src = fs.readFileSync(path.join(ROOT, 'scripts/surfaces/report-page-capture.ts'), 'utf8');
+    const pagesSrc = src.slice(src.indexOf('export const capturePages'), src.indexOf('export const LANDING_SAMPLE'));
+    expect(pagesSrc).toContain('buildPage(g.response_fixture, reportCtx)');
+    expect(pagesSrc).not.toMatch(/illustrative/i); // the real page capture never reads the landing field
+    expect(src.match(/applyIllustrative\(buildPage/g)?.length).toBe(1); // applied once: the landing sample
+  });
+  it('the option rows: labels, names and max build values as the artifact; no pending text in the summary', () => {
+    const summary = sampleView().sections.find((x) => x.kind === 'summary');
+    const by = (role: string): string[] => (summary?.parts ?? []).filter((p) => p.role === role).map((p) => p.text);
+    expect(by('item.label')).toEqual(['Option 1', 'Option 2', 'Option 3']);
+    expect(by('item.title')).toEqual(['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex (4 Units)']);
+    expect((summary?.parts ?? []).filter((p) => p.kind === 'ref' && p.role === 'item.value').map((p) => p.text)).toEqual(['1,650', '4,137']);
+    expect((summary?.parts ?? []).filter((p) => p.kind === 'pending')).toEqual([]);
+    for (const id of ['o1', 'o2', 'o3']) {
+      const o = sampleView().sections.find((x) => x.id === id);
+      expect((o?.parts ?? []).filter((p) => (p.role === 'label' || p.role === 'title') && p.kind === 'pending'), id).toEqual([]);
+    }
+  });
+  it('the alert card: its option is the first sized one (Option 2, as the artifact), the figure 3,122 and the nearby 12 Sample Ave from the sample', () => {
+    const row = alertView(sampleView()).sections[0]?.parts.map((p) => p.text);
+    expect(row).toEqual(['Option 2', 'Detached House (Flat Roof)']);
+    expect([sampleBigger(), sampleNearby()]).toEqual(['3,122', '12 Sample Ave']);
+    expect(CONTENT['how.3.nearby']).toBe('Approved nearby · {value}');
+    expect(CONTENT['how.3.nearby']).not.toMatch(/\d/);
+  });
+  it('RED (planted): an illustrative key that names no built part throws; a pending part left pending is refused', () => {
+    const s = rj(LANDING_SAMPLE);
+    expect(() => applyIllustrative(clone(s.rendered_tree), { ...s.illustrative, parts: { 'o9.label': 'Option 9' } })).toThrow(/o9\.label/);
+    expect(() => applyIllustrative(clone(s.rendered_tree), { ...s.illustrative, parts: {} })).not.toThrow();
+  });
+});
+
 // ---- T9 the reveal and reduced motion -------------------------------------------------------------------------------------------------------
 const block = (css: string, start: RegExp): string => {
   const m = start.exec(css);
@@ -437,8 +479,9 @@ describe('T14 a reader that throws', () => {
     expect(l.state).toBe('degraded');
     // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + sample_address, a committed-file value like the scenario list (FE-62 N4).
     // task-474 walk fix step 3A (RR-0601; dated 2026-11-30): + sample_bigger, the alert card's sample figure from the committed sample.
-    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'sample_address', 'sample_bigger', 'scenario_list', 'scenarios']);
-    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources', 'sample_address', 'sample_bigger'].includes(p.value))).toEqual([]);
+    // task-474 RR-0602 (dated 2026-11-30): + sample_nearby, the nearby pill's sample address from the sample's illustrative field. Prior pin: five keys.
+    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'sample_address', 'sample_bigger', 'sample_nearby', 'scenario_list', 'scenarios']);
+    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources', 'sample_address', 'sample_bigger', 'sample_nearby'].includes(p.value))).toEqual([]);
     expect(parts(l.page).filter((p) => p.role === 'per' || p.role === 'tax')).toEqual([]);
     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): + the trial months and the saved amounts read (each logged once, its parts left out).
     expect(err.mock.calls.map((c) => (c[2] as Json).read).sort()).toEqual(['citywide', 'plan_prices', 'report_limits', 'trial_months']);

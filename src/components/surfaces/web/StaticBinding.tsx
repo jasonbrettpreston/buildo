@@ -567,7 +567,7 @@ const itemsNode = (s: StaticSection): StaticNode => {
         ((card as StaticNode).children[1] as StaticNode).children.push(textNode(p, { key, className: L.acardBigger, bold: true }));
       } else if (p.role === 'nearby') {
         if (card === null) fail(`${s.id}: a nearby pill outside an alert card`);
-        (card as StaticNode).children.push(node('Text', { key, component: 'span', className: L.acardNearby }, [txt(p)]));
+        (card as StaticNode).children.push(textNode(p, { key, component: 'span', className: L.acardNearby })); // RR-0602: + the sample's nearby address ({value})
       } else box.children.push(node('Picture', { key, testID: 'landing-picture', image: derived('picture') }));
     }
     prev = p.role;

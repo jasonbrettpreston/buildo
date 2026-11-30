@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T17:14:00Z'
+updated_date: '2026-11-30T17:15:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1015,6 +1015,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 step 3C follow-up (the 1440 picture): each footer link centres its words in its 44 px (src.html:335 .ln a inline-flex, align-items center).
 
 2026-11-30 (RR-0602, RR-0603; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): scripts/surfaces/report-page-capture.ts joins both Files lines. Its captureLandingSample carries and applies the landing sample's own illustrative values (a landing-only source field in web_landing.sample.json) after buildPage; capturePages and the real report page goldens are unchanged. Its tests (src/tests/surfaces/web-landing.logic.test.ts, report-page.logic.test.ts) are already under src/tests/surfaces/.
+
+2026-11-30 session 6 step 1 (RR-0602, RR-0603): the landing sample reads as the artifact (landing-v11/index.html:36-48, :636-644). web_landing.sample.json carries a landing-only illustrative field (option labels Option 1-3, the artifact's names, the alert figure 3,122, the nearby 12 Sample Ave); its response fixture gives the artifact's max build values (Option 2 1,650, Option 3 4,137; Option 1 not evaluated, the contract's not_evaluated list). captureLandingSample applies the field after buildPage (applyIllustrative); capturePages is untouched and a test proves every real page golden rebuilds byte for byte. The nearby pill reads 'Approved nearby · {value}' with sample_nearby from the sample.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
