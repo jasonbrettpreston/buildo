@@ -991,7 +991,7 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
     case 'ReportView':
       return <ReportView key={k} view={reportOf(p.view, 'demo', ctx.report)} />;
     case 'LandingSampleAnimation':
-      return <LandingSampleAnimation key={k} demo={reportOf(p.view, 'demo', ctx.report)} values={ctx.values} sample={ctx.report.options} />; // step D (b): the option rows name and size the built options
+      return <LandingSampleAnimation key={k} demo={reportOf(p.view, 'demo', ctx.report)} values={ctx.values} sample={ctx.report.sample} />; // step D (b): the option rows name and size the built options; session 9 (RR-0609): the full sample's eight, not the trimmed three
     case 'ReportPage':
       return <ReportPage key={k} view={reportOf(p.view, 'sample', ctx.report)} footer={footerOf2(ctx.report)} />;
     case 'Picture':

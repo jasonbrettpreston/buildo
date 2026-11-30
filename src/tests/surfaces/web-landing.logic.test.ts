@@ -37,6 +37,8 @@ import { citywideLines } from '@/lib/parcels/what-we-checked';
 import { REPORT_CHECK_KEYS } from '@/lib/parcels/report-check-pace';
 import { alertView, citywideTexts, fileValues, LANDING_OPTION_ROWS, LANDING_READS, landingMetadata, optionsView, readCitywide, readLanding, sampleBigger, sampleNearby, sampleView, scenarioList } from '@/lib/surfaces/maxbld-landing';
 import { applyIllustrative, capturePages, captureLandingSample, LANDING_SAMPLE, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
+import { buildPage } from '@/lib/surfaces/report/core';
+import { reportCtx } from '@/lib/surfaces/report/data';
 import { FIXTURE_LIMITS, FIXTURE_ROW, fixtureDb } from './web-landing-fixture';
 import { tidyPlans } from '@/lib/surfaces/maxbld-static';
 
@@ -374,29 +376,51 @@ describe('task-474 RR-0602 the sample reads as the artifact', () => {
     expect(pagesSrc).not.toMatch(/illustrative/i); // the real page capture never reads the landing field
     expect(src.match(/applyIllustrative\(buildPage/g)?.length).toBe(1); // applied once: the landing sample
   });
-  it('the option rows: labels, names and max build values as the artifact; no pending text in the summary', () => {
+  // Session 9 (RR-0604 "The report should be the rull report with all options and no coming soo section"; RR-0609 "yes 8 options"; dated
+  // 2026-11-30, supersedes the three-option pin): the sample is the full report: eight options in the operator's order, every one sized and filled
+  // with illustrative values, the summary heading "8 options", no coming-soon section, and no pending, "not yet" or empty-dash text anywhere.
+  const EIGHT = ['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex (4 Units)', 'House with a Secondary Suite', 'Garden Suite',
+    'Laneway Suite', 'Renovation (Rear Addition)', 'Houseplex (6 Units)'];
+  it('the option rows: all eight options, labels, names and illustrative max build values; Option 2 and 3 keep the artifact values', () => {
     const summary = sampleView().sections.find((x) => x.kind === 'summary');
     const by = (role: string): string[] => (summary?.parts ?? []).filter((p) => p.role === role).map((p) => p.text);
-    expect(by('item.label')).toEqual(['Option 1', 'Option 2', 'Option 3']);
-    expect(by('item.title')).toEqual(['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex (4 Units)']);
-    expect((summary?.parts ?? []).filter((p) => p.kind === 'ref' && p.role === 'item.value').map((p) => p.text)).toEqual(['1,650', '4,137']);
-    expect((summary?.parts ?? []).filter((p) => p.kind === 'pending')).toEqual([]);
-    for (const id of ['o1', 'o2', 'o3']) {
-      const o = sampleView().sections.find((x) => x.id === id);
-      expect((o?.parts ?? []).filter((p) => (p.role === 'label' || p.role === 'title') && p.kind === 'pending'), id).toEqual([]);
-    }
+    expect(by('heading')).toEqual(['8 options']);
+    expect(by('item.label')).toEqual(['Option 1', 'Option 2', 'Option 3', 'Option 4', 'Option 5', 'Option 6', 'Option 7', 'Option 8']);
+    expect(by('item.title')).toEqual(EIGHT);
+    expect((summary?.parts ?? []).filter((p) => p.kind === 'ref' && p.role === 'item.value').map((p) => p.text))
+      .toEqual(['2,480', '1,650', '4,137', '2,950', '1,280', '1,180', '640', '5,420']);
+    expect(by('item.max')).toEqual(Array(8).fill('Max build:'));
   });
-  it('the alert card: its option is the first sized one (Option 2, as the artifact), the figure 3,122 and the nearby 12 Sample Ave from the sample', () => {
+  it('the full report: the option sections o1 to o8 in order, each titled; no coming-soon section; nothing pending, "not yet" or "—" anywhere', () => {
+    const v = sampleView();
+    const opts = v.sections.filter((x) => x.kind === 'option');
+    expect(opts.map((x) => x.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
+    expect(opts.map((x) => x.parts.find((p) => p.role === 'title')?.text)).toEqual(EIGHT);
+    expect(v.sections.filter((x) => x.kind === 'coming_soon')).toEqual([]);
+    const all = v.sections.flatMap((x) => x.parts.map((p) => ({ at: `${x.id}.${p.role}`, kind: p.kind, text: p.text })));
+    expect(all.filter((p) => p.kind === 'pending')).toEqual([]);
+    expect(all.filter((p) => /not yet|coming soon/i.test(p.text))).toEqual([]);
+    expect(all.filter((p) => p.text === '—' || p.text === '')).toEqual([]);
+    const row = (id: string, role: string): string | undefined => opts.find((x) => x.id === id)?.parts.find((p) => p.role === role)?.text;
+    expect([row('o1', 'size.value'), row('o1', 'size.m2'), row('o8', 'size.value'), row('o8', 'cost.value')]).toEqual(['2,480', '230 m²', '5,420', '$2,710,000']);
+  });
+  it('the alert card: its option is the one the sample names (Option 2, as the artifact), the figure 3,122 and the nearby 12 Sample Ave', () => {
     const row = alertView(sampleView()).sections[0]?.parts.map((p) => p.text);
     expect(row).toEqual(['Option 2', 'Detached House (Flat Roof)']);
     expect([sampleBigger(), sampleNearby()]).toEqual(['3,122', '12 Sample Ave']);
     expect(CONTENT['how.3.nearby']).toBe('Approved nearby · {value}');
     expect(CONTENT['how.3.nearby']).not.toMatch(/\d/);
   });
-  it('RED (planted): an illustrative key that names no built part throws; a pending part left pending is refused', () => {
+  it('RED (planted): a key that names no part throws; a part left pending or a cloned value left unfilled is refused', () => {
     const s = rj(LANDING_SAMPLE);
-    expect(() => applyIllustrative(clone(s.rendered_tree), { ...s.illustrative, parts: { 'o9.label': 'Option 9' } })).toThrow(/o9\.label/);
-    expect(() => applyIllustrative(clone(s.rendered_tree), { ...s.illustrative, parts: {} })).not.toThrow();
+    const ill = s.illustrative;
+    const raw = (): ReturnType<typeof buildPage> => buildPage(s.response_fixture, reportCtx); // the page as built, before the illustrative pass
+    expect(() => applyIllustrative(raw(), { ...ill, sections: { ...ill.sections, o9: { label: 'Option 9' } } })).toThrow(/o9/);
+    const o5 = { ...ill.options[4], parts: Object.fromEntries(Object.entries(ill.options[4].parts as Record<string, string>).filter(([k]) => k !== 'size.value')) };
+    expect(() => applyIllustrative(raw(), { ...ill, options: ill.options.map((o: { id: string }) => (o.id === 'o5' ? o5 : o)) })).toThrow(/o5\.size\.value/);
+    const noNote = Object.fromEntries(Object.entries(ill.common as Record<string, string>).filter(([k]) => k !== 'cost.panel.note'));
+    expect(() => applyIllustrative(raw(), { ...ill, common: noNote })).toThrow(/left pending: .*o1\.cost\.panel\.note/);
+    expect(() => applyIllustrative(raw(), ill)).not.toThrow();
   });
 });
 

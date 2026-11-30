@@ -163,7 +163,10 @@ export function alertView(view: PageView): PageView {
     items.at(-1)?.push(p);
   }
   // task-474 RR-0602: a sized item carries its value as a ref (a not-evaluated option's value is the contract's content text, not a size).
-  const sized = items.find((it) => it.some((p) => p.role === 'item.value' && p.kind === 'ref' && p.text !== ''));
+  // Session 9 (RR-0604; dated 2026-11-30): every option of the full sample is sized, so the sample names the alert's option (illustrative.alert,
+  // o2 as the artifact draws it); the item must be that option and sized.
+  const want = illustrative('alert');
+  const sized = items.find((it) => it[0]?.option === want && it.some((p) => p.role === 'item.value' && p.kind === 'ref' && p.text !== ''));
   if (sized === undefined) throw new Error('maxbld-landing: the sample view has no sized option');
   const parts = sized.filter((p) => p.role === 'item.label' || p.role === 'item.title');
   return { ...view, sections: [{ ...summary, parts }] };
@@ -173,7 +176,7 @@ export function alertView(view: PageView): PageView {
  * supersedes "the largest sized option"): the alert card's "Now up to N sq ft" figure and the nearby pill's address are the committed sample's own
  * illustrative values (web_landing.sample.json illustrative.bigger and .nearby; the artifact's index.html MAXBLD.sBig and src.html:509), read as
  * written. A missing value throws (a committed-file defect, as sampleView). */
-const illustrative = (key: 'bigger' | 'nearby'): string => {
+const illustrative = (key: 'bigger' | 'nearby' | 'alert'): string => {
   const v = (sample as { illustrative?: Record<string, unknown> }).illustrative?.[key];
   if (typeof v !== 'string' || v === '') throw new Error(`maxbld-landing: the sample has no illustrative ${key}`);
   return v;

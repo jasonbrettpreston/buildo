@@ -21,7 +21,7 @@ import { createElement as h, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AdminMantineProvider } from '../../components/surfaces/web/AdminMantineProvider';
 import { StaticBinding, staticWebTree, type StaticNode, type StaticReport, type StaticValues } from '../../components/surfaces/web/StaticBinding';
-import { optionsView, readLanding, sampleView } from '../../lib/surfaces/maxbld-landing';
+import { readLanding, sampleView } from '../../lib/surfaces/maxbld-landing';
 import { act, cleanup, render as mount } from '@testing-library/react';
 import { sceneOptionsOf, timesOf, type SampleController } from '../../components/surfaces/web/sampleScene';
 import { STATIC_CONTENT, staticPage } from '../../lib/surfaces/maxbld-static';
@@ -551,10 +551,16 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
   };
 
   it('the built options are the sample option rows that carry a size (label, name, size; numbered by their report place); the play marks follow', () => {
-    const { options, words } = sceneOptionsOf(optionsView(sampleView()));
-    expect(options).toEqual([{ n: 2, label: 'Option 2', name: 'Detached House (Flat Roof)', size: 1650 }, { n: 3, label: 'Option 3', name: 'Houseplex (4 Units)', size: 4137 }]);
+    const { options, words } = sceneOptionsOf(sampleView());
+    // Session 9 (RR-0604, RR-0609 "yes 8 options"; dated 2026-11-30, supersedes Option 2 and 3 only): all eight options of the full sample are built.
+    expect(options).toEqual([
+      { n: 1, label: 'Option 1', name: 'Detached House (Pitched Roof)', size: 2480 }, { n: 2, label: 'Option 2', name: 'Detached House (Flat Roof)', size: 1650 },
+      { n: 3, label: 'Option 3', name: 'Houseplex (4 Units)', size: 4137 }, { n: 4, label: 'Option 4', name: 'House with a Secondary Suite', size: 2950 },
+      { n: 5, label: 'Option 5', name: 'Garden Suite', size: 1280 }, { n: 6, label: 'Option 6', name: 'Laneway Suite', size: 1180 },
+      { n: 7, label: 'Option 7', name: 'Renovation (Rear Addition)', size: 640 }, { n: 8, label: 'Option 8', name: 'Houseplex (6 Units)', size: 5420 },
+    ]);
     expect(words).toEqual({ max: 'Max build:', unit: 'sq ft' });
-    expect(timesOf(options.length)).toEqual({ T_FOLD: 11800, T_READY: 13050, T_DONE: 14850 });
+    expect(timesOf(options.length)).toEqual({ T_FOLD: 26200, T_READY: 27450, T_DONE: 29250 });
   });
 
   it('server markup: the option label and the by-law card over the stage; the frame bar status and the progress fill the engine drives', async () => {
@@ -599,7 +605,8 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect(demo.state).toBe('playing');
   });
 
-  it('seek: at 5 s the five citywide lines are done with their full counts and the by-law card is in; at 8 s Option 2 builds; at 11.7 s Option 3 is built', async () => {
+  // Session 9 (RR-0609, dated 2026-11-30): eight options build from 7 s, 2.4 s each (Option 2 from 9.4 s, Option 3 from 11.8 s); prior pins 8 s and 11.7 s.
+  it('seek: at 5 s the five citywide lines are done with their full counts and the by-law card is in; at 10.4 s Option 2 builds; at 14.1 s Option 3 is built', async () => {
     const { demo, q, lis, l } = await live();
     act(() => demo.seek(5000));
     const lines = l.report.demo?.checked?.groups.flatMap((g) => g.lines) ?? [];
@@ -608,14 +615,14 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
       expect(lis[i]?.querySelector('.num')?.textContent).toBe(l.values[`checked.citywide.${x.key}`]);
     });
     expect(Number(q('[data-part="bl"]').style.opacity)).toBeGreaterThan(0);
-    expect(q('.lsa-prog-fill').style.transform).toBe('scaleX(0.383)');
+    expect(q('.lsa-prog-fill').style.transform).toBe('scaleX(0.182)');
     expect(q('[data-part="dyn"]').innerHTML).toMatch(/<path d="M/);
-    act(() => demo.seek(8000)); // 1 s into Option 2: its lid is still dropping (roofF d 820, u 460)
+    act(() => demo.seek(10400)); // 1 s into Option 2: its lid is still dropping (roofF d 820, u 460)
     expect([q('[data-part="labO"]').textContent, q('[data-part="labT"]').textContent]).toEqual(['Option 2', 'Detached House (Flat Roof)']);
     const mid = Number(q('[data-part="labN"]').textContent?.replace(/,/g, ''));
     expect(mid).toBeGreaterThan(0);
     expect(mid).toBeLessThan(1650);
-    act(() => demo.seek(11700));
+    act(() => demo.seek(14100));
     expect([q('[data-part="labO"]').textContent, q('[data-part="labT"]').textContent, q('[data-part="labN"]').textContent]).toEqual(['Option 3', 'Houseplex (4 Units)', '4,137']);
   });
 

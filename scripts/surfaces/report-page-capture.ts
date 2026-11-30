@@ -53,25 +53,85 @@ export const capturePages = (root: string): Map<string, string> => {
 // lot with only the address changed (launch gate 4).
 export const LANDING_SAMPLE = 'scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json';
 // task-474 RR-0602 (operator 2026-11-30, "the sample report should have all fakes number to illustrate what a real one would look like"; RR-0603):
-// the sample's own `illustrative` field (landing-only data) fills the parts the page contract leaves pending (each option's label and title, as the
-// artifact names them). A key is `<option section id>.<role>`; the part becomes a content-kind part with the illustrative text, and every summary
-// ref to it carries the same text. A key that names no built part throws (never a silent no-op). capturePages never calls this: the real report
-// page and its goldens are unchanged.
+// the sample's own `illustrative` field (landing-only data) fills the sample so it reads as a real report. Session 9 (RR-0604 "The report should be
+// the rull report with all options and no coming soo section"; RR-0609 "yes 8 options"): the field holds the eight options in order. An option
+// with `from` is a new section cloned from that built option (its value keys renamed, its scenario set) and every cloned value part must be
+// refilled; a part is filled from the option's own key `<role>#<brief>` or `<role>`, else the fills shared by every option (`common`).
+// `sections` fills a named section the same way; `drop` leaves sections out (the coming-soon list). The summary items are rebuilt from the
+// option sections in order (one item per option, the shape of the first sized item). It throws on a key that names no part, a cloned value left
+// unfilled, or any part left pending or empty ("—"). capturePages never calls this: the real report page and its goldens are unchanged.
+type Fills = Record<string, string>;
+const fillOf = (p: Json, own: Fills, common: Fills, used: Set<string>, tag: string): string | undefined => {
+  for (const [src, pre] of [[own, tag], [common, 'common']] as Array<[Fills, string]>) {
+    for (const k of [`${String(p.role)}#${String(p.brief)}`, String(p.role)]) {
+      if (src[k] !== undefined) { used.add(`${pre}.${k}`); return src[k]; }
+    }
+  }
+  return undefined;
+};
+const filled = (sec: Json, own: Fills, common: Fills, used: Set<string>, mustValues: boolean): Json => ({
+  ...sec,
+  parts: (sec.parts as Json[]).map((p) => {
+    const text = fillOf(p, own, common, used, String(sec.id));
+    if (text !== undefined) return { role: p.role, brief: p.brief, kind: 'content', text };
+    if (mustValues && p.kind === 'value') throw new Error(`landing sample: ${String(sec.id)}.${String(p.role)} (${String(p.brief)}) is a cloned value left unfilled`);
+    return p;
+  }),
+});
 export const applyIllustrative = (tree: Json, ill: Json): Json => {
-  const parts = (ill?.parts ?? {}) as Record<string, string>;
+  const common = (ill?.common ?? {}) as Fills;
+  const named = (ill?.sections ?? {}) as Record<string, Fills>;
+  const drop = new Set((ill?.drop ?? []) as string[]);
+  const options = (ill?.options ?? []) as Array<{ id: string; from?: string; scenario?: string; parts: Fills }>;
   const used = new Set<string>();
-  const sections = (tree.sections as Json[]).map((s) => ({
-    ...s,
-    parts: (s.parts as Json[]).map((p) => {
-      const own = `${String(s.id)}.${String(p.role)}`;
-      const ref = s.kind === 'summary' && p.kind === 'ref' ? `${String(p.option)}.${String(p.ref)}` : undefined;
-      if (s.kind === 'option' && parts[own] !== undefined) { used.add(own); return { role: p.role, brief: p.brief, kind: 'content', text: parts[own] }; }
-      if (ref !== undefined && parts[ref] !== undefined) return { ...p, text: parts[ref] };
-      return p;
-    }),
-  }));
-  const unused = Object.keys(parts).filter((k) => !used.has(k));
-  if (unused.length) throw new Error(`landing sample: illustrative keys name no built option part: ${unused.join(', ')}`);
+  const src = tree.sections as Json[];
+  const byId = new Map(src.map((x) => [String(x.id), x]));
+  const lastOpt = [...src].reverse().find((x) => x.kind === 'option');
+  const clone = (o: (typeof options)[number]): Json => {
+    const t = byId.get(String(o.from));
+    if (t?.kind !== 'option') throw new Error(`landing sample: ${o.id} is cloned from ${String(o.from)}, which is not a built option`);
+    const parts = (t.parts as Json[]).map((p) => (typeof p.key === 'string' ? { ...p, key: p.key.replace(`${String(o.from)}.`, `${o.id}.`) } : { ...p }));
+    return filled({ ...t, id: o.id, scenario: o.scenario ?? t.scenario, parts }, o.parts, common, used, true);
+  };
+  const own = (id: string): Fills | undefined => options.find((o) => o.id === id && o.from === undefined)?.parts;
+  const out: Json[] = [];
+  for (const x of src) {
+    const id = String(x.id);
+    if (drop.has(id)) { used.add(`drop.${id}`); continue; }
+    if (x.kind === 'option') out.push(filled(x, own(id) ?? {}, common, used, false));
+    else if (named[id] !== undefined) out.push(filled(x, named[id], {}, used, false));
+    else out.push(x);
+    if (x === lastOpt) out.push(...options.filter((o) => o.from !== undefined).map(clone));
+  }
+  // The summary: one item per option section, in order, in the shape of the first sized item (label, title, max, value, unit).
+  const opts = out.filter((x) => x.kind === 'option');
+  const sections = out.map((x) => {
+    if (x.kind !== 'summary') return x;
+    const ps = x.parts as Json[];
+    const items: Json[][] = [];
+    for (const p of ps) { if (p.role === 'item.label') items.push([]); items.at(-1)?.push(p); }
+    const shape = items.find((it) => it.some((p) => p.role === 'item.value' && p.kind === 'ref'));
+    if (shape === undefined) throw new Error('landing sample: the summary has no sized item to rebuild from');
+    const head = ps.slice(0, ps.findIndex((p) => p.role === 'item.label'));
+    const rebuilt = opts.flatMap((o) => shape.map((p) => {
+      if (p.kind !== 'ref') return { ...p, option: o.id };
+      const ref = String(p.ref);
+      const part = (o.parts as Json[]).find((q) => q.role === ref);
+      if (part === undefined) throw new Error(`landing sample: ${String(o.id)} has no ${ref} for the summary`);
+      return { ...p, option: o.id, text: part.text };
+    }));
+    return { ...x, parts: [...head, ...rebuilt] };
+  });
+  const keys = [
+    ...Object.keys(common).map((k) => `common.${k}`),
+    ...Object.entries(named).flatMap(([id, f]) => Object.keys(f).map((k) => `${id}.${k}`)),
+    ...options.flatMap((o) => Object.keys(o.parts).map((k) => `${o.id}.${k}`)),
+    ...[...drop].map((id) => `drop.${id}`),
+  ];
+  const unused = keys.filter((k) => !used.has(k));
+  if (unused.length) throw new Error(`landing sample: illustrative keys name no part: ${unused.join(', ')}`);
+  const left = sections.flatMap((x) => (x.parts as Json[]).filter((p) => p.kind === 'pending' || p.text === '—').map((p) => `${String(x.id)}.${String(p.role)}`));
+  if (left.length) throw new Error(`landing sample: parts left pending: ${left.join(', ')}`);
   return { ...tree, sections };
 };
 
