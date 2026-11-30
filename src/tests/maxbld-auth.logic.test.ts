@@ -233,7 +233,8 @@ describe('the MaxBLD auth content', () => {
       // task-474 (RR-0548 Q2 B, dated 2026-11-29): the one named exception is password.hint, whose digit is the GoTrue minimum (pinned below).
       expect([k, k !== 'password.hint' && /\d/.test(v)]).toEqual([k, false]);
       expect([k, /\b(AI|satellite|guarantee|every scenario|updated)\b/i.test(v)]).toEqual([k, false]);
-      expect([k, /@/.test(v)]).toEqual([k, false]);
+      // task-474 step 5b (RR-0582, dated 2026-11-30): field.email.placeholder is the drawn example address (login.html:266), the one @.
+      expect([k, k !== 'field.email.placeholder' && /@/.test(v)]).toEqual([k, false]);
     }
   });
 });
@@ -269,5 +270,46 @@ describe('task-474 step 5a: the sign-in shell as Small Pages v8 draws it', () =>
       const link = set('inline-flex min-h-[44px] items-center text-report-muted no-underline hover:text-report-ink');
       expect([m, links]).toEqual([m, [`${link}|/terms|Terms of Service`, `${link}|/privacy|Privacy Policy`, `${link}|/help|Help &amp; Support`]]);
     }
+  });
+});
+
+// task-474 McWeb card 9 step 5b (session 12, dated 2026-11-30; RR-0582; REVIEW-A /login items 3-7, 9, 11, 13): the Log in form as
+// Small Pages v8 login.html frame 1 draws it (:263-274): the head group, labels 600 14/20 t2 (:107), fields 12/16 inside with grey
+// placeholders "you@example.com" and "Password" (:108-109, 266-267), Show as an underlined link (:134, 141), Forgot password? as a link
+// pulled 8 nearer (.row-r :169), the amber button with its shadow (:127), "or" between two hairlines (:170-171), Google as the white
+// bordered button with the small shadow (:128), and "New to MaxBLD? Create account" with the link bold and underlined (:167-168).
+// No Apple button on the web (RR-0586).
+describe('task-474 step 5b: the Log in form as Small Pages v8 draws it', () => {
+  const html = (mode: LoginVariant['mode']): string =>
+    renderToStaticMarkup(createElement(LoginForm, { variant: { mode, text: AUTH_TEXT, afterSignIn: '/parcel-tool' } }));
+  const set = (s: string): string => s.split(/\s+/).filter(Boolean).sort().join(' ');
+  const missing = (have: string, want: string): string[] => want.split(/\s+/).filter((c) => !have.split(/\s+/).includes(c));
+  const LINK = set('inline-flex min-h-[44px] items-center font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink');
+  it('the head group, the labels and the fields with their placeholders', () => {
+    const h = html('login');
+    expect(/<div class="grid gap-2"><h1 /.test(h)).toBe(true);
+    const labels = [...h.matchAll(/<div class="grid gap-2"><label for="([^"]+)" class="([^"]+)">/g)].map((m) => `${m[1]}|${set(m[2] as string)}`);
+    const label = set('text-[14px]/[20px] font-semibold text-report-muted');
+    expect(labels).toEqual([`mx-email|${label}`, `mx-password|${label}`]);
+    expect(/<input id="mx-email" type="email" placeholder="you@example.com"/.test(h)).toBe(true);
+    expect(/<input id="mx-password" type="password" placeholder="Password"/.test(h)).toBe(true);
+    for (const m of h.matchAll(/<input id="mx-[a-z]+"[^>]*class="([^"]+)"/g)) expect(missing(m[1] as string, 'px-4 py-3 text-[16px]/[24px] placeholder:text-report-soft')).toEqual([]);
+    expect(AUTH_TEXT['field.email.placeholder']).toBe('you@example.com');
+  });
+  it('Show and Forgot password? are underlined links; the button, the "or" rule and Google as drawn', () => {
+    const h = html('login');
+    const show = /<button type="button" aria-pressed="false" aria-label="Show password" class="([^"]+)">Show</.exec(h)?.[1] ?? '';
+    expect(missing(show, 'font-semibold text-[14px]/[20px] underline underline-offset-[3px] decoration-report-field')).toEqual([]);
+    expect(/<div class="-my-2 flex text-\[14px\]\/\[20px\]"><a class="([^"]+)" href="\/reset-password">Forgot password\?<\/a><\/div>/.exec(h)?.[1]?.split(/\s+/).sort().join(' ')).toBe(LINK);
+    const submit = /<button type="submit"[^>]*class="([^"]+)"/.exec(h)?.[1] ?? '';
+    expect(missing(submit, 'shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] text-[16px]/[24px] font-bold')).toEqual([]);
+    expect(set((/<div class="([^"]+)">or<\/div>/.exec(h)?.[1] ?? '').replace(/&#x27;/g, "'"))).toBe(set("flex items-center gap-3 text-[13px]/[18px] text-report-soft before:h-px before:flex-1 before:bg-report-line before:content-[''] after:h-px after:flex-1 after:bg-report-line after:content-['']"));
+    const google = /<button type="button" class="([^"]+)">Continue with Google</.exec(h)?.[1] ?? '';
+    expect(missing(google, 'border-report-button-border bg-report-button shadow-report-small font-semibold text-[16px]/[24px]')).toEqual([]);
+    expect(h).not.toContain('Apple');
+  });
+  it('"New to MaxBLD? Create account": the prompt, then the link bold and underlined, 8 apart', () => {
+    const m = /<div class="([^"]+)"><span>New to MaxBLD\?<\/span><a class="([^"]+)" href="\/signup">Create account<\/a><\/div>/.exec(html('login'));
+    expect([set(m?.[1] ?? ''), set(m?.[2] ?? '')]).toEqual([set('flex flex-wrap items-center gap-x-2 text-[14px]/[20px] text-report-muted'), LINK]);
   });
 });

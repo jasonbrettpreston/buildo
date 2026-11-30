@@ -202,21 +202,24 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
   // byte for byte in src/tests/maxbld-auth.logic.test.ts).
   function renderMaxbld(v: LoginVariant) {
     const t = v.text;
-    const field = 'w-full min-h-[48px] px-3 rounded-xl bg-report-card border border-report-field text-report-ink focus:outline-none focus:ring-2 focus:ring-report-amber';
-    const label = 'block text-sm font-medium text-report-ink mb-2';
-    const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber-hi disabled:opacity-60';
+    // task-474 step 5b (RR-0582; Small Pages v8 login.html:107-109, 127, 141): labels 600 14/20 t2, fields 12/16 inside with grey placeholders,
+    // the amber button with its shadow (the navCta pattern), and the bold underlined text link.
+    const field = 'w-full min-h-[48px] px-4 py-3 rounded-xl bg-report-card border border-report-field text-[16px]/[24px] text-report-ink placeholder:text-report-soft focus:outline-none focus:ring-2 focus:ring-report-amber';
+    const label = 'text-[14px]/[20px] font-semibold text-report-muted';
+    const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-[16px]/[24px] text-report-count-ink font-bold shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi disabled:opacity-60';
+    const link = 'inline-flex min-h-[44px] items-center font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink';
     const quiet = 'inline-flex min-h-[44px] items-center text-report-ink underline-offset-4 hover:underline';
     const footLink = 'inline-flex min-h-[44px] items-center text-report-muted no-underline hover:text-report-ink'; // login.html:174 .foot a
     // task-474 (RR-0548 Q2 B; Small Pages v8 login.html:267, create-account.html:268, reset-password.html:289-290): a password box with its Show
     // control (a type=button toggle of this box only, aria-pressed) and, where the frame draws one, its hint line under the box.
     const passwordBox = (id: string, text: string, value: string, set: (x: string) => void, autoComplete: string, hint?: string) => (
-      <div>
+      <div className="grid gap-2">
         <label htmlFor={id} className={label}>{text}</label>
         <div className="relative">
-          <input id={id} type={shown[id] === true ? 'text' : 'password'} autoComplete={autoComplete} required value={value} onChange={(e) => set(e.target.value)} className={`${field} pr-20`} {...(hint === undefined ? {} : { 'aria-describedby': `${id}-h` })} />
-          <button type="button" aria-pressed={shown[id] === true} aria-label={t['password.show.label']} onClick={() => setShown((s) => ({ ...s, [id]: s[id] !== true }))} className="absolute inset-y-0 right-0 inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 text-sm font-semibold text-report-ink underline-offset-4 hover:underline">{t['password.show']}</button>
+          <input id={id} type={shown[id] === true ? 'text' : 'password'} placeholder={text} autoComplete={autoComplete} required value={value} onChange={(e) => set(e.target.value)} className={`${field} pr-20`} {...(hint === undefined ? {} : { 'aria-describedby': `${id}-h` })} />
+          <button type="button" aria-pressed={shown[id] === true} aria-label={t['password.show.label']} onClick={() => setShown((s) => ({ ...s, [id]: s[id] !== true }))} className="absolute inset-y-0 right-4 inline-flex min-h-[44px] min-w-[44px] items-center justify-end text-[14px]/[20px] font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink">{t['password.show']}</button>
         </div>
-        {hint !== undefined && <p id={`${id}-h`} className="mt-1 text-sm text-report-soft">{hint}</p>}
+        {hint !== undefined && <p id={`${id}-h`} className="text-sm text-report-soft">{hint}</p>}
       </div>
     );
     const KEYS: Record<LoginVariant['mode'], { title: AuthKey; submit: AuthKey; busy: AuthKey }> = {
@@ -241,25 +244,27 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     else
       body = (
         <>
-          <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{t[k.title]}</h1>
-          {v.mode === 'signup' && <p className="mt-2 text-report-muted">{t['signup.lead']}</p>}
-          {v.mode === 'reset' && <p className="mt-2 text-report-muted">{t['reset.lead']}</p>}
-          <form onSubmit={handleMaxbldSubmit} className="mt-6 space-y-4">
+          <div className="grid gap-2">
+            <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{t[k.title]}</h1>
+            {v.mode === 'signup' && <p className="text-report-muted">{t['signup.lead']}</p>}
+            {v.mode === 'reset' && <p className="text-report-muted">{t['reset.lead']}</p>}
+          </div>
+          <form onSubmit={handleMaxbldSubmit} className="grid gap-4">
             {v.mode === 'signup' && (
-              <div>
+              <div className="grid gap-2">
                 <label htmlFor="mx-name" className={label}>{t['field.name']}</label>
                 <input id="mx-name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className={field} />
               </div>
             )}
             {v.mode !== 'set' && (
-              <div>
+              <div className="grid gap-2">
                 <label htmlFor="mx-email" className={label}>{t['field.email']}</label>
-                <input id="mx-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+                <input id="mx-email" type="email" placeholder={t['field.email.placeholder']} autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
               </div>
             )}
             {v.mode !== 'reset' && passwordBox('mx-password', v.mode === 'set' ? t['set.field.password'] : t['field.password'], password, setPassword, v.mode === 'login' ? 'current-password' : 'new-password', v.mode === 'login' ? undefined : t['password.hint'])}
             {v.mode === 'set' && passwordBox('mx-confirm', t['set.field.confirm'], confirm, setConfirm, 'new-password', t['set.mismatch'])}
-            {v.mode === 'login' && <Link className={quiet} href="/reset-password">{t['login.forgot']}</Link>}
+            {v.mode === 'login' && <div className="-my-2 flex text-[14px]/[20px]"><Link className={link} href="/reset-password">{t['login.forgot']}</Link></div>}
             {error && <p role="alert" className="text-sm text-report-no">{error}</p>}
             <button type="submit" disabled={loading} className={primary}>
               {loading ? t[k.busy] : t[k.submit]}
@@ -267,17 +272,15 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
           </form>
           {(v.mode === 'login' || v.mode === 'signup') && (
             <>
-              <p className="my-4 text-center text-sm text-report-soft">{t['or']}</p>
-              <button type="button" onClick={handleMaxbldGoogle} disabled={loading} className="w-full min-h-[48px] rounded-xl border border-report-button-border bg-report-button text-report-ink font-semibold hover:bg-report-tile disabled:opacity-60">
+              <div className="flex items-center gap-3 text-[13px]/[18px] text-report-soft before:h-px before:flex-1 before:bg-report-line before:content-[''] after:h-px after:flex-1 after:bg-report-line after:content-['']">{t['or']}</div>
+              <button type="button" onClick={handleMaxbldGoogle} disabled={loading} className="w-full min-h-[48px] rounded-xl border border-report-button-border bg-report-button text-[16px]/[24px] text-report-ink font-semibold shadow-report-small hover:bg-report-tile disabled:opacity-60">
                 {t['google']}
               </button>
             </>
           )}
-          <p className="mt-6 text-sm text-report-muted">
-            {v.mode === 'login' && (<>{t['login.create.prompt']} <Link className={quiet} href="/signup">{t['login.create.link']}</Link></>)}
-            {v.mode === 'signup' && (<>{t['signup.login.prompt']} <Link className={quiet} href="/login">{t['signup.login.link']}</Link></>)}
-            {v.mode === 'reset' && <Link className={quiet} href="/login">{t['back.login']}</Link>}
-          </p>
+          {v.mode === 'login' && <div className="flex flex-wrap items-center gap-x-2 text-[14px]/[20px] text-report-muted"><span>{t['login.create.prompt']}</span><Link className={link} href="/signup">{t['login.create.link']}</Link></div>}
+          {v.mode === 'signup' && <div className="flex flex-wrap items-center gap-x-2 text-[14px]/[20px] text-report-muted"><span>{t['signup.login.prompt']}</span><Link className={link} href="/login">{t['signup.login.link']}</Link></div>}
+          {v.mode === 'reset' && <p className="text-sm text-report-muted"><Link className={quiet} href="/login">{t['back.login']}</Link></p>}
         </>
       );
     return (
@@ -288,7 +291,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
           <span aria-hidden="true" className="text-[24px]/[28px] font-extrabold tracking-[-.03em] text-report-ink">{t['wordmark.max']}<b className="font-extrabold text-report-wordmark">{t['wordmark.bld']}</b></span>
           <span aria-hidden="true" className="text-[12px]/[16px] font-semibold tracking-[.14em] uppercase text-report-muted">{t['tagline']}</span>
         </div>
-        <div>{body}</div>
+        {body}
         <nav aria-label="Footer" className="mt-2 grid justify-items-start text-[13px]/[18px] text-report-soft">
           <div className="flex flex-wrap gap-x-4">
             <Link className={footLink} href="/terms">{t['footer.terms']}</Link>
