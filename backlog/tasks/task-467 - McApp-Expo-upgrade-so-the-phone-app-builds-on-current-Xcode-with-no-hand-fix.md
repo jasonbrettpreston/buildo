@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-30T15:31:00Z'
+updated_date: '2026-11-30T15:32:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -402,4 +402,6 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/grounder-r1/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/grounder-r1/TRIAGE.md
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 6 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/grounder-r2/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/grounder-r2/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
