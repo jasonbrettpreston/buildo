@@ -132,7 +132,7 @@
                   "testID": "static-contents",
                   "id": "contents",
                   "component": "section",
-                  "className": "gap-4"
+                  "className": "gap-3"
                 },
                 "children": [
                   {
@@ -140,7 +140,7 @@
                     "props": {
                       "key": "contents-0",
                       "component": "h2",
-                      "className": "mt-4 text-lg leading-6 font-bold text-report-ink"
+                      "className": "text-xs leading-4 font-semibold uppercase tracking-[.06em] text-report-soft"
                     },
                     "children": [
                       {
@@ -149,72 +149,127 @@
                     ]
                   },
                   {
-                    "component": "Text",
+                    "component": "List",
                     "props": {
-                      "key": "contents-1",
-                      "testID": "static-link-/privacy#s1",
-                      "href": "/privacy#s1",
-                      "className": "inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
+                      "key": "contents-list",
+                      "type": "ordered",
+                      "className": "list-decimal ps-6 text-base leading-6 text-report-muted"
                     },
                     "children": [
                       {
-                        "content": "privacy.s1.h"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Text",
-                    "props": {
-                      "key": "contents-2",
-                      "testID": "static-link-/privacy#s2",
-                      "href": "/privacy#s2",
-                      "className": "inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
-                    },
-                    "children": [
+                        "component": "ListItem",
+                        "props": {
+                          "key": "contents-1-li"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "contents-1",
+                              "testID": "static-link-/privacy#s1",
+                              "href": "/privacy#s1",
+                              "className": "inline-flex min-h-11 items-center text-base leading-6 font-normal text-report-ink no-underline hover:underline focus-visible:outline-2 focus-visible:outline-report-amber",
+                              "place": 1
+                            },
+                            "children": [
+                              {
+                                "content": "privacy.s1.h"
+                              }
+                            ]
+                          }
+                        ]
+                      },
                       {
-                        "content": "privacy.s2.h"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Text",
-                    "props": {
-                      "key": "contents-3",
-                      "testID": "static-link-/privacy#s3",
-                      "href": "/privacy#s3",
-                      "className": "inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
-                    },
-                    "children": [
+                        "component": "ListItem",
+                        "props": {
+                          "key": "contents-2-li"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "contents-2",
+                              "testID": "static-link-/privacy#s2",
+                              "href": "/privacy#s2",
+                              "className": "inline-flex min-h-11 items-center text-base leading-6 font-normal text-report-ink no-underline hover:underline focus-visible:outline-2 focus-visible:outline-report-amber",
+                              "place": 2
+                            },
+                            "children": [
+                              {
+                                "content": "privacy.s2.h"
+                              }
+                            ]
+                          }
+                        ]
+                      },
                       {
-                        "content": "privacy.s3.h"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Text",
-                    "props": {
-                      "key": "contents-4",
-                      "testID": "static-link-/privacy#s4",
-                      "href": "/privacy#s4",
-                      "className": "inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
-                    },
-                    "children": [
+                        "component": "ListItem",
+                        "props": {
+                          "key": "contents-3-li"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "contents-3",
+                              "testID": "static-link-/privacy#s3",
+                              "href": "/privacy#s3",
+                              "className": "inline-flex min-h-11 items-center text-base leading-6 font-normal text-report-ink no-underline hover:underline focus-visible:outline-2 focus-visible:outline-report-amber",
+                              "place": 3
+                            },
+                            "children": [
+                              {
+                                "content": "privacy.s3.h"
+                              }
+                            ]
+                          }
+                        ]
+                      },
                       {
-                        "content": "privacy.s4.h"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Text",
-                    "props": {
-                      "key": "contents-5",
-                      "testID": "static-link-/privacy#s5",
-                      "href": "/privacy#s5",
-                      "className": "inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
-                    },
-                    "children": [
+                        "component": "ListItem",
+                        "props": {
+                          "key": "contents-4-li"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "contents-4",
+                              "testID": "static-link-/privacy#s4",
+                              "href": "/privacy#s4",
+                              "className": "inline-flex min-h-11 items-center text-base leading-6 font-normal text-report-ink no-underline hover:underline focus-visible:outline-2 focus-visible:outline-report-amber",
+                              "place": 4
+                            },
+                            "children": [
+                              {
+                                "content": "privacy.s4.h"
+                              }
+                            ]
+                          }
+                        ]
+                      },
                       {
-                        "content": "privacy.s5.h"
+                        "component": "ListItem",
+                        "props": {
+                          "key": "contents-5-li"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "contents-5",
+                              "testID": "static-link-/privacy#s5",
+                              "href": "/privacy#s5",
+                              "className": "inline-flex min-h-11 items-center text-base leading-6 font-normal text-report-ink no-underline hover:underline focus-visible:outline-2 focus-visible:outline-report-amber",
+                              "place": 5
+                            },
+                            "children": [
+                              {
+                                "content": "privacy.s5.h"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -1015,7 +1070,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json": "1dea05527845b5fc",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json": "d3b0200a5177afbd",
       "scripts/surfaces/parcel_product/F06/surfaces/web_privacy.descriptor.json": "d1cc839064aa9de8"
     }
   }

@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T19:44:00Z'
+updated_date: '2026-11-30T19:54:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1063,6 +1063,8 @@ Session 8 (2026-11-30) step D (b) RR-0604: red tests first (web-landing.ui step 
 Session 13 step 1 (2026-11-30; RR-0586, WALK-FINDINGS-20261130.md:10): Help as Small Pages v8 help.html:316-336 draws it: the lead sentence help.intro removed; Common questions (four hairline row links /help#figures, #variance, #reports-counted, #cancel); Contact us form (Topic native select name subject: General, Wrong address or lot, Billing; Your email + hint; Message textarea name body; Send message; We reply by email.). New part, named reason RR-0586: prose roles question, select, option, email, message, placeholder, hint, send; mapping.web.STATIC + NativeSelect, TextInput, Textarea (touch_targets lg). Send as built before: with the inbox the form is a mail link (get to mailto:<inbox>); no inbox: drawn, Send disabled; nothing posted to a server.
 
 Session 13 step 1 fix (seen in the 1440 pair): the Topic chevron is the icon list's one down chevron (help.html .chev), and the Common questions and Contact us headings sit on the .section gap (no mt-4).
+
+Session 14 step 1 (2026-11-30; RR-0582, RR-0533 Small Pages v8 terms-privacy.html:262-266): Terms and Privacy as drawn: the titles Terms of Service and Privacy Policy (prior MaxBLD Terms of Service, MaxBLD Privacy Policy; the document titles follow, staticTitle); the Contents label is the small-caps section label (.sec-h 12/16 600 .06em soft; prior an 18/24 700 h2); the entries are one ordered list (.toc: the list draws the number, grey t2) of plain ink links (400, no underline, underline on hover, 44 px rows; prior 600 underlined links with the number in the text). An entry stays its section's heading key (FE-61 T8); the binding draws the heading without its leading number, which must equal the entry's place (throws otherwise). The legal wording is unchanged; the Privacy entries 2, 3 and 4 read Payment handled by Stripe, How to delete your data, Asking for your data where the mock draws Payments (Stripe), Deleting your data, Seeing your data (the mock body is placeholder text; reported, not changed).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

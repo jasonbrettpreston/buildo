@@ -336,6 +336,10 @@ export const WEB_STATIC_LAYOUT = {
   hint: 'text-[13px] leading-[18px] text-report-soft',
   blockHeading: 'text-lg leading-6 font-bold text-report-ink', // v8 h2 700 18/24 on the .section gap (:66-67), no top margin
   chevron: 'h-[18px] w-[18px] text-report-muted', // v8 .in .chev (:113): t2, 18
+  // task-474 session 14 step 1 (terms-privacy.html:82 .sec-h, :226-227 .toc): the Contents label and its one ordered list of plain ink links.
+  secH: 'text-xs leading-4 font-semibold uppercase tracking-[.06em] text-report-soft', // .sec-h 600 12/16 .06em soft
+  toc: 'list-decimal ps-6 text-base leading-6 text-report-muted', // .toc: 24 indent, the number in t2
+  tocLink: 'inline-flex min-h-11 items-center text-base leading-6 font-normal text-report-ink no-underline hover:underline focus-visible:outline-2 focus-visible:outline-report-amber', // .toc a
 } as const;
 type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
 /** The one table (FE-61). */
@@ -436,6 +440,23 @@ const proseNode = (s: StaticSection): StaticNode => {
   const contact: Contact = { rows: null, form: null, field: null };
   // task-474 session 13: a section of question rows or a form keeps the v8 .section gap (12) and its h2 has no top margin.
   const block = s.parts.some((p) => p.role === 'question' || p.role === 'select');
+  // task-474 session 14 step 1 (terms-privacy.html:265-266; FE-61 T8, the section id contents): the Contents label, then one ordered list whose
+  // entries are the section headings; the list draws the number, so each entry carries its place and the heading's own "N. " is not drawn twice.
+  if (s.id === 'contents') {
+    const toc = node('List', { key: `${s.id}-list`, type: 'ordered', className: L.toc });
+    s.parts.forEach((p, i) => {
+      const key = `${s.id}-${i}`;
+      if (p.role === 'heading' && i === 0) kids.push(textNode(p, { key, component: 'h2', className: L.secH }));
+      else if (p.role === 'link') {
+        const a = textLink(p, key, L.tocLink);
+        a.props.place = toc.children.length + 1;
+        toc.children.push(node('ListItem', { key: `${key}-li` }, [a]));
+      }
+      else fail(`${s.id}: Contents is its label, then links`);
+    });
+    kids.push(toc);
+    return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.block }, kids);
+  }
   s.parts.forEach((p, i) => {
     const key = `${s.id}-${i}`;
     if (contactPart(s, p, key, kids, contact)) { list = null; return; }
@@ -931,6 +952,14 @@ const tailOf = (c: ReactNode, key: string): ReactNode[] => {
   const at = c.indexOf(' ');
   return at <= 0 ? [c] : [c.slice(0, at), <Text key={key} component="span" inherit className={L.narrowHide}>{c.slice(at)}</Text>];
 };
+/** Session 14 step 1 (terms-privacy.html:266 .toc): a Contents entry is its section heading ("2. Accounts"); the ordered list draws the number,
+ * so the entry is drawn without it, and the heading's number must be the entry's place in the list (else the two numbers would disagree). */
+const PLACED = /^(\d+)\.\s+(\S[\s\S]*)$/;
+const placed = (c: ReactNode, place: unknown): ReactNode => {
+  const m = typeof c === 'string' ? PLACED.exec(c) : null;
+  if (m === null || Number(m[1]) !== place) return fail(`a Contents entry is numbered by its place (${JSON.stringify(c)} at ${String(place)})`);
+  return m[2];
+};
 const tmOf = (c: ReactNode, key: string): ReactNode[] => {
   if (typeof c !== 'string') return [c];
   return c.split(TM_EDGE).filter((piece) => piece !== '').map((piece, i) => {
@@ -1016,7 +1045,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
   const raw = filled(n.children.map((c) => (isObj(c) && 'component' in c ? renderStaticNode(c as StaticNode, ctx) : resolveStaticRef(c, ctx.content, ctx.values))), p.value, ctx.values);
   const kids = p.brand === true ? raw.flatMap((c, i) => brandOf(c, `${String(p.key)}-b${i}`)) // task-474: the two-tone wordmark
     : p.tm === true ? raw.flatMap((c, i) => tmOf(c, `${String(p.key)}-t${i}`)) // task-474 walk fix step 3A: the word with the trademark sign
-    : p.narrowTail === true ? raw.flatMap((c, i) => tailOf(c, `${String(p.key)}-n${i}`)) : raw; // session 11 step 2: "Sample" on a phone
+    : p.narrowTail === true ? raw.flatMap((c, i) => tailOf(c, `${String(p.key)}-n${i}`)) // session 11 step 2: "Sample" on a phone
+      : p.place !== undefined ? raw.map((c) => placed(c, p.place)) : raw; // session 14 step 1: a Contents entry, its number drawn by the list
   const k = p.key as string | undefined; // React keys are passed by name, never spread
   const base = defined({ 'data-testid': p.testID, className: p.className });
   switch (n.component) {
@@ -1058,7 +1088,7 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
       // task-474 walk fix step 2a: a span takes the font of its line (Mantine Text otherwise sets its own 16 px size on a span).
       return <Text key={k} {...base} {...defined({ component: p.component, inherit: p.component === 'span' ? true : undefined, 'aria-hidden': p.decorative === true ? 'true' : undefined })}>{kids}</Text>;
     case 'List':
-      return <List key={k} {...base}>{kids}</List>;
+      return <List key={k} {...base} {...defined({ type: p.type === 'ordered' ? 'ordered' : undefined })}>{kids}</List>;
     case 'ListItem':
       return <ListItem key={k} {...base}>{kids}</ListItem>;
     case 'Button': {

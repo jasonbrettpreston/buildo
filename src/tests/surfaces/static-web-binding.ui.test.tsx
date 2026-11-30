@@ -646,3 +646,59 @@ describe('(h) task-474 session 13: Help questions and the contact form (RR-0586)
     expect(plant((p) => { delete (at(p)[2] as Json).topic; })).toThrow('an option has a listed topic');
   });
 });
+
+// (i) task-474 session 14 step 1 (terms-privacy.html:262-266, :82 .sec-h, :226-227 .toc): Terms and Privacy as drawn. The title is the mock's
+// ("Terms of Service", "Privacy Policy"; prior "MaxBLD Terms of Service", "MaxBLD Privacy Policy"); the Contents label is the small-caps section
+// label (12/16 600 .06em, soft); the entries are one ordered list (the list draws the numbers, grey t2) of plain ink links (400, no underline,
+// 44 px rows). An entry is its section's heading key (FE-61 T8 pin); the list draws its number, so the heading's own "N. " is not drawn twice and
+// must equal the entry's place. The legal wording is unchanged.
+describe('(i) task-474 session 14 step 1: the Terms and Privacy Contents and titles as drawn', () => {
+  const PAGES: Array<[string, string, string]> = [['web_terms', 'Terms of Service', '/terms'], ['web_privacy', 'Privacy Policy', '/privacy']];
+  it('the titles are the mock\'s', () => {
+    for (const [id, title] of PAGES) {
+      const { page, content } = staticPage(id, 'static');
+      render(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: {} })));
+      expect([id, screen.getByTestId('static-title').textContent]).toEqual([id, title]);
+      cleanup();
+    }
+  });
+  it('Contents: a small-caps label over one ordered list of plain ink links, the number drawn by the list', () => {
+    for (const [id, , own] of PAGES) {
+      const { page, content } = staticPage(id, 'static');
+      render(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: {} })));
+      const toc = screen.getByTestId('static-contents');
+      const label = toc.querySelector('h2') as HTMLElement;
+      expect([id, label.textContent]).toEqual([id, 'Contents']);
+      for (const c of ['uppercase', 'text-xs', 'leading-4', 'font-semibold', 'tracking-[.06em]', 'text-report-soft']) expect([id, c, label.className.split(/\s+/).includes(c)]).toEqual([id, c, true]);
+      const ol = toc.querySelector('ol') as HTMLElement;
+      expect([id, ol === null]).toEqual([id, false]);
+      for (const c of ['list-decimal', 'text-report-muted']) expect([id, c, ol.className.split(/\s+/).includes(c)]).toEqual([id, c, true]);
+      const entries = (page.sections.find((s) => s.id === 'contents')?.parts ?? []).filter((p) => p.role === 'link');
+      const links = Array.from(ol.querySelectorAll('li a'));
+      expect([id, links.length]).toEqual([id, entries.length]);
+      links.forEach((a, i) => {
+        const heading = content[entries[i]?.content as string] as string;
+        expect([id, a.textContent, a.getAttribute('href')]).toEqual([id, heading.replace(/^\d+\.\s+/, ''), `${own}#s${i + 1}`]);
+        const k = a.className.split(/\s+/);
+        expect([id, i, k.includes('text-report-ink'), k.includes('min-h-11'), k.includes('underline'), k.includes('font-semibold'), k.includes('hover:underline')]).toEqual([id, i, true, true, false, false, true]);
+      });
+      cleanup();
+    }
+  });
+  it('Back to contents stays the small underlined text link outside the list', () => {
+    const { page, content } = staticPage('web_terms', 'static');
+    render(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: {} })));
+    const back = screen.getAllByText('Back to contents');
+    expect(back.length).toBeGreaterThan(0);
+    for (const b of back) { expect(b.closest('ol')).toBeNull(); expect(b.className.split(/\s+/)).toContain('underline'); }
+  });
+  it('RED: a Contents entry whose heading number is not its place throws', () => {
+    const { page } = staticPage('web_terms', 'static');
+    const p = clone(page);
+    const toc = p.sections.find((s) => s.id === 'contents') as { parts: Json[] };
+    [toc.parts[1], toc.parts[2]] = [toc.parts[2] as Json, toc.parts[1] as Json];
+    const content = { ...STATIC_CONTENT.web_terms } as Record<string, string>;
+    const tree = staticWebTree(p as StaticPage);
+    expect(() => renderToStaticMarkup(provided(h(StaticBinding, { tree, content, values: {} })))).toThrow('a Contents entry is numbered by its place');
+  });
+});
