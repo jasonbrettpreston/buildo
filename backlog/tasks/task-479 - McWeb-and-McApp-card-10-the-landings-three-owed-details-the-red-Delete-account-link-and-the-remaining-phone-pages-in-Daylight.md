@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T19:19:00Z'
+updated_date: '2026-11-30T19:21:00Z'
 labels:
   - McWeb
   - McApp
@@ -308,6 +308,10 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 2026-11-30, owed to the later half (prereg MF-103-2, the second plan under the same queue row; ruled not this commit set by the orchestrator and grounder Cairn-Ground-O479, plan QUESTIONS-RULED question 4 A): scripts/surfaces/platform_shared/F10/surfaces/overlay_account_linking_sheet.descriptor.json and its census copy scripts/surfaces/_schema/census/mobile-product.json are stale since commit 6: the checks[].why at :149 (census :9991) says "The parent holds linkingExpectedEmail" (now mobile/src/hooks/useProviderSignIn.ts:68, the hook each page that mounts the sheet calls); outputs.why says the linkIdentity call lives in the parent screen (now the hook); the evidence pointers sign-in.tsx:164-190 and :194-227 point at moved lines; with them the plan-stage integration#7 family (dark_mode hardcoded fields, button texts, cites: 39 census rows, four descriptors) and the generated 127-surface-registry.md and 127-surface-review-queue.md.
 
 2026-11-30, session 5 (fix after the close): the push station's full suite on efc75e012 FAILED (run efc75e012-20261130-135912, suite.log:3599-3680; lane proof/station-fail-efc75e012.txt): the NAV lock src/tests/surfaces/nav-by-route.logic.test.ts found five Create account findings this card added (NAV-2 on the two terms links; NAV-1 on the submit's setErrorTarget('fields') x2 and setErrorTarget('password')), which also failed RED #29, #30 and the task-271 T11 case. The card goes back to RUNNING for the fix and the whole-range review round 2 (grounder owed); BUILT again only at the round-2 close. The fifth station failure (src/tests/streetview-key.infra.test.ts) is two git-ignored local files in this worktree, not a change of this card (reported to the orchestrator).
+
+2026-11-30, session 5, the NAV fix: tests first in src/tests/surfaces/nav-by-route.logic.test.ts: two disclosure entries for Create account's error line (Pressable#signup-submit, setErrorTarget('fields') count 2 and setErrorTarget('password') count 1, audit 24, the result of a submit as the Check your email state), the task-271 T11 case reads [17, 21, 24] (prior value and title kept as text), and a real-file case: the two terms links carry the link role and the role removed is reported (NAV-2). Then sign-up.tsx: accessibilityRole="link" on the Terms of Service and Privacy Policy links, as the Use a different email link in the same file already has.
+
+2026-11-30, session 5, the NAV fix evidence: red lane proof/red-fix-r2.out (the commit attempt with the lock edits and this task file only, refused: 5 failed, the two terms links unexplained (NAV-2), RED #29 and #30 at 3, T11 [17, 21, 24, undefined], the new real-file case); green lane proof/green-fix-r2.out (the landed commit: the lock with the page).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -477,9 +477,9 @@ export default function SignUpScreen() {
                   </View>
                   <Text className={AUTH_PAGE.termsText}>
                     I agree to the{' '}
-                    <Text className={AUTH_PAGE.termsLink} style={{ textDecorationColor: AUTH_HEX.underline }} onPress={() => { void openMaxbldPage('terms'); }} testID="signup-terms-terms">Terms of Service</Text>
+                    <Text className={AUTH_PAGE.termsLink} style={{ textDecorationColor: AUTH_HEX.underline }} onPress={() => { void openMaxbldPage('terms'); }} accessibilityRole="link" testID="signup-terms-terms">Terms of Service</Text>
                     {' '}and{' '}
-                    <Text className={AUTH_PAGE.termsLink} style={{ textDecorationColor: AUTH_HEX.underline }} onPress={() => { void openMaxbldPage('privacy'); }} testID="signup-terms-privacy">Privacy Policy</Text>
+                    <Text className={AUTH_PAGE.termsLink} style={{ textDecorationColor: AUTH_HEX.underline }} onPress={() => { void openMaxbldPage('privacy'); }} accessibilityRole="link" testID="signup-terms-privacy">Privacy Policy</Text>
                     .
                   </Text>
                 </Pressable>
