@@ -181,6 +181,13 @@ export async function readPlans(db: Queryable, uid: string | null, rawError: unk
   return served(PLANS, state, values, (p) => tidyPlans(p, PLAN_KEYS.filter((k) => ids[k] === '')));
 }
 
+/** task-474 session 15 fix: signed out, the header's one nav part is Log in (nav.sign_in, /login; plans.html:262), never Account; the static state
+ *  carries it in the page table, the shared degraded state gets it here. */
+const signedOut = (p: StaticPage): StaticPage => ({
+  ...p,
+  sections: p.sections.map((s, i) => (i === 0 && s.kind === 'hero' ? { ...s, parts: s.parts.map((x) => (x.role === 'nav' ? { role: 'nav', content: 'nav.sign_in', href: '/login' } : x)) } : s)),
+});
+
 /** The signed-out plans page: the price ids (both unset or a failed read: degraded), then the trial, allowances and amounts (each failing leaves its parts out). */
 async function readSignedOut(db: Queryable): Promise<ServedPage> {
   let ids: PlanPriceIds;
@@ -188,9 +195,9 @@ async function readSignedOut(db: Queryable): Promise<ServedPage> {
     ids = await readPlanPriceIds(db);
   } catch (err) {
     logError(TAG, err, { read: 'plan_price_ids', signed_out: true });
-    return served(PLANS, 'degraded', {});
+    return served(PLANS, 'degraded', {}, signedOut);
   }
-  if (PLAN_KEYS.every((k) => ids[k] === '')) return served(PLANS, 'degraded', {});
+  if (PLAN_KEYS.every((k) => ids[k] === '')) return served(PLANS, 'degraded', {}, signedOut);
   const [trial, allowances, prices] = await Promise.all([readTrialLength(db), readAllowances(db), readPrices(db)]);
   const values: StaticValues = { ...trial, ...allowances, ...prices };
   return served(PLANS, 'static', values, (p) => tidyPlans(p, PLAN_KEYS.filter((k) => ids[k] === '')));

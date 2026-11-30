@@ -115,12 +115,20 @@ describe('(b) the closed code table; the stored status wins', () => {
     }
     expect(usage).not.toHaveBeenCalled();
     expect(d.query.mock.calls.some(([sql]) => /entitlements/.test(String(sql)))).toBe(false);
+    // Session 15 pair (dated 2026-11-30): signed out, the degraded page also draws Log in, never Account (seen on 3201, where both price ids are unset).
+    const logIn = (p: ServedPage): unknown => (p.page.sections[0]?.parts ?? []).map((x: Json) => [x.role, x.content, x.href]);
     priceIds.mockResolvedValue({ basic: '', pro: '' });
-    expect(served(await readPlans(db() as never, null, undefined)).state).toBe('degraded');
+    const none = served(await readPlans(db() as never, null, undefined));
+    expect([none.state, logIn(none)]).toEqual(['degraded', [['wordmark', 'nav.home', '/'], ['nav', 'nav.sign_in', '/login']]]);
+    expect(none.content['nav.sign_in']).toBe('Log in');
     priceIds.mockResolvedValue({ basic: 'price_b1', pro: '' });
     expect(roles(served(await readPlans(db() as never, null, undefined)), 'action').map((x) => x.plan)).toEqual(['basic', 'basic']);
     priceIds.mockRejectedValue(new Error('down'));
-    expect(served(await readPlans(db() as never, null, undefined)).state).toBe('degraded');
+    const failed = served(await readPlans(db() as never, null, undefined));
+    expect([failed.state, logIn(failed)]).toEqual(['degraded', [['wordmark', 'nav.home', '/'], ['nav', 'nav.sign_in', '/login']]]);
+    usage.mockResolvedValue(ROW(null));
+    priceIds.mockResolvedValue({ basic: '', pro: '' });
+    expect(logIn(served(await readPlans(db() as never, UID, undefined)))).toEqual([['wordmark', 'nav.home', '/'], ['nav', 'nav.account', '/account']]); // signed in keeps Account
   });
   it('a stored plan holder with ?error=ACCOUNT_PENDING_DELETION still reads hit; a stored pending deletion with ?error=TRY_AGAIN still reads unauthorized', async () => {
     usage.mockResolvedValue(ROW('active'));
