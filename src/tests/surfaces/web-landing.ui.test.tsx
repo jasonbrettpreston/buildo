@@ -21,7 +21,9 @@ import { createElement as h, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AdminMantineProvider } from '../../components/surfaces/web/AdminMantineProvider';
 import { StaticBinding, staticWebTree, type StaticNode, type StaticReport, type StaticValues } from '../../components/surfaces/web/StaticBinding';
-import { readLanding } from '../../lib/surfaces/maxbld-landing';
+import { optionsView, readLanding, sampleView } from '../../lib/surfaces/maxbld-landing';
+import { act, cleanup, render as mount } from '@testing-library/react';
+import { sceneOptionsOf, timesOf, type SampleController } from '../../components/surfaces/web/LandingSampleAnimation';
 import { STATIC_CONTENT, staticPage } from '../../lib/surfaces/maxbld-static';
 import { fixtureDb } from './web-landing-fixture';
 import { StaticIcon } from '../../components/surfaces/web/staticIcons';
@@ -487,9 +489,9 @@ describe('task-474 step D (a): the sample box, the stage with the mark and the c
     expect(at).toBeGreaterThan(html.indexOf('data-testid="landing-dm"'));
     expect(at).toBeLessThan(html.indexOf('id="sample"'));
     const box = html.slice(at, html.indexOf('id="sample"'));
-    expect(box).toMatch(/<div class="stage"><svg[^>]*role="img"[\s\S]*<div class="ovl"><div class="wmk" aria-hidden="true">Max<b>BLD<\/b><\/div>/);
+    expect(box).toMatch(/<div class="stage" data-part="stage"><svg[^>]*role="img"[\s\S]*<div class="ovl"><div class="wmk" data-part="wmk" aria-hidden="true">Max<b>BLD<\/b><\/div>/); // step D (b): the engine finds its parts by data-part
     expect(box.indexOf('class="fwin"')).toBeGreaterThan(box.indexOf('class="stage"'));
-    expect(box).toMatch(/<div class="fwin"><div class="fclip"><ol class="facts" aria-label="Checks for this lot" aria-busy="true">/);
+    expect(box).toMatch(/<div class="fwin" data-part="fwin"><p class="ready" data-part="ready">[^<]*<\/p><div class="fclip" data-part="fclip"><ol class="facts" data-part="facts" aria-label="Checks for this lot" aria-busy="true">/);
     expect(html).not.toMatch(/report-check-line/);
   });
   it('the checklist lines are the demo lines in order: each verb, and the fact with its number bold (the count-up target)', async () => {
@@ -505,9 +507,11 @@ describe('task-474 step D (a): the sample box, the stage with the mark and the c
       expect([x.key, m[2], m[3]]).toEqual([x.key, x.verb, `<b class="num">${v}</b>${x.text.slice(v.length)}`]);
     });
   });
-  it('the ready line is the demo ready text, in the end slot after the checklist box', async () => {
+  // step D (b): the artifact places the ready line IN the checklist box (index.html :1146 placeReady, the app view: fwin.prepend(ready)); prior: the end slot.
+  it('the ready line is the demo ready text, first in the checklist box (the artifact app view)', async () => {
     const { html } = await render('static');
-    expect(html).toMatch(/<div class="end"><p class="ready">The Building Possibilities Report for 24 Sample Avenue is ready\.<\/p><\/div>/);
+    expect(html).toMatch(/<div class="fwin" data-part="fwin"><p class="ready" data-part="ready">The Building Possibilities Report for 24 Sample Avenue is ready\.<\/p>/);
+    expect(html).toMatch(/<div class="end"><\/div>/);
   });
   it('the styles: the stage 340 px (300 at 360), radius 18, the mark at 16/14, the box under it; ported verbatim under .lsa from the artifact', () => {
     const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8');
@@ -518,5 +522,99 @@ describe('task-474 step D (a): the sample box, the stage with the mark and the c
     const src = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/LandingSampleAnimation.tsx'), 'utf8');
     expect(src).toMatch(/^'use client';/);
     expect(fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8')).toMatch(/@import "\.\.\/components\/surfaces\/web\/landing-sample\.css";/);
+  });
+});
+
+// task-474 step D (b) (RR-0604, operator: "the animation doesn't run"): the artifact's scene engine (landing-v11/index.html :690-1335, wire.js
+// playback) ported into LandingSampleAnimation.tsx, started in useEffect. It draws t = 0 at once ("Building the sample", the progress line at 0),
+// plays when the box is 35% in view, and every visible state is a function of t (seek). The built options, their names and sizes, the "Max build:"
+// words and the unit are the sample's option rows; the lot lines and the by-law roll stay the artifact's illustration.
+describe('task-474 step D (b): the scene engine plays the sample box', () => {
+  type IoCb = (es: Array<{ isIntersecting: boolean; intersectionRatio: number }>) => void;
+  let ios: IoCb[] = [];
+  beforeEach(() => {
+    ios = [];
+    vi.stubGlobal('IntersectionObserver', class { constructor(cb: IoCb) { ios.push(cb); } observe(): void {} disconnect(): void {} unobserve(): void {} });
+    vi.stubGlobal('requestAnimationFrame', () => 1);
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+  });
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+  const live = async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const l = await readLanding(fixtureDb('ok'));
+    const r = mount(provided(h(StaticBinding, { tree: golden('static').props as StaticNode, content: CONTENT, values: l.values, report: { ...l.report, picture: IMAGE, scene: IMAGE } })));
+    const demo = (window as Window & { __lsaDemo?: SampleController }).__lsaDemo;
+    if (demo === undefined) throw new Error('the engine did not start');
+    const q = (sel: string): HTMLElement => { const e = r.container.querySelector<HTMLElement>(sel); if (e === null) throw new Error(`no ${sel}`); return e; };
+    const lis = [...r.container.querySelectorAll<HTMLLIElement>('[data-part="facts"] > li')];
+    return { l, demo, q, lis };
+  };
+
+  it('the built options are the sample option rows that carry a size (label, name, size; numbered by their report place); the play marks follow', () => {
+    const { options, words } = sceneOptionsOf(optionsView(sampleView()));
+    expect(options).toEqual([{ n: 2, label: 'Option 2', name: 'Detached House (Flat Roof)', size: 1650 }, { n: 3, label: 'Option 3', name: 'Houseplex (4 Units)', size: 4137 }]);
+    expect(words).toEqual({ max: 'Max build:', unit: 'sq ft' });
+    expect(timesOf(options.length)).toEqual({ T_FOLD: 11800, T_READY: 13050, T_DONE: 14850 });
+  });
+
+  it('server markup: the option label and the by-law card over the stage; the frame bar status and the progress fill the engine drives', async () => {
+    const { html } = await render('static');
+    expect(html).toMatch(/<div class="lab" data-part="lab" aria-hidden="true"><div class="lab-in" data-part="labIn"><span class="lab-o" data-part="labO"><\/span><span class="lab-t" data-part="labT"><\/span><span class="lab-m">Max build: <b data-part="labN">0<\/b> sq ft<\/span><\/div><\/div>/);
+    expect(html).toMatch(/<div class="bl" data-part="bl" aria-hidden="true"><div class="bl-h"><span>Zoning By-law 569-2013<\/span><span>Toronto<\/span><\/div><div class="bl-bar"><i data-part="blBar"><\/i><\/div><div class="bl-win"><div class="bl-roll" data-part="blRoll"><\/div><\/div><\/div>/);
+    expect(html).toMatch(/<span[^>]*data-testid="landing-status"/);
+    expect(html).toMatch(/data-testid="landing-prog"[^>]*><div[^>]*class="[^"]*lsa-prog-fill/);
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8');
+    expect(css).toMatch(/\.lsa \.bl-r \{ display:grid; grid-template-columns:88px 1fr 20px;/);
+    expect(css).toMatch(/\.landing-frame \.lsa-prog-fill \{ display:block; height:100%; background:var\(--color-report-amber\); transform-origin:0 50%; transform:scaleX\(0\) \}/);
+    const src = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/LandingSampleAnimation.tsx'), 'utf8');
+    expect(src).not.toMatch(/@ts-nocheck/);
+    expect(src).toMatch(/useEffect\(/);
+  });
+
+  it('starts at t = 0: the city and the lot drawn, the first line working, "Building the sample", the progress line at 0; 35% in view plays', async () => {
+    const { demo, q, lis, l } = await live();
+    expect(demo.state).toBe('idle');
+    expect(q('[data-testid="landing-status"]').textContent).toBe('Building the sample');
+    expect(q('.lsa-prog-fill').style.transform).toBe('scaleX(0.000)');
+    expect(q('[data-part="city"]').innerHTML).toMatch(/<path d="M/);
+    expect(lis).toHaveLength(10);
+    const first = l.report.demo?.checked?.groups[0]?.lines[0];
+    expect(lis[0]?.className).toBe('on');
+    expect(lis[0]?.querySelector('.tx')?.textContent).toBe(`${first?.verb}…`);
+    expect(lis[1]?.style.opacity).toBe('0');
+    act(() => { ios.forEach((cb) => cb([{ isIntersecting: true, intersectionRatio: 0.4 }])); });
+    expect(demo.state).toBe('playing');
+  });
+
+  it('seek: at 5 s the five citywide lines are done with their full counts and the by-law card is in; at 8 s Option 2 builds; at 11.7 s Option 3 is built', async () => {
+    const { demo, q, lis, l } = await live();
+    act(() => demo.seek(5000));
+    const lines = l.report.demo?.checked?.groups.flatMap((g) => g.lines) ?? [];
+    lines.forEach((x, i) => {
+      expect(lis[i]?.className).toBe('');
+      expect(lis[i]?.querySelector('.num')?.textContent).toBe(l.values[`checked.citywide.${x.key}`]);
+    });
+    expect(Number(q('[data-part="bl"]').style.opacity)).toBeGreaterThan(0);
+    expect(q('.lsa-prog-fill').style.transform).toBe('scaleX(0.383)');
+    expect(q('[data-part="dyn"]').innerHTML).toMatch(/<path d="M/);
+    act(() => demo.seek(8000)); // 1 s into Option 2: its lid is still dropping (roofF d 820, u 460)
+    expect([q('[data-part="labO"]').textContent, q('[data-part="labT"]').textContent]).toEqual(['Option 2', 'Detached House (Flat Roof)']);
+    const mid = Number(q('[data-part="labN"]').textContent?.replace(/,/g, ''));
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(1650);
+    act(() => demo.seek(11700));
+    expect([q('[data-part="labO"]').textContent, q('[data-part="labT"]').textContent, q('[data-part="labN"]').textContent]).toEqual(['Option 3', 'Houseplex (4 Units)', '4,137']);
+  });
+
+  it('the end: every line done (the artifact lot lines last), the ready line in, "Report ready", the progress line full', async () => {
+    const { demo, q, lis } = await live();
+    act(() => demo.toEnd());
+    expect(demo.state).toBe('done');
+    expect(lis.map((li) => li.className)).toEqual(Array(10).fill(''));
+    expect(lis[8]?.querySelector('.tx')?.textContent).toBe('Lot area: 2,749 sq ft (255 m²)');
+    expect(q('[data-part="ready"]').textContent).toBe('The Building Possibilities Report for 24 Sample Avenue is ready.');
+    expect(q('[data-part="ready"]').style.opacity).toBe('1');
+    expect(q('[data-testid="landing-status"]').textContent).toBe('Report ready');
+    expect(q('.lsa-prog-fill').style.transform).toBe('scaleX(1.000)');
   });
 });

@@ -192,6 +192,7 @@ export const WEB_STATIC_LAYOUT = {
   skip: 'inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-full bg-report-tile px-4 text-sm leading-[18px] font-semibold text-report-ink no-underline ring-1 ring-inset ring-report-button-border hover:bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber max-[360px]:px-3', // src.html:143-144 .ctl, :386
   skipIcon: 'h-3.5 w-3.5 flex-none', // src.html:145 .ctl svg 14
   prog: 'h-0.5 bg-report-line', // src.html:148 .dm-prog (the still look: the hairline, no fill)
+  progFill: 'lsa-prog-fill', // task-474 step D (b): the amber fill the sample engine scales (landing-sample.css, index.html :164 .dm-prog i)
   dm: 'landing-dm h-[562px] flex-nowrap gap-3 overflow-y-auto bg-report-page p-3 max-[640px]:h-[550px] max-[640px]:gap-2 max-[640px]:p-2 max-[360px]:h-[510px]', // src.html:152, :221, :367, :393
   stage: 'relative h-[340px] flex-none overflow-hidden rounded-[18px] bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.06)] max-[360px]:h-[300px]', // src.html:153-154 .stage (the gradient in report tokens)
   sample: 'landing-sample flex-none bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
@@ -448,7 +449,7 @@ const heroNode = (s: StaticSection): StaticNode => {
       (terms as StaticNode).children.push(node('ListItem', { key, className: L.term }, [textNode(p, { key: `${key}-t`, component: 'span' })]));
     } else if (p.role === 'legal') copy.push(textNode(p, { key, testID: 'static-legal', className: L.fine }));
     else if (p.role === 'frame') barL.push(node('Group', { key, className: L.frameLabel }, [icon('house', `${key}-i`, L.frameIcon), textNode(p, { key: `${key}-t`, component: 'span' })]));
-    else if (p.role === 'status') barR.push(textNode(p, { key, component: 'span', className: L.frameStatus }));
+    else if (p.role === 'status') barR.push(textNode(p, { key, component: 'span', testID: 'landing-status', className: L.frameStatus })); // step D (b): the sample engine writes its status here
     else if (p.role === 'skip') barR.push(node('Text', { key, testID: `static-link-${p.href}`, href: p.href, className: L.skip }, [icon('skip', `${key}-i`, L.skipIcon), txt(p)]));
     else if (p.role === 'scene') stage.push(node('Picture', { key, testID: 'landing-scene', image: derived('scene') }));
     // task-474 step D (a) (RR-0601): the demo is the artifact animation in the frame area (its own stage and the checklist box below it), before the
@@ -467,7 +468,7 @@ const heroNode = (s: StaticSection): StaticNode => {
   if (dm.length) {
     // task-474 walk fix step 2b: no empty stage when the server sends neither scene nor demo (degraded).
     const area = node('Stack', { key: `${s.id}-dm`, testID: 'landing-dm', className: L.dm }, [...(stage.length ? [node('Stack', { key: `${s.id}-stage`, testID: 'landing-stage', className: L.stage }, stage)] : []), ...dm]);
-    const bar = barL.length || barR.length ? [node('Group', { key: `${s.id}-fbar`, testID: 'landing-frame-bar', className: L.frameBar }, [...barL, node('Group', { key: `${s.id}-fbar-r`, className: L.frameRight }, barR)]), node('Stack', { key: `${s.id}-prog`, className: L.prog })] : [];
+    const bar = barL.length || barR.length ? [node('Group', { key: `${s.id}-fbar`, testID: 'landing-frame-bar', className: L.frameBar }, [...barL, node('Group', { key: `${s.id}-fbar-r`, className: L.frameRight }, barR)]), node('Stack', { key: `${s.id}-prog`, testID: 'landing-prog', className: L.prog }, [node('Stack', { key: `${s.id}-prog-i`, className: L.progFill })])] : [];
     media.push(node('Stack', { key: `${s.id}-frame`, className: L.frame }, [...bar, area]));
   }
   if (caption !== null) media.push(caption);
@@ -990,7 +991,7 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
     case 'ReportView':
       return <ReportView key={k} view={reportOf(p.view, 'demo', ctx.report)} />;
     case 'LandingSampleAnimation':
-      return <LandingSampleAnimation key={k} demo={reportOf(p.view, 'demo', ctx.report)} values={ctx.values} />;
+      return <LandingSampleAnimation key={k} demo={reportOf(p.view, 'demo', ctx.report)} values={ctx.values} sample={ctx.report.options} />; // step D (b): the option rows name and size the built options
     case 'ReportPage':
       return <ReportPage key={k} view={reportOf(p.view, 'sample', ctx.report)} footer={footerOf2(ctx.report)} />;
     case 'Picture':

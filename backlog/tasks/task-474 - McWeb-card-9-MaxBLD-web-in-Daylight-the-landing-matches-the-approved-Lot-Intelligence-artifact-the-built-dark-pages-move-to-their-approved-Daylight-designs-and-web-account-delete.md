@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T17:34:00Z'
+updated_date: '2026-11-30T17:47:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1021,6 +1021,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 session 7 (RR-0601; orchestrator answer 3 on session 6's decisions): src/components/surfaces/web/LandingSampleAnimation.tsx (the one animation file) and src/components/surfaces/web/landing-sample.css (its styles) join both Files lines for step D, the landing sample box as the artifact plays it.
 
 2026-11-30 session 7 step D (a) (RR-0601, RR-0603): the landing sample box as the artifact draws it. The hero demo part is LandingSampleAnimation (src/components/surfaces/web/LandingSampleAnimation.tsx, styles landing-sample.css imported by globals.css) in the frame area: the stage (scene svg slot, MaxBLD mark) and the checklist box below it fed by the demo lines; the still loading lines in the stage are gone. FE-05 scan: EXEMPT of exactly that path, applied to the walk and the modules, sandbox-locked; FE-05 row dated note in Spec 135, Spec 136 regenerated (orchestrator answers 3 and 4, inside RR-0601). C-8 names the component; binding_web_static owns it (R-13).
+
+Session 8 (2026-11-30) step D (b) RR-0604: red tests first (web-landing.ui step D (b) block: the scene engine plays the sample box; option rows from the sample; seek 0/5 s/8.5 s/11.7 s/end; status and progress fill), then the engine port.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

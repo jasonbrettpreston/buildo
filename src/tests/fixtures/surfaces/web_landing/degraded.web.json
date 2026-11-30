@@ -473,6 +473,7 @@
                                         "props": {
                                           "key": "hero-18",
                                           "component": "span",
+                                          "testID": "landing-status",
                                           "className": "truncate whitespace-nowrap"
                                         },
                                         "children": [
@@ -512,9 +513,19 @@
                                 "component": "Stack",
                                 "props": {
                                   "key": "hero-prog",
+                                  "testID": "landing-prog",
                                   "className": "h-0.5 bg-report-line"
                                 },
-                                "children": []
+                                "children": [
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "key": "hero-prog-i",
+                                      "className": "lsa-prog-fill"
+                                    },
+                                    "children": []
+                                  }
+                                ]
                               },
                               {
                                 "component": "Stack",
