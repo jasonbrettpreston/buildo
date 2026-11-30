@@ -95,7 +95,7 @@
                   "testID": "static-done",
                   "id": "done",
                   "component": "section",
-                  "className": "gap-4"
+                  "className": "gap-8"
                 },
                 "children": [
                   {
@@ -251,7 +251,7 @@
                     "component": "Text",
                     "props": {
                       "key": "done-5",
-                      "className": "text-base leading-6 text-report-muted"
+                      "className": "text-[13px] leading-[18px] text-report-soft"
                     },
                     "children": [
                       {

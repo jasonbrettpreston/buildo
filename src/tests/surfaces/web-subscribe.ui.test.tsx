@@ -203,7 +203,9 @@ describe('task-474 session 17 the page after purchase as the v8 frame', () => {
     const sec = all('hit').find((n) => n.props.testID === 'static-done')!;
     const kids = sec.children as StaticNode[];
     const t = kids.findIndex((n) => n.props.testID === 'static-title');
-    expect(kids[t + 1]!.props.className).toBe('text-base leading-6 text-report-muted -mt-2');
+    // session 19 step 1 (dated 2026-11-30; checkout-return.html:147 .screen.focus gap 32, :68 .head gap 8): the focus section has the 32 gap, so the
+    // lead pulls up 24 (-mt-6) to sit 8 under the title. Prior: -mt-2 in the 16 gap section.
+    expect(kids[t + 1]!.props.className).toBe('text-base leading-6 text-report-muted -mt-6');
   });
 });
 
@@ -214,7 +216,8 @@ describe('task-474 session 17 the checkout cancel page as the v8 frame', () => {
   it('the centred focus column; the lead 8 under the title; Back to plans centred', () => {
     expect(ns.find((n) => n.props.testID === 'static-column')!.props.className).toBe('mx-auto w-full max-w-[480px] gap-8 py-12 text-center');
     const kids = ns.find((n) => n.props.testID === 'static-cancel')!.children as StaticNode[];
-    expect(kids[1]!.props.className).toBe('text-base leading-6 text-report-muted -mt-2');
+    // session 19 step 1 (dated 2026-11-30; checkout-return.html:147 gap 32, :288 .head): -mt-6 in the 32 gap focus section (prior -mt-2 in the 16 gap).
+    expect(kids[1]!.props.className).toBe('text-base leading-6 text-report-muted -mt-6');
     // session 18 (dated 2026-11-30; RR-0629 Q2): Back to plans is now the full-width amber button (the block below); it fills the column, so it is
     // neither centred nor at the left. Prior: the centred text link ([self-center, self-start] = [true, false]).
     const back = ns.find((n) => n.props.testID === 'static-link-/subscribe')!;
@@ -298,5 +301,35 @@ describe('task-474 session 18 Log out as the v8 text button', () => {
       const b = nodes(staticWebTree(staticPage('web_account', st).page)).find((n) => n.props.testID === 'static-act-sign_out-button')!;
       expect([st, b.props.className]).toEqual([st, 'self-start h-auto min-h-11 rounded-none px-0 text-base leading-6 font-semibold text-report-ink underline decoration-report-soft underline-offset-4 hover:bg-transparent']);
     }
+  });
+});
+
+// task-474 session 19 step 1 (dated 2026-11-30; Small Pages v8 checkout-return.html:147 .screen.focus gap 32 between the groups (the mark, the .head,
+// the rows, the button, the small line), :68 .head gap 8 (the title and its lead lines), :79 .small 13/18 t3, :266/:279 the closing small line): in a
+// focus section (one with the mark, or a FOCUS_SECTIONS id) the groups are 32 apart; the paragraphs right after the title sit 8 apart (the head);
+// a paragraph that closes the section is the small line. Prior: every part 16 apart (the prose gap-4) and the closing line 16/24.
+describe('task-474 session 19 the focus column gaps', () => {
+  const sec = (id: string, st: string, testID: string): StaticNode[] => nodes(staticWebTree(staticPage(id, st).page)).find((n) => n.props.testID === testID)!.children as StaticNode[];
+  const SMALL = 'text-[13px] leading-[18px] text-report-soft';
+  const LEAD = 'text-base leading-6 text-report-muted -mt-6';
+  it('the done and cancel sections have the 32 gap', () => {
+    for (const [id, st, t] of [['web_checkout_success', 'hit', 'static-done'], ['web_checkout_success', 'static', 'static-done'], ['web_checkout_cancel', 'static', 'static-cancel']] as const) {
+      expect([id, st, nodes(staticWebTree(staticPage(id, st).page)).find((n) => n.props.testID === t)!.props.className]).toEqual([id, st, 'gap-8']);
+    }
+  });
+  it('trial: the three lines after the title are the head, 8 apart; the app line closes the section as the small line', () => {
+    const kids = sec('web_checkout_success', 'hit', 'static-done');
+    const t = kids.findIndex((n) => n.props.testID === 'static-title');
+    expect(kids.slice(t + 1).map((n) => n.props.className)).toEqual([LEAD, LEAD, LEAD, SMALL]);
+  });
+  it('paid: the app line after the rows is the small line', () => {
+    const kids = sec('web_checkout_success', 'static', 'static-done');
+    expect(kids[kids.length - 1]!.props.className).toBe(SMALL);
+  });
+  it('the pages without a focus section keep the 16 gap and the -mt-2 lead', () => {
+    const plans = nodes(staticWebTree(staticPage('web_plans', 'static').page)).find((n) => n.props.testID === 'static-plans')!;
+    expect(plans.props.className).toBe('gap-4');
+    const miss = nodes(staticWebTree(staticPage('web_checkout_success', 'miss').page)).find((n) => n.props.testID === 'static-miss')!;
+    expect(miss.props.className).toBe('gap-4');
   });
 });

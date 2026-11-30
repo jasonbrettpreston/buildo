@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T21:22:00Z'
+updated_date: '2026-11-30T21:29:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1089,6 +1089,8 @@ Session 18 step Q2a (2026-11-30; RR-0629 Q2 "build now", the new part Small Page
 Session 18 step Q2b (2026-11-30; RR-0629 Q2 "build now", the new part Small Pages v8 checkout-return.html frame 2 Your plan has started draws, :265 dl.rows, :180-185 .rows): the page after purchase for a paid plan (static) draws Plan, Reports this month and Next billing date as label-and-value rows with rules. New prose role fact (a content label and the stored read it names, one ruled dt/dd row; consecutive facts are one dl), registered in static-page.schema.json (prose roles; a fact requires its value; dated note), the descriptor and census notes, the 127 reports; no new component (Stack, Group, Text are listed). Values are the reads the page already makes (plan_name, reports_limit, next_billing); a row whose read is not stored is left out by keepValued, never invented. The frame draws no price row, so none is added (plan_price stays on the trial page). Content: plan.name "Plan", plan.reports "Reports this month", plan.next "Next billing date" (prior "Label: {value}" lines). Tests first: red-s18-b.out, green-s18-b.out in the lane dir.
 
 Session 18 step 3 (2026-11-30): the Account pairs (step15/3*) beside Small Pages v8 account.html frames 6, 7, 5 and delete-account.html frames 6, 3. Fixed: Log out is the v8 text button (btn g: ink 600 16/24, underlined, no padding, at the left; prior the subtle grey button set in by its padding). Tests first: red-s18-c.out, green-s18-c.out in the lane dir.
+
+Session 19 step 1 (2026-11-30): the focus column gaps (Small Pages v8 checkout-return.html:147 .screen.focus gap 32 between the groups, :68 .head gap 8, :79 .small 13/18 t3). A focus section (one with the mark, or a FOCUS_SECTIONS id: the page after purchase and the cancel page) has the 32 gap (prior the 16 prose gap); the paragraphs right after the title are the head, each 8 under the one before (-mt-6; prior -mt-2 in the 16 gap, session 17 pins updated with dated notes); a paragraph that closes the section (the app line) is the small line, 32 below. Plans and the other prose pages keep the 16 gap. No new part. Tests first: red-s19-a.out, green-s19-a.out in the lane dir.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

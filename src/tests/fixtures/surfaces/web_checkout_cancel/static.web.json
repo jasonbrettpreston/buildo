@@ -95,7 +95,7 @@
                   "testID": "static-cancel",
                   "id": "cancel",
                   "component": "section",
-                  "className": "gap-4"
+                  "className": "gap-8"
                 },
                 "children": [
                   {
@@ -115,7 +115,7 @@
                     "component": "Text",
                     "props": {
                       "key": "cancel-1",
-                      "className": "text-base leading-6 text-report-muted -mt-2"
+                      "className": "text-base leading-6 text-report-muted -mt-6"
                     },
                     "children": [
                       {

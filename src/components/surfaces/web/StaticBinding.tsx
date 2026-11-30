@@ -140,6 +140,10 @@ export const WEB_STATIC_LAYOUT = {
   read: 'w-full max-w-[768px] gap-8 pt-12 pb-16', // v8 .screen.wide (768), a page with Contents (Terms, Privacy)
   focus: 'mx-auto w-full max-w-[480px] gap-8 py-12 text-center', // v8 .screen.focus, a page with the mark (checkout return); session 17 step 2a (checkout-return.html:147): centred, the 32 gap (prior left, 24)
   prose: 'gap-4',
+  // task-474 session 19 step 1 (dated 2026-11-30; checkout-return.html:147 .screen.focus gap 32, :68 .head gap 8): a focus section's groups are 32 apart
+  // (prior the 16 prose gap); the head lines after the title pull up 24 to sit 8 apart (prior L.lead -mt-2 in the 16 gap).
+  focusSection: 'gap-8',
+  focusLead: 'text-base leading-6 text-report-muted -mt-6',
   title: 'text-[28px] leading-[34px] font-bold tracking-[-.02em] text-report-ink', // v8 h1.big 700 28/34 -.02em
   heading: 'mt-4 text-lg leading-6 font-bold text-report-ink', // v8 h2 700 18/24
   paragraph: 'text-base leading-6 text-report-muted', // v8 .lead 16/24 t2
@@ -488,6 +492,9 @@ const proseNode = (s: StaticSection): StaticNode => {
     kids.push(toc);
     return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.block }, kids);
   }
+  // task-474 session 19 step 1: a focus section (the mark, or a FOCUS_SECTIONS id); its head is the title and the paragraphs right after it.
+  const focus = FOCUS_SECTIONS.includes(s.id) || s.parts.some((q) => q.role === 'mark');
+  const headLine = (i: number): boolean => { let j = i - 1; while (s.parts[j]?.role === 'paragraph') j--; return s.parts[j]?.role === 'title'; };
   s.parts.forEach((p, i) => {
     const key = `${s.id}-${i}`;
     if (contactPart(s, p, key, kids, contact)) { list = null; facts = null; return; }
@@ -512,7 +519,9 @@ const proseNode = (s: StaticSection): StaticNode => {
     else if (p.role === 'heading') kids.push(valued(p, 'Text', { key, component: 'h2', className: block ? L.blockHeading : L.heading }));
     // task-474 session 17 step 0 (dated 2026-11-30; plans.html:68 .head, :264): the paragraph right after the title of a LEAD_SECTIONS section is
     // the lead, 8 under the title (prior: 16, the section gap). Only the sections whose frame is checked; the held error pages and terms keep 16.
-    else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: LEAD_SECTIONS.includes(s.id) && s.parts[i - 1]?.role === 'title' ? L.lead : L.paragraph }));
+    // session 19 step 1 (checkout-return.html:68 .head, :79 .small, :266/:279): in a focus section the paragraphs right after the title are the head
+    // (each 8 under the one before) and a paragraph that closes the section is the small line (13/18 t3), 32 below.
+    else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: focus ? (i === s.parts.length - 1 ? L.small : headLine(i) ? L.focusLead : L.paragraph) : LEAD_SECTIONS.includes(s.id) && s.parts[i - 1]?.role === 'title' ? L.lead : L.paragraph }));
     // task-474 session 16 (dated 2026-11-30; plans.html:269): the links under the plans boxes (the section id more) are the 13/18 .small links.
     // session 17 step 2b: a link of a focus section is centred (L.focusLink; prior the left L.proseLink).
     else if (p.role === 'link') kids.push(textLink(p, key, s.id === 'more' ? L.smallLink : FOCUS_SECTIONS.includes(s.id) ? L.focusLink : L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
@@ -531,7 +540,7 @@ const proseNode = (s: StaticSection): StaticNode => {
   });
   if (contact.form !== null) fail(`${s.id}: a form ends at its send`);
   // task-474 (FE-61 dated note; terms-privacy.html:265-267): a prose section carries its id, the anchor a Contents entry and Back to contents name.
-  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: block ? L.block : s.id === 'more' ? L.planMore : L.prose }, kids);
+  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: block ? L.block : s.id === 'more' ? L.planMore : focus ? L.focusSection : L.prose }, kids);
 };
 
 // MF-91 (SRCH.FOOTER, task-332): the footer tree is the one shared builder (footerNode.ts), moved from here unchanged; this table is the static pages' layout.
