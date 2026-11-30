@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-11-30T15:32:00Z'
+updated_date: '2026-11-30T15:41:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -157,4 +157,6 @@ Carried, no question: item 8 needs a comma or a non-M postal code (PSM:106-111);
 2026-11-30 rulings on PLAN-v1 section 7 (~/Buildo-scratch/lanes-20261130/mcapp-480/PLAN-v1.md). RR-0576: Q4 (the by-law date line appears only with View report) and Q5 (the heading fix covers the bar title; the address line in the report body goes to its own card) ruled fine. RR-0577: Q2 the mock's wording is approved: the estimate line reads This is an estimate, not 100% accurate. and the outside-Toronto line reads MaxBLD covers Toronto addresses only. (both replace ruled strings; the plan revises its section 7 Q2 and the pinned tests); the district line under each suggestion: he likes it, whether it is built on this card is asked once. Q3: 24 px between the semi question and the first answer, accepted. Q1 (placeholder grey) not answered.
 
 RR-0584/RR-0585 (2026-11-30): the operator ruled the phone changes apply to the web as well and approved widening this card to phone and web. Plan addition for the web search and semi pages owed, then a further plan review round, before any lane.
+
+RR-0587 (2026-11-30): web half is option A: the web search page only (items 1 to 7 and the shared strings); items 8 to 13 on the web are owed by the card that switches the web lookup on. Web search page keeps the Small Pages top bar; glass right and clock rows as on the phone. Plan addition: ~/Buildo-scratch/lanes-20261130/mcapp-480/PLAN-ADDITION-web-v1.md. Order: after card 9's fix lands.
 <!-- SECTION:NOTES:END -->
