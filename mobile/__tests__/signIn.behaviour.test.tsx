@@ -378,6 +378,39 @@ describe('task-479 commit 6: Google and Apple on Log in through useProviderSignI
   });
 });
 
+// RR-0605 item 3 (MORNING-DECISIONS.md:3109, operator, verbatim: "3. yes", to "put Google's G logo back on Continue with Google"): the G mark the
+// button had before commit 4 (20 px, the four brand colours, 12 px before the words) comes back; the words are unchanged. A ruled departure (D10).
+describe('task-479 the Google button carries the G mark again (RR-0605 item 3, departure D10)', () => {
+  const { GoogleSignInButton: RealGoogle } = jest.requireActual('@/components/auth/GoogleSignInButton') as typeof import('@/components/auth/GoogleSignInButton');
+  type N = { props: Record<string, unknown>; children: (N | string)[] | null };
+  it('the G mark, 20 by 20 in the four colours, sits 12 px before the words Continue with Google; the button look is unchanged', () => {
+    render(<RealGoogle onPress={() => undefined} label="Continue with Google" />);
+    const mark = screen.getByTestId('google-g-mark');
+    expect([mark.props.width, mark.props.height]).toEqual([20, 20]);
+    const src = fs.readFileSync(path.resolve(__dirname, '../src/components/auth/GoogleSignInButton.tsx'), 'utf8');
+    for (const c of ['#FFC107', '#FF3D00', '#4CAF50', '#1976D2']) expect(src).toContain(`fill="${c}"`);
+    expect(String(screen.getByTestId('google-g-mark-box').props.className)).toBe('mr-[12px]');
+    const btn = screen.getByTestId('google-sign-in-button');
+    expect(String(btn.props.className)).toContain('min-h-[48px] w-full flex-row items-center justify-center rounded-[12px] bg-report-button border border-report-button-border');
+    expect(String(screen.getByText('Continue with Google').props.className)).toContain('text-[16px] leading-[24px] font-semibold text-report-ink');
+    // order: the mark before the words
+    const order: string[] = [];
+    const walk = (n: N | string | null): void => {
+      if (n === null) return;
+      if (typeof n === 'string') { order.push(n); return; }
+      if (n.props?.testID === 'google-g-mark-box') order.push('mark');
+      for (const c of n.children ?? []) walk(c);
+    };
+    walk(screen.toJSON() as unknown as N);
+    expect(order).toEqual(['mark', 'Continue with Google']);
+  });
+  it('while busy the spinner stands alone (no mark, no words)', () => {
+    render(<RealGoogle onPress={() => undefined} loading label="Continue with Google" />);
+    expect(screen.queryByTestId('google-g-mark')).toBeNull();
+    expect(screen.queryByText('Continue with Google')).toBeNull();
+  });
+});
+
 describe('task-271 sign-up: the link back to log in (nav lock row 22)', () => {
   const src = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-up.tsx'), 'utf8');
   it('the link has a role and a label, goes back with history and replaces without it, and is 44 px', () => {
