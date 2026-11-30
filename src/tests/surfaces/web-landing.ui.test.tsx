@@ -385,7 +385,9 @@ describe('task-474 walk fix step 3A: the steps as the artifact draws them', () =
     const { html } = await render('static');
     expect(html).toMatch(/<h2[^>]*max-w-none[^>]*>From one address to costed options\./);
     const li = /class="([^"]*\[counter-increment:s\][^"]*)"/.exec(html)?.[1] ?? '';
-    expect(li).toContain('div&gt;span]:flex-1'); // the class [&>div>span]:flex-1 as the server html escapes it
+    // task-474 walk fix step 3A follow-up (dated 2026-11-30): the label takes the full width (the Mantine wrapper is a column flex; flex-1 alone grew
+    // its height, the 1440 picture showed step 1 at 259 of 365). Prior pin: flex-1 only.
+    expect(li).toContain('div&gt;span]:w-full'); // the class [&>div>span]:w-full as the server html escapes it
   });
   it('three framed panels; the third is the alert card: bell and address, New, one option row with no max line and the bigger figure, the nearby pill', async () => {
     const { html } = await render('static');

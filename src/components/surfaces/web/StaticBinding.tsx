@@ -205,7 +205,7 @@ export const WEB_STATIC_LAYOUT = {
   // task-474 walk fix step 3A (src.html:276-279): the heading has no measure (one line); each step stretches its column (the list item wrapper and its
   // label grow, so the three panels are equal).
   stepsH2: 'max-w-none text-balance text-[40px] leading-[48px] font-bold tracking-[-.025em] text-report-ink max-[640px]:text-[30px] max-[640px]:leading-9',
-  step: 'flex flex-col [counter-increment:s] [&>div>span]:min-w-0 [&>div>span]:flex-1',
+  step: 'flex flex-col [counter-increment:s] [&>div>span]:w-full [&>div>span]:min-w-0 [&>div>span]:flex-1',
   stepBox: 'gap-0',
   vis: 'mb-6 h-[248px] flex-none items-center justify-center rounded-[20px] p-6 bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.07)] max-[640px]:h-[228px] max-[640px]:p-4', // src.html:280-281 .vis
   visSum: 'mb-6 h-[248px] flex-none items-center justify-start overflow-hidden rounded-[20px] px-4 pt-4 pb-0 bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.07)] max-[640px]:h-[228px]', // src.html:292 .vis.sum

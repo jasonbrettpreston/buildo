@@ -1132,7 +1132,7 @@
                         "component": "ListItem",
                         "props": {
                           "key": "how-1-li",
-                          "className": "flex flex-col [counter-increment:s] [&>div>span]:min-w-0 [&>div>span]:flex-1"
+                          "className": "flex flex-col [counter-increment:s] [&>div>span]:w-full [&>div>span]:min-w-0 [&>div>span]:flex-1"
                         },
                         "children": [
                           {
@@ -1228,7 +1228,7 @@
                         "component": "ListItem",
                         "props": {
                           "key": "how-4-li",
-                          "className": "flex flex-col [counter-increment:s] [&>div>span]:min-w-0 [&>div>span]:flex-1"
+                          "className": "flex flex-col [counter-increment:s] [&>div>span]:w-full [&>div>span]:min-w-0 [&>div>span]:flex-1"
                         },
                         "children": [
                           {
@@ -1294,7 +1294,7 @@
                         "component": "ListItem",
                         "props": {
                           "key": "how-7-li",
-                          "className": "flex flex-col [counter-increment:s] [&>div>span]:min-w-0 [&>div>span]:flex-1"
+                          "className": "flex flex-col [counter-increment:s] [&>div>span]:w-full [&>div>span]:min-w-0 [&>div>span]:flex-1"
                         },
                         "children": [
                           {
