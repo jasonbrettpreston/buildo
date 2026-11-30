@@ -85,7 +85,7 @@
             "props": {
               "key": "column",
               "testID": "static-column",
-              "className": "w-full max-w-[608px] gap-8 pt-12 pb-16"
+              "className": "mx-auto w-full max-w-[480px] gap-8 py-12 text-center"
             },
             "children": [
               {
@@ -115,7 +115,7 @@
                     "component": "Text",
                     "props": {
                       "key": "cancel-1",
-                      "className": "text-base leading-6 text-report-muted"
+                      "className": "text-base leading-6 text-report-muted -mt-2"
                     },
                     "children": [
                       {
@@ -129,7 +129,7 @@
                       "key": "cancel-2",
                       "testID": "static-link-/subscribe",
                       "href": "/subscribe",
-                      "className": "inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
+                      "className": "inline-flex min-h-11 items-center self-center text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
                     },
                     "children": [
                       {

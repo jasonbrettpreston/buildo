@@ -206,3 +206,16 @@ describe('task-474 session 17 the page after purchase as the v8 frame', () => {
     expect(kids[t + 1]!.props.className).toBe('text-base leading-6 text-report-muted -mt-2');
   });
 });
+
+// task-474 session 17 step 2b (dated 2026-11-30; Small Pages v8 checkout-return.html frame 3 Cancelled, :285-296 the .screen.focus): the cancel page is
+// the centred focus column (prior: the left 608 column), the lead 8 under the title, Back to plans centred (prior: at the left).
+describe('task-474 session 17 the checkout cancel page as the v8 frame', () => {
+  const ns = nodes(staticWebTree(staticPage('web_checkout_cancel', 'static').page));
+  it('the centred focus column; the lead 8 under the title; Back to plans centred', () => {
+    expect(ns.find((n) => n.props.testID === 'static-column')!.props.className).toBe('mx-auto w-full max-w-[480px] gap-8 py-12 text-center');
+    const kids = ns.find((n) => n.props.testID === 'static-cancel')!.children as StaticNode[];
+    expect(kids[1]!.props.className).toBe('text-base leading-6 text-report-muted -mt-2');
+    const back = ns.find((n) => n.props.testID === 'static-link-/subscribe')!;
+    expect([/\bself-center\b/.test(String(back.props.className)), /\bself-start\b/.test(String(back.props.className))]).toEqual([true, false]);
+  });
+});

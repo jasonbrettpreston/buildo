@@ -327,7 +327,8 @@ export const WEB_STATIC_LAYOUT = {
   small: 'text-[13px] leading-[18px] text-report-soft', // task-474 session 16 (dated 2026-11-30; RR-0533, RR-0622/RR-0623): v8 .small (the tax, the notes, the foot); prior price 'text-3xl', per 'text-base', tax and note 'text-sm', foot 'text-base'
   offer: 'max-w-[40ch] text-[19px] leading-[30px] text-report-muted', // task-474 (src.html:312-313)
   // task-466: the new parts (prose link, mark, the plan action form and its button).
-  proseLink: 'inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber', // v8 .link (help.html:141), a text link
+  proseLink: 'inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber',
+  focusLink: 'inline-flex min-h-11 items-center self-center text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber', // task-474 session 17 step 2b: the prose link centred in the focus column (checkout-return.html:285-296) // v8 .link (help.html:141), a text link
   mark: 'grid size-14 place-items-center self-center rounded-full bg-report-ok-fill text-2xl leading-none text-report-ok', // session 17 step 2a (checkout-return.html:152, :225 .ok-mark): the 56 px pale green circle, centred (prior 'text-4xl leading-none text-report-ok')
   form: 'mt-auto',
   // task-468 (account.html:281 "btn g", the tertiary Log out; :398-401 the full-width billing rows, without the chevron glyph: no part draws it).
@@ -361,7 +362,9 @@ type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
 const L: Layout = WEB_STATIC_LAYOUT;
 
 /** task-474 session 17 step 0: the prose sections whose title and lead are one v8 .head (gap 8), each checked against its frame. */
-const LEAD_SECTIONS: readonly string[] = ['plans', 'done']; // session 17 step 2a: + done (checkout-return.html:264 .head)
+const LEAD_SECTIONS: readonly string[] = ['plans', 'done', 'cancel']; // session 17 step 2a: + done (checkout-return.html:264 .head); step 2b: + cancel (:288)
+/** task-474 session 17 step 2b: the prose sections drawn in the centred focus column without a mark (checkout-return.html:285-296, frame 3 Cancelled). */
+const FOCUS_SECTIONS: readonly string[] = ['cancel'];
 
 const ref = (content: string): StaticRef => ({ content });
 const node = (component: string, props: Json, children: StaticNode['children'] = []): StaticNode => ({ component, props, children });
@@ -490,7 +493,8 @@ const proseNode = (s: StaticSection): StaticNode => {
     // the lead, 8 under the title (prior: 16, the section gap). Only the sections whose frame is checked; the held error pages and terms keep 16.
     else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: LEAD_SECTIONS.includes(s.id) && s.parts[i - 1]?.role === 'title' ? L.lead : L.paragraph }));
     // task-474 session 16 (dated 2026-11-30; plans.html:269): the links under the plans boxes (the section id more) are the 13/18 .small links.
-    else if (p.role === 'link') kids.push(textLink(p, key, s.id === 'more' ? L.smallLink : L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
+    // session 17 step 2b: a link of a focus section is centred (L.focusLink; prior the left L.proseLink).
+    else if (p.role === 'link') kids.push(textLink(p, key, s.id === 'more' ? L.smallLink : FOCUS_SECTIONS.includes(s.id) ? L.focusLink : L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
     else if (p.role === 'mark') kids.push(node('Text', { key, testID: 'static-mark', decorative: true, className: L.mark }, [txt(p)]));
     else if (p.role === 'action') {
       // task-468 (FE-60): a form whose one submit button posts no field; bound by name to the mount's server action at render.
@@ -849,7 +853,7 @@ export function staticWebTree(page: StaticPage): StaticNode {
   const parts = body.flatMap((s) => s.parts);
   const width = landing ? L.landing : body.some((s) => s.kind === 'plans') ? L.wide
     : parts.some((p) => p.role === 'link' && typeof p.href === 'string' && p.href.includes('#')) ? L.read
-      : parts.some((p) => p.role === 'mark') ? L.focus : L.column;
+      : parts.some((p) => p.role === 'mark') || body.some((s) => FOCUS_SECTIONS.includes(s.id)) ? L.focus : L.column; // session 17 step 2b: + FOCUS_SECTIONS
   return node('Stack', { key: 'page', testID: 'static-page', component: 'main', className: L.screen }, [
     ...(head === undefined ? [] : [barNode(head)]),
     node('Stack', { key: 'container', className: L.container }, [
