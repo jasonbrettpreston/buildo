@@ -163,7 +163,7 @@
                   "testID": "static-profile",
                   "id": "profile",
                   "component": "section",
-                  "className": "gap-4"
+                  "className": "gap-3"
                 },
                 "children": [
                   {
@@ -171,7 +171,7 @@
                     "props": {
                       "key": "profile-0",
                       "component": "h2",
-                      "className": "mt-4 text-lg leading-6 font-bold text-report-ink"
+                      "className": "text-xs leading-4 font-semibold uppercase tracking-[.06em] text-report-soft"
                     },
                     "children": [
                       {
@@ -180,17 +180,50 @@
                     ]
                   },
                   {
-                    "component": "Text",
+                    "component": "Stack",
                     "props": {
-                      "key": "profile-1",
-                      "className": "text-base leading-6 text-report-muted",
-                      "value": {
-                        "derived": "email"
-                      }
+                      "key": "profile-1-dl",
+                      "testID": "static-facts",
+                      "component": "dl",
+                      "className": "gap-0 border-b border-report-line"
                     },
                     "children": [
                       {
-                        "content": "account.email"
+                        "component": "Group",
+                        "props": {
+                          "key": "profile-1",
+                          "testID": "static-fact-email",
+                          "component": "div",
+                          "className": "flex-nowrap min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "profile-1-l",
+                              "component": "dt",
+                              "className": "text-left text-base leading-6 text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "account.email"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "profile-1-v",
+                              "component": "dd",
+                              "className": "m-0 text-right text-base leading-6 font-semibold tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "derived": "email"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -203,7 +236,7 @@
                   "testID": "static-plan",
                   "id": "plan",
                   "component": "section",
-                  "className": "gap-4"
+                  "className": "gap-3"
                 },
                 "children": [
                   {
@@ -211,7 +244,7 @@
                     "props": {
                       "key": "plan-0",
                       "component": "h2",
-                      "className": "mt-4 text-lg leading-6 font-bold text-report-ink"
+                      "className": "text-xs leading-4 font-semibold uppercase tracking-[.06em] text-report-soft"
                     },
                     "children": [
                       {
@@ -220,17 +253,50 @@
                     ]
                   },
                   {
-                    "component": "Text",
+                    "component": "Stack",
                     "props": {
-                      "key": "plan-1",
-                      "className": "text-base leading-6 text-report-muted",
-                      "value": {
-                        "derived": "plan_name"
-                      }
+                      "key": "plan-1-dl",
+                      "testID": "static-facts",
+                      "component": "dl",
+                      "className": "gap-0 border-b border-report-line"
                     },
                     "children": [
                       {
-                        "content": "account.plan_name"
+                        "component": "Group",
+                        "props": {
+                          "key": "plan-1",
+                          "testID": "static-fact-plan_name",
+                          "component": "div",
+                          "className": "flex-nowrap min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "plan-1-l",
+                              "component": "dt",
+                              "className": "text-left text-base leading-6 text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "account.plan_name"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "plan-1-v",
+                              "component": "dd",
+                              "className": "m-0 text-right text-base leading-6 font-semibold tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "derived": "plan_name"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   },
@@ -387,7 +453,7 @@
                       "key": "delete-0",
                       "testID": "static-link-/account/delete",
                       "href": "/account/delete",
-                      "className": "inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
+                      "className": "inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-no no-underline hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-report-amber"
                     },
                     "children": [
                       {
@@ -520,7 +586,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "3e9b08604806ee50",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "4bb6c3fa91ef779e",
       "scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json": "915c57a665343a71"
     }
   }

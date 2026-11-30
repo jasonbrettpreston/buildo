@@ -2981,7 +2981,7 @@
         "content": "account.profile_heading"
        },
        {
-        "role": "paragraph",
+        "role": "fact",
         "content": "account.email",
         "value": "email"
        }
@@ -2996,7 +2996,7 @@
         "content": "account.plan_heading"
        },
        {
-        "role": "paragraph",
+        "role": "fact",
         "content": "account.plan_name",
         "value": "plan_name"
        },
@@ -3126,7 +3126,7 @@
         "content": "account.profile_heading"
        },
        {
-        "role": "paragraph",
+        "role": "fact",
         "content": "account.email",
         "value": "email"
        }
@@ -3141,7 +3141,7 @@
         "content": "account.plan_heading"
        },
        {
-        "role": "paragraph",
+        "role": "fact",
         "content": "account.plan_name",
         "value": "plan_name"
        },
@@ -3257,7 +3257,7 @@
         "content": "account.profile_heading"
        },
        {
-        "role": "paragraph",
+        "role": "fact",
         "content": "account.email",
         "value": "email"
        }
@@ -3272,7 +3272,7 @@
         "content": "account.plan_heading"
        },
        {
-        "role": "paragraph",
+        "role": "fact",
         "content": "account.plan_name",
         "value": "plan_name"
        },
@@ -3383,7 +3383,7 @@
         "content": "account.profile_heading"
        },
        {
-        "role": "paragraph",
+        "role": "fact",
         "content": "account.email",
         "value": "email"
        }
@@ -3680,7 +3680,7 @@
         "content": "account.profile_heading"
        },
        {
-        "role": "paragraph",
+        "role": "fact",
         "content": "account.email",
         "value": "email"
        }
@@ -3695,7 +3695,7 @@
         "content": "account.plan_heading"
        },
        {
-        "role": "paragraph",
+        "role": "fact",
         "content": "account.plan_name",
         "value": "plan_name"
        },

@@ -333,3 +333,48 @@ describe('task-474 session 19 the focus column gaps', () => {
     expect(miss.props.className).toBe('gap-4');
   });
 });
+
+// task-474 session 19 step 2 (dated 2026-11-30; Small Pages v8 account.html frame 6 Web · Account :398-417: Profile and Plan are `h2.sec-h` (:82 600
+// 12/16 .06em uppercase soft) in a .section (:66 gap 12); Email and Plan are dl.rows label-and-value rows (:180-185, the fact row of RR-0629 Q2);
+// :416 Delete account is `a.btn.d` (:130 the error red, 44 tall, no underline until hover; :131 no padding, at the left)). Prior: the 18/24 bold
+// heading in the 16 gap, "Email: {value}" and "Plan: {value}" as paragraphs, Delete account the ink underlined prose link.
+describe('task-474 session 19 the Account page rows, labels and Delete account', () => {
+  const ROWED = ['hit', 'partial', 'miss', 'error'];
+  const noop = async (): Promise<void> => undefined;
+  const secs = (st: string): StaticNode[] => nodes(staticWebTree(staticPage('web_account', st).page));
+  it('Email and Plan are fact rows: Email in the profile dl, Plan first in the plan dl', () => {
+    for (const st of ROWED) {
+      const ns = secs(st);
+      const facts = (id: string): string[] => ns.find((n) => n.props.testID === `static-${id}`)!.children.filter((c) => (c as StaticNode).props?.testID === 'static-facts')
+        .flatMap((dl) => ((dl as StaticNode).children as StaticNode[]).map((r) => String(r.props.testID)));
+      expect([st, facts('profile'), facts('plan')]).toEqual([st, ['static-fact-email'], ['static-fact-plan_name']]);
+    }
+  });
+  it('rendered: the labels Email and Plan in their dt beside the stored value; no "Email: " or "Plan: " line is left', () => {
+    const { page, content } = staticPage('web_account', 'hit');
+    const html = decode(renderToStaticMarkup(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: { email: 'a@example.test', plan_name: 'Basic', count_line: 'x', reset_line: 'y' }, actions: { signOut: noop, managePlan: noop, paymentMethods: noop, invoices: noop } }))));
+    expect(html).toMatch(/<dt\b[^>]*>Email<\/dt><dd\b[^>]*>a@example.test<\/dd>/);
+    expect(html).toMatch(/<dt\b[^>]*>Plan<\/dt><dd\b[^>]*>Basic<\/dd>/);
+    expect(html).not.toMatch(/Email: |Plan: /);
+  });
+  it('the Profile and Plan headings are the small-caps section label in the 12 gap section', () => {
+    for (const st of [...ROWED, 'empty']) {
+      for (const id of ['profile', 'plan']) {
+        const sec = secs(st).find((n) => n.props.testID === `static-${id}`)!;
+        const head = (sec.children as StaticNode[])[0]!;
+        expect([st, id, sec.props.className, head.props.component, head.props.className]).toEqual([st, id, 'gap-3', 'h2', 'text-xs leading-4 font-semibold uppercase tracking-[.06em] text-report-soft']);
+      }
+    }
+  });
+  it('Delete account is the error red text link at the left, 44 tall, no underline until hover', () => {
+    for (const st of ['hit', 'partial', 'miss', 'empty', 'degraded', 'error']) {
+      const del = secs(st).find((n) => n.props.testID === 'static-link-/account/delete')!;
+      expect([st, del.props.className]).toEqual([st, 'inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-no no-underline hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-report-amber']);
+    }
+  });
+  it('the delete page keeps its Keep link (not the red)', () => {
+    const ns = nodes(staticWebTree(staticPage('web_account_delete', 'static').page));
+    const links = ns.filter((n) => String(n.props.testID ?? '').startsWith('static-link-') && n.props.testID !== 'static-link-/account/delete');
+    for (const l of links) expect(String(l.props.className)).not.toMatch(/text-report-no/);
+  });
+});

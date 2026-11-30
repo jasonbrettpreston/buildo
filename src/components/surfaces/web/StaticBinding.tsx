@@ -365,6 +365,8 @@ export const WEB_STATIC_LAYOUT = {
   chevron: 'h-[18px] w-[18px] text-report-muted', // v8 .in .chev (:113): t2, 18
   // task-474 session 14 step 1 (terms-privacy.html:82 .sec-h, :226-227 .toc): the Contents label and its one ordered list of plain ink links.
   secH: 'text-xs leading-4 font-semibold uppercase tracking-[.06em] text-report-soft', // .sec-h 600 12/16 .06em soft
+  // task-474 session 19 step 2 (dated 2026-11-30; account.html:130-131 .btn.d): the link to the delete page, the error red text button at the left.
+  dangerLink: 'inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-no no-underline hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-report-amber',
   toc: 'list-decimal ps-6 text-base leading-6 text-report-muted', // .toc: 24 indent, the number in t2
   tocLink: 'inline-flex min-h-11 items-center text-base leading-6 font-normal text-report-ink no-underline hover:underline focus-visible:outline-2 focus-visible:outline-report-amber', // .toc a
 } as const;
@@ -376,6 +378,10 @@ const L: Layout = WEB_STATIC_LAYOUT;
 const LEAD_SECTIONS: readonly string[] = ['plans', 'done', 'cancel']; // session 17 step 2a: + done (checkout-return.html:264 .head); step 2b: + cancel (:288)
 /** task-474 session 17 step 2b: the prose sections drawn in the centred focus column without a mark (checkout-return.html:285-296, frame 3 Cancelled). */
 const FOCUS_SECTIONS: readonly string[] = ['cancel'];
+/** task-474 session 19 step 2 (account.html:66 .section gap 12, :82 h2.sec-h): the prose sections whose heading is the small-caps section label (Account). */
+const LABEL_SECTIONS: readonly string[] = ['profile', 'plan'];
+/** task-474 session 19 step 2 (account.html:416 a.btn.d): a link to the delete page is drawn in the error red. */
+const DANGER_HREFS: readonly string[] = ['/account/delete'];
 
 const ref = (content: string): StaticRef => ({ content });
 const node = (component: string, props: Json, children: StaticNode['children'] = []): StaticNode => ({ component, props, children });
@@ -516,7 +522,7 @@ const proseNode = (s: StaticSection): StaticNode => {
     }
     list = null;
     if (p.role === 'title') kids.push(valued(p, 'Title', { key, testID: 'static-title', className: L.title }));
-    else if (p.role === 'heading') kids.push(valued(p, 'Text', { key, component: 'h2', className: block ? L.blockHeading : L.heading }));
+    else if (p.role === 'heading') kids.push(valued(p, 'Text', { key, component: 'h2', className: block ? L.blockHeading : LABEL_SECTIONS.includes(s.id) ? L.secH : L.heading })); // session 19 step 2: + the section label
     // task-474 session 17 step 0 (dated 2026-11-30; plans.html:68 .head, :264): the paragraph right after the title of a LEAD_SECTIONS section is
     // the lead, 8 under the title (prior: 16, the section gap). Only the sections whose frame is checked; the held error pages and terms keep 16.
     // session 19 step 1 (checkout-return.html:68 .head, :79 .small, :266/:279): in a focus section the paragraphs right after the title are the head
@@ -524,7 +530,7 @@ const proseNode = (s: StaticSection): StaticNode => {
     else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: focus ? (i === s.parts.length - 1 ? L.small : headLine(i) ? L.focusLead : L.paragraph) : LEAD_SECTIONS.includes(s.id) && s.parts[i - 1]?.role === 'title' ? L.lead : L.paragraph }));
     // task-474 session 16 (dated 2026-11-30; plans.html:269): the links under the plans boxes (the section id more) are the 13/18 .small links.
     // session 17 step 2b: a link of a focus section is centred (L.focusLink; prior the left L.proseLink).
-    else if (p.role === 'link') kids.push(textLink(p, key, s.id === 'more' ? L.smallLink : FOCUS_SECTIONS.includes(s.id) ? L.focusLink : L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
+    else if (p.role === 'link') kids.push(textLink(p, key, s.id === 'more' ? L.smallLink : DANGER_HREFS.includes(p.href as string) ? L.dangerLink : FOCUS_SECTIONS.includes(s.id) ? L.focusLink : L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
     else if (p.role === 'mark') kids.push(node('Text', { key, testID: 'static-mark', decorative: true, className: L.mark }, [txt(p)]));
     else if (p.role === 'action') {
       // task-468 (FE-60): a form whose one submit button posts no field; bound by name to the mount's server action at render.
@@ -540,7 +546,7 @@ const proseNode = (s: StaticSection): StaticNode => {
   });
   if (contact.form !== null) fail(`${s.id}: a form ends at its send`);
   // task-474 (FE-61 dated note; terms-privacy.html:265-267): a prose section carries its id, the anchor a Contents entry and Back to contents name.
-  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: block ? L.block : s.id === 'more' ? L.planMore : focus ? L.focusSection : L.prose }, kids);
+  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: block || LABEL_SECTIONS.includes(s.id) ? L.block : s.id === 'more' ? L.planMore : focus ? L.focusSection : L.prose }, kids);
 };
 
 // MF-91 (SRCH.FOOTER, task-332): the footer tree is the one shared builder (footerNode.ts), moved from here unchanged; this table is the static pages' layout.
