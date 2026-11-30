@@ -532,7 +532,7 @@
                                 "props": {
                                   "key": "hero-dm",
                                   "testID": "landing-dm",
-                                  "className": "landing-dm h-[562px] flex-nowrap gap-3 overflow-y-auto bg-report-page p-3 max-[640px]:h-[550px] max-[640px]:gap-2 max-[640px]:p-2 max-[360px]:h-[510px]"
+                                  "className": "landing-dm h-[562px] flex-nowrap gap-3 overflow-y-auto bg-report-page p-3 max-[640px]:h-[582px] max-[640px]:gap-2 max-[640px]:p-2 max-[360px]:h-[542px]"
                                 },
                                 "children": [
                                   {

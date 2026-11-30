@@ -304,10 +304,12 @@ describe('task-474 walk fix step 2b: the sample frame still parts and Know the l
     const skip = /<a[^>]*href="\/#sample"[^>]*>(?:(?!<\/a>)[\s\S])*Skip/.exec(bar)?.[0] ?? '';
     for (const c of ['min-h-11', 'rounded-full', 'bg-report-tile', 'focus-visible:outline-2']) expect([c, skip.includes(c)]).toEqual([c, true]);
   });
-  it('the frame keeps the artifact height (562, 550 on a phone, 510 at 360) and scrolls; the demo sits in the rounded inset stage; the caption is outside the card', async () => {
+  it('the frame keeps the artifact height (562, 582 on a phone, 542 at 360) and scrolls; the demo sits in the rounded inset stage; the caption is outside the card', async () => {
     const { html } = await render('static');
     const dm = classOf(html, 'landing-dm');
-    for (const c of ['h-[562px]', 'overflow-y-auto', 'max-[640px]:h-[550px]', 'max-[360px]:h-[510px]']) expect([c, dm.includes(c)]).toEqual([c, true]);
+    // Session 10 step C (dated 2026-11-30): on a phone the checklist box is the narrow one (five 40 px rows, index.html:263 .dm.narrow), so the area is
+    // 8 + 340 + 8 + 218 + 8 = 582 (542 with the 300 stage at 360) and the frame 640 as the artifact at 390. Prior pins: 550 and 510.
+    for (const c of ['h-[562px]', 'overflow-y-auto', 'max-[640px]:h-[582px]', 'max-[360px]:h-[542px]']) expect([c, dm.includes(c)]).toEqual([c, true]);
     const stage = classOf(html, 'landing-stage');
     for (const c of ['h-[340px]', 'rounded-[18px]', 'max-[360px]:h-[300px]']) expect([c, stage.includes(c)]).toEqual([c, true]);
     // task-474 step D (a): the demo is the animation (its own stage, below the scene slot); prior pin: the loading view sat inside this stage.

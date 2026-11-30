@@ -181,7 +181,7 @@ export const WEB_STATIC_LAYOUT = {
   fine: 'mt-8 max-w-[46ch] border-t border-report-button-border pt-4 text-[15px] leading-[22px] text-report-muted max-[640px]:order-2 max-[640px]:mt-6', // task-474 walk fix step 2a (landing-v11/src.html:134, :363, :381)
   // task-474 walk fix step 2b (landing-v11/src.html:136-146, :152-153, :366-367, :381, :384-394): the figure (the frame card, then the caption under it),
   // the frame bar (the mark and "Sample report" left; the status and the Skip pill right), the progress hairline, and the demo area of the artifact's
-  // height (12 + 340 stage + 12 + 186 facts + 12 = 562; 8 + 340 + 8 + 186 + 8 = 550 on a phone; 510 with the 300 stage at 360) that scrolls.
+  // height (12 + 340 stage + 12 + 186 facts + 12 = 562; 8 + 340 + 8 + 218 + 8 = 582 on a phone, the narrow box; 542 with the 300 stage at 360; session 10) that scrolls.
   media: 'gap-3 max-[640px]:order-1 max-[640px]:-mx-2 max-[640px]:mt-8', // src.html .sample, :381 (order 1, 32 above), :367 (margin 0 -8px)
   frame: 'landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep max-[640px]:rounded-[20px]', // src.html:137 .frame, :366
   frameBar: 'min-h-14 flex-nowrap items-center justify-between gap-3 border-b border-report-line py-1 pr-2 pl-4', // src.html:138 .frame-bar
@@ -193,7 +193,7 @@ export const WEB_STATIC_LAYOUT = {
   skipIcon: 'h-3.5 w-3.5 flex-none', // src.html:145 .ctl svg 14
   prog: 'h-0.5 bg-report-line', // src.html:148 .dm-prog (the still look: the hairline, no fill)
   progFill: 'lsa-prog-fill', // task-474 step D (b): the amber fill the sample engine scales (landing-sample.css, index.html :164 .dm-prog i)
-  dm: 'landing-dm h-[562px] flex-nowrap gap-3 overflow-y-auto bg-report-page p-3 max-[640px]:h-[550px] max-[640px]:gap-2 max-[640px]:p-2 max-[360px]:h-[510px]', // src.html:152, :221, :367, :393
+  dm: 'landing-dm h-[562px] flex-nowrap gap-3 overflow-y-auto bg-report-page p-3 max-[640px]:h-[582px] max-[640px]:gap-2 max-[640px]:p-2 max-[360px]:h-[542px]', // src.html:152, :221, :367, :393
   stage: 'relative h-[340px] flex-none overflow-hidden rounded-[18px] bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.06)] max-[360px]:h-[300px]', // src.html:153-154 .stage (the gradient in report tokens)
   sample: 'landing-sample flex-none bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
   caption: 'text-[13px] leading-[18px] text-report-soft', // src.html:149 .cap 13/18 t3, 12 above (the figure gap)
