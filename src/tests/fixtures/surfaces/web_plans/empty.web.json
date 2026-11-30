@@ -115,7 +115,7 @@
                     "component": "Text",
                     "props": {
                       "key": "plans-1",
-                      "className": "text-base leading-6 text-report-muted",
+                      "className": "text-base leading-6 text-report-muted -mt-2",
                       "value": {
                         "derived": "trial_length"
                       }
@@ -253,44 +253,13 @@
                                     ]
                                   }
                                 ]
-                              },
-                              {
-                                "component": "Group",
-                                "props": {
-                                  "key": "boxes-4-g",
-                                  "testID": "static-tick",
-                                  "className": "flex-nowrap items-start gap-2"
-                                },
-                                "children": [
-                                  {
-                                    "component": "Icon",
-                                    "props": {
-                                      "key": "boxes-4-i",
-                                      "name": "tick",
-                                      "className": "mt-[5px] ms-0.5 h-3.5 w-3.5 flex-none text-report-ok"
-                                    },
-                                    "children": []
-                                  },
-                                  {
-                                    "component": "Text",
-                                    "props": {
-                                      "key": "boxes-4",
-                                      "className": "text-base leading-6 text-report-muted"
-                                    },
-                                    "children": [
-                                      {
-                                        "content": "plans.trial.extra"
-                                      }
-                                    ]
-                                  }
-                                ]
                               }
                             ]
                           },
                           {
                             "component": "Stack",
                             "props": {
-                              "key": "boxes-5",
+                              "key": "boxes-4",
                               "testID": "static-action-basic",
                               "component": "form",
                               "submit": {
@@ -302,7 +271,7 @@
                               {
                                 "component": "Button",
                                 "props": {
-                                  "key": "boxes-5-b",
+                                  "key": "boxes-4-b",
                                   "testID": "static-choose-basic",
                                   "type": "submit",
                                   "name": "plan",
@@ -323,7 +292,7 @@
                           {
                             "component": "Text",
                             "props": {
-                              "key": "boxes-6",
+                              "key": "boxes-5",
                               "className": "text-[13px] leading-[18px] text-report-soft",
                               "value": {
                                 "derived": "price_basic"
@@ -338,7 +307,7 @@
                           {
                             "component": "Text",
                             "props": {
-                              "key": "boxes-7",
+                              "key": "boxes-6",
                               "className": "text-[13px] leading-[18px] text-report-soft"
                             },
                             "children": [
@@ -352,15 +321,15 @@
                       {
                         "component": "Stack",
                         "props": {
-                          "key": "boxes-8-box",
-                          "testID": "landing-plan-boxes-8",
+                          "key": "boxes-7-box",
+                          "testID": "landing-plan-boxes-7",
                           "className": "flex-nowrap gap-3 rounded-[20px] bg-report-card p-4 shadow-report-card"
                         },
                         "children": [
                           {
                             "component": "Text",
                             "props": {
-                              "key": "boxes-8",
+                              "key": "boxes-7",
                               "component": "h3",
                               "className": "text-lg leading-6 font-bold text-report-ink"
                             },
@@ -373,7 +342,7 @@
                           {
                             "component": "Text",
                             "props": {
-                              "key": "boxes-9-line",
+                              "key": "boxes-8-line",
                               "testID": "landing-price",
                               "className": "text-[28px] leading-[34px] font-bold tracking-[-.02em] tabular-nums text-report-ink"
                             },
@@ -381,7 +350,7 @@
                               {
                                 "component": "Text",
                                 "props": {
-                                  "key": "boxes-9",
+                                  "key": "boxes-8",
                                   "component": "span",
                                   "className": "text-report-ink",
                                   "value": {
@@ -397,7 +366,7 @@
                               {
                                 "component": "Text",
                                 "props": {
-                                  "key": "boxes-10",
+                                  "key": "boxes-9",
                                   "component": "span",
                                   "className": "ms-[.25em] text-report-ink"
                                 },
@@ -412,7 +381,7 @@
                           {
                             "component": "Text",
                             "props": {
-                              "key": "boxes-11",
+                              "key": "boxes-10",
                               "testID": "landing-tax",
                               "className": "text-[13px] leading-[18px] text-report-soft"
                             },
@@ -425,14 +394,14 @@
                           {
                             "component": "Stack",
                             "props": {
-                              "key": "boxes-12-ticks",
+                              "key": "boxes-11-ticks",
                               "className": "gap-2"
                             },
                             "children": [
                               {
                                 "component": "Group",
                                 "props": {
-                                  "key": "boxes-12-g",
+                                  "key": "boxes-11-g",
                                   "testID": "static-tick",
                                   "className": "flex-nowrap items-start gap-2"
                                 },
@@ -440,7 +409,7 @@
                                   {
                                     "component": "Icon",
                                     "props": {
-                                      "key": "boxes-12-i",
+                                      "key": "boxes-11-i",
                                       "name": "tick",
                                       "className": "mt-[5px] ms-0.5 h-3.5 w-3.5 flex-none text-report-ok"
                                     },
@@ -449,7 +418,7 @@
                                   {
                                     "component": "Text",
                                     "props": {
-                                      "key": "boxes-12",
+                                      "key": "boxes-11",
                                       "className": "text-base leading-6 text-report-muted",
                                       "value": {
                                         "derived": "basic_reports"
@@ -468,7 +437,7 @@
                           {
                             "component": "Stack",
                             "props": {
-                              "key": "boxes-13",
+                              "key": "boxes-12",
                               "testID": "static-action-basic",
                               "component": "form",
                               "submit": {
@@ -480,7 +449,7 @@
                               {
                                 "component": "Button",
                                 "props": {
-                                  "key": "boxes-13-b",
+                                  "key": "boxes-12-b",
                                   "testID": "static-choose-basic",
                                   "type": "submit",
                                   "name": "plan",
@@ -503,15 +472,15 @@
                       {
                         "component": "Stack",
                         "props": {
-                          "key": "boxes-14-box",
-                          "testID": "landing-plan-boxes-14",
+                          "key": "boxes-13-box",
+                          "testID": "landing-plan-boxes-13",
                           "className": "flex-nowrap gap-3 rounded-[20px] bg-report-card p-4 shadow-report-card"
                         },
                         "children": [
                           {
                             "component": "Text",
                             "props": {
-                              "key": "boxes-14",
+                              "key": "boxes-13",
                               "component": "h3",
                               "className": "text-lg leading-6 font-bold text-report-ink"
                             },
@@ -524,7 +493,7 @@
                           {
                             "component": "Text",
                             "props": {
-                              "key": "boxes-15-line",
+                              "key": "boxes-14-line",
                               "testID": "landing-price",
                               "className": "text-[28px] leading-[34px] font-bold tracking-[-.02em] tabular-nums text-report-ink"
                             },
@@ -532,7 +501,7 @@
                               {
                                 "component": "Text",
                                 "props": {
-                                  "key": "boxes-15",
+                                  "key": "boxes-14",
                                   "component": "span",
                                   "className": "text-report-ink",
                                   "value": {
@@ -548,7 +517,7 @@
                               {
                                 "component": "Text",
                                 "props": {
-                                  "key": "boxes-16",
+                                  "key": "boxes-15",
                                   "component": "span",
                                   "className": "ms-[.25em] text-report-ink"
                                 },
@@ -563,7 +532,7 @@
                           {
                             "component": "Text",
                             "props": {
-                              "key": "boxes-17",
+                              "key": "boxes-16",
                               "testID": "landing-tax",
                               "className": "text-[13px] leading-[18px] text-report-soft"
                             },
@@ -576,14 +545,14 @@
                           {
                             "component": "Stack",
                             "props": {
-                              "key": "boxes-18-ticks",
+                              "key": "boxes-17-ticks",
                               "className": "gap-2"
                             },
                             "children": [
                               {
                                 "component": "Group",
                                 "props": {
-                                  "key": "boxes-18-g",
+                                  "key": "boxes-17-g",
                                   "testID": "static-tick",
                                   "className": "flex-nowrap items-start gap-2"
                                 },
@@ -591,7 +560,7 @@
                                   {
                                     "component": "Icon",
                                     "props": {
-                                      "key": "boxes-18-i",
+                                      "key": "boxes-17-i",
                                       "name": "tick",
                                       "className": "mt-[5px] ms-0.5 h-3.5 w-3.5 flex-none text-report-ok"
                                     },
@@ -600,7 +569,7 @@
                                   {
                                     "component": "Text",
                                     "props": {
-                                      "key": "boxes-18",
+                                      "key": "boxes-17",
                                       "className": "text-base leading-6 text-report-muted",
                                       "value": {
                                         "derived": "pro_reports"
@@ -619,7 +588,7 @@
                           {
                             "component": "Stack",
                             "props": {
-                              "key": "boxes-19",
+                              "key": "boxes-18",
                               "testID": "static-action-pro",
                               "component": "form",
                               "submit": {
@@ -631,7 +600,7 @@
                               {
                                 "component": "Button",
                                 "props": {
-                                  "key": "boxes-19-b",
+                                  "key": "boxes-18-b",
                                   "testID": "static-choose-pro",
                                   "type": "submit",
                                   "name": "plan",
@@ -654,15 +623,15 @@
                       {
                         "component": "Stack",
                         "props": {
-                          "key": "boxes-20-box",
-                          "testID": "landing-plan-boxes-20",
+                          "key": "boxes-19-box",
+                          "testID": "landing-plan-boxes-19",
                           "className": "flex-nowrap gap-3 rounded-[20px] bg-report-card p-4 shadow-report-card"
                         },
                         "children": [
                           {
                             "component": "Text",
                             "props": {
-                              "key": "boxes-20",
+                              "key": "boxes-19",
                               "component": "h3",
                               "className": "text-lg leading-6 font-bold text-report-ink"
                             },
@@ -675,7 +644,7 @@
                           {
                             "component": "Text",
                             "props": {
-                              "key": "boxes-21",
+                              "key": "boxes-20",
                               "className": "text-[28px] leading-[34px] font-bold tracking-[-.02em] tabular-nums text-report-ink"
                             },
                             "children": [
@@ -687,7 +656,7 @@
                           {
                             "component": "Button",
                             "props": {
-                              "key": "boxes-22",
+                              "key": "boxes-21",
                               "testID": "static-link-/help#topic=enterprise",
                               "href": "/help#topic=enterprise",
                               "size": "lg",
@@ -715,7 +684,7 @@
                       {
                         "component": "Text",
                         "props": {
-                          "key": "boxes-23",
+                          "key": "boxes-22",
                           "className": "text-[13px] leading-[18px] text-report-soft"
                         },
                         "children": [
@@ -727,7 +696,7 @@
                       {
                         "component": "Text",
                         "props": {
-                          "key": "boxes-24",
+                          "key": "boxes-23",
                           "className": "text-[13px] leading-[18px] text-report-soft"
                         },
                         "children": [
@@ -903,7 +872,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json": "43feada4120236c9",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json": "0ea727a1867c2d13",
       "scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json": "8cfa80c249d1f66a"
     }
   }

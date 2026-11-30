@@ -143,6 +143,7 @@ export const WEB_STATIC_LAYOUT = {
   title: 'text-[28px] leading-[34px] font-bold tracking-[-.02em] text-report-ink', // v8 h1.big 700 28/34 -.02em
   heading: 'mt-4 text-lg leading-6 font-bold text-report-ink', // v8 h2 700 18/24
   paragraph: 'text-base leading-6 text-report-muted', // v8 .lead 16/24 t2
+  lead: 'text-base leading-6 text-report-muted -mt-2', // task-474 session 17 step 0 (plans.html:68 .head gap 8): the lead under the title, 8 in the 16 gap section
   list: 'text-base leading-6 text-report-muted',
   item: 'text-base leading-6 text-report-muted',
   retry: 'mt-2 self-start rounded-xl bg-report-amber text-report-count-ink',
@@ -359,6 +360,9 @@ type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
 /** The one table (FE-61). */
 const L: Layout = WEB_STATIC_LAYOUT;
 
+/** task-474 session 17 step 0: the prose sections whose title and lead are one v8 .head (gap 8), each checked against its frame. */
+const LEAD_SECTIONS: readonly string[] = ['plans'];
+
 const ref = (content: string): StaticRef => ({ content });
 const node = (component: string, props: Json, children: StaticNode['children'] = []): StaticNode => ({ component, props, children });
 const fail = (why: string): never => { throw new Error(`StaticBinding: ${why}`); };
@@ -482,7 +486,9 @@ const proseNode = (s: StaticSection): StaticNode => {
     list = null;
     if (p.role === 'title') kids.push(valued(p, 'Title', { key, testID: 'static-title', className: L.title }));
     else if (p.role === 'heading') kids.push(valued(p, 'Text', { key, component: 'h2', className: block ? L.blockHeading : L.heading }));
-    else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: L.paragraph }));
+    // task-474 session 17 step 0 (dated 2026-11-30; plans.html:68 .head, :264): the paragraph right after the title of a LEAD_SECTIONS section is
+    // the lead, 8 under the title (prior: 16, the section gap). Only the sections whose frame is checked; the held error pages and terms keep 16.
+    else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: LEAD_SECTIONS.includes(s.id) && s.parts[i - 1]?.role === 'title' ? L.lead : L.paragraph }));
     // task-474 session 16 (dated 2026-11-30; plans.html:269): the links under the plans boxes (the section id more) are the 13/18 .small links.
     else if (p.role === 'link') kids.push(textLink(p, key, s.id === 'more' ? L.smallLink : L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
     else if (p.role === 'mark') kids.push(node('Text', { key, testID: 'static-mark', decorative: true, className: L.mark }, [txt(p)]));

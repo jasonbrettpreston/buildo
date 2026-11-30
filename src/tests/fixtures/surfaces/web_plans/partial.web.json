@@ -115,7 +115,7 @@
                     "component": "Text",
                     "props": {
                       "key": "plans-1",
-                      "className": "text-base leading-6 text-report-muted"
+                      "className": "text-base leading-6 text-report-muted -mt-2"
                     },
                     "children": [
                       {
@@ -697,7 +697,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json": "43feada4120236c9",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json": "0ea727a1867c2d13",
       "scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json": "8cfa80c249d1f66a"
     }
   }

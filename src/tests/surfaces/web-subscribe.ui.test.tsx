@@ -144,14 +144,34 @@ describe('task-474 session 16 the plans boxes as the v8 frame', () => {
     expect(head).toEqual([['plans.trial.length'], ['plans.price', 'plans.per'], ['plans.price', 'plans.per'], ['plans.enterprise.note']]);
     expect(ns.filter((n) => n.props.testID === 'landing-tax').map((n) => n.props.className)).toEqual(['text-[13px] leading-[18px] text-report-soft', 'text-[13px] leading-[18px] text-report-soft']);
   });
-  it('the trial ticks are three (10 reports, Card required, Extra reports need a paid plan); the Then line and the trial-end email line are 13/18 after the button', () => {
+  // task-474 session 17 step 0 (dated 2026-11-30; RR-0589, MORNING-DECISIONS.md:3039-3041 "We are removing the Extra reports need a paid plan and you
+  // can set the montly limit"): the trial box's third tick comes off (prior: three ticks, the third "Extra reports need a paid plan"). The unpriced
+  // "$0.99" extra-report lines stay out by the same ruling.
+  it('the trial ticks are two (10 reports, Card required); the Then line and the trial-end email line are 13/18 after the button', () => {
     const ns = all('static');
     const ticks = ns.filter((n) => n.props.testID === 'static-tick').map(keyOf);
-    expect(ticks).toEqual([['plans.trial.reports'], ['plans.trial.card'], ['plans.trial.extra'], ['plans.basic.reports'], ['plans.pro.reports']]);
+    expect(ticks).toEqual([['plans.trial.reports'], ['plans.trial.card'], ['plans.basic.reports'], ['plans.pro.reports']]);
+    for (const st of ['empty', 'partial']) expect([st, all(st).filter((n) => keyOf(n).includes('plans.trial.extra')).length]).toEqual([st, 0]);
     const box = (ns.find((n) => n.props.testID === 'landing-plans')!.children[0] as StaticNode).children as StaticNode[];
     expect(box.slice(-2).map((n) => [keyOf(n), n.props.className])).toEqual([[['plans.trial.then'], 'text-[13px] leading-[18px] text-report-soft'], [['plans.trial.email'], 'text-[13px] leading-[18px] text-report-soft']]);
     const c = staticPage('web_plans', 'static').content;
-    expect([c['plans.trial.extra'], c['plans.trial.email'], c['plans.help']]).toEqual(['Extra reports need a paid plan', 'We’ll email you before your trial ends.', 'Questions? Help & Support']);
+    expect([c['plans.trial.extra'], c['plans.trial.email'], c['plans.help']]).toEqual([undefined, 'We’ll email you before your trial ends.', 'Questions? Help & Support']);
+  });
+  it('RR-0589: no web content file carries "Extra reports need a paid plan" or "You can set a monthly limit in Account."', () => {
+    const dir = path.join(ROOT, 'scripts/surfaces');
+    const files = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : /^web_.*\.content\.json$/.test(e.name) ? [path.join(d, e.name)] : []));
+    const found = files(dir);
+    expect(found.length).toBeGreaterThan(10);
+    for (const p of found) expect([path.relative(ROOT, p), /extra reports need a paid plan|set a monthly limit in account/i.test(fs.readFileSync(p, 'utf8'))]).toEqual([path.relative(ROOT, p), false]);
+  });
+  // task-474 session 17 step 0 (plans.html:68 .head {gap:var(--sp-2)}, :264 the h1 and the lead in one .head): the lead sits 8 under the title, the
+  // section's 16 gap less 8 (prior: 16).
+  it('the title and the lead 8 apart: the paragraph after the plans title carries -mt-2 in the 16 gap section', () => {
+    for (const st of ['static', 'empty', 'partial']) {
+      const sec = all(st).find((n) => n.props.testID === 'static-plans')!;
+      const kids = sec.children as StaticNode[];
+      expect([st, sec.props.className, keyOf(kids[0]!), keyOf(kids[1]!)[0]?.startsWith('plans.lead.'), kids[1]!.props.className]).toEqual([st, 'gap-4', ['plans.title'], true, 'text-base leading-6 text-report-muted -mt-2']);
+    }
   });
   it('below the boxes: the foot lines 13/18; the sample report and Questions? Help & Support text links 13/18', () => {
     for (const st of ['static', 'empty', 'partial']) {
