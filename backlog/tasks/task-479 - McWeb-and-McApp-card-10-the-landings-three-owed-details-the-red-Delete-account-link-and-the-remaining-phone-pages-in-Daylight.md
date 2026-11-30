@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T19:21:00Z'
+updated_date: '2026-11-30T19:23:00Z'
 labels:
   - McWeb
   - McApp
@@ -319,5 +319,5 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 First half of card 10 (PLAN-479-phone-now): the phone Log in, Create account and Confirm pages, the shared auth parts, the shelf, the theme, ErrorBoundary and the native colours in Daylight, drawn to Small Pages v8 with the ruled departures of section 9B plus D10 (the G mark, RR-0605 item 3) and D11 (Google and Apple on Create account wait for the terms box, RR-0612 item 5); Google and Apple on Create account through one shared hook, useProviderSignIn; expo-splash-screen and expo-system-ui with the paper splash in the plugin entry (RR-0605 item 2). Not proven by a run: the phone tests of eba92cc28 and dacc1fa28 were not run by any hook (the pre-commit related run reads src/ and scripts/ only); the grounder read the new case and rules it fails on the old code and passes on the new, unverified by a run; they prove at the push station (pre-push mobile-tests). The iOS launch screen stays the system white until the splash image lands (expo-splash-screen 58.0.15 writes the colour only with an image; RR-0575 (a), the later half). Owed to the later half MF-103-2: the Opening page, the icon, the splash image, and the stale overlay_account_linking_sheet descriptor and census rows (notes). Owed to the operator: the pictures that need a finger and the shelf shot (lane REPORT.md).
 
-Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder docs/reports/lanes/2026-11-30/BL-MCAPP479/GROUNDER.md; triage docs/reports/lanes/2026-11-30/BL-MCAPP479/TRIAGE.md
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261130/BL-MCAPP479/grounder/r1/GROUNDER.md (round 1 as ruled, outputs at efc75e012); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261130/BL-MCAPP479/grounder/r1/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
