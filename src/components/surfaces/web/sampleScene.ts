@@ -325,16 +325,17 @@ const specsAll = (): Spec[] => [
   spec([box('f1', [0.9, 6.7, 6, 23, 0, 2.8], 'neu', { slide: [0, -12], d: 120, u: 700 }), box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu', { drop: 6, d: 420, u: 520 }),
     box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu', { drop: 6, d: 610, u: 520 }), gab('roofP', [0.9, 6.7, 6, 23, 8.4, 10.8], 'y', 'neu', { drop: 5, d: 820, u: 480 })],
   { eroof: { lift: 7, d: 0, u: 380 }, e2: { lift: 7, d: 80, u: 380 }, e1: { lift: 7, d: 160, u: 380 } }),
-  // 2 · Detached House (Flat Roof), v11: the pitched roof lifts; the floors grow a little taller; a flat lid drops on (iso-B MODELS[2])
-  spec([box('f1', [0.9, 6.7, 6, 23, 0, 3.1], 'neu', { from: 'f1', d: 160, u: 600 }), box('f2', [0.9, 6.7, 6, 23, 3.1, 6.2], 'neu', { from: 'f2', d: 220, u: 600 }),
-    box('f3', [0.9, 6.7, 6, 23, 6.2, 9.3], 'neu', { from: 'f3', d: 280, u: 600 }), box('roofF', [0.75, 6.85, 5.85, 23.15, 9.3, 9.75], 'neu', { drop: 5, d: 820, u: 460 })],
+  // 2 · Detached house (flat roof), session 11 (RR-0609, the phone version is the master): the Processing demo's drawing (what-we-checked-demo.html:537-540):
+  // the pitched roof lifts away; a top storey grows up in its place and a flat lid drops on
+  spec([box('f1', [0.9, 6.7, 6, 23, 0, 2.8], 'neu'), box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu'), box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu'),
+    box('f4', [0.9, 6.7, 6, 23, 8.4, 10.2], 'neu', { grow: [0.9, 6.7, 6, 23, 8.4, 8.5], d: 320, u: 640 }), box('roofF2', [0.7, 6.9, 5.8, 23.2, 10.2, 10.6], 'neu', { drop: 5, d: 860, u: 440 })],
   { roofP: { lift: 6, d: 0, u: 340 } }),
   // 3 · Houseplex: the flat lid lifts; the floors shorten to a front block; a rear block grows; a new lid drops on
   spec([box('f1', [0.9, 6.7, 6, 15.3, 0, 3.1], 'neu', { from: 'f1', d: 160, u: 640 }), box('f2', [0.9, 6.7, 6, 15.3, 3.1, 6.2], 'neu', { from: 'f2', d: 220, u: 640 }),
     box('f3', [0.9, 6.7, 6, 15.3, 6.2, 9.3], 'neu', { from: 'f3', d: 280, u: 640 }),
     box('b1', [0.9, 6.7, 15.7, 25.4, 0, 3.1], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 0, 3.1], d: 640, u: 620 }), box('b2', [0.9, 6.7, 15.7, 25.4, 3.1, 6.2], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 3.1, 6.2], d: 710, u: 620 }),
     box('b3', [0.9, 6.7, 15.7, 25.4, 6.2, 9.3], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 6.2, 9.3], d: 780, u: 620 }), box('roofF', [0.7, 6.9, 5.8, 25.6, 9.3, 9.8], 'neu', { drop: 5, d: 1080, u: 440 })],
-  { roofF: { lift: 6, d: 0, u: 340 } }),
+  { roofF2: { lift: 6, d: 0, u: 340 }, f4: { lift: 6, d: 60, u: 340 } }),   // the Processing demo's out (:542)
   // 4 · House with a secondary suite: back to one house; the ground floor slides out and the amber suite slides in under it
   spec([box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu', { from: 'f2', d: 260, u: 600 }), box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu', { from: 'f3', d: 300, u: 600 }),
     box('su', [0.9, 6.7, 6, 23, 0, 2.8], 'suite', { slide: [0, -14], d: 300, u: 640 }), gab('roofP', [0.9, 6.7, 6, 23, 8.4, 10.8], 'y', 'neu', { drop: 5, d: 1000, u: 460 })],

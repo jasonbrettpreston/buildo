@@ -636,13 +636,28 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect(Number(q('[data-part="bl"]').style.opacity)).toBeGreaterThan(0);
     expect(q('.lsa-prog-fill').style.transform).toBe('scaleX(0.182)');
     expect(q('[data-part="dyn"]').innerHTML).toMatch(/<path d="M/);
-    act(() => demo.seek(10400)); // 1 s into Option 2: its lid is still dropping (roofF d 820, u 460)
+    act(() => demo.seek(10400)); // 1 s into Option 2: its lid is still dropping (roofF2 d 860, u 440)
     expect([q('[data-part="labO"]').textContent, q('[data-part="labT"]').textContent]).toEqual(['Option 2', 'Detached House (Flat Roof)']);
     const mid = Number(q('[data-part="labN"]').textContent?.replace(/,/g, ''));
     expect(mid).toBeGreaterThan(0);
     expect(mid).toBeLessThan(1650);
     act(() => demo.seek(14100));
     expect([q('[data-part="labO"]').textContent, q('[data-part="labT"]').textContent, q('[data-part="labN"]').textContent]).toEqual(['Option 3', 'Houseplex (4 Units)', '4,137']);
+  });
+
+  // Session 11 step 4 (C4, RR-0609: the phone version is the master where the two engines differ): Option 2 is the Processing demo's drawing
+  // (small-pages-v8/what-we-checked-demo.html:537-540, SPEC_ALL[2]): the pitched roof lifts, the three floors stay, a fourth storey grows and a
+  // flat lid drops on; Option 3 then lifts that lid and the fourth storey (:542). Prior: the landing v11 drawing (taller floors, one flat lid).
+  it('Option 2 is the Processing drawing: a fourth storey grows and a flat lid drops on; Option 3 lifts both; the play draws without NaN', async () => {
+    const eng = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/sampleScene.ts'), 'utf8').replace(/\s+/g, ' ');
+    for (const piece of [
+      "box('f1', [0.9, 6.7, 6, 23, 0, 2.8], 'neu'), box('f2', [0.9, 6.7, 6, 23, 2.8, 5.6], 'neu'), box('f3', [0.9, 6.7, 6, 23, 5.6, 8.4], 'neu'),",
+      "box('f4', [0.9, 6.7, 6, 23, 8.4, 10.2], 'neu', { grow: [0.9, 6.7, 6, 23, 8.4, 8.5], d: 320, u: 640 }), box('roofF2', [0.7, 6.9, 5.8, 23.2, 10.2, 10.6], 'neu', { drop: 5, d: 860, u: 440 })],",
+      "{ roofF2: { lift: 6, d: 0, u: 340 }, f4: { lift: 6, d: 60, u: 340 } }",
+    ]) expect([piece, eng.includes(piece)]).toEqual([piece, true]);
+    const { demo, q } = await live();
+    for (const t of [9500, 10400, 11800, 12000, 13000]) { act(() => demo.seek(t)); expect([t, /NaN/.test(q('[data-part="dyn"]').innerHTML)]).toEqual([t, false]); }
+    expect(thumbSVG(2)).not.toMatch(/NaN/);
   });
 
   // Session 9 step 4 (RR-0609 "the master will be the phone version"; dated 2026-11-30): Option 8 (Houseplex (6 Units)) is drawn with the
