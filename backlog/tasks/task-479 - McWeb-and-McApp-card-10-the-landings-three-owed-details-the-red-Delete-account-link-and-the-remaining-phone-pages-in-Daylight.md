@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T18:33:00Z'
+updated_date: '2026-11-30T18:35:00Z'
 labels:
   - McWeb
   - McApp
@@ -298,4 +298,6 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 2026-11-30, the splash on the SDK 58 prebuild (sim/prebuild3.log, ios/MaxBLD): the SplashScreenBackground colour set holds #f4f1eb and Info.plist UIUserInterfaceStyle is Light, but expo-splash-screen 58.0.15 writes the colour into the iOS launch storyboard only when an image is set (withIosSplashScreenStoryboardImage.js:33-48), so the iOS launch screen stays the system white until the splash image (RR-0575 (a), the later half). Android: the colour applies without an image (withAndroidSplashStyles.js:45) and expo-system-ui writes the light setting (withAndroidUserInterfaceStyle.js:55-69); read from the source, since the Android prebuild stops on a google-services.json that is not in this worktree. Nothing under mobile/ios edited by hand. Spec 117 dated note.
 
 2026-11-30, the terms box on Google and Apple (RR-0612 item 5, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3140, operator, verbatim: "5. yes", to the question "Create account on the phone: must Google and Apple wait for the terms tick? ... Yes, require the tick (recommended)"): on Create account, Continue with Google and Continue with Apple wait for the terms box as the Create account button does: unticked, a tap opens no picker and shows Tick the box to continue. under the box (the same words, the same error line and the same check, one helper for all three); ticking clears it. Log in is unchanged. New ruled departure D11 (section 9B): the mock's note A9 binds the box to the Create account button only; ruled RR-0612 item 5. This replaces the commit 6 grounder choice "Google and Apple on Create account do not wait for the terms box". Spec 93 dated note.
+
+2026-11-30, the terms box on Google and Apple, evidence: tests first in eba92cc28 (the Create account Google and Apple cases tick the box before they tap; one new case: unticked, Google and Apple open no picker and show Tick the box to continue. under the box, ticking clears it and Google then goes); the code in sign-up.tsx: requireTerms is the one check for Create account, Google and Apple, and the two buttons call handleGoogleWithTerms and handleAppleWithTerms; useProviderSignIn.ts and sign-in.tsx are not touched. The pre-commit hook runs no phone tests (its related run reads src/ and scripts/ only, .husky/pre-commit), so the red attempt landed as eba92cc28 and the phone cases are proven at the push station (pre-push mobile-tests); phone typecheck 0 (lane proof/typecheck-10.out). Picture pair: lane pictures/INDEX.md, session 4.
 <!-- SECTION:NOTES:END -->

@@ -497,6 +497,8 @@ plus the native `android/build.gradle:9` and `android/app/build.gradle:186` goog
 
 > Dated note 2026-11-30 (task-479; M-246, prior text kept; RR-0605 item 3, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3109, operator, verbatim: "3. yes", in answer to putting Google's G logo back on Continue with Google): Continue with Google carries Google's G mark again (20 px, the four brand colours, 12 px before the words), as the button had it before task-479 commit 4; the words "Continue with Google" are unchanged. This replaces "the words only" in the commit 4 note above for the Google button and is a ruled departure from Small Pages v8 (task-479 departure D10).
 
+> Dated note 2026-11-30 (task-479; M-246, prior text kept; RR-0612 item 5, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3140, operator, verbatim: "5. yes", in answer to "Create account on the phone: must Google and Apple wait for the terms tick?"): on Create account, Continue with Google and Continue with Apple wait for the terms box as the Create account button does. Unticked, a tap opens no Google or Apple sheet and shows "Tick the box to continue." under the box, the same words, error line and check as Create account (one check in sign-up.tsx); ticking the box clears it. Log in is unchanged. This replaces the commit 6 choice recorded in the task-479 notes (Google and Apple did not wait for the box) and is a ruled departure from Small Pages v8, whose note A9 ties the box to the Create account button only (task-479 departure D11).
+
 ### Testing Gates
 
 - **Unit (7 files, `mobile/__tests__/`):**

@@ -10,6 +10,8 @@
 // Dated 2026-11-30 (task-479 commit 6; RR-0582, :3006): or, Continue with Google and Apple's own Continue button (iPhone only, D3) under Create
 // account as create-account.html:272-273 draws them (focus order Create account, Google, Apple, Log in), from src/hooks/useProviderSignIn.ts with
 // the account-linking sheet; one in-flight guard covers Create account, Google and Apple. The sheet's Back to log in goes to the Log in page.
+// Dated 2026-11-30 (task-479; RR-0612 item 5, MORNING-DECISIONS.md:3140 "5. yes"; ruled departure D11 from the mock's note A9): Google and Apple
+// wait for the terms box as Create account does (one check, requireTerms: Tick the box to continue. under the box). Log in is unchanged.
 import { View, Text, Pressable, ActivityIndicator, TextInput, Keyboard, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useRef, useCallback, useEffect } from 'react';
@@ -119,6 +121,16 @@ export default function SignUpScreen() {
     else router.replace('/(auth)/sign-in');
   }, [closeLinkingSheet, router]);
 
+  // RR-0612 item 5: the one terms check for Create account, Google and Apple (the words carried question Q1 took, RR-0605 item 5).
+  const requireTerms = useCallback(() => {
+    if (termsTicked) return true;
+    setErrorMessage('Tick the box to continue.');
+    setErrorTarget('terms');
+    return false;
+  }, [termsTicked]);
+  const handleGoogleWithTerms = useCallback(() => { if (requireTerms()) void handleGoogleSignIn(); }, [requireTerms, handleGoogleSignIn]);
+  const handleAppleWithTerms = useCallback(() => { if (requireTerms()) void handleAppleSignIn(); }, [requireTerms, handleAppleSignIn]);
+
   const handleAuthError = useCallback(async (err: unknown) => {
     const code = (err as { code?: string }).code;
     const message = mapSupabaseError(code);
@@ -142,11 +154,7 @@ export default function SignUpScreen() {
       return;
     }
     // task-479 (RR-0594; carried question Q1: the web's words, web_login.content.json:55)
-    if (!termsTicked) {
-      setErrorMessage('Tick the box to continue.');
-      setErrorTarget('terms');
-      return;
-    }
+    if (!requireTerms()) return;
     try {
       setEmailLoading(true);
       setErrorMessage('');
@@ -173,7 +181,7 @@ export default function SignUpScreen() {
     } finally {
       setEmailLoading(false);
     }
-  }, [email, password, termsTicked, fullName, isAuthenticating, handleAuthError]);
+  }, [email, password, requireTerms, fullName, isAuthenticating, handleAuthError]);
 
   const handleResendConfirmation = useCallback(async () => {
     // [verify-pass fold] Resend affordance: mail-provider security scanners
@@ -513,7 +521,7 @@ export default function SignUpScreen() {
             </View>
             <View className={AUTH_PAGE.buttons}>
               <GoogleSignInButton
-                onPress={handleGoogleSignIn}
+                onPress={handleGoogleWithTerms}
                 loading={googleLoading}
                 label="Continue with Google"
               />
@@ -524,7 +532,7 @@ export default function SignUpScreen() {
                   buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
                   cornerRadius={12}
                   style={{ width: '100%', height: 48 }}
-                  onPress={handleAppleSignIn}
+                  onPress={handleAppleWithTerms}
                 />
               )}
             </View>
