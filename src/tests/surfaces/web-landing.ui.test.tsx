@@ -818,7 +818,7 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
       const warm = [...s.matchAll(/fill="#([0-9a-f]{6})"/g)].map((m) => m[1] ?? '').filter((h) => h !== 'f59e0b' && parseInt(h.slice(0, 2), 16) - parseInt(h.slice(4, 6), 16) > 40);
       expect([n, warm]).toEqual([n, []]);
     }
-    const defs = q('.lsa').querySelector(':scope > svg.lsa-defs');
+    const defs = q('.lsa').querySelector(':scope > svg.lsa-defs'); expect(defs).not.toBeNull();
     expect(defs?.querySelector('radialGradient#lsa-sage')).not.toBeNull();
     expect(defs?.querySelector('radialGradient#lsa-sph')).not.toBeNull();
     expect(defs?.querySelector('filter#lsa-soft')).not.toBeNull();
