@@ -13,7 +13,7 @@
 import { useEffect, useRef } from 'react';
 import type { PageView, ReportView as LoadingView } from '@/lib/surfaces/report/core';
 import type { StaticValues } from '@/components/surfaces/web/StaticBinding';
-import { LOT_STEPS, sceneCoverOf, sceneOptionsOf, startSample, type SampleController, type Step } from '@/components/surfaces/web/sampleScene';
+import { fillThumbs, LOT_STEPS, sceneCoverOf, sceneOptionsOf, startSample, type SampleController, type Step } from '@/components/surfaces/web/sampleScene';
 
 /** One checklist line: the key, the working verb, and the done fact split at its number (the number is the count-up target, drawn bold). */
 type Fact = { key: string; verb: string; num: string; rest: string };
@@ -44,6 +44,7 @@ export function LandingSampleAnimation({ demo, values, sample }: { demo: Loading
     if (root === null) return undefined;
     const steps: Step[] = [...facts.map((f) => ({ active: f.verb, done: [{ t: f.num, num: true }, { t: f.rest }] })), ...LOT_STEPS];
     const c = startSample(root, { steps, options, words, ready });
+    fillThumbs(document, cv.cells.map((x) => x.id)); // session 10 step B: the step 2 rows, the alert card row and the sample's option cards
     (window as Hooked).__lsaDemo = c;
     return () => { c.destroy(); if ((window as Hooked).__lsaDemo === c) delete (window as Hooked).__lsaDemo; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- the props are the server's, fixed for the page's life; the engine starts once

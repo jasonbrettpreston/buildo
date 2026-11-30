@@ -449,6 +449,19 @@ export function thumbSVG(n: number): string {
   return `<svg class="rc-svg" viewBox="${ISO_VB.join(' ')}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${body}</svg>`;
 }
 
+/** Session 10 step B (RR-0604 (2)): every option picture of the landing sample in scope, by the sample's option ids in report order (option n =
+ * ids[n - 1]): each empty slot naming an option ([data-thumb-option], the step 2 rows and the alert card row) and each option card of #sample
+ * (a picture layer in its picture box, index.html:567 .ropt .pic .model). Drawn once; a card already pictured is left. */
+export function fillThumbs(scope: ParentNode, ids: readonly string[]): void {
+  ids.forEach((id, i) => {
+    const svg = thumbSVG(i + 1);
+    scope.querySelectorAll<HTMLElement>(`[data-thumb-option="${id}"]`).forEach((e) => { e.innerHTML = svg; });
+    const box = scope.querySelector<HTMLElement>(`#sample article[data-section="option"][id="${id}"] [data-picture]`);
+    if (box === null || box.querySelector('.lsa-pic') !== null) return;
+    const pic = document.createElement('span'); pic.className = 'lsa-pic'; pic.setAttribute('aria-hidden', 'true'); pic.innerHTML = svg; box.prepend(pic);
+  });
+}
+
 /** The engine's hooks (the artifact's window.__demo, wire.js): seek(ms) renders that exact moment and pauses; replay plays again from 0. */
 export type SampleController = { TIMING: typeof TIMING; T_FOLD: number; T_READY: number; T_DONE: number; seek: (ms: number) => void; play: () => void; replay: () => void; toEnd: () => void; readonly state: string; destroy: () => void };
 /** onReady (task-481): called each time the report is ready (the end of a play, Skip, or the end at once). */

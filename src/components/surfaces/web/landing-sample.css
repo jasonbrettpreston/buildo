@@ -117,3 +117,13 @@
 
 @media (max-width: 640px) { .lsa { gap:8px } }
 @media (max-width: 360px) { .lsa { --stage-h:300px } }
+
+/* Session 10 step B (RR-0604 (2)): the option pictures outside the cover. The step 2 rows and the alert card row (src.html:296 .gth .mth): the slot
+   fills its thumbnail box and the house mark after it gives way once the engine has drawn in it. The sample's option cards (index.html:293
+   .ropt .pic .model): the picture layer sits in the card's picture box under its title and the shade (landing only; ReportPage is unchanged). */
+.lsa-slot { position:absolute; inset:0; display:block }
+.lsa-slot:empty { display:none }
+.lsa-slot > svg { display:block; width:100%; height:100%; overflow:visible }
+[data-thumb-option]:not(:empty) + svg { display:none }
+.landing-sample [data-picture] > .lsa-pic { position:absolute; inset:56px 6px 12px; z-index:0; display:block }
+.landing-sample [data-picture] > .lsa-pic > svg { display:block; width:100%; height:100%; overflow:visible }

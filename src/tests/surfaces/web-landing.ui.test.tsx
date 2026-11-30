@@ -742,6 +742,36 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect(demo.state).toBe('playing');
   });
 
+  // Session 10 step B (RR-0604 (2) "each of the options needs a sample photo", RR-0608 "the summary is not without images"): every place the artifact
+  // draws an option picture draws the engine drawing of that option: the step 2 rows and the alert card row (index.html:638 .gth .mth, :507 .acard)
+  // and each option card of the sample report (index.html:567 .ropt .pic .model). The server html keeps the house mark until the script fills a slot.
+  it('server markup: each option row thumbnail has an empty picture slot naming its option, before the house mark', async () => {
+    const { html } = await render('static');
+    const opts = /data-testid="landing-options"[^>]*>([\s\S]*?)<\/div><h3/.exec(html)?.[1] ?? '';
+    expect([...opts.matchAll(/<span[^>]*data-thumb-option="(o\d)"[^>]*><\/span><svg[^>]*data-icon="house"/g)].map((m) => m[1])).toEqual(['o1', 'o2', 'o3']);
+    const row = /data-testid="landing-alert-row"[\s\S]*?Approved nearby/.exec(html)?.[0] ?? '';
+    expect([...row.matchAll(/data-thumb-option="(o\d)"/g)].map((m) => m[1])).toEqual(['o2']);
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8');
+    expect(css).toContain('[data-thumb-option]:not(:empty) + svg { display:none }');
+    expect(css).toContain('.landing-sample [data-picture] > .lsa-pic {');
+  });
+
+  it('the pictures filled: the row slots and each option card of the sample hold the engine drawing of their option', async () => {
+    const { q } = await live();
+    const as = (n: number): string => { const d = document.createElement('div'); d.innerHTML = thumbSVG(n); return d.innerHTML; };
+    const slots = [...document.querySelectorAll<HTMLElement>('[data-thumb-option]')];
+    expect(slots.map((e) => e.dataset.thumbOption)).toEqual(['o1', 'o2', 'o3', 'o2']);
+    slots.forEach((e) => expect(e.innerHTML).toBe(as(Number(e.dataset.thumbOption?.slice(1)))));
+    const cards = [...q('#sample').querySelectorAll<HTMLElement>('article[data-section="option"]')];
+    expect(cards.map((c) => c.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
+    cards.forEach((c, i) => {
+      const pic = c.querySelectorAll('[data-picture] > .lsa-pic');
+      expect(pic).toHaveLength(1);
+      expect(pic[0]?.getAttribute('aria-hidden')).toBe('true');
+      expect(pic[0]?.innerHTML).toBe(as(i + 1));
+    });
+  });
+
   it('for task-481: startSample takes an onReady callback, called once when the report is ready', async () => {
     const { q } = await live();
     const host = document.createElement('div');

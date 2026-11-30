@@ -227,8 +227,9 @@ export const WEB_STATIC_LAYOUT = {
   pillCaret: 'h-5 w-0.5 flex-none bg-report-amber', // src.html:289 .caret
   options: 'w-full max-w-[340px] gap-0 divide-y divide-report-line rounded-t-[18px] bg-report-card px-2 py-1 shadow-report-card [mask-image:linear-gradient(#000_70%,transparent)]', // src.html:293 .gl
   optionRow: 'grid min-h-16 grid-cols-[72px_minmax(0,1fr)] items-center gap-3 px-1 py-2', // src.html:295 .gi
-  optionThumb: 'grid h-[52px] place-items-center overflow-hidden rounded-[10px] bg-[linear-gradient(180deg,var(--color-report-tile),var(--color-report-sky))]', // src.html:296 .gth
+  optionThumb: 'relative grid h-[52px] place-items-center overflow-hidden rounded-[10px] bg-[linear-gradient(180deg,var(--color-report-tile),var(--color-report-sky))]', // src.html:296 .gth
   optionThumbIcon: 'h-7 w-7 text-report-soft',
+  optionSlot: 'lsa-slot', // session 10 step B: the option picture slot (landing-sample.css .lsa-slot; src.html:296 .gth .mth)
   optionText: 'min-w-0 gap-px', // src.html:298 .gt
   optionLabel: 'text-xs leading-4 font-semibold text-report-amber-ink', // src.html:299 .go
   optionTitle: 'truncate text-sm leading-[19px] font-semibold tracking-[-.005em] text-report-ink', // src.html:300 .gname
@@ -891,7 +892,7 @@ const optionRows = (n: StaticNode, ctx: Ctx): ReactNode => {
   const extra = n.children.map((c) => renderStaticNode(c as StaticNode, ctx));
   const rows: Array<Record<string, string>> = [];
   for (const part of view.sections.find((s) => s.kind === 'summary')?.parts ?? []) {
-    if (part.role === 'item.label') rows.push({});
+    if (part.role === 'item.label') rows.push({ option: part.option ?? '' }); // session 10 step B: the option the row pictures
     const row = rows.at(-1);
     if (row !== undefined && part.role.startsWith('item.')) row[part.role.slice('item.'.length)] = part.text;
   }
@@ -901,7 +902,8 @@ const optionRows = (n: StaticNode, ctx: Ctx): ReactNode => {
       {rows.map((r, i) => (
         <Stack key={`${String(p.key)}-${i}`} className={L.optionRow}>
           {/* task-474 walk fix step 2d (src.html:295-301 .gi): the thumbnail box with the house mark (the artifact draws each option's model; the mark is aria-hidden), then the text. */}
-          <Text component="span" className={L.optionThumb}><StaticIcon name="house" className={L.optionThumbIcon} /></Text>
+          {/* session 10 step B (RR-0604 (2)): an empty slot naming the option first; the sample engine draws the option in it and the mark gives way (landing-sample.css). */}
+          <Text component="span" className={L.optionThumb}><Text component="span" data-thumb-option={r.option} className={L.optionSlot} /><StaticIcon name="house" className={L.optionThumbIcon} /></Text>
           <Stack className={L.optionText}>
             <Text className={L.optionLabel}>{r.label ?? ''}</Text>
             <Text className={L.optionTitle}>{r.title ?? ''}</Text>
