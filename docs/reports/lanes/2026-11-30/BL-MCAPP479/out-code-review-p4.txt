@@ -1,0 +1,20 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T18:39:45.271Z file_sha256=441d8e633600a44b0544271f28970e8c92bd9127ef9e6935bf22be233ec04597 prompt_sha256=3976fbe476303a25c9c604b5c98aef1a90d8bc7d6390cf28f7507d49c4bc3408
+🔍 Lens review of docs/reports/lanes/2026-11-30/BL-MCAPP479/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/src/hooks/useProviderSignIn.ts "+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);" — this await sits inside the same try whose catch reports an auth failure, so a haptics rejection after a successful Apple/Google sign-in and link is caught and emitted as "auth_method_failed" plus the Error haptic — move the success haptics after the try (or wrap it in its own try/catch) in both handlers
+DEFER severity=LOW — mobile/src/hooks/useProviderSignIn.ts "+  // Tracks whether the component is still mounted so async sign-in flows" vs "+      setAppleLoading(false);" — the mount guard is applied only in the Google handler ("if (isMountedRef.current) setGoogleLoading(false);", "if (isMountedRef.current) { await Haptics...}"), while the Apple finally and its success haptics call setState and side effects unguarded, so the ref's stated purpose is only half met — apply the same isMountedRef check in the Apple path, or drop the ref and the claim
+DEFER severity=LOW — mobile/src/hooks/useProviderSignIn.ts "+    newMethod: linkingNewMethod || 'this account'," against the sheet's "link your {newMethod} account from there." — the fallback composes the malformed sentence "link your this account account" if the sheet ever opens without a prior setLinkingNewMethod — default to a value that reads in the sentence, or omit the clause when newMethod is empty
+DEFER severity=NIT — mobile/src/hooks/useProviderSignIn.ts "+    onDismiss: () => {" (comment-only body) — an empty callback is passed as a live prop; if AccountLinkingSheetProps makes onDismiss optional the no-op is dead, and if required the reason belongs at the prop, not here — omit the prop where it is optional, otherwise keep the comment and mark the handler as intentionally empty
+DEFER severity=NIT — mobile/src/components/auth/GoogleSignInButton.tsx "-        opacity: loading ? 0.7 : pressed ? 0.85 : 1," / "+        opacity: loading ? 0.85 : pressed ? 0.85 : 1," — both the loading and pressed arms now yield 0.85, so the first branch is redundant — collapse to "opacity: loading || pressed ? 0.85 : 1"
+DEFER severity=NIT — scripts/surfaces/_schema/mobile-theme.json "+  \"$comment\": \"...a member of an exported object of mobile/src/constants/parcelSearch.ts ... Dated note 2026-11-30 ... no role reads parcelSearch.ts.\"" — the original sentence still tells the next editor that parcelSearch.ts members are a legal source while the appended note says none is used — strike the parcelSearch.ts clause in the next edit so the file does not carry two contradictory rules
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none CRIT or HIGH; the MED is the success haptics awaited inside the auth try in both provider handlers
+- Apple's path does not use the isMountedRef guard its own comment promises
+- the "this account" fallback produces a broken sentence in the linking sheet lead
+
+---
+⏱  77357ms (77.4s)
+📊 Tokens — total: 41009, input: 27416, output: 13593, reasoning: 12876

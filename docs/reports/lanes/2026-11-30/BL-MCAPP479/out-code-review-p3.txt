@@ -1,0 +1,14 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T18:39:45.271Z file_sha256=e7282f3ae8d9dadd830ac41e77f04fc105874157e9de5aaefd5a2c684e52c6e9 prompt_sha256=a23ec29d8b70d6c3a53286042652c4d54724714825221f082710b8b8ff8c7433
+🔍 Lens review of docs/reports/lanes/2026-11-30/BL-MCAPP479/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — mobile/app/(auth)/sign-in.tsx "…<View className={AUTH_PAGE.orLine} testID=\"or-line\" />…" (written twice in the same row, and twice again in sign-up.tsx) — two sibling views share one testID, so any getByTestId / Maestro tapOn id "or-line" matches two nodes and throws or taps the wrong one — give the pair distinct ids (or-line-left / or-line-right) or drop the testID from both
+DEFER severity=LOW — mobile/app/(auth)/sign-up.tsx "const footer = (" — the footer block (AUTH_COPY.footer map plus AUTH_COPY.copyright) and the lockup block are written inline again in sign-in.tsx and confirm.tsx, three literal copies of the same classes and the same map — extract one AUTH_LOCKUP / AUTH_FOOTER component, the modularisation RR-0583 asks for
+DEFER severity=LOW — mobile/app/(auth)/sign-up.tsx "{errorMessage.length > 0 && errorTarget !== 'terms' ? (" — a Google or Apple failure reaches this page through useProviderSignIn's setErrorMessage with errorTarget still null, so the provider message is drawn in the Password field slot (the hint line) and boxClass marks no box at all — give provider errors their own target (errorTarget 'providers') rendered at the buttons, or set errorTarget when the hook reports a provider error
+REJECT — mobile/app/_layout.tsx "const STATUS_BAR_STYLE = APP_PRODUCT === 'parcel_tool' ? 'dark' : 'light';" — reads as inverted (a Daylight product getting the "dark" style) — correct: StatusBar's style names the icon colour, so 'dark' is dark icons on the light MaxBLD ground and 'light' keeps the lead app's white icons on its dark screens
+
+VERDICT: PASS on code correctness
+
+---
+⏱  132730ms (132.7s)
+📊 Tokens — total: 54876, input: 31435, output: 23441, reasoning: 23020

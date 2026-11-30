@@ -1,0 +1,1129 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:922871d5b5d2311a51da2bf9c81c3e191da705bfef7dce6ef8f940f0fffa9744 part 1 of 1 chunk 4 of 4
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 4 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/components/ErrorBoundary.tsx","mobile/src/components/auth/AccountLinkingSheet.tsx","mobile/src/components/auth/GoogleSignInButton.tsx","mobile/src/components/auth/OtpInputField.tsx","mobile/src/components/auth/PhoneInputField.tsx","mobile/src/components/parcel/ParcelShelf.tsx","mobile/src/constants/authPage.ts","mobile/src/constants/shelf.ts","mobile/src/hooks/useProviderSignIn.ts","mobile/src/lib/maxbldHelp.ts","mobile/src/lib/supabaseErrors.ts","mobile/theme.rnr.generated.js","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-103-1.json","scripts/surfaces/_schema/mobile-theme.json","src/tests/surfaces/surface-conformance.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/src/components/ErrorBoundary.tsx b/mobile/src/components/ErrorBoundary.tsx
+index 0fc18091734709166a86def0b72f17079dcdfd74..60f915aea09414caca6f4ee9e95ec4f387d429e1 100644
+--- a/mobile/src/components/ErrorBoundary.tsx
++++ b/mobile/src/components/ErrorBoundary.tsx
+@@ -48,24 +48,24 @@ export class ErrorBoundary extends React.Component<Props, State> {
+   render(): React.ReactNode {
+     if (this.state.hasError) {
+       return (
+-        <SafeAreaView className="flex-1 bg-bg-feed items-center justify-center px-6">
+-          <Text className="text-red-alert font-mono text-sm tracking-widest uppercase mb-3">
++        // task-479 (PLAN-479-phone-now commit 3; RR-0546): Daylight, in the Small Pages v8 type and button scale (login.html:72, :128):
++        // the paper ground, the ink title 700 22/28, the message 14/20 in the soft grey, a white second button 48 high, radius 12.
++        <SafeAreaView testID="error-boundary" className="flex-1 bg-report-page dark:bg-report-page items-center justify-center px-6">
++          <Text className="text-report-ink dark:text-report-ink text-[22px] leading-[28px] font-bold text-center mb-2">
+             Something went wrong
+           </Text>
+           {this.state.errorMessage && (
+-            <Text className="text-text-muted text-xs text-center font-mono mb-8 leading-relaxed">
++            <Text className="text-report-soft dark:text-report-soft text-[14px] leading-[20px] text-center mb-6">
+               {this.state.errorMessage}
+             </Text>
+           )}
+           <Pressable
+             onPress={this.handleReset}
+-            className="bg-zinc-800 border border-zinc-700 rounded-sm px-6 py-3 active:opacity-70"
++            className="min-h-[48px] items-center justify-center rounded-xl bg-report-button dark:bg-report-button border border-report-button-border dark:border-report-button-border px-6 active:opacity-85"
+             accessibilityRole="button"
+             accessibilityLabel="Try again"
+           >
+-            <Text className="text-text-primary font-mono text-sm tracking-wide">
+-              TRY AGAIN
+-            </Text>
++            <Text className="text-report-ink dark:text-report-ink text-[16px] leading-[24px] font-semibold">Try again</Text>
+           </Pressable>
+         </SafeAreaView>
+       );
+diff --git a/mobile/src/components/auth/AccountLinkingSheet.tsx b/mobile/src/components/auth/AccountLinkingSheet.tsx
+index 1ced22a88a460f6c1f16165213729eb7eac345f3..36f33fd9e72fcb50a2f1d3907cc4be8e85a2c1de 100644
+--- a/mobile/src/components/auth/AccountLinkingSheet.tsx
++++ b/mobile/src/components/auth/AccountLinkingSheet.tsx
+@@ -7,10 +7,12 @@
+ // are removed. The primary action is a generic "Back to sign in" that
+ // returns the user to the standard sign-in stack — they pick their original
+ // method themselves (Spec 93 §4 Account Linking Bottom Sheet).
++// task-479 (PLAN-479-phone-now commit 5; RR-0546, MORNING-DECISIONS.md:2824 "Every web or app page is in Dayligtht - no confusion"): the sheet in Daylight on white, left aligned as the auth family (authPage.ts), and the copy reworded to Log in with the pages (Spec 93 :337 dated note 2026-11-30): "Back to log in", "Log in with your original method".
+ import { forwardRef, useImperativeHandle, useRef, useCallback } from 'react';
+ import { View, Text, Pressable } from 'react-native';
+ import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
+ import { Link2 } from 'lucide-react-native';
++import { AUTH_HEX, AUTH_PAGE, AUTH_SHADOW } from '@/constants/authPage';
+ 
+ interface AccountLinkingSheetProps {
+   newMethod: string;
+@@ -46,39 +48,35 @@ export const AccountLinkingSheet = forwardRef<AccountLinkingSheetRef, AccountLin
+         snapPoints={['50%']}
+         enablePanDownToClose
+         keyboardBehavior="interactive"
+-        backgroundStyle={{ backgroundColor: '#18181b' }}
+-        handleIndicatorStyle={{ backgroundColor: '#3f3f46' }}
++        backgroundStyle={{ backgroundColor: AUTH_HEX.sheet }}
++        handleIndicatorStyle={{ backgroundColor: AUTH_HEX.sheetHandle }}
+         onChange={handleSheetChanges}
+       >
+         <BottomSheetView style={{ flex: 1, padding: 24 }}>
+-          <View className="items-center mb-3">
+-            <Link2 size={24} color="#f59e0b" />
++          <View className="mb-[12px] items-start">
++            <Link2 size={24} color={AUTH_HEX.mark} />
+           </View>
+-          <Text className="text-zinc-100 text-base font-bold text-center mb-2">
+-            Email already registered
+-          </Text>
+-          <Text className="text-zinc-400 text-sm text-center mb-6">
+-            An account with this email already exists. Sign in with your original method, then
++          <Text className={AUTH_PAGE.sheetTitle}>Email already registered</Text>
++          <Text className={AUTH_PAGE.sheetLead}>
++            An account with this email already exists. Log in with your original method, then
+             link your {newMethod} account from there.
+           </Text>
+           <Pressable
+             onPress={onLinkPress}
+-            className="bg-amber-500 active:bg-amber-600 rounded-2xl py-3.5 mx-4 w-full items-center min-h-[52px] justify-center"
++            style={{ boxShadow: AUTH_SHADOW.primary }}
++            className={AUTH_PAGE.primary}
+             accessibilityRole="button"
+-            accessibilityLabel="Back to sign in"
++            accessibilityLabel="Back to log in"
+           >
+-            <Text className="text-zinc-950 font-semibold text-sm">
+-              Back to sign in
+-            </Text>
++            <Text className={AUTH_PAGE.primaryText}>Back to log in</Text>
+           </Pressable>
+           <Pressable
+             onPress={() => sheetRef.current?.close()}
+-            className="mt-3 items-center justify-center"
+-            style={{ minHeight: 44 }}
++            className={`${AUTH_PAGE.textButton} mt-[12px]`}
+             accessibilityRole="button"
+             accessibilityLabel="Cancel"
+           >
+-            <Text className="text-zinc-500 text-sm text-center">Cancel</Text>
++            <Text className={AUTH_PAGE.textButtonText} style={{ textDecorationColor: AUTH_HEX.underlineSoft }}>Cancel</Text>
+           </Pressable>
+         </BottomSheetView>
+       </BottomSheet>
+diff --git a/mobile/src/components/auth/GoogleSignInButton.tsx b/mobile/src/components/auth/GoogleSignInButton.tsx
+index 7fa2bac5f276ffc5cbc8a0e53e9177c87d38f159..7049543560bb9d82f7fbac8d8b80b5092ea7ca9a 100644
+--- a/mobile/src/components/auth/GoogleSignInButton.tsx
++++ b/mobile/src/components/auth/GoogleSignInButton.tsx
+@@ -1,6 +1,13 @@
+-// SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §4 Google Sign-In Button
++// SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §4 Google Sign-In Button (dated note 2026-11-30)
++// task-479 (PLAN-479-phone-now commit 4; RR-0582, MORNING-DECISIONS.md:3006 "They should follow or be exactly the same are the MAxBLD Small Pages"):
++// the second button of Small Pages v8 (login.html:128, :272): white, 1 px #d9d0c1, radius 12, 48 high, the --sh-1 shadow list, the label 600 16/24
++// in ink. The label is the caller's (Continue with Google on Log in and Create account).
++// Dated 2026-11-30 (task-479; RR-0605 item 3, MORNING-DECISIONS.md:3109, operator, verbatim: "3. yes", to putting Google's G logo back): the G mark
++// the button had before commit 4 (20 px, Google's four colours) sits 12 px before the words again, a ruled departure from the mock (D10), which
++// draws the words only; Google's branding guidance asks for the G on a Google sign-in button.
+ import { Pressable, Text, ActivityIndicator, View } from 'react-native';
+ import Svg, { Path } from 'react-native-svg';
++import { AUTH_HEX, AUTH_PAGE, AUTH_SHADOW } from '@/constants/authPage';
+ 
+ interface GoogleSignInButtonProps {
+   onPress: () => void;
+@@ -9,10 +16,10 @@ interface GoogleSignInButtonProps {
+   label?: string;
+ }
+ 
+-// Google "G" logo SVG (Material brand mark — public Google identity).
++// Google "G" logo SVG (Material brand mark — public Google identity), as before commit 4.
+ function GoogleLogo() {
+   return (
+-    <Svg width={20} height={20} viewBox="0 0 48 48">
++    <Svg width={20} height={20} viewBox="0 0 48 48" testID="google-g-mark">
+       <Path
+         fill="#FFC107"
+         d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
+@@ -37,28 +44,30 @@ export function GoogleSignInButton({
+   onPress,
+   loading = false,
+   disabled = false,
+-  label = 'Sign in with Google',
++  label = 'Continue with Google',
+ }: GoogleSignInButtonProps) {
+   return (
+     <Pressable
+       onPress={onPress}
+       disabled={loading || disabled}
+       style={({ pressed }) => ({
+-        opacity: loading ? 0.7 : pressed ? 0.85 : 1,
++        opacity: loading ? 0.85 : pressed ? 0.85 : 1,
++        boxShadow: AUTH_SHADOW.secondary,
+       })}
+-      className="bg-zinc-900 border border-zinc-700 rounded-2xl py-4 px-5 flex-row items-center justify-center w-full min-h-[52px]"
++      className={AUTH_PAGE.secondary}
+       accessibilityRole="button"
+       accessibilityLabel={label}
++      accessibilityState={{ busy: loading, disabled: loading || disabled }}
+       testID="google-sign-in-button"
+     >
+       {loading ? (
+-        <ActivityIndicator size="small" color="#71717a" />
++        <ActivityIndicator size="small" color={AUTH_HEX.spinner} />
+       ) : (
+         <>
+-          <View className="mr-3">
++          <View className="mr-[12px]" testID="google-g-mark-box">
+             <GoogleLogo />
+           </View>
+-          <Text className="text-zinc-100 text-sm font-semibold">{label}</Text>
++          <Text className={AUTH_PAGE.secondaryText}>{label}</Text>
+         </>
+       )}
+     </Pressable>
+diff --git a/mobile/src/components/auth/OtpInputField.tsx b/mobile/src/components/auth/OtpInputField.tsx
+index e8f7bdf187f9a1d607392dee54295adb6e789805..7cdf949a5ca8009ed28ae9f01ae36ea5e3160cdb 100644
+--- a/mobile/src/components/auth/OtpInputField.tsx
++++ b/mobile/src/components/auth/OtpInputField.tsx
+@@ -3,9 +3,13 @@
+ // The spec text described `pinCount` / `cellStyle` / `focusedCellStyle` props —
+ // those do NOT exist in v0.6.0. The library uses a render-prop pattern where
+ // each slot is rendered manually with full styling control.
++// task-479 (PLAN-479-phone-now commit 5; RR-0546, MORNING-DECISIONS.md:2824 "Every web or app page is in Dayligtht - no confusion"): the six cells in Daylight: white, 2 px #8a8172, the active cell #9a4a07 (the focus colour), a wrong code #b3261e, digits in ink.
+ import { OTPInput } from 'input-otp-native';
+ import { View, Text } from 'react-native';
+ 
++/** The Daylight twins of report-card, report-field, report-amber-ink, report-no and report-ink (the library takes style objects, not classes). */
++const OTP_HEX = { cell: '#ffffff', edge: '#8a8172', active: '#9a4a07', error: '#b3261e', digit: '#1d1b18' } as const;
++
+ interface OtpInputFieldProps {
+   maxLength?: number;
+   onComplete: (code: string) => void;
+@@ -22,7 +26,7 @@ export function OtpInputField({
+   autoFocus = true,
+ }: OtpInputFieldProps) {
+   return (
+-    <View className="flex-row gap-2 justify-center mx-4">
++    <View className="flex-row gap-2 justify-start">
+       <OTPInput
+         maxLength={maxLength}
+         onComplete={onComplete}
+@@ -38,20 +42,20 @@ export function OtpInputField({
+                   width: 48,
+                   height: 56,
+                   borderRadius: 12,
+-                  backgroundColor: '#27272a',
++                  backgroundColor: OTP_HEX.cell,
+                   borderWidth: 2,
+                   borderColor: errorMode
+-                    ? '#f87171'
++                    ? OTP_HEX.error
+                     : slot.isActive
+-                      ? '#f59e0b'
+-                      : '#3f3f46',
++                      ? OTP_HEX.active
++                      : OTP_HEX.edge,
+                   alignItems: 'center',
+                   justifyContent: 'center',
+                 }}
+               >
+                 <Text
+                   style={{
+-                    color: '#f4f4f5',
++                    color: OTP_HEX.digit,
+                     fontSize: 24,
+                     fontFamily: 'SpaceMono',
+                   }}
+diff --git a/mobile/src/components/auth/PhoneInputField.tsx b/mobile/src/components/auth/PhoneInputField.tsx
+index 4fdd87f1ff3a208089c8bf99f834a8bbe757fb8f..c5c8bbb41e61bd73fc378d963e45b3dced1ebb64 100644
+--- a/mobile/src/components/auth/PhoneInputField.tsx
++++ b/mobile/src/components/auth/PhoneInputField.tsx
+@@ -5,7 +5,9 @@
+ //
+ // This component supports CA only at launch — primary market is Canadian
+ // tradespeople. Country switching is a future enhancement when warranted.
++// task-479 (PLAN-479-phone-now commit 5; RR-0546, MORNING-DECISIONS.md:2824 "Every web or app page is in Dayligtht - no confusion"): the box in Daylight, as the auth family box (authPage.ts): white, 1 px #8a8172, radius 12; the +1 part on the tile colour behind a 1 px line.
+ import { View, Text, TextInput } from 'react-native';
++import { AUTH_HEX } from '@/constants/authPage';
+ import { useCallback } from 'react';
+ 
+ interface PhoneInputFieldProps {
+@@ -43,16 +45,17 @@ export function PhoneInputField({ value, onChange, editable = true }: PhoneInput
+   );
+ 
+   return (
+-    <View className="bg-zinc-800 rounded-xl overflow-hidden flex-row mx-4">
+-      <View className="bg-zinc-700 px-4 py-4 flex-row items-center">
+-        <Text className="text-zinc-100 text-base">🇨🇦  +1</Text>
++    <View className="min-h-[50px] flex-row overflow-hidden rounded-[12px] border border-report-field bg-report-card">
++      <View className="flex-row items-center bg-report-tile px-[16px]">
++        <Text className="text-[16px] text-report-ink">🇨🇦  +1</Text>
+       </View>
+-      <View className="w-px bg-zinc-600" />
++      <View className="w-px bg-report-line" />
+       <TextInput
+-        className="flex-1 px-4 py-4 text-zinc-100 text-base"
++        className="flex-1 px-[16px] text-[16px] text-report-ink"
+         keyboardType="phone-pad"
+         placeholder="416-555-1234"
+-        placeholderTextColor="#71717a"
++        placeholderTextColor={AUTH_HEX.placeholder}
++        selectionColor={AUTH_HEX.caret}
+         value={display}
+         onChangeText={handleChange}
+         maxLength={12} // 10 digits + 2 hyphens
+diff --git a/mobile/src/components/parcel/ParcelShelf.tsx b/mobile/src/components/parcel/ParcelShelf.tsx
+index 11c0757859e1606918404b5d70dafe064fc1c326..d9df055dfb7507b6834934ed3ebd9386565cbbc0 100644
+--- a/mobile/src/components/parcel/ParcelShelf.tsx
++++ b/mobile/src/components/parcel/ParcelShelf.tsx
+@@ -2,6 +2,7 @@
+ //            product; the parcel product shows no lead-gen navigation)
+ //            docs/specs/00-architecture/117_maxbld_brand.md §6.1 (tokens, 44px targets)
+ //            docs/specs/02-web-admin/126_maxbld_surface_standard.md §3.1 (SHELL archetype)
++//            task-479 (PLAN-479-phone-now commit 1): Daylight as Small Pages v8 draws it (opening.html:100-103, icons search.html:270)
+ //
+ // The MaxBLD product shelf — the ONLY navigation a MaxBLD user sees: Lookup · Tracked Lots ·
+ // Account (operator ruling 2026-09-16 (c)). Owned by surface S-004 `shell_parcel_tool_stack`,
+@@ -14,20 +15,18 @@
+ // ICONS: the shelf was specified with @expo/vector-icons Ionicons (compass / bookmark-outline /
+ // person-outline). That package is not a declared dependency of mobile/ and has zero usages here;
+ // `lucide-react-native` is the established icon layer. Compass / Bookmark / User are its
+-// equivalents, and the active tab's icon is filled rather than outlined.
++// equivalents. Dated 2026-11-30 (task-479, prior text kept above): Daylight per Small Pages v8: the icons are the mock's outline
++// search glass, bookmark and person (lucide Search, Bookmark, User) at stroke 1.75, never filled; the active tab is ink with a 2 px
++// amber marker at the top. The shelf keeps its 82 px row (departure D7, the shared height of the search and map pages).
+ import React, { useCallback } from 'react';
+ import { View, Text, Pressable, Platform } from 'react-native';
+ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+-import { Compass, Bookmark, User } from 'lucide-react-native';
++import { Search, Bookmark, User } from 'lucide-react-native';
+ import { PARCEL_TABS, PARCEL_TAB_LABEL, type ParcelTab } from '@/lib/parcelSearchMatch';
+-import {
+-  PARCEL_SEARCH_HEX,
+-  PARCEL_SHELF_HEIGHT,
+-  PARCEL_SHELF_HEX,
+-  PARCEL_SHELF_MIN_BOTTOM_PAD,
+-} from '@/constants/parcelSearch';
++import { PARCEL_SHELF_HEIGHT, PARCEL_SHELF_MIN_BOTTOM_PAD } from '@/constants/parcelSearch';
++import { SHELF_HEX } from '@/constants/shelf';
+ 
+-const TAB_ICON = { lookup: Compass, tracked: Bookmark, account: User } as const;
++const TAB_ICON = { lookup: Search, tracked: Bookmark, account: User } as const;
+ 
+ const ANDROID_RIPPLE = { color: 'rgba(245,158,11,0.12)', borderless: false } as const;
+ 
+@@ -41,7 +40,7 @@ function ShelfTab({
+   onPress: (tab: ParcelTab) => void;
+ }) {
+   const Icon = TAB_ICON[tab];
+-  const color = active ? PARCEL_SEARCH_HEX.primary : PARCEL_SHELF_HEX.inactive;
++  const color = active ? SHELF_HEX.active : SHELF_HEX.inactive;
+   const press = useCallback(() => onPress(tab), [onPress, tab]);
+   return (
+     <Pressable
+@@ -53,10 +52,25 @@ function ShelfTab({
+       // Spelled out rather than left to the role: the ruling asks for it verbatim, and screen
+       // readers announce a custom label more reliably than a role + state pair.
+       accessibilityLabel={`${PARCEL_TAB_LABEL[tab]} tab${active ? ', active' : ''}`}
+-      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, gap: 4 }}
++      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, gap: 2 }}
+     >
+-      <Icon size={22} color={color} fill={active ? PARCEL_SEARCH_HEX.primary : 'transparent'} />
+-      <Text style={{ color, fontSize: 11, fontWeight: active ? '600' : '400' }}>
++      {active ? (
++        <View
++          testID={`parcel-shelf-marker-${tab}`}
++          style={{
++            position: 'absolute',
++            top: 0,
++            left: '30%',
++            right: '30%',
++            height: 2,
++            backgroundColor: SHELF_HEX.marker,
++            borderBottomLeftRadius: 2,
++            borderBottomRightRadius: 2,
++          }}
++        />
++      ) : null}
++      <Icon size={22} color={color} strokeWidth={1.75} fill="none" />
++      <Text style={{ color, fontSize: 12, lineHeight: 16, fontWeight: '600' }}>
+         {PARCEL_TAB_LABEL[tab]}
+       </Text>
+     </Pressable>
+@@ -81,13 +95,14 @@ export function ParcelShelf({
+       testID="parcel-shelf"
+       accessibilityRole="tablist"
+       style={{
+-        backgroundColor: PARCEL_SHELF_HEX.shelf,
++        backgroundColor: SHELF_HEX.shelf,
+         borderTopWidth: 1,
+-        borderTopColor: PARCEL_SHELF_HEX.border,
++        borderTopColor: SHELF_HEX.border,
++        paddingHorizontal: 8,
+         paddingBottom: Math.max(PARCEL_SHELF_MIN_BOTTOM_PAD, insets.bottom),
+       }}
+     >
+-      <View style={{ height: PARCEL_SHELF_HEIGHT, flexDirection: 'row', alignItems: 'center' }}>
++      <View testID="parcel-shelf-row" style={{ height: PARCEL_SHELF_HEIGHT, flexDirection: 'row', alignItems: 'center' }}>
+         {PARCEL_TABS.map((tab) => (
+           <ShelfTab key={tab} tab={tab} active={tab === active} onPress={onSelect} />
+         ))}
+diff --git a/mobile/src/constants/authPage.ts b/mobile/src/constants/authPage.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a774168b6d2e64bf2ca9d8247384341ae974a48
+--- /dev/null
++++ b/mobile/src/constants/authPage.ts
+@@ -0,0 +1,137 @@
++// SPEC LINK: docs/specs/00-architecture/117_maxbld_brand.md §6 and §7 (Daylight tokens), docs/specs/03-mobile/93_mobile_auth.md §4 (dated note
++//            2026-11-30), task-479 (PLAN-479-phone-now commits 4 and 5; RR-0582, MORNING-DECISIONS.md:3006 "They should follow or be exactly the same
++//            are the MAxBLD Small Pages"; RR-0583, :3010 "MAX BLD logo and tagline line need to be in the same place - modularize the build").
++//
++// One class table for the MaxBLD auth family (Log in, Create account, Confirm and the shared auth parts), drawn from Small Pages v8 login.html and
++// create-account.html value by value (the line cites are the mock's). Every colour is a Daylight report-* key of mobile/tailwind.config.js; the
++// hexes below are the twins the native props need (placeholderTextColor, ActivityIndicator, the sheet background, the native shadow list).
++// A file of its own (named reason): reportPage.ts holds the report-* strings but is pinned by the report, wall and opening goldens and touched by
++// cards 9 and 480, so the few strings needed are written here, not imported. Import-free, as shelf.ts. The parts are plain React Native views (no
++// vendored library part), so no dark: twin is needed: the app is light only (app.json userInterfaceStyle light, RR-0546).
++export const AUTH_HEX = {
++  /** BLD of the wordmark (mock --amber-wm #b45309, login.html:42, :85). The twin of task-474's report-wordmark key, which is not on this base. */
++  wordmark: '#b45309',
++  /** Placeholder text (.in::placeholder --soft, :109). */
++  placeholder: '#655f55',
++  /** Caret and selection (body caret-color --amber-t, :52). */
++  caret: '#9a4a07',
++  /** A busy spinner on a white button (--soft). */
++  spinner: '#655f55',
++  /** The phone sheet ground and its handle (--card, --s-outer-b). */
++  sheet: '#ffffff',
++  sheetHandle: '#e9e3d8',
++  /** A link underline (.link text-decoration-color --field-b, :141; iOS only, departure D4). */
++  underline: '#8a8172',
++  /** A text button's underline (.btn.g text-decoration-color --soft, :129; iOS only). */
++  underlineSoft: '#655f55',
++  /** The unticked terms box edge, measured on the mock's own 390 px shot (create-account.png, the native checkbox the mock draws). */
++  checkEdge: '#767676',
++  /** The tick on the ticked terms box (white on ink). */
++  tick: '#ffffff',
++  /** The account-linking sheet's mark (--amber-t). */
++  mark: '#9a4a07',
++} as const;
++
++/** The mock's shadow lists (React Native 0.88 boxShadow takes the whole CSS list). */
++export const AUTH_SHADOW = {
++  /** .btn.p (:127): two layers. */
++  primary: '0 1px 2px rgba(70,50,20,0.12), 0 6px 16px rgba(217,119,6,0.2)',
++  /** .btn.s, --sh-1 (:44, :128). */
++  secondary: '0 1px 2px rgba(70,50,20,0.06), 0 1px 1px rgba(70,50,20,0.03)',
++} as const;
++
++/** .screen.auth (:62-63): 48 above the lockup (under the safe area), 16 at the sides, 32 below, 24 between groups; top aligned, no centring. */
++export const AUTH_SCREEN_STYLE = { flexGrow: 1, paddingTop: 48, paddingHorizontal: 16, paddingBottom: 32, gap: 24 } as const;
++
++export const AUTH_PAGE = {
++  /** The page ground (--page). */
++  screen: 'flex-1 bg-report-page',
++  /** .wm (:84-86): the lockup on the left axis, 4 between the wordmark and the tagline. */
++  lockup: 'items-start gap-[4px]',
++  wordmark: 'text-[24px] leading-[28px] font-extrabold tracking-[-0.72px] text-report-ink',
++  /** BLD sits in a <b> inside the 800 wordmark, so the mock draws it at 900. */
++  wordmarkBld: 'font-black',
++  tagline: 'text-[12px] leading-[16px] font-semibold tracking-[1.68px] uppercase text-report-muted',
++  /** h1 (:72). */
++  title: 'text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink',
++  /** .head (:68): the title and its lead, 8 apart. */
++  head: 'gap-[8px]',
++  /** A value inside the lead (the typed address): the lead's own colour; the mock's dashed field underline is reviewer notation (FE-05), not drawn. */
++  leadValue: 'text-report-muted',
++  /** .lead (:78). */
++  lead: 'text-[16px] leading-[24px] text-report-muted',
++  /** .form (:105) and .field (:106). */
++  form: 'gap-[16px]',
++  field: 'gap-[8px]',
++  label: 'text-[14px] leading-[20px] font-semibold text-report-muted',
++  /** .in (:108): white, 1 px --field-b, radius 12, 12/16; content 24 high, so the box is 50 (min-height 48 with the borders and padding). */
++  box: 'min-h-[50px] flex-row items-center rounded-[12px] bg-report-card border border-report-field px-[16px] py-[12px]',
++  /** Focused (D6): a 2 px --amber-t border on the box itself; the padding drops 1 so nothing moves. */
++  boxFocus: 'min-h-[50px] flex-row items-center rounded-[12px] bg-report-card border-2 border-report-amber-ink px-[15px] py-[11px]',
++  /** .in.bad (:110). */
++  boxBad: 'min-h-[50px] flex-row items-center rounded-[12px] bg-report-card border border-report-no px-[16px] py-[12px]',
++  input: 'flex-1 h-[24px] p-0 text-[16px] text-report-ink',
++  /** .in > .link (:134): Show in a 44 slot, pulled into the box's padding. */
++  show: 'min-h-[44px] -my-[12px] ml-[8px] justify-center',
++  showText: 'text-[14px] leading-[20px] font-semibold text-report-ink underline',
++  /** .hint (:79). */
++  hint: 'text-[13px] leading-[18px] text-report-soft',
++  /** .err (:81): left, under its box. */
++  error: 'text-[14px] leading-[20px] text-report-no',
++  /** .row-r (:169): pulled up and down 8 around the 44 px link. */
++  forgotRow: '-my-[8px] flex-row',
++  link: 'min-h-[44px] justify-center',
++  linkText: 'text-[14px] leading-[20px] font-semibold text-report-ink underline',
++  /** .btn.p (:126-127, :132). */
++  primary: 'min-h-[48px] w-full items-center justify-center rounded-[12px] bg-report-amber px-[16px]',
++  primaryText: 'text-[16px] leading-[24px] font-bold text-report-ink',
++  /** .btn.s (:128). */
++  secondary: 'min-h-[48px] w-full flex-row items-center justify-center rounded-[12px] bg-report-button border border-report-button-border px-[16px]',
++  secondaryText: 'text-[16px] leading-[24px] font-semibold text-report-ink',
++  /** .btn:disabled (:135). */
++  disabled: 'min-h-[48px] w-full items-center justify-center rounded-[12px] bg-report-stage border border-report-line px-[16px]',
++  disabledText: 'text-[16px] leading-[24px] font-semibold text-report-soft',
++  /** .btn.g (:129, :131): a text button on the left axis, 44 high, 600 16/24 ink, underlined in --soft (D4). */
++  textButton: 'min-h-[44px] self-start justify-center',
++  textButtonText: 'text-[16px] leading-[24px] font-semibold text-report-ink underline',
++  /** The terms row (create-account.html:269; login.html:117-121): 44 high, a 22 px box with the ink accent, 12 apart, 14/20 in --t2. */
++  termsRow: 'min-h-[44px] flex-row items-center gap-[12px]',
++  /** The unticked box as the mock renders it at 390 (the native checkbox: 1 px AUTH_HEX.checkEdge, radius 2); ticked: ink with a white tick. */
++  termsMark: 'h-[22px] w-[22px] items-center justify-center rounded-[2px] border bg-report-card',
++  termsMarkOn: 'h-[22px] w-[22px] items-center justify-center rounded-[2px] border border-report-ink bg-report-ink',
++  termsText: 'flex-1 text-[14px] leading-[20px] text-report-muted',
++  termsLink: 'font-semibold text-report-ink underline',
++  /** .btns (:138). */
++  buttons: 'gap-[12px]',
++  /** .or (:170-171). */
++  orRow: 'flex-row items-center gap-[12px]',
++  orLine: 'h-px flex-1 bg-report-line',
++  orText: 'text-[13px] leading-[18px] text-report-soft',
++  /** .links (:167-168): the sentence and its link, 8 apart. */
++  links: 'flex-row flex-wrap items-center gap-x-[8px]',
++  linksText: 'text-[14px] leading-[20px] text-report-muted',
++  /** .foot (:172-174): 8 more above, three 44 px links 16 apart, then © MaxBLD. */
++  foot: 'mt-[8px] items-start',
++  footLinks: 'flex-row flex-wrap gap-x-[16px]',
++  footLink: 'min-h-[44px] justify-center',
++  footLinkText: 'text-[13px] leading-[18px] text-report-muted',
++  footCopy: 'text-[13px] leading-[18px] text-report-soft',
++  /** The phone sheet (gated off, D15): title, lead and the code row on white. */
++  sheetTitle: 'text-[18px] leading-[24px] font-bold text-report-ink mb-[8px]',
++  sheetLead: 'text-[14px] leading-[20px] text-report-muted mb-[24px]',
++  sheetError: 'text-[14px] leading-[20px] text-report-no mt-[8px]',
++  sheetQuiet: 'text-[13px] leading-[18px] text-report-soft',
++} as const;
++
++/** The words the three pages share (login.html:263, :273). */
++export const AUTH_COPY = {
++  wordmarkMax: 'Max',
++  wordmarkBld: 'BLD',
++  tagline: 'Lot Intelligence',
++  footer: [
++    { label: 'Terms of Service', page: 'terms' },
++    { label: 'Privacy Policy', page: 'privacy' },
++    { label: 'Help & Support', page: 'help' },
++  ],
++  copyright: '© MaxBLD',
++} as const;
+diff --git a/mobile/src/constants/shelf.ts b/mobile/src/constants/shelf.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..a841ca5ee9430686ab09cae475c34d07d7d671fb
+--- /dev/null
++++ b/mobile/src/constants/shelf.ts
+@@ -0,0 +1,20 @@
++// SPEC LINK: docs/specs/00-architecture/117_maxbld_brand.md §6.1 (Daylight tokens), task-479 (PLAN-479-phone-now commit 1; RR-0582,
++//            MORNING-DECISIONS.md:3006). Drawn from Small Pages v8 opening.html:100-103 (.tabbar).
++//
++// The MaxBLD bottom shelf colours in Daylight. A file of its own (named reason): the only file that held the shelf values,
++// src/constants/parcelSearch.ts, belongs to another card (task-480), so the shelf reads these instead; the height and the bottom pad
++// are still read from parcelSearch.ts. Import-free on purpose: constants files are evaluated by the theme emitter without a bundler.
++export const SHELF_HEX = {
++  /** The screen ground behind the parcel-tool Stack: the report page paper (--page). */
++  screen: '#f4f1eb',
++  /** The shelf: white at 94 percent (.tabbar background). */
++  shelf: 'rgba(255,255,255,0.94)',
++  /** The 1 px top line (--s-outer-b). */
++  border: '#e9e3d8',
++  /** Inactive tab icon and label (--t3). */
++  inactive: '#655f55',
++  /** Active tab icon and label (--ink). */
++  active: '#1d1b18',
++  /** The 2 px marker over the active tab (--amber). */
++  marker: '#f59e0b',
++} as const;
+diff --git a/mobile/src/hooks/useProviderSignIn.ts b/mobile/src/hooks/useProviderSignIn.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e1ae8615dd8ad4957925887b967b31ce8b42c5aa
+--- /dev/null
++++ b/mobile/src/hooks/useProviderSignIn.ts
+@@ -0,0 +1,329 @@
++// SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §2.3 (nonce), §3.2 Account Linking, §4 Account Linking Bottom Sheet, §5 Step 1 and Step 4
++// Dated 2026-11-30 (task-479, PLAN-479-phone-now commit 6; RR-0582, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3006, operator,
++// verbatim: "They should follow or be exactly the same are the MAxBLD Small Pages"): Small Pages v8 draws Continue with Google and Continue with
++// Apple on Log in and on Create account, so the two handlers, the account-linking state, the linking sheet's ref and the one in-flight guard moved
++// here from sign-in.tsx, unchanged, and both pages mount AccountLinkingSheet from this hook. Named reason for a new file: two pages cannot share
++// the handlers any other way, and this is the smallest form that keeps Spec 93 §3.2 (the pending identity, the expected-email fence, linkIdentity
++// after the original sign-in). The page passes its own busy flags (email, phone, code) and its error line in.
++import { useState, useRef, useEffect, useCallback } from 'react';
++import * as Haptics from 'expo-haptics';
++import * as AppleAuthentication from 'expo-apple-authentication';
++import {
++  GoogleSignin,
++  isSuccessResponse,
++  isErrorWithCode,
++  statusCodes,
++} from '@react-native-google-signin/google-signin';
++import * as Sentry from '@sentry/react-native';
++import { prepareAppleNonce } from '@/lib/appleAuth';
++import { emailFromIdToken } from '@/lib/jwtClaims';
++import { supabase } from '@/lib/supabase';
++import { track } from '@/lib/analytics';
++import { mapSupabaseError, isAccountLinkingError } from '@/lib/supabaseErrors';
++import type { AccountLinkingSheetRef } from '@/components/auth/AccountLinkingSheet';
++
++// The provider identity captured from an `email_exists` rejection, replayed
++// through `supabase.auth.linkIdentity({ provider, token, nonce })` after the
++// user re-authenticates with their original method (Spec 93 §3.2 native
++// ID-token linking path). Replaces the Firebase `pendingCredential` object.
++export interface PendingIdentity {
++  provider: 'google' | 'apple';
++  token: string;
++  /** Raw nonce for Apple tokens (the token embeds SHA-256(rawNonce)); absent for Google — see P2-F3.1 note below. */
++  nonce?: string;
++}
++
++// Native Google Sign-In config (Spec 93 §5 Step 4): webClientId is the
++// Supabase-dashboard Google provider's WEB client ID — required for the
++// idToken audience GoTrue verifies. Configure once at module load (task-479
++// commit 6: here, since Log in and Create account both show Google).
++GoogleSignin.configure({
++  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
++  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
++});
++
++interface UseProviderSignInOptions {
++  /** The page's own in-flight flags (email, phone, code) — one mutex with Apple and Google. */
++  pageBusy: boolean;
++  /** The page's error line. */
++  setErrorMessage: (message: string) => void;
++}
++
++export function useProviderSignIn({ pageBusy, setErrorMessage }: UseProviderSignInOptions) {
++  // Per-method loading flags so the right button shows a spinner without
++  // disabling the whole stack.
++  const [appleLoading, setAppleLoading] = useState(false);
++  const [googleLoading, setGoogleLoading] = useState(false);
++
++  // Account linking state (Spec 93 §3.2 — Manual Linking). The sheet copy
++  // names ONLY the attempted method (P2-G7): Supabase has no
++  // fetchSignInMethodsForEmail equivalent by design (anti-enumeration).
++  const [linkingNewMethod, setLinkingNewMethod] = useState('');
++  const [pendingIdentity, setPendingIdentity] = useState<PendingIdentity | null>(null);
++  // The email that produced the linking conflict (when the provider response
++  // exposes it). Used to verify that the just-completed sign-in matches the
++  // account we expect to link to — prevents linking a Google/Apple identity
++  // to an unrelated user's session if the user dismisses the linking sheet
++  // and signs in elsewhere. (Fence preserved from the Firebase version.)
++  const [linkingExpectedEmail, setLinkingExpectedEmail] = useState('');
++  const linkingSheetRef = useRef<AccountLinkingSheetRef>(null);
++
++  // Tracks whether the component is still mounted so async sign-in flows
++  // don't call setState on an unmounted component (React warning + memory
++  // leak). Set to false in the cleanup of a setup effect.
++  const isMountedRef = useRef(true);
++  useEffect(() => {
++    isMountedRef.current = true;
++    return () => {
++      isMountedRef.current = false;
++    };
++  }, []);
++
++  // Global "any auth method in flight" — used as a mutex so the user can't
++  // start a second method while the first is pending and corrupt the
++  // linkingNewMethod / pendingIdentity state.
++  const isAuthenticating = appleLoading || googleLoading || pageBusy;
++
++  // After a successful sign-in via the user's original method, attach any
++  // pending identity captured from the prior `email_exists` rejection via
++  // `supabase.auth.linkIdentity()` (Spec 93 §3.2). Without it, pending
++  // identities are captured but never merged.
++  //
++  // Only links if the just-completed sign-in's email matches the email that
++  // produced the linking error (when known). Without this guard, a user who
++  // dismisses the sheet and signs in to an unrelated account would have the
++  // pending identity attached to the wrong uuid.
++  const linkPendingIdentity = useCallback(
++    async (currentUser: { email?: string | null } | null) => {
++      if (!pendingIdentity || !currentUser) return;
++      if (!linkingExpectedEmail) {
++        // Fail-safe (P2 output-panel fold): the expected email could not be
++        // captured (provider withheld it AND the token carried no email
++        // claim) — discard rather than link unguarded, else a sign-in to an
++        // unrelated account would attach the pending identity to the wrong
++        // uuid. The user stays signed in; the identity simply isn't merged.
++        track('auth_account_link_failed', {
++          new_method: linkingNewMethod || pendingIdentity.provider,
++          code: 'expected_email_unknown',
++        });
++        setPendingIdentity(null);
++        return;
++      }
++      if (currentUser.email?.toLowerCase() !== linkingExpectedEmail.toLowerCase()) {
++        // Wrong account — discard the pending identity rather than attempt
++        // a link GoTrue would reject.
++        setPendingIdentity(null);
++        setLinkingExpectedEmail('');
++        return;
++      }
++      try {
++        const { error } = await supabase.auth.linkIdentity({
++          provider: pendingIdentity.provider,
++          token: pendingIdentity.token,
++          ...(pendingIdentity.nonce ? { nonce: pendingIdentity.nonce } : {}),
++        });
++        if (error) throw error;
++        track('auth_account_link_completed', {
++          new_method: linkingNewMethod || pendingIdentity.provider,
++        });
++      } catch (err) {
++        // Linking failure is non-fatal — the user is still authenticated with
++        // their existing method. Surface to telemetry so we can detect a
++        // pattern of linking failures (often signals a provider config issue).
++        // Token-never-in-logs: AuthError code/message only — never the
++        // session/token object or the pending identity token.
++        Sentry.captureException(err instanceof Error ? err : new Error(String(err)), {
++          tags: { layer: 'auth', op: 'linkIdentity' },
++        });
++        track('auth_account_link_failed', {
++          new_method: linkingNewMethod || pendingIdentity.provider,
++          code: (err as { code?: string }).code ?? 'unknown',
++        });
++      } finally {
++        setPendingIdentity(null);
++        setLinkingExpectedEmail('');
++      }
++    },
++    [pendingIdentity, linkingExpectedEmail, linkingNewMethod],
++  );
++
++  const handleAuthError = useCallback(
++    async (
++      err: unknown,
++      attemptedMethod?: string,
++      pending?: PendingIdentity,
++      attemptedEmail?: string,
++    ) => {
++      const code = (err as { code?: string }).code;
++      if (isAccountLinkingError(code)) {
++        // Supabase deliberately cannot reveal WHICH provider owns this email
++        // (anti-account-enumeration, Spec 93 §3.2/P2-G7) — the sheet copy
++        // names only the attempted method and routes back to the sign-in
++        // stack; the user picks their original method themselves.
++        if (attemptedEmail) setLinkingExpectedEmail(attemptedEmail);
++        if (pending) setPendingIdentity(pending);
++        linkingSheetRef.current?.expand();
++        track('auth_account_link_shown', {
++          new_method: attemptedMethod ?? 'unknown',
++        });
++        return;
++      }
++      const message = mapSupabaseError(code);
++      if (message) setErrorMessage(message);
++      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
++    },
++    [setErrorMessage],
++  );
++
++  const handleAppleSignIn = useCallback(async () => {
++    if (isAuthenticating) return;
++    track('auth_method_attempted', { method: 'apple' });
++    let identityToken: string | null = null;
++    let rawNonceForLink: string | undefined;
++    let appleEmail: string | undefined;
++    try {
++      setAppleLoading(true);
++      setErrorMessage('');
++      setLinkingNewMethod('Apple');
++      // Nonce contract (Spec 93 §2.3): Apple receives the SHA-256 hash and
++      // signs the identity token over it; Supabase receives the *raw* value
++      // via signInWithIdToken({ nonce }) and recomputes the hash server-side
++      // to verify it matches the token's nonce claim. Fresh pair per attempt.
++      // The pure helper at mobile/src/lib/appleAuth.ts keeps the relationship
++      // unit-testable per Spec 93 §10.
++      const { rawNonce, hashedNonce } = await prepareAppleNonce();
++      const credential = await AppleAuthentication.signInAsync({
++        requestedScopes: [
++          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
++          AppleAuthentication.AppleAuthenticationScope.EMAIL,
++        ],
++        nonce: hashedNonce,
++      });
++      identityToken = credential.identityToken;
++      // credential.email is null on every sign-in after the first — fall back
++      // to the identity token's own email claim so the linking guard in
++      // linkPendingIdentity stays armed (P2 output-panel fold; jwtClaims.ts).
++      appleEmail = credential.email ?? emailFromIdToken(identityToken);
++      if (!identityToken) throw new Error('No identity token from Apple');
++      rawNonceForLink = rawNonce;
++      const { data, error } = await supabase.auth.signInWithIdToken({
++        provider: 'apple',
++        token: identityToken,
++        nonce: rawNonce,
++      });
++      if (error) throw error;
++      await linkPendingIdentity(data.user);
++      track('auth_method_succeeded', { method: 'apple' });
++      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
++    } catch (err: unknown) {
++      // ERR_REQUEST_CANCELED fires when the user dismisses the Apple sheet —
++      // not an error, just a no-op return (provider-SDK cancel, not a
++      // Supabase error — Spec 93 §5 Step 1).
++      if ((err as { code?: string }).code === 'ERR_REQUEST_CANCELED') return;
++      track('auth_method_failed', { method: 'apple', code: (err as { code?: string }).code ?? 'unknown' });
++      await handleAuthError(
++        err,
++        'apple',
++        identityToken && rawNonceForLink
++          ? { provider: 'apple', token: identityToken, nonce: rawNonceForLink }
++          : undefined,
++        appleEmail,
++      );
++    } finally {
++      setAppleLoading(false);
++    }
++  }, [handleAuthError, linkPendingIdentity, isAuthenticating, setErrorMessage]);
++
++  const handleGoogleSignIn = useCallback(async () => {
++    if (isAuthenticating) return;
++    track('auth_method_attempted', { method: 'google' });
++    // NOTE (P2-F3.1 verification, 2026-07-19): custom nonce support is a PAID
++    // "Universal" feature of @react-native-google-signin — the FREE Original
++    // API pinned here (13.3.1) has no nonce parameter (`SignInParams` is
++    // `{ loginHint?: string }` only), so the Google ID token carries no nonce
++    // claim and NO nonce is passed to `signInWithIdToken` (passing one would
++    // make GoTrue reject the token as a claim mismatch). This is the
++    // Supabase-documented free-tier pattern; Apple keeps the full nonce
++    // contract. The plan's Item 3 nonce-pair instruction assumed free-line
++    // nonce support — that premise failed live verification; flagged for the
++    // output-review panel.
++    let googleIdToken: string | null = null;
++    let googleEmail: string | undefined;
++    try {
++      setGoogleLoading(true);
++      setErrorMessage('');
++      setLinkingNewMethod('Google');
++      await GoogleSignin.hasPlayServices();
++      const response = await GoogleSignin.signIn();
++      if (!isSuccessResponse(response)) {
++        // User cancelled the native picker — no error message (same contract
++        // as the old auth/popup-closed-by-user empty-string branch).
++        return;
++      }
++      // Local variable holding GOOGLE's native ID token — unrelated to the
++      // authStore `accessToken` field (P2-D3 rename); this value is an
++      // identity assertion consumed once by signInWithIdToken, never stored.
++      googleIdToken = response.data.idToken;
++      googleEmail = response.data.user.email ?? undefined;
++      if (!googleIdToken) {
++        setErrorMessage('Google sign-in returned no token. Try again.');
++        track('auth_method_failed', { method: 'google', code: 'no_id_token' });
++        return;
++      }
++      const { data, error } = await supabase.auth.signInWithIdToken({
++        provider: 'google',
++        token: googleIdToken,
++      });
++      if (error) throw error;
++      await linkPendingIdentity(data.user);
++      track('auth_method_succeeded', { method: 'google' });
++      if (isMountedRef.current) {
++        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
++      }
++    } catch (err) {
++      if (isErrorWithCode(err) && err.code === statusCodes.IN_PROGRESS) {
++        // A previous native sign-in is still resolving — swallow, the
++        // isAuthenticating mutex already blocks double-taps at the JS layer.
++        return;
++      }
++      track('auth_method_failed', { method: 'google', code: (err as { code?: string }).code ?? 'unknown' });
++      if (isMountedRef.current) {
++        await handleAuthError(
++          err,
++          'google',
++          googleIdToken ? { provider: 'google', token: googleIdToken } : undefined,
++          googleEmail,
++        );
++      }
++    } finally {
++      if (isMountedRef.current) setGoogleLoading(false);
++    }
++  }, [handleAuthError, linkPendingIdentity, isAuthenticating, setErrorMessage]);
++
++  const closeLinkingSheet = useCallback(() => linkingSheetRef.current?.close(), []);
++
++  // The sheet both pages mount (`<AccountLinkingSheet {...linkingSheet} onLinkPress={...} />`); each page says where Back to log in goes.
++  const linkingSheet = {
++    ref: linkingSheetRef,
++    newMethod: linkingNewMethod || 'this account',
++    onDismiss: () => {
++      // Don't clear pendingIdentity here — the user may dismiss the
++      // sheet and continue signing in with their original method, at
++      // which point linkPendingIdentity will pick it up. It's only
++      // cleared after a successful link or a fresh auth attempt.
++    },
++  };
++
++  return {
++    appleLoading,
++    googleLoading,
++    isAuthenticating,
++    setLinkingNewMethod,
++    linkPendingIdentity,
++    handleAuthError,
++    handleAppleSignIn,
++    handleGoogleSignIn,
++    linkingSheet,
++    closeLinkingSheet,
++  };
++}
+diff --git a/mobile/src/lib/maxbldHelp.ts b/mobile/src/lib/maxbldHelp.ts
+index 12aa29def1da75020879f5041f24b8bb6dc7d3f1..c3cd83728da4d35bf06bcfacbb4a3fb689807d05 100644
+--- a/mobile/src/lib/maxbldHelp.ts
++++ b/mobile/src/lib/maxbldHelp.ts
+@@ -15,6 +15,12 @@ export const MAXBLD_HELP_URL = 'https://maxbld.ca/help';
+ export const MAXBLD_TERMS_URL = 'https://maxbld.ca/terms';
+ export const MAXBLD_PRIVACY_URL = 'https://maxbld.ca/privacy';
+ 
++// task-479 (PLAN-479-phone-now commit 4; RR-0582, MORNING-DECISIONS.md:3006): Forgot password? on the Log in page (Small Pages v8 login.html:268)
++// opens the web reset page, MAXBLD_ORIGIN + /reset-password (a public exact row of src/lib/auth/host-policy.ts, pinned by maxbldHelp.test.ts), in
++// the same in-app browser sheet: a system sheet at a fixed address, not a WebView, so it shares no app session. Not a MaxbldPage: that closed list
++// belongs to the static-page schema and is not touched.
++export const MAXBLD_RESET_URL = 'https://maxbld.ca/reset-password';
++
+ /** task-271 M8: the closed list of web pages a button's page field may name (static-page.schema.json, the button row's page). */
+ export type MaxbldPage = 'help' | 'terms' | 'privacy';
+ export const MAXBLD_PAGE_URL: Readonly<Record<MaxbldPage, string>> = { help: MAXBLD_HELP_URL, terms: MAXBLD_TERMS_URL, privacy: MAXBLD_PRIVACY_URL };
+@@ -46,3 +52,12 @@ export const openHelp = async (topic: string, q: string): Promise<void> => {
+     console.warn(`[maxbldHelp] could not open Help & Support (topic ${topic})`);
+   }
+ };
++
++/** task-479: opens the web reset-password page in the in-app browser sheet; a rejection is caught and logged, as openMaxbldPage. */
++export const openResetPassword = async (): Promise<void> => {
++  try {
++    await WebBrowser.openBrowserAsync(MAXBLD_RESET_URL);
++  } catch {
++    console.warn('[maxbldHelp] could not open the reset password page');
++  }
++};
+diff --git a/mobile/src/lib/supabaseErrors.ts b/mobile/src/lib/supabaseErrors.ts
+index cae5b607ad07ff137f2382cf15f8e918c6c3ae5c..c673c1eeebe7558c7bf71870e2279bccbf4e0a1f 100644
+--- a/mobile/src/lib/supabaseErrors.ts
++++ b/mobile/src/lib/supabaseErrors.ts
+@@ -9,16 +9,18 @@
+ // (Apple/Google sheet dismissed) reject from the PROVIDER SDK, not Supabase —
+ // handled at the call site with no error message, same as the old
+ // `auth/popup-closed-by-user` empty-string branch.
++// task-479 (PLAN-479-phone-now commit 4; RR-0582): invalid_credentials and weak_password take the words of Small Pages v8 (login.html:302,
++// create-account.html:286), so the server error and the client check read alike.
+ export function mapSupabaseError(code: string | undefined): string {
+   switch (code) {
+     case 'invalid_credentials':
+-      return 'Incorrect email or password.';
++      return 'Wrong email or password. Try again or reset your password.';
+     case 'user_not_found':
+       return 'No account found with that email.';
+     case 'email_exists':
+       return 'That email is already registered.';
+     case 'weak_password':
+-      return 'Password must be at least 6 characters.';
++      return 'Use at least 6 characters.';
+     case 'email_address_invalid':
+       return 'That email address is not valid.';
+     case 'over_request_rate_limit':
+diff --git a/mobile/theme.rnr.generated.js b/mobile/theme.rnr.generated.js
+index 6b6d3c8304d6a2fede77ff11f915177839bfa27b..e9be234547e82adcc2da0df62f20aaadcfc91da9 100644
+--- a/mobile/theme.rnr.generated.js
++++ b/mobile/theme.rnr.generated.js
+@@ -1,4 +1,4 @@
+-// GENERATED by scripts/surfaces/emit-mobile-theme.mjs from scripts/surfaces/_schema/mobile-theme.json — do not edit (input_sha 891612e94bde9d6c)
++// GENERATED by scripts/surfaces/emit-mobile-theme.mjs from scripts/surfaces/_schema/mobile-theme.json — do not edit (input_sha 1777c558ff211016)
+ // The React Native Reusables colour keys; spread into theme.extend.colors by mobile/tailwind.config.js (Spec 117 §7 dated note 2026-11-10).
+ module.exports = {
+   background: 'hsl(var(--background))',
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-103-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-103-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..adc01f2d7d57608dbb87b656462fbd7bd4bce96b
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-103-1.json
+@@ -0,0 +1,109 @@
++{
++ "$comment": "Pre-registration, task MF-103 (McApp card 10, phone half started today: the Log in, Create account and Confirm pages, the shared auth parts, the bottom shelf, the default library theme, the status bar, ErrorBoundary and the native splash colour in Daylight, exactly as MaxBLD Small Pages v8 draws them; task-479; lane BL-MCAPP479), prereg 1, committed alone and first with the MF-103 queue row and the panel record, before the work commits (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine path is touched, so every total below is copied from prereg-MF-48-4.json, the newest prereg on this branch (equal to prereg-MF-101-1.json). rules[] holds RULED register rows only (Spec 135), the same set as the app row MF-101 prereg 1: FE-05 (no maths on the phone), FE-18 (every displayed field binds to a source), FE-31 (pages stay descriptor + content + existing library components; the (auth) screens stay unconverted, Spec 126:930), FE-36 (navigation is a route). The operator rulings the plan rests on are listed in rulings (plan PLAN-479-phone-now sections 1 and 2); the expected test names are listed in expected_tests (plan section 3). The later half (Opening page, icon, splash image) is prereg MF-103-2. In-file round 218 (claimed in ~/Buildo-scratch/ids/round-218).",
++ "schema": "coa-round-prereg-v1",
++ "round": 218,
++ "task": "MF-103",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-31",
++  "FE-36"
++ ],
++ "rulings": [
++  "RR-0546 (MD:2824 \"Every web or app page is in Dayligtht - no confusion\")",
++  "RR-0575 (MD:2971, item 5 (b) \"UPdate the Sign-In Page to Dalylight mode - App- LOG IN\")",
++  "RR-0581 (MD:3002 \"1-3 approved.\")",
++  "RR-0582 (MD:3006 \"They should follow or be exactly the same are the MAxBLD Small Pages\")",
++  "RR-0583 (MD:3010 \"MAX BLD logo and tagline line need to be in the same place - modularize the build\")",
++  "RR-0586 item 3 (MD:3025 \"3. Leave it off\", the web only)",
++  "RR-0594 (MD:3064 \"sounds good!\")"
++ ],
++ "plan_ref": "backlog task-479 Implementation Plan (PLAN-479-phone-now as folded after plan review round 1, sections 1 to 9B); docs/reports/reviews/task-479/GROUNDER-PLAN.md, TRIAGE-PLAN.md, QUESTIONS-RULED.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "mobile/__tests__/daylightApp.test.ts (the Daylight lock, new, grown commit by commit)",
++  "mobile/__tests__/parcelShelf.behaviour.test.tsx (new)",
++  "src/tests/surfaces/surface-conformance.logic.test.ts (the theme pair cases retargeted)",
++  "mobile/__tests__/appIcon.test.ts (splash colour)",
++  "mobile/__tests__/errorBoundary.behaviour.test.tsx (new)",
++  "mobile/__tests__/signIn.behaviour.test.tsx",
++  "mobile/__tests__/signUp.behaviour.test.tsx (new)",
++  "mobile/__tests__/useAuth.test.ts",
++  "mobile/__tests__/maxbldHelp.test.ts",
++  "mobile/__tests__/spec99.mandates.lint.test.ts (apple and google cases repointed to the hook)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/surfaces/_schema/mobile-theme.json b/scripts/surfaces/_schema/mobile-theme.json
+index 794f45eadd1ccb578ee65c6b399f0dba2ad82269..dfcf7674c436f3515b610cd0e8374b84b1a00b9a 100644
+--- a/scripts/surfaces/_schema/mobile-theme.json
++++ b/scripts/surfaces/_schema/mobile-theme.json
+@@ -1,24 +1,24 @@
+ {
+-  "$comment": "Mobile library (React Native Reusables) theme source, Spec 117 §7 dated note 2026-11-10 (MF-35; X6) and §6.1 (the S-002 shades); Spec 126 §11b.4. Each RNR colour role names ONE source token, so every hex keeps one definition site: a quoted colour key of mobile/tailwind.config.js ({file, key}) or a member of an exported object of mobile/src/constants/parcelSearch.ts ({file, object, key}; a class-string member yields its one -[#rrggbb] value). The role list is the plan v2 section 5 table: --destructive-foreground has no value and no consumer, so it is left out (plan v3 section 5). The same values go under :root and .dark:root (P35-D2 a). Contrast minimums are WCAG 2.1 AA (text 4.5, non_text 3), as web-theme.json. Generator: scripts/surfaces/emit-mobile-theme.mjs (--write after any edit here or to a source token).",
++  "$comment": "Mobile library (React Native Reusables) theme source, Spec 117 §7 dated note 2026-11-10 (MF-35; X6) and §6.1 (the S-002 shades); Spec 126 §11b.4. Each RNR colour role names ONE source token, so every hex keeps one definition site: a quoted colour key of mobile/tailwind.config.js ({file, key}) or a member of an exported object of mobile/src/constants/parcelSearch.ts ({file, object, key}; a class-string member yields its one -[#rrggbb] value). The role list is the plan v2 section 5 table: --destructive-foreground has no value and no consumer, so it is left out (plan v3 section 5). The same values go under :root and .dark:root (P35-D2 a). Contrast minimums are WCAG 2.1 AA (text 4.5, non_text 3), as web-theme.json. Generator: scripts/surfaces/emit-mobile-theme.mjs (--write after any edit here or to a source token). Dated note 2026-11-30 (task-479, PLAN-479-phone-now commit 2; RR-0546, MORNING-DECISIONS.md:2824 \"Every web or app page is in Dayligtht - no confusion\"; prior text kept): every role now names a Daylight report-* key of mobile/tailwind.config.js (paper ground, ink text, white cards, amber primary with ink on it, the 3:1 field edge as ring and input, the tile as secondary, muted and accent, the soft grey as muted text, report-no as destructive, the line as border); no role reads parcelSearch.ts. The pair primary on background as text is removed: amber on paper is 1.91, so amber is never text on the ground; the link variant of the vendored button (text-primary) must carry its own text class (Spec 117 section 7 note).",
+   "roles": {
+-    "--background": { "file": "mobile/src/constants/parcelSearch.ts", "object": "PARCEL_SEARCH_TOKENS", "key": "screenBg" },
+-    "--foreground": { "file": "mobile/tailwind.config.js", "key": "text-primary" },
+-    "--card-foreground": { "file": "mobile/tailwind.config.js", "key": "text-primary" },
+-    "--popover-foreground": { "file": "mobile/tailwind.config.js", "key": "text-primary" },
+-    "--accent-foreground": { "file": "mobile/tailwind.config.js", "key": "text-primary" },
+-    "--secondary-foreground": { "file": "mobile/tailwind.config.js", "key": "text-primary" },
+-    "--card": { "file": "mobile/tailwind.config.js", "key": "bg-card" },
+-    "--popover": { "file": "mobile/tailwind.config.js", "key": "bg-card" },
+-    "--primary": { "file": "mobile/tailwind.config.js", "key": "amber-hardhat" },
+-    "--ring": { "file": "mobile/tailwind.config.js", "key": "amber-hardhat" },
+-    "--primary-foreground": { "file": "mobile/src/constants/parcelSearch.ts", "object": "PARCEL_SEARCH_HEX", "key": "onPrimary" },
+-    "--secondary": { "file": "mobile/tailwind.config.js", "key": "bg-elevated" },
+-    "--muted": { "file": "mobile/tailwind.config.js", "key": "bg-elevated" },
+-    "--accent": { "file": "mobile/tailwind.config.js", "key": "bg-elevated" },
+-    "--muted-foreground": { "file": "mobile/tailwind.config.js", "key": "text-secondary" },
+-    "--destructive": { "file": "mobile/tailwind.config.js", "key": "red-alert" },
+-    "--border": { "file": "mobile/src/constants/parcelSearch.ts", "object": "PARCEL_SEARCH_TOKENS", "key": "borderChip" },
+-    "--input": { "file": "mobile/src/constants/parcelSearch.ts", "object": "PARCEL_SEARCH_TOKENS", "key": "borderSearch" }
++    "--background": { "file": "mobile/tailwind.config.js", "key": "report-page" },
++    "--foreground": { "file": "mobile/tailwind.config.js", "key": "report-ink" },
++    "--card-foreground": { "file": "mobile/tailwind.config.js", "key": "report-ink" },
++    "--popover-foreground": { "file": "mobile/tailwind.config.js", "key": "report-ink" },
++    "--accent-foreground": { "file": "mobile/tailwind.config.js", "key": "report-ink" },
++    "--secondary-foreground": { "file": "mobile/tailwind.config.js", "key": "report-ink" },
++    "--card": { "file": "mobile/tailwind.config.js", "key": "report-card" },
++    "--popover": { "file": "mobile/tailwind.config.js", "key": "report-card" },
++    "--primary": { "file": "mobile/tailwind.config.js", "key": "report-amber" },
++    "--ring": { "file": "mobile/tailwind.config.js", "key": "report-field" },
++    "--primary-foreground": { "file": "mobile/tailwind.config.js", "key": "report-count-ink" },
++    "--secondary": { "file": "mobile/tailwind.config.js", "key": "report-tile" },
++    "--muted": { "file": "mobile/tailwind.config.js", "key": "report-tile" },
++    "--accent": { "file": "mobile/tailwind.config.js", "key": "report-tile" },
++    "--muted-foreground": { "file": "mobile/tailwind.config.js", "key": "report-soft" },
++    "--destructive": { "file": "mobile/tailwind.config.js", "key": "report-no" },
++    "--border": { "file": "mobile/tailwind.config.js", "key": "report-line" },
++    "--input": { "file": "mobile/tailwind.config.js", "key": "report-field" }
+   },
+   "contrast": {
+     "minimum": { "text": 4.5, "non_text": 3 },
+@@ -29,7 +29,6 @@
+       { "fg": "--muted-foreground", "bg": "--background", "role": "text" },
+       { "fg": "--muted-foreground", "bg": "--card", "role": "text" },
+       { "fg": "--primary-foreground", "bg": "--primary", "role": "text" },
+-      { "fg": "--primary", "bg": "--background", "role": "text" },
+       { "fg": "--destructive", "bg": "--background", "role": "text" },
+       { "fg": "--ring", "bg": "--background", "role": "non_text" }
+     ]
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index 14814fef2138bd60370e963903bd50f5176d6da0..b9ee4b7717c765b2c734968053b9093921ba4ef7 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -748,11 +748,13 @@ describe('C-11m the generated mobile theme (MF-35; scripts/surfaces/emit-mobile-
+     const withSpec = (f: (s: Json) => void): string[] => { const s = structuredClone(spec); f(s); return T.checkTheme(REPO, { specText: JSON.stringify(s) }).lines; };
+     expect(T.checkTheme(REPO, { cssText: css.replace('--input: ', '--input:  ') }).lines).toEqual(['GEN-HAND-EDIT mobile/global.css']);
+     expect(T.checkTheme(REPO, { jsText: js.replace("card: {", "borderRadius: { lg: '8px' },\n  card: {") }).lines).toEqual(['GEN-HAND-EDIT mobile/theme.rnr.generated.js']);
+-    expect(T.checkTheme(REPO, { configText: cfg.replace("'red-alert': '#ef4444'", "'red-alert': '#ef4445'") }).lines).toEqual(['GEN-STALE mobile/global.css', 'GEN-STALE mobile/theme.rnr.generated.js']);
++    expect(T.checkTheme(REPO, { configText: cfg.replace("'report-no': '#b3261e'", "'report-no': '#b3261f'") }).lines).toEqual(['GEN-STALE mobile/global.css', 'GEN-STALE mobile/theme.rnr.generated.js']);
+     expect(T.checkTheme(REPO, { constantsText: `import x from 'y';\n${consts}` }).lines).toContain('GEN-SOURCE-IMPORT mobile/src/constants/parcelSearch.ts: the constants file must stay import-free');
+     expect(withSpec((s) => { s.roles['--destructive'] = { file: 'mobile/tailwind.config.js', key: 'red-gone' }; })).toContain('GEN-SOURCE --destructive: mobile/tailwind.config.js has no colour key red-gone');
+-    expect(withSpec((s) => { s.roles['--muted-foreground'] = { file: 'mobile/tailwind.config.js', key: 'text-muted' }; s.contrast.pairs.push({ fg: '--muted-foreground', bg: '--secondary', role: 'text' }); }))
+-      .toContain('THEME-CONTRAST --muted-foreground/--secondary: 3.08 < 4.5');
++    // task-479 (Daylight theme, PLAN-479-phone-now commit 2): the plant moves to the Daylight control edge, report-field as text on the tile
++    // (the old text-muted plant no longer fails on report-tile: 4.56); the source-hex plant moves from red-alert to report-no, the --destructive source.
++    expect(withSpec((s) => { s.roles['--muted-foreground'] = { file: 'mobile/tailwind.config.js', key: 'report-field' }; s.contrast.pairs.push({ fg: '--muted-foreground', bg: '--secondary', role: 'text' }); }))
++      .toContain('THEME-CONTRAST --muted-foreground/--secondary: 3.62 < 4.5');
+     expect(T.toHsl('#f59e0b', 0)).toBe('38 92% 50%');
+     expect(T.hslToHex('38 92% 50%')).not.toBe('#f59e0b');
+     expect(T.hslToHex(T.toHsl('#f59e0b'))).toBe('#f59e0b');
+

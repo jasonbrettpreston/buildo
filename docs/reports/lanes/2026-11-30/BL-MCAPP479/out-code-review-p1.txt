@@ -1,0 +1,14 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T18:55:22.894Z file_sha256=ab1360e45d012579a14f1ad1ab05bd27ab821b5d45cb72fcfa34f4f3b21341d6 prompt_sha256=7b3632273cc58757cabdfb2d235b841ab7b6d4f6200932b5c1d75254011cb762
+🔍 Lens review of docs/reports/lanes/2026-11-30/BL-MCAPP479/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — .cursor/MCFRONTEND-QUEUE.md:5 "…MORNING-DECISIONS.md:1188`)): the line read \"Next free id: **MF-93**\"" — the rewritten one-liner silently drops the MF-93 parenthetical the removed line carried ("orchestrator reading, flagged and not the operator's words: … Q3, curly apostrophes … is NOT answered") while the same note still says "prior text kept", so recorded reasoning is lost — restore the MF-93 parenthetical verbatim inside the 2026-11-19 note, or reword the note so "prior text kept" is true.
+DEFER severity=LOW — mobile/__tests__/appIcon.test.ts:52 "const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo as { splash?: unknown; plugins: unknown[] }" — the unchecked cast asserts both `.expo` and `plugins` are present, so a missing key makes `.filter` / `.some` throw a TypeError instead of failing the assertion the test is named for — assert `Array.isArray(raw.plugins)` (or default `plugins: raw.plugins ?? []`) before the filter.
+DEFER severity=LOW — mobile/__tests__/appIcon.test.ts:64 "const sdk = JSON.parse(fs.readFileSync(require.resolve('expo/bundledNativeModules.json'), 'utf8'))" — the test now depends on a package subpath resolving from mobile/__tests__, so an expo `exports` map or a hoisting change makes it die with ERR_PACKAGE_PATH_NOT_EXPORTED / MODULE_NOT_FOUND rather than the version mismatch it intends to catch — read the file by path, path.join(MOBILE, 'node_modules/expo/bundledNativeModules.json'), or wrap the resolve in an expect with a message.
+DEFER severity=NIT — mobile/__tests__/appIcon.test.ts:68 "expect([name, lock.packages[`node_modules/${name}`]?.version?.split('.')[0]]).toEqual([name, '58'])" — only the major is compared, so a lock that resolved 58.1.0 instead of the 58.0.15 pin still passes although the test name claims "the SDK 58 versions" — compare the lock version to sdk[name].replace(/^[~^]/, '').
+
+VERDICT: PASS on code correctness
+
+---
+⏱  79330ms (79.3s)
+📊 Tokens — total: 43928, input: 34346, output: 9582, reasoning: 9045

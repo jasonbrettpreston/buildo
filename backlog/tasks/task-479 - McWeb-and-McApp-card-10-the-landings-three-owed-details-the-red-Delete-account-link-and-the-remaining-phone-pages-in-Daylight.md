@@ -3,11 +3,11 @@ id: TASK-479
 title: >-
   McWeb and McApp card 10: the landing's three owed details, the red Delete
   account link, and the remaining phone pages in Daylight
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T18:35:00Z'
+updated_date: '2026-11-30T18:58:00Z'
 labels:
   - McWeb
   - McApp
@@ -32,6 +32,9 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-11-30/BL-MCAPP479/REPORT.md
+  - docs/reports/lanes/2026-11-30/BL-MCAPP479/GROUNDER.md
+  - docs/reports/lanes/2026-11-30/BL-MCAPP479/TRIAGE.md
 type: build
 ordinal: 173210
 ---
@@ -300,4 +303,14 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 2026-11-30, the terms box on Google and Apple (RR-0612 item 5, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3140, operator, verbatim: "5. yes", to the question "Create account on the phone: must Google and Apple wait for the terms tick? ... Yes, require the tick (recommended)"): on Create account, Continue with Google and Continue with Apple wait for the terms box as the Create account button does: unticked, a tap opens no picker and shows Tick the box to continue. under the box (the same words, the same error line and the same check, one helper for all three); ticking clears it. Log in is unchanged. New ruled departure D11 (section 9B): the mock's note A9 binds the box to the Create account button only; ruled RR-0612 item 5. This replaces the commit 6 grounder choice "Google and Apple on Create account do not wait for the terms box". Spec 93 dated note.
 
 2026-11-30, the terms box on Google and Apple, evidence: tests first in eba92cc28 (the Create account Google and Apple cases tick the box before they tap; one new case: unticked, Google and Apple open no picker and show Tick the box to continue. under the box, ticking clears it and Google then goes); the code in sign-up.tsx: requireTerms is the one check for Create account, Google and Apple, and the two buttons call handleGoogleWithTerms and handleAppleWithTerms; useProviderSignIn.ts and sign-in.tsx are not touched. The pre-commit hook runs no phone tests (its related run reads src/ and scripts/ only, .husky/pre-commit), so the red attempt landed as eba92cc28 and the phone cases are proven at the push station (pre-push mobile-tests); phone typecheck 0 (lane proof/typecheck-10.out). Picture pair: lane pictures/INDEX.md, session 4.
+
+2026-11-30, owed to the later half (prereg MF-103-2, the second plan under the same queue row; ruled not this commit set by the orchestrator and grounder Cairn-Ground-O479, plan QUESTIONS-RULED question 4 A): scripts/surfaces/platform_shared/F10/surfaces/overlay_account_linking_sheet.descriptor.json and its census copy scripts/surfaces/_schema/census/mobile-product.json are stale since commit 6: the checks[].why at :149 (census :9991) says "The parent holds linkingExpectedEmail" (now mobile/src/hooks/useProviderSignIn.ts:68, the hook each page that mounts the sheet calls); outputs.why says the linkIdentity call lives in the parent screen (now the hook); the evidence pointers sign-in.tsx:164-190 and :194-227 point at moved lines; with them the plan-stage integration#7 family (dark_mode hardcoded fields, button texts, cites: 39 census rows, four descriptors) and the generated 127-surface-registry.md and 127-surface-review-queue.md.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+First half of card 10 (PLAN-479-phone-now): the phone Log in, Create account and Confirm pages, the shared auth parts, the shelf, the theme, ErrorBoundary and the native colours in Daylight, drawn to Small Pages v8 with the ruled departures of section 9B plus D10 (the G mark, RR-0605 item 3) and D11 (Google and Apple on Create account wait for the terms box, RR-0612 item 5); Google and Apple on Create account through one shared hook, useProviderSignIn; expo-splash-screen and expo-system-ui with the paper splash in the plugin entry (RR-0605 item 2). Not proven by a run: the phone tests of eba92cc28 and dacc1fa28 were not run by any hook (the pre-commit related run reads src/ and scripts/ only); the grounder read the new case and rules it fails on the old code and passes on the new, unverified by a run; they prove at the push station (pre-push mobile-tests). The iOS launch screen stays the system white until the splash image lands (expo-splash-screen 58.0.15 writes the colour only with an image; RR-0575 (a), the later half). Owed to the later half MF-103-2: the Opening page, the icon, the splash image, and the stale overlay_account_linking_sheet descriptor and census rows (notes). Owed to the operator: the pictures that need a finger and the shelf shot (lane REPORT.md).
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder docs/reports/lanes/2026-11-30/BL-MCAPP479/GROUNDER.md; triage docs/reports/lanes/2026-11-30/BL-MCAPP479/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
