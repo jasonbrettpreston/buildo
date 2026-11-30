@@ -54,7 +54,7 @@ afterEach(() => { vi.restoreAllMocks(); cleanup(); });
 describe('task-466 T14 the plans, success and cancel pages render', () => {
   it('11 goldens: equal to a fresh tree, rendered, every string present, no raw ref, no console error', () => {
     expect(GOLDENS.map((g) => `${g.surface}/${g.state}`)).toEqual([
-      'web_plans/degraded', 'web_plans/empty', 'web_plans/error', 'web_plans/hit', 'web_plans/partial', 'web_plans/unauthorized',
+      'web_plans/degraded', 'web_plans/empty', 'web_plans/error', 'web_plans/hit', 'web_plans/partial', 'web_plans/static', 'web_plans/unauthorized', // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + web_plans/static
       'web_checkout_success/hit', 'web_checkout_success/loading', 'web_checkout_success/miss', 'web_checkout_success/static', 'web_checkout_cancel/static',
     ]);
     for (const g of GOLDENS) {

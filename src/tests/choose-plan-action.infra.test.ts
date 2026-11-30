@@ -37,10 +37,14 @@ describe('choosePlan', () => {
       await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow(`NEXT_REDIRECT /subscribe?error=${code}`);
     },
   );
-  it('(b) NOT_SIGNED_IN goes to sign-in with /subscribe as the return path', async () => {
+  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public); orchestrator reading of the task plan line "plan buttons ... link to /signup?redirect=/subscribe when signed out" and RR-0587 "the web's
+  // job now is that people can understand and buy": a signed-out plan button goes to create account with /subscribe as the return path. Prior
+  // title and pin: '(b) NOT_SIGNED_IN goes to sign-in with /subscribe as the return path', NEXT_REDIRECT /login?redirect=/subscribe.
+  it('(b) NOT_SIGNED_IN goes to create account with /subscribe as the return path; nothing is created', async () => {
     createParcelCheckout.mockResolvedValue({ error: 'NOT_SIGNED_IN' });
     const { choosePlan } = await import('@/app/(maxbld)/parcel-tool/subscribe/actions');
-    await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe');
+    await expect(choosePlan(form({ plan: 'basic' }))).rejects.toThrow('NEXT_REDIRECT /signup?redirect=/subscribe');
+    expect(redirect).toHaveBeenCalledTimes(1);
   });
   it('(b) a checkout url is the lib redirect (startParcelCheckout), never /subscribe', async () => {
     createParcelCheckout.mockResolvedValue({ url: 'https://checkout.stripe.com/c/pay/cs_test_x' });

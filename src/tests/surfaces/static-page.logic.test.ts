@@ -52,7 +52,8 @@ describe('T1 the page table against the contract', () => {
     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + web_plans (6 states), web_checkout_success (4), web_checkout_cancel (1): 7 -> 18.
     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account (7 states): 18 -> 25.
     // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3): + the three states of web_account_delete (25 -> 28).
-    expect(pagesOf().length).toBe(28);
+    // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + web_plans static, the signed-out plans page (28 -> 29).
+    expect(pagesOf().length).toBe(29);
   });
   it('RED: each planted defect is refused', () => {
     // SEARCHFIX.3 (task-451, dated 2026-11-24): web_help gains the header section first (H Q2), so its prose and footer move from [0], [1] to [1], [2].

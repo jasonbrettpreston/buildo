@@ -1825,7 +1825,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `S-098` · scope `parcel_product` · feature `F06` · build order 1065 · batch `B2` · review `unreviewed` — The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.
 
-**What it is.** The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder "You already have a plan" and the line sending them to the app.
+**What it is.** The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder "You already have a plan" and the line sending them to the app. Dated 2026-11-30 (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594)): reachable signed out: the state static shows the first-plan boxes with the header Log in; a signed-out plan button goes to create account (/signup?redirect=/subscribe).
 
 **What it reads and writes.** This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status of the row (the state), the trial length, the allowances, the price ids and the amounts saved with them (migration 336). No Stripe read on the page (D-3 c).
 
@@ -1833,7 +1833,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **kind** SURFACE · **archetype** `STATIC` · **platforms** `web` · **status** generated · **shard** `web-product` · **researched** ✅ every field
 
-**Gate.** auth class **authenticated** (Signed in only on maxbld.ca: the authenticated row /subscribe → /parcel-tool/subscribe; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.)
+**Gate.** auth class **anon** (Public on maxbld.ca (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594); prior answer authenticated): the public row /subscribe → /parcel-tool/subscribe; the page reads the session first and, with none, serves the signed-out state static (no status row read, ?error= ignored). It does not call requireParcelToolPage: the state comes from the stored row. A plan button posts to choosePlan, which creates nothing without a session and sends the visitor to /signup?redirect=/subscribe.)
 
 **Calls.** —
 
@@ -1858,7 +1858,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 | `files` | `src/app/(maxbld)/parcel-tool/subscribe/page.tsx` · `src/app/(maxbld)/parcel-tool/subscribe/actions.ts` · `scripts/surfaces/_schema/static-page.json` |
 | `contracts` | `none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts` |
 | `tables` | `entitlements — user_id, product, status, plan_key, current_period_end, created_at` · `usage_events — user_id, product, event, occurred_at` · `logic_variables — variable_key, variable_value, variable_value_json` |
-| `gate` | `src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe` |
+| `gate` | `src/lib/auth/host-policy.ts — the public row /subscribe → /parcel-tool/subscribe (task-474 session 15; prior: the authenticated row)` |
 | `states` | `scripts/surfaces/_schema/static-page.json — pages.web_plans` |
 | `emits` | `none` |
 | `spec_refs` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86) — the plans, success and cancel pages` · `docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the plan action, the prose link and mark, prose values, the Daylight look)` |

@@ -39,7 +39,8 @@ describe('T7 (a) the committed goldens equal a fresh build', () => {
     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + the 11 web goldens of web_plans, web_checkout_success and web_checkout_cancel (71 -> 82).
     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens of web_account (82 -> 89).
     // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): + its 3 web goldens (89 -> 92).
-    expect(fresh.size).toBe(92); // SRCH.A6 (task-320; dated 2026-11-19): 69 -> 70, the search state hit (golden reports_left) web golden; MF-19 plan v3 (2026-11-15): + the area form's 6 web goldens (63 -> 69); MF-76: + the landing's 2 web goldens
+    // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + the web_plans static golden (92 -> 93).
+    expect(fresh.size).toBe(93); // SRCH.A6 (task-320; dated 2026-11-19): 69 -> 70, the search state hit (golden reports_left) web golden; MF-19 plan v3 (2026-11-15): + the area form's 6 web goldens (63 -> 69); MF-76: + the landing's 2 web goldens
     for (const [p, text] of fresh) expect([p, fs.readFileSync(path.join(ROOT, p), 'utf8') === text]).toEqual([p, true]);
   });
   it('RED: a hand edit of one golden differs from the fresh build', () => {

@@ -942,7 +942,7 @@ Registry detail: [`S-098`](../../../docs/reports/generated/127-surface-registry.
 
 **1. What does it do, and for whom?**
 
-The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder "You already have a plan" and the line sending them to the app.
+The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder "You already have a plan" and the line sending them to the app. Dated 2026-11-30 (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594)): reachable signed out: the state static shows the first-plan boxes with the header Log in; a signed-out plan button goes to create account (/signup?redirect=/subscribe).
 
 **2. Which tables and columns, produced by which step?**
 
@@ -958,7 +958,7 @@ It reaches no contract — every value is local, a prop, or device state.
 
 **4. What gate, role or entitlement stands in front of it?**
 
-session `authenticated` — Signed in only on maxbld.ca: the authenticated row /subscribe → /parcel-tool/subscribe; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row. · RLS class `B` · entitlement `none`
+session `anon` — Public on maxbld.ca (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594); prior answer authenticated): the public row /subscribe → /parcel-tool/subscribe; the page reads the session first and, with none, serves the signed-out state static (no status row read, ?error= ignored). It does not call requireParcelToolPage: the state comes from the stored row. A plan button posts to choosePlan, which creates nothing without a session and sends the visitor to /signup?redirect=/subscribe. · RLS class `B` · entitlement `none`
 
 **5. What archetype, and why that one?**
 

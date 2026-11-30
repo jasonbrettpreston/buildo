@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T20:03:00Z'
+updated_date: '2026-11-30T20:11:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1067,6 +1067,8 @@ Session 13 step 1 fix (seen in the 1440 pair): the Topic chevron is the icon lis
 Session 14 step 1 (2026-11-30; RR-0582, RR-0533 Small Pages v8 terms-privacy.html:262-266): Terms and Privacy as drawn: the titles Terms of Service and Privacy Policy (prior MaxBLD Terms of Service, MaxBLD Privacy Policy; the document titles follow, staticTitle); the Contents label is the small-caps section label (.sec-h 12/16 600 .06em soft; prior an 18/24 700 h2); the entries are one ordered list (.toc: the list draws the number, grey t2) of plain ink links (400, no underline, underline on hover, 44 px rows; prior 600 underlined links with the number in the text). An entry stays its section's heading key (FE-61 T8); the binding draws the heading without its leading number, which must equal the entry's place (throws otherwise). The legal wording is unchanged; the Privacy entries 2, 3 and 4 read Payment handled by Stripe, How to delete your data, Asking for your data where the mock draws Payments (Stripe), Deleting your data, Seeing your data (the mock body is placeholder text; reported, not changed).
 
 Session 15 step 0 (2026-11-30; RR-0589 item 2, operator "2. No" to Send opening the person's email, MORNING-DECISIONS.md:3039-3041): the Help form's Send never opens the person's email, with or without the support inbox: the form carries no mail read (no action, no method) and Send is a disabled submit (native disabled state) until the server send exists (task-476). No wording beside it (not ruled). Corrects session 13, which built the form as a mail link when the inbox is set. The six older topic mail links stay as built and hidden.
+
+Session 15 step 1 (2026-11-30; RR-0586 item 2, RR-0594): Plans reachable signed out. /subscribe is a public host row (success and cancel stay authenticated); web_plans gains the state static (signed out): the first-plan page with the header Log in (nav.sign_in, /login; plans.html:262); readPlans takes uid null: no status row or plan key read, ?error= ignored, trial, allowances, prices and price ids read as for a first plan, degraded when both price ids are unset or their read throws; the page no longer redirects signed out. A signed-out plan button goes to /signup?redirect=/subscribe (orchestrator reading of the plan line and RR-0587, recorded as a reading): built as choosePlan's NOT_SIGNED_IN redirect (the button still posts; a signed-out post creates nothing, parcel-checkout.infra no-uid row) because the static link pattern refuses a path in a query value; departure from the plan's word link, same landing page. No line stating a charge for extra reports.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

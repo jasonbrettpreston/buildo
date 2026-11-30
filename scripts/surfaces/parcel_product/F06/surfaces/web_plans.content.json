@@ -39,6 +39,7 @@
   "plans.trial.reports": "{value} reports",
   "plans.trial.then": "Then Basic, {value} / month, CAD, plus HST. Cancel any time.",
   "nav.account": "Account",
+  "nav.sign_in": "Log in",
   "hit.account": "Go to Account",
   "plans.cancel": "Cancel any time in Account > Manage plan."
 }

@@ -54,7 +54,8 @@ export const MAXBLD_ROUTES: readonly MaxbldRoute[] = [
   // task-474 (MF-100, FE-62 N1; dated 2026-11-29): the favicon, the house mark (src/app/(maxbld)/parcel-tool/icon.svg), public; the MaxBLD layout links /icon.svg.
   { path: '/icon.svg', match: 'exact', routeClass: 'public', internal: '/parcel-tool/icon.svg' },
   // W3 the plans page and Stripe's return pages (task-466, MF-86; dated 2026-11-28; Spec 126 §11b.7 W3): signed in only, rewritten to their pages.
-  { path: '/subscribe', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe' },
+  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): the plans page is public (its signed-out state, web_plans static); success and cancel stay signed in only. Prior class: authenticated.
+  { path: '/subscribe', match: 'exact', routeClass: 'public', internal: '/parcel-tool/subscribe' },
   { path: '/subscribe/success', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/success' },
   { path: '/subscribe/cancel', match: 'exact', routeClass: 'authenticated', internal: '/parcel-tool/subscribe/cancel' },
   // W8 the web Account page (task-468, MF-52; dated 2026-11-28; Spec 126 §11b.7 W8): signed in only, rewritten to its page under (static).

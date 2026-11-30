@@ -322,7 +322,12 @@ describe('host-policy: the landing (MF-76)', () => {
 // authenticated maxbld.ca row rewritten to its internal page; signed out the middleware sends the visitor to sign-in with the page as the return
 // path; a near miss is refused; on every other host /subscribe is still the Buildo page and the internal pages are refused.
 describe('host-policy: the plans pages (task-466)', () => {
-  const PAGES = ['/subscribe', '/subscribe/success', '/subscribe/cancel'];
+  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): /subscribe is a public row; success and cancel stay authenticated. Prior: PAGES = ['/subscribe', '/subscribe/success', '/subscribe/cancel'], all authenticated.
+  const PAGES = ['/subscribe/success', '/subscribe/cancel'];
+  it('/subscribe is a public exact row rewritten to /parcel-tool/subscribe (signed out it renders, no sign-in redirect)', () => {
+    expect(resolveHost('maxbld.ca', '/subscribe')).toEqual({ kind: 'maxbld', route: { path: '/subscribe', match: 'exact', routeClass: 'public', internal: '/parcel-tool/subscribe' }, internal: '/parcel-tool/subscribe' });
+    expect(resolveHost('maxbld.ca', '/subscribe/x').kind).toBe('refuse');
+  });
   const req = (host: string, p: string, cookie?: string): NextRequest => new NextRequest(`https://${host}${p}`, { headers: { host, ...(cookie ? { cookie } : {}) } });
   it.each(PAGES)('%s is an authenticated exact row rewritten to /parcel-tool%s', (p) => {
     expect(resolveHost('maxbld.ca', p)).toEqual({ kind: 'maxbld', route: { path: p, match: 'exact', routeClass: 'authenticated', internal: `/parcel-tool${p}` }, internal: `/parcel-tool${p}` });
