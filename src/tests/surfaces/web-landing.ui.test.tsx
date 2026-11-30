@@ -116,9 +116,10 @@ describe('(b) controls, the demo and the sample region', () => {
     const { html } = await render('static');
     const outside = withoutReportPage(html);
     expect(outside).not.toMatch(/<button\b/);
-    expect(html).toMatch(/<a [^>]*href="\/#sample"[^>]*data-block="checked-skip"[^>]*style="--skip:0ms;--ready:\d+ms"/);
-    expect(html).toMatch(/<a [^>]*href="\/#sample"[^>]*data-block="checked-open"/);
-    expect(html).toMatch(/data-paced="true"/);
+    // task-474 step D (a) (RR-0601, dated 2026-11-30): the frame plays the artifact animation, not the shared loading view; Skip is the frame bar link
+    // to /#sample (pinned in walk fix step 2b). Prior pins: the loading view link checked-skip (--skip:0ms, --ready), its checked-open and data-paced.
+    expect(html).not.toMatch(/data-block="checked/);
+    expect(html).toMatch(/<a [^>]*href="\/#sample"[^>]*>(?:(?!<\/a>)[\s\S])*Skip/);
     expect(html).not.toMatch(/aria-live=/);
     const hrefs = [...new Set([...outside.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]))].sort();
     expect(hrefs).toEqual(['/', '/#how', '/#pricing', '/#sample', '/help', '/help#topic=enterprise', '/login', '/privacy', '/signup', '/signup?plan=basic', '/signup?plan=pro', '/terms']);
@@ -232,7 +233,8 @@ describe('task-474 T7 the landing to the Lot Intelligence artifact', () => {
     expect(html.match(/id="sample"/g)).toHaveLength(1);
     const frame = html.indexOf('landing-frame');
     expect(frame).toBeGreaterThan(-1);
-    expect(html.indexOf('data-block="checked-open"')).toBeGreaterThan(frame);
+    // task-474 step D (a): no shared loading view in the frame at all (prior pin: its View report link sat inside the frame, hidden by globals.css).
+    expect(html).not.toMatch(/data-block="checked-open"/);
     expect(html.indexOf('id="sample"')).toBeGreaterThan(frame);
     const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
     expect(css).toMatch(/\.landing-frame \[data-block="checked-open"\] \{ display: none; \}/);
@@ -303,7 +305,8 @@ describe('task-474 walk fix step 2b: the sample frame still parts and Know the l
     for (const c of ['h-[562px]', 'overflow-y-auto', 'max-[640px]:h-[550px]', 'max-[360px]:h-[510px]']) expect([c, dm.includes(c)]).toEqual([c, true]);
     const stage = classOf(html, 'landing-stage');
     for (const c of ['h-[340px]', 'rounded-[18px]', 'max-[360px]:h-[300px]']) expect([c, stage.includes(c)]).toEqual([c, true]);
-    expect(html.indexOf('data-testid="landing-stage"')).toBeLessThan(html.indexOf('data-testid="landing-demo"') < 0 ? Infinity : html.indexOf('data-block="checked"'));
+    // task-474 step D (a): the demo is the animation (its own stage, below the scene slot); prior pin: the loading view sat inside this stage.
+    expect(html.indexOf('data-testid="landing-stage"')).toBeLessThan(html.indexOf('data-testid="landing-demo"'));
     const frameEnd = html.indexOf('data-testid="landing-caption"');
     expect(frameEnd).toBeGreaterThan(html.indexOf('id="sample"'));
     expect(classOf(html, 'landing-caption')).not.toMatch(/px-4/);
@@ -468,5 +471,52 @@ describe('task-474 walk fix step 3C: the landing footer', () => {
     // words in its 44 px (src.html:335 footer .ln a inline-flex, align-items center).
     expect(f).toMatch(/<a[^>]*class="[^"]*inline-flex items-center justify-center h-auto min-h-11[^"]*"[^>]*href="\/terms"|href="\/terms"[^>]*class="[^"]*inline-flex items-center justify-center h-auto min-h-11/);
     expect(f).toMatch(/data-testid="static-legal"[^>]*class="[^"]*max-w-\[72ch\]|class="[^"]*max-w-\[72ch\][^"]*"[^>]*data-testid="static-legal"/);
+  });
+});
+
+// task-474 step D (a) (RR-0601, RR-0603; dated 2026-11-30): the sample box as the artifact draws it (landing-v11/index.html :533-560, the CSS
+// :168-200, :253-271, :472-499): the animation root holds the stage (the scene svg and the MaxBLD mark over it) and, BELOW the stage, the checklist
+// box (#fwin) whose lines are the demo's own lines (verb while working, the fact with its number in bold when done). The still checklist lines
+// session 4 left inside the stage (the shared loading view) are gone.
+describe('task-474 step D (a): the sample box, the stage with the mark and the checklist box below it', () => {
+  it('the animation sits in the frame area before the sample: the stage (svg, mark) then the checklist box; no still loading lines', async () => {
+    const { html } = await render('static');
+    const root = /<div[^>]*data-testid="landing-demo"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(root).toMatch(/class="lsa"/);
+    const at = html.indexOf('data-testid="landing-demo"');
+    expect(at).toBeGreaterThan(html.indexOf('data-testid="landing-dm"'));
+    expect(at).toBeLessThan(html.indexOf('id="sample"'));
+    const box = html.slice(at, html.indexOf('id="sample"'));
+    expect(box).toMatch(/<div class="stage"><svg[^>]*role="img"[\s\S]*<div class="ovl"><div class="wmk" aria-hidden="true">Max<b>BLD<\/b><\/div>/);
+    expect(box.indexOf('class="fwin"')).toBeGreaterThan(box.indexOf('class="stage"'));
+    expect(box).toMatch(/<div class="fwin"><div class="fclip"><ol class="facts" aria-label="Checks for this lot" aria-busy="true">/);
+    expect(html).not.toMatch(/report-check-line/);
+  });
+  it('the checklist lines are the demo lines in order: each verb, and the fact with its number bold (the count-up target)', async () => {
+    const { html, values } = await render('static');
+    const l = await readLanding(fixtureDb('ok'));
+    const lines = l.report.demo?.checked?.groups.flatMap((g) => g.lines) ?? [];
+    expect(lines.length).toBe(5);
+    const lis = [...html.matchAll(/<li data-key="([^"]+)" data-verb="([^"]*)"><span class="ic" aria-hidden="true">[\s\S]*?<\/span><span class="tx">([\s\S]*?)<\/span><\/li>/g)];
+    expect(lis.map((m) => m[1])).toEqual(lines.map((x) => x.key));
+    lis.forEach((m, i) => {
+      const x = lines[i]!;
+      const v = values[`checked.citywide.${x.key}`] as string;
+      expect([x.key, m[2], m[3]]).toEqual([x.key, x.verb, `<b class="num">${v}</b>${x.text.slice(v.length)}`]);
+    });
+  });
+  it('the ready line is the demo ready text, in the end slot after the checklist box', async () => {
+    const { html } = await render('static');
+    expect(html).toMatch(/<div class="end"><p class="ready">The Building Possibilities Report for 24 Sample Avenue is ready\.<\/p><\/div>/);
+  });
+  it('the styles: the stage 340 px (300 at 360), radius 18, the mark at 16/14, the box under it; ported verbatim under .lsa from the artifact', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8');
+    expect(css).toMatch(/\.lsa \.stage \{ position:relative; width:100%; height:var\(--stage-h\); border-radius:18px; overflow:hidden; isolation:isolate;/);
+    expect(css).toMatch(/\.lsa \.wmk \{ position:absolute; left:16px; bottom:14px; font:800 13px\/16px var\(--sans\)/);
+    expect(css).toMatch(/\.lsa \.fwin \{ position:relative; height:calc\(var\(--fh, 168px\) \+ 18px\); padding:8px 10px; border-radius:16px;/);
+    expect(css).toMatch(/@media \(max-width: 360px\) \{ \.lsa \{ --stage-h:300px \} \}/);
+    const src = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/LandingSampleAnimation.tsx'), 'utf8');
+    expect(src).toMatch(/^'use client';/);
+    expect(fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8')).toMatch(/@import "\.\.\/components\/surfaces\/web\/landing-sample\.css";/);
   });
 });

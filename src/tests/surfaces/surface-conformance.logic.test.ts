@@ -573,7 +573,9 @@ describe('C-7 schema closedness and the cutover (the closed render vocabulary gr
 export const SHARED_REPORT_RENDERERS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   // task-474 (dated 2026-11-29; FE-62 N1, RR-0549 "They are all approved"): + StaticIcon, the closed icon list of the static page (staticIcons.tsx, the one
   // place a static-page svg is drawn), by exact name and module like the report renderers.
-  STATIC: { ReportView: '@/components/report/ReportView', Picture: '@/components/report/ReportView', ReportPage: '@/components/report/ReportPage', StaticIcon: '@/components/surfaces/web/staticIcons' },
+  // task-474 step D (dated 2026-11-30; RR-0601, RR-0603): + LandingSampleAnimation, the landing sample box as the artifact plays it (one client file,
+  // illustrative), by exact name and module like StaticIcon.
+  STATIC: { ReportView: '@/components/report/ReportView', Picture: '@/components/report/ReportView', ReportPage: '@/components/report/ReportPage', StaticIcon: '@/components/surfaces/web/staticIcons', LandingSampleAnimation: '@/components/surfaces/web/LandingSampleAnimation' },
 };
 export const mappingProblems = (text: string, file: string, allowed: string[], libs: string[] = B.libraries.web, shared: Readonly<Record<string, string>> = {}): string[] => {
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);

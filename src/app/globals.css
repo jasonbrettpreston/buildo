@@ -1,6 +1,9 @@
 /* MF-37 (Spec 33 amendment 2026-11-09): the cascade order. Mantine and mantine-datatable sheets (imported only by the admin provider layout, layered) sit after Tailwind base and before components/utilities, so utilities still win. */
 @layer theme, base, mantine, mantine-datatable, components, utilities;
 @import "tailwindcss";
+/* task-474 step D (RR-0601): the landing sample animation styles (one file beside LandingSampleAnimation.tsx; imported here so the node scripts
+   that read the binding never load a stylesheet). */
+@import "../components/surfaces/web/landing-sample.css";
 
 /* Pipeline tile attention flash — pulses background color (not opacity)
    so the effect is visible on white-on-white layouts. */

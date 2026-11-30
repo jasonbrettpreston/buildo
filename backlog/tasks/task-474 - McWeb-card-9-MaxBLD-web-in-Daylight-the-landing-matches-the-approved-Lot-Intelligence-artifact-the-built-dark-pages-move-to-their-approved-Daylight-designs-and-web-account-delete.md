@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T17:28:00Z'
+updated_date: '2026-11-30T17:34:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1019,6 +1019,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 session 6 step 1 (RR-0602, RR-0603): the landing sample reads as the artifact (landing-v11/index.html:36-48, :636-644). web_landing.sample.json carries a landing-only illustrative field (option labels Option 1-3, the artifact's names, the alert figure 3,122, the nearby 12 Sample Ave); its response fixture gives the artifact's max build values (Option 2 1,650, Option 3 4,137; Option 1 not evaluated, the contract's not_evaluated list). captureLandingSample applies the field after buildPage (applyIllustrative); capturePages is untouched and a test proves every real page golden rebuilds byte for byte. The nearby pill reads 'Approved nearby · {value}' with sample_nearby from the sample.
 
 2026-11-30 session 7 (RR-0601; orchestrator answer 3 on session 6's decisions): src/components/surfaces/web/LandingSampleAnimation.tsx (the one animation file) and src/components/surfaces/web/landing-sample.css (its styles) join both Files lines for step D, the landing sample box as the artifact plays it.
+
+2026-11-30 session 7 step D (a) (RR-0601, RR-0603): the landing sample box as the artifact draws it. The hero demo part is LandingSampleAnimation (src/components/surfaces/web/LandingSampleAnimation.tsx, styles landing-sample.css imported by globals.css) in the frame area: the stage (scene svg slot, MaxBLD mark) and the checklist box below it fed by the demo lines; the still loading lines in the stage are gone. FE-05 scan: EXEMPT of exactly that path, applied to the walk and the modules, sandbox-locked; FE-05 row dated note in Spec 135, Spec 136 regenerated (orchestrator answers 3 and 4, inside RR-0601). C-8 names the component; binding_web_static owns it (R-13).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

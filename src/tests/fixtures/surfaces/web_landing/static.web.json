@@ -542,19 +542,18 @@
                                           }
                                         },
                                         "children": []
-                                      },
-                                      {
-                                        "component": "ReportView",
-                                        "props": {
-                                          "key": "hero-21",
-                                          "testID": "landing-demo",
-                                          "view": {
-                                            "derived": "demo"
-                                          }
-                                        },
-                                        "children": []
                                       }
                                     ]
+                                  },
+                                  {
+                                    "component": "LandingSampleAnimation",
+                                    "props": {
+                                      "key": "hero-21",
+                                      "view": {
+                                        "derived": "demo"
+                                      }
+                                    },
+                                    "children": []
                                   },
                                   {
                                     "component": "Stack",

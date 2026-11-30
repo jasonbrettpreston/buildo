@@ -69,6 +69,7 @@ import { Picture, ReportView } from '@/components/report/ReportView';
 import { ReportPage } from '@/components/report/ReportPage';
 import { footerNode, type FooterLayout, type FooterText } from '@/components/surfaces/web/footerNode';
 import { StaticIcon } from '@/components/surfaces/web/staticIcons';
+import { LandingSampleAnimation } from '@/components/surfaces/web/LandingSampleAnimation';
 import type { PageView, ReportView as LoadingView, ViewImage } from '@/lib/surfaces/report/core';
 import schema from '../../../../scripts/surfaces/_schema/static-page.schema.json';
 import presentation from '../../../../scripts/surfaces/_schema/report-presentation.json';
@@ -450,7 +451,9 @@ const heroNode = (s: StaticSection): StaticNode => {
     else if (p.role === 'status') barR.push(textNode(p, { key, component: 'span', className: L.frameStatus }));
     else if (p.role === 'skip') barR.push(node('Text', { key, testID: `static-link-${p.href}`, href: p.href, className: L.skip }, [icon('skip', `${key}-i`, L.skipIcon), txt(p)]));
     else if (p.role === 'scene') stage.push(node('Picture', { key, testID: 'landing-scene', image: derived('scene') }));
-    else if (p.role === 'demo') stage.push(node('ReportView', { key, testID: 'landing-demo', view: derived('demo') }));
+    // task-474 step D (a) (RR-0601): the demo is the artifact animation in the frame area (its own stage and the checklist box below it), before the
+    // sample; prior: the shared loading view inside the stage (the still lines).
+    else if (p.role === 'demo') dm.push(node('LandingSampleAnimation', { key, view: derived('demo') }));
     else if (p.role === 'sample') {
       if (dm.some((m) => m.props.id === 'sample')) fail(`${s.id}: a hero has one sample region`); // task-474: one frame, one arrival (R-D3)
       sample = node('Stack', { key, id: 'sample', testID: 'landing-sample', component: 'section', tabIndex: 0, label: txt(p), className: L.sample }, [node('ReportPage', { key: `${key}-page`, view: derived('sample') })]);
@@ -986,6 +989,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
       return <StaticIcon key={k} name={String(p.name)} className={typeof p.className === 'string' ? p.className : undefined} />;
     case 'ReportView':
       return <ReportView key={k} view={reportOf(p.view, 'demo', ctx.report)} />;
+    case 'LandingSampleAnimation':
+      return <LandingSampleAnimation key={k} demo={reportOf(p.view, 'demo', ctx.report)} values={ctx.values} />;
     case 'ReportPage':
       return <ReportPage key={k} view={reportOf(p.view, 'sample', ctx.report)} footer={footerOf2(ctx.report)} />;
     case 'Picture':

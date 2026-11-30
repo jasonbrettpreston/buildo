@@ -1,0 +1,40 @@
+/* task-474 step D (RR-0601, RR-0603; dated 2026-11-30): the landing sample box as the approved Lot Intelligence artifact draws and plays it.
+   Ported verbatim from ~/Buildo-scratch/mcfrontend/landing-v11/index.html (the demo rules :168-200, :253-271, the phone and 360 rules :472, :499),
+   with the artifact's `.dm` scope renamed `.lsa` (the animation root; the frame bar, the progress line and the scrolling area are the landing's own
+   StaticBinding parts) and the artifact's colour names mapped once, below, onto the report tokens of globals.css (the same values). Illustrative:
+   nothing here draws a real report figure (the real report page is unchanged). Imported once, by src/app/globals.css. */
+.lsa {
+  --paper:var(--color-report-page); --card:var(--color-report-card); --line:var(--color-report-line); --ink:var(--color-report-ink);
+  --t2:var(--color-report-muted); --t3:var(--color-report-soft); --amber:var(--color-report-amber); --amber-ink:var(--color-report-amber-ink);
+  --amber-soft:var(--color-report-amber-soft); --wm:var(--color-report-wordmark);
+  --sh-ink:70,50,20; --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  position:relative; display:grid; gap:12px; flex:none; --stage-h:340px;
+}
+.lsa .stage { position:relative; width:100%; height:var(--stage-h); border-radius:18px; overflow:hidden; isolation:isolate;
+  background:radial-gradient(120% 90% at 28% 12%, #fefefc 0%, #f4f2ee 46%, #e7e4de 100%); box-shadow:inset 0 0 0 1px rgba(var(--sh-ink),.06) }
+.lsa .stage > svg { position:absolute; inset:0; width:100%; height:100%; display:block }
+.lsa .stage svg path { vector-effect:non-scaling-stroke }
+.lsa .ovl { position:absolute; inset:0; pointer-events:none; perspective:900px; perspective-origin:50% 70% }
+.lsa .wmk { position:absolute; left:16px; bottom:14px; font:800 13px/16px var(--sans); letter-spacing:-.03em; color:var(--ink); opacity:.88 } .lsa .wmk b { color:var(--wm); font-weight:800 }
+
+/* the checklist box below the stage */
+.lsa .fwin { position:relative; height:calc(var(--fh, 168px) + 18px); padding:8px 10px; border-radius:16px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); overflow:hidden }
+.lsa .fclip { position:relative; height:var(--fh, 168px); overflow:hidden; -webkit-mask-image:linear-gradient(transparent 0, #000 10px); mask-image:linear-gradient(transparent 0, #000 10px) }
+.lsa .facts { list-style:none; margin:0; padding:0; position:relative; font-variant-numeric:tabular-nums; will-change:transform }
+.lsa .facts li { position:absolute; left:0; right:0; height:28px; padding-left:28px; display:flex; align-items:center; font:14px/20px var(--sans); letter-spacing:-.01em; color:var(--ink); opacity:0; white-space:nowrap }
+.lsa .facts li .tx b { font-weight:600 }
+.lsa .facts .ic { position:absolute; left:0; top:4px; width:20px; height:20px; border-radius:999px; display:grid; place-items:center; background:#efeae1; color:var(--ink) }
+.lsa .facts .ic svg { width:12px; height:12px }
+.lsa .facts li.on { color:var(--amber-ink) }
+.lsa .facts li.on .ic { background:none; border:2px solid rgba(217,119,6,.2); border-top-color:var(--amber); animation:lsaspin .8s linear infinite }
+.lsa .facts li.on .ic svg { display:none }
+.lsa.narrow .facts li { height:40px; white-space:normal; font-size:14px; line-height:18px } .lsa.narrow .facts .ic { top:10px }
+.lsa .fwin .ready { position:absolute; left:0; right:0; bottom:0; height:64px; display:flex; align-items:center; padding:0 14px; background:var(--card); border-top:1px solid var(--line); font-size:16px; line-height:22px }
+.lsa .ready { margin:0; font:600 16px/22px var(--sans); letter-spacing:-.01em; text-wrap:balance; opacity:0 }
+.lsa .end { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+@keyframes lsaspin { to { transform:rotate(360deg) } }
+/* reduced motion: no motion at all */
+.lsa.calm * { animation:none !important; transition:none !important }
+
+@media (max-width: 640px) { .lsa { gap:8px } }
+@media (max-width: 360px) { .lsa { --stage-h:300px } }
