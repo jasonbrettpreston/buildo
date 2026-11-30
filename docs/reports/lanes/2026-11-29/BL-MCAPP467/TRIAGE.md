@@ -1,0 +1,5 @@
+# TRIAGE BL-MCAPP467 (task-467), ROUND 3 (grounder Cairn-Ground-O467, round 3, D-100): 5 lens ids ruled: 4 CONFIRMED (3 LOW, 1 NIT; id 1 is a lens MED ruled LOW), 1 REJECTED (id 4). No CRITICAL, HIGH or MED stands, so no fix and no ruling:RR-0385 line is owed; all 4 confirmed ids are recorded (pile). Rounds 1 and 2 are in the round 1 and round 2 rulings outside the repo, named in the Final Summary round lines.
+out-code-review-p1#1 pile:"types jest and node restore what TypeScript saw at base (no types key, node and jest typings installed); the app reads process.env legitimately; a second tsconfig is a new config (LOW, round 3)"
+out-code-review-p1#2 pile:"dev start helper floor is 22 as the plan names it; 22.0 to 22.12 can start; CI and the station never call it, as in rounds 1 and 2 (LOW, round 3)"
+out-code-review-p1#3 pile:"test guard lets 24.1 and 24.2 pass; mobile-ci.yml holds 22 in all jobs so nothing is exposed; test only, as rounds 1 and 2 (LOW, round 3)"
+out-code-review-p1#5 pile:"comment above the T1 must-not-move list says held where they are, untrue for Nitro; membership list only, no version pinned by it, as round 2 (NIT, round 3)"

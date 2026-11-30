@@ -76,9 +76,9 @@ function LeadMapPaneInner({ permits, initialRegion, onRegionChangeComplete, onMa
   const overflowCount = mappableAll.length - mappablePermits.length;
 
   return (
-    <View style={StyleSheet.absoluteFillObject}>
+    <View style={StyleSheet.absoluteFill}>
       <MapView
-        style={StyleSheet.absoluteFillObject}
+        style={StyleSheet.absoluteFill}
         initialRegion={initialRegion}
         customMapStyle={DARK_MAP_STYLE}
         mapType="standard"

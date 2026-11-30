@@ -20,6 +20,8 @@ This single Expo codebase targets three environments (Minimum OS requirements: i
 
 > Dated note 2026-11-09 (MF-42 · McFrontend queue · lane G; M-246, prior text kept; operator, verbatim: "P42 decisions approved" and "approved smaller version"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions"): measured at `ffb6b0610`, no `.tsx` file under `mobile/src` or `mobile/app` uses a `dark:` class, and the brand-primary surfaces are dark-mode-only (Spec 117 §3.4). How the React Native Reusables components carry their dark values is MF-35's to rule (coordinator direction, pending operator confirmation). Measured fact only; no rule changes.
 
+> Dated note 2026-11-30 (M-246, prior text kept; MF-103 · McFrontend queue · lane BL-MCAPP479, task-479; RR-0546, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824`, operator, verbatim: "Every web or app page is in Dayligtht - no confusion"): the MaxBLD phone app is Daylight only. `mobile/app.json` sets `userInterfaceStyle` to `light` and the status bar is dark on the light ground; the library theme carries the same Daylight values under `:root` and `.dark:root` (Spec 117 section 7 note of the same date). The `dark:` twins in class strings stay, inert, as in `mobile/src/constants/lotMap.ts`; "must natively support System Dark Mode" above does not hold for MaxBLD pages.
+
 ## 3. The Prime Directive: "Dumb Glass" Architecture
 You are an expert React Native / Expo developer. You are operating strictly in the **Mobile Domain**. 
 This mobile application is a "Dumb Glass" client. It **MUST NOT** perform complex data mutation, geographic PostGIS math, or algorithmic sorting. All heavy computational lifting is handled entirely by the Next.js API Backend. 
@@ -49,6 +51,8 @@ You must strictly adhere to the following stack:
 * **Local Persistence:** `react-native-mmkv` (Synchronous C++ storage).
 * **Hardware:** `expo-location`, `expo-notifications`, `expo-haptics`.
 * **Infrastructure:** EAS (Expo Application Services) for CI/CD builds (`eas build`) and Over-The-Air updates (`eas update`).
+
+> Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`; put as "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.", :2813)): the phone app moves to Expo SDK 58 (expo 58.1.0), React Native 0.88, react-native-reanimated 4.7.1 with react-native-worklets 0.13.0, and react-native-gesture-handler 3. The "v3" on the Core Native UI line above is left as it is; the app has run reanimated 4 since the Phase 0 commit 96e3d8cf5 (2026-04-22), and this note records the version. The minimum OS is iOS 16.4 (the SDK 56 changelog: "Minimum iOS / tvOS bumped to 16.4"); this note amends the "iOS 16+" of section 2. SDK 58 generates the UIKit scene life cycle that Xcode 27 requires (SceneDelegate.swift and a UIApplicationSceneManifest entry), so the app builds from the project with no edit under mobile/ios. The only hand state left for a local build is the ignored credentials (GoogleService-Info.plist and the phone's public env values), copied from the main tree's mobile folder. iPhone proof only (RR-0544 "3 a"); the Android build is not proven by this note.
 
 ## 5. Strict Anti-Patterns (NEVER DO THESE)
 If you attempt to use any of the following web paradigms in this project, you have failed:

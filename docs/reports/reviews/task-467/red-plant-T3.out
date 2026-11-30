@@ -1,0 +1,34 @@
+
+> mobile@1.0.0 test:ci
+> jest --coverage --ci --coverage=false __tests__/notificationHandler.behaviour.test.tsx
+
+FAIL __tests__/notificationHandler.behaviour.test.tsx
+  ● the root notification handler stays silent in the foreground (task-467 T3) › the root layout registers a handler whose answer is false for banner, list, sound and badge
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "shouldShowBanner",
+    + ]
+
+      50 |     expect(mockHandler).not.toBeNull();
+      51 |     const answer = await (mockHandler as Handler).handleNotification({});
+    > 52 |     expect(notSilent(answer)).toEqual([]);
+         |                               ^
+      53 |   });
+      54 |   it('a plant (the banner key true) turns the check red', () => {
+      55 |     expect(notSilent({ shouldShowBanner: true, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false })).toEqual(['shouldShowBanner']);
+
+      at Object.toEqual (__tests__/notificationHandler.behaviour.test.tsx:52:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        0.223 s, estimated 1 s
+Ran all test suites matching __tests__/notificationHandler.behaviour.test.tsx.

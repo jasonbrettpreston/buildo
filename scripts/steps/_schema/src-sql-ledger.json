@@ -2719,6 +2719,51 @@
       },
       "writes": {}
     },
+    "src/lib/parcels/report-record.ts": {
+      "class": "static",
+      "statements": 4,
+      "interpolated": 0,
+      "unparsed": [],
+      "skipped": 0,
+      "resolve_errors": 0,
+      "fingerprints": [
+        "39b91759afd4bb88",
+        "3acf898503aab384",
+        "3de82d94789c2a3b",
+        "f5730dce47400ed9"
+      ],
+      "reads": {
+        "parcel_report_records": [
+          "building_types_sha",
+          "catalogue_sha",
+          "computed_at",
+          "content_sha",
+          "input_stamp",
+          "layer2_evaluator_version",
+          "layer2_table_version",
+          "settings_sha",
+          "shape_sha",
+          "switchboard_sha"
+        ]
+      },
+      "writes": {
+        "parcel_report_records": [
+          "building_types_sha",
+          "catalogue_sha",
+          "computed_at",
+          "content_sha",
+          "fields",
+          "input_stamp",
+          "layer2_evaluator_version",
+          "layer2_table_version",
+          "option_key",
+          "parcel_pk",
+          "settings_sha",
+          "shape_sha",
+          "switchboard_sha"
+        ]
+      }
+    },
     "src/lib/parcels/tracked.ts": {
       "class": "static",
       "statements": 4,
@@ -3106,13 +3151,15 @@
     },
     "src/lib/report-projection/read-stored.ts": {
       "class": "static",
-      "statements": 4,
+      "statements": 7,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
       "resolve_errors": 0,
       "fingerprints": [
         "0f97e5ecb408958d",
+        "468788336305f8a3",
+        "69f9cf13615dc89b",
         "83cc21ad31fee961",
         "b1b705ee13f829a0",
         "f4a6761c3d2146cb"
@@ -3140,6 +3187,26 @@
           "switches",
           "unit",
           "value"
+        ],
+        "parcel_report_records": [
+          "building_types_sha",
+          "catalogue_sha",
+          "content_sha",
+          "fields",
+          "input_stamp",
+          "layer2_evaluator_version",
+          "layer2_table_version",
+          "option_key",
+          "parcel_pk",
+          "settings_sha",
+          "shape_sha",
+          "switchboard_sha"
+        ],
+        "parcel_user_inputs": [
+          "entered_at",
+          "input_key",
+          "parcel_id",
+          "status"
         ],
         "parcels": [
           "address_number",

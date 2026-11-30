@@ -3,7 +3,7 @@
   "status": "new",
   "docs": {
     "purpose": "Stores one user lot-size entry for one lot, once (D-1 a): its own record that wins over the City value for every viewer; the City value stays. Closed while the entry switch is off (403 ENTRY_OFF, D-6).",
-    "data_story": "It reads the switch and settings, then the lot and its active entry, checks the D-2 range and the D-3 City ratio on the server, and inserts one parcel_user_inputs row (source user, entered_at) in one transaction.",
+    "data_story": "It reads the switch and settings, then the lot and its active entry, checks the D-2 range and the D-3 City ratio on the server, and inserts one parcel_user_inputs row (source user, entered_at) in one transaction. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): after the insert commits, the route calls ensureLotRecord (src/lib/parcels/report-record.ts:190; src/app/api/parcels/lot-size/route.ts:92): the record is stamped with the active entry, so the new entry makes the lot's record stale and it is recomputed and written to `parcel_report_records`; a failed store is logged and the POST still answers. While the entry switch is off the route answers ENTRY_OFF first and calls nothing.",
     "under_126": "A MUTATION CONTRACT; idempotency by the partial unique index (a second entry or a lost race is 409 with the stored entry)."
   },
   "evidence": {
@@ -97,7 +97,34 @@
       "migrations/305_parcel_user_inputs.sql — parcel_user_inputs (Class B, one active entry per lot, history kept, author SET NULL on erasure) and the five MF-19 logic variables"
     ],
     "contract_ref": [],
-    "tables": []
+    "tables": [
+      {
+        "table": "parcel_report_records",
+        "columns": [
+          "parcel_pk",
+          "option_key",
+          "layer2_table_version",
+          "layer2_evaluator_version",
+          "settings_sha",
+          "catalogue_sha",
+          "switchboard_sha",
+          "building_types_sha",
+          "shape_sha",
+          "input_stamp",
+          "fields",
+          "content_sha",
+          "computed_at"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+        "evidence": [
+          "src/app/api/parcels/lot-size/route.ts:92",
+          "src/lib/parcels/report-record.ts:190 (ensureLotRecord)",
+          "migrations/337_parcel_report_records.sql"
+        ]
+      }
+    ]
   },
   "state": {
     "answer": "server_only",

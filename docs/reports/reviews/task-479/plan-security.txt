@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-security.md model=deepseek-reasoner at=2026-11-30T16:16:12.836Z file_sha256=bb62fe57277ed552d099eed85ebd175772399194e704e1dee40a1dc1678d558b prompt_sha256=62cec73cf387bda27c36f3ee640e2021f08c4c7a0d72e63d7a9ae1e925e0da35
+🔍 Lens review of docs/reports/reviews/task-479/context-r1.md (model: deepseek-reasoner)
+
+Touches: auth (sign-in, sign-up, confirm, Google/Apple sign-in, OTP entry, password reset entry), PII (error copy, proof screenshots, Maestro test account).
+
+DEFER severity=MED — plan section 9 Q3 "also send the tick with sign-up so card 9's server check can record it" — if that option is taken, the stored terms acceptance is a client-asserted boolean, so a caller hitting the auth API directly, or a modified client with the box unticked, writes accepted=true with nothing proving the terms were shown, and the record then reads on the web as the account's lone acceptance — fix: record acceptance server-side on the sign-up request itself (terms version plus timestamp issued by the server), and if that is not built, leave the tick a draw-only gate with no stored record.
+
+DEFER severity=MED — plan section 3 commit 4 "sign-in.tsx, GoogleSignInButton.tsx, supabaseErrors.ts:15 and :21, maxbldHelp.ts" — the plan rewrites the mapped error sentences and takes the mock's words for create-account state 3 (create-account.html:297-299), so if the new copy separates "no account with that email" or "email already registered" from the generic failure, an unauthenticated attacker posts candidate emails to sign-up and token endpoints and gets a registered/not-registered oracle to aim a credential-stuffing run — fix: one generic sentence per flow, keep the pinned "Incorrect email or password." (useAuth.test.ts), and add a signUp.behaviour case asserting identical text for a known and an unknown address.
+
+DEFER severity=MED — plan section 9 Q1 "open maxbld.ca/reset-password (a public web route, src/lib/auth/host-policy.ts:45) in the existing in-app sheet" — this puts a password-typing page inside an in-app sheet, so if that sheet is a WebView with no host allow-list and shares storage or cookies with the app, a redirect in the chain can phish the new password or read the reset token; the sheet's URL policy is not in this diff, cannot see it — fix: open the OS browser (expo-web-browser) or allow-list exactly maxbld.ca with no session sharing, and prove it with one off-host redirect case.
+
+DEFER severity=LOW — plan section 4 "Log in with a wrong password;" — every proof state is captured with a typed address and the index page under ~/Buildo-scratch/lanes-20261130/mcweb-479/pictures/ is shared with the operator, so a real address in a screenshot lands in shared scratch — fix: type a test address such as test@example.invalid in all state shots and say so on the index.
+
+DEFER severity=LOW — Files line "mobile/maestro/auth.yaml, mobile/maestro/sign-up.yaml" — the lane edits both flows while the sign-in allow-list has one named phone test user (RR-0478, RR-0480), so a literal email and password pasted into a flow commits a working account's credential to the repo — fix: keep both as ${env} flow parameters and add a check that the yaml holds no literal address or password.
+
+REJECT — plan section 3 "Handlers, test ids and call order do not change in 4 and 5" — the file list reads as a full auth change (sign-in, sign-up, confirm, two provider buttons, OTP and phone fields) — it is class tables, copy and colour only, no request path, id, redirect or call order moves, so no new exploit path is opened.
+
+REJECT — plan section 9 Q2 "Confirm password removed (Show replaces it)" — dropping the confirm box looks like a weakened sign-up control — it only guards typos, the password rule is enforced server-side by Supabase and asserted in signUp.behaviour, so no takeover or authz path follows.
+
+DEFER severity=LOW — plan section 9 Q7 "update-app.html (no minimum-version code under mobile/)" — with no minimum-version gate an installed binary keeps the old sign-in screens, so a flow withdrawn or hardened later stays reachable forever on stale installs — fix: one card owns the store version check, recorded as a named gap on the operator's frame table.
+
+VERDICT: PASS on exploitability
+Surfaces touched: auth, PII
+
+---
+⏱  41970ms (42.0s)
+📊 Tokens — total: 31642, input: 25381, output: 6261, reasoning: 5313

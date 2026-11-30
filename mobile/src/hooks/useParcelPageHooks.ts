@@ -19,7 +19,7 @@ export function useSettledRedirect(target: string | null, isFetching: boolean): 
   useEffect(() => {
     if (isFetching || target === null || redirectedRef.current) return;
     redirectedRef.current = true;
-    router.replace(target);
+    router.replace(target as never);
   }, [target, isFetching, router]);
   return useCallback(() => { redirectedRef.current = true; }, []);
 }
@@ -27,7 +27,7 @@ export function useSettledRedirect(target: string | null, isFetching: boolean): 
 /** NAV-AUDIT-20261111 #64: back when there is history; a cold open (deep link) replaces with the Lookup route so it can never strand the user. */
 export function useGoBack(): () => void {
   const router = useRouter();
-  return useCallback(() => (router.canGoBack() ? router.back() : router.replace(PARCEL_TAB_ROUTE.lookup)), [router]);
+  return useCallback(() => (router.canGoBack() ? router.back() : router.replace(PARCEL_TAB_ROUTE.lookup as never)), [router]);
 }
 
 /** The value after `ms` of no change (the search page's config.debounce_ms, so typeahead does not burn the rate bucket). Starts at the first value. */

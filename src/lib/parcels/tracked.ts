@@ -16,17 +16,24 @@
 // are null (fe.39 "never 0"). A lot whose stored read throws sends null for that lot (logError) and the list still answers.
 // Nearby approval (the old plan D-2 a, D-3 a, D-4 a): the newest approved or final-and-binding CoA decision in the lot's neighbourhood, decided and not
 // future-dated (the rule of fetchCoaProjects: same neighbourhood_id; the decision words normalised as normalizeCoaDecision does), one lateral join.
-// The add function is the call point task-265 (ST.P1, trigger 2) fills with the record write; nothing is written there now.
+// ST.P1 (task-265; RR-0555 "A"; doc-16 "the list route and row bind the stored record"): the list reads the RECORD table (readStoredRecord, one settings
+// read per list) through the same miss rule; a lot with only long-form rows reads Not yet evaluated. Trigger 2 (track) is storeTrackedRecord, which the
+// POST calls after the row is inserted (or found): it makes the record current (ensureLotRecord) only for a lot already counted in the caller's current
+// report window (the list's own test; the unmetered arm as in the lookup route) and only while the live switch is on; any other lot is inserted and
+// nothing is computed or stored, so the POST cannot be looped over lot ids to force records or compute. It never throws (a failed store is logged).
+// Prior text: "The add function is the call point task-265 (ST.P1, trigger 2) fills with the record write; nothing is written there now."
 import { NORMALIZED_APPROVED_DECISIONS, NORMALIZED_FINAL_AND_BINDING_DECISIONS } from '@/lib/classification/lifecycle-phase';
 import { readCountedParcelRefs, type Queryable } from '@/lib/entitlements';
 import { logError, logWarn } from '@/lib/logger';
 import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
 import { pageForVerdict } from '@/lib/parcels/report-page';
+import { ensureLotRecord, type RecordOutcome } from '@/lib/parcels/report-record';
 import type { ParcelToolAccess } from '@/lib/parcels/tool-gate';
 import { lotAddress } from '@/lib/parcels/what-we-checked';
 import { formatPageRule } from '@/lib/report-projection/format';
 import { pageBindings, pageOptions, SQFT_PER_M2, type Lineage } from '@/lib/report-projection/project';
-import { readStoredPage } from '@/lib/report-projection/read-stored';
+import { readStoredRecord } from '@/lib/report-projection/read-stored';
+import { readCurrentSettingsSha } from '@/lib/report-projection/settings-sha';
 import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
 
 const TAG = '[parcels/tracked]';
@@ -132,9 +139,9 @@ const nearbyOf = (r: ListRow): NearbyCoa => {
   return { status: 'found', address: address === '' ? null : address, date: formatDateDmyFixed(new Date(`${r.coa_date}T12:00:00Z`)) };
 };
 
-/** One lot's size from its stored page, or no size (a miss, a stale record, or a gated lot). */
-async function storedSize(db: Queryable, parcelId: string): Promise<Pick> {
-  const stored = await readStoredPage(db, parcelId);
+/** One lot's size from its stored record, or no size (a miss, a stale record, or a gated lot). */
+async function storedSize(db: Queryable, parcelId: string, settingsSha: string): Promise<Pick> {
+  const stored = await readStoredRecord(db, parcelId, settingsSha);
   if (stored === null || pageForVerdict(stored) === null) return { ...NO_SIZE };
   return pickRowOption(stored.lineage, parcelId);
 }
@@ -146,12 +153,21 @@ async function storedSize(db: Queryable, parcelId: string): Promise<Pick> {
 export async function listTrackedLots(db: Queryable, uid: string, opts: { access: ParcelToolAccess }): Promise<TrackedList> {
   const rows = (await db.query<ListRow>(TRACKED_LIST_SQL, [uid, APPROVED_DECISIONS])).rows;
   const counted = MAXBLD_WEB_LIVE && opts.access === 'parcel_tool' ? await readCountedParcelRefs(db, uid) : null;
+  // ST.P1: the current settings sha, read once for the list (a failed read costs every lot its size, logged once; the list still answers)
+  let settingsSha: string | null = null;
+  if (MAXBLD_WEB_LIVE && rows.length > 0) {
+    try {
+      settingsSha = await readCurrentSettingsSha(db);
+    } catch (cause) {
+      logError(TAG, cause, { stage: 'settings_read' });
+    }
+  }
   const lots: TrackedLot[] = [];
   for (const r of rows) {
     let size: Pick = { ...NO_SIZE };
-    if (MAXBLD_WEB_LIVE && (counted === null || counted.has(r.parcel_id))) {
+    if (MAXBLD_WEB_LIVE && settingsSha !== null && (counted === null || counted.has(r.parcel_id))) {
       try {
-        size = await storedSize(db, r.parcel_id);
+        size = await storedSize(db, r.parcel_id, settingsSha);
       } catch (cause) {
         logError(TAG, cause, { parcel_id: r.parcel_id, stage: 'stored_read' });
       }
@@ -161,7 +177,7 @@ export async function listTrackedLots(db: Queryable, uid: string, opts: { access
   return { lots, count: lots.length, jurisdiction: rows[0]?.jurisdiction ?? null };
 }
 
-/** Track a lot. 'already' = the row existed (ON CONFLICT DO NOTHING); 'not_found' = no such parcel, nothing written. Task-265 adds its record write here. */
+/** Track a lot. 'already' = the row existed (ON CONFLICT DO NOTHING); 'not_found' = no such parcel, nothing written. The record write is storeTrackedRecord. */
 export async function addTrackedLot(db: Queryable, uid: string, parcelId: string): Promise<'added' | 'already' | 'not_found'> {
   if ((await db.query(LOT_EXISTS_SQL, [parcelId])).rows.length === 0) return 'not_found';
   try {
@@ -171,6 +187,23 @@ export async function addTrackedLot(db: Queryable, uid: string, parcelId: string
     if ((cause as { code?: string }).code === '23503') return 'not_found'; // the lot was deleted between the two statements
     throw cause;
   }
+}
+
+/**
+ * ST.P1 trigger 2 (track): after the POST inserted or found the row, make the lot's record current, only while the live switch is on and only for a lot
+ * already counted in the caller's current report window (the unmetered arm: every lot, as the lookup route stores an unmetered open). 'skipped' = not
+ * counted (or the switch is off): nothing computed, nothing stored. Never throws: ensureLotRecord logs its own failure; a failed window read is logged here.
+ */
+export async function storeTrackedRecord(db: Queryable, uid: string, parcelId: string, opts: { access: ParcelToolAccess }): Promise<RecordOutcome | 'skipped'> {
+  if (!MAXBLD_WEB_LIVE) return 'skipped';
+  try {
+    const counted = opts.access === 'parcel_tool' ? await readCountedParcelRefs(db, uid) : null;
+    if (counted !== null && !counted.has(parcelId)) return 'skipped';
+  } catch (cause) {
+    logError(TAG, cause, { stage: 'counted_read' });
+    return 'failed';
+  }
+  return ensureLotRecord(parcelId, 'track');
 }
 
 /** Stop tracking a lot. Only the caller's own row can match; an absent row is 'absent', not an error. */

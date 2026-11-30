@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, ActivityIndicator, LogBox, Linking } from 'react-native';
 import { Stack, useRouter, useSegments, useRootNavigationState } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { StatusBar } from 'expo-status-bar';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import * as Notifications from 'expo-notifications';
 import * as Sentry from '@sentry/react-native';
@@ -196,7 +197,7 @@ function AuthGate() {
             reason: 'auth_gate_routing_effect',
           });
         }
-        router.replace(decision.to);
+        router.replace(decision.to as never);
         if (decision.sideEffect === 'registerPushToken') {
           void registerPushToken().catch((err) => {
             Sentry.captureException(err, {
@@ -364,7 +365,7 @@ function EmailConfirmLinkCatcher() {
   trackRender('EmailConfirmLinkCatcher');
   const router = useRouter();
   useEffect(() => {
-    const handleUrl = (url: string | null) => {
+    const handleUrl = (url: string | null | undefined) => {
       if (!url) return;
       const parsed = parseConfirmDeepLink(url);
       if (!parsed) return;
@@ -482,11 +483,16 @@ function NotificationHandlers() {
   );
 }
 
+// task-479 (PLAN-479-phone-now commit 3; RR-0546, MORNING-DECISIONS.md:2824): the MaxBLD pages are Daylight, so the status bar draws dark icons
+// on the light ground; the lead app (not reachable, RR-0499) keeps its light icons on its dark screens. One StatusBar, at the root.
+const STATUS_BAR_STYLE = APP_PRODUCT === 'parcel_tool' ? 'dark' : 'light';
+
 export default function RootLayout() {
   trackRender('RootLayout');
   return (
     <ErrorBoundary>
       <GestureHandlerRootView style={{ flex: 1 }}>
+        <StatusBar style={STATUS_BAR_STYLE} />
         <PersistQueryClientProvider
           client={queryClient}
           persistOptions={{

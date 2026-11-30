@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T16:16:12.834Z file_sha256=0693efb6066b6a87b88e649a703f83c965df00ea663f076abbe4fb96a39db418 prompt_sha256=899b9b4129037dcb3c5651838ce1b35aa21ec2e9870dabe0148773253520852f
+🔍 Lens review of docs/reports/reviews/task-479/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — mobile-90 (§2 Theme Constraint) "The app must natively support System Dark Mode. NativeWind `dark:` variants are required for all UI components." — Plan section 3 commit 3 "Then app.json (`light`, splash colour)" — forcing `userInterfaceStyle` to `light` kills native System Dark Mode and the lane drives dark classes out of ParcelShelf/theme while no dated note on Spec 90 records the waiver, and Spec 90 is absent from the Files line — fix: add docs/specs/03-mobile/90_mobile_engineering_protocol.md to the Files line with a dated note quoting RR-0546, or keep `automatic` and let the Daylight tokens carry the look.
+
+BUG severity=HIGH — mobile-90 (§10 Testing Mandate) "Offline Resilience Test: Maestro flows MUST include a step that executes `toggleAirplaneMode` to verify the MMKV offline cache and empty states render without crashing." — NONE — the plan rewrites mobile/maestro/auth.yaml (commit 4) and mobile/maestro/sign-up.yaml (commit 5) and never names the mandated `toggleAirplaneMode` step, so the clause is unmet as written — fix: add or explicitly retain the `toggleAirplaneMode` step in both flows and state it in the plan.
+
+BUG severity=HIGH — RR-0567 card "One larger card (RR-0544), three parts, nothing more" and part 1 "Each needs a named part or an exception to the one-footer pin; the plan names each and its reason" — NONE — no plan or owner carries part 1 (landing sample frame bar, trial box, landing footer) or part 2 (red Delete account link); the task file's later half names only "the Opening page, icon and splash image" and the plan excludes "all web parts" — fix: in commit 0's task note name the plan and lane that carry parts 1 and 2, or fold them into the named later half.
+
+DEFER severity=MED — operator walk note 2026-11-29 "The tagline Lot Intelligence is replace dby Leas for the trades" — Plan section 3 commit 4 "two-tone lockup, tagline, title, labels, placeholders" — every other string is pinned ("Log in", "Logging in…", "Continue with Google", "© MaxBLD") but the ruled tagline text "Lot Intelligence" is never named, so the operator's own defect can ship unfixed — fix: pin "Lot Intelligence" in signIn.behaviour.test.tsx and in authPage.ts.
+
+DEFER severity=MED — mobile-90 (§9 UI & Styling) "Font Loading: Use `expo-font` to load custom fonts, keeping the Splash Screen visible until fonts are ready to prevent FOIT." — Plan section 9 question 5 "A (recommended): system face now, named on the picture index" — the ruled design is Inter and the plan recommends shipping the system face with no operator ruling, leaving the ruled screen and the font-loading clause both unmet — fix: adopt 5 B (Inter 600/700/800 through expo-font, splash held) or obtain and record the ruling before plan-lock.
+
+DEFER severity=MED — RR-0546 "All web is done in Daylight. Every web or app page is in Dayligtht - no confusion" and card part 3 "a dark page is a gap" — Plan section 9 question 8 "NotificationToast.tsx:123 ... and the lead-app files" — the plan leaves two dark surfaces in place and only asks the operator to confirm, so the ruled Daylight rule is unmet at merge — fix: bring NotificationToast.tsx into Daylight in this lane, or record the operator's exception in commit 0.
+
+DEFER severity=MED — RR-0575 (b) "UPdate the Sign-In Page to Dalylight mode - App- LOG IN" rendered on login.html — Plan section 3 commit 4 "BLD uses `text-report-amber-ink` (tailwind.config.js:53, `#9a4a07`); the mock is `#b45309`" — the ruled mock's amber is knowingly not shipped and the correction is deferred to "after card 9 folds" — fix: use the `report-wordmark` token at `#b45309` now, or record a ruling that names the substitution in the Spec 117 note.
+
+MET — mobile-90 (§5 Anti-Patterns) "NO Web Libraries: Never import `shadcn/ui`, `@tremor/react`, `framer-motion`, or `lucide-react`." — Plan section 3 commit 1 "lucide Search for Compass, no fill" — native lucide only, no web library import is added.
+MET — mobile-90 (§9 UI & Styling) "Touch targets for all interactive elements MUST be a minimum of `44px` by `44px`." — Plan section 2 "Show 600 14/20 in a 44 slot (:134)" — the mock's 44 slots for Show, Create account link and footer are carried into authPage.ts.
+MET — mobile-90 (§9 UI & Styling) "Use the established design system tokens from Spec 74" — Plan section 2 "roles can point at existing `report-*` keys ... Config untouched" — the Daylight palette comes from existing tailwind tokens, not ad hoc hexes.
+MET — mobile-90 (§10 Testing Mandate) "E2E / UI Testing (Maestro): Specs are written in YAML" — Plan commits 4 and 5 "maestro/auth.yaml", "maestro/sign-up.yaml" — both flows are updated for the new copy.
+MET — mobile-90 (§6 Component Philosophy) "The CLI output is generated and never edited; it is vendored unmodified under a protected manifest" — Plan section 3 commit 2 "`emit-mobile-theme.mjs --write` (global.css, theme.rnr.generated.js)" — generated files are regenerated by the emitter and the vendor dir is untouched.
+MET — mobile-90 (§3 Prime Directive) "It **MUST NOT** perform complex data mutation, geographic PostGIS math, or algorithmic sorting." — Plan section 1 "Read-only; nothing written." — the lane adds styling, a class table and tests only.
+MET — RR-0586 item 3 "no Apple on the web" — Plan section 2 "the phone keeps Apple, iOS only, as sign-in.tsx:541 already does" — Apple stays iOS-gated and no web surface gains it.
+MET — card part 3 "First step: a measured count of which phone pages and tokens are still dark" — Plan section 2 "Dark today: M/app/(auth)/sign-in.tsx:466 `bg-zinc-950`" — a file:line count with named exemptions (PARCEL_SEARCH_TOKENS, NotificationToast, lead-app files) is given.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 7
+Rules met: none
+
+---
+⏱  96341ms (96.3s)
+📊 Tokens — total: 31447, input: 14046, output: 17401, reasoning: 15862

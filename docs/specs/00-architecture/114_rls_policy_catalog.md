@@ -66,6 +66,8 @@ definitional default-deny rule cannot go stale the same way (§6).
 
 > Dated note 2026-11-28 (M-246, prior text kept; MF-51 · task-269 · McFrontend queue; operator, verbatim: "Q0 A Q1 A Q2 A" (RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2761, the own table)): `user_tracked_lots` (migration 335, the Tracked Lots of a MaxBLD user) is Class B by the definitional default: RLS on, no policy, as `parcel_user_inputs`. The route `/api/parcels/tracked` reads and writes through the owner connection after its own gates (session, the parcel-tool gate, the rate limit), and every statement is bound to the session uid. `user_id` is a uuid FK to `auth.users` ON DELETE CASCADE and `parcel_id` a FK to `parcels(parcel_id)` ON DELETE CASCADE. pgTAP: `supabase/tests/rls_class_b.test.sql` (plan 6 -> 8).
 
+> Dated note 2026-11-29 (M-246, prior text kept; ST.P1 · task-265 · lane BL-MCSTOR265; operator, verbatim: "A" (RR-0555, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2870, the record table created empty now)): `parcel_report_records` (migration 337, the McStorage opened-lot record table: one row per (parcel, option) with its stamp) is Class B by the definitional default: RLS on, no policy, the client grants revoked in the migration (pre-approved D-86), as `user_tracked_lots`. Only the server writes it (src/lib/parcels/report-record.ts, through the owner connection) and reads it (src/lib/report-projection/read-stored.ts); it holds no user id. supabase/tests/rls_class_b.test.sql lists it.
+
 
 > ⚠️ **AMENDMENT 2026-09-15 (WF1 "Spec 126/127/128 surface standard") — a FOURTH class. Additive: the three classes below are unchanged, and every existing table keeps its classification.**
 >

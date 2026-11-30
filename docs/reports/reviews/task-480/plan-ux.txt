@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-11-30T15:13:13.487Z file_sha256=06ddc45cbb910832e004a8451514224e3237d7517266220667eacf988d17b7d9 prompt_sha256=7b348ec13e841c9819b01d375179990bafab0e934361ec97703064eb461e0630
+🔍 Lens review of docs/reports/reviews/task-480/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — PLAN-v2 section 2 item 9 "a tap sets the answer and runs the lookup; the latch (SEMI:65) ignores a second tap" vs task item 9 "a tap moves on, a failed tap still offers Try again" — a person who taps the wrong answer has no way to change it, and item 10 then never asks again on that phone, so every reopen shows the other report — design silent on correction, raise it for the operator before plan-lock
+
+DEFER severity=MED — PLAN-v2 section 2 item 10 "the answer must outlive the 60 s stale time and the route" vs task item 10 "an answered lot reopened on the same phone is not asked again" — the plan names only the stale time and the route as what the store outlives, so if the store is memory-only a person who closes the app is asked the semi question again — confirm the store survives an app restart, as the copied recent-searches store must
+
+DEFER severity=MED — PLAN-v2 section 7 "Carried, no question: item 8 needs a comma or a non-M postal code (PSM:106-111); '108 yonge ottawa' will not trigger" vs RR-0516 "1 y 2 y 3 on enter and when the city is typed." — a person who types the city without a comma gets no outside-Toronto line while typing, only after Enter, so half of the operator's words are not built — raise it instead of carrying it as no question
+
+DEFER severity=MED — PLAN-v2 section 7 Q1 "MOCK:45 #a39a8b on white is about 2.8 to 1 by hand arithmetic, under the 4.5 guide" vs task item 1 "placeholder Search Toronto Addresses, lighter" — commit 6 builds the placeholder before Q1 is answered, so a person with low vision may not read the only visible prompt in the box — settle Q1 first, or build the existing #8a8172 token
+
+DEFER severity=MED — PLAN-v2 section 2 item 12 "Back to search 48 px, radius 14, 16 from the bottom" vs task item 12 "button at the bottom above the navigation bar" — 16 px from the screen bottom puts the only forward button under the home indicator, where the plan says the estimate line and View report are pinned above the navigation bar — state the safe-area offset the other two pinned controls get
+
+DEFER severity=LOW — PLAN-v2 section 8 "Whether the phone font carries weight 800." vs task item 3 "logo larger" — if the font has no 800 the wordmark falls back to a lighter weight and the logo does not match the approved mock — check the font before the padding around the box is tuned
+
+DEFER severity=LOW — PLAN-v2 section 2 item 2 "one 44 by 44 slot at the right always (MOCK:46): spinner while fetching, else Search at 20 px, muted" vs task item 2 "magnifying glass on the right" — the plan does not say whether the magnifier is a button or decoration, so a person may tap it expecting the search to run and get nothing, and an unnamed control tells a screen-reader user nothing — state which one it is
+
+DEFER severity=LOW — PLAN-v2 section 7 Q3 "A (recommended, and what the Files line assumes): change search.legal only and retire the equality at :154 with a dated note; the web search footer then reads shorter than every other web footer" vs the same paragraph "his 2026-11-11 words 'add not legal advice as well' are quoted at parcelScreens.golden.test.ts:260-261" — a person on the web search page loses the not legal advice phrase that nine other web pages and the report keep, while Q3 is unanswered — get Q3 answered before the string lands
+
+VERDICT: PASS on the person's experience
+States checked: search first view, typing with suggestions, outside-Toronto while typing, Enter with no lot, loading with lines and pinned View report, ready with dates, semi ask, semi tap latched, semi failure with Try again, remembered answer reopen, report bar address, no-report centred, miss after lines, recent searches empty and populated, back from each, sign-out reset
+Dead ends found: 1
+
+---
+⏱  121707ms (121.7s)
+📊 Tokens — total: 48090, input: 27494, output: 20596, reasoning: 19653

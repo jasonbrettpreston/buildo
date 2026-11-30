@@ -16,6 +16,10 @@
 //   T9 parity      for the same scripted lot, W's page equals the admin preview's page (one resolver)
 //   T10 importers  only the lookup route, the LOAD.1 compute entry and the Tracked Lots list (task-269) import report-page.ts
 //   T11 fe.27      (task-442, FINAL.7 plan section 3 T2) a parcels column the page binds but the one static parcels read does not select fails at load
+// ST.P1 (task-265, plan R3): W reads the RECORD table (parcel_report_records) through readCustomerRecord, and the lookup flow calls readOrComputeLot.
+// The scripted lot's rows are served as record rows (one per option type, makeReportRecordRow); the current settings sha is mocked (settings-sha.ts).
+// T3 gains the evaluator, settings, building-types, shape and owner-input cases; T7 "a stale lot computes and stores"; T9 compares W (record) with the
+// admin preview (long form) over the same rows; T10 adds the record writer as an importer. `readPage` below is W followed by the one miss rule.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -30,7 +34,7 @@ vi.mock('@/lib/surfaces/maxbld-web', async (orig) => ({
 const poolQuery = vi.fn();
 vi.mock('@/lib/db/client', () => ({
   pool: { query: (...a: unknown[]) => poolQuery(...a) },
-  withTransaction: vi.fn(async (fn: (client: unknown) => Promise<unknown>) => fn({ query: vi.fn() })),
+  withTransaction: vi.fn(async (fn: (client: unknown) => Promise<unknown>) => fn({ query: (...a: unknown[]) => poolQuery(...a) })),
 }));
 const logInfo = vi.fn();
 const logWarn = vi.fn();
@@ -47,8 +51,13 @@ vi.mock('@/lib/admin/parcel-lookup', async (orig) => ({
 // LOAD.1 (task-266): the compute entry runs for real unless a test scripts it (the switch-off case below proves the real gate).
 vi.mock('@/lib/parcels/report-compute', async (orig) => {
   const real = await orig<typeof import('@/lib/parcels/report-compute')>();
-  return { ...real, computeCustomerPageResponse: vi.fn(real.computeCustomerPageResponse) };
+  return { ...real, computeLot: vi.fn(real.computeLot) };
 });
+const settings = vi.hoisted(() => ({ sha: 'S-CUR', fail: false }));
+vi.mock('@/lib/report-projection/settings-sha', async (orig) => ({
+  ...(await orig<typeof import('@/lib/report-projection/settings-sha')>()),
+  readCurrentSettingsSha: vi.fn(async () => { if (settings.fail) throw new Error('config down'); return settings.sha; }),
+}));
 vi.mock('@/lib/parcels/lot-form', async (orig) => ({
   ...(await orig<typeof import('@/lib/parcels/lot-form')>()),
   readLotForm: vi.fn(async () => ({ detected: 'detached', basis: 'o4_not_met', unsure: false })),
@@ -56,17 +65,19 @@ vi.mock('@/lib/parcels/lot-form', async (orig) => ({
 
 import { getCurrentUserContext } from '@/lib/auth/get-user-context';
 import { resolveAddress, fetchParcelById } from '@/lib/admin/parcel-lookup';
-import { mobilePageView, readCustomerPageResponse } from '@/lib/parcels/report-page';
-import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';
+import { mobilePageView, pageForVerdict, readCustomerRecord } from '@/lib/parcels/report-page';
+import { computeLot, type ComputedLot } from '@/lib/parcels/report-compute';
+import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
+import type { RecordRow } from '@/lib/report-projection/read-stored';
 import { CONSUMER_WITHHELD_LEGACY_COLS } from '@/lib/parcels/consumer-lookup';
 import { storedPageResponse } from '@/lib/admin/report-preview-live/stored-page';
-import { pageBindings, type Binding } from '@/lib/report-projection/project';
+import { pageBindings, RECORD_SHAPE_SHA, type Binding } from '@/lib/report-projection/project';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { buildPage } from '@/lib/surfaces/report/core';
 import { reportCtx } from '@/lib/surfaces/report/data';
 import { GET } from '@/app/api/parcels/lookup/route';
 import type { StoredRow, LotStamp } from '@/lib/report-projection/project';
-import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, type StoredParcelRow } from './factories';
+import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, type StoredParcelRow } from './factories';
 
 type Json = Record<string, unknown>;
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -76,11 +87,23 @@ const read = (p: string): string => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const UID = '00000000-0000-0000-0000-000000000123';
 const REF = 'P-123';
 // task-456 D4 (Std §5.1, 00_engineering_standards.md:100): the lot's rows come from the typed builders in factories.ts.
-interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present: boolean; rows: StoredRow[] }
+interface Lot { parcel: StoredParcelRow | null; stamp: LotStamp | null; present: boolean; rows: StoredRow[]; record?: Partial<RecordRow>; inputStamp?: string | null }
 const PARCEL_ROW = makeStoredParcelRow({ parcel_id: REF });
 const STAMP = makeLotStamp();
 /** One stored scenario row, current by default (the shas the page core is checked against). */
-const row = (field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow => makeStoredScenarioRow({ field_id, status, value, ...CURRENT_SEED_SHAS, ...extra });
+const row = (field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow => makeStoredScenarioRow({ field_id, status, value, ...CURRENT_SEED_SHAS, settings_sha: 'S-CUR', ...extra });
+/** ST.P1: the lot's field rows as record rows (one per option type); a row's shas become its option's stamp; `over` changes a record stamp part. */
+const toRecords = (rows: StoredRow[], over: Partial<RecordRow> = {}): RecordRow[] => [...new Set(rows.map((r) => r.building_type))].map((bt) => {
+  const mine = rows.filter((r) => r.building_type === bt);
+  const pick = (k: 'layer2_table_version' | 'settings_sha' | 'catalogue_sha' | 'switchboard_sha'): string => (mine.find((r) => r[k] !== (mine[0] as StoredRow)[k]) ?? mine.find((r) => r[k] !== CURRENT_STAMP[k]) ?? (mine[0] as StoredRow))[k] ?? '';
+  return makeReportRecordRow({
+    option_key: bt, layer2_table_version: pick('layer2_table_version'), layer2_evaluator_version: 'E1', settings_sha: pick('settings_sha'), catalogue_sha: pick('catalogue_sha'),
+    switchboard_sha: pick('switchboard_sha'), building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: null,
+    fields: mine.map((r) => makeRecordEntry({ id: r.field_id, increment: r.increment, status: r.status, value: r.value, unit: r.unit, reason: r.reason, flags: r.flags ?? [], switches: r.switches ?? [] })),
+    ...over,
+  });
+});
+const CURRENT_STAMP = { layer2_table_version: 'T1', settings_sha: 'S-CUR', ...CURRENT_SEED_SHAS };
 const ROWS = (extra: Partial<StoredRow> = {}): StoredRow[] => [
   row('permitted', 'permitted', null, extra), row('gfa_pitched_m2', 'computed', '248.05', extra), row('gfa_flat_m2', 'computed', '120', extra),
   row('storeys_max', 'computed', '3', extra), row('footprint_max_m2', 'computed', '120', extra), row('units_max', 'computed', '1', extra),
@@ -93,11 +116,16 @@ const isSearchSettings = (text: string, params: unknown): boolean =>
   /FROM logic_variables WHERE variable_key = ANY/.test(text) && Array.isArray(params) && Array.isArray(params[0]) && (params[0] as unknown[]).includes('parcel_lookup_search_per_min');
 const script = (lot: Lot, switchOn = true) => async (text: string, params?: unknown) => {
   if (isSearchSettings(text, params)) return SEARCH_SETTINGS;
+  if (/FROM logic_variables WHERE variable_key = \$1/.test(text) && Array.isArray(params) && params[0] === 'parcel_tool_meter_statement_timeout_ms') return { rows: [{ variable_value: '5000' }] };
   if (/FROM logic_variables/.test(text)) return { rows: switchOn ? [{ variable_value: '1' }] : [] };
+  if (/set_config\('lock_timeout'/.test(text) || /pg_advisory_xact_lock/.test(text)) return { rows: [{}] };
+  if (/INSERT INTO parcel_report_records/.test(text)) return { rows: [], rowCount: 1 };
   if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: lot.parcel ? [lot.parcel] : [] };
   if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: lot.stamp ? [lot.stamp] : [] };
   if (/to_regclass\('public\.parcel_maxbld_scenarios'\)/.test(text)) return { rows: [{ present: lot.present }] };
   if (/FROM parcel_maxbld_scenarios WHERE parcel_id/.test(text)) return { rows: lot.rows };
+  if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: lot.inputStamp ?? null }] };
+  if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: lot.present ? toRecords(lot.rows, lot.record) : [] };
   if (/FROM entitlements WHERE user_id = \$1 AND product = \$2/.test(text)) return { rows: [], rowCount: 0 };
   throw new Error(`unexpected pool query: ${text}`);
 };
@@ -127,10 +155,17 @@ const EXPECTED_GATED = {
   not_evaluated: ['o1', 'o2', 'o3'],
 };
 const OLD_SHA = 'f'.repeat(64);
+/** W followed by the one miss rule (what the lookup flow serves). */
+const readCustomerPageResponse = async (ref: string): Promise<Json | null> => {
+  const stored = await readCustomerRecord(ref);
+  return stored === null ? null : pageForVerdict(stored);
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
   live.on = false;
+  settings.sha = 'S-CUR';
+  settings.fail = false;
   poolQuery.mockReset();
 });
 
@@ -143,7 +178,7 @@ describe('T1 the gate: MAXBLD_WEB_LIVE false returns null and reads no lot data'
   });
   it('the gate is the first statement of the function (source order)', () => {
     const src = read('src/lib/parcels/report-page.ts');
-    const body = src.slice(src.indexOf('export async function readCustomerPageResponse'));
+    const body = src.slice(src.indexOf('export async function readCustomerRecord'));
     expect(body).toMatch(/\{\s*\n\s*if \(!MAXBLD_WEB_LIVE\) return null;/);
   });
 });
@@ -163,11 +198,16 @@ describe('T2 the miss: no current stored result is a null, never a half page; a 
     use({ ...CURRENT_LOT, rows: [] });
     expect(await readCustomerPageResponse(REF)).toBeNull();
   });
-  it('the scenario table absent: null, and one warning line names it (an environment without migration 309 must be visible)', async () => {
-    use({ ...CURRENT_LOT, present: false, rows: [] });
+  it('ST.P1: the lot has long-form rows but no record row: null, and the long form is never read', async () => {
+    use({ ...CURRENT_LOT, present: false });
     expect(await readCustomerPageResponse(REF)).toBeNull();
-    expect(logWarn).toHaveBeenCalledTimes(1);
-    expect(JSON.stringify(logWarn.mock.calls[0])).toContain('table_absent');
+    expect((poolQuery.mock.calls as Array<[string]>).filter(([t]) => /parcel_maxbld_scenarios/.test(t))).toEqual([]);
+  });
+  it('ST.P1: a failed settings read throws (fail closed): the record is not read, never served', async () => {
+    settings.fail = true;
+    use(CURRENT_LOT);
+    await expect(readCustomerPageResponse(REF)).rejects.toThrow('config down');
+    expect((poolQuery.mock.calls as Array<[string]>).filter(([t]) => /parcel_report_records/.test(t))).toEqual([]);
   });
   it('a thrown query propagates to the route catch (a 500), it is not turned into a miss', async () => {
     poolQuery.mockRejectedValue(new Error('db down'));
@@ -196,6 +236,26 @@ describe('T3 stale: a record computed against an older catalogue, switchboard or
     use({ ...CURRENT_LOT, rows: ROWS({ layer2_table_version: 'T0' }) });
     expect(await readCustomerPageResponse(REF)).toBeNull();
   });
+  it('ST.P1: a record of an older evaluator version: null', async () => {
+    use({ ...CURRENT_LOT, record: { layer2_evaluator_version: 'E0' } });
+    expect(await readCustomerPageResponse(REF)).toBeNull();
+  });
+  it('ST.P1: a record of an older settings sha: null', async () => {
+    use({ ...CURRENT_LOT, record: { settings_sha: OLD_SHA } });
+    expect(await readCustomerPageResponse(REF)).toBeNull();
+  });
+  it('ST.P1: a record of an older building-types sha: null', async () => {
+    use({ ...CURRENT_LOT, record: { building_types_sha: OLD_SHA } });
+    expect(await readCustomerPageResponse(REF)).toBeNull();
+  });
+  it('ST.P1: a record of a narrower stored field set (shape): null', async () => {
+    use({ ...CURRENT_LOT, record: { shape_sha: OLD_SHA } });
+    expect(await readCustomerPageResponse(REF)).toBeNull();
+  });
+  it('ST.P1: an owner lot-size entry made after the record (input stamp): null', async () => {
+    use({ ...CURRENT_LOT, inputStamp: '2026-11-29T11:00:00.000Z' });
+    expect(await readCustomerPageResponse(REF)).toBeNull();
+  });
   it('one stale row among current rows is enough: null', async () => {
     const rows = ROWS();
     rows[2] = { ...(rows[2] as StoredRow), catalogue_sha: OLD_SHA };
@@ -210,14 +270,16 @@ describe('T4 current: the page the renderer takes, with hand-written values', ()
     use(CURRENT_LOT);
     expect(await readCustomerPageResponse(REF)).toEqual(EXPECTED_CURRENT);
   });
-  it('reads the lot by its varchar id, then the stamp and the rows by the integer id (parameterised, static text)', async () => {
+  it('reads the lot by its varchar id, then the stamp, the input stamp and the record by the integer id (parameterised, static text)', async () => {
     use(CURRENT_LOT);
     await readCustomerPageResponse(REF);
     const calls = poolQuery.mock.calls as Array<[string, unknown[] | undefined]>;
     expect(calls).toHaveLength(4);
     expect(calls[0]?.[1]).toEqual([REF]);
     expect(calls[1]?.[1]).toEqual([7]);
+    expect(calls[2]?.[1]).toEqual([7]);
     expect(calls[3]?.[1]).toEqual([7]);
+    expect(calls[3]?.[0]).toMatch(/FROM parcel_report_records WHERE parcel_pk = \$1/);
     for (const [sql] of calls) expect(sql).not.toContain(REF);
   });
   it('buildPage accepts it and the mobile view parses through the strict view schema', async () => {
@@ -246,7 +308,7 @@ describe('T5b gated with stored rows that are stale or absent: still no option n
     expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3']);
     expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason'))).toEqual([]);
   });
-  it('an absent scenario table on a gated lot serves the same page', async () => {
+  it('no record row on a gated lot serves the same page', async () => {
     use({ ...GATED_LOT, present: false, rows: [] });
     const r = (await readCustomerPageResponse(REF)) as Json;
     expect(r).toEqual(EXPECTED_GATED);
@@ -301,23 +363,30 @@ describe('T7 the route: the real lookup route over the real read module', () => 
   it('a current lot is read, never computed (W first)', async () => {
     use(CURRENT_LOT);
     await call();
-    expect(computeCustomerPageResponse).not.toHaveBeenCalled();
+    expect(computeLot).not.toHaveBeenCalled();
     expect(meterLog().page_source).toBe('stored');
+    expect(meterLog().record).toBe('none');
   });
-  it('a stale lot computes (LOAD.1): 200, the page is the mobile view of the computed response, and the log says computed', async () => {
+  const COMPUTED = (): ComputedLot => ({
+    response: EXPECTED_CURRENT, parcel_pk: 7, stamp: STAMP, rows: ROWS().map((r) => ({ ...r, content_sha: `c-${r.field_id}` })),
+    inputs: { read_at: '2026-11-29T12:00:00.000Z', input_stamp: null },
+  });
+  it('a stale lot computes and stores (LOAD.1, ST.P1): 200, the page is the mobile view of the computed response, the record is written after the meter', async () => {
     use({ ...CURRENT_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });
-    vi.mocked(computeCustomerPageResponse).mockResolvedValueOnce(EXPECTED_CURRENT);
+    vi.mocked(computeLot).mockResolvedValueOnce(COMPUTED());
     const r = await call();
     expect(r.status).toBe(200);
-    expect(computeCustomerPageResponse).toHaveBeenCalledWith(REF);
+    expect(computeLot).toHaveBeenCalledWith(REF);
     expect(r.body.data?.page).toEqual(mobilePageView(EXPECTED_CURRENT));
     expect(meterLog().page).toBe(true);
     expect(meterLog().page_source).toBe('computed');
+    expect(meterLog().meter).toBe('unmetered');
+    expect(meterLog().record).toBe('written');
     expect(typeof meterLog().compute_ms).toBe('number');
   });
   it('a stale lot the engine cannot compute (null): 200 with page null, and the log says no page', async () => {
     use({ ...CURRENT_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });
-    vi.mocked(computeCustomerPageResponse).mockResolvedValueOnce(null);
+    vi.mocked(computeLot).mockResolvedValueOnce(null);
     const r = await call();
     expect(r.status).toBe(200);
     expect(r.body.data?.page).toBeNull();
@@ -326,7 +395,7 @@ describe('T7 the route: the real lookup route over the real read module', () => 
   });
   it('a thrown compute is a 500 with no payload and nothing logged as a lookup (no meter), not a miss', async () => {
     use({ ...CURRENT_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });
-    vi.mocked(computeCustomerPageResponse).mockRejectedValueOnce(new Error('compute down'));
+    vi.mocked(computeLot).mockRejectedValueOnce(new Error('compute down'));
     const r = await call();
     expect(r.status).toBe(500);
     expect(r.body.data).toBeNull();
@@ -337,7 +406,7 @@ describe('T7 the route: the real lookup route over the real read module', () => 
     use(CURRENT_LOT);
     const r = await call();
     expect(r.body.data?.page).toBeNull();
-    expect((poolQuery.mock.calls as Array<[string]>).filter(([t]) => /parcel_maxbld_scenarios|bylaw_resolution_lot_stamps/.test(t))).toEqual([]);
+    expect((poolQuery.mock.calls as Array<[string]>).filter(([t]) => /parcel_maxbld_scenarios|parcel_report_records|bylaw_resolution_lot_stamps/.test(t))).toEqual([]);
   });
   it('a thrown read is a 500 with no payload, not a miss', async () => {
     poolQuery.mockImplementation(async (text: string, params?: unknown) => {
@@ -386,7 +455,7 @@ describe('T8 no legacy value anywhere: FE-38 and FE-39 (Spec 135)', () => {
 
 describe('T9 parity: one resolver for the admin preview and the customer read', () => {
   beforeEach(() => { live.on = true; });
-  it('for the same scripted lot, W returns the page the admin preview projects (current and gated)', async () => {
+  it('for the same scripted lot, W (the record rows) returns the page the admin preview projects (the long form, current and gated)', async () => {
     for (const lot of [CURRENT_LOT, GATED_LOT]) {
       use(lot);
       const admin = await storedPageResponse({ query: poolQuery as never }, REF);
@@ -398,7 +467,7 @@ describe('T9 parity: one resolver for the admin preview and the customer read', 
   });
 });
 
-describe('T10 importers: report-page.ts is server code, imported by the lookup flow file, the LOAD.1 compute entry and the Tracked Lots list only', () => {
+describe('T10 importers: report-page.ts is server code, imported by the lookup flow file, the LOAD.1 compute entry, the record writer and the Tracked Lots list only', () => {
   const walkIn = (root: string, d: string): string[] => (fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : walkIn(root, path.join(d, e.name))) : /\.(ts|tsx|js|mjs)$/.test(e.name) ? [path.join(d, e.name)] : [])) : []);
   const IMPORTS = (src: string): boolean => /from '[^']*lib\/parcels\/report-page'/.test(src);
   /** The real walk and filter over a tree root (the plant runs it on a planted tree). */
@@ -407,7 +476,8 @@ describe('T10 importers: report-page.ts is server code, imported by the lookup f
     return { n: files.length, list: files.filter((f) => IMPORTS(fs.readFileSync(path.join(root, f), 'utf8'))) };
   };
   // task-269 (MF-51, PLAN-269-v6 section 5 T10): the Tracked Lots list reads the stored page through the same miss rule (pageForVerdict), so it is the third importer.
-  const EXPECTED = ['src/lib/parcels/lookup-flow.ts', 'src/lib/parcels/report-compute.ts', 'src/lib/parcels/tracked.ts']; // STD.ROUTE (task-383): the lookup flow file, not the route, reads the page; LOAD.1 (task-266): the compute entry applies the same miss rule (pageForVerdict), the one place
+  // ST.P1 (task-265, plan R3 T10): the record writer reads the record through W and applies the same miss rule, so it joins the list.
+  const EXPECTED = ['src/lib/parcels/lookup-flow.ts', 'src/lib/parcels/report-compute.ts', 'src/lib/parcels/report-record.ts', 'src/lib/parcels/tracked.ts']; // STD.ROUTE (task-383): the lookup flow file, not the route, reads the page; LOAD.1 (task-266): the compute entry applies the same miss rule (pageForVerdict), the one place
   it('no component, mobile source or other lib file imports it; the non-test importers are the flow file and the compute entry', () => {
     const r = pageImporters(ROOT);
     expect(r.n).toBeGreaterThan(500);
@@ -417,8 +487,8 @@ describe('T10 importers: report-page.ts is server code, imported by the lookup f
     const mk = (extra: boolean): string => {
       const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'std-route-'));
       const put = (rel: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.writeFileSync(path.join(tmp, rel), text); };
-      for (const f of EXPECTED) put(f, "import { readCustomerPageResponse } from '@/lib/parcels/report-page';\n");
-      if (extra) put('src/app/api/parcels/lookup/route.ts', "import { readCustomerPageResponse } from '@/lib/parcels/report-page';\n");
+      for (const f of EXPECTED) put(f, "import { readCustomerRecord } from '@/lib/parcels/report-page';\n");
+      if (extra) put('src/app/api/parcels/lookup/route.ts', "import { readCustomerRecord } from '@/lib/parcels/report-page';\n");
       return tmp;
     };
     const control = mk(false); const planted = mk(true);
@@ -427,7 +497,7 @@ describe('T10 importers: report-page.ts is server code, imported by the lookup f
     fs.rmSync(control, { recursive: true, force: true }); fs.rmSync(planted, { recursive: true, force: true });
   });
   it('the fence is not vacuous', () => {
-    expect(IMPORTS("import { readCustomerPageResponse } from '@/lib/parcels/report-page';")).toBe(true);
+    expect(IMPORTS("import { readCustomerRecord } from '@/lib/parcels/report-page';")).toBe(true);
   });
 });
 

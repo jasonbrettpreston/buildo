@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-11-30T17:54:34.807Z file_sha256=715c4ad72afac64ecc207f9db71cd59cd7186003061349965f5517a9f3270179 prompt_sha256=8f4d610b8749b94b0af86fcc2aa8970c6a87b68f9e1e60689b1fca453514c58d
+🔍 Lens review of docs/reports/reviews/task-94/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — §11 Plan Compliance Checklist "Pre-Review Self-Checklist (always applies, every WF)" "generate a 5-10 item self-skeptical checklist from the spec section that governs the change" — PLAN-94-v1 §10 "No test was run; the red count and the exact refusal line are the lane's to record." — the plan commits to no 5-10 item self-skeptical checklist with PASS/FAIL output before the test run; its only pre-run disclosure is an UNVERIFIED list — add to commit 1 a step that writes 5-10 self-skeptical items from the S78 CoA-fields/rear-suite text and the queue Row/Record form, each PASS/FAIL, output before `npm test -- src/tests/spec-notes-1b.logic.test.ts`
+
+DEFER severity=LOW — §5.5 Test-Layer Map "`*.logic.test.ts` | The pure function computes the right value on happy + edge inputs." — PLAN-94-v1 §3.1 "one describe block appended to src/tests/spec-notes-1b.logic.test.ts" — no §5.2/§5.5 layer is stated to cover a markdown-text pin, so the plan should record one line that this existing file is the established host (header :7) rather than a logic layer claim — the rationale is cheap and kills the "wrong layer" review thread
+
+DEFER severity=LOW — §14 "Every source/test file's SPEC LINK points at the spec AND the section (§N); new couplings update Cross-Spec Dependencies both directions" — PLAN-94-v1 §3.1 "one describe block appended to src/tests/spec-notes-1b.logic.test.ts" — the new queue ↔ Spec 78 ↔ EI-D4 coupling gets no SPEC LINK or cross-spec-dependency statement in the plan — name the S78 section and the Q Row form in a comment or a plan line
+
+MET — §5.3 — PLAN-94-v1 §3.1 "Red: one describe block appended ... Red run: `npm test -- src/tests/spec-notes-1b.logic.test.ts` fails on the three (b) checks" — the failing test is written and run before the notes land, hooks refusing the red commit
+
+MET — §10.2 — PLAN-94-v1 §6 "Files: .cursor/MCBYLAWS-QUEUE.md, docs/specs/01-pipeline/78_optimal_lot_configuration.md, src/tests/spec-notes-1b.logic.test.ts, backlog/tasks/task-94 ..." — no file under `scripts/`, `migrations/` or `scripts/lib/` is touched
+
+MET — §5.5 (parity/drift guard) — PLAN-94-v1 §3 "the pre-commit generator checks (including the lineage --check, which reads only the S78 generated blocks) stay green because no block is touched" — the generated-doc drift guard is exercised, and N3 is placed outside the generated block
+
+REJECT — §2.2 — "Every newly created API route ... MUST have an overarching `try-catch` block" — accused of missing error handling on a route — no route file appears on the Files line (queue doc, spec doc, existing test file, task file)
+
+REJECT — §3.2 — "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks" — accused of a migration without a DOWN — the card states "No code, seed, catalogue row, vocab word, display word or migration" and the Files line carries none
+
+REJECT — §4.4 — "All API routes must return a consistent envelope: `{ data, error, meta }`" — accused of an ad-hoc response shape — no API surface is created or modified, so the envelope clause has no subject here
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 21   Unmet: 3
+
+---
+⏱  53469ms (53.5s)
+📊 Tokens — total: 29731, input: 20438, output: 9293, reasoning: 8426

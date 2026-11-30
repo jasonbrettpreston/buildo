@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T15:35:21.961Z file_sha256=ee5414ed51cb7409d5a9e39f286740d3ac5a25dffcadf49eefe91cc230dbd925 prompt_sha256=1e0e7de752bda10232617e14e616ec3be0460209dc6faa8dcd5826602ef7905a
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCSTOR265/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/parcel-lookup-gate.infra.test.ts:846 "  it('counted: the record is written once, after the usage insert', async () => {" — the body asserts only `inserts()` length and `writeLotRecord` call count, never the relative order its title and plan R5 claim, so a regression that writes the record before the meter still passes — record an order array from the usage-insert mock and from writeLotRecord and expect the usage index to come first (as the R8 test does with `expect(order).toEqual(['tx', 'record'])`).
+DEFER severity=LOW — src/tests/parcel-lookup-gate.infra.test.ts:72 "if (stored !== null) return { response: stored, source: 'stored', computeMs: null, pending: null };" — `producers.stored` and `producers.computed` are bare `vi.fn()`s that resolve `undefined` by default, and `undefined !== null`, so an unconfigured or reset producer is reported as a stored page with `response: undefined` instead of a miss — test with `!= null` (or `(await producers.stored(ref)) ?? null`) for both producers.
+DEFER severity=LOW — src/tests/parcels-lookup-page.logic.test.ts "readOrComputeLot: vi.fn(a.readOrComputeLot)" — the mock keeps the real, live-switch-gated implementation as its default, so the "page null" cases silently depend on MAXBLD_WEB_LIVE being off in the committed tree and will hit the pool mock ("unexpected pool query") once the switch is on — default the mock to `async () => ({ response: null, source: 'none', computeMs: null, pending: null })`.
+DEFER severity=LOW — src/tests/parcel-routes.security.test.ts:237 "it('ST.P1: the POST stores no record and computes nothing while the live switch is off (committed state), and the record table is never written', async () => {" — the test neither sets nor asserts the switch and never asserts "computes nothing", so its stated premise is ambient and its second claim unchecked — mock MAXBLD_WEB_LIVE off inside the case and assert the page/compute mock was not called.
+DEFER severity=LOW — src/tests/parcels-lot-size-route.infra.test.ts:39 "vi.mock('@/lib/parcels/report-record', () => ({ ensureLotRecord: vi.fn(async () => 'written') }));" — the full factory drops `readOrComputeLot`, `writeLotRecord` and `buildPendingRecord`, so any module in the route's import graph that touches them gets `undefined`, while the neighbour does it safely: "...(await orig<typeof import('@/lib/parcels/report-record')>())," — spread the real module and override only `ensureLotRecord`.
+DEFER severity=NIT — src/tests/parcels-tracked.infra.test.ts:96 "catalogue_sha: first.catalogue_sha ?? '', switchboard_sha: first.switchboard_sha ?? ''," — a row missing those shas is stamped with empty strings that never equal the current sha, so the record is judged stale and recomputed exactly where the helper's comment says "stamped as current" — fall back to the imported current shas or fail loudly.
+DEFER severity=NIT — src/tests/report-record.infra.test.ts "expect(await writeLotRecord(o.pending!)).toBe('written'); // non-null: asserted on the line above" — the line above is `expect(o.pending?.options...)` with optional chaining, which never narrows, so the comment is false and the `!` is unchecked — take `const p = o.pending; if (!p) throw new Error('expected a pending record');` and write `p`.
+REJECT — supabase/tests/rls_class_b.test.sql:9 "select plan(10);" — the plan count looks off by one against the two new assertions — it is correct: the file planned 8 and the diff adds exactly two assertions, `results_eq(... parcel_report_records ...)` and `is_empty(... pg_policies ... parcel_report_records ...)`, so 8 + 2 = 10.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  181471ms (181.5s)
+📊 Tokens — total: 66680, input: 32400, output: 34280, reasoning: 33327

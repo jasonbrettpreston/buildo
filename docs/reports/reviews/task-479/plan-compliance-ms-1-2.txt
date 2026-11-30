@@ -1,0 +1,31 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T16:16:12.834Z file_sha256=1820a56d3c245462f2f1179a4fb0cfec87c1c010f5db57de42453de77072e527 prompt_sha256=b20cb346d7cdf101d0a1dba9c7beb6d31b1df3d9b84bac762ca081bf410d2273
+🔍 Lens review of docs/reports/reviews/task-479/in-plan-compliance-ms-1-2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-479 Part 1 "Part 1, the landing matches the approved landing-v11 artifact ... in the three details card 9 recorded as owed" and "Each needs a named part or an exception to the one-footer pin" — plan §1 "Not here: the Opening page, the icon artwork, the splash image, all web parts, update-app and reset-password pages." — the three landing details (sample frame bar, trial box ring/shadow/filled button, footer band with wordmark and Pricing link) have no commit, no file on the Files line, and no named owning half — add the landing steps with named parts or the one-footer exception plus the landing files to the Files line, or name the later half and its card.
+
+BUG severity=HIGH — task-479 Part 2 "the Account page's Delete account link is the red text link the Small Pages v8 mock draws (account.html:130, :282; card 9 departure D22): one danger link class key" — NONE — no commit step, no Account page file on the Files line, no owner named anywhere in the plan — add the one danger link class key step with the Account page file on the Files line, or assign part 2 to a named half.
+
+BUG severity=HIGH — Implementation Notes "the plan's first deliverable is one table of every Small Pages v8 frame, web and phone, marked built in Daylight, built but dark, or not built, with the card that owns it; a frame with no owner is brought to the operator as a gap" — plan §2 "Dark today:" (a list of dark files and tokens only) — the required frame inventory table does not exist; unowned frames surface only as open question 7 ("Pages with no owner: update-app.html ... the phone ask-for-a-link and set-password pages") — make the table deliverable 0 with one row per v8 frame and its owning card.
+
+DEFER severity=MED — RR-0546 "Every web or app page is in Dayligtht - no confusion" — plan §9 "8. Left dark on purpose: NotificationToast.tsx:123 (MaxBLD sends no push before task-270) and the lead-app files. Confirm." — a phone surface stays dark on an unconfirmed question rather than on a ruling — put the NotificationToast and lead-app exemption to the operator in this review, or add the restyle to the lane.
+
+DEFER severity=MED — task-479 "Files line: set by the plan." — plan §9 "2. ... that edits source locks useAuth.test.ts:623-631 and spec99.mandates.lint.test.ts:448-474 (both join the Files line)" — src/tests/spec99.mandates.lint.test.ts is not on the pasted Files line, and option 5 B (three font files via expo-font) and 1 A would add more conditional files — put the option-dependent files on the Files line or gate commit 6 and 5 B on a Files line amendment.
+
+DEFER severity=LOW — task-479 "Terms box (RR-0594)" — the ruling text of RR-0594 is not pasted, so question 3 A ("nothing is written by the phone") cannot be checked against it — paste RR-0594 with the next review of this plan.
+
+MET — RR-0575 (b) "UPdate the Sign-In Page to Dalylight mode - App- LOG IN" — plan §4 "M/__tests__/signIn.behaviour.test.tsx (two-tone lockup, tagline, title, labels, placeholders, Show," — the Log in page is built in Daylight with the mock's parts.
+
+MET — 2026-11-29 walk note "the two-tone MaxBLD wordmark (BLD coloured), the tagline Lot Intelligence in place of Leads for the trades, and the light background" — plan §1 "the phone Log in, Create account and Confirm pages and the four shared auth parts" plus §4 "two-tone lockup, tagline" — all three named specifics carried.
+
+MET — task-479 Part 3 "First step: a measured count of which phone pages and tokens are still dark" — plan §2 "Dark today:" with file:line per dark token, e.g. "M/app/(auth)/sign-in.tsx:466 `bg-zinc-950`" — the measured count is given before any design step.
+
+MET — RR-0544 "we also creating larger cards/tasks. This works better with out process" — plan §7 "the pattern card 9 uses (MF-100-1, -2)" and "The held half (Opening, splash image, icon) later runs under the same row with prereg-MF-103-2" — one card, halves under one queue row.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 11   Unmet: 3
+Rules met: none
+
+---
+⏱  64330ms (64.3s)
+📊 Tokens — total: 17799, input: 10606, output: 7193, reasoning: 6132

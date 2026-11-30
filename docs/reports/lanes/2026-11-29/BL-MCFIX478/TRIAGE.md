@@ -1,0 +1,5 @@
+# TRIAGE BL-MCFIX478 (task-478), ROUND 3 (RR-0568; grounder Cairn-Ground-O478): 4 CONFIRMED (3 LOW, 1 NIT), 3 REJECTED, 0 CONFLICT; no CRITICAL, HIGH or MED, so no fix commit; the four are piled (RR-0385). Rounds 1 and 2 are kept outside the folder (grounder-r1, grounder-r2).
+out-code-review#3 pile:"the offset of 21 assumes the log prefix of 19 characters and a space; now() is the same text in both scripts and T13 would go red on a change, so LOW is piled (RR-0385)"
+out-code-review#5 pile:"a cast in a test helper that costs only a readable message if the log were ever empty; NIT is piled (RR-0385)"
+grounder#1 pile:"the cut by bytes under a launchd environment with no LANG can split one multi-byte character in the status line; nothing reads that file, cosmetic, LOW is piled (RR-0385)"
+grounder#2 pile:"the status line shows the last refusal without its time and an old one next to a routine pending edit; the words last refusal are true and no gate or data is wrong, LOW is piled (RR-0385)"

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-11-30T17:54:34.807Z file_sha256=aa6db341424b46a4505852c4781788bed5a03830e735332ea261a145f9be5bd4 prompt_sha256=ec40e9ba09431431e0dd10df6aba084d85f6b0fd256669ccf29f0a98fe8e4b45
+🔍 Lens review of docs/reports/reviews/task-94/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=MED — PLAN-94-v1 §1 "McBylaws queue · lane <lane id>, task-94 (CO.1)" — the lane id is a placeholder for the orchestrator to substitute and none of the three lock cases assert on it, so the Record can land in the queue reading "lane <lane id>" with every test green — add a (c) assertion that the Record line contains no "<" (or contains the named lane id), so an unsubstituted placeholder fails red.
+
+BUG severity=MED — PLAN-94-v1 §1 "No pipe character and no word OWED in N2 or N3 (a pipe would split the cell)" — the stated constraint is enforced by hand only; all three cases are contains-only, so one stray "|" in N2 splits the S78:1241 table cell into a phantom column and the lock, the lineage --check and the note checks all stay green — add a case asserting the appended note substring itself contains no "|" and no "OWED".
+
+BUG severity=MED — PLAN-94-v1 §1 "a later line starting `  Record 2026-11-30 (M-246, prior text kept; NOT-DOING-coa-ufit` comes before the next line starting `- Row `" — this matches any one of N copies, so a re-applied commit (lane retry, rebase, cherry-pick, fold replay) appends a second identical Record and the same dated note into the task file, and there is no dedup key anywhere in the write path — assert exactly one matching Record line between the row and the next "- Row ", keyed on the date and task id, before the note is called idempotent.
+
+BUG severity=LOW — PLAN-94-v1 §10 "That the pre-commit related run picks up spec-notes-1b.logic.test.ts for the red commit attempt" — if the hook does not run the file, the red commit lands and the "refused red" proof is a claim, a fail-open on the exact guard the plan relies on — record the hook's refusal exit code and message in the task file before writing the notes, and treat a non-refusal as a stop.
+
+DEFER severity=LOW — PLAN-94-v1 §10 "No test was run; the red count and the exact refusal line are the lane's to record." — cannot see src/tests/spec-notes-1b.logic.test.ts, so whether a missing "line starting" lookup throws or lets the case pass vacuously on an empty match is unknown — have the grounder confirm the helper fails the case when zero lines match.
+
+REJECT — PLAN-94-v1 §5 "No test, script or backlog file cites a Q line after :1387 (grep 0), so the one-line shift under N1 moves no cite." — inserting N1 shifts every queue line below :1387 — the grep over the full record is quoted and shows no cite after :1387, so no reference drifts.
+
+REJECT — PLAN-94-v1 §2 "S78:1200 sits inside the generated block S78:1105-1217 ... so the note cannot go on :1200; it goes on S78:1234, outside the block" — hand-editing a generated spec block looks unsafe — the note lands outside the block and generate-maxbld-lineage.mjs --check runs at pre-commit, so a misplaced edit fails closed.
+
+VERDICT: FAIL on error-path safety
+Paths walked: error (missing/renamed target line), empty (unsubstituted placeholder, zero matching lines), retry (re-applied commit appends again), double-submit (duplicate Record and duplicate task-file dated note), time-out (none: no network or clocked call in this change), degrade (pre-commit hooks fail closed on generated block), idempotency (no dedup key on the queue append or the task note)   Unguarded: 4
+
+---
+⏱  39953ms (40.0s)
+📊 Tokens — total: 34415, input: 28007, output: 6408, reasoning: 5560

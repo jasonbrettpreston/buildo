@@ -883,3 +883,33 @@ export function makeStoredParcelRow(
 export function makeSqlCatalog(o: Record<string, string[]> = {}): Record<string, string[]> {
   return { permits: ['id', 'status', 'name'], entities: ['id', 'name'], ...o };
 }
+
+// ─── ST.P1 record rows (task-265, Std §5.1: typed test data through factories) ───
+
+import type { RecordEntry, RecordRow } from '@/lib/report-projection/read-stored';
+
+/** One stored field of a record option; the default is the `permitted` entry of a permitted option. */
+export function makeRecordEntry(o: Partial<RecordEntry> = {}): RecordEntry {
+  return { id: 'permitted', increment: 1, status: 'permitted', value: null, unit: null, reason: null, flags: [], switches: [], ...o };
+}
+
+/**
+ * One parcel_report_records row as the record read returns it (ST.P1). The stamp defaults are placeholders: a test that needs a CURRENT record passes the
+ * current shas (seed shas, settings sha, building-types sha, the record shape sha) and the lot stamp's versions.
+ */
+export function makeReportRecordRow(o: Partial<RecordRow> = {}): RecordRow {
+  return {
+    option_key: 'detached_house',
+    layer2_table_version: 'T1',
+    layer2_evaluator_version: 'E1',
+    settings_sha: 's',
+    catalogue_sha: 'cat',
+    switchboard_sha: 'sw',
+    building_types_sha: 'bt',
+    shape_sha: 'shape',
+    input_stamp: null,
+    fields: [makeRecordEntry()],
+    content_sha: 'c',
+    ...o,
+  };
+}

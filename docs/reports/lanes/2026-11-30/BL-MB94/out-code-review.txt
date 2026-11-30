@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T18:29:09.059Z file_sha256=5eb40fd125e5e4597db4ea3de7ee79d9ecc64ce4bb3a3f891042bbfbbdeca962 prompt_sha256=6663d61e2421eb87169423834e4174380ce4ab9cbecd9994a5203263e8b69c7f
+🔍 Lens review of docs/reports/lanes/2026-11-30/BL-MB94/in-out-code-review.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/tests/spec-notes-1b.logic.test.ts "const [rec, at] = recs[0] ?? [\"\", -1];" — recs[0] is readonly [string, number], but the ?? fallback ["", -1] is inferred as (string | number)[], so at is string | number, and the later "lines.slice(row + 1, at)" passes a string | number where slice wants number (tsc error on any typecheck) — type the fallback as a tuple, e.g. const [rec, at]: readonly [string, number] = recs[0] ?? ["", -1];
+
+DEFER severity=NIT — src/tests/spec-notes-1b.logic.test.ts "?? [\"\", -1];" — the fallback is unreachable because the preceding expect(recs, ...).toHaveLength(1) throws whenever recs[0] is undefined, so recs[0] is always defined by the time this runs — drop the dead branch or keep it only as a typed guard, the toHaveLength assertion already covers the empty case
+
+DEFER severity=LOW — src/tests/spec-notes-1b.logic.test.ts "const lines = rt('.cursor/MCBYLAWS-QUEUE.md').split('\\n');" — rt is used in all three its but its definition/import is not shown in the diff, cannot see whether it resolves — grounder to confirm rt is defined or imported in this file; if not, it is a compile-time ReferenceError
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- at is inferred as string | number from the untyped ?? fallback and is passed to lines.slice(row + 1, at), a type error under tsc
+- the ?? ["", -1] fallback is unreachable dead code because the prior toHaveLength(1) assertion already throws
+- rt helper cannot be verified from the diff; if undefined the whole block fails to compile
+
+---
+⏱  57823ms (57.8s)
+📊 Tokens — total: 18736, input: 6902, output: 11834, reasoning: 11395

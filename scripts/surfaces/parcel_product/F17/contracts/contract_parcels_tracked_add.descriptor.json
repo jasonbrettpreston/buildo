@@ -3,7 +3,7 @@
   "status": "exists",
   "docs": {
     "purpose": "Tracks one lot for the signed-in MaxBLD user: the report's Track this lot button (RR-0535 Q2 A) adds the lot to their Tracked Lots.",
-    "data_story": "It checks the lot exists in `parcels` (404 if not) and inserts one `user_tracked_lots` row (user, lot) with ON CONFLICT DO NOTHING, so POST twice is one row and both answer 200. The jurisdiction takes its column default; no scenario key is read. It is the call point task-265 (ST.P1, trigger 2) fills with the stored-record write; nothing else is written now.",
+    "data_story": "It checks the lot exists in `parcels` (404 if not) and inserts one `user_tracked_lots` row (user, lot) with ON CONFLICT DO NOTHING, so POST twice is one row and both answer 200. The jurisdiction takes its column default; no scenario key is read. It is the call point task-265 (ST.P1, trigger 2) fills with the stored-record write; nothing else is written now. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): after the row is inserted or found, the POST calls storeTrackedRecord (src/lib/parcels/tracked.ts:197; src/app/api/parcels/tracked/route.ts:93), which makes the lot's record current (ensureLotRecord) only while the live switch is on and only for a lot already counted in the caller's current report window; any other lot is inserted and nothing is computed or stored. A failed store is logged and the POST still answers 200. The meter is never touched.",
     "under_126": "A CONTRACT descriptor of archetype `MUTATION`. The body is the .strict() TrackedLotBodySchema ({ parcel_id } only: no jurisdiction, no scenario key, no user id from a client); the response is the .strict() TrackedWriteResponseSchema { parcelId, tracked }. The report meter is never touched. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3)."
   },
   "evidence": {
@@ -94,7 +94,7 @@
   },
   "outputs": {
     "answer": "direct_db",
-    "why": "One INSERT ... ON CONFLICT DO NOTHING of the caller's (user_id, parcel_id); never a report, never usage_events.",
+    "why": "One INSERT ... ON CONFLICT DO NOTHING of the caller's (user_id, parcel_id); never a report, never usage_events. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim \"A\"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): for a counted lot whose record is not current it also writes that lot's parcel_report_records rows (src/lib/parcels/tracked.ts:197); never usage_events.",
     "evidence": [
       "src/lib/parcels/tracked.ts:71-72",
       "src/lib/parcels/tracked.ts:165-175"
@@ -113,6 +113,32 @@
         "evidence": [
           "src/lib/parcels/tracked.ts:71-72",
           "src/lib/parcels/tracked.ts:165-175"
+        ]
+      },
+      {
+        "table": "parcel_report_records",
+        "columns": [
+          "parcel_pk",
+          "option_key",
+          "layer2_table_version",
+          "layer2_evaluator_version",
+          "settings_sha",
+          "catalogue_sha",
+          "switchboard_sha",
+          "building_types_sha",
+          "shape_sha",
+          "input_stamp",
+          "fields",
+          "content_sha",
+          "computed_at"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/03-mobile/100_mobile_parcel_cost_tool.md",
+        "evidence": [
+          "src/lib/parcels/tracked.ts:197 (storeTrackedRecord)",
+          "src/lib/parcels/report-record.ts:190 (ensureLotRecord)",
+          "migrations/337_parcel_report_records.sql"
         ]
       }
     ]

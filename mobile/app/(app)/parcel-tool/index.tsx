@@ -90,7 +90,7 @@ export default function ParcelSearchScreen() {
     (route: string) => {
       addRecent(submitted ?? debounced);
       pushedRef.current = true;
-      router.push(route);
+      router.push(route as never);
     },
     [addRecent, submitted, debounced, router],
   );

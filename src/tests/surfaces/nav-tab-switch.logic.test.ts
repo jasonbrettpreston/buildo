@@ -12,6 +12,10 @@
 // NAV-AUDIT #1 and #12 (126:82), each owned by an existing LATER queue row. Dated 2026-11-28 (task-269, McApp card 3, PLAN-269-v6 M4; prior text kept):
 // #12 is fixed and its entry removed: the converted Tracked Lots tab has no account button (frame 14 draws none), and its one tab move, Search an
 // address on the empty page, is router.navigate (mobile/app/(app)/parcel-tool/tracked.tsx). One entry is left, #1.
+// Dated 2026-11-30 (task-467, McApp card 4; pre-approved decision D-100, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md:551; prior text kept):
+// RR-0561 cast the route argument of the #1 push to `as never` (mobile/app/(app)/parcel-tool/_layout.tsx:48), which hid the push from the
+// scan (the argument became an AsExpression) and left the #1 entry matching 0. The scan now looks through `as`, `satisfies`, `!` and
+// parentheses around the argument, and the #1 entry carries the cast text. Same push, same owner row; no entry added.
 // LIMITS (stated, not widened): a route held in a variable is missed; the lead-gen five-tab bar is not MaxBLD; web has no tab bar (no Tabs in
 // src/app/(maxbld), src/components/surfaces or src/components/report). Files come from `git ls-files`. No DB, no network.
 import { execFileSync } from 'node:child_process';
@@ -32,7 +36,7 @@ export interface Allow { file: string; call: string; count: number; why: string 
 const LAYOUT = 'mobile/app/(app)/parcel-tool/_layout.tsx';
 // Named, owned exceptions (plan PLAN-367-v1 section 3 T3). Shrink-only: never add an entry.
 const ALLOW: Allow[] = [
-  { file: LAYOUT, call: 'router.push(PARCEL_TAB_ROUTE[tab])', count: 1, why: 'owed: MF-49/MF-50 (NAV-AUDIT #1, 126:82): the parcel shelf tab press pushes its tab route' },
+  { file: LAYOUT, call: 'router.push(PARCEL_TAB_ROUTE[tab] as never)', count: 1, why: 'owed: MF-49/MF-50 (NAV-AUDIT #1, 126:82): the parcel shelf tab press pushes its tab route' },
 ];
 
 const parse = (rel: string, text: string) => ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, rel.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
@@ -65,6 +69,8 @@ export function findTabPushes(rel: string, text: string, routes: ReadonlySet<str
   const sf = parse(rel, text);
   const out: Finding[] = [];
   const isTab = (a: ts.Expression): boolean => {
+    // task-467 (D-100): a cast, a non-null mark or parentheses around the route do not hide a tab push
+    if (ts.isAsExpression(a) || ts.isSatisfiesExpression(a) || ts.isNonNullExpression(a) || ts.isParenthesizedExpression(a)) return isTab(a.expression);
     if (ts.isElementAccessExpression(a) || ts.isPropertyAccessExpression(a)) return ts.isIdentifier(a.expression) && a.expression.text === TAB_CONST;
     if (ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a)) return routes.has(a.text);
     return false;
@@ -130,7 +136,7 @@ describe('fe.51: a tab switch uses navigate, not push', () => {
   });
 
   it('B. RED planted (KNOWN_BAD, in memory): a push of a tab route gives exactly one finding; a stale entry fails', () => {
-    for (const code of ['router.push(PARCEL_TAB_ROUTE.tracked);', "router.push('/(app)/parcel-tool/account');"]) {
+    for (const code of ['router.push(PARCEL_TAB_ROUTE.tracked);', "router.push('/(app)/parcel-tool/account');", 'router.push(PARCEL_TAB_ROUTE.tracked as never);']) {
       expect(findTabPushes('planted.tsx', code, routes), code).toHaveLength(1);
     }
     const stale: Allow = { file: LAYOUT, call: 'router.push(PARCEL_TAB_ROUTE.lookup)', count: 1, why: 'owed: MF-49 (stale)' };

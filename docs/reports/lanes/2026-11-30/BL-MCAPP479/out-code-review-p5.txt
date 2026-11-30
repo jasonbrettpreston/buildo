@@ -1,0 +1,29 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T19:26:46.673Z file_sha256=dac8c0dfd3c4c2dfce7319b21ba7ad610aad8118fab126ca040bb8d082458ef2 prompt_sha256=b1946144d17f4ebc9f5bc2d205ff4a713dd5d6fac90f4331883f2238b8d9ac0c
+🔍 Lens review of docs/reports/lanes/2026-11-30/BL-MCAPP479/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — mobile/src/hooks/useProviderSignIn.ts:206 "if (!identityToken) throw new Error('No identity token from Apple');" — the thrown Error carries no `code`, so `handleAuthError` calls `mapSupabaseError(undefined)`, which returns no message, and no Sentry capture is made anywhere on this path, so the Apple user gets only an error haptic on an unchanged screen, while the Google twin at :267-270 shows words — replace with `setErrorMessage('Apple sign-in returned no token. Try again.'); track('auth_method_failed', { method: 'apple', code: 'no_id_token' }); return;` as the Google branch does.
+
+DEFER severity=MED — mobile/src/hooks/useProviderSignIn.ts:171 "if (message) setErrorMessage(message);" — when `mapSupabaseError(code)` yields nothing (unknown code, or a plain Error with no `code` as above) the failure shows no message and is never logged or captured; the catch is silent except for haptics — add an else branch that calls `Sentry.captureException(err instanceof Error ? err : new Error(String(err)), { tags: { layer: 'auth', op: 'signIn' } })` and `track('auth_method_failed', { code: code ?? 'unknown' })`.
+
+DEFER severity=LOW — mobile/src/hooks/useProviderSignIn.ts:232 "setAppleLoading(false);" vs :298 "if (isMountedRef.current) setGoogleLoading(false);" — the guard documented at :71-73 "so async sign-in flows don't call setState on an unmounted component" covers the Google path only; Apple's finally, its :216 success haptic and its :185-186 setters are unguarded, so the ref is half-used and the file states a rule it applies to one of two handlers — use `isMountedRef` in the Apple finally and success haptic, or drop it from both paths.
+
+DEFER severity=LOW — mobile/src/hooks/useProviderSignIn.ts:205 "appleEmail = credential.email ?? emailFromIdToken(identityToken);" — this runs before the null check on the next line, so a null identity token reaches the claim decoder first; if that helper does not accept null it throws and the intended :206 error never fires (cannot see its signature) — move the `if (!identityToken) throw ...` above this line.
+
+DEFER severity=LOW — mobile/src/hooks/useProviderSignIn.ts:41 "webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? ''," — a missing or misspelled env var silently configures an empty client id at module load, no warn and no log, and the failure surfaces later as an opaque provider error — log (`console.warn`, or a Sentry message once) when the value is empty.
+
+DEFER severity=LOW — mobile/src/hooks/useProviderSignIn.ts:307 "newMethod: linkingNewMethod || 'this account'," — `handleAuthError` (:150-175) never sets `linkingNewMethod`; only the two provider handlers do, and its `attemptedMethod` is used for tracking alone, so a conflict raised from any other caller shows the sheet naming the last provider tapped, against the contract at :59 "names ONLY the attempted method" — have `handleAuthError` also set the method it was given.
+
+DEFER severity=NIT — mobile/src/hooks/useProviderSignIn.ts:112 "if (currentUser.email?.toLowerCase() !== linkingExpectedEmail.toLowerCase()) {" — this discard fires with no telemetry, while the sibling discard at :105 does `track('auth_account_link_failed', { code: 'expected_email_unknown' })`, so a wrong-account guard firing is invisible — add the same track call with a code such as `email_mismatch`.
+
+DEFER severity=NIT — src/tests/surfaces/nav-by-route.logic.test.ts:531 "expect([...new Set(f.map((x) => ALLOW.find((a) => keyOf(a) === keyOf(x))?.audit))].sort()).toEqual([17, 21, 24]);" — the default sort is lexicographic, so the assertion only holds while every audit number has two digits and an unmatched finding's `undefined` sorts to the end — use `.sort((a, b) => (a ?? 0) - (b ?? 0))`.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- Apple's missing-identity-token path shows no message and is captured nowhere, unlike the Google equivalent
+- handleAuthError swallows unmapped and codeless errors with no message and no log or Sentry capture
+- The documented unmounted-component guard is applied to Google only, not to the Apple handler in the same file
+
+---
+⏱  82341ms (82.3s)
+📊 Tokens — total: 37430, input: 20526, output: 16904, reasoning: 15855

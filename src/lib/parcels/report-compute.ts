@@ -15,10 +15,15 @@
 // route's error boundary makes it a 500 with no page and no meter); it is never read as a miss. No process cache: config and lookups are read per request.
 // Server only: no meter, no entitlement, no usage, no user id, no write.
 // Integrated with the board head (2026-11-19, merge ba7953933): the related run of the merge commit re-proves C1 to C9 on that head.
+// ST.P1 (task-265; RR-0271 MD:1063 "ST.P1 at push 12 keeps the record write, read-before-compute and the stamp"; RR-0555 "A"): the entry is computeLot and
+// it exposes its rows and stamp ONCE, with the page: the record writer (src/lib/parcels/report-record.ts, its one importer) builds the record from them
+// and writes it after the meter (the route). This file still writes nothing. Before the compute it reads the DB clock and the lot's active owner entry
+// stamp (readRecordInputs): the clock is the record's computed_at (the compute's start), the stamp the owner input the numbers are stamped with.
+// Prior text: the entry was computeCustomerPageResponse and answered the page response only.
 import { pool } from '@/lib/db/client';
 import { pageForVerdict } from '@/lib/parcels/report-page';
-import { projectStoredPage, type StoredRow } from '@/lib/report-projection/project';
-import { readLotFacts } from '@/lib/report-projection/read-stored';
+import { projectStoredPage, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
+import { readLotFacts, readRecordInputs, type RecordInputs } from '@/lib/report-projection/read-stored';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { MAXBLD_WEB_LIVE } from '@/lib/surfaces/maxbld-web';
 
@@ -67,14 +72,18 @@ function toStoredRow(r: Json): StoredRow {
   };
 }
 
+/** One lot computed: the page response (null when the miss rule refuses it), the lot's integer id, its Layer 2 stamp, the core's rows and the inputs read before the compute. */
+export interface ComputedLot { response: Json | null; parcel_pk: number; stamp: LotStamp; rows: StoredRow[]; inputs: RecordInputs }
+
 /**
- * The customer page for a lot the stored read missed, computed now. `parcelRef` is parcels.parcel_id. Null = a miss (see the header); otherwise the page
- * response ({page, values, hidden, not_evaluated}) W would have returned had the same rows been stored: the served page for a current or gated lot.
+ * The customer page for a lot the stored read missed, computed now, with the rows it was built from. `parcelRef` is parcels.parcel_id. Null = a miss (see
+ * the header); otherwise `response` is the page response ({page, values, hidden, not_evaluated}) the record read would return had the same rows been stored.
  */
-export async function computeCustomerPageResponse(parcelRef: string): Promise<Json | null> {
+export async function computeLot(parcelRef: string): Promise<ComputedLot | null> {
   if (!MAXBLD_WEB_LIVE) return null;
   const lot = await readLotFacts(pool, parcelRef);
   if (lot === null) return null;
+  const inputs = await readRecordInputs(pool, lot.id);
   const core = await import('../../../scripts/lib/compute/compute-maxbld-scenarios.js');
   const configReader = await import('../../../scripts/lib/step/config.js');
   const descriptorModule = await import('../../../scripts/compute-maxbld-scenarios.descriptor.json');
@@ -94,12 +103,9 @@ export async function computeCustomerPageResponse(parcelRef: string): Promise<Js
   if (!row || Number(row.id) !== lot.id || !row.parcel || !row.lot) return null; // no batch row, another lot, no parcels row, or no Layer 2 stamp: a miss
 
   const out = materializeRows([row], { config, lookups });
-  const stamp = row.lot as { lot_gate?: string | null; table_version?: string | null; evaluator_version?: string | null };
-  const stored = projectStoredPage({
-    lot,
-    stamp: { lot_gate: stamp.lot_gate ?? null, table_version: stamp.table_version ?? null, evaluator_version: stamp.evaluator_version ?? null },
-    rows: out.rows.e1.map(toStoredRow),
-    current: CURRENT_SEED_SHAS,
-  });
-  return pageForVerdict(stored);
+  const raw = row.lot as { lot_gate?: string | null; table_version?: string | null; evaluator_version?: string | null };
+  const stamp: LotStamp = { lot_gate: raw.lot_gate ?? null, table_version: raw.table_version ?? null, evaluator_version: raw.evaluator_version ?? null };
+  const rows = out.rows.e1.map(toStoredRow);
+  const stored = projectStoredPage({ lot, stamp, rows, current: CURRENT_SEED_SHAS });
+  return { response: pageForVerdict(stored), parcel_pk: lot.id, stamp, rows, inputs };
 }

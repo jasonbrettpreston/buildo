@@ -7,10 +7,12 @@
 // are removed. The primary action is a generic "Back to sign in" that
 // returns the user to the standard sign-in stack — they pick their original
 // method themselves (Spec 93 §4 Account Linking Bottom Sheet).
+// task-479 (PLAN-479-phone-now commit 5; RR-0546, MORNING-DECISIONS.md:2824 "Every web or app page is in Dayligtht - no confusion"): the sheet in Daylight on white, left aligned as the auth family (authPage.ts), and the copy reworded to Log in with the pages (Spec 93 :337 dated note 2026-11-30): "Back to log in", "Log in with your original method".
 import { forwardRef, useImperativeHandle, useRef, useCallback } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { Link2 } from 'lucide-react-native';
+import { AUTH_HEX, AUTH_PAGE, AUTH_SHADOW } from '@/constants/authPage';
 
 interface AccountLinkingSheetProps {
   newMethod: string;
@@ -46,39 +48,35 @@ export const AccountLinkingSheet = forwardRef<AccountLinkingSheetRef, AccountLin
         snapPoints={['50%']}
         enablePanDownToClose
         keyboardBehavior="interactive"
-        backgroundStyle={{ backgroundColor: '#18181b' }}
-        handleIndicatorStyle={{ backgroundColor: '#3f3f46' }}
+        backgroundStyle={{ backgroundColor: AUTH_HEX.sheet }}
+        handleIndicatorStyle={{ backgroundColor: AUTH_HEX.sheetHandle }}
         onChange={handleSheetChanges}
       >
         <BottomSheetView style={{ flex: 1, padding: 24 }}>
-          <View className="items-center mb-3">
-            <Link2 size={24} color="#f59e0b" />
+          <View className="mb-[12px] items-start">
+            <Link2 size={24} color={AUTH_HEX.mark} />
           </View>
-          <Text className="text-zinc-100 text-base font-bold text-center mb-2">
-            Email already registered
-          </Text>
-          <Text className="text-zinc-400 text-sm text-center mb-6">
-            An account with this email already exists. Sign in with your original method, then
+          <Text className={AUTH_PAGE.sheetTitle}>Email already registered</Text>
+          <Text className={AUTH_PAGE.sheetLead}>
+            An account with this email already exists. Log in with your original method, then
             link your {newMethod} account from there.
           </Text>
           <Pressable
             onPress={onLinkPress}
-            className="bg-amber-500 active:bg-amber-600 rounded-2xl py-3.5 mx-4 w-full items-center min-h-[52px] justify-center"
+            style={{ boxShadow: AUTH_SHADOW.primary }}
+            className={AUTH_PAGE.primary}
             accessibilityRole="button"
-            accessibilityLabel="Back to sign in"
+            accessibilityLabel="Back to log in"
           >
-            <Text className="text-zinc-950 font-semibold text-sm">
-              Back to sign in
-            </Text>
+            <Text className={AUTH_PAGE.primaryText}>Back to log in</Text>
           </Pressable>
           <Pressable
             onPress={() => sheetRef.current?.close()}
-            className="mt-3 items-center justify-center"
-            style={{ minHeight: 44 }}
+            className={`${AUTH_PAGE.textButton} mt-[12px]`}
             accessibilityRole="button"
             accessibilityLabel="Cancel"
           >
-            <Text className="text-zinc-500 text-sm text-center">Cancel</Text>
+            <Text className={AUTH_PAGE.textButtonText} style={{ textDecorationColor: AUTH_HEX.underlineSoft }}>Cancel</Text>
           </Pressable>
         </BottomSheetView>
       </BottomSheet>

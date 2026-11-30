@@ -1,0 +1,10 @@
+task-467 lane BL-MCAPP467 baseline, measured 2026-11-29 on base 3548e142f (wf2/mcapp467; card 3 folded as 92fab6e9d), Node v24.22.0, npm 11.19.1,
+in the lane's own real mobile/node_modules (the link to ~/Buildo/mobile/node_modules removed first; npm ci --legacy-peer-deps exit 0; expo 54.0.34).
+- npm run typecheck (mobile, no generated route types): exit 0
+- npm run test:ci (mobile): exit 0; Test Suites: 70 passed, 70 total; Tests: 1121 passed, 1121 total
+- coverage (All files): statements 82.09, branches 80, functions 83, lines 82.17
+- npm run typecheck with the generated route types present (after one `npx expo start`, stopped): exit 2, 8 x TS2345
+  (red-typecheck-routetypes.out): app/(app)/parcel-tool/_layout.tsx:48, app/(app)/parcel-tool/disambiguate.tsx:38, app/(app)/parcel-tool/index.tsx:93,
+  app/(app)/parcel-tool/semi-question.tsx:82, app/_layout.tsx:199, src/hooks/useParcelPageHooks.ts:22, src/hooks/useParcelPageHooks.ts:30,
+  src/hooks/useWallState.ts:28 (paths relative to mobile/)
+- Mobile CI on the lane base: not run by the lane (needs a pushed ref; plan section 3 step 0 (b): orchestrator/operator)

@@ -1,0 +1,39 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T17:57:14.532Z file_sha256=b02efcc425137bad0e4a404e2077991a4c2c2063366d8b9b7bf3bb42b289c768 prompt_sha256=2f22cc0feaea2164443fc0bf5d1c177aa986bd516c694c3cc32e0aa5902487a1
+🔍 Lens review of docs/reports/reviews/task-74/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 "Pre-register the task's `rules[]` and expected moves" / "Pre-register the expected moves, committed alone" (.cursor/MCBYLAWS-QUEUE.md:109) — plan commit 0 "Queue row MF-104 in .cursor/MCFRONTEND-QUEUE.md (append at the end; "Next free id" line set to the highest), scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json (expected moves: ...), docs/reports/panels/MF-104.json, and a dated note on the task file" — clause unmet, the pre-registration is bundled with the queue row, the panel and the task note in one commit instead of landing alone — fix: make prereg-MF-104-1.json a standalone commit before the queue row, panel and task note.
+
+BUG severity=HIGH — AC #3 "`write_scope` declared in the brief" / "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — NONE — clause unmet, the plan carries a Files line and a "dated note on the task file" but declares no brief and no `write_scope` front-matter in any of commits 0, 1 or 2 — fix: add the brief with its front-matter `write_scope` (the 43 paths) and put it in the Files line.
+
+BUG severity=HIGH — AC #7 "OUTPUT panel record committed with the work" / "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116) — plan commit 0 "docs/reports/panels/MF-104.json" — clause unmet, the only panel record named is committed in commit 0 before any code exists, and no output panel record is committed alongside commit 2 (the work) — fix: commit the output panel record with commit 2.
+
+DEFER severity=MED — AC #1 "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109) — plan commit 0 "prereg-MF-104-1.json (expected moves: the golden 25 move 0 values; a planted out-of-window lot moves every option to not_evaluated ...)" — only the expected-moves half is stated, the resolved `rules[]` (eng-all, surface-136, plan-protocol, inc-1, ms-1) is never said to be written into the prereg — fix: state that prereg-MF-104-1.json carries those five rule ids.
+
+DEFER severity=MED — AC #5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458) — plan "10. UNVERIFIED - The counts of affected lots (4,297 under, 1,923 over: P:87; 1,926 over: REGISTER.md:23). No database was read." — no grounder pass is named anywhere in commits 0 to 2, so the fold's claims are left un-re-executed by the plan's own admission — fix: add the grounder pass and its claim list to commit 0.
+
+DEFER severity=MED — AC #4 "PLAN panel run with the lens set, never one generic pass" / "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334) — plan commit 0 "docs/reports/panels/MF-104.json" — the panel record is scheduled but the lens set is never named, so nothing here shows the panel is more than one generic pass — fix: name the lenses inside the MF-104 panel record entry.
+
+DEFER severity=MED — task block "status: LATER" with the only go-ahead not pasted — plan "Go-ahead: RR-0607 (MORNING-DECISIONS.md:3118-3119) "yes to task 94 and 74"" — RR-0607 appears nowhere in the pasted "Decisions naming this task" (RR-0444, RR-0167 only), so authority to build a LATER card cannot be checked against the pasted context — fix: paste RR-0607 or hold commit 0 and commit 2 until the card status supports it.
+
+DEFER severity=MED — rule list ms-1 "keep it simple; no scope creep" (PLAN-PROTOCOL.md:3) — question 4 "A (recommended): restate them in ONE-13 a's words in commit 2. Cost: scripts/seeds/logic_variables.json (a protected path) and the generated docs/reference/logic-variables-registry.md ... join the Files line" against section 5 "OFF by scope: scripts/seeds/logic_variables.json and docs/reference/logic-variables-registry.md (question 4)" — the recommended answer adds a protected seed file no ruling names, contradicting the plan's own scope line — fix: keep question 4 at B (leave the descriptions) unless the operator answers otherwise before commit 2.
+
+MET — AC #8 "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72) — plan commit 0 "Queue row MF-104 in .cursor/MCFRONTEND-QUEUE.md (append at the end ...)" placed ahead of commits 1 and 2.
+
+MET — RR-0167 "ONE-13 a" "lots under 50 m2 or over 5,000 m2 show Not yet evaluated with one closed reason" — plan L2 "a lot at 49.9, 5000.1, 0.4 and 22820 m2 ... every `oN.panel.reason` is the L1 sentence" with L3 "the same lots send no `lot.size` and no `sheet.record`".
+
+MET — AC #6 "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490) — plan "2. The rule in the projection. Red, same new test file: ... Then P: export `LOT_SIZE_IMPLAUSIBLE`".
+
+MET — AC #2 "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465) — plan L1 to L8 written with concrete assertions inside the plan.
+
+MET — Increment objective "Detached house, core numbers only" (origin:.cursor/MCBYLAWS-QUEUE.md:87) — plan L4 "at 50, 5000, 395.6 and null size the response equals today's" and "the golden 25 move 0 values".
+
+MET — Project objective "we need one plan - we can only execute one plan" — plan "PLAN-74-v1, task-74 (1.1 Customer rule for implausible lot sizes)" is the single plan under review.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 5
+Rules met: none
+
+---
+⏱  51126ms (51.1s)
+📊 Tokens — total: 20655, input: 11501, output: 9154, reasoning: 7583

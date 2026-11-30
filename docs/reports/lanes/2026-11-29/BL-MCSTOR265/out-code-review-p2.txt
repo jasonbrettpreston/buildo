@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-29T15:35:21.963Z file_sha256=c253174873147d68aafc44d3ec45dfcae5337b05d89d0e61067b0cd0f8c7a1e1 prompt_sha256=63ddc190897463e6fb644e70b10f072fb548c17f263049f8f44bc3bc4eca2229
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCSTOR265/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/app/api/parcels/lot-size/route.ts "const record = await ensureLotRecord(body.parcel_id, 'owner_input');" — this await sits inside the try whose catch maps to LotSizeRefusal/500, so a rejection after the insert committed answers 500 for a stored entry, the retry then answers 409 LOT_SIZE_ALREADY_ENTERED, and the 'stored' log line is never emitted; the no-throw property lives only in the header comment — wrap the call in its own try/catch that logs record 'failed' and still returns ok with the stored lot_size.
+
+DEFER severity=MED — src/app/api/parcels/lookup/route.ts:138 "if (pendingRecord !== null) record = meter === 'counted' || meter === 'already_counted' || meter === 'unmetered' ? await writeLotRecord(pendingRecord) : 'skipped';" — the awaited write runs inside the outer try after the meter already counted, so a rejected write 500s a page that was produced and charged and the user loses it; the same reliance appears at tracked/route.ts "const record = await storeTrackedRecord(pool, g.uid, body.parcelId, { access: g.access });" — catch locally and log 'failed' so the response still answers.
+
+DEFER severity=LOW — src/app/api/parcels/lookup/route.ts "//   limit_reached, not_entitled, semi_pending, not_evaluated or not_produced: a refused open stores nothing" — the guard keys on pendingRecord (a compute ran), not on the served page, so a computed lot whose pageForVerdict returned null can still be written when meter is 'unmetered' — also require response.page !== null before writing.
+
+DEFER severity=LOW — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json "src/lib/report-projection/read-stored.ts:60-73" — this evidence line still points at readStoredPage over parcel_maxbld_scenarios while the same hunk adds readStoredRecord:166 and the data_story says the record table, so the list cites the read it replaced (same leftover in scripts/surfaces/_schema/census/contracts.json) — replace the 60-73 entry with the record read.
+
+DEFER severity=NIT — scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json "src/lib/report-projection/read-stored.ts:166 (readStoredRecord, ST.P1)" — duplicates "src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)" added in the same hunk to the same evidence.tables array, and the same duplicate lands in census/contracts.json — keep one entry.
+
+DEFER severity=NIT — src/lib/parcels/report-compute.ts "const inputs = await readRecordInputs(pool, lot.id);" — it runs before the guard "if (!row || Number(row.id) !== lot.id || !row.parcel || !row.lot) return null;", so every miss pays an extra DB round trip for inputs it discards — move the read below the row check.
+
+REJECT — src/app/api/parcels/lookup/route.ts:159 "record, // ST.P1: written, unchanged, failed (a write ran), skipped (the meter refused or did not count) or none (nothing computed)," — looks like the record outcome should be returned to the client — it is log-only, which is correct because the dated note states the change adds no response key.
+
+REJECT — src/lib/parcels/lookup-flow.ts "let pageResponse: Record<string, unknown> | null = null;" — looks like a leftover duplicate of the removed inline declaration — there is exactly one declaration and both the held/findOnly guard and mobilePageView read the same variable.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none at CRIT or HIGH; the two MED items above (a record write after a committed insert or a counted open would turn a success into a 500) are deferrable and rest on the writers' documented never-throws behavior.
+
+---
+⏱  127568ms (127.6s)
+📊 Tokens — total: 55594, input: 32283, output: 23311, reasoning: 22380

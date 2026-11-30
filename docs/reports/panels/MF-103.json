@@ -1,0 +1,36 @@
+{
+  "task": "MF-103",
+  "item": "McApp card 10, phone half (task-479, PLAN-479-phone-now): the phone Log in, Create account and Confirm pages and the shared auth parts drawn to Small Pages v8 login.html and create-account.html; the bottom shelf, the default library theme, the status bar, ErrorBoundary, the native splash colour and userInterfaceStyle in Daylight. Later half under the same row (prereg MF-103-2): the Opening page, the icon and the splash image.",
+  "class": "E",
+  "stage": 8,
+  "date": "2026-11-30",
+  "head": "prereg 1 (round 218); commits 1 to 6",
+  "cards": [
+    "Operator, verbatim (RR-0546, MD:2824): \"Every web or app page is in Dayligtht - no confusion\".",
+    "Operator, verbatim (RR-0575, MD:2971): \"(b) UPdate the Sign-In Page to Dalylight mode - App- LOG IN\".",
+    "Operator, verbatim (RR-0582, MD:3006): \"They should follow or be exactly the same are the MAxBLD Small Pages\".",
+    "Operator, verbatim (RR-0583, MD:3010): \"MAX BLD logo and tagline line need to be in the same place - modularize the build\".",
+    "Operator, verbatim (RR-0594, MD:3064): \"sounds good!\"."
+  ],
+  "plan": "PLAN-479-phone-now on the task-479 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-479/context-r1.md (plan lens set and three seats); every finding ruled by the separate plan grounder Cairn-Ground-P479 in docs/reports/reviews/task-479/GROUNDER-PLAN.md, TRIAGE-PLAN.md and QUESTIONS-RULED.md. Tests first: section 3 of the plan governs; proof by picture pairs, section 4.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-11-30/BL-MCAPP479/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder Cairn-Ground-P479",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "three operator questions carried with their built defaults (QUESTIONS-RULED.md Q1 to Q3: the unticked terms line wording, the font, the departures table D1 to D9)",
+    "the picture-pair index seen by the orchestrator before the card is called ready (plan section 4, RR-0581)"
+  ],
+  "followups": [
+    "the later half: Opening page, icon, splash image (prereg MF-103-2, RR-0575 (a) and (c))",
+    "census line cites into the auth pages refreshed after task-474 and task-480 fold (plan question 4)",
+    "recording the terms tick: card 9 server check (task-474, RR-0594)",
+    "Confirm your email first, Email confirmed, Send a new link: task-476 (departures D8, D9)"
+  ],
+  "evidence": "docs/reports/lanes/2026-11-30/BL-MCAPP479/",
+  "notes": []
+}

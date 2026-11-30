@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T19:26:46.673Z file_sha256=a0539b16444e78bfcfeb1b3223df8c79d35926f6e2b5f5bd5d0528dbc1705165 prompt_sha256=23dd57dd166b0c5e92012059942531f44f68b6b6c425d14c38669ecd98789563
+🔍 Lens review of docs/reports/lanes/2026-11-30/BL-MCAPP479/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — mobile/__tests__/daylightApp.test.ts "const LEGACY_CLASS = /\b(?:bg|text|border|ring|fill|stroke|placeholder|divide|from|to|via)-(?:zinc-\d{2,3}|red-\d{3}|amber-\d{3}|feed|bg-feed|bg-card|bg-elevated|border-subtle|text-primary|text-secondary|text-muted|amber-hardhat|amber-glow|red-alert|green-go)\b/g;" — it flags role-backed utilities (`bg-card`, `text-muted`, `text-primary`) that the theme case in the same file pins to Daylight keys ("'--card': 'report-card'", "'--muted': 'report-tile'"), so a page correctly using `bg-card` is reported as holding a legacy dark token — keep the palette/hex tokens and drop the role-backed utilities from the pattern (or rename the lock to "no semantic role utilities" so the intent matches what it rejects).
+
+DEFER severity=LOW — mobile/__tests__/signIn.behaviour.test.tsx "jest.replaceProperty(Platform, 'OS', 'ios');" — the platform is replaced but nothing restores it in the file's `beforeEach`/`afterEach`, so the 'android' left behind by the next case is inherited by every later case in the file (the RN jest default is 'ios') and any case added after them becomes order-dependent — restore it in `afterEach` (capture the original) or set `Platform.OS` explicitly in every case that depends on it.
+
+DEFER severity=LOW — mobile/__tests__/maxbldHelp.test.ts "expect(String(warn.mock.calls[0]![0])).toContain('reset');" — the `!` converts "the code logged nothing" into a TypeError that hides the real failure, and this console spy plus the `Linking.openURL` spy above it are never restored, unlike the neighbouring case in the same file that ends with "warn.mockRestore();" — assert `expect(warn).toHaveBeenCalled()` first, then read `warn.mock.calls[0][0]`, and restore both spies.
+
+DEFER severity=NIT — mobile/__tests__/signIn.behaviour.test.tsx "it('Apple (iOS): a second tap while the first is in flight does not open Apple again; Apple while Google is in flight starts nothing', async () => {" — the body presses Google while Apple is in flight and asserts `expect(mockGoogleSignIn).not.toHaveBeenCalled();`, so the second case named in the title (Apple press while Google is in flight) is never exercised — either drop that half of the title or add a Google-first tap followed by an Apple press.
+
+DEFER severity=NIT — mobile/__tests__/appIcon.test.ts "expect([name, lock.packages[''].dependencies?.[name]]).toEqual([name, sdk[name]]);" — the cast `as { packages: Record<string, {...}> }` types the lock root entry as always present while the `?.` admits it may be undefined, so a lock without that entry throws "Cannot read properties of undefined" instead of a readable assertion — read the root entry once, assert it is defined, then compare the version.
+
+DEFER severity=NIT — mobile/__tests__/signIn.behaviour.test.tsx "jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpenPage(...(a as [])), openResetPassword: (...a: unknown[]) => mockOpenReset(...(a as [])) }));" — casting the argument array to the empty tuple `[]` tells TS the call has no arguments, so a change in the page's call arity is silently accepted by the compiler — forward the jest.fn directly (`openMaxbldPage: mockOpenPage`), which keeps the args uncast and `toHaveBeenCalledWith` working.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none
+
+---
+⏱  148258ms (148.3s)
+📊 Tokens — total: 57301, input: 27945, output: 29356, reasoning: 28473

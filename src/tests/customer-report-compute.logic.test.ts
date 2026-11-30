@@ -14,6 +14,9 @@
 //   C7 one core   the entry calls the step's own exports; no formula of the core is written in the entry
 //   C8 types      the rows of the page's own building types are equal when the compute is cut to those types (measurement pinned; the entry runs all types)
 //   C9 current    a computed ungated lot has freshness verdict `current` and a non-null page
+// ST.P1 (task-265, plan R4): the entry is computeLot (it exposes its rows and stamp once, with the page); `computeCustomerPageResponse` below is its
+// page alone. C2 parity now compares the computed page with W over the RECORD those same rows make (buildPendingRecord, read back through the real
+// record read with the real settings sha over the same config); the C6 importer pin moves to the record writer; "contains no write verb" stays true.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -48,12 +51,15 @@ vi.mock('../../scripts/lib/compute/compute-maxbld-scenarios.js', async () => {
   return { ...m, default: m };
 });
 
-import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';
-import { readCustomerPageResponse, pageForVerdict } from '@/lib/parcels/report-page';
+import { computeLot } from '@/lib/parcels/report-compute';
+import { readCustomerRecord, pageForVerdict } from '@/lib/parcels/report-page';
+import { buildPendingRecord, type PendingOption } from '@/lib/parcels/report-record';
 import { projectStoredPage, pageOptions, type StoredRow } from '@/lib/report-projection/project';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 
 const REF = 'P-123';
+/** The entry's page alone (the LOAD.1 shape the cases below were written for). */
+const computeCustomerPageResponse = async (ref: string): Promise<Json | null> => (await computeLot(ref))?.response ?? null;
 // a golden lot whose full compute is cheap (about 4 s; lot 119522 is cheaper but its sizes are not evaluated; the other golden lots take 7 to 16 s each, measured by the lane scan)
 const LOT_ID = 428050;
 const SLOW = 120_000;
@@ -83,8 +89,10 @@ const parcelRow = (row: Json): Json => ({
 });
 interface Scenario { parcel?: Json | null; batch: Json[]; batchError?: Error }
 const batchCalls: Array<{ text: string; binds: unknown[] }> = [];
-/** The scripted pool: the parcels read, the two lookup tables, the batch statement, and W's own stamp and stored-row reads (rows = the core's rows, stored). */
-const script = (s: Scenario, stored: Json[] | null = null) => async (text: string, binds?: unknown[]) => {
+/** The scripted pool: the parcels read, the two lookup tables, the batch statement, and W's own stamp, input-stamp and record reads (record = the core's rows, stored). */
+const script = (s: Scenario, stored: PendingOption[] | null = null) => async (text: string, binds?: unknown[]) => {
+  if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: null }] };
+  if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) return { rows: stored ?? [] };
   if (/FROM parcels WHERE parcel_id/.test(text)) return { rows: s.parcel === null ? [] : [s.parcel ?? parcelRow(ROW)] };
   if (/FROM bylaw_resolution_units/.test(text)) return { rows: RAW.bylaw_resolution_units };
   if (/FROM bylaw_resolution_texts/.test(text)) return { rows: RAW.bylaw_resolution_texts };
@@ -94,11 +102,9 @@ const script = (s: Scenario, stored: Json[] | null = null) => async (text: strin
     return { rows: s.batch };
   }
   if (/FROM bylaw_resolution_lot_stamps/.test(text)) return { rows: [{ lot_gate: ROW.lot.lot_gate, table_version: ROW.lot.table_version, evaluator_version: ROW.lot.evaluator_version }] };
-  if (/to_regclass\('public\.parcel_maxbld_scenarios'\)/.test(text)) return { rows: [{ present: stored !== null }] };
-  if (/FROM parcel_maxbld_scenarios WHERE parcel_id/.test(text)) return { rows: stored ?? [] };
   throw new Error(`unexpected pool query: ${text}`);
 };
-const use = (s: Scenario, stored: Json[] | null = null): void => { poolQuery.mockImplementation(script(s, stored)); };
+const use = (s: Scenario, stored: PendingOption[] | null = null): void => { poolQuery.mockImplementation(script(s, stored)); };
 
 beforeAll(() => {
   CORE = rq(path.join(ROOT, CORE_REL)) as Json;
@@ -131,7 +137,7 @@ describe('C1 the gate: the existing web live switch only', () => {
   });
   it('the gate is the first statement of the entry and is the web live switch alone (source order: no session, admin or second switch)', () => {
     const src = read('src/lib/parcels/report-compute.ts');
-    const body = src.slice(src.indexOf('export async function computeCustomerPageResponse'));
+    const body = src.slice(src.indexOf('export async function computeLot'));
     expect(body).toMatch(/\{\s*\n\s*if \(!MAXBLD_WEB_LIVE\) return null;/);
     expect(src).not.toMatch(/sessionGate|isProfileAdmin|is_admin|getCurrentUserContext|tester/i);
     expect([...src.matchAll(/MAXBLD_[A-Z_]+/g)].map((m) => m[0])).toEqual(['MAXBLD_WEB_LIVE', 'MAXBLD_WEB_LIVE']);
@@ -144,11 +150,18 @@ describe('C1 the gate: the existing web live switch only', () => {
 });
 
 describe('C2 parity: the computed page is the page W projects from the same rows', () => {
-  it('equals readCustomerPageResponse over the same lot stored, is not an empty page, and bound the batch to this one lot', async () => {
-    use({ batch: [ROW] }, CORE_ROWS.map(asStored));
-    const w = await readCustomerPageResponse(REF);
+  it('equals W over the record the same rows make (stored, read back with the real settings sha), is not an empty page, and bound the batch to this one lot', async () => {
+    use({ batch: [ROW] });
+    const lot = await computeLot(REF);
+    expect(lot).not.toBeNull();
+    const pending = buildPendingRecord(lot as NonNullable<typeof lot>);
+    expect(pending?.options.map((o) => o.option_key)).toEqual(['detached_house', 'detached_houseplex']);
+    use({ batch: [ROW] }, pending?.options ?? []);
+    const stored = await readCustomerRecord(REF);
+    expect(stored?.lineage.freshness.verdict).toBe('current');
+    const w = pageForVerdict(stored as NonNullable<typeof stored>);
     expect(w).not.toBeNull();
-    const computed = await computeCustomerPageResponse(REF);
+    const computed = lot?.response ?? null;
     expect(computed).toEqual(w);
     expect((computed as { not_evaluated: string[] }).not_evaluated).not.toContain('o1');
     expect(Object.keys((computed as { values: Json }).values).some((k) => k.startsWith('o1.size'))).toBe(true);
@@ -246,17 +259,17 @@ describe('C6 the fence: pool, projection, switch, the miss rule; lazy core and c
     const walk = (d: string): string[] => (fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(path.join(d, e.name))) : /\.(ts|tsx)$/.test(e.name) ? [path.join(d, e.name)] : [])) : []);
     return walk('src').filter((f) => !f.startsWith('src/tests/') && f !== 'src/lib/parcels/report-compute.ts' && /from '[^']*lib\/parcels\/report-compute'/.test(fs.readFileSync(path.join(root, f), 'utf8')));
   };
-  const FLOW_ONLY = ['src/lib/parcels/lookup-flow.ts'];
-  it('the flow file is the only importer of the entry; the entry is imported by nothing else outside the tests', () => {
-    expect(importersOf(ROOT)).toEqual(FLOW_ONLY); // STD.ROUTE (task-383): the flow file moved out of the route; the route imports the flow
+  const FLOW_ONLY = ['src/lib/parcels/report-record.ts'];
+  it('the record writer is the only importer of the entry; the entry is imported by nothing else outside the tests', () => {
+    expect(importersOf(ROOT)).toEqual(FLOW_ONLY); // ST.P1 (task-265): the record writer calls the entry (readOrComputeLot); the flow calls the writer. Prior: the flow file (STD.ROUTE, task-383)
   });
   it('RED plant: a planted second importer fails the lock; the control tree passes it (same walk and filter)', () => {
     const mk = (extra: boolean): string => {
       const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'std-route-'));
       const put = (rel: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.writeFileSync(path.join(tmp, rel), text); };
-      put('src/lib/parcels/lookup-flow.ts', "import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';\n");
+      put('src/lib/parcels/report-record.ts', "import { computeLot } from '@/lib/parcels/report-compute';\n");
       put('src/lib/parcels/report-compute.ts', "export const x = 1;\n");
-      if (extra) put('src/app/api/parcels/other/route.ts', "import { computeCustomerPageResponse } from '@/lib/parcels/report-compute';\n");
+      if (extra) put('src/app/api/parcels/other/route.ts', "import { computeLot } from '@/lib/parcels/report-compute';\n");
       return tmp;
     };
     const control = mk(false); const planted = mk(true);

@@ -1,0 +1,32 @@
+{
+  "task": "task-265",
+  "item": "ST.P1 store on first open, the MB-38 record writer for one lot: migration 337 parcel_report_records (created empty, Class B; RR-0555 A), the writer src/lib/parcels/report-record.ts (readOrComputeLot, writeLotRecord, ensureLotRecord), the record read and stamp check (src/lib/report-projection/read-stored.ts readStoredRecord, project.ts recordMoved, settings-sha.ts), wired at the search pick (the lookup route writes after its meter), on track (storeTrackedRecord) and on owner input (the lot-size route). No price, no trace, no all-lot fill.",
+  "class": "E",
+  "stage": 8,
+  "date": "2026-11-29",
+  "head": "commits 0 (5f60f01eb prereg-MB-38-1 round 216; 0cfb9c533 prereg-MF-48-4 round 217), then the work commit",
+  "cards": [
+    "Operator, verbatim (RR-0271, MD:1061): \"2. y\".",
+    "Operator, verbatim (RR-0544, MD:2809): \"2 a - sotre on first open - just ensure this hasnt bee n built already\".",
+    "Operator, verbatim (RR-0555, MD:2870): \"A\"."
+  ],
+  "plan": "PLAN-265-v2 on the task-265 card (Implementation Plan, Plan hash 5522143fd4c5), ruled by the plan grounder (docs/reports/reviews/task-265/GROUNDER-PLAN.md, TRIAGE-PLAN.md; seats integration, reality-check and regression). Tests first: section 5 of the plan.",
+  "output": "OUTPUT review owed at the lane output stage: the DeepSeek code-review lens on the whole task diff (out-code-review[-pN].txt with their inputs), filed in docs/reports/lanes/2026-11-29/BL-MCSTOR265/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359). Red: the lane dir red.out and red2.out (refused commit attempts with only the tests and the task file staged, against a do-nothing stub of report-record.ts, then also with the three route callers at HEAD); green: the work commit's hook run.",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded at the plan)",
+    "integration, reality-check and regression seats (plan)",
+    "DeepSeek code-review lens (output, owed)",
+    "separate output grounder (owed)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "migration 337 on dev: the separate DB lane's rehearsal on the test stack, then the operator's typed GO (task-274, L.5b)",
+    "the growth ceiling (doc-16 open point 1): HELD for the operator; the live switch stays off before he names it"
+  ],
+  "followups": [
+    "after the dev GO: src/lib/db/generated/schema.ts and relations.ts hand-followed from the dev introspect, then the surface registry regenerated (plan section 4 step 9); policy-config verified_source re-pointed to schema.ts; the src-sql-ledger uncatalogued pin drops parcel_report_records at the witness recapture (D-92)",
+    "price at open ST.C1 (task-277); the stamp check's remaining scope ST.P2 (task-272); purge ST.P4 (task-291); background refresh TRK-1 a"
+  ],
+  "evidence": "docs/reports/lanes/2026-11-29/BL-MCSTOR265/",
+  "notes": []
+}

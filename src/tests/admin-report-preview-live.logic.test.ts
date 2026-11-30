@@ -24,6 +24,7 @@ vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: v
 import { formatPageRule as formatPageRuleWith, PAGE_RULES, TEXT_RULES } from '@/lib/report-projection/format';
 import { SQM_TO_SQFT } from '@/lib/parcels/geometry';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
+import { CURRENT_BUILDING_TYPES_SHA, settingsShaOf } from '@/lib/report-projection/settings-sha';
 import { pageBindings, pageOptions, projectStoredPage, SQFT_PER_M2, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
 // FIX.PROJ (task-372): the formatter takes the factor as a parameter (it imports nothing); the page reads it once in project.ts.
 const formatPageRule = (rule: string, n: number) => formatPageRuleWith(rule, n, SQFT_PER_M2);
@@ -249,6 +250,25 @@ describe('the current seed hashes equal the step\'s own (twin parity)', () => {
     const cat = req(path.join(ROOT, 'scripts/lib/compute/maxbld/catalogue.js')) as Json;
     const theirs = cat.seedShas(SEEDS);
     expect(CURRENT_SEED_SHAS).toEqual({ catalogue_sha: theirs.catalogue_sha, switchboard_sha: theirs.switchboard_sha });
+  });
+  // ST.P1 (task-265, plan R7): the record's two other current stamp parts are twins of the core's own hashes.
+  it('ST.P1: the building-types sha twin equals the catalogue seedShas building_types_sha over the committed seed', () => {
+    const cat = req(path.join(ROOT, 'scripts/lib/compute/maxbld/catalogue.js')) as Json;
+    const bt = req(path.join(ROOT, 'scripts/seeds/bylaw/building-types.json')) as Json;
+    expect(CURRENT_BUILDING_TYPES_SHA).toBe(cat.seedShas({ buildingTypes: bt }).building_types_sha);
+  });
+  it('ST.P1: the settings-sha twin equals the core\'s hex (lookupsFor over the same validated config), and moves when one setting moves', async () => {
+    const core = req(path.join(ROOT, 'scripts/lib/compute/compute-maxbld-scenarios.js')) as Json;
+    const lv = req(path.join(ROOT, 'scripts/seeds/logic_variables.json')) as Record<string, { default: unknown }>;
+    const desc = req(path.join(ROOT, 'scripts/compute-maxbld-scenarios.descriptor.json')) as { config: { logic_variables: Array<{ name: string }> } };
+    const config: Json = {};
+    for (const d of desc.config.logic_variables) config[d.name] = lv[d.name]?.default;
+    const theirs = core.lookupsFor({ bylaw_resolution_units: [], bylaw_resolution_texts: [] }, config).settings_sha as string;
+    expect(theirs).toMatch(/^[0-9a-f]{64}$/);
+    expect(await settingsShaOf(config)).toBe(theirs);
+    const catalogue = req(path.join(ROOT, 'scripts/seeds/bylaw/layer3-catalogue.json')) as { settings: Array<{ id: string }> };
+    const first = catalogue.settings[0]?.id as string;
+    expect(await settingsShaOf({ ...config, [first]: 999 })).not.toBe(theirs);
   });
 });
 

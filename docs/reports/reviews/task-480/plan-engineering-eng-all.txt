@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-engineering.md model=deepseek-reasoner at=2026-11-30T15:13:13.499Z file_sha256=41c3dfab4c97ea4d530edec8a2173302a277be0e5b06ac709cd9381f6ae2d7b3 prompt_sha256=edddd9cc807de46f64a98fa62d6127f9d708ec56cd010a8c4cf0f191f146d062
+🔍 Lens review of docs/reports/reviews/task-480/in-plan-engineering-eng-all.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — 1.3 Mobile Front-End Patterns & UX "Primary interactive cards and buttons must use Reanimated `withSpring` for press-state feedback (scale or opacity)" and "must trigger a haptic" — PLAN §2 item 9 "a tap sets the answer and runs the lookup; the latch (SEMI:65) ignores a second tap; a failure shows the built error with Try again" — the card adds a new primary CTA (answer rows), a new confirm transition (tap moves on) and a new failure surface (Try again) with no plan step for withSpring press state, successNotification on the answer, or the error haptic on failure — add one step naming withSpring press feedback on answer rows/suggestion rows/recent rows and success/error haptics on the answer and the failed lookup.
+
+BUG severity=HIGH — 2.1 The "Unhappy Path" Test Mandate "you MUST include tests for error paths and silent failures" and 11 "Unhappy-path test cases listed: 400, 404, 500 (§2.1)" — PLAN §3 commit 1 "Red first: parcel-lookup-gate.infra.test.ts:610-611 flipped, plus: unsure lot, fast and answered, returns lines, page null, no compute, meter not_produced" — the modified lookup route (src/app/api/parcels/lookup/route.ts and types.ts are on the Files list) has no planned deep-layer failure test (lookup-flow throw) asserting a safe 500 that does not leak the raw .message — add a red test that forces the deepest lookup-flow call to throw and asserts 500 plus absent raw message.
+
+BUG severity=MED — 1.3 "All `Pressable` and `TouchableOpacity` elements must satisfy a minimum tappable area of **44px × 44px**" and "Bare text nodes used as CTAs are not permitted" — PLAN §2 item 9 "Gap 24 px between question and first answer, 12 between answers (RR-0577; lotMap.ts:61 gives 12 today)" — once the Continue row is deleted the answer rows become the only CTA, yet the plan fixes only the gaps and states no 44px minimum height for them — specify min height 44 on each answer row and the Try again control.
+
+BUG severity=MED — 11 Plan Compliance Checklist (UI Component Created/Modified) "375px viewport test in test plan" — PLAN §3 commits 6 and 7 "Red first: parcelScreens.golden.test.ts:293, :272, :194" and "reportChecked.behaviour.test.tsx:187 and :121, reportScreens.golden" — no step names a 375px viewport render for the redrawn search, semi, miss and loading screens — add an explicit 375px render assertion per redrawn screen.
+
+BUG severity=MED — 11 Pre-Review Self-Checklist (always applies, every WF) "Before declaring Green Light, generate a 5-10 item self-skeptical checklist from the spec section that governs the change ... Output PASS/FAIL per item in the response BEFORE running tests" — NONE — the plan's seven commits list red tests and spec rests but no per-change self-skeptical PASS/FAIL checklist — add the checklist step to each commit, sourced from Spec 100's governed section.
+
+DEFER severity=MED — 1.3 Design System Fidelity "Dark-mode colour tokens must use NativeWind `dark:` variants (e.g. `dark:bg-zinc-900`) rather than hardcoded" — PLAN §7 Q1 "MOCK:45 #a39a8b on white is about 2.8 to 1 by hand arithmetic" — new hardcoded hex values (placeholder grey, tile white, #8a8172) are introduced with no dark variant stated, while the plan itself notes "the shelf is dark (PS:217-226; _layout.tsx:54)" — name the dark-mode counterpart for each new colour token, bounded because the shelf is outside this card.
+
+DEFER severity=LOW — 10.3 API Route Discipline "New API routes must define Request/Response TypeScript interfaces in a shared types file (`src/lib/[feature]/types.ts`), not inline in the route" — PLAN §4 file list "src/app/api/parcels/lookup/types.ts" and §2 item 14 "the server change is the refusal at types.ts:57 plus comments" — the contract change lands in a types file under src/app/api rather than src/lib, low risk because no new route is created and the contract is machine-read by the descriptor.
+
+MET — 5.3 Red-Green Test Cycle "You MUST write and run a failing test (Red Light) BEFORE writing any feature or fix code" — PLAN §3 "1. Server, item 14. Red first: parcel-lookup-gate.infra.test.ts:610-611 flipped" — every one of the seven commits names its failing test before the code.
+
+MET — 1.1 Touch Targets "All interactive elements ... MUST have a minimum tappable area of **44px x 44px**" — PLAN §2 item 2 "one 44 by 44 slot at the right always (MOCK:46)", item 5 "padding on a min-h-[44px] Button", item 12 "Back to search 48 px" — the redrawn search and miss controls carry explicit 44/48 sizes.
+
+MET — 12.4 Global State (Zustand, NOT React Context) "Use Zustand stores" — PLAN §2 item 10 "new store M/src/store/semiAnswersStore.ts, copied from recentSearchesStore.ts" — the remembered semi answer is a Zustand store, not Context.
+
+MET — 3.2 Migration Rollback Safety "Every migration file in `migrations/` MUST contain both `UP` and `DOWN` blocks" — PLAN §6 "Database step: None. The server change is request validation only." — no schema change, so no UP/DOWN pair is owed.
+
+MET — 5.1 Typed Factories Only and 11 DB checklist "`src/tests/factories.ts` updated with new fields (§5.1)" — PLAN §6 "None." — Database Impact is NO, so the factories item does not fire.
+
+REJECT — 10.2 "Frontend WFs must NOT modify files in `scripts/`, `migrations/`, or `scripts/lib/`" — modifying scripts/surfaces descriptors, schemas and screen-checks.mjs — not a real issue because the plan declares "Domain mode: Cross-Domain" and the card carries a server change (item 14, src/app/api and src/lib), so it is not a Frontend WF.
+
+VERDICT: FAIL on the pasted engineering rules
+Clauses checked: 24   Unmet: 7
+
+---
+⏱  51210ms (51.2s)
+📊 Tokens — total: 33474, input: 24475, output: 8999, reasoning: 7526

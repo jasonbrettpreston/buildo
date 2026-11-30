@@ -3,11 +3,11 @@ id: TASK-466
 title: >-
   McWeb: plans, success and cancel pages (MF-86): the page after purchase
   directs people to the app; the landing plan boxes get their prices
-status: BUILT
+status: DONE
 assignee:
   - '@lane-BL-MCWEB466'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-29T01:17:00Z'
+updated_date: '2026-11-29T17:30:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -415,6 +415,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0550 · task-466 · Backlog; o
 2026-11-28 output review round 1 (lane BL-MCWEB466), what the reviewer must know. Departures from the plan, as built: (1) the check mark is an aria-hidden Mantine Text whose glyph is a content key, not an inline SVG (C-8 refuses an intrinsic element in a binding module, surface-conformance.logic.test.ts:591); (2) the plan key is not a hidden input: the action is a Stack drawn as a form whose one submit Button carries name=plan, value basic|pro (React posts the submitter in the FormData); (3) read names basic_reports and pro_reports replace plan_reports; the success page reads reports_limit, period_end, plan_price, plan_name and next_billing (PLANS_READS and SUCCESS_READS pinned against the page table); (4) changed words to show the operator before the push: "Start your {1 month} free trial", "Plans are not available", "Your account is being deleted", "We are confirming your plan" / "This takes a moment after checkout.", "No active plan"; the trial length is formatted with Intl unit month; (5) no STATIC web capture tool exists: the 14 goldens were written by the repo builder buildGoldens (src/tests/surfaces/surface-goldens.ts) from a one-shot lane script. Pre-approved decisions naming this card: D-88 (rule-lists-by-kind.md joins the Files line), D-89 (prereg-MF-86-2.json, FE-59), D-91 (the 29 step scorecard reports, row 1 migrations count 316 -> 317); D-93 and D-94 belong to task-468 (card 8) and are not in this range. Rulings: RR-0541 replaces RR-0540 item 1 (no new Stripe price; the existing sandbox prices; Daylight only; page after purchase A, a line sending people to the app; the four new parts approved); RR-0544, RR-0545, RR-0546 (every web and app page Daylight), RR-0550 (the generated 127-* reports are exempt from this review). Migration 336 ran on dev by the operator's typed GO (~/Buildo-scratch/dbjobs/MF86-336/dev/job.log, 2026-11-28 09:47: c1, c2, c3 PASS, "Done: 1 applied"). Owed (operator): the owner's y at the push for src/lib/auth/host-policy.ts (a protected path); saving each plan's amount in admin group "MaxBLD Stripe" (a wrong amount is refused naming what Stripe holds); the walk; reading the changed words; the open questions (sandbox price pair; Daylight restyle of the already-built dark pages). T3c (src/tests/db/text-settings.db.test.ts) runs only under test:db.
 
 2026-11-28 output round 1 fix (lane BL-MCWEB466; grounder Cairn-Ground-O466, docs/reports/lanes/2026-11-28/BL-MCWEB466/GROUNDER.md): three LOW findings fixed in two test files, test-only, as the grounder's FIXES-466.json gives them: out-code-review-p5#1 (src/tests/subscribe.security.test.ts: the signed-out case also asserts that no pool.query ran; red by a plant of a pool.query before the session redirect in the plans page, removed before the commit), out-code-review-p5#2 (src/tests/surfaces/web-landing-fixture.ts: the single-key trial read answers only parcel_tool_trial_months, any other single-key read now fails loudly in the generic handler; red by a scratch case in web-landing.logic.test.ts, removed before the commit), out-code-review-p5#5 (the same fixture: Object.hasOwn in place of the in operator). The 22 other LOW and NIT are recorded in TRIAGE.md; 8 findings rejected; no CRITICAL, HIGH or MED stands.
+
+2026-11-29: pushed (origin/wf1/mb-rulings 92fab6e9d).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

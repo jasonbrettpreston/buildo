@@ -7,9 +7,14 @@
 // projection without either importing the other (lock L1 in src/tests/admin-report-preview-live.logic.test.ts stays true: nothing outside the admin
 // area imports the admin producer). Moved here unchanged from stored-page.ts (MB-93): the four statements, the K2 lineage CASE, the column check.
 // Server only. No write, no meter, no entitlement, no usage, no user id: the caller decides who may read and what an absent lot means.
+// ST.P1 (task-265; MORNING-DECISIONS.md:704; RR-0555 "A"; doc-16 P3, P4, P6, P8): the customer read and the Tracked Lots list read the RECORD table
+// (parcel_report_records, one row per (parcel, option)) through readStoredRecord: one static statement that names every stamp column (CHK.5 reader rule),
+// the rows expanded into the same StoredRow shape and projected by the same function with the record's own stamp check (recordStampsOf). The admin
+// preview and the cohort keep the long form (readStoredPage, unchanged): one projection, two named reads, never one read function with a table switch.
 import type { QueryResult, QueryResultRow } from 'pg';
 import { CURRENT_SEED_SHAS, type SeedShas } from './seed-shas';
-import { pageBindings, projectStoredPage, type Lineage, type LotFacts, type LotStamp, type PageResponse, type StoredRow } from './project';
+import { pageBindings, projectStoredPage, RECORD_SHAPE_SHA, type Lineage, type LotFacts, type LotStamp, type PageResponse, type RecordStamp, type StoredRow } from './project';
+import { CURRENT_BUILDING_TYPES_SHA } from './settings-sha';
 
 /** A pg Pool or PoolClient: anything exposing parameterised `query`. */
 export interface Queryable {
@@ -32,6 +37,84 @@ const TABLE_SQL = "SELECT to_regclass('public.parcel_maxbld_scenarios') IS NOT N
 const ROWS_SQL = `SELECT building_type, field_id, increment, status, value, unit, reason, flags, content_sha,
        catalogue_sha, switchboard_sha, settings_sha, layer2_table_version, switches
   FROM parcel_maxbld_scenarios WHERE parcel_id = $1 ORDER BY building_type, field_id`;
+
+/** ST.P1: the lot's record rows, every stamp column named (doc-16 P3), by the integer parcels.id (parcel_pk, Spec 128 R-04). */
+const RECORD_SQL = `SELECT option_key, layer2_table_version, layer2_evaluator_version, settings_sha, catalogue_sha, switchboard_sha, building_types_sha,
+       shape_sha, input_stamp, fields, content_sha
+  FROM parcel_report_records WHERE parcel_pk = $1 ORDER BY option_key`;
+/** ST.P1: the DB clock (a compute's start, the record's computed_at) and the entered_at of the lot's active owner lot-size entry (null when none), in one row. */
+const RECORD_INPUT_SQL = `SELECT now() AS read_at,
+       (SELECT u.entered_at FROM parcel_user_inputs u
+         WHERE u.parcel_id = $1 AND u.input_key = 'lot_area' AND u.status = 'active'
+         ORDER BY u.entered_at DESC LIMIT 1) AS input_stamp`;
+
+/** ST.P1: one stored field of one option inside a record's `fields` (metric numbers and codes only, doc-16 P7). */
+export interface RecordEntry {
+  id: string;
+  increment: number | string | null;
+  status: string;
+  value: number | string | null;
+  unit: string | null;
+  reason: string | null;
+  flags: string[];
+  switches: NonNullable<StoredRow['switches']>;
+}
+/** ST.P1: one parcel_report_records row as read (input_stamp a timestamptz, fields the parsed jsonb). */
+export interface RecordRow {
+  option_key: string;
+  layer2_table_version: string;
+  layer2_evaluator_version: string;
+  settings_sha: string;
+  catalogue_sha: string;
+  switchboard_sha: string;
+  building_types_sha: string;
+  shape_sha: string;
+  input_stamp: Date | string | null;
+  fields: RecordEntry[];
+  content_sha: string;
+}
+/** ST.P1: the DB clock now and the active owner entry stamp of one lot (ISO text). */
+export interface RecordInputs { read_at: string; input_stamp: string | null }
+
+const isoOrNull = (v: unknown): string | null => (v === null || v === undefined ? null : new Date(v as string).toISOString());
+
+/** ST.P1: the DB clock and the active owner lot-size entry of the lot `parcelPk` (parcels.id). One static statement; a thrown query propagates. */
+export async function readRecordInputs(db: Queryable, parcelPk: number): Promise<RecordInputs> {
+  const r = (await db.query<{ read_at: Date | string; input_stamp: Date | string | null }>(RECORD_INPUT_SQL, [parcelPk])).rows[0];
+  if (!r) throw new Error('read-stored: the record input read returned no row');
+  return { read_at: new Date(r.read_at).toISOString(), input_stamp: isoOrNull(r.input_stamp) };
+}
+
+/** ST.P1 (the read guard CHK.5 names): each record row's own stamp parts, for the projection's record check. */
+export function recordStampsOf(rows: RecordRow[]): RecordStamp[] {
+  return rows.map((r) => ({
+    layer2_evaluator_version: r.layer2_evaluator_version ?? null,
+    settings_sha: r.settings_sha ?? null,
+    building_types_sha: r.building_types_sha ?? null,
+    shape_sha: r.shape_sha ?? null,
+    input_stamp: isoOrNull(r.input_stamp),
+  }));
+}
+
+/** ST.P1: the record rows as the StoredRow shape the projection takes (one per stored field; the option's shas on each). */
+export function recordStoredRows(rows: RecordRow[]): StoredRow[] {
+  return rows.flatMap((r) => (Array.isArray(r.fields) ? r.fields : []).map((e) => ({
+    building_type: r.option_key,
+    field_id: String(e.id),
+    increment: e.increment ?? null,
+    status: String(e.status),
+    value: e.value ?? null,
+    unit: e.unit ?? null,
+    reason: e.reason ?? null,
+    flags: Array.isArray(e.flags) ? e.flags : [],
+    content_sha: null,
+    catalogue_sha: r.catalogue_sha ?? null,
+    switchboard_sha: r.switchboard_sha ?? null,
+    settings_sha: r.settings_sha ?? null,
+    layer2_table_version: r.layer2_table_version ?? null,
+    switches: Array.isArray(e.switches) ? e.switches : null,
+  })));
+}
 
 /** One lot's stored page: the page response the renderer takes and the lineage (freshness verdict included). */
 export interface StoredPage {
@@ -70,4 +153,28 @@ export async function readStoredPage(db: Queryable, parcelId: string, current: S
     rows,
     current,
   });
+}
+
+/** ST.P1: one lot's stored record page, with the lot's integer id (the record key). */
+export interface StoredRecordPage extends StoredPage { parcel_pk: number }
+
+/**
+ * ST.P1: the lot by its parcel_id (varchar), its stamp, its owner input stamp and its RECORD rows, projected with the record's own stamp check against
+ * `settingsSha` (the current settings sha, settings-sha.ts) and the committed seed shas. `null` = no such parcel; no record row = not stored (a miss).
+ * A thrown query propagates: the caller decides (it is never read as a miss here).
+ */
+export async function readStoredRecord(db: Queryable, parcelId: string, settingsSha: string, current: SeedShas = CURRENT_SEED_SHAS): Promise<StoredRecordPage | null> {
+  const lot = await readLotFacts(db, parcelId);
+  if (lot === null) return null;
+  const stamp = (await db.query<LotStamp>(STAMP_SQL, [lot.id])).rows[0] ?? null;
+  const inputs = await readRecordInputs(db, lot.id);
+  const rows = (await db.query<RecordRow>(RECORD_SQL, [lot.id])).rows;
+  const stored = projectStoredPage({
+    lot,
+    stamp,
+    rows: recordStoredRows(rows),
+    current,
+    record: { stamps: recordStampsOf(rows), current: { settings_sha: settingsSha, building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA, input_stamp: inputs.input_stamp } },
+  });
+  return { ...stored, parcel_pk: lot.id };
 }

@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T16:16:12.837Z file_sha256=ec3f210d042366a696f0890010f8a6551353861c75cc6cf7a57e3d2aa9427ccc prompt_sha256=75989a59b3dd5930bae61e832de4d0752200f8ce6bd36e31bf3aa5c29a840734
+🔍 Lens review of docs/reports/reviews/task-479/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — RR-0546 "Every web or app page is in Dayligtht - no confusion" — plan question 8 "Left dark on purpose: NotificationToast.tsx:123 (MaxBLD sends no push before task-270) and the lead-app files. Confirm." — two app surfaces are left dark on the plan's own words, offered as an open question, with no ruling pasted exempting them, and the card calls a dark page a gap — fix: bring NotificationToast.tsx and the lead-app files onto the Files line, or obtain a written departure ruling before plan-lock and record it on the queue row
+BUG severity=HIGH — §10 Out-of-Scope Files "further changes per §9.4" — plan step 3 "one `<StatusBar style=\"dark\" />` in M/app/_layout.tsx" — `mobile/app/**/_layout.tsx` is declared out of scope and the only pasted §9.4 authority is 9.4a (strip `isFetching` from AppLayout) and 9.4b (doc-only), neither of which names a status bar — fix: remove the StatusBar from this lane, or amend with a named item and a ruling before the file joins the line
+BUG severity=HIGH — RR-0575 (b) "UPdate the Sign-In Page to Dalylight mode - App- LOG IN" — plan question 2 "Full name added, Confirm password removed (Show replaces it), Google and Apple below the form." — Daylight is an appearance ruling; new fields, a removed field and two provider buttons are behaviour no pasted ruling names, and the option is recommended as A — fix: restrict commits 4 and 5 to restyle with handlers, test ids and call order unchanged, and put the field and provider changes to the operator as a named departure needing its own ruling
+DEFER severity=MED — RR-0567 "One larger card (RR-0544), three parts, nothing more." — plan section 1 "Not here: the Opening page, the icon artwork, the splash image, all web parts, update-app and reset-password pages." — part 1 (landing's three owed details) and part 2 (red Delete account link) appear in no step of this plan and no other card or WF is named as their owner — fix: name the lane or card carrying parts 1 and 2 on the queue row and the task file, or add a second plan under the same row
+DEFER severity=MED — 2026-11-29 note "the tagline Lot Intelligence in place of Leads for the trades" — plan step 4 red test "two-tone lockup, tagline, title, labels, placeholders, Show" — the plan pins the tagline style but never states the copy, and the only text quoted is the current M/app/(auth)/sign-in.tsx:475 "Leads for the trades." — fix: state the tagline string in step 4 and pin it in signIn.behaviour.test.tsx
+DEFER severity=MED — RR-0546 "no confusion" — plan step 4 "full literals, each with its `dark:` twin, as lotMap.ts does" — every new auth key carries a dark appearance, which contradicts the lane's own step 1 lock (no dark classes in the auth pages) and the ruling that no MaxBLD page is dark — fix: drop the `dark:` twins from authPage.ts and let the lock cover that file too
+DEFER severity=MED — §9.4a "Spec 99's normative rules are violated until landed." — mobile/app/(app)/_layout.tsx:202 — the plan edits the mobile shell and the auth screens without naming where the still-unlanded P0 9.4a lands relative to this lane — fix: record 9.4a's order against this row in commit 0, even if the strip itself stays a separate WF3
+MET — RR-0575 (b) — commit 4, sign-in.tsx restyle — the sign-in page in Daylight is inside this lane
+MET — §10 Cross-Spec Dependencies "requires a WF1 amendment" — sections 1 and 3 — no §3, §4 or §5 change; no new bridge is added and B3/B6 stay as documented
+MET — §9.20 "only items with NO consumers AND NO upgrade-path obligation removed" — premises table 1 — PARCEL_SEARCH_TOKENS is left unread rather than deleted
+MET — §10 Out-of-Scope Files "All `mobile/src/store/*.ts`" — Files line — no store file is on the line
+MET — §10 Out-of-Scope Files "All `mobile/app/(onboarding)/*.tsx`" — premises RR-0594 paragraph — terms.tsx is left untouched and the reason is given
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 41   Unmet: 6
+Rules met: none
+
+---
+⏱  90425ms (90.4s)
+📊 Tokens — total: 30568, input: 14998, output: 15570, reasoning: 14496

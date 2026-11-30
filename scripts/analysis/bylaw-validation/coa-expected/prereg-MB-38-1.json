@@ -1,0 +1,119 @@
+{
+ "$comment": "Pre-registration, task MB-38 (the record table and its producer; task-265 ST.P1, store on first open; lane BL-MCSTOR265), prereg 1, committed alone and first, before the task-265 work commit (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine formula is touched (the writer stores the rows the step's own pure core returns; no catalogue, seed or scorer change), so every total below is the unchanged total of the newest prereg on the tip (prereg-MF-52-2.json, round 211). rules[] holds RULED Spec 69a rows only (arm C reads RULED ids): M-384 (Layer 3 is the step's own pure core; the read takes stored rows, never a recompute of a formula) and M-71 (the MB-38 shadow still gates what customers see: the live switch stays off). The rulings the plan rests on are listed in `rulings` (MD:704; doc-16 P2, P3, P4, P6, P7, P9; amendment A-MB38: no sample-lot record and no fill; pre-approved D-86: the migration revokes the client grants). Migration 337 (parcel_report_records, Spec 114 Class B, created empty) is claimed in ~/Buildo-scratch/ids/mig-337. In-file round 216 (claimed in ~/Buildo-scratch/ids/round-216).",
+ "schema": "coa-round-prereg-v1",
+ "round": 216,
+ "task": "MB-38",
+ "rules": [
+  "M-384",
+  "M-71"
+ ],
+ "rulings": [
+  "MD:704 (2026-11-18, McStorage policy v2: computed on first open, track or owner input, stored with the stamp; no record for lots nobody opened; no all-lot fill)",
+  "RR-0271 (MD:1063 \"2. y\")",
+  "RR-0278 (MD:1082)",
+  "RR-0543 (MD:2802)",
+  "RR-0544 (MD:2809)",
+  "RR-0555 (MD:2870 \"A\")",
+  "doc-16 P2, P3, P4, P6, P7, P9 and amendment A-MB38 (.cursor/MCBYLAWS-QUEUE.md:753)",
+  "D-86 (~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md)"
+ ],
+ "plan_ref": "backlog task-265 Implementation Plan (PLAN-265-v2 as folded after plan review round 1, sections 1, 4, 5 and 7; Plan hash 5522143fd4c5); docs/reports/reviews/task-265/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "expected_tests": [
+  "src/tests/report-record.infra.test.ts (R1, new)",
+  "src/tests/report-record.logic.test.ts (R1, new)",
+  "src/tests/db/parcel-report-records.db.test.ts (R2, new; runs under test:db at the rehearsal)",
+  "src/tests/customer-report-read.logic.test.ts (R3)",
+  "src/tests/parcels-lookup-page.logic.test.ts (R3)",
+  "src/tests/parcel-lookup-gate.infra.test.ts (R3)",
+  "src/tests/customer-report-compute.logic.test.ts (R4)",
+  "src/tests/parcel-tool-meter.logic.test.ts (R5)",
+  "src/tests/parcel-routes.security.test.ts (R5)",
+  "src/tests/parcels-tracked.infra.test.ts (R6)",
+  "src/tests/parcels-lot-size-route.infra.test.ts (R8)",
+  "src/tests/policy-checks-chk5.logic.test.ts (R7)",
+  "src/tests/proof-slice.logic.test.ts (R7)",
+  "src/tests/src-sql-ledger.logic.test.ts (R7)",
+  "src/tests/admin-report-preview-live.logic.test.ts (R7)"
+ ],
+ "expected_other_moves": [
+  "the tests R1 to R8 red then green",
+  "CHK.5 from WAITS to enforced (policy-config.json chk5_tables names parcel_report_records)",
+  "proof-slices.json: the chk5-mcstorage row no longer waits; storage-probes flips when task-265 is DONE",
+  "the lookup and Tracked Lots pins moved to the record read"
+ ],
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file"
+}

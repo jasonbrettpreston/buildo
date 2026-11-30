@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T16:16:12.835Z file_sha256=a6c4875529b28afa2c743b1f8847d40face9c4f540e860408b34f0aac5d7335f prompt_sha256=1e98f42a65404bd8d9cae0846646af52c9364cec0db7c4c6df67982553053d15
+🔍 Lens review of docs/reports/reviews/task-479/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-479 "One larger card (RR-0544), three parts, nothing more." and "Each needs a named part or an exception to the one-footer pin; the plan names each and its reason" — Plan "Not here: the Opening page, the icon artwork, the splash image, all web parts, update-app and reset-password pages." — Part 1 (the landing's three owed details, each to be named with its reason) and Part 2 ("Part 2, the Account page's Delete account link ... one danger link class key") appear in no commit, no files-line entry and no named later half, so two of the card's three parts are unplanned — add Part 1's three named parts or a recorded exception and Part 2's danger link key to this plan, or record an operator ruling that splits the card.
+
+BUG severity=HIGH — RR-0575 "APP SLpash page in Daylight on MaxBLD Small Pages" and "For the app logo ... I want to use a new icon" — Plan section 1 "Not here: the Opening page, the icon artwork, the splash image" and section 8 "planned, not built here" — the operator's items (1) and (c) are deferred with no pasted ruling authorizing the deferral and no later lane named beyond "the later half under the same queue row" — bring the opening.html Daylight conversion and the icon into this plan, or record the operator's words authorizing the later half.
+
+BUG severity=HIGH — fe.53 "before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032)" — Plan ON list "Spec 93 :204-293; Spec 117 :222, :260, :282; the queue file" — the lane changes four MaxBLD phone pages and the shelf yet cites no read of §11b.3 or §11b.7, so any page ruling there is unknown at plan-lock — add the §11b.3 rows for sign-in, sign-up, confirm and the shelf plus §11b.7 to the premises, quoting any ruling that constrains the redraw.
+
+DEFER severity=MED — fe.33 "every displayed string, library default strings and form error messages included, comes from content." — Plan "Then new M/src/constants/authPage.ts (one class table for the family, full literals..." and "supabaseErrors.ts:15 and :21" — new user-visible copy (auth error wording, the mock's words for the email states, help text) is authored in code with no content source named and no exempt-files list — name the content file each new string comes from, or record the page in the exempt list the lock reads before the lane.
+
+DEFER severity=MED — note 2026-11-30 "the plan's first deliverable is one table of every Small Pages v8 frame, web and phone, marked built in Daylight, built but dark, or not built, with the card that owns it; a frame with no owner is brought to the operator as a gap" — Plan NONE (section 2 lists only the dark files this lane touches, section 9 asks seven unrelated questions) — the required first deliverable is absent, so frames with no owner are not surfaced to the operator — add the frame table with state and owning card per frame as the plan's opening section.
+
+DEFER severity=MED — fe.07 "mobile, web, admin and PDF render the same declaration; parity compares each target's real output" — Plan "Pairs, each built screen beside its frame, saved under ~/Buildo-scratch/lanes-20261130/mcweb-479/pictures/" — the phone screens are compared to scratch mock frames, never to the web target's own rendered output, and the conformance lock is touched only to retarget two theme pins — add the sign-in surface to the conformance manifest with a phone-against-web parity check, or record that the page has one declared target.
+
+DEFER severity=MED — fe.46 "No hand-built standard component." and "a new library, a new component kind or a new binding outside §11b.5 is an operator ruling before it is built" — Plan "new M/src/constants/authPage.ts (one class table for the family, full literals..." — the plan draws new phone parts (two-tone lockup, "or" divider, terms box, footer links, Show toggle) from the mock behind a new constants table and never says whether RN Reusables (Spec 90 §6) already supplies them — for each new part name the existing component it reuses, or the operator ruling that permits a new kind.
+
+DEFER severity=LOW — fe.48 "Anything in a Stitch export with no source (a ruling, a spec, a setting or a DB field) is left out and is not raised as a decision" — Plan "Pages with no owner: update-app.html (no minimum-version code under mobile/)" — sourceless mock frames are raised as operator decisions and a proposed card rather than left out — keep them out of this card and list them only as owned-gap rows in the frame table.
+
+MET — task-479 "First step: a measured count of which phone pages and tokens are still dark" — Plan "M/app/(auth)/sign-in.tsx:466 `bg-zinc-950`" and "scripts/surfaces/_schema/mobile-theme.json:4-21, M/global.css:8-25" — the dark files, lines and theme tokens are counted with cites.
+MET — RR-0575 "UPdate the Sign-In Page to Dalylight mode - App- LOG IN" — Plan commit 4 "two-tone lockup, tagline, title, labels, placeholders, Show, "Log in", "Logging in…"" — the phone Log in page is redrawn to the Small Pages v8 Daylight mock with a red-first behaviour test.
+MET — fe.56 "Prove each lock RED on a fixture" — Plan "Red: new M/__tests__/daylightApp.test.ts (...; planted cases; named exemptions ...)" — the new lock is written red with planted defects and runs before the code, in commit order.
+MET — fe.57 "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of" 44px x 44px — Plan "Show 600 14/20 in a 44 slot" and "16 gap, 44 high" — the new interactive parts keep the 44 px floor carried from the mock.
+MET — fe.54 "An unhandled state is a FAIL, not a blank screen." — Plan "bad border and left error" and "ErrorBoundary classes" — the failure display for the auth pages is named and pinned in the behaviour test.
+MET — fe.05 "no maths in the UI" — Plan "one class table for the family" — the lane adds classes only, no derived number or unit switch is computed on the client.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 28   Unmet: 3
+Rules met: fe.05, fe.50, fe.54, fe.56, fe.57
+
+---
+⏱  91988ms (92.0s)
+📊 Tokens — total: 34410, input: 18383, output: 16027, reasoning: 14457

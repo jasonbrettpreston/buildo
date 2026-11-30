@@ -141,10 +141,14 @@ describe('driver CLI', () => {
     fs.writeFileSync(msg, 'feat(1_x): z\n');
     expect(cli(dir, '--commit-msg', msg).status).toBe(0);
   });
-  it('--all on the committed tree is green (the suite and CI backstop) and WAITS', () => {
+  // ST.P1 (task-265, plan R7): chk5_tables names parcel_report_records (verified from migration 337), so the committed tree is ENFORCED, not WAITS.
+  // Prior title: "--all on the committed tree is green (the suite and CI backstop) and WAITS".
+  it('--all on the committed tree is green (the suite and CI backstop) and enforced: the record table is named and verified, no WAITS', () => {
     const r = cli(ROOT, '--all');
     expect(r.stdout + r.stderr).not.toMatch(/FAIL/);
-    expect(r.stdout).toMatch(/^WAITS CHK\.5 /m);
+    expect(r.stdout).not.toMatch(/^WAITS CHK\.5 /m);
     expect(r.status).toBe(0);
+    const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/reports/policy/policy-config.json'), 'utf8')) as { chk5_tables: Array<{ name: string; verified: boolean; producers: string[] }> };
+    expect(cfg.chk5_tables.map((t) => [t.name, t.verified, t.producers])).toEqual([['parcel_report_records', true, ['src/lib/parcels/report-record.ts']]]);
   }, 60000);
 });

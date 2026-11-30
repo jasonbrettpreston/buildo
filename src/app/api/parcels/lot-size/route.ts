@@ -15,6 +15,10 @@
 //   5. rate — the existing withRateLimit, bucket parcels-lot-size:{uid}, window one day, limit from the admin setting (D-4: 5 a day) -> 429.
 //   6. one transaction — 404 unknown lot, 409 LOT_SIZE_ALREADY_ENTERED (with the stored entry), 400 OUT_OF_RANGE / FAR_FROM_CITY_RECORD with the
 //      server-formatted message (D-2, D-3), else the insert (source 'user', entered_at by the DB clock).
+// ST.P1 (task-265, trigger 3, owner input; MORNING-DECISIONS.md:704, :720 "one path, no exception path"): after the insert commits, ensureLotRecord
+//   (src/lib/parcels/report-record.ts) makes the lot's record current: the record is stamped with the active entry (input_stamp), so the new entry makes
+//   the old record stale and it is recomputed. It never throws: a failed store is logged and the POST still answers. 6c.6 (task-97) adds its own calls to
+//   the same function. While the switch is off this route answers ENTRY_OFF before it, so nothing is called.
 // Log hygiene (fold F7): uid, parcel_id, outcome, duration — never the typed value; logError context is a whitelist (never the body).
 
 import type { NextRequest } from 'next/server';
@@ -27,6 +31,7 @@ import { badRequestZod, forbiddenSubscription, internalError, rateLimited, unaut
 import { logInfo } from '@/lib/logger';
 import { parcelToolAccess } from '@/lib/parcels/tool-gate';
 import { insertLotSizeEntry, LotSizeRefusal, readLotSizeSettings } from '@/lib/parcels/lot-size-entry';
+import { ensureLotRecord } from '@/lib/parcels/report-record';
 import { LotSizeEntryResponseSchema, parseLotSizeBody } from './types';
 
 const TAG = '[api/parcel-lot-size]';
@@ -41,8 +46,8 @@ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
   const ctx = await getCurrentUserContext(request, pool, { needsTrade: false });
   if (!ctx) return unauthorized();
   const t0 = Date.now();
-  const done = (outcome: string, parcel_id: string | null) =>
-    logInfo(TAG, 'lot size entry', { uid: ctx.uid, outcome, parcel_id, duration_ms: Date.now() - t0 });
+  const done = (outcome: string, parcel_id: string | null, extra: Record<string, unknown> = {}) =>
+    logInfo(TAG, 'lot size entry', { uid: ctx.uid, outcome, parcel_id, duration_ms: Date.now() - t0, ...extra });
 
   try {
     // 2. The switch: OFF refuses before any other read or write (D-6).
@@ -83,7 +88,9 @@ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
     // 6. One transaction.
     try {
       const lot_size = await withTransaction((client) => insertLotSizeEntry(client, body, ctx.uid, settings));
-      done('stored', body.parcel_id);
+      // ST.P1 trigger 3: after the insert has committed; never throws (a failed store is logged by the writer); its outcome joins the log line.
+      const record = await ensureLotRecord(body.parcel_id, 'owner_input');
+      done('stored', body.parcel_id, { record });
       return ok(LotSizeEntryResponseSchema.parse({ lot_size }));
     } catch (cause) {
       if (cause instanceof LotSizeRefusal) {

@@ -1,0 +1,35 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T15:26:21.147Z file_sha256=abd7522f74e4fa96b3c3f9fac327edf4479b027cc175de1e7c8d580d96bd9a6b prompt_sha256=7ed9eaccb842bae2673b7c09d312e0b4da89e9866c177eb6ed389681ba3e37df
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCAPP467/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+[deepseek-review] deepseek-reasoner working… reasoning 10020 chars, answer 0 chars, 15s
+[deepseek-review] deepseek-reasoner working… reasoning 20388 chars, answer 0 chars, 30s
+[deepseek-review] deepseek-reasoner working… reasoning 31106 chars, answer 0 chars, 45s
+[deepseek-review] deepseek-reasoner working… reasoning 41532 chars, answer 0 chars, 60s
+[deepseek-review] deepseek-reasoner working… reasoning 52892 chars, answer 0 chars, 75s
+[deepseek-review] deepseek-reasoner working… reasoning 63358 chars, answer 0 chars, 90s
+[deepseek-review] deepseek-reasoner working… reasoning 71821 chars, answer 1898 chars, 105s
+DEFER severity=MED — mobile/tsconfig.json:6 "\"types\": [" — putting "jest" and "node" in the app program makes Node and Jest globals (process, Buffer, require, describe) visible to mobile/app and mobile/src, so a Hermes-illegal reference typechecks green — keep the app program on RN globals only and give mobile/__tests__ its own tsconfig (or a /// <reference types="node" /> in each node test) that carries "jest" and "node"
+
+DEFER severity=LOW — mobile/scripts/safe-start.mjs:48 "if (v\[0\] < 22)" — the guard only reads the major, so Node 22.0 through 22.12 passes safe-start and then dies in expo, while the same commit's Spec 98 note and nativeProjectConfig.test.ts set the floor at 22.13 — apply the same rule here, reject 22 when the minor is below 13
+
+DEFER severity=LOW — mobile/__tests__/nativeProjectConfig.test.ts:37 "const ok = maj === 22 ? Number.isNaN(min) || min === undefined || min >= 13 : maj >= 24 && maj % 2 === 0;" — the 24 line ignores the minor, so a CI pin of 24.0 or 24.2 passes a guard whose own spec text says 24.3 or newer — add the minor floor for 24 (and 26) the way the 22 line has one
+
+DEFER severity=NIT — mobile/__tests__/expoSdkPins.test.ts:64 "if (deps\['babel-preset-expo'\] !== expoDeps\['babel-preset-expo'\]) out.push(`babel-preset-expo ${deps\['babel-preset-expo'\]} does not equal expo's ${expoDeps\['babel-preset-expo'\]}`);" — exact string equality against expo's own dependency range turns this red on any unrelated patch bump of that range in expo, a false red — compare through inRange against expo's range instead of ===
+
+DEFER severity=NIT — mobile/__tests__/expoSdkPins.test.ts:19 "export const MUST_NOT_MOVE = \[" — the list's own comment says "held where they are", yet this same diff moves react-native-nitro-modules from ~0.35.6 to ~0.36.5 and that id sits inside the list, so the name now promises something the card broke — rename it to an allowlist (NOT_IN_TABLE) or note the Nitro exception beside the entry
+
+REJECT — mobile/src/hooks/useWallState.ts:28 "push: (route: string) => router.navigate(route as never)" — the as never reads as an unchecked cast hiding a route type mismatch — it is the RR-0561 cast already sanctioned for these eight call sites and shipped at mobile/app/(app)/parcel-tool/account.tsx:36; the runtime argument is still the same string
+
+REJECT — mobile/app/(app)/_layout.tsx:27 "import { BottomTabBar, type BottomTabBarProps } from 'expo-router/js-tabs';" — the subpath swap looks like it could resolve to a module that exports neither name, breaking the app at runtime behind the test's mock — it is the mapping the expo-codemod 58.0.2 itself emits, and the type-only BottomTabBarProps is erased, so only the value import matters (grounder/A5 owns the SDK signature check)
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none
+- none
+- none
+
+---
+⏱  106559ms (106.6s)
+📊 Tokens — total: 56894, input: 35873, output: 21021, reasoning: 20219
