@@ -1,0 +1,32 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T17:54:34.806Z file_sha256=1136e59da0d3f25c8d6a2c8a30296ba2fe8129b80e4d1a7448b8a6e157e94e3e prompt_sha256=2670c9235c8f29a583239f9b828e76fa7d3b00161c104017fc4862297d1d4b9b
+🔍 Lens review of docs/reports/reviews/task-94/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #3, docs/specs/00-architecture/08_agents.md:144 "`write_scope` declared in the brief" — NONE, the plan's only file statement is PLAN-94-v1 §6 "Files: .cursor/MCBYLAWS-QUEUE.md, docs/specs/01-pipeline/78_optimal_lot_configuration.md, src/tests/spec-notes-1b.logic.test.ts, backlog/tasks/task-94 ..." and no step opens the brief's front-matter block — write_scope is never declared anywhere in the plan, so the clause is unmet — add a step 0 edit that puts write_scope for the four paths in the task file front-matter.
+
+BUG severity=HIGH — AC #1, .cursor/MCBYLAWS-QUEUE.md:109 "Pre-register the task's `rules[]` and expected moves" — PLAN-94-v1 §3 step 0 "No queue row, no prereg, no panel record file (premises 7 and 11). AC #1, #7 and #8 are marked on the task as not applicable" — the criterion (pre-registration committed alone) is declared not applicable on the plan's own gate-fast-path reading, with no operator ruling pasted that waives it — land the prereg commit alone, or cite a pasted ruling that waives it.
+
+BUG severity=HIGH — AC #7, .cursor/MCBYLAWS-QUEUE.md:116 "is committed with the work (R-KM)." — PLAN-94-v1 §3 step 1 "After: the lane's usual close (output review, grounder, report, fold)" — the OUTPUT panel record is scheduled after commit 1 and marked not applicable, not committed with the work — name the commit that carries the OUTPUT panel record alongside commit 1.
+
+DEFER severity=MED — AC #4, docs/specs/00-architecture/08_agents.md:334 "NEVER run one generic pass" — PLAN-94-v1 §6 "Commit 0 also carries the plan review evidence under docs/reports/reviews/task-94/ (the panel's own output files, named by the run)" — the lens set is never named, so "never one generic pass" cannot be checked from the plan — enumerate the lens ids and their evidence file names in step 0.
+
+DEFER severity=MED — Task Description "note that Spec 78 lines 1229 and 1237 (suite has no CoA figure) are stale against Q-4 (Spec 131:78)" — PLAN-94-v1 §2 item 4 "S78:1249 ALREADY DONE: the RULED paragraph already carries ... Nothing to add there" — only one of the two named lines receives a note (N2 on S78:1241), the other is closed on the plan's own read with no note and no verification step — record the read and hash of S78:1249 in the task file, or add the dated note there too.
+
+DEFER severity=MED — Task Description "land the owed Q-MF7 dated note" (M-246, prior text kept) — PLAN-94-v1 §3 N1 "NOT-DOING-coa-ufit · McBylaws queue · lane <lane id>, task-94 (CO.1)" — the exact text prescribed for commit 1 carries an unfilled placeholder — fill the lane id before commit 1 or drop the field from the note.
+
+DEFER severity=LOW — AC #5, docs/specs/00-architecture/08_agents.md:458 "one grounder re-executes every claim in the fold" — PLAN-94-v1 §10 "No test was run; the red count and the exact refusal line are the lane's to record" — the grounder is only scheduled post-commit with no statement of re-execution scope, so every-claim coverage is unstated — state the grounder's re-execution scope and inputs in step 1.
+
+REJECT — AC #8, docs/specs/02-web-admin/126_maxbld_surface_standard.md:72 "No McFrontend work starts without its row in" — accused of landing a card with no MB/MF queue row (PLAN-94-v1 §7 "None") — the clause is conditioned on McFrontend work and the plan changes nothing served ("No code, seed, catalogue row, vocab word, display word or migration"), so records-only N/A holds.
+
+MET — AC #2, docs/specs/00-architecture/08_agents.md:465 — PLAN-94-v1 §3 step 1 — three describe cases with per-case (a) prior text, (b) note position, (c) words assertions are written into the plan before the red run.
+MET — AC #6, docs/specs/00-architecture/08_agents.md:490 — PLAN-94-v1 §3 step 1 — red run fails on the three (b) checks, a staged commit is refused by pre-commit, then the same run goes green.
+MET — Task Description, Q-MF7 note — PLAN-94-v1 §3 N1 — dated note lands after Q:1387 with the Status line kept, naming MB-35/MB-38 and the u fit (M-70) as entry condition.
+MET — Task Description, field name map — PLAN-94-v1 §3 N3 — the coa_gfa_max_m2 to coa_gfa_sqm map lands at S78:1234 outside the generated block with Q-COAN flagged open.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 12   Unmet: 3
+Rules met: none
+
+---
+⏱  44931ms (44.9s)
+📊 Tokens — total: 21319, input: 12851, output: 8468, reasoning: 7231
