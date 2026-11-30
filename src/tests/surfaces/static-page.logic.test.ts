@@ -58,7 +58,8 @@ describe('T1 the page table against the contract', () => {
   it('RED: each planted defect is refused', () => {
     // SEARCHFIX.3 (task-451, dated 2026-11-24): web_help gains the header section first (H Q2), so its prose and footer move from [0], [1] to [1], [2].
     const plants: Array<[string, (t: Json) => void]> = [
-      ['a number as content', (t) => { t.pages.web_help.static.sections[1].parts[1].content = 9.99; }],
+      // task-474 session 15 RR-0620 item 2 (dated 2026-11-30): the help section is the title alone, so the plant is on parts[0]; prior parts[1].
+      ['a number as content', (t) => { t.pages.web_help.static.sections[1].parts[0].content = 9.99; }],
       // MF-76 (dated 2026-11-11): hero is a landing kind now, so the planted unknown kind is one no row has added.
       ['an unknown kind', (t) => { t.pages.web_help.static.sections[1].kind = 'banner'; }],
       ['a role outside its kind', (t) => { t.pages.web_help.static.sections[2].parts[3].role = 'paragraph'; }],
@@ -66,12 +67,14 @@ describe('T1 the page table against the contract', () => {
       ['an off-origin href', (t) => { t.pages.web_help.static.sections[2].parts[0].href = '//evil.com'; }],
       // task-474 session 13 (RR-0586): the lead sentence is gone, so parts[1] is a mailto; the planted href and topic go on the title (parts[0]). Prior: parts[1].
       ['an href on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[0].href = '/help'; }],
-      ['a value typed into a part', (t) => { t.pages.web_help.static.sections[1].parts[1].text = 'Hello'; }],
+      // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): web_help's help section is the title alone, so the typed value goes on the title and each mailto defect is planted on a mailto part
+      // pushed after it (the role stays in the contract; no page carries one). Prior: parts[1] and parts[2], the page's own mail links.
+      ['a value typed into a part', (t) => { t.pages.web_help.static.sections[1].parts[0].text = 'Hello'; }],
       // MF-46 follow-up (dated 2026-11-12): the mailto role (parts 2-6 of web_help).
-      ['a mailto without a topic', (t) => { delete t.pages.web_help.static.sections[1].parts[2].topic; }],
-      ['a mailto topic outside the list', (t) => { t.pages.web_help.static.sections[1].parts[2].topic = 'sales'; }],
-      ['a mailto reading another value', (t) => { t.pages.web_help.static.sections[1].parts[2].value = 'other'; }],
-      ['a mailto with an href', (t) => { t.pages.web_help.static.sections[1].parts[2].href = '/help'; }],
+      ['a mailto without a topic', (t) => { t.pages.web_help.static.sections[1].parts.push({ role: 'mailto', content: 'help.title', topic: 'general', value: 'support_inbox' }); delete t.pages.web_help.static.sections[1].parts[1].topic; }],
+      ['a mailto topic outside the list', (t) => { t.pages.web_help.static.sections[1].parts.push({ ...{ role: 'mailto', content: 'help.title', topic: 'general', value: 'support_inbox' }, topic: 'sales' }); }],
+      ['a mailto reading another value', (t) => { t.pages.web_help.static.sections[1].parts.push({ ...{ role: 'mailto', content: 'help.title', topic: 'general', value: 'support_inbox' }, value: 'other' }); }],
+      ['a mailto with an href', (t) => { t.pages.web_help.static.sections[1].parts.push({ ...{ role: 'mailto', content: 'help.title', topic: 'general', value: 'support_inbox' }, href: '/help' }); }],
       ['a topic on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[0].topic = 'general'; }],
       // task-474 session 13 (RR-0586; help.html:316-336): the contact form parts (sections[3] of web_help: heading, select, option x3, ...).
       ['an option with no topic', (t) => { delete t.pages.web_help.static.sections[3].parts[2].topic; }],

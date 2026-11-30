@@ -148,53 +148,56 @@ describe('(c) RED: planted defects throw', () => {
   });
   it('a number as a part content, an unknown kind, a role outside its kind, a link with no href or an off-origin href throw in the tree', () => {
     const plant = (f: (p: Json) => void): (() => StaticNode) => { const { page } = base(); f(page as unknown as Json); return () => staticWebTree(page); };
-    expect(plant((p) => { p.sections[1].parts[1].content = 9.99; })).toThrow('is not a content key');
+    // task-474 session 15 RR-0620 item 2 (dated 2026-11-30): the help section is the title alone, so the plants on it use parts[0]; prior parts[1].
+    expect(plant((p) => { p.sections[1].parts[0].content = 9.99; })).toThrow('is not a content key');
     // MF-76 (dated 2026-11-11): hero is a landing kind now; the planted unknown kind is one no row has added.
     expect(plant((p) => { p.sections[1].kind = 'banner'; })).toThrow('unknown section kind "banner"');
     // task-466 (dated 2026-11-28; RR-0541 "New parts. Approved"): `link` is a prose role now, so the planted role outside its kind is `cta` (a hero role).
-    expect(plant((p) => { p.sections[1].parts[1].role = 'cta'; p.sections[1].parts[1].href = '/help'; })).toThrow('role "cta" is not a prose role');
+    expect(plant((p) => { p.sections[1].parts[0].role = 'cta'; p.sections[1].parts[0].href = '/help'; })).toThrow('role "cta" is not a prose role');
     // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the footer starts with the legal line now, so the planted link is parts[1]; prior parts[0].
     expect(plant((p) => { delete p.sections[2].parts[1].href; })).toThrow('href undefined is not allowed here');
     expect(plant((p) => { p.sections[2].parts[1].href = '//evil.com'; })).toThrow('href "//evil.com" is not allowed here');
     expect(plant((p) => { p.sections[2].parts[0].href = 'https://evil.com'; })).toThrow('is not allowed here');
-    expect(plant((p) => { p.sections[1].parts[1].href = '/help'; })).toThrow('href "/help" is not allowed here');
+    expect(plant((p) => { p.sections[1].parts[0].href = '/help'; })).toThrow('href "/help" is not allowed here');
     expect(plant((p) => { p.sections[1].extra = 1; })).toThrow('unknown key "extra"');
     expect(plant((p) => { p.sections = []; })).toThrow('at least one section');
   });
 });
 
 describe('(d) the Help & Support mail links (MF-46 follow-up, dated 2026-11-12)', () => {
-  const TOPICS = ['general', 'address_match', 'lot_match', 'billing', 'enterprise'];
-  it('with the inbox: one real mailto link per topic, the encoded label as the subject; with none: no link, the page still renders', () => {
+  // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): the Help page carries no mail link, with or without the inbox; the mailto role stays in the contract and is tested on a planted part.
+  // Prior first test: 'with the inbox: one real mailto link per topic, the encoded label as the subject; with none: no link, the page still renders'.
+  const withLink = (page: StaticPage): StaticPage => { const p = clone(page) as unknown as Json; p.sections[1].parts.push({ role: 'mailto', content: 'help.title', topic: 'general', value: 'support_inbox' }); return p as unknown as StaticPage; };
+  it('the Help page has no mail link and no help.mailto content, with or without the inbox; the page still renders', () => {
     const { page, content } = staticPage('web_help', 'static');
     const html = ssr(staticWebTree(page), content);
-    for (const t of TOPICS) {
-      const label = content[`help.mailto.${t}`] as string;
-      expect(html).toContain(`href="mailto:${INBOX}?subject=${encodeURIComponent(label)}" data-topic="${t}"`);
-    }
+    expect([html.includes('mailto:'), html.includes('data-topic='), Object.keys(content).some((k) => k.startsWith('help.mailto.'))]).toEqual([false, false, false]);
+    expect(ssr(staticWebTree(withLink(page)), content)).toContain(`href="mailto:${INBOX}?subject=${encodeURIComponent(content['help.title'] as string)}" data-topic="general"`);
     const none = ssr(staticWebTree(keepValued(page, {})), content, { values: {} });
     expect([none.includes('mailto:'), none.includes(content['help.title'] as string)]).toEqual([false, true]);
     expect(errors).toEqual([]);
   });
-  it('the prefill: the fragment values, cleaned and encoded, become the body of the fragment topic link only', () => {
+  // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): no mail link to prefill; the cleaned values fill the form's message and the topic picks its option (Prior: the fragment topic link's body).
+  it('the prefill: the fragment values, cleaned, fill the message; no mail link exists to carry them', () => {
     const { page, content } = staticPage('web_help', 'static');
-    window.location.hash = `#topic=address_match&q=${encodeURIComponent('1 Main St\r\nbcc: x')}&parcel=${encodeURIComponent('&cc=y')}`;
-    render(provided(h('div', null, h(StaticBinding, { tree: staticWebTree(page), content, values: { support_inbox: INBOX } }), h(HelpPrefill))));
-    const href = (t: string): string => (screen.getByTestId(`static-mailto-${t}`) as HTMLAnchorElement).getAttribute('href') ?? '';
-    expect(href('address_match').split('&body=')[1]).toBe(encodeURIComponent('1 Main St bcc: x\n&cc=y'));
-    expect(href('address_match').match(/&/g)).toHaveLength(1);
-    expect(href('general')).not.toContain('&body=');
+    window.location.hash = `#topic=wrong-lot&q=${encodeURIComponent('1 Main St\r\nbcc: x')}&parcel=${encodeURIComponent('&cc=y')}`;
+    const { container } = render(provided(h('div', null, h(StaticBinding, { tree: staticWebTree(page), content, values: { support_inbox: INBOX } }), h(HelpPrefill))));
+    expect(container.querySelectorAll('a[href^="mailto:"], a[data-topic]').length).toBe(0);
+    expect((container.querySelector('textarea[name="body"]') as HTMLTextAreaElement).value).toBe('1 Main St bcc: x\n&cc=y');
+    expect((container.querySelector('select[data-topics]') as HTMLSelectElement).value).toBe(content['help.form.topic.wrong_lot']);
     expect([cleanValue('a\u0000b\u007f\u0085c'), cleanValue('x'.repeat(PREFILL_MAX + 9)).length, cleanValue(null)]).toEqual(['a b c', PREFILL_MAX, '']);
     window.location.hash = '';
   });
   it('RED: a mailto without its value throws at render; a topic outside the list or on a paragraph throws in the tree', () => {
-    const { page, content } = staticPage('web_help', 'static');
+    // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): planted on the pushed mailto part (parts[1]); prior: the page's own parts[2].
+    const { page: real, content } = staticPage('web_help', 'static');
+    const page = withLink(real);
     expect(() => ssr(staticWebTree(page), content, { values: {} })).toThrow('StaticBinding: no server value "support_inbox"');
     const plant = (f: (p: Json) => void): (() => StaticNode) => { const p = clone(page) as unknown as Json; f(p); return () => staticWebTree(p as unknown as StaticPage); };
-    expect(plant((p) => { p.sections[1].parts[2].topic = 'sales'; })).toThrow('a mailto has a listed topic');
+    expect(plant((p) => { p.sections[1].parts[1].topic = 'sales'; })).toThrow('a mailto has a listed topic');
     // task-474 session 13: parts[1] is a mailto now (the lead sentence is gone), so the planted topic is on the title. Prior: parts[1].
     expect(plant((p) => { p.sections[1].parts[0].topic = 'general'; })).toThrow('no other part has a topic');
-    expect(plant((p) => { p.sections[1].parts[2].value = 'other'; })).toThrow('a mailto has a listed topic and the read support_inbox');
+    expect(plant((p) => { p.sections[1].parts[1].value = 'other'; })).toThrow('a mailto has a listed topic and the read support_inbox');
   });
 });
 
@@ -618,7 +621,7 @@ describe('(h) task-474 session 13: Help questions and the contact form (RR-0586)
     const send = screen.getByTestId('static-send') as HTMLButtonElement;
     // Session 15: prior send.disabled false; Send is switched off (native disabled) until the server send exists (task-476).
     expect([send.type, send.disabled, send.matches(':disabled'), send.textContent, form.contains(send)]).toEqual(['submit', true, true, content['help.form.send'], true]);
-    expect(screen.getAllByTestId(/^static-mailto-/).length).toBeGreaterThan(0); // the older topic links stay as built (hidden by CSS)
+    expect(screen.queryAllByTestId(/^static-mailto-/)).toEqual([]); // RR-0620 item 2 (dated 2026-11-30): the older topic links are off; prior: they stayed, hidden
     expect(errors).toEqual([]);
   });
   it('with no inbox (keepValued): the form is still drawn, with no action, and Send is disabled (nothing is sent anywhere)', () => {

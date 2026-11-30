@@ -117,10 +117,13 @@ describe('SRCH.C12 B.7: the link under each address-confusion notice', () => {
 });
 
 describe('SEARCHFIX.3 B.7: the map topic is a Help page topic (task-451)', () => {
-  it('wrong-lot is a mailto topic of web_help in the page table, so the link lands on a listed topic', () => {
+  // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): the link lands on /help with the topic picked in the contact form's Topic select, no mail link. Prior title and pin: 'wrong-lot is a
+  // mailto topic of web_help in the page table, so the link lands on a listed topic', role mailto.
+  it('wrong-lot is a Topic option of the web_help contact form, and web_help has no mail link, so the link lands on the form with its topic', () => {
     const table = rj('scripts/surfaces/_schema/static-page.json');
-    const topics = (table.pages.web_help.static.sections as Json[]).flatMap((s) => (s.parts as Json[]).filter((p) => p.role === 'mailto').map((p) => p.topic));
-    expect(topics).toContain(TOPIC);
+    const parts = (table.pages.web_help.static.sections as Json[]).flatMap((s) => s.parts as Json[]);
+    expect(parts.filter((p) => p.role === 'option').map((p) => p.topic)).toContain(TOPIC);
+    expect(parts.filter((p) => p.role === 'mailto')).toEqual([]);
   });
 });
 

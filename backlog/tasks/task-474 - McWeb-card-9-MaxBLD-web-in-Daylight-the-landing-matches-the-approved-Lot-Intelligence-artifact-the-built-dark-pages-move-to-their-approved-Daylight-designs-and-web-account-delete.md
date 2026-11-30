@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T20:16:00Z'
+updated_date: '2026-11-30T20:19:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1071,6 +1071,8 @@ Session 15 step 0 (2026-11-30; RR-0589 item 2, operator "2. No" to Send opening 
 Session 15 step 1 (2026-11-30; RR-0586 item 2, RR-0594): Plans reachable signed out. /subscribe is a public host row (success and cancel stay authenticated); web_plans gains the state static (signed out): the first-plan page with the header Log in (nav.sign_in, /login; plans.html:262); readPlans takes uid null: no status row or plan key read, ?error= ignored, trial, allowances, prices and price ids read as for a first plan, degraded when both price ids are unset or their read throws; the page no longer redirects signed out. A signed-out plan button goes to /signup?redirect=/subscribe (orchestrator reading of the plan line and RR-0587, recorded as a reading): built as choosePlan's NOT_SIGNED_IN redirect (the button still posts; a signed-out post creates nothing, parcel-checkout.infra no-uid row) because the static link pattern refuses a path in a query value; departure from the plan's word link, same landing page. No line stating a charge for extra reports.
 
 Session 15 step 1 fix (seen in the 1440 pair on 3201, where both price ids are unset): signed out, the degraded plans page draws the header Log in (nav.sign_in, /login), never Account; the signed-out branch swaps the one header nav part (signedOut shape); signed in keeps Account.
+
+Session 15 RR-0620 item 2 (2026-11-30; operator "1 yes 2. yes 3 yes", item 2 read by the orchestrator as: the six older Help topic mail links come off): web_help's help section is the title alone (the six mailto parts and their help.mailto.* content go); the prefill no longer writes a mail body (no mail link), it picks the Topic option and fills the message; the lot-map and search help links land on /help with the topic picked in the form's Topic select (wrong-lot is an option). The mailto role, its support_inbox read and the migration 314 setting stay in the contract unused by any page (removal not asked). RR-0620 item 3: Privacy contents keep the legal headings as built.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

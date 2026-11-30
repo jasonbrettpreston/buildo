@@ -30,6 +30,7 @@ export function prefillOf(hash: string): { topic: string; body: string } {
   return { topic: p.get('topic') ?? 'general', body: [p.get('q'), p.get('parcel')].map(cleanValue).filter(Boolean).join('\n') };
 }
 
+// task-474 session 15 (dated 2026-11-30; RR-0620 item 2): the page has no mail link, so the prefill writes no mail body into a link (prior: the fragment topic link's body); it picks the Topic option and fills the message.
 export function HelpPrefill(): null {
   useEffect(() => {
     const { topic, body } = prefillOf(window.location.hash);
@@ -39,9 +40,6 @@ export function HelpPrefill(): null {
     if (!body) return;
     const message = document.querySelector<HTMLTextAreaElement>('textarea[name="body"]');
     if (message && message.value === '') message.value = body;
-    for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-topic]')) {
-      if (a.dataset.topic === topic) a.href = `${a.href.split('&body=')[0]}&body=${encodeURIComponent(body)}`; // idempotent (a re-run effect)
-    }
   }, []);
   return null;
 }

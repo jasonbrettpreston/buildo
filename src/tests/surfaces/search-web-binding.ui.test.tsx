@@ -177,9 +177,10 @@ describe('(c) actions reach the mount', () => {
     const a = screen.getByTestId('parcel-search-report') as HTMLAnchorElement;
     expect([a.tagName, a.getAttribute('href'), a.textContent]).toEqual(['A', `/help#topic=wrong-lot&q=${encodeURIComponent('Queen & Spadina #2')}`, C['list.report']]);
   });
-  it('task-450 AC6: the search link topic is a mailto topic of web_help in static-page.json', () => {
+  // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): the topic lands on an option of the contact form's Topic select (the prefill picks it). Prior: a mailto topic of web_help.
+  it('task-450 AC6: the search link topic is a Topic option of the web_help contact form in static-page.json', () => {
     const table = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/surfaces/_schema/static-page.json'), 'utf8')) as Json;
-    const topics = (table.pages.web_help.static.sections as Json[]).flatMap((sec) => (sec.parts ?? []) as Json[]).filter((p) => p.role === 'mailto').map((p) => p.topic);
+    const topics = (table.pages.web_help.static.sections as Json[]).flatMap((sec) => (sec.parts ?? []) as Json[]).filter((p) => p.role === 'option').map((p) => p.topic);
     render(provided(bind(SITUATIONS.ambiguous as WebSituation)));
     const href = (screen.getByTestId('parcel-search-report') as HTMLAnchorElement).getAttribute('href') as string;
     const topic = /#topic=([^&]+)/.exec(href)?.[1];

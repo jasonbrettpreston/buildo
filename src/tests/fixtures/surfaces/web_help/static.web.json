@@ -110,126 +110,6 @@
                         "content": "help.title"
                       }
                     ]
-                  },
-                  {
-                    "component": "Button",
-                    "props": {
-                      "key": "help-1",
-                      "testID": "static-mailto-general",
-                      "topic": "general",
-                      "mailto": {
-                        "derived": "support_inbox"
-                      },
-                      "size": "lg",
-                      "variant": "light",
-                      "color": "amber",
-                      "className": "self-start rounded-xl text-report-ink"
-                    },
-                    "children": [
-                      {
-                        "content": "help.mailto.general"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Button",
-                    "props": {
-                      "key": "help-2",
-                      "testID": "static-mailto-address_match",
-                      "topic": "address_match",
-                      "mailto": {
-                        "derived": "support_inbox"
-                      },
-                      "size": "lg",
-                      "variant": "light",
-                      "color": "amber",
-                      "className": "self-start rounded-xl text-report-ink"
-                    },
-                    "children": [
-                      {
-                        "content": "help.mailto.address_match"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Button",
-                    "props": {
-                      "key": "help-3",
-                      "testID": "static-mailto-wrong-lot",
-                      "topic": "wrong-lot",
-                      "mailto": {
-                        "derived": "support_inbox"
-                      },
-                      "size": "lg",
-                      "variant": "light",
-                      "color": "amber",
-                      "className": "self-start rounded-xl text-report-ink"
-                    },
-                    "children": [
-                      {
-                        "content": "help.mailto.wrong_lot"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Button",
-                    "props": {
-                      "key": "help-4",
-                      "testID": "static-mailto-lot_match",
-                      "topic": "lot_match",
-                      "mailto": {
-                        "derived": "support_inbox"
-                      },
-                      "size": "lg",
-                      "variant": "light",
-                      "color": "amber",
-                      "className": "self-start rounded-xl text-report-ink"
-                    },
-                    "children": [
-                      {
-                        "content": "help.mailto.lot_match"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Button",
-                    "props": {
-                      "key": "help-5",
-                      "testID": "static-mailto-billing",
-                      "topic": "billing",
-                      "mailto": {
-                        "derived": "support_inbox"
-                      },
-                      "size": "lg",
-                      "variant": "light",
-                      "color": "amber",
-                      "className": "self-start rounded-xl text-report-ink"
-                    },
-                    "children": [
-                      {
-                        "content": "help.mailto.billing"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Button",
-                    "props": {
-                      "key": "help-6",
-                      "testID": "static-mailto-enterprise",
-                      "topic": "enterprise",
-                      "mailto": {
-                        "derived": "support_inbox"
-                      },
-                      "size": "lg",
-                      "variant": "light",
-                      "color": "amber",
-                      "className": "self-start rounded-xl text-report-ink"
-                    },
-                    "children": [
-                      {
-                        "content": "help.mailto.enterprise"
-                      }
-                    ]
                   }
                 ]
               },
@@ -573,8 +453,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json": "d0ff880f7a023555",
-      "scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json": "fcfac94dc4f15263"
+      "scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json": "7071adf8ae47de23",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json": "9f657bf45389fd20"
     }
   }
 }
