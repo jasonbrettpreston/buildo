@@ -602,7 +602,11 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect(lis).toHaveLength(10);
     const first = l.report.demo?.checked?.groups[0]?.lines[0];
     expect(lis[0]?.className).toBe('on');
-    expect(lis[0]?.querySelector('.tx')?.textContent).toBe(`${first?.verb}…`);
+    // Session 10 (dated 2026-11-30): one ellipsis. The server verbs already end with one ("Loading the lot…"); the engine adds one only when the verb
+    // has none (3201 showed "Loading the lot……"). Prior pin: the verb plus a second ellipsis.
+    expect(first?.verb.endsWith('…')).toBe(true);
+    expect(lis[0]?.querySelector('.tx')?.textContent).toBe(first?.verb);
+    expect(lis.every((li) => !/(…|\.\.\.)(…|\.\.\.)/.test(li.querySelector('.tx')?.textContent ?? ''))).toBe(true);
     expect(lis[1]?.style.opacity).toBe('0');
     act(() => { ios.forEach((cb) => cb([{ isIntersecting: true, intersectionRatio: 0.4 }])); });
     expect(demo.state).toBe('playing');

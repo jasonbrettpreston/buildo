@@ -737,7 +737,7 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
       if (st2 !== liState[i] && tx) {
         liState[i] = st2;
         li.className = st2 === 'on' ? 'on' : '';
-        if (st2 === 'on') tx.textContent = step.active + '…'; else if (st2 === 'done') fill(tx, step.done); else tx.textContent = '';
+        if (st2 === 'on') tx.textContent = step.active.replace(/(…|\.\.\.)$/, '') + '…';   /* one ellipsis: the server verbs already carry one */ else if (st2 === 'done') fill(tx, step.done); else tx.textContent = '';
       }
       const qi = opt.allDone || a === 0 ? 1 : eOut(prog(t, a, TIMING.factIn));   // the first line is there from the first frame
       li.style.opacity = st2 === 'hide' ? '0' : String(f1(qi));

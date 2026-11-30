@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T18:37:00Z'
+updated_date: '2026-11-30T18:41:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1037,6 +1037,8 @@ Session 8 (2026-11-30) step D (b) RR-0604: red tests first (web-landing.ui step 
 2026-11-30 session 10, RR-0612 item 6 ("change to 8 house types"): the landing sample's last checklist line reads 196 by-law checks across 8 house types (sampleScene.ts LOT_STEPS; prior 5, the artifact's shared/sample-lot.mjs HOUSE_TYPES, index.html:43). The sample only; the real report's line and its producer are unchanged.
 
 2026-11-30 session 10 step B (RR-0604 (2), RR-0608): the option pictures everywhere the artifact has them: the step 2 option rows and the alert card row (an empty slot naming the option before the house mark; the script fills it and the mark gives way) and each option card of the sample report (a picture layer in its picture box, landing only), all drawn by the engine's thumbSVG (fillThumbs in sampleScene.ts). No image files: the artifact draws these pictures inline.
+
+2026-11-30 session 10 step C, 390 fix 1: one ellipsis on a working checklist line. The server's verbs already end with an ellipsis; the engine added a second (Loading the lot……, seen at every width). It now adds one only when the verb has none.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
