@@ -11,6 +11,8 @@
 // reset page in the in-app sheet), Log in / Logging in…, the error on the left under the password box (the password clears, mock note A23), or, Continue
 // with Google, Apple's own Continue button (iPhone only), New to MaxBLD? Create account, and the footer. Classes from src/constants/authPage.ts.
 // Handlers, test ids and call order are unchanged. Departures: plan section 9B (D1 font, D3 Apple, D4 underline offset, D5 points, D6 focus border).
+// Dated 2026-11-30 (task-479 commit 6; RR-0582, :3006): the Apple and Google handlers, the account-linking state, the sheet ref and the in-flight
+// guard moved unchanged to src/hooks/useProviderSignIn.ts, which Create account uses too; this page passes its own busy flags and error line in.
 import {
   View,
   Text,
@@ -27,51 +29,19 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import {
-  GoogleSignin,
-  isSuccessResponse,
-  isErrorWithCode,
-  statusCodes,
-} from '@react-native-google-signin/google-signin';
-import { prepareAppleNonce } from '@/lib/appleAuth';
-import { emailFromIdToken } from '@/lib/jwtClaims';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
-import * as Sentry from '@sentry/react-native';
 import { supabase } from '@/lib/supabase';
 import { track } from '@/lib/analytics';
-import { mapSupabaseError, isAccountLinkingError } from '@/lib/supabaseErrors';
+import { useProviderSignIn } from '@/hooks/useProviderSignIn';
 import { PHONE_AUTH_ENABLED } from '@/lib/featureFlags';
 import { openMaxbldPage, openResetPassword } from '@/lib/maxbldHelp';
 import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE, AUTH_SHADOW } from '@/constants/authPage';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { PhoneInputField } from '@/components/auth/PhoneInputField';
 import { OtpInputField } from '@/components/auth/OtpInputField';
-import {
-  AccountLinkingSheet,
-  type AccountLinkingSheetRef,
-} from '@/components/auth/AccountLinkingSheet';
+import { AccountLinkingSheet } from '@/components/auth/AccountLinkingSheet';
 
 type AuthMode = 'idle' | 'phone-input' | 'phone-otp'; // task-271 M9: 'email' removed (the boxes are on the page)
-
-// The provider identity captured from an `email_exists` rejection, replayed
-// through `supabase.auth.linkIdentity({ provider, token, nonce })` after the
-// user re-authenticates with their original method (Spec 93 §3.2 native
-// ID-token linking path). Replaces the Firebase `pendingCredential` object.
-interface PendingIdentity {
-  provider: 'google' | 'apple';
-  token: string;
-  /** Raw nonce for Apple tokens (the token embeds SHA-256(rawNonce)); absent for Google — see P2-F3.1 note below. */
-  nonce?: string;
-}
-
-// Native Google Sign-In config (Spec 93 §5 Step 4): webClientId is the
-// Supabase-dashboard Google provider's WEB client ID — required for the
-// idToken audience GoTrue verifies. Configure once at module load;
-// sign-up.tsx has no Google button so this stays sign-in-only.
-GoogleSignin.configure({
-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
-  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-});
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -79,9 +49,7 @@ export default function SignInScreen() {
   const [errorMessage, setErrorMessage] = useState<string>('');
 
   // Per-method loading flags so the right button shows a spinner without
-  // disabling the whole stack.
-  const [appleLoading, setAppleLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
+  // disabling the whole stack (Apple and Google: useProviderSignIn).
   const [emailLoading, setEmailLoading] = useState(false);
   const [phoneLoading, setPhoneLoading] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
@@ -104,41 +72,25 @@ export default function SignInScreen() {
   // string itself. Replaces the RNFirebase ConfirmationResult object.
   const pendingPhoneRef = useRef<string | null>(null);
 
-  // Account linking state (Spec 93 §3.2 — Manual Linking). The sheet copy
-  // names ONLY the attempted method (P2-G7): Supabase has no
-  // fetchSignInMethodsForEmail equivalent by design (anti-enumeration).
-  const [linkingNewMethod, setLinkingNewMethod] = useState('');
-  const [pendingIdentity, setPendingIdentity] = useState<PendingIdentity | null>(null);
-  // The email that produced the linking conflict (when the provider response
-  // exposes it). Used to verify that the just-completed sign-in matches the
-  // account we expect to link to — prevents linking a Google/Apple identity
-  // to an unrelated user's session if the user dismisses the linking sheet
-  // and signs in elsewhere. (Fence preserved from the Firebase version.)
-  const [linkingExpectedEmail, setLinkingExpectedEmail] = useState('');
-  const linkingSheetRef = useRef<AccountLinkingSheetRef>(null);
   const phoneSheetRef = useRef<BottomSheet>(null);
-
-  // Tracks whether the component is still mounted so async sign-in flows
-  // don't call setState on an unmounted component (React warning + memory
-  // leak). Set to false in the cleanup of a setup effect.
-  const isMountedRef = useRef(true);
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
 
   // Funnel telemetry — Spec 90 §11.
   useEffect(() => {
     track('auth_screen_viewed', { screen: 'sign-in' });
   }, []);
 
-  // Global "any auth method in flight" — used as a mutex so the user can't
-  // start a second method while the first is pending and corrupt the
-  // linkingNewMethod / pendingIdentity state.
-  const isAuthenticating =
-    appleLoading || googleLoading || emailLoading || phoneLoading || otpLoading;
+  // task-479 commit 6: Apple, Google, the linking sheet and the one in-flight guard (Apple, Google and this page's own flags) come from the hook.
+  const {
+    googleLoading,
+    isAuthenticating,
+    setLinkingNewMethod,
+    linkPendingIdentity,
+    handleAuthError,
+    handleAppleSignIn,
+    handleGoogleSignIn,
+    linkingSheet,
+    closeLinkingSheet,
+  } = useProviderSignIn({ pageBusy: emailLoading || phoneLoading || otpLoading, setErrorMessage });
 
   // Resets all transient form state when switching between idle/email/phone
   // modes so a stale errorMessage or half-typed input doesn't leak between
@@ -149,228 +101,12 @@ export default function SignInScreen() {
     setOtpError(false);
   }, []);
 
-  // After a successful sign-in via the user's original method, attach any
-  // pending identity captured from the prior `email_exists` rejection via
-  // `supabase.auth.linkIdentity()` (Spec 93 §3.2). Without it, pending
-  // identities are captured but never merged.
-  //
-  // Only links if the just-completed sign-in's email matches the email that
-  // produced the linking error (when known). Without this guard, a user who
-  // dismisses the sheet and signs in to an unrelated account would have the
-  // pending identity attached to the wrong uuid.
-  const linkPendingIdentity = useCallback(
-    async (currentUser: { email?: string | null } | null) => {
-      if (!pendingIdentity || !currentUser) return;
-      if (!linkingExpectedEmail) {
-        // Fail-safe (P2 output-panel fold): the expected email could not be
-        // captured (provider withheld it AND the token carried no email
-        // claim) — discard rather than link unguarded, else a sign-in to an
-        // unrelated account would attach the pending identity to the wrong
-        // uuid. The user stays signed in; the identity simply isn't merged.
-        track('auth_account_link_failed', {
-          new_method: linkingNewMethod || pendingIdentity.provider,
-          code: 'expected_email_unknown',
-        });
-        setPendingIdentity(null);
-        return;
-      }
-      if (currentUser.email?.toLowerCase() !== linkingExpectedEmail.toLowerCase()) {
-        // Wrong account — discard the pending identity rather than attempt
-        // a link GoTrue would reject.
-        setPendingIdentity(null);
-        setLinkingExpectedEmail('');
-        return;
-      }
-      try {
-        const { error } = await supabase.auth.linkIdentity({
-          provider: pendingIdentity.provider,
-          token: pendingIdentity.token,
-          ...(pendingIdentity.nonce ? { nonce: pendingIdentity.nonce } : {}),
-        });
-        if (error) throw error;
-        track('auth_account_link_completed', {
-          new_method: linkingNewMethod || pendingIdentity.provider,
-        });
-      } catch (err) {
-        // Linking failure is non-fatal — the user is still authenticated with
-        // their existing method. Surface to telemetry so we can detect a
-        // pattern of linking failures (often signals a provider config issue).
-        // Token-never-in-logs: AuthError code/message only — never the
-        // session/token object or the pending identity token.
-        Sentry.captureException(err instanceof Error ? err : new Error(String(err)), {
-          tags: { layer: 'auth', op: 'linkIdentity' },
-        });
-        track('auth_account_link_failed', {
-          new_method: linkingNewMethod || pendingIdentity.provider,
-          code: (err as { code?: string }).code ?? 'unknown',
-        });
-      } finally {
-        setPendingIdentity(null);
-        setLinkingExpectedEmail('');
-      }
-    },
-    [pendingIdentity, linkingExpectedEmail, linkingNewMethod],
-  );
-
-  const handleAuthError = useCallback(
-    async (
-      err: unknown,
-      attemptedMethod?: string,
-      pending?: PendingIdentity,
-      attemptedEmail?: string,
-    ) => {
-      const code = (err as { code?: string }).code;
-      if (isAccountLinkingError(code)) {
-        // Supabase deliberately cannot reveal WHICH provider owns this email
-        // (anti-account-enumeration, Spec 93 §3.2/P2-G7) — the sheet copy
-        // names only the attempted method and routes back to the sign-in
-        // stack; the user picks their original method themselves.
-        if (attemptedEmail) setLinkingExpectedEmail(attemptedEmail);
-        if (pending) setPendingIdentity(pending);
-        linkingSheetRef.current?.expand();
-        track('auth_account_link_shown', {
-          new_method: attemptedMethod ?? 'unknown',
-        });
-        return;
-      }
-      const message = mapSupabaseError(code);
-      if (message) setErrorMessage(message);
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-    },
-    [],
-  );
-
   // Resend cooldown ticker (30s after each "Send code" press).
   useEffect(() => {
     if (resendCooldown <= 0) return;
     const id = setInterval(() => setResendCooldown((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(id);
   }, [resendCooldown]);
-
-  const handleAppleSignIn = useCallback(async () => {
-    if (isAuthenticating) return;
-    track('auth_method_attempted', { method: 'apple' });
-    let identityToken: string | null = null;
-    let rawNonceForLink: string | undefined;
-    let appleEmail: string | undefined;
-    try {
-      setAppleLoading(true);
-      setErrorMessage('');
-      setLinkingNewMethod('Apple');
-      // Nonce contract (Spec 93 §2.3): Apple receives the SHA-256 hash and
-      // signs the identity token over it; Supabase receives the *raw* value
-      // via signInWithIdToken({ nonce }) and recomputes the hash server-side
-      // to verify it matches the token's nonce claim. Fresh pair per attempt.
-      // The pure helper at mobile/src/lib/appleAuth.ts keeps the relationship
-      // unit-testable per Spec 93 §10.
-      const { rawNonce, hashedNonce } = await prepareAppleNonce();
-      const credential = await AppleAuthentication.signInAsync({
-        requestedScopes: [
-          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
-          AppleAuthentication.AppleAuthenticationScope.EMAIL,
-        ],
-        nonce: hashedNonce,
-      });
-      identityToken = credential.identityToken;
-      // credential.email is null on every sign-in after the first — fall back
-      // to the identity token's own email claim so the linking guard in
-      // linkPendingIdentity stays armed (P2 output-panel fold; jwtClaims.ts).
-      appleEmail = credential.email ?? emailFromIdToken(identityToken);
-      if (!identityToken) throw new Error('No identity token from Apple');
-      rawNonceForLink = rawNonce;
-      const { data, error } = await supabase.auth.signInWithIdToken({
-        provider: 'apple',
-        token: identityToken,
-        nonce: rawNonce,
-      });
-      if (error) throw error;
-      await linkPendingIdentity(data.user);
-      track('auth_method_succeeded', { method: 'apple' });
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch (err: unknown) {
-      // ERR_REQUEST_CANCELED fires when the user dismisses the Apple sheet —
-      // not an error, just a no-op return (provider-SDK cancel, not a
-      // Supabase error — Spec 93 §5 Step 1).
-      if ((err as { code?: string }).code === 'ERR_REQUEST_CANCELED') return;
-      track('auth_method_failed', { method: 'apple', code: (err as { code?: string }).code ?? 'unknown' });
-      await handleAuthError(
-        err,
-        'apple',
-        identityToken && rawNonceForLink
-          ? { provider: 'apple', token: identityToken, nonce: rawNonceForLink }
-          : undefined,
-        appleEmail,
-      );
-    } finally {
-      setAppleLoading(false);
-    }
-  }, [handleAuthError, linkPendingIdentity, isAuthenticating]);
-
-  const handleGoogleSignIn = useCallback(async () => {
-    if (isAuthenticating) return;
-    track('auth_method_attempted', { method: 'google' });
-    // NOTE (P2-F3.1 verification, 2026-07-19): custom nonce support is a PAID
-    // "Universal" feature of @react-native-google-signin — the FREE Original
-    // API pinned here (13.3.1) has no nonce parameter (`SignInParams` is
-    // `{ loginHint?: string }` only), so the Google ID token carries no nonce
-    // claim and NO nonce is passed to `signInWithIdToken` (passing one would
-    // make GoTrue reject the token as a claim mismatch). This is the
-    // Supabase-documented free-tier pattern; Apple keeps the full nonce
-    // contract. The plan's Item 3 nonce-pair instruction assumed free-line
-    // nonce support — that premise failed live verification; flagged for the
-    // output-review panel.
-    let googleIdToken: string | null = null;
-    let googleEmail: string | undefined;
-    try {
-      setGoogleLoading(true);
-      setErrorMessage('');
-      setLinkingNewMethod('Google');
-      await GoogleSignin.hasPlayServices();
-      const response = await GoogleSignin.signIn();
-      if (!isSuccessResponse(response)) {
-        // User cancelled the native picker — no error message (same contract
-        // as the old auth/popup-closed-by-user empty-string branch).
-        return;
-      }
-      // Local variable holding GOOGLE's native ID token — unrelated to the
-      // authStore `accessToken` field (P2-D3 rename); this value is an
-      // identity assertion consumed once by signInWithIdToken, never stored.
-      googleIdToken = response.data.idToken;
-      googleEmail = response.data.user.email ?? undefined;
-      if (!googleIdToken) {
-        setErrorMessage('Google sign-in returned no token. Try again.');
-        track('auth_method_failed', { method: 'google', code: 'no_id_token' });
-        return;
-      }
-      const { data, error } = await supabase.auth.signInWithIdToken({
-        provider: 'google',
-        token: googleIdToken,
-      });
-      if (error) throw error;
-      await linkPendingIdentity(data.user);
-      track('auth_method_succeeded', { method: 'google' });
-      if (isMountedRef.current) {
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-    } catch (err) {
-      if (isErrorWithCode(err) && err.code === statusCodes.IN_PROGRESS) {
-        // A previous native sign-in is still resolving — swallow, the
-        // isAuthenticating mutex already blocks double-taps at the JS layer.
-        return;
-      }
-      track('auth_method_failed', { method: 'google', code: (err as { code?: string }).code ?? 'unknown' });
-      if (isMountedRef.current) {
-        await handleAuthError(
-          err,
-          'google',
-          googleIdToken ? { provider: 'google', token: googleIdToken } : undefined,
-          googleEmail,
-        );
-      }
-    } finally {
-      if (isMountedRef.current) setGoogleLoading(false);
-    }
-  }, [handleAuthError, linkPendingIdentity, isAuthenticating]);
 
   const handleEmailSignIn = useCallback(async () => {
     // task-313 (PLAN-313-v1 M8; phone walk finding 7): close the keyboard first, so the error line under the form is not covered by it.
@@ -401,7 +137,7 @@ export default function SignInScreen() {
     } finally {
       setEmailLoading(false);
     }
-  }, [email, password, handleAuthError, linkPendingIdentity, isAuthenticating]);
+  }, [email, password, handleAuthError, linkPendingIdentity, isAuthenticating, setLinkingNewMethod]);
 
   const handleSendCode = useCallback(async () => {
     if (isAuthenticating) return;
@@ -429,7 +165,7 @@ export default function SignInScreen() {
     } finally {
       setPhoneLoading(false);
     }
-  }, [phoneNumber, handleAuthError, isAuthenticating]);
+  }, [phoneNumber, handleAuthError, isAuthenticating, setLinkingNewMethod]);
 
   const handleVerifyOtp = useCallback(
     async (code: string) => {
@@ -475,10 +211,10 @@ export default function SignInScreen() {
     // original method themselves. After that sign-in resolves,
     // linkPendingIdentity (called from each handler) attaches the captured
     // identity.
-    linkingSheetRef.current?.close();
+    closeLinkingSheet();
     resetTransientState();
     setMode('idle');
-  }, [resetTransientState]);
+  }, [resetTransientState, closeLinkingSheet]);
 
   const boxClass = (field: 'email' | 'password') =>
     fieldsBad ? AUTH_PAGE.boxBad : focused === field ? AUTH_PAGE.boxFocus : AUTH_PAGE.box;
@@ -759,17 +495,7 @@ export default function SignInScreen() {
       </BottomSheet>
 
       {/* Account linking sheet */}
-      <AccountLinkingSheet
-        ref={linkingSheetRef}
-        newMethod={linkingNewMethod || 'this account'}
-        onLinkPress={handleBackToSignIn}
-        onDismiss={() => {
-          // Don't clear pendingIdentity here — the user may dismiss the
-          // sheet and continue signing in with their original method, at
-          // which point linkPendingIdentity will pick it up. It's only
-          // cleared after a successful link or a fresh auth attempt.
-        }}
-      />
+      <AccountLinkingSheet {...linkingSheet} onLinkPress={handleBackToSignIn} />
     </SafeAreaView>
   );
 }

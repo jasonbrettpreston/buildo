@@ -9,9 +9,12 @@
 // a second press while busy does not call signUp again. Check your email (state 3): Resend link, Back to log in, Not there? ... Use a different email.
 // The Confirm page (state 5): Link expired, Ask for a new link., Back to log in (Send a new link is task-476's, departure D9). The pages render
 // inside a 375 px View.
+// task-479 commit 6 (RR-0582): or, Continue with Google and Apple's own Continue button (iOS only, D3) under Create account, as the mock draws them
+// (create-account.html:272-273; focus order Create account, Google, Apple, Log in); both come from src/hooks/useProviderSignIn.ts with the linking
+// sheet, so an email that already has an account opens the same sheet here, and one guard covers Create account, Google and Apple.
 require('react-native-css-interop/test');
 import * as React from 'react';
-import { Keyboard, View } from 'react-native';
+import { Keyboard, Platform, View } from 'react-native';
 import fs from 'node:fs';
 import path from 'node:path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
@@ -26,9 +29,43 @@ jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchPar
 jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), NotificationFeedbackType: { Success: 'success', Error: 'error' } }));
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureMessage: jest.fn(), addBreadcrumb: jest.fn() }));
+const mockAppleSignIn = jest.fn();
+jest.mock('expo-apple-authentication', () => {
+  const R = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
+  return {
+    AppleAuthenticationButton: (p: Record<string, unknown>) => R.createElement(View, { testID: 'apple-button', ...p }),
+    AppleAuthenticationButtonType: { SIGN_IN: 0, CONTINUE: 1, SIGN_UP: 2 },
+    AppleAuthenticationButtonStyle: { WHITE: 0, WHITE_OUTLINE: 1, BLACK: 2 },
+    AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
+    signInAsync: (...a: unknown[]) => mockAppleSignIn(...a),
+  };
+});
+const mockGoogleSignIn = jest.fn();
+jest.mock('@react-native-google-signin/google-signin', () => ({ GoogleSignin: { configure: jest.fn(), hasPlayServices: jest.fn(async () => true), signIn: (...a: unknown[]) => mockGoogleSignIn(...a) }, isSuccessResponse: (r: { type?: string } | undefined) => r?.type === 'success', isErrorWithCode: () => false, statusCodes: {} }));
+jest.mock('@/lib/appleAuth', () => ({ prepareAppleNonce: jest.fn(async () => ({ rawNonce: 'raw-nonce', hashedNonce: 'hashed-nonce' })) }));
+jest.mock('@/components/auth/GoogleSignInButton', () => {
+  const R = jest.requireActual('react');
+  const { Pressable } = jest.requireActual('react-native');
+  return { GoogleSignInButton: (p: { onPress: () => void; label?: string }) => R.createElement(Pressable, { testID: 'google-button', onPress: p.onPress, accessibilityLabel: p.label }) };
+});
+const mockSheetExpand = jest.fn();
+const mockSheetClose = jest.fn();
+jest.mock('@/components/auth/AccountLinkingSheet', () => {
+  const R = jest.requireActual('react');
+  const { Pressable } = jest.requireActual('react-native');
+  return {
+    AccountLinkingSheet: R.forwardRef((p: { newMethod: string; onLinkPress: () => void }, ref: unknown) => {
+      R.useImperativeHandle(ref, () => ({ expand: mockSheetExpand, close: mockSheetClose }));
+      return R.createElement(Pressable, { testID: 'linking-sheet-back', onPress: p.onLinkPress, accessibilityHint: p.newMethod });
+    }),
+  };
+});
 const mockSignUp = jest.fn();
-jest.mock('@/lib/supabase', () => ({ supabase: { auth: { signUp: (...a: unknown[]) => mockSignUp(...a) } } }));
-jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
+const mockIdToken = jest.fn();
+jest.mock('@/lib/supabase', () => ({ supabase: { auth: { signUp: (...a: unknown[]) => mockSignUp(...a), signInWithIdToken: (...a: unknown[]) => mockIdToken(...a), linkIdentity: jest.fn() } } }));
+const mockTrack = jest.fn();
+jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
 const mockResend = jest.fn(async () => ({ ok: true, message: 'We sent a new link.' }));
 const mockExchange = jest.fn();
 jest.mock('@/lib/confirmEmail', () => ({ resendSignupConfirmation: (...a: unknown[]) => mockResend(...(a as [])), exchangeConfirmationCode: (...a: unknown[]) => mockExchange(...a) }));
@@ -48,6 +85,7 @@ const fill = (name: string, email: string, pw: string) => {
 };
 
 beforeEach(() => {
+  mockGoogleSignIn.mockReset(); mockAppleSignIn.mockReset(); mockIdToken.mockReset(); mockTrack.mockClear(); mockSheetExpand.mockClear(); mockSheetClose.mockClear();
   mockSignUp.mockReset(); mockResend.mockClear(); mockExchange.mockReset(); mockOpenPage.mockClear(); mockParams = {};
   mockRouter.push.mockClear(); mockRouter.replace.mockClear(); mockRouter.back.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(false);
   jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
@@ -148,6 +186,116 @@ describe('Create account is Small Pages v8 create-account.html (commit 5)', () =
       expect(mockOpenPage).toHaveBeenLastCalledWith(page);
     }
     expect(screen.getByText('© MaxBLD')).toBeTruthy();
+  });
+});
+
+describe('Create account: or, Continue with Google and Continue with Apple (commit 6, create-account.html:272-273)', () => {
+  type N = { props: Record<string, unknown>; children: N[] | null };
+  const googleOk = { type: 'success', data: { idToken: 'google-id-token', user: { email: 'a@example.invalid' } } };
+  const ids = () => {
+    const out: string[] = [];
+    const walk = (n: N | string | null): void => {
+      if (n === null || typeof n === 'string') return;
+      const id = n.props?.testID;
+      if (typeof id === 'string' && !out.includes(id)) out.push(id);
+      for (const c of n.children ?? []) walk(c as N);
+    };
+    walk(screen.toJSON() as unknown as N);
+    return out;
+  };
+  it('or sits between two 1 px lines, 13/18 #655f55; Google reads Continue with Google; the order is Create account, or, Google, Apple, Log in', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    render(<Page />);
+    expect(String(screen.getByText('or').props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
+    expect(screen.getAllByTestId('or-line').map((n) => String(n.props.className))).toEqual(['h-px flex-1 bg-report-line', 'h-px flex-1 bg-report-line']);
+    expect(screen.getByTestId('google-button').props.accessibilityLabel).toBe('Continue with Google');
+    const seq = ['signup-submit', 'or-line', 'google-button', 'apple-button', 'sign-in-link'].map((id) => ids().indexOf(id));
+    expect(seq.every((v) => v >= 0)).toBe(true);
+    expect([...seq].sort((a, b) => a - b)).toEqual(seq);
+  });
+  it('iOS: Apple\'s own button, type CONTINUE, style WHITE_OUTLINE, radius 12, 48 high (D3); Android: none', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const { unmount } = render(<Page />);
+    const a = screen.getByTestId('apple-button');
+    expect([a.props.buttonType, a.props.buttonStyle, a.props.cornerRadius]).toEqual([1, 1, 12]);
+    expect(a.props.style).toEqual({ width: '100%', height: 48 });
+    unmount();
+    jest.replaceProperty(Platform, 'OS', 'android');
+    render(<Page />);
+    expect(screen.queryByTestId('apple-button')).toBeNull();
+    expect(screen.getByTestId('google-button')).toBeTruthy();
+  });
+  it('Check your email shows no Google or Apple (the form state only)', async () => {
+    mockSignUp.mockResolvedValue({ data: { session: null }, error: null });
+    render(<Page />);
+    fill('A', 'a@example.invalid', '123456');
+    fireEvent.press(screen.getByRole('checkbox'));
+    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
+    expect(screen.getByTestId('signup-check-email')).toBeTruthy();
+    expect(screen.queryByTestId('google-button')).toBeNull();
+  });
+  it('Google: the token goes to the server with no nonce; a provider error shows the mapped words in the error line', async () => {
+    mockGoogleSignIn.mockResolvedValue(googleOk);
+    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
+    render(<Page />);
+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
+    expect(mockIdToken).toHaveBeenCalledWith({ provider: 'google', token: 'google-id-token' });
+    expect(within(screen.getByTestId('signup-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
+    expect(mockTrack).toHaveBeenCalledWith('auth_method_failed', { method: 'google', code: 'over_request_rate_limit' });
+    expect(mockSignUp).not.toHaveBeenCalled();
+  });
+  it('Google with an email that already has an account opens the linking sheet naming Google; Back to log in goes to Log in', async () => {
+    mockGoogleSignIn.mockResolvedValue(googleOk);
+    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'email_exists' } });
+    render(<Page />);
+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
+    expect(mockSheetExpand).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('linking-sheet-back').props.accessibilityHint).toBe('Google');
+    expect(mockTrack).toHaveBeenCalledWith('auth_account_link_shown', { new_method: 'google' });
+    expect(screen.queryByTestId('signup-error')).toBeNull();
+    fireEvent.press(screen.getByTestId('linking-sheet-back'));
+    expect(mockSheetClose).toHaveBeenCalledTimes(1);
+    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
+  });
+  it('Google: a second tap while the first is in flight does not open the picker again', async () => {
+    let finish: (v: unknown) => void = () => undefined;
+    mockGoogleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
+    render(<Page />);
+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
+    expect(mockGoogleSignIn).toHaveBeenCalledTimes(1);
+    await act(async () => { finish({ type: 'cancelled', data: null }); });
+  });
+  it('Apple (iOS): the hash goes to Apple and the raw nonce to the server; a provider error shows; a second tap opens nothing', async () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    let finish: (v: unknown) => void = () => undefined;
+    mockAppleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
+    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
+    render(<Page />);
+    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
+    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
+    expect(mockAppleSignIn).toHaveBeenCalledTimes(1);
+    expect(mockAppleSignIn).toHaveBeenCalledWith(expect.objectContaining({ nonce: 'hashed-nonce' }));
+    await act(async () => { finish({ identityToken: 'apple-id-token', email: 'a@example.invalid' }); });
+    expect(mockIdToken).toHaveBeenCalledWith({ provider: 'apple', token: 'apple-id-token', nonce: 'raw-nonce' });
+    expect(within(screen.getByTestId('signup-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
+  });
+  it('one guard: Google while Create account is in flight starts nothing, and Create account while Google is in flight sends nothing', async () => {
+    let finishUp: (v: unknown) => void = () => undefined;
+    mockSignUp.mockImplementation(() => new Promise((r) => { finishUp = r; }));
+    render(<Page />);
+    fill('A', 'a@example.invalid', '123456');
+    fireEvent.press(screen.getByRole('checkbox'));
+    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
+    expect(mockGoogleSignIn).not.toHaveBeenCalled();
+    await act(async () => { finishUp({ data: { session: null }, error: { code: 'over_request_rate_limit' } }); });
+    let finishG: (v: unknown) => void = () => undefined;
+    mockGoogleSignIn.mockImplementation(() => new Promise((r) => { finishG = r; }));
+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
+    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
+    expect(mockSignUp).toHaveBeenCalledTimes(1);
+    await act(async () => { finishG({ type: 'cancelled', data: null }); });
   });
 });
 

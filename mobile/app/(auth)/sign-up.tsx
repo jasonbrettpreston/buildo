@@ -7,11 +7,15 @@
 // Create account / Creating account…, Already have an account? Log in, the footer; Check your email with Resend link, Back to log in and Use a
 // different email. Confirm password is removed in the same commit set as Forgot password (commit 4, regression#1). The full name travels in the
 // sign-up metadata (options.data.full_name); nothing reads it yet. Google and Apple join in commit 6. Classes from src/constants/authPage.ts.
+// Dated 2026-11-30 (task-479 commit 6; RR-0582, :3006): or, Continue with Google and Apple's own Continue button (iPhone only, D3) under Create
+// account as create-account.html:272-273 draws them (focus order Create account, Google, Apple, Log in), from src/hooks/useProviderSignIn.ts with
+// the account-linking sheet; one in-flight guard covers Create account, Google and Apple. The sheet's Back to log in goes to the Log in page.
 import { View, Text, Pressable, ActivityIndicator, TextInput, Keyboard, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { supabase } from '@/lib/supabase';
 import { mapSupabaseError } from '@/lib/supabaseErrors';
@@ -20,6 +24,9 @@ import { PHONE_AUTH_ENABLED, resolveSignUpMethod, type SignUpMethod } from '@/li
 import { track } from '@/lib/analytics';
 import { PhoneInputField } from '@/components/auth/PhoneInputField';
 import { OtpInputField } from '@/components/auth/OtpInputField';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { AccountLinkingSheet } from '@/components/auth/AccountLinkingSheet';
+import { useProviderSignIn } from '@/hooks/useProviderSignIn';
 import { Check } from 'lucide-react-native';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
 import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE, AUTH_SHADOW } from '@/constants/authPage';
@@ -99,6 +106,19 @@ export default function SignUpScreen() {
     return () => clearInterval(id);
   }, [resendCooldown]);
 
+  // task-479 commit 6: Google, Apple and the linking sheet; the guard holds this page's own flags too.
+  const { googleLoading, isAuthenticating, handleAppleSignIn, handleGoogleSignIn, linkingSheet, closeLinkingSheet } = useProviderSignIn({
+    pageBusy: emailLoading || phoneLoading || otpLoading,
+    setErrorMessage,
+  });
+
+  // The sheet's primary action (Spec 93 §4): back to the Log in page, where the user picks the original method.
+  const handleLinkingBackToLogIn = useCallback(() => {
+    closeLinkingSheet();
+    if (router.canGoBack()) router.back();
+    else router.replace('/(auth)/sign-in');
+  }, [closeLinkingSheet, router]);
+
   const handleAuthError = useCallback(async (err: unknown) => {
     const code = (err as { code?: string }).code;
     const message = mapSupabaseError(code);
@@ -108,8 +128,8 @@ export default function SignUpScreen() {
 
   const handleEmailSignUp = useCallback(async () => {
     Keyboard.dismiss();
-    // task-479: a second press while busy starts nothing.
-    if (emailLoading) return;
+    // task-479: a second press while busy starts nothing (commit 6: nor while Google or Apple is in flight).
+    if (isAuthenticating) return;
     if (!email || !password) {
       setErrorMessage('Enter your email and password.');
       setErrorTarget('fields');
@@ -153,7 +173,7 @@ export default function SignUpScreen() {
     } finally {
       setEmailLoading(false);
     }
-  }, [email, password, termsTicked, fullName, emailLoading, handleAuthError]);
+  }, [email, password, termsTicked, fullName, isAuthenticating, handleAuthError]);
 
   const handleResendConfirmation = useCallback(async () => {
     // [verify-pass fold] Resend affordance: mail-provider security scanners
@@ -484,6 +504,30 @@ export default function SignUpScreen() {
                 </Pressable>
               )}
             </View>
+
+            {/* create-account.html:272-273: or, then Google and Apple, as on Log in (the same classes and the same two buttons) */}
+            <View className={AUTH_PAGE.orRow}>
+              <View className={AUTH_PAGE.orLine} testID="or-line" />
+              <Text className={AUTH_PAGE.orText}>or</Text>
+              <View className={AUTH_PAGE.orLine} testID="or-line" />
+            </View>
+            <View className={AUTH_PAGE.buttons}>
+              <GoogleSignInButton
+                onPress={handleGoogleSignIn}
+                loading={googleLoading}
+                label="Continue with Google"
+              />
+              {/* Continue with Apple on iPhone only; Apple's own button (Spec 93 :238, departure D3) */}
+              {Platform.OS === 'ios' && (
+                <AppleAuthentication.AppleAuthenticationButton
+                  buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
+                  cornerRadius={12}
+                  style={{ width: '100%', height: 48 }}
+                  onPress={handleAppleSignIn}
+                />
+              )}
+            </View>
           </>
         )}
 
@@ -647,6 +691,9 @@ export default function SignUpScreen() {
           )}
         </BottomSheetView>
       </BottomSheet>
+
+      {/* Account linking sheet (Spec 93 §4), from useProviderSignIn */}
+      <AccountLinkingSheet {...linkingSheet} onLinkPress={handleLinkingBackToLogIn} />
     </SafeAreaView>
   );
 }
