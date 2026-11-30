@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T16:32:00Z'
+updated_date: '2026-11-30T16:40:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1001,6 +1001,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 walk fix step 2d (RR-0581): the steps to the artifact (landing-v11/src.html:275-302, phone :376-377): section 96/64; three columns gap 32 (one of 560 at 1080); each step's picture in its framed panel (.vis 248/228) above the number (now on the title), title 22/30 and text 16/26 34ch; the search pill with its caret; the option rows as .gl/.gi (72 px thumbnail with the house mark, label 12/16 amber ink, name 14/19, max line 13/18). Not in this step: the step 3 alert card (its 'Now up to N sq ft' figure has no engine source in the artifact, sBig ILLUSTRATIVE W-1: needs a ruling); the option rows' label and name read 'not yet estimated' because the committed synthetic sample (web_landing.sample.json) carries no option label or title values (data, not layout).
 
 2026-11-30 step 2d follow-up: the trust sheet and the steps list start at the content edge (ps-0, list-none; the picture showed a 20 px list indent).
+
+2026-11-30 walk fix step 3A (RR-0599 item 4): the steps drawn as the artifact markup (landing-v11/src.html:275-310, :500-511): heading on one line (max-width none, :276); each step stretches its column; the built step picture out; step 3 the alert card (.acard: bell + sample address, New, one option row, Approved nearby pill) without the 'Now up to N sq ft' line (no engine source; ruling owed); 'Report' amber ink with a small TM (index.html .bpr-r/.bpr-tm).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

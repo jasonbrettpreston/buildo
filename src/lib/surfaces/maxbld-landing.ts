@@ -56,7 +56,7 @@ const SLOT = '{value}';
 /** The declared server reads of the landing (the page table's `value` names plus the citywide lines). */
 // task-474 (MF-100, FE-62 N4): + sample_address, the sample's own made-up address (web_landing.sample.json, the address the demo already shows), read
 // from the committed file like the scenario list: the step 1 search pill.
-export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro', 'sample_address'] as const;
+export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro', 'sample_address', 'sample_bigger'] as const;
 
 const fmt = (n: number): string => n.toLocaleString('en-CA');
 
@@ -72,6 +72,7 @@ export function fileValues(): StaticValues {
     scenarios: fmt(scenarios.scenarios.length),
     cost_sources: fmt(costSources.sources.length),
     sample_address: sample.address,
+    sample_bigger: sampleBigger(sampleView()), // task-474 walk fix step 3A (RR-0601): the alert card's sample figure
   };
 }
 
@@ -148,6 +149,35 @@ export function optionsView(view: PageView): PageView {
   };
 }
 
+/** task-474 walk fix step 3A (RR-0599 item 4; landing-v11/src.html:507-508, build.mjs:113 "the first option the engine has sized"): step 3's alert
+ * card shows one option row: the server keeps the sample's first summary item that carries a sized value, with its label and name only (the
+ * artifact's alert row has no max build line; its "Now up to N sq ft" line has no engine source and waits on a ruling). The sample is a committed
+ * file (as sampleView): no summary or no sized item is a build defect and throws. */
+export function alertView(view: PageView): PageView {
+  const summary = view.sections.find((s) => s.kind === 'summary');
+  if (summary === undefined) throw new Error('maxbld-landing: the sample view has no summary');
+  const items: Array<typeof summary.parts> = [];
+  for (const p of summary.parts) {
+    if (p.role === 'item.label') items.push([]);
+    items.at(-1)?.push(p);
+  }
+  const sized = items.find((it) => it.some((p) => p.role === 'item.value' && p.text !== ''));
+  if (sized === undefined) throw new Error('maxbld-landing: the sample view has no sized option');
+  const parts = sized.filter((p) => p.role === 'item.label' || p.role === 'item.title');
+  return { ...view, sections: [{ ...summary, parts }] };
+}
+
+/** task-474 walk fix step 3A (RR-0601, operator 2026-11-30: "its just a sample so the numbers don't matter at all"): the alert card's "Now up to
+ * N sq ft" figure is the largest sized option of the committed sample, its text as the sample view formats it (the artifact draws an
+ * illustrative figure, index.html MAXBLD.sBig). No sized option throws (a committed-file defect, as sampleView). */
+export function sampleBigger(view: PageView): string {
+  const sized = (view.sections.find((s) => s.kind === 'summary')?.parts ?? []).filter((p) => p.role === 'item.value' && p.text !== '');
+  const size = (t: string): number => Number(t.replace(/,/g, ''));
+  const top = sized.reduce<string | undefined>((best, p) => (best === undefined || size(p.text) > size(best) ? p.text : best), undefined);
+  if (top === undefined) throw new Error('maxbld-landing: the sample view has no sized option');
+  return top;
+}
+
 /** The page of one state with every part whose value or view is absent left out (a section left with no parts is left out too). */
 export function landingPage(state: 'static' | 'degraded', values: StaticValues, report: StaticReport): StaticPage {
   const page = (pages.pages as Record<string, Record<string, StaticPage>>)[LANDING]?.[state];
@@ -169,9 +199,8 @@ export async function readLanding(db: Queryable): Promise<Landing> {
   const demo = await readDemo(db, lines);
   const values: StaticValues = { ...fileValues(), ...allowances, ...trial, ...prices, ...citywideTexts(lines) };
   const view = sampleView();
-  // The step picture is the sample's first option picture; no image URL is issued yet (the signer is owed), so it is absent today.
-  const picture = Object.values(view.images ?? {})[0];
-  const report: StaticReport = { sample: view, options: optionsView(view), footer: pickFooterText(SEARCH_CONTENT), ...(demo ? { demo } : {}), ...(picture ? { picture } : {}) };
+  // task-474 walk fix step 3A (RR-0599 item 4): the built step picture came out (step 3 is the alert card); the landing reads no step picture.
+  const report: StaticReport = { sample: view, options: optionsView(view), footer: pickFooterText(SEARCH_CONTENT), ...(demo ? { demo } : {}), alert: alertView(view) };
   const state = lines.length ? 'static' : 'degraded';
   return { state, page: landingPage(state, values, report), content, values, report };
 }

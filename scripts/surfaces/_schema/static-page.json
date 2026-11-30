@@ -1144,7 +1144,18 @@
         "content": "how.2.text"
        },
        {
-        "role": "picture"
+        "role": "alert",
+        "content": "how.3.new",
+        "value": "sample_address"
+       },
+       {
+        "role": "bigger",
+        "content": "how.3.bigger",
+        "value": "sample_bigger"
+       },
+       {
+        "role": "nearby",
+        "content": "how.3.nearby"
        },
        {
         "role": "title",
@@ -1522,7 +1533,18 @@
         "content": "how.2.text"
        },
        {
-        "role": "picture"
+        "role": "alert",
+        "content": "how.3.new",
+        "value": "sample_address"
+       },
+       {
+        "role": "bigger",
+        "content": "how.3.bigger",
+        "value": "sample_bigger"
+       },
+       {
+        "role": "nearby",
+        "content": "how.3.nearby"
        },
        {
         "role": "title",

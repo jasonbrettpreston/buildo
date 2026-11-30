@@ -436,8 +436,9 @@ describe('T14 a reader that throws', () => {
     const l = await readLanding(db);
     expect(l.state).toBe('degraded');
     // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + sample_address, a committed-file value like the scenario list (FE-62 N4).
-    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'sample_address', 'scenario_list', 'scenarios']);
-    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources', 'sample_address'].includes(p.value))).toEqual([]);
+    // task-474 walk fix step 3A (RR-0601; dated 2026-11-30): + sample_bigger, the alert card's sample figure from the committed sample.
+    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'sample_address', 'sample_bigger', 'scenario_list', 'scenarios']);
+    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources', 'sample_address', 'sample_bigger'].includes(p.value))).toEqual([]);
     expect(parts(l.page).filter((p) => p.role === 'per' || p.role === 'tax')).toEqual([]);
     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): + the trial months and the saved amounts read (each logged once, its parts left out).
     expect(err.mock.calls.map((c) => (c[2] as Json).read).sort()).toEqual(['citywide', 'plan_prices', 'report_limits', 'trial_months']);

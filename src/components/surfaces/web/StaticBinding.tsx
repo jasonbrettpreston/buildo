@@ -202,7 +202,10 @@ export const WEB_STATIC_LAYOUT = {
   // 560 at 1080; gap 48, 40 under the heading on a phone); each step: the framed picture panel (.vis), then the number (on the title), title, text.
   stepsSection: 'gap-0 py-24 scroll-mt-20 max-[640px]:py-16',
   steps: 'mt-12 grid list-none grid-cols-3 gap-8 ps-0 [counter-reset:s] max-[1080px]:max-w-[560px] max-[1080px]:grid-cols-1 max-[640px]:mt-10 max-[640px]:gap-12',
-  step: 'flex flex-col [counter-increment:s]',
+  // task-474 walk fix step 3A (src.html:276-279): the heading has no measure (one line); each step stretches its column (the list item wrapper and its
+  // label grow, so the three panels are equal).
+  stepsH2: 'max-w-none text-balance text-[40px] leading-[48px] font-bold tracking-[-.025em] text-report-ink max-[640px]:text-[30px] max-[640px]:leading-9',
+  step: 'flex flex-col [counter-increment:s] [&>div>span]:min-w-0 [&>div>span]:flex-1',
   stepBox: 'gap-0',
   vis: 'mb-6 h-[248px] flex-none items-center justify-center rounded-[20px] p-6 bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.07)] max-[640px]:h-[228px] max-[640px]:p-4', // src.html:280-281 .vis
   visSum: 'mb-6 h-[248px] flex-none items-center justify-start overflow-hidden rounded-[20px] px-4 pt-4 pb-0 bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.07)] max-[640px]:h-[228px]', // src.html:292 .vis.sum
@@ -219,6 +222,21 @@ export const WEB_STATIC_LAYOUT = {
   optionText: 'min-w-0 gap-px', // src.html:298 .gt
   optionLabel: 'text-xs leading-4 font-semibold text-report-amber-ink', // src.html:299 .go
   optionTitle: 'truncate text-sm leading-[19px] font-semibold tracking-[-.005em] text-report-ink', // src.html:300 .gname
+  // task-474 walk fix step 3A (src.html:303-310 .acard, :248-249 .stp): the alert card: the top line (the bell and the sample address, the New tag),
+  // one option row (its top rule), the Approved nearby pill (a green dot).
+  acard: 'w-full max-w-[340px] gap-3 rounded-[18px] bg-report-card px-4 pt-3 pb-4 shadow-report-card',
+  acardTop: 'flex-nowrap items-center justify-between gap-2 text-[13px] leading-[18px] font-semibold text-report-muted',
+  acardAddr: 'min-w-0 flex-nowrap items-center gap-1.5',
+  acardIcon: 'h-4 w-4 flex-none text-report-amber-ink',
+  acardAddrText: 'min-w-0 truncate',
+  acardBigger: 'text-[13px] leading-[18px] text-report-muted', // src.html:310 .acard .m (the bold: 700 15/18 ink, tabular)
+  acardBold: 'text-[15px] leading-[18px] font-bold tabular-nums text-report-ink',
+  acardNew: 'rounded-full bg-report-amber-soft px-2 py-0.5 text-xs leading-4 font-semibold text-report-amber-ink',
+  acardRow: 'border-t border-report-line pt-3 [&>div]:min-h-0 [&>div]:p-0',
+  acardNearby: 'inline-flex items-center gap-1.5 self-start whitespace-nowrap rounded-full bg-report-tile py-[3px] ps-2 pe-2.5 text-xs leading-4 font-semibold text-report-ink ring-1 ring-inset ring-report-button-border before:h-[7px] before:w-[7px] before:flex-none before:rounded-full before:bg-report-ok before:content-[""]',
+  // index.html .bpr-r, .bpr-tm: the word carrying the trademark sign in amber ink, the sign small and raised.
+  bprWord: 'text-report-amber-ink',
+  bprTm: 'relative top-[-.78em] ms-[.08em] text-[.46em] leading-[0] font-medium tracking-normal',
   optionMax: 'text-[13px] leading-[18px] tabular-nums text-report-muted', // src.html:301 .gsz
   lede: 'mt-4 max-w-[44ch] text-pretty text-[19px] leading-[30px] text-report-muted max-[640px]:text-[17px] max-[640px]:leading-[27px]', // task-474 walk fix step 2b (src.html:117 .lede, :369)
   itemList: 'grid gap-6 md:grid-cols-3',
@@ -459,28 +477,50 @@ const itemsNode = (s: StaticSection): StaticNode => {
   // task-474 walk fix step 2d: a step's picture sits in its framed panel (.vis); the option rows take the summary panel (.vis.sum).
   const vis = (child: StaticNode, sum: boolean): StaticNode => node('Stack', { key: `${String(child.props.key)}-vis`, testID: 'landing-vis', className: sum ? L.visSum : L.vis }, [child]);
   let item: StaticNode | null = null;
+  let card: StaticNode | null = null; // task-474 walk fix step 3A: the alert card the bigger and nearby parts join
   let prev = '';
+  const opens = ['label', 'visual', 'alert'];
   s.parts.forEach((p, i) => {
     const key = `${s.id}-${i}`;
     if (p.role === 'heading' || p.role === 'lede') {
       if (item !== null) fail(`${s.id}: the heading and lede come before the items`);
-      head.push(headNode(p, key));
+      // task-474 walk fix step 3A (src.html:276 #how .h2 max-width none): the steps heading on one line.
+      head.push(p.role === 'heading' && !split ? textNode(p, { key, component: 'h2', className: L.stepsH2 }) : headNode(p, key));
     } else {
-      if (p.role === 'label' || p.role === 'visual' || (p.role === 'title' && prev !== 'label' && prev !== 'visual')) {
+      if (p.role !== 'bigger' && p.role !== 'nearby') card = null;
+      if (opens.includes(p.role) || (p.role === 'title' && !opens.includes(prev) && prev !== 'bigger' && prev !== 'nearby')) {
         item = node('Stack', { key: `${key}-item`, className: split ? L.usesItem : L.stepBox });
         list.children.push(node('ListItem', { key: `${key}-li`, ...(split ? {} : { className: L.step }) }, [item]));
       }
       if (item === null) fail(`${s.id}: a ${p.role} outside an item`);
       const box = item as StaticNode;
       if (p.role === 'label') box.children.push(textNode(p, { key, className: split ? L.usesLabel : L.itemLabel }));
-      else if (p.role === 'title') box.children.push(textNode(p, { key, component: 'h3', className: split ? L.usesTitle : L.stepTitle }));
+      else if (p.role === 'title') box.children.push(textNode(p, { key, component: 'h3', className: split ? L.usesTitle : L.stepTitle, ...(split ? {} : { tm: true }) }));
       else if (p.role === 'visual') box.children.push(p.value === undefined
         // FE-62 N4: the option rows of the sample report, drawn at render from the server's options view (the server sends the first three, RR-0571).
         ? vis(node('Stack', { key, testID: 'landing-options', options: derived('options'), className: L.options }), true)
         // FE-62 N4: the search pill showing the server value (the sample's own address), with its caret.
         : vis(node('Group', { key, testID: 'landing-pill', className: L.pill }, [icon('search', `${key}-i`, L.pillIcon), node('Text', { key: `${key}-t`, component: 'span', className: L.pillText }, [derived(p.value)]), node('Text', { key: `${key}-c`, component: 'span', decorative: true, className: L.pillCaret })]), false));
       else if (p.role === 'text') box.children.push(textNode(p, { key, className: split ? L.usesText : L.stepText }));
-      else box.children.push(node('Picture', { key, testID: 'landing-picture', image: derived('picture') }));
+      else if (p.role === 'alert') {
+        // task-474 walk fix step 3A (src.html:507-509 .acard): the top line (the bell and the sample address, the New tag), then the option row the
+        // server sends (its first sized option); the bigger line and the nearby pill join it.
+        card = node('Stack', { key, testID: 'landing-alert', className: L.acard }, [
+          node('Group', { key: `${key}-top`, className: L.acardTop }, [
+            node('Group', { key: `${key}-a`, className: L.acardAddr }, [icon('bell', `${key}-i`, L.acardIcon), node('Text', { key: `${key}-t`, component: 'span', className: L.acardAddrText }, [derived(p.value as string)])]),
+            node('Text', { key: `${key}-n`, component: 'span', className: L.acardNew }, [txt(p)]),
+          ]),
+          node('Stack', { key: `${key}-row`, testID: 'landing-alert-row', options: derived('alert'), className: L.acardRow }),
+        ]);
+        box.children.push(vis(card, false));
+      } else if (p.role === 'bigger') {
+        // RR-0601: the sample figure as the artifact draws it (src.html:508 .acard .m: the line, the figure and its unit in bold), in the row text.
+        if (card === null) fail(`${s.id}: a bigger line outside an alert card`);
+        ((card as StaticNode).children[1] as StaticNode).children.push(textNode(p, { key, className: L.acardBigger, bold: true }));
+      } else if (p.role === 'nearby') {
+        if (card === null) fail(`${s.id}: a nearby pill outside an alert card`);
+        (card as StaticNode).children.push(node('Text', { key, component: 'span', className: L.acardNearby }, [txt(p)]));
+      } else box.children.push(node('Picture', { key, testID: 'landing-picture', image: derived('picture') }));
     }
     prev = p.role;
   });
@@ -599,7 +639,7 @@ export type StaticActions = {
 export type StaticValues = Record<string, string>;
 // MF-91: `footer` is the four shared footer strings the sample report's footer shows (the server sends them with the views; the sample throws without them).
 // task-474 (RR-0571; Spec 126 §5.3): `options` is the sample view the server trims to the landing's option rows (maxbld-landing.ts); the binding draws it as sent.
-export type StaticReport = { demo?: LoadingView; sample?: PageView; options?: PageView; picture?: ViewImage; scene?: ViewImage; footer?: FooterText };
+export type StaticReport = { demo?: LoadingView; sample?: PageView; options?: PageView; alert?: PageView; picture?: ViewImage; scene?: ViewImage; footer?: FooterText };
 type Ctx = { content: Record<string, string>; actions: Partial<StaticActions>; values: StaticValues; report: StaticReport };
 
 /** A server value by name; a missing value or one that is not a non-empty string throws (the server leaves out a part whose read failed). */
@@ -683,11 +723,43 @@ const twoLevels = (n: StaticNode, ctx: Ctx): ReactNode => {
   );
 };
 
+/** task-474 walk fix step 3A (index.html .bpr-r, .bpr-tm): in a string child, a word carrying the trademark sign ("Report™") is drawn in amber ink
+ * with the sign small and raised; the words are the content string as written (FE-18); a string without the sign is drawn as it is. */
+const TM_EDGE = /(\S+™)/;
+const TM_WORD = /^(\S+)(™)$/;
+const tmOf = (c: ReactNode, key: string): ReactNode[] => {
+  if (typeof c !== 'string') return [c];
+  return c.split(TM_EDGE).filter((piece) => piece !== '').map((piece, i) => {
+    const m = TM_WORD.exec(piece);
+    if (m === null) return piece;
+    const [, word, sign] = m;
+    return <Text key={`${key}-${i}`} component="span" inherit className={L.bprWord}>{word}<Text component="span" inherit className={L.bprTm}>{sign}</Text></Text>;
+  });
+};
+
+/** task-474 walk fix step 3A (src.html:310 .acard .m b; RR-0601): a template with one {value} slot drawn with the slot and the rest of the template
+ * after it in bold ("Now up to <b>3,122 sq ft</b>"); the value is the server's (FE-05). */
+const boldTail = (n: StaticNode, ctx: Ctx): ReactNode => {
+  const p = n.props;
+  const [tpl, ...more] = n.children.map((c) => resolveStaticRef(c, ctx.content, ctx.values));
+  if (more.length || typeof tpl !== 'string' || tpl.indexOf(SLOT) < 0 || tpl.indexOf(SLOT) !== tpl.lastIndexOf(SLOT) || !isObj(p.value)) return fail('a bold-tail line is a template with exactly one {value} slot and its value');
+  const [lead, tail] = tpl.split(SLOT) as [string, string];
+  return (
+    <Text key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className })}>
+      {lead}<Text component="b" inherit className={L.acardBold}>{valueOf(p.value.derived, ctx.values)}{tail}</Text>
+    </Text>
+  );
+};
+
 /** task-474 (FE-62 N4): the option rows of the sample report, from the server's options view as sent (label, name, the max build line): the
  * summary section's item parts, a row at each item.label. The server sends the first three (maxbld-landing.ts, RR-0571); no view throws. */
+// task-474 walk fix step 3A: the alert card's row is the same row from the server's alert view (its first sized option); the node's own children (the
+// bigger line) are drawn in the last row's text, under the name (src.html:508).
 const optionRows = (n: StaticNode, ctx: Ctx): ReactNode => {
   const p = n.props;
-  const view = reportOf(p.options, 'options', ctx.report);
+  const name = isObj(p.options) && p.options.derived === 'alert' ? 'alert' : 'options';
+  const view = reportOf(p.options, name, ctx.report);
+  const extra = n.children.map((c) => renderStaticNode(c as StaticNode, ctx));
   const rows: Array<Record<string, string>> = [];
   for (const part of view.sections.find((s) => s.kind === 'summary')?.parts ?? []) {
     if (part.role === 'item.label') rows.push({});
@@ -699,12 +771,13 @@ const optionRows = (n: StaticNode, ctx: Ctx): ReactNode => {
     <Stack key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className })}>
       {rows.map((r, i) => (
         <Stack key={`${String(p.key)}-${i}`} className={L.optionRow}>
-          {/* task-474 walk fix step 2d (src.html:295-301 .gi): the thumbnail box with the house mark (the artifact draws each option's model), then the text. */}
-          <Text component="span" aria-hidden="true" className={L.optionThumb}><StaticIcon name="house" className={L.optionThumbIcon} /></Text>
+          {/* task-474 walk fix step 2d (src.html:295-301 .gi): the thumbnail box with the house mark (the artifact draws each option's model; the mark is aria-hidden), then the text. */}
+          <Text component="span" className={L.optionThumb}><StaticIcon name="house" className={L.optionThumbIcon} /></Text>
           <Stack className={L.optionText}>
             <Text className={L.optionLabel}>{r.label ?? ''}</Text>
             <Text className={L.optionTitle}>{r.title ?? ''}</Text>
-            <Text className={L.optionMax}>{[r.max, r.value, r.unit].filter((x) => x !== undefined && x !== '').join(' ')}</Text>
+            {r.max === undefined ? null : <Text className={L.optionMax}>{[r.max, r.value, r.unit].filter((x) => x !== undefined && x !== '').join(' ')}</Text>}
+            {r === rows.at(-1) ? extra : null}
           </Stack>
         </Stack>
       ))}
@@ -717,8 +790,10 @@ const optionRows = (n: StaticNode, ctx: Ctx): ReactNode => {
 function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
   const p = n.props;
   if (n.component === 'Text' && p.levels === true) return twoLevels(n, ctx);
+  if (n.component === 'Text' && p.bold === true) return boldTail(n, ctx);
   const raw = filled(n.children.map((c) => (isObj(c) && 'component' in c ? renderStaticNode(c as StaticNode, ctx) : resolveStaticRef(c, ctx.content, ctx.values))), p.value, ctx.values);
-  const kids = p.brand === true ? raw.flatMap((c, i) => brandOf(c, `${String(p.key)}-b${i}`)) : raw; // task-474: the two-tone wordmark
+  const kids = p.brand === true ? raw.flatMap((c, i) => brandOf(c, `${String(p.key)}-b${i}`)) // task-474: the two-tone wordmark
+    : p.tm === true ? raw.flatMap((c, i) => tmOf(c, `${String(p.key)}-t${i}`)) : raw; // task-474 walk fix step 3A: the word with the trademark sign
   const k = p.key as string | undefined; // React keys are passed by name, never spread
   const base = defined({ 'data-testid': p.testID, className: p.className });
   switch (n.component) {

@@ -99,7 +99,8 @@ describe('(a) the two goldens render (FE-33)', () => {
     expect(html.match(/<h1[^>]*>Show your clients what’s <span[^>]*>possible!<\/span><\/h1>/)).not.toBeNull();
     // task-474 (dated 2026-11-29): the trust heading is the sheet's first cell (its own class); prior pin: 4 h2s at text-3xl.
     // task-474 walk fix step 2b (dated 2026-11-30): the section h2 is the artifact .h2 (700 40/48, max 22ch); prior pin: 3 h2s at text-3xl and 1 at text-[40px].
-    expect((html.match(/<h2\b[^>]*class="[^"]*max-w-\[22ch\]/g) ?? []).length).toBe(3); // uses, how, pricing (the report's own h2s are inside the sample)
+    // task-474 walk fix step 3A (dated 2026-11-30): the steps heading has no measure (src.html:276); prior pin 3 (uses, how, pricing).
+    expect((html.match(/<h2\b[^>]*class="[^"]*max-w-\[22ch\]/g) ?? []).length).toBe(2); // uses, pricing (the report's own h2s are inside the sample)
     expect((withoutReportPage(html).match(/<h2\b/g) ?? []).length).toBe(4); // + trust
     expect(textOf(html)).toContain(`Costed MaxBLD scenarios for the specific lot you enter: ${values.scenario_list}.`);
     expect(html.split(LEGAL).length - 1).toBe(2 + 1); // the hero, the footer, and the report's own legal line inside the sample
@@ -148,7 +149,9 @@ describe('(c) plans with the saved prices; pictures only when the server sends o
   });
   it('the step picture and the scene are the report Picture when an image is sent, and absent from the page when not', async () => {
     const { html } = await render('static');
-    expect(html.match(/data-block="image"/g)).toHaveLength(2);
+    // task-474 walk fix step 3A (RR-0599 item 4, dated 2026-11-30): the built step picture came out (step 3 is the artifact's alert card); the scene
+    // stays. Prior pin: 2 (the step picture and the scene).
+    expect(html.match(/data-block="image"/g)).toHaveLength(1);
     const l = await readLanding(fixtureDb('ok'));
     expect(l.page.sections.flatMap((s) => s.parts).filter((p) => p.role === 'picture' || p.role === 'scene')).toEqual([]);
     expect(() => ssr(staticWebTree(l.page), l.values, l.report)).not.toThrow();
@@ -354,7 +357,8 @@ describe('task-474 walk fix step 2d: the steps', () => {
     const list = /data-testid="landing-how-items"[^>]*class="([^"]*)"/.exec(html)?.[1] ?? /class="([^"]*)"[^>]*data-testid="landing-how-items"/.exec(html)?.[1] ?? '';
     for (const c of ['grid-cols-3', 'gap-8', 'mt-12', 'max-[1080px]:grid-cols-1', 'ps-0']) expect([c, list.includes(c)]).toEqual([c, true]);
     const vis = html.match(/data-testid="landing-vis"[^>]*class="[^"]*h-\[248px\][^"]*max-\[640px\]:h-\[228px\]/g) ?? html.match(/class="[^"]*h-\[248px\][^"]*max-\[640px\]:h-\[228px\][^"]*"[^>]*data-testid="landing-vis"/g) ?? [];
-    expect(vis.length).toBe(2); // step 1 and step 2 (step 3's alert card is the next step)
+    // task-474 walk fix step 3A (dated 2026-11-30): step 3's alert card is now a panel; prior pin 2 (step 1 and step 2).
+    expect(vis.length).toBe(3);
     const step1 = /data-testid="landing-vis"[\s\S]*?<\/h3>/.exec(html)?.[0] ?? '';
     expect(step1).toMatch(/landing-pill[\s\S]*bg-report-amber[\s\S]*<h3[^>]*before:content-\[counter\(s\)\][^>]*>Enter a Toronto address/);
     expect(html).toMatch(/<h3[^>]*text-\[22px\][^>]*leading-\[30px\]/);
@@ -368,5 +372,34 @@ describe('task-474 walk fix step 2d: the steps', () => {
     expect(opts).toMatch(/text-xs leading-4 font-semibold text-report-amber-ink/);
     expect(opts).toMatch(/truncate text-sm leading-\[19px\]/);
     expect(opts).toMatch(/text-\[13px\] leading-\[18px\][^"]*text-report-muted/);
+  });
+});
+
+// task-474 walk fix step 3A (RR-0599 item 4, RR-0581; dated 2026-11-30): the steps drawn as the artifact's markup (landing-v11/src.html :275-310,
+// :500-511): the heading on one line (#how .h2 max-width none, :276); three equal panels (.vis 248) with step 3's alert card (.acard: the bell and
+// the sample address, the New tag, one option row, the Approved nearby pill); "Report" in amber ink with a small TM (index.html .bpr-r, .bpr-tm).
+// RR-0601 (operator, 2026-11-30: "its just a sample so the numbers don't matter"): the card's "Now up to N sq ft" line is drawn as the artifact
+// draws it, N the largest sized option of the committed sample (the server picks it; the binding draws the value as sent).
+describe('task-474 walk fix step 3A: the steps as the artifact draws them', () => {
+  it('the heading has no measure (one line); each step stretches its column (the list item wrapper and label grow)', async () => {
+    const { html } = await render('static');
+    expect(html).toMatch(/<h2[^>]*max-w-none[^>]*>From one address to costed options\./);
+    const li = /class="([^"]*\[counter-increment:s\][^"]*)"/.exec(html)?.[1] ?? '';
+    expect(li).toContain('div&gt;span]:flex-1'); // the class [&>div>span]:flex-1 as the server html escapes it
+  });
+  it('three framed panels; the third is the alert card: bell and address, New, one option row with no max line and the bigger figure, the nearby pill', async () => {
+    const { html } = await render('static');
+    expect((html.match(/data-testid="landing-vis"/g) ?? []).length).toBe(3);
+    const card = /data-testid="landing-alert"[\s\S]*?<\/h3>/.exec(html)?.[0] ?? '';
+    expect(card).toMatch(/data-icon="bell"[\s\S]*24 Sample Avenue[\s\S]*>New<[\s\S]*data-testid="landing-alert-row"[\s\S]*data-icon="house"[\s\S]*Approved nearby</);
+    const row = /data-testid="landing-alert-row"[\s\S]*?Approved nearby/.exec(html)?.[0] ?? '';
+    expect(row).not.toMatch(/Max build/);
+    expect(row).toMatch(/Can you build bigger\? Now up to <b[^>]*>4,435 sq ft<\/b>/);
+    expect(html).not.toMatch(/data-testid="landing-picture"/);
+  });
+  it('"Report" in the step 2 title is amber ink with a small raised TM; the words are the content string as written', async () => {
+    const { html } = await render('static');
+    expect(html).toMatch(/<h3[^>]*>Get The Building Possibilities <span[^>]*text-report-amber-ink[^>]*>Report<span[^>]*text-\[\.46em\][^>]*>™<\/span><\/span>/);
+    expect(textOf(html)).toContain('Get The Building Possibilities Report™');
   });
 });
