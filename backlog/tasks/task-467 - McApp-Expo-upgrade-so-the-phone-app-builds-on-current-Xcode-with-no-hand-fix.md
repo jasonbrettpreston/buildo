@@ -1,11 +1,11 @@
 ---
 id: TASK-467
 title: 'McApp: Expo upgrade so the phone app builds on current Xcode with no hand fix'
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCAPP467'
 created_date: '2026-11-25T19:41:00Z'
-updated_date: '2026-11-30T15:32:00Z'
+updated_date: '2026-11-30T16:22:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -28,6 +28,9 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-11-29/BL-MCAPP467/REPORT.md
+  - docs/reports/lanes/2026-11-29/BL-MCAPP467/GROUNDER.md
+  - docs/reports/lanes/2026-11-29/BL-MCAPP467/TRIAGE.md
 type: build
 ordinal: 161210
 ---
@@ -41,23 +44,23 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-101-1.json, docs
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The phone app builds and runs on the operator's phone from the project with no local patch
-- [ ] #2 Phone typecheck, phone tests and Mobile CI pass on the upgraded version
-- [ ] #3 The phone typecheck passes with and without the generated route types (RR-0561)
+- [x] #1 The phone app builds and runs on the operator's phone from the project with no local patch
+- [x] #2 Phone typecheck, phone tests and Mobile CI pass on the upgraded version
+- [x] #3 The phone typecheck passes with and without the generated route types (RR-0561)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -396,6 +399,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 2026-11-30 output review round 3 (whole range after the D-100 test-only fix cf21531f4; D-100 addition allows it): context-r6.md; diff from 3548e142f with the Files line (now with src/tests/surfaces/nav-tab-switch.logic.test.ts) and the exempt paths out (32 files, 93,866 bytes), one input; code-review lens out-code-review-p1.txt: 5 findings (1 MED, 2 LOW, 2 NIT), 2 REJECT, VERDICT PASS on code correctness; none touches cf21531f4. FINDINGS.md untriaged; round-3 grounder owed; task RUNNING.
 
 2026-11-30 output review round 3 ruled by the separate grounder (GROUNDER.md sha256 e7929927c4d3, TRIAGE.md sha256 970864a3968e, copied unchanged into docs/reports/lanes/2026-11-29/BL-MCAPP467/, replacing round 2's): 4 CONFIRMED (3 LOW, 1 NIT, all pile), 1 REJECTED, none MED or above; cf21531f4 reviewed as right and minimal. check-lane-close.mjs --outcomes: checked 4 ids.
+
+2026-11-30 close (lane BL-MCAPP467). Evidence: board push 70fd0870f -> wf1/mb-rulings rc=0 through the station (2026-11-30T16:05:33Z; pass file 70fd0870f98d57d5126ab21796a998c42fdbade5.pass, RESULT PASS, copied to docs/reports/lanes/2026-11-29/BL-MCAPP467/STATION.pass); lane tip bfdeac123 is in that push. Mobile CI run 46457949621 (workflow_dispatch, wf1/mb-rulings, headSha 70fd0870f98d57d5126ab21796a998c42fdbade5): conclusion success; jobs Jest + TypeCheck success, EAS Update (OTA) skipped, Maestro E2E (iOS Simulator) skipped. Simulator: fresh-build2 at 3110c8f92 passes (no hand patch, before.sha = after.sha). Device walk (~/Buildo-scratch/lanes-20261129/BL-MCAPP467/device-walk/steps.txt): build 6, the SDK 58 Release installed over the SDK 54 app, signed in with no typing (the stored session renewed in place) and reached search. Dated note 2026-11-29 (M-246, prior text kept; RR-0573, operator, verbatim: "accept without thos 2" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2959)): the walk is accepted without Apple sign-in on the device and the test push (and the background notification tap), owed to a going-live card not yet named. Dated note 2026-11-29 (M-246, prior text kept; RR-0574, operator, verbatim: "1. yes  - The push A" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2964)): the card lands by fold and board push, then Mobile CI at that tip, then the close; this departs from plan line 176. Principles served: standardization (Expo's own SDK table, one hop per SDK), accuracy (tests red then green, the fresh-build proof), observability (every hop's logs and the station pass), understandability (one card, dated spec notes), scalability (the app builds on current Xcode for store builds). Not done here and owed to the orchestrator: the MF-101 queue status line and the MF-101 panel record output (covered paths, refused in a records-only closing commit by check-lane-close.mjs), so Definition of Done #6 stays open; status DONE after the push is the board's move.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -404,4 +409,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0544 · task-467 · Backlog; o
 Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/grounder-r1/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/grounder-r1/TRIAGE.md
 
 Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 6 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/grounder-r2/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCAPP467/grounder-r2/TRIAGE.md
+
+Landed (lane BL-MCAPP467, folded in board push 70fd0870f): the phone app moves from Expo SDK 54 to SDK 58 in four hops (expo 58.1.0, React Native 0.88.1, React 19.3.0, reanimated 4.7.1, worklets 0.13.0, gesture-handler 3.3.0, TypeScript 6.0.3); SDK 58 generates the UIKit scene life cycle Xcode 27 needs, so the app builds from the project with no hand patch (fresh simulator proof, before.sha = after.sha). One added package, @react-native/jest-preset (RR-0544 '2 yes'); one removed, @react-navigation/bottom-tabs (BottomTabBar from expo-router/js-tabs). react-native-nitro-modules moved ~0.35.6 to ~0.36.5, a must-not-move package moved because the build proved it must (React Native 0.88 calls only the two-argument JSI hook; the first simulator launch threw 'Failed to install Nitro'); ruled within the plan by the grounder. RR-0561: 8 typed-route casts (as never). D-100: test-only fix of src/tests/surfaces/nav-tab-switch.logic.test.ts (the fe.51 scan looks through the cast; the #1 pin carries the cast text). Departure: landing by RR-0574 option A (fold, board push, Mobile CI on wf1/mb-rulings at 70fd0870f, then the close) instead of plan line 176 (CI on the pushed lane ref before the close). Evidence: station PASS on 70fd0870f; Mobile CI run 46457949621 success; device walk build 6 (session renewed in place, search reached). Owed to a going-live card not yet named (RR-0573): Apple sign-in on the device, the test push and the background notification tap. Also owed: the MF-101 queue status line and panel record output (orchestrator, at the board); Android unverified (RR-0544 '3 a'); TestFlight and store builds unproven here; the copied credentials are the only hand step left. Phone tests 70 suites / 1121 tests before, 75 / 1135 after.
+
+Review round 3: 0 fixed, 0 task, 0 ruling, 0 wontfix, 4 pile; grounder docs/reports/lanes/2026-11-29/BL-MCAPP467/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCAPP467/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
