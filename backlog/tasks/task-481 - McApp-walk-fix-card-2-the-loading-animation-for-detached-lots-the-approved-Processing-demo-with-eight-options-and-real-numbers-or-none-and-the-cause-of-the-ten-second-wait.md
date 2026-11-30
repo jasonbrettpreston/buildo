@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-11-30T14:22:00Z'
+updated_date: '2026-11-30T15:00:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -36,3 +36,11 @@ Why: the operator's phone walk of 2026-11-26 (~/Buildo-scratch/lanes-20261126/PH
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-30 RR-0578 (operator, verbatim): "TASK 481 - Yes draw teh animation. That's correct, the report has only three options but we are creating the animation as previously stated for all the options. The report details are determined in 1D increment. Yes, all options will show on the report but will say not yet evalauted. that's fine if the report build takes less time - the animation is important to run anyways till its length." Reading (orchestrator): the animation is drawn (PLAN-v1 Q1, the SVG approach) for all eight options; cover rows for options the report does not hold read Not yet evaluated (Q2); it runs full length even when the report is ready early; the report's contents are increment 1D. Open: Q3, Q4, Q5, Q6 and the playing mock before the build (RR-0515). Plan: ~/Buildo-scratch/lanes-20261130/mcapp-481/PLAN-v1.md.
+
+2026-11-30 RR-0579 (operator): the by-law card inside the animation keeps its regulation ids and titles as the approved demo draws them (what-we-checked-demo.html:318-321, real Zoning By-law 569-2013 ids from docs/reference/bylaw-provisions.json); they apply to all builds. PLAN-v1 Q3 is ruled: keep the numbers. All options play on the animation whatever the report holds; semi lots play their own animation (increment 7).
+<!-- SECTION:NOTES:END -->
