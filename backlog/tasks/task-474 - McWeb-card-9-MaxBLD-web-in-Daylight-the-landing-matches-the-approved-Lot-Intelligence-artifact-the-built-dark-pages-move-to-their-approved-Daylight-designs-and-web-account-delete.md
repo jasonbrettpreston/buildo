@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T15:51:00Z'
+updated_date: '2026-11-30T15:59:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -979,6 +979,10 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 (lane BL-MCWEB474): the operator walk of 2026-11-30 on f7d26ddc9 FAILED (the landing and the small pages do not match the Lot Intelligence artifact and Small Pages v8); rulings RR-0581 to RR-0589 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); findings ~/Buildo-scratch/lanes-20261130/web-walk-474/WALK-FINDINGS-20261130.md with REVIEW-A-signin-family.md and REVIEW-B-help-terms-plans.md beside it. The walk fix plan v1 is added under the Implementation Plan (also ~/Buildo-scratch/lanes-20261130/web-walk-474/lane/FIX-PLAN-v1.md); six paths join both Files lines (the plan's RR-0570 list).
 
 2026-11-30 (lane BL-MCWEB474): RR-0591 (terms box on Create account only, option A) and RR-0590 (help form drawn, Send switched off with one line, wording proposed for the operator) added under the walk fix plan as a dated addition. The plan lens stage (rule-lists.mjs plan-prep review) refused before writing any file: task-474 is RUNNING, not LATER or WAITS.
+
+2026-11-30 walk fix step 1 red (lane BL-MCWEB474; RR-0583, RR-0593): static-web-binding.ui.test.tsx (s1) pins the shared parts: the one header bar first and full width with text-link wordmark and nav (44 px, focus-visible), the footer outside the column in the v8 .wfoot order (legal, links 13/18, copyright; its links stay Buttons, footerNode.ts unchanged), the column width from the content (608, 768 with Contents, the whole container on the landing and plans, 480 with the mark) and the v8 type scale; staged alone with the change set aside; refused attempt red-step1.out.
+
+2026-11-30 walk fix step 1 (lane BL-MCWEB474; RR-0583, RR-0593): StaticBinding.tsx draws the one header bar (full width, 64 px, sticky, white .95 with hairline; wordmark 800 24/28 and nav 500 15/20 as text links, 44 px, focus-visible; the landing's small Start free trial stays a button) from the page's first hero, the content in one container (artifact .c: max 1224, gutter 32/16) with the column width read from the content (608; 768 with Contents; the whole container on the landing and plans; 480 with the mark), and the footer in a full-width band (v8 .wfoot: page colour with a hairline; the landing on the band colour) in the order legal, links (13/18, still the shared builder's Buttons; footerNode.ts unchanged), copyright (the 28 footer rows of static-page.json reordered); prose links are underlined text links (v8 .link); the type scale is v8 (h1 28/34, h2 18/24, body 16/24). bindings.json dated note. 28 web goldens regenerated.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

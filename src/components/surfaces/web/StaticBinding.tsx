@@ -120,30 +120,39 @@ const SLOT = '{value}';
  * colours, so a part never falls back to a library default. Prior text kept as text: "dark, as the MaxBLD search page (Spec 117 §6.1 palette)".
  */
 export const WEB_STATIC_LAYOUT = {
-  screen: 'min-h-screen w-full bg-report-page text-report-ink',
-  column: 'mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16',
+  screen: 'min-h-screen w-full gap-0 bg-report-page text-report-ink',
+  // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the one container (artifact .c: max 1224, gutter 32, 16 on a phone) every bar, column and footer
+  // sits in, so the wordmark, the content edge and the footer start at the same x on every page; the column width is chosen from the page content.
+  container: 'mx-auto w-full max-w-[1224px] px-4 md:px-8',
+  column: 'w-full max-w-[608px] gap-8 pt-12 pb-16', // v8 .state.web .screen (608), the forms and plain pages
+  read: 'w-full max-w-[768px] gap-8 pt-12 pb-16', // v8 .screen.wide (768), a page with Contents (Terms, Privacy)
+  focus: 'mx-auto w-full max-w-[480px] gap-6 py-12', // v8 .screen.focus, a page with the mark (checkout return)
   prose: 'gap-4',
-  title: 'text-3xl font-bold tracking-tight text-report-ink',
-  heading: 'mt-4 text-xl font-semibold text-report-ink',
-  paragraph: 'text-base leading-7 text-report-muted',
-  list: 'text-base leading-7 text-report-muted',
-  item: 'text-base leading-7 text-report-muted',
+  title: 'text-[28px] leading-[34px] font-bold tracking-[-.02em] text-report-ink', // v8 h1.big 700 28/34 -.02em
+  heading: 'mt-4 text-lg leading-6 font-bold text-report-ink', // v8 h2 700 18/24
+  paragraph: 'text-base leading-6 text-report-muted', // v8 .lead 16/24 t2
+  list: 'text-base leading-6 text-report-muted',
+  item: 'text-base leading-6 text-report-muted',
   retry: 'mt-2 self-start rounded-xl bg-report-amber text-report-count-ink',
   mailto: 'self-start rounded-xl text-report-ink', // dated 2026-11-12 (MF-46 Help & Support contact)
-  footer: 'gap-3 border-t border-report-line pt-6',
-  links: 'gap-2',
-  link: 'rounded-xl text-report-muted',
+  footer: 'gap-2 py-6', // v8 .wfoot: 24 px padding, 8 px gap (the band and its hairline are footBand)
+  footBand: 'w-full border-t border-report-line bg-report-page', // v8 .wfoot, full width
+  footBandLanding: 'w-full bg-report-band', // landing-v11 footer (src.html:331), full width on the band colour
+  links: 'flex-wrap gap-x-6 gap-y-0', // v8 .wfoot .ln column-gap 24
+  link: 'h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber', // v8 .wfoot a 13/18 t2, 44 px
   legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
   // MF-76: the landing (wider column; the report regions keep their own report-* colours).
-  wide: 'mx-auto w-full max-w-6xl gap-16 px-4 pt-4 pb-16',
+  wide: 'w-full gap-16 pt-4 pb-16', // the landing and the plans: the whole container (1160 inside the gutters)
   hero: 'gap-10',
-  nav: 'justify-between gap-2',
-  navLinks: 'gap-1',
-  wordmark: 'rounded-xl text-lg font-extrabold tracking-tight text-report-ink',
+  // task-474 walk fix step 1: the one header bar (landing-v11 .nav src.html:108-111; v8 .state.web .top): full width, white at .94, hairline, 64 px.
+  bar: 'sticky top-0 z-10 w-full border-b border-report-line bg-report-card/95 shadow-report-small backdrop-blur',
+  barInner: 'h-16 flex-nowrap items-center justify-between gap-4',
+  navLinks: 'flex-nowrap items-center gap-1', // src.html:110 .nl gap 4
+  wordmark: 'inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber', // src.html:90 .wm 800 24/28 -.03em
   wordmarkBld: 'text-report-wordmark', // task-474: BLD of the two-tone wordmark (artifact --wm, large text only)
-  topBar: 'sticky top-0 z-10 -mx-4 min-h-16 justify-between gap-2 border-b border-report-line bg-report-card/95 px-4 backdrop-blur', // task-474 (src.html:108-109)
+
   navCta: 'rounded-xl bg-report-amber text-report-count-ink hover:bg-report-amber-hi', // task-474: the top bar's Start free trial (src.html:408)
-  navLink: 'rounded-xl text-report-muted',
+  navLink: 'inline-flex min-h-11 items-center rounded-full px-3 text-[15px] leading-5 font-medium text-report-muted no-underline hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber', // src.html:110-111 .nl a 500 15/20
   heroGrid: 'grid gap-10 md:grid-cols-2 md:items-start',
   heroCopy: 'gap-5',
   tagline: 'flex items-center gap-3 text-[28px] leading-8 font-bold tracking-tight text-report-ink', // task-474: the lockup (src.html:122-123)
@@ -206,7 +215,7 @@ export const WEB_STATIC_LAYOUT = {
   tick: 'flex-nowrap items-start gap-2',
   tickIcon: 'mt-1 h-5 w-5 flex-none text-report-ok',
   // task-466: the new parts (prose link, mark, the plan action form and its button).
-  proseLink: 'self-start rounded-xl bg-report-button text-report-ink',
+  proseLink: 'inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber', // v8 .link (help.html:141), a text link
   mark: 'text-4xl leading-none text-report-ok',
   form: 'mt-auto',
   action: 'w-full rounded-xl bg-report-amber text-report-count-ink',
@@ -231,6 +240,9 @@ const derived = (name: string): StaticRef => ({ derived: name });
 const textNode = (p: StaticPart, props: Json): StaticNode => node('Text', { ...props, ...(p.value === undefined ? {} : { value: derived(p.value) }) }, [txt(p)]);
 const linkNode = (p: StaticPart, key: string, variant: string, color: string, className: string): StaticNode =>
   node('Button', { key, testID: `static-link-${p.href}`, href: p.href, size: 'lg', variant, color, className }, [txt(p)]);
+
+/** task-474 walk fix step 1 (RR-0583): a text link: a Text drawn as the Next Link (no button chrome), with the 44 px hit area in its class. */
+const textLink = (p: StaticPart, key: string, className: string): StaticNode => node('Text', { key, testID: `static-link-${p.href}`, href: p.href, className }, [txt(p)]);
 
 /** task-474 (FE-62 N1): a decorative icon of the closed list (staticIcons.tsx). */
 const icon = (name: string, key: string, className: string): StaticNode => node('Icon', { key, name, className });
@@ -272,7 +284,7 @@ const proseNode = (s: StaticSection): StaticNode => {
     if (p.role === 'title') kids.push(valued(p, 'Title', { key, testID: 'static-title', className: L.title }));
     else if (p.role === 'heading') kids.push(valued(p, 'Text', { key, component: 'h2', className: L.heading }));
     else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: L.paragraph }));
-    else if (p.role === 'link') kids.push(linkNode(p, key, 'light', 'amber', L.proseLink));
+    else if (p.role === 'link') kids.push(textLink(p, key, L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
     else if (p.role === 'mark') kids.push(node('Text', { key, testID: 'static-mark', decorative: true, className: L.mark }, [txt(p)]));
     else if (p.role === 'action') {
       // task-468 (FE-60): a form whose one submit button posts no field; bound by name to the mount's server action at render.
@@ -298,8 +310,6 @@ const footerOf = (s: StaticSection): StaticNode => footerNode(s, staticFooter(),
 /** The hero: the nav (wordmark and links), the copy (tagline, the h1 with its accent, the sub line, the main link, the trial terms, the short legal
  * line) and the media (the scene slot, the processing demo, the sample region and its caption), each in table order. */
 const heroNode = (s: StaticSection): StaticNode => {
-  const nav: StaticNode[] = [];
-  const links: StaticNode[] = [];
   const copy: StaticNode[] = [];
   const media: StaticNode[] = [];
   let title: StaticNode | null = null;
@@ -311,9 +321,7 @@ const heroNode = (s: StaticSection): StaticNode => {
     if (p.role !== 'term') terms = null;
     if (p.role !== 'sub' && p.role !== 'emphasis') run = null;
     if (p.role !== 'caption' && p.role !== 'sample') sample = null;
-    if (p.role === 'wordmark') { const w = linkNode(p, key, 'subtle', 'gray', L.wordmark); w.props.brand = true; nav.push(w); } // task-474: two-tone
-    else if (p.role === 'nav') links.push(linkNode(p, key, 'subtle', 'gray', L.navLink));
-    else if (p.role === 'cta' && title === null) links.push(linkNode(p, key, 'filled', 'amber', L.navCta)); // task-474: the top bar's button
+    if (p.role === 'wordmark' || p.role === 'nav' || (p.role === 'cta' && title === null)) return; // task-474 walk fix step 1: drawn by the bar (barNode)
     else if (p.role === 'tagline') copy.push(node('Text', { key, className: L.tagline }, [icon('house', `${key}-i`, L.taglineIcon), txt(p)]));
     else if (p.role === 'title') { title = node('Title', { key, testID: 'static-title', className: L.h1 }, [txt(p)]); copy.push(title); }
     else if (p.role === 'accent') {
@@ -339,18 +347,30 @@ const heroNode = (s: StaticSection): StaticNode => {
       media.push(textNode(p, { key, testID: 'landing-caption', className: L.caption }));
     }
   });
-  // SEARCHFIX.3 H Q2, H Q4 (task-451, dated 2026-11-24; GROUNDER-QUESTIONS.md:75, :77): a hero of only the wordmark and nav links is a plain page's header:
-  // the nav alone, as the <header>. Any other title-less hero still throws.
-  if (title === null && s.parts.every((p) => p.role === 'wordmark' || p.role === 'nav')) {
-    return node('Group', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'header', className: L.nav }, [...nav, node('Group', { key: `${s.id}-links`, className: L.navLinks }, links)]);
-  }
   if (title === null) fail(`${s.id}: a hero has a title`);
   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'header', className: L.hero }, [
-    node('Group', { key: `${s.id}-nav`, component: 'nav', className: L.topBar }, [...nav, node('Group', { key: `${s.id}-links`, className: L.navLinks }, links)]),
     node('Group', { key: `${s.id}-grid`, className: L.heroGrid }, [
       node('Stack', { key: `${s.id}-copy`, className: L.heroCopy }, copy),
       node('Stack', { key: `${s.id}-media`, className: L.media }, media),
     ]),
+  ]);
+};
+
+/** task-474 walk fix step 1 (RR-0583): the one header bar of every page, from the page's first hero: the wordmark (a text link, two-tone) left; the nav
+ * links (text links) and, on the landing, the small Start free trial button before the title, right. Full width, outside the content column. */
+const barNode = (s: StaticSection): StaticNode => {
+  const left: StaticNode[] = [];
+  const right: StaticNode[] = [];
+  let titled = false;
+  s.parts.forEach((p, i) => {
+    const key = `${s.id}-${i}`;
+    if (p.role === 'title') titled = true;
+    if (p.role === 'wordmark') { const w = textLink(p, key, L.wordmark); w.props.brand = true; left.push(w); }
+    else if (p.role === 'nav') right.push(textLink(p, key, L.navLink));
+    else if (p.role === 'cta' && !titled) right.push(linkNode(p, key, 'filled', 'amber', L.navCta));
+  });
+  return node('Group', { key: `${s.id}-bar`, testID: 'static-bar', component: 'header', className: L.bar }, [
+    node('Group', { key: `${s.id}-bar-c`, component: 'nav', className: `${L.container} ${L.barInner}` }, [...left, node('Group', { key: `${s.id}-links`, className: L.navLinks }, right)]),
   ]);
 };
 
@@ -475,10 +495,28 @@ export function staticWebTree(page: StaticPage): StaticNode {
     if (!Array.isArray(s.parts) || s.parts.length === 0) fail(`${at}: no parts`);
     return { kind: s.kind, id: s.id, parts: (s.parts as unknown[]).map((p, j) => checkPart(p, s.kind as string, `${at} part ${j}`)) };
   });
-  // SEARCHFIX.3 (task-451): the landing is a page with a titled hero; a plain page's header hero keeps the narrow column.
-  const landing = sections.some((s) => s.kind === 'hero' && s.parts.some((p) => p.role === 'title'));
+  // SEARCHFIX.3 (task-451): the landing is a page with a titled hero. task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the page is the bar (from the
+  // first hero), the content column in the one container, and the footer band, the bar and the band full width; the column width is read from the
+  // content as v8 does (`:has(.plans)`, `.wide`, `.focus`): the landing or a plans section the whole container, a Contents link (an in-page #) 768,
+  // the mark 480, else 608. A hero of only the wordmark and nav links is the bar alone (SEARCHFIX.3 H Q2, H Q4: the plain page's header).
+  const titled = (s: StaticSection): boolean => s.kind === 'hero' && s.parts.some((p) => p.role === 'title');
+  const landing = sections.some(titled);
+  const head = sections.find((s) => s.kind === 'hero');
+  if (head !== undefined && !titled(head) && !head.parts.every((p) => p.role === 'wordmark' || p.role === 'nav')) fail(`${head.id}: a hero has a title`);
+  const foot = sections.find((s) => s.kind === 'footer');
+  const body = sections.filter((s) => s.kind !== 'footer' && (s.kind !== 'hero' || titled(s)));
+  const parts = body.flatMap((s) => s.parts);
+  const width = landing || body.some((s) => s.kind === 'plans') ? L.wide
+    : parts.some((p) => p.role === 'link' && typeof p.href === 'string' && p.href.includes('#')) ? L.read
+      : parts.some((p) => p.role === 'mark') ? L.focus : L.column;
   return node('Stack', { key: 'page', testID: 'static-page', component: 'main', className: L.screen }, [
-    node('Stack', { key: 'column', className: landing ? L.wide : L.column }, sections.map((s) => (KIND_NODES[s.kind] as (x: StaticSection) => StaticNode)(s))),
+    ...(head === undefined ? [] : [barNode(head)]),
+    node('Stack', { key: 'container', className: L.container }, [
+      node('Stack', { key: 'column', testID: 'static-column', className: width }, body.map((s) => (KIND_NODES[s.kind] as (x: StaticSection) => StaticNode)(s))),
+    ]),
+    ...(foot === undefined ? [] : [node('Stack', { key: 'footer-band', className: landing ? L.footBandLanding : L.footBand }, [
+      node('Stack', { key: 'footer-c', className: L.container }, [footerOf(foot)]),
+    ])]),
   ]);
 }
 
@@ -643,6 +681,11 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
     case 'Title':
       return <Title key={k} {...base}>{kids}</Title>;
     case 'Text':
+      // task-474 walk fix step 1 (RR-0583): a text link is a Text drawn as the Next Link, a same-origin path only (as a Button link).
+      if (p.href !== undefined) {
+        if (typeof p.href !== 'string' || !HREF.test(p.href)) return fail(`href ${JSON.stringify(p.href)} is not a same-origin path`);
+        return <Text key={k} {...base} component={Link} href={p.href}>{kids}</Text>;
+      }
       // task-466: the decorative mark is hidden from assistive technology (its meaning is the title beside it).
       return <Text key={k} {...base} {...defined({ component: p.component, 'aria-hidden': p.decorative === true ? 'true' : undefined })}>{kids}</Text>;
     case 'List':

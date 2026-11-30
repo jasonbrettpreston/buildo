@@ -180,7 +180,7 @@ describe('(d) RED: planted faults throw (the server leaves a failed part out; th
 describe('task-474 T7 the landing to the Lot Intelligence artifact', () => {
   it('the top bar: two-tone wordmark (BLD in report-wordmark), the small Start free trial button before the headline, sticky', async () => {
     const { html } = await render('static');
-    expect(html).toMatch(/<nav[^>]*class="[^"]*sticky[^"]*"/);
+    expect(html).toMatch(/<header[^>]*class="[^"]*sticky[^"]*"/); // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the one shared bar is the sticky <header>; prior the landing's own sticky <nav>
     expect(html).toMatch(/Max<span[^>]*class="[^"]*text-report-wordmark[^"]*"[^>]*>BLD<\/span>/);
     const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
     expect(nav).toMatch(/<a (?=[^>]*href="\/signup")(?=[^>]*class="[^"]*bg-report-amber[^"]*hover:bg-report-amber-hi)[^>]*>/);

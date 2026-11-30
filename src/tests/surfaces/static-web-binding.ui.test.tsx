@@ -120,7 +120,8 @@ describe('(c) RED: planted defects throw', () => {
     expect(() => ssr(bad, content)).toThrow('StaticBinding: unmapped component "Card"');
     const act = staticWebTree(clone(staticPage('web_maxbld_error', 'error')).page);
     // SEARCHFIX.3 (task-451, dated 2026-11-24): the error page opens with the header section (H Q4, ruling 8.5), so its prose moves from children[0] to [1].
-    const prose = (act.children[0] as StaticNode).children[1] as StaticNode;
+    // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the page is [bar, container > column, footer band]; the prose is the column's first section. Prior: (act.children[0]).children[1].
+    const prose = ((act.children[1] as StaticNode).children[0] as StaticNode).children[0] as StaticNode;
     (prose.children[2] as StaticNode).props.onClick = { action: 'push', route: '/x' };
     expect(() => ssr(act, STATIC_CONTENT.web_maxbld_error as Record<string, string>)).toThrow('StaticBinding: unknown action');
   });
@@ -139,8 +140,9 @@ describe('(c) RED: planted defects throw', () => {
     expect(plant((p) => { p.sections[1].kind = 'banner'; })).toThrow('unknown section kind "banner"');
     // task-466 (dated 2026-11-28; RR-0541 "New parts. Approved"): `link` is a prose role now, so the planted role outside its kind is `cta` (a hero role).
     expect(plant((p) => { p.sections[1].parts[1].role = 'cta'; p.sections[1].parts[1].href = '/help'; })).toThrow('role "cta" is not a prose role');
-    expect(plant((p) => { delete p.sections[2].parts[0].href; })).toThrow('href undefined is not allowed here');
-    expect(plant((p) => { p.sections[2].parts[0].href = '//evil.com'; })).toThrow('href "//evil.com" is not allowed here');
+    // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the footer starts with the legal line now, so the planted link is parts[1]; prior parts[0].
+    expect(plant((p) => { delete p.sections[2].parts[1].href; })).toThrow('href undefined is not allowed here');
+    expect(plant((p) => { p.sections[2].parts[1].href = '//evil.com'; })).toThrow('href "//evil.com" is not allowed here');
     expect(plant((p) => { p.sections[2].parts[0].href = 'https://evil.com'; })).toThrow('is not allowed here');
     expect(plant((p) => { p.sections[1].parts[1].href = '/help'; })).toThrow('href "/help" is not allowed here');
     expect(plant((p) => { p.sections[1].extra = 1; })).toThrow('unknown key "extra"');
@@ -194,7 +196,7 @@ describe('(e) the plain pages carry the header links (SEARCHFIX.3 H Q2, H Q4; ta
     expect(header![1]).toMatch(/<a\b[^>]*href="\/login"[^>]*>[\s\S]*?Log in[\s\S]*?<\/a>/);
     expect([content['nav.home'], content['nav.sign_in']]).toEqual(['MaxBLD', 'Log in']);
     expect(html.indexOf('<header')).toBeLessThan(html.indexOf('data-testid="static-footer"'));
-    expect(html).toContain('max-w-2xl');
+    expect(html).toMatch(/max-w-\[(608|768)px\]/); // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the v8 608 column, 768 with Contents; prior 'max-w-2xl'
     expect(html).not.toContain('max-w-6xl');
     expect(html.match(/<h1\b/g)?.length ?? 0).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
@@ -308,9 +310,9 @@ describe('(f) task-466 the new parts and the Daylight look', () => {
   // task-474 (FE-61): the prior case read "a page with no look is drawn with the dark table"; the dark table is gone, so every page is Daylight.
   it('every page draws the one Daylight table: the plain help page carries bg-report-page and report-* text colours, nothing of a dark class', () => {
     const tree = staticWebTree(page());
-    expect(String(tree.props.className)).toBe('min-h-screen w-full bg-report-page text-report-ink');
+    expect(String(tree.props.className)).toBe('min-h-screen w-full gap-0 bg-report-page text-report-ink'); // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): + gap-0 (the bar, column and band touch)
     const help = staticWebTree(staticPage('web_help', 'static').page);
-    expect(String(help.props.className)).toBe('min-h-screen w-full bg-report-page text-report-ink');
+    expect(String(help.props.className)).toBe('min-h-screen w-full gap-0 bg-report-page text-report-ink'); // task-474 walk fix step 1: + gap-0
     expect(daylightProblems(help)).toEqual([]);
     expect(JSON.stringify(help)).not.toMatch(/zinc-|amber-500|text-white|bg-black/);
   });
@@ -490,3 +492,78 @@ describe('(g3) task-474 the web_account_delete goldens render (T10)', () => {
     expect(errors).toEqual([]);
   });
 });
+
+// task-474 walk fix step 1 (RR-0583 "modularize the build"; RR-0581, RR-0582; dated 2026-11-30): the shared parts of every static page.
+//   the one header bar (full width, 64 px, sticky; the wordmark and the nav are text links, not buttons), outside the content column;
+//   the footer in its drawn layout (v8 .wfoot: the legal line, then the 13/18 links, then the copyright), full width, outside the column; its links
+//   stay the shared footer builder's Buttons (footerNode.ts unchanged, site-footer.logic T13), restyled by the static layout only;
+//   the column width from the page content (v8: 608 the forms, 768 a page with Contents, 1120 the plans and the landing, 480 the focus pages);
+//   the type scale (v8: h1 28/34 700, h2 18/24 700, body 16/24). Prior layout: one centred max-w-2xl column holding the header and the footer.
+describe('(s1) task-474 step 1: the shared header bar, footer, column widths, text links and type scale', () => {
+  type N = StaticNode;
+  const all = (n: N): N[] => [n, ...n.children.flatMap((c) => ('component' in c ? all(c as N) : []))];
+  const tree = (id: string, st: string): N => staticWebTree(staticPage(id, st).page);
+  const byTest = (t: N, id: string): N | undefined => all(t).find((n) => n.props.testID === id);
+  const cls = (n: N | undefined): string => String(n?.props.className ?? '');
+  it('the bar is the first child of the page, full width and 64 px; its wordmark and nav links are text links (no Button)', () => {
+    for (const [id, st] of [['web_help', 'static'], ['web_terms', 'static'], ['web_landing', 'static'], ['web_account_delete', 'unauthorized']] as const) {
+      const t = tree(id, st);
+      const bar = t.children[0] as N;
+      expect([id, bar.props.testID, bar.props.component]).toEqual([id, 'static-bar', 'header']);
+      expect(cls(bar)).toMatch(/\bsticky\b/);
+      expect(cls(bar)).toMatch(/\bw-full\b/);
+      expect(all(bar).some((n) => /\bh-16\b/.test(cls(n)))).toBe(true);
+      const links = all(bar).filter((n) => typeof n.props.href === 'string');
+      expect(links.length).toBeGreaterThan(0);
+      for (const l of links.filter((n) => n.props.testID !== 'static-link-/signup')) {
+        expect([id, l.props.href, l.component]).toEqual([id, l.props.href, 'Text']);
+        expect(cls(l)).toMatch(/\bmin-h-11\b/); // 44 px hit area (Spec 126 floor)
+        expect(cls(l)).toMatch(/focus-visible:outline/);
+      }
+    }
+  });
+  it('the footer is the last child of the page, outside the column: legal line, then the 13/18 links, then the copyright', () => {
+    const t = tree('web_help', 'static');
+    const band = t.children[t.children.length - 1] as N;
+    expect(cls(band)).toMatch(/\bw-full\b/);
+    const foot = byTest(t, 'static-footer') as N;
+    expect(foot).toBeDefined();
+    const kids = foot.children as N[];
+    expect(kids.map((k) => k.props.testID ?? k.component)).toEqual(['static-legal', kids[1]?.props.testID ?? kids[1]?.component, 'static-copyright']);
+    const links = all(foot).filter((n) => typeof n.props.href === 'string');
+    expect(links.map((l) => l.component)).toEqual(['Button', 'Button', 'Button']);
+    for (const l of links) { expect(cls(l)).toMatch(/text-\[13px\]/); expect(cls(l)).toMatch(/\bmin-h-11\b/); }
+    const column = byTest(t, 'static-column') as N;
+    expect(all(column).some((n) => n.props.testID === 'static-footer' || n.props.testID === 'static-bar')).toBe(false);
+  });
+  it('the column width comes from the page content: 608, 768 with Contents, 1120 with plans and on the landing, 480 with the mark', () => {
+    const w = (id: string, st: string): string => cls(byTest(tree(id, st), 'static-column'));
+    expect(w('web_help', 'static')).toMatch(/max-w-\[608px\]/);
+    expect(w('web_terms', 'static')).toMatch(/max-w-\[768px\]/);
+    expect(w('web_privacy', 'static')).toMatch(/max-w-\[768px\]/);
+    expect(w('web_landing', 'static')).not.toMatch(/max-w-\[(608|768|480)px\]/);
+    expect(w('web_checkout_success', 'static')).toMatch(/max-w-\[480px\]/);
+    const plansState = Object.keys(STATIC_CONTENT).includes('web_plans') ? 'empty' : 'static';
+    expect(w('web_plans', plansState)).not.toMatch(/max-w-\[(608|768|480)px\]/);
+  });
+  it('the type scale: h1 28/34 bold, h2 18/24 bold, body 16/24 (v8 help.html:73-78)', () => {
+    const t = tree('web_terms', 'static');
+    expect(cls(byTest(t, 'static-title'))).toMatch(/text-\[28px\].*leading-\[34px\]|leading-\[34px\].*text-\[28px\]/);
+    const h2 = all(t).find((n) => n.props.component === 'h2' && /\bmt-/.test(cls(n)));
+    expect(cls(h2)).toMatch(/\btext-lg\b/);
+    expect(cls(h2)).toMatch(/\bleading-6\b/);
+    const p = all(t).find((n) => n.component === 'Text' && /text-report-muted/.test(cls(n)) && n.props.component === undefined && n.props.href === undefined);
+    expect(cls(p)).toMatch(/\bleading-6\b/);
+  });
+  it('rendered: no Mantine button class on the bar wordmark or the nav links; the footer reads legal line first', () => {
+    const { page, content } = staticPage('web_help', 'static');
+    const html = ssr(staticWebTree(page), content);
+    const bar = /<header[^>]*data-testid="static-bar"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+    const foot = /<footer[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
+    expect(bar).not.toBe('');
+    expect(foot).not.toBe('');
+    expect(bar).not.toMatch(/mantine-Button-root/);
+    expect(foot.indexOf('data-testid="static-legal"')).toBeLessThan(foot.indexOf('href="/terms"'));
+  });
+});
+

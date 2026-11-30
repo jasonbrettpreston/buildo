@@ -61,7 +61,7 @@ describe('T1 the page table against the contract', () => {
       // MF-76 (dated 2026-11-11): hero is a landing kind now, so the planted unknown kind is one no row has added.
       ['an unknown kind', (t) => { t.pages.web_help.static.sections[1].kind = 'banner'; }],
       ['a role outside its kind', (t) => { t.pages.web_help.static.sections[2].parts[3].role = 'paragraph'; }],
-      ['a link with no href', (t) => { delete t.pages.web_help.static.sections[2].parts[0].href; }],
+      ['a link with no href', (t) => { delete t.pages.web_help.static.sections[2].parts[1].href; }], // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the footer starts with the legal line now; prior parts[0]
       ['an off-origin href', (t) => { t.pages.web_help.static.sections[2].parts[0].href = '//evil.com'; }],
       ['an href on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[1].href = '/help'; }],
       ['a value typed into a part', (t) => { t.pages.web_help.static.sections[1].parts[1].text = 'Hello'; }],
@@ -161,7 +161,8 @@ describe('T3 one footer, one legal line', () => {
     expect(new Set(footers).size).toBe(1);
     // task-474 (dated 2026-11-29, PLAN-474-v1 T8; Small Pages v8 .wfoot ends "<span>© MaxBLD</span>", terms-privacy.html:268, help.html:276): the
     // one footer gains the copyright row last. Prior pin: ['link', 'link', 'link', 'legal'].
-    expect(footerOf(TABLE.pages.web_help.static).parts.map((p: Json) => p.role)).toEqual(['link', 'link', 'link', 'legal', 'copyright']);
+    // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the v8 .wfoot order (help.html:276). Prior pin: ['link', 'link', 'link', 'legal', 'copyright'].
+    expect(footerOf(TABLE.pages.web_help.static).parts.map((p: Json) => p.role)).toEqual(['legal', 'link', 'link', 'link', 'copyright']);
     expect(problems(STATIC_CONTENT as Record<string, Record<string, string>>)).toEqual([]);
   });
   it('RED: one changed character of the legal line in one file fails', () => {

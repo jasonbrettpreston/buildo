@@ -90,14 +90,15 @@ describe('T3 the legal sentence once on the web page, once on the mobile page', 
 });
 
 describe('T4 the static pages keep their footer shape', () => {
-  it('every static page: Stack footer with one Group of three links, then the legal line and the copyright row', () => {
+  // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the v8 .wfoot order, the legal line first, then the links, then the copyright (help.html:276). Prior: links, legal, copyright.
+  it('every static page: Stack footer with the legal line, then one Group of three links, then the copyright row', () => {
     let seen = 0;
     for (const [id, state] of [['web_help', 'static'], ['web_terms', 'static'], ['web_privacy', 'static'], ['web_maxbld_error', 'error']] as const) {
       const tree = staticWebTree(staticPage(id, state).page) as unknown as Json;
       const footer = nodesOf(tree).find((n) => n.props.testID === 'static-footer') as Json;
       expect(footer.props, id).toEqual({ key: 'footer', testID: 'static-footer', component: 'footer', className: WEB_STATIC_LAYOUT.footer });
       // task-474 (dated 2026-11-29, PLAN-474-v1 T8; terms-privacy.html:268 "<span>© MaxBLD</span>"): the copyright row follows the legal line. Prior: [group, legal].
-      const [group, legal, copyright, ...rest] = footer.children as Json[];
+      const [legal, group, copyright, ...rest] = footer.children as Json[];
       expect(rest, id).toEqual([]);
       expect(group, id).toEqual({ component: 'Group', props: { key: 'footer-links', className: WEB_STATIC_LAYOUT.links }, children: [
         ['/terms', 'footer.terms', 0], ['/privacy', 'footer.privacy', 1], ['/help', 'footer.help', 2],

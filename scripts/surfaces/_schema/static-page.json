@@ -75,6 +75,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -88,10 +92,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -446,6 +446,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -459,10 +463,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -765,6 +765,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -778,10 +782,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -834,6 +834,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -847,10 +851,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -897,6 +897,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -910,10 +914,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -1271,6 +1271,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -1284,10 +1288,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -1636,6 +1636,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -1649,10 +1653,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -1822,6 +1822,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -1835,10 +1839,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -1977,6 +1977,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -1990,10 +1994,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -2051,6 +2051,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -2064,10 +2068,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -2119,6 +2119,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -2132,10 +2136,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -2182,6 +2182,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -2195,10 +2199,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -2245,6 +2245,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -2258,10 +2262,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -2329,6 +2329,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -2342,10 +2346,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -2411,6 +2411,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -2424,10 +2428,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -2479,6 +2479,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -2492,10 +2496,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -2547,6 +2547,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -2560,10 +2564,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -2617,6 +2617,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -2630,10 +2634,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -2755,6 +2755,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -2768,10 +2772,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -2895,6 +2895,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -2908,10 +2912,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -3021,6 +3021,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -3034,10 +3038,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -3136,6 +3136,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -3149,10 +3153,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -3226,6 +3226,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -3239,10 +3243,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -3314,6 +3314,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -3327,10 +3331,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -3454,6 +3454,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -3467,10 +3471,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -3533,6 +3533,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -3546,10 +3550,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -3614,6 +3614,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -3627,10 +3631,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
@@ -3677,6 +3677,10 @@
       "id": "footer",
       "parts": [
        {
+        "role": "legal",
+        "content": "footer.legal"
+       },
+       {
         "role": "link",
         "content": "footer.terms",
         "href": "/terms"
@@ -3690,10 +3694,6 @@
         "role": "link",
         "content": "footer.help",
         "href": "/help"
-       },
-       {
-        "role": "legal",
-        "content": "footer.legal"
        },
        {
         "role": "copyright",
