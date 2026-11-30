@@ -334,6 +334,8 @@ export const WEB_STATIC_LAYOUT = {
   fieldHint: 'mt-2 text-[13px]/[18px] text-report-soft',
   send: 'h-12 w-full min-h-[48px] rounded-xl bg-report-amber text-[16px]/[24px] text-report-count-ink font-bold shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi disabled:opacity-60',
   hint: 'text-[13px] leading-[18px] text-report-soft',
+  blockHeading: 'text-lg leading-6 font-bold text-report-ink', // v8 h2 700 18/24 on the .section gap (:66-67), no top margin
+  chevron: 'h-[18px] w-[18px] text-report-muted', // v8 .in .chev (:113): t2, 18
 } as const;
 type Layout = Record<keyof typeof WEB_STATIC_LAYOUT, string>;
 /** The one table (FE-61). */
@@ -432,6 +434,8 @@ const proseNode = (s: StaticSection): StaticNode => {
   const kids: StaticNode[] = [];
   let list: StaticNode | null = null;
   const contact: Contact = { rows: null, form: null, field: null };
+  // task-474 session 13: a section of question rows or a form keeps the v8 .section gap (12) and its h2 has no top margin.
+  const block = s.parts.some((p) => p.role === 'question' || p.role === 'select');
   s.parts.forEach((p, i) => {
     const key = `${s.id}-${i}`;
     if (contactPart(s, p, key, kids, contact)) { list = null; return; }
@@ -442,7 +446,7 @@ const proseNode = (s: StaticSection): StaticNode => {
     }
     list = null;
     if (p.role === 'title') kids.push(valued(p, 'Title', { key, testID: 'static-title', className: L.title }));
-    else if (p.role === 'heading') kids.push(valued(p, 'Text', { key, component: 'h2', className: L.heading }));
+    else if (p.role === 'heading') kids.push(valued(p, 'Text', { key, component: 'h2', className: block ? L.blockHeading : L.heading }));
     else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: L.paragraph }));
     else if (p.role === 'link') kids.push(textLink(p, key, L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
     else if (p.role === 'mark') kids.push(node('Text', { key, testID: 'static-mark', decorative: true, className: L.mark }, [txt(p)]));
@@ -458,8 +462,6 @@ const proseNode = (s: StaticSection): StaticNode => {
   });
   if (contact.form !== null) fail(`${s.id}: a form ends at its send`);
   // task-474 (FE-61 dated note; terms-privacy.html:265-267): a prose section carries its id, the anchor a Contents entry and Back to contents name.
-  // task-474 session 13: a section of question rows or a form keeps the v8 .section gap (12).
-  const block = s.parts.some((p) => p.role === 'question' || p.role === 'select');
   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: block ? L.block : L.prose }, kids);
 };
 
@@ -1098,7 +1100,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
         classNames: { label: L.fieldLabel, input, description: L.fieldHint },
         inputWrapperOrder: ['label', 'input', 'description', 'error'] as Array<'label' | 'input' | 'description' | 'error'>,
       };
-      if (n.component === 'NativeSelect') return <NativeSelect key={k} {...field} data={kids.map(String)} data-topics={String(p.topics ?? '')} />;
+      // The one down chevron of the icon list (help.html:328 .chev), not the library's up-and-down selector.
+      if (n.component === 'NativeSelect') return <NativeSelect key={k} {...field} data={kids.map(String)} data-topics={String(p.topics ?? '')} rightSection={<StaticIcon name="chevron" className={L.chevron} />} rightSectionPointerEvents="none" />;
       if (n.component === 'Textarea') return <Textarea key={k} {...field} />;
       return <TextInput key={k} {...field} />;
     }

@@ -628,6 +628,14 @@ describe('(h) task-474 session 13: Help questions and the contact form (RR-0586)
     expect([select.value, body.value]).toEqual([content['help.form.topic.billing'], '1 Main St bcc: x']);
     window.location.hash = '';
   });
+  it('seen in the 1440 pair: the Topic chevron is the one down chevron (help.html:328 .chev, the icon list), and the two headings sit on the .section gap (no extra top margin)', () => {
+    const { page, content } = help();
+    render(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: { support_inbox: INBOX } })));
+    const wrap = (screen.getByLabelText(content['help.form.topic'] as string) as HTMLSelectElement).parentElement as HTMLElement;
+    expect(wrap.querySelector('svg path')?.getAttribute('d')).toBe('M3 6l5 5 5-5');
+    for (const id of ['questions', 'contact']) expect([id, screen.getByTestId(`static-${id}`).querySelector('h2')?.className.includes('mt-4')]).toEqual([id, false]);
+    expect(screen.getByTestId('static-help').querySelector('h1')).toBeTruthy();
+  });
   it('RED: an option outside a select, a placeholder after a select, a form with no Send, an option topic outside the list throw', () => {
     const plant = (f: (p: Json) => void): (() => StaticNode) => { const { page } = help(); f(page as unknown as Json); return () => staticWebTree(page); };
     const at = (p: Json): Json[] => (p.sections as Json[]).find((x) => x.id === 'contact')?.parts as Json[];
