@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-11-30T16:16:12.836Z file_sha256=bb62fe57277ed552d099eed85ebd175772399194e704e1dee40a1dc1678d558b prompt_sha256=affc4a659e847894c85efb432e7bb1437328d827fd1a8a4a0afcc447014b6675
+🔍 Lens review of docs/reports/reviews/task-479/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan section 1 "Not here: the Opening page, the icon artwork, the splash image, all web parts" vs design "Part 1, the landing matches the approved landing-v11 artifact ... in the three details card 9 recorded as owed" — the web visitor never sees the sample report bar, the trial box ring, the landing footer, or the red Delete account link, and neither this plan nor its named later half (Opening, icon, splash) gives Parts 1 and 2 an owner — name an owner for both web parts before plan-lock.
+
+BUG severity=HIGH — plan question 1 "'Forgot password?' is on the mock; the phone has no reset flow" (option B "the page is then not whole") — a person who forgot the password has no way forward on the Log in page — decide A now, draw the link and open maxbld.ca/reset-password.
+
+BUG severity=HIGH — mobile/app/(auth)/sign-in.tsx:579 "Don't have an account? Sign up" vs design login.html:167-168 "New to MaxBLD?" with "Create account" link — the person sees "Sign up" instead of the approved "Create account", and the plan's own Log in test list omits this string so it will ship wrong — add the "New to MaxBLD? Create account" words to the red test and the page.
+
+DEFER severity=MED — plan question 2 "B: all but the two provider buttons, recorded as a named departure" — under B the Create account page has no Google or Apple button though create-account.html draws them, so a person who signed in with Google finds no Google option when creating an account — choose A so the page matches the mock.
+
+DEFER severity=MED — plan question 3 "A (recommended): draw the box as the mock does ... nothing is written by the phone, and a phone-made account meets RR-0594's lone box on first web entry" — the person ticks the terms box on the phone, believes acceptance is recorded, then is asked to accept again on the web — record the phone tick or do not present the phone tick as acceptance.
+
+DEFER severity=MED — plan question 6 "'Confirm your email first', 'Email confirmed' and 'Send a new link' stay with task-476" — the person who confirms the email or whose link expired reaches a Confirm state this lane does not draw, possibly with no way to request a new link — confirm the resend path exists before shipping the restyled Link expired frame.
+
+DEFER severity=LOW — plan section 1 test "2 px amber marker" — the person sees an amber underline marker on the active shelf tab that the pasted shelf design (opening.html:100-103, outline icons) does not draw — drop it or get it ruled.
+
+REJECT — plan section 2 "Apple `SIGN_IN`, `WHITE`, radius 16, 52 high, already behind `Platform.OS === 'ios'`" vs design login.html:329 "Continue with Apple on iPhone only" — keeping Apple on iOS only can look like a web/phone inconsistency — it matches the mock, which shows Apple on iPhone only, so it is correct.
+
+VERDICT: FAIL on the person's experience
+States checked: phone Log in first view, Log in wrong password, Log in busy, Create account first view, Create account password too short, Confirm/Check your email, Link expired, shelf on Lookup, launch colour and status bar, ErrorBoundary, web landing details, web Account delete link   Dead ends found: 2
+
+---
+⏱  79792ms (79.8s)
+📊 Tokens — total: 39326, input: 25390, output: 13936, reasoning: 13175

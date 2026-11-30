@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T16:16:12.836Z file_sha256=886afd53207f5a8a4f14ae0d22f618fd2eaee27bdbce8a9075edcbf5a5039eaf prompt_sha256=9d58b3de00dfd3fd63df774c3a70f0a782b94c2924377d6fbc19ed9a42638b1c
+🔍 Lens review of docs/reports/reviews/task-479/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=CRIT — card Part 1 "Each needs a named part or an exception to the one-footer pin; the plan names each and its reason (build with existing components; a new one needs a named reason and a ruling)." — PLAN-479 §1 "Not here: the Opening page, the icon artwork, the splash image, all web parts, update-app and reset-password pages." — the landing's three owed details ((a) sample frame bar, (b) trial box, (c) landing footer) have no plan step and no recorded deferral, so the card's Part 1 requirement that the plan name each part or exception is unmet — add a step per detail naming its file, component or exception and the reason, or name the half and queue row that owns Part 1.
+BUG severity=HIGH — card Part 2 "Part 2, the Account page's Delete account link is the red text link the Small Pages v8 mock draws (account.html:130, :282; card 9 departure D22): one danger link class key." — PLAN-479 §1 "One lane: the phone Log in, Create account and Confirm pages and the four shared auth parts" — no commit, file, or test in the plan creates the danger link class key; Part 2 has no plan step — add a step naming the file, the one class key and its red-test assertion.
+DEFER severity=MED — task "the plan's first deliverable is one table of every Small Pages v8 frame, web and phone, marked built in Daylight, built but dark, or not built, with the card that owns it; a frame with no owner is brought to the operator as a gap" — PLAN-479 §9 Q7 "Pages with no owner: update-app.html (no minimum-version code under mobile/); the phone ask-for-a-link and set-password pages." — the plan has a dark-file census, not the deliverable frame table, and surfaces only three unowned frames — produce the frame table with owning card per frame as section 0 and list every unowned frame from it.
+DEFER severity=MED — card Part 3 "Starting design: Small Pages v8 Daylight." — PLAN-479 §3 commit 6 "Only on question 2 A: Google and Apple on Create account." — conformance of the Log in and Create account frames is conditional on unanswered questions 1, 2 and 3, so no committed step draws the mock whole — record the operator's answers to Q1 to Q3 before plan-lock or state each deviation and its reason in the plan.
+DEFER severity=LOW — RR-0575 "(b) UPdate the Sign-In Page to Dalylight mode - App- LOG IN" — PLAN-479 §3 commit 8 §8 "After his yes, the later half replaces mobile/assets/icon.png, adaptive-icon.png, favicon.png and adds the splash image." — the Opening page from opening.html is named only as a later half with no prereg body or plan for it in this run, so RR-0575 item (a) is committed to nothing today — state the later half's plan file and queue row in section 0 or bring the opening page into this plan.
+MET — card Part 3 "First step: a measured count of which phone pages and tokens are still dark" — PLAN-479 §2 — the dark-today census by file:line covers sign-in, sign-up, confirm, the four shared auth parts, ErrorBoundary, shelf, theme and app.json.
+MET — card Part 3, RR-0575 item (c) "There should be no border" — PLAN-479 §8 — the icon still shows the house without the rect, with the rect shown once as variant B for the operator's eye.
+MET — RR-0546 "All web is done in Daylight.  Every web or app page is in Dayligtht" (phone scope) — PLAN-479 §3 commits 1 to 5 — every phone auth page, the shelf and the native splash colour are restyled to Daylight with red tests first.
+MET — Spec 99 §3.1 and §4 — PLAN-479 §3 — the plan adds no store, no server field, no bridge, no MMKV blob and no routing useEffect, so the Field Ownership Matrix and the six bridge patterns are untouched.
+MET — Spec 99 §5.1 "Other layouts ... MUST NOT have routing `useEffect`s" — PLAN-479 §3 commit 3 "one `<StatusBar style=\"dark\" />` in M/app/_layout.tsx" — the only root-layout edit named is a status bar element, not a routing effect.
+REJECT — RR-0546 "Every web or app page is in Dayligtht - no confusion" — accused of leaving NotificationToast.tsx:123 dark — not a page and not a MaxBLD surface (MaxBLD sends no push before task-270), and the plan asks the operator to confirm it.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 9   Unmet: 4
+Rules met: none
+
+---
+⏱  62172ms (62.2s)
+📊 Tokens — total: 40134, input: 29823, output: 10311, reasoning: 9227

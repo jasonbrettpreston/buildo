@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T16:16:12.834Z file_sha256=c8bae7169c6eb82b446371efb4daa6742e8b859cbcdfd475141fcc8389c16551 prompt_sha256=06e35179b6d3ddef611c87513080f4b8cb8d83bb85bb259ccfee40240333cc3e
+🔍 Lens review of docs/reports/reviews/task-479/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=CRIT — task part 1 (RR-0567, RR-0544) "Part 1, the landing matches the approved landing-v11 artifact ... in the three details card 9 recorded as owed" — plan §1 "Not here: the Opening page, the icon artwork, the splash image, all web parts, update-app and reset-password pages." — part 1 is not planned: no sample frame bar, no trial box, no landing footer, no named part or one-footer exception — add plan steps and Files-line entries for src.html:138, :429-435, :316, :521-523, :331-336, :536-546, or get an operator ruling deferring part 1.
+
+BUG severity=CRIT — task part 2 "Part 2, the Account page's Delete account link is the red text link the Small Pages v8 mock draws (account.html:130, :282; card 9 departure D22): one danger link class key." — plan Files line has no account page or web class file and plan §1 says "all web parts" — the danger link class key and the Account page change are absent — add the Account page and one danger link class key to the class table and the Files line, or get a ruling.
+
+BUG severity=HIGH — Spec 98 §5 dated note 2026-11-29 "The fresh-build proof: a phone build counts as built with no local patch only when it is made in a fresh worktree that never held mobile/ios ... the sha256 list of the files under mobile/ios ... before and after pod install and the simulator build shows no difference." — plan §4 "The lane builds from its worktree and captures with `xcrun simctl io booted screenshot`, a system tool; nothing is added to the repo" — screenshots are not the fresh-build proof; the plan has no prebuild, SceneDelegate, Info.plist, LOCAL TEST PATCH, or sha256 check — add the fresh-worktree prebuild sequence and the sha256 before and after pod install and simulator build to the lane's proof.
+
+BUG severity=HIGH — Spec 98 §3.2 "`auth.yaml`: `clearState: true`. Validates sign-in (email/password), sign-out reset behavior, and account linking UI." — plan commit 5 "Then sign-up.tsx, confirm.tsx, AccountLinkingSheet, PhoneInputField, OtpInputField, maestro/sign-up.yaml." has no auth.yaml — the lane changes AccountLinkingSheet.tsx:49-81 but does not update the launch-blocker auth.yaml account-linking flow — update auth.yaml's account-linking steps to the sheet's new labels and test ids and run auth.yaml at commit 5.
+
+BUG severity=HIGH — task part 3 "the phone: every remaining MaxBLD phone page in Daylight" and RR-0546 "Every web or app page is in Dayligtht - no confusion" — plan §7 "Pages with no owner: update-app.html ... the phone ask-for-a-link and set-password pages. Recommend one card for update-app and adding the phone reset pages to task-476." — two phone pages are left dark and unowned, so a dark page is a gap — name an owner and plan for update-app and the phone reset pages in this card, or get an operator ruling that they may remain dark.
+
+BUG severity=MED — task part 3 "First step: a measured count of which phone pages and tokens are still dark" — plan §2 "Dark today:" lists only sign-in, sign-up, confirm, shared auth parts, shelf, theme, native colours — the required measured count/table of every phone page is not delivered; opening.html, update-app and reset-password are omitted — add the count with every Small Pages v8 phone frame and token marked Daylight, dark or not built, and the owning card.
+
+BUG severity=MED — card note 2026-11-29 "the tagline Lot Intelligence is replace dby Leas for the trades" — plan commit 4 "Red: M/__tests__/signIn.behaviour.test.tsx (two-tone lockup, tagline, title, labels..." has no "Lot Intelligence" — the operator's named tagline text is not pinned, so the test can pass with the old "Leads for the trades" — name "Lot Intelligence" in authPage.ts and pin it in signIn.behaviour.test.tsx.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 7
+Rules met: none
+
+---
+⏱  159047ms (159.0s)
+📊 Tokens — total: 33534, input: 13447, output: 20087, reasoning: 19114
