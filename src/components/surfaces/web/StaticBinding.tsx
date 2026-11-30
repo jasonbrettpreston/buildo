@@ -259,10 +259,10 @@ export const WEB_STATIC_LAYOUT = {
   boxes: 'grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4',
   // task-474 walk fix step 3B (landing-v11/src.html:311-329, phone :378-379; RR-0599 items 5, 6, 8, RR-0600 item 9): the landing's close and plans.
   // The plans page keeps the class set above; the landing is told apart as the column width is (a titled hero, staticWebTree).
-  lpSection: 'gap-0 border-t border-report-line py-24 scroll-mt-20', // .final 96, a top hairline
-  lpH2: 'max-w-[14ch] text-[56px] leading-[60px] font-extrabold tracking-[-.035em] text-report-ink max-[640px]:text-[38px] max-[640px]:leading-[42px]',
+  lpSection: 'mx-[calc(50%-50vw)] gap-0 border-t border-report-line px-[calc(50vw-50%)] py-24 scroll-mt-20', // .final 96, a top hairline the full width
+  lpH2: 'max-w-[14ch] text-balance text-[56px] leading-[60px] font-extrabold tracking-[-.035em] text-report-ink max-[640px]:text-[38px] max-[640px]:leading-[42px]',
   lpOffer: 'mt-4 max-w-[40ch] text-[19px] leading-[30px] text-report-muted max-[640px]:text-[17px] max-[640px]:leading-[27px]',
-  lpBoxes: 'mt-12 grid grid-cols-4 gap-4 max-[1080px]:grid-cols-2 max-[640px]:mt-8 max-[640px]:grid-cols-1',
+  lpBoxes: 'mt-12 grid grid-cols-4 items-stretch gap-4 max-[1080px]:grid-cols-2 max-[640px]:mt-8 max-[640px]:grid-cols-1',
   lpBox: 'flex-col flex-nowrap gap-4 rounded-[20px] bg-report-card p-6 shadow-report-card max-[640px]:px-4',
   lpTrial: 'ring-2 ring-inset ring-report-amber shadow-[0_2px_4px_rgba(70,50,20,.06),0_24px_64px_-12px_rgba(70,50,20,.22)]', // .plan-card.trial (--sh-3)
   lpH3: 'text-base leading-[22px] font-bold text-report-ink',

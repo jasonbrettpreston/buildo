@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T16:52:00Z'
+updated_date: '2026-11-30T17:01:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1007,6 +1007,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 step 3A follow-up: each step label takes the full column width (step 1's panel was 259 of 365 in the 1440 picture). Correction to the step 3A note and commit d4c18831e's message: by RR-0601 the alert card DOES draw 'Can you build bigger? Now up to <b>N sq ft</b>', N the largest sized option of the committed sample (sample_bigger, server); the nearby pill reads 'Approved nearby' (the artifact's '· 12 Sample Ave' is a typed number, FE-05; it waits on the sample regeneration, RR-0602).
 
 2026-11-30 walk fix step 3B (RR-0599 items 5, 6, 8; RR-0600 item 9): the landing plans as the artifact (src.html:311-329, :378-379): section 96 + hairline, heading 800 56/60 14ch, four equal cards (ring on the trial, amber vs outlined buttons at the bottom), price and / month on one line with the tax under, ticks over a hairline with the value and unit word in ink 600. Landing-only class set; the plans page unchanged.
+
+2026-11-30 step 3B follow-up (the 1440 picture): the cards stretched to one height (items-stretch; Mantine Group centred them), the heading balanced (.h2 text-wrap balance), the close hairline the full width (.final border-top on the full-width section).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -420,7 +420,11 @@ describe('task-474 walk fix step 3B: the close and the plans', () => {
   it('the section 96 with a top hairline; the heading 800 56/60 at 14ch (38/42 on a phone)', async () => {
     const s = await section();
     const cls = /^<section[^>]*class="([^"]*)"/.exec(s)?.[1] ?? '';
-    for (const c of ['py-24', 'border-t', 'border-report-line']) expect([c, cls.split(' ').includes(c)]).toEqual([c, true]);
+    // task-474 walk fix step 3B follow-up (dated 2026-11-30; the 1440 picture): the hairline the full width, the heading balanced, the cards stretched
+    // to one height (Mantine Group centres its items). Prior: py-24, border-t, border-report-line only.
+    for (const c of ['py-24', 'border-t', 'border-report-line', 'mx-[calc(50%-50vw)]']) expect([c, cls.split(' ').includes(c)]).toEqual([c, true]);
+    expect(s).toMatch(/<h2[^>]*class="[^"]*max-w-\[14ch\] text-balance/);
+    expect(s).toMatch(/grid-cols-4 items-stretch gap-4/);
     expect(s).toMatch(/<h2[^>]*class="[^"]*max-w-\[14ch\][^"]*text-\[56px\][^"]*leading-\[60px\][^"]*font-extrabold[^"]*max-\[640px\]:text-\[38px\][^"]*"[^>]*>Try it on your next listing\./);
   });
   it('four equal cards: four columns gap 16 (two at 1080, one at 640), each white, radius 20, padding 24, a column; the first ringed amber', async () => {

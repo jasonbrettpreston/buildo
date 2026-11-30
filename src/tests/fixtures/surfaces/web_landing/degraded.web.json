@@ -1269,7 +1269,7 @@
                   "testID": "static-pricing",
                   "id": "pricing",
                   "component": "section",
-                  "className": "gap-0 border-t border-report-line py-24 scroll-mt-20"
+                  "className": "mx-[calc(50%-50vw)] gap-0 border-t border-report-line px-[calc(50vw-50%)] py-24 scroll-mt-20"
                 },
                 "children": [
                   {
@@ -1277,7 +1277,7 @@
                     "props": {
                       "key": "pricing-0",
                       "component": "h2",
-                      "className": "max-w-[14ch] text-[56px] leading-[60px] font-extrabold tracking-[-.035em] text-report-ink max-[640px]:text-[38px] max-[640px]:leading-[42px]"
+                      "className": "max-w-[14ch] text-balance text-[56px] leading-[60px] font-extrabold tracking-[-.035em] text-report-ink max-[640px]:text-[38px] max-[640px]:leading-[42px]"
                     },
                     "children": [
                       {
@@ -1344,7 +1344,7 @@
                     "props": {
                       "key": "pricing-boxes",
                       "testID": "landing-plans",
-                      "className": "mt-12 grid grid-cols-4 gap-4 max-[1080px]:grid-cols-2 max-[640px]:mt-8 max-[640px]:grid-cols-1"
+                      "className": "mt-12 grid grid-cols-4 items-stretch gap-4 max-[1080px]:grid-cols-2 max-[640px]:mt-8 max-[640px]:grid-cols-1"
                     },
                     "children": [
                       {
