@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T17:57:14.532Z file_sha256=f293b053bfff5bcf0a096b602a1f1242a8d9e440f6c8cafe058b96e7a2b8a4cd prompt_sha256=b868772e5480eb6369cb951c4b75c3c44eecc1f7f2f73a6608ea4a7d26ac6ce8
+🔍 Lens review of docs/reports/reviews/task-74/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC#1 "Pre-register the expected moves, committed alone" — plan §3 "0. Queue row MF-104 in .cursor/MCFRONTEND-QUEUE.md (append at the end; "Next free id" line set to the highest), scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json ..., docs/reports/panels/MF-104.json, and a dated note on the task file" — the pre-registration is bundled with the queue row, the panel record and the task note in one commit 0, so it is not committed alone — split commit 0: a prereg-only commit first, then the queue row, panel record and task note.
+
+BUG severity=HIGH — fe.39 "one stored headline per lot and option. Size, status, reason and the CoA size come from Layer 3" — plan §8 Q5 "5. "Stored": this plan decides the reason at every read from two stored facts (the lot's size and the pinned window), exactly as not_in_engine_population is decided; it is not written onto Layer 3 rows." — the plan serves a status/reason that does not come from Layer 3 and diverges from the stored record, and it leaves the choice open (A recommended), so the clause is not met as pasted — hold the lock until the operator rules Q5 and record the ruling in the 11a.3 note, or adopt B (Layer 3 gate) and the database step it needs.
+
+BUG severity=HIGH — fe.41 "A hidden option is in neither the list nor the count" — plan §3 L6 "stored hidden statuses (not_permitted) on an out-of-window lot show as not evaluated, not hidden. Proves "show Not yet evaluated" wins over hiding." — L6 un-hides not_permitted options, putting a hidden option into the option list and the summary count, behaviour no pasted ruling or clause names — keep not_permitted options hidden and apply the lot-size state only to options that would otherwise be shown, or obtain an operator ruling that the lot-size state overrides hiding.
+
+BUG severity=MED — fe.34 "each part is one shown text bound to a declared field (the server-formatted string as sent; a number throws), a content:page text, or a ruled pending text (Q-G4 a, never a value)" — plan §3 L3 "the same lots send no `lot.size` and no `sheet.record`" — dropping the two declared parts is none of the three part kinds, and scripts/surfaces/_schema/report-page.json is not in the Files line, so the tree no longer carries a part the page table declares — send F2 and H0 as the ruled pending text with the not-evaluated sentence, or amend report-page.json in the Files line and the page lock.
+
+DEFER severity=MED — fe.07 "mobile, web, admin and PDF render the same declaration; parity compares each target's real output" — plan §3 L7 "`buildPage` then `pageViewOf` for the web and mobile targets carry the sentence for each option and no lot size number" — no out-of-window case or new fixture exists for the admin and pdf targets, so parity on all four declared targets is unproven — add one out-of-window fixture per admin and pdf target and assert the same declaration there.
+
+DEFER severity=MED — AC#3 "The brief file opens with a front-matter block" — plan §6 "Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json, docs/reports/panels/MF-104.json, .cursor/MCFRONTEND-QUEUE.md, ..." — no brief file and no write_scope front-matter appears anywhere in the material, only a Files list — declare write_scope in the brief front-matter in commit 0.
+
+DEFER severity=MED — fe.15 "the McFront proof canaries a-f, EXECUTABLE (planted defect in a temp copy: non-zero exit; clean copy: zero), are in the plan's acceptance criteria" — Acceptance criteria "#1 Pre-register the expected moves ... #8 McFrontend build only: queue row first" — the card claims MF-104 and touches frontend globs but none of the eight acceptance criteria is a canary — add the executable canary rows a-f to the acceptance criteria.
+
+DEFER severity=LOW — fe.53 "before changing a MaxBLD page, read its row in Spec 126 §11b.3 (126:963) and the rules and amendments in §11b.7 (126:1032)" — plan §3 "Spec 126 section 11a.3 dated note after :810" — the plan records only 11a.3 and 11a.7 and no read of the report page's §11b.3 row or §11b.7 amendments — record that read, or the page-row findings, in the plan.
+
+MET — ONE-13 a — plan §3 L4 "at 50, 5000, 395.6 and null size the response equals today's" — the boundary is drawn inclusive at 50 and 5,000 as "under 50 m2 or over 5,000 m2" reads.
+MET — fe.05 — plan §3 L1 "PR `status_text["not_evaluated:lot_size_implausible"]` is a non-empty string with no digit" and "Handlers, routes, the record write, the meter and the phone do not change." — the new text carries no number and no UI maths is added.
+MET — fe.47 — plan §2 premise 3 "export const LOT_SIZE_PLAUSIBLE_M2 = Object.freeze(pinnedWindow(seed ..., 'maxbld_report_lot_size_implausible_min_sqm', 'maxbld_report_lot_size_implausible_max_sqm'))" — the window is a registered logic variable, not a typed threshold in src.
+MET — fe.11 — plan §3 "0. Queue row MF-104 in .cursor/MCFRONTEND-QUEUE.md" — the McFrontend queue row exists before any code, and the card is the Phase 1 report page.
+MET — fe.33 — plan §3 "Then one line in seed-report-v2.mjs status_text, `node scripts/surfaces/_schema/seed-report-v2.mjs --write`" — the displayed sentence is content in the generated registry, not a literal in a component.
+MET — fe.08 — plan §3 "Spec 126 section 11a.3 dated note after :810" — the doc change lands in docs/specs/02-web-admin.
+MET — fe.02 — plan §9 "2 code files (one line in the generator, about 15 lines in P)" — no screen is coded; the rule sits in the shared projection behind the descriptor.
+MET — RR-0607 — plan §1 "Go-ahead: RR-0607 (MORNING-DECISIONS.md:3118-3119) "yes to task 94 and 74"" — the card carries the operator's go-ahead.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 4
+Rules met: fe.02, fe.05, fe.08, fe.11, fe.14, fe.18, fe.27, fe.33, fe.45, fe.47, fe.55
+
+---
+⏱  100906ms (100.9s)
+📊 Tokens — total: 37034, input: 19314, output: 17720, reasoning: 16092

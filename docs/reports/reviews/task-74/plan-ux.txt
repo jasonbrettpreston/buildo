@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-11-30T17:57:14.532Z file_sha256=7b9e2445c98ec8002f8751b928dcd5834ca68232e3784c48a88ea6fd7722aa0e prompt_sha256=9edceef7e6c908f5b96d68e88cb5dd7267ea3d15814500c46758b8f2c2c298e0
+🔍 Lens review of docs/reports/reviews/task-74/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan §1 "on every customer read (web, phone, Tracked Lots), through the one shared projection." vs design "RR-0167 ... Lots under 50 m2 or over 5,000 m2 show the "Not yet evaluated" state with one closed reason and no number" — the plan names no Tracked Lots read path and L7 tests only "the web and mobile targets", so a person who tracked a wrong-size lot can still see a number on their Tracked Lots row while the report says Not yet evaluated — name the Tracked Lots read in the premises and add a case for it, or drop Tracked Lots from the one-line.
+
+BUG severity=HIGH — plan "L3: the same lots send no `lot.size` and no `sheet.record`." vs design "| F2 | Lot size (page, every scenario) | main | AVAILABLE | 1.3 1.1 | BUILT |" — the plan delivers F2 and H0 by withholding two keys and never states or tests what the person then sees in the lot-size row (label with which value, or the row gone; renderer cannot see), so the row the card names can stand as a bare label — add a red case pinning the rendered F2 row and H0 record to the operator's answer on question 2.
+
+DEFER severity=MED — plan §8 "The loading screen line "Lot: <area>" (what-we-checked.ts:119-120) still shows an out-of-window area before the report opens. A (recommended, minimum): leave it" — design silent on the loading line, and the person is shown on the way in the same implausible area the report then refuses to show in the same session — keep it as the operator's open question, do not lock the plan on A by default.
+
+DEFER severity=MED — plan §10 "That the lot-size entry (switch off today, report-page.json flags) needs no rule for an owner-entered size; left for the card that turns the switch on." — with the entry off, a person whose recorded size is wrong gets Not yet evaluated on every option and has no action that could ever produce numbers — design silent on a way forward; carry it against the card that turns the entry switch on.
+
+DEFER severity=MED — plan "L6: stored hidden statuses (not_permitted) on an out-of-window lot show as not evaluated, not hidden." — the plan silently makes option cards visible for an implausible lot that are hidden today, so the person reads Not yet evaluated on options their by-law may never permit — design silent on this precedence and question 1 asks only about the reason; put the show-versus-hide choice to the operator.
+
+DEFER severity=MED — plan §8 "B: "Not yet evaluated" alone, the same words as not_in_engine_population (the reason stays distinct in the admin lineage)." — if B is chosen the person reads the same words used when numbers are merely pending and waits for numbers that never come — design silent on the sentence; keep A recommended and do not lock the plan before the operator answers.
+
+DEFER severity=LOW — plan §8 "A (recommended): "Not yet evaluated: the recorded size of this lot is outside the range we can check."" — the sentence points at "the recorded size" that this same change stops showing, and "the range we can check" reads as our limit rather than a data problem the person could correct — design silent on the sentence; record this with question 2, one line either way.
+
+REJECT — src/lib/parcels/consumer-lookup.ts:222 "The lot card shows "Not available" for an implausible area"" — different words for the same lot on the search card and on the report look inconsistent to the person — both are ruled (RR-0444 2c for the card, ONE-13 a for the report), so it matches the design and is harmless.
+
+VERDICT: FAIL on the person's experience
+States checked: report first view (in-window lot), not-evaluated report (out-of-window lot), lot-size row and Add lot size sheet, phone report view, Tracked Lots row, loading screen, search card, repeat visit from a stored record, null size, error screen   Dead ends found: 1
+
+---
+⏱  79154ms (79.2s)
+📊 Tokens — total: 43980, input: 30776, output: 13204, reasoning: 12280

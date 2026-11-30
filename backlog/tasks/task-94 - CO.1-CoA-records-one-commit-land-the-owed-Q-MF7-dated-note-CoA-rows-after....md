@@ -7,6 +7,7 @@ status: WAITS
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
+updated_date: '2026-11-30T17:54:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -58,6 +59,10 @@ Plan text at the snapshot: WAITING rulings Q-COA, Q-COAN (this sitting)
 landingPush: push 7 (records commit)
 slicePart: SUPPORT S8 (slice part 7)
 who (plan text): lane
+
+Plan: PLAN-94-v1 (2026-11-30), in the Implementation Plan section.
+
+Files: .cursor/MCBYLAWS-QUEUE.md, docs/specs/01-pipeline/78_optimal_lot_configuration.md, src/tests/spec-notes-1b.logic.test.ts, backlog/tasks/task-94 - CO.1-CoA-records-one-commit-land-the-owed-Q-MF7-dated-note-CoA-rows-after....md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -85,3 +90,96 @@ who (plan text): lane
 - [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
 - [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+PLAN-94-v1, task-94 (CO.1 CoA records, one commit; increment 1·D, milestone m-3). Read-only planning; the only file written is this plan. Commands run: greps, git log/show reads, line hashes of the card's references, and the rule-list resolver (read-only).
+
+## 1. Tip and what the card does
+Tip read: 7058e77cb on wf2/board. Go-ahead: RR-0607 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3118-3120), operator, verbatim: "yes to task 94 and 74".
+
+What the card does: lands, as dated notes with the prior text kept (M-246; Spec 137 rule 10, 137_mcqueue.md:125 "A ruling enters a row as a verbatim dated note."), the records the CoA work still owes: the Q-MF7 queue note, the row NOT-DOING-coa-ufit kept as it stands, a stale-text note on Spec 78's rear-suite line, and the name map coa_gfa_max_m2 to coa_gfa_sqm. No code, seed, catalogue row, vocab word, display word or migration.
+
+Rule lists. `node scripts/analysis/rule-lists.mjs resolve --type build --letter 1 --files "<the line in section 6>"`, executed: eng-all, plan-protocol, inc-1, ms-1. Exempt: none. Unmatched: none. (The letter is 1: m-3 title "Increment 1·D Detached house + shared report page [1]"; letter 1-D is refused by the resolver.)
+
+Principles served (.cursor/MCBYLAWS-QUEUE.md:104 "Each task names the ones it serves."): understandable (one name map, stale text marked), observable (the owed note is findable on its row).
+
+Siblings and order. CO.1 (this card) first; then CO.2 task-188 (dependencies TASK-62, TASK-94, TASK-187; status LATER; the Layer 3 CoA rows, the vocab closed list and the INV-23 lock); then CO.S123 task-189 (dependency TASK-188; the per-form rows). CO.3 task-124 (dependency TASK-122; the display words in the text registry) runs on its own line. This card takes nothing of theirs: no catalogue row, no `layer3.not_applicable_reason`, no per-form row, no display word, no u row (CO.6 task-276), no cost line (CO.7 task-263). Nothing of theirs belongs here either: each of them is a build, this is records only.
+
+## 2. Premises (file:line), item by item
+Q = .cursor/MCBYLAWS-QUEUE.md. S78 = docs/specs/01-pipeline/78_optimal_lot_configuration.md. S131 = docs/specs/01-pipeline/131_lot_configuration_policy.md.
+
+1. The owed Q-MF7 note. TRUE, still owed. Ruling: ~/Buildo-scratch/mcfrontend/CARD-Q-FE.answered.md:70 `## Q-MF7 (2026-11-04), operator verbatim: "Q-Mf7 a."`; :76 "A dated queue note is owed: the CoA catalogue rows come after MB-35/MB-38, with the u fit (M-70) as their entry condition." It is the McBylaws queue's note: ~/Buildo-scratch/mcfrontend/REPORT-LAYOUT-v2.md:137 "This is the Q-MF7 dated McBylaws queue note." Today: 0 hits for Q-MF7 under .cursor/; "u fit|u-fit" in Q only at :1153, :1386, :1387 (the Not doing entries); 0 hits for "entry condition" with CoA in Q. REGRESSION.md:60 "R-2 (FAIL, owed note never landed)" still holds.
+2. Row NOT-DOING-coa-ufit "as it stands". ALREADY DONE as a row: Q:1386 "- Row NOT-DOING-coa-ufit · CoA u-fit (LC-60) · Not doing list", Q:1387 "Status: DROPPED · since 2026-10-30 · expires none · next: none · ruling: "The CoA u-fit: LC-60."". The list item is Q:1153 "- The CoA u-fit: LC-60.". The card's cite Q:1287 is STALE: that number is the origin tip 154e7b13f numbering (read there: line 1287 is the Status line); on this tip the card's line hash 11d57bd3073c falls on Q:1299 (an INC6-RECAP record). Owed here: only the note under the row (item 1 lands there). The Status line does not change (137_mcqueue.md:59 "Every row has ONE status line, REPLACED when the status changes").
+3. Un-drop only if Q-COA rules the fit. Condition NOT MET: Q-COA and Q-COAN are open. ~/Buildo-scratch/lanes-20261117/inc-plan/integrate/ONE-SITTING.md:35 "| 20 | Q-COA and Q-COAN (CO.1, CO.2: on the critical path): (a) status-only CoA rows land in the increment 8 seed window and numbers at the Launch gate, with the DROPPED u-fit row un-dropped by a dated amendment; the size row is coa_gfa_max_m2 as the answered card declares it, the other four keep the Spec 78 names."; backlog/docs/doc-17 - Orchestrator-readings-not-rulings.md:42 lists it as a reading (RR-0034, "Open question 20"); 0 hits for Q-COA in MORNING-DECISIONS.md. Not to be confused with "Q-COA A" of 2026-11-03 (Q:1142, the V3-CoA park), a different question. So this commit lands no amendment (question 1).
+4. Spec 78 lines 1229 and 1237. Line numbers STALE (origin 154e7b13f numbering; read there). On this tip they are S78:1241 and S78:1249.
+   - S78:1241 TRUE, still stale, owed: "| rear-suite add-on | none | no CoA figure: `coa_gfa_sqm` covers the main building only; the suite columns carry none (RULED, LC-49) |". It contradicts S78:1203-1205 (`suite_coa_gfa_sqm`, `suite_coa_increment_sqm`, `suite_coa_status`, "Q-4 ... amends Spec 131 LC-49") and S131:78.
+   - S78:1249 ALREADY DONE: the RULED paragraph already carries "**Amended 2026-10-20 (report schema rulings Q-4, operator: *"does the COA grant variances to these suites if so then we should keep it"*; ...): the rear-suite CoA is kept**". Nothing to add there.
+5. Spec 131:78 is the Q-4 note. TRUE: S131:78 "*Dated note 2026-10-20 (report schema rulings Q-4, operator: "does the COA grant variances to these suites if so then we should keep it"):* **the rear-suite CoA is kept**, amending LC-49 for the suite only." The LC-49 row S131:77 ("the suite has no CoA figure") is already followed by it: ALREADY DONE in Spec 131; no edit (and S131 is a protected path).
+6. Map EI-D4 coa_gfa_max_m2 to coa_gfa_sqm. TRUE, still owed. mcbylaws/sources/cards/CARD-COA-TIER-PLACEMENT.answered.md:3 "the Layer 3 `<building_type>/coa_gfa_max_m2` rows"; :10 operator, verbatim, 2026-11-12: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; :12 "The field `<building_type>/coa_gfa_max_m2` is declared now". Repo hits for coa_gfa_max_m2: that card, this task and the plan-import snapshot only; no record maps it. Spec 78's name: S78:1200 (`coa_gfa_sqm`, "AOR(s) × u_form") and S78:1234 ("registry rows `coa_form`, `coa_factor`, `coa_gfa_sqm`, ..."). Constraint found: S78:1200 sits inside the generated block S78:1105-1217 ("<!-- do not hand-edit: node scripts/analysis/bylaw/generate-maxbld-lineage.mjs --write renders this block ...", :1106), so the note cannot go on :1200; it goes on S78:1234, outside the block.
+7. Alias SL-COA0 and the card's queue id. 0 hits for task-94, CO.1 or SL-COA0 under .cursor/. The card has no MB or MF row. It needs none: records-only cards on the board were done without one (task-444, commit 1ff0eb575; task-422, commit 4b32de544).
+8. Dependency TASK-93 (6c.3). Its status is LATER (task-93 :3), its text "R1 DONE, R2 DONE, R4 DONE (D-71); ... nothing asked". The edge came from sequence.json CO.1 dependsOn ["6c.3"] (the push-6 records order). RR-0607 brings task-94 forward by name; no other ruling is needed.
+9. Card reference hashes (sha256 of the cited line, 12 characters). CARD-Q-FE.answered.md#L76 b45ba07af84f: matches today. REGRESSION.md#L60 c2539f943a46: matches. BUILD-PASS.md#L1 d135bbb42913: matches. Q#L1287 11d57bd3073c: STALE (item 2).
+10. MB-35 and MB-38 as named in the note. Q:675 "the DB part of MB-35 is done"; Q:737 "**MB-38 Shadow and switch-over, groups 1–4" (heading status: WAITS MB-46). The note records Q-MF7's order only; neither row is edited.
+11. Gate class of the files. Q is on the `protected` list (mcbylaws/protected-paths.json, `protected`: ".cursor/MCBYLAWS-QUEUE.md"); S78 and the test file are on no list. gate.mjs:265 takes the fast path at commit (no layer23, literal, DB or frontend path), so no trailer, no prereg file and no panel record are asked; at push gate.mjs:573-584 (protectedChange, then askTty at :583) asks the operator's tty "y" for the protected change. Same reading as task-444's plan (task-444 :92) and its landed commit 1ff0eb575.
+12. The test. BUILD-PASS.md:10 lists CO.1's test as "none (text); the queue-row format check already in the commit hooks"; the card's DoD #2 asks "The tests were written first and proven red, then green". The existing lock src/tests/spec-notes-1b.logic.test.ts pins dated notes (its header :7 "Each case pins one confirmed stale line to the dated note"; task-444 added one describe block at :98-127). The plan follows the card and task-444: one describe block in that file. No new file, no new tool.
+
+## 3. Commits in order (red first, real hooks, a lane branch in its own worktree, folded to wf2/board as task-444 was in 34fe2ad6c)
+0. Plan review evidence and the go-ahead. docs/reports/reviews/task-94/ (the PLAN panel lens outputs, seats and grounder file, as 033ced480 did for task-444) and the task file: status WAITS to RUNNING, and one dated note:
+   `Dated note 2026-11-30 (M-246, prior text kept; RR-0607 · task-94 · Backlog; operator, verbatim: "yes to task 94 and 74"): task-94 comes forward before the refreshed report mock; the TASK-93 (6c.3) edge is passed by this ruling. Q-COA and Q-COAN (ONE-SITTING.md:35, question 20) stay open, so no un-drop lands here.`
+   No queue row, no prereg, no panel record file (premises 7 and 11). AC #1, #7 and #8 are marked on the task as not applicable with those two cites, as task-444 did.
+1. The records. Red: one describe block appended to src/tests/spec-notes-1b.logic.test.ts:
+   `describe('CO.1: the CoA records carry the task-94 dated notes, prior text kept', ...)`, three cases, each (a) prior text still there, (b) the note after it, (c) its words:
+   - Q: the line starting `- Row NOT-DOING-coa-ufit` exists; the next line still contains `Status: DROPPED · since 2026-10-30` and `"The CoA u-fit: LC-60."` (a); a later line starting `  Record 2026-11-30 (M-246, prior text kept; NOT-DOING-coa-ufit` comes before the next line starting `- Row ` (b); it contains `"Q-Mf7 a."`, `after MB-35/MB-38`, `u fit (M-70)`, `entry condition`, `Q-COA`, `"yes to task 94 and 74"` (c).
+   - S78 rear-suite row: the line starting `| rear-suite add-on |` still contains `no CoA figure` and `(RULED, LC-49)` (a); it contains `Dated note 2026-11-30 (M-246, prior text kept; task-94` after `(RULED, LC-49)` and before its last ` |` (b); the note contains `Q-4`, `suite_coa_gfa_sqm`, `suite_coa_status`, `"does the COA grant variances to these suites if so then we should keep it"` (c).
+   - S78 CoA fields line: the line starting `**The CoA fields** (registry rows` still contains `` `coa_gfa_sqm` `` (a); it contains `Dated note 2026-11-30 (M-246, prior text kept; task-94` (b); the note contains `<building_type>/coa_gfa_max_m2`, `coa_gfa_sqm`, `EI-D4`, `Q-COAN` (c).
+   Red run: `npm test -- src/tests/spec-notes-1b.logic.test.ts` fails on the three (b) checks; then a commit attempt with only the test and the task file staged is refused by pre-commit (the task-444 red pattern, task-444 :183). The red output and exit code go in the task file.
+   Then the three notes, exact text:
+   - N1, a new line directly after Q:1387 (before `- Row NOT-DOING-family-map-arm`), in the rows' Record form (Q:1298):
+     `  Record 2026-11-30 (M-246, prior text kept; NOT-DOING-coa-ufit · McBylaws queue · lane <lane id>, task-94 (CO.1); operator, verbatim, Q-MF7 2026-11-04: "Q-Mf7 a."; record `~/Buildo-scratch/mcfrontend/CARD-Q-FE.answered.md`:70-76; go-ahead RR-0607, operator, verbatim, 2026-11-30: "yes to task 94 and 74"): the note Q-MF7 (a) owed (:76, "A dated queue note is owed"): the CoA catalogue rows come after MB-35/MB-38, with the u fit (M-70) as their entry condition. This row stands as it is: DROPPED since 2026-10-30, ruling "The CoA u-fit: LC-60.". It is un-dropped only by a dated amendment on this row if Q-COA rules the fit; Q-COA and Q-COAN are open (`~/Buildo-scratch/lanes-20261117/inc-plan/integrate/ONE-SITTING.md`:35, question 20).`
+   - N2, appended inside the third cell of S78:1241, after "(RULED, LC-49)" and before the closing " |" (M-246 in-cell form, no line moves):
+     ` *Dated note 2026-11-30 (M-246, prior text kept; task-94 (CO.1); Q-4, operator, verbatim, 2026-10-20: "does the COA grant variances to these suites if so then we should keep it"; record Spec 131 LC-49 note, 131:78): "no CoA figure" and "the suite columns carry none" in this cell are stale against Q-4. The rear-suite CoA is kept as its own figure (`suite_coa_gfa_sqm`, `suite_coa_increment_sqm`, `suite_coa_status`), `not_evaluated:coa_factor_unfitted:suite` until a suite cohort is calibrated, as the RULED paragraph below says (amended 2026-10-20). `coa_gfa_sqm` still covers the main building only.*`
+   - N3, appended at the end of S78:1234 (after its closing colon; outside the generated block, premise 6):
+     ` *Dated note 2026-11-30 (M-246, prior text kept; task-94 (CO.1); EI-D4, operator, verbatim, 2026-11-12: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `mcbylaws/sources/cards/CARD-COA-TIER-PLACEMENT.answered.md`:3, :10-12): the catalogue field the EI-D4 card declares, `<building_type>/coa_gfa_max_m2`, is the CoA size this section names `coa_gfa_sqm` (main_gfa_sqm × u_form): one quantity, two names. Which name the catalogue row takes is Q-COAN, open (ONE-SITTING.md:35, question 20). This note renames nothing.*`
+   No pipe character and no word OWED in N2 or N3 (a pipe would split the cell). Green: the same run passes; the pre-commit generator checks (including the lineage --check, which reads only the S78 generated blocks) stay green because no block is touched.
+   Task file in the same commit (137_mcqueue.md:84 "The status line changes in the same commit as the work."): the red and green record, the three note locations, Final Summary; status BUILT as task-444 used.
+   Message: `docs(78_optimal_lot_configuration): CO.1 CoA records: the owed Q-MF7 note on NOT-DOING-coa-ufit, the Q-4 stale-suite note and the coa_gfa_max_m2 name map, prior text kept`; body names the three notes, "No code, seed, catalogue, vocab or migration change", `Task: task-94`, and the attribution line. Push: the operator answers the gate's tty "y" for the queue file.
+   After: the lane's usual close (output review, grounder, report, fold), as task-444 did; no new file on the Files line.
+
+## 4. Proof
+The lock in commit 1 (red, then green), the hooks' exit codes, and `git diff --stat` showing: Q one line added, S78 two lines changed (in place, line count unchanged), the test file one block added, the task file.
+
+## 5. Readers and pins of what moves
+ON: the four files on the Files line.
+OFF, must stay green unedited: scripts/analysis/bylaw/generate-maxbld-lineage.mjs --check (S78 blocks :1105-1217 and :1463-1493 untouched); scripts/analysis/mcbylaws/mcbylaws-queue-check.mjs (reads headings and the DONE list; a Record line under a Row is the existing form, Q:1286-1300); the other blocks of spec-notes-1b.logic.test.ts. No test, script or backlog file cites a Q line after :1387 (grep 0), so the one-line shift under N1 moves no cite. Not touched though stale in the same way: .cursor/maxbld-fold5-compliance-2026-10-18.md:55 (an old compliance record; the card does not name it). S131, Spec 135 FE-39 and Spec 126 need nothing.
+
+## 6. Files
+Commit 0 also carries the plan review evidence under docs/reports/reviews/task-94/ (the panel's own output files, named by the run).
+Files: .cursor/MCBYLAWS-QUEUE.md, docs/specs/01-pipeline/78_optimal_lot_configuration.md, src/tests/spec-notes-1b.logic.test.ts, backlog/tasks/task-94 - CO.1-CoA-records-one-commit-land-the-owed-Q-MF7-dated-note-CoA-rows-after....md
+
+## 7. Queue row and id
+None. No MB or MF id exists for this card (premise 7), and no glob that the gate ties to a row is touched (premise 11). Note for whoever claims ids: ~/Buildo-scratch/ids/MB-112 is claimed (disk clean, 2026-11-17) though Q:27 still reads "Next free id: **MB-112**"; this card claims nothing.
+
+## 8. Open questions for the operator
+1. Q-COA and Q-COAN (ONE-SITTING.md:35, question 20) are unanswered. The card un-drops the u-fit row only if Q-COA rules the fit, and Q-COAN decides which name the CoA size row takes.
+   A (recommended): land the records now as above; the notes say both are open. Cost: when he rules, one more Record line on the same row (and, for Q-COAN, one more in-line note on S78:1234), about 15 minutes plus another tty "y" at push. If he answers before commit 1 is made, the amendment joins commit 1 (same files, one more lock check), not a new card.
+   B: hold the card until he rules. Cost: the Q-MF7 note, owed since 2026-11-04, stays unlanded; CO.2 (task-188) waits on this card either way.
+
+## 9. Size
+Two commits (0 and 1). 4 files on the Files line (1 queue, 1 spec, 1 existing test file, 1 task file). Under an hour of lane time plus the panel. No migration, no code, no API route.
+
+## 10. UNVERIFIED
+- No test was run; the red count and the exact refusal line are the lane's to record.
+- That the pre-commit related run picks up spec-notes-1b.logic.test.ts for the red commit attempt (task-444's record at task-444 :183 says it did).
+- That no other pre-commit check parses the Not doing rows' Record lines (only the form at Q:1286-1300 was read, and the queue check script's header).
+- Whether push 6 has landed (the reason behind the TASK-93 edge); RR-0607 makes it moot for this card.
+- The lane id for N1 (`<lane id>`) is the orchestrator's to name.
+- The panel's evidence file names under docs/reports/reviews/task-94/ are not known before the run.
+
+### Critical Files for Implementation
+- /Users/brettpreston_macmini/Buildo-wt-board/.cursor/MCBYLAWS-QUEUE.md
+- /Users/brettpreston_macmini/Buildo-wt-board/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+- /Users/brettpreston_macmini/Buildo-wt-board/src/tests/spec-notes-1b.logic.test.ts
+- /Users/brettpreston_macmini/Buildo-wt-board/backlog/tasks/task-94 - CO.1-CoA-records-one-commit-land-the-owed-Q-MF7-dated-note-CoA-rows-after....md
+<!-- SECTION:PLAN:END -->

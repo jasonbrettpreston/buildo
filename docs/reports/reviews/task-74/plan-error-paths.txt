@@ -1,0 +1,24 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-error-paths.md model=deepseek-reasoner at=2026-11-30T17:57:14.532Z file_sha256=7b9e2445c98ec8002f8751b928dcd5834ca68232e3784c48a88ea6fd7722aa0e prompt_sha256=bc80499f0a4a02eb743a85d719e743cc30b75343b4ee934448d949c7ca399abc
+🔍 Lens review of docs/reports/reviews/task-74/context-r1.md (model: deepseek-reasoner)
+
+DEFER severity=MED — plan §1 "a lot whose stored size is under 50 m2 or over 5,000 m2 shows every option as Not yet evaluated ... on every customer read (web, phone, Tracked Lots)" — the Tracked Lots row builds "largest option" from option numbers (RR-0538 "largest option until a favourite"), and when the flag strips every option number no test (L1-L8) covers the Tracked Lots list for an out-of-window lot, so an untested empty path decides the cell — add a tracked-lots test for an out-of-window lot expecting the RR-0542 "Not yet evaluated" empty slot.
+
+DEFER severity=MED — plan A "read-stored.ts:150 admin preview, :172 the customer record read, src/lib/parcels/report-compute.ts:109 the on-demand compute" plus "when set, every option is not_evaluated with that reason" — the flag is computed in the shared projector with no target guard, so the admin preview of an out-of-window lot also loses its engine numbers, and no test pins the admin preview either way — add a target carve-out or a test pinning what the admin preview returns for an out-of-window lot.
+
+DEFER severity=MED — pasted UNVERIFIED "Whether a customer is metered for a lot that opens as not evaluated (true today for not_in_engine_population lots; not changed here)." — an out-of-window lot now opens as a report with no numbers yet the lookup meter still charges a credit; the charge path is unchanged and fail-open on value — state explicitly that the operator accepts a metered report with no numbers, matching the existing not_in_engine_population behaviour.
+
+DEFER severity=LOW — src/lib/report-projection/project.ts:89 "LOT_SIZE_PLAUSIBLE_M2 = Object.freeze(pinnedWindow(seed ...))" — if pinnedWindow ever yields non-finite min/max the comparisons are false and the flag fails open (an implausible lot shows numbers); only the test at report-projection-settings.logic.test.ts:58 pins {min:50,max:5000} — make the projection fail closed by treating non-finite bounds as not-evaluated rather than in-window.
+
+DEFER severity=LOW — plan §10 "the lot-size entry (switch off today, report-page.json flags) needs no rule for an owner-entered size; left for the card that turns the switch on." — an owner-typed implausible size is not covered and cannot see whether it writes lot_size_sqm so the flag would catch it, so a future switch-on could show numbers for an out-of-window entered lot — file the follow-up rule on the card that turns the entry on.
+
+REJECT — plan §7 "No re-run: the rule is applied at read time by the projection, and no record stamp moves (settings-sha.ts hashes the step config only)." — looks like an already-stored out-of-window record could serve its pre-change numbers because the stamp does not move — handled, because the reason is decided at read time in the same option loop as not_in_engine_population (P:250), so a stored record is re-decided on every read.
+
+REJECT — plan §3 "Handlers, routes, the record write, the meter and the phone do not change." — looks like a repeat read or a second tab could double a write or a count — handled, the change is read-only with no write or counted event, and the page is a pure function of (parcel id, lot_size_sqm, LOT_SIZE_PLAUSIBLE_M2), so a repeat is a no-op.
+
+VERDICT: PASS on error-path safety
+Paths walked: empty (null/zero/missing option numbers, Tracked Lots largest-option), error/timeout (compute via read-stored and report-compute), retry (35s loading unchanged), double-submit (read-only projection), degrade-safety (pinned window degrade, meter charge), idempotency (deterministic read)   Unguarded: 3
+
+---
+⏱  72254ms (72.3s)
+📊 Tokens — total: 42098, input: 30777, output: 11321, reasoning: 10443
