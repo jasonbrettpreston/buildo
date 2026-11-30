@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T16:26:00Z'
+updated_date: '2026-11-30T16:30:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -997,6 +997,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 walk fix step 2b (RR-0581, RR-0593): the sample frame still parts (frame bar with the house mark, Sample report, Report ready and the Skip pill to /#sample; the progress hairline; the demo area of the artifact height 562/550/510 that scrolls; the rounded inset stage; the caption under the card) and Know the lot (section 96/64, 5fr/7fr gap 64, h2 700 40/48, lede 19/30, uses rows 180 px), values from landing-v11/src.html :115-117, :136-154, :256-262, phone :338-394. Three hero roles join the closed list (frame, status, skip; skip is a link role) with three content keys (sample.bar, sample.status, sample.skip, drawn by src.html:432-433). The animation is not built (held).
 
 2026-11-30 walk fix step 2c (RR-0581): the trust sheet to the artifact (landing-v11/src.html:264-273, phone :343-345, :370-373, :390): a 20-column sheet (heading 10, big figures 5, the five citywide figures 4 in one row), each cell a big number over a small grey label; citywideTexts splits each MF-62 template at its slot on the server into checked.citywide.<key> (the value) and checked.citywide.<key>.label (the rest); what-we-checked.ts and checked-text.json unedited.
+
+2026-11-30 walk fix step 2d (RR-0581): the steps to the artifact (landing-v11/src.html:275-302, phone :376-377): section 96/64; three columns gap 32 (one of 560 at 1080); each step's picture in its framed panel (.vis 248/228) above the number (now on the title), title 22/30 and text 16/26 34ch; the search pill with its caret; the option rows as .gl/.gi (72 px thumbnail with the house mark, label 12/16 amber ink, name 14/19, max line 13/18). Not in this step: the step 3 alert card (its 'Now up to N sq ft' figure has no engine source in the artifact, sBig ILLUSTRATIVE W-1: needs a ruling); the option rows' label and name read 'not yet estimated' because the committed synthetic sample (web_landing.sample.json) carries no option label or title values (data, not layout).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

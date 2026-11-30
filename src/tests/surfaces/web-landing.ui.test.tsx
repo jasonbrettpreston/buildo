@@ -218,7 +218,8 @@ describe('task-474 T7 the landing to the Lot Intelligence artifact', () => {
     expect(values.sample_address).toBe('24 Sample Avenue');
     expect(html).toMatch(/data-testid="landing-pill"[\s\S]*?data-icon="search"[\s\S]*?24 Sample Avenue/);
     const opts = /data-testid="landing-options"[^>]*>([\s\S]*?)<\/div><h3/.exec(html)?.[1] ?? '';
-    expect((opts.match(/shadow-report-small/g) ?? []).length).toBe(3);
+    // task-474 walk fix step 2d (dated 2026-11-30): a row is the artifact .gi (72 px thumbnail and text); prior pin: 3 rows by shadow-report-small.
+    expect((opts.match(/grid-cols-\[72px_minmax\(0,1fr\)\]/g) ?? []).length).toBe(3);
     expect(html).toMatch(/\[counter-increment:s\]/);
     expect(textOf(html)).toContain('Get The Building Possibilities Report™');
   });
@@ -340,5 +341,31 @@ describe('task-474 walk fix step 2c: the trust sheet', () => {
     }
     expect(html).toMatch(/<h2[^>]*class="[^"]*text-\[48px\][^"]*"[^>]*>Sized\. Costed\. Sourced\./);
     expect(html).toMatch(/class="[^"]*bg-report-band[^"]*max-\[640px\]:py-12/);
+  });
+});
+
+// task-474 walk fix step 2d (RR-0581; dated 2026-11-30): the steps, values from landing-v11/src.html :275-310 and phone :376-377: three columns
+// (one at 1080), each a framed picture panel (.vis 248, 228 on a phone) above the number, the h3 (22/30) and the text (16/26, 34ch); step 1 the
+// search pill with its caret; step 2 the option rows (.gl/.gi: a 72 px house thumbnail, the option label, the name, the max build line).
+describe('task-474 walk fix step 2d: the steps', () => {
+  it('each picture is a framed panel above its number and title; the number is on the title (after the panel); three columns, one at 1080', async () => {
+    const { html } = await render('static');
+    const list = /data-testid="landing-how-items"[^>]*class="([^"]*)"/.exec(html)?.[1] ?? /class="([^"]*)"[^>]*data-testid="landing-how-items"/.exec(html)?.[1] ?? '';
+    for (const c of ['grid-cols-3', 'gap-8', 'mt-12', 'max-[1080px]:grid-cols-1']) expect([c, list.includes(c)]).toEqual([c, true]);
+    const vis = html.match(/data-testid="landing-vis"[^>]*class="[^"]*h-\[248px\][^"]*max-\[640px\]:h-\[228px\]/g) ?? html.match(/class="[^"]*h-\[248px\][^"]*max-\[640px\]:h-\[228px\][^"]*"[^>]*data-testid="landing-vis"/g) ?? [];
+    expect(vis.length).toBe(2); // step 1 and step 2 (step 3's alert card is the next step)
+    const step1 = /data-testid="landing-vis"[\s\S]*?<\/h3>/.exec(html)?.[0] ?? '';
+    expect(step1).toMatch(/landing-pill[\s\S]*bg-report-amber[\s\S]*<h3[^>]*before:content-\[counter\(s\)\][^>]*>Enter a Toronto address/);
+    expect(html).toMatch(/<h3[^>]*text-\[22px\][^>]*leading-\[30px\]/);
+    expect(html).toMatch(/class="[^"]*max-w-\[34ch\][^"]*"[^>]*>Just the street address\./);
+  });
+  it('the option rows: a 72 px thumbnail with the house mark, the label in amber ink 12/16, the name 14/19 truncated, the max build line 13/18', async () => {
+    const { html } = await render('static');
+    const opts = /data-testid="landing-options"[^>]*>([\s\S]*?)<\/div><h3/.exec(html)?.[1] ?? '';
+    expect((opts.match(/data-icon="house"/g) ?? []).length).toBe(3);
+    expect(opts).toMatch(/h-\[52px\]/);
+    expect(opts).toMatch(/text-xs leading-4 font-semibold text-report-amber-ink/);
+    expect(opts).toMatch(/truncate text-sm leading-\[19px\]/);
+    expect(opts).toMatch(/text-\[13px\] leading-\[18px\][^"]*text-report-muted/);
   });
 });

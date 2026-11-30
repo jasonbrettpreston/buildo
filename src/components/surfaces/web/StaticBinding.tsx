@@ -198,16 +198,28 @@ export const WEB_STATIC_LAYOUT = {
   usesLabel: 'row-span-2 text-sm leading-5 font-semibold text-report-soft max-[640px]:row-auto',
   usesTitle: 'text-[22px] leading-[30px] font-bold tracking-[-.01em] text-report-ink max-[640px]:text-xl max-[640px]:leading-7',
   usesText: 'text-base leading-6 text-report-muted', // src.html:262 .uses p 16/24 t2
-  steps: 'grid gap-8 [counter-reset:s] md:grid-cols-3',
-  step: 'flex flex-col gap-3 [counter-increment:s] before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:font-bold before:text-report-amber-ink before:content-[counter(s)]',
-  pill: 'min-h-[52px] w-full max-w-[300px] flex-nowrap items-center gap-2 rounded-full bg-report-card px-4 shadow-report-card ring-1 ring-report-field',
+  // task-474 walk fix step 2d (src.html:275-302, :376-377): the section 96 (64 on a phone); three columns, gap 32, 48 under the heading (one column of
+  // 560 at 1080; gap 48, 40 under the heading on a phone); each step: the framed picture panel (.vis), then the number (on the title), title, text.
+  stepsSection: 'gap-0 py-24 scroll-mt-20 max-[640px]:py-16',
+  steps: 'mt-12 grid grid-cols-3 gap-8 [counter-reset:s] max-[1080px]:max-w-[560px] max-[1080px]:grid-cols-1 max-[640px]:mt-10 max-[640px]:gap-12',
+  step: 'flex flex-col [counter-increment:s]',
+  stepBox: 'gap-0',
+  vis: 'mb-6 h-[248px] flex-none items-center justify-center rounded-[20px] p-6 bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.07)] max-[640px]:h-[228px] max-[640px]:p-4', // src.html:280-281 .vis
+  visSum: 'mb-6 h-[248px] flex-none items-center justify-start overflow-hidden rounded-[20px] px-4 pt-4 pb-0 bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.07)] max-[640px]:h-[228px]', // src.html:292 .vis.sum
+  stepTitle: 'text-balance text-[22px] leading-[30px] font-bold tracking-[-.01em] text-report-ink before:mb-3 before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:leading-5 before:font-bold before:tracking-normal before:text-report-amber-ink before:content-[counter(s)]', // src.html:282-283
+  stepText: 'mt-2 max-w-[34ch] text-base leading-[26px] text-report-muted', // src.html:284 .steps p
+  pill: 'min-h-[52px] w-full max-w-[300px] flex-nowrap items-center gap-2 rounded-full bg-report-card px-4 py-1 shadow-report-card ring-1 ring-inset ring-report-field', // src.html:286
   pillIcon: 'h-5 w-5 flex-none text-report-muted',
-  pillText: 'min-w-0 flex-1 truncate text-base text-report-ink',
-  options: 'gap-2',
-  optionRow: 'gap-1 rounded-xl bg-report-card p-3 shadow-report-small ring-1 ring-report-line',
-  optionLabel: 'text-xs font-semibold uppercase tracking-[.08em] text-report-amber-ink',
-  optionTitle: 'text-sm font-semibold text-report-ink',
-  optionMax: 'text-sm text-report-muted',
+  pillText: 'min-w-0 flex-1 truncate text-base leading-6 text-report-ink',
+  pillCaret: 'h-5 w-0.5 flex-none bg-report-amber', // src.html:289 .caret
+  options: 'w-full max-w-[340px] gap-0 divide-y divide-report-line rounded-t-[18px] bg-report-card px-2 py-1 shadow-report-card [mask-image:linear-gradient(#000_70%,transparent)]', // src.html:293 .gl
+  optionRow: 'grid min-h-16 grid-cols-[72px_minmax(0,1fr)] items-center gap-3 px-1 py-2', // src.html:295 .gi
+  optionThumb: 'grid h-[52px] place-items-center overflow-hidden rounded-[10px] bg-[linear-gradient(180deg,var(--color-report-tile),var(--color-report-sky))]', // src.html:296 .gth
+  optionThumbIcon: 'h-7 w-7 text-report-soft',
+  optionText: 'min-w-0 gap-px', // src.html:298 .gt
+  optionLabel: 'text-xs leading-4 font-semibold text-report-amber-ink', // src.html:299 .go
+  optionTitle: 'truncate text-sm leading-[19px] font-semibold tracking-[-.005em] text-report-ink', // src.html:300 .gname
+  optionMax: 'text-[13px] leading-[18px] tabular-nums text-report-muted', // src.html:301 .gsz
   lede: 'mt-4 max-w-[44ch] text-pretty text-[19px] leading-[30px] text-report-muted max-[640px]:text-[17px] max-[640px]:leading-[27px]', // task-474 walk fix step 2b (src.html:117 .lede, :369)
   itemList: 'grid gap-6 md:grid-cols-3',
   itemBox: 'gap-2',
@@ -444,6 +456,8 @@ const itemsNode = (s: StaticSection): StaticNode => {
   // task-474: a section with a lede is the split layout (one card of rows); one without is the numbered steps.
   const split = s.parts.some((p) => p.role === 'lede');
   const list = node('List', { key: `${s.id}-list`, testID: `landing-${s.id}-items`, className: split ? L.usesList : L.steps });
+  // task-474 walk fix step 2d: a step's picture sits in its framed panel (.vis); the option rows take the summary panel (.vis.sum).
+  const vis = (child: StaticNode, sum: boolean): StaticNode => node('Stack', { key: `${String(child.props.key)}-vis`, testID: 'landing-vis', className: sum ? L.visSum : L.vis }, [child]);
   let item: StaticNode | null = null;
   let prev = '';
   s.parts.forEach((p, i) => {
@@ -453,25 +467,25 @@ const itemsNode = (s: StaticSection): StaticNode => {
       head.push(headNode(p, key));
     } else {
       if (p.role === 'label' || p.role === 'visual' || (p.role === 'title' && prev !== 'label' && prev !== 'visual')) {
-        item = node('Stack', { key: `${key}-item`, className: split ? L.usesItem : L.itemBox });
+        item = node('Stack', { key: `${key}-item`, className: split ? L.usesItem : L.stepBox });
         list.children.push(node('ListItem', { key: `${key}-li`, ...(split ? {} : { className: L.step }) }, [item]));
       }
       if (item === null) fail(`${s.id}: a ${p.role} outside an item`);
       const box = item as StaticNode;
       if (p.role === 'label') box.children.push(textNode(p, { key, className: split ? L.usesLabel : L.itemLabel }));
-      else if (p.role === 'title') box.children.push(textNode(p, { key, component: 'h3', className: split ? L.usesTitle : L.h3 }));
+      else if (p.role === 'title') box.children.push(textNode(p, { key, component: 'h3', className: split ? L.usesTitle : L.stepTitle }));
       else if (p.role === 'visual') box.children.push(p.value === undefined
         // FE-62 N4: the option rows of the sample report, drawn at render from the server's options view (the server sends the first three, RR-0571).
-        ? node('Stack', { key, testID: 'landing-options', options: derived('options'), className: L.options })
-        // FE-62 N4: the search pill showing the server value (the sample's own address).
-        : node('Group', { key, testID: 'landing-pill', className: L.pill }, [icon('search', `${key}-i`, L.pillIcon), node('Text', { key: `${key}-t`, component: 'span', className: L.pillText }, [derived(p.value)])]));
-      else if (p.role === 'text') box.children.push(textNode(p, { key, className: split ? L.usesText : L.itemText }));
+        ? vis(node('Stack', { key, testID: 'landing-options', options: derived('options'), className: L.options }), true)
+        // FE-62 N4: the search pill showing the server value (the sample's own address), with its caret.
+        : vis(node('Group', { key, testID: 'landing-pill', className: L.pill }, [icon('search', `${key}-i`, L.pillIcon), node('Text', { key: `${key}-t`, component: 'span', className: L.pillText }, [derived(p.value)]), node('Text', { key: `${key}-c`, component: 'span', decorative: true, className: L.pillCaret })]), false));
+      else if (p.role === 'text') box.children.push(textNode(p, { key, className: split ? L.usesText : L.stepText }));
       else box.children.push(node('Picture', { key, testID: 'landing-picture', image: derived('picture') }));
     }
     prev = p.role;
   });
   if (split) return node('Group', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.split }, [node('Stack', { key: `${s.id}-head`, className: L.splitHead }, head), list]);
-  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, list]);
+  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.stepsSection }, [...head, list]);
 };
 
 /** plans: the heading and intro, then boxes (a box starts at its name), then the foot. A price is followed by its per and tax parts (drip
@@ -685,9 +699,13 @@ const optionRows = (n: StaticNode, ctx: Ctx): ReactNode => {
     <Stack key={p.key as string} {...defined({ 'data-testid': p.testID, className: p.className })}>
       {rows.map((r, i) => (
         <Stack key={`${String(p.key)}-${i}`} className={L.optionRow}>
-          <Text className={L.optionLabel}>{r.label ?? ''}</Text>
-          <Text className={L.optionTitle}>{r.title ?? ''}</Text>
-          <Text className={L.optionMax}>{[r.max, r.value, r.unit].filter((x) => x !== undefined && x !== '').join(' ')}</Text>
+          {/* task-474 walk fix step 2d (src.html:295-301 .gi): the thumbnail box with the house mark (the artifact draws each option's model), then the text. */}
+          <Text component="span" aria-hidden="true" className={L.optionThumb}><StaticIcon name="house" className={L.optionThumbIcon} /></Text>
+          <Stack className={L.optionText}>
+            <Text className={L.optionLabel}>{r.label ?? ''}</Text>
+            <Text className={L.optionTitle}>{r.title ?? ''}</Text>
+            <Text className={L.optionMax}>{[r.max, r.value, r.unit].filter((x) => x !== undefined && x !== '').join(' ')}</Text>
+          </Stack>
         </Stack>
       ))}
     </Stack>

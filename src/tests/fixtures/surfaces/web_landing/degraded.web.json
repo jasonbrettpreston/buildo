@@ -913,7 +913,7 @@
                   "testID": "static-how",
                   "id": "how",
                   "component": "section",
-                  "className": "gap-6 scroll-mt-20"
+                  "className": "gap-0 py-24 scroll-mt-20 max-[640px]:py-16"
                 },
                 "children": [
                   {
@@ -934,50 +934,70 @@
                     "props": {
                       "key": "how-list",
                       "testID": "landing-how-items",
-                      "className": "grid gap-8 [counter-reset:s] md:grid-cols-3"
+                      "className": "mt-12 grid grid-cols-3 gap-8 [counter-reset:s] max-[1080px]:max-w-[560px] max-[1080px]:grid-cols-1 max-[640px]:mt-10 max-[640px]:gap-12"
                     },
                     "children": [
                       {
                         "component": "ListItem",
                         "props": {
                           "key": "how-1-li",
-                          "className": "flex flex-col gap-3 [counter-increment:s] before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:font-bold before:text-report-amber-ink before:content-[counter(s)]"
+                          "className": "flex flex-col [counter-increment:s]"
                         },
                         "children": [
                           {
                             "component": "Stack",
                             "props": {
                               "key": "how-1-item",
-                              "className": "gap-2"
+                              "className": "gap-0"
                             },
                             "children": [
                               {
-                                "component": "Group",
+                                "component": "Stack",
                                 "props": {
-                                  "key": "how-1",
-                                  "testID": "landing-pill",
-                                  "className": "min-h-[52px] w-full max-w-[300px] flex-nowrap items-center gap-2 rounded-full bg-report-card px-4 shadow-report-card ring-1 ring-report-field"
+                                  "key": "how-1-vis",
+                                  "testID": "landing-vis",
+                                  "className": "mb-6 h-[248px] flex-none items-center justify-center rounded-[20px] p-6 bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.07)] max-[640px]:h-[228px] max-[640px]:p-4"
                                 },
                                 "children": [
                                   {
-                                    "component": "Icon",
+                                    "component": "Group",
                                     "props": {
-                                      "key": "how-1-i",
-                                      "name": "search",
-                                      "className": "h-5 w-5 flex-none text-report-muted"
-                                    },
-                                    "children": []
-                                  },
-                                  {
-                                    "component": "Text",
-                                    "props": {
-                                      "key": "how-1-t",
-                                      "component": "span",
-                                      "className": "min-w-0 flex-1 truncate text-base text-report-ink"
+                                      "key": "how-1",
+                                      "testID": "landing-pill",
+                                      "className": "min-h-[52px] w-full max-w-[300px] flex-nowrap items-center gap-2 rounded-full bg-report-card px-4 py-1 shadow-report-card ring-1 ring-inset ring-report-field"
                                     },
                                     "children": [
                                       {
-                                        "derived": "sample_address"
+                                        "component": "Icon",
+                                        "props": {
+                                          "key": "how-1-i",
+                                          "name": "search",
+                                          "className": "h-5 w-5 flex-none text-report-muted"
+                                        },
+                                        "children": []
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "how-1-t",
+                                          "component": "span",
+                                          "className": "min-w-0 flex-1 truncate text-base leading-6 text-report-ink"
+                                        },
+                                        "children": [
+                                          {
+                                            "derived": "sample_address"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "how-1-c",
+                                          "component": "span",
+                                          "decorative": true,
+                                          "className": "h-5 w-0.5 flex-none bg-report-amber"
+                                        },
+                                        "children": []
                                       }
                                     ]
                                   }
@@ -988,7 +1008,7 @@
                                 "props": {
                                   "key": "how-2",
                                   "component": "h3",
-                                  "className": "text-xl font-semibold text-report-ink"
+                                  "className": "text-balance text-[22px] leading-[30px] font-bold tracking-[-.01em] text-report-ink before:mb-3 before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:leading-5 before:font-bold before:tracking-normal before:text-report-amber-ink before:content-[counter(s)]"
                                 },
                                 "children": [
                                   {
@@ -1000,7 +1020,7 @@
                                 "component": "Text",
                                 "props": {
                                   "key": "how-3",
-                                  "className": "text-base leading-7 text-report-muted"
+                                  "className": "mt-2 max-w-[34ch] text-base leading-[26px] text-report-muted"
                                 },
                                 "children": [
                                   {
@@ -1016,34 +1036,44 @@
                         "component": "ListItem",
                         "props": {
                           "key": "how-4-li",
-                          "className": "flex flex-col gap-3 [counter-increment:s] before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:font-bold before:text-report-amber-ink before:content-[counter(s)]"
+                          "className": "flex flex-col [counter-increment:s]"
                         },
                         "children": [
                           {
                             "component": "Stack",
                             "props": {
                               "key": "how-4-item",
-                              "className": "gap-2"
+                              "className": "gap-0"
                             },
                             "children": [
                               {
                                 "component": "Stack",
                                 "props": {
-                                  "key": "how-4",
-                                  "testID": "landing-options",
-                                  "options": {
-                                    "derived": "options"
-                                  },
-                                  "className": "gap-2"
+                                  "key": "how-4-vis",
+                                  "testID": "landing-vis",
+                                  "className": "mb-6 h-[248px] flex-none items-center justify-start overflow-hidden rounded-[20px] px-4 pt-4 pb-0 bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.07)] max-[640px]:h-[228px]"
                                 },
-                                "children": []
+                                "children": [
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "key": "how-4",
+                                      "testID": "landing-options",
+                                      "options": {
+                                        "derived": "options"
+                                      },
+                                      "className": "w-full max-w-[340px] gap-0 divide-y divide-report-line rounded-t-[18px] bg-report-card px-2 py-1 shadow-report-card [mask-image:linear-gradient(#000_70%,transparent)]"
+                                    },
+                                    "children": []
+                                  }
+                                ]
                               },
                               {
                                 "component": "Text",
                                 "props": {
                                   "key": "how-5",
                                   "component": "h3",
-                                  "className": "text-xl font-semibold text-report-ink"
+                                  "className": "text-balance text-[22px] leading-[30px] font-bold tracking-[-.01em] text-report-ink before:mb-3 before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:leading-5 before:font-bold before:tracking-normal before:text-report-amber-ink before:content-[counter(s)]"
                                 },
                                 "children": [
                                   {
@@ -1055,7 +1085,7 @@
                                 "component": "Text",
                                 "props": {
                                   "key": "how-6",
-                                  "className": "text-base leading-7 text-report-muted"
+                                  "className": "mt-2 max-w-[34ch] text-base leading-[26px] text-report-muted"
                                 },
                                 "children": [
                                   {
@@ -1082,14 +1112,14 @@
                         "component": "ListItem",
                         "props": {
                           "key": "how-8-li",
-                          "className": "flex flex-col gap-3 [counter-increment:s] before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:font-bold before:text-report-amber-ink before:content-[counter(s)]"
+                          "className": "flex flex-col [counter-increment:s]"
                         },
                         "children": [
                           {
                             "component": "Stack",
                             "props": {
                               "key": "how-8-item",
-                              "className": "gap-2"
+                              "className": "gap-0"
                             },
                             "children": [
                               {
@@ -1097,7 +1127,7 @@
                                 "props": {
                                   "key": "how-8",
                                   "component": "h3",
-                                  "className": "text-xl font-semibold text-report-ink"
+                                  "className": "text-balance text-[22px] leading-[30px] font-bold tracking-[-.01em] text-report-ink before:mb-3 before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:leading-5 before:font-bold before:tracking-normal before:text-report-amber-ink before:content-[counter(s)]"
                                 },
                                 "children": [
                                   {
@@ -1109,7 +1139,7 @@
                                 "component": "Text",
                                 "props": {
                                   "key": "how-9",
-                                  "className": "text-base leading-7 text-report-muted"
+                                  "className": "mt-2 max-w-[34ch] text-base leading-[26px] text-report-muted"
                                 },
                                 "children": [
                                   {
