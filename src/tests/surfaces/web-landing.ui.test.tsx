@@ -626,6 +626,22 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect([q('[data-part="labO"]').textContent, q('[data-part="labT"]').textContent, q('[data-part="labN"]').textContent]).toEqual(['Option 3', 'Houseplex (4 Units)', '4,137']);
   });
 
+  // Session 9 step 4 (RR-0609 "the master will be the phone version"; dated 2026-11-30): Option 8 (Houseplex (6 Units)) is drawn with the
+  // Processing demo's six-unit houseplex (small-pages-v8/what-we-checked-demo.html:541-546, SPEC_ALL[3]); before it the Option 8 window had no
+  // drawing and the count read NaN on 3201.
+  it('Option 8 builds the six-unit houseplex: mid-build its count is a number below 5,420, at the end of its window 5,420, the model drawn', async () => {
+    const { demo, q } = await live();
+    act(() => demo.seek(24800)); // 1 s into Option 8 (23.8 s to 26.2 s)
+    expect([q('[data-part="labO"]').textContent, q('[data-part="labT"]').textContent]).toEqual(['Option 8', 'Houseplex (6 Units)']);
+    const mid = Number(q('[data-part="labN"]').textContent?.replace(/,/g, ''));
+    expect(Number.isFinite(mid)).toBe(true);
+    expect(mid).toBeLessThan(5420);
+    act(() => demo.seek(26100));
+    expect(q('[data-part="labN"]').textContent).toBe('5,420');
+    expect(q('[data-part="dyn"]').innerHTML).toMatch(/<path d="M/);
+    expect(q('[data-part="dyn"]').innerHTML).not.toMatch(/NaN/);
+  });
+
   it('the end: every line done (the artifact lot lines last), the ready line in, "Report ready", the progress line full', async () => {
     const { demo, q, lis } = await live();
     act(() => demo.toEnd());

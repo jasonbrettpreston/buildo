@@ -77,7 +77,7 @@ export const LOT_STEPS: Step[] = [
 const ROLL = ['10.20.30.10|Lot Area', '150.8.60.20|Setbacks', '10.20.40.20|Building Length', '150.7.60.40|Height', '10.20.30.20|Lot Frontage', '150.7.60.50|Floor Area',
   '150.8.60.50|Floor Area', '150.8.60.40|Height', '150.7.60.70|Lot Coverage', '10.20.40.40|Floor Area', '150.8.60.70|Lot Coverage', '150.7.60.20|Setbacks', '10.20.30.40|Lot Coverage', '10.20.40.20|Building Length'];
 const SETTLED = ['10.20.40.10|Height', '10.20.40.70|Setbacks', '10.20.30.40|Lot Coverage', '10.20.40.30|Building Depth'];
-const ISO_TH = [116, 108, 100, 92, 80, 70, 96];   // each option's report thumbnail angle (shared/iso-model.mjs)
+const ISO_TH = [116, 108, 100, 92, 80, 70, 96, 100];   // each option's report thumbnail angle (shared/iso-model.mjs); 8: the Processing demo's houseplex stop (THETA_ALL[2])
 
 /* Geometry: metres. x east, y south, z up. The typical lot is x 0–7.6, y 0–37 (front on the street at y 0, lane behind at y 37–43).
    Isometric: rotate about the lot centre by θ (the turntable), then sx = (a − b)·cos30, sy = (a + b)/2 − z. */
@@ -331,6 +331,14 @@ const specsAll = (): Spec[] => [
   spec([...EXIST(), box('a1', [1.2, 6.4, 18, 24, 0, 3], 'add', { grow: [1.2, 6.4, 17.9, 18, 0, 3], d: 300, u: 700 }), box('a2', [1.2, 6.4, 18, 24, 3, 5.7], 'add', { grow: [1.2, 6.4, 17.9, 18, 3, 5.7], d: 420, u: 700 }),
     box('aroof', [1.1, 6.5, 17.9, 24.1, 5.7, 6.1], 'add', { drop: 4, d: 900, u: 420 })],
   { lroof: { lift: 5, d: 0, u: 320 }, l2: { lift: 6, d: 80, u: 360 }, l1: { lift: 6, d: 160, u: 360 } }),
+  // 8 · Houseplex (6 units), session 9 (RR-0609, the phone version is the master): the Processing demo's drawing (small-pages-v8/
+  // what-we-checked-demo.html:541-546, SPEC_ALL[3]): the addition and the existing house lift; a front block and a rear block of three floors
+  // (two units a floor, six homes) assemble; a flat lid drops on. Its floors' morph sources are not in Option 7, so they are re-timed as drops.
+  spec([box('f1', [0.9, 6.7, 6, 15.3, 0, 3.1], 'neu', { from: 'f1', d: 160, u: 640 }), box('f2', [0.9, 6.7, 6, 15.3, 3.1, 6.2], 'neu', { from: 'f2', d: 220, u: 640 }),
+    box('f3', [0.9, 6.7, 6, 15.3, 6.2, 9.3], 'neu', { from: 'f3', d: 280, u: 640 }),
+    box('b1', [0.9, 6.7, 16.1, 25.4, 0, 3.1], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 0, 3.1], d: 640, u: 620 }), box('b2', [0.9, 6.7, 16.1, 25.4, 3.1, 6.2], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 3.1, 6.2], d: 710, u: 620 }),
+    box('b3', [0.9, 6.7, 16.1, 25.4, 6.2, 9.3], 'neu', { grow: [0.9, 6.7, 15.3, 15.4, 6.2, 9.3], d: 780, u: 620 }), box('roofF', [0.7, 6.9, 5.8, 25.6, 9.3, 9.8], 'neu', { drop: 5, d: 1080, u: 440 })],
+  { aroof: { lift: 5, d: 0, u: 320 }, a2: { lift: 6, d: 60, u: 340 }, a1: { lift: 6, d: 120, u: 340 }, eroof: { lift: 6, d: 0, u: 340 }, e2: { lift: 7, d: 80, u: 360 }, e1: { lift: 7, d: 160, u: 360 } }),
 ];
 const vol = (b: B6): number => (b[1] - b[0]) * (b[3] - b[2]) * (b[5] - b[4]);
 const lerpB = (a: B6, b: B6, t: number): B6 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t), lerp(a[4], b[4], t), lerp(a[5], b[5], t)];

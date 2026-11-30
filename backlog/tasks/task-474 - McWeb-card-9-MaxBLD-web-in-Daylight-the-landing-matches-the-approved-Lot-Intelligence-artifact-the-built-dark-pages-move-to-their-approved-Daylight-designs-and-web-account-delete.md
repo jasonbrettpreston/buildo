@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T18:09:00Z'
+updated_date: '2026-11-30T18:17:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1029,6 +1029,8 @@ Session 8 (2026-11-30) step D (b) RR-0604: red tests first (web-landing.ui step 
 2026-11-30 session 9 step 1 (RR-0608, RR-0609): the split, mechanical. The scene engine (TIMING to startSample, with sceneOptionsOf and the scene types) moves unchanged from LandingSampleAnimation.tsx into src/components/surfaces/web/sampleScene.ts (no React); LandingSampleAnimation.tsx keeps the markup, the facts and the useEffect start. The FE-05 EXEMPT list names exactly sampleScene.ts; a test locks the wrapper at zero findings. binding_web_static owns sampleScene.ts (R-13); the Spec 135 FE-05 note names it and Spec 136 is regenerated.
 
 2026-11-30 session 9 step 2 (RR-0602, RR-0604, RR-0609): the full sample. web_landing.sample.json's illustrative field now holds the eight options in the operator's order (o1 to o8; o4 to o8 are sections cloned from a built option of the same shape, every cloned value refilled), section fills (summary heading, address, lot facts, footer), fills shared by every option, and drop: soon (no coming-soon section). applyIllustrative rebuilds the summary items from the eight option sections and refuses any part left pending, a cloned value left unfilled, or a key that names no part. The alert card's option is named by the sample (o2, as the artifact). capturePages and the real report goldens are unchanged.
+
+2026-11-30 session 9 step 4 (first part, pulled forward because the Option 8 window broke on 3201 after step 2: no drawing, the count read NaN): Option 8's drawing is the Processing demo's six-unit houseplex (small-pages-v8/what-we-checked-demo.html:541-546), added to sampleScene.ts specsAll as index 8 with outs that lift Option 7's pieces, and its turntable stop 100 (the demo's THETA_ALL for the houseplex). The rest of step 4 (one commit per engine difference) is left.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
