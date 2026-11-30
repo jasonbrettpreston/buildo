@@ -1,5 +1,5 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:a4bfa90430768170b3b9efe76bf1f6d80e72a07f0c4ef99a30f3e33406614601 part 1 of 1 chunk 5 of 11
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","scripts/surfaces/parcel_product/F06/surfaces/web_maxbld_error.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:d2903719a7bbb0988ad38c5064a3d7d3f93beb30376e047f7f1702c3d8eab3f3 part 1 of 1 chunk 5 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 5 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","scripts/surfaces/parcel_product/F06/surfaces/web_maxbld_error.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
@@ -4640,42 +4640,4 @@ index 217bbd48e21a490b8a259823ce4f00c9727e4bbf..09cb488345d407c82b58da7bd23ea5f2
      {
        "name": "error",
        "golden": "error"
-diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
-index 82322ba55283d2b0e3db612915a21443ee1541d0..c3e4b25f58eb4c05beeec1a0aa5efd8e7d8fc7b3 100644
---- a/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
-+++ b/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
-@@ -1,4 +1,7 @@
- {
-+  "contents.back": "Back to contents",
-+  "contents.heading": "Contents",
-+  "footer.copyright": "© MaxBLD",
-   "footer.help": "Help & Support",
-   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
-   "footer.privacy": "Privacy Policy",
-@@ -47,5 +50,5 @@
-   "privacy.s5.2": "If you are not satisfied with our answer, you can complain to the Office of the Privacy Commissioner of Canada (priv.gc.ca).",
-   "privacy.s5.changes": "Changes to this policy. If we change this policy in a way that matters, we will tell you.",
-   "privacy.s5.h": "5. Contact",
--  "privacy.title": "MaxBLD Privacy Policy"
-+  "privacy.title": "Privacy Policy"
- }
-diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
-index 6f39587eca813562545fb041e5efe2665129351c..ba0937f0b8fa4c0032ca0bba4da33cd7f79e9688 100644
---- a/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
-+++ b/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
-@@ -1,4 +1,7 @@
- {
-+  "contents.back": "Back to contents",
-+  "contents.heading": "Contents",
-+  "footer.copyright": "© MaxBLD",
-   "footer.help": "Help & Support",
-   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
-   "footer.privacy": "Privacy Policy",
-@@ -56,5 +59,5 @@
-   "terms.s5.suspend": "We may suspend or close an account that breaks these rules.",
-   "terms.s6.1": "Questions about these terms: contact us through Help & Support.",
-   "terms.s6.h": "6. Contact",
--  "terms.title": "MaxBLD Terms of Service"
-+  "terms.title": "Terms of Service"
- }
 

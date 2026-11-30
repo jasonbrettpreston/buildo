@@ -1,27 +1,19 @@
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:00:21.080Z file_sha256=4d86c448f813b788d7f263f1c07a1b14ac7f7512efddaf21b8e0185a56ec0004 prompt_sha256=0041fad2f4502a70c621e7450ebc4707ad0b296f6a14f6b6d1529b60ab7575bb
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:44:37.849Z file_sha256=848bc36745f51797861d2a9f351d946e4fd890f9879bb5530a15a1f5cf3d25c6 prompt_sha256=cf7fd567aacd17691c70f56f8cab3d9075160940041885da405835558b4e44c1
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p4.txt (model: deepseek-reasoner)
 
-BUG severity=HIGH — scripts/surfaces/_schema/static-page.json `"href": "/help#figures"` — pages.web_help.static holds only the title, questions, contact and footer sections, so none of figures, variance, reports-counted or cancel exists as a section id and all four question rows link nowhere — add the four answer sections with those ids (or drop the hrefs until the answers are written).
+DEFER severity=MED — scripts/surfaces/_schema/static-page.json pages.web_account.unauthorized "role": "paragraph", "content": "account.keep_failed" — the "We couldn't keep your account. Try again." sentence sits with no gate in the shared pending-deletion state, so unless the binding hides it on the error code it renders for every pending user (not only on KEEP_FAILED); the static table carries no value/condition on it — confirm StaticBinding/maxbld-account paths only draw it when error=KEEP_FAILED, else move it to a distinct error state.
 
-DEFER severity=MED — scripts/surfaces/_schema/static-page.json `"href": "/help#topic=enterprise"` — the Help form's Topic select now offers only help.form.topic.general, help.form.topic.wrong_lot and help.form.topic.billing, so the Enterprise "Contact us" prefill names an option that does not exist and lands with no topic picked — add an enterprise option to the select or point the Enterprise link at /help#contact.
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.json pages.web_help "role": "question", "content": "help.q.figures", "href": "/help#figures" — the four Common-question links target #figures, #variance, #reports-counted, #cancel but the help page declares only sections with ids "questions" and "contact", so each row link scrolls to nothing — the four answer sections are owed (departure D57, MF-46); add the id sections or hold the links until they exist.
 
-DEFER severity=MED — scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json `"Its one value is a declared server read (Spec 128 §4 dated note 2026-11-11, FE-37): the support inbox setting in logic_variables (migration 314), read per request"` — the page table no longer carries any value part (the mailto parts are gone and the form reads nothing), so the descriptor still declares a read the surface never makes while its own purpose says "the form carries no mail read" — drop the value clause from data_story and the logic_variables row, or state support_inbox is declared but unread.
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.json pages.web_landing.static "role": "alert", "content": "how.3.new", "value": "sample_address" — content how.3.new is "New" with no {value} slot yet carries a value, unlike every other value part whose content is a one-slot template (how.3.bigger, how.3.nearby both have {value}); confirm the alert role draws value as a separate datum like fact, or the sample address is dropped / the slot-filler throws.
 
-DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json `"src/app/(maxbld)/parcel-tool/subscribe/page.tsx"` — the sharing block for a surface whose pages are account/delete and account/deleted cites the subscribe page, a copy-paste from another descriptor — cite src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx.
+REJECT — scripts/surfaces/_schema/static-page.schema.json prose role enum "mailto" — the mailto role and its support_inbox read now have no page using them (all help mail links came off), which looks like dead contract — kept deliberately by RR-0620 item 2 (removal not asked), so it is not dead code this diff introduces.
 
-DEFER severity=LOW — scripts/surfaces/_schema/static-page.json `no page carries a mailto part (the role stays in the contract)` — after this diff no page or content file uses the mailto role or the support_inbox read, so the role, its topic list and the read are dead contract entries — kept deliberately by RR-0620 item 2, so record it and leave it.
-
-DEFER severity=NIT — scripts/surfaces/_schema/static-page.json `Four roles carry no content key` — the items roles now include visual, which also carries no content key (the schema's own else branch forbids content on it), so the count is five — update the sentence to name visual as the fifth.
-
-DEFER severity=LOW — scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json `"measured": "src/lib/auth/account-deletion.ts:150-177"` — the three remapped citations (57-98, 150-177 and delete/route.ts:14) cannot be checked here (cannot see src/lib/auth/account-deletion.ts or the route), and they must line up with the moved bodies — grounder to confirm each range against the tree before merge.
-
-VERDICT: FAIL on code correctness
+VERDICT: PASS on code correctness
 Top 3 defects (if FAIL):
-- The four Common questions links on /help point at anchors (#figures, #variance, #reports-counted, #cancel) that no section on the page carries.
-- The plans Enterprise link still pre-fills #topic=enterprise although the Help Topic select has no enterprise option.
-- web_help.descriptor.json still declares the support_inbox server read that the page no longer makes.
+- n/a (PASS: findings are MED/LOW deferrals pending binding confirmation, no CRIT/HIGH proven from the pasted data)
 
 ---
-⏱  206846ms (206.8s)
-📊 Tokens — total: 94138, input: 55715, output: 38423, reasoning: 37620
+⏱  212407ms (212.4s)
+📊 Tokens — total: 96271, input: 56253, output: 40018, reasoning: 39515

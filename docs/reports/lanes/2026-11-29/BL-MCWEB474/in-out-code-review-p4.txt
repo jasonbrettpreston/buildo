@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:c147b661c4e40a9cf6048bcf2f5a51a1705253853d9368a16e1d8636a0648c56 part 1 of 1 chunk 4 of 11
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:64f175c643441a7d5009191479c9aa05260001a5f95788ced9c972aa7419cf28 part 1 of 1 chunk 4 of 11
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/static-page.json","scripts/surfaces/_schema/static-page.schema.json","scripts/surfaces/_schema/surface-rule-map.json","scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json","scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_checkout_success.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json"]
 
 
@@ -2562,7 +2562,7 @@ index 0000000000000000000000000000000000000000..d6eccb4d8e7ab8a97764b3ccfc85ef77
 +}
 diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json b/scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..2f5720f012dd0b70014eee6dbed3e132f42c1489
+index 0000000000000000000000000000000000000000..680b2713f6447dd8c3ec6753edd296fdb51da647
 --- /dev/null
 +++ b/scripts/surfaces/parcel_product/F06/surfaces/web_account_delete.descriptor.json
 @@ -0,0 +1,258 @@
@@ -2782,7 +2782,7 @@ index 0000000000000000000000000000000000000000..2f5720f012dd0b70014eee6dbed3e132
 +    "answer": "none",
 +    "why": "It renders no contract.",
 +    "evidence": [
-+      "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++      "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
 +    ],
 +    "surfaces": []
 +  },

@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:95cfaaf9e7af9ad328a1f6ffff3526abc84b7a2a72a76c535d1a597899a4d8e2 part 1 of 1 chunk 3 of 11
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:2afd76472c269999c08185744eb25af4b656d31d1b8845f63fd5c046b04a7420 part 1 of 1 chunk 3 of 11
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/_schema/census/contracts.json","scripts/surfaces/_schema/census/mobile-product.json","scripts/surfaces/_schema/census/web-product.json","scripts/surfaces/_schema/converted-surfaces.json"]
 
 
@@ -727,7 +727,7 @@ index 97f52b5ab47ba546093595695c0732c08a13f9c3..50b5c4bc5042d62cc7c33ea00ea507b9
              "src/lib/entitlements/index.ts:68"
            ]
 diff --git a/scripts/surfaces/_schema/census/web-product.json b/scripts/surfaces/_schema/census/web-product.json
-index 7e17987c78cea48ad68b920fabf9b449c92bdeb7..f5be1528183f93f00b3d26e052d9f1157732ea70 100644
+index 7e17987c78cea48ad68b920fabf9b449c92bdeb7..e6e24c959045376b651bf334aedfe65f79637184 100644
 --- a/scripts/surfaces/_schema/census/web-product.json
 +++ b/scripts/surfaces/_schema/census/web-product.json
 @@ -5220,7 +5220,10 @@
@@ -1073,7 +1073,7 @@ index 7e17987c78cea48ad68b920fabf9b449c92bdeb7..f5be1528183f93f00b3d26e052d9f115
 +      "answer": "none",
 +      "why": "It renders no contract.",
 +      "evidence": [
-+        "src/app/(maxbld)/parcel-tool/subscribe/page.tsx"
++        "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
 +      ],
 +      "surfaces": []
 +    },

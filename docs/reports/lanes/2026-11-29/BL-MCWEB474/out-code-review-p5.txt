@@ -1,19 +1,23 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:03:48.029Z file_sha256=7885731d223131a1cdda0bfc08ba15d3df49502948c8759467a8e88bf30bf4ec prompt_sha256=2346bc64bdb20977bdcc5f8c5d34471237d304eb4c3e113805ecffa8356710c7
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T22:48:10.383Z file_sha256=9169798904731cbedb689d541e9de04c2069a4c24c018c66d57cf1afed2712f2 prompt_sha256=f5456b138f4eb20bb9b18d75d35b6e1445c1ff070dcc3c077c8129535c1b8d21
 🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p5.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json `"size.row.value#B9.5": "1,034 sq ft (96 m²)"` — the key targets brief B9.5, which names two parts: the average row and the "Size per unit includes" row, so the basis row (previously `"content": "row.unit_size_basis_value", "text": "the basement, not shared stairs and halls"`) is overwritten with a duplicate of the measurement above it (o8 renders "Size per unit includes" then "903 sq ft (84 m²)") — give the basis row its own key or skip it in applyIllustrative.
+BUG severity=HIGH — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json (+4244) `"role": "size.row.value", "brief": "B9.5", "text": "903 sq ft (84 m²)"` — the "Size per unit includes" row now repeats the average-size figure the row above already draws (o3 does the same: `"brief": "B9.5" ... "text": "1,034 sq ft (96 m²)"`), because the single illustrative key `"size.row.value#B9.5"` fills both B9.5 value parts and the removed `"content": "row.unit_size_basis_value", "text": "the basement, not shared stairs and halls"` is gone — give the basis part its own illustrative key (for example size.row.value#B9.5.basis) and draw that sentence again.
 
-DEFER severity=MED — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json `"o3.row.units": "6",` — the diff moved the option 3 total to `"o3.row.max": "4,137 sq ft (384 m²)"` but left `"o3.unit.value": "739"`, units 6, unit size 739 and bedrooms 12, so 6 x 739 = 4,434 contradicts the new total and the drawn 4 units of 1,034 — update or drop the now unreferenced o3 unit keys (the drawn tree uses illustrative content for all of them).
+DEFER severity=MED — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json (+281) `"o3.size.value": "4,137"` beside `"o3.unit.value": "739"` and `"o3.row.units": "6"` — the diff rebased Option 3's max size to the artifact's 4,137 sq ft (384 m²) but left the per-unit figure at 739 sq ft (69 m²) for 6 units, so the fixture contradicts itself (6 x 739 = 4,434; the old 4,435 / 6 was exact) — set o3.unit.value, o3.unit.m2 and o3.row.unit_size to 690 and 64 m², or state a different unit count.
 
-DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json `"size.row.value#B9.12": "8%",` — option 5 draws footprint `"size.row.value#B9.11": "640 sq ft (59 m²)"` at 8% while option 1 draws 1,292 sq ft at 35% on the same 10.0 m x 28.4 m lot, so half the footprint cannot carry under a quarter of the coverage (640/1,292 x 35% = 17%); o6 (590/7%) and o7 (320/4%) are off the same way — recompute the coverage values from footprint and lot area.
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json `"kind": "value", "field": "gfa_flat_m2", "key": "o2.size.value", "rule": "area_sqft", "text": "1,650"` — Option 2's headline and its B9.1/B9.2/B9.11/B9.19 rows still resolve from `response_fixture` (its illustrative parts carry no size.value or size.m2), while every other option's values come from `illustrative`, so one drawn sample reads from two sources and an edit to one leaves the other stale — add the o2 keys to illustrative ("1,650", "153 m²") and switch those parts to content.
 
-REJECT — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json `"not_evaluated": [` (holding "o1") — looks like it contradicts Option 1's fully drawn figures ("2,480", "230 m²") — the fixture keeps the report contract's list while the sample values come from the landing-only layer ("applied by captureLandingSample after buildPage; the real report page never reads it"), so the two layers are deliberate.
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json `"not_evaluated": [ "o1" ]` against o1's own illustrative `"size.value": "2,480"` and tree `"text": "2,480"` — the fixture declares Option 1 not evaluated and also fills and draws its whole card, so o1 has two answers in one file — either drop o1 from not_evaluated or leave o1's illustrative values out.
 
-REJECT — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json `"id": "o2",` (parts with no "size.value" or "size.row.value#B9.1") — looks like an unfilled option while o1 and o4 to o8 fill every part — o2 and o3 draw the artifact's own values through the value rules keyed `o2.size.value`, `o2.size.m2`, `o2.row.max`, `o2.row.storeys`, `o2.row.footprint`, `o2.row.homes` ("the artifact's own values where it has them (Option 2 1,650, Option 3 4,137)"), so no illustrative fill is needed.
+REJECT — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json `"drop": [ "soon" ]` — looks like an unused key beside the illustrative data — it is used: the `"kind": "coming_soon", "id": "soon"` section is gone from rendered_tree, which is exactly what the key names.
 
-VERDICT: PASS on code correctness
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- The "Size per unit includes" row lost its basis sentence and now duplicates the average-size figure, from one illustrative key filling two B9.5 value parts
+- Option 3's fixture rows are stale after the size edit (4,137 sq ft at 739 sq ft for 6 units does not add up)
+- Option 2's drawn values are the only ones still bound to response_fixture while the rest of the sample comes from illustrative
 
 ---
-⏱  218467ms (218.5s)
-📊 Tokens — total: 88793, input: 61343, output: 27450, reasoning: 26706
+⏱  120714ms (120.7s)
+📊 Tokens — total: 86249, input: 61156, output: 25093, reasoning: 24234

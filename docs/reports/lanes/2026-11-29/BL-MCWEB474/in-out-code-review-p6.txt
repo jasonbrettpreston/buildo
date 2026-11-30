@@ -1,8 +1,46 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:595b1e8b2fdfdc8888ba7082c73597b6196371c5f9e809782dae62b4f47904c1 part 1 of 1 chunk 6 of 11
-NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json","scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json","scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json","scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json","scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json","scripts/surfaces/report-page-capture.ts","src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/page.tsx","src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx","src/app/(maxbld)/parcel-tool/icon.svg","src/app/(maxbld)/parcel-tool/layout.tsx","src/app/(maxbld)/parcel-tool/subscribe/actions.ts","src/app/(maxbld)/parcel-tool/subscribe/page.tsx","src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx","src/app/api/parcels/entitlement/route.ts","src/app/api/user-profile/delete/route.ts","src/app/api/user-profile/reactivate/route.ts","src/app/globals.css","src/components/auth/LoginForm.tsx","src/components/surfaces/web/LandingSampleAnimation.tsx","src/components/surfaces/web/SearchBinding.tsx"]
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:81f34c6911969a8b8c5e6fe6facf2952d1a07df6e2d3310916f697e07a03910e part 1 of 1 chunk 6 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json","scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json","scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json","scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json","scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json","scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json","scripts/surfaces/report-page-capture.ts","src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/page.tsx","src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx","src/app/(maxbld)/parcel-tool/icon.svg","src/app/(maxbld)/parcel-tool/layout.tsx","src/app/(maxbld)/parcel-tool/subscribe/actions.ts","src/app/(maxbld)/parcel-tool/subscribe/page.tsx","src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx","src/app/api/parcels/entitlement/route.ts","src/app/api/user-profile/delete/route.ts","src/app/api/user-profile/reactivate/route.ts","src/app/globals.css","src/components/auth/LoginForm.tsx","src/components/surfaces/web/LandingSampleAnimation.tsx","src/components/surfaces/web/SearchBinding.tsx"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
+index 82322ba55283d2b0e3db612915a21443ee1541d0..c3e4b25f58eb4c05beeec1a0aa5efd8e7d8fc7b3 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
+@@ -1,4 +1,7 @@
+ {
++  "contents.back": "Back to contents",
++  "contents.heading": "Contents",
++  "footer.copyright": "© MaxBLD",
+   "footer.help": "Help & Support",
+   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+   "footer.privacy": "Privacy Policy",
+@@ -47,5 +50,5 @@
+   "privacy.s5.2": "If you are not satisfied with our answer, you can complain to the Office of the Privacy Commissioner of Canada (priv.gc.ca).",
+   "privacy.s5.changes": "Changes to this policy. If we change this policy in a way that matters, we will tell you.",
+   "privacy.s5.h": "5. Contact",
+-  "privacy.title": "MaxBLD Privacy Policy"
++  "privacy.title": "Privacy Policy"
+ }
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
+index 6f39587eca813562545fb041e5efe2665129351c..ba0937f0b8fa4c0032ca0bba4da33cd7f79e9688 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
+@@ -1,4 +1,7 @@
+ {
++  "contents.back": "Back to contents",
++  "contents.heading": "Contents",
++  "footer.copyright": "© MaxBLD",
+   "footer.help": "Help & Support",
+   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+   "footer.privacy": "Privacy Policy",
+@@ -56,5 +59,5 @@
+   "terms.s5.suspend": "We may suspend or close an account that breaks these rules.",
+   "terms.s6.1": "Questions about these terms: contact us through Help & Support.",
+   "terms.s6.h": "6. Contact",
+-  "terms.title": "MaxBLD Terms of Service"
++  "terms.title": "Terms of Service"
+ }
 diff --git a/scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json b/scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json
 index b3c60c2fc69d57126ba219bd867a132be186a17e..f725ed75b21ff5deefaf16aef9b3a09a88742140 100644
 --- a/scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json

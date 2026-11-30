@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:a32129b465b03e052d044c7feff1fa9261212fb4afb23284d3f3a51cfa2ce1f9 part 1 of 1 chunk 9 of 11
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:ecf8ba4c653a337efeb582fd610629bf272ddb89e4cf17d2a031c7e0c7c15650 part 1 of 1 chunk 9 of 11
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 9 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/host-policy.logic.test.ts","src/tests/maxbld-account-actions.infra.test.ts","src/tests/maxbld-auth.logic.test.ts","src/tests/maxbld-web-pages.logic.test.ts","src/tests/property/account-deletion-window.property.test.ts","src/tests/subscribe.security.test.ts","src/tests/surfaces/admin-media.golden.test.ts","src/tests/surfaces/lot-map-help-link.logic.test.ts","src/tests/surfaces/nav-by-route.logic.test.ts","src/tests/surfaces/nav-tab-switch.logic.test.ts","src/tests/surfaces/report-colours.logic.test.ts","src/tests/surfaces/report-no-maths.logic.test.ts","src/tests/surfaces/search-web-binding.ui.test.tsx","src/tests/surfaces/site-footer.logic.test.ts","src/tests/surfaces/static-page.logic.test.ts"]
 
 
@@ -910,7 +910,7 @@ index 0797d800289fd30109b01dd124c666f7264fd37e..0932f8aa21c9233c341aae1e175e1562
 +  });
 +});
 diff --git a/src/tests/surfaces/static-page.logic.test.ts b/src/tests/surfaces/static-page.logic.test.ts
-index 0e4634d90ec977419e58433512462de03098d2d2..4cfb6f2c3c5476100a711554ceb59055f7ec5e84 100644
+index 0e4634d90ec977419e58433512462de03098d2d2..8a1d39c9ece2c67a71cd100ee6b1e3bcf3045232 100644
 --- a/src/tests/surfaces/static-page.logic.test.ts
 +++ b/src/tests/surfaces/static-page.logic.test.ts
 @@ -25,6 +25,7 @@ import Ajv2020Module from 'ajv/dist/2020.js';
@@ -938,12 +938,14 @@ index 0e4634d90ec977419e58433512462de03098d2d2..4cfb6f2c3c5476100a711554ceb59055
 +      ['a number as content', (t) => { t.pages.web_help.static.sections[1].parts[0].content = 9.99; }],
        // MF-76 (dated 2026-11-11): hero is a landing kind now, so the planted unknown kind is one no row has added.
        ['an unknown kind', (t) => { t.pages.web_help.static.sections[1].kind = 'banner'; }],
-       ['a role outside its kind', (t) => { t.pages.web_help.static.sections[2].parts[3].role = 'paragraph'; }],
+-      ['a role outside its kind', (t) => { t.pages.web_help.static.sections[2].parts[3].role = 'paragraph'; }],
 -      ['a link with no href', (t) => { delete t.pages.web_help.static.sections[2].parts[0].href; }],
-+      ['a link with no href', (t) => { delete t.pages.web_help.static.sections[2].parts[1].href; }], // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the footer starts with the legal line now; prior parts[0]
-       ['an off-origin href', (t) => { t.pages.web_help.static.sections[2].parts[0].href = '//evil.com'; }],
+-      ['an off-origin href', (t) => { t.pages.web_help.static.sections[2].parts[0].href = '//evil.com'; }],
 -      ['an href on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[1].href = '/help'; }],
 -      ['a value typed into a part', (t) => { t.pages.web_help.static.sections[1].parts[1].text = 'Hello'; }],
++      ['a role outside its kind', (t) => { t.pages.web_help.static.sections[4].parts[0].role = 'paragraph'; }],
++      ['a link with no href', (t) => { delete t.pages.web_help.static.sections[4].parts[1].href; }], // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the footer starts with the legal line now; prior parts[0]
++      ['an off-origin href', (t) => { t.pages.web_help.static.sections[4].parts[1].href = '//evil.com'; }],
 +      // task-474 session 13 (RR-0586): the lead sentence is gone, so parts[1] is a mailto; the planted href and topic go on the title (parts[0]). Prior: parts[1].
 +      ['an href on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[0].href = '/help'; }],
 +      // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): web_help's help section is the title alone, so the typed value goes on the title and each mailto defect is planted on a mailto part

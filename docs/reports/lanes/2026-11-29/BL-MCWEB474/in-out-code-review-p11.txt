@@ -1,10 +1,10 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:0f01d47a39e0f4bb5dc21472100fd0912abe09cbbfb0fd468fb91dc3b3d619f9 part 1 of 1 chunk 11 of 11
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:8a332671260bec2fa7903954a961bb4d69316a622a52fe1333d1962259fde849 part 1 of 1 chunk 11 of 11
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 11 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/surfaces/web-landing.ui.test.tsx","src/tests/surfaces/web-subscribe.logic.test.ts","src/tests/surfaces/web-subscribe.ui.test.tsx","tests/e2e/scenarios.json"]
 
 
 === MATERIAL UNDER REVIEW (everything below this line) ===
 diff --git a/src/tests/surfaces/web-landing.ui.test.tsx b/src/tests/surfaces/web-landing.ui.test.tsx
-index cb32993a3e61f4c92214b7acfda45e107c538a47..582aaf4cbd485f8c60c47c09cb2aed49f004bcc4 100644
+index cb32993a3e61f4c92214b7acfda45e107c538a47..a17ceac85ba370ff835f6d8884e992b16a9b4662 100644
 --- a/src/tests/surfaces/web-landing.ui.test.tsx
 +++ b/src/tests/surfaces/web-landing.ui.test.tsx
 @@ -21,9 +21,12 @@ import { createElement as h, type ReactElement } from 'react';
@@ -227,7 +227,7 @@ index cb32993a3e61f4c92214b7acfda45e107c538a47..582aaf4cbd485f8c60c47c09cb2aed49
 +
 +// task-474 walk fix step 2b (RR-0581; dated 2026-11-30): the sample frame's still parts and Know the lot, values from landing-v11/src.html
 +// (:136-146 .frame, .frame-bar, .ctl, .dm-prog, .cap; :152-153 .dm, .stage; :238-262 section, .h2, .lede, .split, .uses; phone :338-372). The
-+// animation inside the frame is not built here (it waits for rulings).
++// animation inside the frame is tested in the blocks below.
 +describe('task-474 walk fix step 2b: the sample frame still parts and Know the lot', () => {
 +  const classOf = (html: string, testid: string): string => new RegExp(`data-testid="${testid}"[^>]*class="([^"]*)"`).exec(html)?.[1] ?? new RegExp(`class="([^"]*)"[^>]*data-testid="${testid}"`).exec(html)?.[1] ?? '';
 +  it('the frame bar: the house mark and "Sample report" left; "Report ready" and the Skip pill to /#sample right; 56 px and a hairline', async () => {
@@ -909,7 +909,7 @@ index 92d30e8fea8f4942e3f3da7723f7b939538f5760..c0c328848819242d4d30d5ce9e4ec4af
        expect([st, foots]).toEqual([st, ['plans.foot', 'plans.cancel']]);
      }
 diff --git a/src/tests/surfaces/web-subscribe.ui.test.tsx b/src/tests/surfaces/web-subscribe.ui.test.tsx
-index eb5de15ce55888fee9935749c1e2567f50151fb3..6c510b78e2591c5c3e528a84c498070bdc279ceb 100644
+index eb5de15ce55888fee9935749c1e2567f50151fb3..540f61ce2e6a7063cdc5aa0c466bd4bddf7205ba 100644
 --- a/src/tests/surfaces/web-subscribe.ui.test.tsx
 +++ b/src/tests/surfaces/web-subscribe.ui.test.tsx
 @@ -17,7 +17,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
@@ -1010,7 +1010,7 @@ index eb5de15ce55888fee9935749c1e2567f50151fb3..6c510b78e2591c5c3e528a84c498070b
 +  it('below the boxes: the foot lines 13/18; the sample report and Questions? Help & Support text links 13/18', () => {
 +    for (const st of ['static', 'empty', 'partial']) {
 +      const ns = all(st);
-+      for (const f of ns.filter((n) => ['plans.foot', 'plans.cancel'].includes(keyOf(n)[0] ?? '') && n.component === 'Text')) expect([st, f.props.className]).toEqual([st, 'text-[13px] leading-[18px] text-report-soft']);
++      const feet = ns.filter((n) => ['plans.foot', 'plans.cancel'].includes(keyOf(n)[0] ?? '') && n.component === 'Text'); expect(feet.length).toBeGreaterThan(0); for (const f of feet) expect([st, f.props.className]).toEqual([st, 'text-[13px] leading-[18px] text-report-soft']);
 +      const more = ns.find((n) => n.props.testID === 'static-more')!;
 +      // task-474 session 17 step 1 (plans.html:282, frame 2 Had a plan before): no sample report link for a person who had a plan (prior: both states).
 +      const links: [string[], string][] = st === 'partial' ? [[['plans.help'], '/help']] : [[['plans.sample'], '/#sample'], [['plans.help'], '/help']];
