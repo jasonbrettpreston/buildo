@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-29T20:03:00Z'
+updated_date: '2026-11-30T14:29:00Z'
 labels:
   - McWeb
   - McApp
@@ -49,4 +49,8 @@ No plan yet: the planner writes it and it goes through plan review before any la
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-29, operator's phone walk of the SDK 58 build (task-467 device walk; his words: "The SignIn screen isn tusing the MaxBLD - ie. the BLD isnt colours. The tagline Lot Intelligence is replace dby Leas for the trades and it's using a dark background."): part 3 (phone pages in Daylight) names the phone sign-in page with three specifics: the two-tone MaxBLD wordmark (BLD coloured), the tagline Lot Intelligence in place of Leads for the trades, and the light background. Not caused by the Expo upgrade (its diff touches no sign-in file). Open, not yet ruled: the app icon (mobile/assets/icon.png from task-313 draws its own rounded frame, so iOS shows a bubble within a bubble; his words: "There should be no border"): asked whether it joins this card or its own; no answer yet.
+
+2026-11-30, RR-0575 (operator, verbatim): "I want to add the (1) APP SLpash page in Daylight on MaxBLD Small Pages with one addition make the MaxBLD bigger and tighten the spacing with LOT Intelligence (b) UPdate the Sign-In Page to Dalylight mode - App- LOG IN (c) For the app logo for the app screen - I want to use a new icon - the one located beside Lot Intelligence on MaxBLD Lot Inteeligence artifact and landing page with the "MaxBLD" logo beneath the 2 dimensional house - we needed a simplier icon here. Alternatively, we could had these tasks to the DAYLIGHT CONVERSION". Placed on this card, part 3 (orchestrator's placement from his alternative): (a) the app splash page from Small Pages v8 (opening.html) in Daylight, with MaxBLD bigger and tighter to Lot Intelligence; (b) the app sign-in page in Daylight (Small Pages v8 login.html), which also covers the 2026-11-29 note above; (c) a new, simpler app icon: the two-dimensional house that sits beside Lot Intelligence on the artifact and the landing, with the MaxBLD wordmark beneath it, no border. This settles the open icon question in the note above: the icon is on this card.
+
+2026-11-30 (orchestrator, told to the operator the same turn; not a ruling): the plan's first deliverable is one table of every Small Pages v8 frame, web and phone, marked built in Daylight, built but dark, or not built, with the card that owns it; a frame with no owner is brought to the operator as a gap.
 <!-- SECTION:NOTES:END -->
