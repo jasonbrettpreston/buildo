@@ -1231,14 +1231,14 @@ CHECKs:
 
 Operator 2026-10-18: *"we do [need] CoA fields for the report — CoA recent projects etc, max build CoA for each of the new scenarios"*. **Nothing here is redesigned:** the method, the form map, the bounds, the re-fit audit and the drift gate are §6.4 (Spec 69 M-65, ratified 2026-10-07). This section only maps them onto the §Phase-5 scenarios.
 
-**The CoA fields** (registry rows `coa_form`, `coa_factor`, `coa_gfa_sqm`, `coa_increment_sqm`, `coa_status`, `nearby_coa_builds_gfa_sqm`; trust tier `precedent_estimate`, never `bylaw_derived`):
+**The CoA fields** (registry rows `coa_form`, `coa_factor`, `coa_gfa_sqm`, `coa_increment_sqm`, `coa_status`, `nearby_coa_builds_gfa_sqm`; trust tier `precedent_estimate`, never `bylaw_derived`): *Dated note 2026-11-30 (M-246, prior text kept; task-94 (CO.1); EI-D4, operator, verbatim, 2026-11-12: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `mcbylaws/sources/cards/CARD-COA-TIER-PLACEMENT.answered.md`:3, :10-12): the catalogue field the EI-D4 card declares, `<building_type>/coa_gfa_max_m2`, is read here as the CoA size this section names `coa_gfa_sqm` (main_gfa_sqm × u_form). That is a reading, not a ruling: whether the two are one quantity under two names, and which name the catalogue row takes, is Q-COAN, open (ONE-SITTING.md:35, question 20). This note renames nothing and settles nothing.*
 
 | Scenario | M-65 form | `coa_gfa_sqm` |
 |---|---|---|
 | `detached_house` | `single` | `main_gfa_sqm × u_single` |
 | `house_with_secondary_suite` | `single_suite` | `not_evaluated:coa_factor_unfitted:single_suite` until the Phase 3 trial fits it (§6.4 rule 2; never borrowed) |
 | `detached_houseplex`, `semi_detached_houseplex` | `multiplex` (2–4, 5–6) | `main_gfa_sqm × u_multiplex` |
-| rear-suite add-on | none | no CoA figure: `coa_gfa_sqm` covers the main building only; the suite columns carry none (RULED, LC-49) |
+| rear-suite add-on | none | no CoA figure: `coa_gfa_sqm` covers the main building only; the suite columns carry none (RULED, LC-49) *Dated note 2026-11-30 (M-246, prior text kept; task-94 (CO.1); Q-4, operator, verbatim, 2026-10-20: "does the COA grant variances to these suites if so then we should keep it"; record Spec 131 LC-49 note, 131:78): "no CoA figure" and "the suite columns carry none" in this cell are stale against Q-4. The rear-suite CoA is kept as its own figure (`suite_coa_gfa_sqm`, `suite_coa_increment_sqm`, `suite_coa_status`), `not_evaluated:coa_factor_unfitted:suite` until a suite cohort is calibrated, as the RULED paragraph below says (amended 2026-10-20). `coa_gfa_sqm` still covers the main building only.* |
 | `renovation_addition`, `renovation_interior`, `renovation_basement` | none | NULL, `coa_status = not_applicable:no_coa_form` (RULED, LC-49) |
 
 - AOR(s) is the row's own as-of-right `main_gfa_sqm` (headline form), the AOR of the **same** form that u is fitted against (§6.4 rule 1). `coa_increment_sqm = coa_gfa_sqm − main_gfa_sqm`, labelled "calibrated from realized CoA builds of this form, not law" (`coa_calibrated_not_law`).

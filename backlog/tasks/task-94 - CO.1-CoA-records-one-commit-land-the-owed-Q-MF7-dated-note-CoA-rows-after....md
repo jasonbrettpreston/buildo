@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MB94'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-30T18:12:00Z'
+updated_date: '2026-11-30T18:15:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -212,4 +212,10 @@ regression#1 MED folded this note changes no
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-30 taken on the board at lane launch (lane BL-MB94, worktree /Users/brettpreston_macmini/Buildo-wt-mb94, branch wf2/mb94), RR-0240
+
+Dated note 2026-11-30 (M-246, prior text kept; RR-0607 · task-94 · Backlog; operator, verbatim: "yes to task 94 and 74"): task-94 comes forward before the refreshed report mock; the TASK-93 (6c.3) edge is passed by this ruling. Q-COA and Q-COAN (ONE-SITTING.md:35, question 20) stay open, so no un-drop lands here.
+
+Red 2026-11-30 (lane BL-MB94): the CO.1 describe block added to src/tests/spec-notes-1b.logic.test.ts; a commit attempt with only the test and this task file staged was refused by pre-commit, exit 1, "Tests  3 failed | 17 passed (20)", each on its (b) check: "not exactly one task-94 Record line under the row: expected [] to have a length of 1 but got +0", "rear-suite row: no task-94 note: expected -1 to be greater than -1", "CoA fields line: no task-94 note: expected -1 to be greater than -1". Output: ~/Buildo-scratch/lanes-20261130/BL-MB94/red.out (copied to the lane report folder at close).
+
+Notes landed (exact plan text, PLAN-94-v1 section 3): N1 .cursor/MCBYLAWS-QUEUE.md:1388 (a Record line under Row NOT-DOING-coa-ufit, :1386; its Status line :1387 unchanged); N2 docs/specs/01-pipeline/78_optimal_lot_configuration.md:1241 (in the third cell of the rear-suite add-on row, after "(RULED, LC-49)"; line count unchanged); N3 docs/specs/01-pipeline/78_optimal_lot_configuration.md:1234 (end of the CoA fields line, outside the generated block :1105-1217). S78:1249 (the RULED paragraph, the second line the card names) was read and already carries the Q-4 amendment of 2026-10-20, so it gets no note. Q-COA and Q-COAN stay open: no un-drop, no rename. AC #1, #7 and #8 do not apply to this records card (plan premises 7 and 11; QUESTIONS-RULED.md point 1). Green: the landed work commit (its pre-commit tail is green.out). Output review and grounder owed.
 <!-- SECTION:NOTES:END -->

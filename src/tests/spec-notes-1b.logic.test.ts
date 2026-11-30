@@ -163,3 +163,56 @@ describe('FINAL.1b: the old model rule carries the task-444 dated note, prior te
     for (const w of WORDS_444) expect(row.slice(note)).toContain(w); // (c)
   });
 });
+
+// CO.1 (task-94, lane BL-MB94; RR-0607; Q-MF7 2026-11-04; Q-4 2026-10-20; EI-D4 2026-11-12): the CoA records carry their dated
+// notes (M-246, prior text kept). Fails on (b) before the notes, passes after (08_agents.md:486). Q-COA and Q-COAN stay open.
+describe('CO.1: the CoA records carry the task-94 dated notes, prior text kept', () => {
+  const NOTE_94 = 'Dated note 2026-11-30 (M-246, prior text kept; task-94';
+  const REC_94 = '  Record 2026-11-30 (M-246, prior text kept; NOT-DOING-coa-ufit';
+  const S78 = 'docs/specs/01-pipeline/78_optimal_lot_configuration.md';
+  /** The task-94 note inside one line: from its marker to the end; it must occur exactly once and hold no pipe. */
+  const note94 = (line: string, label: string): string => {
+    const at = line.indexOf(NOTE_94);
+    expect(at, `${label}: no task-94 note`).toBeGreaterThan(-1); // (b)
+    expect(line.indexOf(NOTE_94, at + 1), `${label}: the task-94 note occurs twice`).toBe(-1);
+    return line.slice(at);
+  };
+  it('McBylaws queue NOT-DOING-coa-ufit: the row and its status stay, one Record follows with the Q-MF7 order', () => {
+    const lines = rt('.cursor/MCBYLAWS-QUEUE.md').split('\n');
+    const row = lines.findIndex((l) => l.startsWith('- Row NOT-DOING-coa-ufit'));
+    expect(row, 'the NOT-DOING-coa-ufit row is gone').toBeGreaterThan(-1); // (a)
+    expect(lines[row + 1]).toContain('Status: DROPPED · since 2026-10-30');
+    expect(lines[row + 1]).toContain('"The CoA u-fit: LC-60."');
+    const next = lines.findIndex((l, i) => i > row && l.startsWith('- Row '));
+    const end = next === -1 ? lines.length : next;
+    const recs = lines.map((l, i) => [l, i] as const).filter(([l, i]) => i > row && i < end && l.startsWith(REC_94));
+    expect(recs, 'not exactly one task-94 Record line under the row').toHaveLength(1); // (b)
+    const [rec, at] = recs[0] ?? ["", -1];
+    expect(lines.slice(row + 1, at).filter((l) => l.startsWith('  Status:')), 'not exactly one Status line').toHaveLength(1);
+    expect(rec, 'the Record line holds a <').not.toContain('<');
+    for (const w of ['"Q-Mf7 a."', 'after MB-35/MB-38', 'u fit (M-70)', 'entry condition', 'Q-COA', '"yes to task 94 and 74"',
+      'changes no status', 're-opens nothing', 'MB-46', 'MB-38 / MB-44']) expect(rec).toContain(w); // (c)
+  });
+  it('Spec 78 rear-suite row: the LC-49 cell stays, the Q-4 stale note follows in the same cell', () => {
+    const row = rt(S78).split('\n').find((l) => l.startsWith('| rear-suite add-on |')) ?? '';
+    const old = row.indexOf('(RULED, LC-49)');
+    expect(row, 'the rear-suite row lost its prior text').toContain('no CoA figure'); // (a)
+    expect(old, 'the (RULED, LC-49) text is gone').toBeGreaterThan(-1);
+    const n = note94(row, 'rear-suite row');
+    expect(row.indexOf(NOTE_94)).toBeGreaterThan(old); // (b)
+    expect(row.indexOf(NOTE_94)).toBeLessThan(row.lastIndexOf(' |'));
+    expect(row.split(' | '), 'the row no longer splits into 3 cells').toHaveLength(3);
+    const body = n.slice(0, n.lastIndexOf(' |'));
+    expect(body).not.toContain('|');
+    expect(body).not.toContain('OWED');
+    for (const w of ['Q-4', 'suite_coa_gfa_sqm', 'suite_coa_status',
+      '"does the COA grant variances to these suites if so then we should keep it"']) expect(body).toContain(w); // (c)
+  });
+  it('Spec 78 CoA fields line: coa_gfa_sqm stays, the note maps coa_gfa_max_m2 as a reading', () => {
+    const line = rt(S78).split('\n').find((l) => l.startsWith('**The CoA fields** (registry rows')) ?? '';
+    expect(line, 'the CoA fields line lost coa_gfa_sqm').toContain('`coa_gfa_sqm`'); // (a)
+    const n = note94(line, 'CoA fields line');
+    expect(n).not.toContain('|');
+    for (const w of ['<building_type>/coa_gfa_max_m2', 'coa_gfa_sqm', 'EI-D4', 'Q-COAN', 'not a ruling']) expect(n).toContain(w); // (c)
+  });
+});
