@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T19:54:00Z'
+updated_date: '2026-11-30T20:03:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1065,6 +1065,8 @@ Session 13 step 1 (2026-11-30; RR-0586, WALK-FINDINGS-20261130.md:10): Help as S
 Session 13 step 1 fix (seen in the 1440 pair): the Topic chevron is the icon list's one down chevron (help.html .chev), and the Common questions and Contact us headings sit on the .section gap (no mt-4).
 
 Session 14 step 1 (2026-11-30; RR-0582, RR-0533 Small Pages v8 terms-privacy.html:262-266): Terms and Privacy as drawn: the titles Terms of Service and Privacy Policy (prior MaxBLD Terms of Service, MaxBLD Privacy Policy; the document titles follow, staticTitle); the Contents label is the small-caps section label (.sec-h 12/16 600 .06em soft; prior an 18/24 700 h2); the entries are one ordered list (.toc: the list draws the number, grey t2) of plain ink links (400, no underline, underline on hover, 44 px rows; prior 600 underlined links with the number in the text). An entry stays its section's heading key (FE-61 T8); the binding draws the heading without its leading number, which must equal the entry's place (throws otherwise). The legal wording is unchanged; the Privacy entries 2, 3 and 4 read Payment handled by Stripe, How to delete your data, Asking for your data where the mock draws Payments (Stripe), Deleting your data, Seeing your data (the mock body is placeholder text; reported, not changed).
+
+Session 15 step 0 (2026-11-30; RR-0589 item 2, operator "2. No" to Send opening the person's email, MORNING-DECISIONS.md:3039-3041): the Help form's Send never opens the person's email, with or without the support inbox: the form carries no mail read (no action, no method) and Send is a disabled submit (native disabled state) until the server send exists (task-476). No wording beside it (not ruled). Corrects session 13, which built the form as a mail link when the inbox is set. The six older topic mail links stay as built and hidden.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -353,9 +353,6 @@
                       "key": "contact-1-form",
                       "testID": "static-contact-form",
                       "component": "form",
-                      "mailto": {
-                        "derived": "support_inbox"
-                      },
                       "className": "gap-4"
                     },
                     "children": [
@@ -425,9 +422,7 @@
                           "key": "contact-10",
                           "testID": "static-send",
                           "type": "submit",
-                          "mailto": {
-                            "derived": "support_inbox"
-                          },
+                          "disabled": true,
                           "size": "lg",
                           "variant": "filled",
                           "color": "amber",
@@ -579,7 +574,7 @@
   "fingerprint": {
     "files": {
       "scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json": "d0ff880f7a023555",
-      "scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json": "1c4924ce76c77bb7"
+      "scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json": "fcfac94dc4f15263"
     }
   }
 }

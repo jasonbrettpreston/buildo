@@ -66,6 +66,10 @@
 // in the sign-in form's field, label and button styles (LoginForm.tsx:213-215). Send does what the page did before: with the support inbox the form
 // is a mail link (method get to mailto:<inbox>: the select is the subject, the message the body; the HTML mailto form, no script); with no inbox the
 // form is drawn without an action and Send is disabled. Nothing is posted to a server (the sending server part comes later).
+// Dated 2026-11-30 (task-474 session 15; RR-0589 item 2, operator "2. No" to Send opening the person's email, MORNING-DECISIONS.md:3039-3041): the
+// sentence above ("Send does what the page did before: with the support inbox the form is a mail link ...") is the prior text and no longer holds.
+// The form carries no mail read and has no action or method; Send is a disabled submit (send: off) with or without the inbox, until the server
+// send exists (task-476). The topic mail links (role mailto) are unchanged.
 // Dated 2026-11-12 (MF-46 follow-up, McTest / next build): no 'use client' directive. The module has no hook and no state; the server mounts
 // call staticWebTree and render it, and a client boundary (error.tsx) imports it as a client module. With the directive, next build refused the
 // server call ("Attempted to call staticWebTree() from the server but staticWebTree is on the client").
@@ -417,12 +421,12 @@ const contactPart = (s: StaticSection, p: StaticPart, key: string, kids: StaticN
   }
   if (c.form === null) {
     if (p.role === 'send') fail(`${s.id}: a send closes a form`);
-    c.form = node('Stack', { key: `${key}-form`, testID: 'static-contact-form', component: 'form', mailto: derived(MAILTO_READ), className: L.contactForm });
+    c.form = node('Stack', { key: `${key}-form`, testID: 'static-contact-form', component: 'form', className: L.contactForm }); // session 15: no mail read
     kids.push(c.form);
   }
   const form = c.form as StaticNode;
   if (p.role === 'send') {
-    form.children.push(node('Button', { key, testID: 'static-send', type: 'submit', mailto: derived(MAILTO_READ), size: 'lg', variant: 'filled', color: 'amber', className: L.send }, [txt(p)]));
+    form.children.push(node('Button', { key, testID: 'static-send', type: 'submit', disabled: true, size: 'lg', variant: 'filled', color: 'amber', className: L.send }, [txt(p)]));
     c.form = null; c.field = null;
     return true;
   }
@@ -903,13 +907,6 @@ const reportOf = <K extends keyof StaticReport>(ref: unknown, name: K, report: S
   return v as NonNullable<StaticReport[K]>;
 };
 
-/** task-474 session 13: the support inbox of the contact form, or undefined when the server sent none (the form is drawn, Send disabled). */
-const mailOf = (m: unknown, values: StaticValues): string | undefined => {
-  const name = isObj(m) ? m.derived : undefined;
-  if (name !== MAILTO_READ) return fail(`not the ${MAILTO_READ} read: ${JSON.stringify(m)}`);
-  return Object.hasOwn(values, name) ? valueOf(name, values) : undefined;
-};
-
 const footerOf2 = (report: StaticReport): FooterText => report.footer ?? fail('no footer text (the server leaves this part out)');
 
 /** task-474: the two-tone wordmark (Small Pages v8 and landing-v11 draw "Max<b>BLD</b>"). In a string child, a word made of a capitalised part and a
@@ -1052,12 +1049,6 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
   switch (n.component) {
     case 'Stack': {
       if (p.options !== undefined) return optionRows(n, ctx);
-      if (p.mailto !== undefined) {
-        // task-474 session 13: the contact form; with the inbox a mail link (get: the subject and body fields), with none no action at all.
-        const inbox = mailOf(p.mailto, ctx.values);
-        const formProps: Record<string, unknown> = inbox === undefined ? {} : { action: `mailto:${inbox}`, method: 'get' };
-        return <Stack key={k} {...base} component="form" {...formProps}>{kids}</Stack>;
-      }
       if (p.submit !== undefined) {
         // task-466: the plan action's form, bound to the mount's server action; a missing action throws (never a dead button).
         // task-468: the submit names one of the closed list (choosePlan and the four act actions), each the mount's function of that name.
@@ -1093,8 +1084,8 @@ function renderStaticNode(n: StaticNode, ctx: Ctx): ReactNode {
       return <ListItem key={k} {...base}>{kids}</ListItem>;
     case 'Button': {
       const look = defined({ size: p.size, variant: p.variant, color: p.color });
-      // task-474 session 13: Send of the contact form; disabled when the server sent no inbox.
-      if (p.type === 'submit' && p.mailto !== undefined) return <Button key={k} {...base} {...look} type="submit" disabled={mailOf(p.mailto, ctx.values) === undefined}>{kids}</Button>;
+      // task-474 session 15 (RR-0589 item 2): Send of the contact form is switched off until the server send exists (task-476); it never mails.
+      if (p.type === 'submit' && p.disabled === true) return <Button key={k} {...base} {...look} type="submit" disabled>{kids}</Button>;
       if (p.mailto !== undefined) {
         // A real mail link (126 §0b item 11): the server's inbox, the label as the encoded subject; the prefill island adds the body.
         const inbox = valueOf(isObj(p.mailto) ? p.mailto.derived : undefined, ctx.values);

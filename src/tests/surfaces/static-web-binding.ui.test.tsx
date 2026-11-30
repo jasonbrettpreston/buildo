@@ -29,6 +29,11 @@
 //       Send does what the page did before: with the inbox the form is a mail link (method get to mailto:<inbox>, subject and body); nothing is
 //       posted to a server; with no inbox the form is drawn and Send is disabled. The prefill fills the topic and the message. RED: an option
 //       outside a select, a placeholder after a select, a form with no Send, an option topic outside the list throw.
+//       Dated 2026-11-30 (task-474 session 15; RR-0589 item 2, operator "2. No" to "should Send message open the person's email until the server
+//       part exists", MORNING-DECISIONS.md:3039-3041): Send never opens the person's email. The form has no mail action (no action, no method)
+//       and Send is a disabled submit (the native disabled state), whether or not the inbox is set, until the server send exists (task-476).
+//       The sentence "Send does what the page did before: with the inbox the form is a mail link (method get to mailto:<inbox>, subject and
+//       body)" above is the prior text, kept; it no longer holds.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -590,7 +595,8 @@ describe('(h) task-474 session 13: Help questions and the contact form (RR-0586)
     expect(rolesOf(page, 'questions')).toEqual(['heading', 'question', 'question', 'question', 'question']);
     expect(rolesOf(page, 'contact')).toEqual(['heading', 'select', 'option', 'option', 'option', 'email', 'placeholder', 'hint', 'message', 'placeholder', 'send', 'hint']);
   });
-  it('with the inbox: four question rows, the form a mail link (get, subject, body), every label, placeholder and hint drawn, Send enabled', () => {
+  // Session 15 (RR-0589 item 2): prior title "... the form a mail link (get, subject, body), every label, placeholder and hint drawn, Send enabled".
+  it('with the inbox: four question rows, the form drawn with no mail action, every label, placeholder and hint drawn, Send disabled', () => {
     const { page, content } = help();
     render(provided(h(StaticBinding, { tree: staticWebTree(page), content, values: { support_inbox: INBOX } })));
     const rows = screen.getByTestId('static-questions-rows');
@@ -599,7 +605,8 @@ describe('(h) task-474 session 13: Help questions and the contact form (RR-0586)
       ['/help#reports-counted', content['help.q.reports_counted']], ['/help#cancel', content['help.q.cancel']],
     ]);
     const form = screen.getByTestId('static-contact-form') as HTMLFormElement;
-    expect([form.tagName, form.getAttribute('action'), form.getAttribute('method')]).toEqual(['FORM', `mailto:${INBOX}`, 'get']);
+    // Session 15: prior ['FORM', `mailto:${INBOX}`, 'get']; the form has no mail action with the inbox set.
+    expect([form.tagName, form.getAttribute('action'), form.getAttribute('method'), form.outerHTML.includes('mailto:')]).toEqual(['FORM', null, null, false]);
     const select = screen.getByLabelText(content['help.form.topic'] as string) as HTMLSelectElement;
     expect([select.tagName, select.name, [...select.options].map((o) => o.value)]).toEqual(['SELECT', 'subject', [content['help.form.topic.general'], content['help.form.topic.wrong_lot'], content['help.form.topic.billing']]]);
     const email = screen.getByLabelText(content['help.form.email'] as string) as HTMLInputElement;
@@ -609,15 +616,27 @@ describe('(h) task-474 session 13: Help questions and the contact form (RR-0586)
     expect(screen.getByText(content['help.form.email.hint'] as string)).toBeTruthy();
     expect(screen.getByText(content['help.form.note'] as string)).toBeTruthy();
     const send = screen.getByTestId('static-send') as HTMLButtonElement;
-    expect([send.type, send.disabled, send.textContent, form.contains(send)]).toEqual(['submit', false, content['help.form.send'], true]);
+    // Session 15: prior send.disabled false; Send is switched off (native disabled) until the server send exists (task-476).
+    expect([send.type, send.disabled, send.matches(':disabled'), send.textContent, form.contains(send)]).toEqual(['submit', true, true, content['help.form.send'], true]);
+    expect(screen.getAllByTestId(/^static-mailto-/).length).toBeGreaterThan(0); // the older topic links stay as built (hidden by CSS)
     expect(errors).toEqual([]);
   });
   it('with no inbox (keepValued): the form is still drawn, with no action, and Send is disabled (nothing is sent anywhere)', () => {
     const { page, content } = help();
     render(provided(h(StaticBinding, { tree: staticWebTree(keepValued(page, {})), content, values: {} })));
     const form = screen.getByTestId('static-contact-form') as HTMLFormElement;
-    expect([form.getAttribute('action'), (screen.getByTestId('static-send') as HTMLButtonElement).disabled]).toEqual([null, true]);
+    expect([form.getAttribute('action'), form.getAttribute('method'), (screen.getByTestId('static-send') as HTMLButtonElement).disabled]).toEqual([null, null, true]);
     expect(screen.queryAllByTestId(/^static-mailto-/)).toEqual([]);
+  });
+  it('session 15 (RR-0589 item 2): the tree gives the form and Send no mail read, with or without the inbox', () => {
+    const { page } = help();
+    const nodes = (n: unknown): Array<{ props: Record<string, unknown> }> => (n !== null && typeof n === 'object' && 'props' in n
+      ? [n as { props: Record<string, unknown> }, ...((n as { children?: unknown[] }).children ?? []).flatMap(nodes)] : []);
+    for (const tree of [staticWebTree(page), staticWebTree(keepValued(page, {}))]) {
+      const all = nodes(tree);
+      const form = all.filter((x) => x.props.testID === 'static-contact-form' || x.props.testID === 'static-send');
+      expect([form.length, form.some((x) => 'mailto' in x.props), form.find((x) => x.props.testID === 'static-send')?.props.disabled]).toEqual([2, false, true]);
+    }
   });
   it('the prefill: the fragment topic picks its option and the cleaned values fill the message', () => {
     const { page, content } = help();
