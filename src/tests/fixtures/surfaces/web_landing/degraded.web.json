@@ -819,7 +819,7 @@
                   "testID": "static-trust",
                   "id": "trust",
                   "component": "section",
-                  "className": "mx-[calc(50%-50vw)] scroll-mt-20 bg-report-band px-[calc(50vw-50%)] py-16"
+                  "className": "mx-[calc(50%-50vw)] scroll-mt-20 bg-report-band px-[calc(50vw-50%)] py-16 max-[640px]:py-12"
                 },
                 "children": [
                   {
@@ -827,14 +827,14 @@
                     "props": {
                       "key": "trust-list",
                       "testID": "landing-figures",
-                      "className": "grid gap-px overflow-hidden rounded-[24px] bg-report-line text-report-ink shadow-report-card sm:grid-cols-2 lg:grid-cols-4"
+                      "className": "grid grid-cols-[repeat(20,minmax(0,1fr))] gap-px overflow-hidden rounded-[24px] bg-report-line text-report-ink shadow-report-card max-[1080px]:grid-cols-2 max-[360px]:grid-cols-1"
                     },
                     "children": [
                       {
                         "component": "ListItem",
                         "props": {
                           "key": "trust-0-head",
-                          "className": "flex min-h-[176px] flex-col justify-end bg-report-tile p-6 sm:col-span-2"
+                          "className": "flex min-h-[176px] flex-col justify-end bg-report-tile p-6 [grid-column:span_10/span_10] max-[1080px]:min-h-0 max-[1080px]:[grid-column:1/-1] max-[640px]:p-4"
                         },
                         "children": [
                           {
@@ -842,7 +842,7 @@
                             "props": {
                               "key": "trust-0",
                               "component": "h2",
-                              "className": "text-[40px] leading-[44px] font-extrabold tracking-tight text-report-ink"
+                              "className": "text-balance text-[48px] leading-[52px] font-extrabold tracking-[-.035em] text-report-ink max-[640px]:text-4xl max-[640px]:leading-10 max-[360px]:text-[32px] max-[360px]:leading-9"
                             },
                             "children": [
                               {
@@ -856,7 +856,7 @@
                         "component": "ListItem",
                         "props": {
                           "key": "trust-1",
-                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink"
+                          "className": "flex min-h-[176px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_5/span_5] max-[1080px]:min-h-0 max-[1080px]:[grid-column:span_1/span_1] max-[640px]:p-4"
                         },
                         "children": [
                           {
@@ -881,7 +881,7 @@
                         "component": "ListItem",
                         "props": {
                           "key": "trust-2",
-                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink"
+                          "className": "flex min-h-[176px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_5/span_5] max-[1080px]:min-h-0 max-[1080px]:[grid-column:span_1/span_1] max-[640px]:p-4"
                         },
                         "children": [
                           {

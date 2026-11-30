@@ -12,7 +12,8 @@
 //   cost_sources              web_landing.cost-sources.json: the named sources of Spec 88 section 3 (the count of entries);
 //   trial_reports, plan_reports  logic_variables parcel_tool_report_limit_trial / _plan (migration 303), through readReportLimits;
 //   checked.citywide.<key>    the newest stored data_quality_snapshots row (MF-62 readCitywideRow and citywideLines, the by-law count from
-//                             universe.lock.json), each line MF-62's own content template (report-presentation.json states.checked, one home).
+//                             universe.lock.json), each line MF-62's own content template (report-presentation.json states.checked, one home);
+//   checked.citywide.<key>.label  task-474 walk fix step 2c: that template with its {value} slot taken out (the small label under the number).
 // The two report regions are the shared renderers' inputs: the processing demo is the REPORT loading view of a `loading` tree carrying the citywide
 // group only (MF-62 paced() over the app's own pace settings; the ready line names the sample's made-up address; Skip and View report lead to
 // /#sample), and the sample is pageViewOf over the committed synthetic page tree (web_landing.sample.json, rebuilt by report-page-capture.ts).
@@ -102,10 +103,12 @@ export async function readAllowances(db: Queryable): Promise<StaticValues> {
   }
 }
 
-/** The citywide figure texts: MF-62's own templates filled with the stored values (one content home). */
+/** The citywide figure texts from MF-62's own templates (one content home). task-474 walk fix step 2c (RR-0581; landing-v11/src.html:268-272, a big
+ * number over a small label): each template is split at its one slot here, on the server: the stored value (checked.citywide.<key>) and the rest of
+ * the template (checked.citywide.<key>.label); the shared templates are not edited. Prior: one value, the filled template. */
 export function citywideTexts(lines: Lines): StaticValues {
   const tpl = reportCtx.content.states.checked.lines.citywide as Record<string, string>;
-  return Object.fromEntries(lines.map((l) => [`checked.citywide.${l.key}`, String(tpl[l.key]).replace(SLOT, () => l.value)]));
+  return Object.fromEntries(lines.flatMap((l) => [[`checked.citywide.${l.key}`, l.value], [`checked.citywide.${l.key}.label`, String(tpl[l.key]).split(SLOT).join('').trim()]]));
 }
 
 /** The processing demo: the REPORT loading view of the citywide group (paced on the app's own settings), or undefined when they are unusable. */

@@ -215,13 +215,17 @@ export const WEB_STATIC_LAYOUT = {
   h3: 'text-xl font-semibold text-report-ink',
   itemText: 'text-base leading-7 text-report-muted',
   // task-474: the band and its one sheet (src.html:265-273); the figure in two levels.
-  band: 'mx-[calc(50%-50vw)] scroll-mt-20 bg-report-band px-[calc(50vw-50%)] py-16',
-  figureList: 'grid gap-px overflow-hidden rounded-[24px] bg-report-line text-report-ink shadow-report-card sm:grid-cols-2 lg:grid-cols-4',
-  figureHead: 'flex min-h-[176px] flex-col justify-end bg-report-tile p-6 sm:col-span-2',
-  figureH2: 'text-[40px] leading-[44px] font-extrabold tracking-tight text-report-ink',
-  figure: 'flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink',
-  figureValue: 'block text-[48px] leading-[52px] font-bold tracking-tight text-report-amber-ink',
-  figureLabel: 'block text-[15px] leading-[22px] font-normal text-report-muted',
+  // task-474 walk fix step 2c (src.html:264-273, :343-345, :370-373, :390): the band 64 (48 on a phone); a 20-column sheet: the heading 10, the big
+  // figures 5, the five citywide figures 4 (one row); two columns at 1080 (the heading and the last tile the full row), one at 360.
+  band: 'mx-[calc(50%-50vw)] scroll-mt-20 bg-report-band px-[calc(50vw-50%)] py-16 max-[640px]:py-12',
+  figureList: 'grid grid-cols-[repeat(20,minmax(0,1fr))] gap-px overflow-hidden rounded-[24px] bg-report-line text-report-ink shadow-report-card max-[1080px]:grid-cols-2 max-[360px]:grid-cols-1',
+  figureHead: 'flex min-h-[176px] flex-col justify-end bg-report-tile p-6 [grid-column:span_10/span_10] max-[1080px]:min-h-0 max-[1080px]:[grid-column:1/-1] max-[640px]:p-4',
+  figureH2: 'text-balance text-[48px] leading-[52px] font-extrabold tracking-[-.035em] text-report-ink max-[640px]:text-4xl max-[640px]:leading-10 max-[360px]:text-[32px] max-[360px]:leading-9',
+  figure: 'flex min-h-[176px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_5/span_5] max-[1080px]:min-h-0 max-[1080px]:[grid-column:span_1/span_1] max-[640px]:p-4',
+  figureValue: 'block text-[48px] leading-[52px] font-bold tracking-[-.035em] tabular-nums text-report-amber-ink max-[640px]:text-4xl max-[640px]:leading-10',
+  figureLabel: 'block text-[15px] leading-[22px] font-normal text-report-muted max-[640px]:text-sm max-[640px]:leading-5',
+  figureSmall: 'flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_4/span_4] max-[1080px]:[grid-column:span_1/span_1] max-[1080px]:last:[grid-column:1/-1] max-[640px]:min-h-0 max-[640px]:p-4',
+  figureSmallValue: 'block text-[34px] leading-10 font-bold tracking-[-.025em] tabular-nums text-report-ink max-[640px]:text-2xl max-[640px]:leading-[30px]',
   boxes: 'grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4',
   box: 'gap-3 rounded-[20px] border border-report-line bg-report-card p-5',
   price: 'text-3xl font-bold text-report-ink',
@@ -425,7 +429,11 @@ const figuresNode = (s: StaticSection): StaticNode => {
     // task-474: the heading is the sheet's first cell; a figure is drawn in two levels (value large, the rest of its template small).
     if (p.role === 'heading') { if (list.children.length) fail(`${s.id}: the heading comes first`); list.children.push(node('ListItem', { key: `${key}-head`, className: L.figureHead }, [textNode(p, { key, component: 'h2', className: L.figureH2 })])); }
     else if (p.role === 'figure') list.children.push(node('ListItem', { key, className: L.figure }, [textNode(p, { key: `${key}-t`, component: 'span', levels: true })]));
-    else for (const k of CITYWIDE_KEYS) list.children.push(node('ListItem', { key: `${key}-${k}`, testID: `landing-checked-${k}`, className: L.figure }, [derived(`checked.${p.group}.${k}`)]));
+    // task-474 walk fix step 2c: a citywide figure is the server's value over the server's label (the template split at its slot on the server).
+    else for (const k of CITYWIDE_KEYS) list.children.push(node('ListItem', { key: `${key}-${k}`, testID: `landing-checked-${k}`, className: L.figureSmall }, [
+      node('Text', { key: `${key}-${k}-v`, component: 'span', className: L.figureSmallValue }, [derived(`checked.${p.group}.${k}`)]),
+      node('Text', { key: `${key}-${k}-l`, component: 'span', className: L.figureLabel }, [derived(`checked.${p.group}.${k}.label`)]),
+    ]));
   });
   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.band }, [...head, list]);
 };

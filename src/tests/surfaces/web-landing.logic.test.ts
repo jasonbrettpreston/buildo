@@ -189,11 +189,15 @@ describe('T3 one source per number', () => {
     const lines = citywideLines(FIXTURE_ROW, UNIVERSE.rows);
     const texts = citywideTexts(lines);
     const tpl = PRESENTATION.states.checked.lines.citywide as Record<string, string>;
-    expect(Object.keys(texts)).toEqual(Object.keys(tpl).map((k) => `checked.citywide.${k}`));
-    expect(texts['checked.citywide.regulations']).toBe(String(tpl.regulations).replace('{value}', Number(UNIVERSE.rows).toLocaleString('en-CA')));
+    // task-474 walk fix step 2c (dated 2026-11-30; landing-v11/src.html:268-272, a big number over a small label): each template is split at its one
+    // slot on the server into the value (checked.citywide.<k>) and the label (checked.citywide.<k>.label); the two joined are the demo line. Prior pin:
+    // one key per line, the filled template, equal to the demo line.
+    expect(Object.keys(texts)).toEqual(Object.keys(tpl).flatMap((k) => [`checked.citywide.${k}`, `checked.citywide.${k}.label`]));
+    expect(texts['checked.citywide.regulations']).toBe(Number(UNIVERSE.rows).toLocaleString('en-CA'));
+    expect(texts['checked.citywide.regulations.label']).toBe(String(tpl.regulations).replace('{value}', '').trim());
     const l = await readLanding(fixtureDb('ok'));
-    const demo = (l.report.demo?.checked?.groups[0]?.lines ?? []).map((x) => [`checked.citywide.${x.key}`, x.text]);
-    expect(Object.fromEntries(demo)).toEqual(texts);
+    const demo = (l.report.demo?.checked?.groups[0]?.lines ?? []).map((x) => [x.key, x.text]);
+    expect(Object.fromEntries(demo)).toEqual(Object.fromEntries(Object.keys(tpl).map((k) => [k, `${texts[`checked.citywide.${k}`]} ${texts[`checked.citywide.${k}.label`]}`])));
     // The labels are not copied into the landing's content (one home).
     for (const t of Object.values(tpl)) expect(Object.values(CONTENT)).not.toContain(t);
   });

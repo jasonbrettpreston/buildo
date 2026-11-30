@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T16:19:00Z'
+updated_date: '2026-11-30T16:26:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -995,6 +995,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 walk fix step 2a (lane BL-MCWEB474): the bar on a phone (in-page links hidden at 640, 56 px, the small button .btn.p.sm) and the hero to landing-v11/src.html values (lockup 700 28/32; h1 800 64/68 -.038em, 12ch at 1080, 44/48 at 640, 38/42 at 360; sub 20/32, 17/27 on a phone; the main button 52 px 700 17/24 with its shadow and the trial facts in one inline grid, the facts centred 500 14/20 with a dot between them and the Then line on its own row; fine print 15/22 under a hairline; the copy column sticky at 88 px above 1080; on a phone the sample comes under the button and the fine print after it). A Text span now inherits the font of its line (Mantine Text set 16 px on every span: why possible! and the sub line were small). The landing goldens regenerated.
 
 2026-11-30 walk fix step 2b (RR-0581, RR-0593): the sample frame still parts (frame bar with the house mark, Sample report, Report ready and the Skip pill to /#sample; the progress hairline; the demo area of the artifact height 562/550/510 that scrolls; the rounded inset stage; the caption under the card) and Know the lot (section 96/64, 5fr/7fr gap 64, h2 700 40/48, lede 19/30, uses rows 180 px), values from landing-v11/src.html :115-117, :136-154, :256-262, phone :338-394. Three hero roles join the closed list (frame, status, skip; skip is a link role) with three content keys (sample.bar, sample.status, sample.skip, drawn by src.html:432-433). The animation is not built (held).
+
+2026-11-30 walk fix step 2c (RR-0581): the trust sheet to the artifact (landing-v11/src.html:264-273, phone :343-345, :370-373, :390): a 20-column sheet (heading 10, big figures 5, the five citywide figures 4 in one row), each cell a big number over a small grey label; citywideTexts splits each MF-62 template at its slot on the server into checked.citywide.<key> (the value) and checked.citywide.<key>.label (the rest); what-we-checked.ts and checked-text.json unedited.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

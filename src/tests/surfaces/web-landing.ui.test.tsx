@@ -322,3 +322,23 @@ describe('task-474 walk fix step 2b: the sample frame still parts and Know the l
     expect(classOf(html, 'static-column')).toMatch(/gap-0/);
   });
 });
+
+// task-474 walk fix step 2c (RR-0581; dated 2026-11-30): the trust sheet, values from landing-v11/src.html :264-273 and :343-345, :370-373, :390:
+// a 20-column sheet: the heading cell spans 10, the two big figures 5 each, the five citywide figures 4 each (one row of five); a big number over a
+// small grey label in every cell; two columns at 1080, one at 360.
+describe('task-474 walk fix step 2c: the trust sheet', () => {
+  it('heading 10, big 5 + 5, five small tiles of 4 in one row; each tile a number over its label; the band padding 64 (48 on a phone)', async () => {
+    const { html, values } = await render('static');
+    const sheet = /data-testid="landing-figures"[^>]*class="([^"]*)"/.exec(html)?.[1] ?? /class="([^"]*)"[^>]*data-testid="landing-figures"/.exec(html)?.[1] ?? '';
+    for (const c of ['grid-cols-[repeat(20,minmax(0,1fr))]', 'max-[1080px]:grid-cols-2', 'max-[360px]:grid-cols-1']) expect([c, sheet.includes(c)]).toEqual([c, true]);
+    expect((html.match(/\[grid-column:span_10\/span_10\]/g) ?? []).length).toBe(1);
+    expect((html.match(/\[grid-column:span_5\/span_5\]/g) ?? []).length).toBe(2);
+    expect((html.match(/\[grid-column:span_4\/span_4\]/g) ?? []).length).toBe(5);
+    for (const k of ['lots', 'regulations', 'buildings', 'builds', 'map_areas']) {
+      const tile = new RegExp(`data-testid="landing-checked-${k}"[\\s\\S]*?</li>`).exec(html)?.[0] ?? '';
+      expect([k, tile]).toEqual([k, expect.stringMatching(new RegExp(`text-\\[34px\\][^>]*>${values[`checked.citywide.${k}`]}</span><span[^>]*text-\\[15px\\][^>]*>${values[`checked.citywide.${k}.label`]}</span>`))]);
+    }
+    expect(html).toMatch(/<h2[^>]*class="[^"]*text-\[48px\][^"]*"[^>]*>Sized\. Costed\. Sourced\./);
+    expect(html).toMatch(/class="[^"]*bg-report-band[^"]*max-\[640px\]:py-12/);
+  });
+});

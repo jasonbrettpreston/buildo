@@ -830,7 +830,7 @@
                   "testID": "static-trust",
                   "id": "trust",
                   "component": "section",
-                  "className": "mx-[calc(50%-50vw)] scroll-mt-20 bg-report-band px-[calc(50vw-50%)] py-16"
+                  "className": "mx-[calc(50%-50vw)] scroll-mt-20 bg-report-band px-[calc(50vw-50%)] py-16 max-[640px]:py-12"
                 },
                 "children": [
                   {
@@ -838,14 +838,14 @@
                     "props": {
                       "key": "trust-list",
                       "testID": "landing-figures",
-                      "className": "grid gap-px overflow-hidden rounded-[24px] bg-report-line text-report-ink shadow-report-card sm:grid-cols-2 lg:grid-cols-4"
+                      "className": "grid grid-cols-[repeat(20,minmax(0,1fr))] gap-px overflow-hidden rounded-[24px] bg-report-line text-report-ink shadow-report-card max-[1080px]:grid-cols-2 max-[360px]:grid-cols-1"
                     },
                     "children": [
                       {
                         "component": "ListItem",
                         "props": {
                           "key": "trust-0-head",
-                          "className": "flex min-h-[176px] flex-col justify-end bg-report-tile p-6 sm:col-span-2"
+                          "className": "flex min-h-[176px] flex-col justify-end bg-report-tile p-6 [grid-column:span_10/span_10] max-[1080px]:min-h-0 max-[1080px]:[grid-column:1/-1] max-[640px]:p-4"
                         },
                         "children": [
                           {
@@ -853,7 +853,7 @@
                             "props": {
                               "key": "trust-0",
                               "component": "h2",
-                              "className": "text-[40px] leading-[44px] font-extrabold tracking-tight text-report-ink"
+                              "className": "text-balance text-[48px] leading-[52px] font-extrabold tracking-[-.035em] text-report-ink max-[640px]:text-4xl max-[640px]:leading-10 max-[360px]:text-[32px] max-[360px]:leading-9"
                             },
                             "children": [
                               {
@@ -867,7 +867,7 @@
                         "component": "ListItem",
                         "props": {
                           "key": "trust-1",
-                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink"
+                          "className": "flex min-h-[176px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_5/span_5] max-[1080px]:min-h-0 max-[1080px]:[grid-column:span_1/span_1] max-[640px]:p-4"
                         },
                         "children": [
                           {
@@ -892,7 +892,7 @@
                         "component": "ListItem",
                         "props": {
                           "key": "trust-2",
-                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink"
+                          "className": "flex min-h-[176px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_5/span_5] max-[1080px]:min-h-0 max-[1080px]:[grid-column:span_1/span_1] max-[640px]:p-4"
                         },
                         "children": [
                           {
@@ -918,11 +918,34 @@
                         "props": {
                           "key": "trust-3-lots",
                           "testID": "landing-checked-lots",
-                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink"
+                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_4/span_4] max-[1080px]:[grid-column:span_1/span_1] max-[1080px]:last:[grid-column:1/-1] max-[640px]:min-h-0 max-[640px]:p-4"
                         },
                         "children": [
                           {
-                            "derived": "checked.citywide.lots"
+                            "component": "Text",
+                            "props": {
+                              "key": "trust-3-lots-v",
+                              "component": "span",
+                              "className": "block text-[34px] leading-10 font-bold tracking-[-.025em] tabular-nums text-report-ink max-[640px]:text-2xl max-[640px]:leading-[30px]"
+                            },
+                            "children": [
+                              {
+                                "derived": "checked.citywide.lots"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "trust-3-lots-l",
+                              "component": "span",
+                              "className": "block text-[15px] leading-[22px] font-normal text-report-muted max-[640px]:text-sm max-[640px]:leading-5"
+                            },
+                            "children": [
+                              {
+                                "derived": "checked.citywide.lots.label"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -931,11 +954,34 @@
                         "props": {
                           "key": "trust-3-regulations",
                           "testID": "landing-checked-regulations",
-                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink"
+                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_4/span_4] max-[1080px]:[grid-column:span_1/span_1] max-[1080px]:last:[grid-column:1/-1] max-[640px]:min-h-0 max-[640px]:p-4"
                         },
                         "children": [
                           {
-                            "derived": "checked.citywide.regulations"
+                            "component": "Text",
+                            "props": {
+                              "key": "trust-3-regulations-v",
+                              "component": "span",
+                              "className": "block text-[34px] leading-10 font-bold tracking-[-.025em] tabular-nums text-report-ink max-[640px]:text-2xl max-[640px]:leading-[30px]"
+                            },
+                            "children": [
+                              {
+                                "derived": "checked.citywide.regulations"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "trust-3-regulations-l",
+                              "component": "span",
+                              "className": "block text-[15px] leading-[22px] font-normal text-report-muted max-[640px]:text-sm max-[640px]:leading-5"
+                            },
+                            "children": [
+                              {
+                                "derived": "checked.citywide.regulations.label"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -944,11 +990,34 @@
                         "props": {
                           "key": "trust-3-buildings",
                           "testID": "landing-checked-buildings",
-                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink"
+                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_4/span_4] max-[1080px]:[grid-column:span_1/span_1] max-[1080px]:last:[grid-column:1/-1] max-[640px]:min-h-0 max-[640px]:p-4"
                         },
                         "children": [
                           {
-                            "derived": "checked.citywide.buildings"
+                            "component": "Text",
+                            "props": {
+                              "key": "trust-3-buildings-v",
+                              "component": "span",
+                              "className": "block text-[34px] leading-10 font-bold tracking-[-.025em] tabular-nums text-report-ink max-[640px]:text-2xl max-[640px]:leading-[30px]"
+                            },
+                            "children": [
+                              {
+                                "derived": "checked.citywide.buildings"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "trust-3-buildings-l",
+                              "component": "span",
+                              "className": "block text-[15px] leading-[22px] font-normal text-report-muted max-[640px]:text-sm max-[640px]:leading-5"
+                            },
+                            "children": [
+                              {
+                                "derived": "checked.citywide.buildings.label"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -957,11 +1026,34 @@
                         "props": {
                           "key": "trust-3-builds",
                           "testID": "landing-checked-builds",
-                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink"
+                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_4/span_4] max-[1080px]:[grid-column:span_1/span_1] max-[1080px]:last:[grid-column:1/-1] max-[640px]:min-h-0 max-[640px]:p-4"
                         },
                         "children": [
                           {
-                            "derived": "checked.citywide.builds"
+                            "component": "Text",
+                            "props": {
+                              "key": "trust-3-builds-v",
+                              "component": "span",
+                              "className": "block text-[34px] leading-10 font-bold tracking-[-.025em] tabular-nums text-report-ink max-[640px]:text-2xl max-[640px]:leading-[30px]"
+                            },
+                            "children": [
+                              {
+                                "derived": "checked.citywide.builds"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "trust-3-builds-l",
+                              "component": "span",
+                              "className": "block text-[15px] leading-[22px] font-normal text-report-muted max-[640px]:text-sm max-[640px]:leading-5"
+                            },
+                            "children": [
+                              {
+                                "derived": "checked.citywide.builds.label"
+                              }
+                            ]
                           }
                         ]
                       },
@@ -970,11 +1062,34 @@
                         "props": {
                           "key": "trust-3-map_areas",
                           "testID": "landing-checked-map_areas",
-                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 text-xl font-semibold text-report-ink"
+                          "className": "flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_4/span_4] max-[1080px]:[grid-column:span_1/span_1] max-[1080px]:last:[grid-column:1/-1] max-[640px]:min-h-0 max-[640px]:p-4"
                         },
                         "children": [
                           {
-                            "derived": "checked.citywide.map_areas"
+                            "component": "Text",
+                            "props": {
+                              "key": "trust-3-map_areas-v",
+                              "component": "span",
+                              "className": "block text-[34px] leading-10 font-bold tracking-[-.025em] tabular-nums text-report-ink max-[640px]:text-2xl max-[640px]:leading-[30px]"
+                            },
+                            "children": [
+                              {
+                                "derived": "checked.citywide.map_areas"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "trust-3-map_areas-l",
+                              "component": "span",
+                              "className": "block text-[15px] leading-[22px] font-normal text-report-muted max-[640px]:text-sm max-[640px]:leading-5"
+                            },
+                            "children": [
+                              {
+                                "derived": "checked.citywide.map_areas.label"
+                              }
+                            ]
                           }
                         ]
                       }
