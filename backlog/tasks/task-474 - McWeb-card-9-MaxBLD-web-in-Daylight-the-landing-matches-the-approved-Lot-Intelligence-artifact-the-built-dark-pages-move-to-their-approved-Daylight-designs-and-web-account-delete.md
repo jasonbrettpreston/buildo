@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T17:04:00Z'
+updated_date: '2026-11-30T17:07:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1011,6 +1011,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-30 step 3B follow-up (the 1440 picture): the cards stretched to one height (items-stretch; Mantine Group centred them), the heading balanced (.h2 text-wrap balance), the close hairline the full width (.final border-top on the full-width section).
 
 2026-11-30 walk fix step 3C (RR-0599 item 7): the landing footer laid out as the artifact (src.html:331-336, :539-545): top row wordmark left, Pricing and the footer links right; legal (72ch); copyright; 14/22, 48/64, on the band. The one shared footer section and texts unchanged (footerNode.ts unedited, T3): the wordmark and Pricing are the bar's own parts. The artifact's short words Terms / Privacy are not drawn (the shared footer texts read Terms of Service / Privacy Policy on every page, T3): a ruling is owed.
+
+2026-11-30 step 3C follow-up (the 1440 picture): each footer link centres its words in its 44 px (src.html:335 .ln a inline-flex, align-items center).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

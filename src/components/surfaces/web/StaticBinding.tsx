@@ -143,7 +143,7 @@ export const WEB_STATIC_LAYOUT = {
   lfFooter: 'gap-4 pt-12 pb-16 text-sm leading-[22px] text-report-soft',
   lfTop: 'flex-wrap items-center justify-between gap-4',
   lfLinks: 'flex-wrap gap-x-6 gap-y-2',
-  lfLink: 'h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber',
+  lfLink: 'inline-flex items-center justify-center h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber',
   lfLegal: 'max-w-[72ch] text-sm leading-[22px] font-normal text-report-muted',
   lfCopy: 'text-sm leading-[22px] font-normal text-report-soft',
   links: 'flex-wrap gap-x-6 gap-y-0', // v8 .wfoot .ln column-gap 24

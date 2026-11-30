@@ -462,6 +462,9 @@ describe('task-474 walk fix step 3C: the landing footer', () => {
     const f = /data-testid="static-footer"[\s\S]*$/.exec(html)?.[0] ?? '';
     expect(f).toMatch(/data-testid="landing-footer-top"[\s\S]*?Max<span[^>]*>BLD<\/span>[\s\S]*?href="\/#pricing"[^>]*>[\s\S]*?Pricing[\s\S]*?href="\/terms"[\s\S]*?href="\/privacy"[\s\S]*?href="\/help"[\s\S]*?data-testid="static-legal"[\s\S]*?data-testid="static-copyright"/);
     expect(html).toMatch(/class="[^"]*pt-12[^"]*pb-16[^"]*"[^>]*data-testid="static-footer"|data-testid="static-footer"[^>]*class="[^"]*pt-12[^"]*pb-16/);
+    // task-474 walk fix step 3C follow-up (dated 2026-11-30; the 1440 picture: the link words sat 10 px above the wordmark line): each link centres its
+    // words in its 44 px (src.html:335 footer .ln a inline-flex, align-items center).
+    expect(f).toMatch(/<a[^>]*class="[^"]*inline-flex items-center justify-center h-auto min-h-11[^"]*"[^>]*href="\/terms"|href="\/terms"[^>]*class="[^"]*inline-flex items-center justify-center h-auto min-h-11/);
     expect(f).toMatch(/data-testid="static-legal"[^>]*class="[^"]*max-w-\[72ch\]|class="[^"]*max-w-\[72ch\][^"]*"[^>]*data-testid="static-legal"/);
   });
 });

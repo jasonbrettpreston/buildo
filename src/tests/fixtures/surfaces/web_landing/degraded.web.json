@@ -1919,7 +1919,7 @@
                               "size": "lg",
                               "variant": "subtle",
                               "color": "gray",
-                              "className": "h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
+                              "className": "inline-flex items-center justify-center h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
                             },
                             "children": [
                               {
@@ -1936,7 +1936,7 @@
                               "size": "lg",
                               "variant": "subtle",
                               "color": "gray",
-                              "className": "h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
+                              "className": "inline-flex items-center justify-center h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
                             },
                             "children": [
                               {
@@ -1953,7 +1953,7 @@
                               "size": "lg",
                               "variant": "subtle",
                               "color": "gray",
-                              "className": "h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
+                              "className": "inline-flex items-center justify-center h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
                             },
                             "children": [
                               {
@@ -1970,7 +1970,7 @@
                               "size": "lg",
                               "variant": "subtle",
                               "color": "gray",
-                              "className": "h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
+                              "className": "inline-flex items-center justify-center h-auto min-h-11 min-w-11 rounded-none px-0 text-sm leading-[22px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink hover:underline focus-visible:outline-2 focus-visible:outline-report-amber"
                             },
                             "children": [
                               {
