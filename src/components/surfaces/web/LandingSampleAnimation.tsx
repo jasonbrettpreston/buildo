@@ -50,13 +50,17 @@ export function LandingSampleAnimation({ demo, values, sample }: { demo: Loading
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- the props are the server's, fixed for the page's life; the engine starts once
   return (
     <div className="lsa" data-testid="landing-demo" ref={ref}>
+      {/* session 11 step 1: the gradients and blurs, in an svg that stays drawn (the stage svg is display:none in the report view; index.html:505) */}
+      <svg className="lsa-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="lsa-sph" cx=".36" cy=".32" r=".75"><stop offset="0" stopColor="#f6f7f0" /><stop offset=".55" stopColor="#dfe2d3" /><stop offset="1" stopColor="#c4c8b3" /></radialGradient>
+          <filter id="lsa-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".45" /></filter>
+          <filter id="lsa-softer" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" /></filter>
+          <radialGradient id="lsa-sage" cx=".36" cy=".32" r=".75"><stop offset="0" stopColor="#f4f6ec" /><stop offset=".55" stopColor="#d9ddc8" /><stop offset="1" stopColor="#b9c0a4" /></radialGradient>
+        </defs>
+      </svg>
       <div className="stage" data-part="stage">
         <svg data-part="sv" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of the process: the city, the street, a typical lot, the by-law search, then each option built as a card model and folded into the report. It is not this lot.">
-          <defs>
-            <radialGradient id="lsa-sph" cx=".36" cy=".32" r=".75"><stop offset="0" stopColor="#f6f7f0" /><stop offset=".55" stopColor="#dfe2d3" /><stop offset="1" stopColor="#c4c8b3" /></radialGradient>
-            <filter id="lsa-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".45" /></filter>
-            <filter id="lsa-softer" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" /></filter>
-          </defs>
           <g data-part="flipg"><g data-part="cam"><g data-part="city" /><g data-part="dyn" /></g></g>
         </svg>
         <div className="ovl"><div className="wmk" data-part="wmk" aria-hidden="true">Max<b>BLD</b></div>

@@ -778,6 +778,30 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     });
   });
 
+  // Session 11 step 1: the pictures in the artifact's report-model look (the symbols rc-m1..7 of index.html:505, made by shared/iso-model.mjs:23-27,
+  // :111-112, :127): the lot outline #d98a00 at 1.3 with fill-opacity .2 (the engine's scene lot is #e08a00 at 1.5), the whiter card palette, the
+  // lane strips #ece6da, sage trees; their gradient and blur live in an always-drawn 0x0 svg (the stage svg is display:none in the report view).
+  it('the pictures draw the artifact report-model look: its lot weight, its whiter palette, sage trees, defs that stay drawn', async () => {
+    const { q } = await live();
+    for (let n = 1; n <= 8; n++) {
+      const s = thumbSVG(n);
+      expect(s).toContain('fill="#f59e0b" fill-opacity="0.2" stroke="#d98a00" stroke-opacity="1" stroke-width="1.3"');
+      expect(s).not.toContain('#e08a00');
+      expect(s).toContain('fill="#ece6da"');
+      expect(s).toContain('fill="url(#lsa-sage)" stroke="rgba(92,104,72,.18)"');
+      if (n === 4) continue; // option 4's suite is the one amber piece (iso-model.mjs:26)
+      const warm = [...s.matchAll(/fill="#([0-9a-f]{6})"/g)].map((m) => m[1] ?? '').filter((h) => h !== 'f59e0b' && parseInt(h.slice(0, 2), 16) - parseInt(h.slice(4, 6), 16) > 40);
+      expect([n, warm]).toEqual([n, []]);
+    }
+    const defs = q('.lsa').querySelector(':scope > svg.lsa-defs');
+    expect(defs?.querySelector('radialGradient#lsa-sage')).not.toBeNull();
+    expect(defs?.querySelector('radialGradient#lsa-sph')).not.toBeNull();
+    expect(defs?.querySelector('filter#lsa-soft')).not.toBeNull();
+    expect(q('[data-part="sv"]').querySelector('defs')).toBeNull();
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/components/surfaces/web/landing-sample.css'), 'utf8');
+    expect(css).toContain('.lsa > .lsa-defs { position:absolute; width:0; height:0; overflow:hidden }');
+  });
+
   it('for task-481: startSample takes an onReady callback, called once when the report is ready', async () => {
     const { q } = await live();
     const host = document.createElement('div');

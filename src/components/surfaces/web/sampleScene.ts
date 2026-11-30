@@ -145,6 +145,11 @@ const MAT = {                                                // [sunlit, shade]
   tower: [hex('#ffffff'), hex('#d6d1c7')],
 } satisfies Record<string, Mat>;
 type MatName = keyof typeof MAT;
+/* the option pictures' palette: the artifact's report-model symbols (index.html:505 rc-m1..7, shared/iso-model.mjs:23-27), whiter than the scene's
+   warm card; iso-model has no 'add' (its rear addition is 'neu') and no park, city or tower (the pictures draw none) */
+const ISO_MAT: Record<MatName, Mat> = { ...MAT,
+  ctx: [hex('#f7f4ee'), hex('#c9c0b0')], neu: [hex('#ffffff'), hex('#d5ccbd')], add: [hex('#ffffff'), hex('#d5ccbd')],
+  suite: [hex('#ffe6b3'), hex('#e0a54e')], slab: [hex('#f8f6f1'), hex('#d8d0c2')] };
 const shadeOf = (mat: Mat, ndl: number): string => toHex(mixC(mat[1], mat[0], cl(0.25 + ndl * 1.1)));
 
 /* solids */
@@ -366,14 +371,14 @@ const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cu
 
 type PieceAt = { k: Kind; b: B6; ax?: 'x' | 'y' | undefined; mat: Mat; op: number };
 type ModelState = { dz: number; g: number; disc: number; plinth: number; discScale?: number | undefined; lane?: number | undefined; block: number; lot: number; ctx?: number | undefined; fill?: number | undefined; sink?: number | undefined; body?: number | undefined };
-type ModelOpt = { noNeighbours?: boolean | undefined; ctxOp?: number | undefined; treeOp?: number | undefined; noTrees?: boolean | undefined; flat?: boolean | undefined };
+type ModelOpt = { iso?: boolean | undefined; noNeighbours?: boolean | undefined; ctxOp?: number | undefined; treeOp?: number | undefined; noTrees?: boolean | undefined; flat?: boolean | undefined };
 type Drawn = { key: number; z: number; fp: readonly number[]; svg: string };
 type CtxMemo = { drawn: Drawn[]; sh: string; shFade: string; treeDone?: boolean | undefined; treeDrawn: Drawn[]; treeSh: string };
 
 const CTX_MEMO = new Map<string, CtxMemo>();   // static context (neighbours, trees) per angle and height: built once, reused while nothing changes
 /* the model layer at time t */
 function modelSVG(st: ModelState, pieces: PieceAt[], opt: ModelOpt = {}): string {
-  const g = st.g, out: string[] = [];
+  const g = st.g, out: string[] = [], M = opt.iso ? ISO_MAT : MAT;
   // turntable and plinth
   if (st.disc > 0.001) {
     const Rr = 20, c0 = S(0, 0, Math.max(0, st.dz - 0.9)), c1 = S(0, 0, st.dz), cs0 = S(st.dz * SV[0], st.dz * SV[1], 0), rx = Rr * Math.SQRT2 * C30, ry = Rr * Math.SQRT2 * 0.5;
@@ -386,23 +391,24 @@ function modelSVG(st: ModelState, pieces: PieceAt[], opt: ModelOpt = {}): string
   }
   const bodyAt = out.length;
   if (st.plinth > 0.001) {
-    const pf = faces(boxS([PLINTH[0], PLINTH[1], PLINTH[2], PLINTH[3], st.dz, g]), MAT.slab).out;
+    const pf = faces(boxS([PLINTH[0], PLINTH[1], PLINTH[2], PLINTH[3], st.dz, g]), M.slab).out;
+    const strip = opt.iso ? '#ece6da' : '#efede8';
     out.push(`<g opacity="${f1(st.plinth)}">${pf.map((f) => `<path d="${f.d}" fill="${f.col}"/>`).join('')}`
-      + `<path d="${flatD(PLINTH[0], PLINTH[1], LD, LD + LANE, g)}" fill="${toHex(mixC(hex('#efede8'), hex('#f7e5c0'), st.lane || 0))}"/><path d="${flatD(PLINTH[0], PLINTH[1], -6, -2.2, g)}" fill="#efede8"/>`
+      + `<path d="${flatD(PLINTH[0], PLINTH[1], LD, LD + LANE, g)}" fill="${toHex(mixC(hex(strip), hex('#f7e5c0'), st.lane || 0))}"/><path d="${flatD(PLINTH[0], PLINTH[1], -6, -2.2, g)}" fill="${strip}"/>`
       + `<path d="M${pt(R(0, 0, g))}L${pt(R(0, LD, g))}M${pt(R(LW, 0, g))}L${pt(R(LW, LD, g))}" stroke="rgba(110,92,64,.2)" stroke-width=".6" fill="none"/></g>`);
   }
   if (st.block > 0.001) out.push(`<path d="${flatD(BX0, BX0 + BW, 0, BD, 0.36)}" fill="none" stroke="#e08a00" stroke-opacity="${f1(st.block)}" stroke-width="1.5"/>`);
-  if (st.lot > 0.001) out.push(`<path d="${flatD(0, LW, 0, LD, g + 0.01)}" class="lotp" fill="#f59e0b" fill-opacity="${f1(0.24 * st.lot * (st.fill == null ? 1 : st.fill))}" stroke="#e08a00" stroke-opacity="${f1(st.lot)}" stroke-width="1.5"/>`);
+  if (st.lot > 0.001) out.push(`<path d="${flatD(0, LW, 0, LD, g + 0.01)}" class="lotp" fill="#f59e0b" fill-opacity="${f1((opt.iso ? 0.2 : 0.24 * (st.fill == null ? 1 : st.fill)) * st.lot)}" stroke="${opt.iso ? '#d98a00' : '#e08a00'}" stroke-opacity="${f1(st.lot)}" stroke-width="${opt.iso ? 1.3 : 1.5}"/>`);   // pictures: iso-model.mjs:112
   // items: neighbours, trees, pieces; shadows first, then painter-sorted solids
   const items: Array<{ s: Solid; mat: Mat; op: number; fp: B6 }> = [];
   const nb = opt.noNeighbours ? [] : NEIGHBOURS;
   const nOp = opt.ctxOp == null ? (st.ctx == null ? 0.62 : st.ctx) : opt.ctxOp;
   const sk = 1 - (st.sink || 0);   // neighbours sink into the plinth before the fold
-  const ck = `${cs},${sn},${g},${sk},${nOp},${opt.treeOp},${opt.noTrees ? 1 : 0},${nb.length}`;
+  const ck = `${cs},${sn},${g},${sk},${nOp},${opt.treeOp},${opt.noTrees ? 1 : 0},${nb.length},${opt.iso ? 1 : 0}`;
   let ctxC = CTX_MEMO.get(ck);
   if (!ctxC) {
     const made: CtxMemo = { drawn: [], sh: '', shFade: '', treeDrawn: [], treeSh: '' };
-    for (const n of nb) { const b: B6 = [n.b[0], n.b[1], n.b[2], n.b[3], n.b[4] * sk + g, n.b[5] * sk + g]; const so = solidOf(n.k, b, n.ax), F = faces(so, MAT[n.m]), d = shadowD(so.p, g);
+    for (const n of nb) { const b: B6 = [n.b[0], n.b[1], n.b[2], n.b[3], n.b[4] * sk + g, n.b[5] * sk + g]; const so = solidOf(n.k, b, n.ax), F = faces(so, M[n.m]), d = shadowD(so.p, g);
       if (nOp >= 0.999) made.sh += d; else if (nOp > 0.02) made.shFade += `<path d="${d}" fill-opacity="${f1(0.15 * nOp)}"/>`;
       made.drawn.push({ key: F.key, z: F.z, fp: b, svg: (nOp < 0.999 ? `<g opacity="${f1(nOp)}">` : '') + F.out.map((f) => `<path d="${f.d}" fill="${f.col}"/>`).join('') + (nOp < 0.999 ? '</g>' : '') }); }
     if (CTX_MEMO.size > 400) CTX_MEMO.clear();
@@ -423,7 +429,7 @@ function modelSVG(st: ModelState, pieces: PieceAt[], opt: ModelOpt = {}): string
   if (treesFresh && !opt.noTrees && opt.treeOp !== 0) for (const tr of TREES) {
     const [x, y, r] = tr, cz = g + (1.1 + r) * sk, c = R(x, y, cz), s = S(c[0], c[1], c[2]), b0 = S(c[0], c[1], g);
     if (opt.treeOp == null || opt.treeOp > 0.5) { const tsd = sphereShadow(x, y, cz, r, g); sh += tsd; ctxC.treeSh += tsd; }
-    const tdr: Drawn = { key: c[0] + c[1], z: g, fp: [x - r, x + r, y - r, y + r], svg: (opt.treeOp != null && opt.treeOp < 1 ? `<g opacity="${f1(opt.treeOp)}">` : '<g>') + `<path d="M${f1(b0[0])} ${f1(b0[1])}V${f1(s[1] + r * 0.6)}" stroke="#c9bfad" stroke-width="1.2"/><circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="${r}" fill="url(#lsa-sph)" stroke="rgba(110,92,64,.14)" stroke-width=".5"/></g>` }; drawn.push(tdr); ctxC.treeDrawn.push(tdr);
+    const tdr: Drawn = { key: c[0] + c[1], z: g, fp: [x - r, x + r, y - r, y + r], svg: (opt.treeOp != null && opt.treeOp < 1 ? `<g opacity="${f1(opt.treeOp)}">` : '<g>') + `<path d="M${f1(b0[0])} ${f1(b0[1])}V${f1(s[1] + r * 0.6)}" stroke="#c9bfad" stroke-width="1.2"/><circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="${r}" fill="url(#${opt.iso ? 'lsa-sage' : 'lsa-sph'})" stroke="${opt.iso ? 'rgba(92,104,72,.18)' : 'rgba(110,92,64,.14)'}" stroke-width=".5"/></g>` }; drawn.push(tdr); ctxC.treeDrawn.push(tdr);
   }
   // painter order: solids whose footprints overlap (stacked floors, a piece sliding under others) paint bottom-up; otherwise far to near
   const fp = (d: Drawn, i: number): number => ix(d.fp, i, 0);
@@ -444,8 +450,8 @@ let thumbSpecs: Spec[] | null = null;
 export function thumbSVG(n: number): string {
   thumbSpecs ??= specsAll();
   setTheta(ix(ISO_TH, n - 1, THETA_CITY));
-  const pcs: PieceAt[] = ix(thumbSpecs, n, spec([])).pieces.map((p) => ({ k: p.k, b: p.b, ax: p.ax, mat: MAT[p.m], op: 1 }));
-  const body = modelSVG({ g: 0.6, dz: 0, disc: 0, plinth: 1, lot: 1, fill: 0.83, block: 0 }, pcs, { ctxOp: 0.72 });
+  const pcs: PieceAt[] = ix(thumbSpecs, n, spec([])).pieces.map((p) => ({ k: p.k, b: p.b, ax: p.ax, mat: ISO_MAT[p.m], op: 1 }));
+  const body = modelSVG({ g: 0.6, dz: 0, disc: 0, plinth: 1, lot: 1, block: 0 }, pcs, { ctxOp: 0.72, iso: true });
   return `<svg class="rc-svg" viewBox="${ISO_VB.join(' ')}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${body}</svg>`;
 }
 

@@ -76,6 +76,7 @@
 .lsa .rc-gl > li { display:grid }
 .lsa .rc-gi { display:grid; align-content:start; height:100%; gap:4px; padding:0 0 4px; border-radius:12px; color:#1d1b18; text-decoration:none; pointer-events:auto }
 .lsa .rc-gi:focus-visible { outline:2px solid #9a4a07; outline-offset:2px }
+.lsa > .lsa-defs { position:absolute; width:0; height:0; overflow:hidden }
 .lsa .rc-th { position:relative; display:block; height:56px; border-radius:10px; overflow:hidden; background-color:#efe9df; background-image:linear-gradient(180deg,#f7f4ee,#ece5d9); transition:box-shadow .15s cubic-bezier(.16,1,.3,1) }
 .lsa .rc-gi:hover .rc-th { box-shadow:inset 0 0 0 1.5px #f59e0b }
 .lsa .rc-th .rc-svg { position:absolute; inset:0; display:block; width:100%; height:100%; overflow:visible }
