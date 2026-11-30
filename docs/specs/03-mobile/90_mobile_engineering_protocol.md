@@ -20,6 +20,8 @@ This single Expo codebase targets three environments (Minimum OS requirements: i
 
 > Dated note 2026-11-09 (MF-42 · McFrontend queue · lane G; M-246, prior text kept; operator, verbatim: "P42 decisions approved" and "approved smaller version"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions"): measured at `ffb6b0610`, no `.tsx` file under `mobile/src` or `mobile/app` uses a `dark:` class, and the brand-primary surfaces are dark-mode-only (Spec 117 §3.4). How the React Native Reusables components carry their dark values is MF-35's to rule (coordinator direction, pending operator confirmation). Measured fact only; no rule changes.
 
+> Dated note 2026-11-30 (M-246, prior text kept; MF-103 · McFrontend queue · lane BL-MCAPP479, task-479; RR-0546, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824`, operator, verbatim: "Every web or app page is in Dayligtht - no confusion"): the MaxBLD phone app is Daylight only. `mobile/app.json` sets `userInterfaceStyle` to `light` and the status bar is dark on the light ground; the library theme carries the same Daylight values under `:root` and `.dark:root` (Spec 117 section 7 note of the same date). The `dark:` twins in class strings stay, inert, as in `mobile/src/constants/lotMap.ts`; "must natively support System Dark Mode" above does not hold for MaxBLD pages.
+
 ## 3. The Prime Directive: "Dumb Glass" Architecture
 You are an expert React Native / Expo developer. You are operating strictly in the **Mobile Domain**. 
 This mobile application is a "Dumb Glass" client. It **MUST NOT** perform complex data mutation, geographic PostGIS math, or algorithmic sorting. All heavy computational lifting is handled entirely by the Next.js API Backend. 
