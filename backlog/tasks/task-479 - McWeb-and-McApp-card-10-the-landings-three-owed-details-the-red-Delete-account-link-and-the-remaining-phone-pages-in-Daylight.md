@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T17:44:00Z'
+updated_date: '2026-11-30T17:46:00Z'
 labels:
   - McWeb
   - McApp
@@ -292,4 +292,6 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 2026-11-30, the G mark (RR-0605 item 3, MORNING-DECISIONS.md:3109, operator, verbatim: "3. yes"): Continue with Google carries Google's G mark again, the 20 px four-colour mark the button had before commit 4, 12 px before the words; the words are unchanged. New ruled departure D10 (section 9B): the mock draws the words only; ruled RR-0605 item 3. Also ruled by RR-0605: D1 (system font) accepted, item 4 "keep system font"; the unticked box words Tick the box to continue. approved, item 5 "yes" (carried question Q1 closed). Red proof/red-7.out (1 failed: the mark), green proof/green-7.out (3 suites, 80); phone typecheck 0. Spec 93 dated note.
 
 2026-11-30 (orchestrator brief, RR-0605 item 2, MORNING-DECISIONS.md:3109, operator, verbatim: "2. Add"): mobile/package.json and mobile/package-lock.json join both Files lines through the backlog CLI, for adding expo-splash-screen and expo-system-ui; dated note at plan section 3 item 3 (the SDK 58 gate step).
+
+2026-11-30, the two packages (RR-0605 item 2, MORNING-DECISIONS.md:3109, operator, verbatim: "2. Add"): npx expo install picked expo-splash-screen ~58.0.15 and expo-system-ui ~58.0.7 (the SDK 58 pins in expo/bundledNativeModules.json) and wrote package.json, then its npm install stopped on a peer conflict that was already there (expo-router 58.0.33 asks @testing-library/react-native >= 14 as an optional peer; the app pins 13.3.3); finished with npm install --legacy-peer-deps, the flag mobile-ci.yml:29, :48 and :78 already use. The lock diff (proof/package-lock.diff): +2 root dependency lines and +2 package entries (expo-splash-screen 58.0.15: @expo/config-plugins ~58.0.14, @expo/image-utils ^0.12.7, xml2js 0.6.0; expo-system-ui 58.0.7: @react-native/normalize-colors 0.88.1, debug ^4.3.2), all of them already in the tree; no other entry moved. The worktree's mobile/node_modules was a link into Buildo-wt-fresh467; it is now an APFS clone of that folder (cp -c) so the install wrote only inside this worktree. app.json: the root splash key (read by nothing in SDK 58: withSplashScreen does nothing without props, and @expo/prebuild-config has no splash step) moves into an expo-splash-screen plugin entry, #f4f1eb, contain, no image; expo-system-ui needs no entry (withDefaultPlugins.js:159 applies it once installed). No hand hide (the splash hides itself on first render, expo-splash-screen README:111). Red proof/red-8.out (2 failed: the splash entry in appIcon.test.ts and daylightApp.test.ts; the package pin passed at red because the install ran first, to read the plugin source), green proof/green-8.out (4 suites, 39, with nativeProjectConfig and notificationHandler.behaviour unedited). Spec 117 dated note.
 <!-- SECTION:NOTES:END -->

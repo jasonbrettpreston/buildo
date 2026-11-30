@@ -71,10 +71,11 @@ describe('the default library theme is Daylight (commit 2)', () => {
 });
 
 describe('the native colours and the boundary are Daylight (commit 3)', () => {
-  const app = JSON.parse(read('app.json')).expo as { userInterfaceStyle: string; splash: { backgroundColor: string } };
-  it('app.json: userInterfaceStyle light and the paper splash colour', () => {
+  const app = JSON.parse(read('app.json')).expo as { userInterfaceStyle: string; plugins: unknown[] };
+  it('app.json: userInterfaceStyle light and the paper splash colour (the expo-splash-screen entry, RR-0605 item 2)', () => {
     expect(app.userInterfaceStyle).toBe('light');
-    expect(app.splash.backgroundColor).toBe('#f4f1eb');
+    const splash = app.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-splash-screen') as [string, { backgroundColor: string }] | undefined;
+    expect(splash?.[1].backgroundColor).toBe('#f4f1eb');
     expect(legacyTokens(read('app.json'))).toEqual([]);
   });
   it('ErrorBoundary holds no legacy dark token', () => {

@@ -46,10 +46,30 @@ describe('the phone icon (task-313 M9)', () => {
     expect(iconProblems(REAL)).toEqual([]);
   });
   // task-479 (PLAN-479-phone-now commit 3; RR-0546): the splash is the paper colour, still no image (the image is RR-0575 (a), the later half).
-  it('the Android adaptive background is the paper colour #f4f1eb; the splash is the paper colour #f4f1eb and no image', () => {
-    const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo;
+  // RR-0605 item 2 (MORNING-DECISIONS.md:3109, "2. Add"): SDK 58 reads the splash only from the expo-splash-screen plugin entry (withSplashScreen does
+  // nothing without props; @expo/prebuild-config has no splash step), so the colour lives there and the root splash key is gone.
+  it('the Android adaptive background is the paper colour #f4f1eb; the splash is the expo-splash-screen entry, paper #f4f1eb and no image', () => {
+    const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo as { splash?: unknown; plugins: unknown[] };
     expect(app.android.adaptiveIcon.backgroundColor).toBe('#f4f1eb');
-    expect(raw.splash).toEqual({ resizeMode: 'contain', backgroundColor: '#f4f1eb' });
+    expect(raw.splash).toBeUndefined();
+    const entries = raw.plugins.filter((p) => Array.isArray(p) && p[0] === 'expo-splash-screen');
+    expect(entries).toEqual([['expo-splash-screen', { backgroundColor: '#f4f1eb', resizeMode: 'contain' }]]);
+  });
+  // RR-0605 item 2: both packages at the versions SDK 58 pins (expo/bundledNativeModules.json, what `npx expo install` picks), in package.json and the
+  // lock; expo-system-ui has no app.json entry (prebuild applies it once installed); nothing hides the splash by hand (it hides on the first render).
+  it('expo-splash-screen and expo-system-ui are installed at the SDK 58 versions; no hand hide of the splash', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(MOBILE, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
+    const lock = JSON.parse(fs.readFileSync(path.join(MOBILE, 'package-lock.json'), 'utf8')) as { packages: Record<string, { version?: string; dependencies?: Record<string, string> }> };
+    const sdk = JSON.parse(fs.readFileSync(require.resolve('expo/bundledNativeModules.json'), 'utf8')) as Record<string, string>;
+    for (const name of ['expo-splash-screen', 'expo-system-ui']) {
+      expect([name, pkg.dependencies[name]]).toEqual([name, sdk[name]]);
+      expect([name, lock.packages[''].dependencies?.[name]]).toEqual([name, sdk[name]]);
+      expect([name, lock.packages[`node_modules/${name}`]?.version?.split('.')[0]]).toEqual([name, '58']);
+    }
+    const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo as { plugins: unknown[] };
+    expect(raw.plugins.some((p) => p === 'expo-system-ui' || (Array.isArray(p) && p[0] === 'expo-system-ui'))).toBe(false);
+    const layout = fs.readFileSync(path.join(MOBILE, 'app/_layout.tsx'), 'utf8');
+    expect(layout).not.toMatch(/preventAutoHideAsync|hideAsync/);
   });
   it('planted: a copy of a template file under the icon name is found', () => {
     const tmpl = read('assets/splash-icon.png');
