@@ -184,7 +184,7 @@ describe('Create account is Small Pages v8 create-account.html (commit 5)', () =
   it('the footer: three links open the web pages; © MaxBLD', () => {
     render(<Page />);
     for (const [label, page] of [['Terms of Service', 'terms'], ['Privacy Policy', 'privacy'], ['Help & Support', 'help']] as const) {
-      fireEvent.press(screen.getByRole('link', { name: label }));
+      const l = screen.getByTestId(`auth-footer-${page}`); expect([l.props.accessibilityRole, l.props.accessibilityLabel]).toEqual(['link', label]); fireEvent.press(l); // task-479: the terms box has links of the same names
       expect(mockOpenPage).toHaveBeenLastCalledWith(page);
     }
     expect(screen.getByText('© MaxBLD')).toBeTruthy();

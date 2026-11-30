@@ -3,11 +3,11 @@ id: TASK-479
 title: >-
   McWeb and McApp card 10: the landing's three owed details, the red Delete
   account link, and the remaining phone pages in Daylight
-status: BUILT
+status: RUNNING
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T19:35:00Z'
+updated_date: '2026-11-30T19:39:00Z'
 labels:
   - McWeb
   - McApp
@@ -316,6 +316,8 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 2026-11-30, session 5, review round 2 inputs (whole task range, base 7058e77cb, tip a171b127d, 42 paths with docs/reports/generated/rule-lists-by-kind.md and src/tests/surfaces/nav-by-route.logic.test.ts; mobile/package-lock.json exempt): context docs/reports/reviews/task-479/context-r5.md (backlog-brief.mjs), lens-input cut the diff into 5 chunks, in-out-code-review-p1..p5.txt in docs/reports/lanes/2026-11-30/BL-MCAPP479/ under the round 1 names (p5 new). The orchestrator runs the code-review lens on each (RR-0612 item 1); out-code-review-p1..p4.txt in the folder are round 1 until overwritten; a grounder not the lane writes the new GROUNDER.md and TRIAGE.md (round 1 kept at the Final Summary line).
 
 2026-11-30, session 5 close: review round 2 (whole range, context-r5.md, five chunks, lens run by the orchestrator, RR-0612 item 1): 28 findings; a separate grounder ruled 12 CONFIRMED (4 LOW, 8 NIT, all pile) and 16 REJECTED (both HIGHs and all three MEDs), no code change, and ruled the two NAV disclosure entries (audit 24) right with no operator ruling required (RR-0615 left it to that ruling). The two git-ignored GoogleService-Info.plist files (mobile/ and mobile/ios/MaxBLD/) that failed src/tests/streetview-key.infra.test.ts at the station were moved out of the worktree, unopened, on RR-0615 to ~/Buildo-scratch/lanes-20261130/BL-MCAPP479/held-plist/ (README there has the restore commands). Current-checks at the close: lane proof/current-checks-close-r2.out (emit-mobile-surfaces, generate-surface-registry, rule-lists page: all rc 0).
+
+2026-11-30, session 5, fix after the round 2 close: the push station on 65ec7398a failed at mobile-tests, one case (run 65ec7398a-20261130-143726 mobile-tests.log; lane proof/red-fix-r3-station.txt): mobile/__tests__/signUp.behaviour.test.tsx 'the footer: three links open the web pages' found two links named Terms of Service, because the NAV fix (86141b4bd) gave the terms-box links the link role and they carry the same names as the footer's links. Same name, same destination (openMaxbldPage('terms'), ('privacy')) is no fault under the rules read for the NAV fix, so the query was ambiguous: the case now takes each footer link by its own existing id auth-footer-<page> and still pins its role link and its name (the form of the Log in link case in the same file), on the same line (no cited line moves). Test-only fix; the whole phone set run by the lane from mobile/ with test:ci: 79 suites, 1220 tests passed (lane proof/phone-all-fix-r3.out). Gate path: the test-only NO ROUND 2 form (task-470, RR-0511): the card stays RUNNING until the station passes on the fix commit and its STATION.pass is committed in the lane folder; then the close (BUILT).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
