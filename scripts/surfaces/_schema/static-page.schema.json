@@ -226,7 +226,8 @@
                   "link",
                   "nav",
                   "wordmark",
-                  "cta"
+                  "cta",
+                  "skip"
                 ]
               }
             },
@@ -531,6 +532,9 @@
                   "demo",
                   "sample",
                   "caption",
+                  "frame",
+                  "status",
+                  "skip",
                   "scene"
                 ]
               }

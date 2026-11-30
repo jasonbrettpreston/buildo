@@ -16,6 +16,7 @@ const PATHS = {
   bell: { box: '0 0 20 20', width: 1.6, d: ['M5 8a5 5 0 0 1 10 0c0 5 2 6 2 6H3s2-1 2-6M8.5 17a1.7 1.7 0 0 0 3 0'], rect: false },
   search: { box: '0 0 24 24', width: 1.75, d: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-3.5-3.5'], rect: false },
   chevron: { box: '0 0 16 16', width: 1.75, d: ['M3 6l5 5 5-5'], rect: false },
+  skip: { box: '0 0 16 16', width: 1.75, d: ['M3 3l6 5-6 5zM12 3v10'], rect: false }, // task-474 walk fix step 2b: the frame bar's Skip (src.html:433)
 } as const;
 
 export type StaticIconName = keyof typeof PATHS;

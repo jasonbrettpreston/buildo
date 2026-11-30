@@ -199,6 +199,9 @@
    order). Skip stays. The shared view is unchanged everywhere else (src/components/report/ReportView.tsx is not this card's file). Locked by
    src/tests/surfaces/web-landing.logic.test.ts (task-474 T7). */
 .landing-frame [data-block="checked-open"] { display: none; }
+/* task-474 walk fix step 2b (RR-0581; landing-v11/src.html:143, :433): the frame bar draws the one Skip pill (to #sample); the loading view's own quiet
+   Skip link is not drawn inside the frame (display none), so the frame has one Skip. */
+.landing-frame [data-block="checked-skip"] { display: none; }
 
 /* MF-76 (Spec 126 11b.3 dated note 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.3, section 12 fold 9): the landing's
    sample region fades in when the processing demo ends, at the server's minimum --reveal (set only when the demo is shown). Opacity only, never

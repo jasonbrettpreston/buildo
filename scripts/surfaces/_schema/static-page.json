@@ -1010,6 +1010,19 @@
         "content": "footer.legal"
        },
        {
+        "role": "frame",
+        "content": "sample.bar"
+       },
+       {
+        "role": "status",
+        "content": "sample.status"
+       },
+       {
+        "role": "skip",
+        "content": "sample.skip",
+        "href": "/#sample"
+       },
+       {
         "role": "scene"
        },
        {
@@ -1380,6 +1393,19 @@
        {
         "role": "legal",
         "content": "footer.legal"
+       },
+       {
+        "role": "frame",
+        "content": "sample.bar"
+       },
+       {
+        "role": "status",
+        "content": "sample.status"
+       },
+       {
+        "role": "skip",
+        "content": "sample.skip",
+        "href": "/#sample"
        },
        {
         "role": "scene"

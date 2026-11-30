@@ -142,7 +142,8 @@ export const WEB_STATIC_LAYOUT = {
   link: 'h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber', // v8 .wfoot a 13/18 t2, 44 px
   legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
   // MF-76: the landing (wider column; the report regions keep their own report-* colours).
-  wide: 'w-full gap-16 pt-4 pb-16', // the landing and the plans: the whole container (1160 inside the gutters)
+  wide: 'w-full gap-16 pt-4 pb-16', // the plans page: the whole container (1160 inside the gutters)
+  landing: 'w-full gap-0', // task-474 walk fix step 2b: the landing, the whole container; each section carries the artifact's own padding (src.html:115 section 96)
   hero: 'gap-0 pt-6 pb-24 max-[640px]:pb-16', // task-474 walk fix step 2a (landing-v11/src.html:118 .hero 24 / 96; phone 64)
   // task-474 walk fix step 1: the one header bar (landing-v11 .nav src.html:108-111; v8 .state.web .top): full width, white at .94, hairline, 64 px.
   bar: 'sticky top-0 z-10 w-full border-b border-report-line bg-report-card/95 shadow-report-small backdrop-blur',
@@ -169,18 +170,34 @@ export const WEB_STATIC_LAYOUT = {
   terms: 'flex flex-wrap justify-center gap-x-0 gap-y-0.5 text-center text-sm leading-5 font-medium text-report-muted max-[640px]:text-[15px] max-[640px]:leading-[22px]', // task-474 walk fix step 2a (landing-v11/src.html:130, :366)
   term: "before:mx-2 before:text-report-soft before:content-['·'] first:font-semibold first:text-report-ink first:before:content-none last:basis-full last:before:content-none", // task-474 walk fix step 2a (landing-v11/src.html:131-133: a dot between facts, the Then line on its own row)
   fine: 'mt-8 max-w-[46ch] border-t border-report-button-border pt-4 text-[15px] leading-[22px] text-report-muted max-[640px]:order-2 max-[640px]:mt-6', // task-474 walk fix step 2a (landing-v11/src.html:134, :363, :381)
-  media: 'landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep max-[640px]:order-1 max-[640px]:mt-8 max-[640px]:rounded-[20px]', // task-474 walk fix step 2a (landing-v11/src.html:137, :366, :381)
-  sample: 'landing-sample max-h-[640px] overflow-y-auto border-t border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
-  caption: 'px-4 py-3 text-[13px] leading-[18px] text-report-soft',
+  // task-474 walk fix step 2b (landing-v11/src.html:136-146, :152-153, :366-367, :381, :384-394): the figure (the frame card, then the caption under it),
+  // the frame bar (the mark and "Sample report" left; the status and the Skip pill right), the progress hairline, and the demo area of the artifact's
+  // height (12 + 340 stage + 12 + 186 facts + 12 = 562; 8 + 340 + 8 + 186 + 8 = 550 on a phone; 510 with the 300 stage at 360) that scrolls.
+  media: 'gap-3 max-[640px]:order-1 max-[640px]:-mx-2 max-[640px]:mt-8', // src.html .sample, :381 (order 1, 32 above), :367 (margin 0 -8px)
+  frame: 'landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep max-[640px]:rounded-[20px]', // src.html:137 .frame, :366
+  frameBar: 'min-h-14 flex-nowrap items-center justify-between gap-3 border-b border-report-line py-1 pr-2 pl-4', // src.html:138 .frame-bar
+  frameLabel: 'flex-nowrap items-center gap-2 whitespace-nowrap text-sm leading-5 font-semibold text-report-ink', // src.html:139 .fb-l 600 14/20
+  frameIcon: 'h-5 w-5 flex-none text-report-soft max-[360px]:hidden', // src.html:140, :385
+  frameRight: 'min-w-0 flex-nowrap items-center gap-3 text-sm leading-5 font-medium text-report-muted max-[360px]:gap-2 max-[360px]:text-[13px]', // src.html:141 .fb-r, :385
+  frameStatus: 'truncate whitespace-nowrap', // src.html:142 #fbStatus
+  skip: 'inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-full bg-report-tile px-4 text-sm leading-[18px] font-semibold text-report-ink no-underline ring-1 ring-inset ring-report-button-border hover:bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber max-[360px]:px-3', // src.html:143-144 .ctl, :386
+  skipIcon: 'h-3.5 w-3.5 flex-none', // src.html:145 .ctl svg 14
+  prog: 'h-0.5 bg-report-line', // src.html:148 .dm-prog (the still look: the hairline, no fill)
+  dm: 'landing-dm h-[562px] flex-nowrap gap-3 overflow-y-auto bg-report-page p-3 max-[640px]:h-[550px] max-[640px]:gap-2 max-[640px]:p-2 max-[360px]:h-[510px]', // src.html:152, :221, :367, :393
+  stage: 'relative h-[340px] flex-none overflow-hidden rounded-[18px] bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.06)] max-[360px]:h-[300px]', // src.html:153-154 .stage (the gradient in report tokens)
+  sample: 'landing-sample flex-none bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber',
+  caption: 'text-[13px] leading-[18px] text-report-soft', // src.html:149 .cap 13/18 t3, 12 above (the figure gap)
   section: 'gap-6 scroll-mt-20',
-  h2: 'text-3xl font-extrabold tracking-tight text-report-ink md:text-[40px] md:leading-[44px]',
+  h2: 'max-w-[22ch] text-balance text-[40px] leading-[48px] font-bold tracking-[-.025em] text-report-ink max-[640px]:text-[30px] max-[640px]:leading-9', // task-474 walk fix step 2b (src.html:116 .h2 700 40/48, :368)
   // task-474: the split section (src.html:256-262) and the numbered steps (src.html:277-288).
-  split: 'grid gap-10 scroll-mt-20 md:grid-cols-[5fr_7fr] md:items-start',
-  splitHead: 'gap-3',
-  usesList: 'divide-y divide-report-line rounded-[24px] bg-report-card px-8 py-2 shadow-report-card',
-  usesItem: 'grid gap-1 py-6 md:grid-cols-[180px_1fr]',
-  usesLabel: 'text-sm font-semibold text-report-soft md:row-span-2',
-  usesTitle: 'text-[22px] leading-[30px] font-bold text-report-ink',
+  // task-474 walk fix step 2b (src.html:115, :256-262, :345, :354, :374-375): section 96 (64 on a phone); 5fr/7fr, gap 64 (one column, gap 32 at 1080).
+  split: 'grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-16 py-24 scroll-mt-20 max-[1080px]:grid-cols-1 max-[1080px]:gap-8 max-[640px]:py-16',
+  splitHead: 'gap-0',
+  usesList: 'divide-y divide-report-line rounded-[24px] bg-report-card px-8 py-2 shadow-report-card max-[640px]:px-4 max-[640px]:py-1',
+  usesItem: 'grid grid-cols-[180px_minmax(0,1fr)] items-baseline gap-x-8 gap-y-1 py-6 max-[640px]:grid-cols-1 max-[640px]:py-4',
+  usesLabel: 'row-span-2 text-sm leading-5 font-semibold text-report-soft max-[640px]:row-auto',
+  usesTitle: 'text-[22px] leading-[30px] font-bold tracking-[-.01em] text-report-ink max-[640px]:text-xl max-[640px]:leading-7',
+  usesText: 'text-base leading-6 text-report-muted', // src.html:262 .uses p 16/24 t2
   steps: 'grid gap-8 [counter-reset:s] md:grid-cols-3',
   step: 'flex flex-col gap-3 [counter-increment:s] before:grid before:h-8 before:w-8 before:place-items-center before:rounded-full before:bg-report-amber-soft before:text-[15px] before:font-bold before:text-report-amber-ink before:content-[counter(s)]',
   pill: 'min-h-[52px] w-full max-w-[300px] flex-nowrap items-center gap-2 rounded-full bg-report-card px-4 shadow-report-card ring-1 ring-report-field',
@@ -191,7 +208,7 @@ export const WEB_STATIC_LAYOUT = {
   optionLabel: 'text-xs font-semibold uppercase tracking-[.08em] text-report-amber-ink',
   optionTitle: 'text-sm font-semibold text-report-ink',
   optionMax: 'text-sm text-report-muted',
-  lede: 'text-lg leading-7 text-report-muted',
+  lede: 'mt-4 max-w-[44ch] text-pretty text-[19px] leading-[30px] text-report-muted max-[640px]:text-[17px] max-[640px]:leading-[27px]', // task-474 walk fix step 2b (src.html:117 .lede, :369)
   itemList: 'grid gap-6 md:grid-cols-3',
   itemBox: 'gap-2',
   itemLabel: 'text-sm font-semibold uppercase tracking-[.08em] text-report-soft',
@@ -314,6 +331,12 @@ const footerOf = (s: StaticSection): StaticNode => footerNode(s, staticFooter(),
 const heroNode = (s: StaticSection): StaticNode => {
   const copy: StaticNode[] = [];
   const media: StaticNode[] = [];
+  // task-474 walk fix step 2b: the frame bar's parts, the stage (scene and demo) and the scrolling demo area; the caption goes under the card.
+  const barL: StaticNode[] = [];
+  const barR: StaticNode[] = [];
+  const stage: StaticNode[] = [];
+  const dm: StaticNode[] = [];
+  let caption: StaticNode | null = null;
   let title: StaticNode | null = null;
   let terms: StaticNode | null = null;
   let sample: StaticNode | null = null;
@@ -341,18 +364,28 @@ const heroNode = (s: StaticSection): StaticNode => {
       if (terms === null) { terms = node('List', { key: `${key}-terms`, testID: 'landing-terms', className: L.terms }); actOf().children.push(terms); }
       (terms as StaticNode).children.push(node('ListItem', { key, className: L.term }, [textNode(p, { key: `${key}-t`, component: 'span' })]));
     } else if (p.role === 'legal') copy.push(textNode(p, { key, testID: 'static-legal', className: L.fine }));
-    else if (p.role === 'scene') media.push(node('Picture', { key, testID: 'landing-scene', image: derived('scene') }));
-    else if (p.role === 'demo') media.push(node('ReportView', { key, testID: 'landing-demo', view: derived('demo') }));
+    else if (p.role === 'frame') barL.push(node('Group', { key, className: L.frameLabel }, [icon('house', `${key}-i`, L.frameIcon), textNode(p, { key: `${key}-t`, component: 'span' })]));
+    else if (p.role === 'status') barR.push(textNode(p, { key, component: 'span', className: L.frameStatus }));
+    else if (p.role === 'skip') barR.push(node('Text', { key, testID: `static-link-${p.href}`, href: p.href, className: L.skip }, [icon('skip', `${key}-i`, L.skipIcon), txt(p)]));
+    else if (p.role === 'scene') stage.push(node('Picture', { key, testID: 'landing-scene', image: derived('scene') }));
+    else if (p.role === 'demo') stage.push(node('ReportView', { key, testID: 'landing-demo', view: derived('demo') }));
     else if (p.role === 'sample') {
-      if (media.some((m) => m.props.id === 'sample')) fail(`${s.id}: a hero has one sample region`); // task-474: one frame, one arrival (R-D3)
+      if (dm.some((m) => m.props.id === 'sample')) fail(`${s.id}: a hero has one sample region`); // task-474: one frame, one arrival (R-D3)
       sample = node('Stack', { key, id: 'sample', testID: 'landing-sample', component: 'section', tabIndex: 0, label: txt(p), className: L.sample }, [node('ReportPage', { key: `${key}-page`, view: derived('sample') })]);
-      media.push(sample);
+      dm.push(sample);
     } else {
       if (sample === null) fail(`${s.id}: a caption follows the sample`);
-      media.push(textNode(p, { key, testID: 'landing-caption', className: L.caption }));
+      caption = textNode(p, { key, testID: 'landing-caption', className: L.caption });
     }
   });
   if (title === null) fail(`${s.id}: a hero has a title`);
+  if (dm.length) {
+    // task-474 walk fix step 2b: no empty stage when the server sends neither scene nor demo (degraded).
+    const area = node('Stack', { key: `${s.id}-dm`, testID: 'landing-dm', className: L.dm }, [...(stage.length ? [node('Stack', { key: `${s.id}-stage`, testID: 'landing-stage', className: L.stage }, stage)] : []), ...dm]);
+    const bar = barL.length || barR.length ? [node('Group', { key: `${s.id}-fbar`, testID: 'landing-frame-bar', className: L.frameBar }, [...barL, node('Group', { key: `${s.id}-fbar-r`, className: L.frameRight }, barR)]), node('Stack', { key: `${s.id}-prog`, className: L.prog })] : [];
+    media.push(node('Stack', { key: `${s.id}-frame`, className: L.frame }, [...bar, area]));
+  }
+  if (caption !== null) media.push(caption);
   return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'header', className: L.hero }, [
     node('Group', { key: `${s.id}-grid`, className: L.heroGrid }, [
       node('Stack', { key: `${s.id}-copy`, className: L.heroCopy }, copy),
@@ -424,7 +457,7 @@ const itemsNode = (s: StaticSection): StaticNode => {
         ? node('Stack', { key, testID: 'landing-options', options: derived('options'), className: L.options })
         // FE-62 N4: the search pill showing the server value (the sample's own address).
         : node('Group', { key, testID: 'landing-pill', className: L.pill }, [icon('search', `${key}-i`, L.pillIcon), node('Text', { key: `${key}-t`, component: 'span', className: L.pillText }, [derived(p.value)])]));
-      else if (p.role === 'text') box.children.push(textNode(p, { key, className: L.itemText }));
+      else if (p.role === 'text') box.children.push(textNode(p, { key, className: split ? L.usesText : L.itemText }));
       else box.children.push(node('Picture', { key, testID: 'landing-picture', image: derived('picture') }));
     }
     prev = p.role;
@@ -511,7 +544,7 @@ export function staticWebTree(page: StaticPage): StaticNode {
   const foot = sections.find((s) => s.kind === 'footer');
   const body = sections.filter((s) => s.kind !== 'footer' && (s.kind !== 'hero' || titled(s)));
   const parts = body.flatMap((s) => s.parts);
-  const width = landing || body.some((s) => s.kind === 'plans') ? L.wide
+  const width = landing ? L.landing : body.some((s) => s.kind === 'plans') ? L.wide
     : parts.some((p) => p.role === 'link' && typeof p.href === 'string' && p.href.includes('#')) ? L.read
       : parts.some((p) => p.role === 'mark') ? L.focus : L.column;
   return node('Stack', { key: 'page', testID: 'static-page', component: 'main', className: L.screen }, [

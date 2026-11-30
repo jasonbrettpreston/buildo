@@ -315,7 +315,8 @@ describe('T5 every control is a real link', () => {
     expect(linkProblems(STATIC)).toEqual([]);
     expect(linkProblems(DEGRADED)).toEqual([]);
     const hrefs = [...new Set(parts(STATIC).filter((p) => p.href).map((p) => p.href as string))].sort();
-    expect(hrefs).toEqual(['/', '/#how', '/#pricing', '/help', '/help#topic=enterprise', '/login', '/privacy', '/signup', '/signup?plan=basic', '/signup?plan=pro', '/terms']);
+    // task-474 walk fix step 2b (dated 2026-11-30): + /#sample, the frame bar's Skip (an anchor that exists: the sample region); prior list without it.
+    expect(hrefs).toEqual(['/', '/#how', '/#pricing', '/#sample', '/help', '/help#topic=enterprise', '/login', '/privacy', '/signup', '/signup?plan=basic', '/signup?plan=pro', '/terms']);
   });
   it('RED: /contact, a plan that is not declared, an anchor that does not exist', () => {
     const p = clone(STATIC);

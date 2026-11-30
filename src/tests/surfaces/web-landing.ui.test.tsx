@@ -98,8 +98,9 @@ describe('(a) the two goldens render (FE-33)', () => {
     expect(html.match(/<h1\b/g)).toHaveLength(2);
     expect(html.match(/<h1[^>]*>Show your clients what’s <span[^>]*>possible!<\/span><\/h1>/)).not.toBeNull();
     // task-474 (dated 2026-11-29): the trust heading is the sheet's first cell (its own class); prior pin: 4 h2s at text-3xl.
-    expect((html.match(/<h2\b[^>]*class="[^"]*text-3xl/g) ?? []).length).toBe(3); // uses, how, pricing (the report's own h2s are inside the sample)
-    expect((html.match(/<h2\b[^>]*class="[^"]*(?<!:)text-\[40px\]/g) ?? []).length).toBe(1); // trust
+    // task-474 walk fix step 2b (dated 2026-11-30): the section h2 is the artifact .h2 (700 40/48, max 22ch); prior pin: 3 h2s at text-3xl and 1 at text-[40px].
+    expect((html.match(/<h2\b[^>]*class="[^"]*max-w-\[22ch\]/g) ?? []).length).toBe(3); // uses, how, pricing (the report's own h2s are inside the sample)
+    expect((withoutReportPage(html).match(/<h2\b/g) ?? []).length).toBe(4); // + trust
     expect(textOf(html)).toContain(`Costed MaxBLD scenarios for the specific lot you enter: ${values.scenario_list}.`);
     expect(html.split(LEGAL).length - 1).toBe(2 + 1); // the hero, the footer, and the report's own legal line inside the sample
     expect(errors).toEqual([]);
@@ -277,3 +278,47 @@ describe('task-474 walk fix step 2a: the bar on a phone and the hero', () => {
   });
 });
 
+
+// task-474 walk fix step 2b (RR-0581; dated 2026-11-30): the sample frame's still parts and Know the lot, values from landing-v11/src.html
+// (:136-146 .frame, .frame-bar, .ctl, .dm-prog, .cap; :152-153 .dm, .stage; :238-262 section, .h2, .lede, .split, .uses; phone :338-372). The
+// animation inside the frame is not built here (it waits for rulings).
+describe('task-474 walk fix step 2b: the sample frame still parts and Know the lot', () => {
+  const classOf = (html: string, testid: string): string => new RegExp(`data-testid="${testid}"[^>]*class="([^"]*)"`).exec(html)?.[1] ?? new RegExp(`class="([^"]*)"[^>]*data-testid="${testid}"`).exec(html)?.[1] ?? '';
+  it('the frame bar: the house mark and "Sample report" left; "Report ready" and the Skip pill to /#sample right; 56 px and a hairline', async () => {
+    const { html } = await render('static');
+    const bar = /data-testid="landing-frame-bar"[\s\S]*?<\/a>/.exec(html)?.[0] ?? '';
+    expect(bar).toMatch(/data-icon="house"[\s\S]*Sample report[\s\S]*Report ready[\s\S]*href="\/#sample"[\s\S]*Skip/);
+    for (const c of ['min-h-14', 'border-b', 'border-report-line']) expect([c, classOf(html, 'landing-frame-bar').includes(c)]).toEqual([c, true]);
+    const skip = /<a[^>]*href="\/#sample"[^>]*>(?:(?!<\/a>)[\s\S])*Skip/.exec(bar)?.[0] ?? '';
+    for (const c of ['min-h-11', 'rounded-full', 'bg-report-tile', 'focus-visible:outline-2']) expect([c, skip.includes(c)]).toEqual([c, true]);
+  });
+  it('the frame keeps the artifact height (562, 550 on a phone, 510 at 360) and scrolls; the demo sits in the rounded inset stage; the caption is outside the card', async () => {
+    const { html } = await render('static');
+    const dm = classOf(html, 'landing-dm');
+    for (const c of ['h-[562px]', 'overflow-y-auto', 'max-[640px]:h-[550px]', 'max-[360px]:h-[510px]']) expect([c, dm.includes(c)]).toEqual([c, true]);
+    const stage = classOf(html, 'landing-stage');
+    for (const c of ['h-[340px]', 'rounded-[18px]', 'max-[360px]:h-[300px]']) expect([c, stage.includes(c)]).toEqual([c, true]);
+    expect(html.indexOf('data-testid="landing-stage"')).toBeLessThan(html.indexOf('data-testid="landing-demo"') < 0 ? Infinity : html.indexOf('data-block="checked"'));
+    const frameEnd = html.indexOf('data-testid="landing-caption"');
+    expect(frameEnd).toBeGreaterThan(html.indexOf('id="sample"'));
+    expect(classOf(html, 'landing-caption')).not.toMatch(/px-4/);
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
+    expect(css).toMatch(/\.landing-frame \[data-block="checked-skip"\] \{ display: none; \}/);
+  });
+  it('degraded (no demo): the stage holds only what the server sent (the scene here, no demo); the sample shows in the frame', async () => {
+    const { html } = await render('degraded');
+    expect(html).not.toMatch(/data-testid="landing-demo"/);
+    expect(html).toMatch(/data-testid="landing-stage"/);
+    expect(html).toMatch(/data-testid="landing-dm"[\s\S]*id="sample"/);
+  });
+  it('Know the lot: 5fr/7fr split with a 64 px gap and 96 px section padding (64 on a phone); h2 700 40/48; lede 19/30; the uses card rows 180 px + text', async () => {
+    const { html } = await render('static');
+    const split = classOf(html, 'static-uses');
+    for (const c of ['grid-cols-[minmax(0,5fr)_minmax(0,7fr)]', 'gap-16', 'py-24', 'max-[640px]:py-16', 'max-[1080px]:grid-cols-1']) expect([c, split.includes(c)]).toEqual([c, true]);
+    const h2 = /<h2[^>]*class="([^"]*)"[^>]*>Know the lot/.exec(html)?.[1] ?? '';
+    for (const c of ['text-[40px]', 'leading-[48px]', 'font-bold', 'tracking-[-.025em]', 'max-[640px]:text-[30px]']) expect([c, h2.includes(c)]).toEqual([c, true]);
+    expect(html).toMatch(/class="[^"]*text-\[19px\][^"]*leading-\[30px\][^"]*"[^>]*>A lot sells/);
+    expect(html).toMatch(/grid-cols-\[180px_minmax\(0,1fr\)\]/);
+    expect(classOf(html, 'static-column')).toMatch(/gap-0/);
+  });
+});

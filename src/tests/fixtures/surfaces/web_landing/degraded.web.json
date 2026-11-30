@@ -130,7 +130,7 @@
             "props": {
               "key": "column",
               "testID": "static-column",
-              "className": "w-full gap-16 pt-4 pb-16"
+              "className": "w-full gap-0"
             },
             "children": [
               {
@@ -413,52 +413,174 @@
                         "component": "Stack",
                         "props": {
                           "key": "hero-media",
-                          "className": "landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep max-[640px]:order-1 max-[640px]:mt-8 max-[640px]:rounded-[20px]"
+                          "className": "gap-3 max-[640px]:order-1 max-[640px]:-mx-2 max-[640px]:mt-8"
                         },
                         "children": [
                           {
-                            "component": "Picture",
-                            "props": {
-                              "key": "hero-17",
-                              "testID": "landing-scene",
-                              "image": {
-                                "derived": "scene"
-                              }
-                            },
-                            "children": []
-                          },
-                          {
                             "component": "Stack",
                             "props": {
-                              "key": "hero-18",
-                              "id": "sample",
-                              "testID": "landing-sample",
-                              "component": "section",
-                              "tabIndex": 0,
-                              "label": {
-                                "content": "sample.region"
-                              },
-                              "className": "landing-sample max-h-[640px] overflow-y-auto border-t border-report-line bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber"
+                              "key": "hero-frame",
+                              "className": "landing-frame gap-0 overflow-hidden rounded-[24px] bg-report-card shadow-report-deep max-[640px]:rounded-[20px]"
                             },
                             "children": [
                               {
-                                "component": "ReportPage",
+                                "component": "Group",
                                 "props": {
-                                  "key": "hero-18-page",
-                                  "view": {
-                                    "derived": "sample"
+                                  "key": "hero-fbar",
+                                  "testID": "landing-frame-bar",
+                                  "className": "min-h-14 flex-nowrap items-center justify-between gap-3 border-b border-report-line py-1 pr-2 pl-4"
+                                },
+                                "children": [
+                                  {
+                                    "component": "Group",
+                                    "props": {
+                                      "key": "hero-17",
+                                      "className": "flex-nowrap items-center gap-2 whitespace-nowrap text-sm leading-5 font-semibold text-report-ink"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "key": "hero-17-i",
+                                          "name": "house",
+                                          "className": "h-5 w-5 flex-none text-report-soft max-[360px]:hidden"
+                                        },
+                                        "children": []
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "hero-17-t",
+                                          "component": "span"
+                                        },
+                                        "children": [
+                                          {
+                                            "content": "sample.bar"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Group",
+                                    "props": {
+                                      "key": "hero-fbar-r",
+                                      "className": "min-w-0 flex-nowrap items-center gap-3 text-sm leading-5 font-medium text-report-muted max-[360px]:gap-2 max-[360px]:text-[13px]"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "hero-18",
+                                          "component": "span",
+                                          "className": "truncate whitespace-nowrap"
+                                        },
+                                        "children": [
+                                          {
+                                            "content": "sample.status"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "key": "hero-19",
+                                          "testID": "static-link-/#sample",
+                                          "href": "/#sample",
+                                          "className": "inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-full bg-report-tile px-4 text-sm leading-[18px] font-semibold text-report-ink no-underline ring-1 ring-inset ring-report-button-border hover:bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber max-[360px]:px-3"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "key": "hero-19-i",
+                                              "name": "skip",
+                                              "className": "h-3.5 w-3.5 flex-none"
+                                            },
+                                            "children": []
+                                          },
+                                          {
+                                            "content": "sample.skip"
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "key": "hero-prog",
+                                  "className": "h-0.5 bg-report-line"
                                 },
                                 "children": []
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "key": "hero-dm",
+                                  "testID": "landing-dm",
+                                  "className": "landing-dm h-[562px] flex-nowrap gap-3 overflow-y-auto bg-report-page p-3 max-[640px]:h-[550px] max-[640px]:gap-2 max-[640px]:p-2 max-[360px]:h-[510px]"
+                                },
+                                "children": [
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "key": "hero-stage",
+                                      "testID": "landing-stage",
+                                      "className": "relative h-[340px] flex-none overflow-hidden rounded-[18px] bg-[radial-gradient(120%_90%_at_28%_12%,var(--color-report-card)_0%,var(--color-report-page)_46%,var(--color-report-stage)_100%)] shadow-[inset_0_0_0_1px_rgba(70,50,20,.06)] max-[360px]:h-[300px]"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Picture",
+                                        "props": {
+                                          "key": "hero-20",
+                                          "testID": "landing-scene",
+                                          "image": {
+                                            "derived": "scene"
+                                          }
+                                        },
+                                        "children": []
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "key": "hero-21",
+                                      "id": "sample",
+                                      "testID": "landing-sample",
+                                      "component": "section",
+                                      "tabIndex": 0,
+                                      "label": {
+                                        "content": "sample.region"
+                                      },
+                                      "className": "landing-sample flex-none bg-report-page focus-visible:outline-2 focus-visible:outline-report-amber"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ReportPage",
+                                        "props": {
+                                          "key": "hero-21-page",
+                                          "view": {
+                                            "derived": "sample"
+                                          }
+                                        },
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
                               }
                             ]
                           },
                           {
                             "component": "Text",
                             "props": {
-                              "key": "hero-19",
+                              "key": "hero-22",
                               "testID": "landing-caption",
-                              "className": "px-4 py-3 text-[13px] leading-[18px] text-report-soft"
+                              "className": "text-[13px] leading-[18px] text-report-soft"
                             },
                             "children": [
                               {
@@ -479,14 +601,14 @@
                   "testID": "static-uses",
                   "id": "uses",
                   "component": "section",
-                  "className": "grid gap-10 scroll-mt-20 md:grid-cols-[5fr_7fr] md:items-start"
+                  "className": "grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-16 py-24 scroll-mt-20 max-[1080px]:grid-cols-1 max-[1080px]:gap-8 max-[640px]:py-16"
                 },
                 "children": [
                   {
                     "component": "Stack",
                     "props": {
                       "key": "uses-head",
-                      "className": "gap-3"
+                      "className": "gap-0"
                     },
                     "children": [
                       {
@@ -494,7 +616,7 @@
                         "props": {
                           "key": "uses-0",
                           "component": "h2",
-                          "className": "text-3xl font-extrabold tracking-tight text-report-ink md:text-[40px] md:leading-[44px]"
+                          "className": "max-w-[22ch] text-balance text-[40px] leading-[48px] font-bold tracking-[-.025em] text-report-ink max-[640px]:text-[30px] max-[640px]:leading-9"
                         },
                         "children": [
                           {
@@ -506,7 +628,7 @@
                         "component": "Text",
                         "props": {
                           "key": "uses-1",
-                          "className": "text-lg leading-7 text-report-muted"
+                          "className": "mt-4 max-w-[44ch] text-pretty text-[19px] leading-[30px] text-report-muted max-[640px]:text-[17px] max-[640px]:leading-[27px]"
                         },
                         "children": [
                           {
@@ -521,7 +643,7 @@
                     "props": {
                       "key": "uses-list",
                       "testID": "landing-uses-items",
-                      "className": "divide-y divide-report-line rounded-[24px] bg-report-card px-8 py-2 shadow-report-card"
+                      "className": "divide-y divide-report-line rounded-[24px] bg-report-card px-8 py-2 shadow-report-card max-[640px]:px-4 max-[640px]:py-1"
                     },
                     "children": [
                       {
@@ -534,14 +656,14 @@
                             "component": "Stack",
                             "props": {
                               "key": "uses-2-item",
-                              "className": "grid gap-1 py-6 md:grid-cols-[180px_1fr]"
+                              "className": "grid grid-cols-[180px_minmax(0,1fr)] items-baseline gap-x-8 gap-y-1 py-6 max-[640px]:grid-cols-1 max-[640px]:py-4"
                             },
                             "children": [
                               {
                                 "component": "Text",
                                 "props": {
                                   "key": "uses-2",
-                                  "className": "text-sm font-semibold text-report-soft md:row-span-2"
+                                  "className": "row-span-2 text-sm leading-5 font-semibold text-report-soft max-[640px]:row-auto"
                                 },
                                 "children": [
                                   {
@@ -554,7 +676,7 @@
                                 "props": {
                                   "key": "uses-3",
                                   "component": "h3",
-                                  "className": "text-[22px] leading-[30px] font-bold text-report-ink"
+                                  "className": "text-[22px] leading-[30px] font-bold tracking-[-.01em] text-report-ink max-[640px]:text-xl max-[640px]:leading-7"
                                 },
                                 "children": [
                                   {
@@ -566,7 +688,7 @@
                                 "component": "Text",
                                 "props": {
                                   "key": "uses-4",
-                                  "className": "text-base leading-7 text-report-muted"
+                                  "className": "text-base leading-6 text-report-muted"
                                 },
                                 "children": [
                                   {
@@ -588,14 +710,14 @@
                             "component": "Stack",
                             "props": {
                               "key": "uses-5-item",
-                              "className": "grid gap-1 py-6 md:grid-cols-[180px_1fr]"
+                              "className": "grid grid-cols-[180px_minmax(0,1fr)] items-baseline gap-x-8 gap-y-1 py-6 max-[640px]:grid-cols-1 max-[640px]:py-4"
                             },
                             "children": [
                               {
                                 "component": "Text",
                                 "props": {
                                   "key": "uses-5",
-                                  "className": "text-sm font-semibold text-report-soft md:row-span-2"
+                                  "className": "row-span-2 text-sm leading-5 font-semibold text-report-soft max-[640px]:row-auto"
                                 },
                                 "children": [
                                   {
@@ -608,7 +730,7 @@
                                 "props": {
                                   "key": "uses-6",
                                   "component": "h3",
-                                  "className": "text-[22px] leading-[30px] font-bold text-report-ink"
+                                  "className": "text-[22px] leading-[30px] font-bold tracking-[-.01em] text-report-ink max-[640px]:text-xl max-[640px]:leading-7"
                                 },
                                 "children": [
                                   {
@@ -620,7 +742,7 @@
                                 "component": "Text",
                                 "props": {
                                   "key": "uses-7",
-                                  "className": "text-base leading-7 text-report-muted"
+                                  "className": "text-base leading-6 text-report-muted"
                                 },
                                 "children": [
                                   {
@@ -642,14 +764,14 @@
                             "component": "Stack",
                             "props": {
                               "key": "uses-8-item",
-                              "className": "grid gap-1 py-6 md:grid-cols-[180px_1fr]"
+                              "className": "grid grid-cols-[180px_minmax(0,1fr)] items-baseline gap-x-8 gap-y-1 py-6 max-[640px]:grid-cols-1 max-[640px]:py-4"
                             },
                             "children": [
                               {
                                 "component": "Text",
                                 "props": {
                                   "key": "uses-8",
-                                  "className": "text-sm font-semibold text-report-soft md:row-span-2"
+                                  "className": "row-span-2 text-sm leading-5 font-semibold text-report-soft max-[640px]:row-auto"
                                 },
                                 "children": [
                                   {
@@ -662,7 +784,7 @@
                                 "props": {
                                   "key": "uses-9",
                                   "component": "h3",
-                                  "className": "text-[22px] leading-[30px] font-bold text-report-ink"
+                                  "className": "text-[22px] leading-[30px] font-bold tracking-[-.01em] text-report-ink max-[640px]:text-xl max-[640px]:leading-7"
                                 },
                                 "children": [
                                   {
@@ -674,7 +796,7 @@
                                 "component": "Text",
                                 "props": {
                                   "key": "uses-10",
-                                  "className": "text-base leading-7 text-report-muted"
+                                  "className": "text-base leading-6 text-report-muted"
                                 },
                                 "children": [
                                   {
@@ -799,7 +921,7 @@
                     "props": {
                       "key": "how-0",
                       "component": "h2",
-                      "className": "text-3xl font-extrabold tracking-tight text-report-ink md:text-[40px] md:leading-[44px]"
+                      "className": "max-w-[22ch] text-balance text-[40px] leading-[48px] font-bold tracking-[-.025em] text-report-ink max-[640px]:text-[30px] max-[640px]:leading-9"
                     },
                     "children": [
                       {
@@ -1018,7 +1140,7 @@
                     "props": {
                       "key": "pricing-0",
                       "component": "h2",
-                      "className": "text-3xl font-extrabold tracking-tight text-report-ink md:text-[40px] md:leading-[44px]"
+                      "className": "max-w-[22ch] text-balance text-[40px] leading-[48px] font-bold tracking-[-.025em] text-report-ink max-[640px]:text-[30px] max-[640px]:leading-9"
                     },
                     "children": [
                       {
@@ -1622,7 +1744,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json": "6658487e3f588280",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json": "ee37f9fb33df5646",
       "scripts/surfaces/parcel_product/F06/surfaces/web_landing.descriptor.json": "2bdc58bd2b39fa2a"
     }
   }
