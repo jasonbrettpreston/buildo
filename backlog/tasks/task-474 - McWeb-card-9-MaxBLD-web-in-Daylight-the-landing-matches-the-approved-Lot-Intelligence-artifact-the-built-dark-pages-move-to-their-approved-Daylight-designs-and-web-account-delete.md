@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T19:26:00Z'
+updated_date: '2026-11-30T19:28:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1057,6 +1057,8 @@ Session 8 (2026-11-30) step D (b) RR-0604: red tests first (web-landing.ui step 
 2026-11-30 session 12 step 5c (RR-0582, RR-0586, RR-0605 item 5): Create account as create-account.html frame 1 draws it: the name placeholder (new key field.name.placeholder "Your name or team"), the hint 13/18, and the terms box between the hint and the button (the TermsAcceptClient box pattern, styled as .form .sw); Create account stays enabled and, unticked, says "Tick the box to continue." (terms.required) and sends nothing. The box gates the sign-up on the page only; the terms record is still written by the terms step after the confirm link (no server change; reported).
 
 2026-11-30 session 12 step 5c fix (by the pictures): the terms box links are plain inline links so the sentence wraps as drawn (create-account.html:269); prior: 44 high link blocks split it over three lines.
+
+2026-11-30 session 12 step 5d (RR-0582): Reset your password frame 1: Back to log in is the text button inside the form under Send reset link (reset-password.html:268, .btn.g). Prior: a 14 plain link under the form. The sent, saved and expired states and the set-password page are not changed this session: they need a live action or a recovery session to picture (no database).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -283,6 +283,8 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
             <button type="submit" disabled={loading} className={primary}>
               {loading ? t[k.busy] : t[k.submit]}
             </button>
+            {/* task-474 step 5d (reset-password.html:268, .btn.g :129, :131): Back to log in, the text button under Send reset link. */}
+            {v.mode === 'reset' && <Link className="inline-flex min-h-[44px] items-center justify-self-start text-[16px]/[24px] font-semibold text-report-ink underline underline-offset-4 decoration-report-soft hover:decoration-report-ink" href="/login">{t['back.login']}</Link>}
           </form>
           {(v.mode === 'login' || v.mode === 'signup') && (
             <>
@@ -294,7 +296,6 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
           )}
           {v.mode === 'login' && <div className="flex flex-wrap items-center gap-x-2 text-[14px]/[20px] text-report-muted"><span>{t['login.create.prompt']}</span><Link className={link} href="/signup">{t['login.create.link']}</Link></div>}
           {v.mode === 'signup' && <div className="flex flex-wrap items-center gap-x-2 text-[14px]/[20px] text-report-muted"><span>{t['signup.login.prompt']}</span><Link className={link} href="/login">{t['signup.login.link']}</Link></div>}
-          {v.mode === 'reset' && <p className="text-sm text-report-muted"><Link className={quiet} href="/login">{t['back.login']}</Link></p>}
         </>
       );
     return (

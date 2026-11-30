@@ -342,3 +342,14 @@ describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
     for (const m2 of ['login', 'reset', 'set'] as const) expect([m2, h === html(m2) || html(m2).includes('mx-terms')]).toEqual([m2, false]);
   });
 });
+
+// task-474 McWeb card 9 step 5d (session 12, dated 2026-11-30; RR-0582; REVIEW-A /reset-password item 2): Reset your password as
+// reset-password.html frame 1 draws it (:264-269): "Back to log in" is the text button inside the form under Send reset link (.btn.g :129,
+// :131: 600 16/24, 44 high, on the left axis, underlined 4 below in the soft colour).
+describe('task-474 step 5d: Reset your password as Small Pages v8 draws it', () => {
+  it('Back to log in is the text button inside the form, under the button', () => {
+    const h = renderToStaticMarkup(createElement(LoginForm, { variant: { mode: 'reset', text: AUTH_TEXT, afterSignIn: '/parcel-tool' } }));
+    const m = /<\/button><a class="([^"]+)" href="\/login">Back to log in<\/a><\/form>/.exec(h);
+    expect((m?.[1] ?? '').split(/\s+/).sort().join(' ')).toBe('decoration-report-soft font-semibold hover:decoration-report-ink inline-flex items-center justify-self-start min-h-[44px] text-[16px]/[24px] text-report-ink underline underline-offset-4');
+  });
+});
