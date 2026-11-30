@@ -1,0 +1,33 @@
+{
+  "task": "MF-104",
+  "item": "task-74 (1.1): a lot whose stored size is under 50 m2 or over 5,000 m2 shows every option that would be shown, or is already not evaluated, as Not yet evaluated with the one closed reason lot_size_implausible and no number, and the lot's own size (lot.size, sheet.record) is hidden, on every customer read (web, phone, Tracked Lots) through the one shared projection; the lookup response withholds lot_size_sqm and lot_size_sqft and the loading-screen Lot line is not sent for such a lot; the window is the existing pinned constant LOT_SIZE_PLAUSIBLE_M2 (50 and 5,000, operator D-7 a and ONE-13 a).",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-11-30",
+  "head": "prereg 1 (round 219); commits 0, 1 (registry line and restamp), 2 (rule, tests, spec note)",
+  "cards": [
+    "Operator, verbatim (RR-0167, decision-37, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:738): \"ONE-13 a\" (option (a), ~/Buildo-scratch/lanes-20261117/gap-register/SITTING.md:42: outside the bounds the customer page shows the not-evaluated state with one closed reason text and no number).",
+    "Operator, verbatim (RR-0607, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3119): \"yes to task 94 and 74\".",
+    "Operator, verbatim (RR-0612, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3140): \"1. a 2.a. y 2b. yes 3. yes 4. yes 5. yes 6. change to 8 house types\" (2a: the lot's own size is hidden too; 2b: the lot-size reason always wins, the orchestrator's reading of yes as the recommended answer)."
+  ],
+  "plan": "PLAN-74-v1 on the task-74 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-74/context-r1.md (plan lens set and three seats); every finding ruled by the separate plan grounder in docs/reports/reviews/task-74/GROUNDER-PLAN.md and TRIAGE-PLAN.md; questions ruled in QUESTIONS-RULED.md. Tests first: section 3 of the plan governs. Carried defaults i to v of plan section 8 are defaults stated to the operator, not rulings.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, run by the orchestrator from the board (RR-0612 item 1), filed in docs/reports/lanes/2026-11-30/BL-MB74/; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens set (owed at output, run from the board)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "commits 1 and 2 land after task-474 (card 9) folds to wf2/board (plan section 6): the restamp runs the capture tools on that tip"
+  ],
+  "followups": [
+    "the owner-entered lot size: the card that turns the entry on decides which size the rule reads (L12 it.todo; plan section 10)",
+    "metering of an out-of-window lot once scenario lines enter the cost menu (MB-94 or MB-44): a later card's question (plan section 10)"
+  ],
+  "evidence": "docs/reports/lanes/2026-11-30/BL-MB74/",
+  "notes": [
+    "Spec 126 section 11b.3 (the report page row mobile_parcel_detail, 126:969) and section 11b.7 (A4 Report, 126:1060 \"scenario cards with headline numbers\") were read first (fe.53); no row or amendment there constrains this rule. The constraint is Spec 126:63 \"not_evaluated and not_modelled always shown, never hidden; status words come from a closed list\" and the 11a.3 precedent at 126:809 (not_in_engine_population displays as \"Not yet evaluated\")."
+  ]
+}

@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MB74'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-30T18:48:00Z'
+updated_date: '2026-11-30T18:51:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -260,4 +260,6 @@ regression#6 MED folded the proof compares b
 Dated note 2026-11-18 (M-246, prior text kept; RR-0167 · task-74 · Backlog; operator, verbatim: "ONE-13 a")
 
 2026-11-30 taken on the board at lane launch (lane BL-MB74, worktree /Users/brettpreston_macmini/Buildo-wt-mb74, branch wf2/mb74), RR-0240
+
+Dated note 2026-11-30 (M-246, prior text kept; MF-104 · McFrontend queue · lane BL-MB74, task-74, commit 0 of PLAN-74-v1 section 3). The rulings this card rests on, verbatim: RR-0607 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3119) "yes to task 94 and 74"; ONE-13 a (RR-0167, backlog/decisions/decision-37, MORNING-DECISIONS.md:738) "ONE-13 a", the option he chose at ~/Buildo-scratch/lanes-20261117/gap-register/SITTING.md:42 "(a) Outside the bounds the customer page shows the not-evaluated state with one closed reason text and no number; the same constant (project.ts:75) is read by the customer projection."; RR-0612 (MORNING-DECISIONS.md:3140) "1. a 2.a. y 2b. yes 3. yes 4. yes 5. yes 6. change to 8 house types": 2a, the lot's own size is hidden too (lot.size and sheet.record); 2b, the lot-size reason always wins over any stored reason (the reading that yes is the recommended answer is the orchestrator's, not his words). Carried defaults (stated to him, not objected to, not rulings): (i) options hidden today stay hidden; (ii) the sentence is the bare words Not yet evaluated; (iii) the loading-screen Lot line is hidden for an out-of-window lot; (iv) the lookup response withholds lot_size_sqm and lot_size_sqft for an out-of-window lot; (v) a lot with no recorded size stays as today: its options show and its numbers are sent. Answers to plan section 8: question 1 A (RR-0612 2b); question 2 B (default ii); question 3 B (default iii); question 4 B (the seed descriptions stay; the comment at project.ts:87 is edited); question 5 A (SITTING.md:42 option (a), the check is in the customer projection; B dropped). Commit 0 adds the MF-104 row (.cursor/MCFRONTEND-QUEUE.md; Next free id MF-105 by dated note; ids claimed ~/Buildo-scratch/ids/MF-104 and round-219), scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json (round 219; no by-law move; report moves in expected_other_moves) and docs/reports/panels/MF-104.json. Spec 126 section 11b.3 (126:969) and 11b.7 row A4 (126:1060) were read (fe.53): no row there constrains the rule; Spec 126:63 (not_evaluated always shown; closed status list) and the 11a.3 note at 126:809 are the constraints. Order (plan section 6): commits 1 and 2 land after task-474 (card 9) folds to wf2/board.
 <!-- SECTION:NOTES:END -->
