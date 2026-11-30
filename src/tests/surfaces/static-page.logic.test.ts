@@ -383,7 +383,9 @@ describe('task-466 T4 the new parts and the Daylight look', () => {
     const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
     // task-468 (FE-60, RR-0547; dated 2026-11-28): prose gains action (the act key), tested in the task-468 T4 block below. Prior pin: the eight roles without action.
     // task-474 session 13 (RR-0586; help.html:316-336): + question (a hairline row link) and the contact form roles. Prior pin: the nine roles ending action.
-    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action', 'question', 'select', 'option', 'email', 'message', 'placeholder', 'hint', 'send']);
+    // task-474 session 18 (dated 2026-11-30; RR-0629 Q2 "build now"; checkout-return.html:293 .btn.p): + primary (a same-origin link drawn as the full-width
+    // amber button, one per screen). Prior pin: the seventeen roles ending send.
+    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action', 'question', 'select', 'option', 'email', 'message', 'placeholder', 'hint', 'send', 'primary']);
     // task-474 (FE-62 N3, RR-0549; dated 2026-11-29): plans gains emphasis after intro (the offer line). Prior pin: the list without emphasis.
     expect(roles('plans')).toEqual(['heading', 'intro', 'emphasis', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
     expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
@@ -438,7 +440,9 @@ describe('task-468 T4 the act key of the action part', () => {
   it('the closed lists: prose gains action; the act list is the four; the plan list is unchanged', () => {
     const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
     // task-474 session 13 (RR-0586; help.html:316-336): + question (a hairline row link) and the contact form roles. Prior pin: the nine roles ending action.
-    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action', 'question', 'select', 'option', 'email', 'message', 'placeholder', 'hint', 'send']);
+    // task-474 session 18 (dated 2026-11-30; RR-0629 Q2 "build now"; checkout-return.html:293 .btn.p): + primary (a same-origin link drawn as the full-width
+    // amber button, one per screen). Prior pin: the seventeen roles ending send.
+    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action', 'question', 'select', 'option', 'email', 'message', 'placeholder', 'hint', 'send', 'primary']);
     // task-474 (FE-62 N3, RR-0549; dated 2026-11-29): plans gains emphasis after intro (the offer line). Prior pin: the list without emphasis.
     expect(roles('plans')).toEqual(['heading', 'intro', 'emphasis', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
     // task-474 (N5, RR-0549; dated 2026-11-29): + delete_account, keep_account; prior pin the four of card 8.

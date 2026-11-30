@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T20:59:00Z'
+updated_date: '2026-11-30T21:12:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1083,6 +1083,8 @@ Session 17 step 1 (2026-11-30; RR-0622/RR-0623 persona sign-in on the local test
 Session 17 step 2a (2026-11-30): the page after purchase pictured signed in as mctest-trial (hit, Small Pages v8 checkout-return.html frame 1) and mctest-paid (static, frame 2) at 1440 and true 390 (step14/2a-*, 2b-*). Fixed: the focus column centred with the 32 gap (:147-152 .screen.focus; prior left-aligned, 24 gap); the mark the 56 px pale green circle, centred (:152, :225 .ok-mark; prior a bare 36 px glyph, left); the trial lead 8 under the title (:68 .head). Departures by ruling: no Go to Lookup button and the operator's app line in place of "Using the app? Log in with the same account." (RR-0541 Page after purchase A). Still differs: the trial frame's lead and small lines ("You have 10 reports until ...", "Billing starts ...") against the built three 16/24 lines; the paid frame's label and value rows with rules against the built list "Plan: Basic" (both need new content or a rows part; not built here); the header's Lookup and Tracked Lots links (held shared header, task-480).
 
 Session 17 step 2b (2026-11-30): the checkout cancel page pictured signed in as mctest-paid beside Small Pages v8 checkout-return.html frame 3 Cancelled (step14/2c-*). Fixed: the centred focus column (prior the left 608 column), the lead 8 under the title, Back to plans centred. Still differs: the frame draws Back to plans as the full-width amber button (a prose link is the text link, walk fix step 1; a button needs a new prose part role) and a "Questions? Help & Support" line (no cancel content string; not added); the header's Lookup and Tracked Lots links (held, task-480).
+
+Session 18 step Q2a (2026-11-30; RR-0629 Q2 "build now", the new part Small Pages v8 checkout-return.html frame 3 Cancelled draws, :293 .btn.p): the cancel page's Back to plans becomes the full-width amber button. New prose role primary (a same-origin link drawn as the plan button's amber primary, L.planBtnP), registered in static-page.schema.json (the prose roles and the href roles, dated note), the descriptor and census notes, the 127 reports; no new component (Button, already listed). The binding refuses a second amber action on one screen (a primary, or a primary beside Keep my account; v8 :125 "primary (amber, once per app screen)"). Tests first: red-s18-a.out, green-s18-a.out in the lane dir.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

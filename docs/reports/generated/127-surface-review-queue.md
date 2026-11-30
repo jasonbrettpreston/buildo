@@ -1042,7 +1042,7 @@ Registry detail: [`S-100`](../../../docs/reports/generated/127-surface-registry.
 
 **1. What does it do, and for whom?**
 
-The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans.
+The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans as the one amber button.
 
 **2. Which tables and columns, produced by which step?**
 

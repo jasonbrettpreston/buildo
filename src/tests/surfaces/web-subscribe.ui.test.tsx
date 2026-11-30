@@ -215,7 +215,35 @@ describe('task-474 session 17 the checkout cancel page as the v8 frame', () => {
     expect(ns.find((n) => n.props.testID === 'static-column')!.props.className).toBe('mx-auto w-full max-w-[480px] gap-8 py-12 text-center');
     const kids = ns.find((n) => n.props.testID === 'static-cancel')!.children as StaticNode[];
     expect(kids[1]!.props.className).toBe('text-base leading-6 text-report-muted -mt-2');
+    // session 18 (dated 2026-11-30; RR-0629 Q2): Back to plans is now the full-width amber button (the block below); it fills the column, so it is
+    // neither centred nor at the left. Prior: the centred text link ([self-center, self-start] = [true, false]).
     const back = ns.find((n) => n.props.testID === 'static-link-/subscribe')!;
-    expect([/\bself-center\b/.test(String(back.props.className)), /\bself-start\b/.test(String(back.props.className))]).toEqual([true, false]);
+    expect([/\bw-full\b/.test(String(back.props.className)), /\bself-start\b/.test(String(back.props.className))]).toEqual([true, false]);
+  });
+});
+
+// task-474 session 18 (dated 2026-11-30; RR-0629 Q2 "build now": the new part the frame draws; Small Pages v8 checkout-return.html frame 3 Cancelled
+// :293 <a href="/plans" class="btn p">Back to plans</a>, :126-127 .btn (100% wide, 48 tall, 12 radius, 600 16/24) .btn.p (amber, ink text, 700, the
+// warm shadow), :153 centred in the focus column; :125 "primary (amber, once per app screen)"): the prose role primary is a same-origin link drawn as
+// the full-width amber button (the plan button's classes, L.planBtnP), and a screen carries at most one amber action (a primary or Keep my account).
+describe('task-474 session 18 the cancel page Back to plans as the full-width amber button', () => {
+  it('Back to plans is a filled amber lg Button link to /subscribe, full width, 48 tall, 12 radius; no text link is left', () => {
+    const { page, content } = staticPage('web_checkout_cancel', 'static');
+    const ns = nodes(staticWebTree(page));
+    const back = ns.filter((n) => n.props.testID === 'static-link-/subscribe');
+    expect(back.map((n) => [n.component, n.props.variant, n.props.color, n.props.size, n.props.className])).toEqual([[
+      'Button', 'filled', 'amber', 'lg',
+      'h-12 min-h-12 w-full rounded-xl bg-report-amber px-4 text-base leading-6 font-bold text-report-count-ink shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi',
+    ]]);
+    const html = ssr(staticWebTree(page), content);
+    expect(html).toMatch(/<a\b[^>]*href="\/subscribe"[^>]*>[\s\S]*?Back to plans/);
+  });
+  it('one amber action per screen: a second primary, or a primary beside Keep my account, throws', () => {
+    const two = structuredClone(staticPage('web_checkout_cancel', 'static').page) as Json;
+    two.sections[1].parts.push({ role: 'primary', content: 'cancel.back', href: '/subscribe' });
+    expect(() => staticWebTree(two as never)).toThrow('one amber action per screen');
+    const keep = structuredClone(staticPage('web_checkout_cancel', 'static').page) as Json;
+    keep.sections[1].parts.push({ role: 'action', content: 'cancel.back', act: 'keep_account' });
+    expect(() => staticWebTree(keep as never)).toThrow('one amber action per screen');
   });
 });

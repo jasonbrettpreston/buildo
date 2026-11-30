@@ -124,12 +124,15 @@
                     ]
                   },
                   {
-                    "component": "Text",
+                    "component": "Button",
                     "props": {
                       "key": "cancel-2",
                       "testID": "static-link-/subscribe",
                       "href": "/subscribe",
-                      "className": "inline-flex min-h-11 items-center self-center text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
+                      "size": "lg",
+                      "variant": "filled",
+                      "color": "amber",
+                      "className": "h-12 min-h-12 w-full rounded-xl bg-report-amber px-4 text-base leading-6 font-bold text-report-count-ink shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi"
                     },
                     "children": [
                       {
@@ -263,7 +266,7 @@
   "fingerprint": {
     "files": {
       "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.content.json": "bded59727fc2cbaf",
-      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.descriptor.json": "e44de8c9eae20f89"
+      "scripts/surfaces/parcel_product/F06/surfaces/web_checkout_cancel.descriptor.json": "ba9a5ea5c0891e80"
     }
   }
 }

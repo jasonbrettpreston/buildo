@@ -1977,7 +1977,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `S-100` · scope `parcel_product` · feature `F06` · build order 1067 · batch `B2` · review `unreviewed` — The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.
 
-**What it is.** The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans.
+**What it is.** The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans as the one amber button.
 
 **What it reads and writes.** This surface reaches **no API contract at all**: every word is a content key of its own content file, laid out by its page in the static page table.
 
@@ -2041,7 +2041,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx`
 
-> ⚠️ task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved"; RR-0496 (MD:2583): "Directing people to use the app after purchasing.").
+> ⚠️ task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved"; RR-0496 (MD:2583): "Directing people to use the app after purchasing."). Dated 2026-11-30 (task-474 session 18; RR-0629 Q2 "build now" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 3 Cancelled :293 .btn.p): Back to plans is the new prose role primary, the full-width amber button (prior: a text link).
 
 <a id="s-101"></a>
 

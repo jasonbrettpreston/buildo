@@ -503,7 +503,9 @@ const proseNode = (s: StaticSection): StaticNode => {
       kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: L.actForm }, [
         node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls }, [txt(p)]),
       ]));
-    } else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
+    // task-474 session 18 (dated 2026-11-30; RR-0629 Q2 "build now" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 3 Cancelled :293 .btn.p, :126-127): a primary is the full-width amber button link (the plan button's classes).
+    } else if (p.role === 'primary') kids.push(linkNode(p, key, 'filled', 'amber', L.planBtnP));
+    else if (p.role === 'mailto') kids.push(node('Button', { key, testID: `static-mailto-${p.topic}`, topic: p.topic, mailto: derived(MAILTO_READ), size: 'lg', variant: 'light', color: 'amber', className: L.mailto }, [txt(p)]));
     else kids.push(node('Button', { key, testID: 'static-retry', size: 'lg', variant: 'filled', color: 'amber', className: L.retry, onClick: { action: 'retry' } }, [txt(p)]));
   });
   if (contact.form !== null) fail(`${s.id}: a form ends at its send`);
@@ -851,6 +853,9 @@ export function staticWebTree(page: StaticPage): StaticNode {
   const foot = sections.find((s) => s.kind === 'footer');
   const body = sections.filter((s) => s.kind !== 'footer' && (s.kind !== 'hero' || titled(s)));
   const parts = body.flatMap((s) => s.parts);
+  // task-474 session 18 (dated 2026-11-30; RR-0629 Q2; checkout-return.html:125 "primary (amber, once per app screen)"): a plain page carries at most one
+  // amber action among its primary and Keep my account parts (the plans boxes keep their own first-box rule, plansNode).
+  if (parts.filter((p) => p.role === 'primary' || (p.role === 'action' && p.act === 'keep_account')).length > 1) fail('one amber action per screen');
   const width = landing ? L.landing : body.some((s) => s.kind === 'plans') ? L.wide
     : parts.some((p) => p.role === 'link' && typeof p.href === 'string' && p.href.includes('#')) ? L.read
       : parts.some((p) => p.role === 'mark') || body.some((s) => FOCUS_SECTIONS.includes(s.id)) ? L.focus : L.column; // session 17 step 2b: + FOCUS_SECTIONS

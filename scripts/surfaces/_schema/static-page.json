@@ -2905,7 +2905,7 @@
         "content": "cancel.body"
        },
        {
-        "role": "link",
+        "role": "primary",
         "content": "cancel.back",
         "href": "/subscribe"
        }
