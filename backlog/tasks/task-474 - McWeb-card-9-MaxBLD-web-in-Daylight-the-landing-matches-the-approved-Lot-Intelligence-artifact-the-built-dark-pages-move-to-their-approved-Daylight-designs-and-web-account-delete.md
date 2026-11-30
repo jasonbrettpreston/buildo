@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T15:49:00Z'
+updated_date: '2026-11-30T15:51:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -883,6 +883,10 @@ src/lib/surfaces/maxbld-subscribe.ts, src/tests/subscribe.security.test.ts, src/
 - whether the signed-in pages can be pictured without a database write;
 - whether any new colour token is needed;
 - whether choose-plan-action.infra reads the signed-out path as written (I will read it at build).
+
+### Walk fix plan v1, dated addition 2026-11-30 (RR-0590, RR-0591)
+- Terms box (RR-0591): option A of section 3b. The box is on Create account only; no box on Log in. A first-time Google user (no tos_accepted_at recorded) is sent to the sign-up route showing only the box and Continue; maxbldAcceptTermsAction records the time (server-stamped, only while empty). src/app/auth/callback/route.ts stays off the Files line; the redirect for a missing terms time lives in maxbld-after-sign-in.ts and require-parcel-tool-page.ts (both already on the Files line).
+- Help Send (RR-0590, the orchestrator's reading of the operator's "a", not yet confirmed by him): the Contact us form is drawn as in the mock (Topic, Your email, Message) and Send message is switched off, with one line beside it, until the server part exists; no log action, no table, no mail. Proposed line, for his wording: "Sending from this page is coming soon." Option 1 of section 3c; options 2 to 4 are dropped.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -973,6 +977,8 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; o
 2026-11-29 FE-05 fix (lane BL-MCWEB474; RR-0571; Spec 126 §5.3): StaticBinding.tsx holds no arithmetic and no literal but 0 and 1: brandOf splits at the edges of the two-tone word with lookarounds and destructures the anchored match; twoLevels uses the file's one-slot check (indexOf, lastIndexOf; the :528 precedent); optionRows takes rows.at(-1) and draws the rows it receives; the three-row cap is the server's (maxbld-landing.ts LANDING_OPTION_ROWS, optionsView, sent as report.options; StaticReport gains options; the tree's options key reads derived options). The two web_landing goldens regenerated (that key only). The no-maths scan's own scanModules run in memory: 18 modules, 0 findings. The drawn wordmark, figure and rows are pinned by static-web-binding.ui.test.tsx:193 and web-landing.ui.test.tsx:184 (Max + BLD in report-wordmark), web-landing.ui.test.tsx figure case (value and label spans) and the N4 case (three option rows); the server cap by the new web-landing.logic.test.ts case.
 
 2026-11-30 (lane BL-MCWEB474): the operator walk of 2026-11-30 on f7d26ddc9 FAILED (the landing and the small pages do not match the Lot Intelligence artifact and Small Pages v8); rulings RR-0581 to RR-0589 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); findings ~/Buildo-scratch/lanes-20261130/web-walk-474/WALK-FINDINGS-20261130.md with REVIEW-A-signin-family.md and REVIEW-B-help-terms-plans.md beside it. The walk fix plan v1 is added under the Implementation Plan (also ~/Buildo-scratch/lanes-20261130/web-walk-474/lane/FIX-PLAN-v1.md); six paths join both Files lines (the plan's RR-0570 list).
+
+2026-11-30 (lane BL-MCWEB474): RR-0591 (terms box on Create account only, option A) and RR-0590 (help form drawn, Send switched off with one line, wording proposed for the operator) added under the walk fix plan as a dated addition. The plan lens stage (rule-lists.mjs plan-prep review) refused before writing any file: task-474 is RUNNING, not LATER or WAITS.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
