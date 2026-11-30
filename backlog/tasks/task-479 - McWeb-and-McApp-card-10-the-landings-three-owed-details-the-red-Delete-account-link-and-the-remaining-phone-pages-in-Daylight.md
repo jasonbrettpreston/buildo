@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T17:01:00Z'
+updated_date: '2026-11-30T17:04:00Z'
 labels:
   - McWeb
   - McApp
@@ -273,4 +273,6 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 2026-11-30, commit 2 (theme): red proof/red-2.out (the pre-commit related run: C-11m RED case fails at surface-conformance.logic.test.ts:751, 1 failed | 64 passed); green: mobile-theme.json roles to report-* keys, emit-mobile-theme.mjs --write (18 roles, 8 pairs) and --check ok, the lock 12 passed (proof/green-2-mobile.out); Spec 117 section 7 and Spec 90 Theme Constraint dated notes.
 
 2026-11-30, commit 2 deviation: the Spec 90 Theme Constraint dated note (plan commit 2) is NOT landed. Editing Spec 90 makes docs/reports/generated/rule-lists-by-kind.md stale (rule-lists page check in pre-commit) and regenerating it is refused by check-task-files: "docs/reports/generated/rule-lists-by-kind.md is outside the Files: line of task-479 ... Declare it on the task or move it to its own task." The note text is kept at ~/Buildo-scratch/lanes-20261130/BL-MCAPP479/spec90-with-note.md for the orchestrator (a Files line change on the card).
+
+2026-11-30, commit 3 (native): red proof/red-3.out (5 failed: appIcon splash, ErrorBoundary look, the lock app.json, ErrorBoundary and StatusBar cases); green proof/green-3.out (6 suites, 101 tests, with nativeProjectConfig, notificationHandler.behaviour, routerHygiene.lint unedited); typecheck 0. SDK 58 gate (plan commit 3): read on the lane prebuild, not docs online: iOS SplashScreen.storyboard paints systemBackgroundColor with no colour set, so splash.backgroundColor is inert without the expo-splash-screen plugin; Android userInterfaceStyle needs expo-system-ui (prebuild warning text "Install expo-system-ui in your project to enable this feature."). Both are new packages: OPERATOR question carried, nothing added; app.json values set anyway (iOS UIUserInterfaceStyle Light takes effect; the launch screen becomes the system white).
 <!-- SECTION:NOTES:END -->

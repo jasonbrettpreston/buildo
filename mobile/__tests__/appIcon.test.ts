@@ -45,10 +45,11 @@ describe('the phone icon (task-313 M9)', () => {
   it('the three files exist, none is a template, icon.png is 1024 opaque, the adaptive foreground is 1024', () => {
     expect(iconProblems(REAL)).toEqual([]);
   });
-  it('the Android adaptive background is the paper colour #f4f1eb; the splash keeps #09090b and no image (M7)', () => {
+  // task-479 (PLAN-479-phone-now commit 3; RR-0546): the splash is the paper colour, still no image (the image is RR-0575 (a), the later half).
+  it('the Android adaptive background is the paper colour #f4f1eb; the splash is the paper colour #f4f1eb and no image', () => {
     const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo;
     expect(app.android.adaptiveIcon.backgroundColor).toBe('#f4f1eb');
-    expect(raw.splash).toEqual({ resizeMode: 'contain', backgroundColor: '#09090b' });
+    expect(raw.splash).toEqual({ resizeMode: 'contain', backgroundColor: '#f4f1eb' });
   });
   it('planted: a copy of a template file under the icon name is found', () => {
     const tmpl = read('assets/splash-icon.png');

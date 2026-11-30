@@ -15,7 +15,7 @@ const MOBILE = path.resolve(__dirname, '..');
 const read = (p: string): string => fs.readFileSync(path.join(MOBILE, p), 'utf8');
 
 /** The legacy dark tokens: palette classes of the dark theme and the hexes of the old zinc / feed palette. */
-const LEGACY_CLASS = /\b(?:bg|text|border|ring|fill|stroke|placeholder|divide|from|to|via)-(?:zinc-\d{2,3}|red-\d{3}|amber-\d{3}|feed)\b/g;
+const LEGACY_CLASS = /\b(?:bg|text|border|ring|fill|stroke|placeholder|divide|from|to|via)-(?:zinc-\d{2,3}|red-\d{3}|amber-\d{3}|feed|bg-feed|bg-card|bg-elevated|border-subtle|text-primary|text-secondary|text-muted|amber-hardhat|amber-glow|red-alert|green-go)\b/g;
 const DARK_HEX = /#(?:09090b|0e0e10|131315|18181b|27272a|3f3f46|52525b|71717a|a1a1aa|9ca3af)\b|rgba\(\s*19\s*,\s*19\s*,\s*21/gi;
 
 export function legacyTokens(src: string): string[] {
@@ -25,6 +25,7 @@ export function legacyTokens(src: string): string[] {
 describe('the lock scanner itself (planted cases)', () => {
   it('finds each planted legacy token', () => {
     expect(legacyTokens('className="bg-zinc-950 text-red-400 border-amber-500 bg-feed"')).toEqual(['bg-zinc-950', 'text-red-400', 'border-amber-500', 'bg-feed']);
+    expect(legacyTokens('className="bg-bg-feed text-red-alert text-text-muted border-border-subtle text-amber-hardhat"')).toHaveLength(5);
     expect(legacyTokens("{ screen: '#0e0e10', shelf: 'rgba(19,19,21,0.95)', border: '#27272a', inactive: '#9ca3af' }")).toHaveLength(4);
   });
   it('passes the Daylight report-* classes and hexes', () => {
@@ -66,5 +67,23 @@ describe('the default library theme is Daylight (commit 2)', () => {
     const css = read('global.css');
     expect(css).toMatch(/--background: 40.0 29.0% 93.9%;/);
     expect(css).toMatch(/--foreground: 36.0 9.4% 10.4%;/);
+  });
+});
+
+describe('the native colours and the boundary are Daylight (commit 3)', () => {
+  const app = JSON.parse(read('app.json')).expo as { userInterfaceStyle: string; splash: { backgroundColor: string } };
+  it('app.json: userInterfaceStyle light and the paper splash colour', () => {
+    expect(app.userInterfaceStyle).toBe('light');
+    expect(app.splash.backgroundColor).toBe('#f4f1eb');
+    expect(legacyTokens(read('app.json'))).toEqual([]);
+  });
+  it('ErrorBoundary holds no legacy dark token', () => {
+    expect(legacyTokens(read('src/components/ErrorBoundary.tsx'))).toEqual([]);
+  });
+  it('the root layout mounts one StatusBar whose style follows the product (dark icons for MaxBLD, light for the lead app)', () => {
+    const src = read('app/_layout.tsx');
+    expect(src).toMatch(/import \{ StatusBar \} from 'expo-status-bar';/);
+    expect(src).toMatch(/const STATUS_BAR_STYLE = APP_PRODUCT === 'parcel_tool' \? 'dark' : 'light';/);
+    expect(src.match(/<StatusBar style=\{STATUS_BAR_STYLE\} \/>/g)).toHaveLength(1);
   });
 });

@@ -48,24 +48,24 @@ export class ErrorBoundary extends React.Component<Props, State> {
   render(): React.ReactNode {
     if (this.state.hasError) {
       return (
-        <SafeAreaView className="flex-1 bg-bg-feed items-center justify-center px-6">
-          <Text className="text-red-alert font-mono text-sm tracking-widest uppercase mb-3">
+        // task-479 (PLAN-479-phone-now commit 3; RR-0546): Daylight, in the Small Pages v8 type and button scale (login.html:72, :128):
+        // the paper ground, the ink title 700 22/28, the message 14/20 in the soft grey, a white second button 48 high, radius 12.
+        <SafeAreaView testID="error-boundary" className="flex-1 bg-report-page dark:bg-report-page items-center justify-center px-6">
+          <Text className="text-report-ink dark:text-report-ink text-[22px] leading-[28px] font-bold text-center mb-2">
             Something went wrong
           </Text>
           {this.state.errorMessage && (
-            <Text className="text-text-muted text-xs text-center font-mono mb-8 leading-relaxed">
+            <Text className="text-report-soft dark:text-report-soft text-[14px] leading-[20px] text-center mb-6">
               {this.state.errorMessage}
             </Text>
           )}
           <Pressable
             onPress={this.handleReset}
-            className="bg-zinc-800 border border-zinc-700 rounded-sm px-6 py-3 active:opacity-70"
+            className="min-h-[48px] items-center justify-center rounded-xl bg-report-button dark:bg-report-button border border-report-button-border dark:border-report-button-border px-6 active:opacity-85"
             accessibilityRole="button"
             accessibilityLabel="Try again"
           >
-            <Text className="text-text-primary font-mono text-sm tracking-wide">
-              TRY AGAIN
-            </Text>
+            <Text className="text-report-ink dark:text-report-ink text-[16px] leading-[24px] font-semibold">Try again</Text>
           </Pressable>
         </SafeAreaView>
       );
