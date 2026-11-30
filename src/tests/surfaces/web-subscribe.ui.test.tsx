@@ -378,3 +378,21 @@ describe('task-474 session 19 the Account page rows, labels and Delete account',
     for (const l of links) expect(String(l.props.className)).not.toMatch(/text-report-no/);
   });
 });
+
+// task-474 session 19 step 3 (dated 2026-11-30; Small Pages v8 delete-account.html frame 6 :331 <div class="btns"> Keep my account then Log out, :138
+// .btns gap 12): on pending deletion Keep my account and Log out are one group, Log out 12 under Keep (the section's 16 gap less 4). Prior: Log out in
+// its own section, 32 + its own inset below (about 48 in the picture, step15/3e2).
+describe('task-474 session 19 pending deletion: Log out 12 under Keep my account', () => {
+  it('Keep and Log out in the one account section; the Log out form pulls up 4', () => {
+    const ns = nodes(staticWebTree(staticPage('web_account', 'unauthorized').page));
+    const sec = ns.find((n) => n.props.testID === 'static-account')!;
+    const ids = (sec.children as StaticNode[]).map((n) => String(n.props.testID));
+    expect(ids.slice(-2)).toEqual(['static-act-keep_account', 'static-act-sign_out']);
+    expect([sec.props.className, (sec.children as StaticNode[]).at(-1)!.props.className]).toEqual(['gap-4', 'w-full -mt-1']);
+    expect(ns.some((n) => n.props.testID === 'static-session')).toBe(false);
+  });
+  it('a Log out not after Keep keeps its place', () => {
+    const f = nodes(staticWebTree(staticPage('web_account', 'hit').page)).find((n) => n.props.testID === 'static-act-sign_out')!;
+    expect(f.props.className).toBe('w-full');
+  });
+});

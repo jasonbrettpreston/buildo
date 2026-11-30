@@ -3594,13 +3594,7 @@
         "role": "action",
         "content": "opening.deleted.keep",
         "act": "keep_account"
-       }
-      ]
-     },
-     {
-      "kind": "prose",
-      "id": "session",
-      "parts": [
+       },
        {
         "role": "action",
         "content": "account.sign_out",

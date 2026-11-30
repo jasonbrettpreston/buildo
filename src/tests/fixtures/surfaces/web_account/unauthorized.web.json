@@ -181,35 +181,23 @@
                         ]
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "component": "Stack",
-                "props": {
-                  "key": "session",
-                  "testID": "static-session",
-                  "id": "session",
-                  "component": "section",
-                  "className": "gap-4"
-                },
-                "children": [
+                  },
                   {
                     "component": "Stack",
                     "props": {
-                      "key": "session-0",
+                      "key": "account-5",
                       "testID": "static-act-sign_out",
                       "component": "form",
                       "submit": {
                         "action": "signOut"
                       },
-                      "className": "w-full"
+                      "className": "w-full -mt-1"
                     },
                     "children": [
                       {
                         "component": "Button",
                         "props": {
-                          "key": "session-0-b",
+                          "key": "account-5-b",
                           "testID": "static-act-sign_out-button",
                           "type": "submit",
                           "size": "lg",

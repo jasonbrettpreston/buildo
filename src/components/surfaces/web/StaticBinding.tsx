@@ -337,6 +337,7 @@ export const WEB_STATIC_LAYOUT = {
   form: 'mt-auto',
   // task-468 (account.html:281 "btn g", the tertiary Log out; :398-401 the full-width billing rows, without the chevron glyph: no part draws it).
   actForm: 'w-full',
+  actAfterKeep: 'w-full -mt-1', // task-474 session 19 step 3 (delete-account.html:331 .btns, :138 gap 12): the action right after Keep my account, 12 under it in the 16 gap
   // task-474 session 18 step 3 (dated 2026-11-30; account.html:281, delete-account.html:331 btn g; .btn.g :129-131): Log out is the text button: ink 600
   // 16/24, underlined 4 below in the soft colour, 44 tall, no padding, on the left axis. Prior: 'self-start rounded-xl text-report-muted' (padded, muted).
   signOut: 'self-start h-auto min-h-11 rounded-none px-0 text-base leading-6 font-semibold text-report-ink underline decoration-report-soft underline-offset-4 hover:bg-transparent',
@@ -536,7 +537,7 @@ const proseNode = (s: StaticSection): StaticNode => {
       // task-468 (FE-60): a form whose one submit button posts no field; bound by name to the mount's server action at render.
       const quiet = p.act === 'sign_out';
       const cls = quiet ? L.signOut : p.act === 'delete_account' ? L.actDanger : p.act === 'keep_account' ? L.planBtnP : L.billingRow; // task-474 (N5); session 16: Keep stays the plan button's amber primary (v8 .btn.p)
-      kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: L.actForm }, [
+      kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: s.parts[i - 1]?.act === 'keep_account' ? L.actAfterKeep : L.actForm }, [
         node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls }, [txt(p)]),
       ]));
     // task-474 session 18 (dated 2026-11-30; RR-0629 Q2 "build now" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 3 Cancelled :293 .btn.p, :126-127): a primary is the full-width amber button link (the plan button's classes).

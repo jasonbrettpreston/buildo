@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T21:34:00Z'
+updated_date: '2026-11-30T21:38:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1093,6 +1093,8 @@ Session 18 step 3 (2026-11-30): the Account pairs (step15/3*) beside Small Pages
 Session 19 step 1 (2026-11-30): the focus column gaps (Small Pages v8 checkout-return.html:147 .screen.focus gap 32 between the groups, :68 .head gap 8, :79 .small 13/18 t3). A focus section (one with the mark, or a FOCUS_SECTIONS id: the page after purchase and the cancel page) has the 32 gap (prior the 16 prose gap); the paragraphs right after the title are the head, each 8 under the one before (-mt-6; prior -mt-2 in the 16 gap, session 17 pins updated with dated notes); a paragraph that closes the section (the app line) is the small line, 32 below. Plans and the other prose pages keep the 16 gap. No new part. Tests first: red-s19-a.out, green-s19-a.out in the lane dir.
 
 Session 19 step 2 (2026-11-30): the Account page beside Small Pages v8 account.html frame 6 (:398-417). Email and Plan are fact rows (dl.rows :180-185; the fact role of RR-0629 Q2; content account.email "Email", account.plan_name "Plan", prior "Email: {value}" and "Plan: {value}" paragraphs); the Profile and Plan headings are the small-caps section label (h2.sec-h :82) in the 12 gap section (.section :66; prior the 18/24 bold heading in the 16 gap); Delete account is the error red text link (a.btn.d :130-131; prior the ink underlined prose link). Reports used and Current period ends stay the served sentences (server values are whole sentences; maxbld-account reads unchanged this session). No new part. Tests first: red-s19-b.out, green-s19-b.out in the lane dir.
+
+Session 19 step 3 (2026-11-30): pending deletion beside Small Pages v8 delete-account.html frame 6 (:331 .btns, :138 gap 12): Keep my account and Log out are one group, so the unauthorized state's Log out joins the account section (prior its own session section) and the action right after Keep pulls up 4 (16 gap less 4 = 12; prior about 48). Not served for mctest-deleted: "It's set to be deleted on {date}." (deleted_line) is filled only from user_profiles.account_deleted_at (src/lib/surfaces/maxbld-account.ts:133 the read, :137 deletedAt, :175 deleted_line only when deletedAt is set); the persona is pending deletion through its entitlement status cancelled_pending_deletion (accountStateOf :85) and the seeder writes no account_deleted_at (scripts/mctest/seed-personas.mjs:144 inserts user_id and trade_slug only), so keepValued leaves the line out. No database write. Tests first: red-s19-c.out, green-s19-c.out in the lane dir.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
