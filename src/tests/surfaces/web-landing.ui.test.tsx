@@ -812,6 +812,45 @@ describe('task-474 step D (b): the scene engine plays the sample box', () => {
     expect(css).toContain('.lsa > .lsa-defs { position:absolute; width:0; height:0; overflow:hidden }');
   });
 
+  // Session 11 step 3 (C5): reduced motion is the calm view as the artifact does it (index.html:1376-1379 calm(), :1385-1387): the end drawn at once
+  // with every part settled (render allDone), the report view without its settle animation, the .calm class (no CSS motion), no Skip or Replay;
+  // play() under reduced motion is the calm view again; a change to reduced motion mid-play goes calm. Prior: reduced motion was toEnd at once.
+  it('reduced motion: the calm view at once (settled report view, .calm, no Skip or Replay); play stays calm; turning reduced motion on goes calm', async () => {
+    const prior = window.matchMedia;
+    let reduce = true; const subs: Array<(e: { matches: boolean }) => void> = [];
+    Object.defineProperty(window, 'matchMedia', { writable: true, value: (q: string) => ({ get matches() { return q.includes('reduce') && reduce; }, media: q, onchange: null, addListener: () => undefined, removeListener: () => undefined, addEventListener: (_: string, cb: (e: { matches: boolean }) => void) => { if (q.includes('reduce')) subs.push(cb); }, removeEventListener: () => undefined, dispatchEvent: () => false }) });
+    try {
+      const { demo, q } = await live();
+      const ctl = q('[data-testid="landing-frame-bar"] a[href="/#sample"]');
+      const calmNow = (): void => {
+        expect(demo.state).toBe('calm');
+        expect(['calm', 'rv'].map((c) => q('.lsa').classList.contains(c))).toEqual([true, true]);
+        expect(ctl.hidden).toBe(true);
+        expect([q('[data-part="cover"]').style.opacity, q('[data-part="cover"]').style.transform]).toEqual(['1', 'none']);
+        expect(q('[data-part="schint"]').hidden).toBe(false);
+      };
+      calmNow();
+      act(() => demo.play());
+      calmNow();
+      cleanup(); ios = [];
+      reduce = false;
+      const b = await live();
+      act(() => { ios.forEach((cb) => cb([{ isIntersecting: true, intersectionRatio: 0.4 }])); });
+      expect(b.demo.state).toBe('playing');
+      expect(b.q('.lsa').classList.contains('calm')).toBe(false);
+      reduce = true;
+      act(() => { subs.forEach((cb) => cb({ matches: true })); });
+      expect(b.demo.state).toBe('calm');
+      expect(b.q('.lsa').classList.contains('calm')).toBe(true);
+      reduce = false;
+      act(() => b.demo.seek(b.demo.T_FOLD));
+      expect(b.q('.lsa').classList.contains('calm')).toBe(false);
+      expect(b.q('[data-testid="landing-frame-bar"] a[href="/#sample"]').hidden).toBe(false);
+    } finally {
+      Object.defineProperty(window, 'matchMedia', { writable: true, value: prior });
+    }
+  });
+
   it('for task-481: startSample takes an onReady callback, called once when the report is ready', async () => {
     const { q } = await live();
     const host = document.createElement('div');

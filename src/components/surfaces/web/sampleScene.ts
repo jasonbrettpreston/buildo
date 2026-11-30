@@ -779,6 +779,7 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
   const say = (s: string): void => { if (status) status.textContent = s; };
   const mode = (run: boolean): void => {
     if (ctl === null) return;
+    ctl.hidden = false;
     const word = [...ctl.childNodes].find((n) => n.nodeType === 3);
     if (word) word.textContent = run ? 'Skip' : 'Replay';
     ctl.querySelector('path')?.setAttribute('d', run ? SKIP_D : REPLAY_D);
@@ -820,13 +821,20 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
   const setProg = (t: number): void => { if (progI) progI.style.transform = `scaleX(${Math.min(1, Math.max(0, t) / T_READY).toFixed(3)})`; };
   const done = (animate: boolean): void => { state = 'done'; mode(false); say('Report ready'); setProg(T_READY); enterRV(animate); model.onReady?.(); };
   const loop = (now: number): void => { const t = now - t0; render(t); setProg(t); if (t < T_DONE) raf = requestAnimationFrame(loop); else done(true); };
+  const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  // the calm view (index.html:1376-1379): reduced motion draws the end with every part settled, no motion, no Skip or Replay
+  const calm = (): void => {
+    stop(); exitRV(); state = 'calm'; root.classList.add('calm'); resetState(); measure();
+    render(T_READY + 1000, { allDone: true }); done(false); state = 'calm'; if (ctl) ctl.hidden = true;
+  };
   const play = (): void => {
-    stop(); exitRV(); resetState(); measure();
+    stop(); exitRV(); root.classList.remove('calm'); resetState(); measure();
+    if (mq?.matches) { calm(); return; }
     state = 'playing'; mode(true); say('Building the sample');
     t0 = performance.now(); raf = requestAnimationFrame(loop);
   };
-  const toEnd = (): void => { stop(); exitRV(); measure(); render(T_DONE); done(false); };
-  const seek = (ms: number): void => { stop(); exitRV(); state = 'seek'; measure(); resetState(); render(ms); setProg(ms); mode(false); };
+  const toEnd = (): void => { stop(); exitRV(); root.classList.remove('calm'); measure(); render(T_DONE); done(false); };
+  const seek = (ms: number): void => { stop(); exitRV(); state = 'seek'; root.classList.remove('calm'); measure(); resetState(); render(ms); setProg(ms); mode(false); };
   const onCtl = (e: MouseEvent): void => { e.preventDefault(); if (state === 'done' || state === 'seek') play(); else toEnd(); };
   const onHint = (e: MouseEvent): void => {
     e.preventDefault(); if (scroller === null) return;
@@ -842,23 +850,24 @@ export function startSample(root: HTMLElement, model: SampleModel): SampleContro
   };
   ctl?.addEventListener('click', onCtl); hintA.addEventListener('click', onHint); cover.addEventListener('click', onCover);
   scroller?.addEventListener('scroll', hintSync, { passive: true });
-  const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const hasIO = typeof IntersectionObserver !== 'undefined';
   const io = hasIO ? new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio >= 0.35 && state === 'idle') play(); }); }, { threshold: [0, 0.35] }) : null;
   const ioOut = hasIO ? new IntersectionObserver((es) => { if (es[0] && !es[0].isIntersecting && state === 'playing') toEnd(); }) : null;
-  // reduced motion, or no IntersectionObserver: the end at once (the calm view itself is a later sub-step)
-  if (mq?.matches || !io || !ioOut) toEnd();
+  // reduced motion, or no IntersectionObserver: the calm view (index.html:1384-1386); turning reduced motion on goes calm
+  if (mq?.matches || !io || !ioOut) calm();
   else { measure(); render(0); setProg(0); mode(true); say('Building the sample'); io.observe(root); ioOut.observe(root); }
   const onResize = (): void => {
     if (rvOn) { fitHeight(); hintSync(); return; }
     measure(); if (state === 'idle') render(0); else if (state === 'seek') render(T_READY);
   };
   window.addEventListener('resize', onResize);
+  const onMq = (e: { matches: boolean }): void => { if (e.matches) calm(); };
+  mq?.addEventListener?.('change', onMq);
   return {
     TIMING, T_FOLD, T_READY, T_DONE, seek, play, replay: play, toEnd,
     get state() { return state; },
     destroy: () => {
-      stop(); io?.disconnect(); ioOut?.disconnect(); window.removeEventListener('resize', onResize);
+      stop(); io?.disconnect(); ioOut?.disconnect(); window.removeEventListener('resize', onResize); mq?.removeEventListener?.('change', onMq); root.classList.remove('calm');
       ctl?.removeEventListener('click', onCtl); hintA.removeEventListener('click', onHint); cover.removeEventListener('click', onCover); scroller?.removeEventListener('scroll', hintSync);
       exitRV(); hint.remove(); frame?.classList.remove('lsa-on');
     },

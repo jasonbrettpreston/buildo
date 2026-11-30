@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T18:58:00Z'
+updated_date: '2026-11-30T19:06:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1045,6 +1045,8 @@ Session 8 (2026-11-30) step D (b) RR-0604: red tests first (web-landing.ui step 
 2026-11-30 session 11 step 1: the option pictures in the artifact's report-model look (index.html:505 symbols, shared/iso-model.mjs): lot outline #d98a00 at 1.3 (was #e08a00 at 1.5), the whiter card palette, lane strips #ece6da, sage trees; the gradient and blur move to an always-drawn 0x0 svg (the stage svg is hidden in the report view, which left the trees hollow).
 
 2026-11-30 session 11 step 2 (C3): the frame bar label reads Sample on a phone (index.html:473 .fb-x hidden at <=640). One content key still; the binding splits the resolved text after the first word (a narrowTail prop, the brandOf/tmOf pattern), the tail span hidden at <=640. No new component and no new content key.
+
+2026-11-30 session 11 step 3 (C5): reduced motion is the calm view as the artifact (index.html:1376-1387): the end drawn settled (allDone), the report view without its settle animation, the .calm class, no Skip or Replay; play under reduced motion stays calm; a change to reduced motion goes calm. Prior: toEnd at once.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
