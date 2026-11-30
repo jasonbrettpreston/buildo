@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-11-30T15:03:00Z'
+updated_date: '2026-11-30T15:32:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -45,4 +45,6 @@ Why: the operator's phone walk of 2026-11-26 (~/Buildo-scratch/lanes-20261126/PH
 2026-11-30 RR-0579 (operator): the by-law card inside the animation keeps its regulation ids and titles as the approved demo draws them (what-we-checked-demo.html:318-321, real Zoning By-law 569-2013 ids from docs/reference/bylaw-provisions.json); they apply to all builds. PLAN-v1 Q3 is ruled: keep the numbers. All options play on the animation whatever the report holds; semi lots play their own animation (increment 7).
 
 2026-11-30 RR-0580 (operator, verbatim): "I think it starts moving up slowly and keeps going until the number arrives like a roller on a pinball machine and it may need to rool back down". PLAN-v1 Q4 ruled: the counter rolls upward slowly like a pinball score roller until the lot's real number arrives, and rolls back down to it if it has passed it. The plan proposes, and the mock shows, what it does when an option's turn ends before the number arrives.
+
+RR-0584/RR-0585 (2026-11-30): this card covers phone and web: the loading animation is also built for the web loading page.
 <!-- SECTION:NOTES:END -->
