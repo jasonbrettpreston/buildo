@@ -1,0 +1,41 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T15:13:13.483Z file_sha256=0fb5e4fad040ccb9d4aea0b264be2efa9332d2cfb0c088e23ad5f56d1206eb1c prompt_sha256=cc1d5be7b6e4c49d59538a0d513ff082fa19695932407153e68daa9075c30a6e
+🔍 Lens review of docs/reports/reviews/task-480/in-plan-compliance-mobile-99-p1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 99 §3 "This table is normative. Adding a field to the mobile app requires adding a row here." and §2.1 "Layer 3 (Zustand) NEVER mirrors a Layer 1 (server) field unless the Field Ownership Matrix §3 explicitly authorizes the mirror, with a declared bridge (§4) as the canonical writer." — plan "Change: new store M/src/store/semiAnswersStore.ts, copied from recentSearchesStore.ts." — item 10 ships a new MMKV-persisted Layer 3 store whose only spec obligation the plan names is "Reset at sign-out (authStore.ts:125 pattern; Spec 99:171)"; no §3.4c row is named, although the MF-35 precedent says "the `recentSearchesStore` row above is added by MF-35" — add the semiAnswersStore row to §3.4c (writer, readers, persistence, sign-out reset) in commit 3's dated spec-99 note, and state whether the answered semi is server-known (the stored page in item 14) so the mirror carries §3 authorization
+
+DEFER severity=MED — Spec 99 §6.5 dated note 2026-11-24 "the semi question page reads no data with a parcel id as loading, never as a redirect (mobile/src/lib/semiQuestion.ts `buildSemiQuestionSituation`), because a paused offline first fetch reports `isFetching` false with no data" — plan "a tap sets the answer and runs the lookup; the latch (SEMI:65) ignores a second tap; a failure shows the built error with Try again" — the tap turns the semi page into the fetch initiator but the plan never states that the post-tap page state is derived from data presence and settled status rather than isFetching, nor what a paused offline first fetch draws — commit 2 states and tests the derivation for tap in flight, paused offline, and failed
+
+DEFER severity=MED — task-480 item 14 "after a semi answer on a lot not yet stored the check lines play before the report, a stored lot opens at once" — plan §8 "That a disabled query returns seeded data on the report screen (item 14)." against plan "the hook seeds ['parcel-checking', id] and, with a page, ['parcel-lookup', id] (as UPL:159)" — the second half of a Done-when item rests on a mechanism the plan itself lists as unverified, so it cannot be shown met — add a red-first case in commit 4 asserting a seeded ['parcel-lookup', id] alone drives the report with no refetch and no checking read
+
+DEFER severity=MED — RR-0532 "W1 A, W2 A, W4 B, W5 A, W6 B, W8 A, W9 yes" — plan cites only "Rests on RR-0532 W1 A", "RR-0532 W2 A", "RR-0532 W5 A", "RR-0532 W6 B" — three answered sub-rulings (W4 B, W8 A, W9 yes) are neither landed by a commit nor assigned to walk-fix card 2 anywhere in the plan — name the commit or the card each of W4 B, W8 A and W9 yes lands on
+
+DEFER severity=MED — task-480 item 5 "each row a clock icon (new entry in the closed icon list, ruled yes RR-0575)" — plan "Clock joins ICONS (SurfaceRenderer.tsx:31; RR-0575)" — the plan names only the renderer constant and never says which file holds the closed icon list or that the list gains the entry there, so the "new entry" half is unmet — name the closed-list file (schema enum or checker allowlist) and the commit that extends it
+
+DEFER severity=LOW — task-480 item 1 "placeholder Search Toronto Addresses, lighter" — plan "Change: 'Search Toronto Addresses'; colour per Q1." with "Q1. Placeholder grey (still open)." — the "lighter" half of a Done-when item is left unbuilt and unresolvable until the operator answers Q1 (RR-0577 records Q1 as not answered) — keep commit 6 to the text change and gate the colour on Q1 rather than leave the item half-met
+
+MET — Spec 99 §B5 "All in-memory Zustand stores MUST be enumerated in `clearLocalSessionState()`" — plan "Reset at sign-out (authStore.ts:125 pattern)" plus commit 3 "storeReset.coverage" — the new store is in the sign-out fan-out with its §8.5 coverage test
+
+MET — Spec 99 §B1 "Adding a new server query requires a row here" — plan "the hook seeds ['parcel-checking', id] and, with a page, ['parcel-lookup', id] (as UPL:159)" — no new query key; both keys already carry registry rows
+
+MET — RR-0516 "1 y 2 y 3 on enter and when the city is typed." — plan item 8 "also shown when isOutsideToronto(input) while typing; rows hidden then" with Enter holding — the outside line fires on Enter and while a city is typed, within the card's "after a comma" limit
+
+MET — RR-0576 "Q4 (the by-law date line appears only with View report)" — plan item 13 "The dates line shows only with View report (RR-0576)."
+
+MET — RR-0576 "Q5 (the heading fix covers the bar title; the address line in the report body goes to its own card)" — plan item 11 "Bar title only (RR-0576, MD:2975); the body line (RB:256-257) is untouched."
+
+MET — RR-0577 "Q3: 24 px between the semi question and the first answer, accepted." — plan item 9 "Gap 24 px between question and first answer, 12 between answers"
+
+MET — RR-0575 "clock icon yes; content yes" — plan item 5 "Clock joins ICONS (SurfaceRenderer.tsx:31; RR-0575)" and "New key search.recent.title."
+
+REJECT — Spec 99 §2.1 "Anything sensitive ... MUST go into Layer 4b (SecureStore/Keychain), NEVER into MMKV" — the change is accused of persisting semi answers to plaintext MMKV — not a real issue, a lot plus a semi answer is no Layer 4b item, the same way §3.4c already classes "a searched street address" as Layer 4a
+
+REJECT — Spec 99 §B1 registry row "the report screen's fast read (`fast=1`): the stored page or the What we checked view; sent first at the pick, no retry" — the change is accused of adding a second site for the checking read (the semi tap) with no registry change — not a real issue, the row already scopes the read to the pick that opens the report and the plan keeps it unpersisted
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 6
+Rules met: none
+
+---
+⏱  111394ms (111.4s)
+📊 Tokens — total: 52707, input: 32391, output: 20316, reasoning: 18743

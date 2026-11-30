@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-11-30T15:13:13.486Z file_sha256=4c3e01b2682364499bd245a2cbce475e6fc70749616d022adb8168cca3c5faf3 prompt_sha256=1416db93bb8a235d81f00f080472e18a3ad4e3328edbfa0af44844aeed588fb8
+🔍 Lens review of docs/reports/reviews/task-480/in-plan-compliance-mobile-99-p2.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — §9.19 "extracted `clearLocalSessionState()` module-scope helper containing the full fan-out; both paths now invoke it" and "leaving stale data on shared devices for forced sign-outs (admin disable, password change on another device, project token revocation per Spec 93 §3.1)" — plan item 10 "Reset at sign-out (authStore.ts:125 pattern; Spec 99:171)" — NONE, the new semiAnswersStore reset is pinned to the explicit sign-out path only; a forced sign-out via the onAuthStateChanged(null) listener (which §9.19 routed through clearLocalSessionState) would keep the remembered semi answer for every lot the user tapped on that shared device, which is the exact asymmetry §9.19 was promoted to close — fix: name the reset inside clearLocalSessionState() and add the forced-signout path to commit 3's red-first storeReset.coverage assertion.
+
+BUG severity=HIGH — §10 "Authorized amendment process: any change to §3 (Field Ownership Matrix), §4 (Bridge Patterns), or §5 (Routing Authority Rules) requires a WF1 amendment with adversarial review" — plan item 10 "new store M/src/store/semiAnswersStore.ts, copied from recentSearchesStore.ts" plus item 11 "PSM appends an addr route param to lot routes" and §3 "Each carries its dated spec note and the task file update (137_mcqueue.md:84)" — a new state owner over the semi answer and a new route param are §3 and §5 content, landed by a dated note inside the feature commits; no WF1 amendment with adversarial review appears in the commit order — fix: insert a WF1 amendment commit (semiAnswersStore ownership row + addr param) with adversarial review before commit 3, or show the §3/§5 text is unchanged.
+
+DEFER severity=MED — §9.15 "atomic-selector mandate — globs `mobile/app/**/*.tsx` + `mobile/src/components/**/*.tsx`; flags any `useXStore()` zero-arg whole-store read per §6.1" and "router-effect hygiene ... if `router` is in DEPS, scans BODY for `useXStore(` hook calls" — commit 3 red-first list "new semiAnswersStore.test.ts, lotForm.test.ts, reportScreen.mount.behaviour, storeReset.coverage" and §4 "spec99.mandates.lint (must stay green unedited)" — the new store is read from mobile/app/(app)/parcel-tool/semi-question.tsx and near the tap's router.replace, yet the plan never states selector-form reads nor lists routerHygiene.lint.test.ts among the guards that must stay green — fix: state the atomic-selector read form and add mobile/__tests__/routerHygiene.lint.test.ts to commit 3's red-first list.
+
+DEFER severity=MED — §9.18 "the mobile `UserProfileSchema` includes 5 PII identity fields ... that landed unencrypted on disk via the TanStack persister; `mmkvPersister` is Layer 4a UNENCRYPTED while §2.1 mandates Layer 4b SecureStore for PII" — plan item 10 "new store M/src/store/semiAnswersStore.ts, copied from recentSearchesStore.ts" — the plan states no storage layer for the new persisted store; copied from recentSearchesStore it inherits unencrypted on-disk persistence of a user-typed property address, the boundary §9.18 exists to police — fix: state the layer explicitly and either keep the semi answer in memory only, or route its persist through the §2.1 Layer 4b path.
+
+DEFER severity=MED — RR-0577 ruling digest "Q1 (placeholder grey) not answered" — plan Q1 "Recommend the mock's grey as a dated exception in Spec 117, since the field keeps its spoken label (SB:93)" — the plan books a change to a spec contrast floor on planner recommendation while the operator's Q1 answer is outstanding, an unruled decision inside commit 6's scope — fix: park the placeholder colour until Q1 is answered, or take the existing report-field token #8a8172 which needs no spec exception.
+
+MET — RR-0576 "the heading fix covers the bar title; the address line in the report body goes to its own card" — plan item 11 "Bar title only (RR-0576, MD:2975); the body line (RB:256-257) is untouched" — bar title only, body line deferred.
+
+MET — RR-0577 "the estimate line reads This is an estimate, not 100% accurate. and the outside-Toronto line reads MaxBLD covers Toronto addresses only." — plan items 6 and 8 quote both strings verbatim with RR-0577 cited.
+
+MET — RR-0575 "two larger cards; item 14 stays on this card; clock icon yes; content yes" — plan item 14 server commit 1 and item 5 "Clock joins ICONS (SurfaceRenderer.tsx:31; RR-0575)".
+
+MET — RR-0532 W1 A "the answer must outlive the 60 s stale time and the route, is keyed by lot" — plan item 10 names exactly that reason for the store, and the card's "account-wide semi memory (increment 7)" exclusion is respected by a device-local store.
+
+MET — §9.12 "Discovers all Zustand stores in `mobile/src/store/` via regex, asserts each has a matching `.getState().reset()` call in `signOut()`" — commit 3 red-first "storeReset.coverage" with mobile/__tests__/storeReset.coverage.test.ts in the file list.
+
+MET — RR-0533 "the planner confirms the file before planning" — plan §1 "MOCK = ~/Buildo-scratch/mcfrontend/search-loading-v2/index.html" with the sha256 addde2623a93 recorded in Implementation Notes.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 21   Unmet: 5
+Rules met: none
+
+---
+⏱  79662ms (79.7s)
+📊 Tokens — total: 26649, input: 17566, output: 9083, reasoning: 7749
