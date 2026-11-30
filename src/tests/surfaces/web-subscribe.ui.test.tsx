@@ -288,3 +288,15 @@ describe('task-474 session 18 the page after purchase for a paid plan as label-a
     expect(() => staticWebTree(p as never)).toThrow('a fact names its stored value');
   });
 });
+
+// task-474 session 18 step 3 (dated 2026-11-30; the Account pairs, step15/3*: Small Pages v8 account.html:281, :415, :441 and delete-account.html:331
+// draw Log out as `btn g`, :129-131 .btn.g: ink 600 16/24, underlined 4 below in the soft colour, 44 tall, no padding, on the left axis). Prior: the
+// subtle grey button (its padding set the word in from the left edge, the muted colour, no underline).
+describe('task-474 session 18 Log out as the v8 text button', () => {
+  it('on every Account state with Log out: ink, underlined, no padding, at the left', () => {
+    for (const st of ['hit', 'partial', 'miss', 'empty', 'degraded', 'unauthorized', 'error']) {
+      const b = nodes(staticWebTree(staticPage('web_account', st).page)).find((n) => n.props.testID === 'static-act-sign_out-button')!;
+      expect([st, b.props.className]).toEqual([st, 'self-start h-auto min-h-11 rounded-none px-0 text-base leading-6 font-semibold text-report-ink underline decoration-report-soft underline-offset-4 hover:bg-transparent']);
+    }
+  });
+});

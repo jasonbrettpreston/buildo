@@ -333,7 +333,9 @@ export const WEB_STATIC_LAYOUT = {
   form: 'mt-auto',
   // task-468 (account.html:281 "btn g", the tertiary Log out; :398-401 the full-width billing rows, without the chevron glyph: no part draws it).
   actForm: 'w-full',
-  signOut: 'self-start rounded-xl text-report-muted',
+  // task-474 session 18 step 3 (dated 2026-11-30; account.html:281, delete-account.html:331 btn g; .btn.g :129-131): Log out is the text button: ink 600
+  // 16/24, underlined 4 below in the soft colour, 44 tall, no padding, on the left axis. Prior: 'self-start rounded-xl text-report-muted' (padded, muted).
+  signOut: 'self-start h-auto min-h-11 rounded-none px-0 text-base leading-6 font-semibold text-report-ink underline decoration-report-soft underline-offset-4 hover:bg-transparent',
   billingRow: 'w-full rounded-xl border border-report-line bg-report-card text-report-ink',
   // task-474 (N5; delete-account.html .btn.d, color var(--err)): Delete is the outlined row in the destructive colour; Keep uses `action` (the amber primary).
   actDanger: 'w-full rounded-xl border border-report-line bg-report-card text-report-no',

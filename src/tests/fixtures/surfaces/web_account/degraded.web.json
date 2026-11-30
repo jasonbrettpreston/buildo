@@ -170,7 +170,7 @@
                           "size": "lg",
                           "variant": "subtle",
                           "color": "gray",
-                          "className": "self-start rounded-xl text-report-muted"
+                          "className": "self-start h-auto min-h-11 rounded-none px-0 text-base leading-6 font-semibold text-report-ink underline decoration-report-soft underline-offset-4 hover:bg-transparent"
                         },
                         "children": [
                           {
