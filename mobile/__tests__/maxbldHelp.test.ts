@@ -9,7 +9,9 @@
 // through the surface action open_help (lotMapPage.behaviour.test.tsx and parcelSearchScreen.behaviour.test.tsx pin the press).
 import { Linking } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { MAXBLD_HELP_URL, MAXBLD_PRIVACY_URL, MAXBLD_TERMS_URL, helpUrl, openHelp, openMaxbldPage } from '@/lib/maxbldHelp';
+import fs from 'node:fs';
+import path from 'node:path';
+import { MAXBLD_HELP_URL, MAXBLD_PRIVACY_URL, MAXBLD_RESET_URL, MAXBLD_TERMS_URL, helpUrl, openHelp, openMaxbldPage, openResetPassword } from '@/lib/maxbldHelp';
 
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 const open = WebBrowser.openBrowserAsync as jest.Mock;
@@ -56,5 +58,23 @@ describe('maxbldHelp', () => {
     expect(String(warn.mock.calls[0]![0])).toContain('lot_match');
     expect(JSON.stringify(warn.mock.calls)).not.toContain('5 Elm St');
     warn.mockRestore();
+  });
+  // task-479 (PLAN-479-phone-now commit 4; RR-0582, MORNING-DECISIONS.md:3006): Forgot password? on the Log in page (login.html:268) opens the web
+  // reset page, MAXBLD_ORIGIN + /reset-password, a public exact row of src/lib/auth/host-policy.ts, in the same in-app browser sheet.
+  it('task-479: MAXBLD_RESET_URL is the public /reset-password row on the help origin', () => {
+    const policy = fs.readFileSync(path.resolve(__dirname, '../../src/lib/auth/host-policy.ts'), 'utf8');
+    expect(policy).toContain("{ path: '/reset-password', match: 'exact', routeClass: 'public'");
+    expect(MAXBLD_RESET_URL).toBe(new URL(MAXBLD_HELP_URL).origin + '/reset-password');
+  });
+  it('task-479: openResetPassword opens it in the in-app sheet, not through Linking; a rejection is caught and logged', async () => {
+    open.mockResolvedValue({ type: 'dismiss' });
+    const link = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await openResetPassword();
+    expect(open.mock.calls).toEqual([['https://maxbld.ca/reset-password']]);
+    expect(link).not.toHaveBeenCalled();
+    open.mockRejectedValue(new Error('no browser'));
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await expect(openResetPassword()).resolves.toBeUndefined();
+    expect(String(warn.mock.calls[0]![0])).toContain('reset');
   });
 });

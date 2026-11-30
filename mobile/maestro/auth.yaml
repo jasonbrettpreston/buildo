@@ -15,8 +15,9 @@ appId: ca.maxbld.app
     visible: "MaxBLD"
     timeout: 45000
 # On Android the Apple button is hidden — assert the always-present Google button.
-- assertVisible: "Sign in with Google"
-- tapOn: "Continue with Email"
+# task-479 (Small Pages v8 login.html:272): the button reads Continue with Google; the boxes are on the page (task-271 M9), so the old
+# Continue with Email step is gone and the flow taps the page's own ids.
+- assertVisible: "Continue with Google"
 - tapOn:
     id: "email-input"
 - inputText: "test@buildo.app"
@@ -33,4 +34,4 @@ appId: ca.maxbld.app
 - tapOn: "Settings"
 - tapOn:
     id: "sign-out-button"
-- assertVisible: "Sign in with Google"
+- assertVisible: "Continue with Google"

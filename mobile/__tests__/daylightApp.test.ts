@@ -87,3 +87,18 @@ describe('the native colours and the boundary are Daylight (commit 3)', () => {
     expect(src.match(/<StatusBar style=\{STATUS_BAR_STYLE\} \/>/g)).toHaveLength(1);
   });
 });
+
+describe('the Log in page and its parts are Daylight (commit 4)', () => {
+  const FILES = ['app/(auth)/sign-in.tsx', 'src/components/auth/GoogleSignInButton.tsx', 'src/constants/authPage.ts'];
+  it.each(FILES)('%s holds no legacy dark token', (f) => {
+    expect(legacyTokens(read(f))).toEqual([]);
+  });
+  it('authPage.ts imports nothing (a constants file, as shelf.ts)', () => {
+    expect(read('src/constants/authPage.ts')).not.toMatch(/^\s*import\s/m);
+  });
+  it('sign-in.tsx takes its lockup from authPage.ts (one set of classes for the three pages, RR-0583)', () => {
+    const src = read('app/(auth)/sign-in.tsx');
+    expect(src).toMatch(/className=\{AUTH_PAGE\.wordmark\}/);
+    expect(src).toMatch(/className=\{AUTH_PAGE\.tagline\}/);
+  });
+});

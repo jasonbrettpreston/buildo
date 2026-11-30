@@ -468,8 +468,12 @@ describe('initSupabaseAuthListener', () => {
 });
 
 describe('mapSupabaseError', () => {
-  it('returns user-facing message for invalid credentials', () => {
-    expect(mapSupabaseError('invalid_credentials')).toBe('Incorrect email or password.');
+  // task-479 (PLAN-479-phone-now commit 4; RR-0582): the words of Small Pages v8 login.html:302 and create-account.html:286.
+  it('returns user-facing message for invalid credentials (the mock sentence)', () => {
+    expect(mapSupabaseError('invalid_credentials')).toBe('Wrong email or password. Try again or reset your password.');
+  });
+  it('a weak password reads as the client check does: Use at least 6 characters.', () => {
+    expect(mapSupabaseError('weak_password')).toBe('Use at least 6 characters.');
   });
 
   it('returns rate-limit message for all three GoTrue rate-limit codes', () => {
