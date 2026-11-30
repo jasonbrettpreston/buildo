@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T20:19:00Z'
+updated_date: '2026-11-30T20:35:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1073,6 +1073,8 @@ Session 15 step 1 (2026-11-30; RR-0586 item 2, RR-0594): Plans reachable signed 
 Session 15 step 1 fix (seen in the 1440 pair on 3201, where both price ids are unset): signed out, the degraded plans page draws the header Log in (nav.sign_in, /login), never Account; the signed-out branch swaps the one header nav part (signedOut shape); signed in keeps Account.
 
 Session 15 RR-0620 item 2 (2026-11-30; operator "1 yes 2. yes 3 yes", item 2 read by the orchestrator as: the six older Help topic mail links come off): web_help's help section is the title alone (the six mailto parts and their help.mailto.* content go); the prefill no longer writes a mail body (no mail link), it picks the Topic option and fills the message; the lot-map and search help links land on /help with the topic picked in the form's Topic select (wrong-lot is an option). The mailto role, its support_inbox read and the migration 314 setting stay in the contract unused by any page (removal not asked). RR-0620 item 3: Privacy contents keep the legal headings as built.
+
+Session 16 step 1 (2026-11-30; RR-0622/RR-0623 the price ids set on the local test stack): the plans boxes drawn as Small Pages v8 plans.html frames 1 and 2 (four across from 900 px, the 1120 screen with its 24 gap and 48 padding, white 20 px cards with the soft shadow and 16 padding, the price and its per one 28/34 line, the tax 13/18, the note under a name is that line, 14 px ticks, one amber action per screen, the foot lines and the sample link 13/18). New content: plans.trial.extra and plans.trial.email (plans.html:265) and plans.help "Questions? Help & Support" (plans.html:269), drawn with the existing whole-text link pattern of error.help. Not built: the two extra-report lines (no stored overage price read) and the business line (no value read).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

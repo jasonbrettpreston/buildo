@@ -162,7 +162,7 @@ export const WEB_STATIC_LAYOUT = {
   link: 'h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber', // v8 .wfoot a 13/18 t2, 44 px
   legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
   // MF-76: the landing (wider column; the report regions keep their own report-* colours).
-  wide: 'w-full gap-16 pt-4 pb-16', // the plans page: the whole container (1160 inside the gutters)
+  wide: 'w-full gap-6 pt-12 pb-12', // the plans page: the whole container (1160 inside the gutters); task-474 session 16 (dated 2026-11-30; RR-0533, RR-0622/RR-0623): v8 .screen gap 24, padding 48 (plans.html:62, :247-249; prior gap-16 pt-4 pb-16)
   landing: 'w-full gap-0', // task-474 walk fix step 2b: the landing, the whole container; each section carries the artifact's own padding (src.html:115 section 96)
   hero: 'gap-0 pt-6 pb-24 max-[640px]:pb-16', // task-474 walk fix step 2a (landing-v11/src.html:118 .hero 24 / 96; phone 64)
   // task-474 walk fix step 1: the one header bar (landing-v11 .nav src.html:108-111; v8 .state.web .top): full width, white at .94, hairline, 64 px.
@@ -279,7 +279,25 @@ export const WEB_STATIC_LAYOUT = {
   figureLabel: 'block text-[15px] leading-[22px] font-normal text-report-muted max-[640px]:text-sm max-[640px]:leading-5',
   figureSmall: 'flex min-h-[132px] flex-col justify-end gap-1 bg-report-card p-6 [grid-column:span_4/span_4] max-[1080px]:[grid-column:span_1/span_1] max-[1080px]:last:[grid-column:1/-1] max-[640px]:min-h-0 max-[640px]:p-4',
   figureSmallValue: 'block text-[34px] leading-10 font-bold tracking-[-.025em] tabular-nums text-report-ink max-[640px]:text-2xl max-[640px]:leading-[30px]',
-  boxes: 'grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4',
+  // task-474 session 16 (dated 2026-11-30; RR-0533, RR-0622/RR-0623): the plans boxes as Small Pages v8 plans.html draws them: four in one row from 900 (one column below), 12 apart, stretched (:157-158);
+  // the white 20 px card, 16 padding, the soft shadow (--sh-2), no border (:229); the name 18/24 700 (:75); the price with its per one 28/34 700 line (:191);
+  // the tax, the notes and the foot 13/18 t3 (.small :79); the ticks 16/24 t2, a 14 px green tick in a 24 indent (:197-200); the first box action the
+  // amber primary and every other one the white secondary (.btn .p .s :126-128, one amber per screen); the links under the boxes 13/18 (.small .link :141).
+  // Prior: boxes 'grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4' (the 1081 step was never generated: two columns at 1440).
+  boxes: 'grid grid-cols-4 items-stretch gap-3 max-[899px]:grid-cols-1',
+  planName: 'text-lg leading-6 font-bold text-report-ink',
+  planLine: 'text-[28px] leading-[34px] font-bold tracking-[-.02em] tabular-nums text-report-ink',
+  planPer: 'ms-[.25em] text-report-ink',
+  planFig: 'text-report-ink',
+  planTicks: 'gap-2',
+  planTick: 'flex-nowrap items-start gap-2',
+  planTickIcon: 'mt-[5px] ms-0.5 h-3.5 w-3.5 flex-none text-report-ok',
+  planTickText: 'text-base leading-6 text-report-muted',
+  planFoot: 'gap-3',
+  planMore: '-mt-3 gap-0', // the links under the boxes follow the foot lines in the one v8 .section (12 apart, :66), each its 44 px row
+  planBtnP: 'h-12 min-h-12 w-full rounded-xl bg-report-amber px-4 text-base leading-6 font-bold text-report-count-ink shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi',
+  planBtnS: 'h-12 min-h-12 w-full rounded-xl border border-report-button-border bg-report-button px-4 text-base leading-6 font-semibold text-report-ink shadow-report-small hover:bg-report-tile',
+  smallLink: 'inline-flex min-h-11 items-center self-start text-[13px] leading-[18px] font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber',
   // task-474 walk fix step 3B (landing-v11/src.html:311-329, phone :378-379; RR-0599 items 5, 6, 8, RR-0600 item 9): the landing's close and plans.
   // The plans page keeps the class set above; the landing is told apart as the column width is (a titled hero, staticWebTree).
   lpSection: 'mx-[calc(50%-50vw)] gap-0 border-t border-report-line px-[calc(50vw-50%)] py-24 scroll-mt-20', // .final 96, a top hairline the full width
@@ -304,21 +322,13 @@ export const WEB_STATIC_LAYOUT = {
   lpBtnIcon: 'ms-2 h-[18px] w-[18px] flex-none',
   lpBtnS: 'mt-auto h-11 min-h-11 w-full rounded-xl bg-report-card px-4 text-[15px] leading-5 font-semibold text-report-ink ring-1 ring-inset ring-report-button-border shadow-[0_1px_2px_rgba(70,50,20,.06)] hover:bg-report-tile',
   lpFoot: 'mt-6 text-[15px] leading-[22px] text-report-muted',
-  box: 'gap-3 rounded-[20px] border border-report-line bg-report-card p-5',
-  price: 'text-3xl font-bold text-report-ink',
-  per: 'text-base text-report-muted',
-  tax: 'text-sm text-report-soft',
-  note: 'text-sm text-report-soft',
-  boxLink: 'mt-auto rounded-xl text-report-ink',
-  foot: 'text-base text-report-muted',
+  box: 'flex-nowrap gap-3 rounded-[20px] bg-report-card p-4 shadow-report-card', // task-474 session 16 (dated 2026-11-30; RR-0533, RR-0622/RR-0623) (prior 'gap-3 rounded-[20px] border border-report-line bg-report-card p-5')
+  small: 'text-[13px] leading-[18px] text-report-soft', // task-474 session 16 (dated 2026-11-30; RR-0533, RR-0622/RR-0623): v8 .small (the tax, the notes, the foot); prior price 'text-3xl', per 'text-base', tax and note 'text-sm', foot 'text-base'
   offer: 'max-w-[40ch] text-[19px] leading-[30px] text-report-muted', // task-474 (src.html:312-313)
-  tick: 'flex-nowrap items-start gap-2',
-  tickIcon: 'mt-1 h-5 w-5 flex-none text-report-ok',
   // task-466: the new parts (prose link, mark, the plan action form and its button).
   proseLink: 'inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber', // v8 .link (help.html:141), a text link
   mark: 'text-4xl leading-none text-report-ok',
   form: 'mt-auto',
-  action: 'w-full rounded-xl bg-report-amber text-report-count-ink',
   // task-468 (account.html:281 "btn g", the tertiary Log out; :398-401 the full-width billing rows, without the chevron glyph: no part draws it).
   actForm: 'w-full',
   signOut: 'self-start rounded-xl text-report-muted',
@@ -473,12 +483,13 @@ const proseNode = (s: StaticSection): StaticNode => {
     if (p.role === 'title') kids.push(valued(p, 'Title', { key, testID: 'static-title', className: L.title }));
     else if (p.role === 'heading') kids.push(valued(p, 'Text', { key, component: 'h2', className: block ? L.blockHeading : L.heading }));
     else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: L.paragraph }));
-    else if (p.role === 'link') kids.push(textLink(p, key, L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
+    // task-474 session 16 (dated 2026-11-30; plans.html:269): the links under the plans boxes (the section id more) are the 13/18 .small links.
+    else if (p.role === 'link') kids.push(textLink(p, key, s.id === 'more' ? L.smallLink : L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
     else if (p.role === 'mark') kids.push(node('Text', { key, testID: 'static-mark', decorative: true, className: L.mark }, [txt(p)]));
     else if (p.role === 'action') {
       // task-468 (FE-60): a form whose one submit button posts no field; bound by name to the mount's server action at render.
       const quiet = p.act === 'sign_out';
-      const cls = quiet ? L.signOut : p.act === 'delete_account' ? L.actDanger : p.act === 'keep_account' ? L.action : L.billingRow; // task-474 (N5)
+      const cls = quiet ? L.signOut : p.act === 'delete_account' ? L.actDanger : p.act === 'keep_account' ? L.planBtnP : L.billingRow; // task-474 (N5); session 16: Keep stays the plan button's amber primary (v8 .btn.p)
       kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: L.actForm }, [
         node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls }, [txt(p)]),
       ]));
@@ -487,7 +498,7 @@ const proseNode = (s: StaticSection): StaticNode => {
   });
   if (contact.form !== null) fail(`${s.id}: a form ends at its send`);
   // task-474 (FE-61 dated note; terms-privacy.html:265-267): a prose section carries its id, the anchor a Contents entry and Back to contents name.
-  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: block ? L.block : L.prose }, kids);
+  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: block ? L.block : s.id === 'more' ? L.planMore : L.prose }, kids);
 };
 
 // MF-91 (SRCH.FOOTER, task-332): the footer tree is the one shared builder (footerNode.ts), moved from here unchanged; this table is the static pages' layout.
@@ -692,6 +703,9 @@ const plansNode = (s: StaticSection, landing = false): StaticNode => {
   const foot: StaticNode[] = [];
   let box: StaticNode | null = null;
   let offer: StaticNode | null = null;
+  let line: StaticNode | null = null;
+  let ticks: StaticNode | null = null;
+  let amber = false; // task-474 session 16 (dated 2026-11-30; RR-0533, RR-0622/RR-0623): one amber action per screen, the first box action
   let before = '';
   const order = (role: string): void => {
     if (before === 'price' && role !== 'per') fail(`${s.id}: a price is followed by its per and tax parts`);
@@ -714,26 +728,31 @@ const plansNode = (s: StaticSection, landing = false): StaticNode => {
       }
       return;
     }
-    if (p.role === 'foot') { foot.push(textNode(p, { key, className: L.foot })); return; }
+    if (p.role === 'foot') { foot.push(textNode(p, { key, className: L.small })); return; }
     if (foot.length) fail(`${s.id}: the foot comes last`);
-    if (p.role === 'name') { box = node('Stack', { key: `${key}-box`, testID: `landing-plan-${key}`, className: L.box }); boxes.children.push(box); }
+    if (p.role === 'name') { box = node('Stack', { key: `${key}-box`, testID: `landing-plan-${key}`, className: L.box }); boxes.children.push(box); line = null; ticks = null; }
     if (box === null) fail(`${s.id}: a ${p.role} outside a box`);
     const b = box as StaticNode;
-    if (p.role === 'name') b.children.push(textNode(p, { key, component: 'h3', className: L.h3 }));
-    else if (p.role === 'price') b.children.push(textNode(p, { key, testID: 'landing-price', className: L.price }));
-    else if (p.role === 'per') b.children.push(textNode(p, { key, className: L.per }));
-    else if (p.role === 'tax') b.children.push(textNode(p, { key, testID: 'landing-tax', className: L.tax }));
-    else if (p.role === 'tick') b.children.push(node('Group', { key: `${key}-g`, className: L.tick }, [icon('tick', `${key}-i`, L.tickIcon), textNode(p, { key, className: L.itemText })]));
-    else if (p.role === 'note') b.children.push(textNode(p, { key, className: L.note }));
+    if (p.role !== 'tick') ticks = null;
+    // task-474 session 16 (dated 2026-11-30; RR-0533, RR-0622/RR-0623): the price and its per are one line (the per a span after the price); a note directly under the name is that line (as landingPlans).
+    if (p.role === 'name') b.children.push(textNode(p, { key, component: 'h3', className: L.planName }));
+    else if (p.role === 'price') { line = node('Text', { key: `${key}-line`, testID: 'landing-price', className: L.planLine }, [textNode(p, { key, component: 'span', className: L.planFig })]); b.children.push(line); }
+    else if (p.role === 'per') (line as StaticNode).children.push(textNode(p, { key, component: 'span', className: L.planPer }));
+    else if (p.role === 'tax') b.children.push(textNode(p, { key, testID: 'landing-tax', className: L.small }));
+    else if (p.role === 'tick') {
+      if (ticks === null) { ticks = node('Stack', { key: `${key}-ticks`, className: L.planTicks }); b.children.push(ticks); }
+      ticks.children.push(node('Group', { key: `${key}-g`, testID: 'static-tick', className: L.planTick }, [icon('tick', `${key}-i`, L.planTickIcon), textNode(p, { key, className: L.planTickText })]));
+    } else if (p.role === 'note') b.children.push(textNode(p, { key, className: b.children.length === 1 ? L.planLine : L.small }));
     else if (p.role === 'action') {
       // task-466 (D-1 a): a form whose one submit button carries the closed plan key; bound to the mount's choosePlan at render.
-      b.children.push(node('Stack', { key, testID: `static-action-${p.plan}`, component: 'form', submit: { action: 'choosePlan' }, className: L.form }, [
-        node('Button', { key: `${key}-b`, testID: `static-choose-${p.plan}`, type: 'submit', name: 'plan', option: p.plan, size: 'lg', variant: 'filled', color: 'amber', className: L.action }, [txt(p)]),
+      const primary = !amber; amber = true;
+      b.children.push(node('Stack', { key, testID: `static-action-${p.plan}`, component: 'form', submit: { action: 'choosePlan' }, className: L.actForm }, [
+        node('Button', { key: `${key}-b`, testID: `static-choose-${p.plan}`, type: 'submit', name: 'plan', option: p.plan, size: 'lg', variant: primary ? 'filled' : 'default', color: primary ? 'amber' : 'gray', className: primary ? L.planBtnP : L.planBtnS }, [txt(p)]),
       ]));
-    } else b.children.push(linkNode(p, key, 'light', 'amber', L.boxLink));
+    } else { const primary = !amber; amber = true; b.children.push(linkNode(p, key, primary ? 'filled' : 'default', primary ? 'amber' : 'gray', primary ? L.planBtnP : L.planBtnS)); }
   });
   order('');
-  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, boxes, ...foot]);
+  return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.section }, [...head, boxes, ...(foot.length ? [node('Stack', { key: `${s.id}-foot`, className: L.planFoot }, foot)] : [])]);
 };
 
 /** task-474 walk fix step 3B (landing-v11/src.html:311-329): the landing's plans, the same parts and the same order rules (plansNode's checks run

@@ -41,5 +41,8 @@
   "nav.account": "Account",
   "nav.sign_in": "Log in",
   "hit.account": "Go to Account",
-  "plans.cancel": "Cancel any time in Account > Manage plan."
+  "plans.cancel": "Cancel any time in Account > Manage plan.",
+  "plans.trial.extra": "Extra reports need a paid plan",
+  "plans.trial.email": "We’ll email you before your trial ends.",
+  "plans.help": "Questions? Help & Support"
 }

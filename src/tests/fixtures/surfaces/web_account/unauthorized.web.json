@@ -172,7 +172,7 @@
                           "size": "lg",
                           "variant": "filled",
                           "color": "amber",
-                          "className": "w-full rounded-xl bg-report-amber text-report-count-ink"
+                          "className": "h-12 min-h-12 w-full rounded-xl bg-report-amber px-4 text-base leading-6 font-bold text-report-count-ink shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi"
                         },
                         "children": [
                           {

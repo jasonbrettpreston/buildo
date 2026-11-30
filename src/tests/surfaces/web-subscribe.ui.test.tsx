@@ -111,3 +111,55 @@ describe('task-466 T14 the plans, success and cancel pages render', () => {
     expect(html).toMatch(/<p[^>]*aria-hidden="true"[^>]*data-testid="static-mark"|<p[^>]*data-testid="static-mark"[^>]*aria-hidden="true"/);
   });
 });
+
+// task-474 session 16 (dated 2026-11-30; RR-0622/RR-0623 the plan price ids set on the local test stack, so the boxes could be pictured; NEXT.md
+// session 15 LEFT item 1, the plans-frame items 1-11; Small Pages v8 plans.html:157-158 .plans, :191 .price, :197-200 .ticks, :229 .card, :126-128
+// .btn .p .s, :79 .small, :247-249 the 1120 screen with its 24 gap and 48 padding): the plans boxes drawn as frame 1 (First plan) and frame 2 (Had a plan).
+describe('task-474 session 16 the plans boxes as the v8 frame', () => {
+  const tree = (st: string): StaticNode => staticWebTree(staticPage('web_plans', st).page);
+  const all = (st: string): StaticNode[] => nodes(tree(st));
+  const keyOf = (n: StaticNode): string[] => n.children.flatMap((c) => ('component' in c ? keyOf(c as StaticNode) : [String((c as Json).content)]));
+  it('four boxes in one row from 900 px (one column below), 12 apart, stretched; each box a white 20 px card, 16 padding, the soft shadow, no border', () => {
+    for (const st of ['static', 'empty', 'partial']) {
+      const boxes = all(st).find((n) => n.props.testID === 'landing-plans')!;
+      expect([st, boxes.props.className]).toEqual([st, 'grid grid-cols-4 items-stretch gap-3 max-[899px]:grid-cols-1']);
+      for (const b of boxes.children as StaticNode[]) expect([st, b.props.className]).toEqual([st, 'flex-nowrap gap-3 rounded-[20px] bg-report-card p-4 shadow-report-card']);
+    }
+    const col = all('static').find((n) => n.props.testID === 'static-column')!;
+    expect(col.props.className).toBe('w-full gap-6 pt-12 pb-12');
+  });
+  it('one amber action per screen: the first box action; every other plan button and Contact us white with the button border', () => {
+    for (const [st, first] of [['static', 'plans.trial.action'], ['empty', 'plans.trial.action'], ['partial', 'plans.basic.action']] as const) {
+      const btns = all(st).filter((n) => n.component === 'Button' && (n.props.name === 'plan' || String(n.props.testID).startsWith('static-link-/help#')));
+      expect(btns.filter((b) => /\bbg-report-amber\b/.test(String(b.props.className))).map(keyOf)).toEqual([[first]]);
+      for (const b of btns.slice(1)) expect([st, keyOf(b), /\bbg-report-button\b/.test(String(b.props.className)) && /\bborder-report-button-border\b/.test(String(b.props.className))]).toEqual([st, keyOf(b), true]);
+    }
+  });
+  it('the price and its per on one 28/34 line, the tax a 13/18 line; the note under a name is that line (1 month free, Call for a quote)', () => {
+    const ns = all('static');
+    const price = ns.filter((n) => n.props.testID === 'landing-price');
+    expect(price.map(keyOf)).toEqual([['plans.price', 'plans.per'], ['plans.price', 'plans.per']]);
+    for (const p of price) expect(p.props.className).toBe('text-[28px] leading-[34px] font-bold tracking-[-.02em] tabular-nums text-report-ink');
+    const head = ns.filter((n) => n.props.className === 'text-[28px] leading-[34px] font-bold tracking-[-.02em] tabular-nums text-report-ink').map(keyOf);
+    expect(head).toEqual([['plans.trial.length'], ['plans.price', 'plans.per'], ['plans.price', 'plans.per'], ['plans.enterprise.note']]);
+    expect(ns.filter((n) => n.props.testID === 'landing-tax').map((n) => n.props.className)).toEqual(['text-[13px] leading-[18px] text-report-soft', 'text-[13px] leading-[18px] text-report-soft']);
+  });
+  it('the trial ticks are three (10 reports, Card required, Extra reports need a paid plan); the Then line and the trial-end email line are 13/18 after the button', () => {
+    const ns = all('static');
+    const ticks = ns.filter((n) => n.props.testID === 'static-tick').map(keyOf);
+    expect(ticks).toEqual([['plans.trial.reports'], ['plans.trial.card'], ['plans.trial.extra'], ['plans.basic.reports'], ['plans.pro.reports']]);
+    const box = (ns.find((n) => n.props.testID === 'landing-plans')!.children[0] as StaticNode).children as StaticNode[];
+    expect(box.slice(-2).map((n) => [keyOf(n), n.props.className])).toEqual([[['plans.trial.then'], 'text-[13px] leading-[18px] text-report-soft'], [['plans.trial.email'], 'text-[13px] leading-[18px] text-report-soft']]);
+    const c = staticPage('web_plans', 'static').content;
+    expect([c['plans.trial.extra'], c['plans.trial.email'], c['plans.help']]).toEqual(['Extra reports need a paid plan', 'We’ll email you before your trial ends.', 'Questions? Help & Support']);
+  });
+  it('below the boxes: the foot lines 13/18; the sample report and Questions? Help & Support text links 13/18', () => {
+    for (const st of ['static', 'empty', 'partial']) {
+      const ns = all(st);
+      for (const f of ns.filter((n) => ['plans.foot', 'plans.cancel'].includes(keyOf(n)[0] ?? '') && n.component === 'Text')) expect([st, f.props.className]).toEqual([st, 'text-[13px] leading-[18px] text-report-soft']);
+      const more = ns.find((n) => n.props.testID === 'static-more')!;
+      expect([st, (more.children as StaticNode[]).map((n) => [keyOf(n), n.props.href])]).toEqual([st, [[['plans.sample'], '/#sample'], [['plans.help'], '/help']]]);
+      for (const l of more.children as StaticNode[]) expect([st, /\btext-\[13px\] leading-\[18px\]/.test(String(l.props.className))]).toEqual([st, true]);
+    }
+  });
+});
