@@ -9,7 +9,7 @@ Nothing was run, written or checked out. One slip: I wrote three small scratch f
 - **Conformance test.** The test reads `--destructive`, `red-alert`, `text-muted` and `3.08` at :751-755. The plan's ":756-757" is really :754-755. The 18-role pin is at :732. Card 9's hunks in that file are at :252-572 and are disjoint. Task-480 does not name the file.
 - **Source-scan tests** (`phoneGate.coverage`, `confirmEmail`, `spec99.mandates`, `routerHygiene`, `storeReset`) stay green if the testIDs, call shapes and handlers stay as they are. Findings 4 and 5 are the exceptions.
 
-### integration#1 (HIGH): `mobile/src/constants/parcelSearch.ts` is on task-480's Files line, so the file is shared
+### integration#1 HIGH: `mobile/src/constants/parcelSearch.ts` is on task-480's Files line, so the file is shared
 Evidence:
 - Task-480 task file Files line, and `~/Buildo-scratch/lanes-20261130/mcapp-480/FILES-LINE.txt`, both carry `mobile/src/constants/parcelSearch.ts`.
 - `PLAN-v2.md:17-23` edits that file's search keys: "wordmark text-2xl (PS:252), tagline 12 px (PS:254)", and PS:262, :264, :280.
@@ -25,14 +25,14 @@ Smallest plan change: either
 
 The first option keeps the file off the line entirely. PARCEL_SEARCH_TOKENS can then be left alone.
 
-### integration#2 (HIGH): the conformance test file is covered by card 9's Files line
+### integration#2 HIGH: the conformance test file is covered by card 9's Files line
 Evidence: `task-474*.md` Files line holds the directory entry `src/tests/surfaces/`. On the 474 branch the file has hunks at :252, :277, :416, :530 and :572. Plan section 2 says "Card 9's hunks ... :252-572: disjoint".
 
 Why it matters: this is a shared file in the strict sense. The hunks are disjoint, but the plan's "no shared file" statement is not literally true.
 
 Smallest plan change: list it in section 5 and in the overlap file as "shared with 474, disjoint hunks, fold order irrelevant". Or take the contrast pins out of that file. The fix to :751-755 can't move, because it is that file's own text.
 
-### integration#3 (MED): `.cursor/MCFRONTEND-QUEUE.md` line 5 and Spec 117 are on all three Files lines
+### integration#3 MED: `.cursor/MCFRONTEND-QUEUE.md` line 5 and Spec 117 are on all three Files lines
 Evidence:
 - Queue line 5 reads "Next free id: **MF-102**". Card 9's branch shows the same line, with a dated note naming MF-100.
 - `117_maxbld_brand.md` is on 474's (branch diff +8) and 480's Files lines.
@@ -41,7 +41,7 @@ Why it matters: the plan does say "shared by ordering", but section 5 is the onl
 
 Smallest plan change: state the id bump on line 5 as the only edit to that line (MF-102 becomes MF-104, or "highest wins"), and say the Spec 117 note goes in a dated block at the end.
 
-### integration#4 (MED): sign-up.yaml cite is wrong, and auth.yaml has an already-broken step
+### integration#4 MED: sign-up.yaml cite is wrong, and auth.yaml has an already-broken step
 Evidence:
 - Plan section 5 says "sign-up.yaml:84 `signup-confirm-input`". The file is 56 lines. The id is at `maestro/sign-up.yaml:48`.
 - `maestro/auth.yaml:19` reads `- tapOn: "Continue with Email"`. `sign-in.tsx:4` says the page has no such step. The plan lists only auth.yaml :18 and :36.
@@ -52,7 +52,7 @@ Why it matters: the builder will miss the dead step in auth.yaml. If Confirm pas
 
 Smallest plan change: correct the cites. State that auth.yaml:19 is removed and sign-up.yaml:47-49 is removed. Keep the ids `sign-up-link`, `signup-header` and `signup-submit`, plus `email-input`, `password-input` and `email-submit`.
 
-### integration#5 (MED): class pins in `signIn.behaviour.test.tsx` conflict with the `authPage.ts` table
+### integration#5 MED: class pins in `signIn.behaviour.test.tsx` conflict with the `authPage.ts` table
 Evidence:
 - `signIn.behaviour.test.tsx:147` matches the regex `testID="sign-up-link"[\s\S]{0,200}className="min-h-\[44px\] justify-center"`.
 - `:159` expects the literal `className="min-h-[44px] justify-center"` on the `sign-in-link` Pressable in `sign-up.tsx`.
@@ -64,7 +64,7 @@ Why it matters: if these Pressables take `className={AUTH.link}`, both regexes f
 
 Smallest plan change: add a sentence that the two links keep their literal 44 px class inline. Or retarget the pins to read the table value, since the test file is on the line anyway.
 
-### integration#6 (MED): `authPage.ts` may duplicate an existing table; also `expo-system-ui` is not installed
+### integration#6 MED: `authPage.ts` may duplicate an existing table; also `expo-system-ui` is not installed
 Evidence:
 - `mobile/src/constants/reportPage.ts` (REPORT_PAGE_LAYOUT, e.g. :30-40) already holds report-* class strings for page, scroll, retry, back and field buttons. `lotMap.ts` uses `dark:` twins (:50-62).
 - `reportPage.ts` is pinned by `reportScreens.golden.test.ts`, `wallScreens.golden.test.ts`, `openingScreens.golden.test.ts` and `report-colours.logic.test.ts:42,77,92`. Card 9 touches `reportScreens.golden`, and task-480 lists `reportPage.ts`. So it is the wrong home, and a new module is justified.
@@ -76,7 +76,7 @@ Why it matters:
 
 Smallest plan change: say in the plan that `authPage.ts` reuses the `reportPage.ts` strings by copy (not import), because that file is pinned. Make the SDK 58 splash and `expo-system-ui` check a gate before commit 3.
 
-### integration#7 (LOW): census descriptors go stale in content, not only line cites
+### integration#7 LOW: census descriptors go stale in content, not only line cites
 Evidence:
 - `"dark_mode": "hardcoded"` appears once in each of `mobile_sign_in`, `mobile_sign_up`, `mobile_auth_confirm`, `overlay_account_linking_sheet`, `overlay_error_boundary` (3 times) and `shell_auth_stack` under `scripts/surfaces/platform_shared/F10/surfaces/`.
 - The same field appears in `census/mobile-product.json`, with button text such as "Sign in with Google".
@@ -87,11 +87,11 @@ Why it matters: it won't fail a check, but the "later half" refresh must also fi
 
 Smallest plan change: widen question 4 A to "cites and dark_mode and button text".
 
-### integration#8 (LOW): a gated and an exempt-file comment
+### integration#8 LOW: a gated and an exempt-file comment
 - `daylightSearchPages.golden.test.ts:8` says the shelf constants are exemptions "because those screens still read them". After commit 1 that is false for the shelf. This is a NIT, and it is a comment only.
 - `phoneGate.coverage.test.ts:23-24` windows `{0,900}` and `{0,600}` are measured from `{PHONE_AUTH_ENABLED && (` to the testID, not from the page start. They are safe unless the plan lengthens that block.
 
-### integration#9 (LOW): question 2 A (Google/Apple on Create account) breaks more tests than the plan lists
+### integration#9 LOW: question 2 A (Google/Apple on Create account) breaks more tests than the plan lists
 Evidence:
 - `spec99.mandates.lint.test.ts:448-474` requires `track('auth_method_*', {method:'apple'|'google'...})` in `sign-in.tsx`. `useAuth.test.ts` at about :623-631 source-locks Apple with a nonce and Google without one inside `sign-in.tsx`. If the handlers move to a hook, both fail.
 - Plan section 5 says this, but the Files line (section 6) does not carry either file.
