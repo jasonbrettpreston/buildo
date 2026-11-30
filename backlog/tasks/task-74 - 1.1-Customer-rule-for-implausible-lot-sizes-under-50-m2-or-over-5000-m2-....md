@@ -1,11 +1,11 @@
 ---
 id: TASK-74
 title: 1.1 Customer rule for implausible lot sizes (under 50 m2 or over 5,000 m2):...
-status: LATER
+status: RUNNING
 assignee:
-  - '@lane'
+  - '@lane-BL-MB74'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-30T18:47:00Z'
+updated_date: '2026-11-30T18:48:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -38,6 +38,13 @@ references:
   - docs/reports/reviews/task-74/seat-integration-1.md
   - docs/reports/reviews/task-74/seat-reality-check-1.md
   - docs/reports/reviews/task-74/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 documentation:
   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
 priority: high
@@ -251,4 +258,6 @@ regression#6 MED folded the proof compares b
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-11-18 (M-246, prior text kept; RR-0167 · task-74 · Backlog; operator, verbatim: "ONE-13 a")
+
+2026-11-30 taken on the board at lane launch (lane BL-MB74, worktree /Users/brettpreston_macmini/Buildo-wt-mb74, branch wf2/mb74), RR-0240
 <!-- SECTION:NOTES:END -->
