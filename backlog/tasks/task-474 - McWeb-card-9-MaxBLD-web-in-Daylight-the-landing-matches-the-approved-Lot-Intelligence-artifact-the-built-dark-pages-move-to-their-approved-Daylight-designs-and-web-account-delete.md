@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T23:26:00Z'
+updated_date: '2026-11-30T23:46:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1115,6 +1115,8 @@ Operator, 2026-11-30, verbatim (~/Buildo-scratch/queues-20261113/MORNING-DECISIO
 - #1 exception (RR-0642): the landing footer wording stays "Terms of Service" / "Privacy Policy" (D36) and Option 1 draws no max line (D39), both approved as built.
 - #2 exception (RR-0642): the not-found and refused pages and the terms step are NOT in Daylight yet and stay held for later work (RR-0586 item 4, "draw first"); the web search page is task-480's (RR-0587).
 - #4 exception (RR-0642): words and links are unchanged except where the operator ruled (RR-0586, RR-0589, RR-0620, RR-0629).
+
+Session 26 (2026-11-30): the station on 9f09ffd89 failed 4 tests in 4 files (8 failed suites = the 4 files and their 4 describe blocks). Test-only cures, committed: contract-binding.logic.test.ts:42 non_display_keys pin 85 -> 88 (topics d96d83332; place, rightSectionPointerEvents 2b855f38c); web-subscribe.logic.test.ts:206 the trial box after a missing Basic amount (29139c13c made plans.trial.card a tick and added plans.trial.email), the Then line's absence pinned by content. Not cured, needs a non-test change (operator): report-no-maths.logic.test.ts:234 FE-05, 8 maths findings in the listed binding module src/components/surfaces/web/StaticBinding.tsx (:494 15ce7cb90; :504, :531 71a6ad4e1; :540 da6ab4b38; :1028-1029 15ce7cb90); mcfront-proof.infra.test.ts:176 canary b control is red only through that same no-maths lock in its copy. Status stays RUNNING.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

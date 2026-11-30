@@ -39,7 +39,10 @@ describe('FE-32 (a) the contract kind is declared on both sides', () => {
     // MF-53 (dated 2026-11-11; plan v4 §3): + 19 react-native-maps prop names that carry no display text (initialRegion ... height), appended after MF-48's three.
     // McFixV2.1 (task-465; dated 2026-11-25; RR-0483 MD:2523; prior pin 81 and its last four ['numberOfLines', 'height', 'tabIndex', 'topic']): + onSubmitEditing at the end (the search field's Enter key, the action data {action: submit}, never text). 81 -> 82.
     // task-271 McApp card 2 (dated 2026-11-26; RR-0525 "3 yes", MD:2718; plan grounder Cairn-Ground-P271; prior pin 82 and its last four ['height', 'tabIndex', 'topic', 'onSubmitEditing']): + page, keep and go at the end (the open_page action data and the target value names of Keep my account and Delete account, never text). 82 -> 85.
-    expect([nd.length, nd.slice(47, 50), nd.slice(-4)]).toEqual([85, ['option', 'panel', 'pressBehavior'], ['onSubmitEditing', 'page', 'keep', 'go']]); // MF-76 (restacked onto 34520a43b): + tabIndex at the end
+    // task-474 MF-100 (dated 2026-11-30; station fail on 9f09ffd89; prior pin 85 and its last four ['onSubmitEditing', 'page', 'keep', 'go']): + topics (d96d83332, session 13: the
+    // Help select's topic ids, read by the prefill) and place, rightSectionPointerEvents (2b855f38c, session 15: a Contents entry's list place; the Topic chevron's Mantine pointer
+    // setting), each never text, each named in bindings.json's dated note 2026-11-30. 85 -> 88.
+    expect([nd.length, nd.slice(47, 50), nd.slice(-4)]).toEqual([88, ['option', 'panel', 'pressBehavior'], ['go', 'topics', 'place', 'rightSectionPointerEvents']]); // MF-76 (restacked onto 34520a43b): + tabIndex at the end
     // MF-76 (dated 2026-11-11; plan v3 §3.4 WCAG 2.1.1): + tabIndex at the end (the landing sample region's keyboard stop, the number 0, never text).
     // MF-83 group 2 (dated 2026-11-14; FE-42): + viewBox, width, points, fill, stroke, strokeDasharray, x1, y1, x2, y2 (the lot-view svg props: strings, never display text). 71 -> 81.
     // MF-46 follow-up (dated 2026-11-12; Help & Support contact): + topic at the end (a mailto node's topic, a closed list, never text). 70 -> 71.

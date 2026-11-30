@@ -203,7 +203,11 @@ describe('(d) the boxes: a missing amount, a missing price id', () => {
   it('a missing Basic amount also drops the trial box line "Then Basic, ..." and keeps the trial box', async () => {
     prices.mockResolvedValue({ basic: null, pro: '$14.99' });
     const p = served(await readPlans(db() as never, UID, undefined));
-    expect(box(p, 'plans.trial.name')).toEqual(['name', 'note', 'tick', 'note', 'action']);
+    // task-474 MF-100 (dated 2026-11-30; station fail on 9f09ffd89; prior pin ['name', 'note', 'tick', 'note', 'action']): 29139c13c (session 16, Small Pages v8
+    // plans.html:265, :269) made plans.trial.card a tick and put plans.trial.email after the Then line, so the box is name, note, tick, tick, action, then, email; the
+    // roles alone no longer show which note went, so the Then line's absence and the email note's presence are pinned by content.
+    expect(box(p, 'plans.trial.name')).toEqual(['name', 'note', 'tick', 'tick', 'action', 'note']);
+    expect([parts(p).some((x) => x.content === 'plans.trial.then'), parts(p).some((x) => x.content === 'plans.trial.email')]).toEqual([false, true]);
   });
   it('a plan with no price id loses its whole box (the trial box goes with Basic); both unset is degraded', async () => {
     priceIds.mockResolvedValue({ basic: 'price_b1', pro: '' });
