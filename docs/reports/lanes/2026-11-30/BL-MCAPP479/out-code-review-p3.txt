@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T19:26:46.673Z file_sha256=b8047271df8fd28ea19079cab590d0dd7f77b810c9a22cfbf195f4a289ffd612 prompt_sha256=c18f4bce45b852885fe0bbd6ce0bf8e27f29a161cd129429c586bacd91a4aeba
+🔍 Lens review of docs/reports/lanes/2026-11-30/BL-MCAPP479/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — mobile/__tests__/signUp.behaviour.test.tsx "AccountLinkingSheet: R.forwardRef((p: { newMethod: string; onLinkPress: () => void }, ref: unknown) => {" — the body then feeds that `ref` to `R.useImperativeHandle(ref, ...)`, whose first parameter is `Ref<T> | undefined`; `unknown` is not assignable to it, so this is TS2345 wherever `__tests__` is in the tsconfig include (the pre-commit run never touches phone tests, .husky/pre-commit), i.e. the mock cannot be trusted to typecheck — type it: `ref: React.Ref<{ expand: () => void; close: () => void }>` (or `React.Ref<unknown>`), not `unknown`.
+DEFER severity=MED — mobile/app/(auth)/sign-in.tsx "onPress={() => { void openMaxbldPage(f.page); }}" — the `void` silences the floating promise but nothing catches or logs it, so a rejection from openMaxbldPage is an unhandled rejection with no Sentry breadcrumb (same shape at "onPress={() => { void openResetPassword(); }}" and in confirm.tsx) — attach `.catch((e) => Sentry.captureException(e, { tags: { layer: 'auth', op: 'openMaxbldPage' } }))` once in the helper or hand it an onError.
+DEFER severity=LOW — mobile/__tests__/signUp.behaviour.test.tsx "resendSignupConfirmation: (...a: unknown[]) => mockResend(...(a as []))," — `a as []` declares a zero-length tuple while the real arguments are forwarded, so any wrong arity or type in the call site passes typecheck silently; it also contradicts the sibling mock "exchangeConfirmationCode: (...a: unknown[]) => mockExchange(...a)" — spread `...a` (jest.fn accepts any args) and drop the cast, here and at "openMaxbldPage: (...a: unknown[]) => mockOpenPage(...(a as []))".
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/_layout.tsx "+import { SHELF_HEX } from '@/constants/shelf';" replacing "-import { PARCEL_SHELF_HEX } from '@/constants/parcelSearch';" — if `PARCEL_SHELF_HEX` survives in constants/parcelSearch.ts with no importer left, this diff turns it into a dead export (cannot see that file) — delete the old constant in the same commit, or confirm another importer exists.
+DEFER severity=NIT — mobile/__tests__/useAuth.test.ts "// the call-site shapes inside the screen, which has no RTL harness." — the scan now reads the shared hook, so the comment describes a screen the test no longer reads — reword to "inside the hook (mounted by both sign-in and sign-up)".
+DEFER severity=NIT — mobile/app/(auth)/sign-in.tsx "<View className={AUTH_PAGE.orLine} testID=\"or-line\" />" — one testID is emitted twice in the same tree, so any `getByTestId('or-line')` throws on an ambiguous match (the new suite has to use getAllByTestId); drop the id and query by class or use `or-line-left`/`or-line-right`.
+REJECT — mobile/__tests__/signUp.behaviour.test.tsx "jest.replaceProperty(Platform, 'OS', 'android');" — replacing the same property a second time in one test looks like leaked global state — the file's afterEach `jest.restoreAllMocks()` restores every replaced property, so the drop back to the preset value is safe.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- The AccountLinkingSheet mock types `ref` as `unknown` and hands it to useImperativeHandle, which requires `Ref<T> | undefined` (TS2345).
+- Floating `void openMaxbldPage(...)` / `void openResetPassword()` promises are never caught or logged.
+- The `...(a as [])` mock forwards hide the real arity behind a zero-length tuple cast.
+
+---
+⏱  108396ms (108.4s)
+📊 Tokens — total: 50919, input: 30523, output: 20396, reasoning: 19473

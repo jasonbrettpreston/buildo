@@ -6,11 +6,7 @@
     "scheme": "maxbld",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#09090b"
-    },
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "ca.maxbld.app",
@@ -42,6 +38,13 @@
     "plugins": [
       "expo-router",
       "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#f4f1eb",
+          "resizeMode": "contain"
+        }
+      ],
       [
         "expo-notifications",
         {

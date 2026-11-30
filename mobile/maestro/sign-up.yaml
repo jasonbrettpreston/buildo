@@ -44,9 +44,9 @@ appId: ca.maxbld.app
 - tapOn:
     id: "signup-password-input"
 - inputText: "TestPassword123!"
+# task-479 (Small Pages v8 create-account.html:264-270): Confirm password is gone (Show replaces it); the terms box must be ticked.
 - tapOn:
-    id: "signup-confirm-input"
-- inputText: "TestPassword123!"
+    id: "signup-terms"
 - tapOn:
     id: "signup-submit"
 # Successful signup → AuthGate sees onboarding_complete=false → routes to

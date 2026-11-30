@@ -748,11 +748,13 @@ describe('C-11m the generated mobile theme (MF-35; scripts/surfaces/emit-mobile-
     const withSpec = (f: (s: Json) => void): string[] => { const s = structuredClone(spec); f(s); return T.checkTheme(REPO, { specText: JSON.stringify(s) }).lines; };
     expect(T.checkTheme(REPO, { cssText: css.replace('--input: ', '--input:  ') }).lines).toEqual(['GEN-HAND-EDIT mobile/global.css']);
     expect(T.checkTheme(REPO, { jsText: js.replace("card: {", "borderRadius: { lg: '8px' },\n  card: {") }).lines).toEqual(['GEN-HAND-EDIT mobile/theme.rnr.generated.js']);
-    expect(T.checkTheme(REPO, { configText: cfg.replace("'red-alert': '#ef4444'", "'red-alert': '#ef4445'") }).lines).toEqual(['GEN-STALE mobile/global.css', 'GEN-STALE mobile/theme.rnr.generated.js']);
+    expect(T.checkTheme(REPO, { configText: cfg.replace("'report-no': '#b3261e'", "'report-no': '#b3261f'") }).lines).toEqual(['GEN-STALE mobile/global.css', 'GEN-STALE mobile/theme.rnr.generated.js']);
     expect(T.checkTheme(REPO, { constantsText: `import x from 'y';\n${consts}` }).lines).toContain('GEN-SOURCE-IMPORT mobile/src/constants/parcelSearch.ts: the constants file must stay import-free');
     expect(withSpec((s) => { s.roles['--destructive'] = { file: 'mobile/tailwind.config.js', key: 'red-gone' }; })).toContain('GEN-SOURCE --destructive: mobile/tailwind.config.js has no colour key red-gone');
-    expect(withSpec((s) => { s.roles['--muted-foreground'] = { file: 'mobile/tailwind.config.js', key: 'text-muted' }; s.contrast.pairs.push({ fg: '--muted-foreground', bg: '--secondary', role: 'text' }); }))
-      .toContain('THEME-CONTRAST --muted-foreground/--secondary: 3.08 < 4.5');
+    // task-479 (Daylight theme, PLAN-479-phone-now commit 2): the plant moves to the Daylight control edge, report-field as text on the tile
+    // (the old text-muted plant no longer fails on report-tile: 4.56); the source-hex plant moves from red-alert to report-no, the --destructive source.
+    expect(withSpec((s) => { s.roles['--muted-foreground'] = { file: 'mobile/tailwind.config.js', key: 'report-field' }; s.contrast.pairs.push({ fg: '--muted-foreground', bg: '--secondary', role: 'text' }); }))
+      .toContain('THEME-CONTRAST --muted-foreground/--secondary: 3.62 < 4.5');
     expect(T.toHsl('#f59e0b', 0)).toBe('38 92% 50%');
     expect(T.hslToHex('38 92% 50%')).not.toBe('#f59e0b');
     expect(T.hslToHex(T.toHsl('#f59e0b'))).toBe('#f59e0b');

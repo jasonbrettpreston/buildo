@@ -468,8 +468,12 @@ describe('initSupabaseAuthListener', () => {
 });
 
 describe('mapSupabaseError', () => {
-  it('returns user-facing message for invalid credentials', () => {
-    expect(mapSupabaseError('invalid_credentials')).toBe('Incorrect email or password.');
+  // task-479 (PLAN-479-phone-now commit 4; RR-0582): the words of Small Pages v8 login.html:302 and create-account.html:286.
+  it('returns user-facing message for invalid credentials (the mock sentence)', () => {
+    expect(mapSupabaseError('invalid_credentials')).toBe('Wrong email or password. Try again or reset your password.');
+  });
+  it('a weak password reads as the client check does: Use at least 6 characters.', () => {
+    expect(mapSupabaseError('weak_password')).toBe('Use at least 6 characters.');
   });
 
   it('returns rate-limit message for all three GoTrue rate-limit codes', () => {
@@ -620,15 +624,17 @@ describe('nonce contracts (Spec 93 §2.3 + P2-F3.1 verification)', () => {
     expect(sent).not.toHaveProperty('nonce');
   });
 
-  it('sign-in.tsx wires Apple WITH nonce and Google WITHOUT (source lock)', () => {
+  it('useProviderSignIn.ts wires Apple WITH nonce and Google WITHOUT (source lock)', () => {
     // Static source-scan (repo pattern: storeReset.coverage.test.ts) pinning
     // the call-site shapes inside the screen, which has no RTL harness.
+    // task-479 commit 6 (RR-0582): the two handlers moved from sign-in.tsx to
+    // the hook Log in and Create account share; the regexes are unchanged.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const fs = require('fs') as typeof import('fs');
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const path = require('path') as typeof import('path');
     const src = fs.readFileSync(
-      path.resolve(__dirname, '../app/(auth)/sign-in.tsx'),
+      path.resolve(__dirname, '../src/hooks/useProviderSignIn.ts'),
       'utf-8',
     );
     // Apple: fresh pair per attempt, hash to Apple, raw to Supabase.

@@ -9,16 +9,18 @@
 // (Apple/Google sheet dismissed) reject from the PROVIDER SDK, not Supabase —
 // handled at the call site with no error message, same as the old
 // `auth/popup-closed-by-user` empty-string branch.
+// task-479 (PLAN-479-phone-now commit 4; RR-0582): invalid_credentials and weak_password take the words of Small Pages v8 (login.html:302,
+// create-account.html:286), so the server error and the client check read alike.
 export function mapSupabaseError(code: string | undefined): string {
   switch (code) {
     case 'invalid_credentials':
-      return 'Incorrect email or password.';
+      return 'Wrong email or password. Try again or reset your password.';
     case 'user_not_found':
       return 'No account found with that email.';
     case 'email_exists':
       return 'That email is already registered.';
     case 'weak_password':
-      return 'Password must be at least 6 characters.';
+      return 'Use at least 6 characters.';
     case 'email_address_invalid':
       return 'That email address is not valid.';
     case 'over_request_rate_limit':
