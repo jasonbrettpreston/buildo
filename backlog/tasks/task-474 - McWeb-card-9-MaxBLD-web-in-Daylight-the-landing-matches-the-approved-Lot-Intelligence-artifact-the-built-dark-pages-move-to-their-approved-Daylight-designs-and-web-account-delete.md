@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T19:19:00Z'
+updated_date: '2026-11-30T19:24:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1053,6 +1053,8 @@ Session 8 (2026-11-30) step D (b) RR-0604: red tests first (web-landing.ui step 
 2026-11-30 session 12 step 5a (RR-0582, RR-0583): the sign-in shell as Small Pages v8 login.html draws it: the 430 column (48 top, 16 sides, 32 bottom, 24 between groups), the wordmark block (24/28 800, BLD in the wordmark amber, tagline 12/16 600 .14em uppercase), the h1 22/28, the small footer (13/18, links in one row 16 apart, copyright on its own line). Prior: a 400 column, sentence-case tagline, 28/34 h1, footer links and copyright in one row.
 
 2026-11-30 session 12 step 5b (RR-0582): the Log in form as login.html frame 1 draws it: the head group, labels 600 14/20 t2, fields 12/16 inside with grey placeholders (you@example.com from a new content key field.email.placeholder; the password placeholder is the box's own label text, as every frame draws it), Show and Forgot password? as underlined links, the amber button's shadow, or between hairlines, Google white bordered with the small shadow, the Create account link bold and underlined. Apple stays off the web (RR-0586). Prior: plain labels, no placeholders, plain links, flat buttons, a bare or.
+
+2026-11-30 session 12 step 5c (RR-0582, RR-0586, RR-0605 item 5): Create account as create-account.html frame 1 draws it: the name placeholder (new key field.name.placeholder "Your name or team"), the hint 13/18, and the terms box between the hint and the button (the TermsAcceptClient box pattern, styled as .form .sw); Create account stays enabled and, unticked, says "Tick the box to continue." (terms.required) and sends nothing. The box gates the sign-up on the page only; the terms record is still written by the terms step after the confirm link (no server change; reported).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

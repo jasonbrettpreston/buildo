@@ -27,6 +27,14 @@ vi.mock('@/lib/supabase/actions', () => ({
   mfaVerifyAction: (...a: unknown[]) => mockMfaVerifyAction(...a),
 }));
 
+// task-474 step 5c: the MaxBLD actions are mocked so the terms box test can see that an unticked box sends nothing.
+const mockMaxbldSignUp = vi.fn();
+vi.mock('@/lib/supabase/maxbld-actions', () => ({
+  maxbldSignUpAction: (...a: unknown[]) => mockMaxbldSignUp(...a),
+  maxbldResetAction: vi.fn(),
+  maxbldSetPasswordAction: vi.fn(),
+}));
+
 vi.mock('@/lib/supabase/browser', () => ({
   createClient: () => ({
     auth: { signInWithOAuth: vi.fn().mockResolvedValue({ error: null }) },
@@ -50,6 +58,25 @@ describe('<LoginForm> MaxBLD variant: Show on the password boxes', () => {
     fireEvent.click(first!);
     expect([pw.type, first!.getAttribute('aria-pressed')]).toEqual(['password', 'false']);
     expect(first!.getAttribute('type')).toBe('button');
+  });
+});
+
+// task-474 McWeb card 9 step 5c (dated 2026-11-30; RR-0586 "Sign-up terms checkbox built"; RR-0605 item 5; create-account.html mock note
+// A9: "Create account stays enabled and the error names the box if it is unticked"): unticked, Create account says "Tick the box to
+// continue." and sends nothing; ticked, it signs up.
+describe('<LoginForm> MaxBLD variant: the terms box on Create account', () => {
+  it('unticked: the error names the box and nothing is sent; ticked: the sign-up is sent', async () => {
+    mockMaxbldSignUp.mockResolvedValue({ code: 'sent' });
+    render(<LoginForm variant={{ mode: 'signup', text: AUTH_TEXT, afterSignIn: '/parcel-tool' }} />);
+    fireEvent.change(document.getElementById('mx-name')!, { target: { value: 'A' } });
+    fireEvent.change(document.getElementById('mx-email')!, { target: { value: 'a@example.com' } });
+    fireEvent.change(document.getElementById('mx-password')!, { target: { value: 'abcdefg' } });
+    fireEvent.submit(document.getElementById('mx-password')!.closest('form')!);
+    expect((await screen.findByRole('alert')).textContent).toBe(AUTH_TEXT['terms.required']);
+    expect(mockMaxbldSignUp).not.toHaveBeenCalled();
+    fireEvent.click(document.getElementById('mx-terms')!);
+    fireEvent.submit(document.getElementById('mx-password')!.closest('form')!);
+    await waitFor(() => expect(mockMaxbldSignUp).toHaveBeenCalledWith('a@example.com', 'abcdefg', 'A'));
   });
 });
 

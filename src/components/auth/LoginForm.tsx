@@ -132,12 +132,18 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
   // MaxBLD screen state (unused by the Buildo screen).
   const [confirm, setConfirm] = useState('');
   const [outcome, setOutcome] = useState<'' | 'sent' | 'done' | 'expired'>('');
+  // task-474 step 5c (RR-0586, RR-0605 item 5): the Create account terms box; unticked, the button stays enabled and names the box.
+  const [agreed, setAgreed] = useState(false);
 
   async function handleMaxbldSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!variant) return;
     const t = variant.text;
     setError('');
+    if (variant.mode === 'signup' && !agreed) {
+      setError(t['terms.required']);
+      return;
+    }
     if (variant.mode === 'set' && password !== confirm) {
       setError(t['set.mismatch']);
       return;
@@ -219,7 +225,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
           <input id={id} type={shown[id] === true ? 'text' : 'password'} placeholder={text} autoComplete={autoComplete} required value={value} onChange={(e) => set(e.target.value)} className={`${field} pr-20`} {...(hint === undefined ? {} : { 'aria-describedby': `${id}-h` })} />
           <button type="button" aria-pressed={shown[id] === true} aria-label={t['password.show.label']} onClick={() => setShown((s) => ({ ...s, [id]: s[id] !== true }))} className="absolute inset-y-0 right-4 inline-flex min-h-[44px] min-w-[44px] items-center justify-end text-[14px]/[20px] font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink">{t['password.show']}</button>
         </div>
-        {hint !== undefined && <p id={`${id}-h`} className="text-sm text-report-soft">{hint}</p>}
+        {hint !== undefined && <p id={`${id}-h`} className="text-[13px]/[18px] text-report-soft">{hint}</p>}
       </div>
     );
     const KEYS: Record<LoginVariant['mode'], { title: AuthKey; submit: AuthKey; busy: AuthKey }> = {
@@ -253,7 +259,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
             {v.mode === 'signup' && (
               <div className="grid gap-2">
                 <label htmlFor="mx-name" className={label}>{t['field.name']}</label>
-                <input id="mx-name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className={field} />
+                <input id="mx-name" type="text" placeholder={t['field.name.placeholder']} autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className={field} />
               </div>
             )}
             {v.mode !== 'set' && (
@@ -263,6 +269,13 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
               </div>
             )}
             {v.mode !== 'reset' && passwordBox('mx-password', v.mode === 'set' ? t['set.field.password'] : t['field.password'], password, setPassword, v.mode === 'login' ? 'current-password' : 'new-password', v.mode === 'login' ? undefined : t['password.hint'])}
+            {v.mode === 'signup' && (
+              // task-474 step 5c (create-account.html:269, .form .sw :114-121; the terms step's box, TermsAcceptClient.tsx): the box first, 22, 12 apart.
+              <label htmlFor="mx-terms" className="flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted">
+                <input id="mx-terms" type="checkbox" className="h-[22px] w-[22px] flex-none accent-report-ink" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+                <span>{t['terms.agree.before']} <Link className={link} href="/terms">{t['terms.agree.terms']}</Link> {t['terms.agree.and']} <Link className={link} href="/privacy">{t['terms.agree.privacy']}</Link>.</span>
+              </label>
+            )}
             {v.mode === 'set' && passwordBox('mx-confirm', t['set.field.confirm'], confirm, setConfirm, 'new-password', t['set.mismatch'])}
             {v.mode === 'login' && <div className="-my-2 flex text-[14px]/[20px]"><Link className={link} href="/reset-password">{t['login.forgot']}</Link></div>}
             {error && <p role="alert" className="text-sm text-report-no">{error}</p>}

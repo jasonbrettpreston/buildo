@@ -167,7 +167,9 @@ describe('the shared LoginForm, MaxBLD variant', () => {
     const h = html('signup');
     expect(h).toContain(AUTH_TEXT['signup.title']);
     expect(h).not.toMatch(/<select|I am a/);
-    expect(hrefs(h)).toEqual(['/login', '/terms', '/privacy', '/help']);
+    // task-474 step 5c (RR-0586 "Sign-up terms checkbox built", dated 2026-11-30): the terms box links Terms and Privacy before Log in.
+    // Prior: ['/login', '/terms', '/privacy', '/help'].
+    expect(hrefs(h)).toEqual(['/terms', '/privacy', '/login', '/terms', '/privacy', '/help']);
   });
   it('reset and set: their own fields; no Google', () => {
     expect(html('reset')).not.toContain(AUTH_TEXT.google);
@@ -311,5 +313,30 @@ describe('task-474 step 5b: the Log in form as Small Pages v8 draws it', () => {
   it('"New to MaxBLD? Create account": the prompt, then the link bold and underlined, 8 apart', () => {
     const m = /<div class="([^"]+)"><span>New to MaxBLD\?<\/span><a class="([^"]+)" href="\/signup">Create account<\/a><\/div>/.exec(html('login'));
     expect([set(m?.[1] ?? ''), set(m?.[2] ?? '')]).toEqual([set('flex flex-wrap items-center gap-x-2 text-[14px]/[20px] text-report-muted'), LINK]);
+  });
+});
+
+// task-474 McWeb card 9 step 5c (session 12, dated 2026-11-30; RR-0582; RR-0586 "Sign-up terms checkbox built"; RR-0605 item 5 "Tick the box
+// to continue."; REVIEW-A /signup items 1-3): Create account as create-account.html frame 1 draws it (:264-274): the name placeholder
+// "Your name or team" (:266), the hint 13/18 t3 (:79, 268), and the terms box between the hint and the button (:269; .form .sw 44 high,
+// 14/20 t2, the 22 box first, 12 apart: :114-121), its two links bold and underlined. Create account stays enabled (mock note A9).
+describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
+  const html = (mode: LoginVariant['mode']): string =>
+    renderToStaticMarkup(createElement(LoginForm, { variant: { mode, text: AUTH_TEXT, afterSignIn: '/parcel-tool' } }));
+  const set = (x: string): string => x.split(/\s+/).filter(Boolean).sort().join(' ');
+  const LINK = set('inline-flex min-h-[44px] items-center font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink');
+  it('the name placeholder and the 13/18 hint', () => {
+    const h = html('signup');
+    expect(/<input id="mx-name" type="text" placeholder="Your name or team"/.test(h)).toBe(true);
+    expect(set(/<p id="mx-password-h" class="([^"]+)"/.exec(h)?.[1] ?? '')).toBe(set('text-[13px]/[18px] text-report-soft'));
+  });
+  it('the terms box sits between the hint and the button, the box first, its links bold and underlined', () => {
+    const h = html('signup');
+    const m = /<label for="mx-terms" class="([^"]+)"><input id="mx-terms" type="checkbox" class="([^"]+)"[^>]*\/><span>I agree to the <a class="([^"]+)" href="\/terms">Terms of Service<\/a> and <a class="([^"]+)" href="\/privacy">Privacy Policy<\/a>\.<\/span><\/label>/.exec(h);
+    expect([set(m?.[1] ?? ''), set(m?.[2] ?? ''), set(m?.[3] ?? ''), set(m?.[4] ?? '')]).toEqual([set('flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted'), set('h-[22px] w-[22px] flex-none accent-report-ink'), LINK, LINK]);
+    const at = (x: string): number => h.indexOf(x);
+    expect(at('id="mx-password-h"') < at('id="mx-terms"') && at('id="mx-terms"') < at('<button type="submit"')).toBe(true);
+    expect(h).not.toMatch(/<button type="submit"[^>]*disabled=""/);
+    for (const m2 of ['login', 'reset', 'set'] as const) expect([m2, h === html(m2) || html(m2).includes('mx-terms')]).toEqual([m2, false]);
   });
 });
