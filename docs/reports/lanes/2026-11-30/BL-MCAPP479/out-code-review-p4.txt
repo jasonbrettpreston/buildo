@@ -1,20 +1,21 @@
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T18:39:45.271Z file_sha256=441d8e633600a44b0544271f28970e8c92bd9127ef9e6935bf22be233ec04597 prompt_sha256=3976fbe476303a25c9c604b5c98aef1a90d8bc7d6390cf28f7507d49c4bc3408
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-11-30T19:26:46.673Z file_sha256=921b0e60bc4128881447778a40adef8edfcd2ffc20a269aeaa8d14dfa308845b prompt_sha256=915ed4250dac422deb2834c135678ed489f1e1359ee56803a975805338bb3360
 🔍 Lens review of docs/reports/lanes/2026-11-30/BL-MCAPP479/in-out-code-review-p4.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — mobile/src/hooks/useProviderSignIn.ts "+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);" — this await sits inside the same try whose catch reports an auth failure, so a haptics rejection after a successful Apple/Google sign-in and link is caught and emitted as "auth_method_failed" plus the Error haptic — move the success haptics after the try (or wrap it in its own try/catch) in both handlers
-DEFER severity=LOW — mobile/src/hooks/useProviderSignIn.ts "+  // Tracks whether the component is still mounted so async sign-in flows" vs "+      setAppleLoading(false);" — the mount guard is applied only in the Google handler ("if (isMountedRef.current) setGoogleLoading(false);", "if (isMountedRef.current) { await Haptics...}"), while the Apple finally and its success haptics call setState and side effects unguarded, so the ref's stated purpose is only half met — apply the same isMountedRef check in the Apple path, or drop the ref and the claim
-DEFER severity=LOW — mobile/src/hooks/useProviderSignIn.ts "+    newMethod: linkingNewMethod || 'this account'," against the sheet's "link your {newMethod} account from there." — the fallback composes the malformed sentence "link your this account account" if the sheet ever opens without a prior setLinkingNewMethod — default to a value that reads in the sentence, or omit the clause when newMethod is empty
-DEFER severity=NIT — mobile/src/hooks/useProviderSignIn.ts "+    onDismiss: () => {" (comment-only body) — an empty callback is passed as a live prop; if AccountLinkingSheetProps makes onDismiss optional the no-op is dead, and if required the reason belongs at the prop, not here — omit the prop where it is optional, otherwise keep the comment and mark the handler as intentionally empty
-DEFER severity=NIT — mobile/src/components/auth/GoogleSignInButton.tsx "-        opacity: loading ? 0.7 : pressed ? 0.85 : 1," / "+        opacity: loading ? 0.85 : pressed ? 0.85 : 1," — both the loading and pressed arms now yield 0.85, so the first branch is redundant — collapse to "opacity: loading || pressed ? 0.85 : 1"
-DEFER severity=NIT — scripts/surfaces/_schema/mobile-theme.json "+  \"$comment\": \"...a member of an exported object of mobile/src/constants/parcelSearch.ts ... Dated note 2026-11-30 ... no role reads parcelSearch.ts.\"" — the original sentence still tells the next editor that parcelSearch.ts members are a legal source while the appended note says none is used — strike the parcelSearch.ts clause in the next edit so the file does not carry two contradictory rules
+DEFER severity=LOW — mobile/src/components/parcel/ParcelShelf.tsx "style={{ flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, gap: 2 }}" — the absolutely positioned marker ("position: 'absolute', top: 0") lives inside this auto-height, centered Pressable, not the 82 px row ("height: PARCEL_SHELF_HEIGHT, flexDirection: 'row', alignItems: 'center'"), so top:0 is ~19 px below the shelf edge, not the shelf's top line the comment claims — anchor the marker on the full-height row/cell (e.g. alignSelf stretch or top on the row) so top:0 is the shelf top.
+
+DEFER severity=LOW — mobile/app/(auth)/sign-up.tsx "<View className={AUTH_PAGE.orLine} testID=\"or-line\" />" — the same testID is set on two sibling Views, so any getByTestId('or-line') query finds two nodes and throws — remove the testID from both lines or give each a distinct id.
+
+DEFER severity=LOW — mobile/app/(auth)/sign-up.tsx "{errorMessage.length > 0 && errorTarget !== 'terms' ? (" — this line keys off errorTarget, but the phone handlers and the provider (Google/Apple) setErrorMessage calls never set errorTarget, so a phone/provider message persisted after the sheet closes renders under the password box of the email form (errorTarget stays null) — clear errorMessage/errorTarget when the phone sheet closes (the onChange idx === -1 branch) or give those paths an explicit target.
+
+DEFER severity=NIT — mobile/src/components/ErrorBoundary.tsx "flex-1 bg-report-page dark:bg-report-page items-center justify-center px-6" — adds dark: twins while the new table states "no dark: twin is needed: the app is light only (app.json userInterfaceStyle light, RR-0546)", an inconsistency across the neighbouring auth files that drop dark: — drop the dark: variants here to match authPage.ts.
+
+REJECT — mobile/global.css "--background: 40.0 29.0% 93.9%;" (inside ".dark:root") — looks like a copy-paste error because .dark:root now duplicates :root value for value — it is intentional: the app is pinned light only (RR-0546), so the dark class must resolve to the same Daylight tokens.
 
 VERDICT: PASS on code correctness
 Top 3 defects (if FAIL):
-- none CRIT or HIGH; the MED is the success haptics awaited inside the auth try in both provider handlers
-- Apple's path does not use the isMountedRef guard its own comment promises
-- the "this account" fallback produces a broken sentence in the linking sheet lead
+- none blocking (deferrals above)
 
 ---
-⏱  77357ms (77.4s)
-📊 Tokens — total: 41009, input: 27416, output: 13593, reasoning: 12876
+⏱  129617ms (129.6s)
+📊 Tokens — total: 53947, input: 29539, output: 24408, reasoning: 23858

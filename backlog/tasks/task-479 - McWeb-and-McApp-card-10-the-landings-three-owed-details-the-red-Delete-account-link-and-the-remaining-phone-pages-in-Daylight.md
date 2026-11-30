@@ -3,11 +3,11 @@ id: TASK-479
 title: >-
   McWeb and McApp card 10: the landing's three owed details, the red Delete
   account link, and the remaining phone pages in Daylight
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCAPP479'
 created_date: '2026-11-29T16:50:00Z'
-updated_date: '2026-11-30T19:24:00Z'
+updated_date: '2026-11-30T19:35:00Z'
 labels:
   - McWeb
   - McApp
@@ -314,6 +314,8 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 2026-11-30, session 5, the NAV fix evidence: red lane proof/red-fix-r2.out (the commit attempt with the lock edits and this task file only, refused: 5 failed, the two terms links unexplained (NAV-2), RED #29 and #30 at 3, T11 [17, 21, 24, undefined], the new real-file case); green lane proof/green-fix-r2.out (the landed commit: the lock with the page).
 
 2026-11-30, session 5, review round 2 inputs (whole task range, base 7058e77cb, tip a171b127d, 42 paths with docs/reports/generated/rule-lists-by-kind.md and src/tests/surfaces/nav-by-route.logic.test.ts; mobile/package-lock.json exempt): context docs/reports/reviews/task-479/context-r5.md (backlog-brief.mjs), lens-input cut the diff into 5 chunks, in-out-code-review-p1..p5.txt in docs/reports/lanes/2026-11-30/BL-MCAPP479/ under the round 1 names (p5 new). The orchestrator runs the code-review lens on each (RR-0612 item 1); out-code-review-p1..p4.txt in the folder are round 1 until overwritten; a grounder not the lane writes the new GROUNDER.md and TRIAGE.md (round 1 kept at the Final Summary line).
+
+2026-11-30, session 5 close: review round 2 (whole range, context-r5.md, five chunks, lens run by the orchestrator, RR-0612 item 1): 28 findings; a separate grounder ruled 12 CONFIRMED (4 LOW, 8 NIT, all pile) and 16 REJECTED (both HIGHs and all three MEDs), no code change, and ruled the two NAV disclosure entries (audit 24) right with no operator ruling required (RR-0615 left it to that ruling). The two git-ignored GoogleService-Info.plist files (mobile/ and mobile/ios/MaxBLD/) that failed src/tests/streetview-key.infra.test.ts at the station were moved out of the worktree, unopened, on RR-0615 to ~/Buildo-scratch/lanes-20261130/BL-MCAPP479/held-plist/ (README there has the restore commands). Current-checks at the close: lane proof/current-checks-close-r2.out (emit-mobile-surfaces, generate-surface-registry, rule-lists page: all rc 0).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -322,4 +324,6 @@ Not built on the phone, no owner (gaps for the operator, not questions): update-
 First half of card 10 (PLAN-479-phone-now): the phone Log in, Create account and Confirm pages, the shared auth parts, the shelf, the theme, ErrorBoundary and the native colours in Daylight, drawn to Small Pages v8 with the ruled departures of section 9B plus D10 (the G mark, RR-0605 item 3) and D11 (Google and Apple on Create account wait for the terms box, RR-0612 item 5); Google and Apple on Create account through one shared hook, useProviderSignIn; expo-splash-screen and expo-system-ui with the paper splash in the plugin entry (RR-0605 item 2). Not proven by a run: the phone tests of eba92cc28 and dacc1fa28 were not run by any hook (the pre-commit related run reads src/ and scripts/ only); the grounder read the new case and rules it fails on the old code and passes on the new, unverified by a run; they prove at the push station (pre-push mobile-tests). The iOS launch screen stays the system white until the splash image lands (expo-splash-screen 58.0.15 writes the colour only with an image; RR-0575 (a), the later half). Owed to the later half MF-103-2: the Opening page, the icon, the splash image, and the stale overlay_account_linking_sheet descriptor and census rows (notes). Owed to the operator: the pictures that need a finger and the shelf shot (lane REPORT.md).
 
 Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261130/BL-MCAPP479/grounder/r1/GROUNDER.md (round 1 as ruled, outputs at efc75e012); triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261130/BL-MCAPP479/grounder/r1/TRIAGE.md
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 12 pile; grounder docs/reports/lanes/2026-11-30/BL-MCAPP479/GROUNDER.md; triage docs/reports/lanes/2026-11-30/BL-MCAPP479/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->

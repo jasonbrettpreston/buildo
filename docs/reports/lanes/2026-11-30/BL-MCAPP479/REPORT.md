@@ -41,3 +41,26 @@ Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 9 pile.
 Task notes (CLI), Final Summary with the round line, references to REPORT.md, GROUNDER.md, TRIAGE.md here; pictures/INDEX.md (pairs 1-9).
 
 STATUS: done for this card's first half (task-479 BUILT); phone tests prove at the push station; later half owed under MF-103-2
+
+## Session 5 (2026-11-30): fix after the close (station FAILED on efc75e012)
+Cause: Create account (this card) added two terms links as Text with onPress and no role (NAV-2) and an error-line state errorTarget whose
+'terms' value picks JSX, so the submit's literal setErrorTarget calls read as NAV-1; the five unexplained findings also failed RED #29/#30 and T11.
+- NAV-2 x2 (signup-terms-terms, signup-terms-privacy): FIXED in the page, accessibilityRole="link" (fe.36 "a navigating pressable has a role and a name";
+  precedent: signup-different-email in the same file).
+- NAV-1 setErrorTarget('fields') x2 and ('password') x1 on Pressable#signup-submit: not navigation; two `disclosure` entries, audit 24 (OK-status "result of a
+  submit, not a page"), form of the task-456 X6 entry; T11 now [17, 21, 24] with prior title/value kept as text.
+- New real-file case: the terms links carry the role; removing it is reported (NAV-2).
+Commits: f1b2cd30b (Files lines + RUNNING), 86141b4bd (fix + lock), a171b127d (Final Summary round 1 line -> grounder/r1/), c53db3d72 (round 2 inputs),
+7370bffb2 (chunk 1 re-made). Red proof/red-fix-r2.out, green proof/green-fix-r2.out, phone typecheck proof/typecheck-fix-r2.out (0).
+Round 2 inputs: context-r5.md, in-out-code-review-p1..p5.txt (42 paths, base 7058e77cb). Orchestrator runs the lens; grounder owed.
+Fifth station failure: src/tests/streetview-key.infra.test.ts found Google API key strings in two git-ignored, untracked plist files in this worktree
+(mobile/GoogleService-Info.plist, mobile/ios/MaxBLD/GoogleService-Info.plist); not a change of this card; not touched (key-holding files).
+STATUS: fix landed, task RUNNING, round 2 review owed (orchestrator), grounder owed, station owed
+
+## Session 5 close (2026-11-30)
+Round 2: the orchestrator ran the code-review lens on p1..p5 (RR-0612 item 1): 28 findings; separate grounder: 12 CONFIRMED (4 LOW, 8 NIT, all pile),
+16 REJECTED (both HIGHs and all three MEDs rejected); no code change. The two NAV entries ruled right (disclosure, audit 24; RR-0615 left it to the ruling).
+GROUNDER.md (sha256 ddea19de4bce) and TRIAGE.md (9cc5cf8cae32) copied unedited. Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 12 pile.
+The two plist files were moved out of the worktree, unopened, on RR-0615 to held-plist/ (README there has the restore commands).
+Current-checks at the close: proof/current-checks-close-r2.out (all rc=0).
+STATUS: task-479 BUILT (first half); station owed (orchestrator)
