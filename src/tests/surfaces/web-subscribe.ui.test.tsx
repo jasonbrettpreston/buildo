@@ -126,7 +126,8 @@ describe('task-474 session 16 the plans boxes as the v8 frame', () => {
       for (const b of boxes.children as StaticNode[]) expect([st, b.props.className]).toEqual([st, 'flex-nowrap gap-3 rounded-[20px] bg-report-card p-4 shadow-report-card']);
     }
     const col = all('static').find((n) => n.props.testID === 'static-column')!;
-    expect(col.props.className).toBe('w-full gap-6 pt-12 pb-12');
+    // task-474 session 17 step 1 (plans.html:62 .screen padding 24 16 32 below 900, :247 48 above): prior 48 top and bottom at every width.
+    expect(col.props.className).toBe('w-full gap-6 pt-12 pb-12 max-[899px]:pt-6 max-[899px]:pb-8');
   });
   it('one amber action per screen: the first box action; every other plan button and Contact us white with the button border', () => {
     for (const [st, first] of [['static', 'plans.trial.action'], ['empty', 'plans.trial.action'], ['partial', 'plans.basic.action']] as const) {
@@ -178,7 +179,9 @@ describe('task-474 session 16 the plans boxes as the v8 frame', () => {
       const ns = all(st);
       for (const f of ns.filter((n) => ['plans.foot', 'plans.cancel'].includes(keyOf(n)[0] ?? '') && n.component === 'Text')) expect([st, f.props.className]).toEqual([st, 'text-[13px] leading-[18px] text-report-soft']);
       const more = ns.find((n) => n.props.testID === 'static-more')!;
-      expect([st, (more.children as StaticNode[]).map((n) => [keyOf(n), n.props.href])]).toEqual([st, [[['plans.sample'], '/#sample'], [['plans.help'], '/help']]]);
+      // task-474 session 17 step 1 (plans.html:282, frame 2 Had a plan before): no sample report link for a person who had a plan (prior: both states).
+      const links: [string[], string][] = st === 'partial' ? [[['plans.help'], '/help']] : [[['plans.sample'], '/#sample'], [['plans.help'], '/help']];
+      expect([st, (more.children as StaticNode[]).map((n) => [keyOf(n), n.props.href])]).toEqual([st, links]);
       for (const l of more.children as StaticNode[]) expect([st, /\btext-\[13px\] leading-\[18px\]/.test(String(l.props.className))]).toEqual([st, true]);
     }
   });

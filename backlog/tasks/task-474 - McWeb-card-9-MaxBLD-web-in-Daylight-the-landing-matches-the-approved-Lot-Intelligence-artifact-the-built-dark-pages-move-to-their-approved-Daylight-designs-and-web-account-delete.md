@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T20:46:00Z'
+updated_date: '2026-11-30T20:53:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1077,6 +1077,8 @@ Session 15 RR-0620 item 2 (2026-11-30; operator "1 yes 2. yes 3 yes", item 2 rea
 Session 16 step 1 (2026-11-30; RR-0622/RR-0623 the price ids set on the local test stack): the plans boxes drawn as Small Pages v8 plans.html frames 1 and 2 (four across from 900 px, the 1120 screen with its 24 gap and 48 padding, white 20 px cards with the soft shadow and 16 padding, the price and its per one 28/34 line, the tax 13/18, the note under a name is that line, 14 px ticks, one amber action per screen, the foot lines and the sample link 13/18). New content: plans.trial.extra and plans.trial.email (plans.html:265) and plans.help "Questions? Help & Support" (plans.html:269), drawn with the existing whole-text link pattern of error.help. Not built: the two extra-report lines (no stored overage price read) and the business line (no value read).
 
 Session 17 step 0 (2026-11-30; the orchestrator's look at the 1b-plans pair; RR-0589, MORNING-DECISIONS.md:3039-3041 "We are removing the Extra reports need a paid plan and you can set the montly limit"): the trial box's tick "Extra reports need a paid plan" comes off web_plans (static, empty; the part and its content key plans.trial.extra). No web content file carries either ruled sentence (new test over every scripts/surfaces/**/web_*.content.json). The missing "$0.99" extra-report lines (the boxes' "Extra reports $0.99 each" ticks and the "If you go over ..." foot) stay out by the same ruling: recorded, not added. The plans title and lead 8 apart as plans.html:68 .head draws them (the lead -mt-2 in the 16 gap section; scoped to the plans section, the held error pages and terms keep 16). "Questions? Help & Support" stays one whole link: drawing plain "Questions? " then the link needs a new part role (text then link on one line) in the page table contract; no existing role does it, so it is left and reported.
+
+Session 17 step 1 (2026-11-30; RR-0622/RR-0623 persona sign-in on the local test stack): Plans signed in as mctest-noplan (frame 1 First plan) and mctest-cancelled (frame 2 Had a plan before), pictured at 1440 and true 390 (~/Buildo-scratch/lanes-20261130/web-walk-474/lane/step14/1a-*, 1b-*). Fixed: below 900 px the plans screen pads 24 top and 32 bottom as plans.html:62 .screen draws it (48 from 900, :247); prior 48 at every width. Frame 2 draws no "See a sample report" link: the partial (had a plan) state drops it. Kept by a later ruling: "Cancel any time in Account > Manage plan." in frame 2 (RR-0553 approved it as the plans pages' second foot line; frame 2 omits it). Still differs: the ruled-out extra-report lines (RR-0589), the business line (no value read), "Questions? " not split from its link (needs a new part role), the 44 px hit area of the two small links (fe 44 px rule) spaces them wider than the 13/18 lines of the frame, the footer spacing (footerNode.ts, not edited), the header shows Account when signed in (frame drawn signed out).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

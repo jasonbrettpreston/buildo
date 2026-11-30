@@ -85,7 +85,7 @@
             "props": {
               "key": "column",
               "testID": "static-column",
-              "className": "w-full gap-6 pt-12 pb-12"
+              "className": "w-full gap-6 pt-12 pb-12 max-[899px]:pt-6 max-[899px]:pb-8"
             },
             "children": [
               {

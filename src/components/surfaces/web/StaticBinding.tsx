@@ -163,7 +163,7 @@ export const WEB_STATIC_LAYOUT = {
   link: 'h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber', // v8 .wfoot a 13/18 t2, 44 px
   legal: 'text-[13px] leading-[18px] font-normal text-report-soft',
   // MF-76: the landing (wider column; the report regions keep their own report-* colours).
-  wide: 'w-full gap-6 pt-12 pb-12', // the plans page: the whole container (1160 inside the gutters); task-474 session 16 (dated 2026-11-30; RR-0533, RR-0622/RR-0623): v8 .screen gap 24, padding 48 (plans.html:62, :247-249; prior gap-16 pt-4 pb-16)
+  wide: 'w-full gap-6 pt-12 pb-12 max-[899px]:pt-6 max-[899px]:pb-8', // session 17 step 1: below 900 the v8 .screen 24/32 (plans.html:62; prior 48/48 at every width); the plans page: the whole container (1160 inside the gutters); task-474 session 16 (dated 2026-11-30; RR-0533, RR-0622/RR-0623): v8 .screen gap 24, padding 48 (plans.html:62, :247-249; prior gap-16 pt-4 pb-16)
   landing: 'w-full gap-0', // task-474 walk fix step 2b: the landing, the whole container; each section carries the artifact's own padding (src.html:115 section 96)
   hero: 'gap-0 pt-6 pb-24 max-[640px]:pb-16', // task-474 walk fix step 2a (landing-v11/src.html:118 .hero 24 / 96; phone 64)
   // task-474 walk fix step 1: the one header bar (landing-v11 .nav src.html:108-111; v8 .state.web .top): full width, white at .94, hairline, 64 px.

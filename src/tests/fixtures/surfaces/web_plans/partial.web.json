@@ -85,7 +85,7 @@
             "props": {
               "key": "column",
               "testID": "static-column",
-              "className": "w-full gap-6 pt-12 pb-12"
+              "className": "w-full gap-6 pt-12 pb-12 max-[899px]:pt-6 max-[899px]:pb-8"
             },
             "children": [
               {
@@ -548,20 +548,6 @@
                     "component": "Text",
                     "props": {
                       "key": "more-0",
-                      "testID": "static-link-/#sample",
-                      "href": "/#sample",
-                      "className": "inline-flex min-h-11 items-center self-start text-[13px] leading-[18px] font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
-                    },
-                    "children": [
-                      {
-                        "content": "plans.sample"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Text",
-                    "props": {
-                      "key": "more-1",
                       "testID": "static-link-/help",
                       "href": "/help",
                       "className": "inline-flex min-h-11 items-center self-start text-[13px] leading-[18px] font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
