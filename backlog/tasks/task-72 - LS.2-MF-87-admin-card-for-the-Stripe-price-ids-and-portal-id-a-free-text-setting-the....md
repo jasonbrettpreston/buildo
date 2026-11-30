@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T19:41:00Z'
+updated_date: '2026-11-30T21:20:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -85,4 +85,6 @@ who (plan text): lane
 2026-11-25 (RR-0501, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608): part of McWeb card 1 of 3 (checkout, with task-71).
 
 2026-11-26: absorbed into task-71 (RR-0501 ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2608; RR-0529 ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2733, operator verbatim "1a 2a 3a 4a"); no lane is launched for this card; dead as a separate card (RR-0488, MD:2546-2549: an absorbed card is dead; the work is done in the larger card).
+
+2026-11-30: merged into task-71 (operator, RR-0612 item 4).
 <!-- SECTION:NOTES:END -->

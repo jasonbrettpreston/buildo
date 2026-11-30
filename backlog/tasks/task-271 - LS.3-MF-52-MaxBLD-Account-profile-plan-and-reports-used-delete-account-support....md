@@ -3,11 +3,11 @@ id: TASK-271
 title: >-
   LS.3 MF-52 MaxBLD Account: profile, plan and reports used, delete account,
   support...
-status: BUILT
+status: DONE
 assignee:
   - '@lane-BL-MCAPP271'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-11-26T20:48:00Z'
+updated_date: '2026-11-30T21:19:00Z'
 due_date: '2026-11-26'
 labels:
   - 1-2
@@ -327,6 +327,8 @@ rg#7 MED folded after Sign up and ba
 2026-11-26 output review round 1 fix (lane BL-MCAPP271, grounder Cairn-Ground-O271): out-code-review-p3#1 (MED): checkPlan now clears the Keep failure (clearKeepFailed) so Try again after a failed re-check and a failed Keep returns to Keep your account?; test added in maxbldAppGate.behaviour.test.tsx, red first (red-r1fix.out). The 13 LOW and NIT ids are recorded in TRIAGE.md.
 
 2026-11-26 output review round 2 (lane BL-MCAPP271), after the station pass on db386cf44: context docs/reports/reviews/task-271/context-r5.md (backlog-brief.mjs), five code-review lens inputs in-out-code-review-p1..p5 (lens-input over 3702e36b0..HEAD, the Files line, exempt paths out; the same names overwritten, no stale part) and their outputs out-code-review-p1..p5, TASK and FINDINGS.md regenerated: 24 findings (CRITICAL 0, HIGH 0, MED 5, LOW 13, NIT 6), untriaged. Round-2 grounder owed; the task stays RUNNING. check-lane-close --outcomes was tried on the round-1 grounder folder outside the lane layout and did not work from there (the launch commit is unknown outside the lane folder).
+
+2026-11-30: accepted as walked 26 Nov (operator, RR-0612 item 3); acceptance criterion 3 is N/A (accepted without it).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
