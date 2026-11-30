@@ -12,6 +12,8 @@
 // task-479 commit 6 (RR-0582): or, Continue with Google and Apple's own Continue button (iOS only, D3) under Create account, as the mock draws them
 // (create-account.html:272-273; focus order Create account, Google, Apple, Log in); both come from src/hooks/useProviderSignIn.ts with the linking
 // sheet, so an email that already has an account opens the same sheet here, and one guard covers Create account, Google and Apple.
+// task-479 (RR-0612 item 5, MORNING-DECISIONS.md:3140 "5. yes"; ruled departure D11 from the mock's note A9): Google and Apple wait for the terms
+// box as Create account does: unticked, a tap opens no picker and shows Tick the box to continue. under the box; Log in is unchanged.
 require('react-native-css-interop/test');
 import * as React from 'react';
 import { Keyboard, Platform, View } from 'react-native';
@@ -238,6 +240,7 @@ describe('Create account: or, Continue with Google and Continue with Apple (comm
     mockGoogleSignIn.mockResolvedValue(googleOk);
     mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
     render(<Page />);
+    fireEvent.press(screen.getByRole('checkbox'));
     await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
     expect(mockIdToken).toHaveBeenCalledWith({ provider: 'google', token: 'google-id-token' });
     expect(within(screen.getByTestId('signup-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
@@ -248,6 +251,7 @@ describe('Create account: or, Continue with Google and Continue with Apple (comm
     mockGoogleSignIn.mockResolvedValue(googleOk);
     mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'email_exists' } });
     render(<Page />);
+    fireEvent.press(screen.getByRole('checkbox'));
     await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
     expect(mockSheetExpand).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('linking-sheet-back').props.accessibilityHint).toBe('Google');
@@ -261,6 +265,7 @@ describe('Create account: or, Continue with Google and Continue with Apple (comm
     let finish: (v: unknown) => void = () => undefined;
     mockGoogleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
     render(<Page />);
+    fireEvent.press(screen.getByRole('checkbox'));
     await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
     await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
     expect(mockGoogleSignIn).toHaveBeenCalledTimes(1);
@@ -272,6 +277,7 @@ describe('Create account: or, Continue with Google and Continue with Apple (comm
     mockAppleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
     mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
     render(<Page />);
+    fireEvent.press(screen.getByRole('checkbox'));
     await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
     await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
     expect(mockAppleSignIn).toHaveBeenCalledTimes(1);
@@ -279,6 +285,25 @@ describe('Create account: or, Continue with Google and Continue with Apple (comm
     await act(async () => { finish({ identityToken: 'apple-id-token', email: 'a@example.invalid' }); });
     expect(mockIdToken).toHaveBeenCalledWith({ provider: 'apple', token: 'apple-id-token', nonce: 'raw-nonce' });
     expect(within(screen.getByTestId('signup-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
+  });
+  it('RR-0612 item 5: unticked, Google and Apple open no picker and show Tick the box to continue. under the box; ticking clears it and Google goes', async () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    mockGoogleSignIn.mockResolvedValue({ type: 'cancelled', data: null });
+    render(<Page />);
+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
+    expect(mockGoogleSignIn).not.toHaveBeenCalled();
+    expect(mockIdToken).not.toHaveBeenCalled();
+    const e = screen.getByTestId('signup-terms-error');
+    expect(within(e).getByText('Tick the box to continue.')).toBeTruthy();
+    expect(String(e.props.className)).toContain('text-[14px] leading-[20px] text-report-no');
+    expect(screen.queryByTestId('signup-error')).toBeNull();
+    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
+    expect(mockAppleSignIn).not.toHaveBeenCalled();
+    expect(screen.getByTestId('signup-terms-error')).toBeTruthy();
+    fireEvent.press(screen.getByRole('checkbox'));
+    expect(screen.queryByTestId('signup-terms-error')).toBeNull();
+    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
+    expect(mockGoogleSignIn).toHaveBeenCalledTimes(1);
   });
   it('one guard: Google while Create account is in flight starts nothing, and Create account while Google is in flight sends nothing', async () => {
     let finishUp: (v: unknown) => void = () => undefined;
