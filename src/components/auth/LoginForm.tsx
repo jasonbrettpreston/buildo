@@ -213,6 +213,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
     const field = 'w-full min-h-[48px] px-4 py-3 rounded-xl bg-report-card border border-report-field text-[16px]/[24px] text-report-ink placeholder:text-report-soft focus:outline-none focus:ring-2 focus:ring-report-amber';
     const label = 'text-[14px]/[20px] font-semibold text-report-muted';
     const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-[16px]/[24px] text-report-count-ink font-bold shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi disabled:opacity-60';
+    const inlineLink = 'font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink'; // a link inside a sentence (.link)
     const link = 'inline-flex min-h-[44px] items-center font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink';
     const quiet = 'inline-flex min-h-[44px] items-center text-report-ink underline-offset-4 hover:underline';
     const footLink = 'inline-flex min-h-[44px] items-center text-report-muted no-underline hover:text-report-ink'; // login.html:174 .foot a
@@ -273,7 +274,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
               // task-474 step 5c (create-account.html:269, .form .sw :114-121; the terms step's box, TermsAcceptClient.tsx): the box first, 22, 12 apart.
               <label htmlFor="mx-terms" className="flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted">
                 <input id="mx-terms" type="checkbox" className="h-[22px] w-[22px] flex-none accent-report-ink" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-                <span>{t['terms.agree.before']} <Link className={link} href="/terms">{t['terms.agree.terms']}</Link> {t['terms.agree.and']} <Link className={link} href="/privacy">{t['terms.agree.privacy']}</Link>.</span>
+                <span>{t['terms.agree.before']} <Link className={inlineLink} href="/terms">{t['terms.agree.terms']}</Link> {t['terms.agree.and']} <Link className={inlineLink} href="/privacy">{t['terms.agree.privacy']}</Link>.</span>
               </label>
             )}
             {v.mode === 'set' && passwordBox('mx-confirm', t['set.field.confirm'], confirm, setConfirm, 'new-password', t['set.mismatch'])}

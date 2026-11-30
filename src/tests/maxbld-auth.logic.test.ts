@@ -325,6 +325,8 @@ describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
     renderToStaticMarkup(createElement(LoginForm, { variant: { mode, text: AUTH_TEXT, afterSignIn: '/parcel-tool' } }));
   const set = (x: string): string => x.split(/\s+/).filter(Boolean).sort().join(' ');
   const LINK = set('inline-flex min-h-[44px] items-center font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink');
+  // Step 5c fix (dated 2026-11-30, by the pictures): the two links inside the sentence are plain inline links (.link, create-account.html:141, 269), so the sentence wraps as one paragraph; a 44 high link block split it over three lines.
+  const INLINE = set('font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink');
   it('the name placeholder and the 13/18 hint', () => {
     const h = html('signup');
     expect(/<input id="mx-name" type="text" placeholder="Your name or team"/.test(h)).toBe(true);
@@ -333,7 +335,7 @@ describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
   it('the terms box sits between the hint and the button, the box first, its links bold and underlined', () => {
     const h = html('signup');
     const m = /<label for="mx-terms" class="([^"]+)"><input id="mx-terms" type="checkbox" class="([^"]+)"[^>]*\/><span>I agree to the <a class="([^"]+)" href="\/terms">Terms of Service<\/a> and <a class="([^"]+)" href="\/privacy">Privacy Policy<\/a>\.<\/span><\/label>/.exec(h);
-    expect([set(m?.[1] ?? ''), set(m?.[2] ?? ''), set(m?.[3] ?? ''), set(m?.[4] ?? '')]).toEqual([set('flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted'), set('h-[22px] w-[22px] flex-none accent-report-ink'), LINK, LINK]);
+    expect([set(m?.[1] ?? ''), set(m?.[2] ?? ''), set(m?.[3] ?? ''), set(m?.[4] ?? '')]).toEqual([set('flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted'), set('h-[22px] w-[22px] flex-none accent-report-ink'), INLINE, INLINE]);
     const at = (x: string): number => h.indexOf(x);
     expect(at('id="mx-password-h"') < at('id="mx-terms"') && at('id="mx-terms"') < at('<button type="submit"')).toBe(true);
     expect(h).not.toMatch(/<button type="submit"[^>]*disabled=""/);

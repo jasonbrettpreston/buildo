@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T19:24:00Z'
+updated_date: '2026-11-30T19:26:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1055,6 +1055,8 @@ Session 8 (2026-11-30) step D (b) RR-0604: red tests first (web-landing.ui step 
 2026-11-30 session 12 step 5b (RR-0582): the Log in form as login.html frame 1 draws it: the head group, labels 600 14/20 t2, fields 12/16 inside with grey placeholders (you@example.com from a new content key field.email.placeholder; the password placeholder is the box's own label text, as every frame draws it), Show and Forgot password? as underlined links, the amber button's shadow, or between hairlines, Google white bordered with the small shadow, the Create account link bold and underlined. Apple stays off the web (RR-0586). Prior: plain labels, no placeholders, plain links, flat buttons, a bare or.
 
 2026-11-30 session 12 step 5c (RR-0582, RR-0586, RR-0605 item 5): Create account as create-account.html frame 1 draws it: the name placeholder (new key field.name.placeholder "Your name or team"), the hint 13/18, and the terms box between the hint and the button (the TermsAcceptClient box pattern, styled as .form .sw); Create account stays enabled and, unticked, says "Tick the box to continue." (terms.required) and sends nothing. The box gates the sign-up on the page only; the terms record is still written by the terms step after the confirm link (no server change; reported).
+
+2026-11-30 session 12 step 5c fix (by the pictures): the terms box links are plain inline links so the sentence wraps as drawn (create-account.html:269); prior: 44 high link blocks split it over three lines.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
