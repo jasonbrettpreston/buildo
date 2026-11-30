@@ -1,0 +1,118 @@
+diff --git a/.cursor/MCBYLAWS-QUEUE.md b/.cursor/MCBYLAWS-QUEUE.md
+index 14b88d5bed4bc0423d3a077da1e2910c2269431e..319015fa012980a48549ece8bd380a126adc5c6b 100644
+--- a/.cursor/MCBYLAWS-QUEUE.md
++++ b/.cursor/MCBYLAWS-QUEUE.md
+@@ -1385,6 +1385,7 @@ Dated note 2026-11-17 (M-246, prior text kept; McQueue · McBylaws queue · lane
+   Status: DROPPED · since 2026-10-30 · expires none · next: none · ruling: "The garage / K axis: not a first-release building type (78:496)." (queue Not doing list, approved with this queue at O-1 2026-10-30)
+ - Row NOT-DOING-coa-ufit · CoA u-fit (LC-60) · Not doing list
+   Status: DROPPED · since 2026-10-30 · expires none · next: none · ruling: "The CoA u-fit: LC-60." (queue Not doing list, approved with this queue at O-1 2026-10-30)
++  Record 2026-11-30 (M-246, prior text kept; NOT-DOING-coa-ufit · McBylaws queue · lane BL-MB94, task-94 (CO.1); operator, verbatim, Q-MF7 2026-11-04: "Q-Mf7 a."; record `~/Buildo-scratch/mcfrontend/CARD-Q-FE.answered.md`:70-76; go-ahead RR-0607, operator, verbatim, 2026-11-30: "yes to task 94 and 74"): this note changes no status and re-opens nothing, and the Status line above stays as written; it is the note Q-MF7 (a) owed (:76, "A dated queue note is owed"): the CoA catalogue rows come after MB-35/MB-38, with the u fit (M-70) as their entry condition. That order applies only if and when a later ruling un-drops this row. Two rulings give two anchors: Q-MF7 names MB-35/MB-38 and EI-D4 (2026-11-12) names MB-38 / MB-44 for the u fit, and on 2026-11-30 the MB-38 heading reads WAITS MB-46. This row stands as it is: DROPPED since 2026-10-30, ruling "The CoA u-fit: LC-60.". It is un-dropped only by a dated amendment on this row if Q-COA rules the fit; Q-COA and Q-COAN are open (`~/Buildo-scratch/lanes-20261117/inc-plan/integrate/ONE-SITTING.md`:35, question 20).
+ - Row NOT-DOING-family-map-arm · Family-map blocking arm · Not doing list
+   Status: DROPPED · since 2026-10-30 · expires none · next: none · ruling: "The family-map blocking arm: not needed for the exit." (queue Not doing list, approved with this queue at O-1 2026-10-30)
+ - Row NOT-DOING-plausibility-bounds · Numeric plausibility bounds · Not doing list
+diff --git a/backlog/tasks/task-94 - CO.1-CoA-records-one-commit-land-the-owed-Q-MF7-dated-note-CoA-rows-after....md b/backlog/tasks/task-94 - CO.1-CoA-records-one-commit-land-the-owed-Q-MF7-dated-note-CoA-rows-after....md
+index 212680d3e11bf3fb1d4eafe150852241173bc16f..10e521907a95b63260269aa8cf332a7d7afb50da 100644
+--- a/backlog/tasks/task-94 - CO.1-CoA-records-one-commit-land-the-owed-Q-MF7-dated-note-CoA-rows-after....md	
++++ b/backlog/tasks/task-94 - CO.1-CoA-records-one-commit-land-the-owed-Q-MF7-dated-note-CoA-rows-after....md	
+@@ -7,7 +7,7 @@ status: RUNNING
+ assignee:
+   - '@lane-BL-MB94'
+ created_date: '2026-11-19T04:57:00Z'
+-updated_date: '2026-11-30T18:12:00Z'
++updated_date: '2026-11-30T18:15:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '1'
+@@ -212,4 +212,10 @@ regression#1 MED folded this note changes no
+ 
+ <!-- SECTION:NOTES:BEGIN -->
+ 2026-11-30 taken on the board at lane launch (lane BL-MB94, worktree /Users/brettpreston_macmini/Buildo-wt-mb94, branch wf2/mb94), RR-0240
++
++Dated note 2026-11-30 (M-246, prior text kept; RR-0607 · task-94 · Backlog; operator, verbatim: "yes to task 94 and 74"): task-94 comes forward before the refreshed report mock; the TASK-93 (6c.3) edge is passed by this ruling. Q-COA and Q-COAN (ONE-SITTING.md:35, question 20) stay open, so no un-drop lands here.
++
++Red 2026-11-30 (lane BL-MB94): the CO.1 describe block added to src/tests/spec-notes-1b.logic.test.ts; a commit attempt with only the test and this task file staged was refused by pre-commit, exit 1, "Tests  3 failed | 17 passed (20)", each on its (b) check: "not exactly one task-94 Record line under the row: expected [] to have a length of 1 but got +0", "rear-suite row: no task-94 note: expected -1 to be greater than -1", "CoA fields line: no task-94 note: expected -1 to be greater than -1". Output: ~/Buildo-scratch/lanes-20261130/BL-MB94/red.out (copied to the lane report folder at close).
++
++Notes landed (exact plan text, PLAN-94-v1 section 3): N1 .cursor/MCBYLAWS-QUEUE.md:1388 (a Record line under Row NOT-DOING-coa-ufit, :1386; its Status line :1387 unchanged); N2 docs/specs/01-pipeline/78_optimal_lot_configuration.md:1241 (in the third cell of the rear-suite add-on row, after "(RULED, LC-49)"; line count unchanged); N3 docs/specs/01-pipeline/78_optimal_lot_configuration.md:1234 (end of the CoA fields line, outside the generated block :1105-1217). S78:1249 (the RULED paragraph, the second line the card names) was read and already carries the Q-4 amendment of 2026-10-20, so it gets no note. Q-COA and Q-COAN stay open: no un-drop, no rename. AC #1, #7 and #8 do not apply to this records card (plan premises 7 and 11; QUESTIONS-RULED.md point 1). Green: the landed work commit (its pre-commit tail is green.out). Output review and grounder owed.
+ <!-- SECTION:NOTES:END -->
+diff --git a/docs/specs/01-pipeline/78_optimal_lot_configuration.md b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+index aa1f3e101ac78f5f6eab87bd74c769938a38d7af..e61cc6f5fd35f88b9c6f133a0f1b204add6e111c 100644
+--- a/docs/specs/01-pipeline/78_optimal_lot_configuration.md
++++ b/docs/specs/01-pipeline/78_optimal_lot_configuration.md
+@@ -1231,14 +1231,14 @@ CHECKs:
+ 
+ Operator 2026-10-18: *"we do [need] CoA fields for the report — CoA recent projects etc, max build CoA for each of the new scenarios"*. **Nothing here is redesigned:** the method, the form map, the bounds, the re-fit audit and the drift gate are §6.4 (Spec 69 M-65, ratified 2026-10-07). This section only maps them onto the §Phase-5 scenarios.
+ 
+-**The CoA fields** (registry rows `coa_form`, `coa_factor`, `coa_gfa_sqm`, `coa_increment_sqm`, `coa_status`, `nearby_coa_builds_gfa_sqm`; trust tier `precedent_estimate`, never `bylaw_derived`):
++**The CoA fields** (registry rows `coa_form`, `coa_factor`, `coa_gfa_sqm`, `coa_increment_sqm`, `coa_status`, `nearby_coa_builds_gfa_sqm`; trust tier `precedent_estimate`, never `bylaw_derived`): *Dated note 2026-11-30 (M-246, prior text kept; task-94 (CO.1); EI-D4, operator, verbatim, 2026-11-12: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `mcbylaws/sources/cards/CARD-COA-TIER-PLACEMENT.answered.md`:3, :10-12): the catalogue field the EI-D4 card declares, `<building_type>/coa_gfa_max_m2`, is read here as the CoA size this section names `coa_gfa_sqm` (main_gfa_sqm × u_form). That is a reading, not a ruling: whether the two are one quantity under two names, and which name the catalogue row takes, is Q-COAN, open (ONE-SITTING.md:35, question 20). This note renames nothing and settles nothing.*
+ 
+ | Scenario | M-65 form | `coa_gfa_sqm` |
+ |---|---|---|
+ | `detached_house` | `single` | `main_gfa_sqm × u_single` |
+ | `house_with_secondary_suite` | `single_suite` | `not_evaluated:coa_factor_unfitted:single_suite` until the Phase 3 trial fits it (§6.4 rule 2; never borrowed) |
+ | `detached_houseplex`, `semi_detached_houseplex` | `multiplex` (2–4, 5–6) | `main_gfa_sqm × u_multiplex` |
+-| rear-suite add-on | none | no CoA figure: `coa_gfa_sqm` covers the main building only; the suite columns carry none (RULED, LC-49) |
++| rear-suite add-on | none | no CoA figure: `coa_gfa_sqm` covers the main building only; the suite columns carry none (RULED, LC-49) *Dated note 2026-11-30 (M-246, prior text kept; task-94 (CO.1); Q-4, operator, verbatim, 2026-10-20: "does the COA grant variances to these suites if so then we should keep it"; record Spec 131 LC-49 note, 131:78): "no CoA figure" and "the suite columns carry none" in this cell are stale against Q-4. The rear-suite CoA is kept as its own figure (`suite_coa_gfa_sqm`, `suite_coa_increment_sqm`, `suite_coa_status`), `not_evaluated:coa_factor_unfitted:suite` until a suite cohort is calibrated, as the RULED paragraph below says (amended 2026-10-20). `coa_gfa_sqm` still covers the main building only.* |
+ | `renovation_addition`, `renovation_interior`, `renovation_basement` | none | NULL, `coa_status = not_applicable:no_coa_form` (RULED, LC-49) |
+ 
+ - AOR(s) is the row's own as-of-right `main_gfa_sqm` (headline form), the AOR of the **same** form that u is fitted against (§6.4 rule 1). `coa_increment_sqm = coa_gfa_sqm − main_gfa_sqm`, labelled "calibrated from realized CoA builds of this form, not law" (`coa_calibrated_not_law`).
+diff --git a/src/tests/spec-notes-1b.logic.test.ts b/src/tests/spec-notes-1b.logic.test.ts
+index 655aae9e6157570495d3f1c54cace5d60a368688..fcf75c573326db24347c1c26b2e6d2a359396cf4 100644
+--- a/src/tests/spec-notes-1b.logic.test.ts
++++ b/src/tests/spec-notes-1b.logic.test.ts
+@@ -163,3 +163,56 @@ describe('FINAL.1b: the old model rule carries the task-444 dated note, prior te
+     for (const w of WORDS_444) expect(row.slice(note)).toContain(w); // (c)
+   });
+ });
++
++// CO.1 (task-94, lane BL-MB94; RR-0607; Q-MF7 2026-11-04; Q-4 2026-10-20; EI-D4 2026-11-12): the CoA records carry their dated
++// notes (M-246, prior text kept). Fails on (b) before the notes, passes after (08_agents.md:486). Q-COA and Q-COAN stay open.
++describe('CO.1: the CoA records carry the task-94 dated notes, prior text kept', () => {
++  const NOTE_94 = 'Dated note 2026-11-30 (M-246, prior text kept; task-94';
++  const REC_94 = '  Record 2026-11-30 (M-246, prior text kept; NOT-DOING-coa-ufit';
++  const S78 = 'docs/specs/01-pipeline/78_optimal_lot_configuration.md';
++  /** The task-94 note inside one line: from its marker to the end; it must occur exactly once and hold no pipe. */
++  const note94 = (line: string, label: string): string => {
++    const at = line.indexOf(NOTE_94);
++    expect(at, `${label}: no task-94 note`).toBeGreaterThan(-1); // (b)
++    expect(line.indexOf(NOTE_94, at + 1), `${label}: the task-94 note occurs twice`).toBe(-1);
++    return line.slice(at);
++  };
++  it('McBylaws queue NOT-DOING-coa-ufit: the row and its status stay, one Record follows with the Q-MF7 order', () => {
++    const lines = rt('.cursor/MCBYLAWS-QUEUE.md').split('\n');
++    const row = lines.findIndex((l) => l.startsWith('- Row NOT-DOING-coa-ufit'));
++    expect(row, 'the NOT-DOING-coa-ufit row is gone').toBeGreaterThan(-1); // (a)
++    expect(lines[row + 1]).toContain('Status: DROPPED · since 2026-10-30');
++    expect(lines[row + 1]).toContain('"The CoA u-fit: LC-60."');
++    const next = lines.findIndex((l, i) => i > row && l.startsWith('- Row '));
++    const end = next === -1 ? lines.length : next;
++    const recs = lines.map((l, i) => [l, i] as const).filter(([l, i]) => i > row && i < end && l.startsWith(REC_94));
++    expect(recs, 'not exactly one task-94 Record line under the row').toHaveLength(1); // (b)
++    const [rec, at] = recs[0] ?? ["", -1];
++    expect(lines.slice(row + 1, at).filter((l) => l.startsWith('  Status:')), 'not exactly one Status line').toHaveLength(1);
++    expect(rec, 'the Record line holds a <').not.toContain('<');
++    for (const w of ['"Q-Mf7 a."', 'after MB-35/MB-38', 'u fit (M-70)', 'entry condition', 'Q-COA', '"yes to task 94 and 74"',
++      'changes no status', 're-opens nothing', 'MB-46', 'MB-38 / MB-44']) expect(rec).toContain(w); // (c)
++  });
++  it('Spec 78 rear-suite row: the LC-49 cell stays, the Q-4 stale note follows in the same cell', () => {
++    const row = rt(S78).split('\n').find((l) => l.startsWith('| rear-suite add-on |')) ?? '';
++    const old = row.indexOf('(RULED, LC-49)');
++    expect(row, 'the rear-suite row lost its prior text').toContain('no CoA figure'); // (a)
++    expect(old, 'the (RULED, LC-49) text is gone').toBeGreaterThan(-1);
++    const n = note94(row, 'rear-suite row');
++    expect(row.indexOf(NOTE_94)).toBeGreaterThan(old); // (b)
++    expect(row.indexOf(NOTE_94)).toBeLessThan(row.lastIndexOf(' |'));
++    expect(row.split(' | '), 'the row no longer splits into 3 cells').toHaveLength(3);
++    const body = n.slice(0, n.lastIndexOf(' |'));
++    expect(body).not.toContain('|');
++    expect(body).not.toContain('OWED');
++    for (const w of ['Q-4', 'suite_coa_gfa_sqm', 'suite_coa_status',
++      '"does the COA grant variances to these suites if so then we should keep it"']) expect(body).toContain(w); // (c)
++  });
++  it('Spec 78 CoA fields line: coa_gfa_sqm stays, the note maps coa_gfa_max_m2 as a reading', () => {
++    const line = rt(S78).split('\n').find((l) => l.startsWith('**The CoA fields** (registry rows')) ?? '';
++    expect(line, 'the CoA fields line lost coa_gfa_sqm').toContain('`coa_gfa_sqm`'); // (a)
++    const n = note94(line, 'CoA fields line');
++    expect(n).not.toContain('|');
++    for (const w of ['<building_type>/coa_gfa_max_m2', 'coa_gfa_sqm', 'EI-D4', 'Q-COAN', 'not a ruling']) expect(n).toContain(w); // (c)
++  });
++});
