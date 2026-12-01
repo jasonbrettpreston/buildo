@@ -1,0 +1,508 @@
+LIST mobile-98 sha256:2529d40ace46539e7c1112bce84d960b139456d19c757294ea50ad9e8da22811 material sha256:9c147a2f41f0a0a6e608e06b840be847a7ce7467b9544f591066acabf2a5b5a9 part 1 of 1
+RULE LIST mobile-98 (docs/specs/03-mobile/98_mobile_testing_protocol.md, whole file), part 1 of 1. Judge the material under review against the rules in this part; the other parts of the same list are reviewed in their own runs.
+
+# Spec 98 — Mobile Testing Protocol & Local Environment
+
+> ⚠ **Supabase migration in progress** (2026-07-18 program — Spec 113 `docs/specs/00-architecture/113_supabase_infrastructure.md`). Firebase/Cloud-SQL/GCS content in this doc reflects the **current implementation**; it is rewritten in **Phase 2** of `.cursor/active_task.md`.
+
+**Status:** ACTIVE
+**Cross-references:** Spec 90 (Engineering Protocol), Spec 93 (Auth), Spec 94 (Onboarding), Spec 96 (Subscription)
+
+## 1. Goal & Scope
+**Goal:** Establish a bulletproof, reproducible testing environment for the Buildo mobile app, focusing on End-to-End (E2E) testing via Maestro, unit testing via Jest, and safe data-seeding practices.
+**Scope:** This spec defines the Windows/Android local development startup routine, the organization of Maestro E2E test flows, database cloning for realistic test data, and the unit testing boundaries for Zustand stores and routing guards.
+
+## 2. Local Environment Setup (Windows / Android)
+This is the canonical startup routine for developing and testing the Buildo native app locally on a Windows machine.
+
+### 2.1 Prerequisites
+- **Android Studio:** Installed with a configured Virtual Device (Emulator). Target: Pixel 8 (API 34+).
+- **Maestro CLI:** Installed via WSL or Windows command line.
+- **Postgres CLI Tools:** `pg_dump` and `pg_restore` installed and added to the Windows System PATH.
+- **Expo CLI:** `npm install -g eas-cli`
+
+### 2.2 Boot Sequence
+**Step 1: Boot the Physical Environment (Emulator)**
+Always start the emulator via Android Studio before running any Expo commands to ensure background ADB daemons initialize correctly.
+1. Open Android Studio.
+2. Open Device Manager.
+3. Click Play on the Pixel 8 emulator. Wait for the home screen.
+
+**Step 2: Boot the App (Metro Bundler)**
+Open a PowerShell terminal at the project root:
+```powershell
+cd mobile
+npx expo run:android
+```
+*Note: `run:android` compiles the native C++/Java shell (Firebase, Reanimated) and boots the Metro bundler. Leave this terminal open. To recover from a red-screen crash, press `r` in this terminal to reload the JS bundle.*
+
+**Step 3: Seed Local Database (Production Clone)**
+To test real-world scrolling, ranking, and UI rendering, tests must run against production-volume data. Do NOT point the local app at the live production database. Open a second PowerShell terminal:
+```powershell
+# 1. Download a snapshot of production
+pg_dump "postgresql://<PROD_USER>:<PASSWORD>@<HOST>:5432/<DB_NAME>" -F c -f buildo_prod.dump
+
+# 2. Restore to local Postgres instance
+pg_restore --clean --if-exists --no-owner --host=localhost --port=5432 --username=postgres --dbname=buildo buildo_prod.dump
+```
+
+## 3. End-to-End (E2E) Testing Strategy
+**Tool:** Maestro
+**Location:** `mobile/maestro/`
+
+Maestro is used to validate critical user journeys from the perspective of a black-box user. Tests interact with the rendered UI accessibility layer, not internal state.
+
+### 3.1 State Management in Tests
+Every Maestro YAML file must explicitly define its state expectations using `clearState`:
+- **`clearState: true` (Clean Slate):** Used for Auth and Onboarding flows. Wipes MMKV cache and Firebase Auth session before the test runs, simulating a fresh App Store install.
+- **`clearState: false` (Persistent State):** Used for Feed, Settings, and Flight Board flows. Assumes the user has already completed onboarding. Requires manual setup (or a setup script) to populate the local MMKV state before running.
+
+### 3.2 Required Test Suites (Launch Blockers)
+The following YAML flows must pass cleanly before any production release:
+- **`auth.yaml`**: `clearState: true`. Validates sign-in (email/password), sign-out reset behavior, and account linking UI.
+- **`onboarding-leads.yaml`**: `clearState: true`. Validates trade selection lock, address geocoding bounds validation, and routing to the Lead Feed.
+- **`onboarding-tracking.yaml`**: `clearState: true`. Validates bypassing address input, supplier selection, and routing to the Flight Board.
+- **`scroll-feed.yaml`**: `clearState: false`. Validates infinite scrolling, empty states (NO LEADS IN RANGE), and tap-to-save interactions.
+- **`subscription-paywall.yaml`**: Validates the 14-day expiry lock, the lead-count display on the paywall, and the "Maybe later" inline-blur feed state.
+
+### 3.3 Maestro Execution Commands
+Run from the mobile directory in PowerShell:
+```powershell
+# Run a specific flow
+maestro test maestro/auth.yaml
+
+# Open Maestro Studio to inspect UI elements and auto-generate YAML commands
+maestro studio
+```
+
+## 4. Unit & Integration Testing Strategy
+**Tool:** Jest + jest-expo
+**Location:** `mobile/__tests__/`
+
+Unit tests focus strictly on business logic, state machines, and Expo Router guards. UI component snapshot testing is deliberately excluded (Maestro handles UI validation).
+
+> Dated note 2026-11-10 (M-246, prior text kept; MF-35 · McFrontend queue · lane MF-35 build; H9, P35-D6 as recommended; operator, verbatim: "approved except for 9 - the report should still show with the google street view photo if its not available - just the photo space should not show"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: Wave 1 decision batch"; plan `~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md`): a render smoke (throws / renders non-empty / finds its test ids, labels and host props) and a screen-behaviour test are not snapshots. React Native Testing Library is the tool Spec 90 names for logic hooks (90:88); MF-35 extends its use to the mobile binding and the parcel search screen, and adds it as a dev dependency (`@testing-library/react-native` 13.3.3 with `react-test-renderer` 19.1.0). No Maestro flow covers parcel-tool today.
+
+### 4.1 Required Test Boundaries
+
+This section is **non-exhaustive**. The normative test mandate set lives in **Spec 99 §8 (Test Mandates)** — every implementation MUST satisfy:
+- **§8.1** — idempotency tests for every bridge (B1 server→TanStack, B2 TanStack→Zustand, B3 mutation rollback, B4 auth invalidation, B5 sign-out reset, B6 mid-session 401 refresh).
+- **§8.2** — router branch coverage (AuthGate's 9 routing arms per §5.3).
+- **§8.3** — gate-stability tests (no `isFetching` in render gates per §6.5).
+- **§8.5** — store-enumeration grep test (`mobile/__tests__/storeReset.coverage.test.ts`) — every `create<*Store>(` in `mobile/src/store/*.ts` has a `.getState().reset()` call in `clearLocalSessionState`.
+
+The boundaries below are illustrative examples within those mandates.
+
+**AuthGate & Routing (`subscriptionGate.test.ts`)** — Spec 99 §8.2 + §8.3
+- Validates that unauthenticated users are forced to `/(auth)`.
+- Validates that incomplete profiles are forced to `/(onboarding)`.
+- Validates that `subscription_status = 'expired'` forces `<PaywallScreen>`.
+- Validates that `account_deleted_at = NOT NULL` forces sign-out.
+
+**Zustand Stores (`store.test.ts`)** — Spec 99 §8.1 (idempotency) + §8.5 (store-enumeration)
+- `authStore`: `signOut()` must trigger the §B5 fan-out (`filterStore.reset()`, `userProfileStore.reset()`, `paywallStore.reset()`, `notificationStore.reset()`, `onboardingStore.reset()`, `flightBoardSeenStore.reset()` + `queryClient.clear()` + `mmkvPersister.removeClient()`).
+- `paywallStore`: Must default to `visible: false, dismissed: false` on cold boot. Method renamed `clear()` → `reset()` on 2026-05-03 per Spec 99 §3.4 + §9.19.
+
+> Dated note 2026-11-10 (M-246, prior text kept; MF-35 · McFrontend queue · lane MF-35 build; operator, verbatim: "D15 b, D16 a, D17 a D18 a, D-2 a , D-9 a, D-1 a"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-10: MF-35 v3 and MF-51 decisions"; plan `~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md`): the §B5 fan-out above also calls `recentSearchesStore.reset()` (MF-35; Spec 99 §3.4c). `mobile/__tests__/recentSearchesStore.test.ts` pins the store's own reset, and `storeReset.coverage.test.ts` finds it with no count change.
+
+**Data Transformations (`utils.test.ts`)**
+- `snapCoord.ts`: Verify 500m snapping logic and Toronto bounding box re-validation.
+- `formatCurrency.ts`: Verify CAD formatting for permit valuations.
+
+**Parcel Cost Tool (Spec 100)** — Spec 90 §13 (Zod boundary) + Spec 100 §6
+- `useParcelLookup.test.ts`: `fetchParcelLookup` Zod-parses the whitelist envelope (`raw.data`); miss (`match:null, parcel:null`) is a valid parse; drift → `ParcelLookupSchemaError`; the CROSS-CONTRACT LOCK (a server-emitted `parcelId` from the SEARCH response pipes into the LOOKUP path, same schema); `shouldRetryParcelLookup` skips 400/403/429/drift.
+- `parcelCostFormat.test.ts`: envelope-fallback label ("maximum envelope" when `opt_aor` null), absent ≠ `fits:false`, `getCostLine`/`costLineState`, currency/FSI/area formatters, and `SponsorSlot` renders `null` while flag-off.
+
+## 5. Continuous Integration (CI)
+**Tool:** GitHub Actions + EAS (Expo Application Services)
+
+**Pull Request Checks:** On every PR targeting `main`, GitHub Actions runs:
+- `npm run typecheck` (TypeScript compiler)
+- `npm run test` (Jest unit tests)
+
+**Pre-Build Checks:** EAS Build runs the above sequence natively before attempting an iOS/Android build. If tests fail, the build is aborted to save queue time and credits.
+
+**E2E Automation (Phase 2):** Maestro tests will be integrated into GitHub Actions via Maestro Cloud to run automatically against staging builds.
+
+> Dated note 2026-11-24 (task-462, RR-0462, step 4 of the approved quick plan): the phone typecheck and phone tests also run before every push, as steps `mobile-typecheck` and `mobile-tests` of `.husky/pre-push-checks.sh` (before the web suite, no coverage written); Mobile CI still runs after the push.
+
+> Dated note 2026-11-24 (task-463, RR-0462, step 5 of the approved quick plan): there is no phone lint step. The phone app has no lint tool installed, so the lint item is removed from this list and the unused `lint` script from `mobile/package.json`.
+
+> Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`; put as "1 a: SDK 58. 2 yes: add @react-native/jest-preset. 3 a: iPhone proof only.", :2813)): the Node floor. Expo SDK 58 tooling requires Node "22.13 or newer on the 22 line, 24.3 or newer on the 24 line, or Node.js 26 and later"; odd-numbered majors such as 23 and 25 are not supported. Mobile CI runs Node 22 in every job. The fresh-build proof: a phone build counts as built with no local patch only when it is made in a fresh worktree that never held mobile/ios: right after `npx expo prebuild --platform ios --clean`, SceneDelegate.swift exists, Info.plist holds UIApplicationSceneManifest and no file under mobile/ios carries a LOCAL TEST PATCH mark; the sha256 list of the files under mobile/ios (Pods and build left out) taken before and after pod install and the simulator build shows no difference. mobile/ios is ignored by git, so these commands, not git status, are the proof.
+
+## 6. Historical Context & Past Issues
+To prevent future developers from falling into the same local development traps, we document the major environment issues that forced the transition to this protocol.
+
+### 6.1 The "Pointing" Issues (Path Configuration)
+There were persistent issues related to Windows environment variables failing to point correctly to the ADB (Android Debug Bridge) and Android SDK paths. The system would lose track of where the necessary Android build tools were located. This caused frustrating moments where the emulator was running perfectly in Android Studio, but Expo or Maestro couldn't connect to it because they couldn't find the `adb` executable. *Fix: Ensure ANDROID_HOME and platform-tools are permanently added to the Windows System PATH.*
+
+### 6.2 The Great Migration: Expo Go vs. Development Builds
+**The Errors:** The project hit massive dependency mismatches between React Native, Expo Go, and the Reanimated library, resulting in fatal TurboModule and worklet compatibility errors.
+**The Solution:** Expo Go is a sandboxed testing app and cannot run custom native code. Because the Buildo app requires heavy native modules (like Firebase Auth, Apple Sign-In, and Sentry), the transition to a standalone "Development Build" was mandatory. That is why the boot sequence now explicitly uses `npx expo run:android` to physically compile a custom version of the app directly onto the emulator, rather than relying on Expo Go.
+
+### 6.3 Navigation and Missing Plugins
+After moving to the native development build, two significant configuration bugs emerged:
+- **Expo Router Timing Crash:** There were navigation-related crashes where the Expo Router tried to aggressively redirect users (e.g., sending an unauthenticated user to the onboarding flow) before the root app layout had finished mounting.
+- **Plugin Resolution Failures:** There were native build failures related to missing or improperly configured Expo plugins in `app.json`, specifically `@sentry/react-native/app-plugin`, which aborted the native compile step.
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+## Description
+Opened by the operator's rulings RR-0557 and RR-0558 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2879-2890; verbatim "A - aligned with web", "aligned with web and phone", "1. Fine but let's try to limit scope creep in the future - we just want to get this working first"). It is the "named later card" of RR-0548 Q2 B (MD:2837) for the sign-in states card 9 (task-474) leaves out because they need new server behaviour.
+Scope as approved, nothing more. Web: the Resend link; the "Email confirmed", "Link expired" and "Password saved" pages as the Small Pages v8 mock draws them (frames 2 to 4); "Confirm your email first." shown when it should (wording exists: scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json:14; whether it is wired is UNVERIFIED). Phone: "Confirm your email first.", "Email confirmed" and "Password saved"; the built Resend (mobile/app/(auth)/sign-in.tsx:665-680, sign-up.tsx:240-255) and "Link expired" (mobile/app/(auth)/confirm.tsx:72) are kept. One wording and one rule set on both (for example the 30-second resend wait). Out by earlier rulings: the terms checkbox (MF-46 D-2 b), Continue with Apple (MF-46 DECISIONS-v1.md:66). Every page is Daylight (RR-0546, RR-0558): not a choice; the planner measures whether the phone sign-in pages MaxBLD users see are dark (mobile/app/(auth)/ reads zinc dark with Buildo wording on wf2/board; UNVERIFIED which users reach them) and reports it as a defect with its card, without widening this one. Cut after card 9 (task-474) folds: card 9 restyles the same web sign-in pages. No plan yet: Files line, queue row and acceptance criteria come from the planner.
+Files: backlog/tasks/task-476 - Sign-in-email-states-web-and-phone-Resend-Confirm-your-email-first-Email-confirmed-Link-expired-Password-saved-the-named-later-card-of-RR-0548.md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-105-1.json, docs/reports/panels/MF-105.json, docs/specs/_contracts.json, mobile/src/constants/contracts.ts, src/tests/contracts.infra.test.ts, src/lib/auth/maxbld-recovery.ts, src/lib/supabase/maxbld-actions.ts, src/app/auth/callback/route.ts, src/lib/surfaces/maxbld-auth.ts, scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json, src/components/auth/LoginForm.tsx, src/app/(maxbld)/parcel-tool/MaxbldAuthClient.tsx, src/app/(maxbld)/parcel-tool/login/page.tsx, src/app/(maxbld)/parcel-tool/signup/page.tsx, src/app/(maxbld)/parcel-tool/reset-password/page.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/safe-redirect.logic.test.ts, src/tests/use-server-exports.logic.test.ts, src/tests/surfaces/web-daylight.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, mobile/src/lib/supabaseErrors.ts, mobile/src/lib/confirmEmail.ts, mobile/src/lib/auth/decideAuthGateRoute.ts, mobile/src/constants/authPage.ts, mobile/app/(auth)/sign-in.tsx, mobile/app/(auth)/sign-up.tsx, mobile/app/(auth)/confirm.tsx, mobile/__tests__/useAuth.test.ts, mobile/__tests__/confirmEmail.test.ts, mobile/__tests__/authGate.test.ts, mobile/__tests__/signIn.behaviour.test.tsx, mobile/__tests__/signUp.behaviour.test.tsx, mobile/__tests__/confirmScreen.behaviour.test.tsx, mobile/__tests__/daylightApp.test.ts, mobile/__tests__/spec99.mandates.lint.test.ts, docs/specs/00-architecture/13_authentication.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/03-mobile/93_mobile_auth.md, docs/specs/03-mobile/99_mobile_state_architecture.md, src/components/surfaces/web/staticIcons.tsx, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, src/tests/surfaces/static-web-binding.ui.test.tsx, src/tests/surfaces/web-landing.ui.test.tsx
+
+
+## Acceptance criteria
+
+
+## Implementation Plan
+PLAN-476-v1: sign-in email states on web and phone. Planner draft, read-only.
+
+Tip read: wf2/board at 97635adab, worktree /Users/brettpreston_macmini/Buildo-wt-board. Card 9 (task-474) is folded here (1c2a4b20c) and so is task-479 (4e697904e). Nothing was written and no test, hook, generator, database or model was run.
+
+Short names:
+- MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
+- SP = ~/Buildo-scratch/mcfrontend/small-pages-v8/
+- LF = src/components/auth/LoginForm.tsx
+- MA = src/lib/supabase/maxbld-actions.ts
+- CB = src/app/auth/callback/route.ts
+- WC = scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json
+
+Domain mode: Cross-Domain (web pages, a server action, the shared callback route, and the phone).
+
+#### 0. Three premises on the card no longer hold at this tip
+1. **The phone sign-in pages are already Daylight, so there is no defect there.** mobile/app/(auth)/*.tsx has 0 `zinc`/`Buildo` hits; they were restyled by task-479 (authPage.ts:1-10, sign-in.tsx:8-13). Every MaxBLD phone user reaches them: APP_PRODUCT is 'parcel_tool' (mobile/src/lib/appShell.ts:37), and AuthGate sends a signed-out MaxBLD user to /(auth)/sign-in (mobile/src/lib/auth/decideAuthGateRoute.ts:80-83).
+   - A dark defect does remain elsewhere: mobile/app/_layout.tsx:284-326 (the reactivation modal and the profile-error retry, `bg-zinc-950`, `bg-black/70`).
+   - AuthGate skips those arms for parcel_tool (decideAuthGateRoute.ts:77-79), but the render branch at _layout.tsx:320 tests `user && profileError` directly. Whether a MaxBLD user can reach it is UNVERIFIED.
+   - Recommended home: a new small defect card, not this one (RR-0558).
+2. **The card's Resend cites are stale.** sign-in.tsx is 501 lines. Its only "Resend" (:471-490) is the SMS code resend inside the phone sheet, which is gated off (PHONE_AUTH_ENABLED). The built email Resend is on sign-up's Check your email (sign-up.tsx:186-199, :336-353). "Link expired" is now at confirm.tsx:87.
+3. **The terms box is not out any more.** RR-0588/RR-0591/RR-0594 reversed MF-46 D-2 b. The box is built on web Create account (LF:273-279) and on phone sign-up (sign-up.tsx:124-132). Nothing is owed here. Continue with Apple stays off the web (RR-0586 item 3).
+
+#### 1. RULES QUOTED
+- RR-0557, MD:2880, verbatim: "A - aligned with web". MD:2883: "aligned with web and phone".
+- RR-0558, MD:2887, verbatim: "2. There are no dark pages - stop creating them - there is only daylight  1. Fine but let's try to limit scope creep in the future - we just want to get this working first". The scope that was put to him is at MD:2888.
+- RR-0548, MD:2835/2837: "Q1b Q2B Q3A". Q2 B: "the rest go to a named later card".
+- RR-0546, MD:2824: "All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion".
+- RR-0545, MD:2819 (Daylight landing).
+- RR-0533, MD:2752: build from the earlier approved mock, never the cut-down one.
+- RR-0582, MD:3006: "They should follow or be exactly the same are the MAxBLD Small Pages".
+- RR-0583, MD:3010: "MAX BLD logo and tagline line need to be in the same place - modularize the build".
+- RR-0544, MD:2809: "Card 8 1A" (sign-in lands on Account while the web lookup is off; host-policy.ts:150 MAXBLD_POST_LOGIN '/account').
+- RR-0591, MD:3061-3062: the terms box is on create account only. RR-0594: one server-side terms check.
+- Handbook 136, lines:
+  - fe.31 :124: "every string from content"; "Every build reuses existing components, bindings and patterns; a new library, component kind or binding is an operator ruling first".
+  - fe.36 :139: "Navigation is a route ... a view is never swapped by local state".
+  - fe.47 :172: "every debounce, page size, stale time and rate limit is a registered logic variable" (OWED).
+  - fe.50 :181: "Sign-in is the existing Buildo sign-in (web and mobile), shared and declared".
+  - fe.54 :193: "An unhandled state is a FAIL, not a blank screen."
+  - fe.57 :202: the 44 px floor.
+  - fe.61 :214: "no dark class ... in ... the MaxBLD branch of the shared sign-in form".
+  - fe.62 :217: the closed icon list "(house mark, arrow, tick, bell, search glass, chevron ...)".
+- Spec 126:72: "**Queue row first.** No McFrontend work starts without its row". Spec 126:978 is the `web_login` row: "new MaxBLD strings from content".
+- Spec 137:
+  - :98 Rule 3: "The status line changes in the same commit as the work."
+  - :102 Rule 4: a ruling enters as a verbatim dated note.
+  - :62: the status line form.
+- Engineering standards:
+  - :14 the 44 px floor.
+  - :139 and :432 "All catch blocks use `logError(tag, err, context)`".
+  - :421 "Never include user names, emails, addresses in event properties".
+  - §11 :258-259 "Touch targets ≥ 44px", "375px viewport test in test plan".
+  - §11 Cross-Layer: "Any numeric threshold that crosses ... is sourced from `docs/specs/_contracts.json`".
+- Spec 90:85, the 44 px floor. Spec 90:118, "Use `expo-haptics` on major interactions."
+- Spec 98:79: unit tests cover logic and router guards. Spec 98:87: router branch coverage.
+- Spec 99:
+  - :37 "Adding ... a new routing `useEffect` requires either matching an existing pattern in §3-§5 or amending".
+  - §5: routing authority.
+- Spec 93:
+  - :147 "deliberate anti-account-enumeration design choice".
+  - :295 "Resend disabled for 30s after initial send".
+  - §8.1 :570 "resend mitigates mail-provider security scanners".
+- Card cites:
+  - 124a_step_standard_policy_appendix.md:988 "no change adds a tool, field or rule its card or ruling did not name". As cited by the card, but the text at :988 at this tip is an R-IV row; the line has drifted, UNVERIFIED where it now sits.
+  - .cursor/MCBYLAWS-QUEUE.md:107 "Quote the rule first".
+- Spec 132 (step handbook) governs pipeline steps only. No step is touched; nothing applies beyond red-first.
+
+#### 2. FACTS FOUND
+**Web**
+- F1. "Confirm your email first." is wired, but only as the red error line. LF:156 runs `/confirm/i.test(result.error) ? t['login.unconfirmed']`. There is no banner and no Resend. The mock draws a banner with Resend link (SP login.html frame 4, :300-312).
+- F2. The web has no resend action. MA exports signUp, reset, setPassword, acceptTerms, signOut, delete and keep. The WC $comment says "Resend stays out (task-476)".
+- F3. The web sign-up link goes to `linkTo('/terms-accept')` (MA:69). This is pinned at src/tests/maxbld-auth.logic.test.ts:48 and :90.
+- F4. CB:49 sends every failed or absent code to `/login?error=oauth_callback_failed`. No MaxBLD page reads `?error`, so an expired confirm or reset link lands on a plain Log in with nothing shown (LF, MaxbldAuthClient.tsx:10-13). This is pinned for Buildo at src/tests/safe-redirect.logic.test.ts:168-171.
+- F5. "Password saved" and "Link expired" exist only as text status blocks, local `outcome` state at LF:239-250 (title, body, one quiet link). The mock draws more:
+  - an ok-mark;
+  - a primary button;
+  - for Link expired, the pair "Send a new link" plus "Back to log in" (SP reset-password.html :296-312, create-account.html :303-321).
+  - There is no "Email confirmed" anywhere on the web.
+- F6. safeRedirectPath keeps the query string of a host-table path (src/lib/auth/safe-redirect.ts:44-53). So `/signup?state=…` and `/reset-password?state=…` pass with no new host row.
+- F7. Existing tokens cover the mock with no new tokens:
+  - report-ok and report-ok-fill (globals.css:99, :118);
+  - report-no, report-no-fill and report-no-ring (:100, :120, :126);
+  - the phone twins (mobile/tailwind.config.js:31-57).
+  - The tick is in the web icon list (staticIcons.tsx:15). There is no warning triangle, and the web has no icon library.
+
+**Phone**
+- F8. mapSupabaseError has no `email_not_confirmed` case, so it falls to "Sign-in failed. Please try again." (mobile/src/lib/supabaseErrors.ts:14-37). This is pinned at mobile/__tests__/useAuth.test.ts:496-498.
+- F9. Phone resend is `supabase.auth.resend({ type: 'signup', email })` (confirmEmail.ts:118):
+  - it has no emailRedirectTo and no wait;
+  - on failure it shows mapped text, so a rate limit shows "Too many attempts…";
+  - on success it shows "Confirmation email sent — check your inbox.";
+  - pinned at mobile/__tests__/confirmEmail.test.ts:154-167 and signUp.behaviour.test.tsx:342-344.
+- F10. When the confirm exchange succeeds, the screen keeps the spinner and AuthGate navigates (confirm.tsx:51-54). The parcel_tool arm sends any signed-in user who is outside (app) to the Lookup (decideAuthGateRoute.ts:84-86). There is no "Email confirmed" screen.
+- F11. Phone "Forgot password?" opens the web reset page in an in-app browser (maxbldHelp.ts:57-63). The phone has no set-password screen, so phone "Password saved" today is the web page.
+- F12. Phone "Link expired" has Back to log in only (confirm.tsx:94-104). Its header names Send a new link as "task-476's (departure D9)" (:21-22).
+
+**Contracts and config**
+- F13. docs/specs/_contracts.json and its phone mirror mobile/src/constants/contracts.ts already exist, pinned by src/tests/contracts.infra.test.ts:129-212. This is the existing home for one cross-layer number.
+- F14. supabase/config.toml (local stack):
+  - enable_confirmations true (:241);
+  - max_frequency "1s" (:245);
+  - otp_expiry 3600 (:249);
+  - email_sent = 2 per hour (:212);
+  - the redirect allowlist includes "maxbld://auth/confirm" and "https://maxbld.ca/auth/callback**" (:172).
+  - The cloud values are UNVERIFIED.
+
+**Queue**
+- F15. The next free id is MF-105 (.cursor/MCFRONTEND-QUEUE.md:5). ~/Buildo-scratch/ids/ holds MF-100 to MF-104, so MF-105 is unclaimed. The commit 0 form is 81f5bdb16 (task-479).
+- F16. Card 9's Spec 126 note says "Help Send off until task-476" (task-474 notes, session 20). This card names no Help Send work (see Q7).
+
+#### 3. THE STATES AND FRAMES (Small Pages v8 frames 2-4: login.html, create-account.html, reset-password.html)
+
+| State | Frame | Web today → built here | Phone today → built here |
+|---|---|---|---|
+| Confirm your email first. + Resend link | login.html state 4 (:300-312) | red line only → the banner above the fields (report-no-fill bg, report-no-ring border, 14/20) holding the sentence and a Resend link button; on a sign-in answer, or on /login?state=unconfirmed | "Sign-in failed…" → the same banner on Log in, from `email_not_confirmed`, or from route param state=unconfirmed; triangle from lucide AlertTriangle (already used, SurfaceRenderer.tsx:22) |
+| Check your email + Resend link | create-account.html state 3 (:292-301) | text block only → adds Resend link (secondary button) above Back to log in | built → kept; the resend rule below; wording per Q2 |
+| Email confirmed | create-account.html state 4 (:303-311) | none → /signup?state=confirmed (shown only with a session; else the form): ok-mark (StaticIcon tick in report-ok on report-ok-fill, 48 round), "Email confirmed", "Your account is ready.", primary Continue (Q4) | none → confirm.tsx success state: ok-mark (lucide Check), the same words, Continue → router.replace(Lookup); MaxbldAppGate then shows No plan (mock note "app → No plan") |
+| Link expired (confirm link) | create-account.html state 5 (:314-321) | lands on blank /login → /signup?state=expired: title, "Ask for a new link.", primary "Send a new link" (Q1), text button "Back to log in" | title + Back → adds primary "Send a new link" (Q1) |
+| Link expired (reset link) | reset-password.html state 5 (:306-312) | blank /login → /reset-password?state=expired; set-password's own 'expired' outcome drawn the same; Send a new link → /reset-password | the web page (F11; Q5) |
+| Password saved | reset-password.html state 4 (:296-303) | text block → ok-mark, title, "You're logged in.", primary "Search an address" (built link, Q6) | the web page (F11; Q5) |
+
+**One rule set on both (RR-0557):**
+- R1. Resend goes to the typed or known address. It gives one outcome for every address, including errors and rate limits, so nothing is enumerated.
+- R2. After each send, Resend is held for 30 s: auth.email_resend_wait_sec in _contracts.json, the same value as the built SMS wait (Spec 93:295). The label does not change and no countdown digits are shown (the WC no-digit lock is at maxbld-auth.logic.test.ts:234).
+- R3. While it is sending, the label reads "Sending…" (the existing reset.busy key; the phone already says "Sending…").
+- R4. After a send, the line "Not there? Check your spam folder." shows. That is the existing signup.sent.spam key, and the phone already has the words.
+- R5. The new link opens the same platform's confirm path: the web callback, or maxbld://auth/confirm.
+- R6. Resend is disabled while the email box is empty, so no new sentence is needed.
+
+#### 4. THE CHANGE IN BUILD ORDER (each commit edits the MF-105 status line and the task file)
+**Commit 0. Register the row.**
+- Files: prereg-MF-105-1.json (no by-law moves), docs/reports/panels/MF-105.json, and the MF-105 row in .cursor/MCFRONTEND-QUEUE.md (LATER→RUNNING, Next free id → MF-106 with a dated note).
+- It follows the 81f5bdb16 form and is committed alone. Claim ~/Buildo-scratch/ids/MF-105 first.
+
+**Commit 1. Web server half.**
+- maxbld-recovery.ts (pure, not 'use server'): CONFIRM_LINK_TARGET '/signup?state=confirmed', RESET_LINK_TARGET '/set-password', and their expired targets.
+- MA: sign-up links to CONFIRM_LINK_TARGET; new `maxbldResendAction(email)`:
+  - calls `resend({ type:'signup', email, options:{ emailRedirectTo: linkTo(CONFIRM_LINK_TARGET) } })`;
+  - always returns `{code:'sent'}`;
+  - logs `logError(TAG, err, {stage:'resend'})` with no email.
+- CB: on the maxbld host, a failed or missing code whose redirect equals one of the two link targets goes to its expired state. OAuth and Buildo are unchanged.
+- The contracts value, plus RESEND_WAIT_S in src/lib/surfaces/maxbld-auth.ts.
+
+**Commit 2. Web pages.**
+- WC gets new keys confirmed.title, confirmed.body, confirmed.continue and resend.link. The words are the mock's (frames 2-4 approved 2026-11-11, quoted in the WC $comment).
+- LF (MaxBLD branch only; the Buildo sha pin at maxbld-auth.logic.test.ts:15 stays):
+  - `variant.initial` (closed: confirmed, expired, unconfirmed);
+  - the banner;
+  - status() redrawn to the mock (ok-mark, primary link, text button);
+  - the Resend button with R1-R6.
+- The login, signup and reset-password pages parse `state` through one closed parser in maxbld-auth.ts. MaxbldAuthClient passes it on.
+
+**Commit 3. Phone logic.**
+- supabaseErrors.ts: `email_not_confirmed` → "Confirm your email first."
+- confirmEmail.ts:
+  - resend with emailRedirectTo 'maxbld://auth/confirm';
+  - one outcome `{ok:true}` always, with Sentry tags only;
+  - RESEND_WAIT_S from CONTRACTS.
+- decideAuthGateRoute.ts: in the parcel_tool arm, a signed-in user on ['(auth)','confirm'] gets `wait`. This is a one-line arm, with a Spec 99 §5.3 note in commit 5.
+
+**Commit 4. Phone screens.**
+- authPage.ts: banner and okMark classes, all from report-* keys.
+- sign-in.tsx: the banner plus Resend; the `state` param read with useLocalSearchParams.
+- sign-up.tsx: R2-R4 on the built Resend (the old sentence is removed).
+- confirm.tsx:
+  - Email confirmed + Continue (haptic success);
+  - Link expired + Send a new link (a role and a name; router.replace to sign-in with state=unconfirmed).
+
+**Commit 5. Specs.**
+- Dated notes (M-246) in:
+  - Spec 126 §11b.3 web_login and §11b.7 W2;
+  - Spec 93 §4 and §8.1;
+  - Spec 99 §5.3;
+  - Spec 13 §3.3 (CB).
+- The row goes to BUILT. This waits for task-480's fold (126 and 99 are shared).
+
+**Commit 6. HELD for operator item O1 and task-480's fold.**
+- The warning triangle joins the web closed icon list (staticIcons.tsx), with an FE-62 dated note in 135 and 136 regenerated (the --check decides whether surface-rule-map.json moves).
+- The LF banner gains the icon.
+
+**Acceptance:**
+- every state in section 3 is proven by its red-first test;
+- the FE-15 canaries (src/tests/surfaces/mcfront-proof.infra.test.ts) stay green unedited;
+- web-daylight.logic.test.ts stays green unedited;
+- no phone build is claimed (Spec 98 §5).
+
+#### 5. TESTS FIRST (red, then green, per commit; phone tests with the phone Jest runner from mobile/)
+**Commit 1:**
+- maxbld-auth.logic.test.ts:
+  - :48 and :90 flip to the confirm target;
+  - resend success, generic error and `over_email_send_rate_limit` each read `{code:'sent'}`;
+  - the resend passes emailRedirectTo;
+  - the logError context holds no "@".
+- safe-redirect.logic.test.ts:
+  - on the maxbld host, a failed exchange with redirect=/signup?state=confirmed goes to /signup?state=expired;
+  - no code with /set-password goes to /reset-password?state=expired;
+  - an OAuth failure, and Buildo at :168-171, are unchanged;
+  - a junk redirect still falls back.
+- contracts.infra.test.ts: a new row for each of the two consumers, red before the constants exist.
+
+**Commit 2:**
+- LoginForm.ui.test.tsx:
+  - an unconfirmed answer shows the banner, and Resend calls the action with the typed email;
+  - with fake timers, Resend is disabled for 30 s, then enabled;
+  - R4 shows after a send;
+  - it is disabled while the email is empty;
+  - each `initial` renders its frame (the Continue, Send a new link and Back hrefs).
+- maxbld-auth.logic.test.ts:
+  - the class strings per the mock;
+  - the new keys have no digit;
+  - an unknown `state` falls back to the form;
+  - confirmed with no session falls back to the form;
+  - a 375 px class case (no fixed width beyond max-w-[430px]).
+
+**Commit 3:**
+- useAuth.test.ts (the new case; :496-498 still generic for unknown).
+- confirmEmail.test.ts: :154 call shape with emailRedirectTo; :162 rate limit now ok.
+- authGate.test.ts: signed in on ['(auth)','confirm'] waits; the :336 SEGMENTS cases are unchanged.
+
+**Commit 4:**
+- signIn.behaviour.test.tsx: the banner on `email_not_confirmed`; the state param; Resend with the 30 s hold and the haptic.
+- signUp.behaviour.test.tsx: :342-344 changes to R4, with the 30 s hold.
+- New mobile/__tests__/confirmScreen.behaviour.test.tsx:
+  - success shows Email confirmed and does not navigate on its own;
+  - Continue replaces to the Lookup;
+  - invalid shows Send a new link with role and name;
+  - same-device is unchanged.
+- daylightApp.test.ts, nav-by-route.logic.test.ts and spec99.mandates.lint.test.ts must stay green; the lane re-measures any exception count.
+
+**Commit 6:**
+- static-web-binding.ui and web-landing.ui (:258 unknown icon still throws).
+- The new name renders.
+
+#### 6. SECURITY, PRIVACY AND FAILURE PATHS
+- **Account enumeration.**
+  - Resend gives one outcome for every address on both platforms. A rate limit is the one GoTrue answer that only exists for real accounts, so it is folded into "sent" (red tests above).
+  - The login banner shows only after GoTrue accepts the password. That ordering is GoTrue's and is UNVERIFIED on the installed version. The lane checks it once on the local test stack: a wrong password to an unconfirmed account must read "Wrong email or password".
+  - Expired pages show no address.
+  - The existing phone strings "No account found with that email." and "That email is already registered." are out of scope (NOT BUILT).
+- **Rate limits.**
+  - The client holds 30 s on both platforms (one contract value).
+  - The server limits are GoTrue's per-address max_frequency and the hourly email_sent; the cloud values are UNVERIFIED.
+  - Web resends leave from the server's IP (like signUp and reset today). Whether GoTrue's per-IP buckets see the visitor IP is UNVERIFIED (risk R3).
+- **Logging.**
+  - Web: logError with tag and stage only, never the email (the MA header rule). CB keeps its existing logError on a failed exchange; the expired branch adds no log.
+  - Phone: Sentry tags only (confirmEmail.ts:81-84 pattern).
+  - No new analytics event, and no email in any event (eng-std :421).
+- **Failure paths.**
+  - Every expired or failed link gets a drawn page, never a blank Log in (fe.54).
+  - A crafted `?state=confirmed` with no session shows the form.
+  - A crafted phone deep link fails the exchange and shows Link expired.
+  - The redirect allowlist stays the safe-redirect host table.
+
+#### 7. DB IMPACT
+None. No migration, no table, no SQL. The supabase config is unchanged.
+
+#### 8. OPERATOR STEPS AND THE WALK
+**Steps:**
+- Claim MF-105.
+- Answer O1 and Q1-Q8.
+- Confirm in the cloud dashboard that the redirect allowlist carries https://maxbld.ca/auth/callback** and maxbld://auth/confirm, and read the email limits there.
+
+**Walk:**
+- Web:
+  1. Create an account and see Check your email.
+  2. Resend, then try again within 30 s (held).
+  3. Log in before confirming and see the banner; Resend from it.
+  4. Open the confirm link: Email confirmed, then Continue.
+  5. Open the same link again: Link expired, then Send a new link.
+  6. Reset the password: Password saved.
+  7. Open an old reset link: Link expired.
+- Phone: the same, in the app: Log in banner, confirm screen confirmed and expired, Continue to No plan.
+
+#### 9. NOT BUILT HERE
+- "Use a different email" on web Check your email (drawn in the mock, not named by the card).
+- "It works for one hour" (ruled out, MF-46 fold 6).
+- The phone same-device wording.
+- The phone strings "No account found…" and "already registered".
+- A native phone set-password screen (Q5).
+- FE-47 admin registration of the wait (Q8).
+- Help Send (Q7).
+- The dark phone root-layout screens (section 0, own card).
+- The /terms-accept page look (held by RR-0642).
+
+#### 10. RISKS
+- **R1 (high).** supabase-js `resend()` may send no PKCE challenge. If so, the resent link may come back with implicit tokens (#access_token) and no `?code=`, so both CB and parseConfirmDeepLink would read it as expired. That would also mean the phone resend built today is already broken. UNVERIFIED.
+  - The first step of commit 1 is a probe on the McTest local stack with Mailpit: read the link the resent email carries.
+  - Fallback if implicit: resend through `signInWithOtp({ email, options:{ shouldCreateUser:false, emailRedirectTo } })`, which does carry PKCE. That is a plan change, brought back.
+- **R2.** A web link opened in a different browser fails PKCE and shows "Link expired", where the phone has a distinct same-device page.
+- **R3.** GoTrue per-IP limits for server-side resends.
+- **R4.** The `/confirm/i` detection at LF:156 is regex on a message. It is kept, not moved to `error.code`, so the shared Buildo action is not touched.
+- **R5.** The AuthGate arm change is a routing-authority edit (Spec 99:37). A person who never taps Continue stays on Email confirmed.
+- **R6.** The mock's banner fill #fbeceb and ok fill #e3f0e7 are not tokens. The nearest are report-no-fill and report-ok-fill, which is a small, named departure.
+- **R7.** Until O1 is answered, the web banner draws without the triangle. This is a named temporary departure.
+
+#### 11. SHARED FILES WITH TASK-480 AND ORDER
+Shared with task-480's Files line:
+- .cursor/MCFRONTEND-QUEUE.md (every commit);
+- docs/specs/02-web-admin/126_maxbld_surface_standard.md (commit 5);
+- docs/specs/03-mobile/99_mobile_state_architecture.md (commit 5);
+- src/components/surfaces/web/staticIcons.tsx (commit 6; task-480 adds clock);
+- docs/specs/02-web-admin/135_mcfrontend_decisions_register.md (commit 6);
+- docs/specs/02-web-admin/136_mcfrontend_handbook.md (commit 6, generated).
+
+Every other path is disjoint.
+
+**Verdict:**
+- Commits 0-4 can build at the same time as task-480. The queue edits touch only the MF-105 row and the Next free id line, and are resolved at merge with the "whichever lands last keeps the larger value" note, as card 9 did.
+- Commit 5 and commit 6 must wait for task-480's fold, then merge the board in and regenerate 136.
+
+#### 12. Files line
+Files: backlog/tasks/task-476 - Sign-in-email-states-web-and-phone-Resend-Confirm-your-email-first-Email-confirmed-Link-expired-Password-saved-the-named-later-card-of-RR-0548.md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-105-1.json, docs/reports/panels/MF-105.json, docs/specs/_contracts.json, mobile/src/constants/contracts.ts, src/tests/contracts.infra.test.ts, src/lib/auth/maxbld-recovery.ts, src/lib/supabase/maxbld-actions.ts, src/app/auth/callback/route.ts, src/lib/surfaces/maxbld-auth.ts, scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json, src/components/auth/LoginForm.tsx, src/app/(maxbld)/parcel-tool/MaxbldAuthClient.tsx, src/app/(maxbld)/parcel-tool/login/page.tsx, src/app/(maxbld)/parcel-tool/signup/page.tsx, src/app/(maxbld)/parcel-tool/reset-password/page.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/safe-redirect.logic.test.ts, src/tests/use-server-exports.logic.test.ts, src/tests/surfaces/web-daylight.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, mobile/src/lib/supabaseErrors.ts, mobile/src/lib/confirmEmail.ts, mobile/src/lib/auth/decideAuthGateRoute.ts, mobile/src/constants/authPage.ts, mobile/app/(auth)/sign-in.tsx, mobile/app/(auth)/sign-up.tsx, mobile/app/(auth)/confirm.tsx, mobile/__tests__/useAuth.test.ts, mobile/__tests__/confirmEmail.test.ts, mobile/__tests__/authGate.test.ts, mobile/__tests__/signIn.behaviour.test.tsx, mobile/__tests__/signUp.behaviour.test.tsx, mobile/__tests__/confirmScreen.behaviour.test.tsx, mobile/__tests__/daylightApp.test.ts, mobile/__tests__/spec99.mandates.lint.test.ts, docs/specs/00-architecture/13_authentication.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/03-mobile/93_mobile_auth.md, docs/specs/03-mobile/99_mobile_state_architecture.md, src/components/surfaces/web/staticIcons.tsx, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, src/tests/surfaces/static-web-binding.ui.test.tsx, src/tests/surfaces/web-landing.ui.test.tsx
+
+#### 13. OPERATOR ITEM AND QUESTIONS (default built meanwhile)
+- **O1.** Add a warning triangle to the web closed icon list (FE-62; fe.31 says a new part is a ruling first). Default: commit 6 is held and the banner draws without the icon.
+- **Q1.** Where "Send a new link" on an expired confirm link goes, since the page knows no address.
+  - A (default): Log in in the drawn "Confirm your email first" state, where the typed email gets the link.
+  - B: a new email box on the expired page (not drawn).
+  - C: Create account again.
+- **Q2.** One Check your email wording on both.
+  - A (default): the mock's "We sent a link to {email}. Open it on this device to finish." It is the same for every address.
+  - B: the web's built "If the address can be used…" on both.
+- **Q3.** After a resend.
+  - A (default): Sending…, a 30 s hold, and the drawn line "Not there? Check your spam folder."; no new sentence.
+  - B: a new sentence of his.
+- **Q4.** Web Email confirmed, Continue.
+  - A (default): the plans page through the terms step (/terms-accept?redirect=/subscribe; mock "Web → Plans").
+  - B: Account (RR-0544 1A).
+- **Q5.** Phone Password saved.
+  - A (default): the web page serves it (F11).
+  - B: a native screen with a recovery deep link (a larger change).
+- **Q6.** Password saved "Search an address" while the web lookup is off.
+  - A (default): as built (/parcel-tool).
+  - B: Account.
+- **Q7.** Card 9's Spec 126 note sends Help Send to task-476; this card does not name it. Default: not built here; the orchestrator corrects the pointer.
+- **Q8.** The 30 s wait.
+  - A (default): one _contracts.json value.
+  - B: an admin logic variable per fe.47 (OWED).
+
+#### 14. NOT VERIFIED
+- The GoTrue answer order for unconfirmed sign-in (R1 area) and the resend PKCE behaviour (R1).
+- The cloud Supabase limits and allowlist.
+- Whether a MaxBLD user reaches the dark _layout.tsx screens.
+- Whether LF may import StaticIcon under surface-conformance C-8 (it is not a binding module).
+- The nav-by-route exception counts after the edits.
+- Whether surface-rule-map.json moves with a 135 note.
+- Whether a McTest scenarios.json row is owed (fe.40).
+- The line drift of 124a:988.
+- Spec 99, Spec 132 and Spec 126 were searched, not read whole.
+

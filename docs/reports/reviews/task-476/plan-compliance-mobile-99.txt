@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T14:57:54.773Z file_sha256=f0dd26a8aa98f390234a2244dce0a6bd2cbc831387871b2afdd49120e430325c prompt_sha256=2671bd903e42a1bd8cca23b543d4bf34ce3de252df7caafecd019a16c2c0c7e9
+🔍 Lens review of docs/reports/reviews/task-476/in-plan-compliance-mobile-99.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 99 §5.3 "a user in `(auth)`, `(onboarding)` or the root → `/(app)/parcel-tool` with no `registerPushToken` (branch `maxbld-lookup`, named in the DEV `route_decision`)" — plan commit 3 "decideAuthGateRoute.ts: in the parcel_tool arm, a signed-in user on ['(auth)','confirm'] gets `wait`. This is a one-line arm, with a Spec 99 §5.3 note in commit 5." — the pasted arm still sends every (auth) user to parcel-tool and the note that would legalize the exception rides commit 5, which "waits for task-480's fold", so commits 0-4 land contradicting the pasted arm — move the §5.3 rewrite (arm text plus the "9 lead arms plus 3 MaxBLD arms (sign-in, Lookup, wait in `(app)`)" counting sentence) into commit 3.
+
+BUG severity=HIGH — Spec 99 §10 "any change to §3 (Field Ownership Matrix), §4 (Bridge Patterns), or §5 (Routing Authority Rules) requires a WF1 amendment with adversarial review" — plan commit 5 "Dated notes (M-246) in: ... Spec 93 §4 and §8.1; Spec 99 §5.3" — a dated note is not the WF1 amendment with adversarial review a §5 change requires, and the plan names no review artifact where task-313 named one — name the WF1 amendment and its adversarial review record in commit 5, and do not let commit 3 merge before it.
+
+BUG severity=HIGH — Spec 99 §5.1 "| `(auth)` ↔ `(onboarding)` ↔ `(app)` | **AuthGate** | `mobile/app/_layout.tsx` AuthGate component | Spec 93 §5 Step 6 + Spec 94 §10 |" — plan section 3 "confirm.tsx success state: ok-mark (lucide Check), the same words, Continue → router.replace(Lookup)" — the (auth) to (app) crossing is performed by a screen while AuthGate's new arm deliberately holds `wait`, so the boundary has two decision makers and §5.1 names only AuthGate — have the AuthGate arm own the move once confirmation is recorded, or name this exception in the same §5 amendment.
+
+DEFER severity=MED — pasted Description "Phone: \"Confirm your email first.\", \"Email confirmed\" and \"Password saved\"" — plan Q5 "A (default): the web page serves it (F11)" and "B: a native screen with a recovery deep link (a larger change)" — the card names a phone Password saved state, the default builds none on the phone, and the clause closes only if the operator picks the option the plan calls larger — get Q5 answered as a dated ruling before commit 4, or state in the record how the phone renders Password saved.
+
+DEFER severity=LOW — RR-0544 "Card 8 1A" — plan Q4 "A (default): the plans page through the terms step (/terms-accept?redirect=/subscribe; mock \"Web → Plans\"). B: Account (RR-0544 1A)" — the pasted ruling puts the post-auth landing on Account and the plan defaults the confirmed user past Account to plans — answer Q4 as a dated ruling before commit 2, or default to Account.
+
+DEFER severity=LOW — pasted Description "Out by earlier rulings: the terms checkbox (MF-46 D-2 b), Continue with Apple (MF-46 DECISIONS-v1.md:66)" — plan section 0 "The terms box is not out any more. RR-0588/RR-0591/RR-0594 reversed MF-46 D-2 b" — the plan rests on rulings not pasted here, so the pasted exclusion stands unrefuted in this record while commit 4 edits sign-up.tsx, the page carrying the box — paste the three rulings into the record, or keep the box untouched and out of this card.
+
+MET — Spec 99 §8.2 — mobile/__tests__/authGate.test.ts — the new confirm arm gets its Jest case ("signed in on ['(auth)','confirm'] waits").
+MET — Spec 99 §5.4 — mobile/src/lib/auth/decideAuthGateRoute.ts — the arm keys on route segments only, no Zustand field enters the dependency set.
+MET — Spec 99 §6.5 — mobile/src/lib/appShell.ts decideMaxbldGate — the gate keeps stable signals ("status and fetchStatus, never isFetching") and the new wait adds no fetching signal.
+MET — Spec 99 §4 B1 — src/lib/supabase/maxbld-actions.ts — no new query key is introduced, the resend is a server action and the phone keeps `supabase.auth.resend`, so the query-key registry is untouched.
+MET — Spec 99 §7.6 — src/lib/supabase/maxbld-actions.ts — "logError with tag and stage only, never the email" keeps the PII whitelist boundary.
+MET — RR-0546 — src/tests/surfaces/web-daylight.logic.test.ts — kept "green unedited", the new web states drawn from report-* Daylight tokens.
+
+REJECT — Spec 99 WF1 amendment "The three auth screens are out of scope entirely (1,302 lines): they talk to the Supabase Auth SDK, not to our contracts." — that editing sign-in.tsx, sign-up.tsx, confirm.tsx violates Spec 99 scope — the sentence removes those screens from Spec 99's rules, it does not forbid editing them.
+REJECT — Spec 99 §7.3 "ONLY these four routing events emit telemetry" — the new MaxBLD confirm arm is accused of adding a production routing event — the plan emits the branch name only in the DEV `route_decision`.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 6
+Rules met: RR-0545, RR-0546, RR-0548, RR-0586
+
+---
+⏱  72919ms (72.9s)
+📊 Tokens — total: 50444, input: 37148, output: 13296, reasoning: 11956
