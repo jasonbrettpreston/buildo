@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:02:07.860Z file_sha256=e6fe2728792eaf2e6b9bd6c8da1fcb02272afbdf522c1346d10eae0304f08837 prompt_sha256=0bbe4d18b9936b8e2cf24e9894d19957db2d2580a90f2dc007d677627a934913
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+BUG severity=MED — mobile/src/lib/parcelSearchMatch.ts "const showMiss = ran && error == null && (short || outcome === 'no_match' || (outcome === 'text_candidates' && rows.length === 1));" — the new text-based `outsideNow` hides the rows but does not gate `showMiss`, so a comma-city (or non-M postal code) the server answers `no_match` draws both the "No lot found for {query}" line and "MaxBLD covers Toronto addresses only." with both hints in one drop-down — add `!outsideNow &&` to `showMiss` (outsideNow is already computed just above the rows) — concrete fix: `const showMiss = !outsideNow && ran && error == null && (short || outcome === 'no_match' || (outcome === 'text_candidates' && rows.length === 1));`
+
+BUG severity=LOW — mobile/src/lib/lotForm.ts "const a = (addr ?? '').trim().slice(0, ADDR_MAX_CHARS);" — `slice` counts UTF-16 units, so a 120-char cut can split a surrogate pair and the following `encodeURIComponent(a)` throws `URIError: URI malformed`, making route building throw instead of carrying a shorter address — slice by code points (`[...a].slice(0, ADDR_MAX_CHARS).join('')`) or strip a trailing lone high surrogate before encoding.
+
+DEFER severity=LOW — mobile/src/components/surfaces/SearchBinding.tsx "contentContainerStyle: { paddingBottom: SEARCH_BOTTOM_PADDING, alignItems: 'center' }," — the scroll still reserves `SEARCH_BOTTOM_PADDING` (S-004 shelf + 24) although `legal()` moved outside the scroll with only `pt-[16px] pb-[12px]`, so either the column now ends 24 + shelf px above the pinned line, or (if the shelf overlays the screen) the pinned line sits under the shelf — put the shelf height on the pinned `legal()` block and drop it from the scroll, or state that the screen area already excludes the shelf.
+
+DEFER severity=NIT — mobile/src/store/semiAnswersStore.ts "      kv = null;" — the MMKV load failure is swallowed with no log, so a broken native module silently keeps answers memory-only with no diagnostic — keep the best-effort fallback but log once (console.warn or a Sentry breadcrumb) before setting `kv = null`.
+
+DEFER severity=LOW — mobile/src/components/surfaces/SemiQuestionBinding.tsx "export const SEMI_QUESTION_FLAG_NAMES = ['loading', 'ask', 'rate_limited', 'entitlement', 'unexpected', 'plain_error', 'schema_drift', 'busy'] as const;" — the Continue row that named `busy` (and with it `STYLES.button.default.busyClassName`) is removed from mobile_parcel_semi_question.json, so `busy` survives only in the flag list and `flagsOf`; the T9 row check is one-directional and stays green — confirm the semi mount still reads `s.busy`, else drop the flag and the busy class.
+
+REJECT — mobile/src/components/surfaces/ReportBinding.tsx "const dates = checked.dates ? [node('Text', { key: 'dates', className: L.checkDates }, [{ derived: 'checked.dates.text' }])] : [];" — dropping the `lineElapsedMs >= checked.dates.delay_ms` gate and building `dates` for every screen looks like a lost condition — it is correct: RR-0576 rules the date line appears only with View report, and it is now spread inside the ready end block, so holding and error must not draw it.
+
+REJECT — mobile/src/store/semiAnswersStore.ts "return entries.every(([, a]) => isAnswer(a)) ? Object.fromEntries(entries) as Record<string, SemiAnswer> : {};" — the `as` looks like an unchecked cast over persisted bytes — every value is validated by `isAnswer` first, so the cast only bridges `Object.fromEntries`' `Record<string, any>`, and no partial payload survives.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  179921ms (179.9s)
+📊 Tokens — total: 64407, input: 34330, output: 30077, reasoning: 29166

@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:02:07.857Z file_sha256=d3f35d8abc5948ccbc7eb6312242fcda6e688fec96fbcad8f371ffe4054a7b72 prompt_sha256=cb5d4b07f47666d3ae7214ea055827cb942407bc2938de5c175642ef0e471408
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — docs/reports/panels/MF-102.json:12 "Operator, verbatim (RR-0587, MD:3030): \"Decision 1 - A - the search on the web is second\" and \"Decision 2 - yes\"." — the panel records a second operator fragment under RR-0587 that no other cite of that ruling in this change carries (the queue row and the task note quote Decision 1 only) and gives one MD line for both — cite the MORNING-DECISIONS line the "Decision 2" fragment actually sits on, or drop the fragment.
+DEFER severity=LOW — docs/specs/02-web-admin/126_maxbld_surface_standard.md:1010 "RR-0587 D2, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`, the web search page keeps the Small Pages top bar" against docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:84 "RR-0587 D2, the web search page keeps \"glass right and clock rows as on the phone\"" — one decision id, D2, carries two different subjects in two specs and neither cite resolves it — quote D2 once with its file:line and have both dated notes point at that quote.
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md:438 "RR-0575, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2971`, operator, verbatim: \"1. yes 2. yes 3. yes\"" against docs/specs/02-web-admin/135_mcfrontend_decisions_register.md:84 "verbatim: \"1. yes 2. yes 3. yes ...\" (item 2, the clock icon; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2969)" — the same verbatim is pinned to :2971 in the queue and :2969 in the register, so one line cite is wrong — reconcile to the line span (:2969 to :2971) in both records.
+DEFER severity=LOW — docs/specs/02-web-admin/136_mcfrontend_handbook.md:219 "Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note" — the status line records an unnamed note (no date, no MF id), so the handbook reader cannot date or locate the fe.62 change the register carries at FE-62 — name the date and MF-102 in the pointer, as the register row does.
+REJECT — docs/reports/generated/rule-lists-by-kind.md:33 "| total | 6 lists | | 162,455 | 6 |" and :50 "| total | 9 lists | | 231,908 | 10 |" — the regenerated totals look unchecked against the moved sizes — they sum exactly (46,613+31,942+47,779+8,825+24,787+2,509 = 162,455; 16,027+13,137+93,995+31,942+3,214+37,472+8,825+24,787+2,509 = 231,908), the parts counts still add (6 and 10), and the +16 on surface-136 matches the 16 characters added at Spec 136:219.
+REJECT — docs/reports/panels/MF-102.json:1 "{" — the new panel record looks like hand-written JSON that may not parse (long escaped verbatim strings, nested arrays) — every string is closed and escaped, every member is comma-separated but the last, braces and brackets close in order, 34 lines as the hunk header states, so it parses; cannot see the neighbouring panel records, so the key set is unchecked here.
+
+VERDICT: PASS on code correctness (this chunk is documentation and records only; the code claims in the task-480 notes, such as lookup-flow.ts:130-142 and route.ts, cite files not present in this chunk, cannot see)
+
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  87473ms (87.5s)
+📊 Tokens — total: 50061, input: 34064, output: 15997, reasoning: 15066

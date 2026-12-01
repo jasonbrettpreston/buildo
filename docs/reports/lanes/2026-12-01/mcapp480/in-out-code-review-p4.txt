@@ -1,0 +1,1037 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:be9bded073fe16e92e1cc98901a1dae03a911e2b54aedcb6715fb3c9224f17ad part 1 of 1 chunk 4 of 7
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 4 of 7 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/src/components/surfaces/ReportBinding.tsx","mobile/src/components/surfaces/SearchBinding.tsx","mobile/src/components/surfaces/SemiQuestionBinding.tsx","mobile/src/components/surfaces/SurfaceRenderer.tsx","mobile/src/constants/lotMap.ts","mobile/src/constants/parcelSearch.ts","mobile/src/constants/reportPage.ts","mobile/src/generated/surfaces/mobile_parcel_detail.json","mobile/src/generated/surfaces/mobile_parcel_search.json","mobile/src/generated/surfaces/mobile_parcel_semi_question.json","mobile/src/hooks/useParcelLookup.ts","mobile/src/lib/lotForm.ts","mobile/src/lib/parcelSearchMatch.ts","mobile/src/lib/semiQuestion.ts","mobile/src/store/authStore.ts","mobile/src/store/semiAnswersStore.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/src/components/surfaces/ReportBinding.tsx b/mobile/src/components/surfaces/ReportBinding.tsx
+index fc84da78f0d387dd6e7ba1c991be7cdd295d22f2..391b8a95244e52797f45c978328677c056924dc9 100644
+--- a/mobile/src/components/surfaces/ReportBinding.tsx
++++ b/mobile/src/components/surfaces/ReportBinding.tsx
+@@ -381,21 +381,41 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED): {
+  * MF-48 Stage B (operator 2026-11-12 "Ball y", B-4 b; DECISIONS L-2): the error state adds Retry, its text the approved "Try again" (the label is the
+  * text, so no accessibilityLabel of its own). */
+ export function lifecycleProps(state: LifecycleState): PropsNode {
++  if (state === 'miss') return missProps();
+   return node('View', { key: 'report-lifecycle', testID: `report-${state}`, className: L.lifecycle }, [
+     ...(state === 'loading' ? [node('ActivityIndicator', { key: 'spinner', testID: 'report-spinner', size: 'small', color: H.amber })] : []),
+     node('Text', { key: 'message', className: L.lifecycleText, accessibilityRole: 'text' }, [{ content: `states.lifecycle.${state}` }]),
+     ...(state === 'error' ? [retryButton()] : []),
+-    // task-317 LOAD.4 (RR-0490 "4 B - no report screen"; the approved mock, screen 5): the no-report state carries Back to search (the `back` action).
+-    ...(state === 'miss' ? [backToSearchButton()] : []),
+   ]);
+ }
+ 
++/**
++ * task-480 commit 7 (dated 2026-12-01; item 12; RR-0516 item 2, MORNING-DECISIONS.md:2677, "1 y 2 y ...": the no-report screen is a centred message with no
++ * check lines, replacing RR-0492 item 2 for a miss; the accepted mock screen 4, RR-0517 :2681, with the button at the bottom above the navigation bar). Prior
++ * shape kept as text: the lifecycle View with the message and Back to search under it (task-317 LOAD.4, RR-0490 "4 B - no report screen"), and a miss after
++ * lines drew the lines, the label and the miss end area (checkedProps). Every miss now draws this one tree: the 56 px tile with the document glyph (mock
++ * i-doc: the page and two lines, drawn with the Svg kinds as the tick is), the heading (states.lifecycle.miss), the note (miss.note), and Back to search.
++ */
++const missProps = (): PropsNode => node('View', { key: 'report-lifecycle', testID: 'report-miss', className: L.missScreen }, [
++  node('View', { key: 'miss-centre', className: L.missCentre }, [
++    node('View', { key: 'miss-tile', className: L.missTile }, [
++      node('Svg', { key: 'miss-glyph', viewBox: '0 0 24 24', width: '26', height: '26' }, [
++        node('SvgPolygon', { key: 'miss-page', points: '7,3.5 14,3.5 18,7.5 18,20.5 7,20.5', fill: 'none', stroke: H.field, strokeWidth: '1.8' }),
++        node('SvgLine', { key: 'miss-line-a', x1: '9.5', y1: '13', x2: '14.5', y2: '13', stroke: H.field, strokeWidth: '1.8' }),
++        node('SvgLine', { key: 'miss-line-b', x1: '9.5', y1: '16.5', x2: '12.5', y2: '16.5', stroke: H.field, strokeWidth: '1.8' }),
++      ]),
++    ]),
++    node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading' }, [{ content: 'states.lifecycle.miss' }]),
++    node('Text', { key: 'miss-note', className: L.missNote, accessibilityRole: 'text' }, [{ content: 'miss.note' }]),
++  ]),
++  node('Button', { key: 'back-to-search', testID: 'report-back-to-search', className: L.missBack, accessibilityRole: 'button', onPress: { action: 'back' } }, [
++    node('Text', { key: 'back-to-search-label', className: L.missBackText }, [{ content: 'back_to_search.text' }]),
++  ]),
++]);
++
+ const retryButton = (): PropsNode => node('Button', { key: 'retry', testID: 'report-retry', className: L.retry, accessibilityRole: 'button', onPress: { action: 'retry' } }, [
+   node('Text', { key: 'retry-label', className: L.retryText }, [{ content: 'retry.text' }]),
+ ]);
+-const backToSearchButton = (): PropsNode => node('Button', { key: 'back-to-search', testID: 'report-back-to-search', className: L.retry, accessibilityRole: 'button', onPress: { action: 'back' } }, [
+-  node('Text', { key: 'back-to-search-label', className: L.retryText }, [{ content: 'back_to_search.text' }]),
+-]);
+ 
+ /**
+  * task-267 LOAD.2 + task-317 LOAD.4: the loading screen over the server's checked view (data.derived.checked). `lineElapsedMs` is the time since the pick
+@@ -411,7 +431,11 @@ const tick = (): PropsNode => node('Svg', { key: 'tick', viewBox: '0 0 24 24', w
+   node('SvgLine', { key: 'tick-b', x1: '9.5', y1: '17', x2: '19', y2: '7.5', stroke: H.ok, strokeWidth: '2.25' }),
+ ]);
+ 
++/** task-480 commit 7 (dated 2026-12-01; items 12 and 13; prior shape kept as text: one View holding the label, the lines, the dates line once its delay came,
++ *  then the end area): a miss draws the centred no-report screen (missProps, no lines). Otherwise the label and the lines scroll and the end area is pinned
++ *  after the scroll (nothing while checking); the dates line is in the ready block only, under View report (RR-0576). */
+ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen: Exclude<ReportScreen, 'view'>): PropsNode {
++  if (screen === 'miss') return missProps();
+   const lines: PropsNode[] = [];
+   checked.groups.forEach((g, gi) => g.lines.forEach((l, li) => {
+     if (lineElapsedMs < l.delay_ms) return;
+@@ -421,7 +445,7 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
+       ? [tick(), node('Text', { key: 'text', className: L.checkText }, [{ derived: `${at}.text` }])]
+       : [node('ActivityIndicator', { key: 'wait', size: 'small', color: H.amber }), node('Text', { key: 'text', className: L.checkWait }, [{ derived: `${at}.verb` }])]));
+   }));
+-  const dates = checked.dates && lineElapsedMs >= checked.dates.delay_ms ? [node('Text', { key: 'dates', className: L.checkDates }, [{ derived: 'checked.dates.text' }])] : [];
++  const dates = checked.dates ? [node('Text', { key: 'dates', className: L.checkDates }, [{ derived: 'checked.dates.text' }])] : [];
+   const end: PropsNode[] = screen === 'ready'
+     ? [node('View', { key: 'end', testID: 'report-ready', className: L.checkEnd }, [
+         node('Text', { key: 'ready', className: L.checkReady, accessibilityRole: 'text' }, [{ derived: 'checked.ready.text' }]),
+@@ -429,22 +453,26 @@ export function checkedProps(checked: CheckedView, lineElapsedMs: number, screen
+         node('Button', { key: 'open', testID: 'report-open', className: L.open, accessibilityRole: 'button', onPress: { action: 'submit' } }, [
+           node('Text', { key: 'open-label', className: L.openText }, [{ derived: 'checked.open.text' }]),
+         ]),
++        ...dates,
+       ])]
+     : screen === 'holding'
+       ? [node('View', { key: 'end', testID: 'report-holding', className: L.checkHold }, [
+           node('ActivityIndicator', { key: 'spinner', testID: 'report-spinner', size: 'small', color: H.amber }),
+           node('Text', { key: 'message', className: L.checkHoldText, accessibilityRole: 'text' }, [{ content: 'states.lifecycle.loading' }]),
+         ])]
+-      : screen === 'error' || screen === 'miss'
+-        ? [node('View', { key: 'end', testID: `report-${screen}`, className: L.checkEnd }, [
+-            node('Text', { key: 'message', className: L.checkEndText, accessibilityRole: 'text' }, [{ content: `states.lifecycle.${screen}` }]),
+-            screen === 'error' ? retryButton() : backToSearchButton(),
++      : screen === 'error'
++        ? [node('View', { key: 'end', testID: 'report-error', className: L.checkEnd }, [
++            node('Text', { key: 'message', className: L.checkEndText, accessibilityRole: 'text' }, [{ content: 'states.lifecycle.error' }]),
++            retryButton(),
+           ])]
+         : [];
+-  return node('View', { key: 'report-checked', testID: `report-checked-${screen}`, className: L.check }, [
+-    node('Text', { key: 'label', className: L.checkLabel, role: 'heading' }, [{ content: 'checks.label' }]),
+-    node('View', { key: 'lines', className: L.checkLines }, lines),
+-    ...dates,
++  return node('View', { key: 'report-checked', testID: `report-checked-${screen}`, className: L.checkHost }, [
++    node('ScrollView', { key: 'checked-scroll', testID: 'checked-scroll', className: L.checkScroll }, [
++      node('View', { key: 'checked-body', className: L.check }, [
++        node('Text', { key: 'label', className: L.checkLabel, role: 'heading' }, [{ content: 'checks.label' }]),
++        node('View', { key: 'lines', className: L.checkLines }, lines),
++      ]),
++    ]),
+     ...end,
+   ]);
+ }
+@@ -481,7 +509,7 @@ export function backProps(title = false, track: TrackState | null = null): Props
+ export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
+ /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
+  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
+-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed'];
++export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note']; // task-480 commit 7: + miss.note (item 12)
+ 
+ /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
+  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or
+diff --git a/mobile/src/components/surfaces/SearchBinding.tsx b/mobile/src/components/surfaces/SearchBinding.tsx
+index 5803a2d3e9e479bfeb96f59c6f73c300bdf69bbb..d4e0df0d72548d2b594d8c7ca3a8c45f8ffd02ce 100644
+--- a/mobile/src/components/surfaces/SearchBinding.tsx
++++ b/mobile/src/components/surfaces/SearchBinding.tsx
+@@ -50,7 +50,8 @@ export type Child = PropsNode | Ref | Template;
+ export const DERIVED_NAMES = [/^input$/, /^min_query_len$/, /^recent\.(0|[1-9][0-9]*)$/, /^label\.(0|[1-9][0-9]*)$/, /^segments\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.text$/];
+ 
+ /** SRCH.DAYLIGHT (task-322): the prop colours are the report's Daylight hexes (reportPage.ts REPORT_HEX, twins of the report-* keys of mobile/tailwind.config.js); the dark PARCEL_SEARCH_HEX stays for the Account screen and the shelf. */
+-const H = { primary: R.amber, onPrimary: R.ink, check: R.ink, textMuted: R.muted, placeholder: R.muted } as const;
++// task-480 commit 6 (dated 2026-12-01; item 1, RR-0651 item 1 report-soft; item 5, the clock in report-field, mock .rrow svg): prior placeholder R.muted.
++const H = { primary: R.amber, onPrimary: R.ink, check: R.ink, textMuted: R.muted, placeholder: R.soft, clock: R.field } as const;
+ 
+ const CONTRACT = 'contract_parcels_lookup';
+ const ENTITLEMENT = 'contract_parcels_entitlement';
+@@ -60,8 +61,9 @@ const entitlement = (field: string): Ref => ({ contract: `${ENTITLEMENT}.${field
+ const derived = (name: string): Ref => ({ derived: name });
+ const node = (component: string, props: Record<string, unknown>, children: Child[] = []): PropsNode => ({ component, props, children });
+ 
+-const header = (): PropsNode =>
+-  node('View', { key: 'header', className: L.header }, [
++/** task-480 item 3: the lockup; with the drop-down open (showCount false) it sits higher (mock :163). */
++const header = (s: SearchSituation): PropsNode =>
++  node('View', { key: 'header', className: s.showCount ? L.header : L.headerOpen }, [
+     node('Text', { key: 'wordmark', className: L.wordmark, role: 'header' }, [
+       content('search.wordmark.max'),
+       node('Text', { key: 'wordmark-accent', className: L.wordmarkAccent }, [content('search.wordmark.bld')]),
+@@ -73,11 +75,13 @@ const header = (): PropsNode =>
+  * task-465 (McFixV2.1; RR-0483 MORNING-DECISIONS.md:2523, RR-0487 :2543, the approved mock MOCK-465-approved.html): the box is one object, the bar
+  * (search icon, the field, the spinner slot at the right edge) and, when there is an answer, the drop-down under a thin grey line. Enter runs the
+  * search (onSubmitEditing, action `submit`); nothing opens while typing. Prior shape (kept as text): a pill holding the icon, the field and the spinner.
++ * task-480 commit 6 (dated 2026-12-01; item 2, the walk "the magnifying glass should move to the right hand side", mock .go; prior shape kept as text: the
++ * glass first in the bar, the spinner slot last only while fetching): one 44 px slot at the right, always; the glass at rest (decoration, no button, no
++ * label), the spinner while fetching. The open box carries the card shadow (mock .box.open).
+  */
+ const box = (s: SearchSituation): PropsNode =>
+-  node('View', { key: 'box', testID: 'parcel-search-box', className: L.box }, [
++  node('View', { key: 'box', testID: 'parcel-search-box', className: s.showCount ? L.box : L.boxOpen }, [
+     node('View', { key: 'bar', className: L.bar }, [
+-      node('Icon', { key: 'search-icon', icon: 'Search', size: I.field, color: H.textMuted }),
+       node('Input', {
+         key: 'input',
+         testID: 'parcel-search-input',
+@@ -93,11 +97,11 @@ const box = (s: SearchSituation): PropsNode =>
+         accessibilityLabel: content('search.input.label'),
+         accessibilityHint: { text: content('search.input.hint'), vars: { min: derived('min_query_len') } }, // task-450 L5: the setting fills {min}
+       }),
+-      ...(s.isFetching
+-        ? [node('View', { key: 'spinner-slot', className: L.spinnerSlot }, [
+-          node('ActivityIndicator', { key: 'spinner', testID: 'parcel-search-spinner', size: 'small', color: H.primary, accessibilityLabel: content('search.searching') }),
+-        ])]
+-        : []),
++      node('View', { key: 'go', className: L.spinnerSlot }, [
++        s.isFetching
++          ? node('ActivityIndicator', { key: 'spinner', testID: 'parcel-search-spinner', size: 'small', color: H.primary, accessibilityLabel: content('search.searching') })
++          : node('Icon', { key: 'search-icon', icon: 'Search', size: I.glass, color: H.textMuted, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' }),
++      ]),
+     ]),
+     ...drop(s),
+   ]);
+@@ -118,19 +122,28 @@ const reportsLeft = (s: SearchSituation): PropsNode[] =>
+     }])]
+     : [];
+ 
+-/** task-465 (O7, O16; mock .chip): the recent searches show at rest only, as small plain pills; a tap runs that address (set_input submits it). */
++/** task-465 (O7, O16; mock .chip): the recent searches show at rest only; a tap runs that address (set_input submits it).
++ *  task-480 commit 6 (dated 2026-12-01; item 5; the walk "a title and then the recent searches ... icon - search - thin line"; RR-0575 "clock icon yes";
++ *  mock .recent/.rrow; prior shape kept as text: small plain pills in a wrapped row, no title): a title, then one row per recent search in the stored
++ *  order (newest first), each a clock and the address, a hairline above every row but the first. The testIDs, labels and set_input are kept. */
+ const chips = (s: SearchSituation): PropsNode[] =>
+   s.recent.length === 0 || !s.showChips
+     ? []
+-    : [node('View', { key: 'chips', className: L.chipRow }, s.recent.map((q, i) => node('Button', {
+-      key: `chip-${q}`,
+-      testID: `parcel-search-suggestion-${q}`,
+-      variant: 'ghost',
+-      className: L.chip,
+-      accessibilityRole: 'button',
+-      accessibilityLabel: { text: content('search.chip.label'), vars: { query: derived(`recent.${i}`) } },
+-      onPress: { action: 'set_input', value: derived(`recent.${i}`) },
+-    }, [node('View', { key: 'chip-pill', className: L.chipPill }, [node('Text', { key: 'chip-text', className: L.chipText }, [derived(`recent.${i}`)])])])))];
++    : [node('View', { key: 'recent', className: L.recent }, [
++      node('Text', { key: 'recent-title', testID: 'parcel-search-recent-title', className: L.recentTitle, role: 'header' }, [content('search.recent.title')]),
++      ...s.recent.map((q, i) => node('Button', {
++        key: `chip-${q}`,
++        testID: `parcel-search-suggestion-${q}`,
++        variant: 'ghost',
++        className: i === 0 ? L.recentRowFirst : L.recentRow,
++        accessibilityRole: 'button',
++        accessibilityLabel: { text: content('search.chip.label'), vars: { query: derived(`recent.${i}`) } },
++        onPress: { action: 'set_input', value: derived(`recent.${i}`) },
++      }, [
++        node('Icon', { key: 'recent-icon', icon: 'Clock', size: I.recent, color: H.clock }),
++        node('Text', { key: 'recent-text', className: L.recentText }, [derived(`recent.${i}`)]),
++      ])),
++    ])];
+ 
+ const notice = (key: string, testID: string, icon: string, iconClassName: string, textClassName: string, text: Child, extra: PropsNode[] = [], className: string = L.notice): PropsNode =>
+   node('Alert', { key, testID, icon, iconClassName, className }, [
+@@ -229,7 +242,10 @@ const drop = (s: SearchSituation): PropsNode[] => {
+ };
+ 
+ /** The props tree of one render. Block order: the header, the box (with its drop-down), the count line, the chips, the notices, the legal line last
+- *  (task-465; prior order, must-survive row 17: pill, count, chips, notices, list, tail, legal). A navigable outcome adds `navigate` (the effect pushes it). */
++ *  (task-465; prior order, must-survive row 17: pill, count, chips, notices, list, tail, legal). A navigable outcome adds `navigate` (the effect pushes it).
++ *  task-480 commit 6 (dated 2026-12-01; item 6; the walk "at the bottom of the screen just above the navigational shell"; mock .legal; prior placement kept
++ *  as text: the last child of the scroll column): the legal line is the screen's last child, after the scroll, so it is pinned above the shelf in every
++ *  state, the open drop-down included (never in a modal or collapsible, ruling 2026-11-10). */
+ export function searchProps(s: SearchSituation): PropsNode {
+   return node('SafeAreaView', { className: L.screen, edges: { top: 'additive' }, testID: 'parcel-search-screen', ...(s.route ? { navigate: s.route } : {}) }, [
+     node('ScrollView', {
+@@ -237,14 +253,14 @@ export function searchProps(s: SearchSituation): PropsNode {
+       className: L.scroll,
+       contentContainerStyle: { paddingBottom: SEARCH_BOTTOM_PADDING, alignItems: 'center' },
+       keyboardShouldPersistTaps: 'handled',
+-    }, [node('View', { key: 'column', testID: 'parcel-search-column', className: L.column, style: { maxWidth: SEARCH_MAX_WIDTH } }, [
+-      header(),
++    }, [node('View', { key: 'column', testID: 'parcel-search-column', className: L.searchColumn, style: { maxWidth: SEARCH_MAX_WIDTH } }, [
++      header(s),
+       box(s),
+       ...reportsLeft(s),
+       ...chips(s),
+       ...notices(s),
+-      legal(),
+     ])]),
++    legal(),
+   ]);
+ }
+ 
+diff --git a/mobile/src/components/surfaces/SemiQuestionBinding.tsx b/mobile/src/components/surfaces/SemiQuestionBinding.tsx
+index dd36694cb7ee3326d664aef53cdefd86a3f9d6c9..967a42a91d343957b1b1c684bbb6d7d3cefd6094 100644
+--- a/mobile/src/components/surfaces/SemiQuestionBinding.tsx
++++ b/mobile/src/components/surfaces/SemiQuestionBinding.tsx
+@@ -6,7 +6,8 @@
+ // on the MF-53 pattern (LotMapBinding.tsx). Pure: no React, no JSX. `semiQuestionProps(situation)` maps one situation (mobile/src/lib/semiQuestion.ts)
+ // to a props tree; that tree IS the golden. Every displayed value is a ref: {"content": k} a key of mobile_parcel_semi_question.content.json (through
+ // the generated slice), {"contract": p} a 429 detail, {"derived": n} a value from the situation (the closed list SEMI_QUESTION_DERIVED_NAMES).
+-// The three answers are radio cards (the lot-card idiom), nothing selected at open, Continue disabled until one is chosen. Classes, hexes and numbers
++// The three answers are radio cards (the lot-card idiom), nothing selected at open; task-480 commit 2 (item 9): no Continue, a tap moves on (prior: Continue
++// disabled until one is chosen); the bar names the lot beside Back (the derived address). Classes, hexes and numbers
+ // are the MF-53 layout table (mobile/src/constants/lotMap.ts); SRCH.SEMI stage 2 (task-319, MF-93) draws the approved mock with the semi-prefixed keys of that table.
+ //
+ // PAGE.TABLE (task-390): the page structure (block order, texts, actions, which block shows under a named flag) is the rows of `screens.mobile_parcel_semi_question`
+@@ -26,13 +27,13 @@ export const SEMI_QUESTION_SLICE: { surface: string; config: Record<string, numb
+ };
+ 
+ /** The closed list of derived names (patterns), declared in the S-093 deviation entry. */
+-export const SEMI_QUESTION_DERIVED_NAMES = [/^answer\.(0|[1-9][0-9]*)$/];
++export const SEMI_QUESTION_DERIVED_NAMES = [/^answer\.(0|[1-9][0-9]*)$/, /^address$/]; // task-480 commit 2: + the bar title (the lot address)
+ 
+ /** The closed list of flag names a `when` of the rows may name (static-page.logic.test.ts T9 checks the rows against it). */
+ export const SEMI_QUESTION_FLAG_NAMES = ['loading', 'ask', 'rate_limited', 'entitlement', 'unexpected', 'plain_error', 'schema_drift', 'busy'] as const;
+ /** The closed lists of the other names the rows may use: the values the binding passes, the contract paths it resolves, the leaves a choices row expands to, and its contract id
+  *  (read by the S-page arm of scripts/surfaces/surface-validate.mjs; data, not logic). */
+-export const SEMI_QUESTION_VALUE_NAMES = ['answers', 'selected', 'route', 'navigate'] as const;
++export const SEMI_QUESTION_VALUE_NAMES = ['answers', 'selected', 'route', 'navigate', 'address'] as const;
+ export const SEMI_QUESTION_VAR_PATHS = ['errors.429.retryAfterSeconds'] as const;
+ export const SEMI_QUESTION_CHOICES: Record<string, readonly SemiAnswer[]> = { answers: ['yes', 'no', 'not_sure'] };
+ export const SEMI_QUESTION_CONTRACT = 'contract_parcels_lookup';
+@@ -43,7 +44,7 @@ const CONTRACT = SEMI_QUESTION_CONTRACT;
+ /** The typed per-platform class table (the MF-53 layout table; the rows never carry a class). */
+ const STYLES: PageStyles = {
+   screen: L.screen, scroll: L.scroll, column: L.column, bottomPadding: LOT_MAP_BOTTOM_PADDING, maxWidth: SEARCH_MAX_WIDTH,
+-  bar: L.semiTop, back: L.semiBack, backIconSize: Z.backIcon, iconColor: H.icon,
++  bar: L.semiTop, back: L.semiBack, backIconSize: Z.backIcon, iconColor: H.icon, barTitle: L.semiBarTitle,
+   // task-465 (RR-0485 "1 inside"; mock state 7): the semi page reads its own question and answer keys; the wall keeps semiHeading and semiCard*.
+   status: L.semiLoadingText, heading: L.semiQuestionHeading,
+   notice: {
+@@ -51,7 +52,8 @@ const STYLES: PageStyles = {
+     neutral: { box: L.notice, icon: L.noticeIconNeutral, text: L.noticeTextNeutral },
+   },
+   card: { idle: L.semiAnswerCard, checked: L.semiAnswerCardChecked, row: L.semiCardRow, dotIdle: L.semiDot, dotChecked: L.semiDotChecked, text: L.semiAnswerText },
+-  // SRCH.SEMI-3 (task-361, UX-4): while the answered lookup runs Continue is busy: the approved busy look (semi-question.html:130 `.btn.p[aria-busy="true"] { opacity:.85 }`).
++  // SRCH.SEMI-3 (task-361, UX-4): the page table's button looks (task-480 commit 2: the semi screen has no default button row since Continue left; the
++  // entry stays because PageStyles requires both variants). Prior: while the answered lookup runs Continue is busy: the approved busy look (semi-question.html:130 `.btn.p[aria-busy="true"] { opacity:.85 }`).
+   button: {
+     default: { className: L.semiSelect, busyClassName: `${L.semiSelect} opacity-[0.85]`, text: L.selectText },
+     outline: { className: L.semiRetry, busyClassName: L.semiRetry, text: L.retryText },
+@@ -76,7 +78,7 @@ function flagsOf(s: SemiQuestionSituation): SemiQuestionFlags {
+ 
+ /** The props tree of one render. The redirect state adds `navigate` (the mount's effect replaces the route with it). */
+ export function semiQuestionProps(s: SemiQuestionSituation): PropsNode {
+-  return pageProps(SEMI_QUESTION_SLICE.page, flagsOf(s), { answers: s.answers, selected: s.selected, route: s.route, navigate: s.navigate }, STYLES);
++  return pageProps(SEMI_QUESTION_SLICE.page, flagsOf(s), { answers: s.answers, selected: s.selected, route: s.route, navigate: s.navigate, address: s.address }, STYLES);
+ }
+ 
+ export type SemiQuestionBindingData = { contract: Record<string, unknown>; derived: Record<string, unknown> };
+@@ -85,6 +87,6 @@ export type SemiQuestionBindingData = { contract: Record<string, unknown>; deriv
+ export function semiQuestionData(s: SemiQuestionSituation): SemiQuestionBindingData {
+   return {
+     contract: { [CONTRACT]: { errors: { '429': { retryAfterSeconds: s.errors.retryAfterSeconds } } } },
+-    derived: { answer: [...s.answers] },
++    derived: { answer: [...s.answers], ...(s.address === null ? {} : { address: s.address }) },
+   };
+ }
+diff --git a/mobile/src/components/surfaces/SurfaceRenderer.tsx b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+index 371aedee3183964f5d6973620d5da4bddbfb20f2..eb7c9c0854c1e9907d5f36883948c31592ec979f 100644
+--- a/mobile/src/components/surfaces/SurfaceRenderer.tsx
++++ b/mobile/src/components/surfaces/SurfaceRenderer.tsx
+@@ -19,7 +19,7 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
+ import MapView, { Marker, Polygon } from 'react-native-maps';
+ import Svg, { Line as SvgLine, Polygon as SvgPolygon } from 'react-native-svg';
+-import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, ChevronRight, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
++import { AlertTriangle, ArrowRight, Ban, Check, ChevronLeft, ChevronRight, Clock, Info, Lock, MapPin, RefreshCw, Search, Trash2, User, X } from 'lucide-react-native';
+ import { Alert, AlertDescription } from '@/vendor/rnr/components/ui/alert';
+ import { Button } from '@/vendor/rnr/components/ui/button';
+ import { Icon } from '@/vendor/rnr/components/ui/icon';
+@@ -28,7 +28,8 @@ import { Text } from '@/vendor/rnr/components/ui/text';
+ 
+ export const COMPONENTS = { SafeAreaView, ScrollView, View, Text, Input, Button, Alert, AlertDescription, Icon, ActivityIndicator, MapView, Polygon, Marker, Svg, SvgPolygon, SvgLine };
+ /** The closed icon table (plan v3 §2.2). task-269 (PLAN-269-v6 M3; RR-0535 "Q0 A Q1 A Q2 A", MORNING-DECISIONS.md:2761): + ChevronRight (the Tracked Lots row) and Trash2 (Remove). */
+-export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2 };
++/** task-480 commit 6 (dated 2026-12-01; RR-0575, MORNING-DECISIONS.md:2969, clock icon yes): + Clock (the recent search rows of the search page). */
++export const ICONS = { Search, MapPin, AlertTriangle, RefreshCw, Lock, Ban, User, Check, ArrowRight, X, ChevronLeft, Info, ChevronRight, Trash2, Clock };
+ 
+ type Json = Record<string, unknown>;
+ export type SurfaceActions = {
+diff --git a/mobile/src/constants/lotMap.ts b/mobile/src/constants/lotMap.ts
+index 294d7abd7cce145e9b1f897e39346e6b6f298e0c..69c4bf83d6259c9cf049f8bfd03e0fe40a7524e5 100644
+--- a/mobile/src/constants/lotMap.ts
++++ b/mobile/src/constants/lotMap.ts
+@@ -45,6 +45,8 @@ export const LOT_MAP_LAYOUT = {
+   // .card[role=radio], .btn.p, .btn.s). Semi-only: the shared card, heading and select keys above stay as the lot map and search page read them.
+   semiTop: 'min-h-[56px] w-full flex-row items-center border-b border-report-line bg-report-page px-4',
+   semiBack: 'min-h-[44px] min-w-[44px] -ml-3 rounded-xl',
++  // task-480 commit 2 (item 9): the lot address beside Back, the report bar's title look (reportPage.ts barTitle).
++  semiBarTitle: 'flex-1 text-[15px] leading-[20px] font-bold text-report-ink dark:text-report-ink',
+   semiHeading: 'mt-6 w-full text-lg font-bold leading-6 text-report-ink',
+   semiCard:
+     'mt-3 h-auto sm:h-auto min-h-[44px] w-full flex-col items-start justify-start rounded-[20px] px-4 py-4 bg-report-card dark:bg-report-card border-report-line dark:border-report-line active:bg-report-sky dark:active:bg-report-sky',
+@@ -57,7 +59,8 @@ export const LOT_MAP_LAYOUT = {
+   // task-465 (McFixV2.1; RR-0485 "1 inside", finding 19, the approved mock state 7 .semi h3 / .ans div): the question is the focus, 26/32 bold; the
+   // answers are smaller and lighter, 15/20 at 48 px. New keys, because the report-limit wall (WallBinding.tsx) reads semiHeading, semiCard,
+   // semiCardChecked and semiCardText and has no ruling for a new look.
+-  semiQuestionHeading: 'mt-6 w-full text-[26px] leading-[32px] font-bold text-report-ink',
++  // task-480 commit 2 (item 9; RR-0577 Q3 "proposed - accepted", 24 px): mb-3 under the question plus the card's mt-3 is 24 px to the first answer; 12 between answers.
++  semiQuestionHeading: 'mt-6 mb-3 w-full text-[26px] leading-[32px] font-bold text-report-ink',
+   semiAnswerCard:
+     'mt-3 h-auto sm:h-auto min-h-[48px] w-full flex-col items-start justify-start rounded-[20px] px-4 py-3 bg-report-card dark:bg-report-card border-report-line dark:border-report-line active:bg-report-sky dark:active:bg-report-sky',
+   semiAnswerCardChecked:
+diff --git a/mobile/src/constants/parcelSearch.ts b/mobile/src/constants/parcelSearch.ts
+index 0d61bf6916084c1f78788332731ae85ff8808155..6f95bd66732241a724c75daff7744297286c75a4 100644
+--- a/mobile/src/constants/parcelSearch.ts
++++ b/mobile/src/constants/parcelSearch.ts
+@@ -247,25 +247,39 @@ export const PARCEL_SEARCH_HEX = {
+ export const PARCEL_SEARCH_LAYOUT = {
+   screen: 'flex-1 bg-report-page',
+   scroll: 'flex-1',
++  // task-480 commit 6 (dated 2026-12-01; items 3, 4, 5, 6 and 7; the phone walk PHONE-WALK-FINDINGS-20261126.md:4; the accepted mock screens 1 and 2,
++  // RR-0517 MD:2681, ~/Buildo-scratch/mcfrontend/search-loading-v2/index.html :31-63): sizes in px (NativeWind's rem is 14 here). Prior values kept as text:
++  // the search column 'w-full px-4' (L.column, still the other pages'); header 'items-center pt-10 pb-6'; wordmark and accent 'text-2xl font-bold tracking-tight'; tagline 'mt-1 text-[12px] font-semibold
++  // uppercase tracking-widest text-report-muted'; bar pl-4; drop with no padding; rows px-4 py-[6px]; msg px-4 py-3; legal mt-6 under the column; allowance
++  // mt-4 12/16; the recent searches as pills (chipRow, chip, chipPill, chipText).
++  /** The shared column of the parcel-tool pages (lotMap.ts reads this table; their goldens do not move). */
+   column: 'w-full px-4',
+-  header: 'items-center pt-10 pb-6',
+-  wordmark: 'text-2xl font-bold tracking-tight text-report-ink',
+-  wordmarkAccent: 'text-2xl font-bold tracking-tight text-report-amber-ink',
+-  tagline: 'mt-1 text-[12px] font-semibold uppercase tracking-widest text-report-muted',
++  /** task-480 item 3 (mock .screen sides 20): the search page's own column. */
++  searchColumn: 'w-full px-[20px]',
++  /** The lockup: 96 above, 36 below, gap 6 (mock .wm); with the drop-down open 44 above and 24 below (mock :163), keyed on showCount. */
++  header: 'items-center gap-[6px] pt-[96px] pb-[36px]',
++  headerOpen: 'items-center gap-[6px] pt-[44px] pb-[24px]',
++  /** 800 40/44 (mock .wm .w): the system face, so 800 shows on iPhone and falls to bold elsewhere (no font load exists). */
++  wordmark: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink',
++  wordmarkAccent: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-amber-ink',
++  tagline: 'text-[9px] leading-[12px] font-semibold uppercase tracking-[0.18em] text-report-soft',
+   pill: 'flex-row items-center gap-1 rounded-full border border-report-field bg-report-card py-1 pl-4 pr-1',
+   // task-465 (McFixV2.1; RR-0483, RR-0487 approved mock MOCK-465-approved.html .box/.bar/.drop/.rowi/.msg/.hint): the box is one object; closed it is
+   // a pill, open the drop-down hangs from it under a thin grey line. rounded-[26px] (not rounded-full, which turns a tall box into a capsule).
+   box: 'w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card',
+-  bar: 'min-h-[52px] flex-row items-center gap-2 py-1 pl-4 pr-[6px]',
+-  /** The spinner at the right edge of the box, in a 44 px slot (mock .go). */
++  /** task-480 item 3 (mock .box.open): the open box lifts (the closed shadow is 6 percent in the mock and is not drawn). */
++  boxOpen: 'w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-card',
++  bar: 'min-h-[52px] flex-row items-center gap-2 py-1 pl-[20px] pr-[6px]',
++  /** task-480 item 2 (mock .go): one 44 px slot at the right edge of the box, always: the glass at rest, the spinner while fetching. */
+   spinnerSlot: 'h-[44px] w-[44px] items-center justify-center',
+-  drop: 'w-full border-t border-report-line',
++  drop: 'w-full border-t border-report-line pt-[10px] pb-[6px]',
+   /** A drop-down row: 48 px, the address only (P35-D15 b: no area line); the first row has no top rule (mock .rowi:first-child). */
+-  row: 'h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page',
+-  rowFirst: 'h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page',
++  // task-480 item 7 (mock .rowi): 52 px reached by padding (16 + 20 + 16) on the 48 px floor, sides 20.
++  row: 'h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page',
++  rowFirst: 'h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page',
+   rowText: 'flex-1 text-[15px] leading-[20px] font-medium text-report-ink',
+   /** One answer line in the drop-down (the miss, outside Toronto, the prompt): an icon, a 15/20 line and a 13/18 line under it. */
+-  msg: 'w-full flex-row items-start gap-3 px-4 py-3',
++  msg: 'w-full flex-row items-start gap-3 px-[20px] pt-[14px] pb-[12px]', // task-480 item 7 (mock .msg 14/20/12)
+   msgBody: 'flex-1',
+   msgTitle: 'text-[15px] leading-[20px] font-normal text-report-ink',
+   msgSub: 'mt-[2px] text-[13px] leading-[18px] font-normal text-report-soft',
+@@ -275,14 +289,16 @@ export const PARCEL_SEARCH_LAYOUT = {
+     'flex-1 h-[44px] min-h-[44px] rounded-none border-0 bg-transparent dark:bg-transparent px-0 py-0 text-[16px] font-normal text-report-ink shadow-none placeholder:text-report-soft',
+   /** MF-58: the legal line under the address input (ruling 2026-11-10 items 16 and 5); 13/18 muted as small pages v8 (.legal).
+    *  task-465 (finding 6, mock .legal): smaller and quieter, 11/15 in report-soft (the mock's #8a8172 is under WCAG AA on the page; report-soft is 5.61:1). */
+-  legal: 'mt-6 text-center text-[11px] leading-[15px] font-normal text-report-soft',
++  legal: 'pt-[16px] pb-[12px] px-[20px] text-center text-[11px] leading-[15px] font-normal text-report-soft', // task-480 item 6 (mock .legal): pinned after the scroll, above the shelf
+   /** SRCH.A6 (task-320): the reports-left line under the box, v8 .small: one small centred muted line. task-465 (mock .count): 12/16 in report-soft. */
+-  allowance: 'mt-4 text-center text-[12px] leading-[16px] font-normal text-report-soft',
+-  chipRow: 'mt-2 flex-row flex-wrap justify-center gap-[6px]',
+-  /** task-465 (O16, mock .chip): a 32 px plain pill inside a transparent 44 px Button, so the 44 px floor holds. */
+-  chip: 'h-auto sm:h-auto min-h-[44px] px-0 bg-transparent dark:bg-transparent active:bg-transparent dark:active:bg-transparent',
+-  chipPill: 'min-h-[32px] flex-row items-center rounded-full border border-report-button-border px-3',
+-  chipText: 'text-[13px] leading-[18px] font-normal text-report-muted',
++  allowance: 'mt-[28px] text-center text-[11px] leading-[15px] font-normal text-report-soft', // task-480 item 4 (mock .count)
++  /** task-480 item 5 (mock .recent, .rrow; RR-0575): the titled list of recent searches, 40 above; each row a Button (the 44 px floor) reaching the mock's
++   *  46 px by padding (13 + 20 + 13), the clock, gap 12, the address 14/20 in report-muted; a hairline above every row but the first. */
++  recent: 'mt-[40px] w-full',
++  recentTitle: 'mb-[4px] text-[11px] leading-[15px] font-semibold uppercase tracking-[0.1em] text-report-soft',
++  recentRowFirst: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-center justify-start gap-3 rounded-none px-0 py-[13px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page',
++  recentRow: 'h-auto sm:h-auto min-h-[44px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-0 py-[13px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page',
++  recentText: 'flex-1 text-[14px] leading-[20px] font-normal text-report-muted',
+   notice: 'mt-3 rounded-xl bg-report-card border-report-button-border',
+   /** The v8 error banner: the report's refused fill and ring. */
+   noticeError: 'mt-3 rounded-xl bg-report-no-fill border-report-no-ring',
+@@ -317,7 +333,8 @@ export const PARCEL_SEARCH_LAYOUT = {
+ } as const;
+ 
+ /** Icon sizes in px (lucide `size`), the legacy values (Spec 117 §6.1). */
+-export const PARCEL_SEARCH_ICON = { field: 18, notice: 14, miss: 20, button: 16, row: 18, msg: 18 } as const;
++// task-480 commit 6 (dated 2026-12-01; mock .go 20 px, .rrow 18 px): + glass 20 and recent 18.
++export const PARCEL_SEARCH_ICON = { field: 18, notice: 14, miss: 20, button: 16, row: 18, msg: 18, glass: 20, recent: 18 } as const;
+ 
+ /** The scroll content's bottom padding: the S-004 shelf plus the legacy 24 (the sum stays out of the binding: FE-05). */
+ export const SEARCH_BOTTOM_PADDING = PARCEL_SHELF_HEIGHT + 24;
+diff --git a/mobile/src/constants/reportPage.ts b/mobile/src/constants/reportPage.ts
+index 39e656cd3b9813c5a6e8520afe9e5c679a458a85..08e0e8cba60d8576216c76a95eb1af2944361691 100644
+--- a/mobile/src/constants/reportPage.ts
++++ b/mobile/src/constants/reportPage.ts
+@@ -25,6 +25,9 @@ export const REPORT_HEX = {
+   sky: '#efe9df',
+   // task-267 (approved mock MOCK-LOADING-ENDINGS-v3 .tick, RR-0491): the done line tick stroke, the twin of report-ok in mobile/tailwind.config.js
+   ok: '#1a7340',
++  // task-480 commit 6 (dated 2026-12-01; RR-0651 item 1, RR-0575): the search placeholder (report-soft) and the clock rows' icon (report-field), twins of mobile/tailwind.config.js
++  soft: '#655f55',
++  field: '#8a8172',
+ } as const;
+ 
+ export const REPORT_PAGE_LAYOUT = {
+@@ -51,20 +54,37 @@ export const REPORT_PAGE_LAYOUT = {
+   tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100',
+   trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted',
+   trackFailed: 'px-[8px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
+-  check: 'flex-1 gap-[18px] bg-report-page px-[16px] pb-[24px] pt-[20px]',
++  // task-480 commit 7 (dated 2026-12-01; item 13; the walk PHONE-WALK-FINDINGS-20261126.md:4 (c), (d), (e); the accepted mock screen 3 .pinned/.dates, RR-0517
++  // MORNING-DECISIONS.md:2681; RR-0576): the label and lines scroll (checkScroll, check the body inside it); the end area is a block pinned after the scroll,
++  // above the shelf (checkEnd: pad 10/20/12, a hairline, gap 6); the dates line sits under View report at 10/14. Prior values kept as text: check 'flex-1
++  // gap-[18px] bg-report-page px-[16px] pb-[24px] pt-[20px]' (one plain View); checkDates 'text-[13px] leading-[18px] font-normal text-report-quiet';
++  // checkEnd 'mt-auto gap-[12px] border-t border-report-line pt-[8px]'.
++  checkHost: 'flex-1 bg-report-page',
++  checkScroll: 'flex-1',
++  check: 'gap-[18px] px-[16px] pb-[24px] pt-[20px]',
+   checkLabel: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-quiet',
+   checkLines: 'gap-[9px]',
+   checkLine: 'flex-row items-start gap-[10px]',
+   checkText: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
+   checkWait: 'flex-1 text-[14px] leading-[20px] font-normal text-report-quiet',
+-  checkDates: 'text-[13px] leading-[18px] font-normal text-report-quiet',
+-  checkEnd: 'mt-auto gap-[12px] border-t border-report-line pt-[8px]',
++  checkDates: 'text-center text-[10px] leading-[14px] font-normal text-report-soft',
++  checkEnd: 'gap-[6px] border-t border-report-line bg-report-page px-[20px] pt-[10px] pb-[12px]',
+   checkReady: 'text-[16px] leading-[22px] font-semibold text-report-ink',
+   checkEndText: 'text-[16px] leading-[22px] font-semibold text-report-ink',
+   open: 'min-h-[48px] items-center justify-center rounded-[12px] bg-report-amber h-auto shadow-none opacity-100 active:bg-report-amber',
+   openText: 'text-[16px] leading-[24px] font-semibold text-report-ink',
+   checkHold: 'mt-auto flex-row items-center justify-center gap-[12px] pt-[8px]',
+   checkHoldText: 'text-center text-[14px] leading-[20px] font-normal text-report-muted',
++  // task-480 commit 7 (dated 2026-12-01; item 12; RR-0516 item 2; the accepted mock screen 4 .centre/.ic/.btn.ghost): the no-report screen, miss-only keys (the
++  // lifecycle, lifecycleText, retry and retryText keys of loading and error are unchanged): the message centred, Back to search at the bottom, 16 above the
++  // shelf; the 56 px round white tile with the document glyph (Svg kinds, string props as the tick); the heading 700 20/26; the note 14/20, at most 260 wide.
++  missScreen: 'flex-1 bg-report-page px-[20px] pb-[16px]',
++  missCentre: 'flex-1 items-center justify-center gap-[10px] px-[8px]',
++  missTile: 'h-[56px] w-[56px] items-center justify-center rounded-full bg-report-card',
++  missTitle: 'mt-[6px] text-center text-[20px] leading-[26px] font-bold tracking-[-0.01em] text-report-ink',
++  missNote: 'max-w-[260px] text-center text-[14px] leading-[20px] font-normal text-report-soft',
++  missBack: 'min-h-[48px] w-full items-center justify-center rounded-[14px] border border-report-field bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
++  missBackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
+   // page top
+   title: 'text-[28px] leading-[34px] font-bold tracking-tight text-report-ink',
+   address: 'text-[18px] leading-[24px] font-semibold text-report-ink -mt-[16px]',
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_detail.json b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+index 7f1fae8dfd663ff441c2585e906175388b86e64c..8ee6904b408bc6abb288e5a287b9ef7fc05f9d70 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_detail.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_detail.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 5dc813885adb6ce1)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha f8deddfd34d75846)",
+   "surface": "mobile_parcel_detail",
+   "config": {},
+   "content": {
+@@ -9,6 +9,7 @@
+     "retry.text": "Try again",
+     "back.text": "Back",
+     "back_to_search.text": "Back to search",
++    "miss.note": "This lot is not counted against your reports.",
+     "checks.label": "Checks for this lot",
+     "track.text": "Track this lot",
+     "tracked.text": "Tracked",
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_search.json b/mobile/src/generated/surfaces/mobile_parcel_search.json
+index 5eb64c64ece11d63eac3a010b9b5a63062bc6b6c..c851341b9009855e1e548d4f437f35a9a1ff412d 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_search.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_search.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha beca7754c1df0764)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 396d9bec3c79ef6a)",
+   "surface": "mobile_parcel_search",
+   "config": {
+     "debounce_ms": 400,
+@@ -55,18 +55,20 @@
+     "list.hint": "More than one address matches. Tap the one you mean.",
+     "list.refine": "Add a house number to narrow it down.",
+     "list.report": "Report incorrect address match",
++    "nav.account": "Account",
+     "search.chip.label": "Search {query}",
+     "search.entitlement": "Your subscription doesn't include the parcel tool right now. This isn't a missing address — reactivate to search lots again.",
+     "search.error": "Couldn’t reach the lot service. Check your connection and try again.",
+     "search.input.hint": "Enter at least {min} characters to search for a lot",
+     "search.input.label": "Search a Toronto address",
+-    "search.input.placeholder": "Enter a Toronto address",
+-    "search.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
++    "search.input.placeholder": "Search Toronto Addresses",
++    "search.legal": "This is an estimate, not 100% accurate.",
+     "search.miss": "No lot found for {query}",
+     "search.miss.hint": "Check the house number and street name.",
+-    "search.outside_toronto": "Lots are only available in Toronto.",
++    "search.outside_toronto": "MaxBLD covers Toronto addresses only.",
+     "search.outside_toronto.title": "Outside Toronto",
+     "search.ratelimit": "Too many searches. Try again in {seconds}s.",
++    "search.recent.title": "Recent searches",
+     "search.reports_left": "{left} of {allowance} reports left until {reset}",
+     "search.retry.label": "Retry the search",
+     "search.retry.text": "Try again",
+diff --git a/mobile/src/generated/surfaces/mobile_parcel_semi_question.json b/mobile/src/generated/surfaces/mobile_parcel_semi_question.json
+index 73e1428b42c94ee44adacfa4f3180bc7fbb3a30f..5b1b6ec237a0f78f0a73ccd151a19f0e4c8b62ce 100644
+--- a/mobile/src/generated/surfaces/mobile_parcel_semi_question.json
++++ b/mobile/src/generated/surfaces/mobile_parcel_semi_question.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 19ccfd49ee8f50c7)",
++  "$comment": "GENERATED by scripts/surfaces/emit-mobile-surfaces.mjs — do not edit (input_sha 470d522d2d81bd04)",
+   "surface": "mobile_parcel_semi_question",
+   "config": {
+     "continue_wait_ms": 60000
+@@ -17,9 +17,6 @@
+     "answer.yes": "Yes",
+     "answer.no": "No",
+     "answer.not_sure": "Not sure",
+-    "select.none": "Choose an answer",
+-    "select.go": "Continue",
+-    "select.label": "Open the report with this answer",
+     "state.loading": "Searching",
+     "state.error": "Couldn’t reach the lot service. Check your connection and try again.",
+     "state.schema_drift": "We couldn’t read the response for that address. This is our problem, not yours — it has been reported.",
+@@ -45,6 +42,10 @@
+             "icon": "ChevronLeft",
+             "content": "back.label",
+             "action": "back"
++          },
++          {
++            "role": "title",
++            "value": "address"
+           }
+         ]
+       },
+@@ -127,18 +128,6 @@
+         "content": "answer",
+         "action": "select",
+         "arg": "parcelId"
+-      },
+-      {
+-        "kind": "button",
+-        "id": "continue",
+-        "when": "ask",
+-        "variant": "default",
+-        "label": "select.label",
+-        "content": "select.go",
+-        "idle": "select.none",
+-        "action": "push",
+-        "target": "route",
+-        "busy": "busy"
+       }
+     ]
+   }
+diff --git a/mobile/src/hooks/useParcelLookup.ts b/mobile/src/hooks/useParcelLookup.ts
+index 7af729a11ad345950bfe0d13c6c10ff684ac133d..378dd4942fbd5ebf686c5b1cd5d8cab621b1710d 100644
+--- a/mobile/src/hooks/useParcelLookup.ts
++++ b/mobile/src/hooks/useParcelLookup.ts
+@@ -12,11 +12,13 @@
+ 
+ import { useCallback, useEffect, useState } from 'react';
+ import { AccessibilityInfo, AppState } from 'react-native';
+-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
++import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+ import * as Sentry from '@sentry/react-native';
+ import { fetchWithAuth } from '@/lib/apiClient';
+ import { AccountDeletedError, ApiError, RateLimitError } from '@/lib/errors';
+ import { useAuthStore } from '@/store/authStore';
++import { useSemiAnswersStore } from '@/store/semiAnswersStore';
++import type { SemiAnswer } from '@/lib/lotForm';
+ import { boundedWait, SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
+ import searchSlice from '@/generated/surfaces/mobile_parcel_search.json';
+ import { sliceNumber } from '@/lib/sliceConfig';
+@@ -40,7 +42,8 @@ export async function fetchParcelLookup(
+   // SRCH.SEMI stage 2 (task-319, MF-93; RR-0278): `semi: 'answered'` is the one optional flag the semi question page sends at Continue, so the
+   // server counts the lot once its report is produced (contract_parcels_lookup, route.ts). It belongs to the parcelId form only.
+   // task-267 LOAD.2 (PLAN-267-v2 step 4): `fast: '1'` is the report screen's fast read (the stored page or the What we checked view, never a compute); it
+-  // belongs to the parcelId form and is never sent with semi (the server refuses the pair).
++  // belongs to the parcelId form. task-480 commit 2 (item 14; RR-0532 W6 B): it may carry semi=answered (the semi page's tap; the server takes the pair
++  // since task-480 commit 1). Prior: "never sent with semi (the server refuses the pair)".
+   params: { q: string } | { parcelId: string; semi?: 'answered'; fast?: '1' },
+ ): Promise<ConsumerParcelLookupResult> {
+   const qs = 'q' in params
+@@ -106,7 +109,7 @@ export function parcelLookupParams(parcelId: string, semi?: string): { parcelId:
+ /**
+  * Detail lookup by parcelId. Depends ONLY on `['parcel-lookup', parcelId]` (Spec 100 §4 /
+  * fold #9 query-key hygiene) — never on the search query string. `semi` is the report route's param (the report screen only); it changes the request,
+- * not the key (the semi page stores its answered result under the same key, useSetParcelLookup).
++ * not the key (the semi page stores its answered result under the same key with a page, useStoreAnsweredLookup).
+  */
+ export function useParcelLookup(parcelId: string | undefined, semi?: string, gate = true) {
+   const accessToken = useAuthStore((s) => s.accessToken);
+@@ -148,14 +151,15 @@ export const reportClock = {
+ 
+ /** The fast read (fast=1): the stored page or the checked view, never a compute. A page it finds is stored under the report's own key, so no report read
+  *  is sent for it. No retry (it is optional and shares the parcels-lookup bucket with the report read). */
+-export function useParcelChecking(parcelId: string | undefined, send: boolean) {
++export function useParcelChecking(parcelId: string | undefined, send: boolean, semi?: string) {
+   const accessToken = useAuthStore((s) => s.accessToken);
+   const queryClient = useQueryClient();
+   return useQuery({
+     queryKey: ['parcel-checking', parcelId],
+     queryFn: async () => {
+       // enabled below holds the query until parcelId is set, so the query function never runs without it
+-      const r = await fetchParcelLookup({ parcelId: parcelId!, fast: '1' });
++      // task-480 commit 3 (item 10): an answered lot (the route or this phone's memory) sends the fast read with semi=answered (legal since commit 1).
++      const r = await fetchParcelLookup({ parcelId: parcelId!, ...(semi === 'answered' ? { semi: 'answered' as const } : {}), fast: '1' });
+       if (r.page) queryClient.setQueryData(['parcel-lookup', parcelId], r);
+       return r;
+     },
+@@ -166,7 +170,7 @@ export function useParcelChecking(parcelId: string | undefined, send: boolean) {
+ 
+ /**
+  * task-267 LOAD.2 + task-317 LOAD.4: the report screen's reads and clock. The fast read is sent first unless the lot's page is already in the cache
+- * (opened on this phone: the lines are skipped, RR-0485 item 5) or the route carries the semi answer; the report read only after the fast read settles
++ * (opened on this phone: the lines are skipped, RR-0485 item 5) or the semi page has seeded the checking entry (task-480; prior: the route carries the semi answer); the report read only after the fast read settles
+  * with no page (or fails). The clock starts at the pick mark; it ticks while the screen waits and stops at an ending, so the lines stay as far as they got
+  * (RR-0492 item 2). Every signal it returns is stable (Spec 99 §6.5): timestamps and settled answers, never isFetching.
+  */
+@@ -175,8 +179,11 @@ export function useReportScreen(parcelId: string | undefined, semi?: string) {
+   const id = parcelId ?? '';
+   const [mountAt] = useState(() => Date.now());
+   const [cachedPage] = useState(() => Boolean((queryClient.getQueryData(['parcel-lookup', parcelId]) as ConsumerParcelLookupResult | undefined)?.page));
+-  const sendFast = semi === undefined && !cachedPage;
+-  const checking = useParcelChecking(parcelId, sendFast);
++  // task-480 commits 2 and 3 (items 14 and 10): with a semi value the fast read is skipped only when the semi page has already seeded the checking entry
++  // (storeAnsweredLookup); an answered lot reopened from this phone's memory sends the fast answered read so its lines play. Prior: semi === undefined only.
++  const [seeded] = useState(() => queryClient.getQueryData(['parcel-checking', parcelId]) !== undefined);
++  const sendFast = !cachedPage && !(semi !== undefined && seeded);
++  const checking = useParcelChecking(parcelId, sendFast, semi);
+   const fastDone = !sendFast || checking.isError || (checking.data !== undefined && !checking.data.page);
+   const report = useParcelLookup(parcelId, semi, fastDone);
+   const [mark] = useState(() => reportClock.mark(id, mountAt));
+@@ -248,25 +255,36 @@ export function useReduceMotion(): boolean {
+ }
+ 
+ /**
+- * Store an answered lookup under the report's own cache key. SUITE.FIX-2 (task-353, 2026-11-19): the semi question page (a mount file) used to call
+- * useQueryClient itself (9fea46277); a mount may import only framework packages, binding modules and @/hooks/ (bindings.json mount_internal, FE-31 C-2),
+- * so the one setQueryData call lives here, the same key as useParcelLookup.
++ * task-480 commit 2 (item 14; PLAN-v2 item 14, "the hook seeds ['parcel-checking', id] and, with a page, ['parcel-lookup', id] (as UPL:159)"): store the
++ * semi page's fast answered read for the report screen. The checking entry always holds it: the report screen sends no second fast read when the route
++ * carries semi, and its disabled checking query returns this entry, so the lines play from it. The report entry is written only with a page (a stored
++ * lot opens at once); with no page the held answer the semi page read stays there and the report screen's kick effect reads it again once.
+  */
+-export function useSetParcelLookup() {
++export function storeAnsweredLookup(queryClient: QueryClient, parcelId: string, result: ConsumerParcelLookupResult, answer: SemiAnswer): void {
++  queryClient.setQueryData(['parcel-checking', parcelId], result);
++  if (result.page) queryClient.setQueryData(['parcel-lookup', parcelId], result);
++  // task-480 commit 3 (item 10; RR-0532 W1 A): the one writer of semiAnswersStore, on the success path only (a failed tap never reaches here).
++  useSemiAnswersStore.getState().set(parcelId, answer);
++}
++
++/**
++ * The hook form of storeAnsweredLookup. SUITE.FIX-2 (task-353, 2026-11-19): a mount may import only framework packages, binding modules and @/hooks/
++ * (bindings.json mount_internal, FE-31 C-2), so the cache writes live here. task-480 commit 2: replaces useSetParcelLookup (the report entry only).
++ */
++export function useStoreAnsweredLookup() {
+   const queryClient = useQueryClient();
+-  return useCallback(
+-    (parcelId: string, result: ConsumerParcelLookupResult) => { queryClient.setQueryData(['parcel-lookup', parcelId], result); },
+-    [queryClient],
+-  );
++  return useCallback((parcelId: string, result: ConsumerParcelLookupResult, answer: SemiAnswer) => storeAnsweredLookup(queryClient, parcelId, result, answer), [queryClient]);
+ }
+ 
+ /**
+- * FIX.SEMI (task-373, grounder D5; Spec 99 section 4 B1 99:219 "Every server fetch MUST go through TanStack Query"): the semi question page's Continue lookup,
++ * FIX.SEMI (task-373, grounder D5; Spec 99 section 4 B1 99:219 "Every server fetch MUST go through TanStack Query"): the semi question page's answered lookup,
+  * the same lookup with the one flag `semi: 'answered'` (SRCH.SEMI stage 2, task-319), bounded by SEMI_CONTINUE_WAIT_MS (task-361, LX-E1: a lookup that does not
+- * settle ends in the page's built error state). The Zod boundary is fetchParcelLookup's own parse.
++ * settle ends in the page's built error state). The Zod boundary is fetchParcelLookup's own parse. task-480 commit 2 (item 14): it is the FAST answered read
++ * (fast=1 with semi=answered): the stored page, else the What we checked view, never a compute, so the report screen plays the check lines first. Run by the
++ * tap on an answer (prior: by Continue, without fast).
+  */
+ export function answeredParcelLookup(parcelId: string): Promise<ConsumerParcelLookupResult> {
+-  return boundedWait(fetchParcelLookup({ parcelId, semi: 'answered' }), SEMI_CONTINUE_WAIT_MS);
++  return boundedWait(fetchParcelLookup({ parcelId, semi: 'answered', fast: '1' }), SEMI_CONTINUE_WAIT_MS);
+ }
+ 
+ /**
+diff --git a/mobile/src/lib/lotForm.ts b/mobile/src/lib/lotForm.ts
+index c79b8c9d2e6c266a7ce514e9bf41b1b1616c71cf..38723d38f3cc9d3c8cb9e725342cf51b44f4952a 100644
+--- a/mobile/src/lib/lotForm.ts
++++ b/mobile/src/lib/lotForm.ts
+@@ -5,7 +5,7 @@
+ // SEMI-B · the pure rules of the pre-report semi question (operator "semi all y" and "semi ask a", 2026-11-13). The server names the lot's form and an
+ // `unsure` flag (the view parcel_lot_form, migration 320); the app asks the one question ONLY when unsure is true; clear semis and clear detached lots
+ // go straight to the report. The answer is the owner's input `lot_form_user_override` (O-12: the pipeline never reads it; there is no server store):
+-// it travels as a route param (OVERRIDE_PARAM) to the report, which does not apply it yet: nothing outside this file reads the param or calls `lotFormEffective`
++// it travels as a route param (OVERRIDE_PARAM) to the report (task-480 item 10: and this phone remembers the answer by lot, semiAnswersStore), which does not apply it yet: nothing outside this file reads the param or calls `lotFormEffective`
+ // (P5.7); the effect is the semi calculation of 7.25 (task-209). "Not sure" writes nothing: the semi view is the
+ // detected form, and the post-report "This isn't a semi" correction stays.
+ import type { ConsumerParcelLookupResult, ParcelLotForm } from '@/lib/schemas';
+@@ -23,22 +23,41 @@ export const SEMI_ANSWERED = 'answered';
+ /** The report route param carrying lot_form_user_override. */
+ export const OVERRIDE_PARAM = 'lotFormOverride';
+ 
+-export const semiQuestionRoute = (parcelId: string): string => `${BASE}/semi-question?parcelId=${encodeURIComponent(parcelId)}`;
++/** task-480 commit 4 (item 11; RR-0532 W2 A): the address as typed or tapped, carried on the lot routes so the bar title shows it (the map route's q is the
++ *  precedent); drawn as plain text. Capped at the server's own q bound (src/app/api/parcels/lookup/types.ts, q .max(120)), so it never carries more than a search can send. */
++export const ADDR_PARAM = 'addr';
++export const ADDR_MAX_CHARS = 120;
++/** `&addr=<encoded>` (or `?addr=` as the first param) for a non-blank address, else nothing. */
++export function addrParam(addr: string | null | undefined, first = false): string {
++  const a = (addr ?? '').trim().slice(0, ADDR_MAX_CHARS);
++  return a === '' ? '' : `${first ? '?' : '&'}${ADDR_PARAM}=${encodeURIComponent(a)}`;
++}
++
++export const semiQuestionRoute = (parcelId: string, addr?: string | null): string => `${BASE}/semi-question?parcelId=${encodeURIComponent(parcelId)}${addrParam(addr)}`;
+ 
+ /** Ask only in the unsure band, and only once: an older server (no block) or `semi=answered` on the route never asks. */
+ export function needsSemiQuestion(data: Partial<ConsumerParcelLookupResult> | undefined, semiParam: string | undefined): boolean {
+   return data?.lotForm?.unsure === true && semiParam !== SEMI_ANSWERED; // only the exact sentinel means answered (a stray param asks, never skips)
+ }
+ 
++/**
++ * task-480 commit 3 (item 10; RR-0532 W1 A): the semi value the three reads use (the question, the fast read and the report read): the route value first
++ * (a stray one is kept, so it still asks), else `answered` when this phone remembers an answer for the lot (semiAnswersStore), else nothing.
++ */
++export function semiFromRouteOrStore(routeSemi: string | undefined, remembered: SemiAnswer | undefined): string | undefined {
++  if (routeSemi !== undefined) return routeSemi;
++  return remembered === undefined ? undefined : SEMI_ANSWERED;
++}
++
+ /** yes -> semi_half, no -> detached, not sure -> nothing is written. */
+ export function answerToOverride(answer: SemiAnswer): LotForm | null {
+   return answer === 'yes' ? 'semi_half' : answer === 'no' ? 'detached' : null;
+ }
+ 
+-/** The report route after an answer: `semi=answered`, plus the override when one is written. */
+-export function reportRouteAfterAnswer(parcelId: string, answer: SemiAnswer): string {
++/** The report route after an answer: `semi=answered`, plus the override when one is written (task-480: plus addr when the person typed or tapped one). */
++export function reportRouteAfterAnswer(parcelId: string, answer: SemiAnswer, addr?: string | null): string {
+   const override = answerToOverride(answer);
+-  return `${BASE}/${encodeURIComponent(parcelId)}?${SEMI_PARAM}=${SEMI_ANSWERED}${override === null ? '' : `&${OVERRIDE_PARAM}=${override}`}`;
++  return `${BASE}/${encodeURIComponent(parcelId)}?${SEMI_PARAM}=${SEMI_ANSWERED}${override === null ? '' : `&${OVERRIDE_PARAM}=${override}`}${addrParam(addr)}`;
+ }
+ 
+ /** lot_form_effective = lot_form_user_override ?? lot_form_detected (mirror of src/lib/parcels/lot-form.ts lotFormEffective). */
+diff --git a/mobile/src/lib/parcelSearchMatch.ts b/mobile/src/lib/parcelSearchMatch.ts
+index ee5a252ef16bcd0e8bc86cd8c3dcfd99a3f5e3cc..20eb76fed40853ce7e12b5a4b287db857ea4c00a 100644
+--- a/mobile/src/lib/parcelSearchMatch.ts
++++ b/mobile/src/lib/parcelSearchMatch.ts
+@@ -47,6 +47,7 @@
+ 
+ import type { ParcelCandidate, ConsumerParcelLookupResult, ParcelToolEntitlement } from '@/lib/schemas';
+ import { ApiError, RateLimitError, ReportLimitError, SubscriptionRequiredError } from '@/lib/errors';
++import { addrParam } from '@/lib/lotForm';
+ import { parcelSearchPath, type EntitlementLine } from './parcelSearchCore';
+ 
+ // ── The Toronto-only rule (operator ruling 2026-09-16 (b)) ──────────────────
+@@ -220,9 +221,12 @@ export function isOverCandidateCap(candidates: readonly ParcelCandidate[], cap:
+  */
+ export function parcelSearchRoute(
+   outcome: ParcelSearchOutcome,
+-  args: { parcelId?: string | null; query: string },
++  args: { parcelId?: string | null; query: string; addr?: string | null },
+ ): string | null {
+-  return parcelSearchPath(outcome, args, '/(app)/parcel-tool');
++  const path = parcelSearchPath(outcome, args, '/(app)/parcel-tool');
++  // task-480 commit 4 (item 11; RR-0532 W2 A): a lot route carries the address as typed or tapped (addr), so the report bar title shows it; the map routes
++  // and parcelSearchCore.ts (the web's routes) do not move.
++  return outcome === 'unique' && path !== null ? `${path}${addrParam(args.addr, true)}` : path;
+ }
+ 
+ /**
+@@ -375,14 +379,18 @@ export function buildSearchSituation(args: {
+   const ran = submitted !== null;
+   // task-465 (mock "The list clears on the first delete"): the rows belong to `query`; once the box no longer starts with it they hide.
+   const current = args.input.trim().toLowerCase().startsWith(query.trim().toLowerCase());
+-  const lot = (parcelId: string): string => parcelSearchRoute('unique', { parcelId, query }) ?? '';
++  // task-480 commit 5 (item 8; RR-0516 "3 on enter and when the city is typed"; RR-0651 item 5): the box reads outside Toronto now (a listed city after a
++  // comma, or a non-M postal code; isOutsideToronto): the line shows while typing, before the debounce, and the rows are hidden.
++  const outsideNow = isOutsideToronto(args.input);
++  // task-480 commit 4 (item 11): a row's route carries that row's address (what was tapped).
++  const lot = (parcelId: string, addr: string): string => parcelSearchRoute('unique', { parcelId, query, addr }) ?? '';
+   const first = data?.candidates[0];
+-  const rows: SearchRow[] = !current
++  const rows: SearchRow[] = !current || outsideNow
+     ? []
+     : outcome === 'text_candidates'
+-      ? candidates.map((c) => ({ parcelId: c.parcelId, address: c.address, route: lot(c.parcelId) }))
++      ? candidates.map((c) => ({ parcelId: c.parcelId, address: c.address, route: lot(c.parcelId, c.address) }))
+       : outcome === 'unique' && data?.match
+-        ? [{ parcelId: data.match.parcelId, address: data.match.address, route: lot(data.match.parcelId) }]
++        ? [{ parcelId: data.match.parcelId, address: data.match.address, route: lot(data.match.parcelId, data.match.address) }]
+         : outcome === 'multi_parcel' && first
+           ? [{ parcelId: first.parcelId, address: first.address, route: parcelSearchRoute('multi_parcel', { query }) ?? '' }]
+           : [];
+@@ -390,7 +398,7 @@ export function buildSearchSituation(args: {
+   // shows the miss line above it. RR-0495 (O14, second addendum): a non-blank Enter shorter than min_query_len shows the miss line too (nothing is sent).
+   const short = query.trim().length < args.minQueryLen && outcome !== 'outside_toronto';
+   const showMiss = ran && error == null && (short || outcome === 'no_match' || (outcome === 'text_candidates' && rows.length === 1));
+-  const showOutside = ran && outcome === 'outside_toronto';
++  const showOutside = (ran && outcome === 'outside_toronto') || outsideNow;
+   // The refine line keeps its task-450 timing (ruled B, kept: it shows with the rows while typing too); the several-matches line shows after Enter only.
+   const hint = outcome !== 'text_candidates' || rows.length === 0 ? null : overCap ? 'refine' : ran && rows.length > 1 ? 'several' : null;
+   const dropOpen = rows.length > 0 || showMiss || showOutside || hint !== null;
+@@ -411,7 +419,8 @@ export function buildSearchSituation(args: {
+     showOutside,
+     showChips: args.input.trim() === '',
+     showCount: !dropOpen,
+-    route: ran && !isFetching ? parcelSearchRoute(outcome, { parcelId: data?.match?.parcelId ?? null, query }) : null,
++    // task-480 commit 4 (item 11): Enter (and a recent chip, which re-runs its text) carries the typed text as addr.
++    route: ran && !isFetching ? parcelSearchRoute(outcome, { parcelId: data?.match?.parcelId ?? null, query, addr: query }) : null,
+     // Only when a read answered: the key is left off otherwise so every other situation is unchanged.
+     ...(args.entitlement ? { entitlement: { reportsLeft: args.entitlement.reportsLeft, reportsLimit: args.entitlement.reportsLimit, resetsOnDisplay: args.entitlement.resetsOnDisplay } } : {}),
+   };
+diff --git a/mobile/src/lib/semiQuestion.ts b/mobile/src/lib/semiQuestion.ts
+index 6d34c7862adc1ef44fdf5cb843613df2a5c19fa1..df3cbc1258ef9c96c5b0118d726e2cdfeef726fc 100644
+--- a/mobile/src/lib/semiQuestion.ts
++++ b/mobile/src/lib/semiQuestion.ts
+@@ -14,7 +14,7 @@ import type { ConsumerParcelLookupResult } from '@/lib/schemas';
+ import { classifyParcelSearchError, PARCEL_TAB_ROUTE, parcelSearchRoute, type ParcelSearchErrorClass } from '@/lib/parcelSearchMatch';
+ import { reportRouteAfterAnswer, SEMI_ANSWERS, type SemiAnswer } from '@/lib/lotForm';
+ 
+-/** SRCH.SEMI-3 (task-361, LX-E1): how long Continue waits for the answered lookup before it ends in the built error state (a timeframe; operator item in the lane report). FIX.TUNE (task-378): read from the surface config `continue_wait_ms` (the generated slice), not typed here. It also bounds the page's opening wait (task-457, RR-0456). */
++/** SRCH.SEMI-3 (task-361, LX-E1): how long the answered lookup (task-480: run by the tap; prior: by Continue) is waited for before it ends in the built error state (a timeframe; operator item in the lane report). FIX.TUNE (task-378): read from the surface config `continue_wait_ms` (the generated slice), not typed here. It also bounds the page's opening wait (task-457, RR-0456). */
+ export const SEMI_CONTINUE_WAIT_MS: number = sliceNumber(slice, 'continue_wait_ms');
+ 
+ class SemiContinueTimeoutError extends Error {
+@@ -46,12 +46,14 @@ export type SemiQuestionSituation = {
+   answers: SemiAnswer[];
+   /** The chosen answer, or null: nothing is selected at open. */
+   selected: SemiAnswer | null;
+-  /** Where Continue goes (the report with the answer), else null (Continue disabled). */
++  /** Where the chosen answer goes (the report with the answer), else null. task-480: read by the tap, no longer by a Continue button. */
+   route: string | null;
+-  /** Continue's answered lookup is running (SRCH.SEMI-3): true only in the ask state. */
++  /** The tap's answered lookup is running (SRCH.SEMI-3; task-480: the tap, no Continue): true only in the ask state. */
+   busy: boolean;
+   /** The redirect state's target (the report; the Lookup route for an empty parcel id), else null. task-450 V5: no data with an id is loading. */
+   navigate: string | null;
++  /** task-480 commit 2 (item 9): the lot address the bar shows beside Back (the lookup's match address), else null (no title node). */
++  address: string | null;
+ };
+ 
+ export function buildSemiQuestionSituation(args: {
+@@ -62,8 +64,10 @@ export function buildSemiQuestionSituation(args: {
+   isFetching: boolean;
+   schemaDrift: boolean;
+   selected: SemiAnswer | null;
+-  /** Continue's answered lookup is running; optional, false when omitted. */
++  /** The tap's answered lookup is running (task-480: prior, Continue's); optional, false when omitted. */
+   submitting?: boolean;
++  /** task-480 commit 4 (item 11): the address as typed or tapped (the addr route param); preferred over the match address in the bar. */
++  addr?: string | null;
+ }): SemiQuestionSituation {
+   const { parcelId, data, error } = args;
+   const errors = classifyParcelSearchError(error, args.schemaDrift);
+@@ -85,8 +89,9 @@ export function buildSemiQuestionSituation(args: {
+     errors: error != null ? errors : { ...errors, unexpected: false },
+     answers: ask ? [...SEMI_ANSWERS] : [],
+     selected,
+-    route: selected === null ? null : reportRouteAfterAnswer(parcelId, selected),
++    route: selected === null ? null : reportRouteAfterAnswer(parcelId, selected, args.addr),
+     busy: ask && args.submitting === true,
+     navigate,
++    address: args.addr || data?.match?.address || null,
+   };
+ }
+diff --git a/mobile/src/store/authStore.ts b/mobile/src/store/authStore.ts
+index 95009ec3cf3e71687ca2baf324cafce49a735313..cf0e903f79b7932bad0f4f33a2e32f6288867578 100644
+--- a/mobile/src/store/authStore.ts
++++ b/mobile/src/store/authStore.ts
+@@ -13,6 +13,7 @@ import { useUserProfileStore } from '@/store/userProfileStore';
+ import { usePaywallStore } from '@/store/paywallStore';
+ import { useFlightBoardSeenStore } from '@/store/flightBoardSeenStore';
+ import { useRecentSearchesStore } from '@/store/recentSearchesStore';
++import { useSemiAnswersStore } from '@/store/semiAnswersStore';
+ import { queryClient } from '@/lib/queryClient';
+ import { mmkvPersister } from '@/lib/mmkvPersister';
+ import { cleanupLegacyUserProfileCache } from '@/lib/migrations/userProfileCacheCleanup';
+@@ -123,6 +124,8 @@ function clearLocalSessionState(): void {
+   useFlightBoardSeenStore.getState().reset();
+   // MF-35 (Spec 99 §3.4c, §B5; P35-D16 a): the MaxBLD search page's recent searches are per user; a different user sees none.
+   useRecentSearchesStore.getState().reset();
++  // task-480 (item 10; Spec 99 §3.4c, §B5): the semi answers remembered on this phone are per user; a different user is asked again.
++  useSemiAnswersStore.getState().reset();
+   // Inline auth zero (matches `clearAuth()` semantics — kept inline to
+   // make the full session-clear visible in one place).
+   useAuthStore.setState({ user: null, accessToken: null, isLoading: false });
+diff --git a/mobile/src/store/semiAnswersStore.ts b/mobile/src/store/semiAnswersStore.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b61a89d2536bac2eec600a0782c7e4ced8682c1
+--- /dev/null
++++ b/mobile/src/store/semiAnswersStore.ts
+@@ -0,0 +1,92 @@
++// SPEC LINK: docs/specs/03-mobile/99_mobile_state_architecture.md §3.4c (the semiAnswersStore row, dated note 2026-12-01), §B5 (sign-out reset),
++//            docs/specs/03-mobile/100_mobile_parcel_cost_tool.md §4 (dated note 2026-12-01, task-480 item 10), docs/specs/00_engineering_standards.md 1.3
++//
++// task-480 commit 3 (item 10; RR-0532 W1 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2747 "W1 A"): the semi answers given on this phone, so an
++// answered lot reopened here is not asked again (the answer must outlive the lookup's 60 s stale time and the route). Copied from recentSearchesStore.ts:
++// Zustand + MMKV (Layer 4a: a lot id and one of three answers, no address), keyed by parcel id, no cap (one small entry per answered lot). The one writer
++// is the success path of the answered lookup (storeAnsweredLookup, mobile/src/hooks/useParcelLookup.ts): a failed tap writes nothing. A repeat of the same
++// answer writes nothing and notifies no subscriber (Spec 99 §6.3, §8.1). A stored payload is shape-checked on read; a corrupt one is discarded to empty.
++// reset() is fanned out from clearLocalSessionState (authStore.ts), so signOut and the forced sign-out both clear it. Account-wide memory is increment 7.
++// Storage is best-effort, as recentSearchesStore.ts.
++import { create } from 'zustand';
++import { persist, createJSONStorage } from 'zustand/middleware';
++import { SEMI_ANSWERS, type SemiAnswer } from '@/lib/lotForm';
++
++type Kv = { getString: (k: string) => string | undefined; set: (k: string, v: string) => void; remove: (k: string) => unknown };
++let kv: Kv | null | undefined;
++// The native MMKV is loaded on first use, not at import (unlike recentSearchesStore.ts): the report route and the lookup hook module read or write this
++// store, and many phone test files import them with no native MMKV; a load failure leaves the answers in memory only (best-effort, as every write here).
++const storage = (): Kv | null => {
++  if (kv === undefined) {
++    try {
++      // eslint-disable-next-line @typescript-eslint/no-require-imports
++      kv = (require('react-native-mmkv') as typeof import('react-native-mmkv')).createMMKV({ id: 'parcel-semi-answers' });
++    } catch {
++      kv = null;
++    }
++  }
++  return kv;
++};
++
++const mmkvStorage = {
++  getItem: (key: string) => {
++    try {
++      return storage()?.getString(key) ?? null;
++    } catch {
++      return null;
++    }
++  },
++  setItem: (key: string, value: string) => {
++    try {
++      storage()?.set(key, value);
++    } catch {
++      /* device out of space, read-only FS, etc. — best-effort */
++    }
++  },
++  removeItem: (key: string) => {
++    try {
++      storage()?.remove(key);
++    } catch {
++      /* best-effort */
++    }
++  },
++};
++
++const isAnswer = (v: unknown): v is SemiAnswer => typeof v === 'string' && (SEMI_ANSWERS as readonly string[]).includes(v);
++
++/** The stored answers when the payload has the shape (a plain object whose every value is one of the three answers), else empty: never a partial read. */
++export function cleanSemiAnswers(v: unknown): Record<string, SemiAnswer> {
++  if (typeof v !== 'object' || v === null || Array.isArray(v)) return {};
++  const entries = Object.entries(v as Record<string, unknown>);
++  return entries.every(([, a]) => isAnswer(a)) ? Object.fromEntries(entries) as Record<string, SemiAnswer> : {};
++}
++
++interface SemiAnswersState {
++  answers: Record<string, SemiAnswer>;
++  set: (parcelId: string, answer: SemiAnswer) => void;
++  reset: () => void;
++}
++
++export const useSemiAnswersStore = create<SemiAnswersState>()(
++  persist(
++    (set, get) => ({
++      answers: {},
++      set: (parcelId, answer) => {
++        if (!parcelId || !isAnswer(answer)) return;
++        const now = get().answers;
++        if (now[parcelId] === answer) return;
++        set({ answers: { ...now, [parcelId]: answer } });
++      },
++      reset: () => {
++        set({ answers: {} });
++      },
++    }),
++    {
++      name: 'parcel-semi-answers',
++      storage: createJSONStorage(() => mmkvStorage),
++      version: 1,
++      partialize: (s) => ({ answers: s.answers }),
++      merge: (persisted, current) => ({ ...current, answers: cleanSemiAnswers((persisted as { answers?: unknown } | undefined)?.answers) }),
++    },
++  ),
++);
+

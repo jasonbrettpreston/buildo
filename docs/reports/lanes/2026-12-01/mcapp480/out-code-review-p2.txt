@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:02:07.856Z file_sha256=bb30071fc865f67e0925ad03e8e7fa65c7a028798c9557f1d7abd19baca55dd9 prompt_sha256=a9335d817e446227af2b640b6eef26a918540b6445fcb277a48094ae7aea1ca2
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — mobile/__tests__/reportChecked.behaviour.test.tsx "useSemiAnswersStore.getState().reset();" — the answer written by "useSemiAnswersStore.getState().set('PIN-777', 'yes');" is cleared only by the last line of the case, so a failed assertion leaves the store dirty for later cases and the reset fires a store update on a still-mounted screen outside act() ("mount();" is never unmounted) — move the reset to beforeEach/afterEach so both the write and the clear are outside the assertions.
+
+DEFER severity=LOW — mobile/__tests__/reportScreen.mount.behaviour.test.tsx "expect(mockSemi.every((v) => v === 'answered')).toBe(true);" — Array.prototype.every on an empty array is vacuously true, so a regression that never reaches the hook (mockSemi empty, its declaration is not in this chunk, cannot see) passes the case — pin the calls instead, e.g. expect(mockSemi).toEqual(['answered']) or add expect(mockSemi.length).toBeGreaterThan(0).
+
+DEFER severity=LOW — mobile/__tests__/reportChecked.behaviour.test.tsx "expect(screen.queryByTestId('report-open')).toBeNull();" — the case is titled "stored: the page the answered read found opens at once" but pins only absences (no label, no report-open, zero calls), so an implementation that draws nothing at all would pass it — add the positive pin (e.g. expect(screen.getByTestId('report-page')).toBeTruthy()) beside the negative ones.
+
+DEFER severity=LOW — mobile/__tests__/reportChecked.behaviour.test.tsx "const DATES = (rj('src/tests/fixtures/report-page/props/ready.mobile.json').checked as { dates: { text: string; delay_ms: number } }).dates;" — the cast asserts both .checked and .dates exist; if the fixture renames or drops them the TypeError is thrown at module load and the whole file (C1 to C13) fails to load rather than one case failing by name — assert the member once with a named throw, or type the fixture read.
+
+DEFER severity=NIT — mobile/__tests__/pageTable.logic.test.ts "it('RED: a title value no value supplies throws by name; a style table with no barTitle throws', () => {" — the case asserts the throwing behaviour and is green, but the title prefix says RED, unlike every neighbouring case in the file — drop the prefix so the suite name states the behaviour it locks.
+
+DEFER severity=NIT — mobile/__tests__/parcelSearchScreen.behaviour.test.tsx "expect(screen.getByText('MaxBLD covers Toronto addresses only.')).toBeTruthy();" — the ruled string is hard-coded here while the sibling lock for it lives in the search slice pin (parcelScreens.golden.test.ts, SEARCH_SLICE.content['search.outside_toronto']), so a wording change fails this case for a reason it does not own — read the string from the content slice as the neighbouring cases do.
+
+REJECT — mobile/__tests__/pageTable.logic.test.ts "expect(() => pageProps(TITLED, {}, {}, ST)).toThrow('page table: the value address is not supplied');" — the empty third argument looks like the values table was passed in the wrong slot — pageProps is (screen, ?, values, styles) per the neighbour "expect(column(pageProps(scr, {}, { route: 'x' }, S))...", so {} values with ST styles is the intended call and the throw is the right assertion.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  78477ms (78.5s)
+📊 Tokens — total: 46748, input: 33245, output: 13503, reasoning: 12703

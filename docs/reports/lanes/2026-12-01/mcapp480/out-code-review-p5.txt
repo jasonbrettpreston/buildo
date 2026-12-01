@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:02:07.858Z file_sha256=9f8b6b591b5b92654878d99b2c24265239ae076b5817d2679d49cfb4149645de prompt_sha256=6e9cb43f5858863d0609d940025149c87f9c7b96d0b447bc829abe286f88ec85
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json:39 "a lot whose stored lot_size_sqm is under 50 or over 5,000 m2: every option that would be shown, or is already not evaluated, moves to not_evaluated with reason lot_size_implausible" — this expected_other_moves block names RR-0612 lot-size work (report-presentation.json status_text, 105 goldens restamped) that is not on this card (search/semi page fixes); the $comment says only the totals are copied from prereg-MF-104-1.json — confirm this is the intended branch baseline, a stale copy would misdeclare the by-law validation's expected moves.
+
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.schema.json:863 "a bar part is Back (an icon, a label key, the back action) or the title (one value name the binding supplies, drawn as a derived ref after Back; no icon, no content key, no action)" — the oneOf lets a bar carry a title alone, or a title before Back, though the comment says the title draws "after Back"; no order or presence constraint enforces it — add prefixItems/contains if a title must always follow a back, or state that a title-only bar is legal.
+
+REJECT — scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json:9 "\"nav.account\": \"Account\"," — looks like a web-only bar label added to the mobile search content file, a possible dead key on the phone — it is correct: the surface's content strings are validated as one closed set across both targets (commit 6a records string pins 667 to 668) and the web bar golden consumes nav.account, so it is not dead within the surface.
+
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.schema.json:894 "\"value\": { \"$ref\": \"#/$defs/id\" }" — the page supplies "value": "address", a binding-derived ref name rather than an element id; cannot see $defs/id here, so confirm "address" satisfies that definition (grounder), otherwise a legal value is rejected.
+
+REJECT — scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json:98 "\"expected_before_totals\": { \"ANSWERED\": 7, ... \"OWED\": 67 }" — an exact copy of expected_totals looks like a paste error — it is correct: the $comment states no by-law, cost or engine path is touched, so identical before and after totals are the intended no-move expectation.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  93198ms (93.2s)
+📊 Tokens — total: 48171, input: 32510, output: 15661, reasoning: 15063

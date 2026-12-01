@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:02:07.862Z file_sha256=59599d50659bbc031e2ec50260dc9bc285da700b20105c95fe661c07c478b83b prompt_sha256=9b3d106a71872fc84bcf6d19370daff1073e4daaca281b5a771a5d3bab5c1b3f
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p3.txt (model: deepseek-reasoner)
+
+```
+DEFER severity=MED — mobile/src/components/surfaces/PageTableBinding.tsx "if (styles.barTitle === undefined) throw new Error('page table: a bar title needs the barTitle class');" — the guard sits after the empty-value early return, so a table that declares a title part but omits barTitle passes every golden with an empty value and only throws in production when a real address arrives — move the barTitle check above the "if (v === null || v === '') return [];" line so any tree carrying a title part fails at build and test time
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/semi-question.tsx "setSubmitting(true);" — with the tap path now latching on submittingRef, this state only feeds the situation's busy flag, and this diff's own golden case asserts the busy tree equals the idle tree, so submitting, setSubmitting and the builder's busy output are unread by the tree — delete the state and the busy case, or name what still reads it
+DEFER severity=LOW — mobile/app/(app)/parcel-tool/semi-question.tsx "push: () => undefined, // task-480: no row pushes (Continue is gone); kept so the renderer's action table is unchanged" — a stale tree that still names push now silently does nothing instead of failing like the missing-host-action guard the smoke test pins, so a leftover Continue would be a dead button with no signal — keep the key but throw or console.warn in dev, or drop push if the action type allows an omitted member
+DEFER severity=LOW — mobile/__tests__/semiQuestionScreens.golden.test.ts "expect(s.route).toBe(route);" — the removed case "onPress).toEqual({ action: 'push', route })" was the only production consumer of situation.route, and the page now builds the route a second way via reportRouteAfterAnswer(id, answer, typed), so the route string is derived twice and s.route is read by tests only — have one helper produce both, or drop s.route from the situation and keep only the navigate/route one the page uses
+DEFER severity=NIT — mobile/__tests__/reportScreens.golden.test.ts "expect(reportScreenState({ ...sig, isFetching: true } as ScreenSignals)).toEqual(reportScreenState({ ...sig, isFetching: false } as ScreenSignals));" — the cast pushes a property ScreenSignals has no room for (cannot see ReportBinding.ts), so reportScreenState cannot observe isFetching and the two calls are equal by construction; the case cannot fail — assert the produced screen name instead, or add isFetching to ScreenSignals if the builder is meant to read it
+DEFER severity=NIT — mobile/__tests__/reportScreens.golden.test.ts "const kids = (n: string): PropsNode[] => (goldens[n]!.props as unknown as PropsNode).children as PropsNode[];" — the double cast and "children as PropsNode[]" assert away the possibility of string children, so a text child would be read as undefined props and the assertion would still pass or fail confusingly — filter with the file's existing isNode predicate instead of casting
+```
+
+VERDICT: PASS on code correctness
+
+---
+⏱  105694ms (105.7s)
+📊 Tokens — total: 49931, input: 32039, output: 17892, reasoning: 17185
