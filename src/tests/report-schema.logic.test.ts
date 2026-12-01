@@ -188,8 +188,33 @@ describe('Q-7 scope', () => {
     const inp = fresh();
     expect(JSON.stringify(inp.decl)).not.toContain('pending:');
     // K2 (operator 2026-11-13): heritage, ravine and corner now have their parcels column and whitelist entry; the other Q-7 rows stay left out
-    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area']);
+    // Dated 2026-12-01 (task-484 commit 2, MF-106; RR-0646 "the report should be a schema and match to the existing database fields"): frontage,
+    // depth and the zone string join the bound lot facts (whitelist entry plus parcels column). Prior list: the three K2 facts only.
+    expect(allFields(inp).filter((f) => f.path.startsWith('parcel.lot.')).map((f) => `${f.path} ${f.source}`).sort()).toEqual(['parcel.lot.depth_m parcels:depth_m', 'parcel.lot.frontage_m parcels:frontage_m', 'parcel.lot.is_corner_lot parcels:is_corner_lot', 'parcel.lot.is_heritage_designated parcels:is_heritage_designated', 'parcel.lot.is_in_ravine_protection_area parcels:is_in_ravine_protection_area', 'parcel.lot.zone_label parcels:zoning_zn_string']);
     expect(field(inp, 'parcel.areas.lot_size_sqm').source).toBe('parcels:lot_size_sqm');
+  });
+  it('task-484 commit 2: the address parts and the three lot facts are declared live, typed, and on the S-001 whitelist (RS-2, RS-3 pass)', () => {
+    const inp = fresh();
+    const got = ['parcel.address.address_number', 'parcel.address.linear_name_full', 'parcel.lot.frontage_m', 'parcel.lot.depth_m', 'parcel.lot.zone_label'].map((p) => {
+      const f = field(inp, p);
+      return `${p} ${f.source} ${f.type}${f.unit ? ` ${f.unit}` : ''} ${f.status}`;
+    });
+    expect(got).toEqual([
+      'parcel.address.address_number parcels:address_number text live',
+      'parcel.address.linear_name_full parcels:linear_name_full text live',
+      'parcel.lot.frontage_m parcels:frontage_m number m live',
+      'parcel.lot.depth_m parcels:depth_m number m live',
+      'parcel.lot.zone_label parcels:zoning_zn_string text live',
+    ]);
+    expect([gate(inp, 'RS-2').state, gate(inp, 'RS-3').state]).toEqual(['PASS', 'PASS']);
+  });
+  it('RED: a parcels-bound field off the S-001 whitelist FAILs RS-2, and a column not in the migrations FAILs RS-3', () => {
+    const inp = fresh();
+    inp.consumer.whitelist = inp.consumer.whitelist.filter((p: string) => p !== 'parcel.lot.frontage_m');
+    expect(gate(inp, 'RS-2').failing.join('\n')).toContain('parcel.lot.frontage_m: not in the S-001 field_whitelist');
+    const inp2 = fresh();
+    field(inp2, 'parcel.lot.depth_m').source = 'parcels:depth_mm';
+    expect(gate(inp2, 'RS-3').failing.join('\n')).toContain('parcels.depth_mm is not a migration column');
   });
   it('FAILs a pending form once more (the same form the Q-7 rows used)', () => {
     const inp = fresh();
