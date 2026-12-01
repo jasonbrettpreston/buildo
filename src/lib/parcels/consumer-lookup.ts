@@ -108,6 +108,7 @@ export function assembleConsumerPayload(
   for (const c of CONSUMER_HEADLINE_COLS) {
     const v = row[c];
     if (v == null || CONSUMER_WITHHELD_LEGACY_COLS.has(c)) { areas[c] = null; continue; }
+    if ((c === 'lot_size_sqm' || c === 'lot_size_sqft') && num(row.lot_size_sqm) !== null && !plausibleSize(row.lot_size_sqm)) { areas[c] = null; continue; } // task-74 default iv (ONE-13 a; RR-0612 2a)
     if (typeof v === 'boolean') { areas[c] = String(v); continue; }
     if (typeof v === 'string') { areas[c] = Number.isNaN(Number(v)) ? v : num(v); continue; }
     areas[c] = num(v);

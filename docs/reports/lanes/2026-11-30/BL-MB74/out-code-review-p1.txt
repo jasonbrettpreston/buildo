@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T12:51:29.071Z file_sha256=b955272cd7b3b40220bbac0177f5a21db7982765ba2ef258396c4856c920a70d prompt_sha256=e4c3cc410fef9ae82f6b6cec5f1458593ea914c119c13908d2b2446c12436500
+🔍 Lens review of docs/reports/lanes/2026-11-30/BL-MB74/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/lib/parcels/consumer-lookup.ts:111 "if ((c === 'lot_size_sqm' || c === 'lot_size_sqft') && num(row.lot_size_sqm) !== null && !plausibleSize(row.lot_size_sqm))" — the `lot_size_sqft` column is withheld only when `lot_size_sqm` parses, so a row with a null sqm and a present out-of-window sqft still sends the sqft number, and a mismatched pair (sqm in window, sqft out) sends the out-of-window sqft — gate each column on its own value (or on either size) instead of on `row.lot_size_sqm` alone.
+
+DEFER severity=MED — src/lib/parcels/consumer-lookup.ts:111 "num(row.lot_size_sqm) !== null && !plausibleSize(row.lot_size_sqm)" — the guard parses with `num(...)` but compares the raw `row.lot_size_sqm`, and this file adds no import of `LOT_SIZE_PLAUSIBLE_M2` (its neighbour `src/lib/parcels/what-we-checked.ts:121` does, "area >= LOT_SIZE_PLAUSIBLE_M2.min && area <= LOT_SIZE_PLAUSIBLE_M2.max"); the definition of `plausibleSize` is not in the diff (cannot see), so the third surface of the "one pinned window" is a separate implementation until shown otherwise — pass `num(row.lot_size_sqm)` and reuse the exported `LOT_SIZE_PLAUSIBLE_M2` so the lookup, the projection and the loading screen cannot drift.
+
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md, new MF-104 note "the line read \"Next free id: **MF-102**\" before this note" — the line this note replaces read "Next free id: **MF-104**" (the MF-100 note two paragraphs below still says "the larger value MF-104 stays first on the line"), so the new dated note misstates its own prior value — write "MF-104" as the prior value.
+
+DEFER severity=NIT — src/tests/report-checked-producer.logic.test.ts:214 "expect(lotLines({ ...LOT, lot_size_sqm: '246.40' } as never, 1)[0]).toEqual({ key: 'area', value: '2,652 sq ft · 246 m²' });" — the enclosing `it` is still titled "N-2: an area that rounds below 1 m² is omitted" while the block now also pins the in-window sq-ft-first format, so a future failure reports against the wrong name — retitle to cover both the omitted below-window case and the kept in-window format.
+
+REJECT — src/lib/report-projection/project.ts:259 "if (implausible && shownAs === 'shown') shownAs = 'not_evaluated';" — this looks like it forgets options already `shown_as: 'hidden'` on an out-of-window lot — that is the ruled default (i), "gated, then hidden, then the lot-size reason", and L6 asserts the hidden ids stay hidden with `reason: null`.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none
+
+---
+⏱  99367ms (99.4s)
+📊 Tokens — total: 53602, input: 36390, output: 17212, reasoning: 16477

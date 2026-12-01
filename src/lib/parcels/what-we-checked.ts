@@ -26,6 +26,7 @@
 import universe from '../../../scripts/seeds/bylaw/universe.lock.json';
 import { logError, logWarn } from '@/lib/logger';
 import { areaSqftM2Dot } from '@/lib/parcels/display-rules';
+import { LOT_SIZE_PLAUSIBLE_M2 } from '@/lib/report-projection/project';
 import { readReportCheckPace, type Queryable, type ReportCheckPace } from './report-check-pace';
 
 export { REPORT_CHECK_BOUNDS, REPORT_CHECK_KEYS, readReportCheckPace } from './report-check-pace';
@@ -117,7 +118,7 @@ export function citywideLines(row: CitywideRow | undefined, regulations: number)
 export function lotLines(lot: LotRow, decisions: number | null): Array<{ key: string; value?: string; types?: string }> {
   const out: Array<{ key: string; value?: string; types?: string }> = [];
   const area = lot.lot_size_sqm === null ? null : Number(lot.lot_size_sqm);
-  if (area !== null && Number.isFinite(area) && Math.round(area) >= 1) out.push({ key: 'area', value: fmtArea(area) });
+  if (area !== null && Number.isFinite(area) && Math.round(area) >= 1 && area >= LOT_SIZE_PLAUSIBLE_M2.min && area <= LOT_SIZE_PLAUSIBLE_M2.max) out.push({ key: 'area', value: fmtArea(area) }); // task-74 default iii
   const limits = positive(lot.limits_evaluated);
   const types = positive(lot.types_evaluated); // N-1 (b): the house types the count runs across, from data
   if (lot.has_resolution && lot.lot_gate === GATE_EXCEPTION_NOT_AUTHORED) out.push({ key: 'limits_gated' });

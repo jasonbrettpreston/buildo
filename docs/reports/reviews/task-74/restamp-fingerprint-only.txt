@@ -1,0 +1,10 @@
+base fcf27465a (wf2/mb74 tip = merge of wf2/board 1c2a4b20c, the post-task-474 board tip), compared against the working tree after seed-report-v2.mjs --write, report-capture.ts and report-page-capture.ts; golden files changed: 105; props files changed: 0; fingerprint-only changes (only the report-presentation.json fingerprint line differs; every other byte equal; the parsed JSON without fingerprint objects equal): 105; other changes: 0
+105 files changed, 105 insertions(+), 105 deletions(-)
+tool: ~/Buildo-scratch/lanes-20261130/BL-MB74/tools/byte-proof.mjs (node; git diff -U0 per file, every +/- line must be the report-presentation.json fingerprint line; JSON without fingerprint objects compared)
+diff --git a/src/tests/fixtures/surfaces/report/not_permitted.web.json b/src/tests/fixtures/surfaces/report/not_permitted.web.json
+index 829566cfa..89d5628cd 100644
+--- a/src/tests/fixtures/surfaces/report/not_permitted.web.json
++++ b/src/tests/fixtures/surfaces/report/not_permitted.web.json
+@@ -30 +30 @@
+-      "scripts/surfaces/_schema/report-presentation.json": "52a0e98a80dc2a1e",
++      "scripts/surfaces/_schema/report-presentation.json": "c2a07a16d7b68527",
