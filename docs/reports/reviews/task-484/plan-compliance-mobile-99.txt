@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T14:54:47.318Z file_sha256=1b32bdc620b71dade761277e0c64bd03fe9ea6e6f1597cbad4d005b081c6bd64 prompt_sha256=b6e297068c38b2438bfa92a31937c606f7ad2f2247d7d24af3bbaddf7a5e922b
+🔍 Lens review of docs/reports/reviews/task-484/in-plan-compliance-mobile-99.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 99 §3 "Adding a field to the mobile app requires adding a row here." — PLAN commit 4 "GET: each lot gains `favourite: string | null`." and commit 5 "strict list schema gains `favourite`." — the plan adds the favourite field to mobile state with no Spec 99 §3 row — add a §3 row naming owner layer, canonical writer, readers, persistence and bridge for favourite_scenario_key.
+
+BUG severity=HIGH — task-484 description "Option 5 shows one total, house plus garden suite, RR-0655" — PLAN §3 "Until then the shell shows NYA." — the plan defers the ruled Option 5 total to a later card, so the shell does not satisfy the description or RR-0655 — add the total_with_suite_sqm output and bind it, or obtain an explicit operator ruling to defer and mark the card incomplete.
+
+BUG severity=HIGH — MF-55 row "on reopening a saved lot the hearted option shows first, for that user only" — PLAN OPERATOR QUESTION 1 "Default: no. The fixed order stays and the heart only marks the option; the ordering waits a later card." — the plan defaults against the pasted MF-55 ordering ruling — implement favourite-first ordering or get a superseding operator ruling before plan-lock.
+
+BUG severity=HIGH — Acceptance #1 "Every value the shell draws is read from the stored field named in the card's field table, or shows not yet available" and RR-0646 "the report should be a schema and match to the existing database fields" — PLAN §3 "No stored field holds the winner; RR-0646 asks to be told this (OPERATOR QUESTION 5)." and "On lot 173273, Options 3 and 4 tie, so Option 3 is tagged." — the plan draws a Most space tag with no stored field and defaults Q5 to yes — show not yet available until a stored winner field exists or the operator rules otherwise.
+
+DEFER severity=MED — Decisions naming task RR-0537 "Tracked Lots row shows the favourite" — PLAN commit 4 "GET: each lot gains `favourite: string | null`." and commit 5 only report heart — the list API gains the field but no step draws it in the Tracked Lots row — add the row display or obtain a ruling that it is outside this card.
+
+DEFER severity=MED — Spec 99 §4 B1 ['parcel-tracked'] "A track (POST) or remove (DELETE) that answers 200 updates the cache (a removed lot leaves it at once) and then invalidates the key (logged, §7.2)." — PLAN commit 5 "useTrackedLots.ts: `favourite(parcelId, option)` PATCH; strict list schema gains `favourite`." — the new favourite write on the tracked key has no stated cache update, invalidation, or §7.2 log — specify the same 200 cache update and logged invalidation for the PATCH.
+
+DEFER severity=MED — task-484 description "the footer data date" — PLAN §3 "A ruling is needed because the source kind is not in the binding set (OPERATOR QUESTION 2). Default: NYA." — the default ships no footer date even though the stored field exists — resolve Q2 before close or mark the card incomplete.
+
+MET — task-484 Acceptance #2 "The heart sits on the option, top right" — PLAN commit 5 "a heart Button node top right of the option frame" — the heart is placed on the option frame, not the main image.
+MET — RR-0656 item 2 "the 1·D cards ship with costs marked not yet available until the cost job runs" — PLAN §3 "Cost to Build tile value (all options): missing... NYA" — costs are not yet available.
+MET — RR-0654 item 3 "Then the title needs to say Garden Suite + Detached house" — PLAN §3 "o5 is 'Garden Suite + Detached house'" — Option 5 title is set.
+MET — RR-0652 "it needs to be labled as such (ie Renovation (Expand Envelope)" — PLAN §3 "o7 is 'Renovation (Expand Envelope)'" — Option 7 title is set.
+MET — task-484 Acceptance #3 "No sample number appears on a real lot's report" — PLAN §5 "no number literal in any content or pending text" — the shell-fields test enforces this.
+MET — S126 §0b item 1 "No McFrontend work starts without its row" — PLAN commit 0 "New row in Q: MF-105" — the queue row is added.
+MET — Spec 99 §4 B1 "Every server fetch MUST go through TanStack Query" — PLAN commit 5 "the favourite comes from useTrackedLots" — no raw fetch in a component.
+MET — Spec 99 §5.1 "Other layouts ... MUST NOT have routing useEffect" — PLAN commit 5 "the heart is an action, not navigation" — no routing effect is added.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 7
+Rules met: none
+
+---
+⏱  117665ms (117.7s)
+📊 Tokens — total: 63768, input: 42788, output: 20980, reasoning: 19851

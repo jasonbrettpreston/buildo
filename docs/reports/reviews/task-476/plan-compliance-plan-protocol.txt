@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T14:57:54.791Z file_sha256=002ed55530463fb411de3de4e35b8ac0645c0010d9ff4a5f9427ae624ef26a18 prompt_sha256=762221f99cb790d5757fed8caf5ebfdb8c9e187dc5f984a9ee0538b09b2fee6c
+🔍 Lens review of docs/reports/reviews/task-476/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan-protocol §5 item 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — PLAN-476-v1 §4 "Commit 3. Phone logic." NONE — no commit in §4 or §5 carries an estimate, so the clause is unmet for all six commits — add one MEASURED (with source) or GUESS labelled estimate per commit, plus the critical path.
+BUG severity=HIGH — plan-protocol §4 step 3 "BUILD PASS on the artifacts + PUSH REVIEW in advance (each push's contents, suite, gates, commit-msg trailers, ids, operator tty step)" — PLAN §5 "phone tests with the phone Jest runner from mobile/" — the plan names test files but no suite command, no push grouping, no commit-msg trailers and no operator tty step — add a push review block per push with its exact command, gates, trailers and tty step.
+BUG severity=HIGH — task-476 Description "Phone: \"Confirm your email first.\", \"Email confirmed\" and \"Password saved\"" — PLAN §13 "A (default): the web page serves it (F11)" — under the default the phone Password saved state is left to the web page, so a card-named phone deliverable is not built by this plan — resolve Q5 before plan-lock and name the phone screen, or record a ruling that the web page discharges it.
+BUG severity=MED — plan-protocol §3 "Rulings: only when a search of the record finds none; the search is quoted." — PLAN §13 "Q1. Where 'Send a new link' on an expired confirm link goes, since the page knows no address." — O1 and Q1 to Q8 are put to the operator with no quoted search of the record — quote the search per question or answer it from the record.
+BUG severity=MED — task-476 Description "the built Resend ... and \"Link expired\" (mobile/app/(auth)/confirm.tsx:72) are kept" — PLAN §3 table "adds primary 'Send a new link'" — the plan adds a new primary action to a phone screen the card names only as kept, behaviour no pasted clause names — hold the addition behind a ruling or drop it.
+BUG severity=MED — task-476 Description "No plan yet: Files line, queue row and acceptance criteria come from the planner" — task file "## Acceptance criteria" with nothing under it, and no commit in PLAN §4 writes it — the planner owed acceptance criteria and the card section is still empty — add a commit 0 sub-step that writes the acceptance criteria into the task file.
+BUG severity=MED — task-476 Description "One wording and one rule set on both (for example the 30-second resend wait)" — PLAN §4 "WC gets new keys confirmed.title, confirmed.body, confirmed.continue and resend.link. The words are the mock's" — commit 2 ships the web copy while Q2 (one Check your email wording) is open, and Q2 option B would rewrite it — settle Q2 before commit 2 or gate the string change on it.
+DEFER severity=MED — plan-protocol dated note 2026-11-20 item 4 "a single lane task takes the Spec 08 section 7 lens set ... plus its separate grounder" — PLAN §5 "Commit 1: maxbld-auth.logic.test.ts: :48 and :90 flip to the confirm target" — the plan names no lens seat set and no grounder for the lane — the close check will fail until the lens set and grounder lines are added at close.
+
+MET — task-476 Description "Every page is Daylight (RR-0546, RR-0558): not a choice" — PLAN §3 "report-ok and report-ok-fill (globals.css:99, :118)" — every new state is drawn with existing Daylight report tokens, no dark class.
+MET — task-476 Description "the planner measures whether the phone sign-in pages MaxBLD users see are dark ... and reports it as a defect with its card, without widening this one" — PLAN §0.1 "Recommended home: a new small defect card, not this one (RR-0558)." — the measurement is done and the residual dark screens are sent to their own card.
+MET — plan-protocol §0 "Every new task carries its SOURCE (the file:line of the gap, ruling or sweep row it comes from)." — PLAN §4 "The words are the mock's (frames 2-4 approved 2026-11-11, quoted in the WC $comment)." — each commit cites its card, ruling, mock frame or fact number.
+MET — task-476 Description "Out by earlier rulings: the terms checkbox (MF-46 D-2 b), Continue with Apple" — PLAN §9 "The /terms-accept page look (held by RR-0642)." — no terms-box work and no Apple work is added by this plan.
+MET — task-476 Description "No plan yet: Files line, queue row" — PLAN §12 Files line and §4 "Claim ~/Buildo-scratch/ids/MF-105 first." — the Files line and the queue row (commit 0, MF-105, next free MF-106) are supplied by the planner.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 15   Unmet: 8
+Rules met: none
+
+---
+⏱  102613ms (102.6s)
+📊 Tokens — total: 27017, input: 14698, output: 12319, reasoning: 11145

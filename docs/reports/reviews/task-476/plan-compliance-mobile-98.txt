@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T14:57:54.784Z file_sha256=69d515a6dbca2fc3ea2a623bb762e7fda8b0e896e2dbfbf8e36a393d59427e94 prompt_sha256=b9eaad7857f3c823d453e1a463acdb7c94b992ef327dc4276a4c434e9f1eb83f
+🔍 Lens review of docs/reports/reviews/task-476/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=MED — task-476 Description "Out by earlier rulings: the terms checkbox (MF-46 D-2 b)" — PLAN §13 "A (default): the plans page through the terms step (/terms-accept?redirect=/subscribe" — the plan routes the new web Email confirmed Continue through a terms step the pasted card rules out, resting on reversal rulings RR-0588/0591/0594 that are not in the pasted record — route Continue straight to the plans page, or restate the reversal rulings verbatim before lock.
+
+BUG severity=MED — task-476 Description "the built Resend (mobile/app/(auth)/sign-in.tsx:665-680, sign-up.tsx:240-255)" are kept — PLAN commit 3 "one outcome `{ok:true}` always, with Sentry tags only" — the built phone resend's mapped failure text and its sent sentence are replaced by one generic answer that no pasted clause or ruling names — put the anti-enumeration change to the operator as its own question, or keep the built answers.
+
+BUG severity=MED — task-476 Description "Phone: ... "Email confirmed" and "Password saved"" — PLAN §13 "Q5. Phone Password saved. A (default): the web page serves it (F11)." and §9 "A native phone set-password screen (Q5)" as NOT BUILT — the phone state the card names is defaulted away to the web page with no ruling in the pasted context — resolve Q5 to a recorded ruling before lock, or build the phone Password saved state.
+
+BUG severity=MED — RR-0546 "All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" — PLAN §0 "A dark defect does remain elsewhere: mobile/app/_layout.tsx:284-326" with "Recommended home: a new small defect card, not this one (RR-0558)." — a known dark app surface stays in the tree with no card filed, so the card's report-it-with-its-card duty is not discharged — number the new defect card in commit 0's queue row.
+
+BUG severity=MED — Spec 98 §3.2 "- **`auth.yaml`**: `clearState: true`. Validates sign-in (email/password), sign-out reset behavior, and account linking UI." — PLAN commit 4 "signIn.behaviour.test.tsx: the banner on `email_not_confirmed`; the state param; Resend with the 30 s hold and the haptic." — the launch-blocker flow that validates the edited sign-in screen is neither run nor updated in any commit or in Acceptance — add the Maestro run, or the §4 note reason "No Maestro flow covers parcel-tool today", to Acceptance.
+
+BUG severity=MED — Spec 98 §4.1 "- **§8.2** — router branch coverage (AuthGate's 9 routing arms per §5.3)" — PLAN commit 3 "a signed-in user on ['(auth)','confirm'] gets `wait`. This is a one-line arm, with a Spec 99 §5.3 note in commit 5." — a new routing branch ships two commits before the arm enumeration and coverage amendment it requires, so §8.2 is unmet at the commit that adds it — amend the arm list and add the branch-coverage case in the same commit.
+
+DEFER severity=LOW — task-476 Description "One wording and one rule set on both (for example the 30-second resend wait)" — PLAN §3 table, Link expired phone "title + Back → adds primary "Send a new link" (Q1)" — the phone Link expired body is not pinned to the web words "Ask for a new link.", so single wording is unproven for that state — name the shared strings in commit 4.
+
+MET — Spec 98 §5 2026-11-29 note "The fresh-build proof" — PLAN Acceptance "no phone build is claimed (Spec 98 §5)" — no phone build is asserted, so no fresh-build proof is owed.
+MET — Spec 98 §4 "**Location:** `mobile/__tests__/`" — PLAN commit 4 "New mobile/__tests__/confirmScreen.behaviour.test.tsx" — new phone tests land in the mandated folder.
+MET — Spec 98 §2.2 Step 3 "Do NOT point the local app at the live production database." — PLAN §10 R1 "a probe on the McTest local stack with Mailpit" — the new verification runs on the local stack, not production.
+MET — task-476 "for example the 30-second resend wait" — PLAN R2 "auth.email_resend_wait_sec in _contracts.json" — one 30 s wait value serves both platforms.
+MET — task-476 "the planner measures whether the phone sign-in pages MaxBLD users see are dark" — PLAN §0 "mobile/app/(auth)/*.tsx has 0 `zinc`/`Buildo` hits" — the measurement is done and reported.
+MET — RR-0586 "3. Leave it off" — PLAN §0 "Continue with Apple stays off the web (RR-0586 item 3)" — the ruled-out control stays off.
+MET — Spec 98 §4.1 "§8.5 — store-enumeration grep test" — PLAN commit 5 keeps spec99.mandates.lint.test.ts green and adds no store — the store set and its reset coverage are untouched.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 6
+Rules met: none
+
+---
+⏱  123094ms (123.1s)
+📊 Tokens — total: 38074, input: 15809, output: 22265, reasoning: 21057

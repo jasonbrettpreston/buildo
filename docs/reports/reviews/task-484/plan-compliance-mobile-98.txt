@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T14:54:47.317Z file_sha256=8a7fa1d936dc139081f4aaa9cdad65f5dcec2a1671b70c82d5c0261260d5efd5 prompt_sha256=8bd3a67dec74ff9322beada4243d57045bd4620b5e0284d7facebad2ddecac13
+🔍 Lens review of docs/reports/reviews/task-484/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-484 description, RR-0655 "Option 5 shows one total, house plus garden suite, RR-0655" — plan "**Option 5 total (house plus garden suite, RR-0655)**: missing. No field exists. The only stored pieces are main_gfa_with_suite_sqm and suite_gfa_sqm" — the card names not-yet-available only for Options 6, 7 and 8, so Option 5's one total is unmet and parked on a card that does not exist — name the total's field row in the commit 3 field table and summary, or get a ruling narrowing RR-0655 before plan-lock
+
+BUG severity=HIGH — task-484 AC #1 "Every value the shell draws is read from the stored field named in the card's field table, or shows not yet available" — plan "No stored field holds the winner; RR-0646 asks to be told this (OPERATOR QUESTION 5). On lot 173273, Options 3 and 4 tie, so Option 3 is tagged." — the Most space tag is drawn from a read-time computation with no stored field and commit 3 builds it under a default answer — default the tag to not-yet-available until the operator answers QUESTION 5, or list a stored winner field in the field table
+
+BUG severity=HIGH — RR-0537 "We list the favorite when it arrives as a function in the report (heart it) ... display it here." and RR-0538 "largest option until a favourite" — plan "GET: each lot gains `favourite: string | null`" with F13 "TrackedBinding.tsx:11 says ... not drawn" — the favourite reaches the list contract but no commit step draws it on the Tracked Lots row or makes pickRowOption prefer it once set, so "display it here" and "until a favourite" are unmet — add a commit 5 step and test drawing the favourite in the Tracked Lots row and preferring it in pickRowOption, or get a ruling deferring both
+
+DEFER severity=MED — RR-0544 "1a 2 a - sotre on first open - just ensure this hasnt bee n built already" — plan "Every stored record then reads out of date and is recomputed on its next open." — the plan never says whether the report record is stored on first open nor whether that is already built, so this ruling is unaddressed — add one line in commit 3 naming the store-on-first-open path and its test, or stating it is already built
+
+DEFER severity=MED — task-484 "The approved design is the round 4 report mock (RR-0634 frozen; filled from dev for lot 173273 ...)" — plan "Note: the mock draws frontage × depth to two decimals ("7.61 m × 33.57 m", FR:135); len1 gives one." — the built page would show one decimal where the frozen mock shows two, a visible departure the card does not name — add a two-decimal rule for frontage and depth, or record the operator's approval of one decimal before plan-lock
+
+DEFER severity=LOW — mobile-98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)." — plan "mobile/__tests__/reportScreens.golden.test.ts" — the plan's phone proof rests on a file named golden without saying it asserts throws, renders non-empty and test ids per the 2026-11-10 note rather than storing a snapshot — state in commit 5 that the test is a render smoke and behaviour assertion, not a snapshot
+
+DEFER severity=LOW — task-484 "every shell value read from its stored field: ... the footer data date" — plan "**Footer "Data as of"**: bylaw_resolution_lots.resolved_at ... Default: NYA." — the field exists and is named in the card's own list yet the default withholds it — bind it in commit 3 with the register row and panel, or confirm the operator's answer before plan-lock
+
+MET — RR-0652 "It should be located on the option not on the mian image - top right corner." — plan commit 5 "a heart Button node top right of the option frame" — the heart sits on the option frame, not the main image
+MET — RR-0656 item 2, costs not yet available until the cost run — plan commit 3 "cost.value on o1 to o3 moves to `available`" — every cost tile reads not yet available
+MET — RR-0646 "the report should be a schema and match to the existing database fields" — plan section 3 THE FIELD TABLE plus src/tests/surfaces/report-shell-fields.logic.test.ts — every shell value is tabled as stored, decl, missing or ruling with a check test
+MET — AC #3 "No sample number appears on a real lot's report" — plan commit 3 "no number literal in any content or pending text" — the shell-fields test rejects sample numbers
+MET — RR-0654 item 3, "the title needs to say Garden Suite + Detached house" — plan "o5 is "Garden Suite + Detached house" (RR-0654/0655)" — the Option 5 title names both the house and the garden suite
+MET — mobile-98 §5 dated note 2026-11-24 "the phone typecheck and phone tests also run before every push" — plan section 5 "The phone typecheck and phone tests run at pre-push." — the phone checks run before the push
+
+REJECT — AC #2 "The heart sits on the option, top right, and writes the favourite" — the change is accused of drawing no heart on an unsaved lot — MF-55's operator words quoted in the plan restrict the heart to a saved lot, and AC #2 sets no condition to the contrary
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 5
+Rules met: none
+
+---
+⏱  83100ms (83.1s)
+📊 Tokens — total: 35687, input: 21449, output: 14238, reasoning: 12938

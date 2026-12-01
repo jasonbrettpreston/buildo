@@ -1,0 +1,36 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T14:54:47.315Z file_sha256=682786eef72bca6d5fe3810b2af03dd2fea7087d4d00f6d0d2a923856214b394 prompt_sha256=7aef7d22940487740287b33afea47d2b73c977e9ddf4dc6ffe658a3771c578ab
+🔍 Lens review of docs/reports/reviews/task-484/in-plan-compliance-mobile-90.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — AC #1 and RR-0646 "Every value the shell draws is read from the stored field named in the card's field table, or shows not yet available" / "the report should be a schema and match to the existing database fields" — PLAN-484-v1 §3 "Most space tag: decided by the producer at read time from the stored sizes of shown options ... No stored field holds the winner" — the one tag drawn that no stored field holds is built by default (commit 3, OPERATOR QUESTION 5 default "yes") against both the acceptance criterion and RR-0646 — fix: default most_space_oN to the pending text until the operator answers, or obtain the ruling before commit 3 and paste it as an amendment to AC #1.
+
+BUG severity=HIGH — RR-0537 "We list the favorite when it arrives as a function in the report (heart it) - this should be a function of the report - add to the next incrment - display it here." — PLAN-484-v1 §4 commit 4 "GET: each lot gains `favourite: string | null`" and F13 "TrackedBinding.tsx:11 says 'favourite line is MF-55 ... not drawn'" — the favourite is fetched into the Tracked Lots contract but no commit draws it in the tracked row, the exact place RR-0537 says to display it, and §9 does not list it — fix: draw the favourite in TrackedBinding from the new field in commit 5, or record a dated operator deferral naming the card that will.
+
+BUG severity=HIGH — RR-0538 "Tracked Lots: largest option until a favourite" — PLAN-484-v1 §4 commit 3 "parcels-tracked.infra.test.ts (largest option with o4; the tie keeps o3)" and F10 "pickRowOption takes the largest size, and a tie keeps the earlier option" — once favourite_scenario_key is written the row must show the favourite, but pickRowOption stays largest-always with no favourite branch and no test for that case — fix: make pickRowOption prefer the stored favourite when set, largest as fallback, with an infra and db test for the favourited case.
+
+BUG severity=HIGH — Spec 90 §7 "**Offline Mutation Queue:** Mutations (like saving a lead) made while offline MUST be queued using TanStack Query's offline mutation cache, backed by MMKV, ensuring they flush to the server upon reconnection." — PLAN-484-v1 §4 commit 5 "useTrackedLots.ts: `favourite(parcelId, option)` PATCH" and §6 "A failed favourite write leaves the prior state and shows one content line" — the heart is a mutation made from the same poor-service phone and nothing in the plan queues it, so an offline press is discarded — fix: register the favourite PATCH in the persisted (MMKV) mutation cache with mutation defaults and flush on reconnection, or paste an operator ruling exempting it.
+
+BUG severity=HIGH — Spec 90 §2 "**Tablet (iPad/Android):** UI must be responsive. Use NativeWind breakpoints (e.g., `md:flex-row`) to convert stacked mobile cards into side-by-side or grid layouts." — PLAN-484-v1 §10 OPERATOR QUESTION 6 default "the page is one column on every target, sq ft first, as today" — the eight stacked option cards are exactly the tablet case this clause names, and the plan ships one column everywhere while only asking a question whose default is the breach — fix: add the breakpoint variant for the option cards and summary in commit 5, or obtain a pasted operator deferral before plan-lock.
+
+BUG severity=MED — Spec 90 §14 "**Optimistic Updates:** When a user taps \"Save Lead\", use `onMutate` to flip the UI instantly. Rollback on failure." — PLAN-484-v1 §4 commit 5 "one press in flight at a time (useRef, the Track pattern)" and §6 "A failed favourite write leaves the prior state" — the heart only changes after the server answers, so the spec's instant flip and rollback are absent — fix: onMutate writes the favourite into the query cache and onError restores the prior value, with the behaviour test asserting the instant flip.
+
+BUG severity=MED — Spec 90 §14 "**Tactile Feedback:** Use `expo-haptics` on major interactions." — NONE, PLAN-484-v1 commit 5 lists no haptics for the heart — the card's one new interaction, the control the operator asked for by name in RR-0652, fires no haptic — fix: call expo-haptics on the heart press in ReportBinding and in the phone test.
+
+BUG severity=MED — RR-0655 "we include the total in the summary but the option 5 - has them seperated" and the card "Option 5 shows one total, house plus garden suite, RR-0655" — PLAN-484-v1 §3 "Option 5 total (house plus garden suite, RR-0655): missing ... Until then the shell shows NYA" deferred to "the Option 5 card (draft C7; no task yet)" — the ruled total is deferred to a task that does not exist, so the clause has no owner — fix: either add split output total_with_suite_sqm on this card, or create and link the Option 5 task in commit 0 and paste the operator's approval of the NYA interim.
+
+MET — AC #2 — PLAN-484-v1 §4 commit 5 "a heart Button node top right of the option frame" plus commit 4 PATCH — the heart sits on the option and the write path to favourite_scenario_key exists.
+MET — RR-0652 "It should be located on the option not on the mian image - top right corner." — PLAN-484-v1 §4 MF-55 corrections "'drawn on the option picture' now reads 'top right of the option card'" — the heart is off the main image.
+MET — RR-0656 item 2 costs not yet available — PLAN-484-v1 §4 commit 3 "cost.value on o1 to o3 moves to `available`" — every cost tile shows the pending text until the cost run.
+MET — Spec 90 §9 "Touch targets for all interactive elements MUST be a minimum of `44px` by `44px`." — PLAN-484-v1 §4 commit 5 "and a 44-point target" — the new control meets the minimum.
+MET — Spec 90 §13 "Every JSON response fetched via TanStack Query MUST be parsed through a Zod schema before hitting the UI" — PLAN-484-v1 §4 commit 5 "strict list schema gains `favourite`" — the new GET key is parsed before the UI.
+MET — Spec 90 §2 dated note 2026-11-30 "the MaxBLD phone app is Daylight only" — PLAN-484-v1 §4 commit 5 "Daylight tokens only, report-*" — the new surfaces carry no dark variant dependency.
+MET — AC #3 — PLAN-484-v1 §4 commit 3 "no number literal in any content or pending text" — the field-table test forbids a sample number.
+MET — Spec 90 §3 "MUST NOT perform complex data mutation, geographic PostGIS math, or algorithmic sorting" — PLAN-484-v1 §4 commit 3 "Most space flags (pure, from stored sizes of shownPermitted options ...)" — the largest-wins decision runs in project.ts on the server, not on the phone.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 18   Unmet: 8
+Rules met: none
+
+---
+⏱  118343ms (118.3s)
+📊 Tokens — total: 35611, input: 22249, output: 13362, reasoning: 11695

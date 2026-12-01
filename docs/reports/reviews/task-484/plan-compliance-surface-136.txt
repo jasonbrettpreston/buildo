@@ -1,0 +1,34 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T14:54:47.316Z file_sha256=1a4f2fed751c6ffe9c40a9aa0858352de1e855bca0ba48316a46b2134024c022 prompt_sha256=894545b86d5ca9bc3f2be531baf572863d67244e5d569c1785897daf41fad17a
+🔍 Lens review of docs/reports/reviews/task-484/in-plan-compliance-surface-136.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — fe.41 "a not-evaluated option is listed with the existing not-evaluated text and no size (FE-06)" (also fe.39 "An empty field shows \"Not yet evaluated\", never 0") — plan OPERATOR ITEM 2 "approve the words \"Not yet available\". The inside parts of Options 1 to 3 keep \"not yet estimated\" until their option cards." — the plan ships a third word for one empty state (o5 to o8 summary, cost tiles, footer, lot laneway) and commit 1 adds only an fe.34 dated note, so the ruled fe.06/fe.39/fe.41 text is changed with no amendment of those clauses — add dated notes to fe.06, fe.39 and fe.41 in commit 1 (or keep the existing not-evaluated text for o5 to o8 and the cost tiles)
+
+BUG severity=MED — RR-0537 "Tracked Lots row shows the favourite; heart is a report function next increment" — plan commit 4 "GET: each lot gains `favourite: string | null`", no step draws it in the row — the ruling naming this task is carried only as far as the API; MF-55's correction list names only that "the hearted option shows first" is not built — add the favourite display to the Tracked Lots row in commit 5, or a dated deferral naming RR-0537 with its owner
+
+DEFER severity=MED — fe.44 "The page producer sends each number pre-formatted in both units ... the default is imperial" — plan "two new decl fields and whitelist paths, each with rule len1" and F7 "Note: the mock draws frontage × depth to two decimals ... len1 gives one" — the new length values ship metric only, one decimal, no imperial part, the toggle moved to OPERATOR QUESTION 6 — send both units per fe.44, or add a dated note against the OWED fe.44 naming the owed lock report-units.logic.test.ts
+
+DEFER severity=MED — fe.09 "A separate decisions spec, 124a/69a form, with a Lock column that resolves." — plan commit 1 "If OPERATOR QUESTION 2 is yes: FE-64 for the date source." — FE-64 is created with no lock path named where FE-63's is ("Lock: src/tests/surfaces/report-favourite.logic.test.ts"), so its Lock column cannot resolve under register-locks-resolve.infra.test.ts — name FE-64's lock file beside FE-63's, or keep the row OWED with its lock-owed path
+
+DEFER severity=MED — fe.23 "Ad slots: own source (ad_slot) and disclosure (R-17), never inside a card" — plan "D2, after Option 3: ad_slot ad_scenario_detached_houseplex. Decl: one ad-contract scenario_fields entry, one decl field and one section ad_o3 ... No box." — no disclosure part (R-17) is declared for the new ad_o3 section — declare the disclosure part in ad_o3, or state that it comes from the declared ad contract and cite that part
+
+DEFER severity=MED — fe.19 "an entered fact updates the shared database, raises that lot's confidence for every viewer, and keeps provenance" — plan field table "Stored (a user input, S126 §11a.1 exception; the column is from migration 335)" — the favourite is labelled a user input while it is per-user, never in the shared page response and raises no confidence; the field table's source column (the card's RR-0646 artefact) records a wrong source — call it a per-user preference row on user_tracked_lots and name that source explicitly
+
+DEFER severity=LOW — fe.31 "every string from content (listed exempt files only)" — plan commit 5 "mobile_parcel_detail.content.json: heart texts" with the web heart "a form button posting to a server action the mount passes", no content key named for its name — the web heart's accessible name has no content source while the phone's does — add the web heart name to the page texts so both targets read one content string
+
+MET — fe.27 — plan "S-001 field_whitelist adds the six paths" — frontage_m, depth_m, abuts_laneway and the two address columns are declared with whitelist paths and existing migrations, and a miss fails
+MET — fe.18 — plan "A ruling is needed because the source kind is not in the binding set (OPERATOR QUESTION 2). Default: NYA." — no source is added to the protected set without a ruling
+MET — fe.34 — plan "report-page.schema.json: pending enum gains \"available\"" — the pending text and its enum live in the one page contract, not a copy
+MET — fe.36 — plan "nav-by-route.logic.test.ts (the heart is an action, not navigation)" — the heart does not move the user, so the route rule is untouched
+MET — fe.40 — plan "tests/e2e/scenarios.json gets a row report_favourite (WAITS on MB-44 live switch, fe.40)"
+MET — fe.46 — plan "OPERATOR ITEMS (new parts; fe.31 and fe.46 need his approval before build)" — no library or hand-built component is added before the ruling
+MET — fe.54 — plan "A failed favourite write leaves the prior state and shows one content line. ... A failed list read draws no heart (fail closed)"
+MET — fe.56 — plan "proven red on the parent before its code. Both directions ... FE-63 lock: red on a page response carrying a favourite key"
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 62   Unmet: 7
+Rules met: fe.05, fe.18, fe.27, fe.29, fe.33, fe.34, fe.36, fe.40, fe.46, fe.54, fe.56, fe.61
+
+---
+⏱  99888ms (99.9s)
+📊 Tokens — total: 43948, input: 26792, output: 17156, reasoning: 15830
