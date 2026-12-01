@@ -208,6 +208,12 @@
       "why": "V2.LIST (task-406, round 2): the panel record docs/reports/panels/MF-n.json is named by Spec 128 line 182 (\"both panel records (docs/reports/panels/MF-n.json, D-3)\"), so the surface standard policy (Spec 128), the surface contract (Spec 126), Spec 08 sections 7 and 11 and Spec 137 governed it until task-448 (RR-0421 items 1 a and 4 a, decision-205): they are off; this row attaches no list and also matches the MF pre-registration files (coa-expected/prereg-MF-*.json) so they resolve"
     },
     {
+      "id": "gate-and-decision-records",
+      "globs": ["docs/reports/storage-gates/**", "docs/reports/decisions/**"],
+      "lists": [],
+      "why": "task-486 (RR-0662 item 3, 2026-12-01; operator, verbatim: \"3. approved add rule list\"; record ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3382): the storage-gate records (docs/reports/storage-gates/, e.g. MB-27L2-G-STOR.json, written from the night's G-STOR sizing (Spec 69a M-516) and read by src/tests/steps/resolve_bylaws/migration-295.logic.test.ts, whose table_version a re-pin re-binds) and the decision logs (docs/reports/decisions/, scripts/analysis/decision-log.mjs LOG_DIR_REL) matched no row, so a Files line naming one was refused at launch. They are records written by a tool or a gate, like the panel records and pre-registrations (panel-records row), the queue records (queue-records row) and review_followups.md (review-followups row), which attach no list since task-448 (RR-0418, RR-0421 item 4 a, decision-205); the McStorage policy doc-16 (storage-doc16) that a storage gate would otherwise take is off on every row (storage row; RR-0421 item 3 a). So this row attaches no list (the every-task, increment and milestone lists still apply); it only lets a Files line name these records"
+    },
+    {
       "id": "review-followups",
       "globs": ["docs/reports/review_followups.md"],
       "lists": [],

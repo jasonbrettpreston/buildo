@@ -2108,6 +2108,10 @@
       "section": "fam-general"
     },
     {
+      "id": "m.520",
+      "section": "fam-general"
+    },
+    {
       "id": "lc.15",
       "section": "fam-general"
     },
@@ -7630,6 +7634,17 @@
         "register": true,
         "file": "docs/specs/01-pipeline/69a_mcbylaw_register.md",
         "anchor": "**M-516**"
+      }
+    },
+    {
+      "id": "M-520",
+      "kind": "m-row",
+      "status": "owed",
+      "handbook_line": "m.520",
+      "source": {
+        "register": true,
+        "file": "docs/specs/01-pipeline/69a_mcbylaw_register.md",
+        "anchor": "**M-520**"
       }
     },
     {

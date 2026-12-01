@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport486'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T17:00:00Z'
+updated_date: '2026-12-01T17:15:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -738,4 +738,6 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-486 · Backlog; o
 2026-12-01 session 2, commit order (named deviation): the prereg prereg-MB-113-1.json (round 223, claimed in ~/Buildo-scratch/ids/round-223) lands alone FIRST, before the records commit. The records commit touches a layer23 path (the generated rule map under scripts/analysis/bylaw/), and arm C of the McBylaws gate reads the task's prereg at the PARENT of such a commit (scripts/analysis/mcbylaws/cite-arms.mjs runBylaws: findPrereg(cwd, parentRev, task), else FAIL:C:no-rules); its first try without the McBylaws-Task trailer was refused FAIL:C:no-task and FAIL:P:no-record. The records commit then carries McBylaws-Task: MB-113 and the panel record docs/reports/panels/MB-113.json.
 
 2026-12-01 session 2: the records commit carries McBylaws-Task: MB-113 and the panel record docs/reports/panels/MB-113.json (arm P, R-KM).
+
+2026-12-01 session 3: commit A (prereg-MB-113-2.json, round 224, rules without the new register row, increment 1) landed at 8b8b20305 with the board's Files-line change and commit-order note (applied from board commit 128ccb44d by git apply). This commit is Commit 0 as staged in session 2; its message cites no new register id (the operator rulings RR-0654 and RR-0662 instead), trailer McBylaws-Task: MB-113, panel record docs/reports/panels/MB-113.json.
 <!-- SECTION:NOTES:END -->

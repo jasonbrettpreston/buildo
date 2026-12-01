@@ -1,0 +1,31 @@
+{
+  "task": "MB-113",
+  "item": "The engine half of McReport card 3 (task-486): three fitted catalogue rows on the flat card of the three principal types (rear_yard_fit_m = lot depth minus the front setback used minus the fitted depth, no refuse; wall_storeys_fit = min(storeys_fit; wall_storeys); main_wall_height_fit_m, the fitted storeys under the main walls with no parapet, refused above the main wall limit and counted, never clipped), with their switches, the refuse word and audit count, the re-pins and the generated chain; Spec 69a M-520 amends Spec 78 FD-6 (a) from four rows to seven.",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-01",
+  "head": "prereg 1 (round 223); commit 0 (records); E1 (engine) to follow",
+  "cards": [
+    "Operator, verbatim (RR-0654, MD:3344): \"Recommendation adopted for Option 5 and 6, Option 7 Expand envelope - Decisions 1. yes 2. No - as per the bylaw we need to follow the bylaws validate\".",
+    "Operator, verbatim (RR-0662, MD:3384): \"1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved\".",
+    "Operator, verbatim (RR-0663): \"Absolutely  - approved Recommendation: the fitted house\"."
+  ],
+  "plan": "The task-486 Implementation Plan (READ FIRST, the RR-0662 block and the Round 1 folds win over PLAN-486-v1), reviewed by the repo review tool on docs/reports/reviews/task-486/context-r1.md (the plan lens set and the integration, reality-check and regression seats); every finding ruled by a separate plan grounder in docs/reports/reviews/task-486/GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: the TESTS FIRST section of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-01/mcreport486/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "the compute job re-run on dev: the operator's typed GO, after the test-stack rehearsal by a separate DB lane (Spec 08 section 11.8; Spec 137 rule 9)"
+  ],
+  "followups": [
+    "the report half (MF-108): R1 to R4 after task-484's fold and, for the phone files, task-480's fold",
+    "a pitched fitted form: its own card after a Spec 78 ruling (FD-2, C7)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-01/mcreport486/",
+  "notes": []
+}
