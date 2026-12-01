@@ -15,6 +15,76 @@
     },
     "children": [
       {
+        "component": "Group",
+        "props": {
+          "key": "top-bar",
+          "testID": "parcel-search-bar",
+          "component": "header",
+          "className": "sticky top-0 z-10 w-full border-b border-report-line bg-report-card/95 shadow-report-small backdrop-blur"
+        },
+        "children": [
+          {
+            "component": "Group",
+            "props": {
+              "key": "top-bar-c",
+              "component": "nav",
+              "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8 h-16 flex-nowrap items-center justify-between gap-4 max-[640px]:h-14"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "bar-wordmark",
+                  "href": "/",
+                  "className": "inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber max-[640px]:text-[22px] max-[360px]:text-xl"
+                },
+                "children": [
+                  {
+                    "content": "search.wordmark.max"
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "bar-wordmark-bld",
+                      "component": "span",
+                      "inherit": true,
+                      "className": "text-report-wordmark"
+                    },
+                    "children": [
+                      {
+                        "content": "search.wordmark.bld"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Group",
+                "props": {
+                  "key": "top-bar-links",
+                  "className": "flex-nowrap items-center gap-1"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "bar-account",
+                      "href": "/account",
+                      "className": "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] leading-5 font-medium text-report-muted no-underline hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
+                    },
+                    "children": [
+                      {
+                        "content": "nav.account"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
         "component": "Stack",
         "props": {
           "key": "column",
@@ -296,7 +366,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "5111576aa0abd7c1",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "cfd1ff0550f0b222",
       "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "a9d3dd8ea90351ab"
     }
   }

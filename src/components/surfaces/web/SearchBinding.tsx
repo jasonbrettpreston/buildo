@@ -32,6 +32,7 @@ import Link from 'next/link';
 import { Alert, Button, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
 import { footerNode, type FooterLayout, type FooterSection } from './footerNode';
 import { StaticIcon } from '@/components/surfaces/web/staticIcons';
+import { WEB_STATIC_LAYOUT as W } from './StaticBinding';
 import { diffCandidateAddress, parcelSearchPath, reportsLeftShown, type AddressSegment, type EntitlementLine, type SearchOutcome } from '../../../../mobile/src/lib/parcelSearchCore';
 // task-450 L5: the minimum length is the setting the phone reads (the generated slice's config.min_query_len, held to its bounds by sliceNumber).
 import { sliceNumber } from '../../../../mobile/src/lib/sliceConfig';
@@ -152,6 +153,27 @@ const contract = (p: string): Ref => ({ contract: `${CONTRACT}.${p}` });
 const entitlement = (field: string): Ref => ({ contract: `${ENTITLEMENT}.${field}` });
 const derived = (name: string): Ref => ({ derived: name });
 const node = (component: string, props: Record<string, unknown>, children: WebNode['children'] = []): WebNode => ({ component, props, children });
+
+/**
+ * task-480 commit 6a (dated 2026-12-01; RR-0587 D2 "the web search page keeps the Small Pages top bar"; RR-0652, operator, verbatim: "keep both."; W1
+ * default, RR-0651: the wordmark and Account): the Small Pages top bar, the screen's first child. A deliberate second builder: barNode (StaticBinding.tsx)
+ * reads a static page's section parts and the search page has none; its classes are read from WEB_STATIC_LAYOUT, never copied. The wordmark is a link to
+ * / (BLD in report-wordmark, as the lockup below, so the page shows one amber), Account a link to /account (nav.account, web only). The two links are not
+ * controls of the search form: the live switch does not disable them (the Account link is live while MAXBLD_WEB_LIVE is false). The parity lock names the
+ * bar as its third ruled difference (search-parity.golden.test.ts WEB_BAR_REFS).
+ */
+const bar = (): WebNode =>
+  node('Group', { key: 'top-bar', testID: 'parcel-search-bar', component: 'header', className: W.bar }, [
+    node('Group', { key: 'top-bar-c', component: 'nav', className: `${W.container} ${W.barInner}` }, [
+      node('Text', { key: 'bar-wordmark', href: '/', className: W.wordmark }, [
+        content('search.wordmark.max'),
+        node('Text', { key: 'bar-wordmark-bld', component: 'span', inherit: true, className: W.wordmarkBld }, [content('search.wordmark.bld')]),
+      ]),
+      node('Group', { key: 'top-bar-links', className: W.navLinks }, [
+        node('Text', { key: 'bar-account', href: '/account', className: W.navLink }, [content('nav.account')]),
+      ]),
+    ]),
+  ]);
 
 const header = (s: WebSituation): WebNode =>
   node('Stack', { key: 'header', className: s.showCount ? L.header : L.headerOpen }, [
@@ -316,9 +338,11 @@ const drop = (s: WebSituation): WebNode[] => {
   return lines.length === 0 ? [] : [node('Stack', { key: 'drop', testID: 'parcel-search-drop', className: L.drop }, lines)];
 };
 
-/** The props tree of one render. Block order is the mobile binding's (MF-35 must-survive row 17) without the legal line, which is in the footer (last child, MF-91). */
+/** The props tree of one render. Block order is the mobile binding's (MF-35 must-survive row 17) without the legal line, which is in the footer (last child, MF-91).
+ *  task-480 commit 6a: the Small Pages top bar is the first child (the parity lock's third ruled difference). */
 export function searchWebTree(s: WebSituation): WebNode {
   return node('Stack', { key: 'screen', testID: 'parcel-search-screen', className: L.screen }, [
+    bar(),
     node('Stack', { key: 'column', testID: 'parcel-search-column', className: L.column }, [
       header(s),
       box(s),
@@ -429,11 +453,17 @@ function renderWebNode(n: WebNode, ctx: Ctx): ReactNode {
     case 'Stack':
       return <Stack key={k} {...base} {...defined({ component: p.component })}>{kids}</Stack>;
     case 'Group':
-      return <Group key={k} {...base}>{kids}</Group>;
+      return <Group key={k} {...base} {...defined({ component: p.component })}>{kids}</Group>; // task-480 commit 6a: the bar is a header and a nav, as Stack takes component
     case 'Title':
       return <Title key={k} {...base}>{kids}</Title>;
     case 'Text':
-      return <Text key={k} {...base} {...defined({ component: p.component })}>{kids}</Text>;
+      // task-480 commit 6a (RR-0583, the StaticBinding rule): a text link is a Text drawn as the Next Link, a same-origin path only; the live switch does not
+      // disable it (the WSB Button link rule). A span may take the font of its line (inherit), as the bar wordmark's BLD does.
+      if (p.href !== undefined) {
+        if (typeof p.href !== 'string' || !/^\/(?!\/)/.test(p.href)) throw new Error(`SearchBinding: href ${JSON.stringify(p.href)} is not a same-origin path`);
+        return <Text key={k} {...base} component={Link} href={p.href}>{kids}</Text>;
+      }
+      return <Text key={k} {...base} {...defined({ component: p.component, inherit: p.inherit === true ? true : undefined })}>{kids}</Text>;
     case 'TextInput':
       return (
         <TextInput key={k} {...base}

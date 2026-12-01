@@ -23,6 +23,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { AdminMantineProvider } from '../../components/surfaces/web/AdminMantineProvider';
 import { SearchBinding, searchWebData, searchWebTree, type WebNode, type WebSituation } from '../../components/surfaces/web/SearchBinding';
 import { SEARCH_CONTENT as C, WEB_ERROR_SITUATION, WEB_STATIC_SITUATION, WEB_UNAUTHORIZED_SITUATION } from '../../lib/surfaces/maxbld-web';
+import { WEB_STATIC_LAYOUT as W } from '../../components/surfaces/web/StaticBinding';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- golden JSON
 const ROOT = process.cwd();
@@ -253,7 +254,8 @@ describe('(f2) task-480 item 5: Recent searches, a title then one clock row per 
   it('three recent searches: the title ref, the rows in order with their testIDs and a clock each, a hairline above every row but the first; set_input still fires', () => {
     const st = SITUATIONS.static as WebSituation;
     const tree = searchWebTree(st);
-    const recent = (tree.children[0] as WebNode).children.find((c) => (c as WebNode).props?.key === 'recent') as WebNode;
+    const column = (tree.children as WebNode[]).find((c) => c.props?.testID === 'parcel-search-column') as WebNode; // by testID: the web bar is first (commit 6a)
+    const recent = column.children.find((c) => (c as WebNode).props?.key === 'recent') as WebNode;
     const [title, ...rows] = recent.children as WebNode[];
     expect([title!.props.testID, title!.children]).toEqual(['parcel-search-recent-title', [{ content: 'search.recent.title' }]]);
     expect(C['search.recent.title']).toBe('Recent searches');
@@ -282,6 +284,48 @@ describe('(g) task-480: the 375 px class case', () => {
         expect([g.state, n.props.key, String(n.props.className).split(' ').filter((x) => FIXED.test(x))]).toEqual([g.state, n.props.key, []]);
       }
     }
+  });
+});
+
+// task-480 commit 6a (dated 2026-12-01; RR-0587 D2 "the web search page keeps the Small Pages top bar", RR-0652 "keep both.", W1 default RR-0651: the
+// wordmark and Account; round 3 folds 13, 14 and 20): the bar is the screen's first child, its classes are WEB_STATIC_LAYOUT's (read, never copied), its
+// two links stay live while the switch is off, both wordmarks draw BLD in report-wordmark (one amber), and the links reach 44 px (Spec 90 section 9).
+describe('(g) task-480 commit 6a: the Small Pages top bar on the search page', () => {
+  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
+  it('every golden: the bar is first, holds the wordmark to / and Account to /account, with the static bar classes', () => {
+    for (const g of GOLDENS) {
+      const bar = g.props.children[0] as Json;
+      expect([g.state, bar.props.testID, bar.props.component, bar.props.className]).toEqual([g.state, 'parcel-search-bar', 'header', W.bar]);
+      const inner = bar.children[0] as Json;
+      expect([g.state, inner.props.component, inner.props.className]).toEqual([g.state, 'nav', `${W.container} ${W.barInner}`]);
+      const links = nodesOf(bar).filter((n) => typeof n.props.href === 'string');
+      expect([g.state, links.map((n) => [n.props.href, n.props.className])]).toEqual([g.state, [['/', W.wordmark], ['/account', W.navLink]]]);
+      expect([g.state, links[1]!.children]).toEqual([g.state, [{ content: 'nav.account' }]]);
+      const bld = nodesOf(links[0] as Json).find((n) => n.props.key === 'bar-wordmark-bld') as Json;
+      expect([g.state, bld.props.className, bld.children]).toEqual([g.state, W.wordmarkBld, [{ content: 'search.wordmark.bld' }]]);
+    }
+    expect(C['nav.account']).toBe('Account');
+  });
+  it('both wordmarks draw BLD in report-wordmark; the bar links and the wordmark carry min-h-11', () => {
+    const tree = searchWebTree(WEB_STATIC_SITUATION) as unknown as Json;
+    const accents = nodesOf(tree).filter((n) => n.props.key === 'wordmark-accent' || n.props.key === 'bar-wordmark-bld');
+    expect(accents.map((n) => String(n.props.className).split(' ').includes('text-report-wordmark'))).toEqual([true, true]);
+    for (const n of nodesOf(tree).filter((x) => typeof x.props.href === 'string' && nodesOf(tree.children[0] as Json).includes(x))) expect(String(n.props.className).split(' ')).toContain('min-h-11');
+  });
+  it('the live switch off: the input is disabled, the two bar links stay live links (exempt on purpose)', () => {
+    render(provided(bind(WEB_STATIC_SITUATION, { runtime: { disabled: true } })));
+    expect((screen.getByTestId('parcel-search-input') as HTMLInputElement).disabled).toBe(true);
+    const bar = screen.getByTestId('parcel-search-bar');
+    expect([...bar.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.hasAttribute('disabled'), a.getAttribute('aria-disabled')])).toEqual([['/', false, null], ['/account', false, null]]);
+    expect(screen.getByTestId('parcel-search-screen').firstElementChild).toBe(bar);
+  });
+  it('the input still carries ph-no-capture; no href on the page, the bar included, holds the typed text or an addr param', () => {
+    const typed = { ...(SITUATIONS.ambiguous as WebSituation), input: '18 Preston Pl' };
+    const { container } = render(provided(bind(typed)));
+    expect(screen.getByTestId('parcel-search-input').closest('.ph-no-capture')).not.toBeNull();
+    const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '');
+    expect(hrefs.length).toBeGreaterThan(2);
+    for (const h of hrefs.filter((x) => !x.startsWith('/help#'))) expect([h, h.includes('Preston') || h.includes('addr=')]).toEqual([h, false]);
   });
 });
 

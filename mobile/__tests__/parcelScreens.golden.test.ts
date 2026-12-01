@@ -123,7 +123,8 @@ describe('mobile_parcel_search goldens (FE-31; plan v3 §7)', () => {
     const used = new Set([...Object.values(goldens).map((g) => g.props), ...webGoldenProps].flatMap((p) => refs(p, 'content')));
     // Review r1 fold (task-354): the keys no MOBILE golden uses are exactly the four web-only footer keys (RR-0270), so a mobile-only key dropping out of the mobile goldens still fails.
     const usedByMobile = new Set(Object.values(goldens).flatMap((g) => refs(g.props, 'content')));
-    expect(Object.keys(SEARCH_SLICE.content).filter((k) => !usedByMobile.has(k))).toEqual(['footer.copyright', 'footer.help', 'footer.privacy', 'footer.terms']);
+    // task-480 commit 6a (dated 2026-12-01; RR-0587 D2): + nav.account, the web top bar's Account link (web only, as the footer keys); prior list the four footer keys.
+    expect(Object.keys(SEARCH_SLICE.content).filter((k) => !usedByMobile.has(k))).toEqual(['footer.copyright', 'footer.help', 'footer.privacy', 'footer.terms', 'nav.account']);
     expect(Object.keys(SEARCH_SLICE.content).filter((k) => !used.has(k))).toEqual([]);
     expect([...used].filter((k) => !(k in SEARCH_SLICE.content))).toEqual([]);
   });

@@ -6,6 +6,7 @@
   "list.hint": "More than one address matches. Tap the one you mean.",
   "list.refine": "Add a house number to narrow it down.",
   "list.report": "Report incorrect address match",
+  "nav.account": "Account",
   "search.chip.label": "Search {query}",
   "search.entitlement": "Your subscription doesn't include the parcel tool right now. This isn't a missing address — reactivate to search lots again.",
   "search.error": "Couldn’t reach the lot service. Check your connection and try again.",

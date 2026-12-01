@@ -52,8 +52,15 @@ const without = (n: Json, gone: (x: Json) => boolean): Json => ({
 const WEB_FOOTER_REFS = ['content:footer.copyright', 'content:footer.help', 'content:footer.privacy', 'content:footer.terms', 'content:search.legal'];
 const isWebFooter = (n: Json): boolean => n.props?.component === 'footer';
 const isLegal = (n: Json): boolean => n.props?.testID === 'parcel-search-legal';
+/** task-480 commit 6a (dated 2026-12-01; RR-0587 D2 "the web search page keeps the Small Pages top bar"; RR-0652, operator, verbatim: "keep both."): the THIRD
+ * ruled difference. The web page opens with the Small Pages top bar (the wordmark, a link to /, and Account, a link to /account); the phone has the app's
+ * own navigation and no bar. The bar subtree holds these three refs once each (the centred lockup keeps its own two); it is the screen's first child. */
+const WEB_BAR_REFS = ['content:nav.account', 'content:search.wordmark.bld', 'content:search.wordmark.max'];
+const isWebBar = (n: Json): boolean => n.props?.testID === 'parcel-search-bar';
+/** The column of a props tree, found by its testID (not by its place: the web screen's first child is the bar). */
+export const columnOf = (t: Json): Json => nodesOf(t).find((n) => n.props?.testID === 'parcel-search-column') as Json;
 
-/** The parity problems of one state's two goldens: the exact diff set is the footer and the legal line; everything else must be equal. */
+/** The parity problems of one state's two goldens: the exact diff set is the footer, the legal line and (task-480 commit 6a) the web bar; everything else must be equal. */
 export const parityProblems = (state: string, web: Json, mobile: Json): string[] => {
   const out: string[] = [];
   const [wf, ml] = [nodesOf(web.props).filter(isWebFooter), nodesOf(mobile.props).filter(isLegal)];
@@ -63,8 +70,16 @@ export const parityProblems = (state: string, web: Json, mobile: Json): string[]
     if (JSON.stringify(fr) !== JSON.stringify(WEB_FOOTER_REFS)) out.push(`${state}: web footer refs are ${fr.join(',')}`);
     if (web.props.children[web.props.children.length - 1] !== wf[0]) out.push(`${state}: the web footer is not last`);
   }
+  const wb = nodesOf(web.props).filter(isWebBar);
+  if (wb.length !== 1) out.push(`${state}: web has ${wb.length} bar nodes, expected 1`);
+  else {
+    const br = refsOf(wb[0] as Json).sort();
+    if (JSON.stringify(br) !== JSON.stringify(WEB_BAR_REFS)) out.push(`${state}: web bar refs are ${br.join(',')}`);
+    if (web.props.children[0] !== wb[0]) out.push(`${state}: the web bar is not first`);
+  }
+  if (nodesOf(mobile.props).some(isWebBar)) out.push(`${state}: the mobile page has a web bar`);
   if (ml.length !== 1) out.push(`${state}: mobile has ${ml.length} legal lines under the input, expected 1`);
-  const [wp, mp] = [without(web.props, isWebFooter), without(mobile.props, isLegal)];
+  const [wp, mp] = [without(without(web.props, isWebFooter), isWebBar), without(mobile.props, isLegal)];
   if (nodesOf(wp).some(isLegal)) out.push(`${state}: the web legal line is not only in the footer`);
   const [rw, rm] = [uniq(refsOf(wp)), uniq(refsOf(mp))];
   for (const r of rm) if (!rw.includes(r)) out.push(`${state}: web lacks ${r}`);
@@ -119,7 +134,7 @@ describe('FE-07 search parity RED: one planted change in one target is reported'
     lost.props.children[lost.props.children.length - 1].children[0].children = [];
     expect(parityProblems('ambiguous', lost, m)).toEqual(['ambiguous: web footer refs are content:footer.copyright,content:footer.help,content:footer.privacy,content:footer.terms']);
     const back = clone(w);
-    back.props.children[0].children.splice(2, 0, { component: 'Text', props: { key: 'legal', testID: 'parcel-search-legal' }, children: [{ content: 'search.legal' }] });
+    columnOf(back.props).children.splice(2, 0, { component: 'Text', props: { key: 'legal', testID: 'parcel-search-legal' }, children: [{ content: 'search.legal' }] }); // task-480 commit 6a: the column by testID (prior: children[0])
     expect(parityProblems('ambiguous', back, m).some((l) => l.startsWith('ambiguous: the web legal line is not only in the footer'))).toBe(true);
   });
   it('a third difference inside the footer is reported', () => {
@@ -131,7 +146,7 @@ describe('FE-07 search parity RED: one planted change in one target is reported'
     const bad = clone(w);
     // Dated 2026-11-25 (task-465; prior plant kept as text: the column children 1 and 2 swapped): the ambiguous column holds the header and the box
     // only (the chips and the count hide while the drop-down is open), so two drop-down rows are swapped instead.
-    const drop = bad.props.children[0].children[1].children[1].children as Json[];
+    const drop = columnOf(bad.props).children[1].children[1].children as Json[]; // task-480 commit 6a: the column by testID (prior: children[0])
     [drop[0], drop[1]] = [drop[1] as Json, drop[0] as Json];
     bad.situation = 'static';
     // Dated 2026-11-25 (task-465; prior plant kept as text: the action select renamed): the rows carry push, so a push is renamed.
@@ -143,8 +158,23 @@ describe('FE-07 search parity RED: one planted change in one target is reported'
   });
   it('a ref only the web golden carries (the other direction)', () => {
     const bad = clone(w);
-    bad.props.children[0].children[1].children.push({ content: 'search.miss' });
+    columnOf(bad.props).children[1].children.push({ content: 'search.miss' }); // task-480 commit 6a: the column by testID (prior: children[0])
     expect(parityProblems('ambiguous', bad, m)).toEqual(['ambiguous: mobile lacks content:search.miss']);
+  });
+  // task-480 commit 6a (dated 2026-12-01; RR-0587 D2, RR-0652): the bar check is exact, as the footer's.
+  it('the bar: a fourth bar ref, the bar placed last, the bar removed, and a bar on the phone are each reported', () => {
+    const more = clone(w);
+    more.props.children[0].children[0].children.push({ component: 'Text', props: { key: 'x' }, children: [{ content: 'search.tagline' }] });
+    expect(parityProblems('ambiguous', more, m)).toEqual(['ambiguous: web bar refs are content:nav.account,content:search.tagline,content:search.wordmark.bld,content:search.wordmark.max']);
+    const last = clone(w);
+    last.props.children.splice(last.props.children.length - 1, 0, last.props.children.shift());
+    expect(parityProblems('ambiguous', last, m)).toEqual(['ambiguous: the web footer is not last', 'ambiguous: the web bar is not first']);
+    const gone = clone(w);
+    gone.props.children.shift();
+    expect(parityProblems('ambiguous', gone, m)).toEqual(['ambiguous: web has 0 bar nodes, expected 1']);
+    const phone = clone(m);
+    phone.props.children.unshift(clone(w.props.children[0]));
+    expect(parityProblems('ambiguous', w, phone)).toContain('ambiguous: the mobile page has a web bar');
   });
   it('control: the committed pair reports nothing', () => {
     expect(parityProblems('ambiguous', w, m)).toEqual([]);
