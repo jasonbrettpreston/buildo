@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MOBILECI'
 created_date: '2026-11-19T21:37:00Z'
-updated_date: '2026-11-23T16:06:00Z'
+updated_date: '2026-12-01T14:49:00Z'
 labels:
   - McFixReborn
 milestone: m-1
@@ -29,7 +29,7 @@ Scope now: find the cause of each failure and fix it. GitHub Mobile CI run 44619
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 each of the 5 failing tests has a stated cause with file:line and the commit that introduced it
-- [ ] #2 the fix is committed; Mobile CI green on the pushed branch is the proof (run id recorded)
+- [x] #2 the fix is committed; Mobile CI green on the pushed branch is the proof (run id recorded)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -60,4 +60,8 @@ Scope now: find the cause of each failure and fix it. GitHub Mobile CI run 44619
 2026-11-20 taken on the board at lane launch (lane BL-MOBILECI, worktree /Users/brettpreston_macmini/Buildo-wt-mobileci, branch wf1/inc1b-mobileci), RR-0240
 
 2026-11-20 lane BL-MOBILECI: Mobile CI run 44741125636 (3a36e8b26): 6 files, 18 of 786 tests. Every case classified, cause with file:line and commit in docs/reports/lanes/2026-11-20/BL-MOBILECI/causes.md; none is a code defect (stale pins and wrong tests; 5 report golden props members regenerated with the binding's own output). No test deleted, skipped or loosened. AC2 waits for the Mobile CI run after the next push. Grounder owed.
+
+2026-12-01 (RR-0660 item 2, operator: the Mobile CI run was green). Recorded run: Mobile CI run 46457949621, conclusion success, 2026-11-30T16:06:11Z, on 70fd0870f, which contains the fix commit 247026905 (git merge-base --is-ancestor). Status corrected from RUNNING to BUILT; no code in this change.
+
+2026-12-01: the status stays RUNNING; the close check refuses BUILT because no lane report folder docs/reports/lanes/<date>/BL-MOBILECI/ names this task. The refusal is not worked around; the status correction is owed through the close path.
 <!-- SECTION:NOTES:END -->
