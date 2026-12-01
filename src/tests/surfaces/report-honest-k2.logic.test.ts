@@ -28,7 +28,11 @@ describe('K2 Q2: "(by-law allows)" only where no setting or estimate sits behind
 
 describe('K2 Q1: our settings are explained in See details; the O-17 label is not downgraded', () => {
   it('each option See-details panel opens with a bound text that says some figures rest on our settings, not the by-law', () => {
-    for (const o of options()) {
+    // task-484 (dated 2026-12-01; plan fold 19): Options 4 to 8 are frames with no See-details panel until their option cards, so the loop reads
+    // only the option sections that hold a size.panel part; at least the three stored options do.
+    const withPanel = options().filter((o) => (o.parts as Json[]).some((p) => String(p.role).startsWith('size.panel')));
+    expect(withPanel.map((o) => o.id)).toEqual(expect.arrayContaining(['o1', 'o2', 'o3']));
+    for (const o of withPanel) {
       const why = (o.parts as Json[]).find((p) => p.role === 'size.panel.why') as Json;
       expect(why.content, `${o.id} size.panel.why is content, not pending`).toBe('panel.settings_note');
     }

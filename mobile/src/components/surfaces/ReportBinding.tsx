@@ -110,7 +110,9 @@ function picker(s: PageSection) {
     const vs = at(value);
     return at(label).map((li, k) => {
       used.add(li);
+      // li comes from at(label), which only returns indexes of s.parts, so the part exists (§2.3 why).
       const b = String(s.parts[li]!.brief);
+      // vi comes from at(value), which only returns indexes of s.parts, so the part exists (§2.3 why).
       const mine = vs.filter((vi) => { const vb = String(s.parts[vi]!.brief); return vb === b || vb.startsWith(`${b}.`); });
       const lcell = node('Text', { key: `${key}-l-${li}`, className: isPending(s.parts[li]) ? `${lc} ${REPORT_PENDING}` : lc }, [ref(li)]);
       return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [lcell, ...line(mine, `${key}-v-${mine[0] ?? li}`, vc)]);
