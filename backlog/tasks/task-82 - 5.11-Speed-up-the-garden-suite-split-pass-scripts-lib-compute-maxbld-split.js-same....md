@@ -7,7 +7,7 @@ status: LATER
 assignee:
   - '@lane'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-01T23:46:00Z'
+updated_date: '2026-12-01T23:47:00Z'
 due_date: '2026-11-26'
 labels:
   - '5'
@@ -61,7 +61,7 @@ planNote: storage-policy: title timed on 100 lots (named list, fixed seed; inclu
 planNote: holistic: status WAITING 6.43; kept by McStorage policy v2 (first open up to 33.6 s as built against the 35 s screen); no longer ahead of an all-lot fill (the storage ruling answered the sitting that this status waits on)
 planNote: answers-738: status RULED ONE-4 a: keep, start right after push 6; pass mark first-open p95 well under 35 s on 100 random lots (ONE-4 a (operator answer page, MORNING-DECISIONS.md:738))
 who (plan text): lane
-Files: .cursor/MCBYLAWS-QUEUE.md, scripts/lib/compute/maxbld/rows.js, scripts/lib/compute/maxbld/split.js, src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.test.ts, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-114-1.json, docs/reports/loop-records/1/round-87.json, docs/reports/panels/MB-114.json
+Files: .cursor/MCBYLAWS-QUEUE.md, scripts/lib/compute/maxbld/rows.js, scripts/lib/compute/maxbld/split.js, src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.test.ts, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-114-1.json, docs/reports/panels/MB-114.json
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -99,7 +99,8 @@ READ FIRST: what overrides the plan body (2026-12-01 evening)
 - Ids claimed in ~/Buildo-scratch/ids on 2026-12-01 for this card: MB-114, round-loop1-87, round-228. Lane name: mcengine82. Lane folder date: use the launch day's date where the plan says 2026-12-02.
 - Commit 0 (the MB-114 queue row and the Next free id note) is made by the LANE in its own worktree, not on the board, so it cannot collide with a fold in progress; lane mcreport486 also edits .cursor/MCBYLAWS-QUEUE.md (its MB-113 row and the same Next free id line), so the lane writes its queue edits as dated notes in the form task-486 used and expects a text merge when the board is merged in by the orchestrator.
 - The Files line below is the one line the tools read. The card's own task file and the lane's record folders (docs/reports/lanes/..., docs/reports/reviews/task-82/) are not on it: records are exempt and the task file is checked by its own rules.
-Files: .cursor/MCBYLAWS-QUEUE.md, scripts/lib/compute/maxbld/rows.js, scripts/lib/compute/maxbld/split.js, src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.test.ts, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-114-1.json, docs/reports/loop-records/1/round-87.json, docs/reports/panels/MB-114.json
+Files: .cursor/MCBYLAWS-QUEUE.md, scripts/lib/compute/maxbld/rows.js, scripts/lib/compute/maxbld/split.js, src/tests/steps/compute_maxbld_scenarios/increment5-split-speed.logic.test.ts, scripts/analysis/bylaw-validation/coa-expected/prereg-MB-114-1.json, docs/reports/panels/MB-114.json
+- OWED before launch: docs/reports/loop-records/1/round-87.json belongs on the Files line (the build commit adds it), but the rule-list row for docs/reports/loop-records/ (approved by RR-0666 item 2) is in lane mcreport486 commit f5dab2670 and not yet on the board, so the plan gate refuses the path today. It is added back to the Files line, in the Description and here, when that row is on the board; the lane is not launched before that.
 - Lane practices (RR-0679): only the lane writes this card's file after launch; the orchestrator starts the grounder when the review inputs are committed; commit at a boundary, write NEXT.md early, run the station after the build commit.
 
 PLAN-82-v1 (task-82 · 5.11 garden-suite split pass speed-up · McBylaws queue · lane to be named · stage 2 plan). I read everything without writing. Line numbers are at board HEAD 7a7df031c, /Users/brettpreston_macmini/Buildo-wt-board.
