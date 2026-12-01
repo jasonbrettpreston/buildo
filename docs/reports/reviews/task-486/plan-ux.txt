@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-ux.md model=deepseek-reasoner at=2026-12-01T15:03:30.290Z file_sha256=44ba9e72aaceea5c573c1aa55bb1af339106a21911c8e0cb499708d775c7f72d prompt_sha256=89dc17587dc3aa8668a5edb126af24ac78e8053a59e24b4fd96101b33515474a
+🔍 Lens review of docs/reports/reviews/task-486/context-r1.md (model: deepseek-reasoner)
+
+BUG severity=HIGH — plan Q2 default "Option 1 shows not yet available for every fitted value (the three new rows, storeys_fit, height, footprint, depth, rear)" vs design "Options 1 and 2 on one card (RR-0656 item 1): sizes, From above, From the side, the size sheet and See details read stored rows" — the person who opens Option 1 (pitched) meets a card of not yet available across both views and the size sheet, where the approved B-filled mock showed numbers (the plan admits "The Q2 default changes what the operator saw"); the card is titled as both options end to end — Q2 must be answered before plan-lock, and the plan must state what the Option 1 card shows, so the person is not handed an empty option under an end-to-end title. Fix: operator answers Q2 at lock, then the plan records the Option 1 state.
+
+BUG severity=HIGH — plan worked examples "33.57 − 4.37 − 13.188640 = **16.011360 m** (52.5 ft). The mock drew 13.0" vs the plan walk "Option 2, From above: Rear 52.5 ft / 16.0 m" — the approved design draws 13.0 where the card will print 16.0, so either the drawing geometry departs from the frozen mock or the number and the picture disagree on the same view — state in the plan which value the From above drawing carries for the rear, and reconcile it with the round 4 mock before lock.
+
+BUG severity=HIGH — plan DB IMPACT "Whether they are recomputed on read or need a refresh job is UNVERIFIED. Settle it at plan review before R3 lands" with the test note "shape moved means out of date, never served" — a returning customer, or a tracked-lot owner, reopens a report that exists today and reaches a page that will not serve it, with no stated words or path for that state — settle the recompute path and the exact copy the person sees before R3 lands.
+
+DEFER severity=MED — plan walk "Rear 52.5 ft / 16.0 m; Depth 13.2 m; Front 4.4 m" vs R1 "ft first, then m to 1 place, as \"43.3 ft / 13.2 m\"" — one From above view shows three lengths in two different formats, so the person cannot compare them at a glance — confirm the mock's format per dimension (design silent on the drawing dimensions) and apply one rule.
+
+DEFER severity=MED — plan FAILURE PATHS "The page shows the dash or not yet available and the lineage names the reason" — a refused or unevaluated lot and a field that is simply not built look like one undecided state, so the person cannot tell a by-law failure from an unbuilt value — name the distinct customer wording for each state that the shell already carries.
+
+DEFER severity=MED — plan Q4 "Alternative: these show not yet available on this card and a separate card adds the source kind" vs AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — if Q4 takes the alternative, From above has no sides, Option 2 has no upper-storey step-back and See details shows the 29 by-law rows as dashes — settle Q4 to build the source kind in this card, or re-scope the card text so the person is not promised a full view and sheet.
+
+DEFER severity=LOW — plan R3 "the drawing geometry built by the projection on the server (the lotview `drawing` pattern; no client maths, FE-05)" — the plan states no accessible name or text alternative for the two new From above and From the side drawings, so a screen-reader user may meet an unnamed graphic where the dimensions are — add the naming requirement to R3 and R4.
+
+REJECT — plan walk "Costs read not yet available." — this looks like a broken tile on a finished card — it matches the design line "Costs show not yet available until task-214 runs" (RR-0656 item 2) and the rule "never a sample number".
+
+VERDICT: FAIL on the person's experience
+States checked: first view (answered), loaded drawings, not evaluated / refused, not yet available (no stored field), repeat visit out of date, costs pending, Option 1 pitched   Dead ends found: 1
+
+---
+⏱  59272ms (59.3s)
+📊 Tokens — total: 47406, input: 37715, output: 9691, reasoning: 8729

@@ -1,0 +1,43 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T15:03:30.283Z file_sha256=7e142ed725d03ffb4a7ebffa4a703336caa09271260c66fa8728acf18bf208e8 prompt_sha256=46c314a88f01a9f248c2220b76149a9f4762cfa2238c357875a1fe1a13167810
+🔍 Lens review of docs/reports/reviews/task-486/in-plan-compliance-plan-protocol.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Description "sizes, From above, From the side, the size sheet and See details read stored rows" and AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan "Default: Option 1 shows not yet available for every fitted value" — under the Q2 default Option 1's From above, From the side and fitted size rows read no stored row at all, so the card cannot deliver Options 1 and 2 end to end and AC #1 is unmet for half the card — answer Q2 before plan-lock and either add the pitched fitted rows now or split Option 1 into its own card and restate task-486 as Option 2 complete.
+
+DEFER severity=MED — AC #2 "The three new rows are stored, with worked examples, and validated against the by-law text" — plan "The repo holds no such clause for R, RS or RM. Lot 173273 is in R. This is operator question Q1." — the main wall row's validation for the operator's own R lot rests on the Q1 default, not the by-law text, and the plan concedes the row and wall_storeys may understate by 0.3 m in R, RS and RM — answer Q1 before plan-lock, and if the by-law counts the parapet add lv(s1_parapet_m) and recompute A0175, A0561, A0097 and A0179.
+
+DEFER severity=MED — AC #3 "The storeys label, the drawing and the stored fitted storeys agree" — plan "Alternative: keep storeys_max relabelled \"Storeys the by-law allows\"." — a relabelled capacity cannot agree with a drawing of the fitted house, which the Description fixes on the fitted structure, so the Q3 alternative is non-compliant and must not be offered as equal — present Q3 with storeys_fit as the only AC #3-compliant answer or state how the drawing also switches to capacity.
+
+DEFER severity=MED — AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan "Calculated date | parcel_maxbld_scenarios.computed_at | no source kind | stored, not declared" and R2 "for Sides, the step-back and the By-law rows" — two See details values with a stored field, the calculated date and the by-law data version, have no read path because R2's scope omits them — add computed_at and the layer2 table version to R2's source-kind scope or show them as missing with a cited reason.
+
+DEFER severity=MED — plan-protocol dated note item 4 "a single lane task takes the Spec 08 section 7 lens set that the launch script and the close check enforce (`scripts/analysis/rule-lists.mjs` lensSet, `scripts/hooks/check-lane-close.mjs`), plus its separate grounder" — plan "docs/reports/panels/task-486.json, the OUTPUT panel record (R-KM)" — the plan names only an R-KM record and shows neither the Spec 08 section 7 lens set nor the separate grounder for this single lane task — name the lens set and the grounder in Commit 0 and give their PASS lines in E1.
+
+DEFER severity=LOW — plan-protocol section 5 item 5 "every task carries an estimate (MEASURED with source, or GUESS labelled)" — plan "The exact command and runtime: UNVERIFIED." — no estimate is carried for the compute job or for the commits — add a MEASURED or GUESS-labelled estimate per commit and for the DB job.
+
+DEFER severity=LOW — Description "the existing tasks named below JOIN this card and their text that contradicts later rulings is corrected as they join" — plan "NOT BUILT HERE ... The shell ... task-484." and "Shared with task-484" — the plan treats the sub-tasks as shared dependencies rather than joined tasks, and the pasted block does not name them (cannot see which tasks are named) — list the joining tasks in Commit 0 and correct their contradictory text as they join, or record the operator ruling that splits them out.
+
+REJECT — Description "The approved design is the round 4 report mock (RR-0634 frozen; filled from dev for lot 173273 ...)" — the plan is accused of changing the frozen mock's Rear from 13.0 to 16.0 m — the 13.0 was a drawn placeholder, and Description "never a sample number" forbids it, so replacing it with lot depth minus front setback used minus fitted depth corrects the mock rather than changing the design.
+
+MET — Description "No migration (long-format table); the compute job re-run on dev is the operator's typed GO after a rehearsal." — plan "No migration. The table is long format (309:7)." and DB IMPACT "Then dev under the operator's typed GO" — no migration, rehearsal then typed GO.
+
+MET — Description "Costs show not yet available until task-214 runs." — plan "Costs read not yet available." — costs pending, no number shown.
+
+MET — Description "A value with no stored field shows not yet available, never a sample number." — plan "Stays not yet available" for lot coverage and FSI — no sample numbers.
+
+MET — Description "The card opens with a field table: value drawn -> table.column or building_type/field_id -> stored, or missing and why" — plan THE FIELD TABLE with Source and Stored columns — field table present.
+
+MET — Description "Three new catalogue rows built here (RR-0654 item 1): the rear distance ... the fitted main wall height ... and the fitted storeys below the main walls." — plan rows rear_yard_fit_m, main_wall_height_fit_m, wall_storeys_fit — exactly three new rows.
+
+MET — AC #2 "with worked examples" — plan Worked examples table for A0175, A0561, A0097 and A0179 — six worked examples.
+
+MET — Description "One larger card (RR-0544)" — plan one card with the engine half and the report half — single card.
+
+MET — Description "The size sheet's Storeys row reads the fitted storeys or is relabelled as a by-law capacity." — plan "Default: storeys_fit" — reads the fitted storeys.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 17   Unmet: 4
+Rules met: none
+
+---
+⏱  145540ms (145.5s)
+📊 Tokens — total: 50975, input: 24584, output: 26391, reasoning: 24978

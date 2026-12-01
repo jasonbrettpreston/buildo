@@ -1,0 +1,27 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T15:03:30.286Z file_sha256=55db9497851321026519a5ff90b64efd9c720edfae99cd64997d26b11f8f0cc9 prompt_sha256=4f1b617c61178ebf3039bf62691d259232702ff4866990a1342a23c5d05b6606
+🔍 Lens review of docs/reports/reviews/task-486/in-plan-compliance-mobile-98.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Spec 98 §4 "UI component snapshot testing is deliberately excluded (Maestro handles UI validation)." — plan R4 "goldens re-captured (102 web/pdf/admin/mobile files plus mobile/__tests__ goldens)" — the plan re-captures mobile report goldens with no statement that reportScreens.golden.test.ts is a render smoke (per the MF-35 note "a render smoke ... and a screen-behaviour test are not snapshots"), so compliance with the §4 snapshot exclusion is not established — fix: state the file asserts render non-empty / test ids / labels / host props (not stored snapshots) or move it out.
+BUG severity=HIGH — AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan Q2 "Default: Option 1 shows not yet available for every fitted value (the three new rows, storeys_fit, height, footprint, depth, rear)." — under the Q2 default Option 1's fitted From above / From the side / size values are read from no stored field, so the pitched half of "pitched and flat end to end" leaves AC #1 unmet for Option 1 — fix: either build the pitched fitted rows the plan itself defers, or get an operator ruling that AC #1 is Option-2-only on this card.
+DEFER severity=MED — AC #1 "Every value in Options 1 and 2 is read from the stored field in the field table" — plan field table "By-law rows (29) | ... no source kind (Q4) | stored in those tables; not declarable today" — Sides, the Option 2 step-back, the 29 By-law rows, the calculated date and the by-law version are stored but not declarable, and R2 is only "if task-484 already has one", so AC #1 for those values is conditional on Q4 — fix: lock R2 (declare the layer2 source kind) as in-scope now.
+DEFER severity=MED — RR-0654 item 2 "No - as per the bylaw we need to follow the bylaws validate" — plan Q1 "Alternative: follow the by-law as data ... That counts the parapet in R, RS and RM." — offering an alternative that counts the parapet in R/RS/RM contradicts the ruling and the 800.50(455) main-wall definition the row is validated against — fix: drop the Q1 alternative and lock the default (parapet not counted in every zone).
+DEFER severity=MED — RR-0632 "just state the total nbr of stories and it should match the main image" — plan Q3 "Alternative: keep storeys_max relabelled 'Storeys the by-law allows'." — the alternative shows 4 storeys against a 2-storey fitted drawing, breaking AC #3 "The storeys label, the drawing and the stored fitted storeys agree" — fix: remove the alternative and lock storeys_fit for the size-sheet Storeys row.
+DEFER severity=MED — Spec 78 C20 "fields stay off the ST-6 headline list (C20)" — plan RISKS "Binding the fitted fields into the customer record set may conflict with that. The ST-6 scope is UNVERIFIED; settle it at plan review." — the C20 conflict is left unresolved at plan-lock while R3/R4 widen the record set — fix: resolve the ST-6 scope and exclude the fitted fields from the headline list before R3 lands.
+DEFER severity=LOW — Spec 78 C17 "9-place rounding (C17)" — plan UNVERIFIED "Whether the step rounds comparisons at 9 places today" and "if the step compares unrounded ... binary noise could refuse it" — the A0179 rear-equal (7.50 vs 7.5) bound depends on a 9-place rounding the plan has not confirmed — fix: confirm the step rounds at 9 places, or drop the rear bound as the plan's own fallback says.
+MET — RR-0654 item 1 — plan "Three new catalogue rows built here (RR-0654 item 1)" — the rows rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m are built.
+MET — RR-0654 item 2 — plan "main_wall_height_fit_m ... Parapet NOT counted" and test "(f) The expression contains no s1_parapet_m" — the main-wall row excludes the parapet and a red-if-added test locks it.
+MET — RR-0652(f) — plan "From above and From the side describe the FITTED house, not by-law maximums" — both views bind fitted fields.
+MET — RR-0656 item 2 — plan "Costs show not yet available until task-214 runs" — costs never show a sample number.
+MET — RR-0646 — plan field table columns "value drawn -> source -> schema path today ... stored or missing" — every value maps to a table.column or states missing and why.
+MET — Rule 9 (137_mcqueue.md:122) — plan "Rehearsal on the local test stack first ... Then dev under the operator's typed GO" — DB job rehearsed then run on the operator's go holding the lock.
+MET — pre-registration (.cursor/MCBYLAWS-QUEUE.md:109) — plan "Commit 1 (pre-registration, alone)" — rules[] and expected moves committed alone.
+MET — Spec 78 C15 — plan "refuse(fitted_main_wall_above_max) ... the C15 form" and "never a clip" — asserted bound, no silent clip.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 33   Unmet: 2
+Rules met: none
+
+---
+⏱  145520ms (145.5s)
+📊 Tokens — total: 52015, input: 25695, output: 26320, reasoning: 25064
