@@ -98,3 +98,5 @@ regression#7 CONFIRMED src/tests/surfaces/static-page.logic.test.ts:94 "['a choi
 regression#8 CONFIRMED mobile/__tests__/parcelScreens.golden.test.ts:293 "expect(SEARCH_SLICE.content['search.input.placeholder']).toBe('Enter a Toronto address');" Opened: RR-0313 pin; round 2 fold 6 writes SC:14 in commit 5, which reds this pin a commit early.
 regression#9 CONFIRMED src/tests/surfaces/web-landing.ui.test.tsx:384 "expect(step1).toMatch(/landing-pill" Opened: the landing step 1 title is its own key and stays; LOW, piled.
 regression#10 CONFIRMED src/components/surfaces/web/staticIcons.tsx:26 "One decorative icon by its closed name; an unknown name throws." Opened: the throw on an unknown name stays; the FE-62 note should say clock is search-only and the staticIcons.tsx header should be updated.
+
+Plan: task-480 sha256:d59330420757
