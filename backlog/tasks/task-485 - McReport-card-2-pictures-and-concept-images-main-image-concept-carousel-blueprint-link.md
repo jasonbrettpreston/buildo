@@ -6,6 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
+updated_date: '2026-12-01T14:54:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -16,6 +17,7 @@ references:
   - >-
     decision:RR-0646 RR-0652 RR-0653 RR-0654 RR-0655 RR-0656 RR-0657
     ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md
+type: build
 ordinal: 179210
 ---
 
