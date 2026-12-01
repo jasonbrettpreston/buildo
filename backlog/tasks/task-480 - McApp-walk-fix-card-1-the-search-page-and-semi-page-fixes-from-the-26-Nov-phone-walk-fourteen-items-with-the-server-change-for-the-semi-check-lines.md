@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-01T14:14:00Z'
+updated_date: '2026-12-01T14:15:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -17,6 +17,9 @@ references:
   - docs/reports/reviews/task-480/seat-integration-1.md
   - docs/reports/reviews/task-480/seat-reality-check-1.md
   - docs/reports/reviews/task-480/seat-regression-1.md
+  - docs/reports/reviews/task-480/seat-integration-2.md
+  - docs/reports/reviews/task-480/seat-reality-check-2.md
+  - docs/reports/reviews/task-480/seat-regression-2.md
 type: build
 ordinal: 174210
 ---
@@ -498,6 +501,7 @@ Order of writing. "Web" means the web half; "item N" is PLAN-v2.
 17. Web section 3. Add literal text: "the web-only footer key list is at mobile/__tests__/parcelScreens.golden.test.ts:123". Add: "the FE-62 note says clock is search-only and the staticIcons.tsx header is updated". Change "eight F06 web descriptors" to "nine F06 web descriptors (web_account_delete added)".
 18. Line cites (phone commits 2 and 5, section 4). Replace the old cites: "re-measured at 2d799951a: the semi screen starts at static-page.json:4002 (the Continue row keys near :4108), the bar role list in static-page.schema.json near :759, static-page.logic.test.ts planted action case :87 (sections[7]), choices row :94 (sections[6]), LEGAL pin :165, T3 equality :166, header :12; the lane re-measures every cited line before editing".
 19. Web section 3, Files additions (plain paths, add to the Files line of the card): src/tests/surfaces/surface-validate.logic.test.ts, docs/reports/generated/127-surface-review-queue.md, src/tests/surfaces/site-footer.logic.test.ts. Move docs/reports/generated/127-surface-registry.md from "add only if" to required: "127-surface-review-queue.md and 127-surface-registry.md are required, regenerated in each commit that edits a descriptor or the census". 136 stays conditional on its --check.
+20. Web half, round 2 fold 8 (commit 6, the WUI (g) 375 px class case), a new last sentence: "WUI (g) also asserts min-h-11 on the bar links and the wordmark (44 px touch target, Spec 90 section 9)."
 
 W6 RULED (RR-0652, operator, verbatim: keep both.): the web search page keeps both wordmarks, the Small Pages top bar and the centred lockup, in one amber (fold 13). W1 (bar links: the wordmark and Account) and W5 (the search footer keeps its own classes) stay at their defaults (RR-0651).
 
