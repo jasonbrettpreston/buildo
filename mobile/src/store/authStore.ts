@@ -13,6 +13,7 @@ import { useUserProfileStore } from '@/store/userProfileStore';
 import { usePaywallStore } from '@/store/paywallStore';
 import { useFlightBoardSeenStore } from '@/store/flightBoardSeenStore';
 import { useRecentSearchesStore } from '@/store/recentSearchesStore';
+import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 import { queryClient } from '@/lib/queryClient';
 import { mmkvPersister } from '@/lib/mmkvPersister';
 import { cleanupLegacyUserProfileCache } from '@/lib/migrations/userProfileCacheCleanup';
@@ -123,6 +124,8 @@ function clearLocalSessionState(): void {
   useFlightBoardSeenStore.getState().reset();
   // MF-35 (Spec 99 §3.4c, §B5; P35-D16 a): the MaxBLD search page's recent searches are per user; a different user sees none.
   useRecentSearchesStore.getState().reset();
+  // task-480 (item 10; Spec 99 §3.4c, §B5): the semi answers remembered on this phone are per user; a different user is asked again.
+  useSemiAnswersStore.getState().reset();
   // Inline auth zero (matches `clearAuth()` semantics — kept inline to
   // make the full session-clear visible in one place).
   useAuthStore.setState({ user: null, accessToken: null, isLoading: false });

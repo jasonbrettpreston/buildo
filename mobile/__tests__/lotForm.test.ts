@@ -13,6 +13,7 @@ import {
   needsSemiQuestion,
   reportRouteAfterAnswer,
   semiQuestionRoute,
+  semiFromRouteOrStore,
 } from '@/lib/lotForm';
 
 const base = { match: null, candidates: [], warnings: [], parcel: null };
@@ -69,5 +70,42 @@ describe('the mobile mirror of the lookup block', () => {
   it('refuses a block outside the contract', () => {
     expect(ConsumerParcelLookupResultSchema.safeParse({ ...base, lotForm: { detected: 'maybe', basis: 'o4_not_met', unsure: false } }).success).toBe(false);
     expect(ConsumerParcelLookupResultSchema.safeParse({ ...base, lotForm: { detected: 'semi_half', basis: 'x', unsure: false } }).success).toBe(false);
+  });
+});
+
+// task-480 commit 3 (item 10; RR-0532 W1 A): the three reads (the question, the fast read and the report read) take the route value first and the phone's
+// remembered answer second, so an answered lot reopened with no route param is not asked again and its page is not held; a stray route value still asks.
+describe('task-480 semiFromRouteOrStore', () => {
+  it('the route value wins; with no route value a remembered answer is answered; with neither nothing', () => {
+    expect(semiFromRouteOrStore('answered', undefined)).toBe('answered');
+    expect(semiFromRouteOrStore(undefined, 'no')).toBe('answered');
+    expect(semiFromRouteOrStore(undefined, 'not_sure')).toBe('answered');
+    expect(semiFromRouteOrStore(undefined, undefined)).toBeUndefined();
+  });
+  it('a stray route value is kept (it still asks, never skips), even with a remembered answer', () => {
+    expect(semiFromRouteOrStore('yes', 'yes')).toBe('yes');
+    expect(needsSemiQuestion({ ...base, lotForm: form(true) }, semiFromRouteOrStore('yes', 'yes'))).toBe(true);
+  });
+  it('an unsure lot with a remembered answer and no route param is not asked', () => {
+    expect(needsSemiQuestion({ ...base, lotForm: form(true) }, semiFromRouteOrStore(undefined, 'yes'))).toBe(false);
+  });
+});
+
+// task-480 commit 4 (item 11; round 3 fold 5): addr travels the whole semi detour: the report route gives it to semiQuestionRoute, the semi page gives it
+// to reportRouteAfterAnswer; a route with no addr (the map page, a deep link) carries none and the bar keeps the stored address.
+describe('task-480 addr through the semi detour', () => {
+  it('semiQuestionRoute carries addr when given, encoded; none when not', () => {
+    expect(semiQuestionRoute('PCL 1', '83 Ulster St')).toBe('/(app)/parcel-tool/semi-question?parcelId=PCL%201&addr=83%20Ulster%20St');
+    expect(semiQuestionRoute('PCL 1')).toBe('/(app)/parcel-tool/semi-question?parcelId=PCL%201');
+  });
+  it('reportRouteAfterAnswer carries addr after the answer params', () => {
+    expect(reportRouteAfterAnswer('PCL-S1', 'yes', '83 Ulster St')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=semi_half&addr=83%20Ulster%20St');
+    expect(reportRouteAfterAnswer('PCL-S1', 'not_sure', '83 Ulster St')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&addr=83%20Ulster%20St');
+    expect(reportRouteAfterAnswer('PCL-S1', 'no')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=detached');
+  });
+  it('RED: an emoji cut in half at the 120 cap does not throw; the 119 characters before it are kept (round 1 p4#2)', () => {
+    const a = 'a'.repeat(119) + '\u{1F3E0}';
+    expect(() => semiQuestionRoute('PCL 1', a)).not.toThrow();
+    expect(semiQuestionRoute('PCL 1', a)).toBe(`/(app)/parcel-tool/semi-question?parcelId=PCL%201&addr=${'a'.repeat(119)}`);
   });
 });

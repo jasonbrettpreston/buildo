@@ -21,11 +21,18 @@
 // Dated 2026-11-25 (task-465 McFixV2.1; RR-0483, RR-0487, RR-0445 "mobile first ... it works onthe web", FE-07 parity; prior text kept): the tree
 // mirrors the phone's new box: the field and its drop-down (the lines after Enter, the rows as links that open their page, the one line under the
 // rows, the help link); the radio cards, SELECT, the list title and the count badge are gone. Enter fires the action `submit`.
+// Dated 2026-12-01 (task-480 commit 6; RR-0584, RR-0585 the phone walk changes apply to the web; RR-0587 D1 A and D2 "glass right and clock rows as on the
+// phone"; the accepted mock screens 1 and 2, RR-0517 MD:2681): items 1 to 7 on the web search page: the placeholder in report-soft, one slot at the right of
+// the bar (the glass at rest, the Loader while fetching), the mock's lockup sizes (higher with the drop-down open), the reports-left line, Recent searches
+// as a title and clock rows, and the drop-down's air. The glass and the clock are StaticIcon (FE-62 N1, the one place a web page svg is drawn), the one
+// named C-8 exception of SEARCH (surface-conformance.logic.test.ts SHARED_REPORT_RENDERERS). The footer keeps its own classes (W5 default, RR-0651).
 'use client';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Alert, Button, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
 import { footerNode, type FooterLayout, type FooterSection } from './footerNode';
+import { StaticIcon } from '@/components/surfaces/web/staticIcons';
+import { WEB_STATIC_LAYOUT as W } from './StaticBinding';
 import { diffCandidateAddress, parcelSearchPath, reportsLeftShown, type AddressSegment, type EntitlementLine, type SearchOutcome } from '../../../../mobile/src/lib/parcelSearchCore';
 // task-450 L5: the minimum length is the setting the phone reads (the generated slice's config.min_query_len, held to its bounds by sliceNumber).
 import { sliceNumber } from '../../../../mobile/src/lib/sliceConfig';
@@ -70,24 +77,36 @@ export const WEB_BASE = '/parcel-tool';
  * key, word or structure moves. */
 export const WEB_SEARCH_LAYOUT = {
   screen: 'min-h-screen w-full bg-report-page',
-  column: 'mx-auto w-full max-w-md px-4 pb-24',
-  header: 'items-center pt-10 pb-6',
-  wordmark: 'text-2xl font-bold tracking-tight text-report-ink',
-  wordmarkAccent: 'text-2xl font-bold tracking-tight text-report-amber-ink',
-  tagline: 'mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft',
+  // task-480 commit 6 (dated 2026-12-01; items 3, 4, 5 and 7; MOCK = ~/Buildo-scratch/mcfrontend/search-loading-v2/index.html :31-63). Prior values kept as
+  // text: column px-4; header 'items-center pt-10 pb-6'; wordmark and accent 'text-2xl font-bold tracking-tight' (accent report-amber-ink); tagline 'mt-1
+  // font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft'; bar 'flex-nowrap items-center gap-2 py-1 pl-4 pr-1'; drop with no padding;
+  // rows 'px-4 py-2'; msg 'px-4 py-3'; allowance 'mt-3' 13/18; the recent searches as pills (chipRow 'mt-3 gap-2', chip 'rounded-full font-mono text-xs').
+  column: 'mx-auto w-full max-w-md px-5 pb-24',
+  /** The lockup (mock .wm): 96 above, 36 below, gap 6; with the drop-down open 44 above and 24 below (mock :163), keyed on showCount as the phone. */
+  header: 'items-center gap-1.5 pt-24 pb-9',
+  headerOpen: 'items-center gap-1.5 pt-11 pb-6',
+  /** 800 40/44, tracking -0.035em (mock .wm .w; Inter 800 is loaded by the root layout). BLD in report-wordmark, the bar's token, so the page shows one amber
+   *  (Small Pages search.html:85 --amber-wm; round 3 fold 13, RR-0652 "keep both."). */
+  wordmark: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink',
+  wordmarkAccent: 'text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-wordmark',
+  tagline: 'text-[9px] leading-[12px] font-semibold uppercase tracking-[0.18em] text-report-soft',
   pill: 'flex-nowrap items-center gap-1 rounded-full border border-report-field bg-report-card py-1 pl-4 pr-1',
   // task-465: the box (the bar and the drop-down under a thin line), as the phone.
   box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card',
-  bar: 'flex-nowrap items-center gap-2 py-1 pl-4 pr-1',
-  drop: 'w-full gap-0 border-t border-report-line',
-  row: 'h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2',
+  bar: 'min-h-[52px] flex-nowrap items-center gap-2 py-1 pl-5 pr-1.5',
+  /** task-480 item 2 (mock .go): the one 44 px slot at the right of the bar; the glass at 20 px in report-muted (decoration, aria-hidden by StaticIcon). */
+  go: 'h-11 w-11 flex-none items-center justify-center',
+  glass: 'h-5 w-5 text-report-muted',
+  drop: 'w-full gap-0 border-t border-report-line pt-2.5 pb-1.5',
+  row: 'h-auto min-h-[52px] w-full justify-start rounded-none border-t border-report-line px-5 py-1.5',
   rowText: 'text-[15px] font-medium text-report-ink',
-  msg: 'w-full gap-0 px-4 py-3',
+  msg: 'w-full gap-0 px-5 pt-3.5 pb-3',
   msgTitle: 'text-[15px] font-normal text-report-ink',
   msgSub: 'text-[13px] font-normal text-report-soft',
   hint: 'border-t border-report-line px-4 pt-2 pb-2 text-[12px] font-normal text-report-soft',
   /** ph-no-capture: the analytics client never records the typed address (Spec 100 §2.8; MF-44 security S-7). */
-  input: 'flex-1 ph-no-capture',
+  /** task-480 item 1 (RR-0651 item 1): the placeholder in report-soft, aimed at the inner input (the typed text keeps the input's own ink). */
+  input: 'flex-1 ph-no-capture [&_input]:placeholder:text-report-soft',
   // MF-91 (RR-0270): the legal sentence is in the footer, once (v8 .wfoot: the sentence, the links, the copyright); the line under the input is gone on the web.
   footer: 'mt-auto w-full gap-3 border-t border-report-line px-4 py-6',
   footerLinks: 'gap-2',
@@ -95,9 +114,15 @@ export const WEB_SEARCH_LAYOUT = {
   footerLegal: 'text-[13px] leading-[18px] font-normal text-report-soft',
   footerCopyright: 'text-[13px] leading-[18px] font-normal text-report-soft',
   /** SRCH.A6 (task-320): the reports-left line under the box (v8 .small). */
-  allowance: 'mt-3 text-center text-[13px] leading-[18px] font-normal text-report-soft',
-  chipRow: 'mt-3 gap-2',
-  chip: 'rounded-full font-mono text-xs font-normal',
+  allowance: 'mt-7 text-center text-[11px] leading-[15px] font-normal text-report-soft',
+  /** task-480 item 5 (mock .recent, .rrow; RR-0575): the title 600 11/15 uppercase, 40 above; each row a 46 px Button, the clock (18 px, report-field), gap
+   *  12, the address 14/20 in report-muted, a hairline above every row but the first. */
+  recent: 'mt-10 w-full gap-0',
+  recentTitle: 'mb-1 text-[11px] leading-[15px] font-semibold uppercase tracking-[0.1em] text-report-soft',
+  recentRowFirst: 'h-auto min-h-[46px] w-full justify-start rounded-none px-0',
+  recentRow: 'h-auto min-h-[46px] w-full justify-start rounded-none border-t border-report-line px-0',
+  recentIcon: 'mr-3 h-[18px] w-[18px] flex-none text-report-field',
+  recentText: 'text-[14px] leading-[20px] font-normal text-report-muted',
   notice: 'mt-3 rounded-xl',
   noticeText: 'text-xs font-normal text-report-no',
   noticeTextNeutral: 'text-xs font-normal text-report-muted',
@@ -129,8 +154,29 @@ const entitlement = (field: string): Ref => ({ contract: `${ENTITLEMENT}.${field
 const derived = (name: string): Ref => ({ derived: name });
 const node = (component: string, props: Record<string, unknown>, children: WebNode['children'] = []): WebNode => ({ component, props, children });
 
-const header = (): WebNode =>
-  node('Stack', { key: 'header', className: L.header }, [
+/**
+ * task-480 commit 6a (dated 2026-12-01; RR-0587 D2 "the web search page keeps the Small Pages top bar"; RR-0652, operator, verbatim: "keep both."; W1
+ * default, RR-0651: the wordmark and Account): the Small Pages top bar, the screen's first child. A deliberate second builder: barNode (StaticBinding.tsx)
+ * reads a static page's section parts and the search page has none; its classes are read from WEB_STATIC_LAYOUT, never copied. The wordmark is a link to
+ * / (BLD in report-wordmark, as the lockup below, so the page shows one amber), Account a link to /account (nav.account, web only). The two links are not
+ * controls of the search form: the live switch does not disable them (the Account link is live while MAXBLD_WEB_LIVE is false). The parity lock names the
+ * bar as its third ruled difference (search-parity.golden.test.ts WEB_BAR_REFS).
+ */
+const bar = (): WebNode =>
+  node('Group', { key: 'top-bar', testID: 'parcel-search-bar', component: 'header', className: W.bar }, [
+    node('Group', { key: 'top-bar-c', component: 'nav', className: `${W.container} ${W.barInner}` }, [
+      node('Text', { key: 'bar-wordmark', href: '/', className: W.wordmark }, [
+        content('search.wordmark.max'),
+        node('Text', { key: 'bar-wordmark-bld', component: 'span', inherit: true, className: W.wordmarkBld }, [content('search.wordmark.bld')]),
+      ]),
+      node('Group', { key: 'top-bar-links', className: W.navLinks }, [
+        node('Text', { key: 'bar-account', href: '/account', className: W.navLink }, [content('nav.account')]),
+      ]),
+    ]),
+  ]);
+
+const header = (s: WebSituation): WebNode =>
+  node('Stack', { key: 'header', className: s.showCount ? L.header : L.headerOpen }, [
     node('Title', { key: 'wordmark', className: L.wordmark }, [
       content('search.wordmark.max'),
       node('Text', { key: 'wordmark-accent', component: 'span', className: L.wordmarkAccent }, [content('search.wordmark.bld')]),
@@ -138,7 +184,8 @@ const header = (): WebNode =>
     node('Text', { key: 'tagline', className: L.tagline }, [content('search.tagline')]),
   ]);
 
-/** task-465: the box: the bar (the field, Enter fires `submit`; the spinner) and the drop-down, as the phone's box (SearchBinding.tsx box()). */
+/** task-465: the box: the bar (the field, Enter fires `submit`; the spinner) and the drop-down, as the phone's box (SearchBinding.tsx box()).
+ *  task-480 item 2 (prior shape kept as text: the Loader after the field only while fetching): one slot at the right, the glass or the Loader. */
 const box = (s: WebSituation): WebNode =>
   node('Stack', { key: 'box', testID: 'parcel-search-box', className: L.box }, [
     node('Group', { key: 'bar', className: L.bar }, [
@@ -156,7 +203,11 @@ const box = (s: WebSituation): WebNode =>
         ariaDescription: { text: content('search.input.hint'), vars: { min: derived('min_query_len') } }, // task-450 L5
         autoComplete: 'off',
       }),
-      ...(s.isFetching ? [node('Loader', { key: 'spinner', testID: 'parcel-search-spinner', size: 'sm', color: 'yellow', ariaLabel: content('search.searching') })] : []),
+      node('Group', { key: 'go', className: L.go }, [
+        s.isFetching
+          ? node('Loader', { key: 'spinner', testID: 'parcel-search-spinner', size: 'sm', color: 'yellow', ariaLabel: content('search.searching') })
+          : node('Icon', { key: 'search-icon', name: 'search', className: L.glass }),
+      ]),
     ]),
     ...drop(s),
   ]);
@@ -185,19 +236,27 @@ const reportsLeft = (s: WebSituation): WebNode[] =>
     }])]
     : [];
 
+/** task-480 item 5 (prior shape kept as text: outline pills in a Group, no title): the title, then one clock row per recent search in the stored order
+ *  (newest first); the testIDs, labels and set_input are the phone's. Title and rows share one condition. */
 const chips = (s: WebSituation): WebNode[] =>
   s.recent.length === 0 || !s.showChips
     ? []
-    : [node('Group', { key: 'chips', className: L.chipRow }, s.recent.map((q, i) => node('Button', {
-      key: `chip-${q}`,
-      testID: `parcel-search-suggestion-${q}`,
-      size: 'lg',
-      variant: 'outline',
-      color: 'gray',
-      className: L.chip,
-      ariaLabel: { text: content('search.chip.label'), vars: { query: derived(`recent.${i}`) } },
-      onClick: { action: 'set_input', value: derived(`recent.${i}`) },
-    }, [derived(`recent.${i}`)])))];
+    : [node('Stack', { key: 'recent', className: L.recent }, [
+      node('Text', { key: 'recent-title', testID: 'parcel-search-recent-title', className: L.recentTitle }, [content('search.recent.title')]),
+      ...s.recent.map((q, i) => node('Button', {
+        key: `chip-${q}`,
+        testID: `parcel-search-suggestion-${q}`,
+        size: 'lg',
+        variant: 'subtle',
+        color: 'gray',
+        className: i === 0 ? L.recentRowFirst : L.recentRow,
+        ariaLabel: { text: content('search.chip.label'), vars: { query: derived(`recent.${i}`) } },
+        onClick: { action: 'set_input', value: derived(`recent.${i}`) },
+      }, [
+        node('Icon', { key: 'recent-icon', name: 'clock', className: L.recentIcon }),
+        node('Text', { key: 'recent-text', component: 'span', className: L.recentText }, [derived(`recent.${i}`)]),
+      ])),
+    ])];
 
 const notice = (key: string, testID: string, color: string, textClassName: string, text: Ref | Template, extra: WebNode[] = []): WebNode =>
   node('Alert', { key, testID, color, variant: 'light', className: L.notice }, [
@@ -279,11 +338,13 @@ const drop = (s: WebSituation): WebNode[] => {
   return lines.length === 0 ? [] : [node('Stack', { key: 'drop', testID: 'parcel-search-drop', className: L.drop }, lines)];
 };
 
-/** The props tree of one render. Block order is the mobile binding's (MF-35 must-survive row 17) without the legal line, which is in the footer (last child, MF-91). */
+/** The props tree of one render. Block order is the mobile binding's (MF-35 must-survive row 17) without the legal line, which is in the footer (last child, MF-91).
+ *  task-480 commit 6a: the Small Pages top bar is the first child (the parity lock's third ruled difference). */
 export function searchWebTree(s: WebSituation): WebNode {
   return node('Stack', { key: 'screen', testID: 'parcel-search-screen', className: L.screen }, [
+    bar(),
     node('Stack', { key: 'column', testID: 'parcel-search-column', className: L.column }, [
-      header(),
+      header(s),
       box(s),
       ...reportsLeft(s),
       ...chips(s),
@@ -392,11 +453,17 @@ function renderWebNode(n: WebNode, ctx: Ctx): ReactNode {
     case 'Stack':
       return <Stack key={k} {...base} {...defined({ component: p.component })}>{kids}</Stack>;
     case 'Group':
-      return <Group key={k} {...base}>{kids}</Group>;
+      return <Group key={k} {...base} {...defined({ component: p.component })}>{kids}</Group>; // task-480 commit 6a: the bar is a header and a nav, as Stack takes component
     case 'Title':
       return <Title key={k} {...base}>{kids}</Title>;
     case 'Text':
-      return <Text key={k} {...base} {...defined({ component: p.component })}>{kids}</Text>;
+      // task-480 commit 6a (RR-0583, the StaticBinding rule): a text link is a Text drawn as the Next Link, a same-origin path only; the live switch does not
+      // disable it (the WSB Button link rule). A span may take the font of its line (inherit), as the bar wordmark's BLD does.
+      if (p.href !== undefined) {
+        if (typeof p.href !== 'string' || !/^\/(?!\/)/.test(p.href)) throw new Error(`SearchBinding: href ${JSON.stringify(p.href)} is not a same-origin path`);
+        return <Text key={k} {...base} component={Link} href={p.href}>{kids}</Text>;
+      }
+      return <Text key={k} {...base} {...defined({ component: p.component, inherit: p.inherit === true ? true : undefined })}>{kids}</Text>;
     case 'TextInput':
       return (
         <TextInput key={k} {...base}
@@ -410,6 +477,8 @@ function renderWebNode(n: WebNode, ctx: Ctx): ReactNode {
           disabled={off}
         />
       );
+    case 'Icon': // task-480: the closed icon list (FE-62 N1); an unknown name throws there
+      return <StaticIcon key={k} name={String(p.name)} className={typeof p.className === 'string' ? p.className : undefined} />;
     case 'Loader':
       return <Loader key={k} {...base} {...defined({ size: p.size, color: p.color, 'aria-label': text(p.ariaLabel, ctx) })} />;
     case 'Alert':

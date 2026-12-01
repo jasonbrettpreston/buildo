@@ -1,0 +1,121 @@
+{
+ "$comment": "Pre-registration, task MF-102 (McApp walk-fix card 1: the search page and semi page fixes from the 26 Nov phone walk, fourteen items, with the server change for the semi check lines; the web search page items 1 to 7 and the shared strings (RR-0587 D1 A); task-480; lane mcapp480), prereg 1, committed alone and first with the MF-102 queue row and the panel record, before the work commits (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine path is touched (the one server change is request validation in src/app/api/parcels/lookup/types.ts), so every total below is copied from prereg-MF-104-1.json, the newest prereg on this branch. rules[] holds RULED register rows only (Spec 135), the same set as the app rows MF-101 and MF-103 prereg 1: FE-05 (no maths on the phone), FE-18 (every displayed field binds to a source), FE-31 (pages stay descriptor + content + existing library components), FE-36 (navigation is a route). The operator rulings the plan rests on are listed in rulings; the expected test names are listed in expected_tests (plan section 3 and the web half section 2). In-file round 220 (claimed in ~/Buildo-scratch/ids/round-220).",
+ "schema": "coa-round-prereg-v1",
+ "round": 220,
+ "task": "MF-102",
+ "rules": [
+  "FE-05",
+  "FE-18",
+  "FE-31",
+  "FE-36"
+ ],
+ "rulings": [
+  "RR-0516 (MD:2677 \"1 y 2 y 3 on enter and when the city is typed.\")",
+  "RR-0532 (MD:2747, W1 A, W2 A, W5 A, W6 B)",
+  "RR-0575 (MD:2971 \"1. yes 2. yes 3. yes\")",
+  "RR-0576 (MD:2977 \"4. fine  5. fine\")",
+  "RR-0577 (MD:2982 \"Question 2 - The mock draws - approved.\")",
+  "RR-0587 (MD:3030 \"Decision 1 - A\" and \"Decision 2 - yes\")",
+  "RR-0651 (MD:3327 \"I'll accept your recommendations for questions 1-5 on task 480\")",
+  "RR-0652 (MD:3336 \"keep both.\")"
+ ],
+ "plan_ref": "backlog task-480 Implementation Plan (PLAN-v2 with the web half v2, the web half round 2 folds and the round 3 folds, which win where they differ); docs/reports/reviews/task-480/GROUNDER-PLAN.md, TRIAGE-PLAN.md, QUESTIONS-RULED.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "src/tests/parcel-lookup-gate.infra.test.ts (fast with semi=answered is legal)",
+  "mobile/__tests__/semiQuestionPage.behaviour.test.tsx (a tap moves on; no Continue)",
+  "mobile/__tests__/useParcelLookup.test.ts",
+  "mobile/__tests__/semiAnswersStore.test.ts (new)",
+  "mobile/__tests__/lotForm.test.ts",
+  "mobile/__tests__/reportScreen.mount.behaviour.test.tsx",
+  "mobile/__tests__/parcelSearchMatch.test.ts",
+  "mobile/__tests__/parcelSearchScreen.behaviour.test.tsx",
+  "mobile/__tests__/parcelScreens.golden.test.ts",
+  "mobile/__tests__/reportChecked.behaviour.test.tsx",
+  "src/tests/surfaces/static-page.logic.test.ts",
+  "src/tests/surfaces/search-web-binding.ui.test.tsx",
+  "src/tests/surfaces/search-parity.golden.test.ts"
+ ],
+ "expected_other_moves": [
+  "the golden 25 lots (all 156.63 to 947.38 m2, inside the window): 0 values move on any report target",
+  "a lot whose stored lot_size_sqm is under 50 or over 5,000 m2: every option that would be shown, or is already not evaluated, moves to not_evaluated with reason lot_size_implausible (displayed \"Not yet evaluated\"); options hidden today (not_permitted, not_applicable, not_buildable) stay hidden (default i); the lot loses lot.size (F2) and sheet.record (H0) (RR-0612 2a)",
+  "on out-of-window lots the reason not_in_engine_population becomes lot_size_implausible, and a stored reason sentence (for example the semi prompt or no existing house) is replaced by Not yet evaluated (RR-0612 2b); about 6,200 lots at most (4,297 under, 1,923 over, the comment at src/lib/report-projection/project.ts:87, not re-read: UNVERIFIED)",
+  "in-window lots and lots with no recorded size (default v): 0 moves",
+  "the lookup response sends lot_size_sqm and lot_size_sqft as null for an out-of-window lot (default iv); the loading-screen Lot line is not sent for it (default iii)",
+  "report-presentation.json gains one status_text line; the 105 goldens that carry its fingerprint are restamped by the capture tools, fingerprint only (other changes: 0), after task-474 folds"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file"
+}

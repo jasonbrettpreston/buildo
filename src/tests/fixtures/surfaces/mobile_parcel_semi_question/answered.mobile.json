@@ -51,6 +51,21 @@
                 "children": []
               }
             ]
+          },
+          {
+            "component": "Text",
+            "props": {
+              "key": "title",
+              "testID": "parcel-semi-title",
+              "className": "flex-1 text-[15px] leading-[20px] font-bold text-report-ink dark:text-report-ink",
+              "numberOfLines": 1,
+              "role": "heading"
+            },
+            "children": [
+              {
+                "derived": "address"
+              }
+            ]
           }
         ]
       },
@@ -82,7 +97,7 @@
                 "props": {
                   "key": "question",
                   "testID": "parcel-semi-question",
-                  "className": "mt-6 w-full text-[26px] leading-[32px] font-bold text-report-ink",
+                  "className": "mt-6 mb-3 w-full text-[26px] leading-[32px] font-bold text-report-ink",
                   "role": "header"
                 },
                 "children": [
@@ -249,41 +264,6 @@
                     ]
                   }
                 ]
-              },
-              {
-                "component": "Button",
-                "props": {
-                  "key": "continue",
-                  "testID": "parcel-semi-continue",
-                  "variant": "default",
-                  "className": "mt-6 min-h-[48px] w-full rounded-xl",
-                  "disabled": false,
-                  "accessibilityRole": "button",
-                  "accessibilityState": {
-                    "disabled": false
-                  },
-                  "accessibilityLabel": {
-                    "content": "select.label"
-                  },
-                  "onPress": {
-                    "action": "push",
-                    "route": "/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=semi_half"
-                  }
-                },
-                "children": [
-                  {
-                    "component": "Text",
-                    "props": {
-                      "key": "continue-text",
-                      "className": "text-base font-bold text-report-ink"
-                    },
-                    "children": [
-                      {
-                        "content": "select.go"
-                      }
-                    ]
-                  }
-                ]
               }
             ]
           }
@@ -293,8 +273,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.content.json": "abc67c4ffcdca858",
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.descriptor.json": "c6f7476b5ec3a6fa"
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.content.json": "5bd082d08c53444e",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_semi_question.descriptor.json": "02718db3b6a50f3a"
     }
   }
 }

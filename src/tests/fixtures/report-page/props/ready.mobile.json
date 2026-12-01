@@ -114,630 +114,637 @@
     "props": {
       "key": "report-checked",
       "testID": "report-checked-ready",
-      "className": "flex-1 gap-[18px] bg-report-page px-[16px] pb-[24px] pt-[20px]"
+      "className": "flex-1 bg-report-page"
     },
     "children": [
       {
-        "component": "Text",
+        "component": "ScrollView",
         "props": {
-          "key": "label",
-          "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-quiet",
-          "role": "heading"
-        },
-        "children": [
-          {
-            "content": "checks.label"
-          }
-        ]
-      },
-      {
-        "component": "View",
-        "props": {
-          "key": "lines",
-          "className": "gap-[9px]"
+          "key": "checked-scroll",
+          "testID": "checked-scroll",
+          "className": "flex-1"
         },
         "children": [
           {
             "component": "View",
             "props": {
-              "key": "line-citywide-lots",
-              "testID": "report-line-citywide-lots",
-              "className": "flex-row items-start gap-[10px]"
+              "key": "checked-body",
+              "className": "gap-[18px] px-[16px] pb-[24px] pt-[20px]"
             },
             "children": [
               {
-                "component": "Svg",
+                "component": "Text",
                 "props": {
-                  "key": "tick",
-                  "viewBox": "0 0 24 24",
-                  "width": "18",
-                  "height": "18"
+                  "key": "label",
+                  "className": "text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-quiet",
+                  "role": "heading"
                 },
                 "children": [
                   {
-                    "component": "SvgLine",
-                    "props": {
-                      "key": "tick-a",
-                      "x1": "5",
-                      "y1": "12.5",
-                      "x2": "9.5",
-                      "y2": "17",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
-                    },
-                    "children": []
-                  },
-                  {
-                    "component": "SvgLine",
-                    "props": {
-                      "key": "tick-b",
-                      "x1": "9.5",
-                      "y1": "17",
-                      "x2": "19",
-                      "y2": "7.5",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
-                    },
-                    "children": []
+                    "content": "checks.label"
                   }
                 ]
               },
               {
-                "component": "Text",
+                "component": "View",
                 "props": {
-                  "key": "text",
-                  "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                  "key": "lines",
+                  "className": "gap-[9px]"
                 },
                 "children": [
                   {
-                    "derived": "checked.groups.0.lines.0.text"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "View",
-            "props": {
-              "key": "line-citywide-regulations",
-              "testID": "report-line-citywide-regulations",
-              "className": "flex-row items-start gap-[10px]"
-            },
-            "children": [
-              {
-                "component": "Svg",
-                "props": {
-                  "key": "tick",
-                  "viewBox": "0 0 24 24",
-                  "width": "18",
-                  "height": "18"
-                },
-                "children": [
-                  {
-                    "component": "SvgLine",
+                    "component": "View",
                     "props": {
-                      "key": "tick-a",
-                      "x1": "5",
-                      "y1": "12.5",
-                      "x2": "9.5",
-                      "y2": "17",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
+                      "key": "line-citywide-lots",
+                      "testID": "report-line-citywide-lots",
+                      "className": "flex-row items-start gap-[10px]"
                     },
-                    "children": []
+                    "children": [
+                      {
+                        "component": "Svg",
+                        "props": {
+                          "key": "tick",
+                          "viewBox": "0 0 24 24",
+                          "width": "18",
+                          "height": "18"
+                        },
+                        "children": [
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-a",
+                              "x1": "5",
+                              "y1": "12.5",
+                              "x2": "9.5",
+                              "y2": "17",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-b",
+                              "x1": "9.5",
+                              "y1": "17",
+                              "x2": "19",
+                              "y2": "7.5",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                        },
+                        "children": [
+                          {
+                            "derived": "checked.groups.0.lines.0.text"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "component": "SvgLine",
+                    "component": "View",
                     "props": {
-                      "key": "tick-b",
-                      "x1": "9.5",
-                      "y1": "17",
-                      "x2": "19",
-                      "y2": "7.5",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
+                      "key": "line-citywide-regulations",
+                      "testID": "report-line-citywide-regulations",
+                      "className": "flex-row items-start gap-[10px]"
                     },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "text",
-                  "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
-                },
-                "children": [
-                  {
-                    "derived": "checked.groups.0.lines.1.text"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "View",
-            "props": {
-              "key": "line-citywide-buildings",
-              "testID": "report-line-citywide-buildings",
-              "className": "flex-row items-start gap-[10px]"
-            },
-            "children": [
-              {
-                "component": "Svg",
-                "props": {
-                  "key": "tick",
-                  "viewBox": "0 0 24 24",
-                  "width": "18",
-                  "height": "18"
-                },
-                "children": [
-                  {
-                    "component": "SvgLine",
-                    "props": {
-                      "key": "tick-a",
-                      "x1": "5",
-                      "y1": "12.5",
-                      "x2": "9.5",
-                      "y2": "17",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
-                    },
-                    "children": []
+                    "children": [
+                      {
+                        "component": "Svg",
+                        "props": {
+                          "key": "tick",
+                          "viewBox": "0 0 24 24",
+                          "width": "18",
+                          "height": "18"
+                        },
+                        "children": [
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-a",
+                              "x1": "5",
+                              "y1": "12.5",
+                              "x2": "9.5",
+                              "y2": "17",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-b",
+                              "x1": "9.5",
+                              "y1": "17",
+                              "x2": "19",
+                              "y2": "7.5",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                        },
+                        "children": [
+                          {
+                            "derived": "checked.groups.0.lines.1.text"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "component": "SvgLine",
+                    "component": "View",
                     "props": {
-                      "key": "tick-b",
-                      "x1": "9.5",
-                      "y1": "17",
-                      "x2": "19",
-                      "y2": "7.5",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
+                      "key": "line-citywide-buildings",
+                      "testID": "report-line-citywide-buildings",
+                      "className": "flex-row items-start gap-[10px]"
                     },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "text",
-                  "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
-                },
-                "children": [
-                  {
-                    "derived": "checked.groups.0.lines.2.text"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "View",
-            "props": {
-              "key": "line-citywide-builds",
-              "testID": "report-line-citywide-builds",
-              "className": "flex-row items-start gap-[10px]"
-            },
-            "children": [
-              {
-                "component": "Svg",
-                "props": {
-                  "key": "tick",
-                  "viewBox": "0 0 24 24",
-                  "width": "18",
-                  "height": "18"
-                },
-                "children": [
-                  {
-                    "component": "SvgLine",
-                    "props": {
-                      "key": "tick-a",
-                      "x1": "5",
-                      "y1": "12.5",
-                      "x2": "9.5",
-                      "y2": "17",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
-                    },
-                    "children": []
+                    "children": [
+                      {
+                        "component": "Svg",
+                        "props": {
+                          "key": "tick",
+                          "viewBox": "0 0 24 24",
+                          "width": "18",
+                          "height": "18"
+                        },
+                        "children": [
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-a",
+                              "x1": "5",
+                              "y1": "12.5",
+                              "x2": "9.5",
+                              "y2": "17",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-b",
+                              "x1": "9.5",
+                              "y1": "17",
+                              "x2": "19",
+                              "y2": "7.5",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                        },
+                        "children": [
+                          {
+                            "derived": "checked.groups.0.lines.2.text"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "component": "SvgLine",
+                    "component": "View",
                     "props": {
-                      "key": "tick-b",
-                      "x1": "9.5",
-                      "y1": "17",
-                      "x2": "19",
-                      "y2": "7.5",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
+                      "key": "line-citywide-builds",
+                      "testID": "report-line-citywide-builds",
+                      "className": "flex-row items-start gap-[10px]"
                     },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "text",
-                  "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
-                },
-                "children": [
-                  {
-                    "derived": "checked.groups.0.lines.3.text"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "View",
-            "props": {
-              "key": "line-citywide-map_areas",
-              "testID": "report-line-citywide-map_areas",
-              "className": "flex-row items-start gap-[10px]"
-            },
-            "children": [
-              {
-                "component": "Svg",
-                "props": {
-                  "key": "tick",
-                  "viewBox": "0 0 24 24",
-                  "width": "18",
-                  "height": "18"
-                },
-                "children": [
-                  {
-                    "component": "SvgLine",
-                    "props": {
-                      "key": "tick-a",
-                      "x1": "5",
-                      "y1": "12.5",
-                      "x2": "9.5",
-                      "y2": "17",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
-                    },
-                    "children": []
+                    "children": [
+                      {
+                        "component": "Svg",
+                        "props": {
+                          "key": "tick",
+                          "viewBox": "0 0 24 24",
+                          "width": "18",
+                          "height": "18"
+                        },
+                        "children": [
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-a",
+                              "x1": "5",
+                              "y1": "12.5",
+                              "x2": "9.5",
+                              "y2": "17",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-b",
+                              "x1": "9.5",
+                              "y1": "17",
+                              "x2": "19",
+                              "y2": "7.5",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                        },
+                        "children": [
+                          {
+                            "derived": "checked.groups.0.lines.3.text"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "component": "SvgLine",
+                    "component": "View",
                     "props": {
-                      "key": "tick-b",
-                      "x1": "9.5",
-                      "y1": "17",
-                      "x2": "19",
-                      "y2": "7.5",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
+                      "key": "line-citywide-map_areas",
+                      "testID": "report-line-citywide-map_areas",
+                      "className": "flex-row items-start gap-[10px]"
                     },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "text",
-                  "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
-                },
-                "children": [
-                  {
-                    "derived": "checked.groups.0.lines.4.text"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "View",
-            "props": {
-              "key": "line-lot-area",
-              "testID": "report-line-lot-area",
-              "className": "flex-row items-start gap-[10px]"
-            },
-            "children": [
-              {
-                "component": "Svg",
-                "props": {
-                  "key": "tick",
-                  "viewBox": "0 0 24 24",
-                  "width": "18",
-                  "height": "18"
-                },
-                "children": [
-                  {
-                    "component": "SvgLine",
-                    "props": {
-                      "key": "tick-a",
-                      "x1": "5",
-                      "y1": "12.5",
-                      "x2": "9.5",
-                      "y2": "17",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
-                    },
-                    "children": []
+                    "children": [
+                      {
+                        "component": "Svg",
+                        "props": {
+                          "key": "tick",
+                          "viewBox": "0 0 24 24",
+                          "width": "18",
+                          "height": "18"
+                        },
+                        "children": [
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-a",
+                              "x1": "5",
+                              "y1": "12.5",
+                              "x2": "9.5",
+                              "y2": "17",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-b",
+                              "x1": "9.5",
+                              "y1": "17",
+                              "x2": "19",
+                              "y2": "7.5",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                        },
+                        "children": [
+                          {
+                            "derived": "checked.groups.0.lines.4.text"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "component": "SvgLine",
+                    "component": "View",
                     "props": {
-                      "key": "tick-b",
-                      "x1": "9.5",
-                      "y1": "17",
-                      "x2": "19",
-                      "y2": "7.5",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
+                      "key": "line-lot-area",
+                      "testID": "report-line-lot-area",
+                      "className": "flex-row items-start gap-[10px]"
                     },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "text",
-                  "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
-                },
-                "children": [
-                  {
-                    "derived": "checked.groups.1.lines.0.text"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "View",
-            "props": {
-              "key": "line-lot-limits",
-              "testID": "report-line-lot-limits",
-              "className": "flex-row items-start gap-[10px]"
-            },
-            "children": [
-              {
-                "component": "Svg",
-                "props": {
-                  "key": "tick",
-                  "viewBox": "0 0 24 24",
-                  "width": "18",
-                  "height": "18"
-                },
-                "children": [
-                  {
-                    "component": "SvgLine",
-                    "props": {
-                      "key": "tick-a",
-                      "x1": "5",
-                      "y1": "12.5",
-                      "x2": "9.5",
-                      "y2": "17",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
-                    },
-                    "children": []
+                    "children": [
+                      {
+                        "component": "Svg",
+                        "props": {
+                          "key": "tick",
+                          "viewBox": "0 0 24 24",
+                          "width": "18",
+                          "height": "18"
+                        },
+                        "children": [
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-a",
+                              "x1": "5",
+                              "y1": "12.5",
+                              "x2": "9.5",
+                              "y2": "17",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-b",
+                              "x1": "9.5",
+                              "y1": "17",
+                              "x2": "19",
+                              "y2": "7.5",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                        },
+                        "children": [
+                          {
+                            "derived": "checked.groups.1.lines.0.text"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "component": "SvgLine",
+                    "component": "View",
                     "props": {
-                      "key": "tick-b",
-                      "x1": "9.5",
-                      "y1": "17",
-                      "x2": "19",
-                      "y2": "7.5",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
+                      "key": "line-lot-limits",
+                      "testID": "report-line-lot-limits",
+                      "className": "flex-row items-start gap-[10px]"
                     },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "text",
-                  "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
-                },
-                "children": [
-                  {
-                    "derived": "checked.groups.1.lines.1.text"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "View",
-            "props": {
-              "key": "line-lot-ravine_out",
-              "testID": "report-line-lot-ravine_out",
-              "className": "flex-row items-start gap-[10px]"
-            },
-            "children": [
-              {
-                "component": "Svg",
-                "props": {
-                  "key": "tick",
-                  "viewBox": "0 0 24 24",
-                  "width": "18",
-                  "height": "18"
-                },
-                "children": [
-                  {
-                    "component": "SvgLine",
-                    "props": {
-                      "key": "tick-a",
-                      "x1": "5",
-                      "y1": "12.5",
-                      "x2": "9.5",
-                      "y2": "17",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
-                    },
-                    "children": []
+                    "children": [
+                      {
+                        "component": "Svg",
+                        "props": {
+                          "key": "tick",
+                          "viewBox": "0 0 24 24",
+                          "width": "18",
+                          "height": "18"
+                        },
+                        "children": [
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-a",
+                              "x1": "5",
+                              "y1": "12.5",
+                              "x2": "9.5",
+                              "y2": "17",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-b",
+                              "x1": "9.5",
+                              "y1": "17",
+                              "x2": "19",
+                              "y2": "7.5",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                        },
+                        "children": [
+                          {
+                            "derived": "checked.groups.1.lines.1.text"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "component": "SvgLine",
+                    "component": "View",
                     "props": {
-                      "key": "tick-b",
-                      "x1": "9.5",
-                      "y1": "17",
-                      "x2": "19",
-                      "y2": "7.5",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
+                      "key": "line-lot-ravine_out",
+                      "testID": "report-line-lot-ravine_out",
+                      "className": "flex-row items-start gap-[10px]"
                     },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "text",
-                  "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
-                },
-                "children": [
-                  {
-                    "derived": "checked.groups.1.lines.2.text"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "View",
-            "props": {
-              "key": "line-lot-heritage_out",
-              "testID": "report-line-lot-heritage_out",
-              "className": "flex-row items-start gap-[10px]"
-            },
-            "children": [
-              {
-                "component": "Svg",
-                "props": {
-                  "key": "tick",
-                  "viewBox": "0 0 24 24",
-                  "width": "18",
-                  "height": "18"
-                },
-                "children": [
-                  {
-                    "component": "SvgLine",
-                    "props": {
-                      "key": "tick-a",
-                      "x1": "5",
-                      "y1": "12.5",
-                      "x2": "9.5",
-                      "y2": "17",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
-                    },
-                    "children": []
+                    "children": [
+                      {
+                        "component": "Svg",
+                        "props": {
+                          "key": "tick",
+                          "viewBox": "0 0 24 24",
+                          "width": "18",
+                          "height": "18"
+                        },
+                        "children": [
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-a",
+                              "x1": "5",
+                              "y1": "12.5",
+                              "x2": "9.5",
+                              "y2": "17",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-b",
+                              "x1": "9.5",
+                              "y1": "17",
+                              "x2": "19",
+                              "y2": "7.5",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                        },
+                        "children": [
+                          {
+                            "derived": "checked.groups.1.lines.2.text"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "component": "SvgLine",
+                    "component": "View",
                     "props": {
-                      "key": "tick-b",
-                      "x1": "9.5",
-                      "y1": "17",
-                      "x2": "19",
-                      "y2": "7.5",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
+                      "key": "line-lot-heritage_out",
+                      "testID": "report-line-lot-heritage_out",
+                      "className": "flex-row items-start gap-[10px]"
                     },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "text",
-                  "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
-                },
-                "children": [
-                  {
-                    "derived": "checked.groups.1.lines.3.text"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "View",
-            "props": {
-              "key": "line-lot-decisions",
-              "testID": "report-line-lot-decisions",
-              "className": "flex-row items-start gap-[10px]"
-            },
-            "children": [
-              {
-                "component": "Svg",
-                "props": {
-                  "key": "tick",
-                  "viewBox": "0 0 24 24",
-                  "width": "18",
-                  "height": "18"
-                },
-                "children": [
-                  {
-                    "component": "SvgLine",
-                    "props": {
-                      "key": "tick-a",
-                      "x1": "5",
-                      "y1": "12.5",
-                      "x2": "9.5",
-                      "y2": "17",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
-                    },
-                    "children": []
+                    "children": [
+                      {
+                        "component": "Svg",
+                        "props": {
+                          "key": "tick",
+                          "viewBox": "0 0 24 24",
+                          "width": "18",
+                          "height": "18"
+                        },
+                        "children": [
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-a",
+                              "x1": "5",
+                              "y1": "12.5",
+                              "x2": "9.5",
+                              "y2": "17",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-b",
+                              "x1": "9.5",
+                              "y1": "17",
+                              "x2": "19",
+                              "y2": "7.5",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                        },
+                        "children": [
+                          {
+                            "derived": "checked.groups.1.lines.3.text"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "component": "SvgLine",
+                    "component": "View",
                     "props": {
-                      "key": "tick-b",
-                      "x1": "9.5",
-                      "y1": "17",
-                      "x2": "19",
-                      "y2": "7.5",
-                      "stroke": "#1a7340",
-                      "strokeWidth": "2.25"
+                      "key": "line-lot-decisions",
+                      "testID": "report-line-lot-decisions",
+                      "className": "flex-row items-start gap-[10px]"
                     },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "text",
-                  "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
-                },
-                "children": [
-                  {
-                    "derived": "checked.groups.1.lines.4.text"
+                    "children": [
+                      {
+                        "component": "Svg",
+                        "props": {
+                          "key": "tick",
+                          "viewBox": "0 0 24 24",
+                          "width": "18",
+                          "height": "18"
+                        },
+                        "children": [
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-a",
+                              "x1": "5",
+                              "y1": "12.5",
+                              "x2": "9.5",
+                              "y2": "17",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          },
+                          {
+                            "component": "SvgLine",
+                            "props": {
+                              "key": "tick-b",
+                              "x1": "9.5",
+                              "y1": "17",
+                              "x2": "19",
+                              "y2": "7.5",
+                              "stroke": "#1a7340",
+                              "strokeWidth": "2.25"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "text",
+                          "className": "flex-1 text-[14px] leading-[20px] font-normal text-report-ink"
+                        },
+                        "children": [
+                          {
+                            "derived": "checked.groups.1.lines.4.text"
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
             ]
-          }
-        ]
-      },
-      {
-        "component": "Text",
-        "props": {
-          "key": "dates",
-          "className": "text-[13px] leading-[18px] font-normal text-report-quiet"
-        },
-        "children": [
-          {
-            "derived": "checked.dates.text"
           }
         ]
       },
@@ -746,7 +753,7 @@
         "props": {
           "key": "end",
           "testID": "report-ready",
-          "className": "mt-auto gap-[12px] border-t border-report-line pt-[8px]"
+          "className": "gap-[6px] border-t border-report-line bg-report-page px-[20px] pt-[10px] pb-[12px]"
         },
         "children": [
           {
@@ -785,6 +792,18 @@
                     "derived": "checked.open.text"
                   }
                 ]
+              }
+            ]
+          },
+          {
+            "component": "Text",
+            "props": {
+              "key": "dates",
+              "className": "text-center text-[10px] leading-[14px] font-normal text-report-soft"
+            },
+            "children": [
+              {
+                "derived": "checked.dates.text"
               }
             ]
           }

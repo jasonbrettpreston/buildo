@@ -33,6 +33,8 @@ export const INTENTIONALLY_CHANGED: Record<string, string> = {
   'parcel-search-prompt': 'the type-more prompt line is dropped; Enter on a too-short entry shows the No lot found line (operator RR-0495, MORNING-DECISIONS.md:2579, verbatim "correct"; task-465)',
   'Type at least {SEARCH_MIN_QUERY_LEN} characters to search.': 'the type-more prompt line is dropped (operator RR-0495, MORNING-DECISIONS.md:2579, verbatim "correct"; task-465)',
   'No parcel found for that address.': 'the miss line becomes "No lot found for <the typed text>" under the box after Enter (task-465 card item 3; operator RR-0483, MD:2523 "can\'t find 41 derwyn"; RR-0487, MD:2543, the approved mock state 4)',
+  // task-480 (dated 2026-12-01): one ruled change.
+  'Lots are only available in Toronto.': 'the outside-Toronto line becomes the mock\'s "MaxBLD covers Toronto addresses only." (operator RR-0577, MORNING-DECISIONS.md:2982, verbatim "Question 2 - The mock draws - approved"; RR-0651 item 5, the line also shows while typing a listed city or a non-M postal code; task-480 commit 5)',
 };
 
 const fill = (s: string): string => s.replace(/\$?\{([A-Z_]+)\}/g, (m, k: string) => CONFIG[k] ?? m).replace(/\$?\{[^}]+\}/g, '{}');

@@ -12,11 +12,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, AppState } from 'react-native';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import * as Sentry from '@sentry/react-native';
 import { fetchWithAuth } from '@/lib/apiClient';
 import { AccountDeletedError, ApiError, RateLimitError } from '@/lib/errors';
 import { useAuthStore } from '@/store/authStore';
+import { useSemiAnswersStore } from '@/store/semiAnswersStore';
+import type { SemiAnswer } from '@/lib/lotForm';
 import { boundedWait, SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import searchSlice from '@/generated/surfaces/mobile_parcel_search.json';
 import { sliceNumber } from '@/lib/sliceConfig';
@@ -40,7 +42,8 @@ export async function fetchParcelLookup(
   // SRCH.SEMI stage 2 (task-319, MF-93; RR-0278): `semi: 'answered'` is the one optional flag the semi question page sends at Continue, so the
   // server counts the lot once its report is produced (contract_parcels_lookup, route.ts). It belongs to the parcelId form only.
   // task-267 LOAD.2 (PLAN-267-v2 step 4): `fast: '1'` is the report screen's fast read (the stored page or the What we checked view, never a compute); it
-  // belongs to the parcelId form and is never sent with semi (the server refuses the pair).
+  // belongs to the parcelId form. task-480 commit 2 (item 14; RR-0532 W6 B): it may carry semi=answered (the semi page's tap; the server takes the pair
+  // since task-480 commit 1). Prior: "never sent with semi (the server refuses the pair)".
   params: { q: string } | { parcelId: string; semi?: 'answered'; fast?: '1' },
 ): Promise<ConsumerParcelLookupResult> {
   const qs = 'q' in params
@@ -106,7 +109,7 @@ export function parcelLookupParams(parcelId: string, semi?: string): { parcelId:
 /**
  * Detail lookup by parcelId. Depends ONLY on `['parcel-lookup', parcelId]` (Spec 100 §4 /
  * fold #9 query-key hygiene) — never on the search query string. `semi` is the report route's param (the report screen only); it changes the request,
- * not the key (the semi page stores its answered result under the same key, useSetParcelLookup).
+ * not the key (the semi page stores its answered result under the same key with a page, useStoreAnsweredLookup).
  */
 export function useParcelLookup(parcelId: string | undefined, semi?: string, gate = true) {
   const accessToken = useAuthStore((s) => s.accessToken);
@@ -148,14 +151,15 @@ export const reportClock = {
 
 /** The fast read (fast=1): the stored page or the checked view, never a compute. A page it finds is stored under the report's own key, so no report read
  *  is sent for it. No retry (it is optional and shares the parcels-lookup bucket with the report read). */
-export function useParcelChecking(parcelId: string | undefined, send: boolean) {
+export function useParcelChecking(parcelId: string | undefined, send: boolean, semi?: string) {
   const accessToken = useAuthStore((s) => s.accessToken);
   const queryClient = useQueryClient();
   return useQuery({
     queryKey: ['parcel-checking', parcelId],
     queryFn: async () => {
       // enabled below holds the query until parcelId is set, so the query function never runs without it
-      const r = await fetchParcelLookup({ parcelId: parcelId!, fast: '1' });
+      // task-480 commit 3 (item 10): an answered lot (the route or this phone's memory) sends the fast read with semi=answered (legal since commit 1).
+      const r = await fetchParcelLookup({ parcelId: parcelId!, ...(semi === 'answered' ? { semi: 'answered' as const } : {}), fast: '1' });
       if (r.page) queryClient.setQueryData(['parcel-lookup', parcelId], r);
       return r;
     },
@@ -166,7 +170,7 @@ export function useParcelChecking(parcelId: string | undefined, send: boolean) {
 
 /**
  * task-267 LOAD.2 + task-317 LOAD.4: the report screen's reads and clock. The fast read is sent first unless the lot's page is already in the cache
- * (opened on this phone: the lines are skipped, RR-0485 item 5) or the route carries the semi answer; the report read only after the fast read settles
+ * (opened on this phone: the lines are skipped, RR-0485 item 5) or the semi page has seeded the checking entry (task-480; prior: the route carries the semi answer); the report read only after the fast read settles
  * with no page (or fails). The clock starts at the pick mark; it ticks while the screen waits and stops at an ending, so the lines stay as far as they got
  * (RR-0492 item 2). Every signal it returns is stable (Spec 99 §6.5): timestamps and settled answers, never isFetching.
  */
@@ -175,8 +179,11 @@ export function useReportScreen(parcelId: string | undefined, semi?: string) {
   const id = parcelId ?? '';
   const [mountAt] = useState(() => Date.now());
   const [cachedPage] = useState(() => Boolean((queryClient.getQueryData(['parcel-lookup', parcelId]) as ConsumerParcelLookupResult | undefined)?.page));
-  const sendFast = semi === undefined && !cachedPage;
-  const checking = useParcelChecking(parcelId, sendFast);
+  // task-480 commits 2 and 3 (items 14 and 10): with a semi value the fast read is skipped only when the semi page has already seeded the checking entry
+  // (storeAnsweredLookup); an answered lot reopened from this phone's memory sends the fast answered read so its lines play. Prior: semi === undefined only.
+  const [seeded] = useState(() => queryClient.getQueryData(['parcel-checking', parcelId]) !== undefined);
+  const sendFast = !cachedPage && !(semi !== undefined && seeded);
+  const checking = useParcelChecking(parcelId, sendFast, semi);
   const fastDone = !sendFast || checking.isError || (checking.data !== undefined && !checking.data.page);
   const report = useParcelLookup(parcelId, semi, fastDone);
   const [mark] = useState(() => reportClock.mark(id, mountAt));
@@ -248,25 +255,36 @@ export function useReduceMotion(): boolean {
 }
 
 /**
- * Store an answered lookup under the report's own cache key. SUITE.FIX-2 (task-353, 2026-11-19): the semi question page (a mount file) used to call
- * useQueryClient itself (9fea46277); a mount may import only framework packages, binding modules and @/hooks/ (bindings.json mount_internal, FE-31 C-2),
- * so the one setQueryData call lives here, the same key as useParcelLookup.
+ * task-480 commit 2 (item 14; PLAN-v2 item 14, "the hook seeds ['parcel-checking', id] and, with a page, ['parcel-lookup', id] (as UPL:159)"): store the
+ * semi page's fast answered read for the report screen. The checking entry always holds it: the report screen sends no second fast read when the route
+ * carries semi, and its disabled checking query returns this entry, so the lines play from it. The report entry is written only with a page (a stored
+ * lot opens at once); with no page the held answer the semi page read stays there and the report screen's kick effect reads it again once.
  */
-export function useSetParcelLookup() {
-  const queryClient = useQueryClient();
-  return useCallback(
-    (parcelId: string, result: ConsumerParcelLookupResult) => { queryClient.setQueryData(['parcel-lookup', parcelId], result); },
-    [queryClient],
-  );
+export function storeAnsweredLookup(queryClient: QueryClient, parcelId: string, result: ConsumerParcelLookupResult, answer: SemiAnswer): void {
+  queryClient.setQueryData(['parcel-checking', parcelId], result);
+  if (result.page) queryClient.setQueryData(['parcel-lookup', parcelId], result);
+  // task-480 commit 3 (item 10; RR-0532 W1 A): the one writer of semiAnswersStore, on the success path only (a failed tap never reaches here).
+  useSemiAnswersStore.getState().set(parcelId, answer);
 }
 
 /**
- * FIX.SEMI (task-373, grounder D5; Spec 99 section 4 B1 99:219 "Every server fetch MUST go through TanStack Query"): the semi question page's Continue lookup,
+ * The hook form of storeAnsweredLookup. SUITE.FIX-2 (task-353, 2026-11-19): a mount may import only framework packages, binding modules and @/hooks/
+ * (bindings.json mount_internal, FE-31 C-2), so the cache writes live here. task-480 commit 2: replaces useSetParcelLookup (the report entry only).
+ */
+export function useStoreAnsweredLookup() {
+  const queryClient = useQueryClient();
+  return useCallback((parcelId: string, result: ConsumerParcelLookupResult, answer: SemiAnswer) => storeAnsweredLookup(queryClient, parcelId, result, answer), [queryClient]);
+}
+
+/**
+ * FIX.SEMI (task-373, grounder D5; Spec 99 section 4 B1 99:219 "Every server fetch MUST go through TanStack Query"): the semi question page's answered lookup,
  * the same lookup with the one flag `semi: 'answered'` (SRCH.SEMI stage 2, task-319), bounded by SEMI_CONTINUE_WAIT_MS (task-361, LX-E1: a lookup that does not
- * settle ends in the page's built error state). The Zod boundary is fetchParcelLookup's own parse.
+ * settle ends in the page's built error state). The Zod boundary is fetchParcelLookup's own parse. task-480 commit 2 (item 14): it is the FAST answered read
+ * (fast=1 with semi=answered): the stored page, else the What we checked view, never a compute, so the report screen plays the check lines first. Run by the
+ * tap on an answer (prior: by Continue, without fast).
  */
 export function answeredParcelLookup(parcelId: string): Promise<ConsumerParcelLookupResult> {
-  return boundedWait(fetchParcelLookup({ parcelId, semi: 'answered' }), SEMI_CONTINUE_WAIT_MS);
+  return boundedWait(fetchParcelLookup({ parcelId, semi: 'answered', fast: '1' }), SEMI_CONTINUE_WAIT_MS);
 }
 
 /**

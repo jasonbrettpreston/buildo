@@ -1,0 +1,462 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:49b7e74b99e6747f075eb8601816146c2690ddac56842592e7e3b172a9539278 part 1 of 1 chunk 7 of 7
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 7 of 7 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["src/tests/semi-question-design.logic.test.ts","src/tests/surfaces/page-arm.logic.test.ts","src/tests/surfaces/parcel-legacy-oracle.logic.test.ts","src/tests/surfaces/search-parity.golden.test.ts","src/tests/surfaces/search-web-binding.ui.test.tsx","src/tests/surfaces/site-footer.logic.test.ts","src/tests/surfaces/static-page.logic.test.ts","src/tests/surfaces/surface-conformance.logic.test.ts","src/tests/surfaces/surface-validate.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/src/tests/semi-question-design.logic.test.ts b/src/tests/semi-question-design.logic.test.ts
+index 5afe58d151b707f9f099ea03a4eb100f98060e13..ba4aaec0a5df722da1913ade19fb822344daafe0 100644
+--- a/src/tests/semi-question-design.logic.test.ts
++++ b/src/tests/semi-question-design.logic.test.ts
+@@ -8,7 +8,7 @@
+ // mobile/__tests__ (not run by the commit hook: UNVERIFIED unless run by hand).
+ //   the question heading is 18/24 bold and spans the same column as the cards (no narrower measure of its own);
+ //   each answer is a radio card with a dot first, no check icon, text weight 400; the chosen card has the ink dot ring;
+-//   Continue is 48 px, radius 12; the top bar is 56 px with a hairline and a chevron, outside the scroll column;
++//   (task-480: no Continue; prior: Continue is 48 px, radius 12); the top bar is 56 px with a hairline and a chevron, outside the scroll column, and names the lot;
+ //   the entitlement notice has the info icon, Try again is the secondary button, loading is a status line with no spinner;
+ //   NO shared key moved: the lot map cards, the search button and the notices keep their classes (the shared table is byte-pinned below).
+ import { describe, it, expect } from 'vitest';
+@@ -81,9 +81,24 @@ describe('task-465: the question is the focus (RR-0485 "1 inside"; the approved
+   });
+ });
+ 
+-describe('Continue, the top bar and the states', () => {
+-  it('Continue is 48 px with radius 12', () => {
+-    expect(classes(byKey(ask, 'continue'))).toEqual(expect.arrayContaining(['min-h-[48px]', 'w-full', 'rounded-xl']));
++// task-480 commit 2 (item 9; RR-0516 "1 y", RR-0577 Q3 "proposed - accepted"): prior describe "Continue, the top bar and the states" and its first case
++// "Continue is 48 px with radius 12". There is no Continue; the gap between the question and the first answer is 24 px (the question's 12 px below plus
++// the card's 12 px above) and 12 px between answers (each card's 12 px above); the bar carries the address beside Back.
++describe('no Continue, the gaps, the top bar and the states', () => {
++  it('no Continue node in any golden', () => {
++    for (const n of ['ask', 'answered', 'loading', 'error', 'redirect']) expect([n, byKey(golden(n).props, 'continue')]).toEqual([n, undefined]);
++  });
++  it('24 px between the question and the first answer, 12 px between answers', () => {
++    expect(classes(byKey(ask, 'question'))).toEqual(expect.arrayContaining(['mb-3']));
++    for (const c of cards(ask)) expect(classes(c)).toEqual(expect.arrayContaining(['mt-3']));
++  });
++  it('the bar title is the derived address after Back, one line, bold ink, filling the bar', () => {
++    const bar = byKey(ask, 'header')!;
++    const kids = bar.children.filter(isNode);
++    expect(kids.map((n) => n.props.key)).toEqual(['back', 'title']);
++    expect(kids[1]!.children).toEqual([{ derived: 'address' }]);
++    expect(kids[1]!.props.numberOfLines).toBe(1);
++    expect(classes(kids[1])).toEqual(expect.arrayContaining(['flex-1', 'font-bold', 'text-report-ink']));
+   });
+   it('the top bar is 56 px with a hairline, the first child of the screen before the scroll view, with the back chevron', () => {
+     const bar = byKey(ask, 'header')!;
+diff --git a/src/tests/surfaces/page-arm.logic.test.ts b/src/tests/surfaces/page-arm.logic.test.ts
+index 7180e98630ed26a96be1fbf0e44b9b7ad5de6ff3..d03694240e01ecc22429b9a9fda6480143bdf6c2 100644
+--- a/src/tests/surfaces/page-arm.logic.test.ts
++++ b/src/tests/surfaces/page-arm.logic.test.ts
+@@ -29,6 +29,13 @@ const CONTRACTS = ['contract_parcels_lookup'];
+ const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+ const run = (screen: Json, content: Record<string, string> = CONTENT): string[] => pageProblems(ID, screen, SUPPLIED, content, CONTRACTS);
+ const sec = (s: Json, id: string): Json => s.sections.find((x: Json) => x.id === id);
++// task-480 commit 2 (item 9; RR-0516 "1 y"): the semi screen has no Continue row, so the button cases plant one (the shape the deleted row had, with keys
++// of this content file) on the cloned screen and change its field; the checker's button branch keeps its cover. Prior: sec(s, 'continue').
++const planted = (s: Json): Json => {
++  const b = { kind: 'button', id: 'planted', when: 'ask', variant: 'default', label: 'retry.label', content: 'retry.text', idle: 'retry.text', action: 'push', target: 'route', busy: 'busy' };
++  s.sections.push(b);
++  return b;
++};
+ 
+ describe('P1 the real screen', () => {
+   it('names the binding it reads, and no name in any row is outside what that binding supplies', () => {
+@@ -42,14 +49,15 @@ describe('P2 each wrong name is refused; the same change with a valid name passe
+   const cases: Array<[string, (s: Json, v: string) => void, string, string]> = [
+     ['a when', (s, v) => { sec(s, 'loading').when = v; }, 'nearest_lot', 'ask'],
+     ["a part's when", (s, v) => { sec(s, 'error').parts[0].when = v; }, 'nearest_lot', 'schema_drift'],
+-    ['busy', (s, v) => { sec(s, 'continue').busy = v; }, 'nearest_lot', 'loading'],
++    ['busy', (s, v) => { planted(s).busy = v; }, 'nearest_lot', 'loading'],
+     ['a choices list', (s, v) => { sec(s, 'answer').list = v; }, 'candidates', 'answers'],
+     ['a choices select', (s, v) => { sec(s, 'answer').select = v; }, 'picked', 'selected'],
+-    ['a button target', (s, v) => { sec(s, 'continue').target = v; }, 'href', 'route'],
++    ['a button target', (s, v) => { planted(s).target = v; }, 'href', 'route'],
++    ['a bar title value', (s, v) => { sec(s, 'header').parts[1].value = v; }, 'street', 'address'],
+     ['a vars path', (s, v) => { sec(s, 'ratelimit').parts[0].vars.seconds = v; }, 'errors.500.x', 'errors.429.retryAfterSeconds'],
+     ['the contract', (s, v) => { s.contract = v; }, 'contract_other', 'contract_parcels_lookup'],
+     ['a content key', (s, v) => { sec(s, 'loading').content = v; }, 'state.nothing', 'state.loading'],
+-    ['a button idle key', (s, v) => { sec(s, 'continue').idle = v; }, 'select.nothing', 'select.none'],
++    ['a button idle key', (s, v) => { planted(s).idle = v; }, 'select.nothing', 'retry.label'],
+   ];
+   for (const [why, mutate, bad, good] of cases) {
+     it(`${why}: ${bad} is refused, ${good} passes`, () => {
+diff --git a/src/tests/surfaces/parcel-legacy-oracle.logic.test.ts b/src/tests/surfaces/parcel-legacy-oracle.logic.test.ts
+index b4334d5fcb73d2e0492208d9d914b993809c6890..21db301bed6269720abfc2841189187f0d8d5101 100644
+--- a/src/tests/surfaces/parcel-legacy-oracle.logic.test.ts
++++ b/src/tests/surfaces/parcel-legacy-oracle.logic.test.ts
+@@ -33,6 +33,8 @@ export const INTENTIONALLY_CHANGED: Record<string, string> = {
+   'parcel-search-prompt': 'the type-more prompt line is dropped; Enter on a too-short entry shows the No lot found line (operator RR-0495, MORNING-DECISIONS.md:2579, verbatim "correct"; task-465)',
+   'Type at least {SEARCH_MIN_QUERY_LEN} characters to search.': 'the type-more prompt line is dropped (operator RR-0495, MORNING-DECISIONS.md:2579, verbatim "correct"; task-465)',
+   'No parcel found for that address.': 'the miss line becomes "No lot found for <the typed text>" under the box after Enter (task-465 card item 3; operator RR-0483, MD:2523 "can\'t find 41 derwyn"; RR-0487, MD:2543, the approved mock state 4)',
++  // task-480 (dated 2026-12-01): one ruled change.
++  'Lots are only available in Toronto.': 'the outside-Toronto line becomes the mock\'s "MaxBLD covers Toronto addresses only." (operator RR-0577, MORNING-DECISIONS.md:2982, verbatim "Question 2 - The mock draws - approved"; RR-0651 item 5, the line also shows while typing a listed city or a non-M postal code; task-480 commit 5)',
+ };
+ 
+ const fill = (s: string): string => s.replace(/\$?\{([A-Z_]+)\}/g, (m, k: string) => CONFIG[k] ?? m).replace(/\$?\{[^}]+\}/g, '{}');
+diff --git a/src/tests/surfaces/search-parity.golden.test.ts b/src/tests/surfaces/search-parity.golden.test.ts
+index 99b91eb056f92a13df2e5e9d4b5bbe913376ccc1..35129585d1f684ad812aa86972a6eb9906a87071 100644
+--- a/src/tests/surfaces/search-parity.golden.test.ts
++++ b/src/tests/surfaces/search-parity.golden.test.ts
+@@ -52,8 +52,15 @@ const without = (n: Json, gone: (x: Json) => boolean): Json => ({
+ const WEB_FOOTER_REFS = ['content:footer.copyright', 'content:footer.help', 'content:footer.privacy', 'content:footer.terms', 'content:search.legal'];
+ const isWebFooter = (n: Json): boolean => n.props?.component === 'footer';
+ const isLegal = (n: Json): boolean => n.props?.testID === 'parcel-search-legal';
++/** task-480 commit 6a (dated 2026-12-01; RR-0587 D2 "the web search page keeps the Small Pages top bar"; RR-0652, operator, verbatim: "keep both."): the THIRD
++ * ruled difference. The web page opens with the Small Pages top bar (the wordmark, a link to /, and Account, a link to /account); the phone has the app's
++ * own navigation and no bar. The bar subtree holds these three refs once each (the centred lockup keeps its own two); it is the screen's first child. */
++const WEB_BAR_REFS = ['content:nav.account', 'content:search.wordmark.bld', 'content:search.wordmark.max'];
++const isWebBar = (n: Json): boolean => n.props?.testID === 'parcel-search-bar';
++/** The column of a props tree, found by its testID (not by its place: the web screen's first child is the bar). */
++export const columnOf = (t: Json): Json => nodesOf(t).find((n) => n.props?.testID === 'parcel-search-column') as Json;
+ 
+-/** The parity problems of one state's two goldens: the exact diff set is the footer and the legal line; everything else must be equal. */
++/** The parity problems of one state's two goldens: the exact diff set is the footer, the legal line and (task-480 commit 6a) the web bar; everything else must be equal. */
+ export const parityProblems = (state: string, web: Json, mobile: Json): string[] => {
+   const out: string[] = [];
+   const [wf, ml] = [nodesOf(web.props).filter(isWebFooter), nodesOf(mobile.props).filter(isLegal)];
+@@ -63,8 +70,16 @@ export const parityProblems = (state: string, web: Json, mobile: Json): string[]
+     if (JSON.stringify(fr) !== JSON.stringify(WEB_FOOTER_REFS)) out.push(`${state}: web footer refs are ${fr.join(',')}`);
+     if (web.props.children[web.props.children.length - 1] !== wf[0]) out.push(`${state}: the web footer is not last`);
+   }
++  const wb = nodesOf(web.props).filter(isWebBar);
++  if (wb.length !== 1) out.push(`${state}: web has ${wb.length} bar nodes, expected 1`);
++  else {
++    const br = refsOf(wb[0] as Json).sort();
++    if (JSON.stringify(br) !== JSON.stringify(WEB_BAR_REFS)) out.push(`${state}: web bar refs are ${br.join(',')}`);
++    if (web.props.children[0] !== wb[0]) out.push(`${state}: the web bar is not first`);
++  }
++  if (nodesOf(mobile.props).some(isWebBar)) out.push(`${state}: the mobile page has a web bar`);
+   if (ml.length !== 1) out.push(`${state}: mobile has ${ml.length} legal lines under the input, expected 1`);
+-  const [wp, mp] = [without(web.props, isWebFooter), without(mobile.props, isLegal)];
++  const [wp, mp] = [without(without(web.props, isWebFooter), isWebBar), without(mobile.props, isLegal)];
+   if (nodesOf(wp).some(isLegal)) out.push(`${state}: the web legal line is not only in the footer`);
+   const [rw, rm] = [uniq(refsOf(wp)), uniq(refsOf(mp))];
+   for (const r of rm) if (!rw.includes(r)) out.push(`${state}: web lacks ${r}`);
+@@ -119,7 +134,7 @@ describe('FE-07 search parity RED: one planted change in one target is reported'
+     lost.props.children[lost.props.children.length - 1].children[0].children = [];
+     expect(parityProblems('ambiguous', lost, m)).toEqual(['ambiguous: web footer refs are content:footer.copyright,content:footer.help,content:footer.privacy,content:footer.terms']);
+     const back = clone(w);
+-    back.props.children[0].children.splice(2, 0, { component: 'Text', props: { key: 'legal', testID: 'parcel-search-legal' }, children: [{ content: 'search.legal' }] });
++    columnOf(back.props).children.splice(2, 0, { component: 'Text', props: { key: 'legal', testID: 'parcel-search-legal' }, children: [{ content: 'search.legal' }] }); // task-480 commit 6a: the column by testID (prior: children[0])
+     expect(parityProblems('ambiguous', back, m).some((l) => l.startsWith('ambiguous: the web legal line is not only in the footer'))).toBe(true);
+   });
+   it('a third difference inside the footer is reported', () => {
+@@ -131,7 +146,7 @@ describe('FE-07 search parity RED: one planted change in one target is reported'
+     const bad = clone(w);
+     // Dated 2026-11-25 (task-465; prior plant kept as text: the column children 1 and 2 swapped): the ambiguous column holds the header and the box
+     // only (the chips and the count hide while the drop-down is open), so two drop-down rows are swapped instead.
+-    const drop = bad.props.children[0].children[1].children[1].children as Json[];
++    const drop = columnOf(bad.props).children[1].children[1].children as Json[]; // task-480 commit 6a: the column by testID (prior: children[0])
+     [drop[0], drop[1]] = [drop[1] as Json, drop[0] as Json];
+     bad.situation = 'static';
+     // Dated 2026-11-25 (task-465; prior plant kept as text: the action select renamed): the rows carry push, so a push is renamed.
+@@ -143,9 +158,24 @@ describe('FE-07 search parity RED: one planted change in one target is reported'
+   });
+   it('a ref only the web golden carries (the other direction)', () => {
+     const bad = clone(w);
+-    bad.props.children[0].children[1].children.push({ content: 'search.miss' });
++    columnOf(bad.props).children[1].children.push({ content: 'search.miss' }); // task-480 commit 6a: the column by testID (prior: children[0])
+     expect(parityProblems('ambiguous', bad, m)).toEqual(['ambiguous: mobile lacks content:search.miss']);
+   });
++  // task-480 commit 6a (dated 2026-12-01; RR-0587 D2, RR-0652): the bar check is exact, as the footer's.
++  it('the bar: a fourth bar ref, the bar placed last, the bar removed, and a bar on the phone are each reported', () => {
++    const more = clone(w);
++    more.props.children[0].children[0].children.push({ component: 'Text', props: { key: 'x' }, children: [{ content: 'search.tagline' }] });
++    expect(parityProblems('ambiguous', more, m)).toEqual(['ambiguous: web bar refs are content:nav.account,content:search.tagline,content:search.wordmark.bld,content:search.wordmark.max']);
++    const last = clone(w);
++    last.props.children.splice(last.props.children.length - 1, 0, last.props.children.shift());
++    expect(parityProblems('ambiguous', last, m)).toEqual(['ambiguous: the web footer is not last', 'ambiguous: the web bar is not first']);
++    const gone = clone(w);
++    gone.props.children.shift();
++    expect(parityProblems('ambiguous', gone, m)).toEqual(['ambiguous: web has 0 bar nodes, expected 1']);
++    const phone = clone(m);
++    phone.props.children.unshift(clone(w.props.children[0]));
++    expect(parityProblems('ambiguous', w, phone)).toContain('ambiguous: the mobile page has a web bar');
++  });
+   it('control: the committed pair reports nothing', () => {
+     expect(parityProblems('ambiguous', w, m)).toEqual([]);
+   });
+diff --git a/src/tests/surfaces/search-web-binding.ui.test.tsx b/src/tests/surfaces/search-web-binding.ui.test.tsx
+index 2424813de47b7cb498ed86b4b8d23637bcadcbca..c831df7ead44e00a9357d773621ede4ad65f5604 100644
+--- a/src/tests/surfaces/search-web-binding.ui.test.tsx
++++ b/src/tests/surfaces/search-web-binding.ui.test.tsx
+@@ -11,6 +11,9 @@
+ //   Dated 2026-11-25 (task-465 McFixV2.1, RR-0487, RR-0495; prior text kept): a row tap pushes the web route of its lot and Enter fires submit; there
+ //   is no SELECT, no radio card, no count badge and no prompt line.
+ //   (d) RED: an unknown component, a missing content key, an unresolved ref and an unknown action each throw.
++//   task-480 commit 6 (dated 2026-12-01; items 1 to 7 of the phone walk on the web, RR-0584, RR-0585, RR-0587 D2 "glass right and clock rows as on the
++//   phone"; the accepted mock screens 1 and 2, RR-0517 MD:2681): (f) the glass slot at the right, (f2) the titled clock rows, (g) the 375 px class case,
++//   (h) the classes of items 1, 3, 4 and 7.
+ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -20,6 +23,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+ import { AdminMantineProvider } from '../../components/surfaces/web/AdminMantineProvider';
+ import { SearchBinding, searchWebData, searchWebTree, type WebNode, type WebSituation } from '../../components/surfaces/web/SearchBinding';
+ import { SEARCH_CONTENT as C, WEB_ERROR_SITUATION, WEB_STATIC_SITUATION, WEB_UNAUTHORIZED_SITUATION } from '../../lib/surfaces/maxbld-web';
++import { WEB_STATIC_LAYOUT as W } from '../../components/surfaces/web/StaticBinding';
+ 
+ type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- golden JSON
+ const ROOT = process.cwd();
+@@ -223,3 +227,129 @@ describe("(e) the reports-left line renders the v8 copy from the served fields o
+     expect(none.container.textContent).not.toContain("reports left");
+   });
+ });
++
++// task-480 commit 6 (dated 2026-12-01; RR-0587 D2; MOCK = ~/Buildo-scratch/mcfrontend/search-loading-v2/index.html :38-63; RR-0651 item 1 report-soft).
++describe('(f) task-480 item 2: one slot at the right of the bar, the glass at rest and the Loader while fetching, never both', () => {
++  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
++  it('every golden: the bar is the input then the slot; the slot holds exactly one child', () => {
++    for (const g of GOLDENS) {
++      const s = SITUATIONS[g.situation] as WebSituation;
++      const bar = nodesOf(g.props).find((n) => n.props.key === 'bar') as Json;
++      expect([g.state, bar.children.map((c: Json) => c.props.key)]).toEqual([g.state, ['input', 'go']]);
++      const go = bar.children[1] as Json;
++      expect([g.state, go.props.className, go.children.length]).toEqual([g.state, 'h-11 w-11 flex-none items-center justify-center', 1]);
++      const one = go.children[0] as Json;
++      expect([g.state, one.component, one.props.name ?? one.props.testID]).toEqual(s.isFetching ? [g.state, 'Loader', 'parcel-search-spinner'] : [g.state, 'Icon', 'search']);
++      if (!s.isFetching) expect([g.state, one.props.className]).toEqual([g.state, 'h-5 w-5 text-report-muted']);
++    }
++  });
++  it('the glass renders as the closed-list icon, hidden from screen readers', () => {
++    const html = renderToStaticMarkup(provided(bind(WEB_STATIC_SITUATION)));
++    expect(html).toMatch(/<svg[^>]*aria-hidden="true"[^>]*data-icon="search"/);
++    expect(errors).toEqual([]);
++  });
++});
++
++describe('(f2) task-480 item 5: Recent searches, a title then one clock row per recent search, newest first', () => {
++  it('three recent searches: the title ref, the rows in order with their testIDs and a clock each, a hairline above every row but the first; set_input still fires', () => {
++    const st = SITUATIONS.static as WebSituation;
++    const tree = searchWebTree(st);
++    const column = (tree.children as WebNode[]).find((c) => c.props?.testID === 'parcel-search-column') as WebNode; // by testID: the web bar is first (commit 6a)
++    const recent = column.children.find((c) => (c as WebNode).props?.key === 'recent') as WebNode;
++    const [title, ...rows] = recent.children as WebNode[];
++    expect([title!.props.testID, title!.children]).toEqual(['parcel-search-recent-title', [{ content: 'search.recent.title' }]]);
++    expect(C['search.recent.title']).toBe('Recent searches');
++    expect(rows.map((r) => r.props.testID)).toEqual(st.recent.map((q) => `parcel-search-suggestion-${q}`));
++    expect(rows.map((r) => String(r.props.className).split(' ').includes('border-t'))).toEqual([false, true, true]);
++    const set_input = vi.fn();
++    const { container } = render(provided(bind(st, { actions: { set_input } })));
++    expect(container.querySelectorAll('[data-testid^="parcel-search-suggestion-"] svg[data-icon="clock"]')).toHaveLength(3);
++    fireEvent.click(screen.getByTestId(`parcel-search-suggestion-${st.recent[2] as string}`));
++    expect(set_input).toHaveBeenCalledWith(st.recent[2]);
++  });
++  it('no recent searches (the mounted static page): no title and no rows', () => {
++    const html = renderToStaticMarkup(provided(bind(WEB_STATIC_SITUATION)));
++    expect([html.includes('parcel-search-recent-title'), html.includes('parcel-search-suggestion-')]).toEqual([false, false]);
++  });
++});
++
++describe('(g) task-480: the 375 px class case', () => {
++  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
++  const FIXED = /^(min-|max-)?w-(\d|\[)/;
++  it('no fixed width on the lockup, the bar, the drop-down or a clock row; the column stays w-full max-w-md px-5', () => {
++    for (const g of GOLDENS) {
++      const col = nodesOf(g.props).find((n) => n.props.testID === 'parcel-search-column') as Json;
++      expect([g.state, col.props.className]).toEqual([g.state, 'mx-auto w-full max-w-md px-5 pb-24']);
++      for (const n of nodesOf(g.props).filter((x) => ['header', 'wordmark', 'tagline', 'box', 'bar', 'drop', 'recent'].includes(x.props.key) || String(x.props.testID ?? '').startsWith('parcel-search-suggestion-'))) {
++        expect([g.state, n.props.key, String(n.props.className).split(' ').filter((x) => FIXED.test(x))]).toEqual([g.state, n.props.key, []]);
++      }
++    }
++  });
++});
++
++// task-480 commit 6a (dated 2026-12-01; RR-0587 D2 "the web search page keeps the Small Pages top bar", RR-0652 "keep both.", W1 default RR-0651: the
++// wordmark and Account; round 3 folds 13, 14 and 20): the bar is the screen's first child, its classes are WEB_STATIC_LAYOUT's (read, never copied), its
++// two links stay live while the switch is off, both wordmarks draw BLD in report-wordmark (one amber), and the links reach 44 px (Spec 90 section 9).
++describe('(g) task-480 commit 6a: the Small Pages top bar on the search page', () => {
++  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
++  it('every golden: the bar is first, holds the wordmark to / and Account to /account, with the static bar classes', () => {
++    for (const g of GOLDENS) {
++      const bar = g.props.children[0] as Json;
++      expect([g.state, bar.props.testID, bar.props.component, bar.props.className]).toEqual([g.state, 'parcel-search-bar', 'header', W.bar]);
++      const inner = bar.children[0] as Json;
++      expect([g.state, inner.props.component, inner.props.className]).toEqual([g.state, 'nav', `${W.container} ${W.barInner}`]);
++      const links = nodesOf(bar).filter((n) => typeof n.props.href === 'string');
++      expect([g.state, links.map((n) => [n.props.href, n.props.className])]).toEqual([g.state, [['/', W.wordmark], ['/account', W.navLink]]]);
++      expect([g.state, links[1]!.children]).toEqual([g.state, [{ content: 'nav.account' }]]);
++      const bld = nodesOf(links[0] as Json).find((n) => n.props.key === 'bar-wordmark-bld') as Json;
++      expect([g.state, bld.props.className, bld.children]).toEqual([g.state, W.wordmarkBld, [{ content: 'search.wordmark.bld' }]]);
++    }
++    expect(C['nav.account']).toBe('Account');
++  });
++  it('both wordmarks draw BLD in report-wordmark; the bar links and the wordmark carry min-h-11', () => {
++    const tree = searchWebTree(WEB_STATIC_SITUATION) as unknown as Json;
++    const accents = nodesOf(tree).filter((n) => n.props.key === 'wordmark-accent' || n.props.key === 'bar-wordmark-bld');
++    expect(accents.map((n) => String(n.props.className).split(' ').includes('text-report-wordmark'))).toEqual([true, true]);
++    for (const n of nodesOf(tree).filter((x) => typeof x.props.href === 'string' && nodesOf(tree.children[0] as Json).includes(x))) expect(String(n.props.className).split(' ')).toContain('min-h-11');
++  });
++  it('the live switch off: the input is disabled, the two bar links stay live links (exempt on purpose)', () => {
++    render(provided(bind(WEB_STATIC_SITUATION, { runtime: { disabled: true } })));
++    expect((screen.getByTestId('parcel-search-input') as HTMLInputElement).disabled).toBe(true);
++    const bar = screen.getByTestId('parcel-search-bar');
++    expect([...bar.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.hasAttribute('disabled'), a.getAttribute('aria-disabled')])).toEqual([['/', false, null], ['/account', false, null]]);
++    expect(screen.getByTestId('parcel-search-screen').firstElementChild).toBe(bar);
++  });
++  it('the input still carries ph-no-capture; no href on the page, the bar included, holds the typed text or an addr param', () => {
++    const typed = { ...(SITUATIONS.ambiguous as WebSituation), input: '18 Preston Pl' };
++    const { container } = render(provided(bind(typed)));
++    expect(screen.getByTestId('parcel-search-input').closest('.ph-no-capture')).not.toBeNull();
++    const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '');
++    expect(hrefs.length).toBeGreaterThan(2);
++    for (const h of hrefs.filter((x) => !x.startsWith('/help#'))) expect([h, h.includes('Preston') || h.includes('addr=')]).toEqual([h, false]);
++  });
++});
++
++describe('(h) task-480 items 1, 3, 4 and 7: the classes', () => {
++  const nodesOf = (n: Json): Json[] => [n, ...((n.children ?? []) as unknown[]).flatMap((c) => (c && typeof c === 'object' && 'component' in (c as Json) ? nodesOf(c as Json) : []))];
++  const cls = (t: WebNode, pick: (n: Json) => boolean): string[] => String((nodesOf(t as unknown as Json).find(pick) as Json).props.className).split(' ');
++  it('the placeholder colour; the lockup at rest and open; the reports-left line; the drop-down, its rows and its lines', () => {
++    expect(cls(searchWebTree(WEB_STATIC_SITUATION), (n) => n.props.testID === 'parcel-search-input')).toEqual(expect.arrayContaining(['ph-no-capture', '[&_input]:placeholder:text-report-soft']));
++    expect(C['search.input.placeholder']).toBe('Search Toronto Addresses');
++    for (const g of GOLDENS) {
++      const s = SITUATIONS[g.situation] as WebSituation;
++      const h0 = cls(g.props as WebNode, (n) => n.props.key === 'header').filter((x) => /^(pt|pb|gap)-/.test(x));
++      expect([g.state, h0]).toEqual([g.state, s.showCount ? ['gap-1.5', 'pt-24', 'pb-9'] : ['gap-1.5', 'pt-11', 'pb-6']]);
++    }
++    const st = searchWebTree(SITUATIONS.reports_left as WebSituation);
++    expect(cls(st, (n) => n.props.key === 'wordmark')).toEqual(expect.arrayContaining(['text-[40px]', 'leading-[44px]', 'font-extrabold', 'tracking-[-0.035em]']));
++    expect(cls(st, (n) => n.props.key === 'tagline')).toEqual(expect.arrayContaining(['text-[9px]', 'leading-[12px]', 'font-semibold', 'tracking-[0.18em]', 'text-report-soft']));
++    expect(cls(st, (n) => n.props.key === 'tagline')).not.toContain('font-mono');
++    expect(cls(st, (n) => n.props.key === 'bar')).toEqual(expect.arrayContaining(['min-h-[52px]', 'pl-5', 'pr-1.5']));
++    expect(cls(st, (n) => n.props.testID === 'parcel-search-reports-left')).toEqual(expect.arrayContaining(['mt-7', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
++    expect(cls(searchWebTree(SITUATIONS.static as WebSituation), (n) => n.props.key === 'recent')).toContain('mt-10');
++    const sug = searchWebTree(SITUATIONS.suggest as WebSituation);
++    expect(cls(sug, (n) => n.props.testID === 'parcel-search-drop')).toEqual(expect.arrayContaining(['pt-2.5', 'pb-1.5']));
++    expect(cls(sug, (n) => n.props.testID === 'parcel-candidate-100102')).toEqual(expect.arrayContaining(['min-h-[52px]', 'px-5', 'py-1.5']));
++    expect(cls(searchWebTree(SITUATIONS.miss as WebSituation), (n) => n.props.key === 'miss')).toEqual(expect.arrayContaining(['px-5', 'pt-3.5', 'pb-3']));
++  });
++});
+diff --git a/src/tests/surfaces/site-footer.logic.test.ts b/src/tests/surfaces/site-footer.logic.test.ts
+index 0932f8aa21c9233c341aae1e175e1562390690ea..5745831c70e1af25d7be48a8e0c387757fb5b60e 100644
+--- a/src/tests/surfaces/site-footer.logic.test.ts
++++ b/src/tests/surfaces/site-footer.logic.test.ts
+@@ -79,7 +79,8 @@ describe('T3 the legal sentence once on the web page, once on the mobile page',
+     for (const f of GOLDENS) {
+       const web = rj(`${SEARCH_DIR}/${f}`).props as Json;
+       expect([f, countRef(web, 'search.legal')]).toEqual([f, 1]);
+-      const column = (web.children[0] as Json);
++      const column = nodesOf(web).find((n) => n.props.testID === 'parcel-search-column') as Json; // task-480 commit 6a (dated 2026-12-01): by testID; the web bar is now first (prior: web.children[0])
++      expect([f, column === undefined]).toEqual([f, false]);
+       expect(nodesOf(column).map((n) => n.props.testID)).not.toContain('parcel-search-legal');
+       const m = rj(`${SEARCH_DIR}/${f.replace('.web.', '.mobile.')}`).props as Json;
+       expect([f, countRef(m, 'search.legal')]).toEqual([f, 1]);
+diff --git a/src/tests/surfaces/static-page.logic.test.ts b/src/tests/surfaces/static-page.logic.test.ts
+index 8a1d39c9ece2c67a71cd100ee6b1e3bcf3045232..8726906badfb3803c6eb514e12494d64dc5f13b5 100644
+--- a/src/tests/surfaces/static-page.logic.test.ts
++++ b/src/tests/surfaces/static-page.logic.test.ts
+@@ -9,7 +9,8 @@
+ //      kind, a link with no href, an off-origin href and an href on a paragraph are each refused;
+ //   T2 totality both ways: the table's surfaces are exactly the converted STATIC surfaces, and each one's table states are its declared states;
+ //   T3 the footer is one footer: every page's footer section is the same, the four content files hold the same footer texts, and the legal line is
+-//      the ruled short line verbatim (L-R3) and equals the search page's search.legal; RED: one changed character fails;
++//      the ruled short line verbatim (L-R3); task-480 (dated 2026-12-01; RR-0577, RR-0651 item 3; prior: "and equals the search page's search.legal"):
++//      the search page's search.legal is pinned on its own to the accepted mock's shorter line and differs from the footer line on purpose; RED: one changed character fails;
+ //   T4 every link is a public host-table row whose internal page exists (a real route, never scope D);
+ //   T5 the mounts are public: no plain page imports the parcel-tool gate; RED: a planted import is caught;
+ //   T6 legal text parity (fold 22) and the inbox ruling: Terms name the free trial and the Basic, Pro and Enterprise plans and the trial continues on
+@@ -81,10 +82,15 @@ describe('T1 the page table against the contract', () => {
+       ['an option topic outside the list', (t) => { t.pages.web_help.static.sections[3].parts[2].topic = 'sales'; }],
+       ['an option reading a value', (t) => { t.pages.web_help.static.sections[3].parts[2].value = 'support_inbox'; }],
+       ['a question with no href', (t) => { delete t.pages.web_help.static.sections[2].parts[1].href; }],
+-      // PAGE.TABLE (task-390): the interactive screens; sections of mobile_parcel_semi_question: 0 bar, 1 status, 2-4 notices, 5 text, 6 choices, 7 button.
++      // PAGE.TABLE (task-390): the interactive screens; sections of mobile_parcel_semi_question: 0 bar, 1 status, 2-4 notices, 5 text, 6 choices (task-480
++      // commit 2: the button row 7, Continue, is deleted; the planted action case moves to the choices row 6, prior sections[7]).
+       ['a screen section of an unknown kind', (t) => { t.screens.mobile_parcel_semi_question.sections[1].kind = 'banner'; }],
+       ['a number as screen content', (t) => { t.screens.mobile_parcel_semi_question.sections[1].content = 9.99; }],
+-      ['an action outside the closed list', (t) => { t.screens.mobile_parcel_semi_question.sections[7].action = 'delete_all'; }],
++      ['an action outside the closed list', (t) => { t.screens.mobile_parcel_semi_question.sections[6].action = 'delete_all'; }],
++      // task-480 commit 2 (item 9): the bar title part names a value only; an icon, a content key or an action on it is refused, as is a title with no value.
++      ['a bar title part with an action', (t) => { t.screens.mobile_parcel_semi_question.sections[0].parts[1].action = 'back'; }],
++      ['a bar title part with no value', (t) => { delete t.screens.mobile_parcel_semi_question.sections[0].parts[1].value; }],
++      ['a bar title value that is not a name', (t) => { t.screens.mobile_parcel_semi_question.sections[0].parts[1].value = '5 Elm St'; }],
+       ['an icon outside the closed list', (t) => { t.screens.mobile_parcel_semi_question.sections[0].parts[0].icon = 'Skull'; }],
+       ['a when that is an expression', (t) => { t.screens.mobile_parcel_semi_question.sections[1].when = 'loading && ask'; }],
+       ['a when that is a negation', (t) => { t.screens.mobile_parcel_semi_question.sections[1].when = '!loading'; }],
+@@ -156,6 +162,9 @@ describe('T9 the interactive screens (PAGE.TABLE, task-390)', () => {
+   });
+ });
+ 
++/** task-480 commit 5: the search page's own legal line, the accepted mock v2 wording (RR-0577). */
++const SEARCH_LEGAL = 'This is an estimate, not 100% accurate.';
++
+ describe('T3 one footer, one legal line', () => {
+   const footerTexts = (c: Record<string, string>): Json => Object.fromEntries(Object.entries(c).filter(([k]) => k.startsWith('footer.')));
+   const problems = (contents: Record<string, Record<string, string>>): string[] => {
+@@ -163,7 +172,11 @@ describe('T3 one footer, one legal line', () => {
+     const first = footerTexts(contents.web_help as Record<string, string>);
+     for (const [id, c] of Object.entries(contents)) if (JSON.stringify(footerTexts(c)) !== JSON.stringify(first)) out.push(`${id}: footer texts differ`);
+     if (first['footer.legal'] !== LEGAL) out.push('footer.legal is not the ruled short line');
+-    if (first['footer.legal'] !== SEARCH['search.legal']) out.push('footer.legal differs from search.legal');
++    // task-480 commit 5 (dated 2026-12-01; RR-0577 "Question 2 - The mock draws - approved.", MORNING-DECISIONS.md:2982; RR-0651 item 3, :3327, "I'll accept
++    // your recommendations for questions 1-5 on task 480": the legal line is shortened on the search page only): prior check "footer.legal differs from
++    // search.legal" (the 2026-11-11 equality). The search line departs from D-1 a (the phrase "Not legal advice. Confirm with a lot survey and the City." is
++    // dropped there) and from the MF-72 lawyer check of the short line, whose recheck is recorded on the MF-72 queue row.
++    if (SEARCH['search.legal'] !== SEARCH_LEGAL) out.push('search.legal is not the accepted mock line');
+     return out;
+   };
+   it('every page carries the same footer section; the texts are equal across the content files and equal the ruled short line', () => {
+@@ -175,6 +188,10 @@ describe('T3 one footer, one legal line', () => {
+     expect(footerOf(TABLE.pages.web_help.static).parts.map((p: Json) => p.role)).toEqual(['legal', 'link', 'link', 'link', 'copyright']);
+     expect(problems(STATIC_CONTENT as Record<string, Record<string, string>>)).toEqual([]);
+   });
++  it('task-480: the footer line and the search line differ on purpose (RED: an equality between them would be the prior rule)', () => {
++    expect(LEGAL).not.toBe(SEARCH_LEGAL);
++    expect(SEARCH['search.legal']).toBe(SEARCH_LEGAL);
++  });
+   it('RED: one changed character of the legal line in one file fails', () => {
+     const c = clone(STATIC_CONTENT) as Record<string, Record<string, string>>;
+     (c.web_terms as Record<string, string>)['footer.legal'] = LEGAL.replace('City.', 'City!');
+diff --git a/src/tests/surfaces/surface-conformance.logic.test.ts b/src/tests/surfaces/surface-conformance.logic.test.ts
+index 4cb0c7491272ffae3fc12ccd6134e0d8b8ca1164..c18c7971fa26e044cd0c6def3f626f0ebde18c19 100644
+--- a/src/tests/surfaces/surface-conformance.logic.test.ts
++++ b/src/tests/surfaces/surface-conformance.logic.test.ts
+@@ -279,7 +279,7 @@ describe('C-1 the arms on the real tree, and the queue state', () => {
+     // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3, T10): + web_account_delete S-102 (the delete page and the page after Delete): 3 web goldens (144 -> 147), the new content file and the Account page's four new keys (632 -> 650 strings); measured with the arms on the tree; prior pin 25 surfaces, 144 goldens, 632 strings.
+     // task-474 walk fix step 2b (dated 2026-11-30; RR-0581): + sample.bar, sample.status, sample.skip on the landing (the frame bar, src.html:432-433). Strings 650 -> 653; prior pin '650 strings'.
+     // task-474 walk fix step 3A (RR-0599 item 4, RR-0601; dated 2026-11-30): three landing strings (how.3.new, how.3.bigger, how.3.nearby). Strings 653 -> 656; prior pin '653 strings'.
+-    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (26 surfaces, 148 goldens)' }, { findings: [], note: 'S-sbind ok (26 surfaces, 669 strings)' }]); // task-474 merge of wf2/board e20b5974f (dated 2026-11-30): measured with surface-validate --check on the merged tree, 669 strings (667 -> 669; the board moved no web string, the two are the lane's sessions 17-19 content moves: the ruled trial tick off, the paid-plan rows, the Account rows; this pin was not in those commits' related runs); prior pin 667. // task-474 session 15 RR-0620 item 2 (dated 2026-11-30): the six Help mail link labels off (673 -> 667); prior pin 673. // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + the web_plans static golden (147 -> 148) and its strings (656 -> 673, measured with the arm on the tree); prior pin 147 goldens, 656 strings. // task-468 B5 part 2 (dated 2026-11-28; D-93): + nav.account on the three plans pages, hit.account and plans.cancel (576 -> 581). // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens and 24 content strings of web_account (prior 23 surfaces, 129 goldens, 552 strings). // task-466 B4 (dated 2026-11-28): + 6 landing price strings (546 -> 552); task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + 11 web goldens and 67 content strings of the three pages (prior 20 surfaces, 118 goldens, 479 strings). // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
++    expect([screenArm(ctx), sbindArm(ctx)]).toEqual([{ findings: [], note: 'S-screen ok (26 surfaces, 148 goldens)' }, { findings: [], note: 'S-sbind ok (26 surfaces, 668 strings)' }]); // task-480 commit 6a (dated 2026-12-01; RR-0587 D2): + nav.account (667 -> 668), measured with surface-validate --check on the tree; prior pin 667. // task-480 commit 6 (dated 2026-12-01; item 5, RR-0575): + search.recent.title (666 -> 667), measured with surface-validate --check on the tree; prior pin 666. // task-480 commit 2 (dated 2026-12-01; RR-0516 item 1): the three Continue strings of the semi page off (669 -> 666), measured with surface-validate --check on the tree; prior pin 669. // task-474 merge of wf2/board e20b5974f (dated 2026-11-30): measured with surface-validate --check on the merged tree, 669 strings (667 -> 669; the board moved no web string, the two are the lane's sessions 17-19 content moves: the ruled trial tick off, the paid-plan rows, the Account rows; this pin was not in those commits' related runs); prior pin 667. // task-474 session 15 RR-0620 item 2 (dated 2026-11-30): the six Help mail link labels off (673 -> 667); prior pin 673. // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + the web_plans static golden (147 -> 148) and its strings (656 -> 673, measured with the arm on the tree); prior pin 147 goldens, 656 strings. // task-468 B5 part 2 (dated 2026-11-28; D-93): + nav.account on the three plans pages, hit.account and plans.cancel (576 -> 581). // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + the 7 web goldens and 24 content strings of web_account (prior 23 surfaces, 129 goldens, 552 strings). // task-466 B4 (dated 2026-11-28): + 6 landing price strings (546 -> 552); task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + 11 web goldens and 67 content strings of the three pages (prior 20 surfaces, 118 goldens, 479 strings). // SEMI-B (dated 2026-11-13): + the one-question page (8 goldens, 15 strings); MF-19: +2 FORM surfaces, +12 web goldens, +29 strings
+   });
+   it('every row the manifest names (waits and each pending row) is an open McFrontend queue heading', () => {
+     const m = rj(path.join(REPO, SCHEMA, 'converted-surfaces.json'));
+@@ -576,6 +576,9 @@ export const SHARED_REPORT_RENDERERS: Readonly<Record<string, Readonly<Record<st
+   // task-474 step D (dated 2026-11-30; RR-0601, RR-0603): + LandingSampleAnimation, the landing sample box as the artifact plays it (one client file,
+   // illustrative), by exact name and module like StaticIcon.
+   STATIC: { ReportView: '@/components/report/ReportView', Picture: '@/components/report/ReportView', ReportPage: '@/components/report/ReportPage', StaticIcon: '@/components/surfaces/web/staticIcons', LandingSampleAnimation: '@/components/surfaces/web/LandingSampleAnimation' },
++  // task-480 commit 6 (dated 2026-12-01; RR-0587 D2 "glass right and clock rows as on the phone", RR-0575 the clock in the closed icon list): the web SEARCH
++  // binding draws the glass and the clock rows with StaticIcon, the one place a web page svg is drawn (FE-62 N1), by exact name and module as STATIC does.
++  SEARCH: { StaticIcon: '@/components/surfaces/web/staticIcons' },
+ };
+ export const mappingProblems = (text: string, file: string, allowed: string[], libs: string[] = B.libraries.web, shared: Readonly<Record<string, string>> = {}): string[] => {
+   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+@@ -644,7 +647,8 @@ describe('C-8 the web closed mapping (every JSX element of a web binding module
+       .toEqual(['C-8 b.tsx:2: ReportPageToggles is not in mapping.web']);
+     expect(mappingProblems("import { ReportPage } from '@/components/report/ReportPage';\nexport const P = () => <ReportPage />;\n", 'c.tsx', ['Stack'], B.libraries.web))
+       .toEqual(['C-8 c.tsx:2: ReportPage is not in mapping.web']);
+-    expect(Object.keys(SHARED_REPORT_RENDERERS)).toEqual(['STATIC']);
++    expect(Object.keys(SHARED_REPORT_RENDERERS)).toEqual(['STATIC', 'SEARCH']); // task-480 commit 6 (dated 2026-12-01): + SEARCH (StaticIcon only); prior pin ['STATIC']
++    expect(SHARED_REPORT_RENDERERS.SEARCH).toEqual({ StaticIcon: '@/components/surfaces/web/staticIcons' });
+   });
+   it('RED: a mapped name imported from a hand-built file (code-reviewer OUTPUT F2)', () => {
+     const src = "import { Button } from './handbuilt';\nexport const P = () => <Button />;\n";
+diff --git a/src/tests/surfaces/surface-validate.logic.test.ts b/src/tests/surfaces/surface-validate.logic.test.ts
+index db7e936aa4fdb53ed8eef6d52160dab79eeba8e0..0979f3e5b9ba025afb98c9ceb8b415e1105938a3 100644
+--- a/src/tests/surfaces/surface-validate.logic.test.ts
++++ b/src/tests/surfaces/surface-validate.logic.test.ts
+@@ -103,7 +103,11 @@ describe('FE-13 surface-validate gate: real tree', () => {
+     // task-474 walk fix step 2b (dated 2026-11-30; RR-0581): + sample.bar, sample.status, sample.skip on the landing (the frame bar, src.html:432-433). Strings 650 -> 653; prior pin '650 strings'.
+     // task-474 walk fix step 3A (RR-0599 item 4, RR-0601; dated 2026-11-30): three landing strings (how.3.new, how.3.bigger, how.3.nearby). Strings 653 -> 656; prior pin '653 strings'.
+     // task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0620 item 2): + the web_plans static golden (147 -> 148 goldens; its strings 656 -> 673) and the six Help mail link labels off (673 -> 667); measured with surface-validate on the tree. Prior pin '147 goldens', '656 strings'.
+-    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 40 in scope: converted 26, pending 3, parked 7, report 4) · S-screen ok (26 surfaces, 148 goldens) · S-sbind ok (26 surfaces, 669 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt) // task-474 output review r6 p10#1 (dated 2026-11-30): S-sbind 667 -> 669 strings, the pin surface-conformance.logic.test.ts already holds after the board merge 503fdee31; prior pin 667 strings.
++    // task-480 commit 2 (dated 2026-12-01; RR-0516 item 1): select.none, select.go and select.label leave the semi page with Continue (669 -> 666 strings),
++    // measured with surface-validate --check on the tree; prior pin '669 strings'.
++    // task-480 commit 6 (dated 2026-12-01; item 5, RR-0575): + search.recent.title (666 -> 667 strings), measured with surface-validate --check on the tree; prior pin '666 strings'.
++    // task-480 commit 6a (dated 2026-12-01; RR-0587 D2): + nav.account, the web top bar's Account (667 -> 668 strings), measured with surface-validate --check on the tree; prior pin '667 strings'.
++    expect(r.stdout).toBe('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · S-desc ok (examined 40 in scope: converted 26, pending 3, parked 7, report 4) · S-screen ok (26 surfaces, 148 goldens) · S-sbind ok (26 surfaces, 668 strings) · S-page ok (4 of 4 screens)\n'); // task-271 McApp card 2 (dated 2026-11-26; PLAN-271-v2 section 4; RR-0525, RR-0526): the Account S-073 converted (converted 19 -> 20, parked 9 -> 8; 7 goldens and 18 strings) and the Opening's 3 goldens and 11 strings (108 -> 118 goldens, 450 -> 479 strings; S-page 3 -> 4); prior pin: converted 19, parked 9, 19 surfaces, 108 goldens, 450 strings, 3 of 3 screens. // MF-19 plan v3 (2026-11-15): + the area form (report_lot_size_entry_area: 6 web goldens, content strings 398 -> 417); MF-19: +2 FORM surfaces; SEMI-B (dated 2026-11-13): + the one-question page (8 mobile goldens, 15 strings; red: docs/reports/red-evidence/SEMI-B/count-locks-red.txt) (red: docs/reports/red-evidence/MF-19/count-locks-red.txt) // task-474 output review r6 p10#1 (dated 2026-11-30): S-sbind 667 -> 669 strings, the pin surface-conformance.logic.test.ts already holds after the board merge 503fdee31; prior pin 667 strings.
+     expect(r.stdout.startsWith('surface-validate current; S-gen ok · S-golden ok (18 states x 4; owed 13 states / 52 files) · S-parity ok · binding ok · closed-status ok · budget WAITS MF-08 · ')).toBe(true);
+     expect(r.stdout).toContain('S-desc ok (examined 40 in scope:'); // task-474 McWeb card 9 (dated 2026-11-29): 39 -> 40, web_account_delete // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): 38 -> 39, web_account // task-466 (dated 2026-11-28): 35 -> 38, the three plans pages
+   });
+

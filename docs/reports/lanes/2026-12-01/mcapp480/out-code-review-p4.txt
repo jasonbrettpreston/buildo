@@ -1,0 +1,21 @@
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:58:53.891Z file_sha256=79c4e938748c404bec65fb319f5d05e0d514f69399e3b7bf8dbf6784065a48c1 prompt_sha256=385cf2b323440225dc3d10a60cab406a49e94f35497202786798ef88faf46fcf
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — mobile/src/hooks/useParcelLookup.ts "  const [seeded] = useState(() => queryClient.getQueryData(['parcel-checking', parcelId]) !== undefined);" — seeded is captured once against the mount-time parcelId and the hook accepts `string | undefined`, so a parcelId resolved after mount leaves seeded false and the fast answered read is re-sent — derive it from the current parcelId (or gate on parcelId) — bounded to one redundant fast read; mirrors the existing cachedPage limitation.
+
+DEFER severity=LOW — mobile/src/store/semiAnswersStore.ts "      kv = null;" — the lazy MMKV load and every read/write are wrapped in catch blocks that swallow the failure with no log or Sentry breadcrumb, so a device storage failure (out of space, read-only FS) leaves no trace — log the first failure via the app logger — intentional best-effort, but currently silent.
+
+NIT — mobile/src/components/surfaces/ReportBinding.tsx "node('Text', { key: 'message', className: L.missTitle, accessibilityRole: 'text', role: 'heading' }" — the node sets both `accessibilityRole` and `role` while the neighbouring label uses only `role` ("node('Text', { key: 'label', className: L.checkLabel, role: 'heading' }"), so one is redundant and `role` wins — keep a single role prop.
+
+REJECT — mobile/src/components/surfaces/ReportBinding.tsx "-  const dates = checked.dates && lineElapsedMs >= checked.dates.delay_ms ? [node('Text', { key: 'dates', className: L.checkDates }, [{ derived: 'checked.dates.text' }])] : [];" — dropping the delay gate looks like a lost timing condition — intended (RR-0576): dates now render only inside the ready end block, so they appear with View report.
+
+REJECT — mobile/src/lib/parcelSearchMatch.ts "route: ran && !isFetching ? parcelSearchRoute(outcome, { parcelId: data?.match?.parcelId ?? null, query, addr: query }) : null," — `addr: query` reads like the wrong value (a match address was expected) — item 11 wants the typed text on Enter, so query is correct.
+
+REJECT — mobile/src/hooks/useParcelLookup.ts "    queryKey: ['parcel-checking', parcelId]," — the key omits semi while the query function's request depends on it, which looks like a missing cache-key dependency — the key is the documented seed channel that storeAnsweredLookup writes and the report screen reads, so omitting semi is deliberate.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  256045ms (256.0s)
+📊 Tokens — total: 78983, input: 34746, output: 44237, reasoning: 43652

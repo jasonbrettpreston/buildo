@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-11-30T15:32:00Z'
+updated_date: '2026-12-01T16:52:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -47,4 +47,6 @@ Why: the operator's phone walk of 2026-11-26 (~/Buildo-scratch/lanes-20261126/PH
 2026-11-30 RR-0580 (operator, verbatim): "I think it starts moving up slowly and keeps going until the number arrives like a roller on a pinball machine and it may need to rool back down". PLAN-v1 Q4 ruled: the counter rolls upward slowly like a pinball score roller until the lot's real number arrives, and rolls back down to it if it has passed it. The plan proposes, and the mock shows, what it does when an option's turn ends before the number arrives.
 
 RR-0584/RR-0585 (2026-11-30): this card covers phone and web: the loading animation is also built for the web loading page.
+
+2026-12-01 carried from task-480's output review (rounds 1 and 2; separate grounders Granite-Check-Q1 and Quartz-Check-R2). (1) out-code-review-p5#1 (MED, confirmed in both rounds): scripts/analysis/bylaw-validation/coa-expected/prereg-MF-102-1.json lines 40 to 45 carry a lot-size expected_other_moves block copied from prereg-MF-104-1.json; the card moves no lot-size or by-law path. Not edited on task-480: a prereg is one commit (M-321, docs/specs/01-pipeline/69a_mcbylaw_register.md:465); changing an existing prereg is an oracle-path change that needs a McBylaws loop record (scripts/analysis/mcbylaws-loop/loop-oracle.mjs:132-139) and the loop gate refused the edit (record_missing); nothing reads expected_other_moves, so no wrong pass or fail follows. This card decides how it is corrected lawfully (a loop record at the loop owner's seat, or an operator ruling that the block stays with this note). The withheld one-line edit is ~/Buildo-scratch/lanes-20261201/mcapp480/p5-1-prereg-withheld.patch. (2) Piled test items: out-code-review-p7#3 (src/tests/semi-question-design.logic.test.ts:89 loops five of the eight semi goldens; loop over the folder), out-code-review-p2#5 (quote style, reportChecked.behaviour.test.tsx:390), out-code-review-p7#6 (four copies of nodesOf in search-web-binding.ui.test.tsx), out-code-review-p7#7 (a second describe labelled g in the same file). (3) Stale comment at mobile/src/components/surfaces/ReportBinding.tsx:423 (the dates line no longer waits on delay_ms).
 <!-- SECTION:NOTES:END -->

@@ -29,6 +29,13 @@ const CONTRACTS = ['contract_parcels_lookup'];
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const run = (screen: Json, content: Record<string, string> = CONTENT): string[] => pageProblems(ID, screen, SUPPLIED, content, CONTRACTS);
 const sec = (s: Json, id: string): Json => s.sections.find((x: Json) => x.id === id);
+// task-480 commit 2 (item 9; RR-0516 "1 y"): the semi screen has no Continue row, so the button cases plant one (the shape the deleted row had, with keys
+// of this content file) on the cloned screen and change its field; the checker's button branch keeps its cover. Prior: sec(s, 'continue').
+const planted = (s: Json): Json => {
+  const b = { kind: 'button', id: 'planted', when: 'ask', variant: 'default', label: 'retry.label', content: 'retry.text', idle: 'retry.text', action: 'push', target: 'route', busy: 'busy' };
+  s.sections.push(b);
+  return b;
+};
 
 describe('P1 the real screen', () => {
   it('names the binding it reads, and no name in any row is outside what that binding supplies', () => {
@@ -42,14 +49,15 @@ describe('P2 each wrong name is refused; the same change with a valid name passe
   const cases: Array<[string, (s: Json, v: string) => void, string, string]> = [
     ['a when', (s, v) => { sec(s, 'loading').when = v; }, 'nearest_lot', 'ask'],
     ["a part's when", (s, v) => { sec(s, 'error').parts[0].when = v; }, 'nearest_lot', 'schema_drift'],
-    ['busy', (s, v) => { sec(s, 'continue').busy = v; }, 'nearest_lot', 'loading'],
+    ['busy', (s, v) => { planted(s).busy = v; }, 'nearest_lot', 'loading'],
     ['a choices list', (s, v) => { sec(s, 'answer').list = v; }, 'candidates', 'answers'],
     ['a choices select', (s, v) => { sec(s, 'answer').select = v; }, 'picked', 'selected'],
-    ['a button target', (s, v) => { sec(s, 'continue').target = v; }, 'href', 'route'],
+    ['a button target', (s, v) => { planted(s).target = v; }, 'href', 'route'],
+    ['a bar title value', (s, v) => { sec(s, 'header').parts[1].value = v; }, 'street', 'address'],
     ['a vars path', (s, v) => { sec(s, 'ratelimit').parts[0].vars.seconds = v; }, 'errors.500.x', 'errors.429.retryAfterSeconds'],
     ['the contract', (s, v) => { s.contract = v; }, 'contract_other', 'contract_parcels_lookup'],
     ['a content key', (s, v) => { sec(s, 'loading').content = v; }, 'state.nothing', 'state.loading'],
-    ['a button idle key', (s, v) => { sec(s, 'continue').idle = v; }, 'select.nothing', 'select.none'],
+    ['a button idle key', (s, v) => { planted(s).idle = v; }, 'select.nothing', 'retry.label'],
   ];
   for (const [why, mutate, bad, good] of cases) {
     it(`${why}: ${bad} is refused, ${good} passes`, () => {

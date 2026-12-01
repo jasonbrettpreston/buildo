@@ -33,7 +33,7 @@
             "props": {
               "key": "column",
               "testID": "parcel-search-column",
-              "className": "w-full px-4",
+              "className": "w-full px-[20px]",
               "style": {
                 "maxWidth": 448
               }
@@ -43,14 +43,14 @@
                 "component": "View",
                 "props": {
                   "key": "header",
-                  "className": "items-center pt-10 pb-6"
+                  "className": "items-center gap-[6px] pt-[96px] pb-[36px]"
                 },
                 "children": [
                   {
                     "component": "Text",
                     "props": {
                       "key": "wordmark",
-                      "className": "text-2xl font-bold tracking-tight text-report-ink",
+                      "className": "text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink",
                       "role": "header"
                     },
                     "children": [
@@ -61,7 +61,7 @@
                         "component": "Text",
                         "props": {
                           "key": "wordmark-accent",
-                          "className": "text-2xl font-bold tracking-tight text-report-amber-ink"
+                          "className": "text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-amber-ink"
                         },
                         "children": [
                           {
@@ -75,7 +75,7 @@
                     "component": "Text",
                     "props": {
                       "key": "tagline",
-                      "className": "mt-1 text-[12px] font-semibold uppercase tracking-widest text-report-muted"
+                      "className": "text-[9px] leading-[12px] font-semibold uppercase tracking-[0.18em] text-report-soft"
                     },
                     "children": [
                       {
@@ -97,19 +97,9 @@
                     "component": "View",
                     "props": {
                       "key": "bar",
-                      "className": "min-h-[52px] flex-row items-center gap-2 py-1 pl-4 pr-[6px]"
+                      "className": "min-h-[52px] flex-row items-center gap-2 py-1 pl-[20px] pr-[6px]"
                     },
                     "children": [
-                      {
-                        "component": "Icon",
-                        "props": {
-                          "key": "search-icon",
-                          "icon": "Search",
-                          "size": 18,
-                          "color": "#4d4841"
-                        },
-                        "children": []
-                      },
                       {
                         "component": "Input",
                         "props": {
@@ -128,7 +118,7 @@
                           "placeholder": {
                             "content": "search.input.placeholder"
                           },
-                          "placeholderTextColor": "#4d4841",
+                          "placeholderTextColor": "#655f55",
                           "autoCapitalize": "none",
                           "autoCorrect": false,
                           "returnKeyType": "search",
@@ -151,7 +141,7 @@
                       {
                         "component": "View",
                         "props": {
-                          "key": "spinner-slot",
+                          "key": "go",
                           "className": "h-[44px] w-[44px] items-center justify-center"
                         },
                         "children": [
@@ -173,21 +163,21 @@
                     ]
                   }
                 ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "legal",
-                  "testID": "parcel-search-legal",
-                  "className": "mt-6 text-center text-[11px] leading-[15px] font-normal text-report-soft"
-                },
-                "children": [
-                  {
-                    "content": "search.legal"
-                  }
-                ]
               }
             ]
+          }
+        ]
+      },
+      {
+        "component": "Text",
+        "props": {
+          "key": "legal",
+          "testID": "parcel-search-legal",
+          "className": "pt-[16px] pb-[12px] px-[20px] text-center text-[11px] leading-[15px] font-normal text-report-soft"
+        },
+        "children": [
+          {
+            "content": "search.legal"
           }
         ]
       }
@@ -195,8 +185,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "3893aa2731eac197",
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "4071cba8122fcf0c"
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "cfd1ff0550f0b222",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "a9d3dd8ea90351ab"
     }
   }
 }

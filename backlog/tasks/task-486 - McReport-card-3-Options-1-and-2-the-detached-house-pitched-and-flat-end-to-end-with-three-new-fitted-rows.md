@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport486'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T19:56:00Z'
+updated_date: '2026-12-01T17:35:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -744,4 +744,7 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-486 · Backlog; o
 2026-12-01 session 3: Commit 0 landed at ece133ee8 (on commit A 8b8b20305). This commit is commit B: prereg-MB-113-3.json (round 224 + 1 = 225, claimed in ~/Buildo-scratch/ids/round-225), prereg 1's content with increment 1 and rules including the new register row, now RULED at this commit's parent; the prereg E1's loop record joins. It carries the task file because the G3 hook (scripts/hooks/check-backlog-task.mjs) requires it for any scripts/ path.
 
 2026-12-01 session 5, commit C (the MF-108 records, before the board merge; orchestrator order of session 5: the board merge was refused FAIL:C:no-mf-task and FAIL:P:no-record and backed out, so the MF-108 records land first). Files line gains two paths, by orchestrator decision on basis RR-0570: scripts/analysis/bylaw-validation/coa-expected/prereg-MB-113-4.json (the MB prereg committed alone directly under E1, round to be claimed) and docs/reports/loop-records/1/round-86.json (the E1 loop record; covered by the new rule-list row loop-and-red-evidence-records, RR-0666 item 2, operator, verbatim: "2. The rule-list row for the loop records folder (docs/reports/loop-records/, and docs/reports/red-evidence/ if used). Still open; recommendation (UNVERIFIED): approve.", ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3414). prereg-MF-108-1.json and docs/reports/panels/MF-108.json were already on the line. Commit C: the MCFRONTEND-QUEUE row MF-108 (next free MF-109 by dated note; MF-105 to MF-107 held by tasks 476 and 484), prereg-MF-108-1.json (round 226; rules FE-05, FE-06, FE-18, FE-24, FE-30; totals copied from prereg-MB-113-3), the panel record MF-108.json, and the rule-list row (validate ok; the generated page rule-lists-by-kind.md is current and does not change). MF-108 and round-226 claimed in ~/Buildo-scratch/ids.
+Dated note 2026-12-01 (M-246, prior text kept; RR-0663 · task-486 · Backlog; operator, verbatim: "Absolutely  - approved Recommendation: the fitted house")
+
+Dated note 2026-12-01 (M-246, prior text kept; RR-0666 · task-486 · Backlog; operator, verbatim: "the loop check accepts a pre-registration commit that also holds the card")
 <!-- SECTION:NOTES:END -->

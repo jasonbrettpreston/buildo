@@ -75,14 +75,14 @@
       {
         "parcelId": "100026",
         "address": "26 Hurlingham Cres",
-        "route": "/(app)/parcel-tool/100026"
+        "route": "/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres"
       }
     ],
     "hint": null,
     "showOutside": false,
     "showChips": false,
     "showCount": false,
-    "route": "/(app)/parcel-tool/100026"
+    "route": "/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres"
   },
   "ambiguous": {
     "input": "18 Preston",
@@ -120,17 +120,17 @@
       {
         "parcelId": "100181",
         "address": "18 Preston Pl",
-        "route": "/(app)/parcel-tool/100181"
+        "route": "/(app)/parcel-tool/100181?addr=18%20Preston%20Pl"
       },
       {
         "parcelId": "100182",
         "address": "18 Preston St",
-        "route": "/(app)/parcel-tool/100182"
+        "route": "/(app)/parcel-tool/100182?addr=18%20Preston%20St"
       },
       {
         "parcelId": "100183",
         "address": "18 Preston Rd",
-        "route": "/(app)/parcel-tool/100183"
+        "route": "/(app)/parcel-tool/100183?addr=18%20Preston%20Rd"
       }
     ],
     "hint": "several",
@@ -201,47 +201,47 @@
       {
         "parcelId": "100100",
         "address": "100 Bathurst St",
-        "route": "/(app)/parcel-tool/100100"
+        "route": "/(app)/parcel-tool/100100?addr=100%20Bathurst%20St"
       },
       {
         "parcelId": "100102",
         "address": "102 Bathurst St",
-        "route": "/(app)/parcel-tool/100102"
+        "route": "/(app)/parcel-tool/100102?addr=102%20Bathurst%20St"
       },
       {
         "parcelId": "100104",
         "address": "104 Bathurst St",
-        "route": "/(app)/parcel-tool/100104"
+        "route": "/(app)/parcel-tool/100104?addr=104%20Bathurst%20St"
       },
       {
         "parcelId": "100001",
         "address": "1 Bathurst St",
-        "route": "/(app)/parcel-tool/100001"
+        "route": "/(app)/parcel-tool/100001?addr=1%20Bathurst%20St"
       },
       {
         "parcelId": "100010",
         "address": "10 Bathurst St",
-        "route": "/(app)/parcel-tool/100010"
+        "route": "/(app)/parcel-tool/100010?addr=10%20Bathurst%20St"
       },
       {
         "parcelId": "100106",
         "address": "106 Bathurst St",
-        "route": "/(app)/parcel-tool/100106"
+        "route": "/(app)/parcel-tool/100106?addr=106%20Bathurst%20St"
       },
       {
         "parcelId": "100108",
         "address": "108 Bathurst St",
-        "route": "/(app)/parcel-tool/100108"
+        "route": "/(app)/parcel-tool/100108?addr=108%20Bathurst%20St"
       },
       {
         "parcelId": "100110",
         "address": "110 Bathurst St",
-        "route": "/(app)/parcel-tool/100110"
+        "route": "/(app)/parcel-tool/100110?addr=110%20Bathurst%20St"
       },
       {
         "parcelId": "100112",
         "address": "112 Bathurst St",
-        "route": "/(app)/parcel-tool/100112"
+        "route": "/(app)/parcel-tool/100112?addr=112%20Bathurst%20St"
       },
       {
         "parcelId": "100114",
@@ -461,17 +461,17 @@
       {
         "parcelId": "100100",
         "address": "100 Bathurst St",
-        "route": "/(app)/parcel-tool/100100"
+        "route": "/(app)/parcel-tool/100100?addr=100%20Bathurst%20St"
       },
       {
         "parcelId": "100102",
         "address": "102 Bathurst St",
-        "route": "/(app)/parcel-tool/100102"
+        "route": "/(app)/parcel-tool/100102?addr=102%20Bathurst%20St"
       },
       {
         "parcelId": "100104",
         "address": "104 Bathurst St",
-        "route": "/(app)/parcel-tool/100104"
+        "route": "/(app)/parcel-tool/100104?addr=104%20Bathurst%20St"
       }
     ],
     "hint": "refine",
@@ -501,7 +501,7 @@
       {
         "parcelId": "100026",
         "address": "26 Hurlingham Cres",
-        "route": "/(app)/parcel-tool/100026"
+        "route": "/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres"
       }
     ],
     "hint": null,

@@ -145,6 +145,15 @@ describe('storeReset coverage — Spec 99 §B5 + §8.5', () => {
     });
   });
 
+  // task-480 commit 3 (item 10; Spec 99 §B5, §3.4c row of 2026-12-01): the remembered semi answers are per user. The reset sits INSIDE the body of
+  // clearLocalSessionState, so the listener's forced sign-out clears them too (not only signOut()).
+  it('task-480: useSemiAnswersStore is reset inside clearLocalSessionState (signOut and the forced sign-out both clear it)', () => {
+    const fullSrc = stripComments(fs.readFileSync(SIGNOUT_FILE, 'utf-8'));
+    const body = /function\s+clearLocalSessionState\s*\(\s*\)[^{]*\{([\s\S]*?)\n\}/.exec(fullSrc)?.[1] ?? '';
+    expect(body).toContain('useSemiAnswersStore.getState().reset()');
+    expect(stores.some((st) => st.storeName === 'useSemiAnswersStore' && st.isZustand && !st.exempt)).toBe(true);
+  });
+
   it('authStore is self-resetting via inline `set({ user: null, ... })` (in clearLocalSessionState helper post-WF3)', () => {
     // authStore doesn't call .reset() on itself; it inlines the reset.
     // Post-WF3 forced-signout unification: this lives inside

@@ -2,6 +2,7 @@
   "retry.text": "Try again",
   "back.text": "Back",
   "back_to_search.text": "Back to search",
+  "miss.note": "This lot is not counted against your reports.",
   "checks.label": "Checks for this lot",
   "track.text": "Track this lot",
   "tracked.text": "Tracked",
