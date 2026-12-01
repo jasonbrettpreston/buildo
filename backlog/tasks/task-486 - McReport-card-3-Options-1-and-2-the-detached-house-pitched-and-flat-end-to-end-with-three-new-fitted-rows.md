@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport486'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T17:15:00Z'
+updated_date: '2026-12-01T17:17:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -740,4 +740,6 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-486 · Backlog; o
 2026-12-01 session 2: the records commit carries McBylaws-Task: MB-113 and the panel record docs/reports/panels/MB-113.json (arm P, R-KM).
 
 2026-12-01 session 3: commit A (prereg-MB-113-2.json, round 224, rules without the new register row, increment 1) landed at 8b8b20305 with the board's Files-line change and commit-order note (applied from board commit 128ccb44d by git apply). This commit is Commit 0 as staged in session 2; its message cites no new register id (the operator rulings RR-0654 and RR-0662 instead), trailer McBylaws-Task: MB-113, panel record docs/reports/panels/MB-113.json.
+
+2026-12-01 session 3: Commit 0 landed at ece133ee8 (on commit A 8b8b20305). This commit is commit B: prereg-MB-113-3.json (round 224 + 1 = 225, claimed in ~/Buildo-scratch/ids/round-225), prereg 1's content with increment 1 and rules including the new register row, now RULED at this commit's parent; the prereg E1's loop record joins. It carries the task file because the G3 hook (scripts/hooks/check-backlog-task.mjs) requires it for any scripts/ path.
 <!-- SECTION:NOTES:END -->
