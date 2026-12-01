@@ -555,7 +555,7 @@ export function backProps(title = false, track: TrackState | null = null): Props
 export const LIFECYCLE_CONTENT_KEYS = ['states.lifecycle.loading', 'states.lifecycle.miss', 'states.lifecycle.error'];
 /** MF-48 Stage B: the screen's own content keys (mobile_parcel_detail.content.json): Retry and Back. task-267: + Back to search (RR-0490 4 B) and the
  *  visible label Checks for this lot (RR-0493). task-269 (PLAN-269-v6 M6): + Track this lot, Tracked and the failed-save sentence (RR-0535, RR-0536). */
-export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note']; // task-480 commit 7: + miss.note (item 12)
+export const SCREEN_CONTENT_KEYS = ['retry.text', 'back.text', 'back_to_search.text', 'checks.label', 'track.text', 'tracked.text', 'track.failed', 'miss.note', 'heart.mark', 'heart.marked', 'heart.failed', 'heart.unloaded']; // task-480 commit 7: + miss.note (item 12); task-484 commit 5: + the four heart texts (MF-106)
 
 /** The screen's stable signals (Spec 99 §6.5: never isFetching). `data` is the report read's answer (the page), `checked` the fast read's view (null: no
  *  lines), `elapsedMs` the time since the pick mark, `gaveUp` the 60 s give-up, `answeredThisVisit` whether `data` was answered since this visit (or

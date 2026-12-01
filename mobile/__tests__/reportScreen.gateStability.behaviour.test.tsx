@@ -24,7 +24,7 @@ let mockHook: Hook = { data: undefined, isError: false, isFetching: false, refet
 // task-452: the route also reads the entitlement read through useWallState (no refusal here, so no wall).
 let mockExtra: Record<string, unknown> = {};
 jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: () => ({ ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook, ...mockExtra }), useParcelEntitlement: () => ({ data: undefined, isFetching: false, isError: false }) }));
-jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) })); // task-269 M6 (D-90): the route's Track this lot
+jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }), useHeart: () => null })); // task-269 M6 (D-90): the route's Track this lot
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;

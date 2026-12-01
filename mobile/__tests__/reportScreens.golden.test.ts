@@ -219,11 +219,13 @@ describe('MF-48 mobile REPORT props goldens', () => {
   it('T2 RED (planted): a pending part drawn in a value style, and a value part in the pending style', () => {
     const v = viewOf('page_v21');
     const t = reportProps(v).page;
-    const title = nodes(t).find((x) => x.props.key === 'o1-title')!;
-    title.props.className = String(title.props.className).replace(REPORT_PENDING, '').trim();
+    // task-484 commit 5 fix (dated 2026-12-01; MF-106): since commit 3 the option title is a page text, not a pending part, so the planted pending part is the
+    // cost value (pending "available" until the cost run, RR-0656 item 2); prior plant: o1-title.
+    const cost = nodes(t).find((x) => x.props.key === 'o1-cost-value')!;
+    cost.props.className = String(cost.props.className).replace(REPORT_PENDING, '').trim();
     const value = nodes(t).find((x) => x.props.key === 'o1-size-value')!;
     value.props.className = `${String(value.props.className)} ${REPORT_PENDING}`;
-    expect(pendingProblems(t, v)).toEqual(['o1-title: pending part o1.1.title without the pending style last', 'o1-size-value: value part o1.5.size.value in the pending style']);
+    expect(pendingProblems(t, v)).toEqual([expect.stringMatching(/^o1-cost-value: pending part o1\.\d+\.cost\.value without the pending style last$/), 'o1-size-value: value part o1.5.size.value in the pending style']);
   });
   it('T3: no literal display text in any tree; every ref kind is declared; every part ref resolves through SurfaceRenderer', () => {
     for (const n of Object.keys(goldens)) {

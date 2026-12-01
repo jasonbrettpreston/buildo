@@ -172,11 +172,13 @@ describe('the Tracked Lots rows (T5)', () => {
     expect(byTestID(t, 'parcel-tracked-search')!.props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool' });
     expect(nodes(byTestID(t, 'parcel-tracked-drawing')!).filter((n) => n.component === 'SvgPolygon').length).toBe(38);
   });
-  it('no row text reads Your favourite (MF-55), New (MF-59), a dash or a 0 size', () => {
+  // task-484 commit 5 fix (dated 2026-12-01; MF-106, plan fold 8): MF-55's heart is built (commit 4), so Your favourite is drawn on a favourite row and is
+  // guarded by the fold 8 test above; it leaves this list (prior list: Your favourite, New, a dash, a 0 size).
+  it('no row text reads New (MF-59), a dash or a 0 size', () => {
     for (const k of ALL) {
       const s = situation(k);
       const all = textOf(trackedProps(s), s);
-      expect([k, /Your favourite|\bNew\b|—|Max build 0|Max CoA build 0/.test(all)]).toEqual([k, false]);
+      expect([k, /\bNew\b|—|Max build 0|Max CoA build 0/.test(all)]).toEqual([k, false]);
     }
   });
   it('the quoted words equal the content (RR-0536, RR-0538, RR-0539, RR-0542)', () => {

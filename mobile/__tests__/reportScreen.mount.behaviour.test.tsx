@@ -40,7 +40,7 @@ jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: (id: unknown, sem
 // task-269 (PLAN-269-v6 M6, T8): the route reads the tracked list and posts Track this lot through the two tracked-lots hooks.
 let mockTrackedLots: { lots: Array<{ parcelId: string }> } | undefined;
 const mockTrack = jest.fn();
-jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: mockTrackedLots }), useTrackedLotWrites: () => ({ track: mockTrack, remove: jest.fn() }) }));
+jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: mockTrackedLots }), useTrackedLotWrites: () => ({ track: mockTrack, remove: jest.fn() }), useHeart: () => null })); // task-484 commit 5 (MF-106): the heart is not drawn here (reportPage.behaviour T9)
 // task-480 commit 3 (item 10): the route reads the remembered semi answer through a selector of semiAnswersStore (Zustand + MMKV, mocked here as plain state).
 let mockAnswers: Record<string, string> = {};
 jest.mock('@/store/semiAnswersStore', () => ({ useSemiAnswersStore: (sel: (s: { answers: Record<string, string> }) => unknown) => sel({ answers: mockAnswers }) }));
