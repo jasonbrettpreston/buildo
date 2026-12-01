@@ -411,9 +411,11 @@ describe('task-476 commit 2: the sign-in email states', () => {
   });
   it('the banner: report-no fill and ring, 12 round, 16 by 12 inside, 14/20; Resend is an inline 44 px link in the sentence', () => {
     const h = html('login', 'unconfirmed');
-    const m = /<div role="alert" class="([^"]+)"><span>Confirm your email first\. <button type="button"[^>]*class="([^"]+)"[^>]*>Resend link<\/button><\/span><\/div>/.exec(h);
+    // task-476 commit 2b: the warning triangle (staticIcons warning, text-report-no) comes first in the banner, before the sentence.
+    const m = /<div role="alert" class="([^"]+)"><svg[^>]*data-icon="warning" class="([^"]+)"[^>]*>(?:(?!<\/svg>).)*<\/svg><span>Confirm your email first\. <button type="button"[^>]*class="([^"]+)"[^>]*>Resend link<\/button><\/span><\/div>/.exec(h);
     expect(set(m?.[1] ?? '')).toBe(set('flex items-start gap-3 rounded-xl border border-report-no-ring bg-report-no-fill px-4 py-3 text-[14px]/[20px] text-report-ink'));
-    expect(set(m?.[2] ?? '').includes('min-h-[44px]')).toBe(true);
+    expect(set(m?.[2] ?? '')).toBe(set('mt-[2px] h-[18px] w-[18px] flex-none text-report-no'));
+    expect(set(m?.[3] ?? '').includes('min-h-[44px]')).toBe(true);
     expect(h.indexOf('role="alert"') < h.indexOf('id="mx-email"')).toBe(true);
   });
   it('the ok-mark: 48 round, report-ok on report-ok-fill, the tick, on Email confirmed only among the route states', () => {

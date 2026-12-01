@@ -122,6 +122,13 @@ describe('<LoginForm> MaxBLD variant: the sign-in email states (task-476)', () =
     expect(screen.getAllByRole('alert')).toHaveLength(1);
     expect(within(banner).getByRole('button', { name: AUTH_TEXT['resend.link'] })).toBeTruthy();
     expect(screen.queryByText(AUTH_TEXT['login.error'])).toBeNull();
+    // task-476 commit 2b (fold 14, RR-0661 O1; login.html:318): the warning triangle comes first, decorative, in the error colour.
+    const icon = banner.firstElementChild;
+    expect(icon?.getAttribute('data-icon')).toBe('warning');
+    expect(icon?.getAttribute('aria-hidden')).toBe('true');
+    expect(icon?.getAttribute('class')).toContain('text-report-no');
+    expect(icon?.getAttribute('viewBox')).toBe('0 0 24 24');
+    expect(icon?.querySelector('path')?.getAttribute('d')).toBe('M12 3L2 21h20zM12 10v5M12 18v.01');
   });
   it('a wrong password keeps the red error line and shows no banner', async () => {
     mockSignInAction.mockResolvedValue({ error: 'Invalid login credentials' });

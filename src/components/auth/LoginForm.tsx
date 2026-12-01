@@ -338,6 +338,7 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
             {showBanner && (
               // task-476 (login.html state 4, :222 .banner): the sentence with Resend inline; it replaces the red line, never sits with it.
               <div role="alert" className="flex items-start gap-3 rounded-xl border border-report-no-ring bg-report-no-fill px-4 py-3 text-[14px]/[20px] text-report-ink">
+                <StaticIcon name="warning" className="mt-[2px] h-[18px] w-[18px] flex-none text-report-no" />
                 <span>{t['login.unconfirmed']} <button type="button" onClick={handleResend} disabled={resendOff} className={`${link} disabled:opacity-60`}>{resendLabel}</button></span>
               </div>
             )}
