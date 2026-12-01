@@ -298,6 +298,21 @@ describe('task-480 storeAnsweredLookup', () => {
     // task-480 commit 3 (item 10): the answer is remembered on the phone, keyed by lot (the one writer of semiAnswersStore).
     expect(useSemiAnswersStore.getState().answers['PIN-777']).toBe('no');
   });
+  // task-480 (plan round 3 fold 4; Spec 99 §6.3, §8.1; orchestrator decision 2026-12-01 item 2): two commits of one answered read through the real writer
+  // leave one entry and notify no subscriber of the store the second time.
+  it('two commits of one answered read leave one entry and notify no store subscriber the second time', () => {
+    const qc = new QueryClient();
+    const r = { ...parsed(), page: null };
+    storeAnsweredLookup(qc, 'PIN-777', r, 'yes');
+    const before = useSemiAnswersStore.getState().answers;
+    const seen = jest.fn();
+    const off = useSemiAnswersStore.subscribe(seen);
+    storeAnsweredLookup(qc, 'PIN-777', r, 'yes');
+    off();
+    expect(seen).not.toHaveBeenCalled();
+    expect(useSemiAnswersStore.getState().answers).toBe(before);
+    expect(useSemiAnswersStore.getState().answers).toEqual({ 'PIN-777': 'yes' });
+  });
   it('with a page: both entries hold the answer', () => {
     const qc = new QueryClient();
     const r = { ...parsed(), page: { layout: { details: 'collapsed' }, sections: [] } } as never;
