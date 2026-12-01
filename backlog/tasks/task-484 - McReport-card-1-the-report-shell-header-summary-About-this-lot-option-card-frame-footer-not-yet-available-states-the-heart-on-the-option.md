@@ -3,10 +3,11 @@ id: TASK-484
 title: >-
   McReport card 1: the report shell (header, summary, About this lot, option
   card frame, footer, not-yet-available states, the heart on the option)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T16:36:00Z'
+updated_date: '2026-12-01T16:39:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -26,6 +27,17 @@ references:
   - docs/reports/reviews/task-484/seat-integration-1.md
   - docs/reports/reviews/task-484/seat-reality-check-1.md
   - docs/reports/reviews/task-484/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 type: build
 ordinal: 178210
 ---
@@ -599,4 +611,6 @@ regression#10 MED folded TrackedFavouriteBody
 RR-0661 (2026-12-01, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock"): the plan's two new parts and seven questions are answered; folded in the Implementation Plan (Round 1 folds).
 
 Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-484 · Backlog; operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved")
+
+2026-12-01 taken on the board at lane launch (lane mcreport484, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport484, branch wf2/mcreport484), RR-0240
 <!-- SECTION:NOTES:END -->
