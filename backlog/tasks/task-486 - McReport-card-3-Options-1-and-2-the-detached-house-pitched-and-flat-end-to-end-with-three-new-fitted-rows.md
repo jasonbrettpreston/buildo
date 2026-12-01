@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport486'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T17:35:00Z'
+updated_date: '2026-12-01T20:02:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -747,4 +747,6 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-486 · Backlog; o
 Dated note 2026-12-01 (M-246, prior text kept; RR-0663 · task-486 · Backlog; operator, verbatim: "Absolutely  - approved Recommendation: the fitted house")
 
 Dated note 2026-12-01 (M-246, prior text kept; RR-0666 · task-486 · Backlog; operator, verbatim: "the loop check accepts a pre-registration commit that also holds the card")
+
+2026-12-01 session 6, commit D (after the board merge d3180f35f, RR-0670): prereg-MB-113-4.json, round 227 (claimed in ~/Buildo-scratch/ids/round-227), committed with this task file directly below E1. It is prereg 3's content with a new lead and the new round; prereg 1, 2 and 3 are not edited. Loop round 86 is claimed in ~/Buildo-scratch/ids/round-loop1-86 for E1.
 <!-- SECTION:NOTES:END -->
