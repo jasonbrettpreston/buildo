@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-01T16:33:00Z'
+updated_date: '2026-12-01T16:37:00Z'
 labels:
   - McWeb
   - McApp
@@ -51,6 +51,15 @@ Files: backlog/tasks/task-476 - Sign-in-email-states-web-and-phone-Resend-Confir
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
+### READ FIRST: what is void in the text below (fold check, 2026-12-01; ruling RR-0662)
+
+The original plan text is kept below for its facts and cites. Where it differs from this list, the RR-0662 block or the Round 1 folds, this list and they win. Nothing on this card waits on the operator.
+1. Q4 and Q6 are ANSWERED by the operator in RR-0662 (QA by item 2, QB by item b). Void: "they wait for the operator"; fold 1's "Q4: see fold 3 (built default differs)" and "Q6: see fold 4"; the heading "(each default is built meanwhile)" as it applies to QA and QB; and QA's "Built meanwhile: Continue goes straight to /subscribe with no terms hop". Built: on web Email confirmed, Continue goes to /terms-accept?redirect=/subscribe; if a CONFIRMED_CONTINUE_TARGET constant is kept, that is its value. The Password saved button keeps the label Search an address and its target is MAXBLD_POST_LOGIN.
+2. QC and QD were not put to him; their built defaults stand.
+3. Resend outcomes (fold 12 wins): resend success and over_email_send_rate_limit read code sent; a transport or 5xx failure returns code error, starts no hold and shows no spam line. Void: the Commit 1 sentence that a generic error reads sent, "always returns" sent, and "one outcome ok true always".
+4. Commit 6 (fold 14 wins): O1 is answered (RR-0661). The warning triangle name in the web icon list, the banner icon and the test that the new name renders are in commit 2. Commit 6 holds only the FE-62 note in Spec 135 and the regenerated Spec 136, and waits for the folds of task-480 and task-484, not for O1. Void: "HELD for operator item O1", R7 and the O1 default.
+5. Queue ids: this card is MF-105. Void: Commit 0's "Next free id to MF-106"; the Next free id line moves by dated note and the larger value wins (task-484 takes MF-106 and MF-107, task-486 MF-108).
+
 PLAN-476-v1: sign-in email states on web and phone. Planner draft, read-only.
 
 Tip read: wf2/board at 97635adab, worktree /Users/brettpreston_macmini/Buildo-wt-board. Card 9 (task-474) is folded here (1c2a4b20c) and so is task-479 (4e697904e). Nothing was written and no test, hook, generator, database or model was run.
