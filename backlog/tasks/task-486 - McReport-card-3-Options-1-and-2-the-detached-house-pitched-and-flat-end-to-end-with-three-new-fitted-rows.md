@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T16:32:00Z'
+updated_date: '2026-12-01T16:33:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -585,7 +585,109 @@ Q3. From the side elevation: a new drawing part kind (fe.46). Default built: val
 Q4. Size sheet extension (regression#4, ms-1#6): Footprint, Depth, Height and Main wall rows on the Option 2 sheet read the fitted rows, which no ruling names beyond Storeys. Default built: fitted rows on Option 2, Option 1 Not yet available.
 Q5. Oracle: approve the seven worked examples (the six plus A0166) as the new oracle lines (an oracle case is a ruling, MCBYLAWS-QUEUE.md:107). Default: approve, after the engine output is pasted (17).
 
-Plan review round 1: 106 folded, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder docs/reports/reviews/task-486/GROUNDER-PLAN.md; triage docs/reports/reviews/task-486/TRIAGE-PLAN.md
+Plan review round 1: 106 folded, 0 task, 2 ruling, 0 wontfix, 8 pile; grounder docs/reports/reviews/task-486/GROUNDER-PLAN.md; triage docs/reports/reviews/task-486/TRIAGE-PLAN.md
+plan-compliance-agents-s5-1to3#1 HIGH folded the storeys agreemen
+plan-compliance-agents-s5-1to3#2 HIGH folded C20 is settled: the
+plan-compliance-agents-s5-1to3#4 HIGH folded Option 1 shows one N
+plan-compliance-agents-s5-1to3#5 HIGH folded the by-law rows and
+plan-compliance-agents-s5-1to3#6 MED folded the clause lists add
+plan-compliance-agents-s5-1to3#7 MED folded the lane records, th
+plan-compliance-agents-s7-s11#1 HIGH folded Option 1 shows one N
+plan-compliance-agents-s7-s11#2 HIGH folded the worked examples
+plan-compliance-agents-s7-s11#3 HIGH folded the lane records, th
+plan-compliance-agents-s7-s11#5 MED folded queue ids MF-108 and
+plan-compliance-agents-s7-s11#6 MED folded the reply ends with
+plan-compliance-bylaw-133#1 HIGH folded Option 1 shows one N
+plan-compliance-bylaw-133#2 HIGH folded the by-law rows and
+plan-compliance-bylaw-133#3 HIGH folded the field table gain
+plan-compliance-bylaw-133#6 MED folded input_flags carry fr
+plan-compliance-bylaw-133#7 MED folded each joining task te
+plan-compliance-inc-1#1 HIGH folded the by-law rows and
+plan-compliance-inc-1#2 HIGH folded Option 1 shows one N
+plan-compliance-inc-1#4 HIGH folded From the side is val
+plan-compliance-inc-1#5 MED folded Option 1 shows one N
+plan-compliance-inc-1#6 MED folded the size sheet Store
+plan-compliance-inc-1#7 MED folded an unevaluated lot r
+plan-compliance-mobile-90#1 HIGH folded the by-law rows and
+plan-compliance-mobile-90#5 MED folded R3 names the md: lay
+plan-compliance-mobile-90#6 MED folded Option 1 shows one N
+plan-compliance-mobile-98#2 HIGH folded Option 1 shows one N
+plan-compliance-mobile-98#3 MED folded the by-law rows and
+plan-compliance-mobile-98#4 MED folded the parapet question
+plan-compliance-mobile-98#5 MED folded the size sheet Store
+plan-compliance-mobile-98#6 MED folded C20 is settled: the
+plan-compliance-mobile-99#1 HIGH folded the by-law rows and
+plan-compliance-mobile-99#2 HIGH folded Option 1 shows one N
+plan-compliance-mobile-99#4 HIGH folded C20 is settled: the
+plan-compliance-mobile-99#5 MED folded the storeys agreemen
+plan-compliance-mobile-99#6 MED folded the rear refuse is d
+plan-compliance-mobile-99#7 MED folded the main image store
+plan-compliance-ms-1#1 HIGH folded Option 1 shows one N
+plan-compliance-ms-1#3 HIGH folded the by-law rows and
+plan-compliance-ms-1#4 MED folded the by-law rows and
+plan-compliance-ms-1#5 MED folded the size sheet Store
+plan-compliance-ms-1#6 MED folded the size sheet Store
+plan-compliance-ms-1#7 MED folded E1 does not start be
+plan-compliance-ms-1#8 MED folded the worked examples
+plan-compliance-plan-protocol#1 HIGH folded Option 1 shows one N
+plan-compliance-plan-protocol#3 MED folded the size sheet Store
+plan-compliance-plan-protocol#4 MED folded the by-law rows and
+plan-compliance-plan-protocol#5 MED folded the lane records, th
+plan-compliance-step-132#1 HIGH folded the rulings are comm
+plan-compliance-step-132#2 HIGH folded the rulings are comm
+plan-compliance-step-132#3 HIGH folded the by-law rows and
+plan-compliance-step-132#4 MED folded clause 10.20.40.10(4
+plan-compliance-step-132#5 MED folded C20 is settled: the
+plan-compliance-step-132#6 MED folded test (b) reads the t
+plan-compliance-step-132#7 MED folded the exact pin counts
+plan-compliance-surface-136#1 HIGH folded the length rule read
+plan-compliance-surface-136#2 HIGH folded the by-law rows and
+plan-compliance-surface-136#3 HIGH folded From the side is val
+plan-compliance-surface-136#4 MED folded From the side is val
+plan-engineering-eng-all#1 HIGH folded the Files line addit
+plan-engineering-eng-all#2 HIGH folded E1 runs npm run type
+plan-engineering-eng-all#3 HIGH folded R3 names the md: lay
+plan-engineering-eng-all#4 HIGH folded E1 runs npm run type
+plan-engineering-eng-all#5 MED folded R4 names the three e
+plan-error-paths#1 HIGH folded the seven row-labels
+plan-error-paths#2 HIGH folded the customer record
+plan-error-paths#3 HIGH folded the rehearsal assert
+plan-error-paths#5 MED folded the refusal count is
+plan-error-paths#6 MED folded the rear refuse is d
+plan-ux#1 HIGH folded Option 1 shows one N
+plan-ux#2 HIGH folded the mock 13.0 rear w
+plan-ux#3 HIGH folded the customer record
+plan-ux#4 MED folded the length rule read
+plan-ux#5 MED folded refused lots and unb
+plan-ux#6 MED folded the by-law rows and
+integration#1 CRITICAL ruling RR-0662
+integration#2 HIGH folded E1 re-pins the row-c
+integration#3 HIGH folded E1 re-pins the row-c
+integration#4 HIGH folded E1 re-pins the row-c
+integration#5 HIGH folded the illustrative fil
+integration#6 HIGH folded the Files line addit
+integration#7 HIGH folded brief ids reuse B17,
+integration#8 HIGH folded both panel records,
+integration#9 HIGH folded queue ids MF-108 and
+integration#10 HIGH folded the by-law rows and
+integration#11 MED folded From the side is val
+integration#12 MED folded a new index branch f
+integration#13 MED folded E1 re-pins the row-c
+reality-check#1 HIGH folded the rear refuse is d
+reality-check#2 MED folded the worked examples
+reality-check#4 MED folded Option 1 shows one N
+reality-check#5 MED folded Building depth and B
+reality-check#6 MED folded a page note says Hei
+reality-check#7 MED folded the worked examples
+regression#1 HIGH folded the Spec 78 note ame
+regression#2 HIGH folded the parapet question
+regression#3 HIGH folded Option 1 shows one N
+regression#4 MED folded the size sheet Store
+regression#5 HIGH folded the by-law rows and
+regression#6 HIGH ruling RR-0662
+regression#7 MED folded the McIncrement reci
+regression#8 MED folded the plan cites RR-06
+regression#9 MED folded each joining task te
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes

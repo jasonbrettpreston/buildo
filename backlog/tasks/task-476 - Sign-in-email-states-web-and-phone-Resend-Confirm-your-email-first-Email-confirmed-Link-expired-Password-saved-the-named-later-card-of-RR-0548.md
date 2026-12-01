@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-01T16:32:00Z'
+updated_date: '2026-12-01T16:33:00Z'
 labels:
   - McWeb
   - McApp
@@ -439,14 +439,14 @@ QB. Password saved button (RR-0661 Q6 keeps Search an address; RR-0544 1A lands 
 QC. The mock's banner and ok-mark fills (#fbeceb and #e3f0e7) are not tokens. Built meanwhile: report-no-fill and report-ok-fill, recorded as a dated departure. Option: add the two exact fills as tokens (web and phone).
 QD. The new unauthenticated resend has only the 30 s client hold and GoTrue's own limits as bounds. Built meanwhile: no server counter, rate-limited sends logged. Option: a per-address and per-IP counter in the action.
 
-Plan review round 1: 66 folded, 0 task, 0 ruling, 0 wontfix, 15 pile; grounder docs/reports/reviews/task-476/GROUNDER-PLAN.md; triage docs/reports/reviews/task-476/TRIAGE-PLAN.md
-plan-compliance-inc-1-2#2 HIGH folded Continue goes straig
+Plan review round 1: 60 folded, 0 task, 6 ruling, 0 wontfix, 15 pile; grounder docs/reports/reviews/task-476/GROUNDER-PLAN.md; triage docs/reports/reviews/task-476/TRIAGE-PLAN.md
+plan-compliance-inc-1-2#2 HIGH ruling RR-0662
 plan-compliance-inc-1-2#3 MED folded a transport or 5xx f
 plan-compliance-inc-1-2#4 MED folded the mock fills are r
 plan-compliance-inc-1-2#5 MED folded the dark _layout.tsx
 plan-compliance-mobile-90#1 HIGH folded every new control re
 plan-compliance-mobile-90#4 MED folded the phone walk adds
-plan-compliance-mobile-98#1 MED folded Continue goes straig
+plan-compliance-mobile-98#1 MED ruling RR-0662
 plan-compliance-mobile-98#2 MED folded a transport or 5xx f
 plan-compliance-mobile-98#4 MED folded the dark _layout.tsx
 plan-compliance-mobile-98#5 MED folded Maestro auth.yaml an
@@ -454,8 +454,8 @@ plan-compliance-mobile-98#6 MED folded Commit 3 carries the
 plan-compliance-mobile-99#1 HIGH folded Commit 3 carries the
 plan-compliance-mobile-99#2 HIGH folded the panel record in
 plan-compliance-mobile-99#3 HIGH folded the confirm screen's
-plan-compliance-ms-1-2#1 HIGH folded Continue goes straig
-plan-compliance-ms-1-2#3 MED folded the Password saved b
+plan-compliance-ms-1-2#1 HIGH ruling RR-0662
+plan-compliance-ms-1-2#3 MED ruling RR-0662
 plan-compliance-ms-1-2#4 MED folded the dark _layout.tsx
 plan-compliance-plan-protocol#6 MED folded Commit 0 writes the
 plan-compliance-surface-136#3 MED folded the sent, done and e
@@ -490,14 +490,14 @@ reality-check#7 MED folded the banner Resend is
 reality-check#9 MED folded old confirm emails c
 reality-check#10 MED folded the sign-in banner w
 reality-check#15 MED folded if the probe forces
-regression#1 HIGH folded Continue goes straig
+regression#1 HIGH ruling RR-0662
 regression#2 HIGH folded the expired branch r
 regression#3 HIGH folded the old phone words
 regression#5 HIGH folded segments ['(auth)','
 regression#6 MED folded the sent, done and e
 regression#7 MED folded fe.47 stays OWED and
 regression#8 MED folded the banner draws the
-regression#9 MED folded the Password saved b
+regression#9 MED ruling RR-0662
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes

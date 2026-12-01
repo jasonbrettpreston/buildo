@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T16:32:00Z'
+updated_date: '2026-12-01T16:33:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -514,7 +514,83 @@ Each default is built meanwhile.
 11. Binding-sources.json is a protected path (needs MB-67 owner sign-off). Default: the new source row is its own commit, held for that sign-off; the footer date shows Not yet available until it lands.
 Note (not a question): is_corner_lot is read without the lineage CASE (read-stored.ts:28); left as is, flagged.
 
-Plan review round 1: 78 folded, 0 task, 0 ruling, 0 wontfix, 12 pile; grounder docs/reports/reviews/task-484/GROUNDER-PLAN.md; triage docs/reports/reviews/task-484/TRIAGE-PLAN.md
+Plan review round 1: 78 folded, 0 task, 2 ruling, 0 wontfix, 12 pile; grounder docs/reports/reviews/task-484/GROUNDER-PLAN.md; triage docs/reports/reviews/task-484/TRIAGE-PLAN.md
+plan-compliance-inc-1#2 HIGH folded The soon section is
+plan-compliance-inc-1#3 HIGH folded Tracked Lots row sho
+plan-compliance-inc-1#4 MED folded The summary smaller
+plan-compliance-inc-1#5 MED folded Not yet evaluated st
+plan-compliance-inc-1#6 MED folded task-455 per-reading
+plan-compliance-mobile-90#2 HIGH folded Tracked Lots row sho
+plan-compliance-mobile-90#3 HIGH folded Tracked Lots row sho
+plan-compliance-mobile-90#4 HIGH ruling RR-0662
+plan-compliance-mobile-90#6 MED ruling RR-0662
+plan-compliance-mobile-90#7 MED folded heart press calls su
+plan-compliance-mobile-90#8 MED folded Option 5 summary lin
+plan-compliance-mobile-98#1 HIGH folded Option 5 summary lin
+plan-compliance-mobile-98#3 HIGH folded Tracked Lots row sho
+plan-compliance-mobile-98#5 MED folded frontage and depth s
+plan-compliance-mobile-99#1 HIGH folded Spec 99 parcel-track
+plan-compliance-mobile-99#2 HIGH folded Option 5 summary lin
+plan-compliance-mobile-99#5 MED folded Tracked Lots row sho
+plan-compliance-mobile-99#6 MED folded Spec 99 parcel-track
+plan-compliance-mobile-99#7 MED folded Footer Data as of re
+plan-compliance-ms-1#2 HIGH folded Footer Data as of re
+plan-compliance-ms-1#3 HIGH folded Tracked Lots row sho
+plan-compliance-ms-1#4 MED folded CoA number for the f
+plan-compliance-ms-1#6 MED folded frontage and depth s
+plan-compliance-plan-protocol#2 HIGH folded Close gates: the pla
+plan-compliance-plan-protocol#5 MED folded Tracked Lots row sho
+plan-compliance-plan-protocol#6 MED folded Commit 0 reports tas
+plan-compliance-plan-protocol#7 MED folded frontage and depth s
+plan-compliance-plan-protocol#8 MED folded Size estimate is a G
+plan-compliance-step-132#1 HIGH folded Tracked Lots row sho
+plan-compliance-step-132#3 HIGH folded Option 5 summary lin
+plan-compliance-surface-136#1 HIGH folded dated notes on fe.06
+plan-compliance-surface-136#2 MED folded Tracked Lots row sho
+plan-compliance-surface-136#3 MED folded fe.44 dated note: le
+plan-compliance-surface-136#4 MED folded FE-64 Lock: src/test
+plan-compliance-surface-136#5 MED folded D2 and ad_o3 are dro
+plan-compliance-surface-136#6 MED folded the favourite is a p
+plan-engineering-eng-all#2 HIGH folded PATCH 200 body is da
+plan-engineering-eng-all#3 MED folded PATCH joins parcel-r
+plan-engineering-eng-all#4 MED folded src/tests/property/r
+plan-engineering-eng-all#5 MED folded heart press calls su
+plan-error-paths#1 HIGH folded the in-flight ref cl
+plan-error-paths#2 MED folded one UPDATE with RETU
+plan-error-paths#3 MED folded one UPDATE with RETU
+plan-ux#1 HIGH folded Option 5 summary lin
+plan-ux#2 HIGH folded frontage and depth s
+plan-ux#3 HIGH folded Tracked Lots row sho
+plan-ux#8 MED folded a failed Tracked Lot
+integration#1 HIGH folded report-honest-k2.log
+integration#2 HIGH folded re-stamp of the 72 r
+integration#3 HIGH folded D2 and ad_o3 are dro
+integration#4 HIGH folded Re-measure the three
+integration#5 HIGH folded tracked.option_name_
+integration#6 HIGH folded consumer-registry.js
+integration#7 HIGH folded heart is a new case
+integration#8 HIGH folded MF-106 for this card
+integration#9 MED folded factories.ts StoredP
+integration#10 MED folded report-fields.mjs --
+integration#11 MED folded favourite is optiona
+integration#12 MED folded len1 stays exported
+integration#13 MED folded the landing overlay
+reality-check#1 HIGH folded confidence word is s
+reality-check#2 HIGH folded F19 corrected: parce
+reality-check#3 MED folded frontage and depth s
+reality-check#4 MED folded Option 5 summary lin
+reality-check#5 MED folded failure-path rows fo
+reality-check#6 MED folded the operator walk li
+regression#1 HIGH folded tracked.option_name_
+regression#2 HIGH folded Tracked Lots row sho
+regression#3 HIGH folded task-128's ruled ext
+regression#4 MED folded The soon section is
+regression#5 MED folded the landing overlay
+regression#6 MED folded report-page.logic.te
+regression#7 MED folded S126 dated note quot
+regression#8 MED folded an implausible lot w
+regression#9 MED folded a pre-widening recor
+regression#10 MED folded TrackedFavouriteBody
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
