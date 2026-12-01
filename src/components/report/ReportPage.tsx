@@ -8,7 +8,7 @@
 // pending text in its own slot in one muted style (data-pending). Colours are the named report-* theme colours (ruling 1 a); geometry is in
 // class strings (the FE-05 lock bans number literals here). The one client island is ReportPageToggles (UI state only).
 import Link from 'next/link';
-import type { ReactElement } from 'react';
+import { Fragment, type ReactElement } from 'react';
 import type { PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
 import { ReportPageToggles } from './ReportPageToggles';
 import { Picture } from './ReportView';
@@ -20,6 +20,13 @@ const PENDING = 'text-[14px]/[20px]! font-normal! text-report-quiet! normal-case
 const all = (s: PageSection, role: string): PagePart[] => s.parts.filter((p) => p.role === role);
 const one = (s: PageSection, role: string): Part => s.parts.find((p) => p.role === role);
 const pending = (p: Part): boolean => p?.kind === 'pending';
+// task-484 (MF-106): one element drawn from several parts (the address: number, street, city; Frontage × depth: frontage, "×", depth) is one line of
+// those parts in table order, joined with nothing of its own (the spaces, the comma and the "×" are page texts). The parts of one About this lot row
+// are the value parts whose brief is the row label's element id or a sub-id of it (F3 -> F3.1, F3.2, F3.3).
+const ofRow = (label: PagePart) => (v: PagePart): boolean => v.brief === label.brief || v.brief.startsWith(`${label.brief}.`);
+const Line = ({ ps }: { ps: PagePart[] }): ReactElement => (
+  <>{ps.map((p, i) => <Fragment key={`${p.brief}-${i}`}><T p={p} /></Fragment>)}</>
+);
 
 const T = ({ p, className = '', as = 'span', id }: { p: Part; className?: string; as?: 'span' | 'div' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'dt' | 'dd' | 'li'; id?: string }): ReactElement | null => {
   if (!p) return null;
@@ -84,7 +91,7 @@ const Detail = ({ route, optionId, title, back, children }: { route: string; opt
   </dialog>
 );
 
-const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
+const Tile = ({ s, pre, panelId, open, wide = false, sheet = false }: { s: PageSection; pre: string; panelId?: string | undefined; open: boolean; wide?: boolean; sheet?: boolean }): ReactElement => (
   <div data-tile={pre} className={`relative grid content-start justify-items-center gap-[2px] rounded-xl border border-report-tile-border bg-report-tile px-3 pb-3 pt-[18px] text-center ${wide ? 'col-span-2 mt-3' : ''}`}>
     <Badge p={one(s, `${pre}.badge`)} />
     <div className="grid min-h-[38px] text-[14px]/[20px] font-semibold text-report-ink">
@@ -180,22 +187,25 @@ const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; imag
         <LotView s={s} />
         <T p={one(s, 'spec_label')} as="div" className="mx-[2px] mb-2 mt-[2px] text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
         <div className="mx-[2px] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[10px] px-[2px]">
-          <Tile s={s} pre="size" panelId={id('size')} open={open} sheet={sheet} />
-          <Tile s={s} pre="cost" panelId={id('cost')} open={open} sheet={sheet} />
+          {/* task-484 (MF-106): a tile opens a details panel only when its option carries one (its See details part); Options 4 to 8 draw the frame only. */}
+          <Tile s={s} pre="size" panelId={one(s, 'size.button') ? id('size') : undefined} open={open} sheet={sheet} />
+          <Tile s={s} pre="cost" panelId={one(s, 'cost.button') ? id('cost') : undefined} open={open} sheet={sheet} />
           {one(s, 'unit.value') ? <Tile s={s} pre="unit" open={open} wide /> : null}
         </div>
         {sheet ? (
           <>
-            <Detail route={`#${s.id}/size`} optionId={s.id} title={id('t')} back={one(s, 'size.panel.hide')}><SizePanel s={s} id={id('size')} open /></Detail>
-            <Detail route={`#${s.id}/cost`} optionId={s.id} title={id('t')} back={one(s, 'cost.panel.hide')}><CostPanel s={s} id={id('cost')} open /></Detail>
+            {one(s, 'size.button') ? <Detail route={`#${s.id}/size`} optionId={s.id} title={id('t')} back={one(s, 'size.panel.hide')}><SizePanel s={s} id={id('size')} open /></Detail> : null}
+            {one(s, 'cost.button') ? <Detail route={`#${s.id}/cost`} optionId={s.id} title={id('t')} back={one(s, 'cost.panel.hide')}><CostPanel s={s} id={id('cost')} open /></Detail> : null}
           </>
         ) : (
           <>
-            <SizePanel s={s} id={id('size')} open={open} />
-            <CostPanel s={s} id={id('cost')} open={open} />
+            {one(s, 'size.button') ? <SizePanel s={s} id={id('size')} open={open} /> : null}
+            {one(s, 'cost.button') ? <CostPanel s={s} id={id('cost')} open={open} /> : null}
           </>
         )}
       </div>
+      {/* task-484: the variances block belongs to an option card that carries it (Options 1 to 3 today). */}
+      {one(s, 'var_label') ? (
       <div className="grid gap-5 border-t border-report-outer-border px-[2px] pb-[2px] pt-4">
         <T p={one(s, 'var_label')} as="div" className="mb-1 text-[11px]/[14px] font-semibold uppercase tracking-[.08em] text-report-soft" />
         <QA labelId={id('q')}>
@@ -226,6 +236,7 @@ const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; imag
           </QA>
         ) : null}
       </div>
+      ) : null}
     </article>
   );
 };
@@ -273,7 +284,7 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
     case 'title':
       return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
     case 'address':
-      return <div data-section="address" className="-mt-4"><T p={one(s, 'address')} as="div" className="text-[18px]/[24px] font-semibold" /></div>;
+      return <div data-section="address" className="-mt-4"><div className="text-[18px]/[24px] font-semibold"><Line ps={all(s, 'address')} /></div></div>;
     case 'summary': {
       // MF-83 (FE-41): options at a glance. Every text is a built part (a reference to the option's own part); an item is a route link to its option (FE-36).
       const ids = [...new Set(s.parts.flatMap((p) => (p.option ? [p.option] : [])))];
@@ -342,10 +353,10 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
         <section data-section="lot_facts" aria-labelledby="report-lot">
           <H2 p={one(s, 'heading')} id="report-lot" />
           <div className="rounded-[14px] bg-report-card px-6 py-1">
-            {ls.map((l, i) => (
+            {ls.map((l) => (
               <div key={l.brief} className="flex justify-between gap-3 border-t border-report-line py-3 first:border-t-0">
                 <T p={l} className="text-report-muted" />
-                <T p={vs[i]} className="text-right font-semibold" />
+                <span className="text-right font-semibold"><Line ps={vs.filter(ofRow(l))} /></span>
               </div>
             ))}
           </div>

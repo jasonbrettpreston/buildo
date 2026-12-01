@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "e9c6f5069f9eb668"
+    "inputs_sha256_16": "ac499396e61158da"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",

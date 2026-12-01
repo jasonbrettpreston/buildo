@@ -54,7 +54,7 @@ export function sceneCoverOf(view: PageView | undefined): SceneCover {
     return { id, n: i + 1, label: at('item.label'), name: at('item.title'), max: at('item.max'), value: at('item.value'), unit: at('item.unit') };
   });
   const title = textOf('title', 'title'), sp = title.lastIndexOf(' ');
-  return { titleHead: title.slice(0, sp + 1), titleLast: title.slice(sp + 1), address: textOf('address', 'address'), heading: textOf('summary', 'heading'), cells };
+  return { titleHead: title.slice(0, sp + 1), titleLast: title.slice(sp + 1), address: (sec('address')?.parts ?? []).filter((p) => p.role === 'address').map((p) => p.text).join('') /* task-484: number, space, street, city */, heading: textOf('summary', 'heading'), cells };
 }
 
 /* ---------- the artifact's scene engine (index.html :690-1335), typed ---------- */

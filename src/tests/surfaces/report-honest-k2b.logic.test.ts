@@ -27,7 +27,7 @@ const permitted = (bt: string): StoredRow => row(bt, 'permitted', { status: 'per
 
 describe('K2 yes/no page rule (formatter pattern, no new component)', () => {
   it('the text rules are closed: yes_no and confidence; booleans and words only', () => {
-    expect([...TEXT_RULES].sort()).toEqual(['confidence', 'yes_no']);
+    expect([...TEXT_RULES].sort()).toEqual(['confidence', 'text', 'yes_no']); // task-484: + text (a stored string as stored: address, zone)
     expect(formatTextRule('yes_no', true)).toBe('Yes');
     expect(formatTextRule('yes_no', false)).toBe('No');
     expect(formatTextRule('yes_no', null)).toBeNull();

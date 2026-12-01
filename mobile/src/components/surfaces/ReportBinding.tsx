@@ -90,6 +90,25 @@ function picker(s: PageSection) {
       return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [cell(li, lc, 'l'), ...(vi === undefined ? [] : [cell(vi, vc, 'v')])]);
     });
   };
+  /** task-484 (MF-106): ONE Text node of several parts in table order (the address; a row value of several parts), joined with nothing of its own: the
+   *  spaces, the comma and the "×" are page texts. One part keeps the single-part form (its pending style); several are pending only when all are. */
+  const line = (idx: number[], key: string, cls: string, extra: Record<string, unknown> = {}): PropsNode[] => {
+    if (idx.length === 0) return [];
+    idx.forEach((i) => used.add(i));
+    const allPending = idx.every((i) => isPending(s.parts[i]));
+    return [node('Text', { key, className: allPending ? `${cls} ${REPORT_PENDING}` : cls, ...extra }, idx.map(ref))];
+  };
+  /** task-484: About this lot rows: each label with the value parts whose brief is its element id or a sub-id of it (F3 -> F3.1 to F3.3). */
+  const groupRows = (label: string, value: string, key: string, row: string, lc: string, vc: string, firstRow = row): PropsNode[] => {
+    const vs = at(value);
+    return at(label).map((li, k) => {
+      used.add(li);
+      const b = String(s.parts[li]!.brief);
+      const mine = vs.filter((vi) => { const vb = String(s.parts[vi]!.brief); return vb === b || vb.startsWith(`${b}.`); });
+      const lcell = node('Text', { key: `${key}-l-${li}`, className: isPending(s.parts[li]) ? `${lc} ${REPORT_PENDING}` : lc }, [ref(li)]);
+      return node('View', { key: `${key}-${li}`, className: k === 0 ? firstRow : row }, [lcell, ...line(mine, `${key}-v-${mine[0] ?? li}`, vc)]);
+    });
+  };
   const mark = (role: string): void => { const i = one(role); if (i !== undefined) used.add(i); };
   /** Every part is placed or a declared unshown role, else the binding throws: a part is never dropped silently. */
   const done = (): void => {
@@ -100,7 +119,7 @@ function picker(s: PageSection) {
       throw new Error(`ReportBinding: part ${s.id}.${i}.${p.role} of a ${s.kind} section is not placed`);
     });
   };
-  return { has, one, ref, text, texts, rows, mark, done, used, part: (role: string): PagePart | undefined => { const i = one(role); return i === undefined ? undefined : s.parts[i]; } };
+  return { has, one, ref, text, texts, rows, line, groupRows, at, mark, done, used, part: (role: string): PagePart | undefined => { const i = one(role); return i === undefined ? undefined : s.parts[i]; } };
 }
 
 const tile = (s: PageSection, P: ReturnType<typeof picker>, pre: PanelName | 'unit', wide: boolean, toggle: PropsNode[]): PropsNode =>
@@ -146,6 +165,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
   const isOpen = (name: PanelName): boolean => expanded || openPanel === name;
   /** The tile's See details button: closed label `<pre>.button`, open label `<pre>.panel.hide`; the count chip unless its count is pending. */
   const opener = (pre: PanelName): PropsNode[] => {
+    if (!P.has(`${pre}.button`)) return []; // task-484 (MF-106): no details panel on this option (Options 4 to 8 draw the frame only), so no opener
     if (expanded) { P.mark(`${pre}.button`); if (pre === 'size') P.mark('size.count'); return []; } // OUTPUT fold CR MED-1: no opener, no count chip (web parity)
     const open = openPanel === pre;
     const label = open ? `${pre}.panel.hide` : `${pre}.button`;
@@ -169,7 +189,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
   const tiles: PropsNode[] = [tile(s, P, 'size', false, opener('size')), tile(s, P, 'cost', false, opener('cost'))];
   if (P.has('unit.value')) tiles.push(tile(s, P, 'unit', true, []));
   const panels: PropsNode[] = [];
-  if (isOpen('size')) panels.push(node('View', { key: `${id}-size-panel`, testID: `report-${id}-size-panel`, className: L.panel }, [
+  if (isOpen('size') && P.has('size.button')) panels.push(node('View', { key: `${id}-size-panel`, testID: `report-${id}-size-panel`, className: L.panel }, [
     ...P.text('size.panel.h', `${id}-size-h`, L.panelH),
     ...P.text('size.panel.why', `${id}-size-why`, L.panelP),
     ...P.text('size.panel.notes_h', `${id}-size-notes-h`, L.panelH5),
@@ -179,7 +199,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
     ...P.text('size.panel.ver', `${id}-size-ver`, L.panelVer),
     ...hide('size'),
   ]));
-  if (isOpen('cost')) panels.push(node('View', { key: `${id}-cost-panel`, testID: `report-${id}-cost-panel`, className: L.panel }, [
+  if (isOpen('cost') && P.has('cost.button')) panels.push(node('View', { key: `${id}-cost-panel`, testID: `report-${id}-cost-panel`, className: L.panel }, [
     ...P.text('cost.panel.h', `${id}-cost-h`, L.panelH),
     ...P.rows('cost.row.label', 'cost.row.value', `${id}-cost-row`, L.row, L.rowLabel, L.rowValue),
     ...P.text('cost.panel.note', `${id}-cost-note`, L.panelNote),
@@ -235,7 +255,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
       node('View', { key: `${id}-tiles`, className: L.tiles }, tiles),
       ...(sheetMode ? [] : panels),
     ]),
-    node('View', { key: `${id}-vars`, className: L.vars }, [...P.text('var_label', `${id}-var`, L.varLabel), ...qa]),
+    ...(P.has('var_label') ? [node('View', { key: `${id}-vars`, className: L.vars }, [...P.text('var_label', `${id}-var`, L.varLabel), ...qa])] : []), // task-484: Options 4 to 8 carry no variances block yet
   ]);
   P.done();
   return { node: out, detail: sheetMode ? (panels[0] ?? steps) : null };
@@ -254,7 +274,7 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
       out = node('View', { key: s.id }, P.text('title', `${s.id}-title`, L.title, { role: 'header' }));
       break;
     case 'address':
-      out = node('View', { key: s.id }, P.text('address', `${s.id}-address`, L.address));
+      out = node('View', { key: s.id }, P.line(P.at('address'), `${s.id}-address`, L.address)); // task-484: number, space, street, city
       break;
     case 'summary': {
       // MF-83 (FE-41): options at a glance; every text is a part ref (the option's own built part). Mobile shows text only: no jump yet (no scroll host).
@@ -295,7 +315,7 @@ function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boo
     case 'lot_facts':
       out = node('View', { key: s.id, testID: `report-${s.id}` }, [
         ...P.text('heading', `${s.id}-heading`, L.h2, { role: 'header' }),
-        node('View', { key: `${s.id}-box`, className: L.facts }, P.rows('row.label', 'row.value', `${s.id}-row`, L.factRow, L.factLabel, L.factValue, L.factRowFirst)),
+        node('View', { key: `${s.id}-box`, className: L.facts }, P.groupRows('row.label', 'row.value', `${s.id}-row`, L.factRow, L.factLabel, L.factValue, L.factRowFirst)),
       ]);
       break;
     case 'legal':

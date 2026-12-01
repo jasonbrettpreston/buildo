@@ -48,7 +48,7 @@ describe('the v21 page, four layout rows', () => {
     it(`${target}: details panels follow the layout row (${L[target].details})`, () => {
       const { container } = mount(target);
       const panels = [...container.querySelectorAll('[data-panel]')] as HTMLElement[];
-      expect(panels.length).toBe(6);
+      expect(panels.length).toBe(6); // Options 1 to 3 (task-484: Options 4 to 8 draw the frame only, no details panel)
       const open = L[target].details === 'expanded';
       const sheet = L[target].details_view === 'sheet' && !open;
       for (const p of panels) expect(p.hidden).toBe(sheet ? false : !open); // a sheet panel is not hidden: its dialog is closed until its address is opened
@@ -85,7 +85,7 @@ describe('the v21 page, four layout rows', () => {
     const { container } = mount('web');
     const pend = [...container.querySelectorAll('[data-pending="true"]')] as HTMLElement[];
     expect(pend.length).toBeGreaterThan(0);
-    for (const e of pend) expect(['not yet estimated', 'not yet classified']).toContain(e.textContent);
+    for (const e of pend) expect(['not yet estimated', 'not yet classified', 'Not yet available']).toContain(e.textContent); // task-484: + Not yet available
   });
   it('the component source holds no field name, no target literal and no hex colour (named theme colours only)', () => {
     const dir = path.join(process.cwd(), 'src/components/report');
@@ -197,9 +197,9 @@ describe('MF-83 (FE-41) the summary on the page', () => {
     for (const t of TARGETS as string[]) {
       const { container, unmount } = mount(t);
       const links = [...container.querySelectorAll('[data-section="summary"] a[data-item]')] as HTMLAnchorElement[];
-      expect(links.map((a) => a.getAttribute('href')), t).toEqual(['#o1', '#o2', '#o3']);
+      expect(links.map((a) => a.getAttribute('href')), t).toEqual(['#o1', '#o2', '#o3', '#o4', '#o5', '#o6', '#o7', '#o8']); // task-484: eight options
       for (const a of links) expect(container.querySelector(a.getAttribute('href') as string)?.getAttribute('data-section'), t).toBe('option');
-      expect(container.querySelector('[data-section="summary"] h2')?.textContent, t).toBe('3 options');
+      expect(container.querySelector('[data-section="summary"] h2')?.textContent, t).toBe('8 options'); // task-484
       unmount();
     }
   });
@@ -209,7 +209,10 @@ describe('the 2026-11-11 rulings on the v21 page', () => {
   for (const target of TARGETS as string[]) {
     it(`${target}: D-J the size number and its unit are two parts on one line, the unit in the smaller v21 unit style`, () => {
       const { container } = mount(target);
-      const units = [...container.querySelectorAll('[data-part="size.unit"], [data-part="unit.unit"]')] as HTMLElement[];
+      const found = [...container.querySelectorAll('[data-part="size.unit"], [data-part="unit.unit"]')] as HTMLElement[];
+      // task-484: + Option 4's size unit, which the synthetic v21 response does not send (the ruled dash); the four sent units keep the rule below
+      expect(found.filter((u) => u.textContent === '—').length).toBe(1);
+      const units = found.filter((u) => u.textContent !== '—');
       expect(units.length).toBe(4);
       for (const u of units) {
         expect(u.textContent).toBe('sq ft');

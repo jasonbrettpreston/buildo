@@ -3161,8 +3161,8 @@
         "468788336305f8a3",
         "69f9cf13615dc89b",
         "83cc21ad31fee961",
-        "b1b705ee13f829a0",
-        "f4a6761c3d2146cb"
+        "966452e6676b092b",
+        "b1b705ee13f829a0"
       ],
       "reads": {
         "bylaw_resolution_lot_stamps": [
@@ -3210,6 +3210,8 @@
         ],
         "parcels": [
           "address_number",
+          "depth_m",
+          "frontage_m",
           "heritage_dataset_version_when_enriched",
           "id",
           "is_corner_lot",

@@ -160,9 +160,34 @@
           {
             "role": "address",
             "brief": "A2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "address_number",
+            "key": "address.number",
+            "rule": "text",
+            "text": "—"
+          },
+          {
+            "role": "address",
+            "brief": "A2.1",
+            "kind": "content",
+            "content": "address.sep",
+            "text": " "
+          },
+          {
+            "role": "address",
+            "brief": "A2.2",
+            "kind": "value",
+            "field": "linear_name_full",
+            "key": "address.street",
+            "rule": "text",
+            "text": "—"
+          },
+          {
+            "role": "address",
+            "brief": "A2.3",
+            "kind": "content",
+            "content": "address.city",
+            "text": ", Toronto"
           }
         ]
       },
@@ -175,7 +200,7 @@
             "brief": "A3",
             "kind": "content",
             "content": "summary.heading",
-            "text": "3 options"
+            "text": "8 options"
           },
           {
             "role": "item.label",
@@ -183,7 +208,7 @@
             "kind": "ref",
             "option": "o1",
             "ref": "label",
-            "text": "not yet estimated"
+            "text": "Option 1"
           },
           {
             "role": "item.title",
@@ -191,7 +216,7 @@
             "kind": "ref",
             "option": "o1",
             "ref": "title",
-            "text": "not yet estimated"
+            "text": "Detached House (Pitched Roof)"
           },
           {
             "role": "item.max",
@@ -223,7 +248,7 @@
             "kind": "ref",
             "option": "o2",
             "ref": "label",
-            "text": "not yet estimated"
+            "text": "Option 2"
           },
           {
             "role": "item.title",
@@ -231,7 +256,7 @@
             "kind": "ref",
             "option": "o2",
             "ref": "title",
-            "text": "not yet estimated"
+            "text": "Detached House (Flat Roof)"
           },
           {
             "role": "item.max",
@@ -263,7 +288,7 @@
             "kind": "ref",
             "option": "o3",
             "ref": "label",
-            "text": "not yet estimated"
+            "text": "Option 3"
           },
           {
             "role": "item.title",
@@ -271,7 +296,7 @@
             "kind": "ref",
             "option": "o3",
             "ref": "title",
-            "text": "not yet estimated"
+            "text": "Houseplex"
           },
           {
             "role": "item.max",
@@ -296,6 +321,174 @@
             "option": "o3",
             "ref": "size.unit",
             "text": "sq ft"
+          },
+          {
+            "role": "item.label",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o4",
+            "ref": "label",
+            "text": "Option 4"
+          },
+          {
+            "role": "item.title",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o4",
+            "ref": "title",
+            "text": "House with a Secondary Suite"
+          },
+          {
+            "role": "item.max",
+            "brief": "A4",
+            "kind": "content",
+            "content": "summary.max",
+            "option": "o4",
+            "text": "Max build:"
+          },
+          {
+            "role": "item.value",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o4",
+            "ref": "size.value",
+            "text": "—"
+          },
+          {
+            "role": "item.unit",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o4",
+            "ref": "size.unit",
+            "text": "—"
+          },
+          {
+            "role": "item.label",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o5",
+            "ref": "label",
+            "text": "Option 5"
+          },
+          {
+            "role": "item.title",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o5",
+            "ref": "title",
+            "text": "Garden Suite + Detached house"
+          },
+          {
+            "role": "item.max",
+            "brief": "A4",
+            "kind": "content",
+            "content": "summary.max",
+            "option": "o5",
+            "text": "Max build:"
+          },
+          {
+            "role": "item.value",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o5",
+            "ref": "size.value",
+            "text": "Not yet available"
+          },
+          {
+            "role": "item.label",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o6",
+            "ref": "label",
+            "text": "Option 6"
+          },
+          {
+            "role": "item.title",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o6",
+            "ref": "title",
+            "text": "Laneway Suite"
+          },
+          {
+            "role": "item.max",
+            "brief": "A4",
+            "kind": "content",
+            "content": "summary.max",
+            "option": "o6",
+            "text": "Max build:"
+          },
+          {
+            "role": "item.value",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o6",
+            "ref": "size.value",
+            "text": "Not yet available"
+          },
+          {
+            "role": "item.label",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o7",
+            "ref": "label",
+            "text": "Option 7"
+          },
+          {
+            "role": "item.title",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o7",
+            "ref": "title",
+            "text": "Renovation (Expand Envelope)"
+          },
+          {
+            "role": "item.max",
+            "brief": "A4",
+            "kind": "content",
+            "content": "summary.max",
+            "option": "o7",
+            "text": "Max build:"
+          },
+          {
+            "role": "item.value",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o7",
+            "ref": "size.value",
+            "text": "Not yet available"
+          },
+          {
+            "role": "item.label",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o8",
+            "ref": "label",
+            "text": "Option 8"
+          },
+          {
+            "role": "item.title",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o8",
+            "ref": "title",
+            "text": "Houseplex"
+          },
+          {
+            "role": "item.max",
+            "brief": "A4",
+            "kind": "content",
+            "content": "summary.max",
+            "option": "o8",
+            "text": "Max build:"
+          },
+          {
+            "role": "item.value",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o8",
+            "ref": "size.value",
+            "text": "Not yet available"
           }
         ]
       },
@@ -307,16 +500,16 @@
           {
             "role": "label",
             "brief": "B1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "option.o1.label",
+            "text": "Option 1"
           },
           {
             "role": "title",
             "brief": "B2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "option.o1.title",
+            "text": "Detached House (Pitched Roof)"
           },
           {
             "role": "lotview.above",
@@ -514,8 +707,8 @@
             "role": "cost.value",
             "brief": "B7",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "cost.rate",
@@ -977,23 +1170,16 @@
           {
             "role": "label",
             "brief": "B1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "option.o2.label",
+            "text": "Option 2"
           },
           {
             "role": "title",
             "brief": "B2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
-          },
-          {
-            "role": "tag",
-            "brief": "B3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "option.o2.title",
+            "text": "Detached House (Flat Roof)"
           },
           {
             "role": "spec_label",
@@ -1084,8 +1270,8 @@
             "role": "cost.value",
             "brief": "B7",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "cost.rate",
@@ -1521,16 +1707,16 @@
           {
             "role": "label",
             "brief": "B1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "option.o3.label",
+            "text": "Option 3"
           },
           {
             "role": "title",
             "brief": "B2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "option.o3.title",
+            "text": "Houseplex"
           },
           {
             "role": "spec_label",
@@ -1621,8 +1807,8 @@
             "role": "cost.value",
             "brief": "B7",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "cost.rate",
@@ -2041,22 +2227,300 @@
         ]
       },
       {
-        "kind": "coming_soon",
-        "id": "soon",
+        "kind": "option",
+        "id": "o4",
+        "scenario": "house_with_secondary_suite",
         "parts": [
           {
-            "role": "heading",
-            "brief": "E1",
+            "role": "label",
+            "brief": "B1",
             "kind": "content",
-            "content": "soon.h",
-            "text": "Coming soon"
+            "content": "option.o4.label",
+            "text": "Option 4"
           },
           {
-            "role": "items",
-            "brief": "E1",
+            "role": "title",
+            "brief": "B2",
+            "kind": "content",
+            "content": "option.o4.title",
+            "text": "House with a Secondary Suite"
+          },
+          {
+            "role": "size.badge",
+            "brief": "B6",
+            "kind": "value",
+            "field": "gfa_max_m2",
+            "key": "o4.size.badge",
+            "rule": "confidence",
+            "text": "—"
+          },
+          {
+            "role": "size.label",
+            "brief": "B6",
+            "kind": "content",
+            "content": "tile.size.label",
+            "text": "Max Build Size"
+          },
+          {
+            "role": "size.value",
+            "brief": "B6",
+            "kind": "value",
+            "field": "gfa_max_m2",
+            "key": "o4.size.value",
+            "rule": "area_sqft",
+            "text": "—"
+          },
+          {
+            "role": "size.unit",
+            "brief": "B6",
+            "kind": "value",
+            "field": "gfa_max_m2",
+            "key": "o4.size.unit",
+            "rule": "area_sqft",
+            "text": "—"
+          },
+          {
+            "role": "size.m2",
+            "brief": "B6",
+            "kind": "value",
+            "field": "gfa_max_m2",
+            "key": "o4.size.m2",
+            "rule": "area_m2",
+            "text": "—"
+          },
+          {
+            "role": "cost.label",
+            "brief": "B7",
+            "kind": "content",
+            "content": "tile.cost.label",
+            "text": "Cost to Build"
+          },
+          {
+            "role": "cost.value",
+            "brief": "B7",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
+          }
+        ]
+      },
+      {
+        "kind": "option",
+        "id": "o5",
+        "parts": [
+          {
+            "role": "label",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o5.label",
+            "text": "Option 5"
+          },
+          {
+            "role": "title",
+            "brief": "B2",
+            "kind": "content",
+            "content": "option.o5.title",
+            "text": "Garden Suite + Detached house"
+          },
+          {
+            "role": "size.badge",
+            "brief": "B6",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "size.label",
+            "brief": "B6",
+            "kind": "content",
+            "content": "tile.size.label",
+            "text": "Max Build Size"
+          },
+          {
+            "role": "size.value",
+            "brief": "B6",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "cost.label",
+            "brief": "B7",
+            "kind": "content",
+            "content": "tile.cost.label",
+            "text": "Cost to Build"
+          },
+          {
+            "role": "cost.value",
+            "brief": "B7",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          }
+        ]
+      },
+      {
+        "kind": "option",
+        "id": "o6",
+        "parts": [
+          {
+            "role": "label",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o6.label",
+            "text": "Option 6"
+          },
+          {
+            "role": "title",
+            "brief": "B2",
+            "kind": "content",
+            "content": "option.o6.title",
+            "text": "Laneway Suite"
+          },
+          {
+            "role": "size.badge",
+            "brief": "B6",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "size.label",
+            "brief": "B6",
+            "kind": "content",
+            "content": "tile.size.label",
+            "text": "Max Build Size"
+          },
+          {
+            "role": "size.value",
+            "brief": "B6",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "cost.label",
+            "brief": "B7",
+            "kind": "content",
+            "content": "tile.cost.label",
+            "text": "Cost to Build"
+          },
+          {
+            "role": "cost.value",
+            "brief": "B7",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          }
+        ]
+      },
+      {
+        "kind": "option",
+        "id": "o7",
+        "parts": [
+          {
+            "role": "label",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o7.label",
+            "text": "Option 7"
+          },
+          {
+            "role": "title",
+            "brief": "B2",
+            "kind": "content",
+            "content": "option.o7.title",
+            "text": "Renovation (Expand Envelope)"
+          },
+          {
+            "role": "size.badge",
+            "brief": "B6",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "size.label",
+            "brief": "B6",
+            "kind": "content",
+            "content": "tile.size.label",
+            "text": "Max Build Size"
+          },
+          {
+            "role": "size.value",
+            "brief": "B6",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "cost.label",
+            "brief": "B7",
+            "kind": "content",
+            "content": "tile.cost.label",
+            "text": "Cost to Build"
+          },
+          {
+            "role": "cost.value",
+            "brief": "B7",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          }
+        ]
+      },
+      {
+        "kind": "option",
+        "id": "o8",
+        "parts": [
+          {
+            "role": "label",
+            "brief": "B1",
+            "kind": "content",
+            "content": "option.o8.label",
+            "text": "Option 8"
+          },
+          {
+            "role": "title",
+            "brief": "B2",
+            "kind": "content",
+            "content": "option.o8.title",
+            "text": "Houseplex"
+          },
+          {
+            "role": "size.badge",
+            "brief": "B6",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "size.label",
+            "brief": "B6",
+            "kind": "content",
+            "content": "tile.size.label",
+            "text": "Max Build Size"
+          },
+          {
+            "role": "size.value",
+            "brief": "B6",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
+          },
+          {
+            "role": "cost.label",
+            "brief": "B7",
+            "kind": "content",
+            "content": "tile.cost.label",
+            "text": "Cost to Build"
+          },
+          {
+            "role": "cost.value",
+            "brief": "B7",
+            "kind": "pending",
+            "pending": "available",
+            "text": "Not yet available"
           }
         ]
       },
@@ -2096,10 +2560,28 @@
           },
           {
             "role": "row.value",
-            "brief": "F3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "brief": "F3.1",
+            "kind": "value",
+            "field": "frontage_m",
+            "key": "lot.frontage",
+            "rule": "len2",
+            "text": "—"
+          },
+          {
+            "role": "row.value",
+            "brief": "F3.2",
+            "kind": "content",
+            "content": "lot.fd.sep",
+            "text": " × "
+          },
+          {
+            "role": "row.value",
+            "brief": "F3.3",
+            "kind": "value",
+            "field": "depth_m",
+            "key": "lot.depth",
+            "rule": "len2",
+            "text": "—"
           },
           {
             "role": "row.label",
@@ -2111,9 +2593,11 @@
           {
             "role": "row.value",
             "brief": "F4",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "value",
+            "field": "zone_label",
+            "key": "lot.zone.value",
+            "rule": "text",
+            "text": "—"
           },
           {
             "role": "row.label",
@@ -2166,16 +2650,16 @@
           {
             "role": "row.label",
             "brief": "F8",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "content": "lot.laneway",
+            "text": "Backs onto a laneway"
           },
           {
             "role": "row.value",
             "brief": "F8",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           }
         ]
       },
@@ -2200,8 +2684,8 @@
             "role": "sources",
             "brief": "G2",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           },
           {
             "role": "change",
@@ -2214,8 +2698,8 @@
             "role": "copyright",
             "brief": "G4",
             "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "pending": "available",
+            "text": "Not yet available"
           }
         ]
       },
@@ -2339,11 +2823,11 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "83f21d237a12c9b6",
-      "scripts/surfaces/_schema/report-presentation.json": "c2a07a16d7b68527",
+      "scripts/surfaces/_schema/report-presentation.json": "84ea45e76ce0064a",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "f11029edae9f8dc6",
-      "scripts/surfaces/_schema/report-page.json": "5831e85c75fed373",
-      "scripts/surfaces/_schema/report-page.schema.json": "e76a40a88ad58031"
+      "scripts/surfaces/_schema/report-v2.decl.json": "fe7d756625fef4fe",
+      "scripts/surfaces/_schema/report-page.json": "0dd00ee90de67e73",
+      "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }
   }
 }

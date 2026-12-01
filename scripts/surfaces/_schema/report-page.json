@@ -1,14 +1,23 @@
 {
-  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content.",
+  "$comment": "MF-57 · THE v21 report page table (approved mock v21, oq:866-869; binding brief fields/REPORT-LAYOUT-BRIEF-v4.md). Sections in the brief screen order; each part is ONE shown text with ONE binding: `field` (a declared report-v2.decl.json field; the producer sends its server-formatted text under `key`, R17/FE-05), `content` (a key of report-presentation.json `page`), or `pending` (Q-G4 a: the ruled text, no value; `why` names the brief status or the open item that blocks it). Read by src/lib/surfaces/report/core.ts buildPage; locked by src/tests/surfaces/report-page.logic.test.ts. No field is invented; an undeclared field is pending and listed. Dated 2026-11-11 (operator \"y to all as built\"): D-J a tile area value is two value parts, the number (`<tile>.value`) and its unit (`<tile>.unit`), both server-formatted under their own keys; D-K a section with `details` is drawn only on layout rows (report-layout.json) whose `details` equals it (the lot-size box and the sheet: collapsed rows only); MF-38 the picture is the reused figure, B4 listed owed. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\"; D-5, D-6): `flags` is the closed list of page flags the server sends in the response (`flags: {name: boolean}`, src/lib/parcels/lot-size-entry.ts lotSizePageFlags); a section or part with `when` shows only when the server sends that flag true, and is left out otherwise (fail closed: no flag, no section). The lot-size box (C1) and the sheet (H0) show only while the entry switch is on and nothing is entered (D-6: hidden while off; R-BTN: gone once entered); the after-entry line (C2, prior status owed) shows once a lot size is entered, with the neutral words of D-5, and its recalculated sentence only when the stored results used the entry. Dated note 2026-11-15 (MF-19 plan v3; operator \"R-1 thru R-6 recommendations approved\", R-2 a, R-3 a; Spec 128 section 4 dated note 2026-11-15): the sheet takes the lot width (frontage) and depth with one ft / m switch: input.label and input.placeholder each appear twice (width first, then depth), the unit roles are unit.ft and unit.m (were unit.sqft, unit.m2), and the closed role link (a text part, no href, no action) carries the ruled link \"My lot isn't a rectangle - enter the area instead\" (the area form is the FORM report_lot_size_entry_area; the swap is the sheet client island's, built at mount, MF-44 web and MF-48 mobile). The back link text sheet.link_dims is a page key the island reads; the area form keeps its own labels in its descriptor content. Dated note 2026-12-01 (task-484, MF-106; RR-0646 \"the report should be a schema and match to the existing database fields\"; RR-0661; RR-0634 the frozen round 4 mock): the report shell. Eight option sections in the mock order (o4 binds house_with_secondary_suite; o5 to o8 have no stored rows and carry no scenario, so they are always drawn with the pending text \"available\", \"Not yet available\", each naming its owner); the position label and title of every option are page texts (RR-0661 Q4 fixed numbers); the Most space tag is shown by the producer's page flag most_space_oN (task-129, RR-0661 Q5); every cost tile is \"Not yet available\" until the cost run (RR-0656 item 2); the address and frontage, depth and zone bind their parcels columns; the laneway row and the footer data date are \"Not yet available\" (RR-0661 Q3; the date source lands with its own register row). The Coming soon section is retired (RR-0604 item 4, RR-0605 item 7, RR-0634). A part group of one element (A2, F3) is drawn as one line from parts whose brief shares the element id (A2 to A2.3; F3.1 to F3.3), joined with no separator of its own: the spaces, the comma and the × are page texts.",
   "layout": "v21",
   "pending_texts": {
     "estimated": "pending.estimated",
-    "classified": "pending.classified"
+    "classified": "pending.classified",
+    "available": "pending.available"
   },
   "flags": [
     "lot_size_entry_open",
     "lot_size_entered",
-    "lot_size_entry_used"
+    "lot_size_entry_used",
+    "most_space_o1",
+    "most_space_o2",
+    "most_space_o3",
+    "most_space_o4",
+    "most_space_o5",
+    "most_space_o6",
+    "most_space_o7",
+    "most_space_o8"
   ],
   "drawing": {
     "frame": 1000,
@@ -200,8 +209,26 @@
         {
           "role": "address",
           "brief": "A2",
-          "pending": "estimated",
-          "why": "no report field declared (brief: undeclared): match.address retired by MF-10; open item 21"
+          "field": "address_number",
+          "rule": "text",
+          "key": "address.number"
+        },
+        {
+          "role": "address",
+          "brief": "A2.1",
+          "content": "address.sep"
+        },
+        {
+          "role": "address",
+          "brief": "A2.2",
+          "field": "linear_name_full",
+          "rule": "text",
+          "key": "address.street"
+        },
+        {
+          "role": "address",
+          "brief": "A2.3",
+          "content": "address.city"
         }
       ]
     },
@@ -313,6 +340,143 @@
           "option": "o3",
           "ref": "size.unit",
           "ne": false
+        },
+        {
+          "role": "item.label",
+          "brief": "A4",
+          "option": "o4",
+          "ref": "label"
+        },
+        {
+          "role": "item.title",
+          "brief": "A4",
+          "option": "o4",
+          "ref": "title"
+        },
+        {
+          "role": "item.max",
+          "brief": "A4",
+          "option": "o4",
+          "content": "summary.max",
+          "ne": false
+        },
+        {
+          "role": "item.value",
+          "brief": "A4",
+          "option": "o4",
+          "ref": "size.value",
+          "ne": "summary.not_evaluated"
+        },
+        {
+          "role": "item.unit",
+          "brief": "A4",
+          "option": "o4",
+          "ref": "size.unit",
+          "ne": false
+        },
+        {
+          "role": "item.label",
+          "brief": "A4",
+          "option": "o5",
+          "ref": "label"
+        },
+        {
+          "role": "item.title",
+          "brief": "A4",
+          "option": "o5",
+          "ref": "title"
+        },
+        {
+          "role": "item.max",
+          "brief": "A4",
+          "option": "o5",
+          "content": "summary.max",
+          "ne": false
+        },
+        {
+          "role": "item.value",
+          "brief": "A4",
+          "option": "o5",
+          "ref": "size.value",
+          "ne": "summary.not_evaluated"
+        },
+        {
+          "role": "item.label",
+          "brief": "A4",
+          "option": "o6",
+          "ref": "label"
+        },
+        {
+          "role": "item.title",
+          "brief": "A4",
+          "option": "o6",
+          "ref": "title"
+        },
+        {
+          "role": "item.max",
+          "brief": "A4",
+          "option": "o6",
+          "content": "summary.max",
+          "ne": false
+        },
+        {
+          "role": "item.value",
+          "brief": "A4",
+          "option": "o6",
+          "ref": "size.value",
+          "ne": "summary.not_evaluated"
+        },
+        {
+          "role": "item.label",
+          "brief": "A4",
+          "option": "o7",
+          "ref": "label"
+        },
+        {
+          "role": "item.title",
+          "brief": "A4",
+          "option": "o7",
+          "ref": "title"
+        },
+        {
+          "role": "item.max",
+          "brief": "A4",
+          "option": "o7",
+          "content": "summary.max",
+          "ne": false
+        },
+        {
+          "role": "item.value",
+          "brief": "A4",
+          "option": "o7",
+          "ref": "size.value",
+          "ne": "summary.not_evaluated"
+        },
+        {
+          "role": "item.label",
+          "brief": "A4",
+          "option": "o8",
+          "ref": "label"
+        },
+        {
+          "role": "item.title",
+          "brief": "A4",
+          "option": "o8",
+          "ref": "title"
+        },
+        {
+          "role": "item.max",
+          "brief": "A4",
+          "option": "o8",
+          "content": "summary.max",
+          "ne": false
+        },
+        {
+          "role": "item.value",
+          "brief": "A4",
+          "option": "o8",
+          "ref": "size.value",
+          "ne": "summary.not_evaluated"
         }
       ]
     },
@@ -324,14 +488,18 @@
         {
           "role": "label",
           "brief": "B1",
-          "pending": "estimated",
-          "why": "option_label: no field carries the position (FE-05 FLAG)"
+          "content": "option.o1.label"
         },
         {
           "role": "title",
           "brief": "B2",
-          "pending": "estimated",
-          "why": "display_label: declared slot, values owed"
+          "content": "option.o1.title"
+        },
+        {
+          "role": "tag",
+          "brief": "B3",
+          "content": "tag.most_space",
+          "when": "most_space_o1"
         },
         {
           "role": "lotview.above",
@@ -449,8 +617,8 @@
         {
           "role": "cost.value",
           "brief": "B7",
-          "pending": "estimated",
-          "why": "MB-86 scenario cost line not on origin; open item 2 (money format)"
+          "pending": "available",
+          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         },
         {
           "role": "cost.rate",
@@ -858,20 +1026,18 @@
         {
           "role": "label",
           "brief": "B1",
-          "pending": "estimated",
-          "why": "option_label: no field carries the position (FE-05 FLAG)"
+          "content": "option.o2.label"
         },
         {
           "role": "title",
           "brief": "B2",
-          "pending": "estimated",
-          "why": "display_label: declared slot, values owed"
+          "content": "option.o2.title"
         },
         {
           "role": "tag",
           "brief": "B3",
-          "pending": "estimated",
-          "why": "open item 19 (\"Most space\" wording, W6); a detached-only headline flag is owed from the server (is_headline can land on the houseplex; the ★ is for the detached roofs only, oq:741); never computed on screen"
+          "content": "tag.most_space",
+          "when": "most_space_o2"
         },
         {
           "role": "lotview.above",
@@ -989,8 +1155,8 @@
         {
           "role": "cost.value",
           "brief": "B7",
-          "pending": "estimated",
-          "why": "MB-86 scenario cost line not on origin; open item 2 (money format)"
+          "pending": "available",
+          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         },
         {
           "role": "cost.rate",
@@ -1327,14 +1493,18 @@
         {
           "role": "label",
           "brief": "B1",
-          "pending": "estimated",
-          "why": "option_label: no field carries the position (FE-05 FLAG)"
+          "content": "option.o3.label"
         },
         {
           "role": "title",
           "brief": "B2",
-          "pending": "estimated",
-          "why": "display_label values owed; open item 7; the count must be unit_count (units that fit), not units_max (brief v4 review HIGH b)"
+          "content": "option.o3.title"
+        },
+        {
+          "role": "tag",
+          "brief": "B3",
+          "content": "tag.most_space",
+          "when": "most_space_o3"
         },
         {
           "role": "lotview.above",
@@ -1452,8 +1622,8 @@
         {
           "role": "cost.value",
           "brief": "B7",
-          "pending": "estimated",
-          "why": "MB-86 scenario cost line not on origin; open item 2 (money format)"
+          "pending": "available",
+          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         },
         {
           "role": "cost.rate",
@@ -1777,19 +1947,269 @@
       ]
     },
     {
-      "kind": "coming_soon",
-      "id": "soon",
+      "kind": "option",
+      "id": "o4",
+      "scenario": "house_with_secondary_suite",
       "parts": [
         {
-          "role": "heading",
-          "brief": "E1",
-          "content": "soon.h"
+          "role": "label",
+          "brief": "B1",
+          "content": "option.o4.label"
         },
         {
-          "role": "items",
-          "brief": "E1",
-          "pending": "estimated",
-          "why": "open item 16 (the Coming soon list)"
+          "role": "title",
+          "brief": "B2",
+          "content": "option.o4.title"
+        },
+        {
+          "role": "tag",
+          "brief": "B3",
+          "content": "tag.most_space",
+          "when": "most_space_o4"
+        },
+        {
+          "role": "size.badge",
+          "brief": "B6",
+          "field": "gfa_max_m2",
+          "rule": "confidence",
+          "key": "o4.size.badge"
+        },
+        {
+          "role": "size.label",
+          "brief": "B6",
+          "content": "tile.size.label"
+        },
+        {
+          "role": "size.value",
+          "brief": "B6",
+          "field": "gfa_max_m2",
+          "rule": "area_sqft",
+          "key": "o4.size.value"
+        },
+        {
+          "role": "size.unit",
+          "brief": "B6",
+          "field": "gfa_max_m2",
+          "rule": "area_sqft",
+          "key": "o4.size.unit"
+        },
+        {
+          "role": "size.m2",
+          "brief": "B6",
+          "field": "gfa_max_m2",
+          "rule": "area_m2",
+          "key": "o4.size.m2"
+        },
+        {
+          "role": "cost.label",
+          "brief": "B7",
+          "content": "tile.cost.label"
+        },
+        {
+          "role": "cost.value",
+          "brief": "B7",
+          "pending": "available",
+          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+        }
+      ]
+    },
+    {
+      "kind": "option",
+      "id": "o5",
+      "parts": [
+        {
+          "role": "label",
+          "brief": "B1",
+          "content": "option.o5.label"
+        },
+        {
+          "role": "title",
+          "brief": "B2",
+          "content": "option.o5.title"
+        },
+        {
+          "role": "tag",
+          "brief": "B3",
+          "content": "tag.most_space",
+          "when": "most_space_o5"
+        },
+        {
+          "role": "size.badge",
+          "brief": "B6",
+          "pending": "available",
+          "why": "MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655)"
+        },
+        {
+          "role": "size.label",
+          "brief": "B6",
+          "content": "tile.size.label"
+        },
+        {
+          "role": "size.value",
+          "brief": "B6",
+          "pending": "available",
+          "why": "MF-107: no stored total of the house plus the garden suite (split output total_with_suite_sqm; RR-0655)"
+        },
+        {
+          "role": "cost.label",
+          "brief": "B7",
+          "content": "tile.cost.label"
+        },
+        {
+          "role": "cost.value",
+          "brief": "B7",
+          "pending": "available",
+          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+        }
+      ]
+    },
+    {
+      "kind": "option",
+      "id": "o6",
+      "parts": [
+        {
+          "role": "label",
+          "brief": "B1",
+          "content": "option.o6.label"
+        },
+        {
+          "role": "title",
+          "brief": "B2",
+          "content": "option.o6.title"
+        },
+        {
+          "role": "tag",
+          "brief": "B3",
+          "content": "tag.most_space",
+          "when": "most_space_o6"
+        },
+        {
+          "role": "size.badge",
+          "brief": "B6",
+          "pending": "available",
+          "why": "MB-107: the laneway suite increment is not built (RR-0654)"
+        },
+        {
+          "role": "size.label",
+          "brief": "B6",
+          "content": "tile.size.label"
+        },
+        {
+          "role": "size.value",
+          "brief": "B6",
+          "pending": "available",
+          "why": "MB-107: the laneway suite increment is not built (RR-0654)"
+        },
+        {
+          "role": "cost.label",
+          "brief": "B7",
+          "content": "tile.cost.label"
+        },
+        {
+          "role": "cost.value",
+          "brief": "B7",
+          "pending": "available",
+          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+        }
+      ]
+    },
+    {
+      "kind": "option",
+      "id": "o7",
+      "parts": [
+        {
+          "role": "label",
+          "brief": "B1",
+          "content": "option.o7.label"
+        },
+        {
+          "role": "title",
+          "brief": "B2",
+          "content": "option.o7.title"
+        },
+        {
+          "role": "tag",
+          "brief": "B3",
+          "content": "tag.most_space",
+          "when": "most_space_o7"
+        },
+        {
+          "role": "size.badge",
+          "brief": "B6",
+          "pending": "available",
+          "why": "task-78 and the Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c)"
+        },
+        {
+          "role": "size.label",
+          "brief": "B6",
+          "content": "tile.size.label"
+        },
+        {
+          "role": "size.value",
+          "brief": "B6",
+          "pending": "available",
+          "why": "task-78 and the Option 7 card: the renovation gain is stored only after house details (MB-42, INC-6c)"
+        },
+        {
+          "role": "cost.label",
+          "brief": "B7",
+          "content": "tile.cost.label"
+        },
+        {
+          "role": "cost.value",
+          "brief": "B7",
+          "pending": "available",
+          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
+        }
+      ]
+    },
+    {
+      "kind": "option",
+      "id": "o8",
+      "parts": [
+        {
+          "role": "label",
+          "brief": "B1",
+          "content": "option.o8.label"
+        },
+        {
+          "role": "title",
+          "brief": "B2",
+          "content": "option.o8.title"
+        },
+        {
+          "role": "tag",
+          "brief": "B3",
+          "content": "tag.most_space",
+          "when": "most_space_o8"
+        },
+        {
+          "role": "size.badge",
+          "brief": "B6",
+          "pending": "available",
+          "why": "task-186 and task-187: Increment 8 (the sixplex) is not built"
+        },
+        {
+          "role": "size.label",
+          "brief": "B6",
+          "content": "tile.size.label"
+        },
+        {
+          "role": "size.value",
+          "brief": "B6",
+          "pending": "available",
+          "why": "task-186 and task-187: Increment 8 (the sixplex) is not built"
+        },
+        {
+          "role": "cost.label",
+          "brief": "B7",
+          "content": "tile.cost.label"
+        },
+        {
+          "role": "cost.value",
+          "brief": "B7",
+          "pending": "available",
+          "why": "task-214: no scenario cost run yet (parcel_cost_menu scenario keys; J10 run on the operator GO); RR-0656 item 2"
         }
       ]
     },
@@ -1821,9 +2241,22 @@
         },
         {
           "role": "row.value",
-          "brief": "F3",
-          "pending": "estimated",
-          "why": "frontage / depth: no report field declared (brief: undeclared); len_pair owed; open item 3"
+          "brief": "F3.1",
+          "field": "frontage_m",
+          "rule": "len2",
+          "key": "lot.frontage"
+        },
+        {
+          "role": "row.value",
+          "brief": "F3.2",
+          "content": "lot.fd.sep"
+        },
+        {
+          "role": "row.value",
+          "brief": "F3.3",
+          "field": "depth_m",
+          "rule": "len2",
+          "key": "lot.depth"
         },
         {
           "role": "row.label",
@@ -1833,8 +2266,9 @@
         {
           "role": "row.value",
           "brief": "F4",
-          "pending": "estimated",
-          "why": "zone: no report field declared (brief: undeclared)"
+          "field": "zone_label",
+          "rule": "text",
+          "key": "lot.zone.value"
         },
         {
           "role": "row.label",
@@ -1875,14 +2309,13 @@
         {
           "role": "row.label",
           "brief": "F8",
-          "pending": "estimated",
-          "why": "open item 18 (\"Backs onto\" vs \"Abuts a laneway\")"
+          "content": "lot.laneway"
         },
         {
           "role": "row.value",
           "brief": "F8",
-          "pending": "estimated",
-          "why": "laneway: no report field declared (brief: undeclared); NOT NULL DEFAULT false: never-enriched lots must show the null value (owed server rule)"
+          "pending": "available",
+          "why": "MF-85: Backs onto a laneway shows Not yet available for now (RR-0661 Q3); the lineage column parcels.centreline_dataset_version_when_enriched is named in the task-484 plan fold 13"
         }
       ]
     },
@@ -1904,8 +2337,8 @@
         {
           "role": "sources",
           "brief": "G2",
-          "pending": "estimated",
-          "why": "no data-date field; sources wording not ruled; open item 25"
+          "pending": "available",
+          "why": "task-484: the footer data date (bylaw_resolution_lots.resolved_at, RR-0661 Q2) lands with its own register row and binding source; the Sources sentence stays dropped (task-127)"
         },
         {
           "role": "change",
@@ -1915,8 +2348,8 @@
         {
           "role": "copyright",
           "brief": "G4",
-          "pending": "estimated",
-          "why": "open item 25 (\"© MaxBLD\" not ruled)"
+          "pending": "available",
+          "why": "task-332: the shared footer carries the copyright on the web (MF-91); the phone part waits the same wording (open item 25)"
         }
       ]
     },

@@ -73,8 +73,9 @@ describe('MF-48 the mobile props goldens: the root half', () => {
     }
   });
   it('plan v1.1 F12: with every option hidden, buildPage still places the lot-size box and drops nothing else', () => {
-    const r = { ...rj(`${PAGE_GOLDEN_DIR}/v21.mobile.json`).response_fixture, hidden: ['o1', 'o2', 'o3'] };
+    // task-484: o4 has a scenario and can be hidden; o5 to o8 carry none and are always drawn, so the lot-size box follows o5 and the summary stays.
+    const r = { ...rj(`${PAGE_GOLDEN_DIR}/v21.mobile.json`).response_fixture, hidden: ['o1', 'o2', 'o3', 'o4'] };
     const ids = (buildPage(r, reportCtx).sections as Json[]).map((s) => s.id);
-    expect(ids).toEqual(['title', 'address', 'lot_size', 'soon', 'lot', 'legal', 'footer', 'sheet']);
+    expect(ids).toEqual(['title', 'address', 'summary', 'o5', 'lot_size', 'o6', 'o7', 'o8', 'lot', 'legal', 'footer', 'sheet']);
   });
 });

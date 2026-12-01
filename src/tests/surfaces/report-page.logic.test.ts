@@ -30,10 +30,14 @@ const response = (): Json => golden('web').response_fixture;
 // The 63 element ids of fields/REPORT-LAYOUT-BRIEF-v4.md (A0..H0), copied as a closed list: the brief is outside the repo.
 const BRIEF_IDS = ['A0', 'A1', 'A2', 'A3', 'A4', 'B0', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B9.1', 'B9.2', 'B9.3', 'B9.4', 'B9.5', 'B9.6', 'B9.7', 'B9.8', 'B9.9', 'B9.10',
   'B9.11', 'B9.12', 'B9.13', 'B9.14', 'B9.15', 'B9.16', 'B9.17', 'B9.18', 'B9.19', 'B10', 'B10.1', 'B10.2', 'B10.3', 'B10.4', 'B10.5', 'B10.6', 'B11', 'B12', 'B13',
-  'B14', 'B15', 'B16', 'B17', 'B18', 'C1', 'C2', 'D1', 'D2', 'E1', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'G1', 'G2', 'G3', 'G4', 'H0'];
+  'B14', 'B15', 'B16', 'B17', 'B18', 'C1', 'C2', 'D1', 'D2', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'G1', 'G2', 'G3', 'G4', 'H0',
+  // task-484 (MF-106), dated 2026-12-01: E1 (Coming soon) is retired (RR-0604 item 4, RR-0605 item 7, RR-0634: all eight options are drawn); the address
+  // (A2) and Frontage × depth (F3) are drawn from more than one part: A2.1 the space, A2.2 the street, A2.3 the city; F3.1 frontage, F3.2 the "×", F3.3 depth.
+  'A2.1', 'A2.2', 'A2.3', 'F3.1', 'F3.2', 'F3.3'];
 // The brief's screen order: A page top, Option 1, the lot-size box, Option 2, ad, Option 3, (ad D2 owed), Coming soon, About this lot, legal, footer; H is the sheet.
 // MF-19 (D-5): the after-entry line (C2) follows the lot-size box in the table; the page flags decide which of the two is built.
-const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'coming_soon', 'lot_facts', 'legal', 'footer', 'sheet'];
+// task-484 (MF-106): Options 4 to 8 follow Option 3 in the frozen round 4 mock order (RR-0634); the Coming soon list is retired.
+const SCREEN_ORDER = ['title', 'address', 'summary', 'option', 'lot_size', 'lot_size_entered', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'lot_facts', 'legal', 'footer', 'sheet'];
 
 describe('P1 the page table covers the brief and binds only what exists', () => {
   it('every brief v4 element id is placed, a frame, or listed owed; nothing else', () => {
@@ -115,7 +119,7 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
   });
   it('a pending part shows one of the two ruled texts and never a value', () => {
     const texts = new Set(Object.values(reportCtx.page.pending_texts as Json).map((k) => reportCtx.content.page[k as string]));
-    expect([...texts].sort()).toEqual(['not yet classified', 'not yet estimated']);
+    expect([...texts].sort()).toEqual(['Not yet available', 'not yet classified', 'not yet estimated']); // task-484: + "Not yet available" (RR-0661 A2)
     const tree = buildPage(response(), reportCtx);
     const pend = parts(tree).filter((p) => p.kind === 'pending');
     expect(pend.length).toBeGreaterThan(0);
@@ -168,11 +172,12 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
   });
   it('a hidden option is left out; the lot-size box follows the first SHOWN option; a scenario ad follows its own option (no fixed positions)', () => {
     const order = (patch: Json): string[] => (buildPage({ ...clone(response()), ...patch }, reportCtx).sections as Json[]).map((s) => s.id);
-    const tail = ['soon', 'lot', 'legal', 'footer', 'sheet'];
+    const rest = ['o4', 'o5', 'o6', 'o7', 'o8']; // task-484: Options 4 to 8 (o5 to o8 carry no scenario, so the server never hides them)
+    const tail = [...rest, 'lot', 'legal', 'footer', 'sheet'];
     expect(order({ hidden: ['o1'] })).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'ad_o2', 'o3', ...tail]);
     expect(order({ hidden: ['o3'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'ad_o2', ...tail]);
     expect(order({ hidden: ['o1', 'o3'] })).toEqual(['title', 'address', 'summary', 'o2', 'lot_size', 'ad_o2', ...tail]);
-    expect(order({ hidden: ['o1', 'o2', 'o3'] })).toEqual(['title', 'address', 'lot_size', ...tail]);
+    expect(order({ hidden: ['o1', 'o2', 'o3'] })).toEqual(['title', 'address', 'summary', 'o4', 'lot_size', 'o5', 'o6', 'o7', 'o8', 'lot', 'legal', 'footer', 'sheet']);
     const r = clone(response());
     r.values.ad_scenario_detached_house_flat_or_shallow_roof = null;
     r.hidden = ['o1'];
@@ -181,7 +186,7 @@ describe('P2 buildPage: the capture, the throw and Q-G4 a', () => {
   it('MF-20 D-7 in the page path: no scenario ad beside a hidden or not_evaluated option', () => {
     const order = (patch: Json): string[] => (buildPage({ ...clone(response()), ...patch }, reportCtx).sections as Json[]).map((s) => s.id);
     expect(order({ hidden: ['o2'] })).not.toContain('ad_o2');
-    expect(order({ not_evaluated: ['o2'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'o3', 'soon', 'lot', 'legal', 'footer', 'sheet']);
+    expect(order({ not_evaluated: ['o2'] })).toEqual(['title', 'address', 'summary', 'o1', 'lot_size', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8', 'lot', 'legal', 'footer', 'sheet']);
     expect(order({ not_evaluated: ['o1'] })).toContain('ad_o2');
   });
   it('the shown-option lists are option ids in a list', () => {
@@ -247,8 +252,8 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
   });
   it('a hidden option has no item and is not counted', () => {
     const s = sum({ ...response(), hidden: ['o2'] });
-    expect([...new Set((s.parts as Json[]).filter((p) => p.option).map((p) => p.option))]).toEqual(['o1', 'o3']);
-    expect(texts(s, 'heading')).toEqual(['2 options']);
+    expect([...new Set((s.parts as Json[]).filter((p) => p.option).map((p) => p.option))]).toEqual(['o1', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
+    expect(texts(s, 'heading')).toEqual(['7 options']);
   });
   it('a not-evaluated option is listed with the not-evaluated text and no size, no "Max build:" and no unit (FE-06)', () => {
     const s = sum({ ...response(), not_evaluated: ['o2'] });
@@ -256,10 +261,14 @@ describe('P3a MF-83 (FE-41) the summary: references to built option parts, never
     expect(of('item.value').map((p) => p.text)).toEqual(['Not yet estimated']);
     expect(of('item.max')).toEqual([]);
     expect(of('item.unit')).toEqual([]);
-    expect(texts(s, 'heading')).toEqual(['3 options']);
+    expect(texts(s, 'heading')).toEqual(['8 options']);
   });
   it('with no drawn option the summary is left out (no empty "0 options" box)', () => {
-    expect((buildPage({ ...response(), hidden: ['o1', 'o2', 'o3'] }, reportCtx).sections as Json[]).some((s) => s.kind === 'summary')).toBe(false);
+    const planted = clone(reportCtx) as Json; // task-484: o5 to o8 are always drawn, so the empty case is proven on a table without them
+    planted.page.sections = (planted.page.sections as Json[]).filter((s) => !['o5', 'o6', 'o7', 'o8'].includes(s.id));
+    const sm = (planted.page.sections as Json[]).find((s) => s.kind === 'summary') as Json;
+    sm.parts = (sm.parts as Json[]).filter((p) => !['o5', 'o6', 'o7', 'o8'].includes(p.option));
+    expect((buildPage({ ...response(), hidden: ['o1', 'o2', 'o3', 'o4'] }, planted as typeof reportCtx).sections as Json[]).some((s) => s.kind === 'summary')).toBe(false);
   });
   it('RED (planted): a ref to a role the option kind lacks, to an unknown option, a ref outside a summary, and a binding on a value part each throw RR-PAGE', () => {
     const a = T();
@@ -382,13 +391,14 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
       expect(u.key).toBe(`${s.id}.${pre}.unit`);
       n += 1;
     }
-    expect(n).toBe(4); // o1 size, o2 size, o3 size, o3 size per unit
+    expect(n).toBe(5); // o1 size, o2 size, o3 size, o3 size per unit; task-484: o4 size
   });
   it('D-J: the producer sends the number and the unit as two server-formatted strings; the page shows each as sent', () => {
     const tree = buildPage(response(), reportCtx);
     const pv = parts(tree).filter((p) => /[.](size|unit)[.](value|unit)$/.test(String(p.key)));
-    expect(pv.length).toBe(8);
+    expect(pv.length).toBe(10); // task-484: + o4 size value and unit (not in the synthetic response: the dash)
     for (const p of pv) {
+      if (response().values[p.key] === undefined) { expect(p.text, p.key).toBe(reportCtx.content.states.null_value); continue; }
       expect(p.text, p.key).toBe(response().values[p.key]);
       if (String(p.key).endsWith('.unit')) expect(p.text).toBe('sq ft');
       else expect(p.text.includes('sq ft'), p.key).toBe(false);
@@ -415,7 +425,7 @@ describe('P4 the 2026-11-11 rulings: D-J unit part, D-K expanded rows, MF-38 pic
       expect(kinds.includes('sheet'), t).toBe(!expanded);
     }
     // Exact kinds per row (panel fold B: an independent count, not the filter re-implemented).
-    const KINDS = ['title', 'address', 'summary', 'option', 'lot_size', 'option', 'ad', 'option', 'coming_soon', 'lot_facts', 'legal', 'footer', 'sheet'];
+    const KINDS = ['title', 'address', 'summary', 'option', 'lot_size', 'option', 'ad', 'option', 'option', 'option', 'option', 'option', 'option', 'lot_facts', 'legal', 'footer', 'sheet'];
     for (const t of TARGETS as string[]) {
       const v = pageViewOf(golden(t).rendered_tree, { target: t }, reportCtx) as Json;
       const expanded = (reportCtx.layout as Json).targets[t].details === 'expanded';

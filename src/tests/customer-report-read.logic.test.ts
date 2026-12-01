@@ -141,18 +141,22 @@ const EXPECTED_CURRENT = {
     'o2.size.value': '1,292', 'o2.size.unit': 'sq ft', 'o2.size.m2': '120 m²', 'o2.row.max': '1,292 sq ft (120 m²)',
     'o2.row.storeys': '3', 'o2.row.footprint': '1,292 sq ft (120 m²)', 'o2.row.homes': '1',
     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
+    'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
   },
   hidden: [],
-  not_evaluated: ['o3'],
+  not_evaluated: ['o3', 'o4'], // task-484: + o4 (no stored house_with_secondary_suite row in these rows)
+  flags: { ...{ most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, most_space_o1: true }, // task-484: the producer's Most space flags (o1 2,670 sq ft is the largest shown size)
 };
 const EXPECTED_GATED = {
   page: 'v21',
   values: {
     'o1.panel.reason': 'Not yet evaluated', 'o2.panel.reason': 'Not yet evaluated', 'o3.panel.reason': 'Not yet evaluated',
     'lot.size': '4,258 sq ft · 396 m²', 'lot.corner.value': 'No', 'sheet.record': '4,258 sq ft · 396 m²',
+    'lot.zone.value': 'R', // task-484: the zone string, verbatim (rule text)
   },
   hidden: [],
-  not_evaluated: ['o1', 'o2', 'o3'],
+  not_evaluated: ['o1', 'o2', 'o3', 'o4'], // task-484: + o4 (house_with_secondary_suite has no stored row here)
+  flags: { most_space_o1: false, most_space_o2: false, most_space_o3: false, most_space_o4: false, most_space_o5: false, most_space_o6: false, most_space_o7: false, most_space_o8: false }, // task-484: no tag on a gated lot
 };
 const OLD_SHA = 'f'.repeat(64);
 /** W followed by the one miss rule (what the lookup flow serves). */
@@ -305,7 +309,7 @@ describe('T5b gated with stored rows that are stale or absent: still no option n
   it('stale rows on a gated lot serve the all-not-evaluated page, with no option number', async () => {
     use({ ...GATED_LOT, rows: ROWS({ catalogue_sha: OLD_SHA }) });
     const r = (await readCustomerPageResponse(REF)) as { values: Json; not_evaluated: string[] };
-    expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3']);
+    expect(r.not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
     expect(Object.keys(r.values).filter((k) => /^o\d\./.test(k) && !k.endsWith('.panel.reason'))).toEqual([]);
   });
   it('no record row on a gated lot serves the same page', async () => {
@@ -426,7 +430,7 @@ describe('T7 the route: the real lookup route over the real read module', () => 
 
 describe('T8 no legacy value anywhere: FE-38 and FE-39 (Spec 135)', () => {
   beforeEach(() => { live.on = true; });
-  const DECLARED_TOP = ['page', 'values', 'hidden', 'not_evaluated'];
+  const DECLARED_TOP = ['page', 'values', 'hidden', 'not_evaluated', 'flags']; // task-484: + the producer's page flags (Most space)
   const DECLARED_VALUE_KEYS = new Set(pageBindings().map((b) => b.key));
   const keysDeep = (v: unknown): string[] => (Array.isArray(v) ? v.flatMap(keysDeep) : v !== null && typeof v === 'object' ? Object.entries(v as Json).flatMap(([k, x]) => [k, ...keysDeep(x)]) : []);
   it('the closed top-level keys, for a current page and a gated page', async () => {

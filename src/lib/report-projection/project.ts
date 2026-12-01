@@ -78,7 +78,8 @@ export interface Lineage {
 export interface RecordStamp { layer2_evaluator_version: string | null; settings_sha: string | null; building_types_sha: string | null; shape_sha: string | null; input_stamp: string | null }
 /** ST.P1: the record stamps of one lot and the current value of each part (the evaluator version is the lot stamp's own). */
 export interface RecordCheck { stamps: RecordStamp[]; current: { settings_sha: string; building_types_sha: string; shape_sha: string; input_stamp: string | null } }
-export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[] }
+/** task-484 (MF-106): `flags` carries the producer's page flags (most_space_<option id>, one per option section of the table). */
+export interface PageResponse { page: string; values: Record<string, string>; hidden: string[]; not_evaluated: string[]; flags: Record<string, boolean> }
 export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck }
 
 type Json = Record<string, unknown>;
@@ -93,6 +94,9 @@ export const LOT_SIZE_PLAUSIBLE_M2 = Object.freeze(pinnedWindow(seed as unknown 
 /** Square feet per square metre: the pinned logic variable parcels_sqm_to_sqft (D2, fe.44, core.8), read once here and passed to the formatter. */
 export const SQFT_PER_M2: number = pinnedSetting(seed as unknown as Record<string, unknown>, 'parcels_sqm_to_sqft');
 const LOT_SIZE_COLUMN = 'lot_size_sqm';
+/** task-484 (MF-106; plan question 4 default under RR-0612 2a "no number, lot size included"): the lot measurements withheld with the size on an
+ *  implausible lot (frontage and depth); the zone string and the address stay shown. */
+const LOT_MEASURE_COLUMNS: readonly string[] = [LOT_SIZE_COLUMN, 'frontage_m', 'depth_m'];
 
 const declFields = (): Json[] => {
   const out: Json[] = [];
@@ -142,6 +146,17 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
   return out;
 }
 
+/**
+ * task-484 (MF-106; task-129 "every option", a tie goes to the lowest option number; RR-0661 Q5: decided by the producer at read time from the stored
+ * sizes): the option that has the most space, from the DISPLAYED sizes of the shown options in table order (so two sizes that read the same are a tie);
+ * an option with no size takes no part; null when none has a size. Pure.
+ */
+export function mostSpaceOption(items: ReadonlyArray<{ id: string; size: number | null }>): string | null {
+  let best: { id: string; size: number } | null = null;
+  for (const x of items) if (x.size !== null && (best === null || x.size > best.size)) best = { id: x.id, size: x.size };
+  return best?.id ?? null;
+}
+
 /** The option sections of the page table, in table order, with the building type they read. */
 export function pageOptions(): Array<{ id: string; building_type: string }> {
   return (reportPage as unknown as { sections: Json[] }).sections
@@ -151,6 +166,10 @@ export function pageOptions(): Array<{ id: string; building_type: string }> {
 
 const BINDINGS = pageBindings();
 const OPTIONS = pageOptions();
+/** task-484: every option section of the table (those with no scenario too: they carry no stored rows and are never tagged). */
+const ALL_OPTION_IDS: string[] = (reportPage as unknown as { sections: Json[] }).sections.filter((s) => s.kind === 'option').map((s) => String(s.id));
+/** task-484: the displayed size of an area rule as a comparable number: whole square feet (area_sqft, the size tile) or whole square metres. */
+const displayedSize = (rule: string, m2: number): number => (rule === 'area_m2' ? Math.round(m2) : Math.round(m2 * SQFT_PER_M2));
 const HIDDEN_STATES: string[] = (presentation as unknown as { states: { hidden: string[] } }).states.hidden;
 const PERMITTED = 'permitted';
 const COMPUTED = 'computed';
@@ -264,7 +283,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
   const values: Record<string, string> = {};
   for (const b of BINDINGS) {
     if (b.source.kind === 'user_input') continue; // D-46: never a value; named in lineage.user_inputs_not_evaluated
-    if (implausible && b.source.kind === 'parcels' && b.source.column === LOT_SIZE_COLUMN) continue; // task-74, RR-0612 2a: no lot size number either
+    if (implausible && b.source.kind === 'parcels' && LOT_MEASURE_COLUMNS.includes(b.source.column)) continue; // task-74, RR-0612 2a: no lot size number either (task-484: nor frontage and depth)
     if (b.rule === 'reason_text') {
       // Spec 78 6.6 rule 5: a not-evaluated option shows its stored reason in See details (the ruled status text), never on the face.
       const r = b.building_type !== null && options[b.section]?.shown_as === 'not_evaluated' ? rowOf(b.building_type, b.field) : undefined;
@@ -295,6 +314,17 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
     const text = f ? (b.unitPart ? f.unit : f.value) : undefined;
     if (typeof text === 'string' && text !== '') values[b.key] = text;
   }
+
+  // task-484: the Most space flag, one per option section of the table; true only on the shown option with the largest displayed size (the size tile's rule).
+  const sized = OPTIONS.filter((o) => shownPermitted.has(o.id)).map((o) => {
+    const b = BINDINGS.find((x) => x.section === o.id && x.key === `${o.id}.size.value` && x.source.kind === 'catalogue');
+    const r = b && b.source.kind === 'catalogue' ? rowOf(o.building_type, b.source.field_id) : undefined;
+    const n = r && r.status === COMPUTED ? num(r.value) : null;
+    const f = b && n !== null ? formatPageRule(b.rule, n, SQFT_PER_M2) : null;
+    return { id: o.id, size: f && b ? displayedSize(b.rule, n as number) : null };
+  });
+  const most = mostSpaceOption(sized);
+  const flags: Record<string, boolean> = Object.fromEntries(ALL_OPTION_IDS.map((id) => [`most_space_${id}`, id === most]));
 
   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
   const lineage: Lineage = {
@@ -329,5 +359,5 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
         increment: r.increment === null ? null : String(r.increment),
       })),
   };
-  return { response: { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated }, lineage };
+  return { response: { page: String((reportPage as unknown as { layout: string }).layout), values, hidden, not_evaluated: notEvaluated, flags }, lineage };
 }

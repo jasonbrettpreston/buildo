@@ -249,7 +249,7 @@ describe('G the gated lot, the unstamped lot and the fast read', () => {
     world.stamp = makeLotStamp({ lot_gate: 'under_min_area' });
     const o = await readOrComputeLot(REF, { compute: true });
     expect(o.source).toBe('stored');
-    expect((o.response as { not_evaluated: string[] }).not_evaluated).toEqual(['o1', 'o2', 'o3']);
+    expect((o.response as { not_evaluated: string[] }).not_evaluated).toEqual(['o1', 'o2', 'o3', 'o4']); // task-484: + o4 (house_with_secondary_suite has no stored row here)
     expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
     expect(o.pending).toBeNull();
   });

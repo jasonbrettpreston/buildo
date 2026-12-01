@@ -11,7 +11,9 @@
 // registered pinned logic variable parcels_sqm_to_sqft (fe.44, core.8), read once by project.ts through pinned-settings.ts and PASSED IN as sqftPerM2. Honest refusals: a non-finite or negative
 // number, an `int` value that is not a whole number, or an unknown rule format to null (the page shows the ruled null dash).
 
-export const PAGE_RULES = ['area_sqft', 'area_m2', 'area_sqft_m2_paren', 'area_sqft_m2_dot', 'int'] as const;
+// task-484 (MF-106; RR-0661 Q7, operator: "Two, to match the mock"): len2, a length in metres to two decimals ("7.61 m"), half-up on the hundredth,
+// for the About this lot frontage and depth. The one-decimal len1 of src/lib/parcels/display-rules.ts (the map card) is unchanged.
+export const PAGE_RULES = ['area_sqft', 'area_m2', 'area_sqft_m2_paren', 'area_sqft_m2_dot', 'int', 'len2'] as const;
 export type PageRule = (typeof PAGE_RULES)[number];
 /** One formatted value: `value` is the text of a value part; `unit` is the text of a `.unit` part (area_sqft only, D-J). */
 export interface Formatted { value: string; unit?: string }
@@ -45,6 +47,10 @@ export function formatPageRule(rule: string, n: number, sqftPerM2: number): Form
       return { value: `${sqft} sq ft · ${m2}` };
     case 'int':
       return Number.isInteger(n) ? { value: grouped(n) } : null;
+    case 'len2': {
+      const hundredths = Math.round(n * 100);
+      return { value: `${grouped(Math.floor(hundredths / 100))}.${String(hundredths % 100).padStart(2, '0')} m` };
+    }
     default:
       return null;
   }
@@ -53,12 +59,15 @@ export function formatPageRule(rule: string, n: number, sqftPerM2: number): Form
 /** K2 (operator 2026-11-13, "a new yes/no page rule ... the existing formatter pattern"): the closed TEXT rules. A text rule formats one stored
  *  non-number (a yes/no column; a confidence word of a stored reading) to the text of a value part; an unknown rule, or a value of the wrong
  *  kind, is refused (null: the page shows the ruled dash, Spec 78 section 6.6 rule 5). */
-export const TEXT_RULES = ['yes_no', 'confidence'] as const;
+// task-484 (MF-106): text, a stored non-empty string shown as stored (the address number and street, the zone string; zoning is passed verbatim
+// elsewhere too, consumer-lookup.ts); an empty or non-string value is refused (the dash).
+export const TEXT_RULES = ['yes_no', 'confidence', 'text'] as const;
 const CONFIDENCE_WORDS: Record<string, string> = { high: 'High confidence', medium: 'Medium confidence', 'medium-low': 'Medium-low confidence', low: 'Low confidence' };
 /** The weakest first (M-481 words), so the weakest of several stored readings is the one shown. */
 export const CONFIDENCE_ORDER = ['low', 'medium-low', 'medium', 'high'] as const;
 export function formatTextRule(rule: string, v: unknown): string | null {
   if (rule === 'yes_no') return v === true ? 'Yes' : v === false ? 'No' : null;
+  if (rule === 'text') return typeof v === 'string' && v.trim() !== '' ? v.trim() : null;
   if (rule === 'confidence') return typeof v === 'string' && Object.hasOwn(CONFIDENCE_WORDS, v) ? (CONFIDENCE_WORDS[v] as string) : null;
   return null;
 }

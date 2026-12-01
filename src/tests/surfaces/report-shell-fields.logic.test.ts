@@ -1,0 +1,125 @@
+// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (every number from the server), FE-06 (honest display), FE-34 (the page
+//            contract; dated note 2026-12-01: the pending text "Not yet available"), FE-41 (the summary, eight items);
+//            docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7 (the report sub-note, dated 2026-12-01).
+//
+// task-484 (MF-106) · the field-table check of the report shell (RR-0646, operator: "the report should be a schema and match to the existing database
+// fields"; RR-0661 A2 "Not yet available"). Every part of the shell (the address, the summary, About this lot, the footer and the frame of each of the
+// eight option cards) is ONE of: a value bound to a field declared once whose source is a stored table (catalogue:<field> or parcels:<column>), a
+// content text, a summary ref, or the pending text `available` whose `why` names the owner task. No content or pending text of the shell carries a
+// digit (never a sample number), except the fixed position label "Option N" and a fixed title. Planted tables prove each refusal (red first).
+// The frame parts of Options 1 to 3 that stay "not yet estimated" (the cost badge, sub-line and rate) are inside the option cards (task-486), not checked here.
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { buildPage } from '../../lib/surfaces/report/core';
+import { reportCtx } from '../../lib/surfaces/report/data';
+
+type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON under test
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+const SHELL_SECTIONS = ['address', 'summary', 'lot', 'footer'];
+/** The option card frame (the shell part of each option card); the inside of each card is its own option card (task-486 and later). */
+const FRAME_ROLES = ['label', 'title', 'tag', 'size.badge', 'size.label', 'size.value', 'size.unit', 'size.m2', 'cost.label', 'cost.value'];
+const OPTION_IDS = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'];
+const OWNER = /\b(task-\d+|MF-\d+|MB-\d+)\b/;
+const STORED_SOURCE = /^(catalogue|parcels):[a-z0-9_]+$/;
+const fieldsOf = (decl: Json): Json[] => (decl.sections as Json[]).flatMap((s) => s.fields as Json[]);
+
+/** The field-table check: every problem of the shell parts of a page table, one line each. */
+function shellProblems(page: Json, decl: Json, texts: Record<string, string>): string[] {
+  const out: string[] = [];
+  const fields = fieldsOf(decl);
+  const pendingKey = (page.pending_texts as Record<string, string>)?.available;
+  for (const s of page.sections as Json[]) {
+    const isOption = s.kind === 'option';
+    if (!isOption && !SHELL_SECTIONS.includes(s.id)) continue;
+    for (const p of s.parts as Json[]) {
+      if (isOption && !FRAME_ROLES.includes(p.role)) continue;
+      const at = `${String(s.id)}.${String(p.role)}#${String(p.brief)}`;
+      if (p.field !== undefined) {
+        const hits = fields.filter((f) => f.name === p.field);
+        if (hits.length !== 1) out.push(`${at}: field ${String(p.field)} is not declared exactly once`);
+        else if (!STORED_SOURCE.test(String(hits[0]!.source))) out.push(`${at}: field ${String(p.field)} has no stored source (${String(hits[0]!.source)})`);
+      } else if (p.content !== undefined) {
+        const t = texts[p.content];
+        if (typeof t !== 'string' || t === '') out.push(`${at}: no page text ${String(p.content)}`);
+        else if (/\d/.test(t) && p.role !== 'label' && p.role !== 'title') out.push(`${at}: content text carries a number: ${t}`);
+      } else if (p.ref !== undefined) {
+        if (s.kind !== 'summary') out.push(`${at}: a ref outside the summary`);
+      } else if (p.pending !== undefined) {
+        if (p.pending !== 'available') out.push(`${at}: pending ${String(p.pending)} is not the shell's "available"`);
+        if (!OWNER.test(String(p.why ?? ''))) out.push(`${at}: pending part names no owner task in why`);
+      } else out.push(`${at}: no binding`);
+    }
+  }
+  if (typeof pendingKey !== 'string' || /\d/.test(String(texts[pendingKey] ?? '1'))) out.push('page: the pending text "available" is missing or carries a number');
+  return out;
+}
+
+const T = (): Json => clone(reportCtx.page as Json);
+const TEXTS = (): Record<string, string> => reportCtx.content.page as Record<string, string>;
+const RESPONSE = (): Json => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/tests/fixtures/report-page/v21.web.json'), 'utf8')).response_fixture as Json;
+
+describe('S1 the field-table check on the committed shell', () => {
+  it('every shell part is a stored field, a content text, a summary ref or "Not yet available" with its owner task', () => {
+    expect(shellProblems(T(), reportCtx.decl as Json, TEXTS())).toEqual([]);
+  });
+  it('the pending text "available" reads "Not yet available" (RR-0661 A2)', () => {
+    expect(TEXTS()[(T().pending_texts as Json).available]).toBe('Not yet available');
+  });
+  it('eight option sections in the fixed order, each with its position label and a title (RR-0661 Q4: fixed numbers)', () => {
+    const opts = (T().sections as Json[]).filter((s) => s.kind === 'option');
+    expect(opts.map((s) => s.id)).toEqual(OPTION_IDS);
+    opts.forEach((s, i) => {
+      const label = (s.parts as Json[]).find((p) => p.role === 'label')!;
+      expect(TEXTS()[label.content], s.id).toBe(`Option ${i + 1}`);
+      expect(typeof (s.parts as Json[]).find((p) => p.role === 'title')?.content, s.id).toBe('string');
+    });
+  });
+  it('the summary lists all eight options; Options 5 to 8 read "Not yet available" (no stored total, RR-0655; no rows)', () => {
+    const tree = buildPage(RESPONSE(), reportCtx);
+    const sum = (tree.sections as Json[]).find((s) => s.kind === 'summary')!;
+    expect([...new Set((sum.parts as Json[]).filter((p) => p.option).map((p) => p.option))]).toEqual(OPTION_IDS);
+    for (const o of ['o5', 'o6', 'o7', 'o8']) {
+      expect((sum.parts as Json[]).filter((p) => p.option === o && p.role === 'item.value').map((p) => p.text), o).toEqual(['Not yet available']);
+    }
+  });
+  it('every cost tile reads "Not yet available" until the cost run (RR-0656 item 2)', () => {
+    for (const s of (T().sections as Json[]).filter((x) => x.kind === 'option')) {
+      expect((s.parts as Json[]).find((p) => p.role === 'cost.value')!.pending, s.id).toBe('available');
+    }
+  });
+  it('the address, frontage, depth and zone bind their parcels columns; the laneway row reads "Not yet available" (RR-0661 Q3)', () => {
+    const t = T();
+    const sec = (id: string): Json[] => (t.sections as Json[]).find((s) => s.id === id)!.parts as Json[];
+    expect(sec('address').filter((p) => p.field).map((p) => p.field)).toEqual(['address_number', 'linear_name_full']);
+    expect(sec('lot').filter((p) => p.field).map((p) => p.field)).toEqual(['lot_size_sqm', 'frontage_m', 'depth_m', 'zone_label', 'is_heritage_designated', 'is_in_ravine_protection_area', 'is_corner_lot']);
+    expect(sec('lot').filter((p) => p.brief === 'F8' && p.role === 'row.value').map((p) => p.pending)).toEqual(['available']);
+    expect(sec('lot').filter((p) => p.field === 'frontage_m' || p.field === 'depth_m').map((p) => p.rule)).toEqual(['len2', 'len2']);
+  });
+});
+
+describe('S2 RED (planted): the check refuses each defect', () => {
+  it('a shell part bound to an undeclared field', () => {
+    const t = T();
+    (t.sections as Json[]).find((s) => s.id === 'lot')!.parts.push({ role: 'row.value', brief: 'F2', field: 'no_such_field', rule: 'int', key: 'lot.planted' });
+    expect(shellProblems(t, reportCtx.decl as Json, TEXTS()).some((p) => p.includes('no_such_field is not declared exactly once'))).toBe(true);
+  });
+  it('a pending part whose why names no task', () => {
+    const t = T();
+    (t.sections as Json[]).find((s) => s.id === 'footer')!.parts.push({ role: 'sources', brief: 'G2', pending: 'available', why: 'later' });
+    expect(shellProblems(t, reportCtx.decl as Json, TEXTS()).some((p) => p.includes('names no owner task'))).toBe(true);
+  });
+  it('a frame part on the old "not yet estimated" text, and a content text with a sample number', () => {
+    const t = T();
+    (t.sections as Json[]).find((s) => s.id === 'o5')!.parts.find((p: Json) => p.role === 'cost.value').pending = 'estimated';
+    (t.sections as Json[]).find((s) => s.id === 'lot')!.parts.push({ role: 'row.label', brief: 'F2', content: 'planted.n' });
+    const ps = shellProblems(t, reportCtx.decl as Json, { ...TEXTS(), 'planted.n': '1,650 sq ft' });
+    expect(ps.some((p) => p.startsWith('o5.cost.value') && p.includes('pending estimated'))).toBe(true);
+    expect(ps.some((p) => p.includes('content text carries a number'))).toBe(true);
+  });
+  it('a field whose source is not a stored table', () => {
+    const decl = clone(reportCtx.decl as Json);
+    fieldsOf(decl).find((x) => x.name === 'frontage_m')!.source = 'user_input:frontage';
+    expect(shellProblems(T(), decl, TEXTS()).some((p) => p.includes('frontage_m has no stored source'))).toBe(true);
+  });
+});
