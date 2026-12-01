@@ -1,0 +1,39 @@
+{
+  "task": "MF-106",
+  "item": "task-484 (McReport card 1): the report shell in Daylight B with every shell value read from its stored field or showing Not yet available: the header and address, the summary for Options 1 to 8 (Options 1 to 4 stored today; Option 5 total owned by MF-107; Options 6 to 8 not yet available), About this lot (lot size, frontage x depth to two decimals, zone, heritage, ravine, corner; laneway not yet available), the option card frame o1 to o8 (fixed position label, title, confidence word, Most space tag decided at read time, cost not yet available), the footer data date (bylaw_resolution_lots.resolved_at, a new binding source held for its sign-off), the ads slot D1, and the favourite heart on the option, top right, written to user_tracked_lots.favourite_scenario_key through a PATCH on the tracked route, following the Track-this-lot pattern (RR-0662).",
+  "class": "E",
+  "stage": 1,
+  "date": "2026-12-01",
+  "head": "prereg 1 (round 222); commits 0 (queue rows and records), 1 (rulings and dated notes), 2 (declaration), 3 (page table and projection), 4 (heart write path), 5 (bindings), 6 (McTest row); commits 3 to 5 after task-480 folds (plan fold 4)",
+  "cards": [
+    "Operator, verbatim (RR-0653, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3340): \"Build the shell of the report and then move along option to option to make it operational\".",
+    "Operator, verbatim (RR-0656, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3352): \"I like this approach - take on the shell and then we move through by option\".",
+    "Operator, verbatim (RR-0652, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3336): \"the favorite button location - It should be located on the option not on the mian image - top right corner\".",
+    "Operator, verbatim (RR-0646, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3300): \"the report should be a schema and match to the existing database fields\".",
+    "Operator, verbatim (RR-0661, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3376): \"A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock\".",
+    "Operator, verbatim (RR-0662, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3384): \"1. reco approved\" (the heart follows the Track-this-lot pattern: waits for the server, busy state, cache updated on 200, no offline queue)."
+  ],
+  "plan": "PLAN-484-v1 on the task-484 card (Implementation Plan), reviewed by the repo review tool (plan lens set and the integration, reality-check and regression seats); every finding ruled by the separate plan grounder in docs/reports/reviews/task-484/GROUNDER-PLAN.md and TRIAGE-PLAN.md; the Operator ruling RR-0662 block and the Round 1 folds win over the older plan text. Tests first: plan section 5 governs. The defaults of the operator questions after round 1 are defaults stated to the operator, not rulings.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-12-01/mcreport484/; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder (GROUNDER-PLAN.md)",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [
+    "commits 3 to 5 land after task-480 (lane mcapp480) folds to wf2/board (plan fold 4): it changes ReportBinding.tsx, reportPage.ts, SurfaceRenderer.tsx, the census, the registry and the report goldens",
+    "the binding-sources.json row (footer date source, FE-64) is a protected edit held for the MB-67 owner sign-off (operator question 11 after round 1, default); the footer date shows Not yet available until it lands"
+  ],
+  "followups": [
+    "MF-107: the Option 5 total (house plus garden suite, RR-0655) as the split output total_with_suite_sqm; until it is stored the summary shows Not yet available",
+    "favourite-first ordering on reopening a saved lot (RR-0661 Q1: not on this card)",
+    "the units switch, wide-web rail and options sheet (RR-0661 Q6: not on this card)",
+    "task-128 extra About-this-lot rows: stay ruled, not drawn on this card (operator question 1 after round 1, default)"
+  ],
+  "evidence": "docs/reports/lanes/2026-12-01/mcreport484/",
+  "notes": [
+    "Spec 126 section 0b item 1 (126:72, queue row first) is met by this commit: the MF-106 row lands before any build commit. The report sub-note items 1 and 2 (126:1166-1167: one card per scenario; the rear suite an add-on inside the other cards, never its own card) are superseded by RR-0653 to RR-0655 (Option 5 is its own card), on the form Spec 126 already uses at 126:1150 (\"the later operator ruling governs\"); the dated note lands in commit 1."
+  ]
+}

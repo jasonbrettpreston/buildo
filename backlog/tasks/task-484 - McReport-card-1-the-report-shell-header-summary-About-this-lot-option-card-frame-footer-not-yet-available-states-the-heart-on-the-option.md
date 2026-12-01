@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T16:39:00Z'
+updated_date: '2026-12-01T16:46:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -613,4 +613,6 @@ RR-0661 (2026-12-01, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Y
 Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-484 · Backlog; operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved")
 
 2026-12-01 taken on the board at lane launch (lane mcreport484, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport484, branch wf2/mcreport484), RR-0240
+
+Commit 0 (2026-12-01, lane mcreport484, session 1; plan fold 3): the MF-106 row (this card, RUNNING) and the MF-107 row (the Option 5 total, total_with_suite_sqm, LATER; RR-0655 item 4) land in .cursor/MCFRONTEND-QUEUE.md with the Next free id line at MF-108 by dated note (MF-105 held by task-476, ~/Buildo-scratch/ids/MF-105); ids claimed in ~/Buildo-scratch/ids/MF-106, MF-107 and round-222 (round 220 is task-480, round 221 task-476). Prereg scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-1.json (round 222, no by-law moves; rules FE-05, FE-06, FE-18, FE-31, FE-34, FE-41) and panel record docs/reports/panels/MF-106.json. Dated notes, prior text kept: MF-55 (the heart moves here; corrections RR-0652, migration 335, MF-51 built, RR-0661 Q1), MF-57 (soon section retired; RR-0604 :3106, RR-0605 item 7 :3110), MF-61 (D1 position only; houseplex key stays with MF-61, fold 7), MF-83 (expired status line replaced, prior kept; summary, top bar and header move here), MF-85 (About this lot rows join; laneway gives way to RR-0654 and RR-0661 Q3). Queue tasks before 0, added 2 (MF-106, MF-107), removed-candidate 0. The launch context docs/reports/reviews/task-484/context-r2.md is committed with it.
 <!-- SECTION:NOTES:END -->
