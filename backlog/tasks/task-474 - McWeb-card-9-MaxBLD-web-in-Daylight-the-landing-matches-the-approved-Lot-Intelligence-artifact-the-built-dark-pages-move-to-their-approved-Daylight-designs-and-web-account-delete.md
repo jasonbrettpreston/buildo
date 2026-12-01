@@ -4,11 +4,11 @@ title: >-
   McWeb card 9: MaxBLD web in Daylight: the landing matches the approved Lot
   Intelligence artifact, the built dark pages move to their approved Daylight
   designs, and web account delete
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-12-01T00:43:00Z'
+updated_date: '2026-12-01T01:35:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1137,4 +1137,7 @@ out-code-review-p1#1 MED ruling RR-0385
 
 Review round 4: 0 fixed, 0 task, 1 ruling, 0 wontfix, 41 pile; grounder docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
 The first pass of this review (63 findings, 11 fixed in 6cc4be6d4, records at cd2c4c598) was followed by the whole-range second pass the close check required after non-test fixes (57 findings; 42 upheld, 15 rejected). The test-only commit 18ceb193d came from a first p11 output that had no VERDICT line; it is tied to no current finding and stands as a test-only improvement.
+
+Review round 5: 0 fixed, 0 task, 1 ruling, 0 wontfix, 39 pile; grounder docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
+After the second pass the station found four failures on 9f09ffd89 (two stale test pins fixed in dc9be87de; eight index-arithmetic spots in StaticBinding.tsx fixed in 5c5a81ef8 for the no-maths lock); the operator approved a third whole-range pass (RR-0647); the station passed on 5c5a81ef8 before it; 59 findings, 40 confirmed, 19 rejected, no fix. The lane-folder GROUNDER.md and TRIAGE.md named in the round 4 line now hold round 5's records; round 4's are kept in history at 8a11793c7 and in the lane scratch folder grounder-r7/.
 <!-- SECTION:FINAL_SUMMARY:END -->
