@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcauth476'
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-01T18:07:00Z'
+updated_date: '2026-12-01T18:10:00Z'
 labels:
   - McWeb
   - McApp
@@ -558,4 +558,6 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-476 · Backlog; o
 Dated note 2026-12-01 (M-246, prior text kept; RR-0664 · task-476 · Backlog; operator, verbatim: "why is this protected? What are you talking about. approved")
 
 2026-12-01 commit 2b (lane mcauth476, session 4; after the board merge 37eb5f9f7 brought task-480's fold in): the web banner's warning triangle (fold 14, RR-0661 O1; READ FIRST item 4). staticIcons.tsx (as task-480 left it, with clock) gains one name, warning: the mock's own shape (small-pages-v8 login.html:318, viewBox 0 0 24 24, stroke 1.75, path M12 3L2 21h20zM12 10v5M12 18v.01), drawn in currentColor and aria-hidden like the rest of the closed list. LoginForm.tsx draws it first in the banner (h-[18px] w-[18px], mt-[2px], text-report-no: the mock's .banner > svg colour var(--err), login.html:223). The phone banner already draws lucide AlertTriangle (commit 4). Test: LoginForm.ui.test.tsx (the banner's first child is the warning icon, aria-hidden, text-report-no, the mock's viewBox and path). web-landing.ui.test.tsx (its unknown-icon throw) is not edited: it is shared with task-484, whose fold has not landed (fold 6). The FE-62 dated note in Spec 135 and regenerated Spec 136 stay in commit 6. Red: red-c2b.out; green: green-c2b.out (lane folder).
+
+2026-12-01 commit 4b (lane mcauth476, session 4): with mobile/node_modules linked to the board's install (expo-router 58.0.33, react-native 0.88.1), the phone typecheck no longer reports app/(app)/_layout.tsx and instead reports two errors in this card's own sign-in.tsx (commit 4): useRef<TextInput> is not the instance type on react-native 0.88 (TS2339 'focus' at :177, TS2322 at :333). The ref is typed ComponentRef<typeof TextInput> (the installed instance type, TextInputInstance on 0.88); no behaviour change. Red: typecheck-s4-phone.out (2 errors); green: typecheck-s4-phone-fixed.out (exit 0) and green-s4-phone.out (5 phone suites, 113 passed) (lane folder).
 <!-- SECTION:NOTES:END -->

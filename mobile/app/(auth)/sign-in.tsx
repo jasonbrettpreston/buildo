@@ -32,7 +32,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, type ComponentRef } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import * as AppleAuthentication from 'expo-apple-authentication';
@@ -66,7 +66,7 @@ export default function SignInScreen() {
   const [resendSent, setResendSent] = useState(false);
   const [resendFailed, setResendFailed] = useState('');
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const emailInputRef = useRef<TextInput>(null);
+  const emailInputRef = useRef<ComponentRef<typeof TextInput>>(null); // the instance type of the installed react-native (TextInputInstance on 0.88)
   useEffect(() => () => {
     if (holdTimer.current !== null) clearTimeout(holdTimer.current);
   }, []);
