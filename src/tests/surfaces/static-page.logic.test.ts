@@ -81,10 +81,15 @@ describe('T1 the page table against the contract', () => {
       ['an option topic outside the list', (t) => { t.pages.web_help.static.sections[3].parts[2].topic = 'sales'; }],
       ['an option reading a value', (t) => { t.pages.web_help.static.sections[3].parts[2].value = 'support_inbox'; }],
       ['a question with no href', (t) => { delete t.pages.web_help.static.sections[2].parts[1].href; }],
-      // PAGE.TABLE (task-390): the interactive screens; sections of mobile_parcel_semi_question: 0 bar, 1 status, 2-4 notices, 5 text, 6 choices, 7 button.
+      // PAGE.TABLE (task-390): the interactive screens; sections of mobile_parcel_semi_question: 0 bar, 1 status, 2-4 notices, 5 text, 6 choices (task-480
+      // commit 2: the button row 7, Continue, is deleted; the planted action case moves to the choices row 6, prior sections[7]).
       ['a screen section of an unknown kind', (t) => { t.screens.mobile_parcel_semi_question.sections[1].kind = 'banner'; }],
       ['a number as screen content', (t) => { t.screens.mobile_parcel_semi_question.sections[1].content = 9.99; }],
-      ['an action outside the closed list', (t) => { t.screens.mobile_parcel_semi_question.sections[7].action = 'delete_all'; }],
+      ['an action outside the closed list', (t) => { t.screens.mobile_parcel_semi_question.sections[6].action = 'delete_all'; }],
+      // task-480 commit 2 (item 9): the bar title part names a value only; an icon, a content key or an action on it is refused, as is a title with no value.
+      ['a bar title part with an action', (t) => { t.screens.mobile_parcel_semi_question.sections[0].parts[1].action = 'back'; }],
+      ['a bar title part with no value', (t) => { delete t.screens.mobile_parcel_semi_question.sections[0].parts[1].value; }],
+      ['a bar title value that is not a name', (t) => { t.screens.mobile_parcel_semi_question.sections[0].parts[1].value = '5 Elm St'; }],
       ['an icon outside the closed list', (t) => { t.screens.mobile_parcel_semi_question.sections[0].parts[0].icon = 'Skull'; }],
       ['a when that is an expression', (t) => { t.screens.mobile_parcel_semi_question.sections[1].when = 'loading && ask'; }],
       ['a when that is a negation', (t) => { t.screens.mobile_parcel_semi_question.sections[1].when = '!loading'; }],

@@ -21,10 +21,12 @@ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn() }));
 import { fetchWithAuth } from '@/lib/apiClient';
 import { ApiError, AccountDeletedError, RateLimitError } from '@/lib/errors';
 import { ConsumerParcelLookupResultSchema } from '@/lib/schemas';
+import { QueryClient } from '@tanstack/react-query';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import {
   answeredParcelLookup,
   buildAnswerParcelLookupOptions,
+  storeAnsweredLookup,
   fetchParcelLookup,
   parcelLookupParams,
   REPORT_GIVE_UP_MS,
@@ -112,6 +114,13 @@ describe('fetchParcelLookup — Zod boundary', () => {
     mockFetch.mockResolvedValue({ data: hitResponse });
     await fetchParcelLookup({ parcelId: 'PIN-777', semi: 'answered' });
     expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered');
+  });
+
+  // task-480 commit 2 (item 14; RR-0532 W6 B): the fast read may carry the semi answer, so the semi page's tap plays the check lines before the report.
+  it('task-480: the fast flag and the semi flag go together on the parcelId form (semi first, then fast)', async () => {
+    mockFetch.mockResolvedValue({ data: hitResponse });
+    await fetchParcelLookup({ parcelId: 'PIN-777', semi: 'answered', fast: '1' });
+    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1');
   });
 
   // task-267 LOAD.2 (PLAN-267-v2 step 4): the fast read is the parcelId form with fast=1; its checked view parses (href null) and an older server's
@@ -229,10 +238,12 @@ describe('task-457 AC2: shouldRetryParcelSearch', () => {
 describe('FIX.SEMI answeredParcelLookup and the options of useAnswerParcelLookup', () => {
   beforeEach(() => mockFetch.mockReset());
 
-  it('sends the answered lookup (semi=answered) and returns the parsed result', async () => {
+  // task-480 commit 2 (item 14): the tap's lookup is the fast answered read (prior title: "sends the answered lookup (semi=answered) and returns the
+  // parsed result"; prior URL parcelId=PIN-777&semi=answered).
+  it('sends the fast answered lookup (semi=answered and fast=1) and returns the parsed result', async () => {
     mockFetch.mockResolvedValueOnce({ data: hitResponse });
     const out = await answeredParcelLookup('PIN-777');
-    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered']]);
+    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1']]);
     expect(out).toEqual(ConsumerParcelLookupResultSchema.parse(hitResponse));
   });
 
@@ -266,5 +277,26 @@ describe('FIX.SEMI answeredParcelLookup and the options of useAnswerParcelLookup
     expect(o.mutationFn).toBe(answeredParcelLookup);
     expect(o.retry).toBe(0);
     expect(o.networkMode).toBe('always');
+  });
+});
+
+// task-480 commit 2 (item 14; PLAN-v2 item 14 "the hook seeds ['parcel-checking', id] and, with a page, ['parcel-lookup', id] (as UPL:159)"): the answered
+// read is stored for the report screen: the checking entry always (its lines play there with no second fast read), the report entry only with a page (a
+// stored lot opens at once; a held page null is never written over the report entry).
+describe('task-480 storeAnsweredLookup', () => {
+  const parsed = () => ConsumerParcelLookupResultSchema.parse(hitResponse);
+  it('with no page: the checking entry holds the answer and the report entry is not written', () => {
+    const qc = new QueryClient();
+    const r = { ...parsed(), page: null };
+    storeAnsweredLookup(qc, 'PIN-777', r);
+    expect(qc.getQueryData(['parcel-checking', 'PIN-777'])).toBe(r);
+    expect(qc.getQueryData(['parcel-lookup', 'PIN-777'])).toBeUndefined();
+  });
+  it('with a page: both entries hold the answer', () => {
+    const qc = new QueryClient();
+    const r = { ...parsed(), page: { layout: { details: 'collapsed' }, sections: [] } } as never;
+    storeAnsweredLookup(qc, 'PIN-777', r);
+    expect(qc.getQueryData(['parcel-checking', 'PIN-777'])).toBe(r);
+    expect(qc.getQueryData(['parcel-lookup', 'PIN-777'])).toBe(r);
   });
 });

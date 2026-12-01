@@ -19,9 +19,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
+let mockParams: Record<string, string> = { parcelId: 'PIN-777' };
 jest.mock('expo-router', () => ({
   useRouter: () => ({ replace: mockReplace, back: mockBack, push: jest.fn(), canGoBack: () => true }),
-  useLocalSearchParams: () => ({ parcelId: 'PIN-777' }),
+  useLocalSearchParams: () => mockParams, // task-480 commit 2: C12 opens the lot after a semi answer (semi=answered)
 }));
 jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: jest.fn() }));
 jest.mock('@/store/authStore', () => ({
@@ -87,6 +88,7 @@ beforeEach(() => {
   reportClock.reset();
   client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } }); // no garbage-collection timer left behind a test
   mockBack.mockClear(); mockReplace.mockClear();
+  mockParams = { parcelId: 'PIN-777' };
   calls.fast = 0; calls.report = 0;
   fast = () => Promise.resolve(FAST);
   report = never;
@@ -275,5 +277,40 @@ describe('C11 a refused report read shows the wall, not the failure screen', () 
     await tick(100);
     expect(screen.getByTestId('parcel-wall-limit')).toBeTruthy();
     expect(screen.queryByText(LIFE.error!)).toBeNull();
+  });
+});
+
+// task-480 commit 2 (item 14; RR-0532 W6 B, RR-0575): after a semi answer the semi page stores its fast answered read (storeAnsweredLookup): the checking
+// entry always, the report entry only with a page. The report screen then sends no second fast read (the route carries semi), the seeded checking read
+// alone drives the lines (a disabled query returns its cache), and the held page null the semi page left in the report entry is refetched once, with
+// semi=answered, by the screen's kick effect.
+describe('C12 the lot opened after a semi answer', () => {
+  const UNSURE = { detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true };
+  it('not yet stored: the seeded checking read plays the lines with no second fast read; the held entry is read again once, with semi=answered', async () => {
+    mockParams = { parcelId: 'PIN-777', semi: 'answered' };
+    client.setQueryData(['parcel-lookup', 'PIN-777'], answer({ lotForm: UNSURE }).data); // the held answer the semi page read
+    client.setQueryData(['parcel-checking', 'PIN-777'], FAST.data); // the tap's fast answered read
+    await act(async () => { await jest.advanceTimersByTimeAsync(1); });
+    report = () => after(100, PAGE);
+    mount();
+    await tick(0);
+    expect(screen.getByText(OWN['checks.label']!)).toBeTruthy();
+    expect(screen.getByText(line(0, 0).verb)).toBeTruthy();
+    await tick(500);
+    expect(calls).toEqual({ fast: 0, report: 1 });
+    const urls = mockFetch.mock.calls.map((c) => String(c[0])).filter((u) => u.startsWith('/api/parcels/lookup'));
+    expect(urls).toEqual(['/api/parcels/lookup?parcelId=PIN-777&semi=answered']);
+    await tick(CHECKED.min_ms);
+    expect(screen.getByTestId('report-open')).toBeTruthy();
+  });
+  it('stored: the page the answered read found opens at once, no lines and no read', async () => {
+    mockParams = { parcelId: 'PIN-777', semi: 'answered' };
+    client.setQueryData(['parcel-lookup', 'PIN-777'], PAGE.data);
+    client.setQueryData(['parcel-checking', 'PIN-777'], PAGE.data);
+    mount();
+    await tick(500);
+    expect(calls).toEqual({ fast: 0, report: 0 });
+    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
+    expect(screen.queryByTestId('report-open')).toBeNull();
   });
 });
