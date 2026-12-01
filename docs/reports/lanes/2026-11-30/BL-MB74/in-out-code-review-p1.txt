@@ -1,4 +1,4 @@
-LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1ec2e197909e034ce5c18f930c2a948c5eec73718460f0af3516d4844a75ae59 part 1 of 1 chunk 1 of 1
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:2f51c2039aeb7fddb04fb541c886802eb1b06fc7fbadb34d461faf264494f702 part 1 of 1 chunk 1 of 1
 NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md","backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md","docs/reports/panels/MF-104.json","docs/specs/02-web-admin/126_maxbld_surface_standard.md","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/seed-report-v2.mjs","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/lib/parcels/consumer-lookup.ts","src/lib/parcels/what-we-checked.ts","src/lib/report-projection/project.ts","src/tests/report-checked-producer.logic.test.ts","src/tests/report-lot-size-rule.logic.test.ts"]
 
 
@@ -35,7 +35,7 @@ index bfccd875837ae131f3aae1ff2fc2f51e937dd757..ca16f137ff3aa5f6f66cd07c88b9f8b5
  
  **MF-87 Free-text admin setting card: the Stripe price ids and portal id the admin panel cannot save — LATER** (E)
 diff --git a/backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md b/backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md
-index d4eccd0b452bcfc54faed5416190e49e34c75a40..7cce0f892e7d6848e21d34ddce786050f701ad86 100644
+index d4eccd0b452bcfc54faed5416190e49e34c75a40..5f8d672e0a2ed7b619383105e06afe85d6fa88d2 100644
 --- a/backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md	
 +++ b/backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md	
 @@ -5,7 +5,7 @@ status: RUNNING
@@ -43,11 +43,21 @@ index d4eccd0b452bcfc54faed5416190e49e34c75a40..7cce0f892e7d6848e21d34ddce786050
    - '@lane-BL-MB74'
  created_date: '2026-11-19T04:57:00Z'
 -updated_date: '2026-11-30T18:48:00Z'
-+updated_date: '2026-12-01T12:34:00Z'
++updated_date: '2026-12-01T12:55:00Z'
  due_date: '2026-11-26'
  labels:
    - '1'
-@@ -70,7 +70,7 @@ element ids delivered: F2, H0
+@@ -45,6 +45,9 @@ references:
+   - >-
+     compliance:ms-1 backlog/milestones/m-3 -
+     increment-1·d-detached-house-+-shared-report-page-.md
++  - docs/reports/lanes/2026-11-30/BL-MB74/REPORT.md
++  - docs/reports/lanes/2026-11-30/BL-MB74/GROUNDER.md
++  - docs/reports/lanes/2026-11-30/BL-MB74/TRIAGE.md
+ documentation:
+   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
+ priority: high
+@@ -70,7 +73,7 @@ element ids delivered: F2, H0
  
  Plan: PLAN-74-v1 (2026-11-30), in the Implementation Plan section.
  
@@ -56,7 +66,7 @@ index d4eccd0b452bcfc54faed5416190e49e34c75a40..7cce0f892e7d6848e21d34ddce786050
  <!-- SECTION:DESCRIPTION:END -->
  
  ## Acceptance Criteria
-@@ -260,4 +260,16 @@ regression#6 MED folded the proof compares b
+@@ -260,4 +263,16 @@ regression#6 MED folded the proof compares b
  Dated note 2026-11-18 (M-246, prior text kept; RR-0167 · task-74 · Backlog; operator, verbatim: "ONE-13 a")
  
  2026-11-30 taken on the board at lane launch (lane BL-MB74, worktree /Users/brettpreston_macmini/Buildo-wt-mb74, branch wf2/mb74), RR-0240

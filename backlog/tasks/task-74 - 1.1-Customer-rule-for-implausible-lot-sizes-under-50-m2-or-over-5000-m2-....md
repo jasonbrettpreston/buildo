@@ -1,11 +1,11 @@
 ---
 id: TASK-74
 title: 1.1 Customer rule for implausible lot sizes (under 50 m2 or over 5,000 m2):...
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MB74'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-01T12:55:00Z'
+updated_date: '2026-12-01T13:02:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -78,28 +78,28 @@ Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json, docs
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
-- [ ] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
-- [ ] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
-- [ ] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
-- [ ] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
-- [ ] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
-- [ ] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
+- [x] #1 Pre-register the expected moves, committed alone — "Pre-register the task's `rules[]` and expected moves" (.cursor/MCBYLAWS-QUEUE.md:109)
+- [x] #2 Failing tests are written into the plan and reviewed at plan altitude — "are written INTO the plan and reviewed at PLAN altitude" (docs/specs/00-architecture/08_agents.md:465)
+- [x] #3 `write_scope` declared in the brief — "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144)
+- [x] #4 PLAN panel run with the lens set, never one generic pass — "NEVER run one generic pass" (docs/specs/00-architecture/08_agents.md:334)
+- [x] #5 Fold validated by a grounder that re-executes every claim — "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458)
+- [x] #6 Built red first, then green, on the tip — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #7 OUTPUT panel record committed with the work — "is committed with the work (R-KM)." (.cursor/MCBYLAWS-QUEUE.md:116)
+- [x] #8 McFrontend build only: queue row first — "No McFrontend work starts without its row in" (docs/specs/02-web-admin/126_maxbld_surface_standard.md:72)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
 - [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -275,4 +275,14 @@ Dated note 2026-11-30 (M-246, prior text kept; MF-104 · McFrontend queue · lan
 2026-12-01 (lane BL-MB74, build): commit 2, the rule. L2-L12 added to src/tests/report-lot-size-rule.logic.test.ts (red: docs/reports/reviews/task-74/red-L2-L11.out, the registry line on disk and no rule, 36 failed at designed assertions; L4 guard red by a planted <= at the minimum, docs/reports/reviews/task-74/red-L4-planted.out). Code: src/lib/report-projection/project.ts exports LOT_SIZE_IMPLAUSIBLE and tests the window once per lot (gated, then hidden, then the lot-size reason on the options left; the reason wins over every other; lot.size and sheet.record not sent; the lineage flag reuses the value); src/lib/parcels/consumer-lookup.ts withholds lot_size_sqm and lot_size_sqft outside the window (default iv); src/lib/parcels/what-we-checked.ts sends no area line outside the window (default iii). Spec 126 11a.3 dated note 2026-11-30. npm run typecheck and eslint clean. Green: the landed commit's hook tail (related run of the staged files).
 
 2026-12-01 (lane BL-MB74, build): Files line gains src/tests/report-checked-producer.logic.test.ts (by the backlog CLI, description Files line). Commit 2's first attempt was refused by the pre-commit related run: N-2 at report-checked-producer.logic.test.ts:214 (task-267) expected a 0.6 m2 lot to show the area line "6 sq ft · 1 m²"; default iii hides it outside the window. The orchestrator decision of 2026-12-01 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3319, not a ruling; pre-approved-decision criteria) rules the pin stale under RR-0612 item 2a (MORNING-DECISIONS.md:3140, the lot's own size is hidden outside the 50 to 5,000 m2 window). Test-only edit of N-2: 0.4 m2 still has no area line; 0.6 m2 now has no area line; the LOT fixture size 246.40 m2 keeps the sq-ft-first format "2,652 sq ft · 246 m²" that the task-267 comment protects. No code change.
+
+2026-12-01 (lane BL-MB74, close): AC evidence. #1 prereg-MF-104-1.json committed alone in commit 0 42e543fcf. #2 L1-L12 are in PLAN-74-v1 section 3 and the plan was reviewed at plan altitude (docs/reports/reviews/task-74/plan-*.txt, GROUNDER-PLAN.md, TRIAGE-PLAN.md). #3 the brief's Write scope section (~/Buildo-scratch/lanes-20261130/BL-MB74/BRIEF.md). #4 plan lens set: plan-compliance-{inc-1,ms-1,plan-protocol,surface-136}, plan-engineering-eng-all, plan-error-paths, plan-ux in docs/reports/reviews/task-74/. #5 plan fold grounded: docs/reports/reviews/task-74/GROUNDER-PLAN.md and FOLD-CHECK.md. #6 red: red-L1.out, red-L2-L11.out, red-L4-planted.out (docs/reports/reviews/task-74/); green: commit 1 5f90d6a1c hook (1 passed) and commit 2 e02814617 hook (786 passed, 0 failed); STATION PASS e02814617. #7 output review records a55fb7201 (docs/reports/lanes/2026-11-30/BL-MB74/: in/out-code-review-p1, FINDINGS.md, GROUNDER.md, TRIAGE.md, STATION.pass). #8 MF-104 row in .cursor/MCFRONTEND-QUEUE.md in commit 0 42e543fcf, before any code. DoD #6 left unchecked: the MF-104 queue row text was not moved in the work commits (orchestrator instruction 2026-12-01: no queue text change after the review).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+task-74 (MF-104) BUILT. Lots whose stored size is under 50 m2 or over 5,000 m2 show every shown option as Not yet evaluated with the one closed reason lot_size_implausible and no number, the lot's own size included (ONE-13 a; RR-0612 2a, 2b; defaults i-v). Commits on wf2/mb74: 42e543fcf commit 0 (queue row, prereg, panel; GATE OK, POLICY CHECKS OK); 5f90d6a1c commit 1 (L1, registry line, 105 goldens restamped fingerprint only, byte proof other changes: 0; related run 1 passed, GATE OK, POLICY CHECKS OK); e02814617 commit 2 (the rule in project.ts, consumer-lookup.ts, what-we-checked.ts, Spec 126 11a.3 note, L2-L12, the stale N-2 pin updated under RR-0612 2a by the orchestrator decision MORNING-DECISIONS.md:3319; related run 786 passed, 0 failed, GATE OK, POLICY CHECKS OK); STATION PASS e02814617 (pass e02814617356fcd090bdfcc652a21d2c6201f0c0.pass); a55fb7201 round 1 output review records. Round 1 (code-review lens on e02814617, VERDICT PASS, 4 findings): 2 rejected, 1 LOW and 1 NIT piled. Round 2 (whole range at a55fb7201, because a55fb7201 moved the task file inside the reviewed range; VERDICT PASS, 2 findings): grounder Slate-Check-R2 rejected both; no code changed after the station pass.
+
+Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/reviews/task-74/GROUNDER-OUT-r1.md; triage docs/reports/reviews/task-74/TRIAGE-OUT-r1.md
+<!-- SECTION:FINAL_SUMMARY:END -->
