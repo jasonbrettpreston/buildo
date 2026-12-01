@@ -1,0 +1,33 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T23:48:13.993Z file_sha256=9ae73a5b7bf5e728b29abb06192b95b313ae0bdd1c61f905a69c1b169d1f5515 prompt_sha256=ca98fce739e27410d025e866d1a990bd8caa4324c15a25c0c03f35e8d31c6122
+🔍 Lens review of docs/reports/reviews/task-82/in-plan-compliance-agents-s7-s11.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — acceptance #5 "one grounder re-executes every claim in the fold" (docs/specs/00-architecture/08_agents.md:458), plus the 2026-11-23 note "for a plan launch, the plan grounder itself writes FOLD-CHECK.md, once, after the last fold of the plan" — plan §8 "3. **Review inputs round 1**, then the grounder record, then any fix and round 2, all in docs/reports/reviews/task-82/" — the commit order 0 to 5 never names the plan fold, GROUNDER-PLAN.md or FOLD-CHECK.md, so the launch gate (check-lane-close.mjs:692-712) has nothing to read — add a step between commit 0 and commit 1 that names GROUNDER-PLAN.md and FOLD-CHECK.md written by the plan grounder at the launch commit.
+
+BUG severity=HIGH — rule 6 dated note "the lane close now refuses unless every CONFIRMED or CONFLICT finding of the lane's GROUNDER.md ... has one outcome line in the lane's TRIAGE.md" (08_agents.md section 7 note, task-399) — plan §8 "4. **Closing commit** (records only): BUILT; evidence = the build sha, the test names, the equal dump shas, the counts before and after, and the synthetic timings." — no step writes TRIAGE.md and no outcome forms (fixed:, ruling:, task:, wontfix:, pile:) are named, so the close check refuses the lane — add a triage step before the closing commit listing each finding id with its outcome form and the 30+ character reason rule for LOW and NIT.
+
+DEFER severity=MED — 11.3 "red-for-the-wrong-reason is a test defect found NOW" — plan §6 "This is red on the parent only because the helper and the sixth argument do not exist yet. After that it is a guard." — G2 is filed under RED with a not-found cause, so it is red against the absence of code, not against the defect it names — move G2 into the GUARDS block and let W3 carry the equality red.
+
+DEFER severity=MED — 11.4 "cases, fixtures, red/green expectations, invocation mode — are written INTO the plan" — plan §6 W2 "The lane first records the parent count and confirms it is above that bound. If it is not, the lane tightens the bound to the runs actually seen in the result's traces." — the red assertion is contingent on a count taken after the fact, so the plan fixes no red/green expectation for W2 — measure the parent neighbourFacts count at plan altitude and write the number into W2 now.
+
+DEFER severity=MED — acceptance #3 "The brief file opens with a front-matter block" (docs/specs/00-architecture/08_agents.md:144) — plan Files line "Files: .cursor/MCBYLAWS-QUEUE.md, scripts/lib/compute/maxbld/rows.js, scripts/lib/compute/maxbld/split.js, ... docs/reports/panels/MB-114.json" against §5 "Save the outputs as docs/reports/lanes/2026-12-02/task82/dump-before.out and dump-after.out" and §6 "save red-*.out under docs/reports/lanes/2026-12-02/task82/" — the declared write_scope excludes the lane record outputs the build and test steps create, and only round-87.json is covered by the OWED gate — add docs/reports/lanes/2026-12-02/task82/ to the Files line or cite the pasted rule that exempts record paths.
+
+DEFER severity=MED — rule 4 "Run the set at plan AND output for WF1/WF2" (08_agents.md:334) and acceptance #4 "NEVER run one generic pass" — plan §8 "0. **Launch** (orchestrator; backlog and queue only)." — the launch step carries no plan-altitude lens set and the only panel steps are the output panel and round 2, so the plan half of the rule has no step — name the plan-altitude lens list in the launch step so the launch brief carries it.
+
+DEFER severity=MED — card "same candidate set, scoring and order, no search helper, no stored row added, outputs byte-identical on the whole D65 / key v2.1 candidate set (P5.10 outputs, INV-1, INV-3)" — plan §5 "Inputs: the golden-25 inputs, built the same way as inputsFor ..., for 25 lots × 3 add-on types." — the proof of record covers 25 lots and the plan never states that the golden 25 is the whole D65 set the card names — name the D65 member list and show 25 lots equal it, or extend the dump to the full set.
+
+MET — acceptance #1 — plan §8 "1. **Prereg, alone** (with the task file only, per RR-0666)." — the prereg is its own commit with every expected field empty.
+MET — acceptance #7 — plan §8 "Run the OUTPUT panel on the staged tree first, so the record's `output` is real." with panels/MB-114.json in the build commit.
+MET — acceptance #6 — plan §6 "Run the file on the parent and save red-*.out under docs/reports/lanes/2026-12-02/task82/." — red is demonstrated on the parent before the single build commit.
+MET — rule 3 — plan §8 "3. ... then any fix and round 2" — round 2 is carried for this pipeline-critical compute path.
+MET — acceptance #2 — plan §6 W1 to W4 name cases, lots (A0561 detached_house_garden_suite), spies and the no-wall-clock invocation mode.
+
+REJECT — card "no search helper" — the plan adds rowCandidateValues — it enumerates no candidate and no depth, it reads the fixed row-kind values in the declared order, so the card's "no search helper" clause is untouched.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 14   Unmet: 7
+Rules met: none
+
+---
+⏱  47849ms (47.8s)
+📊 Tokens — total: 33159, input: 23968, output: 9191, reasoning: 7817
