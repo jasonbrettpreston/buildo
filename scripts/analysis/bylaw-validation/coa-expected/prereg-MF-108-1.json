@@ -1,0 +1,105 @@
+{
+ "$comment": "Pre-registration, task MF-108 (task-486, the surface half of McReport card 3: Options 1 and 2, the detached house pitched and flat; lane mcreport486), prereg 1, round 226 (claimed in ~/Buildo-scratch/ids/round-226), committed in the MF-108 records commit (commit C) before any surface path of task-486 moves, because the McFrontend judgement (cite-arms.mjs findFrontendPrereg) reads the task's newest prereg-MF-108-k.json at the PARENT of every commit that touches a frontend path. Pre-registered by-law moves: none. This prereg moves no by-law path; the by-law half is MB-113 (prereg-MB-113-3.json, round 225) and its E1 adds three Layer 3 rows that read only rows already computed, so every CoA total below is copied from prereg-MB-113-3.json (itself copied from prereg-MF-104-1.json, round 219), not typed. rules[] holds RULED Spec 135 rows only (arm-C McFrontend judgement): FE-05 (no maths in the UI; every number from McBylaws), FE-06 (honest display: not_evaluated always shown; closed status list), FE-18 (every displayed field binds to a source in the closed set), FE-24 (a new catalogue row reaches every target with zero front-end code), FE-30 (report fields are generated from the catalogue: every effective-ON catalogue row is a report field). The surface moves the plan expects are in expected_other_moves.",
+ "schema": "coa-round-prereg-v1",
+ "round": 226,
+ "task": "MF-108",
+ "rules": [
+  "FE-05",
+  "FE-06",
+  "FE-18",
+  "FE-24",
+  "FE-30"
+ ],
+ "rulings": [
+  "RR-0656 item 1 (Options 1 and 2 on one card); RR-0653 (\"Build the shell of the report and then move along option to option to make it operational\")",
+  "RR-0646 (\"the report should be a schema and match to the existing database fields\")",
+  "RR-0654 (MD:3344, \"Decisions 1. yes 2. No - as per the bylaw we need to follow the bylaws validate\"): the three fitted rows the surface reads",
+  "RR-0663 (\"Absolutely  - approved Recommendation: the fitted house\"): the Option 2 size sheet reads the fitted rows",
+  "RR-0666 (MD:3414) item 2: the rule-list row for docs/reports/loop-records/ and docs/reports/red-evidence/",
+  "RR-0670 (MD:3431, \"yes resolve.  pushing\"): the orchestrator resolves the card-file conflict of the board merge"
+ ],
+ "plan_ref": "backlog task-486 Implementation Plan (READ FIRST, the RR-0662 block and the Round 1 folds win over PLAN-486-v1); docs/reports/reviews/task-486/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
+ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
+ "expected_tests": [
+  "E1 (MB-113 E1, carries McFrontend-Task: MF-108): the generated surface files scripts/surfaces/_schema/report-v2-seed/catalogue-fields.json and scripts/surfaces/_schema/report-v2.decl.json gain one field per new effective-ON catalogue row (rear_yard_fit_m, wall_storeys_fit, main_wall_height_fit_m) by seed-report-v2.mjs --write and report-schema.mjs --write, --check clean; the report golden fingerprints and the web landing sample re-read at the red run (FE-24, FE-30)",
+  "report half (after task-484 folds): the Options 1 and 2 size sheet, From above, From the side and See details read the stored fitted rows; a value with no stored field shows not yet available (FE-05, FE-06, FE-18); tests named in the task-486 Implementation Plan, red first"
+ ],
+ "expected_other_moves": [
+  "E1: catalogue-fields.json and report-v2.decl.json gain three fields (one per new effective-ON catalogue row); the generated reference files follow their generators; no value on any golden lot moves on any report target other than the new fields",
+  "report half: the Options 1 and 2 size sheet's Storeys row reads the stored fitted storeys (RR-0663); the by-law limits stay in See details"
+ ],
+ "expected_moves": [],
+ "expected_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_before_totals": {
+  "ANSWERED": 7,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 30,
+  "MATCH": 407,
+  "NO ANSWER": 40,
+  "NOT MODELLED": 94,
+  "NOT SCORABLE": 25,
+  "OWED": 67
+ },
+ "expected_figure_changes": [],
+ "expected_moves_4d": [],
+ "expected_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_before_totals_4d": {
+  "ANSWERED": 2,
+  "BY-LAW CHANGED": 4,
+  "DATA": 22,
+  "DIFFER": 23,
+  "MATCH": 283,
+  "NO ANSWER": 28,
+  "NOT MODELLED": 73,
+  "NOT SCORABLE": 12,
+  "OWED": 49
+ },
+ "expected_figure_changes_4d": [],
+ "expected_moves_cumulative": [],
+ "expected_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_before_totals_cumulative": {
+  "ANSWERED": 9,
+  "BY-LAW CHANGED": 4,
+  "DATA": 24,
+  "DIFFER": 34,
+  "MATCH": 459,
+  "NO ANSWER": 56,
+  "NOT MODELLED": 129,
+  "NOT SCORABLE": 34,
+  "OWED": 72
+ },
+ "expected_figure_changes_cumulative": [],
+ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
+ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
+}
