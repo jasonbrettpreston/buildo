@@ -347,7 +347,7 @@
             "kind": "ref",
             "option": "o8",
             "ref": "title",
-            "text": "Houseplex"
+            "text": "Houseplex (6 Units)"
           },
           {
             "role": "item.max",
@@ -1717,7 +1717,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o8.title",
-            "text": "Houseplex"
+            "text": "Houseplex (6 Units)"
           },
           {
             "role": "size.badge",

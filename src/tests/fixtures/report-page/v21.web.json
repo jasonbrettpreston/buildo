@@ -377,7 +377,7 @@
             "kind": "ref",
             "option": "o8",
             "ref": "title",
-            "text": "Houseplex"
+            "text": "Houseplex (6 Units)"
           },
           {
             "role": "item.max",
@@ -2283,7 +2283,7 @@
             "brief": "B2",
             "kind": "content",
             "content": "option.o8.title",
-            "text": "Houseplex"
+            "text": "Houseplex (6 Units)"
           },
           {
             "role": "size.badge",
@@ -2623,9 +2623,9 @@
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "caf745c607533a40",
-      "scripts/surfaces/_schema/report-presentation.json": "6036d8884bfbc3bd",
+      "scripts/surfaces/_schema/report-presentation.json": "b7368dae6e5f6d83",
       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
-      "scripts/surfaces/_schema/report-v2.decl.json": "2ce5c75e42a0436d",
+      "scripts/surfaces/_schema/report-v2.decl.json": "8228814968b9699a",
       "scripts/surfaces/_schema/report-page.json": "30c59392eafd83be",
       "scripts/surfaces/_schema/report-page.schema.json": "e9f207e31ff9ee91"
     }

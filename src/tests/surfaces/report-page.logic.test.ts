@@ -6,6 +6,7 @@
 // MF-57 · McFrontend queue. The v21 report page (approved mock v21, open-questions.md "mock v21: APPROVED") in the shared REPORT renderer:
 // buildPage (the capture), assertPage (the throw), pageViewOf (the projection). Every datum is injected, so planted tables prove each rule.
 // Assertions look for a problem line starting `RR-<KIND> <subject>`. No DB, no network.
+// task-484 Option 8 name (dated 2026-12-01; RR-0674, RR-0676): run with the "Houseplex (6 Units)" title and Tracked Lots name and the goldens it moved; no pin moves.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';

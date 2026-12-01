@@ -15,6 +15,7 @@
 //   C-11m (MF-35) the generated mobile library theme: scripts/surfaces/emit-mobile-theme.mjs --check on the real tree, and its planted RED cases.
 // Each check is a function here, run GREEN on the real tree and RED on a planted temp tree or in-memory input. Counts are printed so a vacuous pass
 // (0 modules, 0 vendored files) reads as a stated WAITS. No DB, no network.
+// task-484 Option 8 name (dated 2026-12-01; RR-0674, RR-0676): run with the "Houseplex (6 Units)" title and Tracked Lots name and the goldens it moved; no pin moves.
 import { afterAll, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
