@@ -250,4 +250,9 @@ F3 (THE CHANGE, Edits items 2 and 4; TESTS FIRST twin repos and door-git T3 #4).
 Makes void: the paragraph "Known limit to state in the code: gitTemp does not set `core.quotepath=false`, so a non-ASCII task file name comes back quoted and is refused. This fails closed."
 
 F4 (THE CHANGE, module header and test names). The module header states that own means the one backlog/tasks file named by the trailer, and that check-task-files.mjs makes the prereg path appear in that task's Files line at commit time; no test name or note text claims the file belongs to the prereg's card by any other proof. Draft trailers stay a stated refuse-closed limit (as the plan already says).
+
+Plan review round 1: 7 folded, 0 task, 0 ruling, 0 wontfix, 4 pile; grounder docs/reports/reviews/task-488/GROUNDER-PLAN.md; triage docs/reports/reviews/task-488/TRIAGE-PLAN.md
+integration#2 MED folded Add -c core.quotepat
+regression#1 MED folded Add -c core.quotepat
+regression#4 MED folded no hook imports a fi
 <!-- SECTION:PLAN:END -->
