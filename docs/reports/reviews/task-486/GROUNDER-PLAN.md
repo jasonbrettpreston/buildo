@@ -62,7 +62,7 @@ plan-compliance-mobile-98#2 CONFIRMED docs/reports/reviews/task-486/context-r1.m
 plan-compliance-mobile-98#3 CONFIRMED docs/reports/reviews/task-486/context-r1.md:474 "Alternative: these show not yet available on this card and a separate card adds the source kind." Adopt the alternative as the default (FOLD 3).
 plan-compliance-mobile-98#4 CONFIRMED docs/reports/reviews/task-486/context-r1.md:461 "Default: the fitted main wall height leaves the parapet out in every zone" Drop the Q1 alternative (FOLD 4).
 plan-compliance-mobile-98#5 CONFIRMED docs/reports/reviews/task-486/context-r1.md:470 "Alternative: keep storeys_max relabelled" Drop the Q3 alternative (FOLD 18).
-plan-compliance-mobile-98#6 CONFIRMED backlog/docs/doc-16 - McStorage-policy-v2.md:52 "still declared once (one list, three readers: record columns, report binding" ST-6 now names queryable columns; the fitted fields stay off them (FOLD 25).
+plan-compliance-mobile-98#6 CONFIRMED docs/reports/reviews/task-486/context-r1.md:443 "into the customer record set may conflict with that" ST-6 now names queryable columns; the fitted fields stay off them (FOLD 25).
 plan-compliance-mobile-98#7 CONFIRMED scripts/lib/compute/maxbld/rows.js:328 "the evaluator contract (evaluate-l3.mjs compare, bestOf, applyInt)" rows.js passes a real 9-place round9; prove it on the zero-slack rows (FOLD 6).
 plan-compliance-mobile-99#1 CONFIRMED docs/reports/reviews/task-486/context-r1.md:472 "These are stored in bylaw_resolution_results and bylaw_resolution_option_results" Same as FOLD 3.
 plan-compliance-mobile-99#2 CONFIRMED docs/reports/reviews/task-486/context-r1.md:466 "Alternative: Option 1 reads the flat fitted rows." Same as FOLD 5.
