@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcauth476'
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-01T17:14:00Z'
+updated_date: '2026-12-01T17:35:00Z'
 labels:
   - McWeb
   - McApp
@@ -530,4 +530,6 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-476 · Backlog; o
 2026-12-01 taken on the board at lane launch (lane mcauth476, worktree /Users/brettpreston_macmini/Buildo-wt-mcauth476, branch wf2/mcauth476), RR-0240
 
 2026-12-01 Files line gains docs/reports/generated/rule-lists-by-kind.md (orchestrator decision, basis RR-0570, same as task-484 in 6a566ea8e): the Spec 99 note in commit 3 and the Spec 136 regeneration in commit 6 move that generated page.
+
+Dated note 2026-12-01 (M-246, prior text kept; RR-0664 · task-476 · Backlog; operator, verbatim: "why is this protected? What are you talking about. approved")
 <!-- SECTION:NOTES:END -->

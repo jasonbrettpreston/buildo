@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T16:50:00Z'
+updated_date: '2026-12-01T17:35:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -615,4 +615,6 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-484 · Backlog; o
 2026-12-01 taken on the board at lane launch (lane mcreport484, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport484, branch wf2/mcreport484), RR-0240
 
 2026-12-01 Files line gains two paths. docs/specs/03-mobile/90_mobile_engineering_protocol.md: operator ruling RR-0662 item 1 (the heart follows the Track-this-lot pattern as a dated exception to Spec 90 sections 7 and 14; the note is written there in commit 1). docs/reports/generated/rule-lists-by-kind.md: orchestrator decision on basis RR-0570; the page is regenerated when Spec 136 section 2 or Spec 99 gain a row or a note (the same refusal task-480 met). Order: commits 1 and 2 edit files task-480 also changes (Specs 126, 135, 136, 100, 99; the census file and the 127 registry pages), so the lane resumes after task-480's fold is on the board and merges the board first.
+
+Dated note 2026-12-01 (M-246, prior text kept; RR-0664 · task-484 · Backlog; operator, verbatim: "why is this protected? What are you talking about. approved")
 <!-- SECTION:NOTES:END -->

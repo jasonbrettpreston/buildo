@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport486'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T17:10:00Z'
+updated_date: '2026-12-01T17:35:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -728,4 +728,8 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-486 · Backlog; o
 2026-12-01 Files line gains four paths. (1) docs/reports/storage-gates/MB-27L2-G-STOR.json and docs/reports/decisions/2026-12-01-task-486.json: operator ruling RR-0662 (verbatim "3. approved add rule list"), route A; the rule-list row that covers them is in this lane's Commit 0. (2) scripts/analysis/bylaw/_schema/bylaw-rule-map.json and docs/specs/01-pipeline/133_bylaw_handbook.md: orchestrator decision on basis RR-0570; both are generated from every Spec 69a register row, and the M-520 row makes the pre-commit handbook check stale without them. RR-0663 (operator, verbatim "Absolutely  - approved Recommendation: the fitted house"): the Option 2 size sheet reads the fitted rows.
 
 2026-12-01 commit order corrected after a read-only trace of the McBylaws gates (~/Buildo-scratch/lanes-20261201/mcreport486/GATE-TRACE.md; cite-arms.mjs:56-57 reads the task's newest prereg at the parent; :199-202 refuses an id with no RULED row at the parent; precedents 8f7ef6ba9 and a39f91ae5). Orchestrator decision on basis RR-0570: the Files line gains prereg-MB-113-2.json and prereg-MB-113-3.json (prereg-MB-113-1.json is not edited: M-321). Order: (A) prereg 2 added alone, its rules without the new register row; (0) Commit 0 as staged, its message citing no new register id, trailer McBylaws-Task: MB-113; (B) prereg 3 added alone with increment 1 and the new row in rules; (E1) rows, tests, pins and the loop record in one commit. E1's surface files take this card's own row MF-108. Owed from the operator before E1: a rule-list row for docs/reports/loop-records/ (and docs/reports/red-evidence/ if used), since E1's loop record path has none.
+
+Dated note 2026-12-01 (M-246, prior text kept; RR-0663 · task-486 · Backlog; operator, verbatim: "Absolutely  - approved Recommendation: the fitted house")
+
+Dated note 2026-12-01 (M-246, prior text kept; RR-0666 · task-486 · Backlog; operator, verbatim: "the loop check accepts a pre-registration commit that also holds the card")
 <!-- SECTION:NOTES:END -->
