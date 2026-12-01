@@ -64,7 +64,8 @@ export function parentOf(root, sha) {
 
 /**
  * The prereg's history (2.3, F-1, F-3, P-16): every commit that touched it, oldest first, by `log --full-history --topo-order --reverse`
- * from `tip`, each with its blob (`ABSENT` where the commit removed the file); the first commit's files; the tip blob (`:index` at commit).
+ * from `tip`, each with its blob (`ABSENT` where the commit removed the file); the first commit's files (read unquoted, core.quotepath=false) and
+ * message (its Task: trailer, RR-0666, task-488), the other commits [] and ''; the tip blob (`:index` at commit).
  */
 export function preregHistory(root, preregFile, tip, mode) {
   const from = mode === 'commit' ? 'HEAD' : tip;
@@ -72,7 +73,8 @@ export function preregHistory(root, preregFile, tip, mode) {
   const commits = shas.map((sha, i) => ({
     sha,
     blob: blobAt(root, sha, preregFile) || ABSENT,
-    files: i === 0 ? lines(git(root, [NRO, 'show', '--name-only', '--format=', sha])) : [],
+    files: i === 0 ? lines(git(root, ['-c', 'core.quotepath=false', NRO, 'show', '--name-only', '--format=', sha])) : [],
+    message: i === 0 ? String(git(root, [NRO, 'show', '-s', '--format=%B', sha]) ?? '') : '',
   }));
   const tipBlob = blobAt(root, mode === 'commit' ? ':index' : tip, preregFile);
   return { commits, tipBlob };

@@ -1,4 +1,4 @@
-// SPEC LINK: docs/specs/01-pipeline/69a_mcbylaw_register.md M-321 (each round pre-registers, committed alone and before the round, the rows it expects to move and the expected totals; an unexpected move is a finding, not a pass)
+// SPEC LINK: docs/specs/01-pipeline/69a_mcbylaw_register.md M-321 (each round pre-registers, committed alone (or with the card's own task file only, RR-0666) and before the round, the rows it expects to move and the expected totals; an unexpected move is a finding, not a pass)
 // SPEC LINK: ~/Buildo-scratch/mcbylaws/MB-68/plan.md section 7 and the "Prereg path" section (the prereg lives at coa-expected/prereg-<MB-id>-<round>.json, MB-67 P67-1; coa-round.mjs is imported unchanged)
 // Pure functions return string[] of violation codes (empty = green); a code with a detail is `code:detail`.
 // coa-round.mjs is IMPORTED UNCHANGED: the shape, the moves and the totals are its C-4 form, never a second copy here.
@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { diffMoves, checkPrereg, checkPreregShape } from '../bylaw-validation/coa-round.mjs';
 import { isRuled, sentinelsOk } from '../mcbylaws/cite-parse.mjs';
 import { landsId } from '../mcbylaws/cite-arms.mjs';
+import { soleOrWithOwnTaskFile } from './loop-task-file.mjs';
 
 const PREREG_DIR = 'scripts/analysis/bylaw-validation/coa-expected';
 const TASK_ID = /^MB-\d+$/;
@@ -82,8 +83,9 @@ export function preregRefusesAccept(verdictViolations, decision) {
 
 /**
  * M-321 over git history: the prereg is ONE commit and it lands before the round.
- * preregCommits = commits touching the prereg, oldest first, each {sha, files}; roundCommit = the commit that ADDED the round record, or null.
+ * preregCommits = commits touching the prereg, oldest first, each {sha, files, message?}; roundCommit = the commit that ADDED the round record, or null.
  * isStrictAncestor(a, b) = a is an ancestor of b and not b itself.
+ * RR-0666 (task-488): the first commit may also hold the ONE backlog/tasks file its own Task: trailer names (loop-task-file.mjs); a missing message is the strict test.
  */
 export function checkPreregHistory({ preregCommits, roundCommit, isStrictAncestor, preregFile }) {
   if (!roundCommit) return []; // the round has not landed: nothing to order yet
@@ -94,7 +96,7 @@ export function checkPreregHistory({ preregCommits, roundCommit, isStrictAncesto
   const first = commits[0];
   if (!isStrictAncestor(first.sha, roundCommit.sha)) out.push('prereg_not_strictly_before_round');
   const files = first.files || [];
-  if (files.length !== 1 || files[0] !== preregFile) out.push('prereg_commit_not_alone');
+  if (!soleOrWithOwnTaskFile(files, preregFile, first.message)) out.push('prereg_commit_not_alone');
   return out;
 }
 
@@ -123,7 +125,12 @@ export function gitPreregHistory(root, preregFile, recordFile, rev = 'HEAD') {
   const g = (args) => gitTemp(root, args);
   const add = recordAddCommit(gitTemp, root, recordFile, rev);
   const roundCommit = add ? { sha: add } : null;
-  const preregCommits = nonEmpty(g(['log', '--reverse', '--format=%H', rev, '--', preregFile])).map((sha) => ({ sha, files: nonEmpty(g(['show', '--name-only', '--format=', sha])) }));
+  // RR-0666 (task-488): names read unquoted (core.quotepath=false, as check-backlog-task.mjs:11) and the FIRST commit carries its message for the Task: trailer
+  const preregCommits = nonEmpty(g(['log', '--reverse', '--format=%H', rev, '--', preregFile])).map((sha, i) => ({
+    sha,
+    files: nonEmpty(g(['-c', 'core.quotepath=false', 'show', '--name-only', '--format=', sha])),
+    ...(i === 0 ? { message: g(['show', '-s', '--format=%B', sha]) } : {}),
+  }));
   const isStrictAncestor = (a, b) => {
     if (!a || !b || a === b) return false;
     try {

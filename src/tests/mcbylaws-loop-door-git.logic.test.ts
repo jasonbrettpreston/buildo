@@ -15,6 +15,10 @@ const D = (await import(path.join(ROOT, 'scripts/analysis/mcbylaws-loop/loop-ora
   movedLines: (diff: string) => { removed: string[]; added: string[]; headers: string[] };
 };
 
+const AUTH = (await import(path.join(ROOT, 'scripts/analysis/mcbylaws-loop/loop-door-authority.mjs'))) as unknown as {
+  checkHistory: (a: { history: unknown; preregFile: string; coveredPaths: string[] }) => string[];
+};
+
 type NameStatusRow = { s: string; p: string };
 type GitModule = {
   ABSENT: string;
@@ -23,7 +27,7 @@ type GitModule = {
   blobAt: (root: string, rev: string, file: string) => string | null;
   isStrictAncestor: (root: string, a: string, b: string) => boolean;
   parentOf: (root: string, sha: string) => string | null;
-  preregHistory: (root: string, file: string, tip: string, mode: string) => { commits: { sha: string; blob: string; files: string[] }[]; tipBlob: string | null };
+  preregHistory: (root: string, file: string, tip: string, mode: string) => { commits: { sha: string; blob: string; files: string[]; message?: string }[]; tipBlob: string | null };
   workCommits: (root: string, a: { mode: string; base: string; tip: string; perCommit: NameStatusRow[][]; first: string | null }) => { sha: string; paths: string[]; descends: boolean }[];
   registerAt: (root: string, rev: string | null) => string | null;
   decisionsAt: (root: string, rev: string | null, stems: string[]) => { [stem: string]: unknown };
@@ -211,6 +215,19 @@ describe('PR-79f-1 (= R-MC) T3 #4: the history blob rule (P-16, F-1, F-3)', () =
     expect(h.commits.map((c) => c.blob)).toContain(G.ABSENT);
     expect(h.tipBlob).toBeNull();
   });
+  // RR-0666 (task-488): the first commit carries its message, so the door can read the Task: trailer; names are read unquoted (core.quotepath=false)
+  for (const [label, task] of [['ASCII', 'backlog/tasks/task-9 - card.md'], ['non-ASCII', 'backlog/tasks/task-9 - card\u00b7A.md']] as const) {
+    it(`(g) RR-0666: a prereg committed with its own ${label} task file carries the trailer and is green at the door`, () => {
+      const { dir } = baseRepo();
+      write(dir, task, 'card\n');
+      write(dir, PREREG, prereg('X'));
+      commit(dir, 'prereg\n\nTask: task-9');
+      const h = G.preregHistory(dir, PREREG, 'HEAD', 'push');
+      expect(h.commits[0]?.message).toContain('Task: task-9');
+      expect(h.commits[0]?.files).toEqual([task, PREREG]);
+      expect(AUTH.checkHistory({ history: { ...h, work: [] }, preregFile: PREREG, coveredPaths: [ORACLE] })).toEqual([]);
+    });
+  }
   it('at commit time the tip blob is the staged one', () => {
     const { dir } = baseRepo();
     write(dir, PREREG, prereg('X'));

@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mctool488'
 created_date: '2026-12-01T17:35:00Z'
-updated_date: '2026-12-01T20:26:00Z'
+updated_date: '2026-12-01T20:29:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -268,4 +268,6 @@ regression#4 MED folded no hook imports a fi
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01 taken on the board at lane launch (lane mctool488, worktree /Users/brettpreston_macmini/Buildo-wt-mctool488, branch wf2/mctool488), RR-0240
+
+2026-12-01 build session (lane mctool488): tests first. RR-0666 cases added to src/tests/mcbylaws-loop-prereg.logic.test.ts (T1-T12, three twin repos, module and parity describe), src/tests/mcbylaws-loop-door-authority.logic.test.ts (T2 #7 and #8) and src/tests/mcbylaws-loop-door-git.logic.test.ts (T3 #4 (g), ASCII and non-ASCII); proven red on the launch commit by a refused commit attempt (red.out in the lane folder). Build: scripts/analysis/mcbylaws-loop/loop-task-file.mjs (own copy of the G3 parse, hooks not edited, round 1 fold F1), the strict prereg-alone tests in loop-prereg.mjs and loop-door-authority.mjs call it, and both readers read the first commit message with core.quotepath=false (fold F3); dated notes in 69a M-321, 124a R-LZ, R-MA and R-MC, and queue lines 109 and 232.
 <!-- SECTION:NOTES:END -->
