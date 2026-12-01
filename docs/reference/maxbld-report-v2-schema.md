@@ -8,12 +8,12 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-199 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+202 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
 | `ad_slot` | 4 |
-| `catalogue` | 128 |
+| `catalogue` | 131 |
 | `content` | 35 |
 | `parcels` | 30 |
 | `user_input` | 2 |
@@ -213,6 +213,9 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | reno_basement_new_m2 | `scenarios.cards[].reno_basement_new_m2` | number | m² | planned | rendered | `catalogue:reno_basement_new_m2` |  |
 | reno_basement_finish_m2 | `scenarios.cards[].reno_basement_finish_m2` | number | m² | planned | rendered | `catalogue:reno_basement_finish_m2` |  |
 | reno_basement_underpinned_m2 | `scenarios.cards[].reno_basement_underpinned_m2` | number | m² | planned | rendered | `catalogue:reno_basement_underpinned_m2` |  |
+| rear_yard_fit_m | `scenarios.cards[].rear_yard_fit_m` | number | m | planned | rendered | `catalogue:rear_yard_fit_m` |  |
+| wall_storeys_fit | `scenarios.cards[].wall_storeys_fit` | number |  | planned | rendered | `catalogue:wall_storeys_fit` |  |
+| main_wall_height_fit_m | `scenarios.cards[].main_wall_height_fit_m` | number | m | planned | rendered | `catalogue:main_wall_height_fit_m` |  |
 | Status reason (plain words) | `scenarios.cards[].status_text` | text |  | proposed | rendered | `content:status_text` | PRESENTATION: closed reason → sentence (vocab), for not_* states in admin / headline fallback |
 | Per-field trust tier | `scenarios.cards[].field_trust` | jsonb |  | proposed | payload_only | `content:field_trust` | per-field trust (O-17); not generated yet: the catalogue rows carry no trust tier |
 | Trust label (plain words) | `scenarios.cards[].trust_label` | text |  | proposed | rendered | `content:trust_label` | PRESENTATION: high → "By-law derived", disclosed → "By-law derived, see notes", low → "Estimate", CoA → "Precedent estimate" |

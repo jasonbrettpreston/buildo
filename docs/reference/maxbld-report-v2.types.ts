@@ -264,12 +264,16 @@ export type ReportV2Scenarios = {
     height_max_m: number | null;
     /** houseplex_bedrooms — catalogue:houseplex_bedrooms */
     houseplex_bedrooms: number | null;
+    /** main_wall_height_fit_m — catalogue:main_wall_height_fit_m (m) */
+    main_wall_height_fit_m: number | null;
     /** mechanical_attic_outside_gfa_a_m2 — catalogue:mechanical_attic_outside_gfa_a_m2 (m²) */
     mechanical_attic_outside_gfa_a_m2: number | null;
     /** mechanical_attic_outside_gfa_b_m2 — catalogue:mechanical_attic_outside_gfa_b_m2 (m²) */
     mechanical_attic_outside_gfa_b_m2: number | null;
     /** permitted — catalogue:permitted */
     permitted: string | null;
+    /** rear_yard_fit_m — catalogue:rear_yard_fit_m (m) */
+    rear_yard_fit_m: number | null;
     /** reno_addition_gfa_m2 — catalogue:reno_addition_gfa_m2 (m²) */
     reno_addition_gfa_m2: number | null;
     /** reno_back_footprint_m2 — catalogue:reno_back_footprint_m2 (m²) */
@@ -358,6 +362,8 @@ export type ReportV2Scenarios = {
     upper_storey_depth_fit_m: number | null;
     /** wall_storeys — catalogue:wall_storeys */
     wall_storeys: number | null;
+    /** wall_storeys_fit — catalogue:wall_storeys_fit */
+    wall_storeys_fit: number | null;
   }>;
   lot_disclosure_texts: Array<{
     /** Lot-level disclosure code — content:disclosure_texts */

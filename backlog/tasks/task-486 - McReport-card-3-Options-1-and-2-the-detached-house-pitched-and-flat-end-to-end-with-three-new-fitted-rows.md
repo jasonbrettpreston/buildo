@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcreport486'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T20:02:00Z'
+updated_date: '2026-12-01T20:30:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -749,4 +749,10 @@ Dated note 2026-12-01 (M-246, prior text kept; RR-0663 · task-486 · Backlog; o
 Dated note 2026-12-01 (M-246, prior text kept; RR-0666 · task-486 · Backlog; operator, verbatim: "the loop check accepts a pre-registration commit that also holds the card")
 
 2026-12-01 session 6, commit D (after the board merge d3180f35f, RR-0670): prereg-MB-113-4.json, round 227 (claimed in ~/Buildo-scratch/ids/round-227), committed with this task file directly below E1. It is prereg 3's content with a new lead and the new round; prereg 1, 2 and 3 are not edited. Loop round 86 is claimed in ~/Buildo-scratch/ids/round-loop1-86 for E1.
+
+2026-12-01 session 6, E1 (MB-113 rows, red first): new test src/tests/steps/compute_maxbld_scenarios/increment5-fitted-walls.logic.test.ts and fixture src/tests/fixtures/layer3/increment-5/fitted-walls-rear.json (the seven oracle lines of prereg-MB-113-4.json, RR-0662); named re-pins in switchboard (170 -> 173), layer3-catalogue (128 -> 131, rows 128 to 130 increment 5 on the three principal types), increment3-building-type (52 -> 55), determinism (303 -> 312), runner-plan (2 x 325 -> 2 x 334), runtime-loader (25 x 325 -> 25 x 334) and customer-report-compute (325 -> 334). Red proven by a refused commit attempt on the parent 66661f35f (lane dir s6/red.out).
+
+2026-12-01 session 6, E1 green half: the three rows appended to scripts/seeds/bylaw/layer3-catalogue.json at indices 128 to 130 (the wall storeys and main wall rows cite 10.40.40.10(2) and 10.80.40.10(2) beside (6)), the refuse word fitted_main_wall_above_max with its asserted audit count, and the three formula switches after formula:units_fit. Regenerated: docs/reference/bylaw-layer2-input.json and maxbld-amendment-index.json (table_version 0f21ce2a9d37 -> f47300f81559), expected-172.json and expected-4d.json by coa-scorecard --pin (table_version only, totals equal), docs/reports/storage-gates/MB-27L2-G-STOR.json table_version only (RR-0662 route A), seed-report-v2 --write (catalogue-fields.json, report-v2.decl.json), report-schema --write (the three maxbld-report-v2 reference files), the decl fingerprint e94420473d0b7861 -> c9ffa4966c548ff1 in the 104 report fixtures and web_landing.sample.json. report-fields --write moved nothing (field inventory unchanged). seed-report-v2 prints labels owed for the three rows (row-labels.json, the report half). Hash pins re-pinned in layer3-catalogue.logic.test.ts. Every file is on the Files line.
+
+2026-12-01 session 6, E1 first commit attempt refused by the pre-commit related run (1 failed of 101: the main wall refusal test injected the 5 m limit only into the base cells, but the row runs in the flat option run whose cells overlay the base, rows.js cellsOfRun). The test now injects the limit in both; the uncommitted loop record was removed and written again for the same round 86 after re-staging.
 <!-- SECTION:NOTES:END -->
