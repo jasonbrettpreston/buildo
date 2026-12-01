@@ -3,10 +3,11 @@ id: TASK-484
 title: >-
   McReport card 1: the report shell (header, summary, About this lot, option
   card frame, footer, not-yet-available states, the heart on the option)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport484'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T15:21:00Z'
+updated_date: '2026-12-01T16:50:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -26,6 +27,17 @@ references:
   - docs/reports/reviews/task-484/seat-integration-1.md
   - docs/reports/reviews/task-484/seat-reality-check-1.md
   - docs/reports/reviews/task-484/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 type: build
 ordinal: 178210
 ---
@@ -36,7 +48,7 @@ ordinal: 178210
 What it brings: the shared report page in Daylight B with every shell value read from its stored field: address, lot facts, the summary's Max build per option (Options 1 to 4 stored today; Option 5 shows one total, house plus garden suite, RR-0655; Options 6, 7, 8 show not yet available), the option card frame, the footer data date, option titles and position label, the confidence word, the ads slot, and the favourite heart on the option, top right corner, not on the main image (RR-0652). Costs show not yet available until the cost run (RR-0656 item 2). Joins: task-75, task-76, task-127, task-128, task-129, task-455, task-216; task-74 is built. New here, no task today: the heart's write path (MF-55 is a queue row only), the not-yet-available display rule, the field-table check.
 
 Approach ruled by the operator (RR-0653, RR-0656, verbatim: "Build the shell of the report and then move along option to option to make it operational"; "I like this approach - take on the shell and then we move through by option"). One larger card (RR-0544); the existing tasks named below JOIN this card and their text that contradicts later rulings is corrected as they join. The card opens with a field table: value drawn -> table.column or building_type/field_id -> stored, or missing and why (RR-0646: "the report should be a schema and match to the existing database fields"). A value with no stored field shows not yet available, never a sample number. The approved design is the round 4 report mock (RR-0634 frozen; filled from dev for lot 173273 at ~/Buildo-scratch/lanes-20261201/BL-REPORTFILL/B-filled.html, FILL-REPORT.md). Draft card list and field tables (read-only drafter, not re-checked): ~/Buildo-scratch/lanes-20261201/REPORT-CARDS/CARD-LIST-draft1.md; research: RESEARCH-engine-fields.md and RESEARCH-neighbours-coa.md in the same folder. Rulings file: ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md.
-Files: backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-1.json, docs/reports/panels/MF-106.json, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, scripts/surfaces/_schema/report-v2-seed/schema-v2-proposal.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.rulings.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/report-projection/read-stored.ts, src/lib/parcels/display-rules.ts, src/lib/parcels/tracked.ts, src/app/api/parcels/tracked/route.ts, src/app/api/parcels/tracked/types.ts, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/converted-surfaces.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/report-page-capture.ts, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts, tests/e2e/scenarios.json, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-generator.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/report-most-space.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/report-mobile.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/report-lot-size-rule.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/report-record.infra.test.ts, src/tests/parcels-tracked.infra.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/db/user-tracked-lots.db.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/trackedLots.test.ts, scripts/surfaces/_schema/binding-sources.json, src/tests/surfaces/report-footer-date.logic.test.ts, src/tests/property/report-most-space.property.test.ts, src/tests/surfaces/report-honest-k2.logic.test.ts, src/tests/surfaces/report-honest.logic.test.ts, src/tests/surfaces/report-golden-parity.logic.test.ts, scripts/surfaces/report-checks.mjs, src/tests/fixtures/surfaces/report/, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json, mobile/src/generated/surfaces/mobile_tracked_lots.json, mobile/__tests__/trackedScreens.golden.test.ts, mobile/src/components/surfaces/TrackedBinding.tsx, scripts/steps/_schema/consumer-registry.json, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, src/tests/factories.ts, docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-field-inventory.json, src/tests/parcel-routes.security.test.ts, docs/specs/03-mobile/99_mobile_state_architecture.md
+Files: backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-1.json, docs/reports/panels/MF-106.json, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, scripts/surfaces/_schema/report-v2-seed/schema-v2-proposal.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.rulings.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/report-projection/read-stored.ts, src/lib/parcels/display-rules.ts, src/lib/parcels/tracked.ts, src/app/api/parcels/tracked/route.ts, src/app/api/parcels/tracked/types.ts, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/converted-surfaces.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/report-page-capture.ts, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts, tests/e2e/scenarios.json, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-generator.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/report-most-space.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/report-mobile.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/report-lot-size-rule.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/report-record.infra.test.ts, src/tests/parcels-tracked.infra.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/db/user-tracked-lots.db.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/trackedLots.test.ts, scripts/surfaces/_schema/binding-sources.json, src/tests/surfaces/report-footer-date.logic.test.ts, src/tests/property/report-most-space.property.test.ts, src/tests/surfaces/report-honest-k2.logic.test.ts, src/tests/surfaces/report-honest.logic.test.ts, src/tests/surfaces/report-golden-parity.logic.test.ts, scripts/surfaces/report-checks.mjs, src/tests/fixtures/surfaces/report/, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json, mobile/src/generated/surfaces/mobile_tracked_lots.json, mobile/__tests__/trackedScreens.golden.test.ts, mobile/src/components/surfaces/TrackedBinding.tsx, scripts/steps/_schema/consumer-registry.json, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, src/tests/factories.ts, docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-field-inventory.json, src/tests/parcel-routes.security.test.ts, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/reports/generated/rule-lists-by-kind.md, docs/specs/03-mobile/90_mobile_engineering_protocol.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -408,7 +420,7 @@ None. There is no migration, no DB job and no write to dev by the lane. The PATC
 - **Size:** about 70 to 90 files, mostly goldens and generated files. One card, seven commits.
 
 ## Files:
-backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-105-1.json, docs/reports/panels/MF-105.json, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, scripts/surfaces/_schema/report-v2-seed/schema-v2-proposal.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.rulings.json, scripts/surfaces/_schema/ad-contract.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/report-projection/read-stored.ts, src/lib/parcels/display-rules.ts, src/lib/parcels/tracked.ts, src/app/api/parcels/tracked/route.ts, src/app/api/parcels/tracked/types.ts, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/converted-surfaces.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/report-page-capture.ts, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts, tests/e2e/scenarios.json, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-generator.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/report-most-space.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/report-mobile.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/report-lot-size-rule.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/report-record.infra.test.ts, src/tests/parcels-tracked.infra.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/db/user-tracked-lots.db.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/trackedLots.test.ts
+backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-this-lot-option-card-frame-footer-not-yet-available-states-the-heart-on-the-option.md, .cursor/MCFRONTEND-QUEUE.md, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-106-1.json, docs/reports/panels/MF-106.json, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, scripts/surfaces/_schema/surface-rule-map.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/03-mobile/100_mobile_parcel_cost_tool.md, scripts/surfaces/_schema/report-v2-seed/schema-v2-proposal.json, scripts/surfaces/_schema/report-v2-seed/page-text.json, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-v2.decl.json, scripts/surfaces/_schema/report-presentation.json, scripts/surfaces/_schema/report-v2.rulings.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.descriptor.json, scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json, mobile/src/generated/surfaces/mobile_parcel_detail.json, docs/reference/maxbld-report-v2-schema.md, docs/reference/maxbld-report-v2.schema.json, docs/reference/maxbld-report-v2.types.ts, docs/reference/maxbld-report-v2.sample.json, scripts/surfaces/_schema/report-page.json, scripts/surfaces/_schema/report-page.schema.json, src/lib/report-projection/project.ts, src/lib/report-projection/format.ts, src/lib/report-projection/read-stored.ts, src/lib/parcels/display-rules.ts, src/lib/parcels/tracked.ts, src/app/api/parcels/tracked/route.ts, src/app/api/parcels/tracked/types.ts, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked.descriptor.json, scripts/surfaces/parcel_product/F17/contracts/contract_parcels_tracked_favourite.descriptor.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/census/mobile-product.json, scripts/surfaces/_schema/converted-surfaces.json, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, scripts/steps/_schema/src-sql-ledger.json, scripts/surfaces/report-page-capture.ts, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/, src/components/report/ReportPage.tsx, mobile/src/components/surfaces/ReportBinding.tsx, mobile/src/constants/reportPage.ts, mobile/app/(app)/parcel-tool/[parcelId].tsx, mobile/src/hooks/useTrackedLots.ts, mobile/src/lib/trackedLots.ts, tests/e2e/scenarios.json, src/tests/report-schema.logic.test.ts, src/tests/surfaces/report-binding.logic.test.ts, src/tests/surfaces/report-generator.logic.test.ts, src/tests/surfaces/report-shell-fields.logic.test.ts, src/tests/report-most-space.logic.test.ts, src/tests/surfaces/report-page.logic.test.ts, src/tests/surfaces/report-page.ui.test.tsx, src/tests/surfaces/report-favourite.logic.test.ts, src/tests/surfaces/report-colours.logic.test.ts, src/tests/surfaces/report-mobile.logic.test.ts, src/tests/surfaces/nav-by-route.logic.test.ts, src/tests/surfaces/web-landing.logic.test.ts, src/tests/surfaces/web-landing.ui.test.tsx, src/tests/customer-report-read.logic.test.ts, src/tests/customer-report-compute.logic.test.ts, src/tests/report-lot-size-rule.logic.test.ts, src/tests/report-record.logic.test.ts, src/tests/report-record.infra.test.ts, src/tests/parcels-tracked.infra.test.ts, src/tests/admin-report-preview-live.logic.test.ts, src/tests/db/user-tracked-lots.db.test.ts, mobile/__tests__/reportPage.behaviour.test.tsx, mobile/__tests__/reportScreens.golden.test.ts, mobile/__tests__/useTrackedLots.test.ts, mobile/__tests__/trackedLots.test.ts, scripts/surfaces/_schema/binding-sources.json, src/tests/surfaces/report-footer-date.logic.test.ts, src/tests/property/report-most-space.property.test.ts, src/tests/surfaces/report-honest-k2.logic.test.ts, src/tests/surfaces/report-honest.logic.test.ts, src/tests/surfaces/report-golden-parity.logic.test.ts, scripts/surfaces/report-checks.mjs, src/tests/fixtures/surfaces/report/, src/tests/surfaces/surface-conformance.logic.test.ts, src/tests/surfaces/surface-validate.logic.test.ts, scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json, mobile/src/generated/surfaces/mobile_tracked_lots.json, mobile/__tests__/trackedScreens.golden.test.ts, mobile/src/components/surfaces/TrackedBinding.tsx, scripts/steps/_schema/consumer-registry.json, mobile/src/components/surfaces/SurfaceRenderer.tsx, mobile/src/components/surfaces/ReportPageHost.tsx, mobile/__tests__/surfaceRenderer.smoke.test.tsx, src/tests/factories.ts, docs/reference/maxbld-report-field-inventory.md, docs/reference/maxbld-report-field-inventory.json, src/tests/parcel-routes.security.test.ts, docs/specs/03-mobile/99_mobile_state_architecture.md, docs/reports/generated/rule-lists-by-kind.md, docs/specs/03-mobile/90_mobile_engineering_protocol.md
 
 ## OPERATOR ITEMS (new parts; fe.31 and fe.46 need his approval before build)
 1. **The heart.** One new control on the option frame, on phone and web, drawn from host state like Track this lot. Named reason: RR-0641 and RR-0652; no existing part writes a choice per option. Recommended: approve as described in commit 5.
@@ -434,6 +446,10 @@ backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-t
 - report-page.json internals beyond the parts listed.
 - B-filled.html: grepped only.
 - RESEARCH-neighbours-coa.md: not read.
+
+### Operator ruling RR-0662 (2026-12-01; wins over every default and fold below where they differ)
+
+Operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved". Item 1 answers Question 8: the heart follows the Track-this-lot pattern: it waits for the server, shows a busy state while pressing, updates the cache on 200, and has no offline queue. This is a dated exception to Spec 90 section 7 and section 14 for the heart, written as a dated note in commit 1.
 
 ### Round 1 folds (grounder docs/reports/reviews/task-484/GROUNDER-PLAN.md; these change PLAN-484-v1 above and win where they differ)
 
@@ -510,11 +526,93 @@ Each default is built meanwhile.
 11. Binding-sources.json is a protected path (needs MB-67 owner sign-off). Default: the new source row is its own commit, held for that sign-off; the footer date shows Not yet available until it lands.
 Note (not a question): is_corner_lot is read without the lineage CASE (read-stored.ts:28); left as is, flagged.
 
-Plan review round 1: 78 folded, 0 task, 0 ruling, 0 wontfix, 12 pile; grounder docs/reports/reviews/task-484/GROUNDER-PLAN.md; triage docs/reports/reviews/task-484/TRIAGE-PLAN.md
+Plan review round 1: 78 folded, 0 task, 2 ruling, 0 wontfix, 12 pile; grounder docs/reports/reviews/task-484/GROUNDER-PLAN.md; triage docs/reports/reviews/task-484/TRIAGE-PLAN.md
+plan-compliance-inc-1#2 HIGH folded The soon section is
+plan-compliance-inc-1#3 HIGH folded Tracked Lots row sho
+plan-compliance-inc-1#4 MED folded The summary smaller
+plan-compliance-inc-1#5 MED folded Not yet evaluated st
+plan-compliance-inc-1#6 MED folded task-455 per-reading
+plan-compliance-mobile-90#2 HIGH folded Tracked Lots row sho
+plan-compliance-mobile-90#3 HIGH folded Tracked Lots row sho
+plan-compliance-mobile-90#4 HIGH ruling RR-0662
+plan-compliance-mobile-90#6 MED ruling RR-0662
+plan-compliance-mobile-90#7 MED folded heart press calls su
+plan-compliance-mobile-90#8 MED folded Option 5 summary lin
+plan-compliance-mobile-98#1 HIGH folded Option 5 summary lin
+plan-compliance-mobile-98#3 HIGH folded Tracked Lots row sho
+plan-compliance-mobile-98#5 MED folded frontage and depth s
+plan-compliance-mobile-99#1 HIGH folded Spec 99 parcel-track
+plan-compliance-mobile-99#2 HIGH folded Option 5 summary lin
+plan-compliance-mobile-99#5 MED folded Tracked Lots row sho
+plan-compliance-mobile-99#6 MED folded Spec 99 parcel-track
+plan-compliance-mobile-99#7 MED folded Footer Data as of re
+plan-compliance-ms-1#2 HIGH folded Footer Data as of re
+plan-compliance-ms-1#3 HIGH folded Tracked Lots row sho
+plan-compliance-ms-1#4 MED folded CoA number for the f
+plan-compliance-ms-1#6 MED folded frontage and depth s
+plan-compliance-plan-protocol#2 HIGH folded Close gates: the pla
+plan-compliance-plan-protocol#5 MED folded Tracked Lots row sho
+plan-compliance-plan-protocol#6 MED folded Commit 0 reports tas
+plan-compliance-plan-protocol#7 MED folded frontage and depth s
+plan-compliance-plan-protocol#8 MED folded Size estimate is a G
+plan-compliance-step-132#1 HIGH folded Tracked Lots row sho
+plan-compliance-step-132#3 HIGH folded Option 5 summary lin
+plan-compliance-surface-136#1 HIGH folded dated notes on fe.06
+plan-compliance-surface-136#2 MED folded Tracked Lots row sho
+plan-compliance-surface-136#3 MED folded fe.44 dated note: le
+plan-compliance-surface-136#4 MED folded FE-64 Lock: src/test
+plan-compliance-surface-136#5 MED folded D2 and ad_o3 are dro
+plan-compliance-surface-136#6 MED folded the favourite is a p
+plan-engineering-eng-all#2 HIGH folded PATCH 200 body is da
+plan-engineering-eng-all#3 MED folded PATCH joins parcel-r
+plan-engineering-eng-all#4 MED folded src/tests/property/r
+plan-engineering-eng-all#5 MED folded heart press calls su
+plan-error-paths#1 HIGH folded the in-flight ref cl
+plan-error-paths#2 MED folded one UPDATE with RETU
+plan-error-paths#3 MED folded one UPDATE with RETU
+plan-ux#1 HIGH folded Option 5 summary lin
+plan-ux#2 HIGH folded frontage and depth s
+plan-ux#3 HIGH folded Tracked Lots row sho
+plan-ux#8 MED folded a failed Tracked Lot
+integration#1 HIGH folded report-honest-k2.log
+integration#2 HIGH folded re-stamp of the 72 r
+integration#3 HIGH folded D2 and ad_o3 are dro
+integration#4 HIGH folded Re-measure the three
+integration#5 HIGH folded tracked.option_name_
+integration#6 HIGH folded consumer-registry.js
+integration#7 HIGH folded heart is a new case
+integration#8 HIGH folded MF-106 for this card
+integration#9 MED folded factories.ts StoredP
+integration#10 MED folded report-fields.mjs --
+integration#11 MED folded favourite is optiona
+integration#12 MED folded len1 stays exported
+integration#13 MED folded the landing overlay
+reality-check#1 HIGH folded confidence word is s
+reality-check#2 HIGH folded F19 corrected: parce
+reality-check#3 MED folded frontage and depth s
+reality-check#4 MED folded Option 5 summary lin
+reality-check#5 MED folded failure-path rows fo
+reality-check#6 MED folded the operator walk li
+regression#1 HIGH folded tracked.option_name_
+regression#2 HIGH folded Tracked Lots row sho
+regression#3 HIGH folded task-128's ruled ext
+regression#4 MED folded The soon section is
+regression#5 MED folded the landing overlay
+regression#6 MED folded report-page.logic.te
+regression#7 MED folded S126 dated note quot
+regression#8 MED folded an implausible lot w
+regression#9 MED folded a pre-widening recor
+regression#10 MED folded TrackedFavouriteBody
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 RR-0661 (2026-12-01, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock"): the plan's two new parts and seven questions are answered; folded in the Implementation Plan (Round 1 folds).
+
+Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-484 · Backlog; operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved")
+
+2026-12-01 taken on the board at lane launch (lane mcreport484, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport484, branch wf2/mcreport484), RR-0240
+
+2026-12-01 Files line gains two paths. docs/specs/03-mobile/90_mobile_engineering_protocol.md: operator ruling RR-0662 item 1 (the heart follows the Track-this-lot pattern as a dated exception to Spec 90 sections 7 and 14; the note is written there in commit 1). docs/reports/generated/rule-lists-by-kind.md: orchestrator decision on basis RR-0570; the page is regenerated when Spec 136 section 2 or Spec 99 gain a row or a note (the same refusal task-480 met). Order: commits 1 and 2 edit files task-480 also changes (Specs 126, 135, 136, 100, 99; the census file and the 127 registry pages), so the lane resumes after task-480's fold is on the board and merges the board first.
 <!-- SECTION:NOTES:END -->

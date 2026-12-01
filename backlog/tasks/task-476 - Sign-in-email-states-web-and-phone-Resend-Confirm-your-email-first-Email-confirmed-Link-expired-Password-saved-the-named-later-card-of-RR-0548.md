@@ -3,10 +3,11 @@ id: TASK-476
 title: >-
   Sign-in email states, web and phone: Resend, Confirm your email first, Email
   confirmed, Link expired, Password saved (the named later card of RR-0548)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcauth476'
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-01T15:25:00Z'
+updated_date: '2026-12-01T16:40:00Z'
 labels:
   - McWeb
   - McApp
@@ -22,6 +23,18 @@ references:
   - docs/reports/reviews/task-476/seat-integration-1.md
   - docs/reports/reviews/task-476/seat-reality-check-1.md
   - docs/reports/reviews/task-476/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-1-2 backlog/docs/increments/doc-3 -
+    Increment-1-2-requirements.md
+  - >-
+    compliance:ms-1-2 backlog/milestones/m-2 -
+    increment-1·c-launch-shared-parts-[1-2].md
 type: build
 ordinal: 170210
 ---
@@ -51,6 +64,15 @@ Files: backlog/tasks/task-476 - Sign-in-email-states-web-and-phone-Resend-Confir
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
+### READ FIRST: what is void in the text below (fold check, 2026-12-01; ruling RR-0662)
+
+The original plan text is kept below for its facts and cites. Where it differs from this list, the RR-0662 block or the Round 1 folds, this list and they win. Nothing on this card waits on the operator.
+1. Q4 and Q6 are ANSWERED by the operator in RR-0662 (QA by item 2, QB by item b). Void: "they wait for the operator"; fold 1's "Q4: see fold 3 (built default differs)" and "Q6: see fold 4"; the heading "(each default is built meanwhile)" as it applies to QA and QB; and QA's "Built meanwhile: Continue goes straight to /subscribe with no terms hop". Built: on web Email confirmed, Continue goes to /terms-accept?redirect=/subscribe; if a CONFIRMED_CONTINUE_TARGET constant is kept, that is its value. The Password saved button keeps the label Search an address and its target is MAXBLD_POST_LOGIN.
+2. QC and QD were not put to him; their built defaults stand.
+3. Resend outcomes (fold 12 wins): resend success and over_email_send_rate_limit read code sent; a transport or 5xx failure returns code error, starts no hold and shows no spam line. Void: the Commit 1 sentence that a generic error reads sent, "always returns" sent, and "one outcome ok true always".
+4. Commit 6 (fold 14 wins): O1 is answered (RR-0661). The warning triangle name in the web icon list, the banner icon and the test that the new name renders are in commit 2. Commit 6 holds only the FE-62 note in Spec 135 and the regenerated Spec 136, and waits for the folds of task-480 and task-484, not for O1. Void: "HELD for operator item O1", R7 and the O1 default.
+5. Queue ids: this card is MF-105. Void: Commit 0's "Next free id to MF-106"; the Next free id line moves by dated note and the larger value wins (task-484 takes MF-106 and MF-107, task-486 MF-108).
+
 PLAN-476-v1: sign-in email states on web and phone. Planner draft, read-only.
 
 Tip read: wf2/board at 97635adab, worktree /Users/brettpreston_macmini/Buildo-wt-board. Card 9 (task-474) is folded here (1c2a4b20c) and so is task-479 (4e697904e). Nothing was written and no test, hook, generator, database or model was run.
@@ -401,6 +423,10 @@ Files: backlog/tasks/task-476 - Sign-in-email-states-web-and-phone-Resend-Confir
 - The line drift of 124a:988.
 - Spec 99, Spec 132 and Spec 126 were searched, not read whole.
 
+### Operator ruling RR-0662 (2026-12-01; wins over every default and fold below where they differ)
+
+Operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved". Item 2 answers QA: on web Email confirmed, Continue goes to /terms-accept?redirect=/subscribe (through the terms page, for now, until the RR-0594 server check exists); the fold text that says Continue goes straight to /subscribe with no terms hop is superseded; one test pins the target. Item b answers QB: the Password saved button keeps the label Search an address and its target is MAXBLD_POST_LOGIN. QC and QD keep their built defaults.
+
 ### Round 1 folds (grounder docs/reports/reviews/task-476/GROUNDER-PLAN.md; these change PLAN-476-v1 above and win where they differ)
 
 Operator answers (RR-0661, verbatim: "All recommendations are approved for these", on the table of this plan's eight questions and the warning triangle): O1 the warning triangle joins the web icon list; Q1 Send a new link goes to Log in showing Confirm your email first; Q2 the mock's Check your email wording on both; Q3 Sending, a 30-second hold, then the spam-folder line; Q5 phone Password saved is served by the web page; Q7 Help Send is not on this card; Q8 the 30-second wait is one shared setting. Q4 and Q6 were approved as put, and the grounder found each in conflict with an earlier ruling (QA and QB below); they wait for the operator.
@@ -435,14 +461,14 @@ QB. Password saved button (RR-0661 Q6 keeps Search an address; RR-0544 1A lands 
 QC. The mock's banner and ok-mark fills (#fbeceb and #e3f0e7) are not tokens. Built meanwhile: report-no-fill and report-ok-fill, recorded as a dated departure. Option: add the two exact fills as tokens (web and phone).
 QD. The new unauthenticated resend has only the 30 s client hold and GoTrue's own limits as bounds. Built meanwhile: no server counter, rate-limited sends logged. Option: a per-address and per-IP counter in the action.
 
-Plan review round 1: 66 folded, 0 task, 0 ruling, 0 wontfix, 15 pile; grounder docs/reports/reviews/task-476/GROUNDER-PLAN.md; triage docs/reports/reviews/task-476/TRIAGE-PLAN.md
-plan-compliance-inc-1-2#2 HIGH folded Continue goes straig
+Plan review round 1: 60 folded, 0 task, 6 ruling, 0 wontfix, 15 pile; grounder docs/reports/reviews/task-476/GROUNDER-PLAN.md; triage docs/reports/reviews/task-476/TRIAGE-PLAN.md
+plan-compliance-inc-1-2#2 HIGH ruling RR-0662
 plan-compliance-inc-1-2#3 MED folded a transport or 5xx f
 plan-compliance-inc-1-2#4 MED folded the mock fills are r
 plan-compliance-inc-1-2#5 MED folded the dark _layout.tsx
 plan-compliance-mobile-90#1 HIGH folded every new control re
 plan-compliance-mobile-90#4 MED folded the phone walk adds
-plan-compliance-mobile-98#1 MED folded Continue goes straig
+plan-compliance-mobile-98#1 MED ruling RR-0662
 plan-compliance-mobile-98#2 MED folded a transport or 5xx f
 plan-compliance-mobile-98#4 MED folded the dark _layout.tsx
 plan-compliance-mobile-98#5 MED folded Maestro auth.yaml an
@@ -450,8 +476,8 @@ plan-compliance-mobile-98#6 MED folded Commit 3 carries the
 plan-compliance-mobile-99#1 HIGH folded Commit 3 carries the
 plan-compliance-mobile-99#2 HIGH folded the panel record in
 plan-compliance-mobile-99#3 HIGH folded the confirm screen's
-plan-compliance-ms-1-2#1 HIGH folded Continue goes straig
-plan-compliance-ms-1-2#3 MED folded the Password saved b
+plan-compliance-ms-1-2#1 HIGH ruling RR-0662
+plan-compliance-ms-1-2#3 MED ruling RR-0662
 plan-compliance-ms-1-2#4 MED folded the dark _layout.tsx
 plan-compliance-plan-protocol#6 MED folded Commit 0 writes the
 plan-compliance-surface-136#3 MED folded the sent, done and e
@@ -486,12 +512,20 @@ reality-check#7 MED folded the banner Resend is
 reality-check#9 MED folded old confirm emails c
 reality-check#10 MED folded the sign-in banner w
 reality-check#15 MED folded if the probe forces
-regression#1 HIGH folded Continue goes straig
+regression#1 HIGH ruling RR-0662
 regression#2 HIGH folded the expired branch r
 regression#3 HIGH folded the old phone words
 regression#5 HIGH folded segments ['(auth)','
 regression#6 MED folded the sent, done and e
 regression#7 MED folded fe.47 stays OWED and
 regression#8 MED folded the banner draws the
-regression#9 MED folded the Password saved b
+regression#9 MED ruling RR-0662
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-476 · Backlog; operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved")
+
+2026-12-01 taken on the board at lane launch (lane mcauth476, worktree /Users/brettpreston_macmini/Buildo-wt-mcauth476, branch wf2/mcauth476), RR-0240
+<!-- SECTION:NOTES:END -->

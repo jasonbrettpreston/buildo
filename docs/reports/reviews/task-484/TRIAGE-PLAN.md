@@ -88,3 +88,5 @@ regression#10 folded:"TrackedFavouriteBodySchema is separate and strict; Tracked
 regression#11 pile:"LOW: the unsaved-lot behaviour is asked as a question, default no heart on an unsaved lot; the star note goes in commit 0"
 regression#12 pile:"LOW: Option 5 and Option 7 have no stored total or size, so neither takes part in the comparison until stored"
 regression#13 folded:"footer.sources carries the date line only; the Sources sentence stays dropped"
+plan-compliance-mobile-90#4 ruling:RR-0662
+plan-compliance-mobile-90#6 ruling:RR-0662

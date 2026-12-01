@@ -131,3 +131,5 @@ regression#10 CONFIRMED src/app/api/parcels/tracked/types.ts:4 "The bodies are .
 regression#11 CONFIRMED docs/reports/reviews/task-484/context-r1.md:42 "shown only on a saved lot (hearting on an unsaved lot may save the" The unsaved-lot behaviour is silently a 404. LOW; ask it and note the star stays in its card.
 regression#12 CONFIRMED docs/reports/reviews/task-484/context-r1.md:218 "none on a gated or implausible lot" Option 5 has no stored total, so it takes no part in the comparison until one exists. LOW, piled.
 regression#13 CONFIRMED docs/reports/reviews/task-484/context-r1.md:288 "The footer-dependency note on task-332 stands." Task-127 ruled the Sources sentence dropped; the plan keeps a pending Sources part. Keep the part for the date line only; name task-455 as deferred.
+
+Plan: task-484 sha256:b44b415fe7b4

@@ -155,3 +155,5 @@ regression#7 CONFIRMED scripts/analysis/bylaw-validation/coa-expected/prereg-MB-
 regression#8 CONFIRMED docs/reports/reviews/task-486/context-r1.md:10 "The approved design is the round 4 report mock (RR-0634 frozen" Cite RR-0627 and list each change the operator will see (FOLD 38).
 regression#9 CONFIRMED docs/reports/reviews/task-486/context-r1.md:10 "their text that contradicts later rulings is corrected as they join" Same as FOLD 29.
 regression#10 CONFIRMED scripts/seeds/logic_variables.json:10182 "S-1 (M-404): roof allowance beyond one floor assembly" The note says why height includes the parapet and the wall row does not (FOLD 7).
+
+Plan: task-486 sha256:31ed9d98fa5b
