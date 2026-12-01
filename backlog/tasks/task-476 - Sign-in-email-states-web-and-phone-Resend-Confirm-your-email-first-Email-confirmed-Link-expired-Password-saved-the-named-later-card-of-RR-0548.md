@@ -3,10 +3,11 @@ id: TASK-476
 title: >-
   Sign-in email states, web and phone: Resend, Confirm your email first, Email
   confirmed, Link expired, Password saved (the named later card of RR-0548)
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcauth476'
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-01T16:37:00Z'
+updated_date: '2026-12-01T16:40:00Z'
 labels:
   - McWeb
   - McApp
@@ -22,6 +23,18 @@ references:
   - docs/reports/reviews/task-476/seat-integration-1.md
   - docs/reports/reviews/task-476/seat-reality-check-1.md
   - docs/reports/reviews/task-476/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - >-
+    compliance:inc-1-2 backlog/docs/increments/doc-3 -
+    Increment-1-2-requirements.md
+  - >-
+    compliance:ms-1-2 backlog/milestones/m-2 -
+    increment-1·c-launch-shared-parts-[1-2].md
 type: build
 ordinal: 170210
 ---
@@ -513,4 +526,6 @@ regression#9 MED ruling RR-0662
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-476 · Backlog; operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved")
+
+2026-12-01 taken on the board at lane launch (lane mcauth476, worktree /Users/brettpreston_macmini/Buildo-wt-mcauth476, branch wf2/mcauth476), RR-0240
 <!-- SECTION:NOTES:END -->
