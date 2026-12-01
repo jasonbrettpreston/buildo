@@ -3,11 +3,11 @@ id: TASK-480
 title: >-
   McApp walk-fix card 1: the search page and semi page fixes from the 26 Nov
   phone walk (fourteen items, with the server change for the semi check lines)
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-mcapp480'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-01T16:53:00Z'
+updated_date: '2026-12-01T17:15:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -629,4 +629,8 @@ Session 4 correction: p5#1 is NOT in this fix commit. The commit with the prereg
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Review round 1: 4 fixed, 1 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcapp480/grounder-r1/GROUNDER.md; triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcapp480/grounder-r1/TRIAGE.md
+
+Landed on wf2/mcapp480: the fourteen walk-fix items (commits 8fb0fd4b6 to d8d8eb04c), the station fix 85d5370c8 and the round 1 fix 2ef9b87af; station PASS on 2ef9b87af. Deferred to task-481: out-code-review-p5#1 and the piled test items.
+
+Review round 2: 0 fixed, 1 task, 0 ruling, 0 wontfix, 1 pile; grounder docs/reports/lanes/2026-12-01/mcapp480/GROUNDER.md; triage docs/reports/lanes/2026-12-01/mcapp480/TRIAGE.md
 <!-- SECTION:FINAL_SUMMARY:END -->
