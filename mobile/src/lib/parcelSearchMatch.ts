@@ -47,6 +47,7 @@
 
 import type { ParcelCandidate, ConsumerParcelLookupResult, ParcelToolEntitlement } from '@/lib/schemas';
 import { ApiError, RateLimitError, ReportLimitError, SubscriptionRequiredError } from '@/lib/errors';
+import { addrParam } from '@/lib/lotForm';
 import { parcelSearchPath, type EntitlementLine } from './parcelSearchCore';
 
 // ── The Toronto-only rule (operator ruling 2026-09-16 (b)) ──────────────────
@@ -220,9 +221,12 @@ export function isOverCandidateCap(candidates: readonly ParcelCandidate[], cap: 
  */
 export function parcelSearchRoute(
   outcome: ParcelSearchOutcome,
-  args: { parcelId?: string | null; query: string },
+  args: { parcelId?: string | null; query: string; addr?: string | null },
 ): string | null {
-  return parcelSearchPath(outcome, args, '/(app)/parcel-tool');
+  const path = parcelSearchPath(outcome, args, '/(app)/parcel-tool');
+  // task-480 commit 4 (item 11; RR-0532 W2 A): a lot route carries the address as typed or tapped (addr), so the report bar title shows it; the map routes
+  // and parcelSearchCore.ts (the web's routes) do not move.
+  return outcome === 'unique' && path !== null ? `${path}${addrParam(args.addr, true)}` : path;
 }
 
 /**
@@ -375,14 +379,15 @@ export function buildSearchSituation(args: {
   const ran = submitted !== null;
   // task-465 (mock "The list clears on the first delete"): the rows belong to `query`; once the box no longer starts with it they hide.
   const current = args.input.trim().toLowerCase().startsWith(query.trim().toLowerCase());
-  const lot = (parcelId: string): string => parcelSearchRoute('unique', { parcelId, query }) ?? '';
+  // task-480 commit 4 (item 11): a row's route carries that row's address (what was tapped).
+  const lot = (parcelId: string, addr: string): string => parcelSearchRoute('unique', { parcelId, query, addr }) ?? '';
   const first = data?.candidates[0];
   const rows: SearchRow[] = !current
     ? []
     : outcome === 'text_candidates'
-      ? candidates.map((c) => ({ parcelId: c.parcelId, address: c.address, route: lot(c.parcelId) }))
+      ? candidates.map((c) => ({ parcelId: c.parcelId, address: c.address, route: lot(c.parcelId, c.address) }))
       : outcome === 'unique' && data?.match
-        ? [{ parcelId: data.match.parcelId, address: data.match.address, route: lot(data.match.parcelId) }]
+        ? [{ parcelId: data.match.parcelId, address: data.match.address, route: lot(data.match.parcelId, data.match.address) }]
         : outcome === 'multi_parcel' && first
           ? [{ parcelId: first.parcelId, address: first.address, route: parcelSearchRoute('multi_parcel', { query }) ?? '' }]
           : [];
@@ -411,7 +416,8 @@ export function buildSearchSituation(args: {
     showOutside,
     showChips: args.input.trim() === '',
     showCount: !dropOpen,
-    route: ran && !isFetching ? parcelSearchRoute(outcome, { parcelId: data?.match?.parcelId ?? null, query }) : null,
+    // task-480 commit 4 (item 11): Enter (and a recent chip, which re-runs its text) carries the typed text as addr.
+    route: ran && !isFetching ? parcelSearchRoute(outcome, { parcelId: data?.match?.parcelId ?? null, query, addr: query }) : null,
     // Only when a read answered: the key is left off otherwise so every other situation is unchanged.
     ...(args.entitlement ? { entitlement: { reportsLeft: args.entitlement.reportsLeft, reportsLimit: args.entitlement.reportsLimit, resetsOnDisplay: args.entitlement.resetsOnDisplay } } : {}),
   };

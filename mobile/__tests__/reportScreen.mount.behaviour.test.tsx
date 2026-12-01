@@ -151,6 +151,35 @@ describe('SRCH.METER-2 the held report screen', () => {
   });
 });
 
+// task-480 commit 4 (item 11; RR-0532 W2 A, RR-0576 Q5): the bar title is the address as typed or tapped (the addr param) on every state, a miss included;
+// with no addr it is the stored match address; the redirect to the semi question carries addr.
+describe('task-480 the bar title is the address typed or tapped', () => {
+  it('a tapped row shows what was tapped even when the server matched another lot (the 83 Ulster case)', () => {
+    mockParams = { parcelId: 'PIN-777', addr: '83 Ulster St' };
+    mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), address: '81 Ulster St' };
+    render(<Screen />);
+    expect(within(screen.getByTestId('report-title')).getByText('83 Ulster St')).toBeTruthy();
+  });
+  it('the miss shows the addr in the bar too', () => {
+    mockParams = { parcelId: 'PIN-777', addr: '12 Nowhere Rd' };
+    mockHook = { data: hit(null), isError: false, retry: jest.fn(), address: null };
+    render(<Screen />);
+    expect(screen.getByText(LIFE.miss!)).toBeTruthy();
+    expect(within(screen.getByTestId('report-title')).getByText('12 Nowhere Rd')).toBeTruthy();
+  });
+  it('no addr: the stored match address', () => {
+    mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), address: '26 Hurlingham Cres' };
+    render(<Screen />);
+    expect(within(screen.getByTestId('report-title')).getByText('26 Hurlingham Cres')).toBeTruthy();
+  });
+  it('an unsure lot goes to the question with addr', () => {
+    mockParams = { parcelId: 'PIN-777', addr: '83 Ulster St' };
+    mockHook = { data: unsureHit(null), isError: false, retry: jest.fn() };
+    render(<Screen />);
+    expect(mockReplace.mock.calls).toEqual([['/(app)/parcel-tool/semi-question?parcelId=PIN-777&addr=83%20Ulster%20St']]);
+  });
+});
+
 // task-480 commit 3 (item 10; RR-0532 W1 A): an answered lot reopened on the same phone (no route param; the answer remembered by semiAnswersStore) is not
 // asked again: the reads go out with semi=answered (so the server does not hold its page) and the page shows. Another lot's answer counts for nothing.
 describe('task-480 the remembered semi answer', () => {

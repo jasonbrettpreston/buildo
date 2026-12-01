@@ -14,7 +14,7 @@
         "top": "additive"
       },
       "testID": "parcel-search-screen",
-      "navigate": "/(app)/parcel-tool/100026"
+      "navigate": "/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres"
     },
     "children": [
       {
@@ -172,7 +172,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100026"
+                            "route": "/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres"
                           }
                         },
                         "children": [

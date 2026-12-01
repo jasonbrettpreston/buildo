@@ -120,7 +120,7 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
     type('41 Derwyn Rd');
     enter();
     expect(mockPush).toHaveBeenCalledTimes(1);
-    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5293897');
+    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5293897?addr=41%20Derwyn%20Rd'); // task-480 commit 4 (item 11): the lot route carries addr, the address as typed or tapped; prior pin without it
     expect(useRecentSearchesStore.getState().recent).toEqual(['41 Derwyn Rd']);
     rerender(<Screen />);
     expect(mockPush).toHaveBeenCalledTimes(1);
@@ -132,7 +132,7 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
     act(() => { jest.advanceTimersByTime(100); });
     enter();
     expect(mockCalls).toContain('679 Queen St W');
-    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5476455');
+    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5476455?addr=679%20Queen%20St%20W'); // task-480 commit 4 (item 11): the lot route carries addr, the address as typed or tapped; prior pin without it
     expect(useRecentSearchesStore.getState().recent).toEqual(['679 Queen St W']);
   });
   // Dated 2026-11-25 (task-465 T16; prior title kept: "no push while fetching; edit then retype pushes again").
@@ -163,7 +163,7 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
     expect(screen.queryByTestId('parcel-search-select')).toBeNull();
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
     fireEvent.press(screen.getByTestId('parcel-candidate-5191692'));
-    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5191692');
+    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5191692?addr=383%20Elm%20Grove%20Ave'); // task-480 commit 4 (item 11): the lot route carries addr, the address as typed or tapped; prior pin without it
     expect(useRecentSearchesStore.getState().recent).toEqual(['383 El']);
   });
   it('T5 Enter on several matches keeps the rows and shows the hint; a capped list shows the refine line instead', () => {
@@ -255,7 +255,7 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
     mockHook = { ...mockHook, data: hitAt('5334051', '14 Norwood Ter') };
     type('14 Norwood Ter');
     enter();
-    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5334051');
+    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5334051?addr=14%20Norwood%20Ter'); // task-480 commit 4 (item 11): the lot route carries addr, the address as typed or tapped; prior pin without it
   });
   // Dated 2026-11-25 (task-465 T12; prior title kept: "task-450 AC1 (ruled B): a street with no house number shows the refine line and keeps the rows").
   it('T12 a street with no number: the refine line shows with the rows while typing and after Enter; no push (task-450 AC1, ruled B)', () => {
@@ -280,7 +280,7 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
     expect(screen.getByTestId('parcel-search-input').props.value).toBe('41 Derwyn Rd');
     expect(mockCalls).toContain('41 Derwyn Rd');
     expect(mockPush).toHaveBeenCalledTimes(1);
-    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5293897');
+    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5293897?addr=41%20Derwyn%20Rd'); // task-480 commit 4 (item 11): the lot route carries addr, the address as typed or tapped; prior pin without it
     expect(screen.queryByTestId('parcel-search-account')).toBeNull();
   });
   it('T14 a blank Enter does nothing', () => {

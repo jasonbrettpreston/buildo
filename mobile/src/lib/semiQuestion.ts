@@ -66,6 +66,8 @@ export function buildSemiQuestionSituation(args: {
   selected: SemiAnswer | null;
   /** The tap's answered lookup is running (task-480: prior, Continue's); optional, false when omitted. */
   submitting?: boolean;
+  /** task-480 commit 4 (item 11): the address as typed or tapped (the addr route param); preferred over the match address in the bar. */
+  addr?: string | null;
 }): SemiQuestionSituation {
   const { parcelId, data, error } = args;
   const errors = classifyParcelSearchError(error, args.schemaDrift);
@@ -87,9 +89,9 @@ export function buildSemiQuestionSituation(args: {
     errors: error != null ? errors : { ...errors, unexpected: false },
     answers: ask ? [...SEMI_ANSWERS] : [],
     selected,
-    route: selected === null ? null : reportRouteAfterAnswer(parcelId, selected),
+    route: selected === null ? null : reportRouteAfterAnswer(parcelId, selected, args.addr),
     busy: ask && args.submitting === true,
     navigate,
-    address: data?.match?.address || null,
+    address: args.addr || data?.match?.address || null,
   };
 }

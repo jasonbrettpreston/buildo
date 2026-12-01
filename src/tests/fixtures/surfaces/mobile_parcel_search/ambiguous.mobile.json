@@ -171,7 +171,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100181"
+                            "route": "/(app)/parcel-tool/100181?addr=18%20Preston%20Pl"
                           }
                         },
                         "children": [
@@ -269,7 +269,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100182"
+                            "route": "/(app)/parcel-tool/100182?addr=18%20Preston%20St"
                           }
                         },
                         "children": [
@@ -367,7 +367,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100183"
+                            "route": "/(app)/parcel-tool/100183?addr=18%20Preston%20Rd"
                           }
                         },
                         "children": [

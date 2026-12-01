@@ -113,7 +113,7 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
     expect(screen.queryByText('candidates', { exact: false })).toBeNull();
     expect(screen.queryByTestId('parcel-search-select')).toBeNull();
     fireEvent.press(screen.getByTestId('parcel-candidate-100100'));
-    expect(a.push).toHaveBeenCalledWith('/(app)/parcel-tool/100100');
+    expect(a.push).toHaveBeenCalledWith('/(app)/parcel-tool/100100?addr=100%20Bathurst%20St'); // task-480 commit 4 (item 11): the lot route carries addr, the address as typed or tapped; prior pin without it
     expect(a.select).not.toHaveBeenCalled();
     expect(screen.getByTestId('parcel-search-refine')).toBeTruthy();
   });

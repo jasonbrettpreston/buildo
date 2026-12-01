@@ -21,15 +21,17 @@ import { SurfaceRenderer, type SurfaceTree } from '@/components/surfaces/Surface
 import { SEMI_QUESTION_SLICE, semiQuestionData, semiQuestionProps } from '@/components/surfaces/SemiQuestionBinding';
 import { useAnswerParcelLookup, useParcelLookup, useStoreAnsweredLookup, ParcelLookupSchemaError } from '@/hooks/useParcelLookup';
 import { useGoBack, useSettledRedirect } from '@/hooks/useParcelPageHooks';
-import { reportRouteAfterAnswer, SEMI_ANSWERS, type SemiAnswer } from '@/lib/lotForm';
+import { ADDR_PARAM, reportRouteAfterAnswer, SEMI_ANSWERS, type SemiAnswer } from '@/lib/lotForm';
 import { errorNotification, lightImpact } from '@/lib/haptics';
 import { buildSemiQuestionSituation, SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import { NetworkError } from '@/lib/errors';
 
 export default function SemiQuestionScreen() {
   const router = useRouter();
-  const { parcelId } = useLocalSearchParams<{ parcelId?: string }>();
+  const { parcelId, [ADDR_PARAM]: addr } = useLocalSearchParams<{ parcelId?: string; addr?: string }>();
   const id = typeof parcelId === 'string' ? parcelId : '';
+  // task-480 commit 4 (item 11; round 3 fold 5): the address as typed or tapped, shown in the bar and forwarded to the report route.
+  const typed = typeof addr === 'string' && addr.trim() !== '' ? addr : null;
   const [selected, setSelected] = useState<SemiAnswer | null>(null);
   const { data, isFetching, error, refetch } = useParcelLookup(id || undefined);
   const storeAnswer = useStoreAnsweredLookup();
@@ -48,8 +50,8 @@ export default function SemiQuestionScreen() {
 
   const situation = useMemo(() => {
     const shown = submitError ?? error ?? (data ? null : waitError);
-    return buildSemiQuestionSituation({ parcelId: id, data, error: shown, isFetching, schemaDrift: shown instanceof ParcelLookupSchemaError, selected, submitting });
-  }, [id, data, error, submitError, waitError, isFetching, selected, submitting]);
+    return buildSemiQuestionSituation({ parcelId: id, data, error: shown, isFetching, schemaDrift: shown instanceof ParcelLookupSchemaError, selected, submitting, addr: typed });
+  }, [id, data, error, submitError, waitError, isFetching, selected, submitting, typed]);
 
   // The redirect state (a lot that is not unsure) replaces this page once, on settled data, never on a background refetch.
   const markRedirected = useSettledRedirect(situation.navigate, isFetching);
@@ -86,8 +88,8 @@ export default function SemiQuestionScreen() {
     if (!mountedRef.current) return;
     storeAnswer(id, result, answer);
     markRedirected();
-    router.replace(reportRouteAfterAnswer(id, answer) as never);
-  }, [id, answerLookup, storeAnswer, router, markRedirected]);
+    router.replace(reportRouteAfterAnswer(id, answer, typed) as never);
+  }, [id, answerLookup, storeAnswer, router, markRedirected, typed]);
 
   const actions = useMemo(
     () => ({

@@ -90,3 +90,17 @@ describe('task-480 semiFromRouteOrStore', () => {
     expect(needsSemiQuestion({ ...base, lotForm: form(true) }, semiFromRouteOrStore(undefined, 'yes'))).toBe(false);
   });
 });
+
+// task-480 commit 4 (item 11; round 3 fold 5): addr travels the whole semi detour: the report route gives it to semiQuestionRoute, the semi page gives it
+// to reportRouteAfterAnswer; a route with no addr (the map page, a deep link) carries none and the bar keeps the stored address.
+describe('task-480 addr through the semi detour', () => {
+  it('semiQuestionRoute carries addr when given, encoded; none when not', () => {
+    expect(semiQuestionRoute('PCL 1', '83 Ulster St')).toBe('/(app)/parcel-tool/semi-question?parcelId=PCL%201&addr=83%20Ulster%20St');
+    expect(semiQuestionRoute('PCL 1')).toBe('/(app)/parcel-tool/semi-question?parcelId=PCL%201');
+  });
+  it('reportRouteAfterAnswer carries addr after the answer params', () => {
+    expect(reportRouteAfterAnswer('PCL-S1', 'yes', '83 Ulster St')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=semi_half&addr=83%20Ulster%20St');
+    expect(reportRouteAfterAnswer('PCL-S1', 'not_sure', '83 Ulster St')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&addr=83%20Ulster%20St');
+    expect(reportRouteAfterAnswer('PCL-S1', 'no')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=detached');
+  });
+});

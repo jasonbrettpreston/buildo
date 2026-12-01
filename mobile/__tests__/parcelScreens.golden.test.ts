@@ -213,7 +213,8 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
   // Dated 2026-11-25 (task-465; prior title kept: "a candidate tap selects (no route); SELECT pushes the selected lot by the legacy route string").
   it('a row tap pushes its lot by the legacy route string; no Select; the typing list keeps the cap and the refine line; the first delete draws no rows', () => {
     const t = at('ambiguous');
-    expect((byTestID(t, 'parcel-candidate-100181') as PropsNode).props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool/100181' });
+    // task-480 commit 4 (item 11): the row's route carries the tapped address (addr); prior pin '/(app)/parcel-tool/100181'.
+    expect((byTestID(t, 'parcel-candidate-100181') as PropsNode).props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool/100181?addr=18%20Preston%20Pl' });
     expect(byTestID(t, 'parcel-search-select')).toBeUndefined();
     const s = at('suggest');
     expect(ids(s).filter((x) => x.startsWith('parcel-candidate-'))).toHaveLength(SEARCH_CANDIDATE_LIMIT);

@@ -23,7 +23,17 @@ export const SEMI_ANSWERED = 'answered';
 /** The report route param carrying lot_form_user_override. */
 export const OVERRIDE_PARAM = 'lotFormOverride';
 
-export const semiQuestionRoute = (parcelId: string): string => `${BASE}/semi-question?parcelId=${encodeURIComponent(parcelId)}`;
+/** task-480 commit 4 (item 11; RR-0532 W2 A): the address as typed or tapped, carried on the lot routes so the bar title shows it (the map route's q is the
+ *  precedent); drawn as plain text. Capped at the server's own q bound (src/app/api/parcels/lookup/types.ts, q .max(120)), so it never carries more than a search can send. */
+export const ADDR_PARAM = 'addr';
+export const ADDR_MAX_CHARS = 120;
+/** `&addr=<encoded>` (or `?addr=` as the first param) for a non-blank address, else nothing. */
+export function addrParam(addr: string | null | undefined, first = false): string {
+  const a = (addr ?? '').trim().slice(0, ADDR_MAX_CHARS);
+  return a === '' ? '' : `${first ? '?' : '&'}${ADDR_PARAM}=${encodeURIComponent(a)}`;
+}
+
+export const semiQuestionRoute = (parcelId: string, addr?: string | null): string => `${BASE}/semi-question?parcelId=${encodeURIComponent(parcelId)}${addrParam(addr)}`;
 
 /** Ask only in the unsure band, and only once: an older server (no block) or `semi=answered` on the route never asks. */
 export function needsSemiQuestion(data: Partial<ConsumerParcelLookupResult> | undefined, semiParam: string | undefined): boolean {
@@ -44,10 +54,10 @@ export function answerToOverride(answer: SemiAnswer): LotForm | null {
   return answer === 'yes' ? 'semi_half' : answer === 'no' ? 'detached' : null;
 }
 
-/** The report route after an answer: `semi=answered`, plus the override when one is written. */
-export function reportRouteAfterAnswer(parcelId: string, answer: SemiAnswer): string {
+/** The report route after an answer: `semi=answered`, plus the override when one is written (task-480: plus addr when the person typed or tapped one). */
+export function reportRouteAfterAnswer(parcelId: string, answer: SemiAnswer, addr?: string | null): string {
   const override = answerToOverride(answer);
-  return `${BASE}/${encodeURIComponent(parcelId)}?${SEMI_PARAM}=${SEMI_ANSWERED}${override === null ? '' : `&${OVERRIDE_PARAM}=${override}`}`;
+  return `${BASE}/${encodeURIComponent(parcelId)}?${SEMI_PARAM}=${SEMI_ANSWERED}${override === null ? '' : `&${OVERRIDE_PARAM}=${override}`}${addrParam(addr)}`;
 }
 
 /** lot_form_effective = lot_form_user_override ?? lot_form_detected (mirror of src/lib/parcels/lot-form.ts lotFormEffective). */

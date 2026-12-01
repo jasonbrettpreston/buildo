@@ -171,7 +171,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100100"
+                            "route": "/(app)/parcel-tool/100100?addr=100%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -269,7 +269,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100102"
+                            "route": "/(app)/parcel-tool/100102?addr=102%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -367,7 +367,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100104"
+                            "route": "/(app)/parcel-tool/100104?addr=104%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -465,7 +465,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100001"
+                            "route": "/(app)/parcel-tool/100001?addr=1%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -563,7 +563,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100010"
+                            "route": "/(app)/parcel-tool/100010?addr=10%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -661,7 +661,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100106"
+                            "route": "/(app)/parcel-tool/100106?addr=106%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -759,7 +759,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100108"
+                            "route": "/(app)/parcel-tool/100108?addr=108%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -857,7 +857,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100110"
+                            "route": "/(app)/parcel-tool/100110?addr=110%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -955,7 +955,7 @@
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100112"
+                            "route": "/(app)/parcel-tool/100112?addr=112%20Bathurst%20St"
                           }
                         },
                         "children": [

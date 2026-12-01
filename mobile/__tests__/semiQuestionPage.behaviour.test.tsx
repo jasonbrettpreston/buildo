@@ -21,7 +21,7 @@ const mockPush = jest.fn();
 const mockReplace = jest.fn();
 const mockBack = jest.fn();
 let mockCanGoBack = true;
-let mockParams: { parcelId?: string; semi?: string } = {};
+let mockParams: { parcelId?: string; semi?: string; addr?: string } = {};
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: mockReplace, back: mockBack, canGoBack: () => mockCanGoBack }), useLocalSearchParams: () => mockParams }));
 type Hook = { data?: unknown; isFetching: boolean; isError?: boolean; error: unknown; refetch: jest.Mock };
 let mockHook: Hook = { data: undefined, isFetching: false, error: null, refetch: jest.fn() };
@@ -84,6 +84,17 @@ describe('the question page (semi-question.tsx)', () => {
     expect(screen.queryByTestId('parcel-semi-continue')).toBeNull();
     expect(screen.queryByText('Continue')).toBeNull();
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+  // task-480 commit 4 (item 11; round 3 fold 5): a typed address goes through the semi page to the report bar title: the page shows addr in its bar
+  // and the tap opens the report with it.
+  it('task-480: with an addr param the bar shows it and the tap opens the report carrying it', async () => {
+    mockParams = { parcelId: 'PCL-S1', addr: '7 Typed Ave' };
+    mockHook = { ...mockHook, data: data(form(true)) };
+    render(<Question />);
+    expect(screen.getByText('7 Typed Ave')).toBeTruthy();
+    expect(screen.queryByText('5 Elm St')).toBeNull();
+    fireEvent.press(screen.getByTestId('parcel-semi-answer-no'));
+    await waitFor(() => expect(mockReplace.mock.calls).toEqual([['/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=detached&addr=7%20Typed%20Ave']]));
   });
   it('the top bar carries the lot address beside Back', () => {
     mockHook = { ...mockHook, data: data(form(true)) };
