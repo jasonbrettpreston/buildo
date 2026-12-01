@@ -7,11 +7,17 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-01T23:42:00Z'
+updated_date: '2026-12-01T23:57:00Z'
 labels:
   - McFixV2
 milestone: m-1
 dependencies: []
+references:
+  - docs/reports/reviews/task-483/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-483/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-483/seat-integration-1.md
+  - docs/reports/reviews/task-483/seat-regression-1.md
+  - docs/reports/reviews/task-483/seat-reality-check-1.md
 type: fix
 ordinal: 177210
 ---
@@ -23,7 +29,7 @@ Opened by the operator's ruling RR-0617 (~/Buildo-scratch/queues-20261113/MORNIN
 (2) The diff command the generated lane brief gives for the output review lists only Files-line paths, while scripts/hooks/check-lane-close.mjs counts every changed path of the task range except its exempt paths. A commit that regenerates docs/reports/generated/rule-lists-by-kind.md therefore closes with the refusal 'changed file(s) of the task range are in no chunk, so the review never saw them', after the review and the grounder have run (one chunk re-made, re-reviewed and re-ruled on task-479).
 (3) .husky/pre-commit runs related tests only for staged src/ and scripts/ files, and lint-staged has no mobile entry: a commit of mobile/ files alone runs no phone test and none of the web-side locks that read phone files (src/tests/surfaces/nav-by-route.logic.test.ts). On task-479 three fixes passed their commit hook and failed the push station (the NAV lock, then one phone test).
 No design is chosen here; the plan stage decides the smallest change for each.
-Files: scripts/analysis/rule-lists.mjs, scripts/analysis/gates/generated-docs.mjs, docs/reports/generated/rule-lists-by-kind.md, scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-lane.mjs, .husky/pre-commit, docs/reports/generated/precommit-budget.json, src/tests/backlog/rule-lists.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-lane.logic.test.ts, src/tests/hooks-composition.infra.test.ts, docs/specs/00-architecture/08_agents.md, docs/specs/00-architecture/137_mcqueue.md, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md
+Files: scripts/analysis/rule-lists.mjs, scripts/analysis/gates/generated-docs.mjs, docs/reports/generated/rule-lists-by-kind.md, scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-lane.mjs, src/tests/backlog/rule-lists.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-lane.logic.test.ts, docs/specs/00-architecture/08_agents.md, docs/specs/00-architecture/137_mcqueue.md
 2026-12-01 scope (operator rulings RR-0672, RR-0679, RR-0680, RR-0683): the card builds four items and one documentation item: one shared function for the brief's review diff and the close check, with the card's own task file out of the review binding; the grounder's file checked when written; phone tests at commit when phone files are staged; the rule-lists page no longer changes on every spec edit; and the lane practices and the large-review-file handling written into Spec 137, Spec 08 and the generated brief. The plan holds the detail.
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -50,6 +56,19 @@ Files: scripts/analysis/rule-lists.mjs, scripts/analysis/gates/generated-docs.mj
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
+PLAN REVIEW ROUND 1 FOLDS (2026-12-01 night; these override the READ FIRST block and the body where they differ). Ruled by the separate plan grounder Quartz-Rule-P7 (docs/reports/reviews/task-483/GROUNDER-PLAN.md): 41 findings, 26 confirmed, 15 rejected.
+ITEM 3 IS HELD (orchestrator decision under the six criteria, operator away; logged for him): the phone-test block in the commit hook is NOT built by this lane. Reason: the grounder found the commit-time budget evidence at 33.19 s against a pinned 33.2 s cap, so the forced re-measure may come out over, and a re-pin needs the operator's ruling (grounder Question 1, recommended: item 3 leaves this card for its own card). The four item 3 paths are off the Files line (the commit hook, its budget evidence, the hooks-composition test and Spec 124a). READ FIRST (A) Q2 and Q3 and Item 3 in the body are void for this lane. Folds F1, F2, F3 and F7 below are kept on record and travel with item 3 to its own card. The lane builds items 1, 2, 4 and 5 only: commits and tests H1 to H4 are not made.
+F1 (budget over-run; integration#1, reality-check#2). Add to the plan, under "WHAT COULD LOCK THE REPO OUT" and in Item 3: "Commit 4 re-measures on a quiet host with the other lanes idle; if registry_s comes out above 33.2 or docs_only_s above 25.3, the lane does not commit the hook, sets STATUS blocked, and the re-pin (a seed change plus a migration, as migration 334) is put to the operator, with the other commits kept." Makes void the plan's "Avoided: the re-measure is in the same commit (commit 4)" as the only guard. It is dropped entirely if the operator moves item 3 out (Question 1).
+F2 (hook chain; reality-check#1, integration#7). Add to Item 3 and test H4: "Line 86 of .husky/pre-commit, the bare fi, becomes fi && \ and the phone block follows as the last statement of the chain, so a failing related run still fails the hook; H4 adds a case that a hook text whose related run is replaced by false fails the chain." Makes void the plan's block start "STAGED_MOBILE=... && \" placed "after the web related run" as a new unchained statement.
+F3 (deletes; plan-error-paths#1, integration#6). Replace in Item 3's block and test H1 "--diff-filter=ACMR" with: "STAGED_MOBILE uses --diff-filter=ACMRD, so a deleted or moved-out phone file also triggers the whole suite; H1 pins that flag set." Makes void "git diff --cached --name-only --diff-filter=ACMR | grep -E '^mobile/'" in the plan's block and in H1.
+F4 (review-diff inputs; regression#1, integration#9). Replace Item 1 step 3's "the board copy of the task file (as :890)" with: "--review-diff takes the lane name and L from the board copy as the close does (:899, launchCommitOf), and reads the current Files line from the lane's own HEAD copy of the task file (the copy the close sees at the records commit), never the board copy; it has its own dispatch arm before the fall-through to check(), proved by W1; W5 is run with the Files line widened on the lane's branch."
+F5 (brief pins; integration#3, reality-check#4, regression#10). Replace L1's "The pins near :322 and :326 are kept or updated only where the diff wording moves." with: "The pins at :318, :319 and :321 are rewritten RED-first (the hand-built flags, the -S@lane- log regex, the exclude pathspec string); :320 stays, so the brief keeps that sentence; the DIFF_ARGS import at backlog-lane.mjs:25 is dropped with the hand-built command."
+F6 (message pins; integration#4, reality-check#3). Replace in 5c "the pins of those two messages (rule-lists.logic.test.ts :561, :579; backlog-lane.logic.test.ts :322, :326) are updated RED-first" with: "Neither :561 nor :579 reads the message tail, and :326 pins the brief sentence at backlog-lane.mjs:193, which is unchanged; one new RED assertion is added in the :579 test that stderr contains DEEPSEEK_REVIEW_MAX_CHARS and exempt row, and the same for the second refusal path (:450)."
+F7 (R-AG; integration#5, regression#5, reality-check#7, reality-check#8). Replace Item 3's "R-AG: commit-time checks stay scoped (related only, never the full suite)" and the Cost line with: "R-AG says pre-commit runs only cheap staged-scoped gates; with Q2 a commit that stages a phone file also runs the whole phone suite, a fixed 5-14 s step run only when phone files are staged, at 4 workers, outside the timed stages like gate J2, and still at pre-push. The dated R-AG bullet in 124a says so openly as a loosening and records the one timed run of the exact Q2 line; the CLAUDE.md:33 sentence owed is recorded in the lane report." Makes void "7-11 s" and "related only, never the full suite".
+F8 (own file; regression#2). In the 08:231 and 137:140 notes and Item 1's "stays checked by its own rules: status, round lines, Files line, the launch copy" use: "The card's own file is not reviewed; its Description, Acceptance and Plan are not re-checked after the review; it stays checked for id, board copy, milestone, type, assignee, launch copy and the closing-commit staging rule." Makes void the claim that it stays checked by "status, round lines, Files line".
+F9 (standing form; regression#9). Replace in READ FIRST 5c "the note says 'by the operator's ruling or a recorded orchestrator decision under the six criteria (2026-11-08)'" and the planned refusal text "the orchestrator raises DEEPSEEK_REVIEW_MAX_CHARS for this round by a recorded decision" with: "the note and the two refusal texts say only that a hand-written file over the room is reviewed whole by raising DEEPSEEK_REVIEW_MAX_CHARS for that round by the operator's ruling naming the task, the file and the number; the orchestrator-decision form is written only if the operator says yes."
+F10 (line numbers, one place; reality-check#5, reality-check#6, reality-check#9, reality-check#10, integration#8, regression#7). Add under FACTS: "Line corrections: rule-lists.logic.test.ts describe :477, title :478, characters pin :483 (:482 only lists the kinds), and the shrunken-document test title at :488 reworded; rule-lists.mjs the bare listBlocks call is :566, outside the try that starts at :569, and it stays; the comments at :13 and :549 that say sizes or characters are reworded; gates/generated-docs.mjs note text is :54; check-lane-close.mjs entries :931, expectedPaths :935, optionalPaths :936; hooks-composition.infra.test.ts live budget check :401-405 and stage-list pin :407-412." Makes void the plan's :476, :482, :567, :53 and :935/:931-934/:400-404/:406-411 cites.
+
 READ FIRST: what overrides the plan body (2026-12-01 evening)
 A. Decisions on the plan's three open questions (operator away; logged for him in ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md under "Orchestrator decisions 2026-12-01 evening"):
 - Q1 is YES: the rule-lists page drops its characters column (the mechanism of approved item 4, RR-0680 "the rule-lists page stops going stale on every spec edit").
@@ -251,7 +270,7 @@ Write these and run them on the launch commit. RED = must fail there. Guard = gr
 - **Regenerated:** rule-lists-by-kind.md (commit 1) and precommit-budget.json (commit 4).
 
 ## FILE-LIST CHECK
-Files: scripts/analysis/rule-lists.mjs, scripts/analysis/gates/generated-docs.mjs, docs/reports/generated/rule-lists-by-kind.md, scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-lane.mjs, .husky/pre-commit, docs/reports/generated/precommit-budget.json, src/tests/backlog/rule-lists.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-lane.logic.test.ts, src/tests/hooks-composition.infra.test.ts, docs/specs/00-architecture/08_agents.md, docs/specs/00-architecture/137_mcqueue.md, docs/specs/01-pipeline/124a_step_standard_policy_appendix.md
+Files: scripts/analysis/rule-lists.mjs, scripts/analysis/gates/generated-docs.mjs, docs/reports/generated/rule-lists-by-kind.md, scripts/hooks/check-lane-close.mjs, scripts/analysis/backlog-lane.mjs, src/tests/backlog/rule-lists.logic.test.ts, src/tests/backlog/check-lane-close.logic.test.ts, src/tests/backlog/backlog-lane.logic.test.ts, docs/specs/00-architecture/08_agents.md, docs/specs/00-architecture/137_mcqueue.md
 
 - CLAUDE.md comes off the line if Q3 is no.
 - Whether every path resolves to a rule-table row: UNVERIFIED. The plan gate's `rule-lists.mjs resolve` will say.
@@ -280,6 +299,22 @@ The push asks the operator at the McBylaws prompt (R-KP), because commit 4 holds
  - CLAUDE.md item 5 states the pre-commit composition.
  - The same-commit rule (00_engineering_standards.md:465) asks every cited document to move with the change.
  - Precedent: CLAUDE.md:34 "Dated 2026-11-24 (task-462, RR-0462)".
+Plan review round 1: 23 folded, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/reviews/task-483/GROUNDER-PLAN.md; triage docs/reports/reviews/task-483/TRIAGE-PLAN.md
+plan-error-paths#1 MED folded a deleted or moved-ou
+integration#1 HIGH folded the lane does not com
+integration#3 MED folded pins at :318, :319 an
+integration#4 MED folded one new RED assertion
+integration#5 MED folded says so openly as a l
+integration#6 MED folded a deleted or moved-ou
+regression#1 HIGH folded current Files line fr
+regression#2 MED folded Description, Acceptan
+regression#5 MED folded outside the timed sta
+regression#9 MED folded by the operator's rul
+reality-check#1 HIGH folded so a failing related 
+reality-check#2 HIGH folded is put to the operato
+reality-check#3 MED folded one new RED assertion
+reality-check#4 MED folded pins at :318, :319 an
+reality-check#7 MED folded a fixed 5-14 s step r
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
