@@ -1,0 +1,714 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:1ec2e197909e034ce5c18f930c2a948c5eec73718460f0af3516d4844a75ae59 part 1 of 1 chunk 1 of 1
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 1 of 1 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: [".cursor/MCFRONTEND-QUEUE.md","backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md","docs/reports/panels/MF-104.json","docs/specs/02-web-admin/126_maxbld_surface_standard.md","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json","scripts/surfaces/_schema/report-presentation.json","scripts/surfaces/_schema/seed-report-v2.mjs","scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json","src/lib/parcels/consumer-lookup.ts","src/lib/parcels/what-we-checked.ts","src/lib/report-projection/project.ts","src/tests/report-checked-producer.logic.test.ts","src/tests/report-lot-size-rule.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/.cursor/MCFRONTEND-QUEUE.md b/.cursor/MCFRONTEND-QUEUE.md
+index bfccd875837ae131f3aae1ff2fc2f51e937dd757..ca16f137ff3aa5f6f66cd07c88b9f8b553faafb2 100644
+--- a/.cursor/MCFRONTEND-QUEUE.md
++++ b/.cursor/MCFRONTEND-QUEUE.md
+@@ -2,7 +2,7 @@
+ 
+ Pointer 2026-11-14 (M-246, prior text kept; McQueue · McFrontend queue · lane MQ; operator, verbatim: "a - let's do it but it needs to properly point to the tasks - it was too much work to bring them into a central location"): the homes of every queue, the status line form and the queue rules are in Spec 137 (`docs/specs/00-architecture/137_mcqueue.md`). This file stays the home of its own rows.
+ 
+-This file is the ONE source of MF task ids. A task not listed here is not done. Next free id: **MF-104** (ids are never reused). Dated note 2026-11-30 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0546, operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824`)): the line read "Next free id: **MF-104**" before this note and still does. MF-100, held by lane BL-MCWEB474 in the MF-101 note of 2026-11-29 below, is taken by the McWeb card 9 row (task-474; id claimed in ~/Buildo-scratch/ids/MF-100); the larger value MF-104 stays first on the line, the one tools read (the lane's own 2026-11-29 note on this line, written before MF-101 and MF-103 landed, gave MF-102 and is replaced by this note in the merge of the board into the lane branch). Dated note 2026-11-30 (M-246, prior text kept; MF-103 · McFrontend queue · lane BL-MCAPP479, task-479; RR-0575, operator, verbatim: "(b) UPdate the Sign-In Page to Dalylight mode - App- LOG IN" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2971`)): the line read "Next free id: **MF-102**" before this note. MF-102 is held by the task-480 lane (not yet landed; id claimed in ~/Buildo-scratch/ids/MF-102) and MF-103 is taken by the McApp card 10 phone row (id claimed in ~/Buildo-scratch/ids/MF-103); next free id **MF-104**, now also the first value on the line, the one tools read; whichever row lands later keeps the larger value. Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`)): the line read "Next free id: **MF-100**" before this note. MF-100 is held by lane BL-MCWEB474 (task-474, not yet landed; id claimed in ~/Buildo-scratch/ids/MF-100) and MF-101 is taken by the McApp card 4 row (id claimed in ~/Buildo-scratch/ids/MF-101); next free id **MF-102**, now also the first value on the line, the one tools read; whichever of the two rows lands second keeps the larger value. Dated note 2026-11-25 (M-246, prior text kept; MF-99 · McFrontend queue · lane BL-MCFIX267, task-267; RR-0491, operator, verbatim: "Teh mock looks great! 1 Change (1) Still building - Loading the report shuld be centered horizontally as opposed to left justified. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2563`)): the line read "Next free id: **MF-99**" before this note. MF-99 is taken by the MF-62 follow-up row of task-267 and task-317 (id claimed in ~/Buildo-scratch/ids/MF-99); next free id **MF-100**, now also the first value on the line, the one tools read. Dated note 2026-11-23 (M-246, prior text kept; MF-98 · McFrontend queue · lane BL-HB367, task-367; RR-0385, operator, verbatim: "My only direction is the task 367 the handbook rules are key." (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1913`)): the line read "Next free id: **MF-97**" before this note. MF-97 is held by lane BL-FEDB442 (task-442, not yet landed; id claimed in ~/Buildo-scratch/ids/MF-97) and MF-98 is taken by the COMPLY.3 row (id claimed in ~/Buildo-scratch/ids/MF-98); next free id **MF-99**, now also the first value on the line, the one tools read; whichever of the two rows lands second rewrites this line by dated note to one past the larger id (task-367 plan section 7). Dated note 2026-11-23 (M-246, prior text kept; MF-97 · McFrontend queue · lane BL-FEDB442, task-442; RR-0405, operator, verbatim: "option a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2052`)): the line read "Next free id: **MF-97**" before this note. MF-97 is taken by the FINAL.7 row (id claimed in ~/Buildo-scratch/ids/MF-97); next free id **MF-98**, now also the first value on the line, the one tools read. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1993`)): the line read "Next free id: **MF-96**" before this note. MF-96 is taken by the FINAL.9 row (id claimed in ~/Buildo-scratch/ids/MF-96); next free id **MF-97**, now also the first value on the line, the one tools read. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1903`)): the line read "Next free id: **MF-94**" before this note. MF-94 is held by lane BL-MFRULES (task-388, not yet landed; id claimed in ~/Buildo-scratch/ids/MF-94) and MF-95 is taken by the INPUTS.2 row (id claimed in ~/Buildo-scratch/ids/MF-95); next free id **MF-96**, now also the first value on the line, the one tools read. Dated note 2026-11-19 (M-246, prior text kept; MF-93 · McFrontend queue · lane BL-SEMI2; operator, verbatim: "Mock looks good - just the questions \"Is this house one half of a semi\" should extend out as far as the boxes beneath - from a width perspective." (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1188`; orchestrator reading, flagged and not the operator's words: the mock draws Q1, Q2 and Q4, so "Mock looks good" is taken to answer those three as drawn; Q3, curly apostrophes, is a copy change the mock does not draw and is NOT answered)): the line read "Next free id: **MF-93**" before this note. MF-93 is taken by the SRCH.SEMI stage 2 row (id claimed in ~/Buildo-scratch/ids/MF-93); next free id **MF-94**, now also the first value on the line, the one tools read. Dated note 2026-11-13 (M-246, prior text kept; MF-85 · McFrontend queue · lane HON; operator, verbatim: "all recommendations accepted. proceed with the plan"): the line read "Next free id: **MF-85**" before this note. MF-85 is taken by the report honesty row; next free id **MF-86**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; McTest · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's", McTest D-10 a; ids by orchestrator D-53 and the id ledger ~/Buildo-scratch/ids): the line read "Next free id: **MF-78**" before this note (MF-77 is the R-18 declarations row of the MF-46 follow-up). MF-78..MF-82 are taken by the five McTest rows; next free id **MF-83**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; MF-46 follow-up · McFrontend queue · lane E; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable. Ensure the least amount of code and use schema's"): the line read "Next free id: **MF-77**" before this note; MF-77 is taken by the R-18 declarations row, so the first value on the line is MF-78. Dated note 2026-11-11 (M-246, prior text kept; MF-46 · McFrontend queue · lane E; operator, verbatim: "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y", item 1): the line read "Next free id: **MF-76**" before this note; MF-76 is taken by the MaxBLD landing row split from MF-46, so the first value on the line is MF-77. Dated note 2026-11-11 (M-246, prior text kept; MF-62 · McFrontend queue · lane E; operator, verbatim: "Mf-62 - yes"): the line read "Next free id: **MF-62**" before this note; MF-62 is taken by the "What we checked" row, so the first value on the line is MF-63. Dated note 2026-11-06 (M-246, prior text kept; operator "yes. proceed", D-9 b): MF-34 is taken by the MF-24 split; next free id **MF-35**. Dated note 2026-11-09 (prior text kept; operator, verbatim: "yes Shall I add the search-pair conversion as a queue row placed after MF-15"): MF-35 is taken by the search-pair conversion row; next free id **MF-36**. Dated note 2026-11-09 (prior text kept; MF-16 · McFrontend queue · lane T): MF-36 is taken by the MF-16 split (budget and variants); next free id **MF-37**. Dated note 2026-11-09 (prior text kept; McFrontend Phase 2 · McFrontend queue · lane R-MF41; operator rulings as quoted in the section "Phase 2" dated note): MF-37..MF-50 are taken by the McFrontend Phase 2 rows; next free id **MF-51**. MF-27..MF-29 stay unused. Dated note 2026-11-09 (M-246, prior text kept; MaxBLD page set · McFrontend queue · lane R; operator, verbatim: "add teh two queue rows"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator direction 2026-11-09: the MaxBLD page set"; D-08 form): the line read "Next free id: **MF-34**" before this note (the first value had not followed the notes after it, whose last value was MF-51). MF-51 and MF-52 are taken by the MaxBLD page set rows (Tracked Lots and CoA alerts; Account); next free id **MF-53**, now also the first value on the line, the one tools read. Dated note 2026-11-09 (M-246, prior text kept; choose-your-lot map page · McFrontend queue · push-17 lane; operator, verbatim: "recommendation accepted let's add this to the task list. Are we missing any other web pages? The outstanding web page is the report itself?"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the same answer, item 2; D-08 form): the line read "Next free id: **MF-53**" before this note. MF-53 is taken by the map "choose your lot" row; next free id **MF-54**, now also the first value on the line, the one tools read. Dated note 2026-11-10 (M-246, prior text kept; MF-40 OUTPUT panel · McFrontend queue · lane MF-40 build; operator, verbatim: "MF-40 - yes an ad can run without an end date, b teh admin? c. yes d. doesnt matter", answer c; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator answers 2026-11-10: MF-40 OUTPUT panel questions"): the line read "Next free id: **MF-54**" before this note. MF-54 is taken by the 409 error-class row; next free id **MF-55**, now also the first value on the line, the one tools read. Dated note 2026-11-10 (M-246, prior text kept; heart an option and share link · McFrontend queue · lane R; operator, verbatim: "Let's add 4 to the queue." and "share link b"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "2026-11-10 shell items + heart" and "2026-11-10 share link"): the line read "Next free id: **MF-55**" before this note. MF-55 is taken by the favourite-option row and MF-56 by the share-link row; next free id **MF-57**, now also the first value on the line, the one tools read. Dated note 2026-11-11 (M-246, prior text kept; tonight McFrontend tasks · McFrontend queue · lane R; operator, verbatim: "did we add some new tasks from the McFrontend - I dont care about the McFrontend queue review - I want tasks added for tongihts run that are ready - McFront-end tasks.  Teh report page should be ready as well"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "2026-11-11 tonight McFrontend tasks"): the line read "Next free id: **MF-57**" before this note. MF-57 is taken by the report page v21 row, MF-58 by the mobile search legal line, MF-59 by CoA alert delivery, MF-60 by the intersection follow-up and MF-61 by serving offers into reports; next free id **MF-62**, now also the first value on the line, the one tools read. Dated note 2026-11-11 (M-246, prior text kept; navigation lock · McFrontend queue · lane R; operator, verbatim: "yes" to the navigation lock, record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the 2026-11-11 navigation entries): the line read "Next free id: **MF-62**" before this note. MF-62..MF-74 are held by unpushed lanes and MF-75 is taken by the navigation lock row; next free id **MF-76**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; queue review · McFrontend queue · lane R; operator, verbatim: "queue y - discard the layer review 0-1 recap a 0-6 reseed y night y"; record `~/Buildo-scratch/queues-20261112/QUEUE-REVIEW.md` §6 and its "Operator ruling 2026-11-12" section): the line read "Next free id: **MF-83**" before this note. MF-63..MF-71 land by this commit, the rows of the never-landed queue-owed commit `c941c7761` (wf1/queue-owed-1111b) re-cut unchanged onto the tip and claimed in the id ledger. **MF-72 (the lawyer review of Terms and Privacy) is discarded by the operator on 2026-11-12** (the verbatim word above, "discard the layer review", recorded as the lawyer review row): its row is not added and the id stays retired, never reused. MF-73 is the admin preview wiring row; MF-74 is held by MF-48 Stage B (claimed in the id ledger by wf1/mf48b-1112) and its row lands with that commit; MF-83 is the report Daylight B row; next free id **MF-84**, now also the first value on the line, the one tools read. Dated note 2026-11-14 (M-246, prior text kept; McQueue clean-up · McFrontend queue · lane MQ): the first value on this line read "**MF-86**" before this note. MF-86 and MF-87 are claimed in the id ledger (`~/Buildo-scratch/ids/MF-86`, `MF-87`) and their rows are added below MF-85; next free id **MF-88**.
++This file is the ONE source of MF task ids. A task not listed here is not done. Next free id: **MF-105** (ids are never reused). Dated note 2026-11-30 (M-246, prior text kept; MF-104 · McFrontend queue · lane BL-MB74, task-74; RR-0607, operator, verbatim: "yes to task 94 and 74" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3119`)): the line read "Next free id: **MF-102**" before this note. MF-100 is held by lane BL-MCWEB474 (task-474, not yet landed; ~/Buildo-scratch/ids/MF-100), MF-102 by task-480 (not yet landed; ~/Buildo-scratch/ids/MF-102) and MF-103 by lane BL-MCAPP479 (task-479, not yet landed; ~/Buildo-scratch/ids/MF-103); MF-104 is taken by the task-74 row (id claimed in ~/Buildo-scratch/ids/MF-104); next free id **MF-105**, now also the first value on the line, the one tools read; whichever of these rows lands last keeps the largest value. Dated note 2026-11-30 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0546, operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824`)): the line read "Next free id: **MF-104**" before this note and still does. MF-100, held by lane BL-MCWEB474 in the MF-101 note of 2026-11-29 below, is taken by the McWeb card 9 row (task-474; id claimed in ~/Buildo-scratch/ids/MF-100); the larger value MF-104 stays first on the line, the one tools read (the lane's own 2026-11-29 note on this line, written before MF-101 and MF-103 landed, gave MF-102 and is replaced by this note in the merge of the board into the lane branch). Dated note 2026-11-30 (M-246, prior text kept; MF-103 · McFrontend queue · lane BL-MCAPP479, task-479; RR-0575, operator, verbatim: "(b) UPdate the Sign-In Page to Dalylight mode - App- LOG IN" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2971`)): the line read "Next free id: **MF-102**" before this note. MF-102 is held by the task-480 lane (not yet landed; id claimed in ~/Buildo-scratch/ids/MF-102) and MF-103 is taken by the McApp card 10 phone row (id claimed in ~/Buildo-scratch/ids/MF-103); next free id **MF-104**, now also the first value on the line, the one tools read; whichever row lands later keeps the larger value. Dated note 2026-11-29 (M-246, prior text kept; MF-101 · McFrontend queue · lane BL-MCAPP467, task-467; RR-0544, operator, verbatim: "Card 4 1a 2 yes 3 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2809`)): the line read "Next free id: **MF-100**" before this note. MF-100 is held by lane BL-MCWEB474 (task-474, not yet landed; id claimed in ~/Buildo-scratch/ids/MF-100) and MF-101 is taken by the McApp card 4 row (id claimed in ~/Buildo-scratch/ids/MF-101); next free id **MF-102**, now also the first value on the line, the one tools read; whichever of the two rows lands second keeps the larger value. Dated note 2026-11-25 (M-246, prior text kept; MF-99 · McFrontend queue · lane BL-MCFIX267, task-267; RR-0491, operator, verbatim: "Teh mock looks great! 1 Change (1) Still building - Loading the report shuld be centered horizontally as opposed to left justified. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2563`)): the line read "Next free id: **MF-99**" before this note. MF-99 is taken by the MF-62 follow-up row of task-267 and task-317 (id claimed in ~/Buildo-scratch/ids/MF-99); next free id **MF-100**, now also the first value on the line, the one tools read. Dated note 2026-11-23 (M-246, prior text kept; MF-98 · McFrontend queue · lane BL-HB367, task-367; RR-0385, operator, verbatim: "My only direction is the task 367 the handbook rules are key." (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1913`)): the line read "Next free id: **MF-97**" before this note. MF-97 is held by lane BL-FEDB442 (task-442, not yet landed; id claimed in ~/Buildo-scratch/ids/MF-97) and MF-98 is taken by the COMPLY.3 row (id claimed in ~/Buildo-scratch/ids/MF-98); next free id **MF-99**, now also the first value on the line, the one tools read; whichever of the two rows lands second rewrites this line by dated note to one past the larger id (task-367 plan section 7). Dated note 2026-11-23 (M-246, prior text kept; MF-97 · McFrontend queue · lane BL-FEDB442, task-442; RR-0405, operator, verbatim: "option a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2052`)): the line read "Next free id: **MF-97**" before this note. MF-97 is taken by the FINAL.7 row (id claimed in ~/Buildo-scratch/ids/MF-97); next free id **MF-98**, now also the first value on the line, the one tools read. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1993`)): the line read "Next free id: **MF-96**" before this note. MF-96 is taken by the FINAL.9 row (id claimed in ~/Buildo-scratch/ids/MF-96); next free id **MF-97**, now also the first value on the line, the one tools read. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1903`)): the line read "Next free id: **MF-94**" before this note. MF-94 is held by lane BL-MFRULES (task-388, not yet landed; id claimed in ~/Buildo-scratch/ids/MF-94) and MF-95 is taken by the INPUTS.2 row (id claimed in ~/Buildo-scratch/ids/MF-95); next free id **MF-96**, now also the first value on the line, the one tools read. Dated note 2026-11-19 (M-246, prior text kept; MF-93 · McFrontend queue · lane BL-SEMI2; operator, verbatim: "Mock looks good - just the questions \"Is this house one half of a semi\" should extend out as far as the boxes beneath - from a width perspective." (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1188`; orchestrator reading, flagged and not the operator's words: the mock draws Q1, Q2 and Q4, so "Mock looks good" is taken to answer those three as drawn; Q3, curly apostrophes, is a copy change the mock does not draw and is NOT answered)): the line read "Next free id: **MF-93**" before this note. MF-93 is taken by the SRCH.SEMI stage 2 row (id claimed in ~/Buildo-scratch/ids/MF-93); next free id **MF-94**, now also the first value on the line, the one tools read. Dated note 2026-11-13 (M-246, prior text kept; MF-85 · McFrontend queue · lane HON; operator, verbatim: "all recommendations accepted. proceed with the plan"): the line read "Next free id: **MF-85**" before this note. MF-85 is taken by the report honesty row; next free id **MF-86**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; McTest · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's", McTest D-10 a; ids by orchestrator D-53 and the id ledger ~/Buildo-scratch/ids): the line read "Next free id: **MF-78**" before this note (MF-77 is the R-18 declarations row of the MF-46 follow-up). MF-78..MF-82 are taken by the five McTest rows; next free id **MF-83**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; MF-46 follow-up · McFrontend queue · lane E; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable. Ensure the least amount of code and use schema's"): the line read "Next free id: **MF-77**" before this note; MF-77 is taken by the R-18 declarations row, so the first value on the line is MF-78. Dated note 2026-11-11 (M-246, prior text kept; MF-46 · McFrontend queue · lane E; operator, verbatim: "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y", item 1): the line read "Next free id: **MF-76**" before this note; MF-76 is taken by the MaxBLD landing row split from MF-46, so the first value on the line is MF-77. Dated note 2026-11-11 (M-246, prior text kept; MF-62 · McFrontend queue · lane E; operator, verbatim: "Mf-62 - yes"): the line read "Next free id: **MF-62**" before this note; MF-62 is taken by the "What we checked" row, so the first value on the line is MF-63. Dated note 2026-11-06 (M-246, prior text kept; operator "yes. proceed", D-9 b): MF-34 is taken by the MF-24 split; next free id **MF-35**. Dated note 2026-11-09 (prior text kept; operator, verbatim: "yes Shall I add the search-pair conversion as a queue row placed after MF-15"): MF-35 is taken by the search-pair conversion row; next free id **MF-36**. Dated note 2026-11-09 (prior text kept; MF-16 · McFrontend queue · lane T): MF-36 is taken by the MF-16 split (budget and variants); next free id **MF-37**. Dated note 2026-11-09 (prior text kept; McFrontend Phase 2 · McFrontend queue · lane R-MF41; operator rulings as quoted in the section "Phase 2" dated note): MF-37..MF-50 are taken by the McFrontend Phase 2 rows; next free id **MF-51**. MF-27..MF-29 stay unused. Dated note 2026-11-09 (M-246, prior text kept; MaxBLD page set · McFrontend queue · lane R; operator, verbatim: "add teh two queue rows"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator direction 2026-11-09: the MaxBLD page set"; D-08 form): the line read "Next free id: **MF-34**" before this note (the first value had not followed the notes after it, whose last value was MF-51). MF-51 and MF-52 are taken by the MaxBLD page set rows (Tracked Lots and CoA alerts; Account); next free id **MF-53**, now also the first value on the line, the one tools read. Dated note 2026-11-09 (M-246, prior text kept; choose-your-lot map page · McFrontend queue · push-17 lane; operator, verbatim: "recommendation accepted let's add this to the task list. Are we missing any other web pages? The outstanding web page is the report itself?"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the same answer, item 2; D-08 form): the line read "Next free id: **MF-53**" before this note. MF-53 is taken by the map "choose your lot" row; next free id **MF-54**, now also the first value on the line, the one tools read. Dated note 2026-11-10 (M-246, prior text kept; MF-40 OUTPUT panel · McFrontend queue · lane MF-40 build; operator, verbatim: "MF-40 - yes an ad can run without an end date, b teh admin? c. yes d. doesnt matter", answer c; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator answers 2026-11-10: MF-40 OUTPUT panel questions"): the line read "Next free id: **MF-54**" before this note. MF-54 is taken by the 409 error-class row; next free id **MF-55**, now also the first value on the line, the one tools read. Dated note 2026-11-10 (M-246, prior text kept; heart an option and share link · McFrontend queue · lane R; operator, verbatim: "Let's add 4 to the queue." and "share link b"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "2026-11-10 shell items + heart" and "2026-11-10 share link"): the line read "Next free id: **MF-55**" before this note. MF-55 is taken by the favourite-option row and MF-56 by the share-link row; next free id **MF-57**, now also the first value on the line, the one tools read. Dated note 2026-11-11 (M-246, prior text kept; tonight McFrontend tasks · McFrontend queue · lane R; operator, verbatim: "did we add some new tasks from the McFrontend - I dont care about the McFrontend queue review - I want tasks added for tongihts run that are ready - McFront-end tasks.  Teh report page should be ready as well"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "2026-11-11 tonight McFrontend tasks"): the line read "Next free id: **MF-57**" before this note. MF-57 is taken by the report page v21 row, MF-58 by the mobile search legal line, MF-59 by CoA alert delivery, MF-60 by the intersection follow-up and MF-61 by serving offers into reports; next free id **MF-62**, now also the first value on the line, the one tools read. Dated note 2026-11-11 (M-246, prior text kept; navigation lock · McFrontend queue · lane R; operator, verbatim: "yes" to the navigation lock, record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the 2026-11-11 navigation entries): the line read "Next free id: **MF-62**" before this note. MF-62..MF-74 are held by unpushed lanes and MF-75 is taken by the navigation lock row; next free id **MF-76**, now also the first value on the line, the one tools read. Dated note 2026-11-12 (M-246, prior text kept; queue review · McFrontend queue · lane R; operator, verbatim: "queue y - discard the layer review 0-1 recap a 0-6 reseed y night y"; record `~/Buildo-scratch/queues-20261112/QUEUE-REVIEW.md` §6 and its "Operator ruling 2026-11-12" section): the line read "Next free id: **MF-83**" before this note. MF-63..MF-71 land by this commit, the rows of the never-landed queue-owed commit `c941c7761` (wf1/queue-owed-1111b) re-cut unchanged onto the tip and claimed in the id ledger. **MF-72 (the lawyer review of Terms and Privacy) is discarded by the operator on 2026-11-12** (the verbatim word above, "discard the layer review", recorded as the lawyer review row): its row is not added and the id stays retired, never reused. MF-73 is the admin preview wiring row; MF-74 is held by MF-48 Stage B (claimed in the id ledger by wf1/mf48b-1112) and its row lands with that commit; MF-83 is the report Daylight B row; next free id **MF-84**, now also the first value on the line, the one tools read. Dated note 2026-11-14 (M-246, prior text kept; McQueue clean-up · McFrontend queue · lane MQ): the first value on this line read "**MF-86**" before this note. MF-86 and MF-87 are claimed in the id ledger (`~/Buildo-scratch/ids/MF-86`, `MF-87`) and their rows are added below MF-85; next free id **MF-88**.
+ 
+ Form copied from `.cursor/MCBYLAWS-QUEUE.md`: ten stages, status words DONE · RUNNING · WAITS · OPERATOR · HELD · LATER, lanes R rulings · G gates · E one-writer build · T tests · P product, reference practice `MF-nn (item) · McFrontend queue · lane X · stage N`. Arm Q today reads the McBylaws queue only (headings `**MB-nn ... - STATUS**` with `MB-nn@sha`); converting these tables to that form, and teaching arm Q a second queue, is MF-24. Dated note 2026-11-06 (M-246, prior text kept; operator "yes. proceed", D-9 b; MF-24a): the tables below are now in that form: one heading `**MF-nn <task> — <STATUS>** (lane)` per task, then one bullet that keeps every table cell (the status cell as it was, WAITS, Done-condition). A DONE heading cites `MF-nn@sha`: MF-01, MF-05 and MF-07 landed in the McFrontend Phase 0 documents commit a95246407, MF-09 in the McBylaws queue note 7f04f5b6a. Arm Q reads this file (prefix MF) at push and CI for a range that changes it or a surface path. Bullets never start with `- MF-` (that is the DONE-list form). Dated note 2026-11-09 (M-246, prior text kept; MF-34 · McFrontend queue · lane G; operator, verbatim: "approve D-1 - D-8 as recommended"): a DONE heading's block (to the next `**MF-nn` heading or any `#` line) holds exactly one bullet `  - FE rows owned: none.` or `  - FE rows owned: FE-nn, FE-mm.` (those words, ids with two digits, a closing full stop; no other prose on the line) naming the Spec 135 rows whose lock that task builds; arm Q refuses a DONE heading without it, or whose listed row is OWED or absent from Spec 135. `none` means the task builds no lock (MF-01 and MF-07 landed rulings; the locks for FE-16 and FE-20..22 belong to later tasks). Whether a declaration is complete and honest is judged by the McBylaws owner review at each DONE flip. Dated note 2026-11-19 (M-246, prior text kept; task-1 BL.0 · McIncrement plan · lane BL-R4 · stage R4; operator, verbatim, RR-0205: "yes of course"; RR-0219: "approved. ensure that all the relevant specs are updated"): where the work is a task of the increment plan (`backlog/`, Spec 137 McLane note), the reference practice gains `task-N` beside the row: `task-N · MF-nn (item) · McFrontend queue · lane X · stage N`. The row stays the record for MF-nn; the pilot board parser tolerates the added token (FLAGS.md).
+ 
+@@ -707,10 +707,16 @@ Status: RUNNING · since 2026-11-25 · expires 2026-12-02 · next: Land the work
+ **MF-100 McWeb card 9: MaxBLD web in Daylight: the landing to the approved Lot Intelligence artifact, the built dark pages to their approved Daylight designs, web account delete (task-474) — RUNNING** (E)
+ Status: RUNNING · since 2026-11-29 · expires 2026-12-06 · next: the output review round 1 and its grounder (lane BL-MCWEB474, task-474; Groups A to E and the walk steps landed; wf2/board e20b5974f merged into the lane branch) · ruling: "Q1b Q2B Q3A"
+   - Lane E. Done-condition: PLAN-474-v1 (task-474 Implementation Plan, sections 3 to 5) lands whole: every MaxBLD web page draws from the one Daylight table (the page key look retired, no dark class left); the landing matches landing-v11 frame by frame, every difference built or listed below; Help, Terms and Privacy to Small Pages v8 frames 18 and 19; the sign-in family restyled with Show on every password box and the two hint lines (RR-0548 Q2 B); web Delete account and Keep my account by form posts to server actions, with the public "Account scheduled for deletion" page (RR-0548 Q3 A); the named tests of plan section 5 red first, then green; the generated files regenerated by their commands with --check clean.
+-  - FE rows owned: FE-61, FE-62 (landed alone by this card).
++  - FE rows owned: FE-61, FE-62.
+   - Not built here, each with its named later card (plan section 9): the animated landing sample, the progress line, Replay and the scroll pill (the loading-animation card, RR-0548 Q1 B: the one place the landing still differs from the artifact); the sample from one real lot (task-16); the step 3 alert picture (MF-59); the extra-report lines and "Extra reports need a paid plan." (the overage row, Q:352); the step 2 option pictures (the image signer); Help's common questions (when the answers are written); the signed-in header of Help, Terms and Privacy and the web top bar's Lookup and Tracked Lots (the live-switch row and MF-51); the sign-in pieces this card leaves out (Resend, "Confirm your email first.", "Email confirmed", "Link expired", "Password saved"): task-476, "Sign-in email states, web and phone" (RR-0548 Q2 B, RR-0557); the terms checkbox and Continue with Apple stay out by MF-46 D-2 b and DECISIONS-v1.md:66; the trial and plan-end lines of the delete page (with the phone, a later card).
+   - Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0545, operator, verbatim: "Regarding the McWeb line-up ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2819`); RR-0546 (:2824); RR-0547 (:2830); RR-0548, operator, verbatim: "Q1b Q2B Q3A" (:2835); RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (:2840); RR-0557, operator, verbatim: "A - aligned with web" (:2879)): row added by this commit, before any build commit (Spec 126:72, queue row first); id claimed in ~/Buildo-scratch/ids/MF-100 (owner: task-474, BL-MCWEB474). Prereg: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json (round 212, nothing moves). Panel record: docs/reports/panels/MF-100.json.
+ 
++**MF-104 Report: the customer rule for implausible lot sizes (task-74, 1.1): a lot whose stored size is under 50 m2 or over 5,000 m2 shows every option that would show as Not yet evaluated with the one closed reason `lot_size_implausible` and no number, and its own size is hidden (ONE-13 a; RR-0612 2a, 2b) — RUNNING** (E)
++Status: RUNNING · since 2026-11-30 · expires 2026-12-07 · next: Land commit 1 (registry line and the 105-golden restamp, fingerprint only) and commit 2 (the rule in the projection, tests red first) after task-474 folds to wf2/board (lane BL-MB74, task-74) · ruling: "ONE-13 a"
++  - Lane E. Done-condition: PLAN-74-v1 (task-74 Implementation Plan, sections 3 and 8) lands whole: `status_text["not_evaluated:lot_size_implausible"]` reads "Not yet evaluated" in `scripts/surfaces/_schema/report-presentation.json` (regenerated by seed-report-v2.mjs, --check clean); the 105 goldens restamped by the two capture tools on the post-task-474 tip with the proof docs/reports/reviews/task-74/restamp-fingerprint-only.txt reading "other changes: 0"; the projection (src/lib/report-projection/project.ts) applies the existing pinned window `LOT_SIZE_PLAUSIBLE_M2` to every customer read, the lot-size reason always winning (RR-0612 2b) and hidden options staying hidden (default i); the lookup response withholds the lot size (default iv) and the loading-screen Lot line is not sent (default iii) for an out-of-window lot; a lot with no recorded size is unchanged (default v); src/tests/report-lot-size-rule.logic.test.ts L1-L12 red first through the real hooks, then green; Spec 126 section 11a.3 dated note. Not in this row: the seed descriptions (question 4 B), any Layer 3 gate or database job (question 5), the phone code, the owner-entered size (L12 it.todo).
++  - FE rows owned: none.
++  - Dated note 2026-11-30 (M-246; MF-104 · McFrontend queue · lane BL-MB74, task-74; RR-0167 (decision-37), operator, verbatim: "ONE-13 a" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:738`); RR-0607, operator, verbatim: "yes to task 94 and 74" (:3119); RR-0612, operator, verbatim: "1. a 2.a. y 2b. yes 3. yes 4. yes 5. yes 6. change to 8 house types" (:3140)): row added by this commit, before any build commit (Spec 126:72, queue row first); id claimed in ~/Buildo-scratch/ids/MF-104 (owner: lane BL-MB74). Prereg: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json (round 219, no by-law path, no by-law total moves; the report moves are listed in expected_other_moves). Panel record: docs/reports/panels/MF-104.json.
++
+ ## Later: convert-on-touch
+ 
+ **MF-87 Free-text admin setting card: the Stripe price ids and portal id the admin panel cannot save — LATER** (E)
+diff --git a/backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md b/backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md
+index d4eccd0b452bcfc54faed5416190e49e34c75a40..7cce0f892e7d6848e21d34ddce786050f701ad86 100644
+--- a/backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md	
++++ b/backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md	
+@@ -5,7 +5,7 @@ status: RUNNING
+ assignee:
+   - '@lane-BL-MB74'
+ created_date: '2026-11-19T04:57:00Z'
+-updated_date: '2026-11-30T18:48:00Z'
++updated_date: '2026-12-01T12:34:00Z'
+ due_date: '2026-11-26'
+ labels:
+   - '1'
+@@ -70,7 +70,7 @@ element ids delivered: F2, H0
+ 
+ Plan: PLAN-74-v1 (2026-11-30), in the Implementation Plan section.
+ 
+-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json, docs/reports/panels/MF-104.json, .cursor/MCFRONTEND-QUEUE.md, backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md, src/tests/report-lot-size-rule.logic.test.ts, src/lib/report-projection/project.ts, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-presentation.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, src/tests/fixtures/surfaces/report/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/entered.admin.json, src/tests/fixtures/report-page/entered.mobile.json, src/tests/fixtures/report-page/entered.pdf.json, src/tests/fixtures/report-page/entered.web.json, src/tests/fixtures/report-page/entered_used.admin.json, src/tests/fixtures/report-page/entered_used.mobile.json, src/tests/fixtures/report-page/entered_used.pdf.json, src/tests/fixtures/report-page/entered_used.web.json, src/tests/fixtures/report-page/entry_off.admin.json, src/tests/fixtures/report-page/entry_off.mobile.json, src/tests/fixtures/report-page/entry_off.pdf.json, src/tests/fixtures/report-page/entry_off.web.json, src/tests/fixtures/report-page/lot_view_drawn.admin.json, src/tests/fixtures/report-page/lot_view_drawn.mobile.json, src/tests/fixtures/report-page/lot_view_drawn.pdf.json, src/tests/fixtures/report-page/lot_view_drawn.web.json, src/tests/fixtures/report-page/lot_view_edges.admin.json, src/tests/fixtures/report-page/lot_view_edges.mobile.json, src/tests/fixtures/report-page/lot_view_edges.pdf.json, src/tests/fixtures/report-page/lot_view_edges.web.json, src/tests/fixtures/report-page/lot_view_shape.admin.json, src/tests/fixtures/report-page/lot_view_shape.mobile.json, src/tests/fixtures/report-page/lot_view_shape.pdf.json, src/tests/fixtures/report-page/lot_view_shape.web.json, src/tests/fixtures/report-page/lot_view_unevaluated.admin.json, src/tests/fixtures/report-page/lot_view_unevaluated.mobile.json, src/tests/fixtures/report-page/lot_view_unevaluated.pdf.json, src/tests/fixtures/report-page/lot_view_unevaluated.web.json, src/tests/fixtures/report-page/v21.admin.json, src/tests/fixtures/report-page/v21.mobile.json, src/tests/fixtures/report-page/v21.pdf.json, src/tests/fixtures/report-page/v21.web.json, src/lib/parcels/consumer-lookup.ts, src/lib/parcels/what-we-checked.ts
++Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json, docs/reports/panels/MF-104.json, .cursor/MCFRONTEND-QUEUE.md, backlog/tasks/task-74 - 1.1-Customer-rule-for-implausible-lot-sizes-under-50-m2-or-over-5000-m2-....md, src/tests/report-lot-size-rule.logic.test.ts, src/lib/report-projection/project.ts, scripts/surfaces/_schema/seed-report-v2.mjs, scripts/surfaces/_schema/report-presentation.json, docs/specs/02-web-admin/126_maxbld_surface_standard.md, src/tests/fixtures/surfaces/report/, scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json, src/tests/fixtures/report-page/entered.admin.json, src/tests/fixtures/report-page/entered.mobile.json, src/tests/fixtures/report-page/entered.pdf.json, src/tests/fixtures/report-page/entered.web.json, src/tests/fixtures/report-page/entered_used.admin.json, src/tests/fixtures/report-page/entered_used.mobile.json, src/tests/fixtures/report-page/entered_used.pdf.json, src/tests/fixtures/report-page/entered_used.web.json, src/tests/fixtures/report-page/entry_off.admin.json, src/tests/fixtures/report-page/entry_off.mobile.json, src/tests/fixtures/report-page/entry_off.pdf.json, src/tests/fixtures/report-page/entry_off.web.json, src/tests/fixtures/report-page/lot_view_drawn.admin.json, src/tests/fixtures/report-page/lot_view_drawn.mobile.json, src/tests/fixtures/report-page/lot_view_drawn.pdf.json, src/tests/fixtures/report-page/lot_view_drawn.web.json, src/tests/fixtures/report-page/lot_view_edges.admin.json, src/tests/fixtures/report-page/lot_view_edges.mobile.json, src/tests/fixtures/report-page/lot_view_edges.pdf.json, src/tests/fixtures/report-page/lot_view_edges.web.json, src/tests/fixtures/report-page/lot_view_shape.admin.json, src/tests/fixtures/report-page/lot_view_shape.mobile.json, src/tests/fixtures/report-page/lot_view_shape.pdf.json, src/tests/fixtures/report-page/lot_view_shape.web.json, src/tests/fixtures/report-page/lot_view_unevaluated.admin.json, src/tests/fixtures/report-page/lot_view_unevaluated.mobile.json, src/tests/fixtures/report-page/lot_view_unevaluated.pdf.json, src/tests/fixtures/report-page/lot_view_unevaluated.web.json, src/tests/fixtures/report-page/v21.admin.json, src/tests/fixtures/report-page/v21.mobile.json, src/tests/fixtures/report-page/v21.pdf.json, src/tests/fixtures/report-page/v21.web.json, src/lib/parcels/consumer-lookup.ts, src/lib/parcels/what-we-checked.ts, src/tests/report-checked-producer.logic.test.ts
+ <!-- SECTION:DESCRIPTION:END -->
+ 
+ ## Acceptance Criteria
+@@ -260,4 +260,16 @@ regression#6 MED folded the proof compares b
+ Dated note 2026-11-18 (M-246, prior text kept; RR-0167 · task-74 · Backlog; operator, verbatim: "ONE-13 a")
+ 
+ 2026-11-30 taken on the board at lane launch (lane BL-MB74, worktree /Users/brettpreston_macmini/Buildo-wt-mb74, branch wf2/mb74), RR-0240
++
++Dated note 2026-11-30 (M-246, prior text kept; MF-104 · McFrontend queue · lane BL-MB74, task-74, commit 0 of PLAN-74-v1 section 3). The rulings this card rests on, verbatim: RR-0607 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3119) "yes to task 94 and 74"; ONE-13 a (RR-0167, backlog/decisions/decision-37, MORNING-DECISIONS.md:738) "ONE-13 a", the option he chose at ~/Buildo-scratch/lanes-20261117/gap-register/SITTING.md:42 "(a) Outside the bounds the customer page shows the not-evaluated state with one closed reason text and no number; the same constant (project.ts:75) is read by the customer projection."; RR-0612 (MORNING-DECISIONS.md:3140) "1. a 2.a. y 2b. yes 3. yes 4. yes 5. yes 6. change to 8 house types": 2a, the lot's own size is hidden too (lot.size and sheet.record); 2b, the lot-size reason always wins over any stored reason (the reading that yes is the recommended answer is the orchestrator's, not his words). Carried defaults (stated to him, not objected to, not rulings): (i) options hidden today stay hidden; (ii) the sentence is the bare words Not yet evaluated; (iii) the loading-screen Lot line is hidden for an out-of-window lot; (iv) the lookup response withholds lot_size_sqm and lot_size_sqft for an out-of-window lot; (v) a lot with no recorded size stays as today: its options show and its numbers are sent. Answers to plan section 8: question 1 A (RR-0612 2b); question 2 B (default ii); question 3 B (default iii); question 4 B (the seed descriptions stay; the comment at project.ts:87 is edited); question 5 A (SITTING.md:42 option (a), the check is in the customer projection; B dropped). Commit 0 adds the MF-104 row (.cursor/MCFRONTEND-QUEUE.md; Next free id MF-105 by dated note; ids claimed ~/Buildo-scratch/ids/MF-104 and round-219), scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json (round 219; no by-law move; report moves in expected_other_moves) and docs/reports/panels/MF-104.json. Spec 126 section 11b.3 (126:969) and 11b.7 row A4 (126:1060) were read (fe.53): no row there constrains the rule; Spec 126:63 (not_evaluated always shown; closed status list) and the 11a.3 note at 126:809 are the constraints. Order (plan section 6): commits 1 and 2 land after task-474 (card 9) folds to wf2/board.
++
++2026-11-30 (lane BL-MB74, build): commit 1 red attempt, L1 alone in src/tests/report-lot-size-rule.logic.test.ts with the task file staged; the pre-commit related run refuses it (no status_text line for not_evaluated:lot_size_implausible on the tip). Red output kept at docs/reports/reviews/task-74/red-L1.out.
++
++2026-11-30 (lane BL-MB74, build): commit 2 red attempt, L1-L12 in src/tests/report-lot-size-rule.logic.test.ts with the task file staged, the commit 1 registry line built first in the worktree (seed-report-v2.mjs --write, --check clean; report-schema.mjs --check clean) so L2 is red on the missing rule; the pre-commit related run refuses it. Red output kept at docs/reports/reviews/task-74/red-L2-L11.out.
++
++2026-12-01 (lane BL-MB74, build): commit 1 on the post-task-474 tip (wf2/mb74 fcf27465a = merge of wf2/board 1c2a4b20c). seed-report-v2.mjs --check and report-schema.mjs --check clean on that tip (RS-0..RS-11 PASS). Commit 1 lands L1 alone in src/tests/report-lot-size-rule.logic.test.ts (red: docs/reports/reviews/task-74/red-L1.out), the status_text line not_evaluated:lot_size_implausible = Not yet evaluated in seed-report-v2.mjs, report-presentation.json regenerated by --write (1 line), and the 105 goldens restamped by report-capture.ts (72) then report-page-capture.ts (32 page goldens and web_landing.sample.json), fingerprint only; byte proof docs/reports/reviews/task-74/restamp-fingerprint-only.txt: other changes: 0 (props files changed: 0). Green: the landed commit's hook tail.
++
++2026-12-01 (lane BL-MB74, build): commit 2, the rule. L2-L12 added to src/tests/report-lot-size-rule.logic.test.ts (red: docs/reports/reviews/task-74/red-L2-L11.out, the registry line on disk and no rule, 36 failed at designed assertions; L4 guard red by a planted <= at the minimum, docs/reports/reviews/task-74/red-L4-planted.out). Code: src/lib/report-projection/project.ts exports LOT_SIZE_IMPLAUSIBLE and tests the window once per lot (gated, then hidden, then the lot-size reason on the options left; the reason wins over every other; lot.size and sheet.record not sent; the lineage flag reuses the value); src/lib/parcels/consumer-lookup.ts withholds lot_size_sqm and lot_size_sqft outside the window (default iv); src/lib/parcels/what-we-checked.ts sends no area line outside the window (default iii). Spec 126 11a.3 dated note 2026-11-30. npm run typecheck and eslint clean. Green: the landed commit's hook tail (related run of the staged files).
++
++2026-12-01 (lane BL-MB74, build): Files line gains src/tests/report-checked-producer.logic.test.ts (by the backlog CLI, description Files line). Commit 2's first attempt was refused by the pre-commit related run: N-2 at report-checked-producer.logic.test.ts:214 (task-267) expected a 0.6 m2 lot to show the area line "6 sq ft · 1 m²"; default iii hides it outside the window. The orchestrator decision of 2026-12-01 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3319, not a ruling; pre-approved-decision criteria) rules the pin stale under RR-0612 item 2a (MORNING-DECISIONS.md:3140, the lot's own size is hidden outside the 50 to 5,000 m2 window). Test-only edit of N-2: 0.4 m2 still has no area line; 0.6 m2 now has no area line; the LOT fixture size 246.40 m2 keeps the sq-ft-first format "2,652 sq ft · 246 m²" that the task-267 comment protects. No code change.
+ <!-- SECTION:NOTES:END -->
+diff --git a/docs/reports/panels/MF-104.json b/docs/reports/panels/MF-104.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..236238265a1d08c78e7f39e52f3d3dab8d9c03d4
+--- /dev/null
++++ b/docs/reports/panels/MF-104.json
+@@ -0,0 +1,33 @@
++{
++  "task": "MF-104",
++  "item": "task-74 (1.1): a lot whose stored size is under 50 m2 or over 5,000 m2 shows every option that would be shown, or is already not evaluated, as Not yet evaluated with the one closed reason lot_size_implausible and no number, and the lot's own size (lot.size, sheet.record) is hidden, on every customer read (web, phone, Tracked Lots) through the one shared projection; the lookup response withholds lot_size_sqm and lot_size_sqft and the loading-screen Lot line is not sent for such a lot; the window is the existing pinned constant LOT_SIZE_PLAUSIBLE_M2 (50 and 5,000, operator D-7 a and ONE-13 a).",
++  "class": "E",
++  "stage": 1,
++  "date": "2026-11-30",
++  "head": "prereg 1 (round 219); commits 0, 1 (registry line and restamp), 2 (rule, tests, spec note)",
++  "cards": [
++    "Operator, verbatim (RR-0167, decision-37, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:738): \"ONE-13 a\" (option (a), ~/Buildo-scratch/lanes-20261117/gap-register/SITTING.md:42: outside the bounds the customer page shows the not-evaluated state with one closed reason text and no number).",
++    "Operator, verbatim (RR-0607, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3119): \"yes to task 94 and 74\".",
++    "Operator, verbatim (RR-0612, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3140): \"1. a 2.a. y 2b. yes 3. yes 4. yes 5. yes 6. change to 8 house types\" (2a: the lot's own size is hidden too; 2b: the lot-size reason always wins, the orchestrator's reading of yes as the recommended answer)."
++  ],
++  "plan": "PLAN-74-v1 on the task-74 card (Implementation Plan), reviewed by the repo review tool on docs/reports/reviews/task-74/context-r1.md (plan lens set and three seats); every finding ruled by the separate plan grounder in docs/reports/reviews/task-74/GROUNDER-PLAN.md and TRIAGE-PLAN.md; questions ruled in QUESTIONS-RULED.md. Tests first: section 3 of the plan governs. Carried defaults i to v of plan section 8 are defaults stated to the operator, not rulings.",
++  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, run by the orchestrator from the board (RR-0612 item 1), filed in docs/reports/lanes/2026-11-30/BL-MB74/; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
++  "seats": [
++    "DeepSeek plan lens set, round 1 (grounded)",
++    "integration, reality-check and regression seats (plan)",
++    "separate plan grounder (GROUNDER-PLAN.md)",
++    "DeepSeek output lens set (owed at output, run from the board)"
++  ],
++  "verdict": "PLAN RULED; OUTPUT owed",
++  "blockers": [
++    "commits 1 and 2 land after task-474 (card 9) folds to wf2/board (plan section 6): the restamp runs the capture tools on that tip"
++  ],
++  "followups": [
++    "the owner-entered lot size: the card that turns the entry on decides which size the rule reads (L12 it.todo; plan section 10)",
++    "metering of an out-of-window lot once scenario lines enter the cost menu (MB-94 or MB-44): a later card's question (plan section 10)"
++  ],
++  "evidence": "docs/reports/lanes/2026-11-30/BL-MB74/",
++  "notes": [
++    "Spec 126 section 11b.3 (the report page row mobile_parcel_detail, 126:969) and section 11b.7 (A4 Report, 126:1060 \"scenario cards with headline numbers\") were read first (fe.53); no row or amendment there constrains this rule. The constraint is Spec 126:63 \"not_evaluated and not_modelled always shown, never hidden; status words come from a closed list\" and the 11a.3 precedent at 126:809 (not_in_engine_population displays as \"Not yet evaluated\")."
++  ]
++}
+diff --git a/docs/specs/02-web-admin/126_maxbld_surface_standard.md b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+index e8655909bf211959f1df92f402b3aaafd2f9fbe9..aed8d7f991b854f2b603fd7f047fad6a61927f25 100644
+--- a/docs/specs/02-web-admin/126_maxbld_surface_standard.md
++++ b/docs/specs/02-web-admin/126_maxbld_surface_standard.md
+@@ -811,6 +811,8 @@ Rule: an `at_least` value renders "at least" beside the number on every target.
+ 
+ > Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · C2; operator, verbatim: "1 a" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0319), his answer to option (a) of the table the orchestrator put to him at :1398 (that is the orchestrator's table text, not his words: "1 failed compute: (a) error screen with Try again, not counted, or (b) \"not evaluated\" page [rec a]"; his words on that table are only "1 a 2 b 3 a 4 a 5 c 6 accept", :1399); and "Phone retires yes" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1409, RR-0325), whose meaning, that the phone keeps its 3 retries before the error screen shows, is the orchestrator reading at :1410 and not his words): this corrects the sentence of the 2026-11-20 note above (lane BL-STN1, task-90) that a failed compute is the lifecycle `error` with a closed not_evaluated:<reason>. A failed compute shows the error screen with Try again and is not counted; no closed not_evaluated reason is shown for a failure. The rest of that note is unchanged and its earlier wording is kept as written. Spec 100:123 ("a core or query error is the route's existing 500 with no page and no meter") stands (Spec 100 carries the matching note).
+ 
++> Dated note 2026-11-30 (M-246, prior text kept; MF-104 · McFrontend queue · lane BL-MB74, task-74 (1.1); operator, verbatim: "ONE-13 a" (RR-0167, backlog/decisions/decision-37, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:738; the option he chose, ~/Buildo-scratch/lanes-20261117/gap-register/SITTING.md:42 option (a): "Outside the bounds the customer page shows the not-evaluated state with one closed reason text and no number"), "yes to task 94 and 74" (RR-0607, MORNING-DECISIONS.md:3119) and "1. a 2.a. y 2b. yes 3. yes 4. yes 5. yes 6. change to 8 house types" (RR-0612, MORNING-DECISIONS.md:3140; 2a put to him as "does \"no number\" include the lot's own size at the top of the report: yes = hidden too", 2b as "lot-size reason always wins over a more specific reason"; that 2b yes is the recommended answer is the orchestrator's reading)): the closed list gains a second producer-decided `not_evaluated` reason, `lot_size_implausible`, which displays as "Not yet evaluated" (the same bare words as `not_in_engine_population`, the note of 2026-11-12 above). It is the state of every option that would show (or is already not evaluated) on a lot whose stored size is under 50 m² or over 5,000 m² (the pinned window `LOT_SIZE_PLAUSIBLE_M2`, inclusive, `src/lib/report-projection/project.ts`); options hidden by their stored status stay hidden (gated first, then hidden, then this reason). It wins over every other reason, stored or producer-decided (RR-0612 2b). No number is sent for such a lot, its own size included (`lot.size`, `sheet.record`; RR-0612 2a). The same window withholds the lot size from the lookup response and the "Lot:" line of the loading screen for such a lot. A lot with no recorded size is unchanged. The admin lineage keeps the flag `lot_size_implausible` and the stored rows. The reason is decided at read time from the stored size and the pinned window; it is never written to Layer 3.
++
+ ### 11a.4 Per-reading confidence and provenance
+ 
+ Every reading carries `confidence` (closed set `high | medium | medium-low | low`, the switchboard confidence row of McBylaws, M-378 dated amendment), an `evidence` pointer, and `source` provenance: `estimated` | `permit` | `plan` | `user` (exact source values against the McBylaws catalogue unverified). `entered_at` is present for `user`. Confidence by source (Q-MF4 a): estimated low, user medium, verified high. Shown beside each reading, never hidden.
+@@ -1002,6 +1004,8 @@ A converted-surfaces manifest has two-direction totality against the MaxBLD-scop
+ 
+ > Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0546, operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824); RR-0545, verbatim: "ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page" (MORNING-DECISIONS.md:2819)): fe.53 first: the rows of this table read for the pages this card changes are `web_landing` (STATIC, MF-46), `web_login` (existing, shared, MF-46), terms (MF-46) and `web_subscribe*` (hosted, MF-47), and the §11b.7 amendments read are the W3 note of MF-86 (task-466) and the two W8 notes of MF-52 (task-468). Every MaxBLD web page is drawn in Daylight from ONE class table per binding (FE-61): the page key `look` is retired, no dark table is kept, and the MaxBLD layout under `src/app/(maxbld)/parcel-tool/` is light with Inter. `web_landing` matches the approved Lot Intelligence artifact (landing-v11) part by part, with the closed parts N1 to N4 of RR-0549 (FE-62). One new STATIC surface: `web_account_delete` (S-102, states static, error and unauthorized; MF-100), below in §11b.7.
+ 
++> Dated note 2026-11-30 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0586, operator, verbatim: "Let's remove teh extra report cost - because we can't charge for that now.  1. build now - add the server later 2. yes 3. Leave it off 4. draw first 5. build it" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3025); RR-0589, verbatim: "- We are removing the Extra reports need a paid plan and you can set the montly limit. 2. No 3. Yes." (MD:3040); RR-0620, verbatim: "1 yes 2. yes 3 yes" (MD:3183); RR-0612 item 6, verbatim: "6. change to 8 house types" (MD:3140)): the Help page draws the Small Pages v8 contact form (Topic, Your email, Message, Send message); until the server send lands (task-476) the form has no action and Send is a disabled submit, with no line beside it (RR-0589 item 2, RR-0620 item 1). The six topic mail links of the 2026-11-12 note above are off the Help page (RR-0620 item 2); the `mailto` role and the inbox read stay in the contract, used by no page. No web page carries a line stating a charge for extra reports, "Extra reports need a paid plan." or "You can set a monthly limit in Account." (plans and landing boxes, RR-0586 (a), RR-0589 items 1 and 3; a departure from Small Pages and the landing artifact by ruling). The landing sample's last check line reads "196 by-law checks across 8 house types" (illustrative, RR-0601; the artifact reads 5).
++
+ ### 11b.4 The libraries
+ 
+ Operator, verbatim: "D-0-D-4 approved D-3 we should used our existing components and approach as detailed in the mobile build specs" (record "Operator rulings 2026-11-09: programme card v2.1 Part A, D-9").
+@@ -1096,6 +1100,8 @@ Reading (record, same section): A = the report detail is the expanded card; B =
+ 
+ > Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0567, operator, verbatim: "follo-up card approved for card 9, 2. same follow up card - add it 3 3. add this to the follow card as well 4. yes add it - approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2932)): four things the approved artifact and mock draw are NOT built by card 9 and are owed to the follow-up card task-479 ("McWeb and McApp card 10"); each is a gap against the approved design, not an accepted difference: (1) the landing's sample frame bar, the house mark and the words Sample report across the top of the frame (`~/Buildo-scratch/mcfrontend/landing-v11/src.html:138`, `:429-435`); (2) the trial box marked as the first offer, its 2 px amber ring with the deep shadow and the filled amber Start free trial button (`src.html:316`, `:521-523`); (3) the landing footer band on the band colour with the MaxBLD wordmark, the Pricing link and the link row (`src.html:331-336`, `:536-546`); (4) the Delete account link on the web Account page in the destructive red text of the mock (`~/Buildo-scratch/mcfrontend/small-pages-v8/account.html:130` `.btn.d`, the link at `:282`), drawn today with the shared prose link class.
+ 
++> Dated note 2026-11-30 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0586 item 2, operator, verbatim: "2. yes" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3025); RR-0594, verbatim: "sounds good!" (MD:3064; put to him: the plans page goes public only with the pay buttons still refusing a signed-out person)): W3's `/subscribe` (`web_plans`) is a public maxbld.ca host-table row (`src/lib/auth/host-policy.ts`); `/subscribe/success` and `/subscribe/cancel` stay authenticated. Signed out, the page reads no entitlement row, its header shows Log in, and a plan button still posts: the server action returns NOT_SIGNED_IN, creates nothing and sends the visitor to `/signup?redirect=/subscribe` (`SIGNUP_TO_PLANS`; the task plan's line, an orchestrator reading logged 2026-11-30, not a ruling). The 2026-11-28 MF-86 note's "each an authenticated maxbld.ca host-table row" is kept as written and no longer holds for `/subscribe`.
++
+ **Admin pages that feed MaxBLD.**
+ 
+ | Id | Page | Route | What is special | Queue |
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8240c4dec69803193ee8d2ed34082c47dab83578
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-104-1.json
+@@ -0,0 +1,117 @@
++{
++ "$comment": "Pre-registration, task MF-104 (task-74, 1.1 the customer rule for implausible lot sizes, lane BL-MB74), prereg 1, committed alone and first, before the MF-104 work commits (.cursor/MCBYLAWS-QUEUE.md:109). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine path is touched (the rule is applied at read time by the one report projection, src/lib/report-projection/project.ts), so every total below is the unchanged MF-48-4 prereg total (round 217, the newest prereg on this tip). rules[] holds RULED register rows only (arm-C McFrontend judgement, cite-arms.mjs): FE-05 (no maths in the UI; the server decides), FE-06 (honest display: not_evaluated always shown; closed status list), FE-18 (every displayed field binds to a source), FE-41 (a not-evaluated option is listed with the existing not-evaluated text and no size; a hidden option is in neither the list nor the count). FE-39 (the not_in_engine_population precedent) is OWED and so is not listed. The report-page moves the plan expects are in expected_other_moves (plan PLAN-74-v1 section 3 commit 0). In-file round 219 (claimed in ~/Buildo-scratch/ids/round-219).",
++ "schema": "coa-round-prereg-v1",
++ "round": 219,
++ "task": "MF-104",
++ "rules": [
++  "FE-05",
++  "FE-06",
++  "FE-18",
++  "FE-41"
++ ],
++ "rulings": [
++  "RR-0167 / decision-37 (MD:738 \"ONE-13 a\"; option (a) at ~/Buildo-scratch/lanes-20261117/gap-register/SITTING.md:42)",
++  "RR-0607 (MD:3119 \"yes to task 94 and 74\")",
++  "RR-0612 (MD:3140 \"1. a 2.a. y 2b. yes 3. yes 4. yes 5. yes 6. change to 8 house types\"; 2a: the lot's own size is hidden too; 2b: the lot-size reason always wins)"
++ ],
++ "plan_ref": "backlog task-74 Implementation Plan (PLAN-74-v1 as folded after plan review round 1, sections 1, 3 and 8, carried defaults i to v); docs/reports/reviews/task-74/GROUNDER-PLAN.md, TRIAGE-PLAN.md, QUESTIONS-RULED.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "src/tests/report-lot-size-rule.logic.test.ts L1 the registry sentence status_text[\"not_evaluated:lot_size_implausible\"] is exactly \"Not yet evaluated\" (new)",
++  "src/tests/report-lot-size-rule.logic.test.ts L2 an out-of-window lot (49.9, 5000.1, 0.4, 22820 m2): every shown option not_evaluated with reason lot_size_implausible, no option number (new)",
++  "src/tests/report-lot-size-rule.logic.test.ts L3 the same lots send no lot.size and no sheet.record (RR-0612 2a) (new)",
++  "src/tests/report-lot-size-rule.logic.test.ts L4 guard: 50, 5000, 395.6 and null equal today; fast-check property over sizes (new)",
++  "src/tests/report-lot-size-rule.logic.test.ts L5 the lot-size reason wins over any stored reason (RR-0612 2b) (new)",
++  "src/tests/report-lot-size-rule.logic.test.ts L6 hidden statuses stay hidden (default i) (new)",
++  "src/tests/report-lot-size-rule.logic.test.ts L7 four targets and the phone path carry the sentence and no lot size (new)",
++  "src/tests/report-lot-size-rule.logic.test.ts L8 LOT_SIZE_IMPLAUSIBLE constant and registry key (new)",
++  "src/tests/report-lot-size-rule.logic.test.ts L9 Tracked Lots row reads no option and no number (new)",
++  "src/tests/report-lot-size-rule.logic.test.ts L10 lookup response withholds lot_size_sqm and lot_size_sqft (default iv) (new)",
++  "src/tests/report-lot-size-rule.logic.test.ts L11 loading-screen Lot line hidden (default iii) (new)",
++  "src/tests/report-lot-size-rule.logic.test.ts L12 it.todo: the owner-entered size (new)",
++  "src/tests/surfaces/report-golden-parity.logic.test.ts fingerprint fresh after the restamp (unchanged test)",
++  "src/tests/admin-report-preview-live.logic.test.ts :382-399 and :461-464 (unchanged test, must stay green)"
++ ],
++ "expected_other_moves": [
++  "the golden 25 lots (all 156.63 to 947.38 m2, inside the window): 0 values move on any report target",
++  "a lot whose stored lot_size_sqm is under 50 or over 5,000 m2: every option that would be shown, or is already not evaluated, moves to not_evaluated with reason lot_size_implausible (displayed \"Not yet evaluated\"); options hidden today (not_permitted, not_applicable, not_buildable) stay hidden (default i); the lot loses lot.size (F2) and sheet.record (H0) (RR-0612 2a)",
++  "on out-of-window lots the reason not_in_engine_population becomes lot_size_implausible, and a stored reason sentence (for example the semi prompt or no existing house) is replaced by Not yet evaluated (RR-0612 2b); about 6,200 lots at most (4,297 under, 1,923 over, the comment at src/lib/report-projection/project.ts:87, not re-read: UNVERIFIED)",
++  "in-window lots and lots with no recorded size (default v): 0 moves",
++  "the lookup response sends lot_size_sqm and lot_size_sqft as null for an out-of-window lot (default iv); the loading-screen Lot line is not sent for it (default iii)",
++  "report-presentation.json gains one status_text line; the 105 goldens that carry its fingerprint are restamped by the capture tools, fingerprint only (other changes: 0), after task-474 folds"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure; the Layer 2 table_version and every golden and oracle file"
++}
+diff --git a/scripts/surfaces/_schema/report-presentation.json b/scripts/surfaces/_schema/report-presentation.json
+index e0ba2ea6b10163c47e036cedf6673f7874daffb8..890659e06156ddef86bb86dcfede86e92715dd11 100644
+--- a/scripts/surfaces/_schema/report-presentation.json
++++ b/scripts/surfaces/_schema/report-presentation.json
+@@ -24,6 +24,7 @@
+     "not_evaluated:needs_user_input:semi_lot": "This lot looks like half of a semi-detached house. Enter your house details to see renovation options.",
+     "not_evaluated:coa_factor_unfitted": "Not enough past Committee of Adjustment builds of this form to estimate.",
+     "not_evaluated:not_in_engine_population": "Not yet evaluated",
++    "not_evaluated:lot_size_implausible": "Not yet evaluated",
+     "not_evaluated:coa_factor_unfitted:suite": "Not enough past Committee of Adjustment rear-suite builds to estimate (Q-4: calibrating)."
+   },
+   "field_trust": {
+diff --git a/scripts/surfaces/_schema/seed-report-v2.mjs b/scripts/surfaces/_schema/seed-report-v2.mjs
+index 7ab5feba39c6375b057a196bfa39be633dee334c..69467f26c39ec08c616087ae90f5656d31ec968d 100644
+--- a/scripts/surfaces/_schema/seed-report-v2.mjs
++++ b/scripts/surfaces/_schema/seed-report-v2.mjs
+@@ -598,6 +598,7 @@ const pres = {
+     'not_evaluated:needs_user_input:semi_lot': 'This lot looks like half of a semi-detached house. Enter your house details to see renovation options.',
+     'not_evaluated:coa_factor_unfitted': 'Not enough past Committee of Adjustment builds of this form to estimate.',
+     'not_evaluated:not_in_engine_population': 'Not yet evaluated', // MB-94 (c), Spec 126 11a.3 dated note 2026-11-12 (R-2 literal)
++    'not_evaluated:lot_size_implausible': 'Not yet evaluated', // task-74 (MF-104), ONE-13 a, RR-0612; Spec 126 11a.3 dated note 2026-11-30
+     'not_evaluated:coa_factor_unfitted:suite': 'Not enough past Committee of Adjustment rear-suite builds to estimate (Q-4: calibrating).',
+   },
+   field_trust: { note: 'per-field trust is not generated yet: the catalogue rows carry no trust tier (McBylaws catalogue, row owed); never hand-listed' },
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+index a5eea909eaae926ba58b9b41a31641ec890a0746..ddc1b4d1c574cb57997782bf0c1ce02379e69a4b 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json
+@@ -4627,7 +4627,7 @@
+     "files": {
+       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
+       "scripts/surfaces/_schema/binding-sources.json": "83f21d237a12c9b6",
+-      "scripts/surfaces/_schema/report-presentation.json": "52a0e98a80dc2a1e",
++      "scripts/surfaces/_schema/report-presentation.json": "c2a07a16d7b68527",
+       "scripts/surfaces/_schema/report-tree.schema.json": "9659f255f0039065",
+       "scripts/surfaces/_schema/report-v2.decl.json": "e94420473d0b7861",
+       "scripts/surfaces/_schema/report-page.json": "5831e85c75fed373",
+diff --git a/src/lib/parcels/consumer-lookup.ts b/src/lib/parcels/consumer-lookup.ts
+index a2ae0cf7ea48eedac0aa7563d308ed64157d2f17..580e8672332edb2d7142111e9a4c855438dc1d55 100644
+--- a/src/lib/parcels/consumer-lookup.ts
++++ b/src/lib/parcels/consumer-lookup.ts
+@@ -108,6 +108,7 @@ export function assembleConsumerPayload(
+   for (const c of CONSUMER_HEADLINE_COLS) {
+     const v = row[c];
+     if (v == null || CONSUMER_WITHHELD_LEGACY_COLS.has(c)) { areas[c] = null; continue; }
++    if ((c === 'lot_size_sqm' || c === 'lot_size_sqft') && num(row.lot_size_sqm) !== null && !plausibleSize(row.lot_size_sqm)) { areas[c] = null; continue; } // task-74 default iv (ONE-13 a; RR-0612 2a)
+     if (typeof v === 'boolean') { areas[c] = String(v); continue; }
+     if (typeof v === 'string') { areas[c] = Number.isNaN(Number(v)) ? v : num(v); continue; }
+     areas[c] = num(v);
+diff --git a/src/lib/parcels/what-we-checked.ts b/src/lib/parcels/what-we-checked.ts
+index 7f2ccadfe537b5c32d38317d145efd45b9e3ee30..ff064d8bd3b476069104f86605b88034b5b1f792 100644
+--- a/src/lib/parcels/what-we-checked.ts
++++ b/src/lib/parcels/what-we-checked.ts
+@@ -26,6 +26,7 @@
+ import universe from '../../../scripts/seeds/bylaw/universe.lock.json';
+ import { logError, logWarn } from '@/lib/logger';
+ import { areaSqftM2Dot } from '@/lib/parcels/display-rules';
++import { LOT_SIZE_PLAUSIBLE_M2 } from '@/lib/report-projection/project';
+ import { readReportCheckPace, type Queryable, type ReportCheckPace } from './report-check-pace';
+ 
+ export { REPORT_CHECK_BOUNDS, REPORT_CHECK_KEYS, readReportCheckPace } from './report-check-pace';
+@@ -117,7 +118,7 @@ export function citywideLines(row: CitywideRow | undefined, regulations: number)
+ export function lotLines(lot: LotRow, decisions: number | null): Array<{ key: string; value?: string; types?: string }> {
+   const out: Array<{ key: string; value?: string; types?: string }> = [];
+   const area = lot.lot_size_sqm === null ? null : Number(lot.lot_size_sqm);
+-  if (area !== null && Number.isFinite(area) && Math.round(area) >= 1) out.push({ key: 'area', value: fmtArea(area) });
++  if (area !== null && Number.isFinite(area) && Math.round(area) >= 1 && area >= LOT_SIZE_PLAUSIBLE_M2.min && area <= LOT_SIZE_PLAUSIBLE_M2.max) out.push({ key: 'area', value: fmtArea(area) }); // task-74 default iii
+   const limits = positive(lot.limits_evaluated);
+   const types = positive(lot.types_evaluated); // N-1 (b): the house types the count runs across, from data
+   if (lot.has_resolution && lot.lot_gate === GATE_EXCEPTION_NOT_AUTHORED) out.push({ key: 'limits_gated' });
+diff --git a/src/lib/report-projection/project.ts b/src/lib/report-projection/project.ts
+index 0010a616d7a28369e699e6cd590bcca2f5677647..1b1bfe4e9eff52ce87fa218e17eb71fd223848b6 100644
+--- a/src/lib/report-projection/project.ts
++++ b/src/lib/report-projection/project.ts
+@@ -66,7 +66,8 @@ export interface Lineage {
+   layer3: { increments: string[]; catalogue_sha: string[]; switchboard_sha: string[]; settings_sha: string[]; rows: number };
+   freshness: Freshness;
+   lot_size_implausible: boolean;
+-  /** `reason` is set only for the closed reason this producer itself decides (MB-94 (c): `not_in_engine_population`); a stored row's own reason stays in `fields`. */
++  /** `reason` is set only for the closed reasons this producer itself decides (MB-94 (c): `not_in_engine_population`; task-74: `lot_size_implausible`,
++   *  which wins); a stored row's own reason stays in `fields`. */
+   options: Record<string, { building_type: string; stored_status: string | null; shown_as: 'shown' | 'hidden' | 'not_evaluated'; reason: string | null }>;
+   unbound_types: string[];
+   /** D-46: the page fields with a user_input source, projected as not evaluated (never a value). */
+@@ -84,7 +85,9 @@ type Json = Record<string, unknown>;
+ type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'user_input'; member: string };
+ export interface Binding { section: string; building_type: string | null; key: string; unitPart: boolean; rule: string; field: string; source: Source }
+ 
+-/** Plausible lot size bounds in m² (operator D-7 a, reality F-3: 4,297 lots under 50 m², 1,923 over 5,000 m²; ONE-13 a); outside them the banner flags it.
++/** Plausible lot size bounds in m² (operator D-7 a, reality F-3: 4,297 lots under 50 m², 1,923 over 5,000 m²; ONE-13 a); outside them the customer report
++ *  shows every option that would show as Not yet evaluated with the reason LOT_SIZE_IMPLAUSIBLE and no number, the lot size included (task-74; RR-0612
++ *  2a, 2b), and the admin lineage keeps the flag lot_size_implausible.
+  *  FIX.PROJ (task-372, D9; core.8): two registered pinned logic variables, read from the seed by pinnedSetting. */
+ export const LOT_SIZE_PLAUSIBLE_M2 = Object.freeze(pinnedWindow(seed as unknown as Record<string, unknown>, 'maxbld_report_lot_size_implausible_min_sqm', 'maxbld_report_lot_size_implausible_max_sqm'));
+ /** Square feet per square metre: the pinned logic variable parcels_sqm_to_sqft (D2, fe.44, core.8), read once here and passed to the formatter. */
+@@ -155,6 +158,9 @@ const PERMITTED_FIELD = 'permitted';
+ const NOT_EVALUATED = 'not_evaluated';
+ /** MB-94 (c), Spec 126 11a.3 dated note 2026-11-12 (R-2): the reason of every option on a lot with no stored Layer 3 rows (never stored; the producer decides it). */
+ export const NOT_IN_ENGINE_POPULATION = 'not_in_engine_population';
++/** task-74 (ONE-13 a, decision-37; RR-0612 2b), Spec 126 11a.3 dated note 2026-11-30: the reason of every option that would show on a lot whose stored size
++ *  is outside LOT_SIZE_PLAUSIBLE_M2 (never stored; the producer decides it, and it wins over any other reason). */
++export const LOT_SIZE_IMPLAUSIBLE = 'lot_size_implausible';
+ const STATUS_TEXT = (presentation as unknown as { status_text: Record<string, string> }).status_text;
+ const isTextRule = (r: string): boolean => (TEXT_RULES as readonly string[]).includes(r);
+ /** The weakest confidence word among a stored row's readings (M-481); null when no reading carries one (the page then shows the dash, never a guess). */
+@@ -234,6 +240,9 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+   // R-2 literal: per LOT, whatever its stamp or gate (the freshness verdict keeps naming those); a lot with some rows keeps per-option states
+   const noEngineRows = stored.length === 0;
+   const rowOf = (bt: string, field: string): StoredRow | undefined => stored.find((r) => r.building_type === bt && r.field_id === field);
++  // task-74: one window test for the whole lot (inclusive; a lot with no recorded size is not implausible, default v)
++  const lotSize = num(lot.columns[LOT_SIZE_COLUMN]);
++  const implausible = lotSize !== null && (lotSize < LOT_SIZE_PLAUSIBLE_M2.min || lotSize > LOT_SIZE_PLAUSIBLE_M2.max);
+ 
+   const hidden: string[] = [];
+   const notEvaluated: string[] = [];
+@@ -244,15 +253,18 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+     let shownAs: 'shown' | 'hidden' | 'not_evaluated' = 'not_evaluated';
+     if (!gated && status !== null && HIDDEN_STATES.includes(status)) shownAs = 'hidden';
+     else if (!gated && status === PERMITTED) shownAs = 'shown';
++    if (implausible && shownAs === 'shown') shownAs = 'not_evaluated'; // task-74: gated, then hidden (stays hidden, default i), then the lot-size rule
+     if (shownAs === 'hidden') hidden.push(o.id);
+     if (shownAs === 'not_evaluated') notEvaluated.push(o.id);
+     if (shownAs === 'shown') shownPermitted.add(o.id);
+-    options[o.id] = { building_type: o.building_type, stored_status: status, shown_as: shownAs, reason: shownAs === 'not_evaluated' && noEngineRows ? NOT_IN_ENGINE_POPULATION : null };
++    const reason = shownAs !== 'not_evaluated' ? null : implausible ? LOT_SIZE_IMPLAUSIBLE : noEngineRows ? NOT_IN_ENGINE_POPULATION : null; // RR-0612 2b: lot size wins
++    options[o.id] = { building_type: o.building_type, stored_status: status, shown_as: shownAs, reason };
+   }
+ 
+   const values: Record<string, string> = {};
+   for (const b of BINDINGS) {
+     if (b.source.kind === 'user_input') continue; // D-46: never a value; named in lineage.user_inputs_not_evaluated
++    if (implausible && b.source.kind === 'parcels' && b.source.column === LOT_SIZE_COLUMN) continue; // task-74, RR-0612 2a: no lot size number either
+     if (b.rule === 'reason_text') {
+       // Spec 78 6.6 rule 5: a not-evaluated option shows its stored reason in See details (the ruled status text), never on the face.
+       const r = b.building_type !== null && options[b.section]?.shown_as === 'not_evaluated' ? rowOf(b.building_type, b.field) : undefined;
+@@ -284,7 +296,6 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+     if (typeof text === 'string' && text !== '') values[b.key] = text;
+   }
+ 
+-  const lotSize = num(lot.columns[LOT_SIZE_COLUMN]);
+   const boundTypes = new Set(OPTIONS.map((o) => o.building_type));
+   const lineage: Lineage = {
+     parcels_id: lot.id,
+@@ -301,7 +312,7 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
+       rows: stored.length,
+     },
+     freshness: freshnessOf(stamp, rows, current, record),
+-    lot_size_implausible: lotSize !== null && (lotSize < LOT_SIZE_PLAUSIBLE_M2.min || lotSize > LOT_SIZE_PLAUSIBLE_M2.max),
++    lot_size_implausible: implausible,
+     options,
+     unbound_types: distinct(stored.map((r) => (boundTypes.has(r.building_type) ? null : r.building_type))),
+     user_inputs_not_evaluated: distinct(BINDINGS.map((b) => (b.source.kind === 'user_input' ? b.field : null))),
+diff --git a/src/tests/report-checked-producer.logic.test.ts b/src/tests/report-checked-producer.logic.test.ts
+index 63d9ec65494a8c0ada89f61ac1d625e5326a482a..6d6e6757706cbc7ae4d491fb490e7b5528e3190f 100644
+--- a/src/tests/report-checked-producer.logic.test.ts
++++ b/src/tests/report-checked-producer.logic.test.ts
+@@ -211,7 +211,9 @@ describe('P6 OUTPUT panel folds', () => {
+   });
+   it('N-2: an area that rounds below 1 m² is omitted', () => {
+     expect(lotLines({ ...LOT, lot_size_sqm: '0.4' } as never, 1).map((l) => l.key)).not.toContain('area');
+-    expect(lotLines({ ...LOT, lot_size_sqm: '0.6' } as never, 1)[0]).toEqual({ key: 'area', value: '6 sq ft · 1 m²' }); // task-267: the report area rule (sq ft first)
++    // task-74 (RR-0612 2a, default iii): 0.6 m² is outside the 50 to 5,000 m² window, so no area line (orchestrator decision 2026-12-01, MORNING-DECISIONS.md:3319)
++    expect(lotLines({ ...LOT, lot_size_sqm: '0.6' } as never, 1).map((l) => l.key)).not.toContain('area');
++    expect(lotLines({ ...LOT, lot_size_sqm: '246.40' } as never, 1)[0]).toEqual({ key: 'area', value: '2,652 sq ft · 246 m²' }); // task-267: the report area rule (sq ft first)
+   });
+   it('N-4: the by-law date is sent only with a counted limits line', async () => {
+     const counted = await readWhatWeChecked(fakeDb() as never, 'P1');
+diff --git a/src/tests/report-lot-size-rule.logic.test.ts b/src/tests/report-lot-size-rule.logic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..45e58fbaa51b3eccf5b422f962965474012bd308
+--- /dev/null
++++ b/src/tests/report-lot-size-rule.logic.test.ts
+@@ -0,0 +1,272 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.3 (closed status list; the not_evaluated reasons and their sentences);
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-06 (honest display), FE-41 (a not-evaluated option, no size).
++//
++// task-74 (1.1, MF-104) · the customer rule for implausible lot sizes. ONE-13 a (RR-0167, decision-37, MORNING-DECISIONS.md:738): lots under 50 m2 or
++// over 5,000 m2 show the "Not yet evaluated" state with one closed reason and no number; RR-0612 (MORNING-DECISIONS.md:3140) 2a: the lot's own size is
++// hidden too; 2b: the lot-size reason always wins. Plan PLAN-74-v1 section 3 (tests first, red through the real hooks), carried defaults i to v:
++//   L1  the registry sentence of the reason is the bare words "Not yet evaluated" (default ii; no digit, fe.05).
++//   L2  an out-of-window lot with permitted, computed rows: every option not_evaluated with reason lot_size_implausible, no option number; the admin
++//       lineage keeps the stored rows and the flag (the same call is the admin preview's).
++//   L3  the same lots send no lot.size and no sheet.record (RR-0612 2a).
++//   L4  guard: at 50, 5000, 395.6 and null size the response is today's (default v); a property over sizes inside the window.
++//   L5  the lot-size reason wins over a no-row, gated or stored reason (RR-0612 2b); inside the window each keeps its own.
++//   L6  hidden statuses stay hidden on an out-of-window lot (default i): gated, then hidden, then the lot-size reason.
++//   L7  buildPage then pageViewOf for every target, and the phone path (mobilePageView), carry the sentence and only the dash for the lot size.
++//   L8  the exported reason word, and the registry key built from it.
++//   L9  the Tracked Lots row of an out-of-window lot picks no option and no number.
++//   L10 the lookup response withholds lot_size_sqm and lot_size_sqft for an out-of-window lot (default iv).
++//   L11 the loading-screen Lot line is not sent for an out-of-window lot (default iii).
++//   L12 the owner-entered size: owed by the card that turns the entry on (plan section 10).
++import { describe, expect, it, vi } from 'vitest';
++import fs from 'node:fs';
++import path from 'node:path';
++import fc from 'fast-check';
++
++vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logWarn: vi.fn(), logInfo: vi.fn() }));
++vi.mock('@/lib/db/client', () => ({ pool: { query: vi.fn() }, withTransaction: vi.fn() }));
++
++import * as P from '@/lib/report-projection/project';
++import { pageBindings, pageOptions, projectStoredPage, RECORD_FIELDS, RECORD_TYPES, SQFT_PER_M2, type LotStamp, type StoredRow } from '@/lib/report-projection/project';
++import { formatPageRule } from '@/lib/report-projection/format';
++import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
++import { buildPage, pageViewOf } from '@/lib/surfaces/report/core';
++import { reportCtx } from '@/lib/surfaces/report/data';
++import { mobilePageView } from '@/lib/parcels/report-page';
++import { pickRowOption } from '@/lib/parcels/tracked';
++import { assembleConsumerPayload } from '@/lib/parcels/consumer-lookup';
++import { lotLines } from '@/lib/parcels/what-we-checked';
++import type { ParcelRow } from '@/lib/admin/parcel-lookup';
++import { TARGETS } from '../../scripts/surfaces/report-checks.mjs';
++
++type Json = Record<string, unknown>;
++const PR = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/_schema/report-presentation.json'), 'utf8')) as {
++  status_text: Record<string, string>;
++  states: { hidden: string[]; null_value: string };
++};
++const SENTENCE = 'Not yet evaluated';
++const REASON = 'lot_size_implausible';
++const OUT = [49.9, 5000.1, 0.4, 22820];
++const EDGE_IN = [50, 5000, 395.6];
++
++const BINDINGS = pageBindings();
++const OPTION_IDS = pageOptions().map((o) => o.id);
++const REASON_KEYS = BINDINGS.filter((b) => b.rule === 'reason_text').map((b) => b.key);
++const SIZE_BINDINGS = BINDINGS.filter((b) => b.source.kind === 'parcels' && b.source.column === 'lot_size_sqm');
++const SIZE_KEYS = SIZE_BINDINGS.map((b) => b.key);
++const DASH = PR.states.null_value;
++
++/** One local helper (the host test's pattern): permitted, computed rows for every option type the page draws, typed with the projector's own StoredRow. */
++const row = (building_type: string, field_id: string, status: string, value: string | null, reason: string | null = null): StoredRow => ({
++  building_type, field_id, increment: 1, status, value, unit: null, reason, flags: null,
++  content_sha: null, catalogue_sha: CURRENT_SEED_SHAS.catalogue_sha, switchboard_sha: CURRENT_SEED_SHAS.switchboard_sha, settings_sha: null, layer2_table_version: 'T74',
++});
++const fullRows = (): StoredRow[] =>
++  RECORD_TYPES.flatMap((bt) => RECORD_FIELDS.map((f) => (f === 'permitted' ? row(bt, f, 'permitted', null) : row(bt, f, 'computed', '100'))));
++const STAMP: LotStamp = { lot_gate: null, table_version: 'T74', evaluator_version: 'T74' };
++const GATED: LotStamp = { ...STAMP, lot_gate: 'G-TEST' };
++const lotAt = (m: number | null) => ({ id: 74, parcel_id: 'T74-LOT', address: null, zoning: null, columns: { lot_size_sqm: m === null ? null : String(m) } });
++const run = (m: number | null, rows: StoredRow[] | null = fullRows(), stamp: LotStamp | null = STAMP) =>
++  projectStoredPage({ lot: lotAt(m), stamp, rows, current: CURRENT_SEED_SHAS });
++const sizeTexts = (m: number): string[] => SIZE_BINDINGS.map((b) => formatPageRule(b.rule, m, SQFT_PER_M2)?.value).filter((t): t is string => typeof t === 'string');
++const withoutSize = (values: Record<string, string>): Record<string, string> => Object.fromEntries(Object.entries(values).filter(([k]) => !SIZE_KEYS.includes(k)));
++
++describe('L1: the reason sentence in the display text registry', () => {
++  it('status_text["not_evaluated:lot_size_implausible"] is exactly "Not yet evaluated", with no digit', () => {
++    const s = PR.status_text['not_evaluated:lot_size_implausible'];
++    expect(s).toBe(SENTENCE);
++    expect(s).not.toMatch(/\d/);
++  });
++});
++
++describe('L2: an out-of-window lot shows every option as Not yet evaluated with the one closed reason', () => {
++  it('the fixture is not vacuous: inside the window every option is shown and option numbers are sent', () => {
++    const { response } = run(395.6);
++    expect(response.not_evaluated).toEqual([]);
++    expect(Object.keys(response.values).some((k) => OPTION_IDS.some((o) => k.startsWith(`${o}.`)) && !REASON_KEYS.includes(k))).toBe(true);
++  });
++  it.each(OUT)('%s m2: not_evaluated is every option, hidden is empty, only the reason sentences are sent', (m) => {
++    const { response, lineage } = run(m);
++    expect(response.not_evaluated).toEqual(OPTION_IDS);
++    expect(response.hidden).toEqual([]);
++    expect(Object.keys(response.values).sort()).toEqual([...REASON_KEYS].sort());
++    for (const k of REASON_KEYS) expect(response.values[k]).toBe(SENTENCE);
++    for (const o of OPTION_IDS) expect(lineage.options[o]).toMatchObject({ shown_as: 'not_evaluated', reason: REASON });
++    expect(lineage.lot_size_implausible).toBe(true);
++    expect(lineage.fields.filter((f) => f.status === 'computed').length).toBeGreaterThan(0); // the admin preview still reads the stored numbers
++  });
++  it('property: any size below the minimum or above the maximum gives every option the reason and no number', () => {
++    const outside = fc.oneof(fc.double({ min: 0, max: 49.999, noNaN: true }), fc.double({ min: 5000.001, max: 1e6, noNaN: true }));
++    fc.assert(fc.property(outside, (m) => {
++      const { response, lineage } = run(m);
++      expect(response.not_evaluated).toEqual(OPTION_IDS);
++      expect(Object.keys(response.values).sort()).toEqual([...REASON_KEYS].sort());
++      for (const o of OPTION_IDS) expect(lineage.options[o]?.reason).toBe(REASON);
++    }), { numRuns: 200 });
++  });
++});
++
++describe('L3: no number, the lot\'s own size included (RR-0612 2a)', () => {
++  it.each(OUT)('%s m2: no lot.size and no sheet.record, and no formatted lot size anywhere in the response', (m) => {
++    expect(SIZE_KEYS.sort()).toEqual(['lot.size', 'sheet.record']);
++    const { response } = run(m);
++    for (const k of SIZE_KEYS) expect(response.values[k]).toBeUndefined();
++    const flat = JSON.stringify(response);
++    for (const t of sizeTexts(m)) expect(flat).not.toContain(t);
++  });
++});
++
++describe('L4: the window is inclusive and nothing else moves (guard; default v)', () => {
++  const ref = run(395.6).response;
++  it.each(EDGE_IN)('%s m2: options shown, numbers and the lot size sent, as today', (m) => {
++    const { response, lineage } = run(m);
++    expect(response.not_evaluated).toEqual([]);
++    expect(response.hidden).toEqual([]);
++    expect(withoutSize(response.values)).toEqual(withoutSize(ref.values));
++    for (const k of SIZE_KEYS) expect(response.values[k]).toBeDefined();
++    for (const o of OPTION_IDS) expect(lineage.options[o]?.reason).toBeNull();
++  });
++  it('a lot with no recorded size stays as today: options shown, numbers sent, no lot size', () => {
++    const { response, lineage } = run(null);
++    expect(response.not_evaluated).toEqual([]);
++    expect(withoutSize(response.values)).toEqual(withoutSize(ref.values));
++    for (const k of SIZE_KEYS) expect(response.values[k]).toBeUndefined();
++    expect(lineage.lot_size_implausible).toBe(false);
++  });
++  it('property: any size inside the window gives today\'s response', () => {
++    fc.assert(fc.property(fc.double({ min: 50, max: 5000, noNaN: true }), (m) => {
++      const { response } = run(m);
++      expect(response.not_evaluated).toEqual([]);
++      expect(withoutSize(response.values)).toEqual(withoutSize(ref.values));
++    }), { numRuns: 200 });
++  });
++});
++
++describe('L5: the lot-size reason always wins (RR-0612 2b)', () => {
++  const partStored = (): StoredRow[] => fullRows().map((r) => (r.field_id === 'permitted' && r.building_type === RECORD_TYPES[0] ? row(r.building_type, 'permitted', 'not_evaluated', null, 'no_existing_house') : r));
++  const lots: Array<[string, StoredRow[] | null, LotStamp | null]> = [
++    ['no rows', [], STAMP],
++    ['table absent', null, STAMP],
++    ['gated, with rows', fullRows(), GATED],
++    ['part-stored (no_existing_house)', partStored(), STAMP],
++    ['part-stored (needs_user_input:semi_lot)', fullRows().map((r) => (r.field_id === 'permitted' ? row(r.building_type, 'permitted', 'not_evaluated', null, 'needs_user_input:semi_lot') : r)), STAMP],
++  ];
++  it.each(lots)('%s, out of window: every option carries lot_size_implausible and the sentence', (_n, rows, stamp) => {
++    for (const m of OUT) {
++      const { response, lineage } = run(m, rows, stamp);
++      expect(response.not_evaluated).toEqual(OPTION_IDS);
++      for (const o of OPTION_IDS) expect(lineage.options[o]?.reason).toBe(REASON);
++      for (const k of REASON_KEYS) expect(response.values[k]).toBe(SENTENCE);
++      for (const k of SIZE_KEYS) expect(response.values[k]).toBeUndefined();
++    }
++  });
++  it('inside the window each lot keeps its own reason', () => {
++    for (const o of OPTION_IDS) expect(run(395.6, [], STAMP).lineage.options[o]?.reason).toBe('not_in_engine_population');
++    for (const o of OPTION_IDS) expect(run(395.6, fullRows(), GATED).lineage.options[o]?.reason).toBeNull();
++    const ps = run(395.6, partStored(), STAMP).response.values;
++    const first = pageOptions().filter((o) => o.building_type === RECORD_TYPES[0]).map((o) => `${o.id}.panel.reason`);
++    expect(first.length).toBeGreaterThan(0);
++    for (const k of first) expect(ps[k]).toBe(PR.status_text['not_evaluated:no_existing_house']);
++  });
++});
++
++describe('L6: options hidden today stay hidden (default i)', () => {
++  it.each(PR.states.hidden)('stored %s on one type, out of window: its options are hidden, the rest carry the reason', (status) => {
++    const bt = RECORD_TYPES[0] as string;
++    const rows = fullRows().map((r) => (r.field_id === 'permitted' && r.building_type === bt ? row(bt, 'permitted', status, null) : r));
++    const hiddenIds = pageOptions().filter((o) => o.building_type === bt).map((o) => o.id);
++    const { response, lineage } = run(22820, rows);
++    expect(response.hidden).toEqual(hiddenIds);
++    expect(response.not_evaluated).toEqual(OPTION_IDS.filter((o) => !hiddenIds.includes(o)));
++    for (const o of hiddenIds) expect(lineage.options[o]).toMatchObject({ shown_as: 'hidden', reason: null });
++    for (const o of hiddenIds) expect(response.values[`${o}.panel.reason`]).toBeUndefined();
++    for (const o of response.not_evaluated) expect(lineage.options[o]?.reason).toBe(REASON);
++  });
++  it('a gated lot shows no option hidden (gated first, then hidden, then the lot-size reason)', () => {
++    const rows = fullRows().map((r) => (r.field_id === 'permitted' && r.building_type === RECORD_TYPES[0] ? row(r.building_type, 'permitted', 'not_permitted', null) : r));
++    const { response, lineage } = run(22820, rows, GATED);
++    expect(response.hidden).toEqual([]);
++    for (const o of OPTION_IDS) expect(lineage.options[o]?.reason).toBe(REASON);
++  });
++});
++
++/** Every part with a key in a page view, wherever the target draws it. */
++const partsByKey = (node: unknown, out: Map<string, string[]> = new Map()): Map<string, string[]> => {
++  if (Array.isArray(node)) node.forEach((n) => partsByKey(n, out));
++  else if (node !== null && typeof node === 'object') {
++    const n = node as Json;
++    if (n.kind === 'value' && typeof n.key === 'string') out.set(n.key, [...(out.get(n.key) ?? []), String(n.text)]);
++    Object.values(n).forEach((v) => partsByKey(v, out));
++  }
++  return out;
++};
++
++describe('L7: every target and the phone path show the sentence and no lot size number', () => {
++  it.each(OUT)('%s m2: the four targets', (m) => {
++    const { response } = run(m);
++    const tree = buildPage(response, reportCtx);
++    const drawn = new Set<string>();
++    for (const target of TARGETS as string[]) {
++      const parts = partsByKey(pageViewOf(tree, { target }, reportCtx));
++      for (const k of REASON_KEYS) for (const t of parts.get(k) ?? []) { expect(t).toBe(SENTENCE); drawn.add(k); }
++      for (const k of SIZE_KEYS) for (const t of parts.get(k) ?? []) { expect(t).toBe(DASH); drawn.add(k); }
++    }
++    for (const k of [...REASON_KEYS, 'lot.size']) expect(drawn.has(k)).toBe(true);
++  });
++  it.each(OUT)('%s m2: the phone path (mobilePageView, the call at lookup-flow.ts:140)', (m) => {
++    const { response } = run(m);
++    let view: unknown;
++    expect(() => { view = mobilePageView(response as unknown as Json); }).not.toThrow();
++    const flat = JSON.stringify(view);
++    expect(flat).toContain(SENTENCE);
++    for (const t of sizeTexts(m)) expect(flat).not.toContain(t);
++  });
++});
++
++describe('L8: the reason word is exported and the registry key is built from it', () => {
++  it('LOT_SIZE_IMPLAUSIBLE is "lot_size_implausible" and has the ruled sentence', () => {
++    const word = (P as unknown as Record<string, unknown>).LOT_SIZE_IMPLAUSIBLE;
++    expect(word).toBe(REASON);
++    expect(PR.status_text[`not_evaluated:${String(word)}`]).toBe(SENTENCE);
++  });
++});
++
++describe('L9: Tracked Lots cannot leak a number', () => {
++  it('an in-window lot picks an option (not vacuous)', () => {
++    expect(pickRowOption(run(395.6).lineage, 'T74-LOT').maxBuild).not.toBeNull();
++  });
++  it.each(OUT)('%s m2: no option and no size, so the row reads Not yet evaluated', (m) => {
++    expect(pickRowOption(run(m).lineage, 'T74-LOT')).toEqual({ optionId: null, optionUnits: null, maxBuild: null });
++  });
++});
++
++describe('L10: the lookup response withholds the lot size outside the window (default iv)', () => {
++  const at = (sqm: number | null, sqft: number | null) => assembleConsumerPayload({ parcel_id: 'T74-LOT', lot_size_sqm: sqm, lot_size_sqft: sqft } as unknown as ParcelRow, []).payload.areas;
++  it.each([[49.9, 537], [22820, 245632]])('%s m2: lot_size_sqm and lot_size_sqft are null', (sqm, sqft) => {
++    const a = at(sqm, sqft);
++    expect(a.lot_size_sqm).toBeNull();
++    expect(a.lot_size_sqft).toBeNull();
++  });
++  it.each([[50, 538], [400, 4305], [5000, 53820]])('%s m2: sent as today', (sqm, sqft) => {
++    const a = at(sqm, sqft);
++    expect(a.lot_size_sqm).toBe(sqm);
++    expect(a.lot_size_sqft).toBe(sqft);
++  });
++});
++
++describe('L11: the loading-screen Lot line is not sent outside the window (default iii)', () => {
++  const lot = (sqm: string | null): Parameters<typeof lotLines>[0] => ({
++    lot_size_sqm: sqm, neighbourhood_id: null, is_in_ravine_protection_area: null, ravine_dataset_version_when_enriched: null,
++    is_heritage_designated: null, heritage_dataset_version_when_enriched: null, has_resolution: false, lot_gate: null, resolved_at: null,
++    limits_evaluated: null, types_evaluated: null, address_number: null, linear_name_full: null,
++  });
++  it.each(['49.9', '5000.1', '22820'])('%s m2: no area line', (sqm) => {
++    expect(lotLines(lot(sqm), null).some((l) => l.key === 'area')).toBe(false);
++  });
++  it.each(['50', '395.6', '5000'])('%s m2: the area line as today', (sqm) => {
++    expect(lotLines(lot(sqm), null).some((l) => l.key === 'area')).toBe(true);
++  });
++});
++
++describe('L12: the owner-entered size', () => {
++  it.todo('the card that turns the owner lot-size entry on decides which size this rule reads (parcels.lot_size_sqm today; entry window 46.45 to 4,645.15 m2)');
++});
+

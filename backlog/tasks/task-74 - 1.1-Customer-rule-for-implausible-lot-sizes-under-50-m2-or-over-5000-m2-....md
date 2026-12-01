@@ -5,7 +5,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MB74'
 created_date: '2026-11-19T04:57:00Z'
-updated_date: '2026-12-01T12:34:00Z'
+updated_date: '2026-12-01T12:55:00Z'
 due_date: '2026-11-26'
 labels:
   - '1'
@@ -45,6 +45,9 @@ references:
   - >-
     compliance:ms-1 backlog/milestones/m-3 -
     increment-1·d-detached-house-+-shared-report-page-.md
+  - docs/reports/lanes/2026-11-30/BL-MB74/REPORT.md
+  - docs/reports/lanes/2026-11-30/BL-MB74/GROUNDER.md
+  - docs/reports/lanes/2026-11-30/BL-MB74/TRIAGE.md
 documentation:
   - backlog/docs/increments/doc-4 - Increment-1-requirements.md
 priority: high
