@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-01T14:16:00Z'
+updated_date: '2026-12-01T14:17:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -507,7 +507,7 @@ W6 RULED (RR-0652, operator, verbatim: keep both.): the web search page keeps bo
 
 The full round on the whole plan (called round 3 in the notes: round 1 the phone plan, an addition-only round kept under r2/, then this one) is the round the gate counts as review round 2. Its outcome block:
 
-Review round 2: 45 folded, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder docs/reports/reviews/task-480/GROUNDER-PLAN.md; triage docs/reports/reviews/task-480/TRIAGE-PLAN.md
+Plan review round 2: 45 folded, 0 task, 0 ruling, 0 wontfix, 8 pile; grounder docs/reports/reviews/task-480/GROUNDER-PLAN.md; triage docs/reports/reviews/task-480/TRIAGE-PLAN.md
 plan-compliance-mobile-90#1 MED folded WUI (g) also asserts
 plan-compliance-mobile-90#2 MED folded the tap calls lightI
 plan-compliance-mobile-90#5 MED folded mobile/src/lib/schem
