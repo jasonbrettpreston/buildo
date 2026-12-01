@@ -40,4 +40,8 @@ export const CONTRACTS = {
     lead_views_days: 90,
     grace_purge_days: 180,
   },
+  // task-476 (MF-105; RR-0661 Q8): the seconds Resend is held after each send, web and phone.
+  auth: {
+    email_resend_wait_sec: 30,
+  },
 } as const;

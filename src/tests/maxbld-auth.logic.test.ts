@@ -19,6 +19,7 @@ const sb = vi.hoisted(() => ({
   resetPasswordForEmail: vi.fn(),
   updateUser: vi.fn(),
   getClaims: vi.fn(),
+  resend: vi.fn(),
 }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: sb }) }));
 const pg = vi.hoisted(() => ({ query: vi.fn() }));
@@ -26,7 +27,8 @@ vi.mock('@/lib/db/client', () => ({ pool: pg }));
 vi.mock('@/lib/logger', () => ({ logError: vi.fn(), logInfo: vi.fn(), logWarn: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-import { maxbldAcceptTermsAction, maxbldResetAction, maxbldSetPasswordAction, maxbldSignUpAction } from '@/lib/supabase/maxbld-actions';
+import { maxbldAcceptTermsAction, maxbldResendAction, maxbldResetAction, maxbldSetPasswordAction, maxbldSignUpAction } from '@/lib/supabase/maxbld-actions';
+import { logError } from '@/lib/logger';
 import { RECOVERY_WINDOW_S, fromRecovery } from '@/lib/auth/maxbld-recovery';
 import { TERMS_READ_SQL, TERMS_WRITE_SQL, acceptTerms, termsAccepted } from '@/lib/auth/maxbld-terms';
 import { maxbldAfterSignIn } from '@/lib/auth/maxbld-after-sign-in';
@@ -41,11 +43,14 @@ beforeEach(() => {
 });
 
 describe('sign-up', () => {
-  it('the confirm link is built from the MaxBLD origin and opens the terms step; no account type is written', async () => {
+  // task-476 commit 1 (MF-105; PLAN-476-v1 section 4 commit 1, plan section 5; Small Pages v8 create-account.html state 4): the confirm link now
+  // opens Email confirmed (/signup?state=confirmed), whose Continue goes through the terms step (RR-0662 item 2). Prior pin, kept as text:
+  // 'https://maxbld.ca/auth/callback?redirect=%2Fterms-accept' (the terms step straight from the link).
+  it('the confirm link is built from the MaxBLD origin and opens Email confirmed; no account type is written', async () => {
     sb.signUp.mockResolvedValue({ error: null });
     expect(await maxbldSignUpAction('a@b.test', 'secret12', 'A Name')).toEqual({ code: 'sent' });
     const arg = sb.signUp.mock.calls[0]?.[0] as { options: { emailRedirectTo: string; data: Record<string, unknown> } };
-    expect(arg.options.emailRedirectTo).toBe('https://maxbld.ca/auth/callback?redirect=%2Fterms-accept');
+    expect(arg.options.emailRedirectTo).toBe('https://maxbld.ca/auth/callback?redirect=%2Fsignup%3Fstate%3Dconfirmed');
     expect(arg.options.data).toEqual({ display_name: 'A Name' });
   });
   it('one outcome for every address: an error other than a weak password still reads "sent"', async () => {
@@ -82,11 +87,15 @@ describe('reset and set a new password', () => {
     const ok = (u: string): boolean => list.some((g) => glob(g).test(u));
     sb.signUp.mockResolvedValue({ error: null });
     sb.resetPasswordForEmail.mockResolvedValue({ error: null });
+    sb.resend.mockResolvedValue({ error: null });
     await maxbldSignUpAction('a@b.test', 'secret12', '');
     await maxbldResetAction('a@b.test');
+    await maxbldResendAction('a@b.test');
     const links = [
       (sb.signUp.mock.calls[0]?.[0] as { options: { emailRedirectTo: string } }).options.emailRedirectTo,
       (sb.resetPasswordForEmail.mock.calls[0]?.[1] as { redirectTo: string }).redirectTo,
+      // task-476 commit 1: the resent confirm link (the same target as the sign-up link).
+      (sb.resend.mock.calls[0]?.[0] as { options: { emailRedirectTo: string } }).options.emailRedirectTo,
       `https://maxbld.ca/auth/callback?redirect=${encodeURIComponent('/terms-accept?redirect=%2Fparcel-tool')}`,
     ];
     for (const l of links) expect([l, ok(l)]).toEqual([l, true]);
@@ -105,6 +114,34 @@ describe('reset and set a new password', () => {
     sb.updateUser.mockResolvedValue({ error: null });
     expect(await maxbldSetPasswordAction('newsecret')).toEqual({ code: 'done', next: '/parcel-tool' });
     expect(sb.updateUser).toHaveBeenCalledWith({ password: 'newsecret' });
+  });
+});
+
+// task-476 commit 1 (MF-105; PLAN-476-v1 section 3 R1 and R5, folds 9 and 12, READ FIRST item 3; RR-0661 Q3; probe PROBE-RESULTS.md, RR-0664):
+// Resend sends the Confirm signup mail again to the typed address, with the same confirm link as sign-up (the local-stack probe showed the
+// PKCE client's resend() yields ?code= at the callback). Every GoTrue answer for an address reads "sent" (one outcome, no enumeration: the
+// probe showed an already confirmed address answers no error and sends no mail, and an immediate second send answers 429
+// over_email_send_rate_limit); a rate limit is logged with its code and status, never the address. Transport and 5xx failures read "error"
+// (src/tests/maxbld-resend.infra.test.ts).
+describe('resend the confirm email (task-476)', () => {
+  const ctx = (): Record<string, unknown>[] => vi.mocked(logError).mock.calls.map((c) => (c[2] ?? {}) as Record<string, unknown>);
+  beforeEach(() => vi.mocked(logError).mockClear());
+  it('calls resend type signup for the typed address with the confirm link, and reads "sent"', async () => {
+    sb.resend.mockResolvedValue({ data: {}, error: null });
+    expect(await maxbldResendAction('a@b.test')).toEqual({ code: 'sent' });
+    expect(sb.resend).toHaveBeenCalledWith({ type: 'signup', email: 'a@b.test', options: { emailRedirectTo: 'https://maxbld.ca/auth/callback?redirect=%2Fsignup%3Fstate%3Dconfirmed' } });
+    expect(logError).not.toHaveBeenCalled();
+  });
+  it('a rate limit (429 over_email_send_rate_limit) reads "sent" and is logged with code and status, no address', async () => {
+    sb.resend.mockResolvedValue({ data: {}, error: { name: 'AuthApiError', status: 429, code: 'over_email_send_rate_limit', message: 'For security purposes, you can only request this after 0 seconds.' } });
+    expect(await maxbldResendAction('a@b.test')).toEqual({ code: 'sent' });
+    expect(ctx()).toEqual([{ stage: 'resend', code: 'over_email_send_rate_limit', status: 429 }]);
+    expect(JSON.stringify(ctx())).not.toContain('@');
+  });
+  it('any other GoTrue answer for an address (a 4xx) also reads "sent"', async () => {
+    sb.resend.mockResolvedValue({ data: {}, error: { name: 'AuthApiError', status: 400, code: 'validation_failed', message: 'Unable to validate email address: invalid format' } });
+    expect(await maxbldResendAction('a@b.test')).toEqual({ code: 'sent' });
+    expect(JSON.stringify(ctx())).not.toContain('@');
   });
 });
 

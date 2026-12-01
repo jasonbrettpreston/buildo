@@ -8,5 +8,11 @@ import content from '../../../scripts/surfaces/platform_shared/F16/surfaces/web_
 export type AuthKey = Exclude<keyof typeof content, '$comment'>;
 export type AuthText = Readonly<Record<AuthKey, string>>;
 
+/**
+ * task-476 (MF-105; RR-0661 Q8 "one shared setting"; Spec 93:295 "Resend disabled for 30s after initial send"): the seconds Resend is held
+ * after each send, web and phone; docs/specs/_contracts.json auth.email_resend_wait_sec (pinned by src/tests/contracts.infra.test.ts).
+ */
+export const RESEND_WAIT_S = 30;
+
 /** Every MaxBLD auth string by key (the file's $comment is not a string the screen shows). */
 export const AUTH_TEXT: AuthText = Object.fromEntries(Object.entries(content).filter(([k]) => k !== '$comment')) as AuthText;

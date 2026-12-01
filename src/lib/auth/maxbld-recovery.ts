@@ -10,6 +10,29 @@
  */
 export const RECOVERY_WINDOW_S = 3600;
 
+// task-476 (MF-105 · sign-in email states; PLAN-476-v1 commit 1 and fold 11; RR-0661 Q1; dated 2026-12-01): where each MaxBLD email link opens,
+// and the drawn Link expired page for a link that cannot sign in (Small Pages v8 create-account.html state 5, reset-password.html state 5). Pure
+// constants, out of the 'use server' module (src/tests/use-server-exports.logic.test.ts).
+
+/** The confirm link (sign-up and Resend) opens Email confirmed. */
+export const CONFIRM_LINK_TARGET = '/signup?state=confirmed';
+/** The target of confirm emails sent before task-476 (success still lands there; only its failure is read as Link expired). */
+export const LEGACY_CONFIRM_LINK_TARGET = '/terms-accept';
+/** The reset link opens Set a new password. */
+export const RESET_LINK_TARGET = '/set-password';
+export const CONFIRM_EXPIRED_TARGET = '/signup?state=expired';
+export const RESET_EXPIRED_TARGET = '/reset-password?state=expired';
+
+/**
+ * The Link expired page for an email link that cannot sign in, or null. `redirect` is the value AFTER the shared guard (safeRedirectPath), and
+ * only an exact match counts (fold 11): a crafted query, another path or a Google target (which carries ?redirect=) is never read as expired.
+ */
+export function expiredLinkTarget(redirect: string): string | null {
+  if (redirect === CONFIRM_LINK_TARGET || redirect === LEGACY_CONFIRM_LINK_TARGET) return CONFIRM_EXPIRED_TARGET;
+  if (redirect === RESET_LINK_TARGET) return RESET_EXPIRED_TARGET;
+  return null;
+}
+
 /** True when the session came from a recovery link (GoTrue sets `amr` method `recovery`, models.Recovery) within the window. */
 export function fromRecovery(claims: Record<string, unknown> | undefined, nowS: number = Math.floor(Date.now() / 1000)): boolean {
   const amr = claims?.amr;
