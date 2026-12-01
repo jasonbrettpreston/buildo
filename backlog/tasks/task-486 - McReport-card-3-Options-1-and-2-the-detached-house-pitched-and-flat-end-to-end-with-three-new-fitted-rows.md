@@ -3,10 +3,11 @@ id: TASK-486
 title: >-
   McReport card 3: Options 1 and 2, the detached house (pitched and flat), end
   to end with three new fitted rows
-status: LATER
-assignee: []
+status: RUNNING
+assignee:
+  - '@lane-mcreport486'
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T16:36:00Z'
+updated_date: '2026-12-01T16:40:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -20,6 +21,20 @@ references:
   - docs/reports/reviews/task-486/seat-integration-1.md
   - docs/reports/reviews/task-486/seat-reality-check-1.md
   - docs/reports/reviews/task-486/seat-regression-1.md
+  - compliance:eng-all docs/specs/00_engineering_standards.md
+  - compliance:bylaw-133 docs/specs/01-pipeline/133_bylaw_handbook.md
+  - compliance:agents-s5-1to3 docs/specs/00-architecture/08_agents.md
+  - compliance:agents-s7-s11 docs/specs/00-architecture/08_agents.md
+  - compliance:step-132 docs/specs/01-pipeline/132_step_standard_handbook.md
+  - compliance:surface-136 docs/specs/02-web-admin/136_mcfrontend_handbook.md
+  - compliance:mobile-90 docs/specs/03-mobile/90_mobile_engineering_protocol.md
+  - compliance:mobile-98 docs/specs/03-mobile/98_mobile_testing_protocol.md
+  - compliance:mobile-99 docs/specs/03-mobile/99_mobile_state_architecture.md
+  - compliance:plan-protocol docs/specs/00-architecture/plan-protocol.md
+  - compliance:inc-1 backlog/docs/increments/doc-4 - Increment-1-requirements.md
+  - >-
+    compliance:ms-1 backlog/milestones/m-3 -
+    increment-1·d-detached-house-+-shared-report-page-.md
 type: build
 ordinal: 180210
 ---
@@ -707,4 +722,6 @@ regression#9 MED folded each joining task te
 
 <!-- SECTION:NOTES:BEGIN -->
 Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-486 · Backlog; operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved")
+
+2026-12-01 taken on the board at lane launch (lane mcreport486, worktree /Users/brettpreston_macmini/Buildo-wt-mcreport486, branch wf2/mcreport486), RR-0240
 <!-- SECTION:NOTES:END -->
