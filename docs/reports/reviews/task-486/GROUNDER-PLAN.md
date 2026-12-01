@@ -156,4 +156,4 @@ regression#8 CONFIRMED docs/reports/reviews/task-486/context-r1.md:10 "The appro
 regression#9 CONFIRMED docs/reports/reviews/task-486/context-r1.md:10 "their text that contradicts later rulings is corrected as they join" Same as FOLD 29.
 regression#10 CONFIRMED scripts/seeds/logic_variables.json:10182 "S-1 (M-404): roof allowance beyond one floor assembly" The note says why height includes the parapet and the wall row does not (FOLD 7).
 
-Plan: task-486 sha256:5ce643053247
+Plan: task-486 sha256:31ed9d98fa5b

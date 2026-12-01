@@ -135,4 +135,4 @@ regression#10 CONFIRMED docs/reports/reviews/task-476/context-r1.md:304 "GoTrue 
 regression#11 REJECTED docs/reports/reviews/task-476/context-r1.md:289 "on web Check your email" Use a different email is already in plan section 9 as not built and the card does not name it; RR-0558 limit scope creep is the ruling.
 regression#12 REJECTED docs/reports/reviews/task-476/context-r1.md:349 "the orchestrator corrects the pointer." The seat itself says nothing further is needed; Q7 is ruled (RR-0661: Help Send not on this card).
 
-Plan: task-476 sha256:34d578a18a71
+Plan: task-476 sha256:5bf7ff3b82a7
