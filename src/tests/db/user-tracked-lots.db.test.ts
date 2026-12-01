@@ -11,10 +11,12 @@
 //   (d) Class B: RLS on, zero policies, no standing grant to anon or authenticated; with a transient grant, authenticated reads zero rows;
 //   (e) the list SQL of the library on live rows: own rows only (another user's row never appears), newest first, the address of a lot with no
 //       number reads null, the nearby approval found / none / not_evaluated; the remove SQL removes only the caller's row and an absent row is 'absent'.
+//   (f) MF-106 (task-484 commit 4, fold 9): setFavourite writes only the caller's row (another user's row for the same lot keeps its value); a
+//       same-value write returns the row (the route answers 200); clearing writes null; a lot the caller does not track is 'not_found', no write.
 import type { Pool, PoolClient } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { dbAvailable, getTestPool } from './setup-testcontainer';
-import { addTrackedLot, listTrackedLots, removeTrackedLot } from '@/lib/parcels/tracked';
+import { addTrackedLot, listTrackedLots, removeTrackedLot, setFavourite } from '@/lib/parcels/tracked';
 
 const USER = '00000000-0000-0000-0000-00000000c269';
 const OTHER = '00000000-0000-0000-0000-00000000d269';
@@ -62,7 +64,7 @@ const count = async (c: PoolClient, uid: string): Promise<number> =>
 describe.skipIf(!dbAvailable())('migration 335: user_tracked_lots (live DB)', () => {
   let pool: Pool;
   beforeAll(() => { pool = getTestPool() as Pool; });
-  afterAll(() => { expect(arms).toBe(5); });
+  afterAll(() => { expect(arms).toBe(6); });
 
   it('(a) columns, types, nullability, defaults; the primary key, the foreign keys and the list index', async () => {
     const cols = (await pool.query<{ c: string }>(
@@ -161,6 +163,23 @@ describe.skipIf(!dbAvailable())('migration 335: user_tracked_lots (live DB)', ()
       expect(await removeTrackedLot(c, USER, LOT_A)).toBe('absent');
       expect(await count(c, USER)).toBe(2);
       expect(await count(c, OTHER)).toBe(1); // the other user's row for the same lot is untouched
+    });
+    arms++;
+  });
+
+  it("(f) setFavourite: only the caller's row; a same-value write returns the row; clear writes null; an untracked lot is 'not_found'", async () => {
+    await inTxn(pool, async (c) => {
+      await addTrackedLot(c, USER, LOT_A);
+      await addTrackedLot(c, OTHER, LOT_A);
+      const fav = async (uid: string): Promise<unknown> => (await c.query('SELECT favourite_scenario_key AS f FROM user_tracked_lots WHERE user_id = $1 AND parcel_id = $2', [uid, LOT_A])).rows[0]?.f;
+      expect(await setFavourite(c, USER, LOT_A, 'o2')).toEqual({ parcelId: LOT_A, favourite: 'o2' });
+      expect(await fav(USER)).toBe('o2');
+      expect(await fav(OTHER)).toBeNull();
+      expect(await setFavourite(c, USER, LOT_A, 'o2')).toEqual({ parcelId: LOT_A, favourite: 'o2' });
+      expect(await setFavourite(c, USER, LOT_A, null)).toEqual({ parcelId: LOT_A, favourite: null });
+      expect(await fav(USER)).toBeNull();
+      expect(await setFavourite(c, USER, LOT_B, 'o1')).toBe('not_found');
+      expect(await count(c, USER)).toBe(1);
     });
     arms++;
   });

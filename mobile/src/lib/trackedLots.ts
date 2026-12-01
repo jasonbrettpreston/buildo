@@ -33,6 +33,9 @@ export type TrackedLot = {
   /** The CoA size of the same option: no source yet (L.5, task-258), so always null and read "Not yet evaluated". */
   maxCoaBuild: null;
   nearbyCoa: TrackedNearbyCoa;
+  /** MF-106 (task-484 commit 4): the caller's favourite option id (the heart), or null; optional so a list without it still reads. When it equals
+   *  optionId the row's option is the favourite, which may have no size (maxBuild null: Not yet evaluated). */
+  favourite?: string | null;
 };
 
 export type TrackedList = { lots: TrackedLot[]; count: number; jurisdiction: string | null };

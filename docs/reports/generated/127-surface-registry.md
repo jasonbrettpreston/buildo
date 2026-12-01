@@ -17,7 +17,7 @@ This is the **reviewable projection of the surface census** — the application 
 
 It is **not** a design document and it is **not** a plan. It is an inventory you can argue with. Each entry states what something is, who it is for, what it reads and writes, and what happens to it under the Spec 126 surface standard — so that the argument happens **here**, before anything is built, rather than in a code review six weeks later.
 
-There are **102 surfaces, 73 contracts and 6 jobs** in it today.
+There are **102 surfaces, 74 contracts and 6 jobs** in it today.
 
 ### 0.2 Why it exists
 
@@ -206,9 +206,9 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 | Kind | Count |
 |---|---:|
 | SURFACE | 102 |
-| CONTRACT | 73 |
+| CONTRACT | 74 |
 | JOB | 6 |
-| **Total** | **181** |
+| **Total** | **182** |
 
 ### 2.1 By archetype
 
@@ -220,7 +220,7 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 | `FORM` | SURFACE | 6 | 1 | 7 | 14 |
 | `GATE` | SURFACE | 9 | 0 | 0 | 9 |
 | `LIST` | SURFACE | 8 | 7 | 8 | 23 |
-| `MUTATION` | CONTRACT | 22 | 6 | 0 | 28 |
+| `MUTATION` | CONTRACT | 23 | 6 | 0 | 29 |
 | `QUERY` | CONTRACT | 34 | 2 | 0 | 36 |
 | `REPORT` | SURFACE | 2 | 5 | 0 | 7 |
 | `SCHEDULED` | JOB | 6 | 0 | 0 | 6 |
@@ -233,7 +233,7 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 
 ### 2.2 Research progress
 
-**38 of 181 rows fully researched · 143 still open · 446 unresearched fields in total.**
+**38 of 182 rows fully researched · 144 still open · 447 unresearched fields in total.**
 
 Every open field is the literal string `UNRESEARCHED` in the census — never a blank and never a guess — so the number below is a count of real work, not an estimate.
 
@@ -243,9 +243,9 @@ Every open field is the literal string `UNRESEARCHED` in the census — never a 
 | `web-product.json` | 27 | 16 | 11 | 92 |
 | `admin-existing.json` | 15 | 0 | 15 | 74 |
 | `admin-new.json` | 17 | 9 | 8 | 15 |
-| `contracts.json` | 73 | 0 | 73 | 171 |
+| `contracts.json` | 74 | 0 | 74 | 172 |
 | `jobs.json` | 6 | 0 | 6 | 31 |
-| **total** | **181** | **38** | **143** | **446** |
+| **total** | **182** | **38** | **144** | **447** |
 
 **What is left, grouped by REASON.** Every remaining field is open for one of a small number of reasons, and they are not equally actionable — three are lookups a researcher can finish, and one is an escalation that needed a ruling.
 
@@ -254,17 +254,17 @@ Every open field is the literal string `UNRESEARCHED` in the census — never a 
 | **no owner spec** | 42 | The file carries no `SPEC LINK` header and the System Map has no row for it — so there is nothing to cite. Closing it means **writing or assigning a spec**, not finding one. Three of these cite a spec path that does not exist (a dead citation is filed as a defect, not resolved here). |
 | **no lineage producer** | 25 | The table is absent from `docs/reference/data-lineage-map.md`, so no pipeline step declares it as a write. Either it is written by an API route or a migration seed (answer `none`), or a step writes it without declaring it — which is a pipeline defect, not a research gap. |
 | **no declared owner** | 15 | Nobody is recorded as owning it. This is an organisational answer, not a measurable one. |
-| **vocabulary escalation** | 117 | The closed menu lacked a value and the researcher escalated rather than inventing one — exactly the rule. **All are now ruled** and land as Spec 128 §6 `ASK-15` … `ASK-23`; the rows are re-answered on the next research pass. |
+| **vocabulary escalation** | 118 | The closed menu lacked a value and the researcher escalated rather than inventing one — exactly the rule. **All are now ruled** and land as Spec 128 §6 `ASK-15` … `ASK-23`; the rows are re-answered on the next research pass. |
 | **archetype profile field, newly required** | 52 | ASK-22 made the archetype profiles REAL, so these fields became required AFTER the research pass ran. The field must now be present; it may hold the sentinel. Each is a short, well-defined lookup — the pagination idiom, the poll interval, the debounce, the resume key. |
 | **measurement not yet made** | 23 | An ordinary lookup nobody has done yet — read the query, name the columns, cite the line. |
 | **other** | 172 | Fields at paths this grouping does not name: see the per-row badges. |
-| | **446** | |
+| | **447** | |
 
 ### 2.3 By status
 
 | Status | Count | Meaning |
 |---|---:|---|
-| exists | 128 | the code is in the tree today |
+| exists | 129 | the code is in the tree today |
 | new | 27 | specified, not built |
 | generated | 26 | will be rendered from descriptors, not hand-written |
 
@@ -276,11 +276,11 @@ A reader opening this document sees 137 entries and cannot tell the parcel cost 
 
 | § | Scope | Rows | Researched | Tables reached | Governed by Spec 126? |
 |---|---|---:|---:|---:|---|
-| **A** | `parcel_product` | 28 | 22 (79%) | 14 | yes |
+| **A** | `parcel_product` | 29 | 22 (76%) | 14 | yes |
 | **B** | `parcel_admin` | 26 | 9 (35%) | 21 | yes |
 | **C** | `platform_shared` | 80 | 7 (9%) | 43 | yes |
 | **D** | `estate_other` | 47 | 0 (0%) | 42 | **no** — inventory + seam only (R-03) |
-| | **total** | **181** | **38** | | |
+| | **total** | **182** | **38** | | |
 
 **The pilot is [`S-001`](#s-001) `mobile_parcel_detail`** — The full story of one building lot, assembled for a homeowner or buyer. It is the one surface in the estate marked `programme.pilot: true`.
 
@@ -320,7 +320,7 @@ The path from a customer tapping a screen to the pipeline step that built what t
 
 One line per entry in scopes A, B and C, organised **scope → type → build order**. `build_order` is derived, not chosen: scope rank × 1000 + feature rank × 10 + kind rank, where the kind rank puts **tables before contracts before surfaces before admin** — it answers *"what must exist before this can be built"*. Follow an id to its detail in §3.
 
-**§A `parcel_product` (28)**
+**§A `parcel_product` (29)**
 
 | id | type | name | archetype | feature | build | researched | detail |
 |---|---|---|---|---|---:|---:|---|
@@ -347,6 +347,7 @@ One line per entry in scopes A, B and C, organised **scope → type → build or
 | [`S-102`](#s-102) | surface | `web_account_delete` | `STATIC` | `F06` web-front-door | 1069 | 100% | [detail](#s-102) |
 | [`C-062`](#c-062) | contract | `contract_parcels_tracked` | `QUERY` | `F17` tracked-lots | 1172 | 97% | [detail](#c-062) |
 | [`C-072`](#c-072) | contract | `contract_parcels_tracked_add` | `MUTATION` | `F17` tracked-lots | 1172 | 97% | [detail](#c-072) |
+| [`C-074`](#c-074) | contract | `contract_parcels_tracked_favourite` | `MUTATION` | `F17` tracked-lots | 1172 | 97% | [detail](#c-074) |
 | [`C-073`](#c-073) | contract | `contract_parcels_tracked_remove` | `MUTATION` | `F17` tracked-lots | 1172 | 97% | [detail](#c-073) |
 | [`S-072`](#s-072) | surface | `mobile_tracked_lots` | `LIST` | `F17` tracked-lots | 1173 | 100% | [detail](#s-072) |
 | [`S-086`](#s-086) | surface | `report_lot_size_entry` | `FORM` | `F02` parcel-report | 2047 | 100% | [detail](#s-086) |
@@ -547,7 +548,7 @@ Spec 125 §2 recommends building schemas **by feature, so a feature can be remov
 | **F14** navigation-shells | `platform_shared` | [`S-042`](#s-042) · [`S-045`](#s-045) · [`S-046`](#s-046) · [`S-049`](#s-049) · [`S-077`](#s-077) · [`S-078`](#s-078) · [`S-079`](#s-079) · [`S-085`](#s-085) · [`S-082`](#s-082) · [`S-087`](#s-087) · [`S-083`](#s-083) · [`S-095`](#s-095) | 0 | 3 | 12 descriptor(s), and would orphan no table — every table it touches is shared |
 | **F15** user-profile-settings | `platform_shared` | [`C-027`](#c-027) · [`C-034`](#c-034) · [`C-035`](#c-035) · [`C-036`](#c-036) · [`C-037`](#c-037) · [`S-036`](#s-036) | 5 | 3 | 6 descriptor(s), 5 contract(s), and would orphan no table — every table it touches is shared |
 | **F16** platform-admin | `platform_shared` | [`C-003`](#c-003) · [`C-004`](#c-004) · [`C-005`](#c-005) · [`C-008`](#c-008) · [`C-009`](#c-009) · [`C-010`](#c-010) · [`C-011`](#c-011) · [`C-012`](#c-012) · [`C-013`](#c-013) · [`C-014`](#c-014) · [`C-015`](#c-015) · [`C-016`](#c-016) · [`C-017`](#c-017) · [`C-018`](#c-018) · [`C-019`](#c-019) · [`C-028`](#c-028) · [`C-029`](#c-029) · [`C-033`](#c-033) · [`S-050`](#s-050) · [`S-018`](#s-018) · [`S-019`](#s-019) · [`S-020`](#s-020) · [`S-021`](#s-021) · [`S-023`](#s-023) · [`S-024`](#s-024) · [`S-025`](#s-025) · [`S-026`](#s-026) | 18 | 41 | 27 descriptor(s), 18 contract(s), and would orphan 10 table(s): `trade_configurations` · `trade_sqft_rates` · `pipeline_schedules` · `pg_stat_user_tables` · `information_schema.columns` · `pg_class` · `(dynamic) manifest.scripts[slug].telemetry_tables[0]` · `<dynamic: manifest telemetry_tables[0] allow-list>` · `pg_namespace` · `permit_type_classifications` |
-| **F17** tracked-lots | `parcel_product` | [`C-062`](#c-062) · [`C-072`](#c-072) · [`C-073`](#c-073) · [`S-072`](#s-072) | 3 | 6 | 4 descriptor(s), 3 contract(s), and would orphan no table — every table it touches is shared |
+| **F17** tracked-lots | `parcel_product` | [`C-062`](#c-062) · [`C-072`](#c-072) · [`C-074`](#c-074) · [`C-073`](#c-073) · [`S-072`](#s-072) | 4 | 6 | 5 descriptor(s), 4 contract(s), and would orphan no table — every table it touches is shared |
 | **F90** lead-generation | `estate_other` | [`C-040`](#c-040) · [`C-041`](#c-041) · [`C-042`](#c-042) · [`C-043`](#c-043) · [`C-046`](#c-046) · [`C-052`](#c-052) · [`C-053`](#c-053) · [`C-056`](#c-056) · [`C-057`](#c-057) · [`C-058`](#c-058) · [`S-061`](#s-061) · [`S-062`](#s-062) · [`S-065`](#s-065) · [`S-055`](#s-055) · [`S-057`](#s-057) | 10 | 31 | 15 descriptor(s), 10 contract(s), and would orphan 3 table(s): `pg_extension` · `supplier_trades` · `suppliers` |
 | **F91** flight-center | `estate_other` | [`C-054`](#c-054) · [`C-055`](#c-055) · [`S-059`](#s-059) · [`S-060`](#s-060) · [`S-054`](#s-054) · [`S-056`](#s-056) | 2 | 24 | 6 descriptor(s), 2 contract(s), and would orphan no table — every table it touches is shared |
 | **F92** permits-builders-entities | `estate_other` | [`C-039`](#c-039) · [`C-044`](#c-044) · [`C-045`](#c-045) · [`C-047`](#c-047) · [`C-048`](#c-048) · [`C-049`](#c-049) · [`C-050`](#c-050) · [`C-051`](#c-051) · [`C-059`](#c-059) · [`C-060`](#c-060) · [`C-061`](#c-061) · [`S-063`](#s-063) · [`S-064`](#s-064) · [`S-066`](#s-066) · [`S-067`](#s-067) · [`S-068`](#s-068) · [`S-092`](#s-092) · [`S-069`](#s-069) · [`S-070`](#s-070) · [`S-058`](#s-058) | 11 | 20 | 20 descriptor(s), 11 contract(s), and would orphan 1 table(s): `entity_contacts` |
@@ -606,7 +607,7 @@ Where the **measured** behaviour contradicts what a MaxBLD user would reasonably
 
 The estate shares one repository; it does not share one programme. Sections A–C are what **Spec 126 governs**. Section D is the other product — inventoried so a shared contract or an orphan is visible, and deliberately rendered in one line each rather than in full (Spec 126 §2; the fence is Spec 128 R-03).
 
-### §A `parcel_product` — the MaxBLD parcel cost tool (28)
+### §A `parcel_product` — the MaxBLD parcel cost tool (29)
 
 **This is the programme.** The surfaces, contracts and jobs a customer of the parcel tool touches, plus the five business requirements that hang off them: the metered lookup, the PDF sent to a client, the ad placements, and the Vercel web front door. Governed by Spec 100 and Spec 126; batched first by Spec 127 §4.4.
 
@@ -2203,9 +2204,9 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **What it is.** The signed-in MaxBLD user's Tracked Lots: for each lot they track, its address, the largest option's size from its stored report ("Max build"), the CoA size slot (empty until the engine has it), and the latest nearby Committee of Adjustment approval, newest tracked first, with the count and the jurisdiction for the count line.
 
-**What it reads and writes.** It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads "Not yet evaluated" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim "A"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads "Not yet evaluated". It still writes nothing and never meters.
+**What it reads and writes.** It reads the caller's rows of `user_tracked_lots` joined to `parcels` (the address parts and the neighbourhood) and, by one lateral join, the newest approved or final-and-binding `coa_applications` row in the same neighbourhood, decided and not future-dated. A size comes only from the lot's STORED report (readStoredPage and the one miss rule pageForVerdict, which read `parcels`, `bylaw_resolution_lot_stamps` and `parcel_maxbld_scenarios`), never a calculation (RR-0543), and only while the live switch is on, for a lot already counted in the caller's current report window (`entitlements` and `usage_events`, read-only; the transitional lead_gen arm is unmetered as in the lookup route) whose record is current. Otherwise the size, the option id and the unit count are null and the phone reads "Not yet evaluated" (RR-0542). It writes nothing and never meters. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim "A"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the size now comes from the lot's RECORD (readStoredRecord over `parcel_report_records`, migration 337, one settings read per list), no longer from `parcel_maxbld_scenarios`; a lot with only long-form rows reads "Not yet evaluated". It still writes nothing and never meters. Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): each lot also carries the caller's favourite (`user_tracked_lots.favourite_scenario_key`, already read by the list SQL), sent as `favourite` when it is a page option id, else null. The row's option is that favourite while it is still drawn (with its stored size, or its id with no size when none is stored); a favourite on a later-hidden option falls back to the largest. The favourite is written by the PATCH (contract_parcels_tracked_favourite). It still writes nothing and never meters.
 
-**Under Spec 126.** A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived "new nearby ruling" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a).
+**Under Spec 126.** A CONTRACT descriptor of archetype `QUERY` (the list; the two writes are their own descriptors, contract_parcels_tracked_add and contract_parcels_tracked_remove). Its response is the explicit `.strict()` whitelist of TrackedListResponseSchema (src/app/api/parcels/tracked/types.ts): no legacy size column (fe.38, EI-D1) and no key of the admin lineage. Dated 2026-11-28 (task-269, MF-51, PLAN-269-v6 S3): rebuilt from the 2026-09-16 draft; the table is Class B (not the draft's Class A), the draft's legacy parcels columns and the derived "new nearby ruling" flag are gone, replaced by the stored-record size and the latest nearby approval (old plan D-2 a, D-3 a, D-4 a). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the whitelist gains `favourite` (optional in TrackedLotSchema); a row may carry an option id with no size only for the favourite.
 
 **kind** CONTRACT · **archetype** `QUERY` · **platforms** `mobile` · **status** exists · **path** `/api/parcels/tracked` · **methods** `GET` · **lines** 0 · **shard** `contracts` · **unresearched fields: 1**
 
@@ -2231,10 +2232,10 @@ _No table is reached by this entry — every value it shows arrives through a co
 | Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
 |---|---|
 | `files` | `src/app/api/parcels/tracked/route.ts:1` · `src/app/api/parcels/tracked/types.ts:1` · `src/lib/parcels/tracked.ts:1` |
-| `contracts` | `src/app/api/parcels/tracked/route.ts:64 (GET export)` · `src/lib/api/with-api-envelope.ts:27-52` |
-| `tables` | `src/lib/parcels/tracked.ts:55-70 (TRACKED_LIST_SQL)` · `src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)` · `src/lib/entitlements/index.ts:622 (readCountedParcelRefs)` · `migrations/335_user_tracked_lots.sql` · `src/lib/report-projection/read-stored.ts:166 (readStoredRecord, ST.P1)` |
-| `gate` | `src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'` · `in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:34 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:35` |
-| `states` | `hit: src/lib/parcels/tracked.ts:146-162 (the caller's rows)` · `empty: a caller with no rows (count 0, lots [])` · `unauthorized: src/app/api/parcels/tracked/route.ts:35` · `rate_limited: src/app/api/parcels/tracked/route.ts:47` · `error: src/app/api/parcels/tracked/route.ts:72` |
+| `contracts` | `src/app/api/parcels/tracked/route.ts:76 (GET export)` · `src/lib/api/with-api-envelope.ts:27-52` |
+| `tables` | `src/lib/parcels/tracked.ts:74-89 (TRACKED_LIST_SQL)` · `src/lib/report-projection/read-stored.ts:166-180 (readStoredRecord)` · `src/lib/entitlements/index.ts:622 (readCountedParcelRefs)` · `migrations/335_user_tracked_lots.sql` · `src/lib/report-projection/read-stored.ts:166 (readStoredRecord, ST.P1)` |
+| `gate` | `src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'` · `in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:40 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:41` |
+| `states` | `hit: src/lib/parcels/tracked.ts:146-162 (the caller's rows)` · `empty: a caller with no rows (count 0, lots [])` · `unauthorized: src/app/api/parcels/tracked/route.ts:41` · `rate_limited: src/app/api/parcels/tracked/route.ts:53` · `error: src/app/api/parcels/tracked/route.ts:84` |
 | `emits` | `src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb, outcome, duration_ms); src/lib/parcels/tracked.ts:156 logError for one failing stored read; no Sentry breadcrumb, no analytics capture and no ledger INSERT` |
 | `spec_refs` | `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51)` · `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 (the meter stays in the lookup route)` · `docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39` |
 
@@ -2243,9 +2244,9 @@ _No table is reached by this entry — every value it shows arrives through a co
 | # | Category | Answer (closed vocabulary) | Why / evidence |
 |---:|---|---|---|
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 2 | `inputs` | `app_outputs` | It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim "A"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is the record table parcel_report_records (src/lib/report-projection/read-stored.ts:166 readStoredRecord), not parcel_maxbld_scenarios. — `src/lib/parcels/tracked.ts:55-70`, `src/lib/report-projection/read-stored.ts:60-73`, `src/lib/entitlements/index.ts:622`, `src/lib/report-projection/read-stored.ts:166 (readStoredRecord)` |
+| 2 | `inputs` | `app_outputs` | It reads the caller's own user_tracked_lots rows (server-written), parcels and coa_applications (pipeline-materialised), and per lot the stored report (parcels, bylaw_resolution_lot_stamps, parcel_maxbld_scenarios) through the shared stored read, plus the caller's entitlement row and report ledger for the current window. Dated 2026-11-29 (ST.P1, task-265; RR-0555, MORNING-DECISIONS.md:2870, operator verbatim "A"; Spec 126 section 11b.3 rows mobile_parcel_detail, REPORT (126:965), Tracked Lots (126:1061, 126:1076) and section 11b.7 (126:1036) read first, fe.53; no page, route or rule changes, so no 11b.7 amendment applies; prior text kept above): the stored report is the record table parcel_report_records (src/lib/report-projection/read-stored.ts:166 readStoredRecord), not parcel_maxbld_scenarios. — `src/lib/parcels/tracked.ts:74-89`, `src/lib/report-projection/read-stored.ts:60-73`, `src/lib/entitlements/index.ts:622`, `src/lib/report-projection/read-stored.ts:166 (readStoredRecord)` |
 | 3 | `outputs` | `none` | It writes nothing: SELECTs only; the report meter is never called (parcel-tool-meter.logic.test.ts T13: only the lookup route imports openReport). — `src/lib/parcels/tracked.ts:146-162` |
-| 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server. — `src/app/api/parcels/tracked/route.ts:64 (GET export)` |
+| 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server. — `src/app/api/parcels/tracked/route.ts:76 (GET export)` |
 | 5 | `staleness` | `live` | The tracked rows and the nearby approval are read on each request; a size is the stored record only when it is current (a stale record is never served, doc-16). — `src/lib/parcels/tracked.ts:146-162` |
 | 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
@@ -2253,11 +2254,11 @@ _No table is reached by this entry — every value it shows arrives through a co
 | 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 12 | `errors` | `envelope` | Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper. — `src/lib/api/with-api-envelope.ts:27-52`, `src/app/api/parcels/tracked/route.ts:35`, `src/app/api/parcels/tracked/route.ts:41`, `src/app/api/parcels/tracked/route.ts:47`, `src/app/api/parcels/tracked/route.ts:72` |
+| 12 | `errors` | `envelope` | Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper. — `src/lib/api/with-api-envelope.ts:27-52`, `src/app/api/parcels/tracked/route.ts:41`, `src/app/api/parcels/tracked/route.ts:47`, `src/app/api/parcels/tracked/route.ts:53`, `src/app/api/parcels/tracked/route.ts:84` |
 | 13 | `emits` | `none` | A read with no analytics, breadcrumb or ledger write; one log line per call. — `src/app/api/parcels/tracked/route.ts — read in full` |
 | 14 | `offers` | `none` | A data route renders no sponsored content. — `src/app/api/parcels/tracked/route.ts — read in full` |
 | 15 | `metering` | `none` | The list is not a report and is never counted; it shows a size only for a lot the lookup route already counted in the caller's current window (RR-0278, RR-0331). — `src/lib/entitlements/index.ts:622 (read-only)`, `src/tests/parcel-tool-meter.logic.test.ts T13` |
-| 16 | `config` | `logic_variables` | One setting: the read limit of the bucket parcels-tracked:{uid} is the existing logic variable parcel_entitlement_read_per_min, read through readSearchSettings after the parcel-tool gate and before the rate limit (PLAN-269-v6 S2: no new setting); a missing or out-of-bounds row is the generic 500. — `src/app/api/parcels/tracked/route.ts:43`, `scripts/seeds/logic_variables.json parcel_entitlement_read_per_min` |
+| 16 | `config` | `logic_variables` | One setting: the read limit of the bucket parcels-tracked:{uid} is the existing logic variable parcel_entitlement_read_per_min, read through readSearchSettings after the parcel-tool gate and before the rate limit (PLAN-269-v6 S2: no new setting); a missing or out-of-bounds row is the generic 500. — `src/app/api/parcels/tracked/route.ts:49`, `scripts/seeds/logic_variables.json parcel_entitlement_read_per_min` |
 | 17 | `sharing` | `sole` | The Tracked Lots page of the phone (S-072, mobile_tracked_lots) and the report's Track this lot button (to read whether a lot is tracked) read it; both through the one query key parcel-tracked. — `PLAN-269-v6 M1, M6` |
 | 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 19 | `deviations` | `UNRESEARCHED` | **UNRESEARCHED** |
@@ -2268,7 +2269,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · files: `src/app/api/parcels/tracked/route.ts` · `src/app/api/parcels/tracked/types.ts` · `src/lib/parcels/tracked.ts`
 
-> ⚠️ MF-51 (task-269, McApp card 3, "saving a lot"; PLAN-269-v6; RR-0535 own table, RR-0538 largest option, RR-0542 the row words, RR-0543 stored results only). Created 2026-09-16 as a draft (status new); built 2026-11-28. The heart and "Your favourite" are MF-55 (favourite_scenario_key ships unused); the CoA size is L.5 (task-258); the record write on track is task-265 (its call point is addTrackedLot).
+> ⚠️ MF-51 (task-269, McApp card 3, "saving a lot"; PLAN-269-v6; RR-0535 own table, RR-0538 largest option, RR-0542 the row words, RR-0543 stored results only). Created 2026-09-16 as a draft (status new); built 2026-11-28. The heart and "Your favourite" are MF-55 (favourite_scenario_key ships unused); the CoA size is L.5 (task-258); the record write on track is task-265 (its call point is addTrackedLot). Dated 2026-12-01 (MF-106, task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan fold 8, RR-0539 Q-A, RR-0542; prior text kept above): the heart is built (MF-106; the write is contract_parcels_tracked_favourite) and the list sends favourite_scenario_key as favourite.
 
 <a id="c-072"></a>
 
@@ -2341,6 +2342,76 @@ _No table is reached by this entry — every value it shows arrives through a co
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · files: `src/app/api/parcels/tracked/route.ts` · `src/app/api/parcels/tracked/types.ts` · `src/lib/parcels/tracked.ts`
 
 > ⚠️ MF-51 (task-269; RR-0535 "Q0 A Q1 A Q2 A": the report button reads Tracked and tapping does nothing). Built 2026-11-28.
+
+<a id="c-074"></a>
+
+###### `C-074` `contract_parcels_tracked_favourite`
+
+**Programme.** `C-074` · scope `parcel_product` · feature `F17` · build order 1172 · batch `B2` · review `unreviewed` — The heart: the caller's favourite option on a tracked lot.
+
+**What it is.** Sets or clears the signed-in MaxBLD user's favourite option on a lot they track: the heart on an option of the report (top right of the option card, RR-0652), which the Tracked Lots row then shows as Your favourite.
+
+**What it reads and writes.** It updates the caller's own `user_tracked_lots` row for the lot, setting `favourite_scenario_key` (migration 335) to the page option id (o1 to o8) or to null, with one UPDATE ... RETURNING keyed by the session uid and the parcel id; no row returned means the caller does not track the lot and the answer is 404 (the heart is drawn on a saved lot only). A same-value write returns the row and answers 200. The option must be one of the server's closed list (every option section of the page table, src/lib/parcels/tracked.ts:56 FAVOURITE_OPTIONS); any other value is 400. Nothing else is read or written: no report, no record, never usage_events. MF-106 (task-484 commit 4, 2026-12-01; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9).
+
+**Under Spec 126.** A CONTRACT descriptor of archetype `MUTATION`. The body is its own .strict() TrackedFavouriteBodySchema { parcel_id, favourite } (src/app/api/parcels/tracked/types.ts); the response is the .strict() TrackedFavouriteResponseSchema { parcel_id, favourite } in the ok() envelope. The favourite is the caller's own Class B data and never enters the shared page response or the stored record. The report meter is never touched. MF-106 (task-484 commit 4, 2026-12-01; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9).
+
+**kind** CONTRACT · **archetype** `MUTATION` · **platforms** `mobile` · **status** exists · **path** `/api/parcels/tracked` · **methods** `PATCH` · **lines** 0 · **shard** `contracts` · **unresearched fields: 1**
+
+**Gate.** auth class **authenticated** (classifyRoute covers /api/parcels (authenticated) and each handler calls getCurrentUserContext (the trade-less context) first; null -> 401. Then the parcel-tool gate (403) and the rate limit, on every verb.)
+
+**Called by.** `mobile_parcel_detail`
+
+**Emits.** —
+
+**Data lineage.**
+
+| | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
+|---|---|---|---|---|---|---|
+| writes | `user_tracked_lots` | `favourite_scenario_key` | `user_id` · `parcel_id` · `created_at` · `jurisdiction` · `favourite_scenario_key` | `none` | `n/a` | `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md` |
+
+**Evidence.**
+
+| Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
+|---|---|
+| `files` | `src/app/api/parcels/tracked/route.ts:1` · `src/app/api/parcels/tracked/types.ts:1` · `src/lib/parcels/tracked.ts:1` |
+| `contracts` | `src/app/api/parcels/tracked/route.ts:138 (PATCH export)` · `src/lib/api/with-api-envelope.ts:27-52` |
+| `tables` | `src/lib/parcels/tracked.ts:94 (FAVOURITE_SQL)` · `src/lib/parcels/tracked.ts:261-266 (setFavourite)` · `migrations/335_user_tracked_lots.sql` |
+| `gate` | `src/lib/auth/route-guard.ts:127 — AUTHENTICATED_API_ROUTES prefix — '/api/parcels'` · `in-handler: getCurrentUserContext(request, pool, { needsTrade: false }) — src/app/api/parcels/tracked/route.ts:40 (FIRST await); null -> 401 at src/app/api/parcels/tracked/route.ts:41` |
+| `states` | `hit: src/app/api/parcels/tracked/route.ts:153` · `unauthorized: src/app/api/parcels/tracked/route.ts:41` · `error: src/app/api/parcels/tracked/route.ts:155` |
+| `emits` | `src/app/api/parcels/tracked/route.ts — one logInfo per call (uid, verb PATCH, outcome set, cleared, not_found or bad_request, duration_ms); no Sentry breadcrumb, no analytics capture and no ledger INSERT` |
+| `spec_refs` | `docs/specs/03-mobile/100_mobile_parcel_cost_tool.md (Tracked Lots, MF-51)` · `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 (the meter stays in the lookup route)` · `docs/specs/02-web-admin/136_mcfrontend_handbook.md fe.38, fe.39` · `docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-63 (the favourite heart)` |
+
+<details><summary>21 category answers — 21 answered, 0 unresearched</summary>
+
+| # | Category | Answer (closed vocabulary) | Why / evidence |
+|---:|---|---|---|
+| 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 2 | `inputs` | `app_outputs` | It writes the caller's own user_tracked_lots row; it reads nothing else (the closed option list is the page table in code). — `src/lib/parcels/tracked.ts:94`, `src/lib/parcels/tracked.ts:261-266` |
+| 3 | `outputs` | `direct_db` | One UPDATE ... RETURNING of the caller's (user_id, parcel_id) row, column favourite_scenario_key only; never a report, never a record, never usage_events. — `src/lib/parcels/tracked.ts:94`, `src/lib/parcels/tracked.ts:261-266` |
+| 4 | `state` | `server_only` | A CONTRACT holds no client state. — `src/app/api/parcels/tracked/route.ts:1` |
+| 5 | `staleness` | `live` | One statement against the base table per request. — `src/lib/parcels/tracked.ts:94` |
+| 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 8 | `checks` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 12 | `errors` | `envelope` | Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper. — `src/lib/api/with-api-envelope.ts:27-52`, `src/app/api/parcels/tracked/route.ts:41`, `src/app/api/parcels/tracked/route.ts:47`, `src/app/api/parcels/tracked/route.ts:53`, `src/app/api/parcels/tracked/route.ts:155` |
+| 13 | `emits` | `none` | A write of one column with no analytics, breadcrumb or ledger write; one log line per call. — `src/app/api/parcels/tracked/route.ts — read in full` |
+| 14 | `offers` | `none` | A data route renders no sponsored content. — `src/app/api/parcels/tracked/route.ts — read in full` |
+| 15 | `metering` | `none` | Setting or clearing a favourite is not a report and is never counted (parcel-routes.security.test.ts: the PATCH leaves usage_events unchanged; parcels-tracked.infra.test.ts H). — `src/tests/parcel-routes.security.test.ts (task-269 T3)` |
+| 16 | `config` | `logic_variables` | One setting: the read limit of the bucket parcels-tracked:{uid} is the existing logic variable parcel_entitlement_read_per_min, read through readSearchSettings after the parcel-tool gate and before the rate limit (PLAN-269-v6 S2: no new setting); a missing or out-of-bounds row is the generic 500. — `src/app/api/parcels/tracked/route.ts:49`, `scripts/seeds/logic_variables.json parcel_entitlement_read_per_min` |
+| 17 | `sharing` | `sole` | The heart on an option of the report page (mobile_parcel_detail), drawn from the Tracked Lots list (the favourite comes back in GET /api/parcels/tracked); the phone binding lands in the next commit of task-484. — `docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-63` |
+| 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 19 | `deviations` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 20 | `limitations` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 21 | `interpretation` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+
+</details>
+
+**Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/03-mobile/100_mobile_parcel_cost_tool.md`](../../../docs/specs/03-mobile/100_mobile_parcel_cost_tool.md) · files: `src/app/api/parcels/tracked/route.ts` · `src/app/api/parcels/tracked/types.ts` · `src/lib/parcels/tracked.ts`
+
+> ⚠️ MF-106 (task-484, McReport card 1; MF-55 joins for the heart). RR-0641 (the heart on the option the user likes best), RR-0652 (top right of the option, not on the main image), RR-0661 A1 (approved, built like Track this lot), RR-0662 item 1 (waits for the server, no offline queue). The hearted option is not moved to the top on this card (RR-0661 Q1). Built 2026-12-01.
 
 <a id="c-073"></a>
 
@@ -10614,7 +10685,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 | `universal_stream_catalog` | `seq` · `source_row_num` · `lifecycle_group` · `group_label` · `lifecycle_block` · `block_label` · `lifecycle_stage` · `stage_label` · `source` · `status` · `phase` · `bid_value` · `loop_marker` · `group_color` · `group_icon` · `block_color` · `block_icon` · `stage_color` · `stage_icon` · `rows_count` | `admin_flight_center` · `admin_lead_feed_inspector` · `contract_admin_leads_inspect_id` | — |
 | `usage_events` | `event_id` · `user_id` · `session_id` · `product` · `event` · `subject_kind` · `subject_key` · `occurred_at` · `meta` | `web_plans` · `web_checkout_success` · `web_account` · `admin_export_audit` · `admin_ledger_visualiser` · `admin_surface_registry` · `advertiser_self_metrics` · `contract_parcels_entitlement` · `contract_parcels_tracked` | `contract_parcels_lookup` |
 | `user_profiles` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `mobile_flight_board` · `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_paywall` · `shell_app_root` · `shell_app_tabs` · `web_subscribe` · `web_subscribe_success` · `web_account` · `web_account_delete` · `admin_lead_feed_inspector` · `admin_notifications` · `admin_user_detail` · `admin_users` · `contract_admin_notifications` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_events` · `contract_admin_users_uid_subscription_reconcile` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_parcels_lookup` · `contract_parcels_entitlement` · `contract_subscribe_exchange` · `contract_subscribe_portal_session` · `contract_subscribe_session` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` · `job_offboarding_sweep_30day` | `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_lead_filter_sheet` · `shell_app_root` · `admin_user_detail` · `admin_users` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_subscribe_exchange` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` |
-| `user_tracked_lots` | `user_id` · `parcel_id` · `created_at` · `jurisdiction` · `favourite_scenario_key` | `contract_parcels_tracked` | `contract_parcels_tracked_add` · `contract_parcels_tracked_remove` · `job_offboarding_sweep_30day` |
+| `user_tracked_lots` | `user_id` · `parcel_id` · `created_at` · `jurisdiction` · `favourite_scenario_key` | `contract_parcels_tracked` | `contract_parcels_tracked_add` · `contract_parcels_tracked_favourite` · `contract_parcels_tracked_remove` · `job_offboarding_sweep_30day` |
 | `wsib_registry` | `id` · `legal_name` · `trade_name` · `legal_name_normalized` · `trade_name_normalized` · `mailing_address` · `predominant_class` · `naics_code` · `naics_description` · `subclass` · `subclass_description` · `business_size` · `match_confidence` · `matched_at` · `first_seen_at` · `last_seen_at` · `linked_entity_id` · `primary_phone` · `primary_email` · `website` · `last_enriched_at` · `is_gta` | `mobile_lead_feed` · `admin_data_quality` · `admin_lead_feed` · `contract_admin_builders` · `contract_admin_leads_test_feed` · `contract_admin_stats` · `contract_entities_id` · `contract_leads_feed` | — |
 
 ### Net-new tables (22)
@@ -10687,4 +10758,4 @@ Spec 128 **R-13**: every component file under `src/components/**` or `mobile/src
 
 ---
 
-*Generated from 181 census rows and 273 introspected tables. Nothing in this file is hand-written; correct it by correcting `scripts/surfaces/_schema/surface-census.json` and regenerating.*
+*Generated from 182 census rows and 273 introspected tables. Nothing in this file is hand-written; correct it by correcting `scripts/surfaces/_schema/surface-census.json` and regenerating.*

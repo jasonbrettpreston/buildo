@@ -168,6 +168,10 @@ const BINDINGS = pageBindings();
 const OPTIONS = pageOptions();
 /** task-484: every option section of the table (those with no scenario too: they carry no stored rows and are never tagged). */
 const ALL_OPTION_IDS: string[] = (reportPage as unknown as { sections: Json[] }).sections.filter((s) => s.kind === 'option').map((s) => String(s.id));
+/** MF-106 (task-484 commit 4): every option section id of the page table, in page order (o1 to o8): the closed list a favourite may name. */
+export function pageOptionIds(): string[] {
+  return [...ALL_OPTION_IDS];
+}
 /** task-484: the displayed size of an area rule as a comparable number: whole square feet (area_sqft, the size tile) or whole square metres. */
 const displayedSize = (rule: string, m2: number): number => (rule === 'area_m2' ? Math.round(m2) : Math.round(m2 * SQFT_PER_M2));
 const HIDDEN_STATES: string[] = (presentation as unknown as { states: { hidden: string[] } }).states.hidden;

@@ -5,6 +5,7 @@
 // task-269 McApp card 3 (PLAN-269-v6 M1, T7) · the boundary schema of GET /api/parcels/tracked on the phone, the server's whitelist
 // (src/app/api/parcels/tracked/types.ts): strict; optionId and maxBuild both null or both strings; optionUnits null or a whole number above 0, and null when
 // optionId is null; address a string or null; maxCoaBuild always null; a payload carrying a legacy key is refused. fetchTrackedLots parses the envelope's data.
+// MF-106 (task-484 commit 4, fold 8): favourite is optional; optionId may be set with maxBuild null only when it is the favourite.
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
 const mockFetch = jest.fn();
 jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
@@ -26,6 +27,13 @@ describe('T7 the tracked-lots boundary schema', () => {
   it('optionId and maxBuild are both null or both strings', () => {
     expect(ok({ optionId: null })).toBe(false);
     expect(ok({ maxBuild: null })).toBe(false);
+  });
+  it('MF-106 (task-484 commit 4, fold 8): favourite is optional, a page option id or null; an option with no size parses only as the favourite', () => {
+    expect(ok({ favourite: null })).toBe(true);
+    expect(ok({ favourite: 'o3' })).toBe(true);
+    expect(ok({ favourite: '' })).toBe(false);
+    expect(ok({ optionId: 'o5', optionUnits: null, maxBuild: null, favourite: 'o5' })).toBe(true);
+    expect(ok({ optionId: 'o5', optionUnits: null, maxBuild: null, favourite: 'o2' })).toBe(false);
   });
   it('optionUnits is null or a whole number above 0, and null when optionId is null', () => {
     expect(ok({ optionUnits: 0 })).toBe(false);

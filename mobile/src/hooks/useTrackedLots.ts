@@ -35,9 +35,11 @@ export const TrackedLotSchema = z
     maxBuild: z.string().min(1).nullable(),
     maxCoaBuild: z.null(),
     nearbyCoa: NearbyCoaSchema,
+    favourite: z.string().min(1).nullable().optional(), // MF-106 (task-484 commit 4, fold 8, integration#11): the heart; optional so an older list still parses
   })
   .strict()
-  .refine((l) => (l.optionId === null) === (l.maxBuild === null), { message: 'optionId and maxBuild are both null or both set' })
+  .refine((l) => l.maxBuild === null || l.optionId !== null, { message: 'maxBuild is null when optionId is null' })
+  .refine((l) => l.optionId === null || l.maxBuild !== null || l.optionId === l.favourite, { message: 'an option with no size is the favourite only' })
   .refine((l) => l.optionId !== null || l.optionUnits === null, { message: 'optionUnits is null when optionId is null' });
 
 export const TrackedListSchema = z

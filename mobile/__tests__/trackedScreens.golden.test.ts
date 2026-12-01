@@ -9,6 +9,8 @@
 // shows per row, in order, the address, Max build, Max CoA build Not yet evaluated, Largest option, the nearby line and the mark with View report, one row
 // reading "Largest option: Houseplex (4 Units)"; the edge rows show "Max build Not yet evaluated" with no option line and a heading "Address not published";
 // Manage shows no View report and no chevron. The quoted words equal the content.
+// MF-106 (task-484 commit 4, fold 8): the edge rows add Option 4 as the largest and the favourite rows (Your favourite: <name>, Options 2 and 5 to 8; with no
+// stored size Max build reads Not yet evaluated), so every option name and tracked.favourite is used by a golden.
 import fs from 'node:fs';
 import path from 'node:path';
 import { resolveValue } from '@/components/surfaces/SurfaceRenderer';
@@ -130,6 +132,15 @@ describe('the Tracked Lots rows (T5)', () => {
       'Latest nearby CoA approval', 'Address not published · 2 Sep 2026', 'View report']);
     expect(rowLines(t, 1, s)).toEqual(['17 Brindle Court', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'Not checked for this lot', 'View report']);
     expect(rowLines(t, 2, s)).toEqual(['Address not published', 'Max build Not yet evaluated', 'Max CoA build Not yet evaluated', 'None on record', 'View report']);
+  });
+  it('MF-106 (task-484 commit 4, fold 8; RR-0539 Q-A, RR-0542): Option 4 as the largest; a favourite reads Your favourite, with its size or with Not yet evaluated', () => {
+    const s = situation('edge_rows');
+    const t = trackedProps(s);
+    const tail = ['Max CoA build Not yet evaluated'];
+    expect(rowLines(t, 3, s)).toEqual(['21 Brindle Court', 'Max build 4,306 sq ft · 400 m²', ...tail, 'Largest option: House with a Secondary Suite', 'None on record', 'View report']);
+    expect(rowLines(t, 4, s)).toEqual(['22 Brindle Court', 'Max build 1,292 sq ft · 120 m²', ...tail, 'Your favourite: Detached House (Flat Roof)', 'None on record', 'View report']);
+    const names = ['Garden Suite + Detached house', 'Laneway Suite', 'Renovation (Expand Envelope)', 'Houseplex'];
+    names.forEach((n, k) => expect(rowLines(t, 5 + k, s)).toEqual([`${23 + k} Brindle Court`, 'Max build Not yet evaluated', ...tail, `Your favourite: ${n}`, 'None on record', 'View report']));
   });
   it('an option id with no content name reads Not yet evaluated and draws no option line (never a number alone)', () => {
     const s = situation('unknown_option');

@@ -2766,12 +2766,13 @@
     },
     "src/lib/parcels/tracked.ts": {
       "class": "static",
-      "statements": 4,
+      "statements": 5,
       "interpolated": 0,
       "unparsed": [],
       "skipped": 0,
       "resolve_errors": 0,
       "fingerprints": [
+        "09d7bb27724b974f",
         "24f75c8cd0febb51",
         "51a87947710e6df4",
         "d4c384af55436561",
@@ -2801,6 +2802,7 @@
       },
       "writes": {
         "user_tracked_lots": [
+          "favourite_scenario_key",
           "parcel_id",
           "user_id"
         ]

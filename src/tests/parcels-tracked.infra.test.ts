@@ -24,6 +24,14 @@
 //   R  trigger 2 (track): POST on a counted lot with a current record computes nothing; on a counted lot with none it stores one (one upsert per stored
 //      type, after the insert); on a lot not counted in the caller's window it inserts the row and computes and stores nothing; a failed store still
 //      answers the POST 200 (logged); the meter is untouched; a lot with only long-form rows reads Not yet evaluated (no size).
+// MF-106 (task-484 commit 4; RR-0641, RR-0652, RR-0661 A1, RR-0662 item 1; plan folds 8 and 9): the heart's write path and the favourite row.
+//   H  PATCH { parcel_id, favourite }: 401, 403, 429, 400 (bad JSON, an unknown key, a missing favourite, an option outside the page's closed list,
+//      an over-length id), 404 for a lot the caller does not track, 200 set and 200 clear with the body { parcel_id, favourite } built by ok(),
+//      a same-value write is 200, a forced query throw is 500 with no raw text, the meter is never touched; one UPDATE ... RETURNING scoped by the
+//      session uid; the closed list is every option section of the page table.
+//   L  favourite (fold 8, RR-0539 Q-A, RR-0542): a set favourite that is still drawn is the row's option (its size when stored, else the name with no
+//      size); a later-hidden favourite falls back to the largest; a key that is no page option is sent as null; GET sends `favourite` per lot.
+//   P  a pre-widening record (stamped with an earlier record shape) is never served: no size.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
 import fs from 'node:fs';
@@ -62,8 +70,10 @@ import { openReport } from '@/lib/entitlements';
 import { computeLot, type ComputedLot } from '@/lib/parcels/report-compute';
 import { CURRENT_SEED_SHAS } from '@/lib/report-projection/seed-shas';
 import { CURRENT_BUILDING_TYPES_SHA } from '@/lib/report-projection/settings-sha';
-import { GET, POST, DELETE } from '@/app/api/parcels/tracked/route';
-import { pageOptions, RECORD_SHAPE_SHA, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
+import { GET, POST, DELETE, PATCH } from '@/app/api/parcels/tracked/route';
+import { FAVOURITE_OPTIONS } from '@/lib/parcels/tracked';
+import { pageOptions, pageOptionIds, RECORD_SHAPE_SHA, type StoredRow, type LotStamp } from '@/lib/report-projection/project';
+import reportPage from '../../scripts/surfaces/_schema/report-page.json';
 import type { RecordRow } from '@/lib/report-projection/read-stored';
 import { makeStoredScenarioRow, makeLotStamp, makeStoredParcelRow, makeReportRecordRow, makeRecordEntry, type StoredParcelRow } from './factories';
 
@@ -83,16 +93,20 @@ interface Lot {
   throwOnRead?: boolean;
   /** ST.P1: the lot has long-form rows only (no record row): the list must not read them. */
   longFormOnly?: boolean;
+  /** MF-106: the caller's stored favourite_scenario_key. */
+  favourite?: string | null;
+  /** MF-106 fold 8: the record shape the lot's record rows were stamped with (default the current one). */
+  shape?: string;
 }
 const row = (building_type: string, field_id: string, status: string, value: string | null, extra: Partial<StoredRow> = {}): StoredRow =>
   makeStoredScenarioRow({ building_type, field_id, status, value, ...CURRENT_SEED_SHAS, settings_sha: 'S-CUR', ...extra });
 /** ST.P1: the lot's field rows as its record rows (one per option type), stamped as current unless the rows carry other shas. */
-const toRecords = (rows: StoredRow[]): RecordRow[] => [...new Set(rows.map((r) => r.building_type))].map((bt) => {
+const toRecords = (rows: StoredRow[], shape: string = RECORD_SHAPE_SHA): RecordRow[] => [...new Set(rows.map((r) => r.building_type))].map((bt) => {
   const mine = rows.filter((r) => r.building_type === bt);
   const first = mine[0] as StoredRow;
   return makeReportRecordRow({
     option_key: bt, layer2_table_version: first.layer2_table_version ?? 'T1', layer2_evaluator_version: 'E1', settings_sha: first.settings_sha ?? 'S-CUR',
-    catalogue_sha: first.catalogue_sha ?? '', switchboard_sha: first.switchboard_sha ?? '', building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: RECORD_SHAPE_SHA,
+    catalogue_sha: first.catalogue_sha ?? '', switchboard_sha: first.switchboard_sha ?? '', building_types_sha: CURRENT_BUILDING_TYPES_SHA, shape_sha: shape,
     fields: mine.map((r) => makeRecordEntry({ id: r.field_id, status: r.status, value: r.value, unit: r.unit, reason: r.reason })),
   });
 });
@@ -118,6 +132,7 @@ const lot = (n: number, over: Partial<Lot> = {}): Lot => ({
 interface World { lots: Lot[]; access: 'parcel_tool' | 'lead_gen' | 'none' | 'cancelled'; counted: string[] | 'all' }
 let world: World;
 const tracked = new Set<string>(); // the caller's rows, for the add and remove SQL
+const favourites = new Map<string, string | null>(); // MF-106: the favourite the PATCH wrote, per tracked lot
 
 const parcelRow = (l: Lot): StoredParcelRow => makeStoredParcelRow({ id: l.pk, parcel_id: l.ref, address: l.number && l.street ? `${l.number} ${l.street}` : null });
 const byRef = (ref: unknown): Lot | undefined => world.lots.find((l) => l.ref === ref);
@@ -141,7 +156,7 @@ function script(): void {
     if (/FROM user_tracked_lots t/.test(text)) {
       return {
         rows: world.lots.map((l) => ({
-          parcel_id: l.ref, jurisdiction: 'Toronto, ON', favourite_scenario_key: null, address_number: l.number, linear_name_full: l.street,
+          parcel_id: l.ref, jurisdiction: 'Toronto, ON', favourite_scenario_key: l.favourite ?? null, address_number: l.number, linear_name_full: l.street,
           neighbourhood_id: l.nbhd, coa_address: l.coa?.address ?? null, coa_date: l.coa?.date ?? null,
         })),
       };
@@ -153,7 +168,7 @@ function script(): void {
     }
     if (/FROM bylaw_resolution_lot_stamps/.test(text)) { const l = byPk(params[0]); return { rows: l?.stamp ? [l.stamp] : [] }; }
     if (/AS read_at/.test(text)) return { rows: [{ read_at: '2026-11-29T12:00:00.000Z', input_stamp: null }] };
-    if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) { const l = byPk(params[0]); return { rows: l && !l.longFormOnly ? toRecords(l.rows) : [] }; }
+    if (/FROM parcel_report_records WHERE parcel_pk/.test(text)) { const l = byPk(params[0]); return { rows: l && !l.longFormOnly ? toRecords(l.rows, l.shape) : [] }; }
     if (/FROM parcel_maxbld_scenarios/.test(text)) throw new Error('the list must not read the long form');
     if (/FROM logic_variables WHERE variable_key = \$1/.test(text)) return { rows: [{ variable_value: '5000' }] };
     if (/set_config\('lock_timeout'/.test(text) || /pg_advisory_xact_lock/.test(text)) return { rows: [{}] };
@@ -164,6 +179,12 @@ function script(): void {
       if (tracked.has(key)) return { rows: [], rowCount: 0 };
       tracked.add(key);
       return { rows: [{ parcel_id: key }], rowCount: 1 };
+    }
+    if (/UPDATE user_tracked_lots SET favourite_scenario_key/.test(text)) {
+      const key = String(params[1]);
+      if (!tracked.has(key)) return { rows: [], rowCount: 0 };
+      favourites.set(key, (params[2] as string | null) ?? null);
+      return { rows: [{ parcel_id: key, favourite_scenario_key: params[2] ?? null }], rowCount: 1 };
     }
     if (/DELETE FROM user_tracked_lots/.test(text)) {
       const had = tracked.delete(String(params[1]));
@@ -190,6 +211,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   poolQuery.mockReset();
   tracked.clear();
+  favourites.clear();
   live.on = true;
   world = { lots: [lot(1)], access: 'parcel_tool', counted: 'all' };
   vi.mocked(getCurrentUserContext).mockResolvedValue({ uid: UID, subscription_status: null } as never);
@@ -337,13 +359,19 @@ describe('N names lock', () => {
     expect(pageOptions().length).toBeGreaterThan(0);
     for (const o of pageOptions()) expect([o.id, typeof content[`tracked.option_name_${o.id}`]]).toEqual([o.id, 'string']);
   });
+  it('MF-106 fold 8: every option section of the page (a favourite can be any of them) has a name, and the favourite label has its text', () => {
+    const content = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/parcel_product/F17/surfaces/mobile_tracked_lots.content.json'), 'utf8')) as Record<string, unknown>;
+    expect(pageOptionIds()).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
+    for (const id of pageOptionIds()) expect([id, typeof content[`tracked.option_name_${id}`]]).toEqual([id, 'string']);
+    expect(content['tracked.favourite']).toBe('Your favourite: {v}'); // RR-0539 Q-A
+  });
 });
 
 describe('C the CoA slot, legacy keys and the nearby approval', () => {
   it('maxCoaBuild is null and no legacy key is sent', async () => {
     const l = await one();
     expect(l.maxCoaBuild).toBeNull();
-    expect(Object.keys(l).sort()).toEqual(['address', 'maxBuild', 'maxCoaBuild', 'nearbyCoa', 'optionId', 'optionUnits', 'parcelId']);
+    expect(Object.keys(l).sort()).toEqual(['address', 'favourite', 'maxBuild', 'maxCoaBuild', 'nearbyCoa', 'optionId', 'optionUnits', 'parcelId']); // MF-106: + favourite
     const body = JSON.stringify(l);
     for (const k of ['maxBuildGfaSqm', 'maxCoaBuildGfaSqm', 'freshness', 'fields', 'stored_status', 'lineage']) expect(body).not.toContain(k);
   });
@@ -458,5 +486,153 @@ describe('R ST.P1 trigger 2: the track POST makes the record current (task-265, 
     world.lots = [lot(1, { longFormOnly: true })];
     const l = await one();
     expect([l.optionId, l.optionUnits, l.maxBuild]).toEqual([null, null, null]);
+  });
+});
+
+describe('H MF-106 the heart write path: PATCH { parcel_id, favourite } (task-484 commit 4, fold 9)', () => {
+  const patch = (body: unknown) => PATCH(req('PATCH', body));
+  const updates = (): unknown[][] => poolQuery.mock.calls.filter((c) => /UPDATE user_tracked_lots/.test(String(c[0])));
+  beforeEach(() => { tracked.add('P-1'); });
+  it('the closed list is every option section of the page table, in page order', () => {
+    const ids = (reportPage as unknown as { sections: Array<{ id: string; kind: string }> }).sections.filter((s) => s.kind === 'option').map((s) => s.id);
+    expect([...FAVOURITE_OPTIONS]).toEqual(ids);
+    expect(Object.isFrozen(FAVOURITE_OPTIONS)).toBe(true);
+  });
+  it('200 set: one UPDATE ... RETURNING scoped by the session uid; the body is { parcel_id, favourite } in the ok() envelope', async () => {
+    const res = await patch({ parcel_id: 'P-1', favourite: 'o2' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ data: { parcel_id: 'P-1', favourite: 'o2' }, error: null, meta: null });
+    expect(updates()).toHaveLength(1);
+    const [sql, params] = updates()[0]!;
+    expect(String(sql)).toMatch(/WHERE user_id = \$1 AND parcel_id = \$2\s+RETURNING/);
+    expect(params).toEqual([UID, 'P-1', 'o2']);
+    expect(favourites.get('P-1')).toBe('o2');
+  });
+  it('200 clear: favourite null writes null', async () => {
+    const res = await patch({ parcel_id: 'P-1', favourite: null });
+    expect(res.status).toBe(200);
+    expect((await res.json()).data).toEqual({ parcel_id: 'P-1', favourite: null });
+    expect(updates()[0]![1]).toEqual([UID, 'P-1', null]);
+  });
+  it('a same-value write returns the row and answers 200', async () => {
+    const a = await patch({ parcel_id: 'P-1', favourite: 'o5' });
+    const b = await patch({ parcel_id: 'P-1', favourite: 'o5' });
+    expect([a.status, b.status]).toEqual([200, 200]);
+  });
+  it('404 for a lot the caller does not track; nothing is written', async () => {
+    const res = await patch({ parcel_id: 'P-2', favourite: 'o1' });
+    expect(res.status).toBe(404);
+    expect(favourites.size).toBe(0);
+  });
+  it.each([
+    ['an unknown key', { parcel_id: 'P-1', favourite: 'o1', user_id: 'x' }],
+    ['a missing favourite', { parcel_id: 'P-1' }],
+    ['a missing parcel id', { favourite: 'o1' }],
+    ['an option outside the closed list', { parcel_id: 'P-1', favourite: 'o9' }],
+    ['a scenario key, not a page option id', { parcel_id: 'P-1', favourite: 'detached_house' }],
+    ['a number', { parcel_id: 'P-1', favourite: 1 }],
+    ['an over-length id', { parcel_id: 'P'.repeat(21), favourite: 'o1' }],
+    ['null', null],
+  ])('400 for %s, and no UPDATE', async (_n, body) => {
+    const res = await patch(body);
+    expect(res.status).toBe(400);
+    expect(updates()).toHaveLength(0);
+  });
+  it('400 for a body that is not JSON', async () => {
+    const res = await PATCH({ ...req('PATCH'), json: async () => { throw new SyntaxError('bad'); } } as unknown as NextRequest);
+    expect(res.status).toBe(400);
+    expect(updates()).toHaveLength(0);
+  });
+  it('401 with no session, before any query', async () => {
+    vi.mocked(getCurrentUserContext).mockResolvedValueOnce(null as never);
+    const res = await patch({ parcel_id: 'P-1', favourite: 'o1' });
+    expect(res.status).toBe(401);
+    expect(poolQuery).not.toHaveBeenCalled();
+  });
+  it('403 for a no-plan account, before any write', async () => {
+    world.access = 'none';
+    const res = await patch({ parcel_id: 'P-1', favourite: 'o1' });
+    expect(res.status).toBe(403);
+    expect(updates()).toHaveLength(0);
+  });
+  it('429 when the rate limit refuses, in the same bucket as the other verbs', async () => {
+    vi.mocked(withRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0 } as never);
+    const res = await patch({ parcel_id: 'P-1', favourite: 'o1' });
+    expect(res.status).toBe(429);
+    expect((vi.mocked(withRateLimit).mock.calls[0]![1] as { key: string }).key).toBe(`parcels-tracked:${UID}`);
+    expect(updates()).toHaveLength(0);
+  });
+  it('500 on a forced query throw, with no raw error text', async () => {
+    const base = poolQuery.getMockImplementation()!;
+    poolQuery.mockImplementation(async (text: string, params?: unknown[]) => {
+      if (/UPDATE user_tracked_lots/.test(text)) throw new Error('deadlock secret detail');
+      return base(text, params);
+    });
+    const res = await patch({ parcel_id: 'P-1', favourite: 'o1' });
+    expect(res.status).toBe(500);
+    expect(JSON.stringify(await res.json())).not.toContain('secret detail');
+  });
+  it('the meter is never touched and no record is computed or written', async () => {
+    await patch({ parcel_id: 'P-1', favourite: 'o1' });
+    expect(vi.mocked(openReport)).not.toHaveBeenCalled();
+    expect(vi.mocked(computeLot)).not.toHaveBeenCalled();
+    expect(poolQuery.mock.calls.filter((c) => /usage_events|parcel_report_records/.test(String(c[0])))).toEqual([]);
+  });
+  it('one logInfo with verb PATCH and the outcome', async () => {
+    await patch({ parcel_id: 'P-1', favourite: 'o1' });
+    expect(logInfo.mock.calls.map((c) => [(c[2] as Json).verb, (c[2] as Json).outcome])).toEqual([['PATCH', 'set']]);
+  });
+});
+
+describe('L MF-106 the favourite on the row (fold 8; RR-0539 Q-A, RR-0542)', () => {
+  const pick = (l: Json): unknown[] => [l.favourite, l.optionId, l.optionUnits, l.maxBuild];
+  it('no favourite: favourite null and the largest, as before', async () => {
+    expect(pick(await one())).toEqual([null, 'o3', 4, '3,229 sq ft · 300 m²']);
+  });
+  it('a favourite still drawn is the row option with its stored size, even when another option is larger', async () => {
+    world.lots = [lot(1, { favourite: 'o1' })];
+    expect(pick(await one())).toEqual(['o1', 'o1', null, '2,670 sq ft · 248 m²']);
+  });
+  it('a houseplex favourite sends its unit count', async () => {
+    world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plex: '100' }) })];
+    expect(pick(await one())).toEqual(['o3', 'o3', 4, '1,076 sq ft · 100 m²']);
+  });
+  it('a favourite with no stored size (Option 5) sends its id and no size (the row reads Not yet evaluated)', async () => {
+    world.lots = [lot(1, { favourite: 'o5' })];
+    expect(pick(await one())).toEqual(['o5', 'o5', null, null]);
+  });
+  it('a houseplex favourite whose unit count is 0 sends its id and no size (fe.39 never 0)', async () => {
+    world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ units: '0' }) })];
+    expect(pick(await one())).toEqual(['o3', 'o3', null, null]);
+  });
+  it('a favourite on a later-hidden option falls back to the largest', async () => {
+    world.lots = [lot(1, { favourite: 'o3', rows: ROWS({ plexPermitted: 'not_permitted' }) })];
+    expect(pick(await one())).toEqual(['o3', 'o1', null, '2,670 sq ft · 248 m²']);
+  });
+  it('a stored key that is no page option is sent as null and the largest is picked', async () => {
+    world.lots = [lot(1, { favourite: 'detached_house' })];
+    expect(pick(await one())).toEqual([null, 'o3', 4, '3,229 sq ft · 300 m²']);
+  });
+  it('Option 4 larger than Option 3 is the largest, with its name in the content file', async () => {
+    world.lots = [lot(1, { rows: ROWS().concat([row('house_with_secondary_suite', 'permitted', 'permitted', null), row('house_with_secondary_suite', 'gfa_max_m2', 'computed', '400')]) })];
+    expect(pick(await one())).toEqual([null, 'o4', null, '4,306 sq ft · 400 m²']);
+  });
+  it('with the live switch off (no stored read) the favourite is still sent and the row has no option', async () => {
+    live.on = false;
+    world.lots = [lot(1, { favourite: 'o2' })];
+    expect(pick(await one())).toEqual(['o2', null, null, null]);
+  });
+  it('a PATCH then a GET: the row shows the written favourite', async () => {
+    tracked.add('P-1');
+    await PATCH(req('PATCH', { parcel_id: 'P-1', favourite: 'o2' }));
+    world.lots = [lot(1, { favourite: favourites.get('P-1') ?? null })];
+    expect(pick(await one())).toEqual(['o2', 'o2', null, '1,292 sq ft · 120 m²']);
+  });
+});
+
+describe('P a pre-widening record is never served (fold 8)', () => {
+  it('a record stamped with an earlier record shape: no size, no option', async () => {
+    world.lots = [lot(1, { shape: 'f'.repeat(64) })];
+    expect([(await one()).optionId, (await one()).maxBuild]).toEqual([null, null]);
   });
 });

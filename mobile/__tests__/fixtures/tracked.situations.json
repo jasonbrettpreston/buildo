@@ -140,9 +140,93 @@
               "address": null,
               "date": null
             }
+          },
+          {
+            "parcelId": "P-21",
+            "address": "21 Brindle Court",
+            "optionId": "o4",
+            "optionUnits": null,
+            "maxBuild": "4,306 sq ft · 400 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": null
+          },
+          {
+            "parcelId": "P-22",
+            "address": "22 Brindle Court",
+            "optionId": "o2",
+            "optionUnits": null,
+            "maxBuild": "1,292 sq ft · 120 m²",
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o2"
+          },
+          {
+            "parcelId": "P-23",
+            "address": "23 Brindle Court",
+            "optionId": "o5",
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o5"
+          },
+          {
+            "parcelId": "P-24",
+            "address": "24 Brindle Court",
+            "optionId": "o6",
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o6"
+          },
+          {
+            "parcelId": "P-25",
+            "address": "25 Brindle Court",
+            "optionId": "o7",
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o7"
+          },
+          {
+            "parcelId": "P-26",
+            "address": "26 Brindle Court",
+            "optionId": "o8",
+            "optionUnits": null,
+            "maxBuild": null,
+            "maxCoaBuild": null,
+            "nearbyCoa": {
+              "status": "none",
+              "address": null,
+              "date": null
+            },
+            "favourite": "o8"
           }
         ],
-        "count": 3,
+        "count": 9,
         "jurisdiction": "Toronto, ON"
       },
       "manage": false,
