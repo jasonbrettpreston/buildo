@@ -7,7 +7,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-30T19:41:00Z'
-updated_date: '2026-12-01T23:57:00Z'
+updated_date: '2026-12-01T23:58:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -300,21 +300,21 @@ The push asks the operator at the McBylaws prompt (R-KP), because commit 4 holds
  - The same-commit rule (00_engineering_standards.md:465) asks every cited document to move with the change.
  - Precedent: CLAUDE.md:34 "Dated 2026-11-24 (task-462, RR-0462)".
 Plan review round 1: 23 folded, 0 task, 0 ruling, 0 wontfix, 3 pile; grounder docs/reports/reviews/task-483/GROUNDER-PLAN.md; triage docs/reports/reviews/task-483/TRIAGE-PLAN.md
-plan-error-paths#1 MED folded a deleted or moved-ou
-integration#1 HIGH folded the lane does not com
-integration#3 MED folded pins at :318, :319 an
-integration#4 MED folded one new RED assertion
-integration#5 MED folded says so openly as a l
-integration#6 MED folded a deleted or moved-ou
-regression#1 HIGH folded current Files line fr
-regression#2 MED folded Description, Acceptan
-regression#5 MED folded outside the timed sta
-regression#9 MED folded by the operator's rul
-reality-check#1 HIGH folded so a failing related 
-reality-check#2 HIGH folded is put to the operato
-reality-check#3 MED folded one new RED assertion
-reality-check#4 MED folded pins at :318, :319 an
-reality-check#7 MED folded a fixed 5-14 s step r
+plan-error-paths#1 MED folded a deleted or moved-o
+integration#1 HIGH folded the lane does not co
+integration#3 MED folded pins at :318, :319 a
+integration#4 MED folded one new RED assertio
+integration#5 MED folded says so openly as a 
+integration#6 MED folded a deleted or moved-o
+regression#1 HIGH folded current Files line f
+regression#2 MED folded Description, Accepta
+regression#5 MED folded outside the timed st
+regression#9 MED folded by the operator's ru
+reality-check#1 HIGH folded so a failing related
+reality-check#2 HIGH folded is put to the operat
+reality-check#3 MED folded one new RED assertio
+reality-check#4 MED folded pins at :318, :319 a
+reality-check#7 MED folded a fixed 5-14 s step
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
