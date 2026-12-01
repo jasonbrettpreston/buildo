@@ -436,4 +436,62 @@ QC. The mock's banner and ok-mark fills (#fbeceb and #e3f0e7) are not tokens. Bu
 QD. The new unauthenticated resend has only the 30 s client hold and GoTrue's own limits as bounds. Built meanwhile: no server counter, rate-limited sends logged. Option: a per-address and per-IP counter in the action.
 
 Plan review round 1: 66 folded, 0 task, 0 ruling, 0 wontfix, 15 pile; grounder docs/reports/reviews/task-476/GROUNDER-PLAN.md; triage docs/reports/reviews/task-476/TRIAGE-PLAN.md
+plan-compliance-inc-1-2#2 HIGH folded Continue goes straig
+plan-compliance-inc-1-2#3 MED folded a transport or 5xx f
+plan-compliance-inc-1-2#4 MED folded the mock fills are r
+plan-compliance-inc-1-2#5 MED folded the dark _layout.tsx
+plan-compliance-mobile-90#1 HIGH folded every new control re
+plan-compliance-mobile-90#4 MED folded the phone walk adds
+plan-compliance-mobile-98#1 MED folded Continue goes straig
+plan-compliance-mobile-98#2 MED folded a transport or 5xx f
+plan-compliance-mobile-98#4 MED folded the dark _layout.tsx
+plan-compliance-mobile-98#5 MED folded Maestro auth.yaml an
+plan-compliance-mobile-98#6 MED folded Commit 3 carries the
+plan-compliance-mobile-99#1 HIGH folded Commit 3 carries the
+plan-compliance-mobile-99#2 HIGH folded the panel record in
+plan-compliance-mobile-99#3 HIGH folded the confirm screen's
+plan-compliance-ms-1-2#1 HIGH folded Continue goes straig
+plan-compliance-ms-1-2#3 MED folded the Password saved b
+plan-compliance-ms-1-2#4 MED folded the dark _layout.tsx
+plan-compliance-plan-protocol#6 MED folded Commit 0 writes the
+plan-compliance-surface-136#3 MED folded the sent, done and e
+plan-compliance-surface-136#5 MED folded no McTest scenarios.
+plan-compliance-surface-136#6 MED folded every new control re
+plan-compliance-surface-136#7 MED folded an unrecognised redi
+plan-engineering-eng-all#1 HIGH folded every new control re
+plan-engineering-eng-all#2 HIGH folded src/tests/maxbld-res
+plan-error-paths#1 HIGH folded an unrecognised redi
+plan-error-paths#2 HIGH folded the PKCE probe also
+plan-error-paths#3 MED folded a transport or 5xx f
+plan-error-paths#4 MED folded the 30 s hold is a c
+plan-error-paths#5 MED folded a rate-limited resen
+plan-security#1 HIGH folded the 30 s hold is a c
+plan-security#2 MED folded the unconfirmed bann
+plan-ux#3 MED folded the unconfirmed bann
+plan-ux#5 MED folded the banner draws the
+plan-ux#6 MED folded a transport or 5xx f
+integration#1 HIGH folded task-476 keeps MF-10
+integration#2 HIGH folded shared with task-484
+integration#3 MED folded staticIcons.tsx hold
+integration#4 MED folded scripts/surfaces/_sc
+integration#5 MED folded the maxbld callback
+integration#6 MED folded maxbld-actions.ts ke
+reality-check#1 HIGH folded the client sends the
+reality-check#2 HIGH folded the phone resend fai
+reality-check#3 HIGH folded a resend invalidates
+reality-check#4 MED folded the unconfirmed bann
+reality-check#5 MED folded the reset Link sent
+reality-check#6 MED folded the spam line on the
+reality-check#7 MED folded the banner Resend is
+reality-check#9 MED folded old confirm emails c
+reality-check#10 MED folded the sign-in banner w
+reality-check#15 MED folded if the probe forces
+regression#1 HIGH folded Continue goes straig
+regression#2 HIGH folded the expired branch r
+regression#3 HIGH folded the old phone words
+regression#5 HIGH folded segments ['(auth)','
+regression#6 MED folded the sent, done and e
+regression#7 MED folded fe.47 stays OWED and
+regression#8 MED folded the banner draws the
+regression#9 MED folded the Password saved b
 <!-- SECTION:PLAN:END -->
