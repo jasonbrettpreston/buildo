@@ -261,3 +261,36 @@ describe('the 2026-11-11 rulings on the v21 page', () => {
     expect(ratio(token('report-soft'), '#ffffff')).toBeGreaterThanOrEqual(4.5); // the earlier dark-theme control (soft fails on white) no longer holds: light only
   });
 });
+
+// MF-106 (task-484 commit 5, plan fold 10; RR-0652, RR-0661 A1): the web heart, from an optional host prop (the FE-60 act shape: a form posting to the
+// action the mount passes). No prop: nothing drawn (admin preview and landing unchanged). The name is the same page text as the phone.
+describe('MF-106 the favourite heart on the web page', () => {
+  const HEART_TEXT = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/surfaces/parcel_product/F02/surfaces/mobile_parcel_detail.content.json'), 'utf8')) as Record<string, string>;
+  const heart = (favourite: string | null, action: (f: FormData) => void = () => undefined) =>
+    ({ favourite, action, mark: HEART_TEXT['heart.mark'] as string, marked: HEART_TEXT['heart.marked'] as string });
+  it('no prop: no heart; with the prop: one button per option frame, in the frame head and not in the picture, the favourite pressed', () => {
+    const plain = mount('web');
+    expect(plain.container.querySelectorAll('[data-heart]').length).toBe(0);
+    cleanup();
+    const { container } = render(<ReportPage view={view('web')} footer={FOOTER} heart={heart('o3')} />);
+    const opts = [...container.querySelectorAll('article[data-section="option"]')] as HTMLElement[];
+    const btns = [...container.querySelectorAll('button[data-heart]')] as HTMLButtonElement[];
+    expect(btns.map((b) => b.dataset.heart)).toEqual(opts.map((o) => o.id));
+    for (const b of btns) {
+      expect(b.closest('[data-picture]')).toBeNull();
+      expect(b.getAttribute('aria-pressed')).toBe(b.dataset.heart === 'o3' ? 'true' : 'false');
+      expect(b.className).toMatch(/min-h-11/);
+      expect(b.className).not.toMatch(/text-(gray|red|pink)-/);
+    }
+    expect(btns.find((b) => b.dataset.heart === 'o3')?.getAttribute('aria-label')).toBe('Your favourite, Option 3');
+    expect(btns.find((b) => b.dataset.heart === 'o1')?.getAttribute('aria-label')).toBe('Mark as favourite, Option 1');
+  });
+  it('a press posts the option id; on the favourite it posts an empty value (clear)', async () => {
+    const sent: (string | null)[] = [];
+    const { container } = render(<ReportPage view={view('web')} footer={FOOTER} heart={heart('o3', (f) => { sent.push(f.get('favourite') as string | null); })} />);
+    const btn = (id: string) => container.querySelector(`button[data-heart="${id}"]`) as HTMLButtonElement;
+    await act(async () => { fireEvent.click(btn('o1')); });
+    await act(async () => { fireEvent.click(btn('o3')); });
+    expect(sent).toEqual(['o1', '']);
+  });
+});

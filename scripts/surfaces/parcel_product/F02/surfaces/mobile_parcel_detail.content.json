@@ -6,5 +6,9 @@
   "checks.label": "Checks for this lot",
   "track.text": "Track this lot",
   "tracked.text": "Tracked",
-  "track.failed": "We couldn't track this lot. Try again."
+  "track.failed": "We couldn't track this lot. Try again.",
+  "heart.mark": "Mark as favourite, {label}",
+  "heart.marked": "Your favourite, {label}",
+  "heart.failed": "We couldn't save your favourite. Try again.",
+  "heart.unloaded": "Your saved choice could not be loaded."
 }

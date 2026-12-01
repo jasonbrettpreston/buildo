@@ -57,6 +57,12 @@ export function withoutLot(list: TrackedList, parcelId: string): TrackedList {
   return { ...list, lots, count: lots.length };
 }
 
+/** MF-106 (task-484 commit 5): the list with one lot's favourite set (a PATCH that answered 200): the cache is written, then the list refetches. */
+export function withFavourite(list: TrackedList, parcelId: string, favourite: string | null): TrackedList {
+  if (!list.lots.some((l) => l.parcelId === parcelId)) return list;
+  return { ...list, lots: list.lots.map((l) => (l.parcelId === parcelId ? { ...l, favourite } : l)) };
+}
+
 /**
  * Where a row taps through to: the lot report in this same Stack. The report screen reads a PATH param ([parcelId].tsx), so this stays a path segment.
  */

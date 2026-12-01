@@ -146,7 +146,7 @@
     },
     {
       "path": "mobile/src/lib/trackedLots.ts",
-      "sha256": "1eead32b0dda4e02"
+      "sha256": "cc3abad89e06ba5d"
     },
     {
       "path": "scripts/lib/build-norms.js",

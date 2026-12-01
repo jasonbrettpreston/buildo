@@ -15,10 +15,10 @@ import { BackHandler } from 'react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useTrackedLotWrites } from '@/hooks/useTrackedLots';
+import { useHeart, useTrackedLotWrites } from '@/hooks/useTrackedLots';
 import { ReportPageHost, REPORT_UI } from '@/components/surfaces/ReportPageHost';
 import { SurfaceRenderer, type ReportActions, type SurfaceActions, type SurfaceTree } from '@/components/surfaces/SurfaceRenderer';
-import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, type LifecycleState, type PageView } from '@/components/surfaces/ReportBinding';
+import { LIFECYCLE_CONTENT_KEYS, REPORT_SLICE, REPORT_UI_CLOSED, SCREEN_CONTENT_KEYS, type HeartState, type LifecycleState, type PageView } from '@/components/surfaces/ReportBinding';
 
 // The published mock has no __esModule flag, so its `default` is spread under one for the default import.
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
@@ -27,6 +27,10 @@ const mockFetch = jest.fn();
 jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
 jest.mock('@/store/authStore', () => ({ useAuthStore: (sel: (s: unknown) => unknown) => sel({ accessToken: 't' }) }));
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), addBreadcrumb: jest.fn() }));
+// MF-106: the heart press haptics (mobile/src/lib/haptics.ts), observed, never fired.
+const mockSuccess = jest.fn();
+const mockError = jest.fn();
+jest.mock('@/lib/haptics', () => ({ successNotification: () => mockSuccess(), errorNotification: () => mockError() }));
 
 type Json = Record<string, unknown>;
 const REPO = path.resolve(__dirname, '..', '..');
@@ -276,5 +280,96 @@ describe('T8 Track this lot in the bar (task-269, PLAN-269-v6 M6; RR-0535 Q2 A, 
     mockFetch.mockRejectedValueOnce(new Error('500'));
     await act(async () => { await expect(result.current.track('PIN-777')).rejects.toThrow('500'); });
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
+
+// MF-106 (task-484 commit 5, plan fold 10; RR-0652, RR-0661 A1, RR-0662): the favourite heart on each option frame, top right of the card, not on its
+// picture. Drawn only when the host passes the heart state (a saved lot); a press sends the option id (the hearted option clears it); busy while the PATCH
+// runs; a failed write shows the alert line and keeps the prior state; a failed Tracked Lots read draws one content line where the heart would be.
+describe('T9 the favourite heart (MF-106)', () => {
+  const heart = (state: Partial<HeartState>, onHeart: (o: string) => void = NOOP) =>
+    ({ state: { favourite: null, busy: false, failed: null, unloaded: false, ...state }, onHeart });
+  const host = (h: ReturnType<typeof heart> | null) =>
+    render(<ReportPageHost view={view('page_v21')} lifecycle="loading" content={CONTENT} onRetry={NOOP} onBack={NOOP} heart={h} />);
+  const ids = (view('page_v21').sections as Json[]).filter((s) => s.kind === 'option').map((s) => s.id as string);
+  it('no heart state from the host: no heart on any option', () => {
+    host(null);
+    for (const id of ids) expect(screen.queryByTestId(`report-${id}-heart`)).toBeNull();
+  });
+  it('one heart per option, outside the picture; the favourite is selected and named "Your favourite"; a press sends the option id', () => {
+    const onHeart = jest.fn();
+    host(heart({ favourite: 'o2' }, onHeart));
+    for (const id of ids) {
+      const h = screen.getByTestId(`report-${id}-heart`);
+      expect(h.props.accessibilityState?.selected).toBe(id === 'o2');
+      expect(within(screen.getByTestId(`report-${id}`)).getByTestId(`report-${id}-heart`)).toBeTruthy();
+    }
+    expect(screen.getByTestId('report-o2-heart').props.accessibilityLabel).toBe('Your favourite, Option 2');
+    expect(screen.getByTestId('report-o1-heart').props.accessibilityLabel).toBe('Mark as favourite, Option 1');
+    fireEvent.press(screen.getByTestId('report-o3-heart'));
+    expect(onHeart.mock.calls).toEqual([['o3']]);
+  });
+  it('busy: every heart is disabled and a press sends nothing; failed: the alert line shows once, on the frame of the failed press', () => {
+    const onHeart = jest.fn();
+    host(heart({ busy: true }, onHeart));
+    fireEvent.press(screen.getByTestId('report-o1-heart'));
+    expect(onHeart).not.toHaveBeenCalled();
+    expect(screen.getByTestId('report-o1-heart').props.accessibilityState?.busy).toBe(true);
+    host(heart({ failed: 'o3', favourite: 'o1' }));
+    expect(screen.getAllByText(CONTENT['heart.failed'] as string).length).toBe(1);
+    expect(within(screen.getByTestId('report-o3')).getByText(CONTENT['heart.failed'] as string)).toBeTruthy();
+    expect(screen.getByTestId('report-o1-heart').props.accessibilityState?.selected).toBe(true);
+  });
+  it('a failed Tracked Lots read: no heart, one content line on each frame where the heart would be', () => {
+    host(heart({ unloaded: true }));
+    for (const id of ids) {
+      expect(screen.queryByTestId(`report-${id}-heart`)).toBeNull();
+      expect(within(screen.getByTestId(`report-${id}`)).getByText(CONTENT['heart.unloaded'] as string)).toBeTruthy();
+    }
+  });
+  describe('useHeart (the screen\'s press: the Track pattern)', () => {
+    const list = (favourite: string | null) => ({ lots: [{ parcelId: 'PIN-777', address: null, optionId: null, optionUnits: null, maxBuild: null, maxCoaBuild: null, nearbyCoa: { status: 'none', address: null, date: null }, favourite }], count: 1, jurisdiction: null });
+    const setup = (favourite: string | null) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      client.setQueryData(['parcel-tracked'], list(favourite));
+      const spy = jest.spyOn(client, 'invalidateQueries');
+      const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+      const r = renderHook(() => useHeart('PIN-777', { data: client.getQueryData(['parcel-tracked']), isError: false }, true), { wrapper });
+      return { client, spy, r };
+    };
+    beforeEach(() => { mockFetch.mockReset(); mockSuccess.mockReset(); mockError.mockReset(); });
+    it('not tracked: no heart; a failed read with no list: the unloaded line', () => {
+      const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
+      expect(renderHook(() => useHeart('PIN-777', { data: undefined, isError: false }, false), { wrapper }).result.current).toBeNull();
+      expect(renderHook(() => useHeart('PIN-777', { data: undefined, isError: true }, false), { wrapper }).result.current?.state.unloaded).toBe(true);
+    });
+    it('a press PATCHes the option once (a second press while it runs sends nothing); a 200 writes the cache, then the logged invalidate; success haptic', async () => {
+      const { client, spy, r } = setup('o2');
+      expect(r.result.current?.state.favourite).toBe('o2');
+      let resolve: (v: unknown) => void = NOOP;
+      mockFetch.mockReturnValueOnce(new Promise((res) => { resolve = res; }));
+      act(() => { r.result.current?.onHeart('o1'); });
+      act(() => { r.result.current?.onHeart('o3'); });
+      expect(r.result.current?.state.busy).toBe(true);
+      expect(mockFetch.mock.calls).toEqual([['/api/parcels/tracked', { method: 'PATCH', body: JSON.stringify({ parcel_id: 'PIN-777', favourite: 'o1' }) }]]);
+      await act(async () => { resolve({ data: { parcel_id: 'PIN-777', favourite: 'o1' } }); });
+      expect((client.getQueryData(['parcel-tracked']) as ReturnType<typeof list>).lots[0]?.favourite).toBe('o1');
+      expect(spy.mock.calls).toEqual([[{ queryKey: ['parcel-tracked'] }]]);
+      expect(mockSuccess).toHaveBeenCalledTimes(1);
+      expect(r.result.current?.state.busy).toBe(false);
+    });
+    it('a press on the favourite clears it (null); a failure keeps the prior state, shows failed, error haptic; the next press sends a PATCH', async () => {
+      const { client, r } = setup('o2');
+      mockFetch.mockRejectedValueOnce(new Error('500'));
+      await act(async () => { r.result.current?.onHeart('o2'); });
+      expect(mockFetch.mock.calls[0]).toEqual(['/api/parcels/tracked', { method: 'PATCH', body: JSON.stringify({ parcel_id: 'PIN-777', favourite: null }) }]);
+      expect(r.result.current?.state.failed).toBe('o2');
+      expect(mockError).toHaveBeenCalledTimes(1);
+      expect((client.getQueryData(['parcel-tracked']) as ReturnType<typeof list>).lots[0]?.favourite).toBe('o2');
+      mockFetch.mockResolvedValueOnce({ data: { parcel_id: 'PIN-777', favourite: 'o4' } });
+      await act(async () => { r.result.current?.onHeart('o4'); });
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+      expect(r.result.current?.state.failed).toBeNull();
+    });
   });
 });

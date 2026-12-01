@@ -11,7 +11,8 @@ const mockFetch = jest.fn();
 jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: (...a: unknown[]) => mockFetch(...a) }));
 jest.mock('@/store/authStore', () => ({ useAuthStore: jest.fn() }));
 
-import { TrackedListSchema, TrackedLotSchema, fetchTrackedLots } from '@/hooks/useTrackedLots';
+import { TrackedListSchema, TrackedLotSchema, fetchTrackedLots, writeFavourite } from '@/hooks/useTrackedLots';
+import { withFavourite } from '@/lib/trackedLots';
 
 const row = (over: Record<string, unknown> = {}) => ({
   parcelId: 'P-17', address: '17 Brindle Court', optionId: 'o3', optionUnits: 4, maxBuild: '2,282 sq ft · 212 m²', maxCoaBuild: null,
@@ -53,6 +54,24 @@ describe('T7 the tracked-lots boundary schema', () => {
   });
   it('the nearby status is one of found, none and not_evaluated', () => {
     expect(ok({ nearbyCoa: { status: 'new', address: null, date: null } })).toBe(false);
+  });
+  it('MF-106 (task-484 commit 5): writeFavourite PATCHes { parcel_id, favourite } and accepts only the echo of what it sent', async () => {
+    mockFetch.mockResolvedValueOnce({ data: { parcel_id: 'P-17', favourite: 'o2' } });
+    await expect(writeFavourite('P-17', 'o2')).resolves.toBeUndefined();
+    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/tracked', { method: 'PATCH', body: JSON.stringify({ parcel_id: 'P-17', favourite: 'o2' }) });
+    mockFetch.mockResolvedValueOnce({ data: { parcel_id: 'P-17', favourite: null } });
+    await expect(writeFavourite('P-17', null)).resolves.toBeUndefined();
+    mockFetch.mockResolvedValueOnce({ data: { parcel_id: 'P-17', favourite: 'o3' } });
+    await expect(writeFavourite('P-17', 'o2')).rejects.toThrow('Tracked lots favourite response failed schema validation');
+    mockFetch.mockRejectedValueOnce(new Error('404'));
+    await expect(writeFavourite('P-17', 'o2')).rejects.toThrow('404');
+  });
+  it('MF-106: withFavourite sets the favourite of that lot only and keeps every other field', () => {
+    const list = { lots: [row(), row({ parcelId: 'P-18' })], count: 2, jurisdiction: null } as unknown as Parameters<typeof withFavourite>[0];
+    const next = withFavourite(list, 'P-17', 'o4');
+    expect(next.lots.map((l) => l.favourite)).toEqual(['o4', undefined]);
+    expect({ ...next.lots[0], favourite: undefined }).toEqual({ ...row(), favourite: undefined });
+    expect(withFavourite(list, 'P-99', 'o4')).toEqual(list);
   });
   it('fetchTrackedLots reads GET /api/parcels/tracked and returns the parsed data; a drifted shape throws', async () => {
     mockFetch.mockResolvedValueOnce({ data: { lots: [row()], count: 1, jurisdiction: 'Toronto, ON' } });

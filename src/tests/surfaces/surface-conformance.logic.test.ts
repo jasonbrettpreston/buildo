@@ -39,7 +39,10 @@ const POLICY: Json = rj(path.join(REPO, 'mcbylaws/protected-paths.json'));
 export const REPORT_RENDERER_PIN: Readonly<Record<string, { 'C-2b': number; 'C-8': number }>> = {
   // task-484 commit 4 (dated 2026-12-01; MF-106, plan fold 6 "re-measure ... the ReportPage.tsx counts"): re-measured on the tree after commit 3 (265e79167, the
   // eight option frames, the joined address and lot rows; its related run did not reach this pin): C-2b 92 -> 91, C-8 171 -> 175; prior pin { C-2b 92, C-8 171 }.
-  'src/components/report/ReportPage.tsx': { 'C-2b': 91, 'C-8': 175 },
+  // task-484 commit 5 (dated 2026-12-01; MF-106, plan fold 6 "re-measure ... the ReportPage.tsx counts" and fold 10, the web heart from an optional host prop:
+  // one form, its hidden favourite input, the 44 px button, the svg and its path): re-measured in the commit 5 pre-commit run: C-2b 91 -> 94, C-8 175 -> 181;
+  // prior pin { C-2b 91, C-8 175 }.
+  'src/components/report/ReportPage.tsx': { 'C-2b': 94, 'C-8': 181 },
   'src/components/report/ReportView.tsx': { 'C-2b': 13, 'C-8': 41 },
   'src/components/report/ReportPageToggles.tsx': { 'C-2b': 0, 'C-8': 1 },
 };

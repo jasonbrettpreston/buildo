@@ -18,7 +18,12 @@
 // (error), the no-report sentence and Back to search (miss). Every text is a ref: {"derived": "checked.<path>"} into the view the server sent, or an
 // approved content key. A line is a node present or absent by its delay_ms against the elapsed time the host passes in (no maths but the compare).
 // reportScreenState is total over the screen's stable signals and picks one of view, checking, ready, holding, error, miss.
-import { REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
+// MF-106 (task-484 commit 5, plan fold 10; RR-0641, RR-0652, RR-0661 A1, RR-0662): the favourite heart. reportProps takes the HOST's heart state as a third
+// argument (the caller's own Tracked Lots list; never a part of the page, which carries no user key); with none, no heart is drawn. Each option frame then
+// carries one heart Button in a row above the picture (top right of the card, not on the image): selected on the favourite, busy and disabled while a press
+// runs, named by the content texts heart.mark / heart.marked with the option's label part; the press is the closed `heart` action with the option id. A
+// failed press draws the heart.failed line on that frame; a failed Tracked Lots read draws the heart.unloaded line where the heart would be.
+import { REPORT_HEART as HEART, REPORT_HEX as H, REPORT_PAGE_LAYOUT as L, REPORT_PENDING } from '@/constants/reportPage';
 import slice from '@/generated/surfaces/mobile_parcel_detail.json';
 
 /** MF-48 Stage B: the generated content slice of S-001 (emit-mobile-surfaces.mjs: the approved lifecycle texts and Retry, Back), the MF-35 form. */
@@ -46,6 +51,8 @@ export type Ref = { part: string } | { content: string } | { derived: string }; 
 export type PropsNode = { component: string; props: Record<string, unknown>; children: (PropsNode | Ref)[] };
 
 export const REPORT_UI_CLOSED: ReportUi = { panel: {}, how: {} };
+/** MF-106: the host's heart state (from useHeart): the favourite option id or null, a press running, the option whose press failed, the list read failed. */
+export type HeartState = { favourite: string | null; busy: boolean; failed: string | null; unloaded: boolean };
 const EXPANDED = 'expanded';
 const DETAILS = [EXPANDED, 'collapsed']; // report-layout.json closed.details
 const DETAIL_VIEWS = ['inline', 'sheet']; // report-layout.json closed.details_view (MF-83, FE-43)
@@ -158,7 +165,25 @@ function lotView(s: PageSection, P: ReturnType<typeof picker>): PropsNode[] {
   ])];
 }
 
-function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean): { node: PropsNode; detail: PropsNode | null } {
+/** MF-106: the heart row of one option frame (none without the host's heart state). */
+function heartRow(s: PageSection, P: ReturnType<typeof picker>, heart: HeartState | null): PropsNode[] {
+  if (heart === null) return [];
+  const id = s.id;
+  if (heart.unloaded) return [node('View', { key: `${id}-heart-row`, className: L.heartRow }, [node('Text', { key: `${id}-heart-unloaded`, testID: `report-${id}-heart-unloaded`, className: L.heartNote }, [{ content: 'heart.unloaded' }])])];
+  const on = heart.favourite === id;
+  const li = P.one('label');
+  const name = li === undefined ? { content: on ? 'heart.marked' : 'heart.mark' } : { text: { content: on ? 'heart.marked' : 'heart.mark' }, vars: { label: P.ref(li) } };
+  return [node('View', { key: `${id}-heart-row`, className: L.heartRow }, [
+    ...(heart.failed === id ? [node('Text', { key: `${id}-heart-failed`, testID: `report-${id}-heart-failed`, className: L.heartFailed, role: 'alert' }, [{ content: 'heart.failed' }])] : []),
+    node('Button', {
+      key: `${id}-heart`, testID: `report-${id}-heart`, className: heart.busy ? L.heartBusy : L.heart, accessibilityRole: 'button', accessibilityLabel: name,
+      accessibilityState: { selected: on, busy: heart.busy, disabled: heart.busy }, disabled: heart.busy,
+      onPress: heart.busy ? null : { action: 'heart', option: id },
+    }, [node('Icon', { key: `${id}-heart-icon`, icon: 'Heart', size: HEART.size, color: on ? HEART.on : HEART.off, fill: on ? HEART.on : HEART.none })]),
+  ])];
+}
+
+function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, heart: HeartState | null): { node: PropsNode; detail: PropsNode | null } {
   const P = picker(s);
   const id = s.id;
   const openPanel = ui.panel[id] ?? null;
@@ -241,6 +266,7 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
 
   const out = node('View', { key: id, testID: `report-${id}`, className: L.option }, [
     node('View', { key: `${id}-top`, className: L.optionTop }, [
+      ...heartRow(s, P, heart),
       node('View', { key: `${id}-picture`, className: L.picture }, [
         node('View', { key: `${id}-ground`, className: L.ground }),
         node('View', { key: `${id}-head`, className: L.pictureHead }, [
@@ -261,12 +287,12 @@ function option(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: bool
   return { node: out, detail: sheetMode ? (panels[0] ?? steps) : null };
 }
 
-function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: PropsNode[]): PropsNode {
+function section(s: PageSection, ui: ReportUi, expanded: boolean, sheetMode: boolean, details: PropsNode[], heart: HeartState | null): PropsNode {
   const P = picker(s);
   let out: PropsNode;
   switch (s.kind) {
     case 'option': {
-      const o = option(s, ui, expanded, sheetMode);
+      const o = option(s, ui, expanded, sheetMode, heart);
       if (o.detail) details.push(o.detail);
       return o.node;
     }
@@ -383,7 +409,7 @@ function sheetBody(s: PageSection): PropsNode {
 }
 
 /** The page tree and the sheet body tree of one view, for the given UI state. */
-export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null } {
+export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED, heart: HeartState | null = null): { page: PropsNode; sheet: PropsNode | null; detail: PropsNode | null } {
   if (!DETAILS.includes(view.layout.details)) throw new Error(`ReportBinding: unknown layout details ${String(view.layout.details)}`); // OUTPUT fold CR LOW-1
   if (view.layout.details_view !== undefined && !DETAIL_VIEWS.includes(view.layout.details_view)) throw new Error(`ReportBinding: unknown layout details_view ${String(view.layout.details_view)}`);
   const expanded = view.layout.details === EXPANDED;
@@ -392,7 +418,7 @@ export function reportProps(view: PageView, ui: ReportUi = REPORT_UI_CLOSED): { 
   const sheets = view.sections.filter((s) => s.kind === 'sheet');
   if (sheets.length > 1) throw new Error('ReportBinding: more than one sheet section');
   const page = node('ScrollView', { key: 'report', testID: 'report-page', className: L.scroll }, [
-    node('View', { key: 'report-column', className: L.column }, view.sections.filter((s) => s.kind !== 'sheet').map((s) => section(s, ui, expanded, sheetMode, details))),
+    node('View', { key: 'report-column', className: L.column }, view.sections.filter((s) => s.kind !== 'sheet').map((s) => section(s, ui, expanded, sheetMode, details, heart))),
   ]);
   return { page, sheet: sheets[0] ? sheetBody(sheets[0]) : null, detail: details[0] ?? null };
 }

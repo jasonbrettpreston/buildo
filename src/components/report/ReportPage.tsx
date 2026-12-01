@@ -7,6 +7,10 @@
 // (`details: collapsed`) or open without them (`expanded`). Every text is a part's text as built on the server; a pending part shows the ruled
 // pending text in its own slot in one muted style (data-pending). Colours are the named report-* theme colours (ruling 1 a); geometry is in
 // class strings (the FE-05 lock bans number literals here). The one client island is ReportPageToggles (UI state only).
+// MF-106 (task-484 commit 5, plan fold 10; RR-0641, RR-0652, RR-0661 A1): the favourite heart from an OPTIONAL host prop (the FE-60 act shape: a form posting
+// `favourite` to the server action the mount passes; the option id, or empty on the favourite to clear it). No prop: nothing drawn (admin preview and the
+// landing stay as they are; the live web mount waits MB-44). It sits in a row above the picture (top right of the frame, not on the image); its name is the
+// phone's page texts (heart.mark, heart.marked) with the option's label part. The page itself carries no user key.
 import Link from 'next/link';
 import { Fragment, type ReactElement } from 'react';
 import type { PagePart, PageSection, PageView, ViewImage } from '../../lib/surfaces/report/core';
@@ -15,6 +19,21 @@ import { Picture } from './ReportView';
 import { footerNode, pickFooterText, type FooterLayout, type FooterNode, type FooterSection, type FooterText } from '../surfaces/web/footerNode';
 
 type Part = PagePart | undefined;
+/** MF-106: the host's heart (the caller's favourite option id or null, the server action, the two names with {label}). */
+export type ReportHeart = { favourite: string | null; action: (form: FormData) => void | Promise<void>; mark: string; marked: string };
+const HEART_PATH = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
+const Heart = ({ s, heart }: { s: PageSection; heart: ReportHeart }): ReactElement => {
+  const on = heart.favourite === s.id;
+  const name = (on ? heart.marked : heart.mark).replace('{label}', one(s, 'label')?.text ?? '');
+  return (
+    <form action={heart.action} className="flex justify-end">
+      <input hidden readOnly name="favourite" value={on ? '' : s.id} />
+      <button type="submit" data-heart={s.id} aria-pressed={on} aria-label={name} className="grid min-h-11 min-w-11 place-items-center rounded-full border border-report-button-border bg-report-button text-report-muted aria-pressed:text-report-amber-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-report-ink">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-[22px] stroke-current ${on ? 'fill-current' : 'fill-none'}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={HEART_PATH} /></svg>
+      </button>
+    </form>
+  );
+};
 // Important (trailing !): in Tailwind 4 the stylesheet order, not the class order, decides, so the slot's own type would otherwise win (design seat fold 1).
 const PENDING = 'text-[14px]/[20px]! font-normal! text-report-quiet! normal-case! tracking-normal!';
 const all = (s: PageSection, role: string): PagePart[] => s.parts.filter((p) => p.role === role);
@@ -167,12 +186,13 @@ const LotView = ({ s }: { s: PageSection }): ReactElement | null => {
   );
 };
 
-const Option = ({ s, open, image, sheet }: { s: PageSection; open: boolean; image: ViewImage | undefined; sheet: boolean }): ReactElement => {
+const Option = ({ s, open, image, sheet, heart }: { s: PageSection; open: boolean; image: ViewImage | undefined; sheet: boolean; heart?: ReportHeart | undefined }): ReactElement => {
   const id = (x: string): string => `${s.id}-${x}`;
   const how = one(s, 'bigger.how');
   return (
     <article id={s.id} data-section="option" data-scenario={s.scenario} aria-labelledby={id('t')} className="grid gap-[14px] rounded-[20px] border border-report-outer-border bg-report-outer p-3 shadow-report-card">
       <div className="grid gap-3 pb-[14px]">
+        {heart ? <Heart s={s} heart={heart} /> : null}
         {/* MF-38 follow-up (operator 2026-11-11): the option's one image is the reused ReportView figure filling this box; with no signed URL yet
             (MF-44 / MF-22) nothing is drawn in it: no figure, no caption (the ruled empty state). */}
         <div data-picture className="relative h-60 overflow-hidden rounded-[14px] bg-[linear-gradient(0deg,var(--color-report-line)_0_20%,var(--color-report-sky)_20%)]">
@@ -279,7 +299,7 @@ const ReportFooter = ({ s, footer }: { s: PageSection; footer: FooterText }): Re
   return renderFooter(footerNode(section, REPORT_FOOTER_LAYOUT, 'report'), (k) => (Object.hasOwn(texts, k) ? (texts[k] as string) : (() => { throw new Error(`ReportPage footer: unknown text key "${k}"`); })()));
 };
 
-const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boolean; images: PageView['images']; sheet: boolean; footer: FooterText }): ReactElement | null => {
+const Section = ({ s, open, images, sheet, footer, heart }: { s: PageSection; open: boolean; images: PageView['images']; sheet: boolean; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement | null => {
   switch (s.kind) {
     case 'title':
       return <header data-section="title"><T p={one(s, 'title')} as="h1" className="m-0 text-[28px]/[34px] font-bold tracking-[-0.02em]" /></header>;
@@ -311,7 +331,7 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
       );
     }
     case 'option':
-      return <Option s={s} open={open} image={s.scenario !== undefined ? images?.[s.scenario] : undefined} sheet={sheet} />;
+      return <Option s={s} open={open} image={s.scenario !== undefined ? images?.[s.scenario] : undefined} sheet={sheet} heart={heart} />;
     case 'lot_size':
       return (
         <section data-section="lot_size" aria-labelledby="report-ls-t" className="grid gap-[10px] rounded-[14px] bg-report-card px-6 py-4 shadow-report-card">
@@ -413,14 +433,14 @@ const Section = ({ s, open, images, sheet, footer }: { s: PageSection; open: boo
   }
 };
 
-export function ReportPage({ view, footer }: { view: PageView; footer: FooterText }): ReactElement {
+export function ReportPage({ view, footer, heart }: { view: PageView; footer: FooterText; heart?: ReportHeart | undefined }): ReactElement {
   pickFooterText(footer); // a missing footer string throws, never a blank (FE-18)
   const open = view.layout.details === 'expanded';
   const sheet = view.layout.details_view === 'sheet' && !open; // MF-83 (FE-43): the layout row decides; an expanded row prints every panel open
   return (
     <ReportPageToggles>
       <div data-report-page data-target={view.target} data-details={view.layout.details} className="mx-auto grid max-w-[430px] gap-6 bg-report-page px-4 pb-14 pt-4 font-sans text-[16px]/[24px] text-report-ink">
-        {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} />)}
+        {view.sections.map((s) => <Section key={s.id} s={s} open={open} images={view.images} sheet={sheet} footer={footer} heart={heart} />)}
       </div>
     </ReportPageToggles>
   );

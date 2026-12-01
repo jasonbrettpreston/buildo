@@ -95,7 +95,7 @@ none
 - `migrations/205_archetype_cost_rates.sql` sha256 `9d8da50c991f1258`
 - `migrations/248_parcel_cost_lines.sql` sha256 `9f3caeb84373ef43`
 - `mobile/src/components/surfaces/TrackedBinding.tsx` sha256 `93259f5e5ce33dd6`
-- `mobile/src/lib/trackedLots.ts` sha256 `1eead32b0dda4e02`
+- `mobile/src/lib/trackedLots.ts` sha256 `cc3abad89e06ba5d`
 - `scripts/lib/build-norms.js` sha256 `79277fd3c64dd57b`
 - `scripts/lib/compute/compute-parcel-cost-estimates.js` sha256 `8c9c837f8bd4533a`
 - `scripts/lib/compute/enrich-parcels.js` sha256 `8e76004b9bef01de`

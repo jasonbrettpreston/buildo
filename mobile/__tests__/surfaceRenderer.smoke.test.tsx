@@ -186,6 +186,19 @@ describe('mobile render smoke (FE-33 mobile case)', () => {
       expect(() => render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress: { action: name } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow(`unknown action "${name}"`);
     }
   });
+  // MF-106 (task-484 commit 5, fold 10): heart joins the closed action switch; it passes the option id; the Heart icon renders; a host that did not pass it throws.
+  it('MF-106: heart calls its host function once with the option id; the Heart icon renders; without the host function it throws', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const data = searchData(S.static as SearchSituation);
+    const a = { ...actions(), heart: jest.fn() };
+    render(<SurfaceRenderer tree={{ component: 'View', props: {}, children: [
+      { component: 'Button', props: { key: 'h', testID: 'h', onPress: { action: 'heart', option: 'o3' } }, children: [] },
+      { component: 'Icon', props: { key: 'hi', icon: 'Heart' }, children: [] },
+    ] } as SurfaceTree} content={SEARCH_SLICE.content} data={data} actions={a} />);
+    fireEvent.press(screen.getByTestId('h'));
+    expect(a.heart.mock.calls).toEqual([['o3']]);
+    expect(() => render(<SurfaceRenderer tree={{ component: 'Button', props: { onPress: { action: 'heart', option: 'o1' } }, children: [] }} content={SEARCH_SLICE.content} data={data} actions={actions()} />)).toThrow('unknown action "heart"');
+  });
   it('RED: an unmapped component, an unknown icon, an unknown content key, an unknown action all throw', () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     const data = searchData(S.static as SearchSituation);
