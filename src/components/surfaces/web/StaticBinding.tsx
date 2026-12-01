@@ -491,8 +491,8 @@ const proseNode = (s: StaticSection): StaticNode => {
       if (p.role === 'heading' && i === 0) kids.push(textNode(p, { key, component: 'h2', className: L.secH }));
       else if (p.role === 'link') {
         const a = textLink(p, key, L.tocLink);
-        a.props.place = toc.children.length + 1;
         toc.children.push(node('ListItem', { key: `${key}-li` }, [a]));
+        a.props.place = toc.children.length; // task-474 session 27 (RR-0647; FE-05): pushed first, so the place is the count, no maths
       }
       else fail(`${s.id}: Contents is its label, then links`);
     });
@@ -501,7 +501,8 @@ const proseNode = (s: StaticSection): StaticNode => {
   }
   // task-474 session 19 step 1: a focus section (the mark, or a FOCUS_SECTIONS id); its head is the title and the paragraphs right after it.
   const focus = FOCUS_SECTIONS.includes(s.id) || s.parts.some((q) => q.role === 'mark');
-  const headLine = (i: number): boolean => { let j = i - 1; while (s.parts[j]?.role === 'paragraph') j--; return s.parts[j]?.role === 'title'; };
+  // session 27 (RR-0647; FE-05): the last part before i that is not a paragraph is the title (read back, no index maths).
+  const headLine = (i: number): boolean => s.parts.slice(0, i).findLast((q) => q.role !== 'paragraph')?.role === 'title';
   s.parts.forEach((p, i) => {
     const key = `${s.id}-${i}`;
     if (contactPart(s, p, key, kids, contact)) { list = null; facts = null; return; }
@@ -528,7 +529,7 @@ const proseNode = (s: StaticSection): StaticNode => {
     // the lead, 8 under the title (prior: 16, the section gap). Only the sections whose frame is checked; the held error pages and terms keep 16.
     // session 19 step 1 (checkout-return.html:68 .head, :79 .small, :266/:279): in a focus section the paragraphs right after the title are the head
     // (each 8 under the one before) and a paragraph that closes the section is the small line (13/18 t3), 32 below.
-    else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: focus ? (i === s.parts.length - 1 ? L.small : headLine(i) ? L.focusLead : L.paragraph) : LEAD_SECTIONS.includes(s.id) && s.parts[i - 1]?.role === 'title' ? L.lead : L.paragraph }));
+    else if (p.role === 'paragraph') kids.push(valued(p, 'Text', { key, className: focus ? (s.parts.slice(i).length === 1 ? L.small : headLine(i) ? L.focusLead : L.paragraph) : LEAD_SECTIONS.includes(s.id) && s.parts.slice(0, i).at(-1)?.role === 'title' ? L.lead : L.paragraph })); // session 27 (RR-0647): the last part; the part before, by slice
     // task-474 session 16 (dated 2026-11-30; plans.html:269): the links under the plans boxes (the section id more) are the 13/18 .small links.
     // session 17 step 2b: a link of a focus section is centred (L.focusLink; prior the left L.proseLink).
     else if (p.role === 'link') kids.push(textLink(p, key, s.id === 'more' ? L.smallLink : DANGER_HREFS.includes(p.href as string) ? L.dangerLink : FOCUS_SECTIONS.includes(s.id) ? L.focusLink : L.proseLink)); // task-474 walk fix step 1: a text link (v8 .link), not a pill
@@ -537,7 +538,7 @@ const proseNode = (s: StaticSection): StaticNode => {
       // task-468 (FE-60): a form whose one submit button posts no field; bound by name to the mount's server action at render.
       const quiet = p.act === 'sign_out';
       const cls = quiet ? L.signOut : p.act === 'delete_account' ? L.actDanger : p.act === 'keep_account' ? L.planBtnP : L.billingRow; // task-474 (N5); session 16: Keep stays the plan button's amber primary (v8 .btn.p)
-      kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: s.parts[i - 1]?.act === 'keep_account' ? L.actAfterKeep : L.actForm }, [
+      kids.push(node('Stack', { key, testID: `static-act-${p.act}`, component: 'form', submit: { action: ACT_ACTIONS[p.act as string] }, className: s.parts.slice(0, i).at(-1)?.act === 'keep_account' ? L.actAfterKeep : L.actForm }, [
         node('Button', { key: `${key}-b`, testID: `static-act-${p.act}-button`, type: 'submit', size: 'lg', variant: quiet ? 'subtle' : p.act === 'keep_account' ? 'filled' : 'default', color: quiet ? 'gray' : p.act === 'keep_account' ? 'amber' : 'dark', className: cls }, [txt(p)]),
       ]));
     // task-474 session 18 (dated 2026-11-30; RR-0629 Q2 "build now" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 3 Cancelled :293 .btn.p, :126-127): a primary is the full-width amber button link (the plan button's classes).
@@ -1025,8 +1026,10 @@ const tailOf = (c: ReactNode, key: string): ReactNode[] => {
 const PLACED = /^(\d+)\.\s+(\S[\s\S]*)$/;
 const placed = (c: ReactNode, place: unknown): ReactNode => {
   const m = typeof c === 'string' ? PLACED.exec(c) : null;
-  if (m === null || Number(m[1]) !== place) return fail(`a Contents entry is numbered by its place (${JSON.stringify(c)} at ${String(place)})`);
-  return m[2];
+  // session 27 (RR-0647; FE-05): the number is compared as written, as a string (named groups need ES2018; the target is ES2017, TS1503).
+  const [, num, rest] = m ?? [];
+  if (m === null || num !== String(place)) return fail(`a Contents entry is numbered by its place (${JSON.stringify(c)} at ${String(place)})`);
+  return rest;
 };
 const tmOf = (c: ReactNode, key: string): ReactNode[] => {
   if (typeof c !== 'string') return [c];

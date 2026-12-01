@@ -8,7 +8,7 @@ status: RUNNING
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-30T23:46:00Z'
+updated_date: '2026-12-01T00:43:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -1117,6 +1117,8 @@ Operator, 2026-11-30, verbatim (~/Buildo-scratch/queues-20261113/MORNING-DECISIO
 - #4 exception (RR-0642): words and links are unchanged except where the operator ruled (RR-0586, RR-0589, RR-0620, RR-0629).
 
 Session 26 (2026-11-30): the station on 9f09ffd89 failed 4 tests in 4 files (8 failed suites = the 4 files and their 4 describe blocks). Test-only cures, committed: contract-binding.logic.test.ts:42 non_display_keys pin 85 -> 88 (topics d96d83332; place, rightSectionPointerEvents 2b855f38c); web-subscribe.logic.test.ts:206 the trial box after a missing Basic amount (29139c13c made plans.trial.card a tick and added plans.trial.email), the Then line's absence pinned by content. Not cured, needs a non-test change (operator): report-no-maths.logic.test.ts:234 FE-05, 8 maths findings in the listed binding module src/components/surfaces/web/StaticBinding.tsx (:494 15ce7cb90; :504, :531 71a6ad4e1; :540 da6ab4b38; :1028-1029 15ce7cb90); mcfront-proof.infra.test.ts:176 canary b control is red only through that same no-maths lock in its copy. Status stays RUNNING.
+
+Session 27 (dated 2026-11-30; RR-0647, operator "go and yes for the 3rd round"): the FE-05 no-maths fix in src/components/surfaces/web/StaticBinding.tsx, session 26's smallest cure, cures the station fail on 9f09ffd89 (report-no-maths.logic.test.ts:234; mcfront-proof.infra.test.ts:176 canary b control through the same lock). Rewrites: the Contents entry is pushed first and its place is toc.children.length; headLine reads slice(0, i).findLast(not a paragraph); the last part is slice(i).length === 1; the part before is slice(0, i).at(-1); the Contents number is compared as written, as a string, by array destructuring (named regex groups fail typecheck at the ES2017 target, TS1503). The lock's own scan (repeated read-only on the 8 projection files and the 18 bindings.json modules): 8 findings before, 0 after. Drawing unchanged: every generator --check, surface-validate --check and seed-report-v2 --check rc 0, no golden, descriptor or generated file changed. Next: the station on the new tip, then the whole-range output review (third pass, RR-0647).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
