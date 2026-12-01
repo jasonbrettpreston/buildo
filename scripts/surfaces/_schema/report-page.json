@@ -2337,8 +2337,9 @@
         {
           "role": "sources",
           "brief": "G2",
-          "pending": "available",
-          "why": "task-484: the footer data date (bylaw_resolution_lots.resolved_at, RR-0661 Q2) lands with its own register row and binding source; the Sources sentence stays dropped (task-127)"
+          "field": "resolved_at",
+          "rule": "data_date",
+          "key": "footer.date"
         },
         {
           "role": "change",

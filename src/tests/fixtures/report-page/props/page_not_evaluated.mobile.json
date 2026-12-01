@@ -2460,9 +2460,11 @@
           {
             "role": "sources",
             "brief": "G2",
-            "kind": "pending",
-            "pending": "available",
-            "text": "Not yet available"
+            "kind": "value",
+            "field": "resolved_at",
+            "key": "footer.date",
+            "rule": "data_date",
+            "text": "—"
           },
           {
             "role": "change",
@@ -5921,7 +5923,7 @@
                   "component": "Text",
                   "props": {
                     "key": "footer-sources",
-                    "className": "text-[14px] leading-[20px] font-normal text-report-soft text-[14px] leading-[20px] font-normal text-report-quiet normal-case tracking-normal"
+                    "className": "text-[14px] leading-[20px] font-normal text-report-soft"
                   },
                   "children": [
                     {

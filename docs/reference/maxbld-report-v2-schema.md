@@ -8,11 +8,12 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 
 ## Totals
 
-204 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
+205 fields in 15 sections; 0 scenario cards; 0 catalogue rows not in the report.
 
 | Source | Fields |
 |---|---|
 | `ad_slot` | 4 |
+| `bylaw_resolution_lots` | 1 |
 | `catalogue` | 128 |
 | `content` | 35 |
 | `parcels` | 35 |
@@ -62,6 +63,7 @@ Every field has exactly one source `<kind>:<member>` in the closed binding set (
 | Municipal parcel id | `parcel.parcelId` | text |  | live | rendered | `parcels:parcel_id` | S-001 whitelist |
 | Street number | `parcel.address.address_number` | text |  | live | rendered | `parcels:address_number` | MF-106: the report address, number and street drawn as two parts; the city is content |
 | Street name | `parcel.address.linear_name_full` | text |  | live | rendered | `parcels:linear_name_full` | MF-106: the report address, number and street drawn as two parts; the city is content |
+| Data as of | `parcel.bylaw_results.resolved_at` | text |  | live | rendered | `bylaw_resolution_lots:resolved_at` | MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value |
 
 ## Headline (one per lot) (`headline`)
 

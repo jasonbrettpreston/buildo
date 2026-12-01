@@ -1061,6 +1061,8 @@ describe('C-12 the web report renderer files have a census owner and are judged 
 // declares each in config.logic_variables (the schema's existing field); the generator resolves the slice number from the row and refuses a mismatch or an out-of-range value.
 // task-454 SEARCHFIX.6 (same ruling and rule): the candidate cap and the recent-search count join them (eight keys), and the server's search limits are rows read
 // by readSearchSettings; the generator emits a 0 the schema allows (L4) and its --write removes a stray file (L8); every page setting says when the phone takes it (S2).
+// task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): the report footer G2 part becomes a value (the lot's by-law results date); no pin here moves
+// (surface-validate --check unchanged: 148 goldens, 674 strings); this file is staged so the commit's related run reaches its report checks.
 /** task-454: a tmp copy of what the mobile generator reads and writes (its inputs and its two output dirs), so a test may plant files and run --write. */
 const emitCopy = (): string => {
   const root = tmp();

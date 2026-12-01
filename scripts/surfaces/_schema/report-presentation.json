@@ -336,6 +336,7 @@
     "lot.ravine": "Ravine protection area",
     "lot.corner": "Corner lot",
     "legal.line": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+    "footer.data_as_of": "Data as of {date}",
     "footer.change": "By-laws and maps change and may not show recent amendments. For a formal answer, apply to Toronto Building for a Zoning Applicable Law Certificate.",
     "sheet.h": "Add your lot size",
     "sheet.p": "Use the lot width and depth from your survey. They replace the City lot record for this report, and every option is recalculated.",

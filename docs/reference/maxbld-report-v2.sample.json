@@ -20,6 +20,9 @@
             "max_buildable_gfa_sqm": 197.5,
             "opt_aor_gfa_sqm": null
           },
+          "bylaw_results": {
+            "resolved_at": null
+          },
           "costMenu": {
             "menu": {
               "addition": {

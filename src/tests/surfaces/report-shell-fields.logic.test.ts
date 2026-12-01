@@ -21,7 +21,8 @@ const SHELL_SECTIONS = ['address', 'summary', 'lot', 'footer'];
 const FRAME_ROLES = ['label', 'title', 'tag', 'size.badge', 'size.label', 'size.value', 'size.unit', 'size.m2', 'cost.label', 'cost.value'];
 const OPTION_IDS = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8'];
 const OWNER = /\b(task-\d+|MF-\d+|MB-\d+)\b/;
-const STORED_SOURCE = /^(catalogue|parcels):[a-z0-9_]+$/;
+// task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): + bylaw_resolution_lots, the lot's by-law results row (the footer date); prior: catalogue|parcels.
+const STORED_SOURCE = /^(catalogue|parcels|bylaw_resolution_lots):[a-z0-9_]+$/;
 const fieldsOf = (decl: Json): Json[] => (decl.sections as Json[]).flatMap((s) => s.fields as Json[]);
 
 /** The field-table check: every problem of the shell parts of a page table, one line each. */

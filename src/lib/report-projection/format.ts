@@ -71,3 +71,14 @@ export function formatTextRule(rule: string, v: unknown): string | null {
   if (rule === 'confidence') return typeof v === 'string' && Object.hasOwn(CONFIDENCE_WORDS, v) ? (CONFIDENCE_WORDS[v] as string) : null;
   return null;
 }
+
+/** task-484 (MF-106, the footer date commit; RR-0661 Q2): the page rule of the footer's Data as of date. It binds the bylaw_resolution_lots source only
+ *  (project.ts pageBindings), and the producer fills the page text footer.data_as_of with the date (the words are a page text, never formatted on screen). */
+export const DATA_DATE_RULE = 'data_date';
+/** The day a stored timestamp falls on in Toronto, en-CA (YYYY-MM-DD): the form of the loading screen's By-law results dated line
+ *  (src/lib/parcels/what-we-checked.ts fmtDate). A value that is not a Date or a date string, or an invalid date, is refused (null: no value is sent). */
+export function formatDataDate(v: unknown): string | null {
+  if (!(v instanceof Date) && typeof v !== 'string') return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+}

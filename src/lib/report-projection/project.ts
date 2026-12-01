@@ -24,7 +24,7 @@
 import reportPage from '../../../scripts/surfaces/_schema/report-page.json';
 import decl from '../../../scripts/surfaces/_schema/report-v2.decl.json';
 import presentation from '../../../scripts/surfaces/_schema/report-presentation.json';
-import { CONFIDENCE_ORDER, PAGE_RULES, formatPageRule, formatTextRule, TEXT_RULES } from './format';
+import { CONFIDENCE_ORDER, DATA_DATE_RULE, PAGE_RULES, formatDataDate, formatPageRule, formatTextRule, TEXT_RULES } from './format';
 import seed from '../../../scripts/seeds/logic_variables.json';
 import { pinnedSetting, pinnedWindow } from './pinned-settings';
 import type { SeedShas } from './seed-shas';
@@ -83,7 +83,8 @@ export interface PageResponse { page: string; values: Record<string, string>; hi
 export interface ProjectInput { lot: LotFacts; stamp: LotStamp | null; rows: StoredRow[] | null; current: SeedShas; record?: RecordCheck }
 
 type Json = Record<string, unknown>;
-type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'user_input'; member: string };
+// task-484 (MF-106, FE-64): + bylaw_resolution_lots, a column of the lot's by-law results row (the footer's Data as of date), read with the parcels statement.
+type Source = { kind: 'catalogue'; field_id: string } | { kind: 'parcels'; column: string } | { kind: 'bylaw_resolution_lots'; column: string } | { kind: 'user_input'; member: string };
 export interface Binding { section: string; building_type: string | null; key: string; unitPart: boolean; rule: string; field: string; source: Source }
 
 /** Plausible lot size bounds in m² (operator D-7 a, reality F-3: 4,297 lots under 50 m², 1,923 over 5,000 m²; ONE-13 a); outside them the customer report
@@ -123,11 +124,13 @@ export function pageBindings(page: unknown = reportPage, fields: Json[] = declFi
       const src = String(hits[0]?.source ?? '');
       if (hits.length !== 1) throw new Error(`MB-93: page field ${p.field} is not declared exactly once`);
       const [kind, name] = src.split(':');
-      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'user_input')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
-      const source: Source = kind === 'catalogue' ? { kind, field_id: name } : kind === 'parcels' ? { kind, column: name } : { kind, member: name };
+      if (!name || (kind !== 'catalogue' && kind !== 'parcels' && kind !== 'bylaw_resolution_lots' && kind !== 'user_input')) throw new Error(`MB-93: page field ${p.field} has a source the preview cannot read: ${src}`);
+      const source: Source = kind === 'catalogue' ? { kind, field_id: name } : kind === 'parcels' || kind === 'bylaw_resolution_lots' ? { kind, column: name } : { kind, member: name };
+      // task-484 (MF-106, FE-64): the data_date rule and the by-law results source go together, each only with the other.
+      if ((kind === 'bylaw_resolution_lots') !== (p.rule === DATA_DATE_RULE)) throw new Error(`MB-93: the ${DATA_DATE_RULE} rule binds the bylaw_resolution_lots source only, and that source only that rule (${p.field})`);
       if (kind !== 'user_input') {
         const rule = String(p.rule);
-        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text';
+        const known = (PAGE_RULES as readonly string[]).includes(rule) || (TEXT_RULES as readonly string[]).includes(rule) || rule === 'reason_text' || rule === DATA_DATE_RULE;
         if (!known) throw new Error(`MB-93: page field ${p.field} has a rule the preview cannot format: ${rule}`);
         if (rule === 'reason_text' && p.field !== 'permitted') throw new Error(`MB-93: the reason_text rule binds the permitted field only (${p.field})`);
       }
@@ -185,6 +188,9 @@ export const NOT_IN_ENGINE_POPULATION = 'not_in_engine_population';
  *  is outside LOT_SIZE_PLAUSIBLE_M2 (never stored; the producer decides it, and it wins over any other reason). */
 export const LOT_SIZE_IMPLAUSIBLE = 'lot_size_implausible';
 const STATUS_TEXT = (presentation as unknown as { status_text: Record<string, string> }).status_text;
+/** task-484 (MF-106): the footer's Data as of page text; the producer fills {date} (FE-05: the server formats). */
+const DATA_AS_OF = String((presentation as unknown as { page: Record<string, string> }).page['footer.data_as_of'] ?? '');
+if (!DATA_AS_OF.includes('{date}')) throw new Error('MF-106: the page text footer.data_as_of has no {date}');
 const isTextRule = (r: string): boolean => (TEXT_RULES as readonly string[]).includes(r);
 /** The weakest confidence word among a stored row's readings (M-481); null when no reading carries one (the page then shows the dash, never a guess). */
 const weakestConfidence = (r: StoredRow): string | null => {
@@ -294,6 +300,12 @@ export function projectStoredPage(input: ProjectInput): { response: PageResponse
       const reason = options[b.section]?.reason ?? (r && r.status === NOT_EVALUATED ? r.reason : null); // MB-94 (c): the producer's own reason first (no stored rows at all), else the stored row's
       const sentence = reason ? STATUS_TEXT[`not_evaluated:${reason}`] : undefined;
       if (typeof sentence === 'string' && sentence !== '') values[b.key] = sentence;
+      continue;
+    }
+    if (b.source.kind === 'bylaw_resolution_lots') {
+      // task-484 (MF-106, FE-64; RR-0661 Q2): the lot's by-law results date in the footer; no results row (null) sends no value (the ruled dash).
+      const date = formatDataDate(lot.columns[b.source.column]);
+      if (date !== null) values[b.key] = DATA_AS_OF.replace('{date}', () => date);
       continue;
     }
     if (isTextRule(b.rule)) {

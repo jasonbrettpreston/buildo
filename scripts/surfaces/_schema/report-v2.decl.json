@@ -11,7 +11,7 @@
     },
     "review": "scratchpad/report-review/REVIEW.md §6",
     "seeded": "2026-10-20",
-    "inputs_sha256_16": "ac499396e61158da"
+    "inputs_sha256_16": "e65fe712565504d2"
   },
   "inputs": {
     "binding_sources": "scripts/surfaces/_schema/binding-sources.json",
@@ -66,6 +66,16 @@
           "source": "parcels:linear_name_full",
           "render": "rendered",
           "note": "MF-106: the report address, number and street drawn as two parts; the city is content"
+        },
+        {
+          "path": "parcel.bylaw_results.resolved_at",
+          "name": "resolved_at",
+          "label": "Data as of",
+          "type": "text",
+          "status": "live",
+          "source": "bylaw_resolution_lots:resolved_at",
+          "render": "rendered",
+          "note": "MF-106: the report footer Data as of date (RR-0661 Q2), formatted by the producer (rule data_date); no by-law results row sends no value"
         }
       ]
     },

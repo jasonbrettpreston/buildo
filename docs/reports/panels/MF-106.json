@@ -24,7 +24,7 @@
   "verdict": "PLAN RULED; OUTPUT owed",
   "blockers": [
     "commits 3 to 5 land after task-480 (lane mcapp480) folds to wf2/board (plan fold 4): it changes ReportBinding.tsx, reportPage.ts, SurfaceRenderer.tsx, the census, the registry and the report goldens",
-    "the binding-sources.json row (footer date source, FE-64) is a protected edit held for the MB-67 owner sign-off (operator question 11 after round 1, default); the footer date shows Not yet available until it lands"
+    "CLOSED 2026-12-01 (RR-0664, operator, verbatim: \"1. Go 2. why is this protected? What are you talking about. approved\"; the sign-off): the binding-sources.json row (footer date source, FE-64) is a protected edit held for the MB-67 owner sign-off (operator question 11 after round 1, default); the footer date shows Not yet available until it lands"
   ],
   "followups": [
     "MF-107: the Option 5 total (house plus garden suite, RR-0655) as the split output total_with_suite_sqm; until it is stored the summary shows Not yet available",
@@ -34,6 +34,7 @@
   ],
   "evidence": "docs/reports/lanes/2026-12-01/mcreport484/",
   "notes": [
-    "Spec 126 section 0b item 1 (126:72, queue row first) is met by this commit: the MF-106 row lands before any build commit. The report sub-note items 1 and 2 (126:1166-1167: one card per scenario; the rear suite an add-on inside the other cards, never its own card) are superseded by RR-0653 to RR-0655 (Option 5 is its own card), on the form Spec 126 already uses at 126:1150 (\"the later operator ruling governs\"); the dated note lands in commit 1."
+    "Spec 126 section 0b item 1 (126:72, queue row first) is met by this commit: the MF-106 row lands before any build commit. The report sub-note items 1 and 2 (126:1166-1167: one card per scenario; the rear suite an add-on inside the other cards, never its own card) are superseded by RR-0653 to RR-0655 (Option 5 is its own card), on the form Spec 126 already uses at 126:1150 (\"the later operator ruling governs\"); the dated note lands in commit 1.",
+    "Dated note 2026-12-01 (task-484, the footer date commit; RR-0661 Q2 \"2. Yes approve it\", RR-0664 \"approved\"; register row FE-64): the panel record of the new binding source. binding-sources.json gains the kind bylaw_resolution_lots (resolver migration_column with table bylaw_resolution_lots; RS-1 resolves its member against that table's migration columns, scripts/analysis/report-schema.mjs); the declaration binds parcel.bylaw_results.resolved_at to bylaw_resolution_lots:resolved_at; the footer G2 part is that value (rule data_date) filled into the page text footer.data_as_of \"Data as of {date}\" by the producer; the stored read takes it inside the one static parcels statement; lock src/tests/surfaces/report-footer-date.logic.test.ts, red evidence docs/reports/red-evidence/MF-106/footer-date-lock-red.txt; policy-ledger row chk3-binding-source (MD:2026-12-01:3400)."
   ]
 }

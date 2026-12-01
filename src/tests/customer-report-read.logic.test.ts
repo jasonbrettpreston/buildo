@@ -531,6 +531,10 @@ describe('T11 fe.27: a parcels column the page binds but the static parcels read
     expect(typeof mod.readLotFacts).toBe('function');
     const lot = await mod.readLotFacts({ query: script(CURRENT_LOT) as never }, REF);
     expect(parcelsColumns().length).toBeGreaterThan(0);
-    expect(Object.keys(lot?.columns ?? {}).sort()).toEqual(parcelsColumns());
+    // task-484 the footer date commit (dated 2026-12-01; RR-0661 Q2, RR-0664): the lot facts also carry the by-law results columns the page binds (the footer
+    // date, read inside the same parcels statement); prior pin: the parcels columns only.
+    const resolutionColumns = [...new Set(pageBindings().flatMap((b) => (b.source.kind === 'bylaw_resolution_lots' ? [b.source.column] : [])))];
+    expect(resolutionColumns).toEqual(['resolved_at']);
+    expect(Object.keys(lot?.columns ?? {}).sort()).toEqual([...parcelsColumns(), ...resolutionColumns].sort());
   });
 });
