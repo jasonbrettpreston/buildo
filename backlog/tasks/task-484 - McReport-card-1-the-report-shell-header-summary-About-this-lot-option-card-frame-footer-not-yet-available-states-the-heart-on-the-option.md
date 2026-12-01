@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T16:31:00Z'
+updated_date: '2026-12-01T16:32:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -521,4 +521,6 @@ Plan review round 1: 78 folded, 0 task, 0 ruling, 0 wontfix, 12 pile; grounder d
 
 <!-- SECTION:NOTES:BEGIN -->
 RR-0661 (2026-12-01, operator, verbatim: "A1 yes A2 yes Q1 Not on this card 2. Yes approve it 3. Not available yet for now 4. Fixed 5. yes 6. No 7. Two, to match the mock"): the plan's two new parts and seven questions are answered; folded in the Implementation Plan (Round 1 folds).
+
+Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-484 · Backlog; operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved")
 <!-- SECTION:NOTES:END -->

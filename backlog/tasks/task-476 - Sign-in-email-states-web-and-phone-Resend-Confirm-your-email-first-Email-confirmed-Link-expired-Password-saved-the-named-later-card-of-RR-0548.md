@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-01T16:31:00Z'
+updated_date: '2026-12-01T16:32:00Z'
 labels:
   - McWeb
   - McApp
@@ -499,3 +499,9 @@ regression#7 MED folded fe.47 stays OWED and
 regression#8 MED folded the banner draws the
 regression#9 MED folded the Password saved b
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dated note 2026-12-01 (M-246, prior text kept; RR-0662 · task-476 · Backlog; operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved")
+<!-- SECTION:NOTES:END -->
