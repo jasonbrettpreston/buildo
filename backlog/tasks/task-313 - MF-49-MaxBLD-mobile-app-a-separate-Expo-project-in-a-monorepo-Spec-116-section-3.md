@@ -3,11 +3,11 @@ id: TASK-313
 title: >-
   MF-49 MaxBLD mobile app: the front door, inside the one Expo project (McApp
   card 1)
-status: BUILT
+status: DONE
 assignee:
   - '@lane-BL-MCAPP313'
 created_date: '2026-11-19T13:07:00Z'
-updated_date: '2026-11-26T17:50:00Z'
+updated_date: '2026-11-30T21:19:00Z'
 labels:
   - queue-row
   - McApp
@@ -365,6 +365,8 @@ Dated note 2026-11-19 (M-246, prior text kept; RR-0233 · task-313 · Backlog; o
 2026-11-26 Dated note (task-313, McApp card 1; RR-0520, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2698; prior text kept): the two new components are approved, OpeningBinding.tsx (the start-up page) and MaxbldAppGate.tsx (the front-door gate). Operator, verbatim: "Still pushing. Approved - The approval sentence for McApp card 1's two new components (the start-up page and the front-door gate). The lane is stopped on it. Wahts your recommendaiton for this?  Sign-in navigation fixes in McApp card 2, yes or no."
 
 2026-11-26 Dated note (task-313, McApp card 1; RR-0521, MORNING-DECISIONS.md:2702; prior text kept): the three sign-in navigation fixes (Continue with email, its Back button, the link from sign-up back to sign-in; nav lock rows 15, 16, 22) move from this card to McApp card 2 (task-271) and are not built here. Operator, verbatim: "yes"
+
+2026-11-30: accepted as walked 26 Nov (operator, RR-0612 item 3).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

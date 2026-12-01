@@ -1,5 +1,5 @@
 {
-  "$comment": "MF-46 · the MaxBLD strings of the shared web sign-in screen (web_login, Spec 126 §11b.3: existing Buildo literals exempt by listed path; new MaxBLD strings from content). Source: the approved small-pages v7 mocks (operator 2026-11-11, verbatim: \"(1) Opening - Good (2) Log in - Good (3) Good (4) Good\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md \"Small pages v7.1 review\") and the login layout ruling (queue MF-46 dated note 2026-11-09: email + password, Forgot password, Log In, then Google; Create account link; no Remember me; tagline). Left out (plan v1 fold 6; plan v3 §12 fold 5): the link lifetime and the password minimum (GoTrue enforces both), Apple (the iOS app only), Show password and Resend link (no ruling). One text for every sign-up and reset outcome (no account enumeration).",
+  "$comment": "MF-46 · the MaxBLD strings of the shared web sign-in screen (web_login, Spec 126 §11b.3: existing Buildo literals exempt by listed path; new MaxBLD strings from content). Source: the approved small-pages v7 mocks (operator 2026-11-11, verbatim: \"(1) Opening - Good (2) Log in - Good (3) Good (4) Good\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md \"Small pages v7.1 review\") and the login layout ruling (queue MF-46 dated note 2026-11-09: email + password, Forgot password, Log In, then Google; Create account link; no Remember me; tagline). Left out (plan v1 fold 6; plan v3 §12 fold 5): the link lifetime and the password minimum (GoTrue enforces both), Apple (the iOS app only), Show password and Resend link (no ruling). One text for every sign-up and reset outcome (no account enumeration). Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; RR-0548, operator, verbatim: \"Q1b Q2B Q3A\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2835), read as Q2 B: Show on passwords, the hint line, the busy label; prior text kept): Show password is now ruled and built (password.show, password.show.label, Small Pages v8 login.html:267), and the hint password.hint \"At least 6 characters.\" (create-account.html:268, reset-password.html:289) names the GoTrue minimum, which is supabase/config.toml minimum_password_length = 6: the one digit in this file, pinned to that setting by src/tests/maxbld-auth.logic.test.ts. The confirm hint reuses set.mismatch. Resend stays out (task-476). Dated 2026-11-30 (task-474 session 12 step 5b, RR-0582 \"must match Small Pages v8 exactly\"): field.email.placeholder \"you@example.com\" (login.html:266, create-account.html:267, reset-password.html:266), the one value with an @ (an example address, not a real one); the password boxes show their own label as the placeholder, as every frame draws it. Step 5c (RR-0582, RR-0586): field.name.placeholder \"Your name or team\" (create-account.html:266); the Create account terms box reuses the terms.agree.* and terms.required keys.",
   "wordmark.max": "Max",
   "wordmark.bld": "BLD",
   "tagline": "Lot Intelligence",
@@ -7,6 +7,11 @@
   "field.email": "Email",
   "field.password": "Password",
   "field.name": "Full name",
+  "field.email.placeholder": "you@example.com",
+  "field.name.placeholder": "Your name or team",
+  "password.show": "Show",
+  "password.show.label": "Show password",
+  "password.hint": "At least 6 characters.",
   "login.forgot": "Forgot password?",
   "login.submit": "Log in",
   "login.busy": "Logging in…",

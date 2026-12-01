@@ -30,7 +30,8 @@ const LIFE_STATES = ['error', 'loading', 'miss'];
 const CHECKED_STATES = ['checking', 'error_lines', 'holding', 'miss_lines', 'ready'];
 const viewOf = (n: string): PageView => goldens[n]!.view as PageView;
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
-/** The 35 report-* colour keys (MF-83: 31 re-valued + amber-ink, amber-soft, stage, field) of mobile/tailwind.config.js (membership, not a prefix). */
+/** The 40 report-* colour keys (MF-83: 31 re-valued + amber-ink, amber-soft, stage, field; task-474 D-95, dated 2026-11-29: + report-band, report-wordmark,
+ * report-amber-hi, report-small, report-deep) of mobile/tailwind.config.js (membership, not a prefix). Prior pin 35. */
 const REPORT_COLOURS = [...new Set([...fs.readFileSync(path.join(MOBILE, 'tailwind.config.js'), 'utf8').matchAll(/'(report-[a-z-]+)':/g)].map((m) => m[1]!))]; // a Set: boxShadow 'report-card' (MF-83 fix 5) shares a name with the colour
 
 const isNode = (v: unknown): v is PropsNode => typeof v === 'object' && v !== null && 'component' in v;
@@ -105,7 +106,7 @@ const ctxOf = (v: PageView) => ({ content: {}, data: { contract: {}, derived: {}
 describe('MF-48 mobile REPORT props goldens', () => {
   it('13 committed goldens: 5 page states, the 3 lifecycle states and the 5 loading screen states', () => {
     expect(Object.keys(goldens)).toEqual([...LIFE_STATES, ...PAGE_STATES, ...CHECKED_STATES].sort());
-    expect(REPORT_COLOURS).toHaveLength(35);
+    expect(REPORT_COLOURS).toHaveLength(40); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35
   });
   it('T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly', () => {
     for (const n of PAGE_STATES) {

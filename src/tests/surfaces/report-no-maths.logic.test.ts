@@ -78,8 +78,13 @@ const walk = (dir: string): string[] => {
     return /\.[cm]?[jt]sx?$/.test(e.name) ? [p] : [];
   });
 };
+// task-474 step D (RR-0601; Spec 135 FE-05 dated note 2026-11-30): the one exempt file, by exact repo path (the illustrative landing animation).
+// Session 9 (RR-0608, RR-0609; dated 2026-11-30): the engine moved unchanged into the one web scene engine module sampleScene.ts; the exempt path
+// follows it, and LandingSampleAnimation.tsx (the thin wrapper, no maths) is no longer exempt.
+const EXEMPT: readonly string[] = ['src/components/surfaces/web/sampleScene.ts'];
+const notExempt = (root: string) => (f: string): boolean => !EXEMPT.includes(path.relative(root, f));
 const scanTree = (root: string): { files: string[]; findings: Finding[] } => {
-  const files = DIRS.flatMap((d) => walk(path.join(root, d)));
+  const files = DIRS.flatMap((d) => walk(path.join(root, d))).filter(notExempt(root));
   return { files, findings: files.flatMap((f) => scanSource(fs.readFileSync(f, 'utf8'), path.relative(root, f))) };
 };
 // Vacuity: every projection directory must contribute at least one file, else the scan proves nothing.
@@ -99,7 +104,7 @@ const moduleFiles = (root: string): string[] => {
     return p;
   });
 };
-const scanModules = (root: string): Finding[] => moduleFiles(root).flatMap((f) => scanSource(fs.readFileSync(f, 'utf8'), path.relative(root, f)));
+const scanModules = (root: string): Finding[] => moduleFiles(root).filter(notExempt(root)).flatMap((f) => scanSource(fs.readFileSync(f, 'utf8'), path.relative(root, f)));
 
 let tmpRoot = '';
 beforeAll(() => { tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mf16-nomaths-')); });
@@ -245,5 +250,36 @@ describe('FE-05 widened to binding modules (MF-42): bindings.json modules are sc
     expect(() => moduleFiles(root)).toThrow('bindings.json modules is not a list');
     fs.writeFileSync(path.join(root, BINDINGS), JSON.stringify({ modules: [{ path: 'src/components/surfaces/web/Gone.tsx' }] }));
     expect(() => moduleFiles(root)).toThrow('binding module missing: src/components/surfaces/web/Gone.tsx');
+  });
+});
+
+// task-474 step D (RR-0601, RR-0603; Spec 135 FE-05 dated note 2026-11-30): the landing sample animation is illustrative (its count-up only shows a
+// number being reached; the real report is unchanged), so the scan skips exactly that one file, by exact path, wherever it is read. Nothing else is
+// skipped and the scan is not widened: the same maths in any other scanned file still fails.
+describe('task-474 step D: the exempt list is exactly the landing sample animation', () => {
+  const NEIGHBOUR = 'src/components/surfaces/web/StaticBinding.tsx';
+  const plant = (root: string, rel: string): void => {
+    fs.mkdirSync(path.join(root, path.dirname(rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), 'export const f = (a: number, b: number) => a * b + 2;\n');
+  };
+  it('the list names one path, the scene engine module (session 9: the engine moved out of the wrapper unchanged)', () => {
+    expect(EXEMPT).toEqual(['src/components/surfaces/web/sampleScene.ts']);
+  });
+  it('the thin wrapper LandingSampleAnimation.tsx carries no maths (it is not exempt; zero findings on the real file)', () => {
+    const rel = 'src/components/surfaces/web/LandingSampleAnimation.tsx';
+    expect(scanSource(fs.readFileSync(path.join(ROOT, rel), 'utf8'), rel)).toEqual([]);
+  });
+  it('RED sandbox (modules): the exempt file with maths passes; a listed neighbour with the same maths still fails', () => {
+    const root = fs.mkdtempSync(path.join(tmpRoot, 'exempt-mod-'));
+    for (const rel of [...EXEMPT, NEIGHBOUR]) plant(root, rel);
+    fs.mkdirSync(path.join(root, path.dirname(BINDINGS)), { recursive: true });
+    fs.writeFileSync(path.join(root, BINDINGS), JSON.stringify({ modules: [...EXEMPT, NEIGHBOUR].map((p) => ({ path: p })) }));
+    expect([...new Set(scanModules(root).map((f) => f.file))]).toEqual([NEIGHBOUR]);
+  });
+  it('RED sandbox (the walk): a file under a projection directory with the exempt file name is NOT skipped (exact path only)', () => {
+    const root = fs.mkdtempSync(path.join(tmpRoot, 'exempt-walk-'));
+    const near = path.join(DIRS[1] as string, 'sampleScene.ts');
+    plant(root, near);
+    expect([...new Set(scanTree(root).findings.map((f) => f.file))]).toEqual([near]);
   });
 });

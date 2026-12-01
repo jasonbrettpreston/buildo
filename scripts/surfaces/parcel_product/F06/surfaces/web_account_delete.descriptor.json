@@ -1,0 +1,258 @@
+{
+  "kind": "SURFACE",
+  "status": "generated",
+  "docs": {
+    "purpose": "The MaxBLD web delete page on maxbld.ca /account/delete (Spec 126 W8, Daylight): Delete account, the two sentences of the phone (what is deleted, the 30-day window), the Delete account button (a form post) and Keep my account (a link back to Account); and the public page after Delete at /account/deleted: Account scheduled for deletion, the window sentence and Back to log in.",
+    "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file (the phone Account words, copied byte for byte), laid out by its page in the static page table. Its one read is the profile deletion date (readProfile in maxbld-account.ts), only to send a person already pending deletion to /account; the page after Delete reads nothing.",
+    "under_126": "**CONVERTED** (task-474, MF-100): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), Daylight. It owns no component."
+  },
+  "evidence": {
+    "files": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx",
+      "src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx",
+      "scripts/surfaces/_schema/static-page.json"
+    ],
+    "contracts": [
+      "none — the page calls no API route; its one read runs on the server in src/lib/surfaces/maxbld-account.ts (readAccountDelete)"
+    ],
+    "tables": [
+      "user_profiles — user_id, account_deleted_at (read); the Delete action writes through src/lib/auth/account-deletion.ts"
+    ],
+    "gate": [
+      "src/lib/auth/host-policy.ts — the authenticated row /account/delete → /parcel-tool/account/delete and the public row /account/deleted → /parcel-tool/account/deleted"
+    ],
+    "states": [
+      "scripts/surfaces/_schema/static-page.json — pages.web_account_delete"
+    ],
+    "emits": [
+      "none"
+    ]
+  },
+  "identity": {
+    "id": "web_account_delete",
+    "route": "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx",
+    "archetype": "STATIC",
+    "platforms": [
+      "web"
+    ],
+    "owns": {
+      "components": []
+    },
+    "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
+    "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+    "spec_refs": [
+      "docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W8 (the web Account page; the delete page, task-474)",
+      "docs/specs/03-mobile/96_mobile_subscription.md §10 (the 30-day window; a pending-deletion person is not signed out by a gate)"
+    ],
+    "spec_version": "0-draft",
+    "versioning": {
+      "answer": "none",
+      "why": "Nothing consumes it: a leaf page from content.",
+      "evidence": [
+        "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
+      ]
+    },
+    "ref": "S-102"
+  },
+  "inputs": {
+    "answer": "app_outputs",
+    "why": "Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the profile deletion date of the session uid, read only to send a pending-deletion person to /account; the page after Delete reads nothing.",
+    "evidence": [
+      "src/lib/surfaces/maxbld-account.ts"
+    ],
+    "contract_ref": [],
+    "query_key": [],
+    "field_whitelist": [],
+    "tables": [
+      {
+        "table": "user_profiles",
+        "columns": [
+          "user_id",
+          "account_deleted_at"
+        ],
+        "producing_steps": "none",
+        "chain_position": "n/a",
+        "owner_spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md",
+        "evidence": [
+          "src/lib/surfaces/maxbld-account.ts — readProfile (readAccountDelete)"
+        ]
+      }
+    ]
+  },
+  "outputs": {
+    "answer": "none",
+    "why": "It writes nothing itself: Delete account posts to the server action maxbldDeleteAccountAction (src/lib/supabase/maxbld-actions.ts), which calls requestAccountDeletion of src/lib/auth/account-deletion.ts, signs this browser out and lands on /account/deleted.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx",
+      "src/lib/supabase/maxbld-actions.ts"
+    ],
+    "contract_ref": [],
+    "tables": []
+  },
+  "state": {
+    "answer": "none",
+    "why": "No store and no local state.",
+    "evidence": [
+      "src/components/surfaces/web/StaticBinding.tsx"
+    ],
+    "fields": []
+  },
+  "staleness": {
+    "answer": "live",
+    "why": "The confirm is rendered per request (force-dynamic): the deletion date is read on every request. The page after Delete is the committed page row alone.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
+    ],
+    "offline": "none"
+  },
+  "guards": {
+    "session": {
+      "answer": "authenticated",
+      "why": "The confirm is signed in only on maxbld.ca: the authenticated row /account/delete → /parcel-tool/account/delete; the page reads the session first (accountSession) and sends a signed-out visitor to sign-in. The page after Delete is the public row /account/deleted (the person is signed out at that moment) and reads no session.",
+      "evidence": [
+        "src/lib/auth/host-policy.ts — the authenticated row /account/delete and the public row /account/deleted",
+        "src/tests/host-policy.logic.test.ts — the two rows and their classes"
+      ]
+    },
+    "rls_class": {
+      "answer": "B",
+      "why": "user_profiles is read as the table owner through the server pool on the server; no client read. The uid comes from the session cookie (accountSession), never from input.",
+      "evidence": [
+        "src/lib/surfaces/maxbld-account.ts"
+      ]
+    },
+    "disclosure": "none",
+    "entitlement": "none",
+    "flag": "none",
+    "permission": "none",
+    "rate_bucket": "none"
+  },
+  "render": {
+    "targets": [
+      "screen"
+    ],
+    "projection": "none",
+    "breakpoints": "mobile_first",
+    "export": "none"
+  },
+  "checks": [
+    {
+      "id": "web_account_delete_auth_class_parity",
+      "kind": "auth_class_parity",
+      "severity": "FAIL",
+      "blocking": true,
+      "when": "pre",
+      "why": "Spec 128 R-18: guards.session authenticated equals the host table class of the confirm (the authenticated row /account/delete → /parcel-tool/account/delete)."
+    },
+    {
+      "id": "web_account_delete_footer_parity",
+      "kind": "render_target_parity",
+      "severity": "FAIL",
+      "blocking": false,
+      "when": "post",
+      "why": "The footer (Terms, Privacy, Help & Support and the short legal line, ruling L-R3) is the same on every MaxBLD plain page and the legal line equals the search page's search.legal; pinned by src/tests/surfaces/static-page.logic.test.ts."
+    }
+  ],
+  "invariants": "none",
+  "plausibility": "none",
+  "states": [
+    {
+      "name": "static",
+      "golden": "static"
+    },
+    {
+      "name": "error",
+      "golden": "error"
+    },
+    {
+      "name": "unauthorized",
+      "golden": "unauthorized"
+    }
+  ],
+  "errors": {
+    "answer": "boundary",
+    "why": "DELETE_FAILED (the action could not schedule the deletion) is the error state, the phone sentence; a profile read that throws reaches the plain pages error boundary (web_maxbld_error).",
+    "evidence": [
+      "src/lib/surfaces/maxbld-account.ts",
+      "src/app/(maxbld)/parcel-tool/(static)/error.tsx"
+    ]
+  },
+  "emits": {
+    "answer": "none",
+    "why": "It calls no captureEvent and writes no ledger row.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
+    ],
+    "analytics": [],
+    "ledger_events": [],
+    "breadcrumbs": []
+  },
+  "offers": {
+    "answer": "none",
+    "why": "It renders no sponsored placement.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
+    ]
+  },
+  "metering": {
+    "answer": "none",
+    "why": "No usage_events write and no quota.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
+    ]
+  },
+  "config": {
+    "answer": "none",
+    "why": "It reads no logic variable; the 30-day window is the typed constant of src/lib/auth/account-deletion.ts, pinned equal to the sentence.",
+    "evidence": [
+      "src/lib/auth/account-deletion.ts — DELETION_WINDOW_DAYS"
+    ],
+    "logic_variables": [],
+    "retired": []
+  },
+  "sharing": {
+    "answer": "none",
+    "why": "It renders no contract.",
+    "evidence": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx"
+    ],
+    "surfaces": []
+  },
+  "a11y": {
+    "touch_target_min_px": 44,
+    "labels": "complete",
+    "dark_mode": "hardcoded",
+    "reduced_motion": "none",
+    "i18n": "none",
+    "safe_area": "none"
+  },
+  "deviations": "none",
+  "limitations": [],
+  "interpretation": "none",
+  "notes": "task-474 (MF-100 · McWeb card 9; PLAN-474-v1 Group D, D3; RR-0546 (MORNING-DECISIONS.md:2824): \"1 yes and add teh account delete\"; RR-0548 Q3 A: the public page after Delete).",
+  "x-draft": {
+    "shard": "web-product",
+    "files": [
+      "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx",
+      "src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx",
+      "src/lib/surfaces/maxbld-account.ts"
+    ],
+    "measured_states": [
+      "static",
+      "error",
+      "unauthorized"
+    ]
+  },
+  "programme": {
+    "scope": "parcel_product",
+    "phase": "B2",
+    "why": "The MaxBLD web delete page (Spec 126 §11b.7 W8; RR-0546 \"1 yes and add teh account delete\"): Delete account and the public page after it.",
+    "feature": "F06",
+    "build_order": 1069,
+    "leakage": "none",
+    "product_questions": "none",
+    "review": {
+      "status": "unreviewed"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T01:13:43.392Z file_sha256=6ae4697c13ab4a5c54a8aca3a207aa65dc61a10cb277903f9635dfe54b348cdc prompt_sha256=a0c88be9bef89e0ef5eb4d57274ace6ab5bc85fffa894112f5507d5f73f09056
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p10.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — src/tests/surfaces/web-landing.logic.test.ts "expect(src.match(/applyIllustrative\(buildPage/g)?.length).toBe(1); // applied once: the landing sample" — the "applied once" guard is a raw source-text match, so a second call written across lines (applyIllustrative( newline buildPage() or through an alias is never counted, while a pure reformat of the one call makes it 0 and reddens the suite — assert the call count structurally (a spy on the imported function, or a not.toMatch over the whole file plus the byte-identical capturePages pin), not on formatting.
+
+DEFER severity=LOW — src/tests/surfaces/web-daylight.logic.test.ts "const end = t.indexOf('\n  async function ', start + 1);" — the slice sentinel is the next two-space-indented `async function`, so a sync function, a different indent, or renderMaxbld being last makes `end` -1 and the test reports "renderMaxbld not found" although it was found; and with `start < 0` the search starts at 0 and can land on any async function in the file — check `start` and `end` separately with distinct messages, or end the slice by brace matching.
+
+DEFER severity=LOW — src/tests/surfaces/web-daylight.logic.test.ts "const used = (text: string): string[] => [...text.matchAll(/(?:^|[\s\"'`:])(?:bg|text|border|outline|ring|shadow|accent|fill|stroke|divide|decoration)-(report-[a-z0-9-]+)/g)]" — only literal tokens are extracted, so a class composed at run time (`bg-report-${x}`, or `text-` + variable) is never checked, and FE-61 (4) "every class naming report-* resolves" silently passes over it — either scan the resolved strings the binding actually renders, or fail the lock on a `report-` fragment found inside a template literal.
+
+DEFER severity=NIT — src/tests/surfaces/static-web-binding.ui.test.tsx "// task-474 session 13: parts[1] is a mailto now (the lead sentence is gone), so the planted topic is on the title. Prior: parts[1]." — the comment contradicts both the line it annotates (`p.sections[1].parts[0].topic = 'general'`) and itself (it names parts[1] as prior and as now) — rewrite as "prior parts[1] was the lead paragraph, parts[0] is the title now", so the next edit picks the right index.
+
+DEFER severity=LOW — src/tests/surfaces/web-account.logic.test.ts "expect(accountCode('KEEP_FAILED')).toBe('KEEP_FAILED');" — an identity assertion that cannot distinguish a real lookup from a function returning its input, so it adds nothing beside the table pin two cases earlier — assert the mapped state (`ACCOUNT_CODE_STATE.KEEP_FAILED` is `'error'`) or drop the line.
+
+DEFER severity=LOW — src/tests/surfaces/static-web-binding.ui.test.tsx "it('an act is drawn in a prose section of any page; the act buttons carry the Daylight classes', () => {" — the body checks only the page className and absence of `zinc-`, never an act button, so the second half of the title is unproven — assert `static-act-<act>-button` carries a `report-*` class for each act, or retitle to the page-table claim the body actually makes.
+
+DEFER severity=LOW — src/tests/surfaces/web-account.logic.test.ts "const cases: Array<[unknown, Profile, unknown]> = [" — I cannot see a `Profile` import in this chunk (the visible import block is the value list from maxbld-account plus `type ServedPage`), and Vitest strips types, so a missing type name passes the run and fails `tsc` only — confirm `Profile` is in scope, or use the row type the `ROW` helper already returns.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  289699ms (289.7s)
+📊 Tokens — total: 93502, input: 59000, output: 34502, reasoning: 33592

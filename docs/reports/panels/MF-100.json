@@ -1,0 +1,37 @@
+{
+  "task": "MF-100",
+  "item": "McWeb card 9, MaxBLD web in Daylight (task-474): the landing on maxbld.ca to the approved Lot Intelligence artifact (landing-v11) in Daylight, the built dark web pages (Help, Terms, Privacy, the sign-in family, refused, not-found, error and the web search page) to their approved Daylight designs, and web account delete with Keep my account inside the 30 days (Spec 96 section 10).",
+  "class": "E",
+  "stage": 8,
+  "date": "2026-11-29",
+  "head": "prereg 1 (round 212), prereg 2 (round 213); commits 0, 1, register rows FE-61 and FE-62, work",
+  "cards": [
+    "Operator, verbatim (RR-0545, MD:2819): \"Regarding the McWeb line-up ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page\".",
+    "Operator, verbatim (RR-0546, MD:2824): \"1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion\".",
+    "Operator, verbatim (RR-0547, MD:2830): \"1. approved - form button on web Account page 2. approved 3. done.\".",
+    "Operator, verbatim (RR-0548, MD:2835): \"Q1b Q2B Q3A\".",
+    "Operator, verbatim (RR-0549, MD:2840): \"1-5 the with examples are much better. They are all approved\".",
+    "Operator, verbatim (RR-0556, MD:2874): \"approved - The keep-failed sentence draft for card 9: \\\"We couldn't keep your account. Try again.\\\"\".",
+    "Operator, verbatim (RR-0558, MD:2886): \"2. There are no dark pages - stop creating them - there is only daylight  1. Fine but let's try to limit scope creep in the future - we just want to get this working first\"."
+  ],
+  "plan": "PLAN-474-v1 on the task-474 card (Implementation Plan, Plan hash 5d344cf4d592), reviewed by the repo review tool on docs/reports/reviews/task-474/ (plan lens set and three seats); every finding ruled by a separate plan grounder in GROUNDER-PLAN.md and TRIAGE-PLAN.md. Tests first: section 5 of the plan governs.",
+  "output": "OUTPUT review owed at the lane output stage: the code-review lens on the whole task diff, filed in docs/reports/lanes/2026-11-29/BL-MCWEB474/ with FINDINGS.md untriaged; a separate grounder rules every finding in GROUNDER.md before the task is set BUILT (RR-0359).",
+  "seats": [
+    "DeepSeek plan lens set, round 1 (grounded)",
+    "integration, reality-check and regression seats (plan)",
+    "separate plan grounder",
+    "DeepSeek output lens set (owed at output)"
+  ],
+  "verdict": "PLAN RULED; OUTPUT owed",
+  "blockers": [],
+  "followups": [
+    "owner y at the push for the protected host-policy.ts",
+    "operator walk of plan section 8 on the preview at Host maxbld.ca",
+    "the animated landing sample: the loading-animation card (RR-0548 Q1 B)",
+    "the sign-in email states (Resend, Confirm your email first., Email confirmed, Link expired, Password saved): task-476 (RR-0557, RR-0558)"
+  ],
+  "evidence": "docs/reports/lanes/2026-11-29/BL-MCWEB474/",
+  "notes": [
+    "Base: wf2/board at dd6ef7e91, holding cards 7 (task-466), 8 (task-468) and 3 (task-269) folded."
+  ]
+}

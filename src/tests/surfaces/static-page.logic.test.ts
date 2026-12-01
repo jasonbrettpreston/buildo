@@ -25,6 +25,7 @@ import Ajv2020Module from 'ajv/dist/2020.js';
 import { MAXBLD_ORIGIN, matchMaxbldRoute } from '@/lib/auth/host-policy';
 import { STATIC_CONTENT } from '@/lib/surfaces/maxbld-static';
 import { readSupportInbox, SUPPORT_INBOX_KEY } from '@/lib/surfaces/maxbld-support';
+import { staticWebTree, type StaticPage } from '@/components/surfaces/web/StaticBinding';
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- JSON documents
 const ROOT = process.cwd();
@@ -50,25 +51,36 @@ describe('T1 the page table against the contract', () => {
     // MF-76 (dated 2026-11-11): + web_landing static and degraded (5 -> 7).
     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): + web_plans (6 states), web_checkout_success (4), web_checkout_cancel (1): 7 -> 18.
     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account (7 states): 18 -> 25.
-    expect(pagesOf().length).toBe(25);
+    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3): + the three states of web_account_delete (25 -> 28).
+    // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + web_plans static, the signed-out plans page (28 -> 29).
+    expect(pagesOf().length).toBe(29);
   });
   it('RED: each planted defect is refused', () => {
     // SEARCHFIX.3 (task-451, dated 2026-11-24): web_help gains the header section first (H Q2), so its prose and footer move from [0], [1] to [1], [2].
     const plants: Array<[string, (t: Json) => void]> = [
-      ['a number as content', (t) => { t.pages.web_help.static.sections[1].parts[1].content = 9.99; }],
+      // task-474 session 15 RR-0620 item 2 (dated 2026-11-30): the help section is the title alone, so the plant is on parts[0]; prior parts[1].
+      ['a number as content', (t) => { t.pages.web_help.static.sections[1].parts[0].content = 9.99; }],
       // MF-76 (dated 2026-11-11): hero is a landing kind now, so the planted unknown kind is one no row has added.
       ['an unknown kind', (t) => { t.pages.web_help.static.sections[1].kind = 'banner'; }],
-      ['a role outside its kind', (t) => { t.pages.web_help.static.sections[2].parts[3].role = 'paragraph'; }],
-      ['a link with no href', (t) => { delete t.pages.web_help.static.sections[2].parts[0].href; }],
-      ['an off-origin href', (t) => { t.pages.web_help.static.sections[2].parts[0].href = '//evil.com'; }],
-      ['an href on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[1].href = '/help'; }],
-      ['a value typed into a part', (t) => { t.pages.web_help.static.sections[1].parts[1].text = 'Hello'; }],
+      ['a role outside its kind', (t) => { t.pages.web_help.static.sections[4].parts[0].role = 'paragraph'; }],
+      ['a link with no href', (t) => { delete t.pages.web_help.static.sections[4].parts[1].href; }], // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the footer starts with the legal line now; prior parts[0]
+      ['an off-origin href', (t) => { t.pages.web_help.static.sections[4].parts[1].href = '//evil.com'; }],
+      // task-474 session 13 (RR-0586): the lead sentence is gone, so parts[1] is a mailto; the planted href and topic go on the title (parts[0]). Prior: parts[1].
+      ['an href on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[0].href = '/help'; }],
+      // task-474 session 15 (dated 2026-11-30; RR-0620 item 2, operator "2. yes": the six older Help topic mail links come off): web_help's help section is the title alone, so the typed value goes on the title and each mailto defect is planted on a mailto part
+      // pushed after it (the role stays in the contract; no page carries one). Prior: parts[1] and parts[2], the page's own mail links.
+      ['a value typed into a part', (t) => { t.pages.web_help.static.sections[1].parts[0].text = 'Hello'; }],
       // MF-46 follow-up (dated 2026-11-12): the mailto role (parts 2-6 of web_help).
-      ['a mailto without a topic', (t) => { delete t.pages.web_help.static.sections[1].parts[2].topic; }],
-      ['a mailto topic outside the list', (t) => { t.pages.web_help.static.sections[1].parts[2].topic = 'sales'; }],
-      ['a mailto reading another value', (t) => { t.pages.web_help.static.sections[1].parts[2].value = 'other'; }],
-      ['a mailto with an href', (t) => { t.pages.web_help.static.sections[1].parts[2].href = '/help'; }],
-      ['a topic on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[1].topic = 'general'; }],
+      ['a mailto without a topic', (t) => { t.pages.web_help.static.sections[1].parts.push({ role: 'mailto', content: 'help.title', topic: 'general', value: 'support_inbox' }); delete t.pages.web_help.static.sections[1].parts[1].topic; }],
+      ['a mailto topic outside the list', (t) => { t.pages.web_help.static.sections[1].parts.push({ ...{ role: 'mailto', content: 'help.title', topic: 'general', value: 'support_inbox' }, topic: 'sales' }); }],
+      ['a mailto reading another value', (t) => { t.pages.web_help.static.sections[1].parts.push({ ...{ role: 'mailto', content: 'help.title', topic: 'general', value: 'support_inbox' }, value: 'other' }); }],
+      ['a mailto with an href', (t) => { t.pages.web_help.static.sections[1].parts.push({ ...{ role: 'mailto', content: 'help.title', topic: 'general', value: 'support_inbox' }, href: '/help' }); }],
+      ['a topic on a paragraph', (t) => { t.pages.web_help.static.sections[1].parts[0].topic = 'general'; }],
+      // task-474 session 13 (RR-0586; help.html:316-336): the contact form parts (sections[3] of web_help: heading, select, option x3, ...).
+      ['an option with no topic', (t) => { delete t.pages.web_help.static.sections[3].parts[2].topic; }],
+      ['an option topic outside the list', (t) => { t.pages.web_help.static.sections[3].parts[2].topic = 'sales'; }],
+      ['an option reading a value', (t) => { t.pages.web_help.static.sections[3].parts[2].value = 'support_inbox'; }],
+      ['a question with no href', (t) => { delete t.pages.web_help.static.sections[2].parts[1].href; }],
       // PAGE.TABLE (task-390): the interactive screens; sections of mobile_parcel_semi_question: 0 bar, 1 status, 2-4 notices, 5 text, 6 choices, 7 button.
       ['a screen section of an unknown kind', (t) => { t.screens.mobile_parcel_semi_question.sections[1].kind = 'banner'; }],
       ['a number as screen content', (t) => { t.screens.mobile_parcel_semi_question.sections[1].content = 9.99; }],
@@ -157,7 +169,10 @@ describe('T3 one footer, one legal line', () => {
   it('every page carries the same footer section; the texts are equal across the content files and equal the ruled short line', () => {
     const footers = pagesOf().map(([, , p]) => JSON.stringify(footerOf(p)));
     expect(new Set(footers).size).toBe(1);
-    expect(footerOf(TABLE.pages.web_help.static).parts.map((p: Json) => p.role)).toEqual(['link', 'link', 'link', 'legal']);
+    // task-474 (dated 2026-11-29, PLAN-474-v1 T8; Small Pages v8 .wfoot ends "<span>© MaxBLD</span>", terms-privacy.html:268, help.html:276): the
+    // one footer gains the copyright row last. Prior pin: ['link', 'link', 'link', 'legal'].
+    // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the v8 .wfoot order (help.html:276). Prior pin: ['link', 'link', 'link', 'legal', 'copyright'].
+    expect(footerOf(TABLE.pages.web_help.static).parts.map((p: Json) => p.role)).toEqual(['legal', 'link', 'link', 'link', 'copyright']);
     expect(problems(STATIC_CONTENT as Record<string, Record<string, string>>)).toEqual([]);
   });
   it('RED: one changed character of the legal line in one file fails', () => {
@@ -179,7 +194,8 @@ describe('T4 every link is a public host-table route with a page behind it', () 
   };
   // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 T9; RR-0541): the plans pages' links are pinned by src/tests/surfaces/web-subscribe.logic.test.ts against the same host table, like the landing's.
   // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + web_account, whose links are pinned by src/tests/surfaces/web-account.logic.test.ts (h) against the same host table.
-  const PLAIN_ONLY = new Set(['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account']);
+  // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3): + web_account_delete (its header Back goes to the signed-in /account; its links are pinned in web-account.logic (i)).
+  const PLAIN_ONLY = new Set(['web_landing', 'web_plans', 'web_checkout_success', 'web_checkout_cancel', 'web_account', 'web_account_delete']);
   const hrefsOf = (kind: string): string[] => [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.filter((s: Json) => s.kind === kind).flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
   it('each footer href is a public maxbld.ca row rewritten to an existing internal page under (static); none is scope D', () => {
     // MF-76 (dated 2026-11-11): the plain pages only; the landing's links (in-page anchors, /login, /signup with a plan, the help topic) are pinned
@@ -194,7 +210,11 @@ describe('T4 every link is a public host-table route with a page behind it', () 
   });
   it('each header href is a public maxbld.ca row whose internal page exists; the plain pages hold no other link', () => {
     expect(hrefsOf('hero')).toEqual(['/', '/login']);
-    const all = [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string))))].sort();
+    // task-474 (dated 2026-11-29, PLAN-474-v1 T8): the Contents and Back to contents links of Terms and Privacy are in-page anchors of the page's own
+    // path, pinned by the T8 frame case below; every other link is as before.
+    // task-474 session 13 (RR-0586; help.html:322-325): the Help question rows are in-page anchors of /help, so web_help joins the own-path list.
+    const own: Record<string, string> = { web_terms: '/terms', web_privacy: '/privacy', web_help: '/help' };
+    const all = [...new Set(pagesOf().filter(([id]) => !PLAIN_ONLY.has(id)).flatMap(([id, , p]) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href && !(own[id] !== undefined && (x.href as string).startsWith(`${own[id]}#`))).map((x: Json) => x.href as string))))].sort();
     expect(all).toEqual(['/', '/help', '/login', '/privacy', '/terms']);
     for (const h of hrefsOf('hero')) {
       const row = matchMaxbldRoute(h);
@@ -216,7 +236,8 @@ describe('T5 the plain pages are public (no gate)', () => {
     // task-468 McWeb card 8 (dated 2026-11-28; PLAN-468-v1 T8; RR-0547): + account/page.tsx (its account/actions.ts is not a .tsx file). The Account page is NOT public: its host row is authenticated and it reads the session
     // through src/lib/surfaces/maxbld-account.ts (accountSession); it never calls the plan gate (a person with no plan sees the no-plan state), so the
     // check below still holds for it.
-    expect(files.sort()).toEqual(['account/page.tsx', 'error.tsx', 'help/HelpPrefill.tsx', 'help/page.tsx', 'home/page.tsx', 'not-found.tsx', 'privacy/page.tsx', 'refused/page.tsx', 'terms/page.tsx']);
+    // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 D3): + account/delete/page.tsx (authenticated row; it reads the session through accountSession and never calls the plan gate) and account/deleted/page.tsx (public, no read).
+    expect(files.sort()).toEqual(['account/delete/page.tsx', 'account/deleted/page.tsx', 'account/page.tsx', 'error.tsx', 'help/HelpPrefill.tsx', 'help/page.tsx', 'home/page.tsx', 'not-found.tsx', 'privacy/page.tsx', 'refused/page.tsx', 'terms/page.tsx']);
     for (const f of files) expect([f, gateImports(fs.readFileSync(path.join(ROOT, MOUNTS, f), 'utf8'))]).toEqual([f, []]);
   });
   it('RED: a planted gate import is caught', () => {
@@ -235,7 +256,10 @@ describe('T6 legal text parity (plan v3 §12 fold 22) and the support inbox ruli
     const all = Object.entries(contents).flatMap(([id, c]) => Object.entries(c).map(([k, v]) => [id, k, v] as [string, string, string]));
     for (const [id, k, v] of all) {
       if (/\[TO CONFIRM|\{date\}|\[[A-Z ]+\]/.test(v)) out.push(`${id} ${k}: an unfilled placeholder`);
-      if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|mailto:/i.test(v)) out.push(`${id} ${k}: an email address (the inbox is one admin setting)`);
+      // task-474 session 13 (RR-0586; help.html:330 placeholder "you@example.com", as web_login field.email.placeholder): a .placeholder key may show
+      // an address at the reserved example domain (RFC 2606), never a real one; every other address is still a finding.
+      const example = k.endsWith('.placeholder') && /^[a-z]+@example\.com$/.test(v);
+      if (!example && /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|mailto:/i.test(v)) out.push(`${id} ${k}: an email address (the inbox is one admin setting)`);
       if (/analytics/i.test(v)) out.push(`${id} ${k}: an analytics claim`);
       if (/\bone (monthly )?plan\b/i.test(v)) out.push(`${id} ${k}: "one plan" (four plans are ruled, L-R4)`);
     }
@@ -331,7 +355,6 @@ describe('task-271 the closed screens action list and the page field (PLAN-271-v
 describe('task-466 T4 the new parts and the Daylight look', () => {
   const FOOT = { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] };
   const page = (): Json => ({
-    look: 'daylight',
     sections: [
       { kind: 'prose', id: 'done', parts: [
         { role: 'mark', content: 'done.mark' },
@@ -351,17 +374,24 @@ describe('task-466 T4 the new parts and the Daylight look', () => {
     ],
   });
   const withPage = (p: Json): Json => { const t = clone(TABLE); t.pages.web_t4 = { static: p }; return t; };
-  it('a Daylight page with a mark, a link, prose values and a plan action validates', () => {
+  // task-474 (FE-61, dated 2026-11-29): the page key look is retired, so the page here carries none (prior: look daylight).
+  it('a page with a mark, a link, prose values and a plan action validates', () => {
     const t = withPage(page());
     expect([validate(t), validate.errors ?? null]).toEqual([true, null]);
   });
-  it('the closed lists: prose gains link and mark, plans gains action, the plan key is basic | pro, the look is daylight only', () => {
+  it('the closed lists: prose gains link and mark, plans gains action, the plan key is basic | pro; the page has no look (FE-61)', () => {
     const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
     // task-468 (FE-60, RR-0547; dated 2026-11-28): prose gains action (the act key), tested in the task-468 T4 block below. Prior pin: the eight roles without action.
-    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action']);
-    expect(roles('plans')).toEqual(['heading', 'intro', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
+    // task-474 session 13 (RR-0586; help.html:316-336): + question (a hairline row link) and the contact form roles. Prior pin: the nine roles ending action.
+    // task-474 session 18 (dated 2026-11-30; RR-0629 Q2 "build now"; checkout-return.html:293 .btn.p): + primary (a same-origin link drawn as the full-width
+    // amber button, one per screen). Prior pin: the seventeen roles ending send.
+    // session 18 Q2b (dated 2026-11-30; RR-0629 Q2; checkout-return.html:265 dl.rows): + fact (a label and its stored value, one ruled row). Prior pin: ending primary.
+    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action', 'question', 'select', 'option', 'email', 'message', 'placeholder', 'hint', 'send', 'primary', 'fact']);
+    // task-474 (FE-62 N3, RR-0549; dated 2026-11-29): plans gains emphasis after intro (the offer line). Prior pin: the list without emphasis.
+    expect(roles('plans')).toEqual(['heading', 'intro', 'emphasis', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
     expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
-    expect(SCHEMA.$defs.page.properties.look).toEqual({ enum: ['daylight'] });
+    // task-474 (FE-61, dated 2026-11-29): prior pin read look { enum: ['daylight'] }; the key is retired.
+    expect(Object.keys(SCHEMA.$defs.page.properties)).toEqual(['sections']);
   });
   it('RED: each planted defect is refused', () => {
     const plants: Array<[string, (p: Json) => void]> = [
@@ -374,7 +404,8 @@ describe('task-466 T4 the new parts and the Daylight look', () => {
       ['a number in a part', (p) => { p.sections[0].parts[2].content = 9.99; }],
       ['a number as a value name', (p) => { p.sections[0].parts[2].value = 10; }],
       ['a mark without its glyph key', (p) => { delete p.sections[0].parts[0].content; }],
-      ['an unknown look', (p) => { p.look = 'dark'; }],
+      ['a look of any value (FE-61: the key is retired)', (p) => { p.look = 'daylight'; }],
+      ['a dark look', (p) => { p.look = 'dark'; }],
       ['a typed amount', (p) => { p.sections[1].parts[1].text = '$9.99'; }],
     ];
     for (const [why, f] of plants) { const p = page(); f(p); expect([why, validate(withPage(p))]).toEqual([why, false]); }
@@ -387,7 +418,6 @@ describe('task-466 T4 the new parts and the Daylight look', () => {
 describe('task-468 T4 the act key of the action part', () => {
   const FOOT = { kind: 'footer', id: 'footer', parts: [{ role: 'link', content: 'footer.terms', href: '/terms' }, { role: 'legal', content: 'footer.legal' }] };
   const page = (): Json => ({
-    look: 'daylight',
     sections: [
       { kind: 'prose', id: 'plan', parts: [
         { role: 'heading', content: 'account.plan_heading' },
@@ -410,9 +440,15 @@ describe('task-468 T4 the act key of the action part', () => {
   });
   it('the closed lists: prose gains action; the act list is the four; the plan list is unchanged', () => {
     const roles = (k: string): string[] => SCHEMA.$defs[k].properties.parts.items.properties.role.enum;
-    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action']);
-    expect(roles('plans')).toEqual(['heading', 'intro', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
-    expect(SCHEMA.$defs.part.properties.act).toEqual({ enum: ['sign_out', 'manage_plan', 'payment_methods', 'invoices'] });
+    // task-474 session 13 (RR-0586; help.html:316-336): + question (a hairline row link) and the contact form roles. Prior pin: the nine roles ending action.
+    // task-474 session 18 (dated 2026-11-30; RR-0629 Q2 "build now"; checkout-return.html:293 .btn.p): + primary (a same-origin link drawn as the full-width
+    // amber button, one per screen). Prior pin: the seventeen roles ending send.
+    // session 18 Q2b (dated 2026-11-30; RR-0629 Q2; checkout-return.html:265 dl.rows): + fact (a label and its stored value, one ruled row). Prior pin: ending primary.
+    expect(roles('prose')).toEqual(['title', 'heading', 'paragraph', 'item', 'retry', 'mailto', 'link', 'mark', 'action', 'question', 'select', 'option', 'email', 'message', 'placeholder', 'hint', 'send', 'primary', 'fact']);
+    // task-474 (FE-62 N3, RR-0549; dated 2026-11-29): plans gains emphasis after intro (the offer line). Prior pin: the list without emphasis.
+    expect(roles('plans')).toEqual(['heading', 'intro', 'emphasis', 'name', 'price', 'per', 'tax', 'tick', 'note', 'link', 'foot', 'action']);
+    // task-474 (N5, RR-0549; dated 2026-11-29): + delete_account, keep_account; prior pin the four of card 8.
+    expect(SCHEMA.$defs.part.properties.act).toEqual({ enum: ['sign_out', 'manage_plan', 'payment_methods', 'invoices', 'delete_account', 'keep_account'] });
     expect(SCHEMA.$defs.part.properties.plan).toEqual({ enum: ['basic', 'pro'] });
   });
   it('RED: each planted defect is refused', () => {
@@ -421,7 +457,7 @@ describe('task-468 T4 the act key of the action part', () => {
       ['an action with neither', (p) => { delete p.sections[0].parts[2].act; }],
       ['a plan action in a prose section', (p) => { p.sections[0].parts[2] = { role: 'action', content: 'x.y', plan: 'basic' }; }],
       ['an act in a plans section', (p) => { p.sections[1].parts[1] = { role: 'action', content: 'x.y', act: 'sign_out' }; }],
-      ['an act outside the four', (p) => { p.sections[0].parts[5].act = 'delete_account'; }],
+      ['an act outside the six', (p) => { p.sections[0].parts[5].act = 'reactivate'; }], // task-474 (dated 2026-11-29): delete_account and keep_account join the list (N5, RR-0549); prior plant 'an act outside the four' used delete_account
       ['an act on a paragraph', (p) => { p.sections[0].parts[1].act = 'sign_out'; }],
       ['an act on a footer link', (p) => { p.sections[2].parts[0].act = 'sign_out'; }],
       ['an act action with an href', (p) => { p.sections[0].parts[5].href = '/login'; }],
@@ -429,5 +465,65 @@ describe('task-468 T4 the act key of the action part', () => {
       ['an act written as free text', (p) => { p.sections[0].parts[5].act = 'Log out'; }],
     ];
     for (const [why, f] of plants) { const p = page(); f(p); expect([why, validate(withPage(p))]).toEqual([why, false]); }
+  });
+});
+
+// task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 section 3 "The other pages" and T8; RR-0546 "All web is done in Daylight", RR-0533 the v8 mock
+// is the design, RR-0541 "All the mocks are approved"): Help (frame 18) and Terms and Privacy (frame 19) carry the header (MaxBLD home and Log in,
+// terms-privacy.html:262), the © row of the one footer (terms-privacy.html:268), and Terms and Privacy the Contents list (terms-privacy.html:265-266,
+// each entry a link to its section) and "Back to contents" under each section (terms-privacy.html:267). A Contents entry is the section's own
+// heading key (no new wording); a section is a prose section with an id, the anchor the entry names.
+describe('task-474 T8 the plain pages to frames 18 and 19', () => {
+  const PATHS: Record<string, string> = { web_terms: '/terms', web_privacy: '/privacy' };
+  const frameProblems = (table: Json, content: Record<string, Record<string, string>>): string[] => {
+    const out: string[] = [];
+    for (const id of ['web_help', 'web_terms', 'web_privacy']) {
+      const p = table.pages[id].static as Json;
+      const top = p.sections[0];
+      if (top?.kind !== 'hero' || JSON.stringify(top.parts) !== JSON.stringify([{ role: 'wordmark', content: 'nav.home', href: '/' }, { role: 'nav', content: 'nav.sign_in', href: '/login' }])) out.push(`${id}: no header (MaxBLD home, Log in)`);
+      const foot = footerOf(p);
+      if (JSON.stringify(foot?.parts.at(-1)) !== JSON.stringify({ role: 'copyright', content: 'footer.copyright' })) out.push(`${id}: no © row last in the footer`);
+      if (content[id]?.['footer.copyright'] !== '© MaxBLD') out.push(`${id}: footer.copyright is not "© MaxBLD"`);
+    }
+    for (const [id, own] of Object.entries(PATHS)) {
+      const p = table.pages[id].static as Json;
+      const ids = p.sections.map((s: Json) => s.id as string);
+      if (new Set(ids).size !== ids.length) out.push(`${id}: a section id repeats`);
+      const numbered = p.sections.filter((s: Json) => s.kind === 'prose' && s.parts[0]?.role === 'heading' && s.id !== 'contents');
+      const toc = p.sections.find((s: Json) => s.id === 'contents');
+      if (toc === undefined || toc.kind !== 'prose') { out.push(`${id}: no Contents section`); continue; }
+      if (JSON.stringify(toc.parts[0]) !== JSON.stringify({ role: 'heading', content: 'contents.heading' })) out.push(`${id}: the Contents heading is not first`);
+      const entries = toc.parts.slice(1) as Json[];
+      for (const e of entries) {
+        const target = typeof e.href === 'string' && e.href.startsWith(`${own}#`) ? e.href.slice(own.length + 1) : null;
+        const sec = p.sections.find((s: Json) => s.id === target);
+        if (e.role !== 'link' || sec === undefined) out.push(`${id}: Contents entry ${JSON.stringify(e.href)} names no section of the page`);
+        else if (sec.parts[0]?.content !== e.content) out.push(`${id}: Contents entry ${e.href} is not its section's heading`);
+      }
+      if (JSON.stringify(entries.map((e) => e.href)) !== JSON.stringify(numbered.map((s: Json) => `${own}#${s.id}`))) out.push(`${id}: Contents does not list every section in order`);
+      for (const s of numbered) if (JSON.stringify(s.parts.at(-1)) !== JSON.stringify({ role: 'link', content: 'contents.back', href: `${own}#contents` })) out.push(`${id}: section ${s.id} does not end with Back to contents`);
+      if (content[id]?.['contents.heading'] !== 'Contents' || content[id]?.['contents.back'] !== 'Back to contents') out.push(`${id}: the two Contents words are not the mock's`);
+    }
+    return out;
+  };
+  it('Help, Terms and Privacy carry the header, the © row and (Terms, Privacy) the Contents list with Back to contents; every entry names a section that exists', () => {
+    expect(frameProblems(TABLE, STATIC_CONTENT as Record<string, Record<string, string>>)).toEqual([]);
+    expect(validate(TABLE)).toBe(true);
+  });
+  it('a prose section is drawn with its id (the anchor a Contents entry names)', () => {
+    const tree = staticWebTree(TABLE.pages.web_terms.static as StaticPage);
+    const ids: string[] = [];
+    const walk = (n: Json): void => { if (n.props?.component === 'section' && typeof n.props.id === 'string') ids.push(n.props.id); for (const c of n.children ?? []) if (c && typeof c === 'object' && 'component' in c) walk(c); };
+    walk(tree as unknown as Json);
+    expect(ids).toEqual(expect.arrayContaining(['terms', 'contents', ...(TABLE.pages.web_terms.static.sections as Json[]).filter((s) => s.kind === 'prose').map((s) => s.id as string)]));
+  });
+  it('RED (planted): a Contents link to an absent id and a page without the © row are each caught', () => {
+    const t1 = clone(TABLE);
+    const toc = (t1.pages.web_terms.static.sections as Json[]).find((s) => s.id === 'contents') as Json;
+    toc.parts[1].href = '/terms#nowhere';
+    expect(frameProblems(t1, STATIC_CONTENT as Record<string, Record<string, string>>)).toContain('web_terms: Contents entry "/terms#nowhere" names no section of the page');
+    const t2 = clone(TABLE);
+    footerOf(t2.pages.web_help.static).parts.pop();
+    expect(frameProblems(t2, STATIC_CONTENT as Record<string, Record<string, string>>)).toContain('web_help: no © row last in the footer');
   });
 });

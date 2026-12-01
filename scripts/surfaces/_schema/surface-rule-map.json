@@ -267,6 +267,14 @@
     {
       "id": "fe.60",
       "section": "rules"
+    },
+    {
+      "id": "fe.61",
+      "section": "rules"
+    },
+    {
+      "id": "fe.62",
+      "section": "rules"
     }
   ],
   "rules": [
@@ -928,6 +936,28 @@
         "register": true,
         "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
         "anchor": "FE-60"
+      }
+    },
+    {
+      "id": "FE-61",
+      "kind": "fe-row",
+      "status": "active",
+      "handbook_line": "fe.61",
+      "source": {
+        "register": true,
+        "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
+        "anchor": "FE-61"
+      }
+    },
+    {
+      "id": "FE-62",
+      "kind": "fe-row",
+      "status": "active",
+      "handbook_line": "fe.62",
+      "source": {
+        "register": true,
+        "file": "docs/specs/02-web-admin/135_mcfrontend_decisions_register.md",
+        "anchor": "FE-62"
       }
     }
   ]

@@ -1,0 +1,731 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:b5cac0b77d224ade6f4c9472b77126f33578bb0e61fc9c3055e5e48b443a7b38 part 1 of 1 chunk 2 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/02-web-admin/135_mcfrontend_decisions_register.md","docs/specs/02-web-admin/136_mcfrontend_handbook.md","docs/specs/03-mobile/95_mobile_user_profiles.md","docs/specs/03-mobile/96_mobile_subscription.md","mobile/__tests__/accountScreens.golden.test.ts","mobile/__tests__/reportScreens.golden.test.ts","mobile/tailwind.config.js","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json","scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json","scripts/steps/_schema/src-sql-ledger.json","scripts/surfaces/_schema/bindings.json"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+index 3006fd4bc5954d149e5e2c5bfe3d9a3ffba7e2ed..b5122d369e1017bce094f1b6cfdca3a954d7b1c9 100644
+--- a/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
++++ b/docs/specs/02-web-admin/135_mcfrontend_decisions_register.md
+@@ -14,7 +14,7 @@
+ 4. `Six` cell: letters D P F S H E (the six principles of Spec 126 §0a), `pass`/`n/a`/`FAIL` (Spec 128 §4.9). Applies to FE rows only.
+ 5. Locks: a RULED row's lock paths must exist; an OWED row's lock path must be a valid `src/tests/surfaces/*.test.ts` that does NOT yet exist; a `.db.test.ts` lock must be named in a CI step (test.yml). Lock: `register-locks-resolve.infra.test.ts` (FE-09).
+ 
+-**Next free id:** `FE-61`. Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0547, operator, verbatim: "1. approved - form button on web Account page 2. approved 3. done." (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830); Spec 135 rule 3 form): the line read "Next free id: FE-60" before this note; FE-60 is taken by the act key of the static action part (id claimed in ~/Buildo-scratch/ids/FE-60), so the first value on the line, the one the Spec 136 generator reads, is FE-61. Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); Spec 135 rule 3 form): the line read "Next free id: FE-59" before this note; FE-59 is taken by the static page contract growth of the plans pages (id claimed in ~/Buildo-scratch/ids/FE-59), so the first value on the line, the one the Spec 136 generator reads, is FE-60. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
++**Next free id:** `FE-63`. Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2840); Spec 135 rule 3 form): the line read "Next free id: FE-61" before this note; FE-61 (the one Daylight table, RR-0546) and FE-62 (parts N1 to N5, RR-0549) are taken by card 9 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), so the first value on the line, the one the Spec 136 generator reads, is FE-63. Dated note 2026-11-28 (M-246, prior text kept; MF-52 · McFrontend queue · lane BL-MCWEB468, task-468; RR-0547, operator, verbatim: "1. approved - form button on web Account page 2. approved 3. done." (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2830); Spec 135 rule 3 form): the line read "Next free id: FE-60" before this note; FE-60 is taken by the act key of the static action part (id claimed in ~/Buildo-scratch/ids/FE-60), so the first value on the line, the one the Spec 136 generator reads, is FE-61. Dated note 2026-11-28 (M-246, prior text kept; MF-86 · McFrontend queue · lane BL-MCWEB466, task-466; RR-0541, operator, verbatim: "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791); Spec 135 rule 3 form): the line read "Next free id: FE-59" before this note; FE-59 is taken by the static page contract growth of the plans pages (id claimed in ~/Buildo-scratch/ids/FE-59), so the first value on the line, the one the Spec 136 generator reads, is FE-60. Dated note 2026-11-23 (M-246, prior text kept; MF-96 · McFrontend queue · lane BL-HB446, task-446; RR-0395, operator, verbatim: "Agreed. Plan approved"; Spec 135 rule 3 form): the line read "Next free id: FE-58" before this note; FE-58 is taken by the OWED R-22 row (task-446), so the first value on the line, the one the Spec 136 generator reads, is FE-59. Dated note 2026-11-22 (M-246, prior text kept; MF-95 · McFrontend queue · lane BL-HB430, task-430; RR-0384, operator, verbatim: "Approved"; Spec 135 rule 3 form): the line read "Next free id: FE-45" before this note; FE-45..FE-57 are taken by the thirteen OWED rows of the RR-0384 list (task-430), so the first value on the line, the one the Spec 136 generator reads, is FE-58. FE-45 is also held by lane BL-MFRULES (task-388) on an unlanded branch: whichever of the two lands second renumbers its rows to the next free id at landing and rewrites this line by a dated note (task-430 plan section 17.5; ids FE-46..FE-58 claimed in ~/Buildo-scratch/ids for that case). Dated note 2026-11-12 (M-246, prior text kept; MF-78 · McFrontend queue · lane R; operator, verbatim: "All recommendations accepted as long as they are complaint and are standardized, observable, scalable, accurate and understandable ie simple and understandable.  Ensure the least amount of code and use schema's"; Spec 135 rule 3 form): the line read "Next free id: FE-40" before this note; FE-40 is taken by the McTest row (MF-78), so the first value on the line, the one the Spec 136 generator reads, is FE-41. Dated note 2026-11-12 (M-246, prior text kept; MB-94 · McBylaws queue · engine-inputs lane; operator, verbatim: "D all as recommended - please ensure this is addedd to the McFrontend decisions"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Engine inputs (cost / build bigger / neighbours) — rulings 2026-11-12"): the line read "Next free id: FE-38" before this note. FE-38 (EI-D1) and FE-39 (EI-D2..EI-D8) are taken by the engine-inputs rulings, so the first value on the line, the one the Spec 136 generator reads, is FE-40. Dated note 2026-11-11 (M-246, prior text kept; MF-76 · McFrontend queue · lane E; operator D-2 (a), verbatim "1 y 2 y 3 ? 4y 5 y 6 y 7 y - buildo doesnt exist - focus on MaxBLD 8. y"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-37" before this note; FE-37 is taken by the STATIC server reads row (MF-76, the Spec 128 §4 escalation of this date), so the first value on the line, the one the Spec 136 generator reads, is FE-38. Dated note 2026-11-11 (M-246, prior text kept; MF-75 · McFrontend queue · lane R; Spec 126 §0b item 11 dated note 2026-11-11, which held the FE-36 row text "until FE-35 lands"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-36" before this note; FE-36 is taken by the "Navigation is a route" row (MF-75), landed from the row text in Spec 126 §0b item 11 unchanged now that FE-35 is in the register below it, so the first value on the line, the one the Spec 136 generator reads, is FE-37. Dated note 2026-11-11 (M-246, prior text kept; MF-62; operator, verbatim: "x-1 a of course, x-2 a x-3 a x-4 a - build this into McFront-end specs and rulings and handbook"; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-35" before this note; FE-35 is taken by the "What we checked" row (MF-62; first committed as FE-38 in 90f5e8d72 while FE-35..FE-37 were reserved for MF-44, MF-19 and MF-48, none of which used an FE row; renumbered to the next free id after FE-34), so the first value on the line, the one the Spec 136 generator reads, is FE-36. Dated note 2026-11-11 (M-246, prior text kept; MF-57; operator, verbatim: "y to all as built", D-A (a); Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-34" before this note; FE-34 is taken by the report page contract row (MF-57 below), so the first value on the line, the one the Spec 136 generator reads, is FE-35. Dated note 2026-11-09 (M-246, prior text kept; MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-33" before this note; FE-33 is taken by the render-smoke row (MF-42 below), so the first value on the line, the one the Spec 136 generator reads, is FE-34. Dated note 2026-11-09 (M-246, prior text kept; next free id line, D-16; Spec 135 rule 3 form of the D-08 flips): the line read "Next free id: FE-31" before this note; it reads FE-33 because FE-31 and FE-32 are taken (MF-41 note below), so the first value on the line is the one the Spec 136 generator reads. Dated note 2026-11-09 (M-246, prior text kept; MF-41): FE-31 and FE-32 are taken by the McFrontend Phase 2 rows; next free id **`FE-33`**.
+ 
+ ## Register
+ 
+@@ -24,7 +24,7 @@
+ | FE-02 | P1 Declared, not coded: a screen is a descriptor; the only code is the shared archetype components. | 126 0a; 128 rule 1, 19 | D | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Declared, not coded: a screen is a descriptor; the only code is the shared archetype components; a new scenario reaches the report with no code." | RULED 2026-11-09, lock landed 710c67940 (MF-16). Lock: `src/tests/surfaces/report-generated-only.infra.test.ts` Dated note 2026-11-09 (M-246, prior text kept; FE-02 flip, MF-16; operator, verbatim: "2. MF-16 approved provided its ocmplaint"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: MF-16 and MF-35"; Spec 135 rule 3): FE-02 reads RULED 2026-11-09; prior status: owed; the lock landed in 710c67940 (MF-16) and is green. The cell text above is kept. Dated note 2026-11-11 (M-246, prior text kept; rulings landing · McFrontend queue · lane R; operator, verbatim: "just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations" and "... complaince to a standard always - wiring - testing etc. this standrd needs to be written down and we make decisions which are sotres.. rulling and we cite the rulings alwsy."; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, the 2026-11-11 entries): confirmed for the web pages as well as the report; the working standard is written down in Spec 126 §0b (queue row first, the Spec 08 lane process, screens as data, existing components only, server-formatted values, rulings verbatim and cited, pre-approved decisions logged and confirmed, scratch mocks as design inputs only). Its own row is owed as FE-40, after FE-35..FE-39 land. The cell text above is kept. Dated note 2026-11-22 (M-246, prior text kept; FE-02 · McFrontend queue · lane BL-HB430; RR-0384, operator, verbatim: "Approved"; lane text restating the notes dated 2026-11-11 of this row, not an operator word and not a ruling): Current reading: The standard is confirmed for the web pages as well as the report, and the working standard is written down in Spec 126 §0b. (from notes dated 2026-11-11). The cell text above is kept. |
+ | FE-03 | P2 Proven, not reviewed: declarations checked against live contracts and the catalogue; golden states; both-directions locks; observability inside. | 126 0a; 127 S-gen, S-golden | P | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Proven, not reviewed (no errors): every declaration is checked against the live contracts and the McBylaws catalogue, with golden render states and both-directions locks; observability (usage and drift in-product, Spec 126 P6/P8) sits inside this." | RULED 2026-11-09, lock lands with this flip in the MF-42 code commit (McFrontend-Task: MF-42). Lock: `src/tests/surfaces/surface-validate.infra.test.ts` (planted bad descriptor: exit 1, clean: exit 0) Dated note 2026-11-09 (M-246, prior text kept; FE-03 flip, MF-42; operator, verbatim: "P42 decisions approved" and "approved smaller version"; P42-D5 a: FE-03 and FE-31 flip in the same push; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator ruling 2026-11-09: MF-42 decisions" and "Operator ruling 2026-11-09: Wave 1 decision batch"; Spec 135 rule 3): FE-03 reads RULED 2026-11-09; prior status: owed, same lock path. The flip lands in the same commit as its lock because arm C judges every id of the prereg rules list per commit against the parent register (cite-arms.mjs runFrontend), so a later flip-only commit that regenerates the rule map cannot pass. It is the same form the operator approved for MF-43 (batch real choice 10); there is no landed precedent. The lock runs the real gate on a temp tree holding four converted copies of live descriptors (FORM, LIST, SEARCH, STATIC): each clean copy exits 0 and one planted bad descriptor per archetype exits 1. The cell text above is kept. |
+ | FE-04 | P3 Fast: a REPORT performance budget (load, payload); a new field ships in hours. Payload is mechanical; load time and "hours" are PROSE-ONLY. Numbers are measured first, then ruled (Q-MF5). | 126 11a.8; 128 rule 18 | F | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Fast: a performance budget per archetype (load, payload) for the user; for the team, a new field or scenario ships in hours." Operator verbatim, Q-MF5: "QMf5 a". Card answer: "Measure first, then set. The first McFrontend build task times the current report screen and the 25 golden lots on mobile and web, then proposes budget numbers for the operator to rule. Ruled numbers go in a protected, tighten-only file. Load time stays PROSE-ONLY until there is an in-product measure. FE-04 stays OWED until the numbers are ruled." | OWED `src/tests/surfaces/budget.infra.test.ts` |
+-| FE-05 | P4 Single source: the front end may show more, never derive differently; every number from McBylaws; no maths in the UI. | 126 P2; 128 rule 16 | S | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Single source: the front end may show more, never derive differently (Spec 126 P2); every number comes from McBylaws; no maths in the UI." | RULED 2026-11-09, lock landed 710c67940 (MF-16). Lock: `src/tests/surfaces/report-no-maths.logic.test.ts` Dated note 2026-11-09 (M-246, prior text kept; FE-05 flip, MF-16; operator, verbatim: "2. MF-16 approved provided its ocmplaint"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: MF-16 and MF-35"; Spec 135 rule 3): FE-05 reads RULED 2026-11-09; prior status: owed; the lock landed in 710c67940 (MF-16) and is green. The cell text above is kept. |
++| FE-05 | P4 Single source: the front end may show more, never derive differently; every number from McBylaws; no maths in the UI. | 126 P2; 128 rule 16 | S | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Single source: the front end may show more, never derive differently (Spec 126 P2); every number comes from McBylaws; no maths in the UI." | RULED 2026-11-09, lock landed 710c67940 (MF-16). Lock: `src/tests/surfaces/report-no-maths.logic.test.ts` Dated note 2026-11-09 (M-246, prior text kept; FE-05 flip, MF-16; operator, verbatim: "2. MF-16 approved provided its ocmplaint"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: MF-16 and MF-35"; Spec 135 rule 3): FE-05 reads RULED 2026-11-09; prior status: owed; the lock landed in 710c67940 (MF-16) and is green. The cell text above is kept. Dated note 2026-11-30 (RR-0601, RR-0603; task-474): src/components/surfaces/web/LandingSampleAnimation.tsx is the one file the scan skips (EXEMPT, exact path, locked in report-no-maths.logic.test.ts); the landing sample animation is illustrative; the real report is unchanged. Dated note 2026-11-30 session 9 (RR-0608, RR-0609; task-474): the engine moved unchanged into src/components/surfaces/web/sampleScene.ts, the one web scene engine (task-481 imports it later); the exempt path is now exactly that file; LandingSampleAnimation.tsx is the thin wrapper, not exempt, locked at zero findings in the same test. |
+ | FE-06 | P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags. | 126 11a.3-5; 128 rule 17 | H | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Honest display: disclosures, confidence, \"at least\", not_evaluated and not_modelled always shown, never hidden; status words come from a closed list." | RULED 2026-11-08, lock landed 9f8e5d534 (MF-12). Lock: `src/tests/surfaces/report-honest.logic.test.ts` Dated note 2026-11-08 (M-246, prior text kept; MF-12): the lock `src/tests/surfaces/report-honest.logic.test.ts` lands (status closed list plus `none`, see FE-28). Dated note 2026-11-09 (M-246, prior text kept; FE-06 flip, lane R; operator, verbatim: "recommendations approved our decision: shall lane R flip FE-06, FE-18 and FE-30 to RULED by dated note, as one docs commit in push 5?"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: FE status flips and MF-12 tranche 2"; Spec 135 rule 3): FE-06 reads RULED 2026-11-08; prior status: owed; the lock landed in 9f8e5d534 (MF-12) and is green. The cell text above is kept. |
+ | FE-07 | P6 Same everywhere: mobile, web, admin and PDF render the same declaration; parity compares each target's real output. | 128 rule 15 | E | Operator verbatim, Q-MFP: "Q-MFP a". Card text: "Same everywhere: mobile, web, admin and PDF render the same declaration; parity is a test (Spec 128 Rule 15)." | RULED 2026-11-09, lock landed 710c67940 (MF-16). Lock: `src/tests/surfaces/parity.golden.test.ts` Dated note 2026-11-09 (M-246, prior text kept; FE-07 flip, MF-16; operator, verbatim: "2. MF-16 approved provided its ocmplaint"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: MF-16 and MF-35"; Spec 135 rule 3): FE-07 reads RULED 2026-11-09; prior status: owed; the lock landed in 710c67940 (MF-16) and is green. The cell text above is kept. Dated note 2026-11-09 (M-246, prior text kept; McFrontend Phase 2, MF-41; operator, verbatim: "D-0-D-4 approved D-3 we should used our existing components and approach as detailed in the mobile build specs" and "1. confirmed 2. approved 4. D-7 yes Mb-86 yes if complaint and grounded 3. explain in more detail"; record `~/Buildo-scratch/mcfrontend/phase1/open-questions.md`, "Operator rulings 2026-11-09: programme card v2.1 Part A, D-9" and "Operator rulings 2026-11-09: Part B confirmed, Spec 126 standard section, MF-20 D-7"; card v2.1 §2.4): widening. The parity rule applies to every MaxBLD page with more than one declared target (Spec 126 §11b.2), keyed by surface; for non-REPORT surfaces it is checked inside the conformance lock (FE-31, MF-42). This lock, its REPORT scope and its status are unchanged. Dated note 2026-11-22 (M-246, prior text kept; FE-07 · McFrontend queue · lane BL-HB430; RR-0384, operator, verbatim: "Approved"; lane text restating the notes dated 2026-11-09 of this row, not an operator word and not a ruling): Current reading: The parity rule applies to every MaxBLD page with more than one declared target (Spec 126 §11b.2), keyed by surface; for non-REPORT surfaces it is checked inside the conformance lock (FE-31). This lock, its REPORT scope and its status are unchanged. (from notes dated 2026-11-09). The cell text above is kept. |
+ | FE-08 | Doc set: specs in docs/specs/02-web-admin; 135 = decisions register; 136 = generated handbook. | doc set | n/a | Operator verbatim, doc-set answer 1: "yes"; confirmed by Q-MF1 a (FE-16). | RULED 2026-11-04. Lock: see FE-16. |
+@@ -78,8 +78,10 @@
+ | FE-56 | Locks are proven red. "A rule without a lock is not yet a rule" (128:127, rule 4; Spec 135 rule 2). "Prove each lock RED on a fixture that declares a column or a policy that does not exist" and "a lock never red against the defect it names is not a lock" (127:59, the row numbered 6). | 128 rule 4 (128:127, :150); 127:59; FE-03 | D n/a, P owed, F n/a, S pass, H n/a, E n/a | Operator verbatim as recorded (2026-11-22, RR-0384, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1901-1903 and backlog/decisions/decision-169): his reply pasted the orchestrator's message back and added two phrases of his own, "These look great - teh 13 are perfect" (first) and "Approved" (last, line 1903). The recorded reply in full: "These look great - teh 13 are perfect. Task 430 becomes three small things: stop the clipping, make each line reflect its notes, and add these 13 lines. Item 9 stays a pointer, so the page does not grow by copying tables. I have not started task 430. You said you would read the list first, and this is it. Approved". The scope and the list (item 12 of ~/Buildo-scratch/lanes-20261119/inc1b/inputs429/REPORT-429.md section 3A) are orchestrator text he approved. The Ruling cell quotes the spec's own words; this row rules nothing new. | OWED `src/tests/surfaces/lock-planted-defect.logic.test.ts`; added 2026-11-22 (RR-0384); no machine check yet, the lock is task-434's and the path is a reservation. Today only the red-evidence file is checked, for an OWED flip. |
+ | FE-57 | Accessibility. The a11y check category is "touch-target floor (44×44) · labels · dark-mode tokens · safe-area · reduced-motion" (126:351, a row of the check vocabulary, not a mandate). The 44 px floor is also stated at docs/specs/00_engineering_standards.md:14: "All interactive elements (buttons, links, toggles, icons) MUST have a minimum tappable area of" 44px x 44px. It is checked on converted web goldens (C-9) and mobile (C-9m) under FE-31; the rest is PROSE-ONLY until the lock below exists. | 126 §4 row 24 (126:351); 00_engineering_standards.md:14; FE-31 | D pass, P owed, F n/a, S pass, H n/a, E pass | Operator verbatim as recorded (2026-11-22, RR-0384, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1901-1903 and backlog/decisions/decision-169): his reply pasted the orchestrator's message back and added two phrases of his own, "These look great - teh 13 are perfect" (first) and "Approved" (last, line 1903). The recorded reply in full: "These look great - teh 13 are perfect. Task 430 becomes three small things: stop the clipping, make each line reflect its notes, and add these 13 lines. Item 9 stays a pointer, so the page does not grow by copying tables. I have not started task 430. You said you would read the list first, and this is it. Approved". The scope and the list (item 13 of ~/Buildo-scratch/lanes-20261119/inc1b/inputs429/REPORT-429.md section 3A) are orchestrator text he approved. The Ruling cell quotes the spec's own words; this row rules nothing new. | OWED `src/tests/surfaces/a11y-category.logic.test.ts`; added 2026-11-22 (RR-0384); no machine check yet, the lock is task-434's and the path is a reservation. Labels, dark-mode tokens, safe-area and reduced-motion have no check. |
+ | FE-58 | No Server Components on mobile. "React Native has no Server Components. Web is RSC on Vercel (max server side); mobile is a fetched projection plus build-time generation. Any Spec 125 mechanism assuming SSR must be re-specified for mobile before it is planned." (Spec 128 R-22, 128:224, ACCEPTED). | 128 R-22 (128:224); Spec 125 §1 | D pass, P owed, F n/a, S pass, H n/a, E pass | Operator verbatim as recorded (2026-11-23, RR-0395, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1993 and backlog/decisions/decision-180): "Agreed. Plan approved". What was put to him is orchestrator text (MORNING-DECISIONS.md:1992): one handbook line per missing rule before task-439 lands, recommended for R-22, R-03 and R-04. R-03 and R-04 were already lines (FE-49, FE-52, RR-0384), so this row carries R-22 only. The Ruling cell quotes Spec 128 R-22; this row rules nothing new. Operator, at the line-text sitting (2026-11-23, RR-0396, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1999 and :2002 and backlog/decisions/decision-181), verbatim: "Question1 yes. push complete" and "Question2 No". | OWED `src/tests/surfaces/mobile-no-rsc.logic.test.ts`; added 2026-11-23 (RR-0395); no machine check yet, the lock is task-367's (task-434 merged into it, RR-0385 item 6) and the path is a reservation. Spec 128 names the lock owed as "a check that no mobile descriptor declares an RSC-only mechanism" (128:224); R-22 stays ACCEPTED in Spec 128; MF-31, the move of the R rows into Spec 135, is DROPPED (.cursor/MCFRONTEND-QUEUE.md:719). |
+-| FE-59 | The static page contract grows for the plans, success and cancel pages, each a closed list: the plans role `action` (a form whose one submit button carries the closed plan key basic or pro to the mount's server action, no click handler), the prose roles `link` and `mark` (the decorative check mark, aria-hidden), a server value on a prose title, heading, paragraph or item (FE-37's one {value} slot), and the page key `look` closed to `daylight` (the Daylight class table whole, from the report-* tokens; a page with no look draws as before). | 128 §4 (closed lists, fail closed); FE-31 (C-8 mapping unchanged); FE-34; FE-37 | D pass (schema enums + page table), P pass (values server-formatted, FE-05), F pass (one plan key list, one look list), S pass (the retry and link patterns reused), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-28, RR-0541, MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (the plan button, the prose link button, the green check mark and the Daylight look value, put to him as card 7 Q4 and Q2). | RULED 2026-11-28 (RR-0541), lock lands with the task-466 B2 commit. Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx` |
+-| FE-60 | The static page `action` part grows by one closed key for the web Account page: an `action` part carries exactly one of `plan` (basic or pro, in a plans section; FE-59 unchanged) or `act` (sign_out, manage_plan, payment_methods or invoices, in a prose section); no other role carries either. An `act` part is a form whose one submit button posts no field to the mount's server action of that name (no click handler, no input element, no href); a tree naming an action the mount did not pass fails closed. No new component, no new library. | 128 §4 (closed lists, fail closed); FE-31 (C-8 mapping unchanged); FE-36 (an action is a post, not a navigation); FE-59 | D pass (schema enums + page table), P pass (no field posted, the server reads the session), F pass (one act list, one action part), S pass (the plan action pattern reused), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-28, RR-0547, MORNING-DECISIONS.md:2830): "1. approved - form button on web Account page 2. approved 3. done." (the form button with its four closed actions, Log out, Manage plan, Payment methods and Invoices, put to him as card 8 Q4). | RULED 2026-11-28 (RR-0547), lock lands with the task-468 B3 commit. Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx` |
++| FE-59 | The static page contract grows for the plans, success and cancel pages, each a closed list: the plans role `action` (a form whose one submit button carries the closed plan key basic or pro to the mount's server action, no click handler), the prose roles `link` and `mark` (the decorative check mark, aria-hidden), a server value on a prose title, heading, paragraph or item (FE-37's one {value} slot), and the page key `look` closed to `daylight` (the Daylight class table whole, from the report-* tokens; a page with no look draws as before). | 128 §4 (closed lists, fail closed); FE-31 (C-8 mapping unchanged); FE-34; FE-37 | D pass (schema enums + page table), P pass (values server-formatted, FE-05), F pass (one plan key list, one look list), S pass (the retry and link patterns reused), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-28, RR-0541, MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved" (the plan button, the prose link button, the green check mark and the Daylight look value, put to him as card 7 Q4 and Q2). | RULED 2026-11-28 (RR-0541), lock lands with the task-466 B2 commit. Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx` Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0546, operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" (MORNING-DECISIONS.md:2824)): the page key `look` is retired by FE-61: every MaxBLD web page draws from the one Daylight table, so the key and its dark fallback are gone; the plans role `action`, the prose `link` and `mark` and the prose value stand unchanged. The lock `src/tests/surfaces/static-web-binding.ui.test.tsx` stays and is rewritten in the FE-61 commit. |
++| FE-60 | The static page `action` part grows by one closed key for the web Account page: an `action` part carries exactly one of `plan` (basic or pro, in a plans section; FE-59 unchanged) or `act` (sign_out, manage_plan, payment_methods or invoices, in a prose section); no other role carries either. An `act` part is a form whose one submit button posts no field to the mount's server action of that name (no click handler, no input element, no href); a tree naming an action the mount did not pass fails closed. No new component, no new library. | 128 §4 (closed lists, fail closed); FE-31 (C-8 mapping unchanged); FE-36 (an action is a post, not a navigation); FE-59 | D pass (schema enums + page table), P pass (no field posted, the server reads the session), F pass (one act list, one action part), S pass (the plan action pattern reused), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-28, RR-0547, MORNING-DECISIONS.md:2830): "1. approved - form button on web Account page 2. approved 3. done." (the form button with its four closed actions, Log out, Manage plan, Payment methods and Invoices, put to him as card 8 Q4). | RULED 2026-11-28 (RR-0547), lock lands with the task-468 B3 commit. Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx` Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0549, operator, verbatim: "1-5 the with examples are much better. They are all approved" (MORNING-DECISIONS.md:2840)): the act list is six: `delete_account` and `keep_account` join (part N5 of FE-62); an act is drawn in a prose section of any page (the Daylight-only throw goes with the retired `look`, FE-61). |
++| FE-61 | Every MaxBLD web page draws from ONE class table, and it is Daylight (the report-* tokens of globals.css): the static page binding and the web search binding each hold one table, the parcel-tool layout forces the light scheme, the page key `look` is retired (a page carrying `look` of any value fails the schema) and no dark class (`zinc-`, `bg-black`, `text-white`, `amber-500`) and no dark scheme is left in the two web bindings, the parcel-tool tree or the MaxBLD branch of the shared sign-in form. No theme switch, no dark fallback. | 128 §4 (closed lists, fail closed); FE-07 (one declaration); FE-59 (look retired); Spec 117 §3.4 by dated note | D pass (one table per binding; schema refuses look), P n/a, F pass (one table, no switch), S pass (card 7's Daylight table reused), H n/a, E n/a (web STATIC and web search) | Operator, verbatim (2026-11-28, RR-0546, MORNING-DECISIONS.md:2824): "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion"; restated (2026-11-28, RR-0558, MORNING-DECISIONS.md:2886): "2. There are no dark pages - stop creating them - there is only daylight". | RULED 2026-11-29 (RR-0546), lock lands with the task-474 Group A commit. Lock: `src/tests/surfaces/web-daylight.logic.test.ts` |
++| FE-62 | The static page contract grows by five parts, each a closed list (parts N1 to N5 of PLAN-474-v1): N1 the closed icon list of the static page (house mark, arrow, tick, bell, search glass, chevron; inline svg by closed name in `src/components/surfaces/web/staticIcons.tsx`; a raw svg in a page row stays refused) and the favicon from the house mark; N2 the Inter typeface (next/font/google, weights 400, 600, 700, 800) on the MaxBLD web pages, applied in the parcel-tool layout only; N3 one hero role for emphasised words in the sub line; N4 one items role for a step picture built from existing text parts; N5 two more values of the FE-60 act list, `delete_account` and `keep_account`. No other new component, library or binding. | 128 §4 (closed lists, fail closed); FE-31 (library imports only); fe.46 (new part is an operator ruling); FE-60 | D pass (schema enums + page table), P pass (no field posted, the server reads the session), F pass (one icon list, one act list), S pass (existing parts reused), H n/a, E n/a (web STATIC) | Operator, verbatim (2026-11-28, RR-0549, MORNING-DECISIONS.md:2840): "1-5 the with examples are much better. They are all approved" (the five parts, each shown without and with on the card 9 parts page). | RULED 2026-11-29 (RR-0549), lock lands with the task-474 Group C and D commits. Lock: `src/tests/surfaces/static-web-binding.ui.test.tsx` |
+ 
+ ## Rows moved from Spec 128 section 5
+ 
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index 76a68bed6eb6d6af50987e2ee86f0f60819872ad..0bdad666d6c66e47c60d6a361712e663034e2fb3 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -8,7 +8,7 @@
+ 
+ <!-- GENERATED by `node scripts/surfaces/generate-surface-handbook.mjs --write`. Do not edit by hand: `--check` and `src/tests/surfaces/handbook-rule-map.logic.test.ts` fail on a stale file. -->
+ 
+-v1 covers the 60 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
++v1 covers the 62 FE rulings of Spec 135. The policy rows R-01..R-34 are in Spec 128 §5 until MF-31.
+ 
+ **"Comply with Spec 136"** means: for McFrontend work, read the lines that cover what you touch, then follow the register row each cites. Every line cites its binding rule id; the row in `docs/specs/02-web-admin/135_mcfrontend_decisions_register.md` is the authority, with its reasons, evidence and dated notes.
+ 
+@@ -25,7 +25,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+ 
+ **What is generated.** Everything below, from the Spec 135 register table by `scripts/surfaces/generate-surface-handbook.mjs` (status and lock paths read by `scripts/analysis/mcbylaws/cite-parse.mjs` `parseRegisterRows`, the reader gate arm C uses). The rule map `scripts/surfaces/_schema/surface-rule-map.json` is generated from the same rows, not hand-written; `src/tests/surfaces/handbook-rule-map.logic.test.ts` (FE-10) locks that every register row has exactly one line and every line cites exactly one row.
+ 
+-**Rules rendered: 60**: 60 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
++**Rules rendered: 62**: 62 in force (19 OWED, whose lock is still to land), 0 history. Each line: its line id, the reading headline (then, where the row has one, its Current reading: lane text restating the row's dated notes, never a ruling), the register status, the lock that enforces it (RULED rows only; an OWED row shows the lock it owes) and the number of dated notes under the row.
+ 
+ **Contents.** 1 Standard and policy pairs · 2 Rules · 3 History
+ 
+@@ -44,7 +44,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+   Status: OWED · lock owed: src/tests/surfaces/budget.infra.test.ts
+ 
+ - **fe.05** P4 Single source: the front end may show more, never derive differently; every number from McBylaws; no maths in the UI.
+-  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +1 dated note
++  Status: RULED 2026-11-09 · Enforced by: src/tests/surfaces/report-no-maths.logic.test.ts · +3 dated notes
+ 
+ - **fe.06** P5 Honest display: disclosures, confidence, "at least", not_evaluated, not_modelled always shown; closed status list; oracle = catalogue flags.
+   Status: RULED 2026-11-08 · Enforced by: src/tests/surfaces/report-honest.logic.test.ts · +2 dated notes
+@@ -206,10 +206,16 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+   Status: OWED · lock owed: src/tests/surfaces/mobile-no-rsc.logic.test.ts
+ 
+ - **fe.59** The static page contract grows for the plans, success and cancel pages, each a closed list: the plans role action (a form whose one submit button carries the closed plan key basic or pro to the mount's server action, no click handler), the prose roles link and mark (the decorative check mark, aria-hidden), a server value on a prose title, heading, paragraph or item (FE-37's one {value} slot), and the page key look closed to daylight (the Daylight class table whole, from the report-* tokens; a page with no look draws as before).
+-  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx
++  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note
+ 
+ - **fe.60** The static page action part grows by one closed key for the web Account page: an action part carries exactly one of plan (basic or pro, in a plans section; FE-59 unchanged) or act (sign_out, manage_plan, payment_methods or invoices, in a prose section); no other role carries either. An act part is a form whose one submit button posts no field to the mount's server action of that name (no click handler, no input element, no href); a tree naming an action the mount did not pass fails closed. No new component, no new library.
+-  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx
++  Status: RULED 2026-11-28 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note
++
++- **fe.61** Every MaxBLD web page draws from ONE class table, and it is Daylight (the report-* tokens of globals.css): the static page binding and the web search binding each hold one table, the parcel-tool layout forces the light scheme, the page key look is retired (a page carrying look of any value fails the schema) and no dark class (zinc-, bg-black, text-white, amber-500) and no dark scheme is left in the two web bindings, the parcel-tool tree or the MaxBLD branch of the shared sign-in form. No theme switch, no dark fallback.
++  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/web-daylight.logic.test.ts
++
++- **fe.62** The static page contract grows by five parts, each a closed list (parts N1 to N5 of PLAN-474-v1): N1 the closed icon list of the static page (house mark, arrow, tick, bell, search glass, chevron; inline svg by closed name in src/components/surfaces/web/staticIcons.tsx; a raw svg in a page row stays refused) and the favicon from the house mark; N2 the Inter typeface (next/font/google, weights 400, 600, 700, 800) on the MaxBLD web pages, applied in the parcel-tool layout only; N3 one hero role for emphasised words in the sub line; N4 one items role for a step picture built from existing text parts; N5 two more values of the FE-60 act list, delete_account and keep_account. No other new component, library or binding.
++  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx
+ 
+ ## 3. History
+ 
+diff --git a/docs/specs/03-mobile/95_mobile_user_profiles.md b/docs/specs/03-mobile/95_mobile_user_profiles.md
+index 416ba31e11d3569b72e034908e712e896dbbbc78..b6764e02366b1c748ce47f501408970c18d8df9b 100644
+--- a/docs/specs/03-mobile/95_mobile_user_profiles.md
++++ b/docs/specs/03-mobile/95_mobile_user_profiles.md
+@@ -399,6 +399,8 @@ Spec 95 (DB + API) → Spec 93 (Auth) → Spec 94 (Onboarding) → Spec 96 (Subs
+ - Try-catch + `logError`.
+ - **Known Failure Mode (Regression Guardian F3, LOW — accepted):** if the delete-time `cancelAllStripeSubscriptions` call had FAILED (Stripe outage → `stripe_cancel_failed_at` was set, `cancel_at_period_end` never scheduled), the sub is fully live with no pending cancellation. Reactivation clears `stripe_cancel_failed_at` and live-restores `'active'` → the account continues as a normal paid subscription with no scheduled cancel. Benign — it favors the user (they reactivated; there is nothing left to retry-cancel against), not a money-loss direction.
+ 
++> Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0546, operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824)): the logic of Steps 3a and 3b has one home, `src/lib/auth/account-deletion.ts` (`requestAccountDeletion`, `keepAccount`): the two routes' bodies moved there unchanged (same statements, order and log tags), and the routes keep their auth, try/catch and responses. The web Delete and Keep are server actions in `src/lib/supabase/maxbld-actions.ts` that call the same functions (the uid only from the server client's getUser()).
++
+ **Step 4 — Route guard**
+ - File: `src/lib/auth/route-guard.ts`
+ - The fail-closed default in route-guard.ts already classifies any unrecognised route as `'authenticated'`. All new mobile API routes (`/api/user-profile`, `/api/user-profile/delete`, `/api/user-profile/reactivate`, `/api/onboarding/suppliers`, `/api/subscribe/session`) inherit this default — no explicit addition required.
+diff --git a/docs/specs/03-mobile/96_mobile_subscription.md b/docs/specs/03-mobile/96_mobile_subscription.md
+index 67e1b2cb182e2d70a34d9b52b5bcc4f619eeb540..dcebea0487a019a91fd2362761e561db09369243 100644
+--- a/docs/specs/03-mobile/96_mobile_subscription.md
++++ b/docs/specs/03-mobile/96_mobile_subscription.md
+@@ -273,6 +273,7 @@ Six status values handled (all values from Spec 95 §2.3 enum):
+   - `'admin_managed'` → full access, no paywall, subscription section hidden in Settings; onboarding gate handles holding screen if `onboarding_complete = false`
+   - `'cancelled_pending_deletion'` → call `firebase.auth().signOut()` and redirect to `/(auth)/sign-in`. This status means deletion is confirmed; the user must not be shown any app content. Add this case to `mobile/__tests__/subscriptionGate.test.ts`.
+   - Dated note 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."; RR-0505, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2628): the MaxBLD path. In the MaxBLD build a person whose parcel_tool status is cancelled_pending_deletion is shown no app content: the front door draws Keep your account? when the entitlement read serves 403 ACCOUNT_DELETED, else the no-plan page (Account and Log out only); it is not signed out (a forced sign-out would loop on the next sign-in). RR-0505's gap (a deleted account reaching search) is closed.
++  - Dated note 2026-11-29 (M-246, prior text kept; MF-100 · McFrontend queue · lane BL-MCWEB474, task-474; RR-0546, operator, verbatim: "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2824)): the web path. On maxbld.ca a pending-deletion person is not signed out by any gate: the web Account page shows Keep my account while days remain (the window is `DELETION_WINDOW_DAYS`, 30, in `src/lib/auth/account-deletion.ts`, read by the entitlement route and the web Account page); the web sign-out after Delete is the person's own press (scope local), as on the phone's delete page.
+ 
+ **Step 3 — Inline blur banners**
+ - Files: `mobile/app/(app)/(tabs)/index.tsx`, `mobile/app/(app)/(tabs)/flight-board.tsx`
+diff --git a/mobile/__tests__/accountScreens.golden.test.ts b/mobile/__tests__/accountScreens.golden.test.ts
+index 193e593553ba7266c6eb09d688e8e4fea45f0a78..a1c9eef8e5f90966bef237d24ee9ea4ec3425bf6 100644
+--- a/mobile/__tests__/accountScreens.golden.test.ts
++++ b/mobile/__tests__/accountScreens.golden.test.ts
+@@ -6,7 +6,8 @@
+ // golden test of S-073 `mobile_parcel_account` (the Account tab and the Delete account page), the Opening's golden test (openingScreens.golden.test.ts)
+ // on this surface: the committed goldens equal accountProps(situation) exactly; every input is a golden or a named case; every content key is used by a
+ // golden; every component is in mapping.mobile.LIST; every Button is 44 px or more; no two siblings share a React key; the quoted lines equal the content;
+-// the Delete account page's 30 days equal the server's window (src/app/api/parcels/entitlement/route.ts DELETION_WINDOW_DAYS).
++// the Delete account page's 30 days equal the server's window (src/lib/auth/account-deletion.ts DELETION_WINDOW_DAYS; task-474 D1 moved it there from
++// src/app/api/parcels/entitlement/route.ts, dated 2026-11-29, D-98).
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { ACCOUNT_SLICE, accountData, accountKind, accountProps, type AccountSituation } from '@/components/surfaces/AccountBinding';
+@@ -146,8 +147,10 @@ describe('the Account rules (named cases)', () => {
+       .toEqual(['This deletes your profile and Tracked Lots.', "Log back in within 30 days to keep it. After that it can't be undone.", "We couldn't delete your account. Try again.", 'Keep my account']);
+   });
+   it("the Delete account page's 30 days equal the server's window (T1's 30 days on)", () => {
+-    const route = fs.readFileSync(path.join(REPO, 'src/app/api/parcels/entitlement/route.ts'), 'utf8');
+-    const days = /const DELETION_WINDOW_DAYS = (\d+);/.exec(route)?.[1];
++    // task-474 (D-98, dated 2026-11-29): the window lives in src/lib/auth/account-deletion.ts since D1 (c3df174d0); prior read src/app/api/parcels/entitlement/route.ts.
++    const lib = fs.readFileSync(path.join(REPO, 'src/lib/auth/account-deletion.ts'), 'utf8');
++    const days = /(?:export )?const DELETION_WINDOW_DAYS = (\d+);/.exec(lib)?.[1];
++    expect(days).toBeDefined(); // a future move fails here, loudly, never as "within undefined days"
+     expect(C['account.delete_page.window']).toContain(`within ${days} days`);
+   });
+   it('neither content file contains http, www, $ or maxbld.ca', () => {
+diff --git a/mobile/__tests__/reportScreens.golden.test.ts b/mobile/__tests__/reportScreens.golden.test.ts
+index c49e2e7f31373484f3e85c90050f846164ec328d..99a84ac5efac1dde985e00365a578192a52e093f 100644
+--- a/mobile/__tests__/reportScreens.golden.test.ts
++++ b/mobile/__tests__/reportScreens.golden.test.ts
+@@ -30,7 +30,8 @@ const LIFE_STATES = ['error', 'loading', 'miss'];
+ const CHECKED_STATES = ['checking', 'error_lines', 'holding', 'miss_lines', 'ready'];
+ const viewOf = (n: string): PageView => goldens[n]!.view as PageView;
+ const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+-/** The 35 report-* colour keys (MF-83: 31 re-valued + amber-ink, amber-soft, stage, field) of mobile/tailwind.config.js (membership, not a prefix). */
++/** The 40 report-* colour keys (MF-83: 31 re-valued + amber-ink, amber-soft, stage, field; task-474 D-95, dated 2026-11-29: + report-band, report-wordmark,
++ * report-amber-hi, report-small, report-deep) of mobile/tailwind.config.js (membership, not a prefix). Prior pin 35. */
+ const REPORT_COLOURS = [...new Set([...fs.readFileSync(path.join(MOBILE, 'tailwind.config.js'), 'utf8').matchAll(/'(report-[a-z-]+)':/g)].map((m) => m[1]!))]; // a Set: boxShadow 'report-card' (MF-83 fix 5) shares a name with the colour
+ 
+ const isNode = (v: unknown): v is PropsNode => typeof v === 'object' && v !== null && 'component' in v;
+@@ -105,7 +106,7 @@ const ctxOf = (v: PageView) => ({ content: {}, data: { contract: {}, derived: {}
+ describe('MF-48 mobile REPORT props goldens', () => {
+   it('13 committed goldens: 5 page states, the 3 lifecycle states and the 5 loading screen states', () => {
+     expect(Object.keys(goldens)).toEqual([...LIFE_STATES, ...PAGE_STATES, ...CHECKED_STATES].sort());
+-    expect(REPORT_COLOURS).toHaveLength(35);
++    expect(REPORT_COLOURS).toHaveLength(40); // task-474 D-95 (dated 2026-11-29): + report-band, report-wordmark, report-amber-hi, report-small, report-deep; prior 35
+   });
+   it('T1: reportProps(view) and lifecycleProps(state) equal the committed props exactly', () => {
+     for (const n of PAGE_STATES) {
+diff --git a/mobile/tailwind.config.js b/mobile/tailwind.config.js
+index d914b0792f170fb4f70689f6502386a6fb2e829e..3abb14979bafb1ff23f96e511d27d1aa371ab555 100644
+--- a/mobile/tailwind.config.js
++++ b/mobile/tailwind.config.js
+@@ -55,10 +55,17 @@ module.exports = {
+         'report-stage': '#efe9df', // picture stage (MF-83)
+         'report-field': '#8a8172', // control edges at 3:1 (mock --field; operator fix 4)
+         'report-no-ring': '#b3261e59', // refused pill border .35
++        // task-474 (MF-100; orchestrator decision D3, 2026-11-29): twins of the landing colours of src/app/globals.css (no phone page uses them).
++        'report-band': '#ebe5da', // the landing band (artifact --band)
++        'report-wordmark': '#b45309', // BLD of the wordmark, large text only (artifact --wm)
++        'report-amber-hi': '#fbbf24', // the main button hover (artifact --amber-hi)
+       },
+       // MF-83 fix 5: the twin of --shadow-report-card (the mock --sh-2). React Native carries ONE shadow, so this is the middle layer of the three (offset, blur, colour at the same values); the web key holds all three.
+       boxShadow: {
+         'report-card': '0 10px 28px -6px rgba(70,50,20,0.10)',
++        // task-474: twins of --shadow-report-small (--sh-1) and --shadow-report-deep (--sh-3), the main layer of each (one shadow in React Native).
++        'report-small': '0 1px 2px rgba(70,50,20,0.06)',
++        'report-deep': '0 24px 64px -12px rgba(70,50,20,0.22)',
+       },
+       fontFamily: {
+         mono: ['SpaceMono', 'monospace'],
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..080c6c04e7a4deb2a71877c981e8d8fd001ea0a3
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json
+@@ -0,0 +1,122 @@
++{
++ "$comment": "Pre-registration, task MF-100 (McWeb card 9, MaxBLD web in Daylight: the landing to the approved Lot Intelligence artifact, the built dark pages to their approved Daylight designs, web account delete; task-474; lane BL-MCWEB474; RR-0545, RR-0546, RR-0547, RR-0548, RR-0549), prereg 1, committed alone and first, before the MF-100 work commits (.cursor/MCBYLAWS-QUEUE.md:109), with the MF-100 queue row (Spec 126:72, queue row first). Pre-registered by-law moves: none. No file under scripts/analysis/bylaw, scripts/seeds/bylaw or docs/reference/bylaw changes and no by-law, cost or engine path is touched, so every total below is copied from prereg-MF-52-2.json, the newest prereg. rules[] holds RULED register rows only (Spec 135): FE-05, FE-18, FE-31, FE-36, FE-37, FE-54, FE-59, FE-60. The operator rulings the plan rests on are listed in `rulings`; the expected test names are listed in `expected_tests` (plan section 5). In-file round 212 (claimed in ~/Buildo-scratch/ids/round-212).",
++ "schema": "coa-round-prereg-v1",
++ "round": 212,
++ "task": "MF-100",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-31",
++  "FE-36",
++  "FE-37",
++  "FE-54",
++  "FE-59",
++  "FE-60"
++ ],
++ "rulings": [
++  "RR-0545 (MD:2819 \"Regarding the McWeb line-up ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page\")",
++  "RR-0546 (MD:2824 \"1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion\")",
++  "RR-0547 (MD:2830 \"1. approved - form button on web Account page 2. approved 3. done.\")",
++  "RR-0548 (MD:2835 \"Q1b Q2B Q3A\")",
++  "RR-0549 (MD:2840 \"1-5 the with examples are much better. They are all approved\")",
++  "RR-0544 (MD:2809)",
++  "RR-0541 (MD:2791)",
++  "RR-0533 (MD:2752)",
++  "RR-0523 (MD:2710)",
++  "RR-0534 (MD:2756)",
++  "RR-0556 (MD:2874 \"approved - The keep-failed sentence draft for card 9: \"We couldn't keep your account. Try again.\"\")",
++  "RR-0557 (MD:2879 \"A - aligned with web\")",
++  "RR-0558 (MD:2886)"
++ ],
++ "plan_ref": "backlog task-474 Implementation Plan (PLAN-474-v1 as folded after plan review round 1, Plan hash 5d344cf4d592, sections 1, 4 and 5); docs/reports/reviews/task-474/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "src/tests/maxbld-web-pages.logic.test.ts (T1)",
++  "src/tests/surfaces/web-daylight.logic.test.ts (T2)",
++  "src/tests/surfaces/static-web-binding.ui.test.tsx and search-web-binding.ui.test.tsx (T3)",
++  "src/tests/fixtures/surfaces/ goldens, className-only proof (T4)",
++  "card 7 and card 8 goldens byte-identical except web_plans boxes (T5)",
++  "src/tests/LoginForm.ui.test.tsx and src/tests/maxbld-auth.logic.test.ts (T6)",
++  "src/tests/surfaces/web-landing.logic.test.ts and web-landing.ui.test.tsx (T7)",
++  "src/tests/surfaces/static-page.logic.test.ts (T8)",
++  "src/tests/account-deletion.infra.test.ts and src/tests/property/account-deletion-window.property.test.ts (T9)",
++  "web_account and web_account_delete goldens (T10)",
++  "src/tests/host-policy.logic.test.ts (T11)",
++  "tests that pin look, the dark fallback and the act throw, rewritten (T12)",
++  "search and report footers byte-identical (T13)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b1374f346a3d10ff426e7dee00a58d37ab72cbc2
+--- /dev/null
++++ b/scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json
+@@ -0,0 +1,124 @@
++{
++ "$comment": "Pre-registration, task MF-100 (McWeb card 9; task-474; lane BL-MCWEB474), prereg 2, superseding prereg 1 (round 212, kept in history; the MF-86 prereg 2 form, 0cd0d503a): rules gain FE-61 (every MaxBLD web page draws from the one Daylight table; the page key look is retired; RULED by RR-0546, MORNING-DECISIONS.md:2824) and FE-62 (parts N1 to N5; RULED by RR-0549, MORNING-DECISIONS.md:2840), the two Spec 135 register rows committed alone next. Committed alone directly before that commit. Pre-registered by-law moves: none; no by-law, cost or engine path is touched, so every total below is copied from prereg-MF-100-1.json. rules[] holds RULED register rows only (Spec 135). In-file round 213 (claimed in ~/Buildo-scratch/ids/round-213).",
++ "schema": "coa-round-prereg-v1",
++ "round": 213,
++ "task": "MF-100",
++ "rules": [
++  "FE-05",
++  "FE-18",
++  "FE-31",
++  "FE-36",
++  "FE-37",
++  "FE-54",
++  "FE-59",
++  "FE-60",
++  "FE-61",
++  "FE-62"
++ ],
++ "rulings": [
++  "RR-0545 (MD:2819 \"Regarding the McWeb line-up ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page\")",
++  "RR-0546 (MD:2824 \"1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion\")",
++  "RR-0547 (MD:2830 \"1. approved - form button on web Account page 2. approved 3. done.\")",
++  "RR-0548 (MD:2835 \"Q1b Q2B Q3A\")",
++  "RR-0549 (MD:2840 \"1-5 the with examples are much better. They are all approved\")",
++  "RR-0544 (MD:2809)",
++  "RR-0541 (MD:2791)",
++  "RR-0533 (MD:2752)",
++  "RR-0523 (MD:2710)",
++  "RR-0534 (MD:2756)",
++  "RR-0556 (MD:2874 \"approved - The keep-failed sentence draft for card 9: \"We couldn't keep your account. Try again.\"\")",
++  "RR-0557 (MD:2879 \"A - aligned with web\")",
++  "RR-0558 (MD:2886)"
++ ],
++ "plan_ref": "backlog task-474 Implementation Plan (PLAN-474-v1 as folded after plan review round 1, Plan hash 5d344cf4d592, sections 1, 4 and 5); docs/reports/reviews/task-474/GROUNDER-PLAN.md, TRIAGE-PLAN.md; MD = ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md",
++ "batch": "coa-2026-a,b,c (172 set); 4d set and cumulative set in the keys below",
++ "expected_tests": [
++  "src/tests/maxbld-web-pages.logic.test.ts (T1)",
++  "src/tests/surfaces/web-daylight.logic.test.ts (T2)",
++  "src/tests/surfaces/static-web-binding.ui.test.tsx and search-web-binding.ui.test.tsx (T3)",
++  "src/tests/fixtures/surfaces/ goldens, className-only proof (T4)",
++  "card 7 and card 8 goldens byte-identical except web_plans boxes (T5)",
++  "src/tests/LoginForm.ui.test.tsx and src/tests/maxbld-auth.logic.test.ts (T6)",
++  "src/tests/surfaces/web-landing.logic.test.ts and web-landing.ui.test.tsx (T7)",
++  "src/tests/surfaces/static-page.logic.test.ts (T8)",
++  "src/tests/account-deletion.infra.test.ts and src/tests/property/account-deletion-window.property.test.ts (T9)",
++  "web_account and web_account_delete goldens (T10)",
++  "src/tests/host-policy.logic.test.ts (T11)",
++  "tests that pin look, the dark fallback and the act throw, rewritten (T12)",
++  "search and report footers byte-identical (T13)"
++ ],
++ "expected_moves": [],
++ "expected_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_before_totals": {
++  "ANSWERED": 7,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 30,
++  "MATCH": 407,
++  "NO ANSWER": 40,
++  "NOT MODELLED": 94,
++  "NOT SCORABLE": 25,
++  "OWED": 67
++ },
++ "expected_figure_changes": [],
++ "expected_moves_4d": [],
++ "expected_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_before_totals_4d": {
++  "ANSWERED": 2,
++  "BY-LAW CHANGED": 4,
++  "DATA": 22,
++  "DIFFER": 23,
++  "MATCH": 283,
++  "NO ANSWER": 28,
++  "NOT MODELLED": 73,
++  "NOT SCORABLE": 12,
++  "OWED": 49
++ },
++ "expected_figure_changes_4d": [],
++ "expected_moves_cumulative": [],
++ "expected_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_before_totals_cumulative": {
++  "ANSWERED": 9,
++  "BY-LAW CHANGED": 4,
++  "DATA": 24,
++  "DIFFER": 34,
++  "MATCH": 459,
++  "NO ANSWER": 56,
++  "NOT MODELLED": 129,
++  "NOT SCORABLE": 34,
++  "OWED": 72
++ },
++ "expected_figure_changes_cumulative": [],
++ "expected_floors": "no floor line falls; the floors file is unchanged and the floors check stays OK",
++ "expected_unchanged": "every row of the 172, 4d and cumulative sets: class and City figure"
++}
+diff --git a/scripts/steps/_schema/src-sql-ledger.json b/scripts/steps/_schema/src-sql-ledger.json
+index 6fc96b71841b781240c183c0678913a7309403ba..3454035b0a31ce66cc3df4a27edf6f3a7605520f 100644
+--- a/scripts/steps/_schema/src-sql-ledger.json
++++ b/scripts/steps/_schema/src-sql-ledger.json
+@@ -1329,79 +1329,16 @@
+       },
+       "writes": {}
+     },
+-    "src/app/api/user-profile/delete/route.ts": {
+-      "class": "static",
+-      "statements": 5,
+-      "interpolated": 0,
+-      "unparsed": [],
+-      "skipped": 0,
+-      "resolve_errors": 0,
+-      "fingerprints": [
+-        "3da120db82bb9dad",
+-        "9d72be8b087bbdfd",
+-        "b07e0e8525ab4cf4",
+-        "b3922286641fbc73",
+-        "cb73261d3d59bd54"
+-      ],
+-      "reads": {
+-        "entitlements": [
+-          "stripe_subscription_id",
+-          "user_id"
+-        ],
+-        "user_profiles": [
+-          "account_deleted_at",
+-          "stripe_cancel_failed_at",
+-          "stripe_customer_id",
+-          "user_id"
+-        ]
+-      },
+-      "writes": {
+-        "user_profiles": [
+-          "account_deleted_at",
+-          "stripe_cancel_failed_at",
+-          "updated_at",
+-          "user_id"
+-        ]
+-      }
+-    },
+     "src/app/api/user-profile/reactivate/route.ts": {
+       "class": "interpolated",
+-      "statements": 4,
++      "statements": 0,
+       "interpolated": 1,
+       "unparsed": [],
+       "skipped": 0,
+       "resolve_errors": 0,
+-      "fingerprints": [
+-        "569488d56adaf5ab",
+-        "7eff786c789a0624",
+-        "c63c582df3890d27",
+-        "faa03be3f0011e6d"
+-      ],
+-      "reads": {
+-        "entitlements": [
+-          "product",
+-          "status",
+-          "user_id"
+-        ],
+-        "user_profiles": [
+-          "account_deleted_at",
+-          "account_preset",
+-          "stripe_customer_id",
+-          "user_id"
+-        ]
+-      },
+-      "writes": {
+-        "entitlements": [
+-          "last_stripe_event_at",
+-          "status",
+-          "updated_at"
+-        ],
+-        "user_profiles": [
+-          "account_deleted_at",
+-          "stripe_cancel_failed_at",
+-          "updated_at"
+-        ]
+-      }
++      "fingerprints": [],
++      "reads": {},
++      "writes": {}
+     },
+     "src/app/api/user-profile/route.ts": {
+       "class": "interpolated",
+@@ -1958,6 +1895,53 @@
+       },
+       "writes": {}
+     },
++    "src/lib/auth/account-deletion.ts": {
++      "class": "static",
++      "statements": 9,
++      "interpolated": 0,
++      "unparsed": [],
++      "skipped": 0,
++      "resolve_errors": 0,
++      "fingerprints": [
++        "3da120db82bb9dad",
++        "569488d56adaf5ab",
++        "7eff786c789a0624",
++        "9d72be8b087bbdfd",
++        "b07e0e8525ab4cf4",
++        "b3922286641fbc73",
++        "c63c582df3890d27",
++        "cb73261d3d59bd54",
++        "faa03be3f0011e6d"
++      ],
++      "reads": {
++        "entitlements": [
++          "product",
++          "status",
++          "stripe_subscription_id",
++          "user_id"
++        ],
++        "user_profiles": [
++          "account_deleted_at",
++          "account_preset",
++          "stripe_cancel_failed_at",
++          "stripe_customer_id",
++          "user_id"
++        ]
++      },
++      "writes": {
++        "entitlements": [
++          "last_stripe_event_at",
++          "status",
++          "updated_at"
++        ],
++        "user_profiles": [
++          "account_deleted_at",
++          "stripe_cancel_failed_at",
++          "updated_at",
++          "user_id"
++        ]
++      }
++    },
+     "src/lib/auth/get-user-context.ts": {
+       "class": "interpolated",
+       "statements": 1,
+@@ -2735,6 +2719,51 @@
+       },
+       "writes": {}
+     },
++    "src/lib/parcels/report-record.ts": {
++      "class": "static",
++      "statements": 4,
++      "interpolated": 0,
++      "unparsed": [],
++      "skipped": 0,
++      "resolve_errors": 0,
++      "fingerprints": [
++        "39b91759afd4bb88",
++        "3acf898503aab384",
++        "3de82d94789c2a3b",
++        "f5730dce47400ed9"
++      ],
++      "reads": {
++        "parcel_report_records": [
++          "building_types_sha",
++          "catalogue_sha",
++          "computed_at",
++          "content_sha",
++          "input_stamp",
++          "layer2_evaluator_version",
++          "layer2_table_version",
++          "settings_sha",
++          "shape_sha",
++          "switchboard_sha"
++        ]
++      },
++      "writes": {
++        "parcel_report_records": [
++          "building_types_sha",
++          "catalogue_sha",
++          "computed_at",
++          "content_sha",
++          "fields",
++          "input_stamp",
++          "layer2_evaluator_version",
++          "layer2_table_version",
++          "option_key",
++          "parcel_pk",
++          "settings_sha",
++          "shape_sha",
++          "switchboard_sha"
++        ]
++      }
++    },
+     "src/lib/parcels/tracked.ts": {
+       "class": "static",
+       "statements": 4,
+@@ -3122,13 +3151,15 @@
+     },
+     "src/lib/report-projection/read-stored.ts": {
+       "class": "static",
+-      "statements": 4,
++      "statements": 7,
+       "interpolated": 0,
+       "unparsed": [],
+       "skipped": 0,
+       "resolve_errors": 0,
+       "fingerprints": [
+         "0f97e5ecb408958d",
++        "468788336305f8a3",
++        "69f9cf13615dc89b",
+         "83cc21ad31fee961",
+         "b1b705ee13f829a0",
+         "f4a6761c3d2146cb"
+@@ -3157,6 +3188,26 @@
+           "unit",
+           "value"
+         ],
++        "parcel_report_records": [
++          "building_types_sha",
++          "catalogue_sha",
++          "content_sha",
++          "fields",
++          "input_stamp",
++          "layer2_evaluator_version",
++          "layer2_table_version",
++          "option_key",
++          "parcel_pk",
++          "settings_sha",
++          "shape_sha",
++          "switchboard_sha"
++        ],
++        "parcel_user_inputs": [
++          "entered_at",
++          "input_key",
++          "parcel_id",
++          "status"
++        ],
+         "parcels": [
+           "address_number",
+           "heritage_dataset_version_when_enriched",
+diff --git a/scripts/surfaces/_schema/bindings.json b/scripts/surfaces/_schema/bindings.json
+index d9113473d160efd130f1b4970c47f5dacc12cd9e..44dd4f1cd9afb9013f492d7685c6ef20fe2efa01 100644
+--- a/scripts/surfaces/_schema/bindings.json
++++ b/scripts/surfaces/_schema/bindings.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-42 (FE-31; plan.min cut 5, P42-D9 a): the one data home of the binding boundary. libraries = the MaxBLD-new UI packages (one tier); they may be imported only by a listed binding module, a listed provider, a test file or the vendor dir. A converted surface's mount file (mounts[]) may import only a framework package (framework[]), a binding module or a project-internal path (mount_internal[], relative paths included), never a UI library or any other package. modules[] are exact .tsx files under the R-13 component roots, each owned by a promoted platform_shared census entry (promoted_entries[]). ref_kinds and non_display_keys judge golden props (SV-SBIND); widget_types judges render.form (SV-DESC). Shape: screen-data.schema.json#/definitions/bindings. Read by scripts/surfaces/screen-checks.mjs and the FE-31 and FE-05 locks. Dated note 2026-11-09 (MF-37; D-23, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): mapping.web is the closed list of JSX element names each web binding module may render per archetype (FE-31 C-8); RJSF's Mantine theme renders FileInput, NumberInput, TextInput, Select and the submit Button itself, so those names document what a FORM shows rather than JSX in our modules. touch_targets.web lists the Mantine size values that reach 44 px (FE-31 C-9), measured from @mantine/core 9.8.0: inputs and Button lg 50 px, xl 60 px; CloseButton and ActionIcon lg 34 px, xl 44 px. ref_kinds gains contract (FE-32): a golden value {\"contract\": \"<contract_id>.<field>\"} names a field of a CONTRACT descriptor's inputs.field_whitelist. Dated note 2026-11-09 (MF-37; operator \"a, 1-3 approved\"): the web library is Mantine 8.3.18 / mantine-datatable 8.3.13; the touch_targets values were re-measured on @mantine/core 8.3.18 styles.css (--button-height-lg and --input-height-lg 3.125rem, xl 3.75rem; --cb-size-xl and --ai-size-xl 2.75rem = 44 px) and are unchanged. Dated note 2026-11-10 (MF-35; the binding standard, Spec 126 §11b.2 dated note 2026-11-10 item (5); plan ~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md §2): the first mobile binding. modules gains mobile/src/components/surfaces/SurfaceRenderer.tsx and SearchBinding.tsx (archetype SEARCH, owner shared_mobile_surface_binding, promoted); mounts gains the search screen; mount_internal gains @/hooks/ and @/store/ (the screen reads the lookup hook and the recent-searches store); edges is the safe-area EdgeRecord {top: additive}, equal to the legacy edges [top] (an array of strings under a non-display key reads as display text to SV-SBIND); ref_kinds gains derived (P35-D14 a: a declared deviation with a closed list of names, checked by the mobile golden test); non_display_keys gains the React Native prop names that carry no display text (measured with SV-SBIND on the goldens). mapping.mobile.SEARCH is the closed component table of SurfaceRenderer.tsx: its COMPONENTS literal has exactly these keys, each an imported library part (FE-31 C-8 mobile half). touch_targets.mobile names the className token that reaches 44 px on Button and Input: NativeWind's rem is 14 here, so min-h-11 is 38.5 px and only min-h-[44px] is 44 (plan v2 F-A; FE-31 C-9 mobile half). Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 3 item 5 and S3): mapping.web.FORM gains Textarea and DateInput, which RJSF's Mantine theme renders for the offer form's textarea and date widgets (documentation of what a FORM shows, as for the other RJSF names; no Checkbox: trim 4). mounts gain the admin placements page files. MF-44 (dated 2026-11-11; operator \"01-a 0-2 b as long as they are complaint\"; Spec 126 §11b.5): + the web SEARCH module src/components/surfaces/web/SearchBinding.tsx (owner binding_web_search), mapping.web.SEARCH, the web search mounts (the page, its client mount, the not-found and error boundaries of src/app/(maxbld)/parcel-tool) and the parcel-tool provider layout. Dated note 2026-11-11 (MF-48; operator, verbatim: \"just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations\"; ~/Buildo-scratch/mcfrontend/MF-48/DECISIONS.md D-2 a, D-3 a, D-4 a; Spec 126 §11b.2 and §11b.4 dated notes 2026-11-11): the mobile REPORT binding. modules gains ReportBinding.tsx and ReportPageHost.tsx (archetype REPORT, owner binding_mobile_report, promoted); the shared renderer SurfaceRenderer.tsx lists SEARCH and REPORT (the one-archetype rule amended for the render half only). mapping.mobile.REPORT is the renderer's closed REPORT list (a subset of its SEARCH parts, so its COMPONENTS table is unchanged); mapping.mobile.REPORT_HOST is the host's table (FE-31 C-8m host list: the existing @gorhom/bottom-sheet and the shared renderer; libraries.mobile is not extended, a lane finding: seven Buildo-app files import the sheet). ref_kinds gains part ({\"part\": \"<section id>.<part index>.<role>\"} into MF-57's pageViewOf view; <id>.ad.value|disclosure). non_display_keys gains option and panel (the toggle_panel action's arguments) and pressBehavior (the sheet backdrop), measured on the MF-48 goldens and host. Dated note 2026-11-11 (MF-53; operator 2026-11-11, verbatim: \"\\\"choose your lot\\\" and \\\"address issues\\\" screens should be built now and we should only be using the new report obviosuly\"; plan ~/Buildo-scratch/mcfrontend/MF-53/plan.v4.md §3, §8 items 1-2): the first mobile LIST binding, for S-071 mobile_parcel_disambiguation_map (render.projection map). modules gains mobile/src/components/surfaces/LotMapBinding.tsx (archetype LIST, owner the new promoted entry binding_mobile_list, the MF-48 D-2 a form) and SurfaceRenderer.tsx (the render half, owner shared_mobile_surface_binding) renders SEARCH, REPORT and LIST; mapping.mobile.LIST is the closed table of the map page, adding react-native-maps' own MapView, Polygon and Marker (configured by props; no hand-built part). libraries.mobile is NOT extended with react-native-maps: two Buildo-app files import it (LeadMapPane.tsx, map.tsx), the MF-48 L-1 precedent; the renderer imports it as a layout part (FE-31 C-8m MOBILE_PARTS). mounts gains the map page; non_display_keys gains the react-native-maps prop names that carry no display text. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-4): mounts gain the admin lot-size page files (page, client mount, error boundary) of admin_lot_size_revert; report_lot_size_entry has no mount until the entry switch flips (D-6). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) \"1 y 2 y ...\" 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 fold 13; Spec 126 section 11b.5): + the first web STATIC module src/components/surfaces/web/StaticBinding.tsx (owner binding_web_static, promoted), mapping.web.STATIC (the closed list it renders: Stack, Group, Title, Text, List, ListItem and Button; a link is a Button rendered as the Next Link, a real route), and the mounts of the MaxBLD plain pages under src/app/(maxbld)/parcel-tool/(static)/ (Help & Support, Terms, Privacy, and the error and not-found boundaries of web_maxbld_error). No new library; non_display_keys unchanged. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 12, 13): mounts gains the landing (web_landing, parcel-tool/(static)/home/page.tsx; its errors reach the plain pages' boundary, already mounted). mapping.web.STATIC is unchanged: the landing kinds render with the same Mantine parts; the two report regions are the shared REPORT renderers (ReportView, its Picture, ReportPage), embedded by exact name and module as a named exception of the FE-31 C-8 lock (Spec 126 section 11b.1: REPORT keeps the landed renderer; FE-07), never a mapping entry. Server values are {\"derived\": <read>} refs (the existing kind, a closed list: the landing's declared reads). non_display_keys gains tabIndex (the sample region's keyboard stop, 0). Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ... Ensure the least amount of code and use schema's\"): non_display_keys gains topic (a mailto node's topic, one of the closed list in static-page.schema.json, never text); the mail address is a {\"derived\": \"support_inbox\"} ref (the existing kind). Dated note 2026-11-19 (task-353 SUITE.FIX-2): touch_targets.mobile.Button gains min-h-[48px] beside min-h-[44px] (Input stays min-h-[44px] only): the semi question page (SRCH.SEMI, task-319, MF-93) draws Continue and Try again at 48 px in the mock the operator approved (RR-0309, MORNING-DECISIONS.md:1199); the 44 px is a floor (Spec 126 line 351, Spec 128 line 265) and 48 reaches it; orchestrator decision under the pre-approved criteria, MORNING-DECISIONS.md:1227 (not an operator ruling). The check C-9m still requires exactly one min-h- token on the list; nothing under 44 is listed. Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · D13; operator, verbatim: \"3 a\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0321), his answer to option (a), 48 px as built, of the table put to him at :1398): the 48 px of Continue and Try again on the semi page is now the operator's ruling. The words \"orchestrator decision under the pre-approved criteria ... (not an operator ruling)\" in the 2026-11-19 note above were true when written and are superseded by this ruling for the 48 px; they are kept as written. No value of the list changes. Dated note 2026-11-20 (task-384 STD.REPORT-OWN, lane BL-REPORTOWN2; the item put to the operator at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1421, \"3. Leave the reports as components, and bring them under the existing checks (task 384).\", and his words at :1422, verbatim: \"approved [the five items pasted] - remember the app is not beign used - we are in development\"; resolved by a separate grounder under the delegation at :1476): module_roots gains src/components/report/ (a frontend glob, mcbylaws/protected-paths.json dated note of this date); modules gains ReportPage.tsx, ReportView.tsx and ReportPageToggles.tsx (archetype REPORT, owner the promoted entry binding_web_report), so FE-31 C-2b and C-8 judge the web REPORT renderer. It stays a component (Spec 126 section 11b.1: REPORT keeps the landed renderer): mapping.web gets no REPORT list, so its structural C-2b and C-8 findings are pinned per file and per kind in src/tests/surfaces/surface-conformance.logic.test.ts (REPORT_RENDERER_PIN, shrink-only, both directions). C-9 judges golden nodes, not files, and does not reach these three files. Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"): modules gains mobile/src/components/surfaces/PageTableBinding.tsx (archetype LIST, owner binding_mobile_list), the pure builder that draws the rows of a `screens` entry of static-page.json into the props tree SurfaceRenderer.tsx already draws; it renders only components of mapping.mobile.LIST and imports nothing. mapping, mounts and touch_targets are unchanged. Dated note 2026-11-25 (task-465 McFixV2.1; operator RR-0483, MORNING-DECISIONS.md:2523, verbatim: \"your typed search does not execute until you press enter or select an address\"; RR-0487 :2543 \"465 Mock  approved\"): non_display_keys gains onSubmitEditing (the mobile search field Enter key; the plan names it, step 4), the action data {\"action\": \"submit\"}, never display text. The web twin prop onSubmit is not listed: SV-SBIND does not judge an object value under a key it does not list (the plan adds it only if SV-SBIND asks). mapping, modules and touch_targets are unchanged. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): modules gains mobile/src/components/surfaces/AccountBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-073 mobile_parcel_account; mounts gain its two mounts, the Account tab (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (delete-account.tsx); non_display_keys gains page (the open_page action data, one of the closed list help, terms, privacy in static-page.schema.json, never text), keep and go (the target value names of Keep my account and Delete account, the push precedent of route). mapping and touch_targets are unchanged. Dated note 2026-11-28 (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)): modules gains mobile/src/components/surfaces/TrackedBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-072 mobile_tracked_lots; mounts gain its mount, the Tracked Lots tab (mobile/app/(app)/parcel-tool/tracked.tsx); mapping.mobile.LIST gains Svg, SvgPolygon and SvgLine, the react-native-svg parts the renderer already maps for REPORT (the report mark beside View report, RR-0539 Q-B A, and the empty page's lot drawing, as frame 14 draws them). non_display_keys is unchanged (parcelId was already listed). touch_targets is unchanged. Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0547, MORNING-DECISIONS.md:2830): mounts gain the web Account page (web_account, parcel-tool/(static)/account/page.tsx). mapping.web.STATIC, modules, non_display_keys and touch_targets are unchanged: the act forms of FE-60 are drawn with the listed Stack and Button under the existing keys (submit, type).",
++  "$comment": "MF-42 (FE-31; plan.min cut 5, P42-D9 a): the one data home of the binding boundary. libraries = the MaxBLD-new UI packages (one tier); they may be imported only by a listed binding module, a listed provider, a test file or the vendor dir. A converted surface's mount file (mounts[]) may import only a framework package (framework[]), a binding module or a project-internal path (mount_internal[], relative paths included), never a UI library or any other package. modules[] are exact .tsx files under the R-13 component roots, each owned by a promoted platform_shared census entry (promoted_entries[]). ref_kinds and non_display_keys judge golden props (SV-SBIND); widget_types judges render.form (SV-DESC). Shape: screen-data.schema.json#/definitions/bindings. Read by scripts/surfaces/screen-checks.mjs and the FE-31 and FE-05 locks. Dated note 2026-11-09 (MF-37; D-23, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md): mapping.web is the closed list of JSX element names each web binding module may render per archetype (FE-31 C-8); RJSF's Mantine theme renders FileInput, NumberInput, TextInput, Select and the submit Button itself, so those names document what a FORM shows rather than JSX in our modules. touch_targets.web lists the Mantine size values that reach 44 px (FE-31 C-9), measured from @mantine/core 9.8.0: inputs and Button lg 50 px, xl 60 px; CloseButton and ActionIcon lg 34 px, xl 44 px. ref_kinds gains contract (FE-32): a golden value {\"contract\": \"<contract_id>.<field>\"} names a field of a CONTRACT descriptor's inputs.field_whitelist. Dated note 2026-11-09 (MF-37; operator \"a, 1-3 approved\"): the web library is Mantine 8.3.18 / mantine-datatable 8.3.13; the touch_targets values were re-measured on @mantine/core 8.3.18 styles.css (--button-height-lg and --input-height-lg 3.125rem, xl 3.75rem; --cb-size-xl and --ai-size-xl 2.75rem = 44 px) and are unchanged. Dated note 2026-11-10 (MF-35; the binding standard, Spec 126 §11b.2 dated note 2026-11-10 item (5); plan ~/Buildo-scratch/mcfrontend/MF-35/plan.v3.md §2): the first mobile binding. modules gains mobile/src/components/surfaces/SurfaceRenderer.tsx and SearchBinding.tsx (archetype SEARCH, owner shared_mobile_surface_binding, promoted); mounts gains the search screen; mount_internal gains @/hooks/ and @/store/ (the screen reads the lookup hook and the recent-searches store); edges is the safe-area EdgeRecord {top: additive}, equal to the legacy edges [top] (an array of strings under a non-display key reads as display text to SV-SBIND); ref_kinds gains derived (P35-D14 a: a declared deviation with a closed list of names, checked by the mobile golden test); non_display_keys gains the React Native prop names that carry no display text (measured with SV-SBIND on the goldens). mapping.mobile.SEARCH is the closed component table of SurfaceRenderer.tsx: its COMPONENTS literal has exactly these keys, each an imported library part (FE-31 C-8 mobile half). touch_targets.mobile names the className token that reaches 44 px on Button and Input: NativeWind's rem is 14 here, so min-h-11 is 38.5 px and only min-h-[44px] is 44 (plan v2 F-A; FE-31 C-9 mobile half). Dated note 2026-11-10 (MF-40; operator, verbatim: \"y recommendation: C, with the four trims. approved\"; plan delta 1 section 3 item 5 and S3): mapping.web.FORM gains Textarea and DateInput, which RJSF's Mantine theme renders for the offer form's textarea and date widgets (documentation of what a FORM shows, as for the other RJSF names; no Checkbox: trim 4). mounts gain the admin placements page files. MF-44 (dated 2026-11-11; operator \"01-a 0-2 b as long as they are complaint\"; Spec 126 §11b.5): + the web SEARCH module src/components/surfaces/web/SearchBinding.tsx (owner binding_web_search), mapping.web.SEARCH, the web search mounts (the page, its client mount, the not-found and error boundaries of src/app/(maxbld)/parcel-tool) and the parcel-tool provider layout. Dated note 2026-11-11 (MF-48; operator, verbatim: \"just to understand for the McFrontend and the web pages we are still using schema's and no code. except all recommendations\"; ~/Buildo-scratch/mcfrontend/MF-48/DECISIONS.md D-2 a, D-3 a, D-4 a; Spec 126 §11b.2 and §11b.4 dated notes 2026-11-11): the mobile REPORT binding. modules gains ReportBinding.tsx and ReportPageHost.tsx (archetype REPORT, owner binding_mobile_report, promoted); the shared renderer SurfaceRenderer.tsx lists SEARCH and REPORT (the one-archetype rule amended for the render half only). mapping.mobile.REPORT is the renderer's closed REPORT list (a subset of its SEARCH parts, so its COMPONENTS table is unchanged); mapping.mobile.REPORT_HOST is the host's table (FE-31 C-8m host list: the existing @gorhom/bottom-sheet and the shared renderer; libraries.mobile is not extended, a lane finding: seven Buildo-app files import the sheet). ref_kinds gains part ({\"part\": \"<section id>.<part index>.<role>\"} into MF-57's pageViewOf view; <id>.ad.value|disclosure). non_display_keys gains option and panel (the toggle_panel action's arguments) and pressBehavior (the sheet backdrop), measured on the MF-48 goldens and host. Dated note 2026-11-11 (MF-53; operator 2026-11-11, verbatim: \"\\\"choose your lot\\\" and \\\"address issues\\\" screens should be built now and we should only be using the new report obviosuly\"; plan ~/Buildo-scratch/mcfrontend/MF-53/plan.v4.md §3, §8 items 1-2): the first mobile LIST binding, for S-071 mobile_parcel_disambiguation_map (render.projection map). modules gains mobile/src/components/surfaces/LotMapBinding.tsx (archetype LIST, owner the new promoted entry binding_mobile_list, the MF-48 D-2 a form) and SurfaceRenderer.tsx (the render half, owner shared_mobile_surface_binding) renders SEARCH, REPORT and LIST; mapping.mobile.LIST is the closed table of the map page, adding react-native-maps' own MapView, Polygon and Marker (configured by props; no hand-built part). libraries.mobile is NOT extended with react-native-maps: two Buildo-app files import it (LeadMapPane.tsx, map.tsx), the MF-48 L-1 precedent; the renderer imports it as a layout part (FE-31 C-8m MOBILE_PARTS). mounts gains the map page; non_display_keys gains the react-native-maps prop names that carry no display text. Dated note 2026-11-11 (MF-19; operator D-1..D-8 \"all as recommmended\", D-4): mounts gain the admin lot-size page files (page, client mount, error boundary) of admin_lot_size_revert; report_lot_size_entry has no mount until the entry switch flips (D-6). Dated note 2026-11-11 (MF-46 stage C; operator D-2 (a) \"1 y 2 y ...\" 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 fold 13; Spec 126 section 11b.5): + the first web STATIC module src/components/surfaces/web/StaticBinding.tsx (owner binding_web_static, promoted), mapping.web.STATIC (the closed list it renders: Stack, Group, Title, Text, List, ListItem and Button; a link is a Button rendered as the Next Link, a real route), and the mounts of the MaxBLD plain pages under src/app/(maxbld)/parcel-tool/(static)/ (Help & Support, Terms, Privacy, and the error and not-found boundaries of web_maxbld_error). No new library; non_display_keys unchanged. Dated note 2026-11-11 (MF-76 · McFrontend queue · lane E; operator D-1 (a), D-2 (a), D-3 (a) \"3 y\"; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 12 folds 12, 13): mounts gains the landing (web_landing, parcel-tool/(static)/home/page.tsx; its errors reach the plain pages' boundary, already mounted). mapping.web.STATIC is unchanged: the landing kinds render with the same Mantine parts; the two report regions are the shared REPORT renderers (ReportView, its Picture, ReportPage), embedded by exact name and module as a named exception of the FE-31 C-8 lock (Spec 126 section 11b.1: REPORT keeps the landed renderer; FE-07), never a mapping entry. Server values are {\"derived\": <read>} refs (the existing kind, a closed list: the landing's declared reads). non_display_keys gains tabIndex (the sample region's keyboard stop, 0). Dated note 2026-11-12 (MF-46 follow-up, Help & Support contact; operator \"All recommendations accepted ... Ensure the least amount of code and use schema's\"): non_display_keys gains topic (a mailto node's topic, one of the closed list in static-page.schema.json, never text); the mail address is a {\"derived\": \"support_inbox\"} ref (the existing kind). Dated note 2026-11-19 (task-353 SUITE.FIX-2): touch_targets.mobile.Button gains min-h-[48px] beside min-h-[44px] (Input stays min-h-[44px] only): the semi question page (SRCH.SEMI, task-319, MF-93) draws Continue and Try again at 48 px in the mock the operator approved (RR-0309, MORNING-DECISIONS.md:1199); the 44 px is a floor (Spec 126 line 351, Spec 128 line 265) and 48 reaches it; orchestrator decision under the pre-approved criteria, MORNING-DECISIONS.md:1227 (not an operator ruling). The check C-9m still requires exactly one min-h- token on the list; nothing under 44 is listed. Dated note 2026-11-20 (M-246, prior text kept; RULES.ACC · task-387 · D13; operator, verbatim: \"3 a\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1399, RR-0321), his answer to option (a), 48 px as built, of the table put to him at :1398): the 48 px of Continue and Try again on the semi page is now the operator's ruling. The words \"orchestrator decision under the pre-approved criteria ... (not an operator ruling)\" in the 2026-11-19 note above were true when written and are superseded by this ruling for the 48 px; they are kept as written. No value of the list changes. Dated note 2026-11-20 (task-384 STD.REPORT-OWN, lane BL-REPORTOWN2; the item put to the operator at ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:1421, \"3. Leave the reports as components, and bring them under the existing checks (task 384).\", and his words at :1422, verbatim: \"approved [the five items pasted] - remember the app is not beign used - we are in development\"; resolved by a separate grounder under the delegation at :1476): module_roots gains src/components/report/ (a frontend glob, mcbylaws/protected-paths.json dated note of this date); modules gains ReportPage.tsx, ReportView.tsx and ReportPageToggles.tsx (archetype REPORT, owner the promoted entry binding_web_report), so FE-31 C-2b and C-8 judge the web REPORT renderer. It stays a component (Spec 126 section 11b.1: REPORT keeps the landed renderer): mapping.web gets no REPORT list, so its structural C-2b and C-8 findings are pinned per file and per kind in src/tests/surfaces/surface-conformance.logic.test.ts (REPORT_RENDERER_PIN, shrink-only, both directions). C-9 judges golden nodes, not files, and does not reach these three files. Dated note 2026-11-20 (PAGE.TABLE, task-390; operator 2026-11-20 \"approved ... 1. Go on the schema extension plus the semi pilot, with the stop rule\"): modules gains mobile/src/components/surfaces/PageTableBinding.tsx (archetype LIST, owner binding_mobile_list), the pure builder that draws the rows of a `screens` entry of static-page.json into the props tree SurfaceRenderer.tsx already draws; it renders only components of mapping.mobile.LIST and imports nothing. mapping, mounts and touch_targets are unchanged. Dated note 2026-11-25 (task-465 McFixV2.1; operator RR-0483, MORNING-DECISIONS.md:2523, verbatim: \"your typed search does not execute until you press enter or select an address\"; RR-0487 :2543 \"465 Mock  approved\"): non_display_keys gains onSubmitEditing (the mobile search field Enter key; the plan names it, step 4), the action data {\"action\": \"submit\"}, never display text. The web twin prop onSubmit is not listed: SV-SBIND does not judge an object value under a key it does not list (the plan adds it only if SV-SBIND asks). mapping, modules and touch_targets are unchanged. Dated note 2026-11-26 (task-271, McApp card 2; RR-0525 \"3 yes\", MORNING-DECISIONS.md:2718; RR-0526, :2722): modules gains mobile/src/components/surfaces/AccountBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-073 mobile_parcel_account; mounts gain its two mounts, the Account tab (mobile/app/(app)/parcel-tool/account.tsx) and the Delete account page (delete-account.tsx); non_display_keys gains page (the open_page action data, one of the closed list help, terms, privacy in static-page.schema.json, never text), keep and go (the target value names of Keep my account and Delete account, the push precedent of route). mapping and touch_targets are unchanged. Dated note 2026-11-28 (task-269 McApp card 3 (PLAN-269-v6; RR-0535 \"Q0 A Q1 A Q2 A\", MORNING-DECISIONS.md:2761; RR-0536 :2766; RR-0538 :2775; RR-0539 :2780; RR-0542 :2795; RR-0543 :2802)): modules gains mobile/src/components/surfaces/TrackedBinding.tsx (archetype LIST, owner binding_mobile_list), the binding of S-072 mobile_tracked_lots; mounts gain its mount, the Tracked Lots tab (mobile/app/(app)/parcel-tool/tracked.tsx); mapping.mobile.LIST gains Svg, SvgPolygon and SvgLine, the react-native-svg parts the renderer already maps for REPORT (the report mark beside View report, RR-0539 Q-B A, and the empty page's lot drawing, as frame 14 draws them). non_display_keys is unchanged (parcelId was already listed). touch_targets is unchanged. Dated note 2026-11-28 (task-468, MF-52 · McWeb card 8; RR-0547, MORNING-DECISIONS.md:2830): mounts gain the web Account page (web_account, parcel-tool/(static)/account/page.tsx). mapping.web.STATIC, modules, non_display_keys and touch_targets are unchanged: the act forms of FE-60 are drawn with the listed Stack and Button under the existing keys (submit, type). Dated note 2026-11-29 (task-474, MF-100 · McWeb card 9; RR-0546 \"1 yes and add teh account delete\", MORNING-DECISIONS.md:2824; RR-0548 Q3 A): mounts gain the web delete page and the public page after Delete (web_account_delete, parcel-tool/(static)/account/delete/page.tsx and account/deleted/page.tsx). mapping.web.STATIC, modules, non_display_keys and touch_targets are unchanged: Delete and Keep are two more act forms (N5, RR-0549) drawn with the listed Stack and Button. Dated note 2026-11-30 (task-474 walk fix step 1; RR-0583 \"modularize the build\", RR-0593): a text link (the bar wordmark, the nav links, a prose link) is the listed Text drawn as the Next Link, its class carrying the 44 px minimum height and a focus-visible outline (touch_targets judges Buttons; the text links are pinned in static-web-binding.ui (s1)); mapping, modules, non_display_keys and touch_targets are unchanged. Dated note 2026-11-30 (task-474 session 13; RR-0586 \"Help page questions and contact form built now as drawn; the server part that sends comes later\", WALK-FINDINGS-20261130.md:10; Small Pages v8 help.html:316-336): mapping.web.STATIC gains NativeSelect, TextInput and Textarea, the contact form fields of the Help page (Topic, Your email, Message), drawn in the sign-in form's field and label styles; touch_targets.web gains NativeSelect (lg, the input height of TextInput and Select); non_display_keys gains topics (the select's listed topic ids in option order, read by the prefill, never text). The labels, placeholders and hint are content refs. modules and mounts are unchanged. Dated note 2026-11-30 (task-474 session 15 (dated 2026-11-30)): non_display_keys gains place (a Contents entry's number, session 14: the list place checked against the heading's number, never drawn as text) and rightSectionPointerEvents (the Topic select's chevron pointer setting \"none\", session 13, a Mantine prop, never text); both were found by SV-SBIND and C-2b on the session 15 related run.",
+   "libraries": {
+     "web": ["@mantine/core", "@mantine/hooks", "@mantine/dates", "@mantine/dropzone", "@mantine/carousel", "mantine-datatable", "@rjsf/core", "@rjsf/mantine", "@rjsf/utils", "@rjsf/validator-ajv8"],
+     "mobile": ["@rn-primitives/*"]
+@@ -64,7 +64,9 @@
+     { "surface": "web_plans", "path": "src/app/(maxbld)/parcel-tool/subscribe/page.tsx" },
+     { "surface": "web_checkout_success", "path": "src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx" },
+     { "surface": "web_checkout_cancel", "path": "src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx" },
+-    { "surface": "web_account", "path": "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx" }
++    { "surface": "web_account", "path": "src/app/(maxbld)/parcel-tool/(static)/account/page.tsx" },
++    { "surface": "web_account_delete", "path": "src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx" },
++    { "surface": "web_account_delete", "path": "src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx" }
+   ],
+   "providers": ["src/components/surfaces/web/AdminMantineProvider.tsx", "src/app/(maxbld)/admin/layout.tsx", "src/app/(maxbld)/parcel-tool/layout.tsx"],
+   "promoted_entries": ["binding_web_form", "binding_web_list", "binding_web_search", "shared_mobile_surface_binding", "binding_mobile_report", "binding_mobile_list", "binding_web_static", "binding_web_report"],
+@@ -73,7 +75,7 @@
+       "FORM": ["Stack", "Alert", "Form", "FileInput", "NumberInput", "TextInput", "Select", "Button", "Textarea", "DateInput"],
+       "LIST": ["Stack", "Alert", "DataTable", "Button", "Image", "Modal"],
+       "SEARCH": ["Stack", "Group", "Title", "Text", "TextInput", "Button", "Alert", "Loader"],
+-      "STATIC": ["Stack", "Group", "Title", "Text", "List", "ListItem", "Button"]
++      "STATIC": ["Stack", "Group", "Title", "Text", "List", "ListItem", "Button", "NativeSelect", "TextInput", "Textarea"]
+     },
+     "mobile": {
+       "SEARCH": ["SafeAreaView", "ScrollView", "View", "Text", "Input", "Button", "Alert", "AlertDescription", "Icon", "ActivityIndicator"],
+@@ -85,7 +87,7 @@
+   "touch_targets": {
+     "web": {
+       "Button": ["lg", "xl"], "TextInput": ["lg", "xl"], "NumberInput": ["lg", "xl"], "Select": ["lg", "xl"], "FileInput": ["lg", "xl"],
+-      "Textarea": ["lg", "xl"], "CloseButton": ["xl"], "ActionIcon": ["xl"]
++      "Textarea": ["lg", "xl"], "CloseButton": ["xl"], "ActionIcon": ["xl"], "NativeSelect": ["lg", "xl"]
+     },
+     "mobile": {
+       "Button": ["min-h-[44px]", "min-h-[48px]"], "Input": ["min-h-[44px]"]
+@@ -103,5 +105,5 @@
+     "hidden": ["*"]
+   },
+   "ref_kinds": ["content", "contract", "derived", "part"],
+-  "non_display_keys": ["id", "component", "widget", "variant", "size", "accessor", "idAccessor", "name", "type", "testID", "className", "href", "to", "key", "value", "defaultValue", "color", "radius", "textAlign", "role", "autoComplete", "inputMode", "orientation", "icon", "edges", "top", "navigate", "keyboardShouldPersistTaps", "contentContainerStyle", "style", "maxWidth", "paddingBottom", "alignItems", "returnKeyType", "autoCapitalize", "autoCorrect", "placeholderTextColor", "accessibilityRole", "accessibilityState", "checked", "disabled", "iconClassName", "action", "route", "parcelId", "onPress", "onChangeText", "option", "panel", "pressBehavior", "initialRegion", "viewBox", "width", "points", "fill", "stroke", "strokeDasharray", "x1", "y1", "x2", "y2", "coordinates", "holes", "coordinate", "fillColor", "strokeColor", "strokeWidth", "tappable", "pitchEnabled", "rotateEnabled", "toolbarEnabled", "userInterfaceStyle", "customMapStyle", "importantForAccessibility", "accessibilityElementsHidden", "tracksViewChanges", "pinColor", "numberOfLines", "height", "tabIndex", "topic", "onSubmitEditing", "page", "keep", "go"]
++  "non_display_keys": ["id", "component", "widget", "variant", "size", "accessor", "idAccessor", "name", "type", "testID", "className", "href", "to", "key", "value", "defaultValue", "color", "radius", "textAlign", "role", "autoComplete", "inputMode", "orientation", "icon", "edges", "top", "navigate", "keyboardShouldPersistTaps", "contentContainerStyle", "style", "maxWidth", "paddingBottom", "alignItems", "returnKeyType", "autoCapitalize", "autoCorrect", "placeholderTextColor", "accessibilityRole", "accessibilityState", "checked", "disabled", "iconClassName", "action", "route", "parcelId", "onPress", "onChangeText", "option", "panel", "pressBehavior", "initialRegion", "viewBox", "width", "points", "fill", "stroke", "strokeDasharray", "x1", "y1", "x2", "y2", "coordinates", "holes", "coordinate", "fillColor", "strokeColor", "strokeWidth", "tappable", "pitchEnabled", "rotateEnabled", "toolbarEnabled", "userInterfaceStyle", "customMapStyle", "importantForAccessibility", "accessibilityElementsHidden", "tracksViewChanges", "pinColor", "numberOfLines", "height", "tabIndex", "topic", "onSubmitEditing", "page", "keep", "go", "topics", "place", "rightSectionPointerEvents"]
+ }
+

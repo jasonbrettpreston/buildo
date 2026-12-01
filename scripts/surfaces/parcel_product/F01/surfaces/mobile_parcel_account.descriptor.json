@@ -132,7 +132,7 @@
       "why": "It is drawn inside the (app) group of a signed-in person behind the MaxBLD front door; with no plan the front door still lets Account and Delete account draw (App Store 5.1.1(v)); a deleted account is held at Keep your account?. The server routes check the session.",
       "evidence": [
         "mobile/src/lib/appShell.ts — decideMaxbldGate",
-        "src/app/api/user-profile/delete/route.ts:22"
+        "src/app/api/user-profile/delete/route.ts:14"
       ]
     },
     "rls_class": {
@@ -295,7 +295,7 @@
     },
     {
       "what": "Saved lots do not exist yet; their removal on delete is task-269. Other sessions are not revoked at delete (the parcel routes refuse them).",
-      "measured": "src/app/api/user-profile/delete/route.ts:146-173",
+      "measured": "src/lib/auth/account-deletion.ts:150-177",
       "check_id": "mobile_parcel_account_delete_once"
     }
   ],

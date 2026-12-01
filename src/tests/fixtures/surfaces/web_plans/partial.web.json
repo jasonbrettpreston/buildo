@@ -11,36 +11,34 @@
       "key": "page",
       "testID": "static-page",
       "component": "main",
-      "className": "min-h-screen w-full bg-report-page text-report-ink"
+      "className": "min-h-screen w-full gap-0 bg-report-page text-report-ink"
     },
     "children": [
       {
-        "component": "Stack",
+        "component": "Group",
         "props": {
-          "key": "column",
-          "className": "mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16"
+          "key": "top-bar",
+          "testID": "static-bar",
+          "component": "header",
+          "className": "sticky top-0 z-10 w-full border-b border-report-line bg-report-card/95 shadow-report-small backdrop-blur"
         },
         "children": [
           {
             "component": "Group",
             "props": {
-              "key": "top",
-              "testID": "static-top",
-              "id": "top",
-              "component": "header",
-              "className": "justify-between gap-2"
+              "key": "top-bar-c",
+              "component": "nav",
+              "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8 h-16 flex-nowrap items-center justify-between gap-4 max-[640px]:h-14"
             },
             "children": [
               {
-                "component": "Button",
+                "component": "Text",
                 "props": {
                   "key": "top-0",
                   "testID": "static-link-/",
                   "href": "/",
-                  "size": "lg",
-                  "variant": "subtle",
-                  "color": "gray",
-                  "className": "rounded-xl text-lg font-extrabold text-report-ink"
+                  "className": "inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber max-[640px]:text-[22px] max-[360px]:text-xl",
+                  "brand": true
                 },
                 "children": [
                   {
@@ -52,19 +50,16 @@
                 "component": "Group",
                 "props": {
                   "key": "top-links",
-                  "className": "gap-1"
+                  "className": "flex-nowrap items-center gap-1"
                 },
                 "children": [
                   {
-                    "component": "Button",
+                    "component": "Text",
                     "props": {
                       "key": "top-1",
                       "testID": "static-link-/account",
                       "href": "/account",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-report-muted"
+                      "className": "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] leading-5 font-medium text-report-muted no-underline hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
                     },
                     "children": [
                       {
@@ -75,472 +70,608 @@
                 ]
               }
             ]
-          },
+          }
+        ]
+      },
+      {
+        "component": "Stack",
+        "props": {
+          "key": "container",
+          "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8"
+        },
+        "children": [
           {
             "component": "Stack",
             "props": {
-              "key": "plans",
-              "testID": "static-plans",
-              "component": "section",
-              "className": "gap-4"
+              "key": "column",
+              "testID": "static-column",
+              "className": "w-full gap-6 pt-12 pb-12 max-[899px]:pt-6 max-[899px]:pb-8"
             },
             "children": [
               {
-                "component": "Title",
+                "component": "Stack",
                 "props": {
-                  "key": "plans-0",
-                  "testID": "static-title",
-                  "className": "text-3xl font-bold tracking-tight text-report-ink"
+                  "key": "plans",
+                  "testID": "static-plans",
+                  "id": "plans",
+                  "component": "section",
+                  "className": "gap-4"
                 },
                 "children": [
                   {
-                    "content": "plans.title"
+                    "component": "Title",
+                    "props": {
+                      "key": "plans-0",
+                      "testID": "static-title",
+                      "className": "text-[28px] leading-[34px] font-bold tracking-[-.02em] text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "plans.title"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "plans-1",
+                      "className": "text-base leading-6 text-report-muted -mt-2"
+                    },
+                    "children": [
+                      {
+                        "content": "plans.lead.again"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "component": "Text",
+                "component": "Stack",
                 "props": {
-                  "key": "plans-1",
-                  "className": "text-base leading-7 text-report-muted"
+                  "key": "boxes",
+                  "testID": "static-boxes",
+                  "id": "boxes",
+                  "component": "section",
+                  "className": "gap-6 scroll-mt-20"
                 },
                 "children": [
                   {
-                    "content": "plans.lead.again"
+                    "component": "Group",
+                    "props": {
+                      "key": "boxes-boxes",
+                      "testID": "landing-plans",
+                      "className": "grid grid-cols-4 items-stretch gap-3 max-[899px]:grid-cols-1"
+                    },
+                    "children": [
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "key": "boxes-0-box",
+                          "testID": "landing-plan-boxes-0",
+                          "className": "flex-nowrap gap-3 rounded-[20px] bg-report-card p-4 shadow-report-card"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "boxes-0",
+                              "component": "h3",
+                              "className": "text-lg leading-6 font-bold text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "content": "plans.basic.name"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "boxes-1-line",
+                              "testID": "landing-price",
+                              "className": "text-[28px] leading-[34px] font-bold tracking-[-.02em] tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "boxes-1",
+                                  "component": "span",
+                                  "className": "text-report-ink",
+                                  "value": {
+                                    "derived": "price_basic"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "content": "plans.price"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "boxes-2",
+                                  "component": "span",
+                                  "className": "ms-[.25em] text-report-ink"
+                                },
+                                "children": [
+                                  {
+                                    "content": "plans.per"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "boxes-3",
+                              "testID": "landing-tax",
+                              "className": "text-[13px] leading-[18px] text-report-soft"
+                            },
+                            "children": [
+                              {
+                                "content": "plans.tax"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "key": "boxes-4-ticks",
+                              "className": "gap-2"
+                            },
+                            "children": [
+                              {
+                                "component": "Group",
+                                "props": {
+                                  "key": "boxes-4-g",
+                                  "testID": "static-tick",
+                                  "className": "flex-nowrap items-start gap-2"
+                                },
+                                "children": [
+                                  {
+                                    "component": "Icon",
+                                    "props": {
+                                      "key": "boxes-4-i",
+                                      "name": "tick",
+                                      "className": "mt-[5px] ms-0.5 h-3.5 w-3.5 flex-none text-report-ok"
+                                    },
+                                    "children": []
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "key": "boxes-4",
+                                      "className": "text-base leading-6 text-report-muted",
+                                      "value": {
+                                        "derived": "basic_reports"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "content": "plans.basic.reports"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "key": "boxes-5",
+                              "testID": "static-action-basic",
+                              "component": "form",
+                              "submit": {
+                                "action": "choosePlan"
+                              },
+                              "className": "w-full"
+                            },
+                            "children": [
+                              {
+                                "component": "Button",
+                                "props": {
+                                  "key": "boxes-5-b",
+                                  "testID": "static-choose-basic",
+                                  "type": "submit",
+                                  "name": "plan",
+                                  "option": "basic",
+                                  "size": "lg",
+                                  "variant": "filled",
+                                  "color": "amber",
+                                  "className": "h-12 min-h-12 w-full rounded-xl bg-report-amber px-4 text-base leading-6 font-bold text-report-count-ink shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi"
+                                },
+                                "children": [
+                                  {
+                                    "content": "plans.basic.action"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "key": "boxes-6-box",
+                          "testID": "landing-plan-boxes-6",
+                          "className": "flex-nowrap gap-3 rounded-[20px] bg-report-card p-4 shadow-report-card"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "boxes-6",
+                              "component": "h3",
+                              "className": "text-lg leading-6 font-bold text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "content": "plans.pro.name"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "boxes-7-line",
+                              "testID": "landing-price",
+                              "className": "text-[28px] leading-[34px] font-bold tracking-[-.02em] tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "boxes-7",
+                                  "component": "span",
+                                  "className": "text-report-ink",
+                                  "value": {
+                                    "derived": "price_pro"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "content": "plans.price"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "key": "boxes-8",
+                                  "component": "span",
+                                  "className": "ms-[.25em] text-report-ink"
+                                },
+                                "children": [
+                                  {
+                                    "content": "plans.per"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "boxes-9",
+                              "testID": "landing-tax",
+                              "className": "text-[13px] leading-[18px] text-report-soft"
+                            },
+                            "children": [
+                              {
+                                "content": "plans.tax"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "key": "boxes-10-ticks",
+                              "className": "gap-2"
+                            },
+                            "children": [
+                              {
+                                "component": "Group",
+                                "props": {
+                                  "key": "boxes-10-g",
+                                  "testID": "static-tick",
+                                  "className": "flex-nowrap items-start gap-2"
+                                },
+                                "children": [
+                                  {
+                                    "component": "Icon",
+                                    "props": {
+                                      "key": "boxes-10-i",
+                                      "name": "tick",
+                                      "className": "mt-[5px] ms-0.5 h-3.5 w-3.5 flex-none text-report-ok"
+                                    },
+                                    "children": []
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "key": "boxes-10",
+                                      "className": "text-base leading-6 text-report-muted",
+                                      "value": {
+                                        "derived": "pro_reports"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "content": "plans.pro.reports"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "key": "boxes-11",
+                              "testID": "static-action-pro",
+                              "component": "form",
+                              "submit": {
+                                "action": "choosePlan"
+                              },
+                              "className": "w-full"
+                            },
+                            "children": [
+                              {
+                                "component": "Button",
+                                "props": {
+                                  "key": "boxes-11-b",
+                                  "testID": "static-choose-pro",
+                                  "type": "submit",
+                                  "name": "plan",
+                                  "option": "pro",
+                                  "size": "lg",
+                                  "variant": "default",
+                                  "color": "gray",
+                                  "className": "h-12 min-h-12 w-full rounded-xl border border-report-button-border bg-report-button px-4 text-base leading-6 font-semibold text-report-ink shadow-report-small hover:bg-report-tile"
+                                },
+                                "children": [
+                                  {
+                                    "content": "plans.pro.action"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "key": "boxes-12-box",
+                          "testID": "landing-plan-boxes-12",
+                          "className": "flex-nowrap gap-3 rounded-[20px] bg-report-card p-4 shadow-report-card"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "boxes-12",
+                              "component": "h3",
+                              "className": "text-lg leading-6 font-bold text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "content": "plans.enterprise.name"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "boxes-13",
+                              "className": "text-[28px] leading-[34px] font-bold tracking-[-.02em] tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "content": "plans.enterprise.note"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Button",
+                            "props": {
+                              "key": "boxes-14",
+                              "testID": "static-link-/help#topic=enterprise",
+                              "href": "/help#topic=enterprise",
+                              "size": "lg",
+                              "variant": "default",
+                              "color": "gray",
+                              "className": "h-12 min-h-12 w-full rounded-xl border border-report-button-border bg-report-button px-4 text-base leading-6 font-semibold text-report-ink shadow-report-small hover:bg-report-tile"
+                            },
+                            "children": [
+                              {
+                                "content": "plans.enterprise.link"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "key": "boxes-foot",
+                      "className": "gap-3"
+                    },
+                    "children": [
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "boxes-15",
+                          "className": "text-[13px] leading-[18px] text-report-soft"
+                        },
+                        "children": [
+                          {
+                            "content": "plans.foot"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "boxes-16",
+                          "className": "text-[13px] leading-[18px] text-report-soft"
+                        },
+                        "children": [
+                          {
+                            "content": "plans.cancel"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "key": "more",
+                  "testID": "static-more",
+                  "id": "more",
+                  "component": "section",
+                  "className": "-mt-3 gap-0"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "more-0",
+                      "testID": "static-link-/help",
+                      "href": "/help",
+                      "className": "inline-flex min-h-11 items-center self-start text-[13px] leading-[18px] font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
+                    },
+                    "children": [
+                      {
+                        "content": "plans.help"
+                      }
+                    ]
                   }
                 ]
               }
             ]
-          },
+          }
+        ]
+      },
+      {
+        "component": "Stack",
+        "props": {
+          "key": "footer-band",
+          "className": "w-full border-t border-report-line bg-report-page"
+        },
+        "children": [
           {
             "component": "Stack",
             "props": {
-              "key": "boxes",
-              "testID": "static-boxes",
-              "id": "boxes",
-              "component": "section",
-              "className": "gap-6 scroll-mt-20"
+              "key": "footer-c",
+              "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8"
             },
             "children": [
               {
-                "component": "Group",
+                "component": "Stack",
                 "props": {
-                  "key": "boxes-boxes",
-                  "testID": "landing-plans",
-                  "className": "grid gap-4 md:grid-cols-2"
+                  "key": "footer",
+                  "testID": "static-footer",
+                  "component": "footer",
+                  "className": "gap-2 py-6"
                 },
                 "children": [
                   {
-                    "component": "Stack",
+                    "component": "Text",
                     "props": {
-                      "key": "boxes-0-box",
-                      "testID": "landing-plan-boxes-0",
-                      "className": "gap-3 rounded-[20px] border border-report-line bg-report-card p-5"
+                      "key": "footer-legal-0",
+                      "testID": "static-legal",
+                      "className": "text-[13px] leading-[18px] font-normal text-report-soft"
                     },
                     "children": [
                       {
-                        "component": "Text",
-                        "props": {
-                          "key": "boxes-0",
-                          "component": "h3",
-                          "className": "text-xl font-semibold text-report-ink"
-                        },
-                        "children": [
-                          {
-                            "content": "plans.basic.name"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Text",
-                        "props": {
-                          "key": "boxes-1",
-                          "testID": "landing-price",
-                          "className": "text-3xl font-bold text-report-ink",
-                          "value": {
-                            "derived": "price_basic"
-                          }
-                        },
-                        "children": [
-                          {
-                            "content": "plans.price"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Text",
-                        "props": {
-                          "key": "boxes-2",
-                          "className": "text-base text-report-muted"
-                        },
-                        "children": [
-                          {
-                            "content": "plans.per"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Text",
-                        "props": {
-                          "key": "boxes-3",
-                          "testID": "landing-tax",
-                          "className": "text-sm text-report-soft"
-                        },
-                        "children": [
-                          {
-                            "content": "plans.tax"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Text",
-                        "props": {
-                          "key": "boxes-4",
-                          "className": "text-base leading-7 text-report-muted",
-                          "value": {
-                            "derived": "basic_reports"
-                          }
-                        },
-                        "children": [
-                          {
-                            "content": "plans.basic.reports"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Stack",
-                        "props": {
-                          "key": "boxes-5",
-                          "testID": "static-action-basic",
-                          "component": "form",
-                          "submit": {
-                            "action": "choosePlan"
-                          },
-                          "className": "mt-auto"
-                        },
-                        "children": [
-                          {
-                            "component": "Button",
-                            "props": {
-                              "key": "boxes-5-b",
-                              "testID": "static-choose-basic",
-                              "type": "submit",
-                              "name": "plan",
-                              "option": "basic",
-                              "size": "lg",
-                              "variant": "filled",
-                              "color": "amber",
-                              "className": "w-full rounded-xl bg-report-amber text-report-count-ink"
-                            },
-                            "children": [
-                              {
-                                "content": "plans.basic.action"
-                              }
-                            ]
-                          }
-                        ]
+                        "content": "footer.legal"
                       }
                     ]
                   },
                   {
-                    "component": "Stack",
+                    "component": "Group",
                     "props": {
-                      "key": "boxes-6-box",
-                      "testID": "landing-plan-boxes-6",
-                      "className": "gap-3 rounded-[20px] border border-report-line bg-report-card p-5"
+                      "key": "footer-links",
+                      "className": "flex-wrap gap-x-6 gap-y-0"
                     },
                     "children": [
                       {
-                        "component": "Text",
+                        "component": "Button",
                         "props": {
-                          "key": "boxes-6",
-                          "component": "h3",
-                          "className": "text-xl font-semibold text-report-ink"
+                          "key": "footer-0",
+                          "testID": "static-link-/terms",
+                          "href": "/terms",
+                          "size": "lg",
+                          "variant": "subtle",
+                          "color": "gray",
+                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
                         },
                         "children": [
                           {
-                            "content": "plans.pro.name"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Text",
-                        "props": {
-                          "key": "boxes-7",
-                          "testID": "landing-price",
-                          "className": "text-3xl font-bold text-report-ink",
-                          "value": {
-                            "derived": "price_pro"
-                          }
-                        },
-                        "children": [
-                          {
-                            "content": "plans.price"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Text",
-                        "props": {
-                          "key": "boxes-8",
-                          "className": "text-base text-report-muted"
-                        },
-                        "children": [
-                          {
-                            "content": "plans.per"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Text",
-                        "props": {
-                          "key": "boxes-9",
-                          "testID": "landing-tax",
-                          "className": "text-sm text-report-soft"
-                        },
-                        "children": [
-                          {
-                            "content": "plans.tax"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Text",
-                        "props": {
-                          "key": "boxes-10",
-                          "className": "text-base leading-7 text-report-muted",
-                          "value": {
-                            "derived": "pro_reports"
-                          }
-                        },
-                        "children": [
-                          {
-                            "content": "plans.pro.reports"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Stack",
-                        "props": {
-                          "key": "boxes-11",
-                          "testID": "static-action-pro",
-                          "component": "form",
-                          "submit": {
-                            "action": "choosePlan"
-                          },
-                          "className": "mt-auto"
-                        },
-                        "children": [
-                          {
-                            "component": "Button",
-                            "props": {
-                              "key": "boxes-11-b",
-                              "testID": "static-choose-pro",
-                              "type": "submit",
-                              "name": "plan",
-                              "option": "pro",
-                              "size": "lg",
-                              "variant": "filled",
-                              "color": "amber",
-                              "className": "w-full rounded-xl bg-report-amber text-report-count-ink"
-                            },
-                            "children": [
-                              {
-                                "content": "plans.pro.action"
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Stack",
-                    "props": {
-                      "key": "boxes-12-box",
-                      "testID": "landing-plan-boxes-12",
-                      "className": "gap-3 rounded-[20px] border border-report-line bg-report-card p-5"
-                    },
-                    "children": [
-                      {
-                        "component": "Text",
-                        "props": {
-                          "key": "boxes-12",
-                          "component": "h3",
-                          "className": "text-xl font-semibold text-report-ink"
-                        },
-                        "children": [
-                          {
-                            "content": "plans.enterprise.name"
-                          }
-                        ]
-                      },
-                      {
-                        "component": "Text",
-                        "props": {
-                          "key": "boxes-13",
-                          "className": "text-sm text-report-soft"
-                        },
-                        "children": [
-                          {
-                            "content": "plans.enterprise.note"
+                            "content": "footer.terms"
                           }
                         ]
                       },
                       {
                         "component": "Button",
                         "props": {
-                          "key": "boxes-14",
-                          "testID": "static-link-/help#topic=enterprise",
-                          "href": "/help#topic=enterprise",
+                          "key": "footer-1",
+                          "testID": "static-link-/privacy",
+                          "href": "/privacy",
                           "size": "lg",
-                          "variant": "light",
-                          "color": "amber",
-                          "className": "mt-auto rounded-xl text-report-ink"
+                          "variant": "subtle",
+                          "color": "gray",
+                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
                         },
                         "children": [
                           {
-                            "content": "plans.enterprise.link"
+                            "content": "footer.privacy"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "key": "footer-2",
+                          "testID": "static-link-/help",
+                          "href": "/help",
+                          "size": "lg",
+                          "variant": "subtle",
+                          "color": "gray",
+                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "footer.help"
                           }
                         ]
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "boxes-15",
-                  "className": "text-base text-report-muted"
-                },
-                "children": [
-                  {
-                    "content": "plans.foot"
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "boxes-16",
-                  "className": "text-base text-report-muted"
-                },
-                "children": [
-                  {
-                    "content": "plans.cancel"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "Stack",
-            "props": {
-              "key": "more",
-              "testID": "static-more",
-              "component": "section",
-              "className": "gap-4"
-            },
-            "children": [
-              {
-                "component": "Button",
-                "props": {
-                  "key": "more-0",
-                  "testID": "static-link-/#sample",
-                  "href": "/#sample",
-                  "size": "lg",
-                  "variant": "light",
-                  "color": "amber",
-                  "className": "self-start rounded-xl bg-report-button text-report-ink"
-                },
-                "children": [
-                  {
-                    "content": "plans.sample"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "Stack",
-            "props": {
-              "key": "footer",
-              "testID": "static-footer",
-              "component": "footer",
-              "className": "gap-3 border-t border-report-line pt-6"
-            },
-            "children": [
-              {
-                "component": "Group",
-                "props": {
-                  "key": "footer-links",
-                  "className": "gap-2"
-                },
-                "children": [
-                  {
-                    "component": "Button",
-                    "props": {
-                      "key": "footer-0",
-                      "testID": "static-link-/terms",
-                      "href": "/terms",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-report-muted"
-                    },
-                    "children": [
-                      {
-                        "content": "footer.terms"
-                      }
-                    ]
                   },
                   {
-                    "component": "Button",
+                    "component": "Text",
                     "props": {
-                      "key": "footer-1",
-                      "testID": "static-link-/privacy",
-                      "href": "/privacy",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-report-muted"
+                      "key": "footer-copyright-0",
+                      "testID": "static-copyright",
+                      "className": "text-[13px] leading-[18px] font-normal text-report-soft"
                     },
                     "children": [
                       {
-                        "content": "footer.privacy"
+                        "content": "footer.copyright"
                       }
                     ]
-                  },
-                  {
-                    "component": "Button",
-                    "props": {
-                      "key": "footer-2",
-                      "testID": "static-link-/help",
-                      "href": "/help",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-report-muted"
-                    },
-                    "children": [
-                      {
-                        "content": "footer.help"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "footer-legal-0",
-                  "testID": "static-legal",
-                  "className": "text-[13px] leading-[18px] font-normal text-report-soft"
-                },
-                "children": [
-                  {
-                    "content": "footer.legal"
                   }
                 ]
               }
@@ -552,8 +683,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json": "0ddb45fdeba32dab",
-      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json": "1833ee0d57841952"
+      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.content.json": "0ea727a1867c2d13",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json": "8cfa80c249d1f66a"
     }
   }
 }

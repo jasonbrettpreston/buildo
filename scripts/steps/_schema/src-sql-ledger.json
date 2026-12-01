@@ -1329,79 +1329,16 @@
       },
       "writes": {}
     },
-    "src/app/api/user-profile/delete/route.ts": {
-      "class": "static",
-      "statements": 5,
-      "interpolated": 0,
-      "unparsed": [],
-      "skipped": 0,
-      "resolve_errors": 0,
-      "fingerprints": [
-        "3da120db82bb9dad",
-        "9d72be8b087bbdfd",
-        "b07e0e8525ab4cf4",
-        "b3922286641fbc73",
-        "cb73261d3d59bd54"
-      ],
-      "reads": {
-        "entitlements": [
-          "stripe_subscription_id",
-          "user_id"
-        ],
-        "user_profiles": [
-          "account_deleted_at",
-          "stripe_cancel_failed_at",
-          "stripe_customer_id",
-          "user_id"
-        ]
-      },
-      "writes": {
-        "user_profiles": [
-          "account_deleted_at",
-          "stripe_cancel_failed_at",
-          "updated_at",
-          "user_id"
-        ]
-      }
-    },
     "src/app/api/user-profile/reactivate/route.ts": {
       "class": "interpolated",
-      "statements": 4,
+      "statements": 0,
       "interpolated": 1,
       "unparsed": [],
       "skipped": 0,
       "resolve_errors": 0,
-      "fingerprints": [
-        "569488d56adaf5ab",
-        "7eff786c789a0624",
-        "c63c582df3890d27",
-        "faa03be3f0011e6d"
-      ],
-      "reads": {
-        "entitlements": [
-          "product",
-          "status",
-          "user_id"
-        ],
-        "user_profiles": [
-          "account_deleted_at",
-          "account_preset",
-          "stripe_customer_id",
-          "user_id"
-        ]
-      },
-      "writes": {
-        "entitlements": [
-          "last_stripe_event_at",
-          "status",
-          "updated_at"
-        ],
-        "user_profiles": [
-          "account_deleted_at",
-          "stripe_cancel_failed_at",
-          "updated_at"
-        ]
-      }
+      "fingerprints": [],
+      "reads": {},
+      "writes": {}
     },
     "src/app/api/user-profile/route.ts": {
       "class": "interpolated",
@@ -1957,6 +1894,53 @@
         ]
       },
       "writes": {}
+    },
+    "src/lib/auth/account-deletion.ts": {
+      "class": "static",
+      "statements": 9,
+      "interpolated": 0,
+      "unparsed": [],
+      "skipped": 0,
+      "resolve_errors": 0,
+      "fingerprints": [
+        "3da120db82bb9dad",
+        "569488d56adaf5ab",
+        "7eff786c789a0624",
+        "9d72be8b087bbdfd",
+        "b07e0e8525ab4cf4",
+        "b3922286641fbc73",
+        "c63c582df3890d27",
+        "cb73261d3d59bd54",
+        "faa03be3f0011e6d"
+      ],
+      "reads": {
+        "entitlements": [
+          "product",
+          "status",
+          "stripe_subscription_id",
+          "user_id"
+        ],
+        "user_profiles": [
+          "account_deleted_at",
+          "account_preset",
+          "stripe_cancel_failed_at",
+          "stripe_customer_id",
+          "user_id"
+        ]
+      },
+      "writes": {
+        "entitlements": [
+          "last_stripe_event_at",
+          "status",
+          "updated_at"
+        ],
+        "user_profiles": [
+          "account_deleted_at",
+          "stripe_cancel_failed_at",
+          "updated_at",
+          "user_id"
+        ]
+      }
     },
     "src/lib/auth/get-user-context.ts": {
       "class": "interpolated",

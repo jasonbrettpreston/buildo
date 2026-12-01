@@ -1,0 +1,851 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:aa032d7fae9664f5a95b780584ec6920768c0c1c60e34d2c90d17307d1b721cb part 1 of 1 chunk 2 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/03-mobile/93_mobile_auth.md","mobile/__tests__/appIcon.test.ts","mobile/__tests__/daylightApp.test.ts","mobile/__tests__/errorBoundary.behaviour.test.tsx","mobile/__tests__/maxbldHelp.test.ts","mobile/__tests__/parcelShelf.behaviour.test.tsx","mobile/__tests__/signIn.behaviour.test.tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/03-mobile/93_mobile_auth.md b/docs/specs/03-mobile/93_mobile_auth.md
+index fb77399c25af877697cd0518386e575bad65526a..f6175181334b854203bd26eb81c52a82e70e160a 100644
+--- a/docs/specs/03-mobile/93_mobile_auth.md
++++ b/docs/specs/03-mobile/93_mobile_auth.md
+@@ -205,6 +205,8 @@ The auth screens are the first branded experience. They must feel premium and tr
+ 
+ ---
+ 
++> Dated note 2026-11-30 (task-479, PLAN-479-phone-now commit 4; M-246, prior text kept; RR-0575 (b), ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2971, operator, verbatim: "(b) UPdate the Sign-In Page to Dalylight mode - App- LOG IN"; RR-0582, :3006, "They should follow or be exactly the same are the MAxBLD Small Pages"; RR-0583, :3010, "MAX BLD logo and tagline line need to be in the same place - modularize the build"; RR-0546, :2824): the MaxBLD Log in page is Small Pages v8 login.html in Daylight, value by value; the dark design language, the sign-in layout, the Apple and Google button blocks and the shared TextInput style of this section are superseded for `mobile/app/(auth)/sign-in.tsx` and kept as written. Paper ground, top aligned on the left axis (48 under the safe area, 16 at the sides, 24 between groups); the two-tone lockup (Max in ink, BLD #b45309) and the tagline Lot Intelligence, from one set of classes in `mobile/src/constants/authPage.ts` used by the three auth pages; the title Log in; labelled boxes (white, 1 px #8a8172, radius 12; a 2 px #9a4a07 border when focused; #b3261e when wrong) with Show; Forgot password? opening the web reset page (maxbld.ca/reset-password, `openResetPassword` in `mobile/src/lib/maxbldHelp.ts`) in the in-app browser sheet; Log in (amber, ink 700 16/24, 48 high) that reads Logging in… at 0.85 while busy, in place of the spinner; the error 14/20 on the left under the password box, the password cleared and the email kept; "or"; Continue with Google (white, 1 px #d9d0c1, the words only); Apple's own button, type CONTINUE, style WHITE_OUTLINE, radius 12, height 48, iPhone only; "New to MaxBLD? Create account"; the footer Terms of Service, Privacy Policy, Help & Support and © MaxBLD. `mapSupabaseError` takes the mock's words for `invalid_credentials` ("Wrong email or password. Try again or reset your password.") and `weak_password` ("Use at least 6 characters."); the code sample of section 5 keeps the old words as written. Named departures: plan section 9B of task-479 (D1 font, D3 Apple, D4 underline offset, D5 letter spacing in points, D6 focus border).
++
+ ### Sign-In Screen Layout
+ 
+ File: `mobile/app/(auth)/sign-in.tsx`
+@@ -489,6 +491,14 @@ plus the native `android/build.gradle:9` and `android/app/build.gradle:186` goog
+ - Order is critical: the deletion request (§3.6 Step 3) must succeed first → then `supabase.auth.signOut()`. If the request fails, show error toast and abort — do NOT sign out.
+ - After sign-out: navigate `/(auth)/sign-in`. Server state is authoritative; no `?deleted=true` URL param needed.
+ 
++> Dated note 2026-11-30 (task-479, PLAN-479-phone-now commit 5; M-246, prior text kept; RR-0582, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3006, operator, verbatim: "They should follow or be exactly the same are the MAxBLD Small Pages"; RR-0594, :3064, "sounds good!"): the MaxBLD Create account page (`mobile/app/(auth)/sign-up.tsx`) is Small Pages v8 create-account.html in Daylight, with the Log in lockup in the same place: Create your account and "One account for maxbld.ca and the app.", Full name ("Your name or team", sent as the sign-up metadata `full_name`, which nothing reads yet), Email, Password with Show and the hint "At least 6 characters.", the terms box (an unticked box refuses with "Tick the box to continue.", the web's words, carried question Q1; the phone records nothing, since confirmations are ON and signUp returns no session; the record is task-474's server check), Create account / Creating account…, "Already have an account? Log in" and the footer. **Confirm password is removed** (the reason: the mock draws Show in its place, and a mistyped password is now recoverable on the phone through Forgot password?, which opens the web reset page since commit 4; plan regression#1). A password under 6 characters reads "Use at least 6 characters." under a red box. Check your email takes the mock's Resend link, Back to log in and "Not there? Check your spam folder. Wrong address? Use a different email". The Confirm page (`confirm.tsx`) sits on the same frame: Link expired with "Ask for a new link." and Back to log in (Send a new link and Email confirmed are task-476's, departure D9). The account-linking sheet and the Confirm page read Log in where they read Sign in ("Back to log in", "Log in with your original method"). Google and Apple join Create account in commit 6.
++
++> Dated note 2026-11-30 (task-479, PLAN-479-phone-now commit 6; M-246, prior text kept; RR-0582, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3006, operator, verbatim: "They should follow or be exactly the same are the MAxBLD Small Pages"): Create account shows "or", Continue with Google and Apple's own Continue button (iPhone only) under Create account, as Small Pages v8 create-account.html draws them; "No 4-button stack — sign-up is always method-specific" in Step 5 is superseded for these two buttons and kept as written. The Apple and Google handlers, the account-linking state (the pending identity, the expected email, the attempted method), the sheet's ref and the one in-flight guard live in `mobile/src/hooks/useProviderSignIn.ts`, moved unchanged from `sign-in.tsx`; both pages mount the Account Linking Bottom Sheet from it, so an `email_exists` answer on Create account opens the same sheet. Its primary action on Create account returns to the Log in page (back with history, else replace); the pending identity belongs to the page that caught it, so a link after the original sign-in happens only when both happen on Log in.
++
++> Dated note 2026-11-30 (task-479; M-246, prior text kept; RR-0605 item 3, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3109, operator, verbatim: "3. yes", in answer to putting Google's G logo back on Continue with Google): Continue with Google carries Google's G mark again (20 px, the four brand colours, 12 px before the words), as the button had it before task-479 commit 4; the words "Continue with Google" are unchanged. This replaces "the words only" in the commit 4 note above for the Google button and is a ruled departure from Small Pages v8 (task-479 departure D10).
++
++> Dated note 2026-11-30 (task-479; M-246, prior text kept; RR-0612 item 5, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:3140, operator, verbatim: "5. yes", in answer to "Create account on the phone: must Google and Apple wait for the terms tick?"): on Create account, Continue with Google and Continue with Apple wait for the terms box as the Create account button does. Unticked, a tap opens no Google or Apple sheet and shows "Tick the box to continue." under the box, the same words, error line and check as Create account (one check in sign-up.tsx); ticking the box clears it. Log in is unchanged. This replaces the commit 6 choice recorded in the task-479 notes (Google and Apple did not wait for the box) and is a ruled departure from Small Pages v8, whose note A9 ties the box to the Create account button only (task-479 departure D11).
++
+ ### Testing Gates
+ 
+ - **Unit (7 files, `mobile/__tests__/`):**
+diff --git a/mobile/__tests__/appIcon.test.ts b/mobile/__tests__/appIcon.test.ts
+index 7a6a2f374272d95ea641cfb527dc43c965812591..db5949a99a9b26a88fbe1422c4d6ef6584a5c547 100644
+--- a/mobile/__tests__/appIcon.test.ts
++++ b/mobile/__tests__/appIcon.test.ts
+@@ -45,10 +45,31 @@ describe('the phone icon (task-313 M9)', () => {
+   it('the three files exist, none is a template, icon.png is 1024 opaque, the adaptive foreground is 1024', () => {
+     expect(iconProblems(REAL)).toEqual([]);
+   });
+-  it('the Android adaptive background is the paper colour #f4f1eb; the splash keeps #09090b and no image (M7)', () => {
+-    const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo;
++  // task-479 (PLAN-479-phone-now commit 3; RR-0546): the splash is the paper colour, still no image (the image is RR-0575 (a), the later half).
++  // RR-0605 item 2 (MORNING-DECISIONS.md:3109, "2. Add"): SDK 58 reads the splash only from the expo-splash-screen plugin entry (withSplashScreen does
++  // nothing without props; @expo/prebuild-config has no splash step), so the colour lives there and the root splash key is gone.
++  it('the Android adaptive background is the paper colour #f4f1eb; the splash is the expo-splash-screen entry, paper #f4f1eb and no image', () => {
++    const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo as { splash?: unknown; plugins: unknown[] };
+     expect(app.android.adaptiveIcon.backgroundColor).toBe('#f4f1eb');
+-    expect(raw.splash).toEqual({ resizeMode: 'contain', backgroundColor: '#09090b' });
++    expect(raw.splash).toBeUndefined();
++    const entries = raw.plugins.filter((p) => Array.isArray(p) && p[0] === 'expo-splash-screen');
++    expect(entries).toEqual([['expo-splash-screen', { backgroundColor: '#f4f1eb', resizeMode: 'contain' }]]);
++  });
++  // RR-0605 item 2: both packages at the versions SDK 58 pins (expo/bundledNativeModules.json, what `npx expo install` picks), in package.json and the
++  // lock; expo-system-ui has no app.json entry (prebuild applies it once installed); nothing hides the splash by hand (it hides on the first render).
++  it('expo-splash-screen and expo-system-ui are installed at the SDK 58 versions; no hand hide of the splash', () => {
++    const pkg = JSON.parse(fs.readFileSync(path.join(MOBILE, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
++    const lock = JSON.parse(fs.readFileSync(path.join(MOBILE, 'package-lock.json'), 'utf8')) as { packages: Record<string, { version?: string; dependencies?: Record<string, string> }> };
++    const sdk = JSON.parse(fs.readFileSync(require.resolve('expo/bundledNativeModules.json'), 'utf8')) as Record<string, string>;
++    for (const name of ['expo-splash-screen', 'expo-system-ui']) {
++      expect([name, pkg.dependencies[name]]).toEqual([name, sdk[name]]);
++      expect([name, lock.packages[''].dependencies?.[name]]).toEqual([name, sdk[name]]);
++      expect([name, lock.packages[`node_modules/${name}`]?.version?.split('.')[0]]).toEqual([name, '58']);
++    }
++    const raw = JSON.parse(fs.readFileSync(path.join(MOBILE, 'app.json'), 'utf8')).expo as { plugins: unknown[] };
++    expect(raw.plugins.some((p) => p === 'expo-system-ui' || (Array.isArray(p) && p[0] === 'expo-system-ui'))).toBe(false);
++    const layout = fs.readFileSync(path.join(MOBILE, 'app/_layout.tsx'), 'utf8');
++    expect(layout).not.toMatch(/preventAutoHideAsync|hideAsync/);
+   });
+   it('planted: a copy of a template file under the icon name is found', () => {
+     const tmpl = read('assets/splash-icon.png');
+diff --git a/mobile/__tests__/daylightApp.test.ts b/mobile/__tests__/daylightApp.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..29a6c12187b52191f0eeea1de210a49f0cea995f
+--- /dev/null
++++ b/mobile/__tests__/daylightApp.test.ts
+@@ -0,0 +1,117 @@
++/** @jest-environment node */
++// SPEC LINK: docs/specs/00-architecture/117_maxbld_brand.md §6.1 and §7 (Daylight tokens), docs/specs/03-mobile/90_mobile_engineering_protocol.md (Theme
++//            Constraint), task-479 (PLAN-479-phone-now commit 1 onward; RR-0546, MORNING-DECISIONS.md:2824 "Every web or app page is in Dayligtht -
++//            no confusion"; RR-0582, :3006 "exactly the same are the MAxBLD Small Pages").
++//
++// The Daylight lock for the MaxBLD phone pages that task-479 moves off the dark palette. It reads each named source file as text and refuses a
++// legacy dark token: a zinc, red-NNN or amber-NNN palette class, the bg-feed ground, or a hex of the old dark palette. It grows commit by commit
++// (the shelf in commit 1; the theme, app.json, ErrorBoundary and the auth pages later). Named exemptions, not scanned: PARCEL_SEARCH_TOKENS and the
++// tables left in src/constants/parcelSearch.ts (task-480's file, read only here), src/components/shared/NotificationToast.tsx (a named gap, owner
++// task-270) and the lead-app files (not MaxBLD pages, RR-0499).
++import fs from 'node:fs';
++import path from 'node:path';
++
++const MOBILE = path.resolve(__dirname, '..');
++const read = (p: string): string => fs.readFileSync(path.join(MOBILE, p), 'utf8');
++
++/** The legacy dark tokens: palette classes of the dark theme and the hexes of the old zinc / feed palette. */
++const LEGACY_CLASS = /\b(?:bg|text|border|ring|fill|stroke|placeholder|divide|from|to|via)-(?:zinc-\d{2,3}|red-\d{3}|amber-\d{3}|feed|bg-feed|bg-card|bg-elevated|border-subtle|text-primary|text-secondary|text-muted|amber-hardhat|amber-glow|red-alert|green-go)\b/g;
++const DARK_HEX = /#(?:09090b|0e0e10|131315|18181b|27272a|3f3f46|52525b|71717a|a1a1aa|9ca3af)\b|rgba\(\s*19\s*,\s*19\s*,\s*21/gi;
++
++export function legacyTokens(src: string): string[] {
++  return [...(src.match(LEGACY_CLASS) ?? []), ...(src.match(DARK_HEX) ?? [])];
++}
++
++describe('the lock scanner itself (planted cases)', () => {
++  it('finds each planted legacy token', () => {
++    expect(legacyTokens('className="bg-zinc-950 text-red-400 border-amber-500 bg-feed"')).toEqual(['bg-zinc-950', 'text-red-400', 'border-amber-500', 'bg-feed']);
++    expect(legacyTokens('className="bg-bg-feed text-red-alert text-text-muted border-border-subtle text-amber-hardhat"')).toHaveLength(5);
++    expect(legacyTokens("{ screen: '#0e0e10', shelf: 'rgba(19,19,21,0.95)', border: '#27272a', inactive: '#9ca3af' }")).toHaveLength(4);
++  });
++  it('passes the Daylight report-* classes and hexes', () => {
++    expect(legacyTokens('className="bg-report-page text-report-ink border-report-line" color="#655f55" bg="#f4f1eb"')).toEqual([]);
++  });
++});
++
++describe('the bottom shelf is Daylight (commit 1)', () => {
++  const FILES = ['src/components/parcel/ParcelShelf.tsx', 'src/constants/shelf.ts', 'app/(app)/parcel-tool/_layout.tsx'];
++  it.each(FILES)('%s holds no legacy dark token', (f) => {
++    expect(legacyTokens(read(f))).toEqual([]);
++  });
++  it.each(FILES)('%s reads neither PARCEL_SHELF_HEX nor PARCEL_SEARCH_HEX (the shelf values live in shelf.ts)', (f) => {
++    expect(read(f)).not.toMatch(/PARCEL_SHELF_HEX|PARCEL_SEARCH_HEX/);
++  });
++  it('shelf.ts imports nothing (the theme emitter evaluates constants files import-free)', () => {
++    expect(read('src/constants/shelf.ts')).not.toMatch(/^\s*import\s/m);
++  });
++});
++
++describe('the default library theme is Daylight (commit 2)', () => {
++  const theme = JSON.parse(read('../scripts/surfaces/_schema/mobile-theme.json')) as { roles: Record<string, { file: string; key: string; object?: string }>; contrast: { pairs: Array<{ fg: string; bg: string }> } };
++  const MAP: Record<string, string> = {
++    '--background': 'report-page', '--foreground': 'report-ink', '--card-foreground': 'report-ink', '--popover-foreground': 'report-ink',
++    '--accent-foreground': 'report-ink', '--secondary-foreground': 'report-ink', '--card': 'report-card', '--popover': 'report-card',
++    '--primary': 'report-amber', '--ring': 'report-field', '--primary-foreground': 'report-count-ink', '--secondary': 'report-tile',
++    '--muted': 'report-tile', '--accent': 'report-tile', '--muted-foreground': 'report-soft', '--destructive': 'report-no',
++    '--border': 'report-line', '--input': 'report-field',
++  };
++  it('every role names a report-* key of mobile/tailwind.config.js (the 18 roles of plan section 2)', () => {
++    expect(Object.fromEntries(Object.entries(theme.roles).map(([r, v]) => [r, `${v.file}#${v.key}`]))).toEqual(
++      Object.fromEntries(Object.entries(MAP).map(([r, k]) => [r, `mobile/tailwind.config.js#${k}`])),
++    );
++  });
++  it('the pair primary on background as text is gone (amber on paper is 1.91)', () => {
++    expect(theme.contrast.pairs.some((p) => p.fg === '--primary' && p.bg === '--background')).toBe(false);
++  });
++  it('global.css carries the paper ground and the ink text', () => {
++    const css = read('global.css');
++    expect(css).toMatch(/--background: 40.0 29.0% 93.9%;/);
++    expect(css).toMatch(/--foreground: 36.0 9.4% 10.4%;/);
++  });
++});
++
++describe('the native colours and the boundary are Daylight (commit 3)', () => {
++  const app = JSON.parse(read('app.json')).expo as { userInterfaceStyle: string; plugins: unknown[] };
++  it('app.json: userInterfaceStyle light and the paper splash colour (the expo-splash-screen entry, RR-0605 item 2)', () => {
++    expect(app.userInterfaceStyle).toBe('light');
++    const splash = app.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-splash-screen') as [string, { backgroundColor: string }] | undefined;
++    expect(splash?.[1].backgroundColor).toBe('#f4f1eb');
++    expect(legacyTokens(read('app.json'))).toEqual([]);
++  });
++  it('ErrorBoundary holds no legacy dark token', () => {
++    expect(legacyTokens(read('src/components/ErrorBoundary.tsx'))).toEqual([]);
++  });
++  it('the root layout mounts one StatusBar whose style follows the product (dark icons for MaxBLD, light for the lead app)', () => {
++    const src = read('app/_layout.tsx');
++    expect(src).toMatch(/import \{ StatusBar \} from 'expo-status-bar';/);
++    expect(src).toMatch(/const STATUS_BAR_STYLE = APP_PRODUCT === 'parcel_tool' \? 'dark' : 'light';/);
++    expect(src.match(/<StatusBar style=\{STATUS_BAR_STYLE\} \/>/g)).toHaveLength(1);
++  });
++});
++
++describe('the Log in page and its parts are Daylight (commit 4)', () => {
++  const FILES = ['app/(auth)/sign-in.tsx', 'src/components/auth/GoogleSignInButton.tsx', 'src/constants/authPage.ts'];
++  it.each(FILES)('%s holds no legacy dark token', (f) => {
++    expect(legacyTokens(read(f))).toEqual([]);
++  });
++  it('authPage.ts imports nothing (a constants file, as shelf.ts)', () => {
++    expect(read('src/constants/authPage.ts')).not.toMatch(/^\s*import\s/m);
++  });
++  it('sign-in.tsx takes its lockup from authPage.ts (one set of classes for the three pages, RR-0583)', () => {
++    const src = read('app/(auth)/sign-in.tsx');
++    expect(src).toMatch(/className=\{AUTH_PAGE\.wordmark\}/);
++    expect(src).toMatch(/className=\{AUTH_PAGE\.tagline\}/);
++  });
++});
++
++describe('Create account, Confirm and the sheet parts are Daylight (commit 5)', () => {
++  const FILES = ['app/(auth)/sign-up.tsx', 'app/(auth)/confirm.tsx', 'src/components/auth/AccountLinkingSheet.tsx', 'src/components/auth/PhoneInputField.tsx', 'src/components/auth/OtpInputField.tsx'];
++  it.each(FILES)('%s holds no legacy dark token (nor the old light-on-dark text hexes)', (f) => {
++    expect(legacyTokens(read(f))).toEqual([]);
++    expect(read(f)).not.toMatch(/#f4f4f5|#f87171|#f59e0b/i);
++  });
++  it.each(['app/(auth)/sign-up.tsx', 'app/(auth)/confirm.tsx'])('%s takes the lockup from authPage.ts (RR-0583)', (f) => {
++    expect(read(f)).toMatch(/className=\{AUTH_PAGE\.wordmark\}/);
++    expect(read(f)).toMatch(/className=\{AUTH_PAGE\.tagline\}/);
++  });
++});
+diff --git a/mobile/__tests__/errorBoundary.behaviour.test.tsx b/mobile/__tests__/errorBoundary.behaviour.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..46cf39beb79a0ead9bb8a4f89133a5c4c2d7fe0a
+--- /dev/null
++++ b/mobile/__tests__/errorBoundary.behaviour.test.tsx
+@@ -0,0 +1,53 @@
++// SPEC LINK: docs/specs/03-mobile/99_mobile_state_architecture.md §7.1 (the boundary), docs/specs/00-architecture/117_maxbld_brand.md §6.1 (Daylight),
++//            docs/specs/03-mobile/98_mobile_testing_protocol.md (behaviour tests), task-479 (PLAN-479-phone-now commit 3; RR-0546).
++//
++// The root ErrorBoundary in Daylight: a child that throws shows "Something went wrong" with the error message and a Try again button on the
++// paper ground; Try again resets the boundary and renders the children again. Not capturable by hand on the simulator (plan section 4), so its
++// look is asserted here class by class.
++require('react-native-css-interop/test');
++import * as React from 'react';
++import { Text } from 'react-native';
++import { fireEvent, render, screen } from '@testing-library/react-native';
++
++jest.mock('react-native-safe-area-context', () => {
++  const { View } = jest.requireActual('react-native');
++  return { SafeAreaView: View };
++});
++jest.mock('@/lib/debug/stateDebug', () => ({ dumpDiagnostics: () => '' }));
++
++import { ErrorBoundary } from '@/components/ErrorBoundary';
++
++let mockThrow = true;
++function Child() {
++  if (mockThrow) throw new Error('boom');
++  return <Text>child ok</Text>;
++}
++
++describe('ErrorBoundary in Daylight', () => {
++  let spy: jest.SpyInstance;
++  beforeEach(() => { mockThrow = true; spy = jest.spyOn(console, 'error').mockImplementation(() => undefined); });
++  afterEach(() => spy.mockRestore());
++
++  it('a child that throws shows Something went wrong, the message and Try again on the paper ground', () => {
++    render(<ErrorBoundary><Child /></ErrorBoundary>);
++    expect(screen.getByText('Something went wrong')).toBeTruthy();
++    expect(screen.getByText('boom')).toBeTruthy();
++    const btn = screen.getByRole('button', { name: 'Try again' });
++    expect(screen.getByText('Try again')).toBeTruthy();
++    const root = screen.getByTestId('error-boundary');
++    expect(String(root.props.className)).toContain('bg-report-page');
++    expect(String(screen.getByText('Something went wrong').props.className)).toContain('text-report-ink');
++    expect(String(screen.getByText('boom').props.className)).toContain('text-report-soft');
++    expect(String(btn.props.className)).toEqual(expect.stringContaining('bg-report-button'));
++    expect(String(btn.props.className)).toEqual(expect.stringContaining('border-report-button-border'));
++    expect(String(btn.props.className)).toEqual(expect.stringContaining('min-h-[48px]'));
++  });
++
++  it('Try again resets the boundary and renders the children', () => {
++    render(<ErrorBoundary><Child /></ErrorBoundary>);
++    mockThrow = false;
++    fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
++    expect(screen.getByText('child ok')).toBeTruthy();
++    expect(screen.queryByText('Something went wrong')).toBeNull();
++  });
++});
+diff --git a/mobile/__tests__/maxbldHelp.test.ts b/mobile/__tests__/maxbldHelp.test.ts
+index ab3cd648f51f462dc2ce5c05beb122c41da8231a..c649554f0ea3aafbca50e5b6d76b2a8bbbbc4790 100644
+--- a/mobile/__tests__/maxbldHelp.test.ts
++++ b/mobile/__tests__/maxbldHelp.test.ts
+@@ -9,7 +9,9 @@
+ // through the surface action open_help (lotMapPage.behaviour.test.tsx and parcelSearchScreen.behaviour.test.tsx pin the press).
+ import { Linking } from 'react-native';
+ import * as WebBrowser from 'expo-web-browser';
+-import { MAXBLD_HELP_URL, MAXBLD_PRIVACY_URL, MAXBLD_TERMS_URL, helpUrl, openHelp, openMaxbldPage } from '@/lib/maxbldHelp';
++import fs from 'node:fs';
++import path from 'node:path';
++import { MAXBLD_HELP_URL, MAXBLD_PRIVACY_URL, MAXBLD_RESET_URL, MAXBLD_TERMS_URL, helpUrl, openHelp, openMaxbldPage, openResetPassword } from '@/lib/maxbldHelp';
+ 
+ jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
+ const open = WebBrowser.openBrowserAsync as jest.Mock;
+@@ -57,4 +59,22 @@ describe('maxbldHelp', () => {
+     expect(JSON.stringify(warn.mock.calls)).not.toContain('5 Elm St');
+     warn.mockRestore();
+   });
++  // task-479 (PLAN-479-phone-now commit 4; RR-0582, MORNING-DECISIONS.md:3006): Forgot password? on the Log in page (login.html:268) opens the web
++  // reset page, MAXBLD_ORIGIN + /reset-password, a public exact row of src/lib/auth/host-policy.ts, in the same in-app browser sheet.
++  it('task-479: MAXBLD_RESET_URL is the public /reset-password row on the help origin', () => {
++    const policy = fs.readFileSync(path.resolve(__dirname, '../../src/lib/auth/host-policy.ts'), 'utf8');
++    expect(policy).toContain("{ path: '/reset-password', match: 'exact', routeClass: 'public'");
++    expect(MAXBLD_RESET_URL).toBe(new URL(MAXBLD_HELP_URL).origin + '/reset-password');
++  });
++  it('task-479: openResetPassword opens it in the in-app sheet, not through Linking; a rejection is caught and logged', async () => {
++    open.mockResolvedValue({ type: 'dismiss' });
++    const link = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
++    await openResetPassword();
++    expect(open.mock.calls).toEqual([['https://maxbld.ca/reset-password']]);
++    expect(link).not.toHaveBeenCalled();
++    open.mockRejectedValue(new Error('no browser'));
++    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
++    await expect(openResetPassword()).resolves.toBeUndefined();
++    expect(String(warn.mock.calls[0]![0])).toContain('reset');
++  });
+ });
+diff --git a/mobile/__tests__/parcelShelf.behaviour.test.tsx b/mobile/__tests__/parcelShelf.behaviour.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c7643faac28cb3bab4e2010df95a7de2ee3e4e5
+--- /dev/null
++++ b/mobile/__tests__/parcelShelf.behaviour.test.tsx
+@@ -0,0 +1,93 @@
++// SPEC LINK: docs/specs/00-architecture/117_maxbld_brand.md §6.1 (Daylight tokens, 44 px targets), docs/specs/03-mobile/98_mobile_testing_protocol.md
++//            (behaviour tests), task-479 (PLAN-479-phone-now commit 1; RR-0582, MORNING-DECISIONS.md:3006).
++//
++// The MaxBLD bottom shelf drawn as Small Pages v8 draws it (opening.html:100-103, icons search.html:270): white at 94 percent, a 1 px top line
++// #e9e3d8, inactive tabs in the soft grey #655f55, the active tab in ink with a 2 px amber marker at the top from 30 to 30 percent (radius 0 0 2 2),
++// labels 600 12/16, outline icons at stroke 1.75 (search glass, bookmark, person), side padding 8, gap 2. Kept: the height 82 plus max(24, inset)
++// (departure D7: the shared height of the search and map pages), the labels, the test ids, the tab role and the spoken label.
++require('react-native-css-interop/test');
++import * as React from 'react';
++import { StyleSheet } from 'react-native';
++import { render, screen, fireEvent } from '@testing-library/react-native';
++import { Search, Bookmark, User } from 'lucide-react-native';
++
++let mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };
++jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => mockInsets }));
++
++import { ParcelShelf } from '@/components/parcel/ParcelShelf';
++import { SHELF_HEX } from '@/constants/shelf';
++import { PARCEL_SHELF_HEIGHT } from '@/constants/parcelSearch';
++
++const flat = (s: unknown) => StyleSheet.flatten(s as never) as Record<string, unknown>;
++
++describe('ParcelShelf in Daylight', () => {
++  beforeEach(() => { mockInsets = { top: 0, bottom: 0, left: 0, right: 0 }; });
++
++  it('the shelf values are the Small Pages v8 tokens', () => {
++    expect(SHELF_HEX).toEqual({ screen: '#f4f1eb', shelf: 'rgba(255,255,255,0.94)', border: '#e9e3d8', inactive: '#655f55', active: '#1d1b18', marker: '#f59e0b' });
++  });
++
++  it('white 94 percent with a 1 px #e9e3d8 top line and 8 px side padding', () => {
++    render(<ParcelShelf active="lookup" onSelect={jest.fn()} />);
++    const s = flat(screen.getByTestId('parcel-shelf').props.style);
++    expect(s.backgroundColor).toBe('rgba(255,255,255,0.94)');
++    expect(s.borderTopWidth).toBe(1);
++    expect(s.borderTopColor).toBe('#e9e3d8');
++    expect(s.paddingHorizontal).toBe(8);
++  });
++
++  it('the total shelf is 82 plus max(24, inset), so the search and map bottom padding does not move', () => {
++    const { rerender } = render(<ParcelShelf active="lookup" onSelect={jest.fn()} />);
++    expect(PARCEL_SHELF_HEIGHT).toBe(82);
++    expect(flat(screen.getByTestId('parcel-shelf').props.style).paddingBottom).toBe(24);
++    expect(flat(screen.getByTestId('parcel-shelf-row').props.style).height).toBe(82);
++    mockInsets = { top: 0, bottom: 34, left: 0, right: 0 };
++    rerender(<ParcelShelf active="tracked" onSelect={jest.fn()} />);
++    expect(flat(screen.getByTestId('parcel-shelf').props.style).paddingBottom).toBe(34);
++  });
++
++  it('labels are 600 12/16; inactive in the soft grey, active in ink', () => {
++    render(<ParcelShelf active="tracked" onSelect={jest.fn()} />);
++    for (const [label, color] of [['Lookup', '#655f55'], ['Tracked Lots', '#1d1b18'], ['Account', '#655f55']] as const) {
++      const s = flat(screen.getByText(label).props.style);
++      expect(s).toMatchObject({ color, fontSize: 12, lineHeight: 16, fontWeight: '600' });
++    }
++  });
++
++  it('only the active tab carries the 2 px amber marker at the top, 30 to 30 percent, radius 0 0 2 2', () => {
++    render(<ParcelShelf active="account" onSelect={jest.fn()} />);
++    expect(screen.queryByTestId('parcel-shelf-marker-lookup')).toBeNull();
++    expect(screen.queryByTestId('parcel-shelf-marker-tracked')).toBeNull();
++    const m = flat(screen.getByTestId('parcel-shelf-marker-account').props.style);
++    expect(m).toMatchObject({ position: 'absolute', top: 0, left: '30%', right: '30%', height: 2, backgroundColor: '#f59e0b', borderBottomLeftRadius: 2, borderBottomRightRadius: 2 });
++  });
++
++  it('tabs keep 44 px targets, gap 2, the tab role and the spoken label', () => {
++    render(<ParcelShelf active="lookup" onSelect={jest.fn()} />);
++    const t = screen.getByTestId('parcel-shelf-tab-lookup');
++    expect(flat(t.props.style)).toMatchObject({ minHeight: 44, gap: 2 });
++    expect(t.props.accessibilityRole).toBe('tab');
++    expect(t.props.accessibilityLabel).toBe('Lookup tab, active');
++    expect(screen.getByTestId('parcel-shelf-tab-account').props.accessibilityLabel).toBe('Account tab');
++  });
++
++  it('outline icons: search glass, bookmark, person at stroke 1.75, never filled', () => {
++    render(<ParcelShelf active="lookup" onSelect={jest.fn()} />);
++    const icons = [...screen.UNSAFE_getAllByType(Search), ...screen.UNSAFE_getAllByType(Bookmark), ...screen.UNSAFE_getAllByType(User)];
++    expect(icons).toHaveLength(3);
++    for (const i of icons) {
++      expect(i.props.strokeWidth).toBe(1.75);
++      expect(i.props.fill ?? 'none').toBe('none');
++      expect(i.props.size).toBe(22);
++    }
++    expect(icons[0].props.color).toBe('#1d1b18');
++    expect(icons[1].props.color).toBe('#655f55');
++  });
++
++  it('a press reports the tab', () => {
++    const onSelect = jest.fn();
++    render(<ParcelShelf active="lookup" onSelect={onSelect} />);
++    fireEvent.press(screen.getByTestId('parcel-shelf-tab-tracked'));
++    expect(onSelect).toHaveBeenCalledWith('tracked');
++  });
++});
+diff --git a/mobile/__tests__/signIn.behaviour.test.tsx b/mobile/__tests__/signIn.behaviour.test.tsx
+index c6c152dbdf663310c55c8938964276dc7885f5fb..2257f171c635ac9d5b8d47e0cf0e62fd1b9b9871 100644
+--- a/mobile/__tests__/signIn.behaviour.test.tsx
++++ b/mobile/__tests__/signIn.behaviour.test.tsx
+@@ -1,17 +1,22 @@
+-// SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §5 (the sign-in screen), docs/specs/03-mobile/98_mobile_testing_protocol.md §4 (behaviour tests).
++// SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §4 (the sign-in screen, dated note 2026-11-30), §5, docs/specs/03-mobile/98_mobile_testing_protocol.md §4
++//            (behaviour tests), docs/specs/00-architecture/117_maxbld_brand.md §6 and §7 (Daylight).
+ //
+ // task-313 McApp card 1 (PLAN-313-v1 M8, T8; phone walk finding 7: a wrong email showed nothing). A wrong email or password takes one path:
+-// signInWithPassword, handleAuthError, mapSupabaseError, which always returns text. The likely cause was the open keyboard covering the error line, so
+-// the email handler closes the keyboard first. This test pins the order and the text; the occlusion itself is proven only on a device (the phone walk
+-// types a wrong email with the keyboard up).
+-// task-271 McApp card 2 (PLAN-271-v2 M9, T9; RR-0524, MORNING-DECISIONS.md:2714, "Choice B is the user friendly one"; RR-0521 :2702): the boxes are on the
+-// page on first render, with no Continue with Email and no Back; the order is the boxes, Sign in, the error line, then Google; card 1's two cases run
+-// without the email-button press; the typed text stays after a failed sign-in and after Sign up and back (memory only); the boxes sit inside a ScrollView
+-// inside a KeyboardAvoidingView (structure only; the keyboard itself is proven on the phone walk); Google while the email sign-in is in flight starts
+-// nothing; sign-up's link has a role and a label and goes back with history, else replaces; both links are 44 px.
++// signInWithPassword, handleAuthError, mapSupabaseError, which always returns text. The email handler closes the keyboard first. This test pins the
++// order and the text; the occlusion itself is proven only on a device.
++// task-271 McApp card 2 (PLAN-271-v2 M9, T9; RR-0524, MORNING-DECISIONS.md:2714, "Choice B is the user friendly one"): the boxes are on the page on
++// first render, with no Continue with Email and no Back; the typed email stays after a failed log in and after Create account and back; the boxes sit
++// inside a ScrollView inside a KeyboardAvoidingView; Google while the email log in is in flight starts nothing; both links are 44 px.
++// task-479 (PLAN-479-phone-now commit 4; RR-0582, MORNING-DECISIONS.md:3006 "They should follow or be exactly the same are the MAxBLD Small Pages";
++// RR-0583, :3010 "MAX BLD logo and tagline line need to be in the same place - modularize the build"): the page is Small Pages v8 login.html, value by
++// value. The two-tone lockup (Max in ink, BLD #b45309 900), the tagline Lot Intelligence in capitals 600 12/16 at 1.68, the title Log in 700 22/28,
++// the labels 600 14/20 in #4d4841, the boxes (white, 1 px #8a8172, radius 12, 2 px #9a4a07 when focused (D6), #b3261e when wrong), the placeholders
++// you@example.com and Password, Show, Forgot password? (the web reset page in the in-app sheet), Log in and Logging in… at 0.85, the error 14/20
++// #b3261e on the left under the password box (the password clears and the email stays, mock note A23), or, Continue with Google, Apple's own
++// Continue button (iOS only, D3), New to MaxBLD? Create account, and the footer of three links and © MaxBLD. The page renders inside a 375 px View.
+ require('react-native-css-interop/test');
+ import * as React from 'react';
+-import { Keyboard } from 'react-native';
++import { Keyboard, Platform, View } from 'react-native';
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+@@ -23,52 +28,83 @@ jest.mock('react-native-safe-area-context', () => {
+ const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) };
+ jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
+ jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), NotificationFeedbackType: { Success: 'success', Error: 'error' } }));
+-jest.mock('expo-apple-authentication', () => ({ AppleAuthenticationButton: () => null, AppleAuthenticationButtonType: { SIGN_IN: 0 }, AppleAuthenticationButtonStyle: { WHITE: 0 } }));
++const mockAppleSignIn = jest.fn();
++jest.mock('expo-apple-authentication', () => {
++  const R = jest.requireActual('react');
++  const { View } = jest.requireActual('react-native');
++  return {
++    AppleAuthenticationButton: (p: Record<string, unknown>) => R.createElement(View, { testID: 'apple-button', ...p }),
++    AppleAuthenticationButtonType: { SIGN_IN: 0, CONTINUE: 1, SIGN_UP: 2 },
++    AppleAuthenticationButtonStyle: { WHITE: 0, WHITE_OUTLINE: 1, BLACK: 2 },
++    AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
++    signInAsync: (...a: unknown[]) => mockAppleSignIn(...a),
++  };
++});
+ const mockGoogleSignIn = jest.fn();
+-jest.mock('@react-native-google-signin/google-signin', () => ({ GoogleSignin: { configure: jest.fn(), hasPlayServices: jest.fn(async () => true), signIn: (...a: unknown[]) => mockGoogleSignIn(...a) }, isSuccessResponse: () => false, isErrorWithCode: () => false, statusCodes: {} }));
++// task-479 commit 6: a success answer is the object the free API returns ({ type: 'success', data }).
++jest.mock('@react-native-google-signin/google-signin', () => ({ GoogleSignin: { configure: jest.fn(), hasPlayServices: jest.fn(async () => true), signIn: (...a: unknown[]) => mockGoogleSignIn(...a) }, isSuccessResponse: (r: { type?: string } | undefined) => r?.type === 'success', isErrorWithCode: () => false, statusCodes: {} }));
+ jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
+ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureMessage: jest.fn(), addBreadcrumb: jest.fn() }));
+ const mockSignIn = jest.fn();
+-jest.mock('@/lib/supabase', () => ({ supabase: { auth: { signInWithPassword: (...a: unknown[]) => mockSignIn(...a), linkIdentity: jest.fn() } } }));
+-jest.mock('@/lib/analytics', () => ({ track: jest.fn() }));
+-jest.mock('@/lib/appleAuth', () => ({ prepareAppleNonce: jest.fn() }));
++const mockIdToken = jest.fn();
++jest.mock('@/lib/supabase', () => ({ supabase: { auth: { signInWithPassword: (...a: unknown[]) => mockSignIn(...a), signInWithIdToken: (...a: unknown[]) => mockIdToken(...a), linkIdentity: jest.fn() } } }));
++const mockTrack = jest.fn();
++jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
++jest.mock('@/lib/appleAuth', () => ({ prepareAppleNonce: jest.fn(async () => ({ rawNonce: 'raw-nonce', hashedNonce: 'hashed-nonce' })) }));
++const mockOpenPage = jest.fn(async () => undefined);
++const mockOpenReset = jest.fn(async () => undefined);
++jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpenPage(...(a as [])), openResetPassword: (...a: unknown[]) => mockOpenReset(...(a as [])) }));
+ jest.mock('@/components/auth/GoogleSignInButton', () => {
+   const R = jest.requireActual('react');
+   const { Pressable } = jest.requireActual('react-native');
+-  return { GoogleSignInButton: (p: { onPress: () => void }) => R.createElement(Pressable, { testID: 'google-button', onPress: p.onPress }) };
++  return { GoogleSignInButton: (p: { onPress: () => void; label?: string }) => R.createElement(Pressable, { testID: 'google-button', onPress: p.onPress, accessibilityLabel: p.label }) };
+ });
+ jest.mock('@/components/auth/PhoneInputField', () => ({ PhoneInputField: () => null }));
+ jest.mock('@/components/auth/OtpInputField', () => ({ OtpInputField: () => null }));
++// task-479 commit 6: the sheet mock records expand and close and shows its primary action, so a test can press Back to log in.
++const mockSheetExpand = jest.fn();
++const mockSheetClose = jest.fn();
+ jest.mock('@/components/auth/AccountLinkingSheet', () => {
+   const R = jest.requireActual('react');
+-  return { AccountLinkingSheet: R.forwardRef(() => null) };
++  const { Pressable } = jest.requireActual('react-native');
++  return {
++    AccountLinkingSheet: R.forwardRef((p: { newMethod: string; onLinkPress: () => void }, ref: unknown) => {
++      R.useImperativeHandle(ref, () => ({ expand: mockSheetExpand, close: mockSheetClose }));
++      return R.createElement(Pressable, { testID: 'linking-sheet-back', onPress: p.onLinkPress, accessibilityHint: p.newMethod });
++    }),
++  };
+ });
+ 
+ const SignIn = require('../app/(auth)/sign-in').default as React.ComponentType;
++const SRC = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-in.tsx'), 'utf8');
++/** The three pages render inside a 375 px wide View (plan section 4). */
++const Page = () => <View style={{ width: 375 }}><SignIn /></View>;
++const cls = (id: string) => String(screen.getByTestId(id).props.className);
+ 
+ beforeEach(() => {
+   mockSignIn.mockReset();
+-  mockGoogleSignIn.mockReset();
++  mockGoogleSignIn.mockReset(); mockAppleSignIn.mockReset(); mockIdToken.mockReset(); mockTrack.mockClear(); mockSheetExpand.mockClear(); mockSheetClose.mockClear();
++  mockOpenPage.mockClear(); mockOpenReset.mockClear();
+   mockRouter.push.mockClear(); mockRouter.replace.mockClear(); mockRouter.back.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(false);
+ });
+ 
+ describe('sign-in: a wrong email or password shows the error with the keyboard closed (finding 7)', () => {
+-  it('invalid_credentials: Keyboard.dismiss is called before the call, and "Incorrect email or password." is shown', async () => {
++  it('invalid_credentials: Keyboard.dismiss is called before the call, and the mock sentence is shown', async () => {
+     const order: string[] = [];
+     const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => { order.push('dismiss'); });
+     mockSignIn.mockImplementation(async () => { order.push('signIn'); return { data: { user: null }, error: { code: 'invalid_credentials', message: 'Invalid login credentials' } }; });
+-    render(<SignIn />);
++    render(<Page />);
+     fireEvent.changeText(screen.getByTestId('email-input'), 'wrong@example.invalid');
+     fireEvent.changeText(screen.getByTestId('password-input'), 'not-the-password');
+     await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
+     expect(dismiss).toHaveBeenCalled();
+     expect(order).toEqual(['dismiss', 'signIn']);
+-    expect(screen.getByText('Incorrect email or password.')).toBeTruthy();
++    expect(screen.getByText('Wrong email or password. Try again or reset your password.')).toBeTruthy();
+     dismiss.mockRestore();
+   });
+   it('an empty form still closes the keyboard and says what is missing', async () => {
+     const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
+-    render(<SignIn />);
++    render(<Page />);
+     await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
+     expect(dismiss).toHaveBeenCalled();
+     expect(mockSignIn).not.toHaveBeenCalled();
+@@ -79,15 +115,15 @@ describe('sign-in: a wrong email or password shows the error with the keyboard c
+ 
+ describe('task-271 sign-in choice B: the boxes on the page, no email step, no Back (RR-0524)', () => {
+   type N = { props: Record<string, unknown>; type: unknown; children: N[] | null; parent: N | null };
+-  it('on first render, with no press: the boxes, Sign in and Google are present; no email-button, no Continue with Email, no Back', () => {
+-    render(<SignIn />);
++  it('on first render, with no press: the boxes, Log in and Google are present; no email-button, no Continue with Email, no Back', () => {
++    render(<Page />);
+     for (const id of ['email-input', 'password-input', 'email-submit', 'google-button']) expect([id, !!screen.queryByTestId(id)]).toEqual([id, true]);
+     expect(screen.queryByTestId('email-button')).toBeNull();
+     expect(screen.queryByText('Continue with Email')).toBeNull();
+     expect(screen.queryByText('Back')).toBeNull();
+   });
+-  it('order in the tree: email-input, password-input, email-submit, the error line, then Google', async () => {
+-    render(<SignIn />);
++  it('order in the tree (login.html:265-272): email-input, password-input, the error line, email-submit, then Google', async () => {
++    render(<Page />);
+     await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
+     const ids: string[] = [];
+     const walk = (n: N | string | null): void => {
+@@ -98,22 +134,22 @@ describe('task-271 sign-in choice B: the boxes on the page, no email step, no Ba
+     };
+     walk(screen.toJSON() as unknown as N);
+     const at = (id: string) => ids.indexOf(id);
+-    const seq = ['email-input', 'password-input', 'email-submit', 'sign-in-error', 'google-button'].map(at);
++    const seq = ['email-input', 'password-input', 'sign-in-error', 'email-submit', 'google-button'].map(at);
+     expect(seq.every((v) => v >= 0)).toBe(true);
+     expect([...seq].sort((a, b) => a - b)).toEqual(seq);
+   });
+-  it('after a failed sign-in the email box still holds what was typed', async () => {
++  it('after a failed log in the email box still holds what was typed and the password clears (mock note A23)', async () => {
+     mockSignIn.mockResolvedValue({ data: { user: null }, error: { code: 'invalid_credentials', message: 'Invalid login credentials' } });
+     jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
+-    render(<SignIn />);
++    render(<Page />);
+     fireEvent.changeText(screen.getByTestId('email-input'), 'a@example.invalid');
+     fireEvent.changeText(screen.getByTestId('password-input'), 'pw');
+     await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
+     expect(screen.getByTestId('email-input').props.value).toBe('a@example.invalid');
+-    expect(screen.getByTestId('password-input').props.value).toBe('pw');
++    expect(screen.getByTestId('password-input').props.value).toBe('');
+   });
+-  it('Sign up is a push (the same sign-in stays under it, so back keeps the typed boxes)', () => {
+-    render(<SignIn />);
++  it('Create account is a push (the same log in stays under it, so back keeps the typed email)', () => {
++    render(<Page />);
+     fireEvent.changeText(screen.getByTestId('email-input'), 'b@example.invalid');
+     fireEvent.press(screen.getByTestId('sign-up-link'));
+     expect(mockRouter.push).toHaveBeenCalledWith('/(auth)/sign-up');
+@@ -121,18 +157,18 @@ describe('task-271 sign-in choice B: the boxes on the page, no email step, no Ba
+     expect(screen.getByTestId('email-input').props.value).toBe('b@example.invalid');
+   });
+   it('the boxes sit inside a ScrollView inside a KeyboardAvoidingView (structure only)', () => {
+-    render(<SignIn />);
++    render(<Page />);
+     const scroll = screen.getByTestId('sign-in-scroll');
+     const kav = screen.getByTestId('sign-in-keyboard');
+     expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
+     expect(within(scroll).getByTestId('email-input')).toBeTruthy();
+     expect(within(kav).getByTestId('sign-in-scroll')).toBeTruthy();
+   });
+-  it('pressing Google while the email sign-in is in flight starts nothing (the existing guard)', async () => {
++  it('pressing Google while the email log in is in flight starts nothing (the existing guard)', async () => {
+     jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
+     let finish: (v: unknown) => void = () => undefined;
+     mockSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
+-    render(<SignIn />);
++    render(<Page />);
+     fireEvent.changeText(screen.getByTestId('email-input'), 'a@example.invalid');
+     fireEvent.changeText(screen.getByTestId('password-input'), 'pw');
+     await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
+@@ -140,21 +176,248 @@ describe('task-271 sign-in choice B: the boxes on the page, no email step, no Ba
+     expect(mockGoogleSignIn).not.toHaveBeenCalled();
+     await act(async () => { finish({ data: { user: null }, error: { code: 'invalid_credentials', message: 'x' } }); });
+   });
+-  it('the sign-in Sign up link has a role, a label and the 44 px class', () => {
+-    render(<SignIn />);
++  it('the Create account link has a role, a label and the 44 px class', () => {
++    render(<Page />);
+     const l = screen.getByTestId('sign-up-link');
+-    expect([l.props.accessibilityRole, l.props.accessibilityLabel]).toEqual(['button', 'Sign up']);
+-    expect(fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-in.tsx'), 'utf8')).toMatch(/testID="sign-up-link"[\s\S]{0,200}className="min-h-\[44px\] justify-center"/);
++    expect([l.props.accessibilityRole, l.props.accessibilityLabel]).toEqual(['button', 'Create account']);
++    expect(SRC).toMatch(/testID="sign-up-link"[\s\S]{0,200}className="min-h-\[44px\] justify-center"/);
++  });
++});
++
++describe('task-479 the Log in page is Small Pages v8 login.html (commit 4)', () => {
++  it('the lockup: one Text MaxBLD, BLD in #b45309 900 inside it, Max 800 24/28 at -0.72 in ink; the tagline Lot Intelligence in capitals', () => {
++    render(<Page />);
++    const wm = screen.getByTestId('auth-wordmark');
++    expect(wm.props.className).toEqual(expect.stringContaining('text-[24px] leading-[28px] font-extrabold tracking-[-0.72px] text-report-ink'));
++    const bld = screen.getByText('BLD');
++    expect(bld.props.style).toEqual(expect.objectContaining({ color: '#b45309' }));
++    expect(String(bld.props.className)).toContain('font-black');
++    expect(screen.getByText('MaxBLD')).toBeTruthy();
++    const tag = screen.getByText('Lot Intelligence');
++    expect(String(tag.props.className)).toEqual(expect.stringContaining('text-[12px] leading-[16px] font-semibold tracking-[1.68px] uppercase text-report-muted'));
++    expect(screen.queryByText(/Leads for the trades/)).toBeNull();
++  });
++  it('the screen: paper ground, top aligned on the left axis, 48 top, 16 sides, 32 bottom, 24 between groups (no centring)', () => {
++    render(<Page />);
++    expect(cls('sign-in-screen')).toContain('bg-report-page');
++    const cc = screen.getByTestId('sign-in-scroll').props.contentContainerStyle as Record<string, unknown>;
++    expect(cc).toEqual({ flexGrow: 1, paddingTop: 48, paddingHorizontal: 16, paddingBottom: 32, gap: 24 });
++  });
++  it('the title Log in is a header, 700 22/28 at -0.22 in ink', () => {
++    render(<Page />);
++    const h = screen.getByRole('header', { name: 'Log in' });
++    expect(String(h.props.className)).toEqual(expect.stringContaining('text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink'));
++  });
++  it('the labels Email and Password are 600 14/20 #4d4841; the placeholders are you@example.com and Password in #655f55', () => {
++    render(<Page />);
++    for (const l of ['Email', 'Password']) expect(String(screen.getByText(l).props.className)).toContain('text-[14px] leading-[20px] font-semibold text-report-muted');
++    expect(screen.getByTestId('email-input').props.placeholder).toBe('you@example.com');
++    expect(screen.getByTestId('password-input').props.placeholder).toBe('Password');
++    expect(screen.getByTestId('email-input').props.placeholderTextColor).toBe('#655f55');
++    expect(screen.getByTestId('password-input').props.placeholderTextColor).toBe('#655f55');
++  });
++  it('the boxes: white, 1 px #8a8172, radius 12, 12/16 padding; 2 px #9a4a07 when focused (D6)', () => {
++    render(<Page />);
++    for (const b of ['email-box', 'password-box']) expect(cls(b)).toEqual(expect.stringContaining('min-h-[50px] flex-row items-center rounded-[12px] bg-report-card border border-report-field px-[16px] py-[12px]'));
++    fireEvent(screen.getByTestId('email-input'), 'focus');
++    expect(cls('email-box')).toEqual(expect.stringContaining('border-2 border-report-amber-ink px-[15px] py-[11px]'));
++    expect(cls('password-box')).toContain('border border-report-field');
++    fireEvent(screen.getByTestId('email-input'), 'blur');
++    expect(cls('email-box')).toContain('border border-report-field');
++  });
++  it('Show reveals the password and turns to Hide; it is a 44 px 600 14/20 link', () => {
++    render(<Page />);
++    expect(screen.getByTestId('password-input').props.secureTextEntry).toBe(true);
++    const show = screen.getByRole('button', { name: 'Show password' });
++    expect(String(show.props.className)).toContain('min-h-[44px]');
++    fireEvent.press(show);
++    expect(screen.getByTestId('password-input').props.secureTextEntry).toBe(false);
++    expect(screen.getByText('Hide')).toBeTruthy();
++    expect(String(screen.getByText('Hide').props.className)).toContain('text-[14px] leading-[20px] font-semibold text-report-ink');
++  });
++  it('Forgot password? is a 44 px link that opens the web reset page (RR-0582)', () => {
++    render(<Page />);
++    const f = screen.getByRole('link', { name: 'Forgot password?' });
++    expect(String(f.props.className)).toContain('min-h-[44px]');
++    fireEvent.press(f);
++    expect(mockOpenReset).toHaveBeenCalledTimes(1);
++  });
++  it('Log in: amber, ink 700 16/24, 48 high, radius 12; while busy Logging in… at 0.85 and a second press does not call again', async () => {
++    jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
++    let finish: (v: unknown) => void = () => undefined;
++    mockSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
++    render(<Page />);
++    expect(cls('email-submit')).toEqual(expect.stringContaining('min-h-[48px] w-full items-center justify-center rounded-[12px] bg-report-amber'));
++    expect(String(within(screen.getByTestId('email-submit')).getByText('Log in').props.className)).toContain('text-[16px] leading-[24px] font-bold text-report-ink');
++    fireEvent.changeText(screen.getByTestId('email-input'), 'a@example.invalid');
++    fireEvent.changeText(screen.getByTestId('password-input'), 'pw');
++    await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
++    expect(screen.getByText('Logging in…')).toBeTruthy();
++    expect(screen.getByTestId('email-submit').props.style).toEqual(expect.objectContaining({ opacity: 0.85 }));
++    await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
++    expect(mockSignIn).toHaveBeenCalledTimes(1);
++    await act(async () => { finish({ data: { user: null }, error: { code: 'invalid_credentials', message: 'x' } }); });
++    expect(screen.queryByText('Logging in…')).toBeNull();
++  });
++  it('the main button carries both shadow layers of the mock (boxShadow list, login.html:127)', () => {
++    render(<Page />);
++    expect(screen.getByTestId('email-submit').props.style).toEqual(expect.objectContaining({ boxShadow: '0 1px 2px rgba(70,50,20,0.12), 0 6px 16px rgba(217,119,6,0.2)' }));
++  });
++  it('a wrong password: both boxes red, the error 14/20 #b3261e on the left under the password box', async () => {
++    jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
++    mockSignIn.mockResolvedValue({ data: { user: null }, error: { code: 'invalid_credentials', message: 'x' } });
++    render(<Page />);
++    fireEvent.changeText(screen.getByTestId('email-input'), 'a@example.invalid');
++    fireEvent.changeText(screen.getByTestId('password-input'), 'pw');
++    await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
++    expect(cls('email-box')).toContain('border-report-no');
++    expect(cls('password-box')).toContain('border-report-no');
++    const e = screen.getByTestId('sign-in-error');
++    expect(String(e.props.className)).toEqual(expect.stringContaining('text-[14px] leading-[20px] text-report-no'));
++    expect(String(e.props.className)).not.toContain('text-center');
++    expect(e.props.accessibilityRole).toBe('alert');
++  });
++  it('or sits between two 1 px #e9e3d8 lines, 13/18 #655f55; Google reads Continue with Google', () => {
++    render(<Page />);
++    expect(String(screen.getByText('or').props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
++    expect(screen.getAllByTestId('or-line').map((n) => String(n.props.className))).toEqual(['h-px flex-1 bg-report-line', 'h-px flex-1 bg-report-line']);
++    expect(screen.getByTestId('google-button').props.accessibilityLabel).toBe('Continue with Google');
++  });
++  it('iOS: Apple\'s own button, type CONTINUE, style WHITE_OUTLINE, radius 12, 48 high (D3)', () => {
++    jest.replaceProperty(Platform, 'OS', 'ios');
++    render(<Page />);
++    const a = screen.getByTestId('apple-button');
++    expect([a.props.buttonType, a.props.buttonStyle, a.props.cornerRadius]).toEqual([1, 1, 12]);
++    expect(a.props.style).toEqual({ width: '100%', height: 48 });
++  });
++  it('Android: no Apple button', () => {
++    jest.replaceProperty(Platform, 'OS', 'android');
++    render(<Page />);
++    expect(screen.queryByTestId('apple-button')).toBeNull();
++  });
++  it('New to MaxBLD? 14/20 #4d4841 then the Create account link 600 ink underlined', () => {
++    render(<Page />);
++    expect(String(screen.getByText('New to MaxBLD?').props.className)).toContain('text-[14px] leading-[20px] text-report-muted');
++    expect(String(screen.getByText('Create account').props.className)).toContain('text-[14px] leading-[20px] font-semibold text-report-ink underline');
++  });
++  it('the footer: Terms of Service, Privacy Policy, Help & Support open the web pages; © MaxBLD 13/18 #655f55', () => {
++    render(<Page />);
++    for (const [label, page] of [['Terms of Service', 'terms'], ['Privacy Policy', 'privacy'], ['Help & Support', 'help']] as const) {
++      const l = screen.getByRole('link', { name: label });
++      expect(String(l.props.className)).toContain('min-h-[44px]');
++      expect(String(screen.getByText(label).props.className)).toContain('text-[13px] leading-[18px] text-report-muted');
++      fireEvent.press(l);
++      expect(mockOpenPage).toHaveBeenLastCalledWith(page);
++    }
++    expect(String(screen.getByText('© MaxBLD').props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
++  });
++});
++
++// task-479 commit 6 (RR-0582, MORNING-DECISIONS.md:3006): Google and Apple come from one hook, src/hooks/useProviderSignIn.ts, which owns the
++// linking state, the sheet ref and the one in-flight guard; Log in and Create account both use it (Create account's cases: signUp.behaviour.test.tsx).
++describe('task-479 commit 6: Google and Apple on Log in through useProviderSignIn', () => {
++  const googleOk = { type: 'success', data: { idToken: 'google-id-token', user: { email: 'a@example.invalid' } } };
++  it('the page takes the two handlers and the sheet from the hook (no second copy in the page)', () => {
++    expect(SRC).toMatch(/useProviderSignIn\(/);
++    expect(SRC).not.toMatch(/signInWithIdToken/);
++    expect(SRC).not.toMatch(/AppleAuthentication\.signInAsync/);
++  });
++  it('Google: a provider error shows the mapped words on the error line under the password box', async () => {
++    mockGoogleSignIn.mockResolvedValue(googleOk);
++    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
++    render(<Page />);
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockIdToken).toHaveBeenCalledWith({ provider: 'google', token: 'google-id-token' });
++    expect(within(screen.getByTestId('sign-in-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
++    expect(mockTrack).toHaveBeenCalledWith('auth_method_failed', { method: 'google', code: 'over_request_rate_limit' });
++    expect(mockSheetExpand).not.toHaveBeenCalled();
++  });
++  it('Google: a second tap while the first is in flight does not open the picker again', async () => {
++    let finish: (v: unknown) => void = () => undefined;
++    mockGoogleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
++    render(<Page />);
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockGoogleSignIn).toHaveBeenCalledTimes(1);
++    await act(async () => { finish({ type: 'cancelled', data: null }); });
++  });
++  it('Google: an email that already has an account opens the linking sheet naming Google; Back to log in closes it', async () => {
++    mockGoogleSignIn.mockResolvedValue(googleOk);
++    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'email_exists' } });
++    render(<Page />);
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockSheetExpand).toHaveBeenCalledTimes(1);
++    expect(screen.getByTestId('linking-sheet-back').props.accessibilityHint).toBe('Google');
++    expect(mockTrack).toHaveBeenCalledWith('auth_account_link_shown', { new_method: 'google' });
++    expect(screen.queryByTestId('sign-in-error')).toBeNull();
++    fireEvent.press(screen.getByTestId('linking-sheet-back'));
++    expect(mockSheetClose).toHaveBeenCalledTimes(1);
++    expect(mockRouter.replace).not.toHaveBeenCalled();
++  });
++  it('Apple (iOS): a provider error shows the mapped words; the hash goes to Apple and the raw nonce to the server', async () => {
++    jest.replaceProperty(Platform, 'OS', 'ios');
++    mockAppleSignIn.mockResolvedValue({ identityToken: 'apple-id-token', email: 'a@example.invalid' });
++    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
++    render(<Page />);
++    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
++    expect(mockAppleSignIn).toHaveBeenCalledWith(expect.objectContaining({ nonce: 'hashed-nonce' }));
++    expect(mockIdToken).toHaveBeenCalledWith({ provider: 'apple', token: 'apple-id-token', nonce: 'raw-nonce' });
++    expect(within(screen.getByTestId('sign-in-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
++  });
++  it('Apple (iOS): a second tap while the first is in flight does not open Apple again; Apple while Google is in flight starts nothing', async () => {
++    jest.replaceProperty(Platform, 'OS', 'ios');
++    let finish: (v: unknown) => void = () => undefined;
++    mockAppleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
++    render(<Page />);
++    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
++    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockAppleSignIn).toHaveBeenCalledTimes(1);
++    expect(mockGoogleSignIn).not.toHaveBeenCalled();
++    await act(async () => { finish(Promise.reject(Object.assign(new Error('x'), { code: 'ERR_REQUEST_CANCELED' }))); });
++  });
++});
++
++// RR-0605 item 3 (MORNING-DECISIONS.md:3109, operator, verbatim: "3. yes", to "put Google's G logo back on Continue with Google"): the G mark the
++// button had before commit 4 (20 px, the four brand colours, 12 px before the words) comes back; the words are unchanged. A ruled departure (D10).
++describe('task-479 the Google button carries the G mark again (RR-0605 item 3, departure D10)', () => {
++  const { GoogleSignInButton: RealGoogle } = jest.requireActual('@/components/auth/GoogleSignInButton') as typeof import('@/components/auth/GoogleSignInButton');
++  type N = { props: Record<string, unknown>; children: (N | string)[] | null };
++  it('the G mark, 20 by 20 in the four colours, sits 12 px before the words Continue with Google; the button look is unchanged', () => {
++    render(<RealGoogle onPress={() => undefined} label="Continue with Google" />);
++    const mark = screen.getByTestId('google-g-mark');
++    expect([mark.props.width, mark.props.height]).toEqual([20, 20]);
++    const src = fs.readFileSync(path.resolve(__dirname, '../src/components/auth/GoogleSignInButton.tsx'), 'utf8');
++    for (const c of ['#FFC107', '#FF3D00', '#4CAF50', '#1976D2']) expect(src).toContain(`fill="${c}"`);
++    expect(String(screen.getByTestId('google-g-mark-box').props.className)).toBe('mr-[12px]');
++    const btn = screen.getByTestId('google-sign-in-button');
++    expect(String(btn.props.className)).toContain('min-h-[48px] w-full flex-row items-center justify-center rounded-[12px] bg-report-button border border-report-button-border');
++    expect(String(screen.getByText('Continue with Google').props.className)).toContain('text-[16px] leading-[24px] font-semibold text-report-ink');
++    // order: the mark before the words
++    const order: string[] = [];
++    const walk = (n: N | string | null): void => {
++      if (n === null) return;
++      if (typeof n === 'string') { order.push(n); return; }
++      if (n.props?.testID === 'google-g-mark-box') order.push('mark');
++      for (const c of n.children ?? []) walk(c);
++    };
++    walk(screen.toJSON() as unknown as N);
++    expect(order).toEqual(['mark', 'Continue with Google']);
++  });
++  it('while busy the spinner stands alone (no mark, no words)', () => {
++    render(<RealGoogle onPress={() => undefined} loading label="Continue with Google" />);
++    expect(screen.queryByTestId('google-g-mark')).toBeNull();
++    expect(screen.queryByText('Continue with Google')).toBeNull();
+   });
+ });
+ 
+-describe('task-271 sign-up: the link back to sign-in (nav lock row 22)', () => {
++describe('task-271 sign-up: the link back to log in (nav lock row 22)', () => {
+   const src = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-up.tsx'), 'utf8');
+   it('the link has a role and a label, goes back with history and replaces without it, and is 44 px', () => {
+     const at = src.indexOf('testID="sign-in-link"');
+     const block = src.slice(src.lastIndexOf('<Pressable', at), src.indexOf('>', at) + 1);
+     expect(block).toContain('accessibilityRole="button"');
+-    expect(block).toContain('accessibilityLabel="Sign in"');
++    expect(block).toContain('accessibilityLabel="Log in"'); // task-479 commit 5: the link reads Log in (create-account.html:273)
+     expect(block).toContain("router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in')");
+     expect(block).toContain('className="min-h-[44px] justify-center"');
+   });
+

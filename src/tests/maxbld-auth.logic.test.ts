@@ -7,6 +7,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** task-474 T6: sha256 of renderToStaticMarkup(<LoginForm/>) (the Buildo screen) on the file before card 9's first edit. */
+const BUILDO_LOGIN_SHA256 = '03f898f9427251f087e02af18840d2a8e5fe40c5ace3f5acf57b0cff6a9066f5';
 
 const sb = vi.hoisted(() => ({
   signUp: vi.fn(),
@@ -161,7 +167,9 @@ describe('the shared LoginForm, MaxBLD variant', () => {
     const h = html('signup');
     expect(h).toContain(AUTH_TEXT['signup.title']);
     expect(h).not.toMatch(/<select|I am a/);
-    expect(hrefs(h)).toEqual(['/login', '/terms', '/privacy', '/help']);
+    // task-474 step 5c (RR-0586 "Sign-up terms checkbox built", dated 2026-11-30): the terms box links Terms and Privacy before Log in.
+    // Prior: ['/login', '/terms', '/privacy', '/help'].
+    expect(hrefs(h)).toEqual(['/terms', '/privacy', '/login', '/terms', '/privacy', '/help']);
   });
   it('reset and set: their own fields; no Google', () => {
     expect(html('reset')).not.toContain(AUTH_TEXT.google);
@@ -171,23 +179,177 @@ describe('the shared LoginForm, MaxBLD variant', () => {
   it('every link the variant renders is a maxbld.ca host-table path (no dead link, no scope D)', () => {
     for (const m of ['login', 'signup', 'reset', 'set'] as const) for (const href of hrefs(html(m))) expect([m, href, tablePaths.has(href) || href === '/parcel-tool']).toEqual([m, href, true]);
   });
-  it('the only <button>s are the submit and Google (moves between routes are links)', () => {
+  // task-474 (RR-0548 Q2 B, dated 2026-11-29; prior title kept as text: "the only <button>s are the submit and Google"): the Show control of the
+  // password box joins them; it is a type=button toggle, never a move between routes.
+  it('the only <button>s are Show on the password box, the submit and Google (moves between routes are links)', () => {
     const buttons = [...html('login').matchAll(/<button[^>]*>([^<]*)</g)].map((m) => m[1]);
-    expect(buttons).toEqual([AUTH_TEXT['login.submit'], AUTH_TEXT.google]);
+    expect(buttons).toEqual([AUTH_TEXT['password.show'], AUTH_TEXT['login.submit'], AUTH_TEXT.google]);
+  });
+  // task-474 McWeb card 9 (PLAN-474-v1 T6; RR-0548, operator, verbatim: "Q1b Q2B Q3A"; read as Q2 B: Show on passwords, the hint line, the busy
+  // label; Small Pages v8 frames 2 to 4, login.html:267, create-account.html:268, reset-password.html:289-290): Show on every password box
+  // (type button, aria-label "Show password", aria-pressed false at first), "At least 6 characters." under the new password of create account and
+  // set password, "Must match the new password." under the confirm box; the busy label keys unchanged. Nothing else is added (no Resend, no
+  // terms box, no Apple: task-476 and MF-46 D-2 b).
+  it('Show on every password box, the two hint lines where the frames draw them, nothing else new', () => {
+    const show = (h: string): string[] => [...h.matchAll(/<button type="button" aria-pressed="false" aria-label="([^"]+)"[^>]*>([^<]*)</g)].map((m) => `${m[1]}|${m[2]}`);
+    const one = `${AUTH_TEXT['password.show.label']}|${AUTH_TEXT['password.show']}`;
+    expect([AUTH_TEXT['password.show'], AUTH_TEXT['password.show.label'], AUTH_TEXT['password.hint'], AUTH_TEXT['set.mismatch']]).toEqual(['Show', 'Show password', 'At least 6 characters.', 'Must match the new password.']);
+    expect([show(html('login')), show(html('signup')), show(html('reset')), show(html('set'))]).toEqual([[one], [one], [], [one, one]]);
+    const hints = (h: string): string[] => [...h.matchAll(/<p id="(mx-[a-z]+)-h"[^>]*>([^<]*)</g)].map((m) => `${m[1]}|${m[2]}`);
+    expect([hints(html('login')), hints(html('signup')), hints(html('reset')), hints(html('set'))]).toEqual([
+      [], ['mx-password|At least 6 characters.'], [], ['mx-password|At least 6 characters.', 'mx-confirm|Must match the new password.'],
+    ]);
+    expect(html('signup')).toMatch(/<input id="mx-password"[^>]*aria-describedby="mx-password-h"/);
+    expect(html('set')).toMatch(/<input id="mx-confirm"[^>]*aria-describedby="mx-confirm-h"/);
+    expect(html('login')).not.toMatch(/Resend|Continue with Apple|<input[^>]*type="checkbox"/);
   });
   it('without a variant the Buildo screen still renders its own copy (Buildo title, no MaxBLD strings); LoginForm.ui.test.tsx pins the rest', () => {
     const h = renderToStaticMarkup(createElement(LoginForm, {}));
     expect(h).toContain('Sign In to MaxBLD');
     expect(h).not.toContain(AUTH_TEXT['login.forgot']);
   });
+  // task-474 McWeb card 9 (dated 2026-11-29; PLAN-474-v1 T6): the Buildo branch of the shared file is pinned byte for byte (sha256 of its markup),
+  // taken on the unedited file before renderMaxbld moves to Daylight; any change to the Buildo screen turns this red.
+  it('the Buildo screen markup is byte-identical to before card 9 (sha256 pin)', () => {
+    const h = renderToStaticMarkup(createElement(LoginForm, {}));
+    expect(createHash('sha256').update(h).digest('hex')).toBe(BUILDO_LOGIN_SHA256);
+  });
+  // task-474 (FE-61; RR-0546 "Every web or app page is in Dayligtht - no confusion"): the MaxBLD variant draws the Daylight tokens: the paper ground,
+  // ink text, the amber primary button with ink text, the report-* field edges; no dark class in any mode.
+  it('every MaxBLD mode draws the report-* Daylight classes and no dark class', () => {
+    for (const m of ['login', 'signup', 'reset', 'set'] as const) {
+      const h = html(m);
+      expect([m, /zinc-|amber-500|text-white|bg-black|red-400/.test(h)]).toEqual([m, false]);
+      expect([m, /<button type="submit"[^>]*class="[^"]*bg-report-amber[^"]*text-report-count-ink/.test(h), /text-report-ink/.test(h), /border-report-field/.test(h)]).toEqual([m, true, true, true]);
+    }
+  });
 });
 
 describe('the MaxBLD auth content', () => {
+  it('task-474: the hint names the GoTrue minimum password length exactly (supabase/config.toml), its only digit', () => {
+    const min = /^minimum_password_length\s*=\s*(\d+)/m.exec(readFileSync(join(process.cwd(), 'supabase/config.toml'), 'utf8'))?.[1];
+    expect([min, AUTH_TEXT['password.hint']]).toEqual(['6', `At least ${min} characters.`]);
+  });
   it('has no digit, no banned claim word, and no address or name', () => {
     for (const [k, v] of Object.entries(AUTH_TEXT)) {
-      expect([k, /\d/.test(v)]).toEqual([k, false]);
+      // task-474 (RR-0548 Q2 B, dated 2026-11-29): the one named exception is password.hint, whose digit is the GoTrue minimum (pinned below).
+      expect([k, k !== 'password.hint' && /\d/.test(v)]).toEqual([k, false]);
       expect([k, /\b(AI|satellite|guarantee|every scenario|updated)\b/i.test(v)]).toEqual([k, false]);
-      expect([k, /@/.test(v)]).toEqual([k, false]);
+      // task-474 step 5b (RR-0582, dated 2026-11-30): field.email.placeholder is the drawn example address (login.html:266), the one @.
+      expect([k, k !== 'field.email.placeholder' && /@/.test(v)]).toEqual([k, false]);
     }
+  });
+});
+
+// task-474 McWeb card 9 step 5a (session 12, dated 2026-11-30; RR-0582 "must match Small Pages v8 exactly", RR-0583 one shared wordmark,
+// tagline and footer; REVIEW-A items 1, 2, 8, 10): the sign-in shell as Small Pages v8 login.html draws it at every width: the 430 column
+// (.state max-width 430 centred, .screen.auth 48 top, 16 sides, 32 bottom, 24 between groups: login.html:60-63, 246), the wordmark block
+// (.wm grid gap 4; .w 800 24/28 -.03em, BLD in the wordmark amber; .t 600 12/16 .14em uppercase t2: login.html:84-86, 263), the h1 700 22/28
+// -.01em (login.html:72) and the small footer (.foot 8 more above, 13/18 t3; links t2, 16 apart, no underline; "© MaxBLD" on its own line
+// under them: login.html:172-175, 274).
+describe('task-474 step 5a: the sign-in shell as Small Pages v8 draws it', () => {
+  const html = (mode: LoginVariant['mode']): string =>
+    renderToStaticMarkup(createElement(LoginForm, { variant: { mode, text: AUTH_TEXT, afterSignIn: '/parcel-tool' } }));
+  const cls = (h: string, re: RegExp): string => (re.exec(h)?.[1] ?? '').split(/\s+/).sort().join(' ');
+  const set = (s: string): string => s.split(/\s+/).sort().join(' ');
+  it('the column, the wordmark block and the tagline sit the same on every mode', () => {
+    for (const m of ['login', 'signup', 'reset', 'set'] as const) {
+      const h = html(m);
+      expect([m, cls(h, /^<div class="([^"]+)"/)]).toEqual([m, set('mx-auto flex w-full max-w-[430px] flex-col gap-6 px-4 pt-12 pb-8 text-report-ink')]);
+      expect([m, cls(h, /<div role="img" aria-label="MaxBLD, Lot Intelligence" class="([^"]+)"/)]).toEqual([m, set('grid justify-items-start gap-1')]);
+      expect([m, cls(h, /<span aria-hidden="true" class="([^"]+)">Max<b/)]).toEqual([m, set('text-[24px]/[28px] font-extrabold tracking-[-.03em] text-report-ink')]);
+      expect([m, /<b class="font-extrabold text-report-wordmark">BLD<\/b>/.test(h)]).toEqual([m, true]);
+      expect([m, cls(h, /<span aria-hidden="true" class="([^"]+)">Lot Intelligence</)]).toEqual([m, set('text-[12px]/[16px] font-semibold tracking-[.14em] uppercase text-report-muted')]);
+      expect([m, cls(h, /<h1 class="([^"]+)"/)]).toEqual([m, set('text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink')]);
+    }
+  });
+  it('the footer: three small links in one row, then the copyright on its own line', () => {
+    for (const m of ['login', 'signup', 'reset', 'set'] as const) {
+      const h = html(m);
+      const foot = /<nav aria-label="Footer" class="([^"]+)"><div class="([^"]+)">(.*?)<\/div><span>([^<]+)<\/span><\/nav>/.exec(h);
+      expect([m, set(foot?.[1] ?? ''), set(foot?.[2] ?? ''), foot?.[4]]).toEqual([m, set('mt-2 grid justify-items-start text-[13px]/[18px] text-report-soft'), set('flex flex-wrap gap-x-4'), AUTH_TEXT['footer.copyright']]);
+      const links = [...(foot?.[3] ?? '').matchAll(/<a class="([^"]+)" href="([^"]+)">([^<]+)</g)].map((x) => `${set(x[1] as string)}|${x[2]}|${x[3]}`);
+      const link = set('inline-flex min-h-[44px] items-center text-report-muted no-underline hover:text-report-ink');
+      expect([m, links]).toEqual([m, [`${link}|/terms|Terms of Service`, `${link}|/privacy|Privacy Policy`, `${link}|/help|Help &amp; Support`]]);
+    }
+  });
+});
+
+// task-474 McWeb card 9 step 5b (session 12, dated 2026-11-30; RR-0582; REVIEW-A /login items 3-7, 9, 11, 13): the Log in form as
+// Small Pages v8 login.html frame 1 draws it (:263-274): the head group, labels 600 14/20 t2 (:107), fields 12/16 inside with grey
+// placeholders "you@example.com" and "Password" (:108-109, 266-267), Show as an underlined link (:134, 141), Forgot password? as a link
+// pulled 8 nearer (.row-r :169), the amber button with its shadow (:127), "or" between two hairlines (:170-171), Google as the white
+// bordered button with the small shadow (:128), and "New to MaxBLD? Create account" with the link bold and underlined (:167-168).
+// No Apple button on the web (RR-0586).
+describe('task-474 step 5b: the Log in form as Small Pages v8 draws it', () => {
+  const html = (mode: LoginVariant['mode']): string =>
+    renderToStaticMarkup(createElement(LoginForm, { variant: { mode, text: AUTH_TEXT, afterSignIn: '/parcel-tool' } }));
+  const set = (s: string): string => s.split(/\s+/).filter(Boolean).sort().join(' ');
+  const missing = (have: string, want: string): string[] => want.split(/\s+/).filter((c) => !have.split(/\s+/).includes(c));
+  const LINK = set('inline-flex min-h-[44px] items-center font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink');
+  it('the head group, the labels and the fields with their placeholders', () => {
+    const h = html('login');
+    expect(/<div class="grid gap-2"><h1 /.test(h)).toBe(true);
+    const labels = [...h.matchAll(/<div class="grid gap-2"><label for="([^"]+)" class="([^"]+)">/g)].map((m) => `${m[1]}|${set(m[2] as string)}`);
+    const label = set('text-[14px]/[20px] font-semibold text-report-muted');
+    expect(labels).toEqual([`mx-email|${label}`, `mx-password|${label}`]);
+    expect(/<input id="mx-email" type="email" placeholder="you@example.com"/.test(h)).toBe(true);
+    expect(/<input id="mx-password" type="password" placeholder="Password"/.test(h)).toBe(true);
+    for (const m of h.matchAll(/<input id="mx-[a-z]+"[^>]*class="([^"]+)"/g)) expect(missing(m[1] as string, 'px-4 py-3 text-[16px]/[24px] placeholder:text-report-soft')).toEqual([]);
+    expect(AUTH_TEXT['field.email.placeholder']).toBe('you@example.com');
+  });
+  it('Show and Forgot password? are underlined links; the button, the "or" rule and Google as drawn', () => {
+    const h = html('login');
+    const show = /<button type="button" aria-pressed="false" aria-label="Show password" class="([^"]+)">Show</.exec(h)?.[1] ?? '';
+    expect(missing(show, 'font-semibold text-[14px]/[20px] underline underline-offset-[3px] decoration-report-field')).toEqual([]);
+    expect(/<div class="-my-2 flex text-\[14px\]\/\[20px\]"><a class="([^"]+)" href="\/reset-password">Forgot password\?<\/a><\/div>/.exec(h)?.[1]?.split(/\s+/).sort().join(' ')).toBe(LINK);
+    const submit = /<button type="submit"[^>]*class="([^"]+)"/.exec(h)?.[1] ?? '';
+    expect(missing(submit, 'shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] text-[16px]/[24px] font-bold')).toEqual([]);
+    expect(set((/<div class="([^"]+)">or<\/div>/.exec(h)?.[1] ?? '').replace(/&#x27;/g, "'"))).toBe(set("flex items-center gap-3 text-[13px]/[18px] text-report-soft before:h-px before:flex-1 before:bg-report-line before:content-[''] after:h-px after:flex-1 after:bg-report-line after:content-['']"));
+    const google = /<button type="button" class="([^"]+)">Continue with Google</.exec(h)?.[1] ?? '';
+    expect(missing(google, 'border-report-button-border bg-report-button shadow-report-small font-semibold text-[16px]/[24px]')).toEqual([]);
+    expect(h).not.toContain('Apple');
+  });
+  it('"New to MaxBLD? Create account": the prompt, then the link bold and underlined, 8 apart', () => {
+    const m = /<div class="([^"]+)"><span>New to MaxBLD\?<\/span><a class="([^"]+)" href="\/signup">Create account<\/a><\/div>/.exec(html('login'));
+    expect([set(m?.[1] ?? ''), set(m?.[2] ?? '')]).toEqual([set('flex flex-wrap items-center gap-x-2 text-[14px]/[20px] text-report-muted'), LINK]);
+  });
+});
+
+// task-474 McWeb card 9 step 5c (session 12, dated 2026-11-30; RR-0582; RR-0586 "Sign-up terms checkbox built"; RR-0605 item 5 "Tick the box
+// to continue."; REVIEW-A /signup items 1-3): Create account as create-account.html frame 1 draws it (:264-274): the name placeholder
+// "Your name or team" (:266), the hint 13/18 t3 (:79, 268), and the terms box between the hint and the button (:269; .form .sw 44 high,
+// 14/20 t2, the 22 box first, 12 apart: :114-121), its two links bold and underlined. Create account stays enabled (mock note A9).
+describe('task-474 step 5c: Create account as Small Pages v8 draws it', () => {
+  const html = (mode: LoginVariant['mode']): string =>
+    renderToStaticMarkup(createElement(LoginForm, { variant: { mode, text: AUTH_TEXT, afterSignIn: '/parcel-tool' } }));
+  const set = (x: string): string => x.split(/\s+/).filter(Boolean).sort().join(' ');
+  const LINK = set('inline-flex min-h-[44px] items-center font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink');
+  // Step 5c fix (dated 2026-11-30, by the pictures): the two links inside the sentence are plain inline links (.link, create-account.html:141, 269), so the sentence wraps as one paragraph; a 44 high link block split it over three lines.
+  const INLINE = set('font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink');
+  it('the name placeholder and the 13/18 hint', () => {
+    const h = html('signup');
+    expect(/<input id="mx-name" type="text" placeholder="Your name or team"/.test(h)).toBe(true);
+    expect(set(/<p id="mx-password-h" class="([^"]+)"/.exec(h)?.[1] ?? '')).toBe(set('text-[13px]/[18px] text-report-soft'));
+  });
+  it('the terms box sits between the hint and the button, the box first, its links bold and underlined', () => {
+    const h = html('signup');
+    const m = /<label for="mx-terms" class="([^"]+)"><input id="mx-terms" type="checkbox" class="([^"]+)"[^>]*\/><span>I agree to the <a class="([^"]+)" href="\/terms">Terms of Service<\/a> and <a class="([^"]+)" href="\/privacy">Privacy Policy<\/a>\.<\/span><\/label>/.exec(h);
+    expect([set(m?.[1] ?? ''), set(m?.[2] ?? ''), set(m?.[3] ?? ''), set(m?.[4] ?? '')]).toEqual([set('flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted'), set('h-[22px] w-[22px] flex-none accent-report-ink'), INLINE, INLINE]);
+    const at = (x: string): number => h.indexOf(x);
+    expect(at('id="mx-password-h"') < at('id="mx-terms"') && at('id="mx-terms"') < at('<button type="submit"')).toBe(true);
+    expect(h).not.toMatch(/<button type="submit"[^>]*disabled=""/);
+    for (const m2 of ['login', 'reset', 'set'] as const) expect([m2, h === html(m2) || html(m2).includes('mx-terms')]).toEqual([m2, false]);
+  });
+});
+
+// task-474 McWeb card 9 step 5d (session 12, dated 2026-11-30; RR-0582; REVIEW-A /reset-password item 2): Reset your password as
+// reset-password.html frame 1 draws it (:264-269): "Back to log in" is the text button inside the form under Send reset link (.btn.g :129,
+// :131: 600 16/24, 44 high, on the left axis, underlined 4 below in the soft colour).
+describe('task-474 step 5d: Reset your password as Small Pages v8 draws it', () => {
+  it('Back to log in is the text button inside the form, under the button', () => {
+    const h = renderToStaticMarkup(createElement(LoginForm, { variant: { mode: 'reset', text: AUTH_TEXT, afterSignIn: '/parcel-tool' } }));
+    const m = /<\/button><a class="([^"]+)" href="\/login">Back to log in<\/a><\/form>/.exec(h);
+    expect((m?.[1] ?? '').split(/\s+/).sort().join(' ')).toBe('decoration-report-soft font-semibold hover:decoration-report-ink inline-flex items-center justify-self-start min-h-[44px] text-[16px]/[24px] text-report-ink underline underline-offset-4');
   });
 });

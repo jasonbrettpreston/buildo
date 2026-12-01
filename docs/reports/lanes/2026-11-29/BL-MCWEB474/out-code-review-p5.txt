@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T01:08:55.594Z file_sha256=219b05816c4389f76004d305a68430fbff89f1f860e26551544d4fead26951d9 prompt_sha256=afece938eedf0fd8a086f58d7a2649563aa9715829776ffd2ac656fdfec0b08c
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p5.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "size.row.value#B9.5": "903 sq ft (84 m²)" — two rows carry role size.row.value with brief B9.5 (the unit size and the "Size per unit includes" row), so the one key fills both and the sample now reads "Size per unit includes 903 sq ft (84 m²)", the diff replacing "the basement, not shared stairs and halls"; o3 has the same collision with "1,034 sq ft (96 m²)" — give the basis row its own brief (for example B9.5b) in the page tree and the fill, or exclude it from the role#brief fill, and restore the basis text.
+DEFER severity=MED — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "o3.row.units": "6" — this diff moves o3.row.max to "4,137 sq ft (384 m²)" while o3.row.units stays 6 and o3.unit.value stays 739, and 6 x 739 = 4,434, so the sample report now shows a total its own unit rows contradict (the illustrative side is consistent: 4 x 1,034 = 4,136) — refill o3.row.units and o3.unit.value with 4 and 1,034, or record why the fixture keeps the old unit split.
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "size.row.value#B9.12": "35%" — lot coverage does not follow from the footprint and lot the same file states: 1,292 / 3,057 = 42% for o1, o2 and o4, 640 / 3,057 = 21% for o5 against "8%", 590 / 3,057 = 19% for o6 against "7%", 320 / 3,057 = 10% for o7 against "4%" — recompute the coverage cells from "row.value#F3" and "row.value#B9.11", or note that B9.12 is a zoning limit and not the design's coverage.
+DEFER severity=LOW — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "not_evaluated": [ "o1" ] — Option 1 is declared not evaluated while the fixture still carries "o1.row.storeys": "3" and the sample fills o1 with "2,480", so either the renderer honours the flag and the "every real page golden rebuilds byte for byte" claim in the notes cannot hold, or nothing reads the key and it is dead data — confirm the reader and either re-stamp the real page goldens or drop the key.
+NIT — scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json "field": "gfa_flat_m2", "key": "o2.size.value" — Option 2's artifact max (1,650) is drawn through the engine value binding while Option 3's (4,137) is plain illustrative text, so the two figures the "why" note calls the artifact's own values have different sources and only one moves when the engine changes — bind both the same way (illustrative text for o2, or a value part for o3).
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- The B9.5 role#brief collision writes the unit size into the "Size per unit includes" row in both houseplex options, losing the basis text.
+- Option 3's fixture max moved to 4,137 but its unit count (6) and unit size (739) did not, so 6 x 739 = 4,434 contradicts the stated total.
+- The lot coverage cells do not follow from the footprint divided by the stated lot area (for example 1,292 / 3,057 = 42%, stated 35%).
+
+---
+⏱  285193ms (285.2s)
+📊 Tokens — total: 93638, input: 60660, output: 32978, reasoning: 32090

@@ -339,6 +339,14 @@ const ALLOW: Allow[] = [
   // task-456 X6 (operator RR-0478, MORNING-DECISIONS.md:2502): found once the lock reads && chains (`method === 'email' && …` in sign-up.tsx).
   { file: SIGN_UP, rule: 'NAV-1', component: 'Pressable', handler: "setMethod('phone')", count: 1, kind: 'disclosure', audit: 21,
     why: 'opens the sign-up phone bottom sheet (a sheet is a self-contained task, ios.md:14), gated off by PHONE_AUTH_ENABLED; the same control as the sign-in phone button (audit 17)' },
+  // task-479 (dated 2026-11-30; McApp card 10, PLAN-479-phone-now commit 5; push station run efc75e012-20261130-135912 suite.log:3621-3647): Create
+  // account's error line. errorTarget says which boxes turn red and whether the one error line sits under the terms box (`errorTarget === 'terms' && …`
+  // picks the JSX), and the submit sets it with a literal, so NAV-1 reaches it. It moves nobody: the page, its boxes and its route stay; the result of a
+  // submit, the same family as the Check your email state of the same submit (audit 24, OK-status, "result of a submit, not a page").
+  { file: SIGN_UP, rule: 'NAV-1', component: 'Pressable#signup-submit', handler: "setErrorTarget('fields')", count: 2, kind: 'disclosure', audit: 24,
+    why: 'the submit marks the email and password boxes red and puts the error line under them (an empty form, a server refusal); status on the same page, not a view swap (fe.36: local state is disclosure only)' },
+  { file: SIGN_UP, rule: 'NAV-1', component: 'Pressable#signup-submit', handler: "setErrorTarget('password')", count: 1, kind: 'disclosure', audit: 24,
+    why: 'the submit marks the password box red for a short password (create-account.html:286); status on the same page, not a view swap (fe.36: local state is disclosure only)' },
   // --- Audited FLAGs the rules reach: a real router call missing a guard; not navigation by state. Owed by the named row. ---
   // Dated 2026-11-25 (task-465 McFixV2.1, plan third addendum; prior entry kept as text: { file: WEB_SEARCH, rule: 'NAV-6', component: 'node:Button#select',
   // handler: 'action:push', count: 1, kind: 'flag', audit: 46, why: 'owed: MF-44 (Button component={Link} href={route}, ...)' }): the Select button is gone and
@@ -481,6 +489,13 @@ describe('NAV lock RED in copies of REAL files', () => {
     expect(planted).not.toBe(real);
     expect(scanSource(planted, file).map((f) => f.rule)).toContain('NAV-3');
   });
+  it('sign-up.tsx (task-479): the two terms links carry the link role, and the role removed is reported (NAV-2)', () => {
+    const real = fs.readFileSync(path.join(ROOT, SIGN_UP), 'utf8');
+    expect(scanSource(real, SIGN_UP).filter((f) => f.rule === 'NAV-2')).toEqual([]);
+    const planted = real.replace(/ accessibilityRole="link" testID="signup-terms-/g, ' testID="signup-terms-');
+    expect(planted).not.toBe(real);
+    expect(scanSource(planted, SIGN_UP).filter((f) => f.rule === 'NAV-2').map((f) => f.component)).toEqual(['Text#signup-terms-terms', 'Text#signup-terms-privacy']);
+  });
 });
 
 describe('NAV lock RED on disk: the walk reaches a new file in a new subdirectory of each directory', () => {
@@ -509,8 +524,10 @@ describe('task-271 the retired and fixed sign-in rows (T11, both directions)', (
     const kept = { file: SIGN_IN, rule: 'NAV-1', component: 'Pressable#email-button', handler: "setMode('email')", count: 1, kind: 'exception' as const, audit: 15, why: 'owed: MF-49 (kept on purpose for this case)' };
     expect(judge(scanTree(ROOT).findings, [...ALLOW, kept]).miscounted).toEqual([`${keyOf(kept)}: expected 1, found 0`]);
   });
-  it('the real sign-in and sign-up files carry no NAV finding but the two phone-sheet disclosures (audit 17, 21)', () => {
+  // Dated 2026-11-30 (task-479): Create account gained its error line (audit 24, the two entries above); prior title "... but the two phone-sheet
+  // disclosures (audit 17, 21)" and prior value [17, 21].
+  it('the real sign-in and sign-up files carry no NAV finding but the two phone-sheet disclosures (audit 17, 21) and Create account\'s error line (audit 24)', () => {
     const f = scanTree(ROOT).findings.filter((x) => x.file === SIGN_IN || x.file === SIGN_UP);
-    expect([...new Set(f.map((x) => ALLOW.find((a) => keyOf(a) === keyOf(x))?.audit))].sort()).toEqual([17, 21]);
+    expect([...new Set(f.map((x) => ALLOW.find((a) => keyOf(a) === keyOf(x))?.audit))].sort()).toEqual([17, 21, 24]);
   });
 });

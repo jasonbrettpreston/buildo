@@ -1,0 +1,1478 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:72fddf2c5b2f883a23c8d124b29d709f72f40e5201f98e0b3f7fcfde6a78a352 part 1 of 1 chunk 3 of 5
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 3 of 5 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["mobile/__tests__/signUp.behaviour.test.tsx","mobile/__tests__/spec99.mandates.lint.test.ts","mobile/__tests__/useAuth.test.ts","mobile/app.json","mobile/app/(app)/parcel-tool/_layout.tsx","mobile/app/(auth)/confirm.tsx","mobile/app/(auth)/sign-in.tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/mobile/__tests__/signUp.behaviour.test.tsx b/mobile/__tests__/signUp.behaviour.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..88ece6ba0e59de22d7effdfb650987b4fa31d560
+--- /dev/null
++++ b/mobile/__tests__/signUp.behaviour.test.tsx
+@@ -0,0 +1,379 @@
++// SPEC LINK: docs/specs/03-mobile/93_mobile_auth.md §4 and §5 Step 5 (dated notes 2026-11-30), docs/specs/03-mobile/98_mobile_testing_protocol.md §4
++//            (behaviour tests), docs/specs/00-architecture/117_maxbld_brand.md §6 and §7 (Daylight).
++//
++// task-479 (PLAN-479-phone-now commit 5; RR-0582, MORNING-DECISIONS.md:3006 "They should follow or be exactly the same are the MAxBLD Small Pages";
++// RR-0583, :3010; RR-0594, :3064 "sounds good!"): Create account is Small Pages v8 create-account.html, value by value: the same lockup and place as
++// Log in, the title Create your account and its lead, Full name, Email, Password with Show and the hint At least 6 characters., the terms box, Create
++// account, Already have an account? Log in, the footer. Confirm password is gone (Forgot password? landed in commit 4, regression#1). A short password
++// reads Use at least 6 characters. under a red box (state 2); an unticked box reads Tick the box to continue. (carried question Q1, the web's words);
++// a second press while busy does not call signUp again. Check your email (state 3): Resend link, Back to log in, Not there? ... Use a different email.
++// The Confirm page (state 5): Link expired, Ask for a new link., Back to log in (Send a new link is task-476's, departure D9). The pages render
++// inside a 375 px View.
++// task-479 commit 6 (RR-0582): or, Continue with Google and Apple's own Continue button (iOS only, D3) under Create account, as the mock draws them
++// (create-account.html:272-273; focus order Create account, Google, Apple, Log in); both come from src/hooks/useProviderSignIn.ts with the linking
++// sheet, so an email that already has an account opens the same sheet here, and one guard covers Create account, Google and Apple.
++// task-479 (RR-0612 item 5, MORNING-DECISIONS.md:3140 "5. yes"; ruled departure D11 from the mock's note A9): Google and Apple wait for the terms
++// box as Create account does: unticked, a tap opens no picker and shows Tick the box to continue. under the box; Log in is unchanged.
++require('react-native-css-interop/test');
++import * as React from 'react';
++import { Keyboard, Platform, View } from 'react-native';
++import fs from 'node:fs';
++import path from 'node:path';
++import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
++
++jest.mock('react-native-safe-area-context', () => {
++  const { View } = jest.requireActual('react-native');
++  return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
++});
++const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) };
++let mockParams: Record<string, string> = {};
++jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
++jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), NotificationFeedbackType: { Success: 'success', Error: 'error' } }));
++jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
++jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureMessage: jest.fn(), addBreadcrumb: jest.fn() }));
++const mockAppleSignIn = jest.fn();
++jest.mock('expo-apple-authentication', () => {
++  const R = jest.requireActual('react');
++  const { View } = jest.requireActual('react-native');
++  return {
++    AppleAuthenticationButton: (p: Record<string, unknown>) => R.createElement(View, { testID: 'apple-button', ...p }),
++    AppleAuthenticationButtonType: { SIGN_IN: 0, CONTINUE: 1, SIGN_UP: 2 },
++    AppleAuthenticationButtonStyle: { WHITE: 0, WHITE_OUTLINE: 1, BLACK: 2 },
++    AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
++    signInAsync: (...a: unknown[]) => mockAppleSignIn(...a),
++  };
++});
++const mockGoogleSignIn = jest.fn();
++jest.mock('@react-native-google-signin/google-signin', () => ({ GoogleSignin: { configure: jest.fn(), hasPlayServices: jest.fn(async () => true), signIn: (...a: unknown[]) => mockGoogleSignIn(...a) }, isSuccessResponse: (r: { type?: string } | undefined) => r?.type === 'success', isErrorWithCode: () => false, statusCodes: {} }));
++jest.mock('@/lib/appleAuth', () => ({ prepareAppleNonce: jest.fn(async () => ({ rawNonce: 'raw-nonce', hashedNonce: 'hashed-nonce' })) }));
++jest.mock('@/components/auth/GoogleSignInButton', () => {
++  const R = jest.requireActual('react');
++  const { Pressable } = jest.requireActual('react-native');
++  return { GoogleSignInButton: (p: { onPress: () => void; label?: string }) => R.createElement(Pressable, { testID: 'google-button', onPress: p.onPress, accessibilityLabel: p.label }) };
++});
++const mockSheetExpand = jest.fn();
++const mockSheetClose = jest.fn();
++jest.mock('@/components/auth/AccountLinkingSheet', () => {
++  const R = jest.requireActual('react');
++  const { Pressable } = jest.requireActual('react-native');
++  return {
++    AccountLinkingSheet: R.forwardRef((p: { newMethod: string; onLinkPress: () => void }, ref: unknown) => {
++      R.useImperativeHandle(ref, () => ({ expand: mockSheetExpand, close: mockSheetClose }));
++      return R.createElement(Pressable, { testID: 'linking-sheet-back', onPress: p.onLinkPress, accessibilityHint: p.newMethod });
++    }),
++  };
++});
++const mockSignUp = jest.fn();
++const mockIdToken = jest.fn();
++jest.mock('@/lib/supabase', () => ({ supabase: { auth: { signUp: (...a: unknown[]) => mockSignUp(...a), signInWithIdToken: (...a: unknown[]) => mockIdToken(...a), linkIdentity: jest.fn() } } }));
++const mockTrack = jest.fn();
++jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
++const mockResend = jest.fn(async () => ({ ok: true, message: 'We sent a new link.' }));
++const mockExchange = jest.fn();
++jest.mock('@/lib/confirmEmail', () => ({ resendSignupConfirmation: (...a: unknown[]) => mockResend(...(a as [])), exchangeConfirmationCode: (...a: unknown[]) => mockExchange(...a) }));
++const mockOpenPage = jest.fn(async () => undefined);
++jest.mock('@/lib/maxbldHelp', () => ({ openMaxbldPage: (...a: unknown[]) => mockOpenPage(...(a as [])), openResetPassword: jest.fn() }));
++jest.mock('@/components/auth/PhoneInputField', () => ({ PhoneInputField: () => null }));
++jest.mock('@/components/auth/OtpInputField', () => ({ OtpInputField: () => null }));
++
++const SignUp = require('../app/(auth)/sign-up').default as React.ComponentType;
++const Confirm = require('../app/(auth)/confirm').default as React.ComponentType;
++const Page = () => <View style={{ width: 375 }}><SignUp /></View>;
++const cls = (id: string) => String(screen.getByTestId(id).props.className);
++const fill = (name: string, email: string, pw: string) => {
++  fireEvent.changeText(screen.getByTestId('signup-name-input'), name);
++  fireEvent.changeText(screen.getByTestId('signup-email-input'), email);
++  fireEvent.changeText(screen.getByTestId('signup-password-input'), pw);
++};
++
++beforeEach(() => {
++  mockGoogleSignIn.mockReset(); mockAppleSignIn.mockReset(); mockIdToken.mockReset(); mockTrack.mockClear(); mockSheetExpand.mockClear(); mockSheetClose.mockClear();
++  mockSignUp.mockReset(); mockResend.mockClear(); mockExchange.mockReset(); mockOpenPage.mockClear(); mockParams = {};
++  mockRouter.push.mockClear(); mockRouter.replace.mockClear(); mockRouter.back.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(false);
++  jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
++});
++afterEach(() => jest.restoreAllMocks());
++
++describe('Create account is Small Pages v8 create-account.html (commit 5)', () => {
++  it('the lockup is the Log in lockup (same classes, same place, RR-0583); the title and lead are the mock\'s', () => {
++    render(<Page />);
++    expect(screen.getByText('MaxBLD')).toBeTruthy();
++    expect(String(screen.getByTestId('auth-wordmark').props.className)).toContain('text-[24px] leading-[28px] font-extrabold tracking-[-0.72px] text-report-ink');
++    expect(screen.getByText('BLD').props.style).toEqual(expect.objectContaining({ color: '#b45309' }));
++    expect(String(screen.getByText('Lot Intelligence').props.className)).toContain('uppercase');
++    const h = screen.getByRole('header', { name: 'Create your account' });
++    expect(String(h.props.className)).toContain('text-[22px] leading-[28px] font-bold tracking-[-0.22px] text-report-ink');
++    expect(String(screen.getByText('One account for maxbld.ca and the app.').props.className)).toContain('text-[16px] leading-[24px] text-report-muted');
++    expect(screen.getByTestId('signup-scroll').props.contentContainerStyle).toEqual({ flexGrow: 1, paddingTop: 48, paddingHorizontal: 16, paddingBottom: 32, gap: 24 });
++    expect(cls('signup-screen')).toContain('bg-report-page');
++  });
++  it('Full name, Email, Password with their placeholders; Show; the hint; no Confirm password', () => {
++    render(<Page />);
++    for (const l of ['Full name', 'Email', 'Password']) expect(String(screen.getByText(l).props.className)).toContain('text-[14px] leading-[20px] font-semibold text-report-muted');
++    expect(screen.getByTestId('signup-name-input').props.placeholder).toBe('Your name or team');
++    expect(screen.getByTestId('signup-email-input').props.placeholder).toBe('you@example.com');
++    expect(screen.getByTestId('signup-password-input').props.placeholder).toBe('Password');
++    expect(screen.getByTestId('signup-password-input').props.textContentType).toBe('newPassword');
++    expect(screen.queryByTestId('signup-confirm-input')).toBeNull();
++    expect(screen.queryByPlaceholderText('Confirm password')).toBeNull();
++    expect(String(screen.getByText('At least 6 characters.').props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
++    fireEvent.press(screen.getByRole('button', { name: 'Show password' }));
++    expect(screen.getByTestId('signup-password-input').props.secureTextEntry).toBe(false);
++    for (const b of ['signup-name-box', 'signup-email-box', 'signup-password-box']) expect(cls(b)).toContain('border border-report-field');
++  });
++  it('the terms box: a 44 px checkbox row, 14/20 #4d4841, with the two links opening the web pages', () => {
++    render(<Page />);
++    const box = screen.getByRole('checkbox');
++    expect(box.props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
++    expect(String(box.props.className)).toContain('min-h-[44px]');
++    expect(String(screen.getByTestId('signup-terms-mark').props.className)).toContain('h-[22px] w-[22px] items-center justify-center rounded-[2px] border bg-report-card');
++    // the picture pair (create-account.html:269 at 390): the unticked box is the native checkbox the mock renders, 1 px #767676, radius 2
++    expect(screen.getByTestId('signup-terms-mark').props.style).toEqual(expect.objectContaining({ borderColor: '#767676' }));
++    fireEvent.press(box);
++    expect(screen.getByRole('checkbox').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
++    expect(String(screen.getByTestId('signup-terms-mark').props.className)).toContain('bg-report-ink');
++    fireEvent.press(screen.getByTestId('signup-terms-terms'));
++    fireEvent.press(screen.getByTestId('signup-terms-privacy'));
++    expect(mockOpenPage.mock.calls).toEqual([['terms'], ['privacy']]);
++  });
++  it('a short password: Use at least 6 characters. under a red password box, no call', async () => {
++    render(<Page />);
++    fill('A', 'a@example.invalid', '123');
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(mockSignUp).not.toHaveBeenCalled();
++    const e = screen.getByTestId('signup-error');
++    expect(within(e).getByText('Use at least 6 characters.')).toBeTruthy();
++    expect(String(e.props.className)).toContain('text-[14px] leading-[20px] text-report-no');
++    expect(cls('signup-password-box')).toContain('border-report-no');
++    expect(screen.queryByText('At least 6 characters.')).toBeNull();
++  });
++  it('an unticked box: Tick the box to continue. under the box, no call', async () => {
++    render(<Page />);
++    fill('A', 'a@example.invalid', '123456');
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(mockSignUp).not.toHaveBeenCalled();
++    expect(String(screen.getByTestId('signup-terms-error').props.className)).toContain('text-report-no');
++    expect(screen.getByText('Tick the box to continue.')).toBeTruthy();
++  });
++  it('Create account sends the email, the password, the redirect and the full name; a second press while busy does not call again', async () => {
++    let finish: (v: unknown) => void = () => undefined;
++    mockSignUp.mockImplementation(() => new Promise((r) => { finish = r; }));
++    render(<Page />);
++    expect(cls('signup-submit')).toContain('min-h-[48px] w-full items-center justify-center rounded-[12px] bg-report-amber');
++    fill('Harbourline Realty Team', 'a@example.invalid', '123456');
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(screen.getByText('Creating account…')).toBeTruthy();
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(mockSignUp).toHaveBeenCalledTimes(1);
++    expect(mockSignUp).toHaveBeenCalledWith({ email: 'a@example.invalid', password: '123456', options: { emailRedirectTo: 'maxbld://auth/confirm', data: { full_name: 'Harbourline Realty Team' } } });
++    await act(async () => { finish({ data: { session: null }, error: null }); });
++    expect(screen.getByTestId('signup-check-email')).toBeTruthy();
++  });
++  it('Already have an account? then Log in: a 44 px link, back with history else replace', () => {
++    render(<Page />);
++    expect(String(screen.getByText('Already have an account?').props.className)).toContain('text-[14px] leading-[20px] text-report-muted');
++    const l = screen.getByTestId('sign-in-link');
++    expect([l.props.accessibilityRole, l.props.accessibilityLabel]).toEqual(['button', 'Log in']);
++    fireEvent.press(l);
++    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
++    const src = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-up.tsx'), 'utf8');
++    expect(src).toMatch(/testID="sign-in-link"[\s\S]{0,40}className="min-h-\[44px\] justify-center"|className="min-h-\[44px\] justify-center"[\s\S]{0,40}testID="sign-in-link"/);
++  });
++  it('the footer: three links open the web pages; © MaxBLD', () => {
++    render(<Page />);
++    for (const [label, page] of [['Terms of Service', 'terms'], ['Privacy Policy', 'privacy'], ['Help & Support', 'help']] as const) {
++      fireEvent.press(screen.getByRole('link', { name: label }));
++      expect(mockOpenPage).toHaveBeenLastCalledWith(page);
++    }
++    expect(screen.getByText('© MaxBLD')).toBeTruthy();
++  });
++});
++
++describe('Create account: or, Continue with Google and Continue with Apple (commit 6, create-account.html:272-273)', () => {
++  type N = { props: Record<string, unknown>; children: N[] | null };
++  const googleOk = { type: 'success', data: { idToken: 'google-id-token', user: { email: 'a@example.invalid' } } };
++  const ids = () => {
++    const out: string[] = [];
++    const walk = (n: N | string | null): void => {
++      if (n === null || typeof n === 'string') return;
++      const id = n.props?.testID;
++      if (typeof id === 'string' && !out.includes(id)) out.push(id);
++      for (const c of n.children ?? []) walk(c as N);
++    };
++    walk(screen.toJSON() as unknown as N);
++    return out;
++  };
++  it('or sits between two 1 px lines, 13/18 #655f55; Google reads Continue with Google; the order is Create account, or, Google, Apple, Log in', () => {
++    jest.replaceProperty(Platform, 'OS', 'ios');
++    render(<Page />);
++    expect(String(screen.getByText('or').props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
++    expect(screen.getAllByTestId('or-line').map((n) => String(n.props.className))).toEqual(['h-px flex-1 bg-report-line', 'h-px flex-1 bg-report-line']);
++    expect(screen.getByTestId('google-button').props.accessibilityLabel).toBe('Continue with Google');
++    const seq = ['signup-submit', 'or-line', 'google-button', 'apple-button', 'sign-in-link'].map((id) => ids().indexOf(id));
++    expect(seq.every((v) => v >= 0)).toBe(true);
++    expect([...seq].sort((a, b) => a - b)).toEqual(seq);
++  });
++  it('iOS: Apple\'s own button, type CONTINUE, style WHITE_OUTLINE, radius 12, 48 high (D3); Android: none', () => {
++    jest.replaceProperty(Platform, 'OS', 'ios');
++    const { unmount } = render(<Page />);
++    const a = screen.getByTestId('apple-button');
++    expect([a.props.buttonType, a.props.buttonStyle, a.props.cornerRadius]).toEqual([1, 1, 12]);
++    expect(a.props.style).toEqual({ width: '100%', height: 48 });
++    unmount();
++    jest.replaceProperty(Platform, 'OS', 'android');
++    render(<Page />);
++    expect(screen.queryByTestId('apple-button')).toBeNull();
++    expect(screen.getByTestId('google-button')).toBeTruthy();
++  });
++  it('Check your email shows no Google or Apple (the form state only)', async () => {
++    mockSignUp.mockResolvedValue({ data: { session: null }, error: null });
++    render(<Page />);
++    fill('A', 'a@example.invalid', '123456');
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(screen.getByTestId('signup-check-email')).toBeTruthy();
++    expect(screen.queryByTestId('google-button')).toBeNull();
++  });
++  it('Google: the token goes to the server with no nonce; a provider error shows the mapped words in the error line', async () => {
++    mockGoogleSignIn.mockResolvedValue(googleOk);
++    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
++    render(<Page />);
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockIdToken).toHaveBeenCalledWith({ provider: 'google', token: 'google-id-token' });
++    expect(within(screen.getByTestId('signup-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
++    expect(mockTrack).toHaveBeenCalledWith('auth_method_failed', { method: 'google', code: 'over_request_rate_limit' });
++    expect(mockSignUp).not.toHaveBeenCalled();
++  });
++  it('Google with an email that already has an account opens the linking sheet naming Google; Back to log in goes to Log in', async () => {
++    mockGoogleSignIn.mockResolvedValue(googleOk);
++    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'email_exists' } });
++    render(<Page />);
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockSheetExpand).toHaveBeenCalledTimes(1);
++    expect(screen.getByTestId('linking-sheet-back').props.accessibilityHint).toBe('Google');
++    expect(mockTrack).toHaveBeenCalledWith('auth_account_link_shown', { new_method: 'google' });
++    expect(screen.queryByTestId('signup-error')).toBeNull();
++    fireEvent.press(screen.getByTestId('linking-sheet-back'));
++    expect(mockSheetClose).toHaveBeenCalledTimes(1);
++    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
++  });
++  it('Google: a second tap while the first is in flight does not open the picker again', async () => {
++    let finish: (v: unknown) => void = () => undefined;
++    mockGoogleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
++    render(<Page />);
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockGoogleSignIn).toHaveBeenCalledTimes(1);
++    await act(async () => { finish({ type: 'cancelled', data: null }); });
++  });
++  it('Apple (iOS): the hash goes to Apple and the raw nonce to the server; a provider error shows; a second tap opens nothing', async () => {
++    jest.replaceProperty(Platform, 'OS', 'ios');
++    let finish: (v: unknown) => void = () => undefined;
++    mockAppleSignIn.mockImplementation(() => new Promise((r) => { finish = r; }));
++    mockIdToken.mockResolvedValue({ data: { user: null }, error: { code: 'over_request_rate_limit' } });
++    render(<Page />);
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
++    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
++    expect(mockAppleSignIn).toHaveBeenCalledTimes(1);
++    expect(mockAppleSignIn).toHaveBeenCalledWith(expect.objectContaining({ nonce: 'hashed-nonce' }));
++    await act(async () => { finish({ identityToken: 'apple-id-token', email: 'a@example.invalid' }); });
++    expect(mockIdToken).toHaveBeenCalledWith({ provider: 'apple', token: 'apple-id-token', nonce: 'raw-nonce' });
++    expect(within(screen.getByTestId('signup-error')).getByText('Too many attempts. Try again in a few minutes.')).toBeTruthy();
++  });
++  it('RR-0612 item 5: unticked, Google and Apple open no picker and show Tick the box to continue. under the box; ticking clears it and Google goes', async () => {
++    jest.replaceProperty(Platform, 'OS', 'ios');
++    mockGoogleSignIn.mockResolvedValue({ type: 'cancelled', data: null });
++    render(<Page />);
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockGoogleSignIn).not.toHaveBeenCalled();
++    expect(mockIdToken).not.toHaveBeenCalled();
++    const e = screen.getByTestId('signup-terms-error');
++    expect(within(e).getByText('Tick the box to continue.')).toBeTruthy();
++    expect(String(e.props.className)).toContain('text-[14px] leading-[20px] text-report-no');
++    expect(screen.queryByTestId('signup-error')).toBeNull();
++    await act(async () => { fireEvent(screen.getByTestId('apple-button'), 'press'); });
++    expect(mockAppleSignIn).not.toHaveBeenCalled();
++    expect(screen.getByTestId('signup-terms-error')).toBeTruthy();
++    fireEvent.press(screen.getByRole('checkbox'));
++    expect(screen.queryByTestId('signup-terms-error')).toBeNull();
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockGoogleSignIn).toHaveBeenCalledTimes(1);
++  });
++  it('one guard: Google while Create account is in flight starts nothing, and Create account while Google is in flight sends nothing', async () => {
++    let finishUp: (v: unknown) => void = () => undefined;
++    mockSignUp.mockImplementation(() => new Promise((r) => { finishUp = r; }));
++    render(<Page />);
++    fill('A', 'a@example.invalid', '123456');
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    expect(mockGoogleSignIn).not.toHaveBeenCalled();
++    await act(async () => { finishUp({ data: { session: null }, error: { code: 'over_request_rate_limit' } }); });
++    let finishG: (v: unknown) => void = () => undefined;
++    mockGoogleSignIn.mockImplementation(() => new Promise((r) => { finishG = r; }));
++    await act(async () => { fireEvent.press(screen.getByTestId('google-button')); });
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++    expect(mockSignUp).toHaveBeenCalledTimes(1);
++    await act(async () => { finishG({ type: 'cancelled', data: null }); });
++  });
++});
++
++describe('Check your email (create-account.html state 3)', () => {
++  const toCheck = async () => {
++    mockSignUp.mockResolvedValue({ data: { session: null }, error: null });
++    render(<Page />);
++    fill('A', 'a@example.invalid', '123456');
++    fireEvent.press(screen.getByRole('checkbox'));
++    await act(async () => { fireEvent.press(screen.getByTestId('signup-submit')); });
++  };
++  it('the title, the lead with the address, Resend link, Back to log in and the Not there? line', async () => {
++    await toCheck();
++    expect(screen.getByRole('header', { name: 'Check your email' })).toBeTruthy();
++    expect(screen.getByText(/We sent a link to/)).toBeTruthy();
++    expect(screen.getByText('a@example.invalid')).toBeTruthy();
++    expect(screen.getByText(/Open it on this device to finish\./)).toBeTruthy();
++    expect(cls('signup-resend')).toContain('bg-report-button border border-report-button-border');
++    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
++    expect(mockResend).toHaveBeenCalledWith('a@example.invalid');
++    expect(screen.getByTestId('signup-resend-message')).toBeTruthy();
++    fireEvent.press(screen.getByRole('button', { name: 'Back to log in' }));
++    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
++    expect(String(screen.getByText(/Not there\? Check your spam folder\. Wrong address\?/).props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
++  });
++  it('Use a different email returns to the form with the typed values', async () => {
++    await toCheck();
++    fireEvent.press(screen.getByTestId('signup-different-email'));
++    expect(screen.queryByTestId('signup-check-email')).toBeNull();
++    expect(screen.getByTestId('signup-email-input').props.value).toBe('a@example.invalid');
++  });
++});
++
++describe('Confirm (create-account.html state 5)', () => {
++  it('a missing code: Link expired, Ask for a new link., Back to log in replaces to log in', async () => {
++    mockParams = {};
++    render(<View style={{ width: 375 }}><Confirm /></View>);
++    await act(async () => undefined);
++    expect(screen.getByRole('header', { name: 'Link expired' })).toBeTruthy();
++    expect(screen.getByText('Ask for a new link.')).toBeTruthy();
++    expect(screen.getByText('MaxBLD')).toBeTruthy();
++    const b = screen.getByTestId('confirm-back-to-sign-in');
++    expect(b.props.accessibilityLabel).toBe('Back to log in');
++    fireEvent.press(b);
++    expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
++    expect(String(screen.getByTestId('confirm-screen').props.className)).toContain('bg-report-page');
++  });
++  it('the same-device failure keeps its own words on the same frame', async () => {
++    mockParams = { code: 'x' };
++    mockExchange.mockResolvedValue({ ok: false, reason: 'same-device' });
++    render(<Confirm />);
++    await act(async () => undefined);
++    expect(screen.getByTestId('confirm-error-same-device')).toBeTruthy();
++    expect(screen.getByRole('header', { name: 'Almost there' })).toBeTruthy();
++  });
++});
+diff --git a/mobile/__tests__/spec99.mandates.lint.test.ts b/mobile/__tests__/spec99.mandates.lint.test.ts
+index db1c7772ab5bac2b76c4ee8915287bf6763fed83..3bedc57fc3ce34f478daad5fefb465a8981d19df 100644
+--- a/mobile/__tests__/spec99.mandates.lint.test.ts
++++ b/mobile/__tests__/spec99.mandates.lint.test.ts
+@@ -447,11 +447,18 @@ const MANDATES: Mandate[] = [
+       // emit auth_method_attempted + at least one of {succeeded, failed}
+       // in sign-in.tsx. Phone is 2-step (SMS+OTP) — succeeded fires from
+       // handleVerifyOtp, failed can fire from either step.
++      // task-479 commit 6 (RR-0582): the apple and google handlers live in
++      // src/hooks/useProviderSignIn.ts (Log in and Create account share it),
++      // so their cases read that file; email and phone stay on sign-in.tsx.
++      // The regexes are unchanged.
+       const path1 = path.join(MOBILE_ROOT, 'app/(auth)/sign-in.tsx');
+       const src = stripComments(readOrEmpty(path1));
+       if (!src) return 'mobile/app/(auth)/sign-in.tsx missing';
++      const hookPath = path.join(MOBILE_ROOT, 'src/hooks/useProviderSignIn.ts');
++      const hookSrc = stripComments(readOrEmpty(hookPath));
++      if (!hookSrc) return 'mobile/src/hooks/useProviderSignIn.ts missing';
+ 
+-      const checks: Array<[string, RegExp]> = [
++      const providerChecks: Array<[string, RegExp]> = [
+         // Apple
+         ['apple attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]apple['"]/],
+         ['apple succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]apple['"]/],
+@@ -460,6 +467,13 @@ const MANDATES: Mandate[] = [
+         ['google attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
+         ['google succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
+         ['google failed', /track\(\s*['"]auth_method_failed['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
++      ];
++      for (const [label, pattern] of providerChecks) {
++        if (!pattern.test(hookSrc)) {
++          return `useProviderSignIn.ts missing track() for ${label} — Spec 99 §7.7 requires every auth method to emit attempted + at least one outcome`;
++        }
++      }
++      const checks: Array<[string, RegExp]> = [
+         // Email
+         ['email attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]email['"]/],
+         ['email succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]email['"]/],
+diff --git a/mobile/__tests__/useAuth.test.ts b/mobile/__tests__/useAuth.test.ts
+index 4aad1455b6a66ad0f8665f25dc966cb2b76aed2e..5ff0df9ca3fdba2096297680e290a10bb06814aa 100644
+--- a/mobile/__tests__/useAuth.test.ts
++++ b/mobile/__tests__/useAuth.test.ts
+@@ -468,8 +468,12 @@ describe('initSupabaseAuthListener', () => {
+ });
+ 
+ describe('mapSupabaseError', () => {
+-  it('returns user-facing message for invalid credentials', () => {
+-    expect(mapSupabaseError('invalid_credentials')).toBe('Incorrect email or password.');
++  // task-479 (PLAN-479-phone-now commit 4; RR-0582): the words of Small Pages v8 login.html:302 and create-account.html:286.
++  it('returns user-facing message for invalid credentials (the mock sentence)', () => {
++    expect(mapSupabaseError('invalid_credentials')).toBe('Wrong email or password. Try again or reset your password.');
++  });
++  it('a weak password reads as the client check does: Use at least 6 characters.', () => {
++    expect(mapSupabaseError('weak_password')).toBe('Use at least 6 characters.');
+   });
+ 
+   it('returns rate-limit message for all three GoTrue rate-limit codes', () => {
+@@ -620,15 +624,17 @@ describe('nonce contracts (Spec 93 §2.3 + P2-F3.1 verification)', () => {
+     expect(sent).not.toHaveProperty('nonce');
+   });
+ 
+-  it('sign-in.tsx wires Apple WITH nonce and Google WITHOUT (source lock)', () => {
++  it('useProviderSignIn.ts wires Apple WITH nonce and Google WITHOUT (source lock)', () => {
+     // Static source-scan (repo pattern: storeReset.coverage.test.ts) pinning
+     // the call-site shapes inside the screen, which has no RTL harness.
++    // task-479 commit 6 (RR-0582): the two handlers moved from sign-in.tsx to
++    // the hook Log in and Create account share; the regexes are unchanged.
+     // eslint-disable-next-line @typescript-eslint/no-require-imports
+     const fs = require('fs') as typeof import('fs');
+     // eslint-disable-next-line @typescript-eslint/no-require-imports
+     const path = require('path') as typeof import('path');
+     const src = fs.readFileSync(
+-      path.resolve(__dirname, '../app/(auth)/sign-in.tsx'),
++      path.resolve(__dirname, '../src/hooks/useProviderSignIn.ts'),
+       'utf-8',
+     );
+     // Apple: fresh pair per attempt, hash to Apple, raw to Supabase.
+diff --git a/mobile/app.json b/mobile/app.json
+index 61b4baf45f428015cfe7bc15d09aa396cf1cc79e..013a7044684929c50d368fe4ae63e6ec39f84383 100644
+--- a/mobile/app.json
++++ b/mobile/app.json
+@@ -6,11 +6,7 @@
+     "scheme": "maxbld",
+     "orientation": "portrait",
+     "icon": "./assets/icon.png",
+-    "userInterfaceStyle": "automatic",
+-    "splash": {
+-      "resizeMode": "contain",
+-      "backgroundColor": "#09090b"
+-    },
++    "userInterfaceStyle": "light",
+     "ios": {
+       "supportsTablet": true,
+       "bundleIdentifier": "ca.maxbld.app",
+@@ -42,6 +38,13 @@
+     "plugins": [
+       "expo-router",
+       "expo-font",
++      [
++        "expo-splash-screen",
++        {
++          "backgroundColor": "#f4f1eb",
++          "resizeMode": "contain"
++        }
++      ],
+       [
+         "expo-notifications",
+         {
+diff --git a/mobile/app/(app)/parcel-tool/_layout.tsx b/mobile/app/(app)/parcel-tool/_layout.tsx
+index 431a57c58e2abb19d99fab84b1cf351ec1a1ed38..30006cc484b3bb24f45a9d3e73acbc2af01313b1 100644
+--- a/mobile/app/(app)/parcel-tool/_layout.tsx
++++ b/mobile/app/(app)/parcel-tool/_layout.tsx
+@@ -34,7 +34,7 @@ import { View } from 'react-native';
+ import { Stack, useRouter, usePathname } from 'expo-router';
+ import { ParcelShelf } from '@/components/parcel/ParcelShelf';
+ import { activeParcelTab, PARCEL_TAB_ROUTE, type ParcelTab } from '@/lib/parcelSearchMatch';
+-import { PARCEL_SHELF_HEX } from '@/constants/parcelSearch';
++import { SHELF_HEX } from '@/constants/shelf';
+ 
+ export default function ParcelToolLayout() {
+   const router = useRouter();
+@@ -51,7 +51,7 @@ export default function ParcelToolLayout() {
+   );
+ 
+   return (
+-    <View style={{ flex: 1, backgroundColor: PARCEL_SHELF_HEX.screen }}>
++    <View style={{ flex: 1, backgroundColor: SHELF_HEX.screen }}>
+       <Stack screenOptions={{ headerShown: false }}>
+         <Stack.Screen name="index" />
+         <Stack.Screen name="[parcelId]" />
+diff --git a/mobile/app/(auth)/confirm.tsx b/mobile/app/(auth)/confirm.tsx
+index 98d40fc77c631fedd86873ce17e225abcdd8ac65..110d783ef7e1e7ede7c97ce68a90b54f77064756 100644
+--- a/mobile/app/(auth)/confirm.tsx
++++ b/mobile/app/(auth)/confirm.tsx
+@@ -16,11 +16,17 @@
+ //   - 'same-device'  — PKCE code verifier missing/mismatched (link opened on a
+ //                      different device/install, or AsyncStorage cleared since
+ //                      signUp()) → "open on the device you signed up with" copy
+-import { View, Text, Pressable, ActivityIndicator } from 'react-native';
++// Dated 2026-11-30 (task-479, PLAN-479-phone-now commit 5; RR-0582, MORNING-DECISIONS.md:3006; RR-0583, :3010): both states sit on the auth frame of
++// Small Pages v8 (create-account.html state 5): the Log in lockup in the same place, the title (Link expired, or Almost there for the same-device
++// case) and its lead, and Back to log in as the mock's text button. Link expired takes the mock's words (Ask for a new link.); its Send a new link
++// button is task-476's (departure D9). While the code is exchanged the frame shows the lockup and Confirming your email…
++import { View, Text, Pressable, ActivityIndicator, ScrollView } from 'react-native';
+ import { SafeAreaView } from 'react-native-safe-area-context';
+ import { useEffect, useRef, useState } from 'react';
+ import { useRouter, useLocalSearchParams } from 'expo-router';
+ import { exchangeConfirmationCode, type ConfirmFailureReason } from '@/lib/confirmEmail';
++import { openMaxbldPage } from '@/lib/maxbldHelp';
++import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE } from '@/constants/authPage';
+ 
+ type ConfirmStatus = 'exchanging' | ConfirmFailureReason;
+ 
+@@ -48,44 +54,72 @@ export default function ConfirmScreen() {
+     });
+   }, [params.code]);
+ 
++  const lockup = (
++    <View className={AUTH_PAGE.lockup}>
++      <Text className={AUTH_PAGE.wordmark} testID="auth-wordmark">
++        {AUTH_COPY.wordmarkMax}
++        <Text className={AUTH_PAGE.wordmarkBld} style={{ color: AUTH_HEX.wordmark }}>{AUTH_COPY.wordmarkBld}</Text>
++      </Text>
++      <Text className={AUTH_PAGE.tagline}>{AUTH_COPY.tagline}</Text>
++    </View>
++  );
++
+   if (status === 'exchanging') {
+     return (
+-      <SafeAreaView className="flex-1 bg-zinc-950">
+-        <View className="flex-1 items-center justify-center px-6" testID="confirm-exchanging">
+-          <ActivityIndicator size="small" color="#f59e0b" />
+-          <Text className="text-zinc-400 text-sm text-center mt-4">
+-            Confirming your email…
+-          </Text>
+-        </View>
++      <SafeAreaView className={AUTH_PAGE.screen} testID="confirm-screen">
++        <ScrollView contentContainerStyle={AUTH_SCREEN_STYLE}>
++          {lockup}
++          <View className="flex-row items-center gap-[8px]" testID="confirm-exchanging">
++            <ActivityIndicator size="small" color={AUTH_HEX.spinner} />
++            <Text className={AUTH_PAGE.lead}>Confirming your email…</Text>
++          </View>
++        </ScrollView>
+       </SafeAreaView>
+     );
+   }
+ 
+   const isSameDevice = status === 'same-device';
+   return (
+-    <SafeAreaView className="flex-1 bg-zinc-950">
+-      <View
+-        className="flex-1 items-center justify-center px-6"
+-        testID={isSameDevice ? 'confirm-error-same-device' : 'confirm-error-invalid'}
+-      >
+-        <Text className="text-zinc-100 text-base font-bold text-center mb-2">
+-          {isSameDevice ? 'Almost there' : 'Link expired'}
+-        </Text>
+-        <Text className="text-zinc-400 text-sm text-center mb-8 leading-relaxed">
+-          {isSameDevice
+-            ? 'Open this link on the device you signed up with, or request a new confirmation email from the sign-up screen.'
+-            : 'This confirmation link is invalid or has expired. Sign up again or request a new confirmation email.'}
+-        </Text>
+-        <Pressable
+-          onPress={() => router.replace('/(auth)/sign-in')}
+-          className="bg-amber-500 active:bg-amber-600 rounded-2xl py-4 px-8 items-center min-h-[52px] justify-center"
+-          accessibilityRole="button"
+-          accessibilityLabel="Back to sign in"
+-          testID="confirm-back-to-sign-in"
+-        >
+-          <Text className="text-zinc-950 font-semibold text-sm">Back to sign in</Text>
+-        </Pressable>
+-      </View>
++    <SafeAreaView className={AUTH_PAGE.screen} testID="confirm-screen">
++      <ScrollView contentContainerStyle={AUTH_SCREEN_STYLE} testID={isSameDevice ? 'confirm-error-same-device' : 'confirm-error-invalid'}>
++        {lockup}
++        <View className={AUTH_PAGE.head}>
++          <Text className={AUTH_PAGE.title} accessibilityRole="header">{isSameDevice ? 'Almost there' : 'Link expired'}</Text>
++          <Text className={AUTH_PAGE.lead}>
++            {isSameDevice
++              ? 'Open this link on the device you signed up with, or request a new confirmation email from the sign-up screen.'
++              : 'Ask for a new link.'}
++          </Text>
++        </View>
++        <View className={AUTH_PAGE.buttons}>
++          <Pressable
++            onPress={() => router.replace('/(auth)/sign-in')}
++            className={AUTH_PAGE.textButton}
++            accessibilityRole="button"
++            accessibilityLabel="Back to log in"
++            testID="confirm-back-to-sign-in"
++          >
++            <Text className={AUTH_PAGE.textButtonText} style={{ textDecorationColor: AUTH_HEX.underlineSoft }}>Back to log in</Text>
++          </Pressable>
++        </View>
++        <View className={AUTH_PAGE.foot}>
++          <View className={AUTH_PAGE.footLinks}>
++            {AUTH_COPY.footer.map((f) => (
++              <Pressable
++                key={f.page}
++                onPress={() => { void openMaxbldPage(f.page); }}
++                className={AUTH_PAGE.footLink}
++                accessibilityRole="link"
++                accessibilityLabel={f.label}
++                testID={`auth-footer-${f.page}`}
++              >
++                <Text className={AUTH_PAGE.footLinkText}>{f.label}</Text>
++              </Pressable>
++            ))}
++          </View>
++          <Text className={AUTH_PAGE.footCopy}>{AUTH_COPY.copyright}</Text>
++        </View>
++      </ScrollView>
+     </SafeAreaView>
+   );
+ }
+diff --git a/mobile/app/(auth)/sign-in.tsx b/mobile/app/(auth)/sign-in.tsx
+index d9d333c861cbbf17deeb4933c8b2b550fc0fe388..50e2eab9bbc9b9d4d1ca71d4f19d69019e9be8a8 100644
+--- a/mobile/app/(auth)/sign-in.tsx
++++ b/mobile/app/(auth)/sign-in.tsx
+@@ -5,6 +5,14 @@
+ // phone button. The content sits in React Native's own KeyboardAvoidingView and ScrollView so a small phone can scroll the error line and the providers
+ // into view; the sign-up link ends the scroll (no longer absolutely placed). The boxes, the button, the handler, the texts and every class are today's,
+ // moved, not restyled. Nav lock rows 15 and 16 are retired (their controls are gone).
++// Dated 2026-11-30 (task-479, PLAN-479-phone-now commit 4; RR-0575 (b), MORNING-DECISIONS.md:2971 "UPdate the Sign-In Page to Dalylight mode - App- LOG
++// IN"; RR-0582, :3006 "They should follow or be exactly the same are the MAxBLD Small Pages"; RR-0583, :3010): the page is Small Pages v8 login.html in
++// Daylight, top aligned on the left axis: the two-tone lockup and Lot Intelligence, the title Log in, labelled boxes with Show, Forgot password? (the web
++// reset page in the in-app sheet), Log in / Logging in…, the error on the left under the password box (the password clears, mock note A23), or, Continue
++// with Google, Apple's own Continue button (iPhone only), New to MaxBLD? Create account, and the footer. Classes from src/constants/authPage.ts.
++// Handlers, test ids and call order are unchanged. Departures: plan section 9B (D1 font, D3 Apple, D4 underline offset, D5 points, D6 focus border).
++// Dated 2026-11-30 (task-479 commit 6; RR-0582, :3006): the Apple and Google handlers, the account-linking state, the sheet ref and the in-flight
++// guard moved unchanged to src/hooks/useProviderSignIn.ts, which Create account uses too; this page passes its own busy flags and error line in.
+ import {
+   View,
+   Text,
+@@ -21,59 +29,27 @@ import { useState, useRef, useEffect, useCallback } from 'react';
+ import { useRouter } from 'expo-router';
+ import * as Haptics from 'expo-haptics';
+ import * as AppleAuthentication from 'expo-apple-authentication';
+-import {
+-  GoogleSignin,
+-  isSuccessResponse,
+-  isErrorWithCode,
+-  statusCodes,
+-} from '@react-native-google-signin/google-signin';
+-import { prepareAppleNonce } from '@/lib/appleAuth';
+-import { emailFromIdToken } from '@/lib/jwtClaims';
+ import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
+-import * as Sentry from '@sentry/react-native';
+ import { supabase } from '@/lib/supabase';
+ import { track } from '@/lib/analytics';
+-import { mapSupabaseError, isAccountLinkingError } from '@/lib/supabaseErrors';
++import { useProviderSignIn } from '@/hooks/useProviderSignIn';
+ import { PHONE_AUTH_ENABLED } from '@/lib/featureFlags';
++import { openMaxbldPage, openResetPassword } from '@/lib/maxbldHelp';
++import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE, AUTH_SHADOW } from '@/constants/authPage';
+ import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+ import { PhoneInputField } from '@/components/auth/PhoneInputField';
+ import { OtpInputField } from '@/components/auth/OtpInputField';
+-import {
+-  AccountLinkingSheet,
+-  type AccountLinkingSheetRef,
+-} from '@/components/auth/AccountLinkingSheet';
++import { AccountLinkingSheet } from '@/components/auth/AccountLinkingSheet';
+ 
+ type AuthMode = 'idle' | 'phone-input' | 'phone-otp'; // task-271 M9: 'email' removed (the boxes are on the page)
+ 
+-// The provider identity captured from an `email_exists` rejection, replayed
+-// through `supabase.auth.linkIdentity({ provider, token, nonce })` after the
+-// user re-authenticates with their original method (Spec 93 §3.2 native
+-// ID-token linking path). Replaces the Firebase `pendingCredential` object.
+-interface PendingIdentity {
+-  provider: 'google' | 'apple';
+-  token: string;
+-  /** Raw nonce for Apple tokens (the token embeds SHA-256(rawNonce)); absent for Google — see P2-F3.1 note below. */
+-  nonce?: string;
+-}
+-
+-// Native Google Sign-In config (Spec 93 §5 Step 4): webClientId is the
+-// Supabase-dashboard Google provider's WEB client ID — required for the
+-// idToken audience GoTrue verifies. Configure once at module load;
+-// sign-up.tsx has no Google button so this stays sign-in-only.
+-GoogleSignin.configure({
+-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
+-  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+-});
+-
+ export default function SignInScreen() {
+   const router = useRouter();
+   const [mode, setMode] = useState<AuthMode>('idle');
+   const [errorMessage, setErrorMessage] = useState<string>('');
+ 
+   // Per-method loading flags so the right button shows a spinner without
+-  // disabling the whole stack.
+-  const [appleLoading, setAppleLoading] = useState(false);
+-  const [googleLoading, setGoogleLoading] = useState(false);
++  // disabling the whole stack (Apple and Google: useProviderSignIn).
+   const [emailLoading, setEmailLoading] = useState(false);
+   const [phoneLoading, setPhoneLoading] = useState(false);
+   const [otpLoading, setOtpLoading] = useState(false);
+@@ -81,6 +57,10 @@ export default function SignInScreen() {
+   // Email form state
+   const [email, setEmail] = useState('');
+   const [password, setPassword] = useState('');
++  // task-479: the box look (focused: D6; bad after a failed email log in, login.html:301-302) and Show.
++  const [focused, setFocused] = useState<'email' | 'password' | null>(null);
++  const [fieldsBad, setFieldsBad] = useState(false);
++  const [showPassword, setShowPassword] = useState(false);
+ 
+   // Phone form state
+   const [phoneNumber, setPhoneNumber] = useState('');
+@@ -92,141 +72,35 @@ export default function SignInScreen() {
+   // string itself. Replaces the RNFirebase ConfirmationResult object.
+   const pendingPhoneRef = useRef<string | null>(null);
+ 
+-  // Account linking state (Spec 93 §3.2 — Manual Linking). The sheet copy
+-  // names ONLY the attempted method (P2-G7): Supabase has no
+-  // fetchSignInMethodsForEmail equivalent by design (anti-enumeration).
+-  const [linkingNewMethod, setLinkingNewMethod] = useState('');
+-  const [pendingIdentity, setPendingIdentity] = useState<PendingIdentity | null>(null);
+-  // The email that produced the linking conflict (when the provider response
+-  // exposes it). Used to verify that the just-completed sign-in matches the
+-  // account we expect to link to — prevents linking a Google/Apple identity
+-  // to an unrelated user's session if the user dismisses the linking sheet
+-  // and signs in elsewhere. (Fence preserved from the Firebase version.)
+-  const [linkingExpectedEmail, setLinkingExpectedEmail] = useState('');
+-  const linkingSheetRef = useRef<AccountLinkingSheetRef>(null);
+   const phoneSheetRef = useRef<BottomSheet>(null);
+ 
+-  // Tracks whether the component is still mounted so async sign-in flows
+-  // don't call setState on an unmounted component (React warning + memory
+-  // leak). Set to false in the cleanup of a setup effect.
+-  const isMountedRef = useRef(true);
+-  useEffect(() => {
+-    isMountedRef.current = true;
+-    return () => {
+-      isMountedRef.current = false;
+-    };
+-  }, []);
+-
+   // Funnel telemetry — Spec 90 §11.
+   useEffect(() => {
+     track('auth_screen_viewed', { screen: 'sign-in' });
+   }, []);
+ 
+-  // Global "any auth method in flight" — used as a mutex so the user can't
+-  // start a second method while the first is pending and corrupt the
+-  // linkingNewMethod / pendingIdentity state.
+-  const isAuthenticating =
+-    appleLoading || googleLoading || emailLoading || phoneLoading || otpLoading;
++  // task-479 commit 6: Apple, Google, the linking sheet and the one in-flight guard (Apple, Google and this page's own flags) come from the hook.
++  const {
++    googleLoading,
++    isAuthenticating,
++    setLinkingNewMethod,
++    linkPendingIdentity,
++    handleAuthError,
++    handleAppleSignIn,
++    handleGoogleSignIn,
++    linkingSheet,
++    closeLinkingSheet,
++  } = useProviderSignIn({ pageBusy: emailLoading || phoneLoading || otpLoading, setErrorMessage });
+ 
+   // Resets all transient form state when switching between idle/email/phone
+   // modes so a stale errorMessage or half-typed input doesn't leak between
+   // the four sign-in flows.
+   const resetTransientState = useCallback(() => {
+     setErrorMessage('');
++    setFieldsBad(false);
+     setOtpError(false);
+   }, []);
+ 
+-  // After a successful sign-in via the user's original method, attach any
+-  // pending identity captured from the prior `email_exists` rejection via
+-  // `supabase.auth.linkIdentity()` (Spec 93 §3.2). Without it, pending
+-  // identities are captured but never merged.
+-  //
+-  // Only links if the just-completed sign-in's email matches the email that
+-  // produced the linking error (when known). Without this guard, a user who
+-  // dismisses the sheet and signs in to an unrelated account would have the
+-  // pending identity attached to the wrong uuid.
+-  const linkPendingIdentity = useCallback(
+-    async (currentUser: { email?: string | null } | null) => {
+-      if (!pendingIdentity || !currentUser) return;
+-      if (!linkingExpectedEmail) {
+-        // Fail-safe (P2 output-panel fold): the expected email could not be
+-        // captured (provider withheld it AND the token carried no email
+-        // claim) — discard rather than link unguarded, else a sign-in to an
+-        // unrelated account would attach the pending identity to the wrong
+-        // uuid. The user stays signed in; the identity simply isn't merged.
+-        track('auth_account_link_failed', {
+-          new_method: linkingNewMethod || pendingIdentity.provider,
+-          code: 'expected_email_unknown',
+-        });
+-        setPendingIdentity(null);
+-        return;
+-      }
+-      if (currentUser.email?.toLowerCase() !== linkingExpectedEmail.toLowerCase()) {
+-        // Wrong account — discard the pending identity rather than attempt
+-        // a link GoTrue would reject.
+-        setPendingIdentity(null);
+-        setLinkingExpectedEmail('');
+-        return;
+-      }
+-      try {
+-        const { error } = await supabase.auth.linkIdentity({
+-          provider: pendingIdentity.provider,
+-          token: pendingIdentity.token,
+-          ...(pendingIdentity.nonce ? { nonce: pendingIdentity.nonce } : {}),
+-        });
+-        if (error) throw error;
+-        track('auth_account_link_completed', {
+-          new_method: linkingNewMethod || pendingIdentity.provider,
+-        });
+-      } catch (err) {
+-        // Linking failure is non-fatal — the user is still authenticated with
+-        // their existing method. Surface to telemetry so we can detect a
+-        // pattern of linking failures (often signals a provider config issue).
+-        // Token-never-in-logs: AuthError code/message only — never the
+-        // session/token object or the pending identity token.
+-        Sentry.captureException(err instanceof Error ? err : new Error(String(err)), {
+-          tags: { layer: 'auth', op: 'linkIdentity' },
+-        });
+-        track('auth_account_link_failed', {
+-          new_method: linkingNewMethod || pendingIdentity.provider,
+-          code: (err as { code?: string }).code ?? 'unknown',
+-        });
+-      } finally {
+-        setPendingIdentity(null);
+-        setLinkingExpectedEmail('');
+-      }
+-    },
+-    [pendingIdentity, linkingExpectedEmail, linkingNewMethod],
+-  );
+-
+-  const handleAuthError = useCallback(
+-    async (
+-      err: unknown,
+-      attemptedMethod?: string,
+-      pending?: PendingIdentity,
+-      attemptedEmail?: string,
+-    ) => {
+-      const code = (err as { code?: string }).code;
+-      if (isAccountLinkingError(code)) {
+-        // Supabase deliberately cannot reveal WHICH provider owns this email
+-        // (anti-account-enumeration, Spec 93 §3.2/P2-G7) — the sheet copy
+-        // names only the attempted method and routes back to the sign-in
+-        // stack; the user picks their original method themselves.
+-        if (attemptedEmail) setLinkingExpectedEmail(attemptedEmail);
+-        if (pending) setPendingIdentity(pending);
+-        linkingSheetRef.current?.expand();
+-        track('auth_account_link_shown', {
+-          new_method: attemptedMethod ?? 'unknown',
+-        });
+-        return;
+-      }
+-      const message = mapSupabaseError(code);
+-      if (message) setErrorMessage(message);
+-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+-    },
+-    [],
+-  );
+-
+   // Resend cooldown ticker (30s after each "Send code" press).
+   useEffect(() => {
+     if (resendCooldown <= 0) return;
+@@ -234,143 +108,20 @@ export default function SignInScreen() {
+     return () => clearInterval(id);
+   }, [resendCooldown]);
+ 
+-  const handleAppleSignIn = useCallback(async () => {
+-    if (isAuthenticating) return;
+-    track('auth_method_attempted', { method: 'apple' });
+-    let identityToken: string | null = null;
+-    let rawNonceForLink: string | undefined;
+-    let appleEmail: string | undefined;
+-    try {
+-      setAppleLoading(true);
+-      setErrorMessage('');
+-      setLinkingNewMethod('Apple');
+-      // Nonce contract (Spec 93 §2.3): Apple receives the SHA-256 hash and
+-      // signs the identity token over it; Supabase receives the *raw* value
+-      // via signInWithIdToken({ nonce }) and recomputes the hash server-side
+-      // to verify it matches the token's nonce claim. Fresh pair per attempt.
+-      // The pure helper at mobile/src/lib/appleAuth.ts keeps the relationship
+-      // unit-testable per Spec 93 §10.
+-      const { rawNonce, hashedNonce } = await prepareAppleNonce();
+-      const credential = await AppleAuthentication.signInAsync({
+-        requestedScopes: [
+-          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+-          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+-        ],
+-        nonce: hashedNonce,
+-      });
+-      identityToken = credential.identityToken;
+-      // credential.email is null on every sign-in after the first — fall back
+-      // to the identity token's own email claim so the linking guard in
+-      // linkPendingIdentity stays armed (P2 output-panel fold; jwtClaims.ts).
+-      appleEmail = credential.email ?? emailFromIdToken(identityToken);
+-      if (!identityToken) throw new Error('No identity token from Apple');
+-      rawNonceForLink = rawNonce;
+-      const { data, error } = await supabase.auth.signInWithIdToken({
+-        provider: 'apple',
+-        token: identityToken,
+-        nonce: rawNonce,
+-      });
+-      if (error) throw error;
+-      await linkPendingIdentity(data.user);
+-      track('auth_method_succeeded', { method: 'apple' });
+-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+-    } catch (err: unknown) {
+-      // ERR_REQUEST_CANCELED fires when the user dismisses the Apple sheet —
+-      // not an error, just a no-op return (provider-SDK cancel, not a
+-      // Supabase error — Spec 93 §5 Step 1).
+-      if ((err as { code?: string }).code === 'ERR_REQUEST_CANCELED') return;
+-      track('auth_method_failed', { method: 'apple', code: (err as { code?: string }).code ?? 'unknown' });
+-      await handleAuthError(
+-        err,
+-        'apple',
+-        identityToken && rawNonceForLink
+-          ? { provider: 'apple', token: identityToken, nonce: rawNonceForLink }
+-          : undefined,
+-        appleEmail,
+-      );
+-    } finally {
+-      setAppleLoading(false);
+-    }
+-  }, [handleAuthError, linkPendingIdentity, isAuthenticating]);
+-
+-  const handleGoogleSignIn = useCallback(async () => {
+-    if (isAuthenticating) return;
+-    track('auth_method_attempted', { method: 'google' });
+-    // NOTE (P2-F3.1 verification, 2026-07-19): custom nonce support is a PAID
+-    // "Universal" feature of @react-native-google-signin — the FREE Original
+-    // API pinned here (13.3.1) has no nonce parameter (`SignInParams` is
+-    // `{ loginHint?: string }` only), so the Google ID token carries no nonce
+-    // claim and NO nonce is passed to `signInWithIdToken` (passing one would
+-    // make GoTrue reject the token as a claim mismatch). This is the
+-    // Supabase-documented free-tier pattern; Apple keeps the full nonce
+-    // contract. The plan's Item 3 nonce-pair instruction assumed free-line
+-    // nonce support — that premise failed live verification; flagged for the
+-    // output-review panel.
+-    let googleIdToken: string | null = null;
+-    let googleEmail: string | undefined;
+-    try {
+-      setGoogleLoading(true);
+-      setErrorMessage('');
+-      setLinkingNewMethod('Google');
+-      await GoogleSignin.hasPlayServices();
+-      const response = await GoogleSignin.signIn();
+-      if (!isSuccessResponse(response)) {
+-        // User cancelled the native picker — no error message (same contract
+-        // as the old auth/popup-closed-by-user empty-string branch).
+-        return;
+-      }
+-      // Local variable holding GOOGLE's native ID token — unrelated to the
+-      // authStore `accessToken` field (P2-D3 rename); this value is an
+-      // identity assertion consumed once by signInWithIdToken, never stored.
+-      googleIdToken = response.data.idToken;
+-      googleEmail = response.data.user.email ?? undefined;
+-      if (!googleIdToken) {
+-        setErrorMessage('Google sign-in returned no token. Try again.');
+-        track('auth_method_failed', { method: 'google', code: 'no_id_token' });
+-        return;
+-      }
+-      const { data, error } = await supabase.auth.signInWithIdToken({
+-        provider: 'google',
+-        token: googleIdToken,
+-      });
+-      if (error) throw error;
+-      await linkPendingIdentity(data.user);
+-      track('auth_method_succeeded', { method: 'google' });
+-      if (isMountedRef.current) {
+-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+-      }
+-    } catch (err) {
+-      if (isErrorWithCode(err) && err.code === statusCodes.IN_PROGRESS) {
+-        // A previous native sign-in is still resolving — swallow, the
+-        // isAuthenticating mutex already blocks double-taps at the JS layer.
+-        return;
+-      }
+-      track('auth_method_failed', { method: 'google', code: (err as { code?: string }).code ?? 'unknown' });
+-      if (isMountedRef.current) {
+-        await handleAuthError(
+-          err,
+-          'google',
+-          googleIdToken ? { provider: 'google', token: googleIdToken } : undefined,
+-          googleEmail,
+-        );
+-      }
+-    } finally {
+-      if (isMountedRef.current) setGoogleLoading(false);
+-    }
+-  }, [handleAuthError, linkPendingIdentity, isAuthenticating]);
+-
+   const handleEmailSignIn = useCallback(async () => {
+     // task-313 (PLAN-313-v1 M8; phone walk finding 7): close the keyboard first, so the error line under the form is not covered by it.
+     Keyboard.dismiss();
+     if (isAuthenticating) return;
+     if (!email || !password) {
+       setErrorMessage('Enter your email and password.');
++      setFieldsBad(true);
+       return;
+     }
+     track('auth_method_attempted', { method: 'email' });
+     try {
+       setEmailLoading(true);
+       setErrorMessage('');
++      setFieldsBad(false);
+       setLinkingNewMethod('email');
+       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+       if (error) throw error;
+@@ -379,11 +130,14 @@ export default function SignInScreen() {
+       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+     } catch (err) {
+       track('auth_method_failed', { method: 'email', code: (err as { code?: string }).code ?? 'unknown' });
++      // task-479 (login.html:301-302, mock note A23): both boxes red, the password clears, the email stays.
++      setPassword('');
++      setFieldsBad(true);
+       await handleAuthError(err, 'email');
+     } finally {
+       setEmailLoading(false);
+     }
+-  }, [email, password, handleAuthError, linkPendingIdentity, isAuthenticating]);
++  }, [email, password, handleAuthError, linkPendingIdentity, isAuthenticating, setLinkingNewMethod]);
+ 
+   const handleSendCode = useCallback(async () => {
+     if (isAuthenticating) return;
+@@ -411,7 +165,7 @@ export default function SignInScreen() {
+     } finally {
+       setPhoneLoading(false);
+     }
+-  }, [phoneNumber, handleAuthError, isAuthenticating]);
++  }, [phoneNumber, handleAuthError, isAuthenticating, setLinkingNewMethod]);
+ 
+   const handleVerifyOtp = useCallback(
+     async (code: string) => {
+@@ -457,142 +211,206 @@ export default function SignInScreen() {
+     // original method themselves. After that sign-in resolves,
+     // linkPendingIdentity (called from each handler) attaches the captured
+     // identity.
+-    linkingSheetRef.current?.close();
++    closeLinkingSheet();
+     resetTransientState();
+     setMode('idle');
+-  }, [resetTransientState]);
++  }, [resetTransientState, closeLinkingSheet]);
++
++  const boxClass = (field: 'email' | 'password') =>
++    fieldsBad ? AUTH_PAGE.boxBad : focused === field ? AUTH_PAGE.boxFocus : AUTH_PAGE.box;
+ 
+   return (
+-    <SafeAreaView className="flex-1 bg-zinc-950">
++    <SafeAreaView className={AUTH_PAGE.screen} testID="sign-in-screen">
+       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }} testID="sign-in-keyboard">
+-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled" testID="sign-in-scroll">
+-      <View className="flex-1 items-center justify-center px-6">
+-        {/* Wordmark — text-only "MaxBLD" per Spec 117 §5 Placeholder Policy
+-            (P2-F5.4: the amber-square-plus-text pattern retires with the
+-            Buildo name; logo art lands with the brand asset wave). */}
+-        <View className="items-center mb-12">
+-          <Text className="text-zinc-100 text-2xl font-bold">MaxBLD</Text>
+-          <Text className="text-zinc-500 text-sm text-center mt-1">Leads for the trades.</Text>
++      <ScrollView contentContainerStyle={AUTH_SCREEN_STYLE} keyboardShouldPersistTaps="handled" testID="sign-in-scroll">
++        {/* task-479 (RR-0583): the lockup, the same classes and place on Log in, Create account and Confirm (authPage.ts). One Text, so
++            the Maestro wait for MaxBLD (auth.yaml) still finds it. */}
++        <View className={AUTH_PAGE.lockup}>
++          <Text className={AUTH_PAGE.wordmark} testID="auth-wordmark">
++            {AUTH_COPY.wordmarkMax}
++            <Text className={AUTH_PAGE.wordmarkBld} style={{ color: AUTH_HEX.wordmark }}>{AUTH_COPY.wordmarkBld}</Text>
++          </Text>
++          <Text className={AUTH_PAGE.tagline}>{AUTH_COPY.tagline}</Text>
+         </View>
+ 
+-        {/* task-271 M9 (RR-0524 choice B): the boxes first, then the error line, then the providers */}
++        <Text className={AUTH_PAGE.title} accessibilityRole="header">Log in</Text>
++
++        {/* task-271 M9 (RR-0524 choice B): the boxes first; task-479: the form of login.html:265-270 */}
+         {mode === 'idle' && (
+-          <View className="w-full">
+-            <TextInput
+-              className="bg-zinc-800 rounded-xl px-4 py-3.5 text-zinc-100 text-base mb-3"
+-              placeholder="Email"
+-              placeholderTextColor="#71717a"
+-              value={email}
+-              onChangeText={setEmail}
+-              keyboardType="email-address"
+-              autoCapitalize="none"
+-              autoComplete="email"
+-              textContentType="emailAddress"
+-              testID="email-input"
+-            />
+-            <TextInput
+-              className="bg-zinc-800 rounded-xl px-4 py-3.5 text-zinc-100 text-base mb-3"
+-              placeholder="Password"
+-              placeholderTextColor="#71717a"
+-              value={password}
+-              onChangeText={setPassword}
+-              secureTextEntry
+-              autoComplete="current-password"
+-              textContentType="password"
+-              testID="password-input"
+-            />
++          <View className={AUTH_PAGE.form}>
++            <View className={AUTH_PAGE.field}>
++              <Text className={AUTH_PAGE.label} nativeID="sign-in-email-label">Email</Text>
++              <View className={boxClass('email')} testID="email-box">
++                <TextInput
++                  className={AUTH_PAGE.input}
++                  placeholder="you@example.com"
++                  placeholderTextColor={AUTH_HEX.placeholder}
++                  selectionColor={AUTH_HEX.caret}
++                  value={email}
++                  onChangeText={setEmail}
++                  onFocus={() => setFocused('email')}
++                  onBlur={() => setFocused(null)}
++                  keyboardType="email-address"
++                  autoCapitalize="none"
++                  autoComplete="email"
++                  textContentType="emailAddress"
++                  accessibilityLabel="Email"
++                  accessibilityLabelledBy="sign-in-email-label"
++                  testID="email-input"
++                />
++              </View>
++            </View>
++            <View className={AUTH_PAGE.field}>
++              <Text className={AUTH_PAGE.label} nativeID="sign-in-password-label">Password</Text>
++              <View className={boxClass('password')} testID="password-box">
++                <TextInput
++                  className={AUTH_PAGE.input}
++                  placeholder="Password"
++                  placeholderTextColor={AUTH_HEX.placeholder}
++                  selectionColor={AUTH_HEX.caret}
++                  value={password}
++                  onChangeText={setPassword}
++                  onFocus={() => setFocused('password')}
++                  onBlur={() => setFocused(null)}
++                  secureTextEntry={!showPassword}
++                  autoComplete="current-password"
++                  textContentType="password"
++                  accessibilityLabel="Password"
++                  accessibilityLabelledBy="sign-in-password-label"
++                  testID="password-input"
++                />
++                <Pressable
++                  onPress={() => setShowPassword((v) => !v)}
++                  className={AUTH_PAGE.show}
++                  accessibilityRole="button"
++                  accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
++                  accessibilityState={{ selected: showPassword }}
++                  testID="password-show"
++                >
++                  <Text className={AUTH_PAGE.showText} style={{ textDecorationColor: AUTH_HEX.underline }}>{showPassword ? 'Hide' : 'Show'}</Text>
++                </Pressable>
++              </View>
++              {/* The error line: left, under the password box (login.html:302) */}
++              {errorMessage.length > 0 && (
++                <Text className={AUTH_PAGE.error} accessibilityRole="alert" testID="sign-in-error">{errorMessage}</Text>
++              )}
++            </View>
++            <View className={AUTH_PAGE.forgotRow}>
++              <Pressable
++                onPress={() => { void openResetPassword(); }}
++                className={AUTH_PAGE.link}
++                accessibilityRole="link"
++                accessibilityLabel="Forgot password?"
++                testID="forgot-password-link"
++              >
++                <Text className={AUTH_PAGE.linkText} style={{ textDecorationColor: AUTH_HEX.underline }}>Forgot password?</Text>
++              </Pressable>
++            </View>
+             <Pressable
+               onPress={handleEmailSignIn}
+               disabled={emailLoading}
+-              style={{ opacity: emailLoading ? 0.7 : 1 }}
+-              className="bg-amber-500 active:bg-amber-600 rounded-2xl py-4 w-full items-center mt-1 min-h-[52px] justify-center"
++              style={{ opacity: emailLoading ? 0.85 : 1, boxShadow: AUTH_SHADOW.primary }}
++              className={AUTH_PAGE.primary}
+               accessibilityRole="button"
+-              accessibilityLabel="Sign in"
++              accessibilityLabel="Log in"
++              accessibilityState={{ busy: emailLoading }}
+               testID="email-submit"
+             >
+-              {emailLoading ? (
+-                <ActivityIndicator size="small" color="#71717a" />
+-              ) : (
+-                <Text className="text-zinc-950 font-semibold text-sm">Sign in</Text>
+-              )}
++              <Text className={AUTH_PAGE.primaryText}>{emailLoading ? 'Logging in…' : 'Log in'}</Text>
+             </Pressable>
+           </View>
+         )}
+ 
+-        {/* Error message */}
+-        {errorMessage.length > 0 && (
+-          <Text className="text-red-400 text-xs text-center mt-4" testID="sign-in-error">{errorMessage}</Text>
+-        )}
+-
+         {mode === 'idle' && (
+-          <View className="w-full mt-4" style={{ gap: 12 }}>
+-            <View className="flex-row items-center my-1" style={{ gap: 12 }}>
+-              <View className="flex-1 h-px bg-zinc-800" />
+-              <Text className="text-zinc-600 text-xs">or</Text>
+-              <View className="flex-1 h-px bg-zinc-800" />
++          <>
++            <View className={AUTH_PAGE.orRow}>
++              <View className={AUTH_PAGE.orLine} testID="or-line" />
++              <Text className={AUTH_PAGE.orText}>or</Text>
++              <View className={AUTH_PAGE.orLine} testID="or-line" />
+             </View>
+-            <GoogleSignInButton
+-              onPress={handleGoogleSignIn}
+-              loading={googleLoading}
+-              label="Sign in with Google"
+-            />
+-            {Platform.OS === 'ios' && (
+-              <AppleAuthentication.AppleAuthenticationButton
+-                buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+-                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
+-                cornerRadius={16}
+-                style={{ width: '100%', height: 52 }}
+-                onPress={handleAppleSignIn}
++            <View className={AUTH_PAGE.buttons}>
++              <GoogleSignInButton
++                onPress={handleGoogleSignIn}
++                loading={googleLoading}
++                label="Continue with Google"
+               />
+-            )}
+-            {/* D15 / P2-D1 entry point (a): phone-OTP is gated OFF. The flow
+-                below (sheet, OTP, verifyOtp) stays fully wired — flipping
+-                PHONE_AUTH_ENABLED re-enables it with no code archaeology. */}
+-            {PHONE_AUTH_ENABLED && (
+-              <Pressable
+-                onPress={() => {
+-                  resetTransientState();
+-                  setMode('phone-input');
+-                  phoneSheetRef.current?.expand();
+-                }}
+-                className="bg-zinc-900 border border-zinc-700 rounded-2xl py-4 px-5 flex-row items-center justify-center w-full min-h-[52px] active:bg-zinc-800"
+-                accessibilityRole="button"
+-                accessibilityLabel="Continue with Phone"
+-                testID="phone-button"
+-              >
+-                <Text className="text-zinc-100 text-sm font-semibold">Continue with Phone</Text>
+-              </Pressable>
+-            )}
+-          </View>
++              {/* login.html:329 "Continue with Apple on iPhone only"; Apple's own button (Spec 93 :238, departure D3) */}
++              {Platform.OS === 'ios' && (
++                <AppleAuthentication.AppleAuthenticationButton
++                  buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
++                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
++                  cornerRadius={12}
++                  style={{ width: '100%', height: 48 }}
++                  onPress={handleAppleSignIn}
++                />
++              )}
++              {/* D15 / P2-D1 entry point (a): phone-OTP is gated OFF. The flow
++                  below (sheet, OTP, verifyOtp) stays fully wired — flipping
++                  PHONE_AUTH_ENABLED re-enables it with no code archaeology. */}
++              {PHONE_AUTH_ENABLED && (
++                <Pressable
++                  onPress={() => {
++                    resetTransientState();
++                    setMode('phone-input');
++                    phoneSheetRef.current?.expand();
++                  }}
++                  style={{ boxShadow: AUTH_SHADOW.secondary }}
++                  className={AUTH_PAGE.secondary}
++                  accessibilityRole="button"
++                  accessibilityLabel="Continue with Phone"
++                  testID="phone-button"
++                >
++                  <Text className={AUTH_PAGE.secondaryText}>Continue with Phone</Text>
++                </Pressable>
++              )}
++            </View>
++          </>
+         )}
+ 
+-        {/* Footer link to sign-up (task-271 M9: ends the scroll; 44 px, engineering standards line 14) */}
+-        <View className="mt-8 mb-12">
++        {/* The link to Create account (login.html:273; 44 px, engineering standards line 14) */}
++        <View className={AUTH_PAGE.links}>
++          <Text className={AUTH_PAGE.linksText}>New to MaxBLD?</Text>
+           <Pressable
+             onPress={() => router.push('/(auth)/sign-up')}
+             testID="sign-up-link"
+             accessibilityRole="button"
+-            accessibilityLabel="Sign up"
++            accessibilityLabel="Create account"
+             className="min-h-[44px] justify-center"
+           >
+-            <Text className="text-zinc-500 text-sm text-center">
+-              Don&apos;t have an account? <Text className="text-amber-500">Sign up</Text>
+-            </Text>
++            <Text className={AUTH_PAGE.linkText} style={{ textDecorationColor: AUTH_HEX.underline }}>Create account</Text>
+           </Pressable>
+         </View>
+-      </View>
++
++        {/* The footer (login.html:273): three web pages in the in-app sheet, then © MaxBLD */}
++        <View className={AUTH_PAGE.foot}>
++          <View className={AUTH_PAGE.footLinks}>
++            {AUTH_COPY.footer.map((f) => (
++              <Pressable
++                key={f.page}
++                onPress={() => { void openMaxbldPage(f.page); }}
++                className={AUTH_PAGE.footLink}
++                accessibilityRole="link"
++                accessibilityLabel={f.label}
++                testID={`auth-footer-${f.page}`}
++              >
++                <Text className={AUTH_PAGE.footLinkText}>{f.label}</Text>
++              </Pressable>
++            ))}
++          </View>
++          <Text className={AUTH_PAGE.footCopy}>{AUTH_COPY.copyright}</Text>
++        </View>
+       </ScrollView>
+       </KeyboardAvoidingView>
+ 
+-      {/* Phone bottom sheet */}
++      {/* Phone bottom sheet (gated off, D15), on white */}
+       <BottomSheet
+         ref={phoneSheetRef}
+         index={-1}
+         snapPoints={['55%']}
+         enablePanDownToClose
+         keyboardBehavior="interactive"
+-        backgroundStyle={{ backgroundColor: '#18181b' }}
+-        handleIndicatorStyle={{ backgroundColor: '#3f3f46' }}
++        backgroundStyle={{ backgroundColor: AUTH_HEX.sheet }}
++        handleIndicatorStyle={{ backgroundColor: AUTH_HEX.sheetHandle }}
+         onChange={(idx) => {
+           if (idx === -1) {
+             setMode('idle');
+@@ -605,12 +423,8 @@ export default function SignInScreen() {
+         <BottomSheetView style={{ flex: 1, padding: 16 }}>
+           {mode === 'phone-input' && (
+             <>
+-              <Text className="text-zinc-100 text-base font-bold text-center mb-2">
+-                Enter your phone number
+-              </Text>
+-              <Text className="text-zinc-500 text-sm text-center mb-6">
+-                We&apos;ll text you a 6-digit code.
+-              </Text>
++              <Text className={AUTH_PAGE.sheetTitle}>Enter your phone number</Text>
++              <Text className={AUTH_PAGE.sheetLead}>We&apos;ll text you a 6-digit code.</Text>
+               <PhoneInputField
+                 value={phoneNumber}
+                 onChange={setPhoneNumber}
+@@ -619,30 +433,22 @@ export default function SignInScreen() {
+               <Pressable
+                 onPress={handleSendCode}
+                 disabled={phoneLoading}
+-                style={{ opacity: phoneLoading ? 0.7 : 1 }}
+-                className="bg-amber-500 active:bg-amber-600 rounded-2xl py-4 mx-4 mt-4 items-center min-h-[52px] justify-center"
++                style={{ opacity: phoneLoading ? 0.85 : 1, boxShadow: AUTH_SHADOW.primary }}
++                className={`${AUTH_PAGE.primary} mt-[16px]`}
+                 accessibilityRole="button"
+                 testID="send-code-button"
+               >
+-                {phoneLoading ? (
+-                  <ActivityIndicator size="small" color="#71717a" />
+-                ) : (
+-                  <Text className="text-zinc-950 font-semibold text-sm">Send code</Text>
+-                )}
++                <Text className={AUTH_PAGE.primaryText}>{phoneLoading ? 'Sending…' : 'Send code'}</Text>
+               </Pressable>
+               {errorMessage.length > 0 && (
+-                <Text className="text-red-400 text-xs text-center mt-2">{errorMessage}</Text>
++                <Text className={AUTH_PAGE.sheetError}>{errorMessage}</Text>
+               )}
+             </>
+           )}
+           {mode === 'phone-otp' && (
+             <>
+-              <Text className="text-zinc-100 text-base font-bold text-center mb-2">
+-                Enter the code
+-              </Text>
+-              <Text className="text-zinc-500 text-sm text-center mb-6">
+-                Enter the 6-digit code sent to {phoneNumber}.
+-              </Text>
++              <Text className={AUTH_PAGE.sheetTitle}>Enter the code</Text>
++              <Text className={AUTH_PAGE.sheetLead}>Enter the 6-digit code sent to {phoneNumber}.</Text>
+               <OtpInputField
+                 onComplete={handleVerifyOtp}
+                 onChange={() => {
+@@ -654,18 +460,19 @@ export default function SignInScreen() {
+                 autoFocus
+               />
+               {otpLoading && (
+-                <View className="mt-4 items-center">
+-                  <ActivityIndicator size="small" color="#71717a" />
++                <View className="mt-[16px] items-start">
++                  <ActivityIndicator size="small" color={AUTH_HEX.spinner} />
+                 </View>
+               )}
+               {errorMessage.length > 0 && (
+-                <Text className="text-red-400 text-xs text-center mt-2">{errorMessage}</Text>
++                <Text className={AUTH_PAGE.sheetError}>{errorMessage}</Text>
+               )}
+-              <View className="mt-6 items-center">
++              <View className="mt-[24px] items-start">
+                 {resendCooldown > 0 ? (
+-                  <Text className="text-zinc-600 text-xs">Resend in {resendCooldown}s</Text>
++                  <Text className={AUTH_PAGE.sheetQuiet}>Resend in {resendCooldown}s</Text>
+                 ) : (
+                   <Pressable
++                    className={AUTH_PAGE.link}
+                     onPress={() => {
+                       // Re-trigger the SMS for the SAME phone number rather
+                       // than dropping the user back to the input screen — the
+@@ -676,8 +483,8 @@ export default function SignInScreen() {
+                       void handleSendCode();
+                     }}
+                   >
+-                    <Text className="text-zinc-600 text-xs">
+-                      Didn&apos;t receive it? <Text className="text-amber-500">Resend</Text>
++                    <Text className={AUTH_PAGE.linksText}>
++                      Didn&apos;t receive it? <Text className={AUTH_PAGE.linkText}>Resend</Text>
+                     </Text>
+                   </Pressable>
+                 )}
+@@ -688,17 +495,7 @@ export default function SignInScreen() {
+       </BottomSheet>
+ 
+       {/* Account linking sheet */}
+-      <AccountLinkingSheet
+-        ref={linkingSheetRef}
+-        newMethod={linkingNewMethod || 'this account'}
+-        onLinkPress={handleBackToSignIn}
+-        onDismiss={() => {
+-          // Don't clear pendingIdentity here — the user may dismiss the
+-          // sheet and continue signing in with their original method, at
+-          // which point linkPendingIdentity will pick it up. It's only
+-          // cleared after a successful link or a fresh auth attempt.
+-        }}
+-      />
++      <AccountLinkingSheet {...linkingSheet} onLinkPress={handleBackToSignIn} />
+     </SafeAreaView>
+   );
+ }
+

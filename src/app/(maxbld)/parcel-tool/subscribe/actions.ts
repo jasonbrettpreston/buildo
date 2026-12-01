@@ -15,7 +15,7 @@
 import { redirect } from 'next/navigation';
 import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
 import { logError } from '@/lib/logger';
-import { LOGIN_TO_PLANS } from '@/lib/surfaces/maxbld-subscribe';
+import { SIGNUP_TO_PLANS } from '@/lib/surfaces/maxbld-subscribe';
 import {
   createParcelCheckout,
   createParcelPortal,
@@ -46,7 +46,8 @@ export async function startParcelCheckout(planKey: string): Promise<{ error: Che
 export async function choosePlan(form: FormData): Promise<void> {
   const plan = form.get('plan');
   const result = await startParcelCheckout(typeof plan === 'string' ? plan : '');
-  redirect(result.error === 'NOT_SIGNED_IN' ? LOGIN_TO_PLANS : `/subscribe?error=${result.error}`);
+  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): signed out the plan button goes to create account with the plans as the return path (prior LOGIN_TO_PLANS); nothing is created.
+  redirect(result.error === 'NOT_SIGNED_IN' ? SIGNUP_TO_PLANS : `/subscribe?error=${result.error}`);
 }
 
 /** Opens the MaxBLD Customer Portal on a closed flow (task-468: 'home' or 'payment_method_update'; any other value is 'home'); returns a

@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T01:05:09.674Z file_sha256=848bc36745f51797861d2a9f351d946e4fd890f9879bb5530a15a1f5cf3d25c6 prompt_sha256=dab982726a35ecd009241ed2b63ef85a830504e9dfd6242a74010f3c1cb09089
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p4.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — scripts/surfaces/_schema/static-page.json "role": "send", "content": "help.form.send" followed by "role": "hint", "content": "help.form.note" — the Contact us section ends on a hint after its send, while static-page.schema.json states "a form ends at its send"; either the static binding's order check refuses the section (a 500 on the public Help page) or the contract sentence is false, and the binding is not in this chunk — move help.form.note above the send part, or state the note-after-send exception in the schema comment and the binding's check.
+
+DEFER severity=MED — scripts/surfaces/parcel_product/F06/surfaces/web_landing.content.json "how.3.new": "New", — the web_landing rows name this key with a value ("role": "alert", "content": "how.3.new", "value": "sample_address"), but a valued part's content is defined as "a template with exactly one {value} slot" and "New" has none, so the sample address is never filled or the unchanged fill throws — give how.3.new one slot (e.g. "New · {value}") or draw sample_address as its own part.
+
+DEFER severity=MED — scripts/surfaces/_schema/static-page.json "content": "help.q.figures", "href": "/help#figures" — none of the four question fragments (#figures, #variance, #reports-counted, #cancel) names a section on web_help, whose sections are "questions" and "contact", so all four links land on the top of the page — add the four answer sections carrying those ids (recorded as owed to MF-46, departure D57) or drop the fragments until they exist, since T8 only plants a Contents link.
+
+DEFER severity=LOW — scripts/surfaces/_schema/static-page.schema.json "legal", "copyright" and "frame", "status", "skip" and "alert", "bigger", "nearby" — seven closed-list members join the enums with no dated note, while the same file records every other closed-list change ("Dated note 2026-11-30 ... prose gains primary, a same-origin link") and its own summary still says "footer (the links Terms, Privacy, Help & Support and the short legal line)" — add the dated note for the copyright row and the six landing roles, and put the copyright row in the summary.
+
+DEFER severity=NIT — scripts/surfaces/_schema/static-page.json "role": "mailto", "content": "help.mailto.general" (removed) — with the six Help mailto parts gone, no page exercises the mailto prose role or its value support_inbox, so that schema member and its declared server read are now dead weight in the table — the page-table comment already says "the role stays in the contract"; note the zero consumers there or remove the role and the read.
+
+REJECT — scripts/surfaces/_schema/static-page.json "id": "degraded", "content": "degraded.title" — the diff looks like it deletes the web_plans error, hit, degraded and unauthorized states — each block is a rename whose parts are rewritten to the new state's content, so the page still carries all seven states (empty, partial, static, error, hit, degraded, unauthorized) with unique keys.
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- The Help contact row ends with a hint after its send, against the schema's "a form ends at its send" order rule.
+- The landing alert part names sample_address on a content key ("New") that has no {value} slot.
+- The four Help question links point at page anchors no section carries.
+
+---
+⏱  185006ms (185.0s)
+📊 Tokens — total: 87996, input: 57155, output: 30841, reasoning: 30013

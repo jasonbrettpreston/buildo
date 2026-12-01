@@ -17,7 +17,7 @@
     ],
     "tables": [
       "src/app/api/user-profile/route.ts:51",
-      "src/app/api/user-profile/reactivate/route.ts:139-170"
+      "src/lib/auth/account-deletion.ts:274-304"
     ],
     "gate": [
       "mobile/app/_layout.tsx:144-235",
@@ -122,7 +122,7 @@
         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
         "evidence": [
           "src/app/api/user-profile/route.ts:51",
-          "src/app/api/user-profile/reactivate/route.ts:139-158",
+          "src/lib/auth/account-deletion.ts:274-293",
           "migrations/228_entitlements.sql:21-35",
           "src/lib/entitlements/index.ts:68"
         ]
@@ -151,7 +151,7 @@
         "chain_position": "n/a",
         "owner_spec": "docs/specs/03-mobile/95_mobile_user_profiles.md",
         "evidence": [
-          "src/app/api/user-profile/reactivate/route.ts:161",
+          "src/lib/auth/account-deletion.ts:295-302",
           "src/lib/userProfile.schema.ts:85-122",
           "migrations/230_rls_class_a_entitlements.sql:62-68"
         ]
@@ -168,7 +168,7 @@
         "chain_position": "n/a",
         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
         "evidence": [
-          "src/app/api/user-profile/reactivate/route.ts:139-158",
+          "src/lib/auth/account-deletion.ts:274-293",
           "migrations/228_entitlements.sql:21-35",
           "src/lib/entitlements/index.ts:68"
         ]

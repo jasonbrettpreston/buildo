@@ -2,7 +2,7 @@
   "kind": "SURFACE",
   "status": "generated",
   "docs": {
-    "purpose": "The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder \"You already have a plan\" and the line sending them to the app.",
+    "purpose": "The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder \"You already have a plan\" and the line sending them to the app. Dated 2026-11-30 (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594)): reachable signed out: the state static shows the first-plan boxes with the header Log in; a signed-out plan button goes to create account (/signup?redirect=/subscribe).",
     "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status of the row (the state), the trial length, the allowances, the price ids and the amounts saved with them (migration 336). No Stripe read on the page (D-3 c).",
     "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
   },
@@ -21,7 +21,7 @@
       "logic_variables — variable_key, variable_value, variable_value_json"
     ],
     "gate": [
-      "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe"
+      "src/lib/auth/host-policy.ts — the public row /subscribe → /parcel-tool/subscribe (task-474 session 15; prior: the authenticated row)"
     ],
     "states": [
       "scripts/surfaces/_schema/static-page.json — pages.web_plans"
@@ -142,12 +142,12 @@
   },
   "guards": {
     "session": {
-      "answer": "authenticated",
-      "why": "Signed in only on maxbld.ca: the authenticated row /subscribe → /parcel-tool/subscribe; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
+      "answer": "anon",
+      "why": "Public on maxbld.ca (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594); prior answer authenticated): the public row /subscribe → /parcel-tool/subscribe; the page reads the session first and, with none, serves the signed-out state static (no status row read, ?error= ignored). It does not call requireParcelToolPage: the state comes from the stored row. A plan button posts to choosePlan, which creates nothing without a session and sends the visitor to /signup?redirect=/subscribe.",
       "evidence": [
-        "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe",
-        "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
-        "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
+        "src/lib/auth/host-policy.ts — the public row /subscribe → /parcel-tool/subscribe",
+        "src/tests/host-policy.logic.test.ts — /subscribe is a public row; success and cancel stay authenticated",
+        "src/tests/subscribe.security.test.ts — signed out the plans page renders the signed-out state and reads no status row"
       ]
     },
     "rls_class": {
@@ -179,7 +179,7 @@
       "severity": "FAIL",
       "blocking": true,
       "when": "pre",
-      "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe → /parcel-tool/subscribe); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
+      "why": "Spec 128 R-18: guards.session equals the host table's class for the page (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): anon, the public row /subscribe → /parcel-tool/subscribe; prior authenticated); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
     },
     {
       "id": "web_plans_footer_parity",
@@ -200,6 +200,10 @@
     {
       "name": "partial",
       "golden": "partial"
+    },
+    {
+      "name": "static",
+      "golden": "static"
     },
     {
       "name": "error",

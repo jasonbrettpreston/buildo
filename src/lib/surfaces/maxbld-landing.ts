@@ -12,7 +12,8 @@
 //   cost_sources              web_landing.cost-sources.json: the named sources of Spec 88 section 3 (the count of entries);
 //   trial_reports, plan_reports  logic_variables parcel_tool_report_limit_trial / _plan (migration 303), through readReportLimits;
 //   checked.citywide.<key>    the newest stored data_quality_snapshots row (MF-62 readCitywideRow and citywideLines, the by-law count from
-//                             universe.lock.json), each line MF-62's own content template (report-presentation.json states.checked, one home).
+//                             universe.lock.json), each line MF-62's own content template (report-presentation.json states.checked, one home);
+//   checked.citywide.<key>.label  task-474 walk fix step 2c: that template with its {value} slot taken out (the small label under the number).
 // The two report regions are the shared renderers' inputs: the processing demo is the REPORT loading view of a `loading` tree carrying the citywide
 // group only (MF-62 paced() over the app's own pace settings; the ready line names the sample's made-up address; Skip and View report lead to
 // /#sample), and the sample is pageViewOf over the committed synthetic page tree (web_landing.sample.json, rebuilt by report-page-capture.ts).
@@ -53,7 +54,9 @@ export const SAMPLE_HREF = '/#sample';
 const SLOT = '{value}';
 
 /** The declared server reads of the landing (the page table's `value` names plus the citywide lines). */
-export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro'] as const;
+// task-474 (MF-100, FE-62 N4): + sample_address, the sample's own made-up address (web_landing.sample.json, the address the demo already shows), read
+// from the committed file like the scenario list: the step 1 search pill.
+export const LANDING_READS = ['scenario_list', 'scenarios', 'cost_sources', 'trial_reports', 'plan_reports', 'pro_reports', 'trial_length', 'price_basic', 'price_pro', 'sample_address', 'sample_bigger', 'sample_nearby'] as const;
 
 const fmt = (n: number): string => n.toLocaleString('en-CA');
 
@@ -68,6 +71,9 @@ export function fileValues(): StaticValues {
     scenario_list: scenarioList(),
     scenarios: fmt(scenarios.scenarios.length),
     cost_sources: fmt(costSources.sources.length),
+    sample_address: sample.address,
+    sample_bigger: sampleBigger(), // task-474 walk fix step 3A (RR-0601): the alert card's sample figure
+    sample_nearby: sampleNearby(), // task-474 RR-0602: the nearby pill's sample address
   };
 }
 
@@ -99,10 +105,12 @@ export async function readAllowances(db: Queryable): Promise<StaticValues> {
   }
 }
 
-/** The citywide figure texts: MF-62's own templates filled with the stored values (one content home). */
+/** The citywide figure texts from MF-62's own templates (one content home). task-474 walk fix step 2c (RR-0581; landing-v11/src.html:268-272, a big
+ * number over a small label): each template is split at its one slot here, on the server: the stored value (checked.citywide.<key>) and the rest of
+ * the template (checked.citywide.<key>.label); the shared templates are not edited. Prior: one value, the filled template. */
 export function citywideTexts(lines: Lines): StaticValues {
   const tpl = reportCtx.content.states.checked.lines.citywide as Record<string, string>;
-  return Object.fromEntries(lines.map((l) => [`checked.citywide.${l.key}`, String(tpl[l.key]).replace(SLOT, () => l.value)]));
+  return Object.fromEntries(lines.flatMap((l) => [[`checked.citywide.${l.key}`, l.value], [`checked.citywide.${l.key}.label`, String(tpl[l.key]).split(SLOT).join('').trim()]]));
 }
 
 /** The processing demo: the REPORT loading view of the citywide group (paced on the app's own settings), or undefined when they are unusable. */
@@ -128,6 +136,58 @@ export function sampleView(): PageView {
   return pageViewOf(sample.rendered_tree, { target: TARGET }, reportCtx) as PageView;
 }
 
+/** task-474 (FE-62 N4; RR-0571, Spec 126 §5.3): the landing draws the first three option rows of the sample; the server trims the summary
+ * section to its first three items (an item starts at each item.label part) and the binding draws what it receives. */
+export const LANDING_OPTION_ROWS = 3;
+export function optionsView(view: PageView): PageView {
+  return {
+    ...view,
+    sections: view.sections.map((s) => {
+      if (s.kind !== 'summary') return s;
+      let items = 0;
+      return { ...s, parts: s.parts.filter((p) => (p.role === 'item.label' ? ++items : items) <= LANDING_OPTION_ROWS) };
+    }),
+  };
+}
+
+/** task-474 walk fix step 3A (RR-0599 item 4; landing-v11/src.html:507-508, build.mjs:113 "the first option the engine has sized"): step 3's alert
+ * card shows one option row: the server keeps the sample's first summary item that carries a sized value, with its label and name only (the
+ * artifact's alert row has no max build line; its "Now up to N sq ft" line has no engine source and waits on a ruling). The sample is a committed
+ * file (as sampleView): no summary or no sized item is a build defect and throws. */
+export function alertView(view: PageView): PageView {
+  const summary = view.sections.find((s) => s.kind === 'summary');
+  if (summary === undefined) throw new Error('maxbld-landing: the sample view has no summary');
+  const items: Array<typeof summary.parts> = [];
+  for (const p of summary.parts) {
+    if (p.role === 'item.label') items.push([]);
+    items.at(-1)?.push(p);
+  }
+  // task-474 RR-0602: a sized item carries its value as a ref (a not-evaluated option's value is the contract's content text, not a size).
+  // Session 9 (RR-0604; dated 2026-11-30): every option of the full sample is sized, so the sample names the alert's option (illustrative.alert,
+  // o2 as the artifact draws it); the item must be that option and sized.
+  const want = illustrative('alert');
+  const sized = items.find((it) => it[0]?.option === want && it.some((p) => p.role === 'item.value' && p.kind === 'ref' && p.text !== ''));
+  if (sized === undefined) throw new Error('maxbld-landing: the sample view has no sized option');
+  const parts = sized.filter((p) => p.role === 'item.label' || p.role === 'item.title');
+  return { ...view, sections: [{ ...summary, parts }] };
+}
+
+/** task-474 walk fix step 3A (RR-0601, operator 2026-11-30: "its just a sample so the numbers don't matter at all"); RR-0602 (dated 2026-11-30,
+ * supersedes "the largest sized option"): the alert card's "Now up to N sq ft" figure and the nearby pill's address are the committed sample's own
+ * illustrative values (web_landing.sample.json illustrative.bigger and .nearby; the artifact's index.html MAXBLD.sBig and src.html:509), read as
+ * written. A missing value throws (a committed-file defect, as sampleView). */
+const illustrative = (key: 'bigger' | 'nearby' | 'alert'): string => {
+  const v = (sample as { illustrative?: Record<string, unknown> }).illustrative?.[key];
+  if (typeof v !== 'string' || v === '') throw new Error(`maxbld-landing: the sample has no illustrative ${key}`);
+  return v;
+};
+export function sampleBigger(): string {
+  return illustrative('bigger');
+}
+export function sampleNearby(): string {
+  return illustrative('nearby');
+}
+
 /** The page of one state with every part whose value or view is absent left out (a section left with no parts is left out too). */
 export function landingPage(state: 'static' | 'degraded', values: StaticValues, report: StaticReport): StaticPage {
   const page = (pages.pages as Record<string, Record<string, StaticPage>>)[LANDING]?.[state];
@@ -149,15 +209,16 @@ export async function readLanding(db: Queryable): Promise<Landing> {
   const demo = await readDemo(db, lines);
   const values: StaticValues = { ...fileValues(), ...allowances, ...trial, ...prices, ...citywideTexts(lines) };
   const view = sampleView();
-  // The step picture is the sample's first option picture; no image URL is issued yet (the signer is owed), so it is absent today.
-  const picture = Object.values(view.images ?? {})[0];
-  const report: StaticReport = { sample: view, footer: pickFooterText(SEARCH_CONTENT), ...(demo ? { demo } : {}), ...(picture ? { picture } : {}) };
+  // task-474 walk fix step 3A (RR-0599 item 4): the built step picture came out (step 3 is the alert card); the landing reads no step picture.
+  const report: StaticReport = { sample: view, options: optionsView(view), footer: pickFooterText(SEARCH_CONTENT), ...(demo ? { demo } : {}), alert: alertView(view) };
   const state = lines.length ? 'static' : 'degraded';
   return { state, page: landingPage(state, values, report), content, values, report };
 }
 
-/** The document metadata from content: the wordmark and the tagline ("MaxBLD Lot Intelligence"); the description is the hero sub line. */
+/** The document metadata from content: the wordmark and the tagline ("MaxBLD Lot Intelligence"); the description is the hero sub line (task-474:
+ * its three parts, joined in page order). */
 export function landingMetadata(): { title: string; description: string } {
   const c = content as Record<string, string>;
-  return { title: `${c['nav.home']} ${c['hero.tagline']}`, description: String(c['hero.sub']).replace(SLOT, () => scenarioList()) };
+  const sub = ['hero.sub.lead', 'hero.sub.em', 'hero.sub.rest'].map((k) => String(c[k])).join('');
+  return { title: `${c['nav.home']} ${c['hero.tagline']}`, description: sub.replace(SLOT, () => scenarioList()) };
 }

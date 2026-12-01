@@ -4,11 +4,11 @@ title: >-
   McWeb card 9: MaxBLD web in Daylight: the landing matches the approved Lot
   Intelligence artifact, the built dark pages move to their approved Daylight
   designs, and web account delete
-status: RUNNING
+status: BUILT
 assignee:
   - '@lane-BL-MCWEB474'
 created_date: '2026-11-28T15:07:00Z'
-updated_date: '2026-11-29T14:23:00Z'
+updated_date: '2026-12-01T01:35:00Z'
 labels:
   - McWeb
 milestone: m-2
@@ -37,6 +37,10 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-11-29/BL-MCWEB474/REPORT.md
+  - docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md
+  - docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
+  - docs/reports/lanes/2026-11-29/BL-MCWEB474/FINDINGS.md
 type: build
 ordinal: 168210
 ---
@@ -47,29 +51,29 @@ ordinal: 168210
 Opened by the operator's rulings RR-0545, RR-0546 and RR-0547 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, grep '^## RR-0545', '^## RR-0546'; verbatim "ensure that we are using the MaxBLD Lot Intelligence aritfact in teh Daylight mode - this is the key approved landing page"; "1 yes and add teh account delete 2. approved 3. when the push completed. All web is done in Daylight.  Every web or app page is in Dayligtht - no confusion"). McWeb card 9, one larger card (RR-0544: larger cards work better with the process).
 What it brings: (1) the landing page on maxbld.ca matches the approved "MaxBLD Lot Intelligence" artifact in Daylight (source ~/Buildo-scratch/mcfrontend/landing-v11), checked frame by frame against the built page (MF-76 names landing v9; every difference found is listed and built, not only the colour); (2) the built web pages that draw dark today move to their approved Daylight designs (Small Pages v8, RR-0533): Help, Terms, Privacy, and, where the check finds them dark, the sign-in family (log in, create account, set and reset password, accept terms), the refused and not-found pages and the web search page; (3) web account delete on the web Account page (ruled out of card 8 by RR-0544 Q3 b and placed here by RR-0546), with Keep my account for a person inside the 30 days, per Spec 96 section 10 and the approved delete-account frame.
 Measured 2026-11-28 on wf2/board: src/components/surfaces/web/StaticBinding.tsx:78 and SearchBinding.tsx:68 paint bg-zinc-950; src/app/(maxbld)/parcel-tool/layout.tsx:15-16 forces the dark scheme. Card 7 (task-466) builds the Daylight look value of the static page binding; this card is cut after cards 7 and 8 fold. No dark look is planned, kept as a fallback or offered as an option.
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json, docs/reports/panels/MF-100.json, .cursor/MCFRONTEND-QUEUE.md, src/app/(maxbld)/parcel-tool/, src/components/surfaces/web/StaticBinding.tsx, src/components/surfaces/web/SearchBinding.tsx, src/components/surfaces/web/footerNode.ts, src/components/auth/LoginForm.tsx, src/app/globals.css, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, scripts/surfaces/platform_shared/F16/surfaces/, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-account.ts, src/lib/supabase/maxbld-actions.ts, src/lib/auth/account-deletion.ts, src/lib/auth/host-policy.ts, src/app/api/user-profile/delete/route.ts, src/app/api/user-profile/reactivate/route.ts, src/app/api/parcels/entitlement/route.ts, scripts/steps/_schema/src-sql-ledger.json, src/tests/surfaces/, src/tests/fixtures/surfaces/, src/tests/maxbld-web-pages.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/host-policy.logic.test.ts, src/tests/account-deletion.infra.test.ts, src/tests/user-profile-delete-stripe.infra.test.ts, src/tests/reactivate-stripe.infra.test.ts, src/tests/user-profiles.infra.test.ts, src/tests/parcels-entitlement.infra.test.ts, tests/e2e/scenarios.json, docs/specs/00-architecture/117_maxbld_brand.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/95_mobile_user_profiles.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md, src/components/surfaces/web/staticIcons.tsx, src/tests/non-null-assertion-comment.logic.test.ts, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json, scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json, scripts/surfaces/_schema/census/mobile-product.json, src/tests/maxbld-account-actions.infra.test.ts, src/tests/maxbld-account.security.test.ts, src/tests/property/account-deletion-window.property.test.ts, src/app/(maxbld)/parcel-tool/icon.svg
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json, docs/reports/panels/MF-100.json, .cursor/MCFRONTEND-QUEUE.md, src/app/(maxbld)/parcel-tool/, src/components/surfaces/web/StaticBinding.tsx, src/components/surfaces/web/SearchBinding.tsx, src/components/surfaces/web/footerNode.ts, src/components/auth/LoginForm.tsx, src/app/globals.css, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, scripts/surfaces/platform_shared/F16/surfaces/, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-account.ts, src/lib/supabase/maxbld-actions.ts, src/lib/auth/account-deletion.ts, src/lib/auth/host-policy.ts, src/app/api/user-profile/delete/route.ts, src/app/api/user-profile/reactivate/route.ts, src/app/api/parcels/entitlement/route.ts, scripts/steps/_schema/src-sql-ledger.json, src/tests/surfaces/, src/tests/fixtures/surfaces/, src/tests/maxbld-web-pages.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/host-policy.logic.test.ts, src/tests/account-deletion.infra.test.ts, src/tests/user-profile-delete-stripe.infra.test.ts, src/tests/reactivate-stripe.infra.test.ts, src/tests/user-profiles.infra.test.ts, src/tests/parcels-entitlement.infra.test.ts, tests/e2e/scenarios.json, docs/specs/00-architecture/117_maxbld_brand.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/95_mobile_user_profiles.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md, src/components/surfaces/web/staticIcons.tsx, src/tests/non-null-assertion-comment.logic.test.ts, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json, scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json, scripts/surfaces/_schema/census/mobile-product.json, src/tests/maxbld-account-actions.infra.test.ts, src/tests/maxbld-account.security.test.ts, src/tests/property/account-deletion-window.property.test.ts, src/app/(maxbld)/parcel-tool/icon.svg, mobile/tailwind.config.js, src/lib/surfaces/web/theme.generated.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_account.goldens.json, mobile/__tests__/accountScreens.golden.test.ts, mobile/__tests__/reportScreens.golden.test.ts, scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json, src/lib/surfaces/maxbld-subscribe.ts, src/tests/subscribe.security.test.ts, src/tests/choose-plan-action.infra.test.ts, src/lib/auth/maxbld-after-sign-in.ts, src/lib/auth/require-parcel-tool-page.ts, src/tests/parcel-checkout-actions.infra.test.ts, src/app/auth/callback/route.ts, src/tests/parcel-checkout.infra.test.ts, scripts/surfaces/report-page-capture.ts, src/components/surfaces/web/LandingSampleAnimation.tsx, src/components/surfaces/web/landing-sample.css, src/components/surfaces/web/sampleScene.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The landing on maxbld.ca matches the Lot Intelligence artifact in Daylight, every frame checked and every difference built or ruled
-- [ ] #2 No MaxBLD web page draws dark: Help, Terms, Privacy, the sign-in family, refused, not-found and the web search page are in their approved Daylight designs
-- [ ] #3 A signed-in person can ask for account deletion on the web Account page and can keep the account inside the 30 days, per Spec 96 section 10
-- [ ] #4 Existing behaviour of each restyled page is unchanged (same words, same links, same states); goldens re-stamped and reviewed
+- [x] #1 The landing on maxbld.ca matches the Lot Intelligence artifact in Daylight, every frame checked and every difference built or ruled
+- [x] #2 No MaxBLD web page draws dark: Help, Terms, Privacy, the sign-in family, refused, not-found and the web search page are in their approved Daylight designs
+- [x] #3 A signed-in person can ask for account deletion on the web Account page and can keep the account inside the 30 days, per Spec 96 section 10
+- [x] #4 Existing behaviour of each restyled page is unchanged (same words, same links, same states); goldens re-stamped and reviewed
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
-- [ ] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
-- [ ] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
-- [ ] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
-- [ ] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
-- [ ] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
-- [ ] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
-- [ ] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
-- [ ] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
-- [ ] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
+- [x] #1 The rule the task rests on is quoted with file:line in the task, or the task is a card for the missing rule — "Quote the rule first" (.cursor/MCBYLAWS-QUEUE.md:107)
+- [x] #2 The tests were written first and proven red, then green — "Every lock is proven in BOTH directions" (docs/specs/00-architecture/08_agents.md:462)
+- [x] #3 The work is committed through the real hooks, none bypassed — "Red tests first, then the code, through the real hooks." (docs/specs/00-architecture/08_agents.md:490)
+- [x] #4 The named test is green before the task is called done — "Never declare a task done until" (CLAUDE.md:32)
+- [x] #5 Any operator ruling the task needed is recorded verbatim as a dated note or a decision-log row — "A ruling enters a row as a verbatim dated note." (docs/specs/00-architecture/137_mcqueue.md:109)
+- [x] #6 The task file and its queue row are updated in the same commit as the work — "The status line changes in the same commit as the work." (docs/specs/00-architecture/137_mcqueue.md:84)
+- [x] #7 DONE carries its evidence (commit sha, test, hook result) — "The work landed and the evidence exists" (docs/specs/00-architecture/137_mcqueue.md:63)
+- [x] #8 Nothing was added that the card or ruling did not name — "no change adds a tool, field or rule its card or ruling did not name" (docs/specs/01-pipeline/124a_step_standard_policy_appendix.md:988)
+- [x] #9 The principles the task serves are named — "Each task names the ones it serves." (.cursor/MCBYLAWS-QUEUE.md:104)
+- [x] #10 The close-out reply ends with one STATUS line and at most one question — "Every reply ends with one line" (docs/specs/00-architecture/08_agents.md:505)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -414,7 +418,7 @@ None. No migration, no new column, no new statement. The delete and keep stateme
 
 **Size, honestly.** The Files line has 64 entries (5 of them folders); the real change is likely 90 to 130 files, as card 7 (111 files, +10168/-431, 12 commits) and card 8 (119 files, +11735/-456) were. 19 goldens re-stamped by colour only plus the six web_plans `boxes` strings; the lane-day figure was never measured and is dropped. One card, six commit groups (A to E after the three alone commits, Q2 B its own commit). Group A can fold first and be walked alone.
 
-Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json, docs/reports/panels/MF-100.json, .cursor/MCFRONTEND-QUEUE.md, src/app/(maxbld)/parcel-tool/, src/components/surfaces/web/StaticBinding.tsx, src/components/surfaces/web/SearchBinding.tsx, src/components/surfaces/web/footerNode.ts, src/components/auth/LoginForm.tsx, src/app/globals.css, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, scripts/surfaces/platform_shared/F16/surfaces/, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-account.ts, src/lib/supabase/maxbld-actions.ts, src/lib/auth/account-deletion.ts, src/lib/auth/host-policy.ts, src/app/api/user-profile/delete/route.ts, src/app/api/user-profile/reactivate/route.ts, src/app/api/parcels/entitlement/route.ts, scripts/steps/_schema/src-sql-ledger.json, src/tests/surfaces/, src/tests/fixtures/surfaces/, src/tests/maxbld-web-pages.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/host-policy.logic.test.ts, src/tests/account-deletion.infra.test.ts, src/tests/user-profile-delete-stripe.infra.test.ts, src/tests/reactivate-stripe.infra.test.ts, src/tests/user-profiles.infra.test.ts, src/tests/parcels-entitlement.infra.test.ts, tests/e2e/scenarios.json, docs/specs/00-architecture/117_maxbld_brand.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/95_mobile_user_profiles.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md, src/components/surfaces/web/staticIcons.tsx, src/tests/non-null-assertion-comment.logic.test.ts, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json, scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json, scripts/surfaces/_schema/census/mobile-product.json, src/tests/maxbld-account-actions.infra.test.ts, src/tests/maxbld-account.security.test.ts, src/tests/property/account-deletion-window.property.test.ts, src/app/(maxbld)/parcel-tool/icon.svg
+Files: scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-1.json, scripts/analysis/bylaw-validation/coa-expected/prereg-MF-100-2.json, docs/reports/panels/MF-100.json, .cursor/MCFRONTEND-QUEUE.md, src/app/(maxbld)/parcel-tool/, src/components/surfaces/web/StaticBinding.tsx, src/components/surfaces/web/SearchBinding.tsx, src/components/surfaces/web/footerNode.ts, src/components/auth/LoginForm.tsx, src/app/globals.css, scripts/surfaces/_schema/static-page.json, scripts/surfaces/_schema/static-page.schema.json, scripts/surfaces/_schema/bindings.json, scripts/surfaces/_schema/converted-surfaces.json, scripts/surfaces/_schema/census/web-product.json, scripts/surfaces/_schema/census/contracts.json, scripts/surfaces/_schema/surface-rule-map.json, scripts/surfaces/parcel_product/F06/surfaces/, scripts/surfaces/platform_shared/F16/surfaces/, src/lib/surfaces/maxbld-landing.ts, src/lib/surfaces/maxbld-static.ts, src/lib/surfaces/maxbld-account.ts, src/lib/supabase/maxbld-actions.ts, src/lib/auth/account-deletion.ts, src/lib/auth/host-policy.ts, src/app/api/user-profile/delete/route.ts, src/app/api/user-profile/reactivate/route.ts, src/app/api/parcels/entitlement/route.ts, scripts/steps/_schema/src-sql-ledger.json, src/tests/surfaces/, src/tests/fixtures/surfaces/, src/tests/maxbld-web-pages.logic.test.ts, src/tests/LoginForm.ui.test.tsx, src/tests/maxbld-auth.logic.test.ts, src/tests/host-policy.logic.test.ts, src/tests/account-deletion.infra.test.ts, src/tests/user-profile-delete-stripe.infra.test.ts, src/tests/reactivate-stripe.infra.test.ts, src/tests/user-profiles.infra.test.ts, src/tests/parcels-entitlement.infra.test.ts, tests/e2e/scenarios.json, docs/specs/00-architecture/117_maxbld_brand.md, docs/specs/02-web-admin/126_maxbld_surface_standard.md, docs/specs/02-web-admin/128_surface_standard_policy.md, docs/specs/02-web-admin/135_mcfrontend_decisions_register.md, docs/specs/02-web-admin/136_mcfrontend_handbook.md, docs/specs/03-mobile/95_mobile_user_profiles.md, docs/specs/03-mobile/96_mobile_subscription.md, docs/specs/00-architecture/00_system_map.md, docs/reports/generated/127-surface-registry.md, docs/reports/generated/127-surface-review-queue.md, docs/reports/generated/rule-lists-by-kind.md, src/components/surfaces/web/staticIcons.tsx, src/tests/non-null-assertion-comment.logic.test.ts, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json, scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json, scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json, scripts/surfaces/parcel_product/F02/contracts/contract_parcels_entitlement.descriptor.json, scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_account.descriptor.json, scripts/surfaces/_schema/census/mobile-product.json, src/tests/maxbld-account-actions.infra.test.ts, src/tests/maxbld-account.security.test.ts, src/tests/property/account-deletion-window.property.test.ts, src/app/(maxbld)/parcel-tool/icon.svg, mobile/tailwind.config.js, src/lib/surfaces/web/theme.generated.json, mobile/__tests__/fixtures/surfaces/mobile_parcel_account.goldens.json, mobile/__tests__/accountScreens.golden.test.ts, mobile/__tests__/reportScreens.golden.test.ts, scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json, src/lib/surfaces/maxbld-subscribe.ts, src/tests/subscribe.security.test.ts, src/tests/choose-plan-action.infra.test.ts, src/lib/auth/maxbld-after-sign-in.ts, src/lib/auth/require-parcel-tool-page.ts, src/tests/parcel-checkout-actions.infra.test.ts, src/app/auth/callback/route.ts, src/tests/parcel-checkout.infra.test.ts, scripts/surfaces/report-page-capture.ts, src/components/surfaces/web/LandingSampleAnimation.tsx, src/components/surfaces/web/landing-sample.css, src/components/surfaces/web/sampleScene.ts
 
 **Rule lists.** `rule-lists.mjs resolve --type build --letter 1-2` on this line, executed: eng-all, surface-136, step-132, mobile-90, mobile-98, mobile-99, plan-protocol, inc-1-2, ms-1-2. Unmatched: none.
 - The resolver refuses a Files line with a docs/reports/red-evidence/ path (no row matches it). The red evidence path is therefore not on the line; card 7's line has none either.
@@ -521,6 +525,372 @@ rg#1 MED folded dated notes quoting
 rg#2 MED folded goes with the table:
 rg#3 MED folded that is the bar, rec
 rg#5 MED folded the search and repor
+
+## Walk fix plan v1 (2026-11-30, RR-0581 to RR-0589)
+
+Lane BL-MCWEB474. Branch wf2/mcweb474, tip f7d26ddc9, status RUNNING. No code is changed by this plan. Rulings: RR-0581 to RR-0587 (WALK-FINDINGS-20261130.md). Line numbers are at f7d26ddc9.
+
+### 1. Why the pages differ
+The root cause is how I planned the card. PLAN-474-v1 treated "move to the approved Daylight design" as two things for every page except the landing:
+- a colour swap from the dark table to the report-* tokens;
+- a few named parts.
+
+On the sign-in pages, Group A only replaced class names. The T4 "mechanical" check counted that only className lines changed (REPORT.md, Group A). No page was ever put beside its mock or the artifact at type, spacing or width level. The tests pin structure, words and colours, not layout.
+
+What follows was never compared unless it is marked RECORDED.
+
+- **Hero accent tiny.** The artifact puts `<em>possible!</em>` inside the h1, so it inherits 64/68 (src.html:124-125).
+  - Ours draws the accent as a Mantine `Text` span without `inherit` (StaticBinding.tsx:321).
+  - Mantine Text sets its own size (16 px), so it shrinks and sits inline.
+  - brandOf uses `inherit` correctly (StaticBinding.tsx:567). The accent was missed.
+- **Stats tiles are one line.** The artifact tiles are `<b>` number over `<span>` label (src.html:486-492).
+  - Ours draws the five citywide tiles as one server string each, e.g. "496,536 lots scanned" (`derived(checked.citywide.k)`, StaticBinding.tsx:370).
+  - Only the two `figure` parts are two-level (:369).
+  - The grid is `sm:grid-cols-2 lg:grid-cols-4` (figureList, :187). The artifact puts five small tiles in one row.
+- **Step pictures missing, step 2 boxes reading "not yet estimated", no alert card.** Each artifact step has a framed `.vis` panel (src.html:503-508).
+  - Step 1 is the search pill, step 2 the option list, step 3 the alert card.
+  - Ours draws the pill and the option rows bare, with no frame (StaticBinding.tsx:399-401). Step 3 has nothing.
+  - The rows show the sample view's own words: the committed synthetic tree has no costs, so its labels read "not yet estimated".
+  - RECORDED in part: N4 (RR-0549) was my reading of the frames. The alert card was never planned.
+- **Sample frame tall and flat.**
+  - The frame is `max-h-[640px]` over the embedded ReportPage (`sample`, :163).
+  - The demo stage is the app's loading view drawn as plain lines.
+  - The bar ("Sample report", "Report ready") is missing. RECORDED: D14, owed to task-479 by RR-0567, now back in this card (RR-0581).
+  - Skip is the loading view's plain link.
+  - The animated parts stay with the loading-animation card (RR-0548 Q1 B). Question Q5.
+- **Top bar inset.** `topBar` is inside the `wide` column (`-mx-4` inside `max-w-6xl`, :141-145), so it never spans the page.
+  - Its nav links are Mantine Buttons `size: 'lg'` (linkNode, :232-233), which is why they are big and spread apart.
+- **Every link is a button.** linkNode draws every link part as a Mantine `Button size lg` (:232-233). That covers:
+  - footer links (footerNode layout `link: 'rounded-xl …'`, :135, :293);
+  - Contents;
+  - Back to contents (`proseLink`, :206);
+  - plan box links (`boxLink` variant `light` amber, :457, which gives pale cream buttons);
+  - See a sample report, Back to plans.
+
+  This one cause explains the large footer "Terms of Service", the pill Contents and the cream plan buttons.
+- **Columns.** Every small page uses `column: 'mx-auto w-full max-w-2xl'` (:124), which is 672 px centred. v8 places content at the bar's left edge:
+  - 608 px for forms and help;
+  - 768 px for Terms and Privacy;
+  - 1120 px for plans;
+  - a centred focus column for the checkout return pages;
+  - 430 px for the sign-in family (v8 CSS `.state.web .screen` and `.wide`, `:has(.plans)`, `.focus`; auth `.state{max-width:430px}`).
+- **Plan boxes two by two.**
+  - The landing boxes sit in `boxes: … sm:grid-cols-2 min-[1081px]:grid-cols-4` (:191). Why 2x2 shows at 1440 is UNVERIFIED: I will measure the rendered width.
+  - Prices and the "Then Basic …" line are missing because `keepValued` drops parts whose price value is absent. The test stack has no Stripe price rows (maxbld-landing.ts:157-171). This is data on the test stack, not layout. The walk will need prices seeded on the test stack.
+  - There is no trial ring. RECORDED: D14.
+- **Trial facts stacked.** `terms` is a left flex list with `last:basis-full` (:158-159). The artifact centres it with "·" separators drawn by CSS (src.html:130-133). Ours has no separator and no centring.
+- **Type scale.**
+  - The small pages use `title: text-3xl` (30/36), `heading: text-xl` (20) and `paragraph: leading-7` (28) (:126-129).
+  - The mocks use 28/34, 18/24, 16/24 and 13/18.
+  - The sign-in shell uses 28/34 for its h1 (LoginForm.tsx:243) where the mock uses 22/28.
+  - The tagline is sentence-case 14 px (:287) where the mock uses 12/16 600 uppercase with .14em tracking.
+  - The column is `max-w-[400px] px-4` (:283).
+  - Placeholders, the "or" hairlines, underlined text links and button shadows are absent (REVIEW-A §login 1-13).
+- **Help nearly empty.** The questions and form were never built. The six mailto buttons are dropped because the support inbox is unset on the test stack (keepValued).
+- **Plans and checkout behind login.** The host rows are authenticated (host-policy.ts). The mock draws plans signed out (RR-0586).
+- **Red Delete link.** RECORDED: D22, now back in this card (RR-0581).
+- **/icon.svg answers 307.**
+  - The host row rewrites `/icon.svg` to `/parcel-tool/icon.svg` (host-policy.ts:55).
+  - The redirect target is `/login?redirect=/parcel-tool`, which is the redirect of requireParcelToolPage (require-parcel-tool-page.ts:48).
+  - So the rewritten path reaches a page that gates: most likely `[parcelId]/page.tsx` claims "icon.svg" as a parcel id before the icon metadata route does. UNVERIFIED until measured.
+- **"1 Issue".** Headless Chrome on the running server logs one hydration mismatch: `data-mantine-color-scheme="light"` on `<html>` (lane/console-landing.txt).
+  - It is attribute-only. The root layout (src/app/layout.tsx, off the Files line) or the color-scheme script differs server against client.
+  - It does not by itself block clicks.
+- **Links "not working".** The landing DOM holds real anchors (/signup, /terms, /privacy, /help, /#sample; lane/dom-landing.html). I have not reproduced a failed click. I will test by a scripted click in Chrome before building (section 5). UNVERIFIED.
+
+### 2. Shared parts first (RR-0583)
+**Existing parts that carry them:**
+- the static tree builder `StaticBinding.tsx`, which has the hero nav kind and `WEB_STATIC_LAYOUT`;
+- the shared footer builder `footerNode.ts`, which is used by static, search, ReportPage and the admin preview, each with its own `FooterLayout`;
+- the sign-in shell `LoginForm.tsx renderMaxbld`.
+
+**The parts:**
+1. **Header.** One builder in the static tree draws the 64 px full-width white bar.
+   - The bar holds the wordmark (20/24 800, -.03em), nav text links (15/500) and, on the landing, the Start free trial button.
+   - It sits outside the content column, with its inner edge at `max(24px, 50% - 560px)` (v8 `.state.web .top`).
+   - Every static page and the landing use it.
+   - The sign-in shell draws the same wordmark with its tagline: Q1 decides where the tagline sits.
+2. **Wordmark and tagline.** One class pair in `WEB_STATIC_LAYOUT`: wordmark 24/28 800, tagline 12/16 600 uppercase .14em t2.
+   - LoginForm reads the same table entries rather than its own literals.
+   - LoginForm already imports nothing from StaticBinding. Exporting the table keys is a type-safe read, not a new component.
+3. **Footer.** `footerNode.ts` stays the one footer builder.
+   - Static pages get a `FooterLayout` matching v8 `.wfoot`: a full-width hairline band, the legal line first, then 13/18 text links with a 24 px gap, then ©.
+   - Search and ReportPage keep their layouts, so they do not move here.
+   - Q2 decides whether the landing's band footer (wordmark, Pricing) replaces `.wfoot` everywhere.
+4. **Column widths.** One rule, from the page content, with no new page key (the retired `look` key stays retired):
+   - a page with a plans section gets 1120;
+   - a page with a Contents section gets 768;
+   - the checkout return pages get the centred focus column;
+   - everything else gets 608;
+   - the sign-in shell gets 430.
+
+   This is the v8 CSS rule itself (`:has(.plans)`, `.wide`).
+5. **Text links against buttons.** linkNode gains a text-link form: Mantine `Text component={Link}`, 13/18 or 16/24 per role, underline offset 3. Text is already in `mapping.web.STATIC`, so there is no bindings change and no new component.
+   - Buttons stay Buttons. There is one amber primary per screen; the others are white outlined with `--sh-1` (`shadow-report-small`, exists).
+   - Text links keep a 44 px hit area with `inline-flex min-h-11 items-center`. The text stays small (Spec 126 line 351 floor).
+6. **Type scale.**
+   - Small pages: h1 28/34 700 -.02em, h2 18/24 700, body 16/24, small 13/18.
+   - Sign-in: h1 22/28.
+   - Landing: kept at the artifact values (h1 64/68, already right).
+
+   The values go into `WEB_STATIC_LAYOUT` and LoginForm's classes.
+
+**New components:** none planned.
+
+**Questions on parts:**
+- Q3: the help form needs inputs that STATIC does not draw.
+- If a colour the mocks use has no report-* token, a new token needs D-95's route: globals.css plus the phone twin. Candidates are t2 #4d4841, soft #655f55, field-b #8a8172 and hairline #e9e3d8. I will measure each against the existing tokens first.
+
+### 3. Page by page
+- **Landing (src.html), all 29 walk items:**
+  - full-width bar;
+  - accent inherits (one line);
+  - centred terms with dots;
+  - the frame: bar with mark and "Sample report", the rounded inset stage, the Skip pill, a fixed height matching the artifact;
+  - Know the lot spacing and the 5/7 columns (`split` exists; measure the gap);
+  - figures: the server sends each citywide figure as number and label (two values), drawn two-level; five small tiles in one row;
+  - steps: a framed `.vis` panel over each step (pill; option list; alert card from the sample address and the sample's largest "build bigger" figure, server-sent);
+  - plans: four across, the trial box ring and filled button, the others white outlined, price lines as drawn;
+  - extra-report lines removed (RR-0586);
+  - the band footer (Q2).
+- **Log in, create account, reset and set password:**
+  - the shell fixes listed in section 1;
+  - placeholders from content (web_login.content.json, F16);
+  - the "or" hairlines;
+  - text links bold and underlined;
+  - hint 13/18;
+  - shadows;
+  - the 430 column.
+- **Create account:** the terms checkbox row as drawn.
+  - The submit stays disabled until it is ticked.
+  - maxbldSignUpAction writes the terms server-stamped (acceptTerms, maxbld-actions.ts).
+  - No Apple button (RR-0586).
+- **Scheduled for deletion:** the sign-in shell layout (430 column, wordmark and tagline, 22/28, full-width white bordered button, small footer). The page moves from StaticBinding's column to the shell form.
+- **Help:** "Common questions" (four rows from help.html) and "Contact us" (Topic, Your email, Message, Send message, "We reply by email."). Send per the pending ruling (Q3).
+- **Terms and Privacy:**
+  - "CONTENTS" as a small label over a numbered text list;
+  - Back to contents as a small text link;
+  - h2 18/24;
+  - titles and Privacy entry words as v8 (Q8);
+  - bold lead-ins;
+  - bullets with markers;
+  - the 768 column.
+- **Plans:**
+  - public host row;
+  - a signed-out "Log in" header;
+  - plan buttons post when signed in and link to /signup?redirect=/subscribe when signed out;
+  - the 1120 column with four across;
+  - price on one line;
+  - one amber;
+  - no extra-report lines (RR-0586; the two pending lines wait for his answer);
+  - "We'll email you before your trial ends.";
+  - "Questions? Help & Support";
+  - the business line only if a value exists.
+- **Checkout success and cancel:**
+  - the focus column;
+  - the green disc mark (an existing `mark` plus a class);
+  - wording per checkout-return.html;
+  - the hairline rows for the paid state;
+  - a full-width amber Back to plans;
+  - Go to Lookup (Q6).
+- **Account and Delete account:** never reviewed. I will compare them to account.html and delete-account.html in the same way. The Delete link is red text.
+- **Not found and Something went wrong:** WAIT for his yes (RR-0588 rejected the draft mock). Terms acceptance: no page (section 3b).
+
+### 3b. RR-0588: no terms page; one box on sign-in (reverses MF-46 D-2 b)
+What reads the terms today:
+- **Reads of `tos_accepted_at`:** termsAccepted and acceptTerms (src/lib/auth/maxbld-terms.ts:9-21, read and written only while empty). Its callers:
+  - requireParcelToolPage (require-parcel-tool-page.ts:66-73, sends to /terms-accept);
+  - accountRedirect (maxbld-account.ts:45, :113, TERMS_TO_ACCOUNT);
+  - the subscribe page, actions and success/cancel pages under parcel-tool/subscribe;
+  - maxbldAcceptTermsAction (maxbld-actions.ts).
+
+  Off the web: user-profile/route.ts, admin users route, userProfile.schema.ts (unchanged).
+- **Readers of the /terms-accept route:**
+  - host-policy.ts:48 (the authenticated row);
+  - maxbld-after-sign-in.ts:10 (the post-sign-in target when terms are missing);
+  - require-parcel-tool-page.ts:73;
+  - maxbld-account.ts:45;
+  - the page and TermsAcceptClient under parcel-tool/terms-accept/;
+  - layout.tsx:10 (a comment);
+  - Spec 126.
+- **Tests that read it:** host-policy.logic, maxbld-auth.logic, maxbld-web-pages.logic (walk count), web-account.logic, web-daylight.logic, maxbld-account.security, static-page.logic, web-landing.logic, choose-plan-action.infra, parcel-checkout-actions.infra, subscribe.security, and tests/e2e/scenarios.json.
+
+**Common to both options:**
+- The page, its client and its host row are removed.
+- Every redirect to /terms-accept becomes the box's page with the return path kept.
+- maxbldAcceptTermsAction is kept as the box's server write (server time, only while empty).
+- A signed-in person with no recorded terms who reaches a gated page (an old account, or a Google first sign-in) is sent to the box (option A: create account in its "agree to continue" state; option B: log in).
+
+**Option A: the box on Create account only.**
+- Email sign-up posts the tick with the form. maxbldSignUpAction refuses without it and records the time once the user id exists.
+- A new Google user who starts from Log in never sees the box. The callback (src/app/auth/callback/route.ts) and maxbld-after-sign-in.ts tell new from returning by `termsAccepted(uid)`: no time recorded means "new to the terms".
+- That person is sent to /signup in a signed-in state showing only the box and Continue (no extra page, the same route).
+
+**Option B: the box on Log in too.**
+- Continue with Google and Log in stay disabled until the box is ticked, every time.
+- The tick rides through Google as a server-set, short-lived, httpOnly cookie that the callback reads, records (only while empty) and clears.
+- Returning users tick a box whose write is a no-op.
+- No new-versus-returning test is needed. The cost is one more tick for every returning person.
+
+**Recommendation:** A. It matches the mock (the box is drawn on create account only) and asks returning people nothing. B touches the OAuth callback.
+
+**Files:**
+- Off the Files line for both options: src/lib/auth/maxbld-after-sign-in.ts, src/lib/auth/require-parcel-tool-page.ts, src/tests/parcel-checkout-actions.infra.test.ts, src/tests/choose-plan-action.infra.test.ts, src/tests/subscribe.security.test.ts.
+- Off the Files line for B only: src/app/auth/callback/route.ts.
+
+Page not found and Something went wrong: WAIT for his yes. Not planned from the draft mock.
+
+### 3c. RR-0589: extra-report lines and the help Send
+- **Extra-report lines.** No built content file carries one today:
+  - grep of web_landing.content.json and web_plans.content.json for "extra", "paid plan" and "limit in Account" finds nothing;
+  - the walk saw them only in the artifact and the v8 mock.
+
+  So the fix adds none: not the priced lines, "Extra reports need a paid plan", or "You can set a monthly limit in Account." That holds on the landing boxes, the plans page and the checkout pages. A test pins their absence (web-landing.logic and web-subscribe.logic, on the Files line).
+- **Account page.** It shows no monthly-limit control and no extra-report line:
+  - the declared reads are email, plan_name, count_line, reset_line and deleted_line (maxbld-account.ts:47);
+  - web_account.content.json has no limit or extra key.
+- **Help Send** (not mail; not ruled). There is no contact, support or message route, table or mail sender in the code:
+  - src/app/api holds admin, builders, coa, entities, leads, notifications, onboarding, parcels, permits, products, quality, subscribe, sync, trades, user-profile and webhooks;
+  - no send library is in src/lib.
+
+  The options the code allows, none picked:
+  - (1) No send: the form is drawn as designed and Send is disabled with one line saying the form opens soon. Cost: one new sentence (his words) and a disabled state.
+  - (2) A server action that only writes the message to the server log (logInfo). Cost: small. But the message and email are personal data in a log (Spec 128 and the PII glob rules forbid emails in logs), so it needs a ruling and a redaction rule.
+  - (3) A new table and a server action that stores the message for the admin side. Cost: a migration, a McStorage decision, an admin view later. A database change, so out of this card unless he rules it in.
+  - (4) Reuse an existing route: none fits. The notifications route is push preferences, not messages.
+
+### 4. /icon.svg and the links
+1. **Measure first:**
+   - curl `/parcel-tool/icon.svg` with the session cookie;
+   - read `[parcelId]/page.tsx`.
+
+   Then fix with the smallest change: rename the metadata file so no dynamic segment claims it, or move it to `src/app/(maxbld)/parcel-tool/(static)/`. Both are on the Files line.
+2. **Clicks:** a scripted click in headless Chrome over the DevTools protocol, from a node script in the lane folder (not the repo).
+   - It clicks the landing's links, watches the server log, and records the next URL.
+   - If a click fails, I report the cause before planning the fix.
+   - The hydration attribute mismatch is reported, not fixed, unless the click test ties it to the failure (root layout off the Files line).
+
+### 5. Proof
+Pictures go only under `~/Buildo-scratch/lanes-20261130/web-walk-474/lane/`. Nothing is added to the repo.
+- **Desktop:** `Chrome --headless=new --screenshot --window-size=1440,H --host-resolver-rules="MAP maxbld.ca 127.0.0.1"`. The artifact and mocks are opened as files.
+- **True 390 px:** the same scratch node script drives Chrome over the DevTools protocol (`Emulation.setDeviceMetricsOverride` width 390, mobile true, scale 2) and saves `Page.captureScreenshot` with captureBeyondViewport. This bypasses the 500 px window floor.
+  - If it does not give 390, I say so and do not claim phone width.
+- **Pairs:** one built-and-mock pair per page per width, section crops for the landing, and an index file listing each pair with its finding numbers.
+- **Signed-in pages:** pictured with a test-stack session cookie the operator's walk already uses. If none can be made without a database write, I mark them UNVERIFIED.
+
+### 6. Commits, tests first, and what moves
+Each commit is red first through the hook, then green, using the D1 trailers. The order:
+1. **Shared header, footer layout, text links, widths, type scale** (StaticBinding.tsx, footerNode.ts layout only, globals.css only if a token is owed). Red: static-web-binding.ui and site-footer cases pin the new classes and the text-link form.
+2. **Sign-in shell** (LoginForm.tsx, F16 content, maxbld-actions.ts terms at sign-up). Red: LoginForm.ui, maxbld-auth cases.
+3. **Landing** (StaticBinding.tsx, maxbld-landing.ts two-value figures and the alert card value, F06 web_landing content and page rows). Red: web-landing.ui and .logic.
+4. **Help** (form per Q3; web_help content and rows).
+5. **Terms, Privacy, Plans signed out, checkout pages** (host-policy.ts, the subscribe page and actions, F06 content and rows). Red: web-subscribe, host-policy.
+6. **Account, delete account, scheduled-for-deletion page** (moves to the shell).
+7. **Icon fix.**
+8. **Specs:** dated notes in Spec 126, 128 §4 and 135 (new FE row if a part is ruled), regenerated Spec 136 and the 127 reports, the queue row.
+
+**Readers of what moves:**
+- ON the Files line:
+  - every web golden under src/tests/fixtures/surfaces/web_*;
+  - static-page.logic (T1 page count, T3 one footer, T4 header hrefs, T5 mounts);
+  - static-web-binding.ui (g, g2, g3, act classes);
+  - web-landing.ui and .logic (N4 three rows, figure regex, the top bar);
+  - web-account.logic, web-subscribe.logic and .ui;
+  - site-footer.logic (T13 byte pins of the search and report footers: they must stay byte-identical, so only the static layout changes);
+  - site-footer.ui, site-footer-route.ui;
+  - search-web-binding.ui (must not move);
+  - web-daylight.logic;
+  - surface-conformance (S-sbind string count, mounts count);
+  - surface-validate.logic stdout pin (strings, goldens);
+  - admin-media.golden (fresh.size);
+  - report-colours.logic and mobile/tailwind.config.js and reportScreens.golden (pin 40) if a token is added;
+  - LoginForm.ui (Buildo branch byte pin A0);
+  - maxbld-auth.logic;
+  - host-policy.logic (the /subscribe class);
+  - maxbld-web-pages.logic (walk count; new files);
+  - auth-class-parity.infra;
+  - census web-product.json and the F06/F16 descriptors (guards.session of web_plans);
+  - static-page.schema.json if a role is added;
+  - bindings.json only if Q3 adds a binding to a mount;
+  - the 127 reports;
+  - Spec 126, 128, 135, 136.
+- OFF the Files line:
+  - src/lib/surfaces/maxbld-subscribe.ts (the plans page reads, signed out);
+  - src/tests/subscribe.security.test.ts (pins /subscribe to /login at :49) and src/tests/choose-plan-action.infra.test.ts (the signed-out choice);
+  - src/components/surfaces/web/FormBinding.tsx (only if Q3 picks it; no edit expected, a mount import);
+  - src/tests/surface-registry.infra.test.ts (only if a new component file is added; none planned);
+  - src/app/layout.tsx (only if the hydration attribute is fixed);
+  - src/lib/auth/maxbld-terms.ts (read only, no edit expected);
+  - scripts/surfaces/_schema/census/admin-*.json (no).
+
+**Measured by me, because I cannot run the web suite:**
+- the no-maths scan in memory (scanModules, as done for f7d26ddc9);
+- the R-13 ownership walk in memory;
+- surface-validate --check, the generators' --check, typecheck;
+- the phone suite (`npm run test:ci` in mobile) and phone typecheck.
+
+Tests that read files from disk (no-maths, registry, mcfront-proof, the generated-only lock) are not picked by the hook. They are measured in memory as above, and only the station proves them.
+
+**Extra paths for the Files line (RR-0570):**
+src/lib/surfaces/maxbld-subscribe.ts, src/tests/subscribe.security.test.ts, src/tests/choose-plan-action.infra.test.ts, src/lib/auth/maxbld-after-sign-in.ts, src/lib/auth/require-parcel-tool-page.ts, src/tests/parcel-checkout-actions.infra.test.ts
+(add src/app/auth/callback/route.ts if the box is also on Log in, option B)
+
+(subscribe-routes.logic.test.ts:32 already expects /subscribe public in classifyRoute, so it does not move. Add src/components/surfaces/web/FormBinding.tsx only if Q3 = a; add src/app/layout.tsx only if the hydration fix is approved.)
+
+### 7. task-480 and task-479
+- **task-480** (the web search page) should draw the same header builder, the static `FooterLayout`, the text-link form and the type scale from `WEB_STATIC_LAYOUT`, not its own copies. SearchBinding today builds its own header and passes its own footer layout. Card 9 leaves SearchBinding unchanged so the search golden pins stay byte-identical.
+- **task-479** loses the landing's three details and the red link (back here by RR-0581). It keeps the phone pages in Daylight.
+
+### 8. Open questions (only those the rulings and mocks do not answer)
+- **Q1. Wordmark and tagline.** v8 web pages draw the wordmark alone in the white bar. The sign-in pages draw wordmark plus "LOT INTELLIGENCE" tagline in the 430 column. The landing draws "Lot Intelligence" as the hero lockup. Which one goes on every page (RR-0583)?
+  - Recommend: the bar with the wordmark on every page, and the tagline under the wordmark only on the sign-in pages, as drawn.
+  - Cost: none beyond the plan.
+- **Q2. One footer.** The landing footer band (wordmark, Pricing, Terms, Privacy, Help, legal, ©) differs from v8 `.wfoot` and from the small sign-in footer.
+  - Recommend: one `footerNode` with these three layouts, each page as its mock draws.
+  - Cost: none. The alternative, one look everywhere, departs from v8 on two of the three.
+- **Q3. Help form.** STATIC draws no inputs.
+  - (a) Recommend: render the form with the existing FormBinding (RJSF) under the help page. Cost: a small schema file plus one mount import; FormBinding.tsx joins the Files line.
+  - (b) Alternative: add input roles to STATIC. Cost: new closed-list parts and a ruling.
+  - Send: not mail (RR-0589); options in section 3c, none picked.
+- **Q5. Sample frame.**
+  - Recommend: build the frame's still look now (bar, inset stage, Skip pill, height), and leave the progress line, Replay and animation with the loading-animation card (RR-0548 Q1 B).
+  - Cost: the frame still shows the app's loading lines during the demo.
+- **Q6. Checkout success "Go to Lookup".** The web lookup is off (`MAXBLD_WEB_LIVE` false).
+  - Recommend: keep the app line and leave Go to Lookup out until web search is live.
+  - Cost: one drawn button missing.
+- **Q7. Signed-in header** (Lookup, Tracked Lots, Account).
+  - Recommend: Account only until those web pages exist.
+  - Cost: two links missing against the mock.
+- **Q8. Terms and Privacy titles and Privacy entry words.** v8 says "Terms of Service" and "Payment (Stripe)", while the built drafted legal text uses other words.
+  - Recommend: v8 words for titles and contents, drafted body text kept.
+  - Cost: content edits only.
+
+### 9. Size, time, UNVERIFIED
+**Size:**
+- about 8 commits;
+- StaticBinding.tsx about 250 lines changed, LoginForm.tsx about 120, maxbld-landing.ts about 40;
+- about 12 content and page-row files;
+- about 60 goldens regenerated;
+- about 20 test files.
+
+**Time:** two to three lane sessions, plus a round 4 review and the station.
+
+**UNVERIFIED:**
+- why the plan boxes show two by two at 1440;
+- the /icon.svg cause;
+- whether clicks fail, and why;
+- whether a true 390 px capture works;
+- whether the signed-in pages can be pictured without a database write;
+- whether any new colour token is needed;
+- whether choose-plan-action.infra reads the signed-out path as written (I will read it at build).
+
+### Walk fix plan v1, dated addition 2026-11-30 (RR-0590, RR-0591)
+- Terms box (RR-0591): option A of section 3b. The box is on Create account only; no box on Log in. A first-time Google user (no tos_accepted_at recorded) is sent to the sign-up route showing only the box and Continue; maxbldAcceptTermsAction records the time (server-stamped, only while empty). src/app/auth/callback/route.ts stays off the Files line; the redirect for a missing terms time lives in maxbld-after-sign-in.ts and require-parcel-tool-page.ts (both already on the Files line).
+- Help Send (RR-0590, the orchestrator's reading of the operator's "a", not yet confirmed by him): the Contact us form is drawn as in the mock (Topic, Your email, Message) and Send message is switched off, with one line beside it, until the server part exists; no log action, no table, no mail. Proposed line, for his wording: "Sending from this page is coming soon." Option 1 of section 3c; options 2 to 4 are dropped.
+
+### Walk fix plan v1, dated addition 2026-11-30 (RR-0594)
+- Terms (supersedes the RR-0591 addition's callback line): the box is on Create account. ONE server-side terms check runs wherever a signed-in person enters MaxBLD or starts a checkout: the subscribe page and its actions choosePlan and startParcelCheckout, success and cancel, the account pages, and requireParcelToolPage BEFORE its entitled check. A recorded acceptance shows nothing; none recorded (a first-time Google user, an older phone-made account) shows the same single box once (the sign-up route showing only the box and Continue), then the person carries on to their target. The acceptance time is recorded by the server from a confirmed session, never from the unconfirmed sign-up return and never from client metadata. src/app/auth/callback/route.ts and src/tests/parcel-checkout.infra.test.ts join both Files lines. Tests first, including: a signed-in user with no terms reaches no page and no action that creates a checkout; every sign-in path (email log in, Google from either page, reset and set password, a phone-made account). Before building: verify the user_profiles foreign key and how the phone records acceptance per trade.
+- Plans page public: only /subscribe goes public (success and cancel stay authenticated); readPlans gets a signed-out branch; a test proves a signed-out choosePlan and portal call still return NOT_SIGNED_IN and create nothing.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -531,4 +901,243 @@ Dated note 2026-11-28 (M-246, prior text kept; RR-0548 · task-474 · Backlog; o
 Dated note 2026-11-28 (M-246, prior text kept; RR-0549 · task-474 · Backlog; operator, verbatim: "1-5 the with examples are much better. They are all approved")
 
 2026-11-29 taken on the board at lane launch (lane BL-MCWEB474, worktree /Users/brettpreston_macmini/Buildo-wt-mcweb474, branch wf2/mcweb474), RR-0240
+
+2026-11-29 commit 0 (lane BL-MCWEB474): the MF-100 queue row (registered here, before any build commit, per Spec 126:72 and the MF-99 commit 0 form 0cb350264; the plan lists the row with the work, a departure recorded in the lane report), prereg-MF-100-1.json (round 212, claimed in ~/Buildo-scratch/ids/round-212; no by-law path, nothing moves; totals copied from prereg-MF-52-2.json) and the panel record docs/reports/panels/MF-100.json. Base wf2/board dd6ef7e91 holds cards 7, 8 and 3 folded. RR-0556 (MD:2874) approves the keep-failed sentence verbatim: "We couldn't keep your account. Try again.". The MF-100 row names task-476 for the sign-in pieces left out (RR-0548 Q2 B, RR-0557).
+
+2026-11-29 commit 1 (lane BL-MCWEB474): prereg-MF-100-2.json (round 213, claimed in ~/Buildo-scratch/ids/round-213), superseding prereg 1: rules gain FE-61 and FE-62 (ids claimed in ~/Buildo-scratch/ids/FE-61 and FE-62), the two Spec 135 rows committed alone next; nothing else moves.
+
+2026-11-29 commit 2 (lane BL-MCWEB474): Spec 135 rows FE-61 (the one Daylight table; look retired; RULED by RR-0546, lock src/tests/surfaces/web-daylight.logic.test.ts) and FE-62 (parts N1 to N5; RULED by RR-0549, lock src/tests/surfaces/static-web-binding.ui.test.tsx), dated notes on FE-59 and FE-60, Next free id FE-63; Spec 136 and the generated files regenerate in the Group A commit.
+
+2026-11-29 Group A red (lane BL-MCWEB474): tests first, staged alone with this task file (T1 maxbld-web-pages, T2 web-daylight, T3 static/search/subscribe/landing bindings under the light provider, T4/T5 web-daylight-colour-only with the 37 *.web.pre.json copies, T6 maxbld-auth Buildo pin and MaxBLD Daylight, T12 look pins rewritten); the refused commit attempt is the red evidence (lane dir red-groupA.out).
+
+2026-11-29 A0 (lane BL-MCWEB474): the Buildo branch of LoginForm pinned byte for byte (sha256 03f898f94272... of renderToStaticMarkup(<LoginForm/>), read from the red attempt on the unedited file), committed green alone before the first edit of LoginForm.tsx (PLAN-474-v1 T6).
+
+2026-11-29 Group A (lane BL-MCWEB474): the mechanism, colour only. Parcel-tool layout forced light with the paper wrapper and Inter (FE-62 N2); StaticBinding one Daylight table (card 7's values), the second table, the swap, LOOKS and the act throw deleted, boxes four across; look removed from the schema and the 18 page rows; SearchBinding table to report-* by the task-322 map; renderMaxbld and TermsAcceptClient to report-*; 21 goldens regenerated by the repo builder (19 moved + the 2 web_plans states that draw boxes; the plan read six web_plans goldens, measured two); mechanical check: every changed golden line is a className line (0 of 1118 not). Spec 136 and surface-rule-map regenerated; system map regenerated. Departure: the new globals.css tokens (report-band, report-wordmark, report-amber-hi, the two shadows) move to Group C, where the landing uses them: every --color-report-* key has a mobile twin pinned by src/tests/surfaces/report-colours.logic.test.ts and mobile/ is off this card; Group A uses report-amber/90 for the hover. The 375 px render of T3 is not built: jsdom draws no layout (UNVERIFIED by test; the walk checks it).
+
+2026-11-29 Q2 B red (lane BL-MCWEB474): maxbld-auth.logic.test.ts (Show on every password box, the two hint lines, nothing else new) and LoginForm.ui.test.tsx (the toggle) staged alone; refused attempt saved as red-q2b.out.
+
+2026-11-29 Q2 B (lane BL-MCWEB474): Show on every MaxBLD password box (password.show "Show", password.show.label "Show password", a type=button toggle with aria-pressed), the hint password.hint "At least 6 characters." under the new password of create account and set password, set.mismatch reused under the confirm box; the busy labels unchanged. Departure for the grounder: the auth content test refuses any digit; password.hint is its one named exception, and a new case pins its digit to supabase/config.toml minimum_password_length = 6, so the hint cannot drift from the GoTrue setting.
+
+2026-11-29 Group B first commit (lane BL-MCWEB474): the 37 src/tests/fixtures/surfaces/*/*.web.pre.json copies and src/tests/surfaces/web-daylight-colour-only.logic.test.ts deleted (T4 and T5 held them for the Group A colour commit only, PLAN-474-v1 T4: "deleted in Group B's first commit"); Group B and C move structure, each diff read against the section 3 table.
+
+2026-11-29 Group B red (lane BL-MCWEB474): T8 in static-page.logic.test.ts (header, © row, Contents and Back to contents on Help, Terms and Privacy; prose sections drawn with their id; planted: a Contents link to an absent id, a page without the © row), with the T3 footer pin and the T4 in-page anchor reading, staged alone; the refused attempt is red-groupB.out in the lane dir.
+
+2026-11-29 Group B (lane BL-MCWEB474): the plain pages to frames 18 and 19. The one footer gains the copyright row last on every page (footer.copyright "© MaxBLD", the search page's own string, in every F06 content file; footer kind role copyright in static-page.schema.json, drawn by the shared footerNode unchanged). Terms and Privacy: the Contents section (contents.heading "Contents", one link per numbered section whose text is that section's own heading key, href /terms#sN or /privacy#sN) and one prose section per numbered heading ending with Back to contents (contents.back, href #contents); StaticBinding draws a prose section with its id. The header (MaxBLD home, Log in) was already built (SEARCHFIX.3); Log in is the existing nav.sign_in, so the new words are only "Contents" and "Back to contents". 25 goldens regenerated by the repo builder (every page's footer gains the © row; every prose section its id; Terms and Privacy split). Departure: the © row is on every page, not only Help, Terms and Privacy, because T3 pins one footer on every page (static-page.logic.test.ts) and every v8 frame draws it.
+
+2026-11-29 (orchestrator decision, D3): mobile/tailwind.config.js joins the Files line for the phone twins of the three new report colour tokens and two shadows the plan names (report-colours.logic.test.ts:13 requires a twin per --color-report-* key); no phone page changes.
+
+2026-11-29 Group C tokens red (lane BL-MCWEB474): report-colours.logic.test.ts gains the map entries band, wordmark and amber-hi (the landing artifact's values, landing-v11/src.html:64, :67) and a case for the two shadows (--shadow-report-small = --sh-1 :70, --shadow-report-deep = --sh-3 :72) with their single-shadow phone twins and the contrast of the new colours; staged alone; refused attempt red-tokens.out.
+
+2026-11-29 Group C tokens (lane BL-MCWEB474; orchestrator decision D3): globals.css gains --color-report-band #ebe5da, --color-report-wordmark #b45309, --color-report-amber-hi #fbbf24 and --shadow-report-small (--sh-1), --shadow-report-deep (--sh-3), the landing artifact's values (landing-v11/src.html:64, :67, :70, :72); their twins join mobile/tailwind.config.js (colors and boxShadow blocks only; no phone page uses them). Group A's stand-in hover:bg-report-amber/90 on the sign-in and accept-terms primary buttons becomes hover:bg-report-amber-hi (Small Pages v8 login.html:127 .btn.p:hover, landing-v11 src.html:100). Phone typecheck clean; emit-mobile-surfaces --check ok.
+
+2026-11-29 Group C red (lane BL-MCWEB474): T7 in web-landing.ui.test.tsx (top bar, N1 icons, N3 sub line, the four trial terms, the two-level figure and the band, N4 pill and option rows, one frame with no View report drawn, the offer line; planted: a second sample region, an unknown icon), T11 the favicon row in host-policy.logic.test.ts, T13 the shared footer pin in site-footer.logic.test.ts (hashes taken at 8be0a902a, before the Group C edit), with the landing ui pins moved by the new spans; staged alone with the implementation set aside; refused attempt red-groupC.out.
+
+2026-11-29 (operator ruling RR-0566, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, last section): src/lib/surfaces/web/theme.generated.json joins the Files line, the generated web theme of src/app/globals.css (scripts/surfaces/emit-web-theme.mjs; surface-conformance.logic.test.ts C-11 requires it fresh after the D3 tokens). Operator, verbatim: "yes the lane can't commit it. - My recommendation: yes. It is the same kind of edit as adding mobile/tailwind.config.js under D-95, which went through without a refusal."
+
+2026-11-29 Group C (lane BL-MCWEB474): the landing to landing-v11 per PLAN-474-v1 section 3 (top bar, lockup with the house mark, headline, the N3 sub line, the arrow on the main button, the four trial terms, the fine print, one frame for the demo and the sample with the shared View report not drawn there, the split uses section, the figures band and sheet in two levels, numbered steps with the N4 pill and option rows, the offer line, ticks), the two-tone wordmark on every page, staticIcons.tsx (N1), the favicon and its host row /icon.svg, theme.generated.json regenerated (RR-0566). Not built and recorded (D14): the frame bar label, the trial box ring and filled button, the landing footer's wordmark, Pricing link and band.
+
+2026-11-29 Group D1 red (lane BL-MCWEB474): src/tests/account-deletion.infra.test.ts (T9 lib part: the closed outcomes, the Stripe marker, one cancel per account, no Stripe call on a keep of a kept account, one window constant and the four typed comparisons with a planted 29, no client importer) and src/tests/property/account-deletion-window.property.test.ts (fast-check: open below 30 days, closed at 30 and above) staged alone with the move set aside; refused attempt red-d1.out.
+
+2026-11-29 Group D1 (lane BL-MCWEB474): the pure move. NEW src/lib/auth/account-deletion.ts holds requestAccountDeletion and keepAccount, the two routes' bodies moved unchanged (same statements, order, log tags, the KNOWN GAP note, the rule not to clear cancel_at_period_end), DELETION_WINDOW_DAYS, daysElapsedSince and windowExpired (exactly the old daysElapsed >= 30); the routes keep their auth, try/catch and responses, every outcome mapped to the same status and body; the reactivate route keeps PROFILE_SELECT_SQL and runs it through the inTxn callback (CLOSED_INTERPOLATED_SET unchanged). The entitlement route and maxbld-account.ts read the one constant. src-sql-ledger.json regenerated; the descriptor and census evidence lines that cite the two routes by line remapped by their cited text to the new route or lib lines (contract_user_profile_delete, contract_user_profile_reactivate, shell_app_root, contract_parcels_entitlement, mobile_parcel_account, census contracts.json and mobile-product.json); the surface registry regenerated. Departure D17: the non-null pin of src/tests/non-null-assertion-comment.logic.test.ts is a ceiling whose header says only task-441 edits the list; the route now holds 0 of its 1 and the new file holds none, so the pin is not edited.
+
+2026-11-29 Group D2 red (lane BL-MCWEB474): src/tests/maxbld-account-actions.infra.test.ts (g)-(l) (T9 actions part: no session or a non-uuid id does nothing and goes to /login; no argument; delete calls the lib once then signs out scope local only after success then lands on /account/deleted; a thrown or no-profile delete signs nobody out and returns DELETE_FAILED; keep passes the uid alone and lands on /account, past the window too; a thrown keep or no row returns KEEP_FAILED; logError carries { uid, stage } only; redirects last outside try; next.config sets no serverActions.allowedOrigins and no auth cookie is SameSite none) staged alone with the actions unbuilt; refused attempt red-d2.out.
+
+2026-11-29 Group D2 (lane BL-MCWEB474): maxbldDeleteAccountAction and maxbldKeepAccountAction in src/lib/supabase/maxbld-actions.ts, no argument; the uid from the server client's getUser() with isUuid, else /login; delete calls requestAccountDeletion, then the existing signOutHere (scope local, the file's one sign-out call), then /account/deleted (a failed sign-out with the session present goes to /account?error=SIGN_OUT, the page's existing line); no_profile or a throw: DELETE_FAILED, no sign-out; keep calls keepAccount(uid) and lands on /account for kept, not deleted and past the window; not_found or a throw: KEEP_FAILED; logError '[maxbld/delete-account]' / '[maxbld/keep-account]' with { uid, stage } only; each redirect last, outside any try.
+
+2026-11-29 Group D3 red (lane BL-MCWEB474): T10 in src/tests/surfaces/web-account.logic.test.ts (the Delete link in the six states but pending deletion; Keep with days left or no date; past the window the date and Log out only, planted Keep caught; KEEP_FAILED draws the keep-failed sentence; no plans link while pending; card 8's exclusion flipped to require the delete words byte for byte; new section (i) the web_account_delete page, its states, words, the 30 days equal to the constant, readAccountDelete, the two mounts), static-web-binding.ui.test.tsx (the two acts, actDanger and the amber Keep, the g3 goldens; the plant moved to 'reactivate'), static-page.logic.test.ts (the act enum pin; the task-468 plant 'an act outside the four' moved to 'reactivate'), T11 host-policy.logic.test.ts (the two rows, no API row, planted missing row); staged alone with the pages unbuilt; refused attempt red-d3.out.
+
+2026-11-29 Group D3 (lane BL-MCWEB474): the act list gains delete_account and keep_account (schema enum, ACT_ACTIONS, SUBMIT_ACTIONS through ACT_ACTIONS, StaticActions); Delete draws with the new actDanger key (the outlined row, text-report-no), Keep with the plan button's amber action key. web_account: the Delete account link (/account/delete) in its own section after Log out in the six states but pending deletion; the pending-deletion state draws opening.deleted.title and Keep (opening.deleted.keep) while days remain or the stored date is unreadable (windowExpired of the one home), else account.title, the date line and Log out only; KEEP_FAILED (a new closed code, neutral line elsewhere) draws account.keep_failed "We couldn't keep your account. Try again." above Keep. NEW surface web_account_delete S-102 (descriptor, content in the phone's words byte for byte, page rows static, error, unauthorized; census entry; converted manifest; bindings mounts), mounts (static)/account/delete/page.tsx (session first, a pending person sent to /account, Delete posts maxbldDeleteAccountAction) and (static)/account/deleted/page.tsx (the public page after Delete, no read); host rows /account/delete (authenticated) and /account/deleted (public) in host-policy.ts (owner y at push); goldens regenerated (10 web); registry and review queue regenerated; count pins moved (surface-conformance, surface-validate, admin-media goldens, maxbld-web-pages walk).
+
+2026-11-29 (orchestrator decision D-97 under the six criteria, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md, last section; precedents D-95, D-96, RR-0566): mobile/__tests__/fixtures/surfaces/mobile_parcel_account.goldens.json joins both Files lines, the generated phone copy of the mobile_parcel_account goldens (scripts/surfaces/emit-mobile-surfaces.mjs; one hash line per golden). Reason: D1 (c3df174d0) moved the evidence lines of mobile_parcel_account.descriptor.json and the goldens store that descriptor's hash (scripts/surfaces/screen-checks.mjs:295), so surface-conformance C-1 and surface-validate FE-13 were red from c3df174d0.
+
+2026-11-29 Group D4 (lane BL-MCWEB474): tests/e2e/scenarios.json, the web delete_account step re-owned from MF-52 to MF-100 with route /account/delete; it still waits on the MF-79 second pass (the signed-in browser journey), as the account step does. No red test: the catalogue lock (src/tests/mctest/catalogue.infra.test.ts:49) already requires every owner to be a queue row, and MF-100 is one.
+
+2026-11-29 Group E (lane BL-MCWEB474): dated notes, prior text kept: Spec 126 §11b.3 (fe.53: the rows read are web_landing, web_login, terms and web_subscribe*, the §11b.7 amendments read are the W3 note of MF-86 and the two W8 notes of MF-52; one Daylight table, look retired, the new surface), §11b.4 (no new library; the tokens with their phone twins, D-95; Inter through next/font; the inline icon list) and §11b.7 (web account delete: the link, Keep, the two pages); Spec 117 §3.4 (RR-0546 verbatim: Daylight, no toggle), §4.1 (Inter 400, 600, 700, 800 on the MaxBLD web) and §6.1 (the web search palette is Daylight); Spec 128 §4 (the closed-list changes: look removed, the two acts, the emphasis and visual roles, the icon list, KEEP_FAILED, the closed state name unauthorized); Spec 96 §10 (the web path, the window constant's home); Spec 95 Steps 3a and 3b (the one home and the web actions; the plan's §6.3 and §6.4 are not headings of Spec 95, so the note sits under Steps 3a and 3b). Queue: dated notes on MF-76, MF-52, MF-86 and MF-92; the MF-100 status line replaced. StaticBinding header note for the two acts. Generators: the system map regenerated (npm run system-map; its drift test system-map.infra.test.ts); Spec 136 handbook, the surface registry and the 127 reports and the rule-lists page checked current by their own --check.
+
+2026-11-29 output review round 1 (lane BL-MCWEB474): context-r3.md; the code-review lens on 8 lens-input chunks of the whole task diff, 41 findings (3 HIGH, 10 MED, 22 LOW, 5 NIT), outputs and inputs in docs/reports/lanes/2026-11-29/BL-MCWEB474 with TASK and FINDINGS.md. Grounder owed.
+
+2026-11-29 round-1 fix (lane BL-MCWEB474; grounder Cairn-Ground-O474 FIXES.md Groups 1 and 2, the MEDs p3#1, p3#2, g474#2): the reactivate contract's response citation reads reactivate/route.ts:37, :60 (the response return at HEAD; was :172) in contract_user_profile_reactivate.descriptor.json and its census row in census/contracts.json; the keep write is cited at src/lib/auth/account-deletion.ts:295-302 (the UPDATE user_profiles SET account_deleted_at = NULL of keepAccount; was :85, the delete write) in shell_app_root.descriptor.json and its census row in census/mobile-product.json. Red: the descriptors alone, generate-surface-registry --check named both as descriptor drift (red-r1fix.out); green: the census rows, --write, the check clean (181 rows); current-checks green.
+
+2026-11-29 g474#1 and D22 (lane BL-MCWEB474; RR-0567, operator, verbatim: "follo-up card approved for card 9, 2. same follow up card - add it 3 3. add this to the follow card as well 4. yes add it - approved", MORNING-DECISIONS.md:2932): a dated note in Spec 126 §11b.7 records that the landing's sample frame bar (landing-v11/src.html:138, :429-435), the marked trial box (:316, :521-523), the landing footer band with wordmark and Pricing (:331-336, :536-546) and the red Delete account link (small-pages-v8/account.html:130, :282) are NOT built by card 9 and are owed to task-479, gaps not accepted differences; a dated note in Spec 117 scopes the Daylight note: the web is done by card 9, the phone's remaining pages are owed to task-479 (RR-0545, RR-0546 unchanged).
+
+2026-11-29 output review round 2 (lane BL-MCWEB474): context-r4.md; the code-review lens on 9 lens-input chunks of the whole task diff at f353836bf, under the round-1 names; 39 findings (2 HIGH, 3 MED, 23 LOW, 11 NIT) in docs/reports/lanes/2026-11-29/BL-MCWEB474/FINDINGS.md. Grounder owed (round 2).
+
+2026-11-29 (lane BL-MCWEB474, on the orchestrator's word): the Review round 2 line is taken out of the Final Summary and moves into the closing commit, because the close numbers the current round as 1 plus the Review round lines already in HEAD's Final Summary (scripts/hooks/check-lane-close.mjs:285-287); with the round 2 line committed before the close, the close asked for a round 3 line, which would mislabel the record.
+
+2026-11-29 (orchestrator decision D-98 under the six criteria, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md, last section): the card goes back to RUNNING for a test-only fix. The push-station suite on 9415f2870 failed at the phone tests, 2 of 1121 (~/Buildo-scratch/push-station/runs/9415f2870-20261129-122217/mobile-tests.log): mobile/__tests__/accountScreens.golden.test.ts reads DELETION_WINDOW_DAYS from src/app/api/parcels/entitlement/route.ts, which D1 (c3df174d0) moved to src/lib/auth/account-deletion.ts; mobile/__tests__/reportScreens.golden.test.ts pins 35 report token names in mobile/tailwind.config.js, and D-95 added five (40). Both test files join both Files lines.
+
+2026-11-29 D-98 test-only fix (lane BL-MCWEB474): mobile/__tests__/accountScreens.golden.test.ts reads DELETION_WINDOW_DAYS from src/lib/auth/account-deletion.ts (the same regex with export allowed) and asserts the value is defined; mobile/__tests__/reportScreens.golden.test.ts pins 40 report colour keys, naming the five D-95 added (report-band, report-wordmark, report-amber-hi, report-small, report-deep). Searched mobile/__tests__ and src/tests for other readers of the moved constant, of entitlement/route.ts and of tailwind.config.js counts: none other stale (the web suite passed at the station). Phone suite npm run test:ci in mobile: 70 of 70 suites, 1121 of 1121 tests (was 2 failed); phone typecheck rc=0.
+
+2026-11-29 output review round 3 (lane BL-MCWEB474; D-98): context-r5.md; the code-review lens on 9 lens-input chunks of the whole task diff at 2ad688a01 under the same names; 43 findings (3 HIGH, 10 MED, 20 LOW, 10 NIT) in docs/reports/lanes/2026-11-29/BL-MCWEB474/FINDINGS.md. Grounder owed (round 3).
+
+2026-11-29 round 3 ruled (grounder Cairn-Ground-O474): 29 CONFIRMED (1 MED, 11 LOW, 17 NIT), 14 REJECTED; GROUNDER.md and TRIAGE.md recorded byte for byte; check-lane-close --outcomes: checked 29 ids. out-code-review-p1#1 (MED, the MF-100 queue row FE line form read by mcbylaws-queue-check.mjs:178) takes ruling:RR-0385 and is fixed by the orchestrator in the board commit that flips MF-100 to DONE.
+
+2026-11-29 (operator ruling RR-0571, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2949, verbatim: "yes to both - let me walk it"; orchestrator decision D-99, ~/Buildo-scratch/DECISIONS-PREAPPROVED-20261108.md:548): the card goes back to RUNNING. The push-station web suite on 8ab228430 failed 3 of 29877: surface-registry.infra R-13 (src/components/surfaces/web/staticIcons.tsx owned by no surface), report-no-maths FE-05 (five hits in StaticBinding.tsx brandOf, twoLevels, optionRows) and the mcfront-proof canary b control (its no-maths lock). scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json joins both Files lines (D-99); a fourth round is approved and the three-row cap of the landing option rows moves to the server (RR-0571; Spec 126 section 5.3).
+
+2026-11-29 R-13 fix (lane BL-MCWEB474; RR-0571, D-99): binding_web_static owns src/components/surfaces/web/staticIcons.tsx by declaration (identity.owns.components in its descriptor and its census row in census/web-product.json, a dated sentence in its notes); the surface registry regenerated (11 unowned components, the pinned set of surface-registry.infra.test.ts:213, which is not edited). The ownership walk run in memory over the six census shards: 11 unowned, staticIcons.tsx owned.
+
+2026-11-29 FE-05 red (lane BL-MCWEB474): the server cap pin in src/tests/surfaces/web-landing.logic.test.ts (optionsView keeps at most three summary items, planted six cut to three; readLanding sends report.options) staged alone with the implementation set aside; refused attempt red-fe05.out.
+
+2026-11-29 FE-05 fix (lane BL-MCWEB474; RR-0571; Spec 126 §5.3): StaticBinding.tsx holds no arithmetic and no literal but 0 and 1: brandOf splits at the edges of the two-tone word with lookarounds and destructures the anchored match; twoLevels uses the file's one-slot check (indexOf, lastIndexOf; the :528 precedent); optionRows takes rows.at(-1) and draws the rows it receives; the three-row cap is the server's (maxbld-landing.ts LANDING_OPTION_ROWS, optionsView, sent as report.options; StaticReport gains options; the tree's options key reads derived options). The two web_landing goldens regenerated (that key only). The no-maths scan's own scanModules run in memory: 18 modules, 0 findings. The drawn wordmark, figure and rows are pinned by static-web-binding.ui.test.tsx:193 and web-landing.ui.test.tsx:184 (Max + BLD in report-wordmark), web-landing.ui.test.tsx figure case (value and label spans) and the N4 case (three option rows); the server cap by the new web-landing.logic.test.ts case.
+
+2026-11-30 (lane BL-MCWEB474): the operator walk of 2026-11-30 on f7d26ddc9 FAILED (the landing and the small pages do not match the Lot Intelligence artifact and Small Pages v8); rulings RR-0581 to RR-0589 (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); findings ~/Buildo-scratch/lanes-20261130/web-walk-474/WALK-FINDINGS-20261130.md with REVIEW-A-signin-family.md and REVIEW-B-help-terms-plans.md beside it. The walk fix plan v1 is added under the Implementation Plan (also ~/Buildo-scratch/lanes-20261130/web-walk-474/lane/FIX-PLAN-v1.md); six paths join both Files lines (the plan's RR-0570 list).
+
+2026-11-30 (lane BL-MCWEB474): RR-0591 (terms box on Create account only, option A) and RR-0590 (help form drawn, Send switched off with one line, wording proposed for the operator) added under the walk fix plan as a dated addition. The plan lens stage (rule-lists.mjs plan-prep review) refused before writing any file: task-474 is RUNNING, not LATER or WAITS.
+
+2026-11-30 walk fix step 1 red (lane BL-MCWEB474; RR-0583, RR-0593): static-web-binding.ui.test.tsx (s1) pins the shared parts: the one header bar first and full width with text-link wordmark and nav (44 px, focus-visible), the footer outside the column in the v8 .wfoot order (legal, links 13/18, copyright; its links stay Buttons, footerNode.ts unchanged), the column width from the content (608, 768 with Contents, the whole container on the landing and plans, 480 with the mark) and the v8 type scale; staged alone with the change set aside; refused attempt red-step1.out.
+
+2026-11-30 walk fix step 1 (lane BL-MCWEB474; RR-0583, RR-0593): StaticBinding.tsx draws the one header bar (full width, 64 px, sticky, white .95 with hairline; wordmark 800 24/28 and nav 500 15/20 as text links, 44 px, focus-visible; the landing's small Start free trial stays a button) from the page's first hero, the content in one container (artifact .c: max 1224, gutter 32/16) with the column width read from the content (608; 768 with Contents; the whole container on the landing and plans; 480 with the mark), and the footer in a full-width band (v8 .wfoot: page colour with a hairline; the landing on the band colour) in the order legal, links (13/18, still the shared builder's Buttons; footerNode.ts unchanged), copyright (the 28 footer rows of static-page.json reordered); prose links are underlined text links (v8 .link); the type scale is v8 (h1 28/34, h2 18/24, body 16/24). bindings.json dated note. 28 web goldens regenerated.
+
+2026-11-30 (lane BL-MCWEB474): RR-0594 added under the walk fix plan as a dated addition; src/app/auth/callback/route.ts and src/tests/parcel-checkout.infra.test.ts join both Files lines.
+
+2026-11-30 walk fix step 2a red (lane BL-MCWEB474): web-landing.ui.test.tsx pins the bar on a phone (the in-page links hide at 640, 56 px) and the hero (spans inherit the line size so possible! is headline size; h1 800 64/68, 44/48 on a phone; the main button and the facts in one grid; centred facts with dots), values from landing-v11/src.html :96-135 and :352-367; staged alone with the change set aside; refused attempt red-step2a.out.
+
+2026-11-30 walk fix step 2a (lane BL-MCWEB474): the bar on a phone (in-page links hidden at 640, 56 px, the small button .btn.p.sm) and the hero to landing-v11/src.html values (lockup 700 28/32; h1 800 64/68 -.038em, 12ch at 1080, 44/48 at 640, 38/42 at 360; sub 20/32, 17/27 on a phone; the main button 52 px 700 17/24 with its shadow and the trial facts in one inline grid, the facts centred 500 14/20 with a dot between them and the Then line on its own row; fine print 15/22 under a hairline; the copy column sticky at 88 px above 1080; on a phone the sample comes under the button and the fine print after it). A Text span now inherits the font of its line (Mantine Text set 16 px on every span: why possible! and the sub line were small). The landing goldens regenerated.
+
+2026-11-30 walk fix step 2b (RR-0581, RR-0593): the sample frame still parts (frame bar with the house mark, Sample report, Report ready and the Skip pill to /#sample; the progress hairline; the demo area of the artifact height 562/550/510 that scrolls; the rounded inset stage; the caption under the card) and Know the lot (section 96/64, 5fr/7fr gap 64, h2 700 40/48, lede 19/30, uses rows 180 px), values from landing-v11/src.html :115-117, :136-154, :256-262, phone :338-394. Three hero roles join the closed list (frame, status, skip; skip is a link role) with three content keys (sample.bar, sample.status, sample.skip, drawn by src.html:432-433). The animation is not built (held).
+
+2026-11-30 walk fix step 2c (RR-0581): the trust sheet to the artifact (landing-v11/src.html:264-273, phone :343-345, :370-373, :390): a 20-column sheet (heading 10, big figures 5, the five citywide figures 4 in one row), each cell a big number over a small grey label; citywideTexts splits each MF-62 template at its slot on the server into checked.citywide.<key> (the value) and checked.citywide.<key>.label (the rest); what-we-checked.ts and checked-text.json unedited.
+
+2026-11-30 walk fix step 2d (RR-0581): the steps to the artifact (landing-v11/src.html:275-302, phone :376-377): section 96/64; three columns gap 32 (one of 560 at 1080); each step's picture in its framed panel (.vis 248/228) above the number (now on the title), title 22/30 and text 16/26 34ch; the search pill with its caret; the option rows as .gl/.gi (72 px thumbnail with the house mark, label 12/16 amber ink, name 14/19, max line 13/18). Not in this step: the step 3 alert card (its 'Now up to N sq ft' figure has no engine source in the artifact, sBig ILLUSTRATIVE W-1: needs a ruling); the option rows' label and name read 'not yet estimated' because the committed synthetic sample (web_landing.sample.json) carries no option label or title values (data, not layout).
+
+2026-11-30 step 2d follow-up: the trust sheet and the steps list start at the content edge (ps-0, list-none; the picture showed a 20 px list indent).
+
+2026-11-30 walk fix step 3A (RR-0599 item 4): the steps drawn as the artifact markup (landing-v11/src.html:275-310, :500-511): heading on one line (max-width none, :276); each step stretches its column; the built step picture out; step 3 the alert card (.acard: bell + sample address, New, one option row, Approved nearby pill) without the 'Now up to N sq ft' line (no engine source; ruling owed); 'Report' amber ink with a small TM (index.html .bpr-r/.bpr-tm).
+
+2026-11-30 step 3A follow-up: each step label takes the full column width (step 1's panel was 259 of 365 in the 1440 picture). Correction to the step 3A note and commit d4c18831e's message: by RR-0601 the alert card DOES draw 'Can you build bigger? Now up to <b>N sq ft</b>', N the largest sized option of the committed sample (sample_bigger, server); the nearby pill reads 'Approved nearby' (the artifact's '· 12 Sample Ave' is a typed number, FE-05; it waits on the sample regeneration, RR-0602).
+
+2026-11-30 walk fix step 3B (RR-0599 items 5, 6, 8; RR-0600 item 9): the landing plans as the artifact (src.html:311-329, :378-379): section 96 + hairline, heading 800 56/60 14ch, four equal cards (ring on the trial, amber vs outlined buttons at the bottom), price and / month on one line with the tax under, ticks over a hairline with the value and unit word in ink 600. Landing-only class set; the plans page unchanged.
+
+2026-11-30 step 3B follow-up (the 1440 picture): the cards stretched to one height (items-stretch; Mantine Group centred them), the heading balanced (.h2 text-wrap balance), the close hairline the full width (.final border-top on the full-width section).
+
+2026-11-30 walk fix step 3C (RR-0599 item 7): the landing footer laid out as the artifact (src.html:331-336, :539-545): top row wordmark left, Pricing and the footer links right; legal (72ch); copyright; 14/22, 48/64, on the band. The one shared footer section and texts unchanged (footerNode.ts unedited, T3): the wordmark and Pricing are the bar's own parts. The artifact's short words Terms / Privacy are not drawn (the shared footer texts read Terms of Service / Privacy Policy on every page, T3): a ruling is owed.
+
+2026-11-30 step 3C follow-up (the 1440 picture): each footer link centres its words in its 44 px (src.html:335 .ln a inline-flex, align-items center).
+
+2026-11-30 (RR-0602, RR-0603; ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md): scripts/surfaces/report-page-capture.ts joins both Files lines. Its captureLandingSample carries and applies the landing sample's own illustrative values (a landing-only source field in web_landing.sample.json) after buildPage; capturePages and the real report page goldens are unchanged. Its tests (src/tests/surfaces/web-landing.logic.test.ts, report-page.logic.test.ts) are already under src/tests/surfaces/.
+
+2026-11-30 session 6 step 1 (RR-0602, RR-0603): the landing sample reads as the artifact (landing-v11/index.html:36-48, :636-644). web_landing.sample.json carries a landing-only illustrative field (option labels Option 1-3, the artifact's names, the alert figure 3,122, the nearby 12 Sample Ave); its response fixture gives the artifact's max build values (Option 2 1,650, Option 3 4,137; Option 1 not evaluated, the contract's not_evaluated list). captureLandingSample applies the field after buildPage (applyIllustrative); capturePages is untouched and a test proves every real page golden rebuilds byte for byte. The nearby pill reads 'Approved nearby · {value}' with sample_nearby from the sample.
+
+2026-11-30 session 7 (RR-0601; orchestrator answer 3 on session 6's decisions): src/components/surfaces/web/LandingSampleAnimation.tsx (the one animation file) and src/components/surfaces/web/landing-sample.css (its styles) join both Files lines for step D, the landing sample box as the artifact plays it.
+
+2026-11-30 session 7 step D (a) (RR-0601, RR-0603): the landing sample box as the artifact draws it. The hero demo part is LandingSampleAnimation (src/components/surfaces/web/LandingSampleAnimation.tsx, styles landing-sample.css imported by globals.css) in the frame area: the stage (scene svg slot, MaxBLD mark) and the checklist box below it fed by the demo lines; the still loading lines in the stage are gone. FE-05 scan: EXEMPT of exactly that path, applied to the walk and the modules, sandbox-locked; FE-05 row dated note in Spec 135, Spec 136 regenerated (orchestrator answers 3 and 4, inside RR-0601). C-8 names the component; binding_web_static owns it (R-13).
+
+Session 8 (2026-11-30) step D (b) RR-0604: red tests first (web-landing.ui step D (b) block: the scene engine plays the sample box; option rows from the sample; seek 0/5 s/8.5 s/11.7 s/end; status and progress fill), then the engine port.
+
+2026-11-30 session 9 (RR-0608, RR-0609; orchestrator brief, step 1): src/components/surfaces/web/sampleScene.ts joins both Files lines. It is the one web scene engine (the artifact engine moved out of LandingSampleAnimation.tsx unchanged), a neutral module the landing sample uses now and the web loading animation (task-481) imports later; LandingSampleAnimation.tsx becomes the thin wrapper (markup, useEffect).
+
+2026-11-30 session 9 step 1 (RR-0608, RR-0609): the split, mechanical. The scene engine (TIMING to startSample, with sceneOptionsOf and the scene types) moves unchanged from LandingSampleAnimation.tsx into src/components/surfaces/web/sampleScene.ts (no React); LandingSampleAnimation.tsx keeps the markup, the facts and the useEffect start. The FE-05 EXEMPT list names exactly sampleScene.ts; a test locks the wrapper at zero findings. binding_web_static owns sampleScene.ts (R-13); the Spec 135 FE-05 note names it and Spec 136 is regenerated.
+
+2026-11-30 session 9 step 2 (RR-0602, RR-0604, RR-0609): the full sample. web_landing.sample.json's illustrative field now holds the eight options in the operator's order (o1 to o8; o4 to o8 are sections cloned from a built option of the same shape, every cloned value refilled), section fills (summary heading, address, lot facts, footer), fills shared by every option, and drop: soon (no coming-soon section). applyIllustrative rebuilds the summary items from the eight option sections and refuses any part left pending, a cloned value left unfilled, or a key that names no part. The alert card's option is named by the sample (o2, as the artifact). capturePages and the real report goldens are unchanged.
+
+2026-11-30 session 9 step 4 (first part, pulled forward because the Option 8 window broke on 3201 after step 2: no drawing, the count read NaN): Option 8's drawing is the Processing demo's six-unit houseplex (small-pages-v8/what-we-checked-demo.html:541-546), added to sampleScene.ts specsAll as index 8 with outs that lift Option 7's pieces, and its turntable stop 100 (the demo's THETA_ALL for the houseplex). The rest of step 4 (one commit per engine difference) is left.
+
+2026-11-30 session 10 step A (RR-0604 (2), RR-0608): the ending. The fold builds the report top, the cover of the artifact (landing-v11/index.html:557: the MaxBLD mark, The Building Possibilities Report lockup with its icon and small TM, the address, a cell per option with its picture), its card rising and the cells dealt (index.html:1257-1296); the pictures are the engine's own drawings (thumbSVG, sampleScene.ts) at each option's report angle in one shared frame. At the end the report view (index.html:1333-1365): the cover settles as the top of the full sample, whose own title, address and summary give way to it; Scroll the sample under the frame. The frame bar link is Skip while playing and Replay after (index.html:1343), still a link to /#sample without the script. startSample exposes replay and takes onReady for task-481.
+
+2026-11-30 session 10, RR-0612 item 6 ("change to 8 house types"): the landing sample's last checklist line reads 196 by-law checks across 8 house types (sampleScene.ts LOT_STEPS; prior 5, the artifact's shared/sample-lot.mjs HOUSE_TYPES, index.html:43). The sample only; the real report's line and its producer are unchanged.
+
+2026-11-30 session 10 step B (RR-0604 (2), RR-0608): the option pictures everywhere the artifact has them: the step 2 option rows and the alert card row (an empty slot naming the option before the house mark; the script fills it and the mark gives way) and each option card of the sample report (a picture layer in its picture box, landing only), all drawn by the engine's thumbSVG (fillThumbs in sampleScene.ts). No image files: the artifact draws these pictures inline.
+
+2026-11-30 session 10 step C, 390 fix 1: one ellipsis on a working checklist line. The server's verbs already end with an ellipsis; the engine added a second (Loading the lot……, seen at every width). It now adds one only when the verb has none.
+
+2026-11-30 session 10 step C, 390 fix 2: the frame is 640 tall on a phone as the artifact (the demo area 582, 542 at 360: the narrow checklist box of five 40 px rows); it was 608.
+
+2026-11-30 session 11 step 1: the option pictures in the artifact's report-model look (index.html:505 symbols, shared/iso-model.mjs): lot outline #d98a00 at 1.3 (was #e08a00 at 1.5), the whiter card palette, lane strips #ece6da, sage trees; the gradient and blur move to an always-drawn 0x0 svg (the stage svg is hidden in the report view, which left the trees hollow).
+
+2026-11-30 session 11 step 2 (C3): the frame bar label reads Sample on a phone (index.html:473 .fb-x hidden at <=640). One content key still; the binding splits the resolved text after the first word (a narrowTail prop, the brandOf/tmOf pattern), the tail span hidden at <=640. No new component and no new content key.
+
+2026-11-30 session 11 step 3 (C5): reduced motion is the calm view as the artifact (index.html:1376-1387): the end drawn settled (allDone), the report view without its settle animation, the .calm class, no Skip or Replay; play under reduced motion stays calm; a change to reduced motion goes calm. Prior: toEnd at once.
+
+2026-11-30 session 11 step 4 (C4, RR-0609), difference 1: Option 2 is the Processing demo's drawing (what-we-checked-demo.html:537-542: three floors stay, a fourth storey grows, a flat lid roofF2 drops; Option 3 lifts both). Prior: the landing v11 drawing.
+
+2026-11-30 session 12 step 5a (RR-0582, RR-0583): the sign-in shell as Small Pages v8 login.html draws it: the 430 column (48 top, 16 sides, 32 bottom, 24 between groups), the wordmark block (24/28 800, BLD in the wordmark amber, tagline 12/16 600 .14em uppercase), the h1 22/28, the small footer (13/18, links in one row 16 apart, copyright on its own line). Prior: a 400 column, sentence-case tagline, 28/34 h1, footer links and copyright in one row.
+
+2026-11-30 session 12 step 5b (RR-0582): the Log in form as login.html frame 1 draws it: the head group, labels 600 14/20 t2, fields 12/16 inside with grey placeholders (you@example.com from a new content key field.email.placeholder; the password placeholder is the box's own label text, as every frame draws it), Show and Forgot password? as underlined links, the amber button's shadow, or between hairlines, Google white bordered with the small shadow, the Create account link bold and underlined. Apple stays off the web (RR-0586). Prior: plain labels, no placeholders, plain links, flat buttons, a bare or.
+
+2026-11-30 session 12 step 5c (RR-0582, RR-0586, RR-0605 item 5): Create account as create-account.html frame 1 draws it: the name placeholder (new key field.name.placeholder "Your name or team"), the hint 13/18, and the terms box between the hint and the button (the TermsAcceptClient box pattern, styled as .form .sw); Create account stays enabled and, unticked, says "Tick the box to continue." (terms.required) and sends nothing. The box gates the sign-up on the page only; the terms record is still written by the terms step after the confirm link (no server change; reported).
+
+2026-11-30 session 12 step 5c fix (by the pictures): the terms box links are plain inline links so the sentence wraps as drawn (create-account.html:269); prior: 44 high link blocks split it over three lines.
+
+2026-11-30 session 12 step 5d (RR-0582): Reset your password frame 1: Back to log in is the text button inside the form under Send reset link (reset-password.html:268, .btn.g). Prior: a 14 plain link under the form. The sent, saved and expired states and the set-password page are not changed this session: they need a live action or a recovery session to picture (no database).
+
+Session 13 step 1 (2026-11-30; RR-0586, WALK-FINDINGS-20261130.md:10): Help as Small Pages v8 help.html:316-336 draws it: the lead sentence help.intro removed; Common questions (four hairline row links /help#figures, #variance, #reports-counted, #cancel); Contact us form (Topic native select name subject: General, Wrong address or lot, Billing; Your email + hint; Message textarea name body; Send message; We reply by email.). New part, named reason RR-0586: prose roles question, select, option, email, message, placeholder, hint, send; mapping.web.STATIC + NativeSelect, TextInput, Textarea (touch_targets lg). Send as built before: with the inbox the form is a mail link (get to mailto:<inbox>); no inbox: drawn, Send disabled; nothing posted to a server.
+
+Session 13 step 1 fix (seen in the 1440 pair): the Topic chevron is the icon list's one down chevron (help.html .chev), and the Common questions and Contact us headings sit on the .section gap (no mt-4).
+
+Session 14 step 1 (2026-11-30; RR-0582, RR-0533 Small Pages v8 terms-privacy.html:262-266): Terms and Privacy as drawn: the titles Terms of Service and Privacy Policy (prior MaxBLD Terms of Service, MaxBLD Privacy Policy; the document titles follow, staticTitle); the Contents label is the small-caps section label (.sec-h 12/16 600 .06em soft; prior an 18/24 700 h2); the entries are one ordered list (.toc: the list draws the number, grey t2) of plain ink links (400, no underline, underline on hover, 44 px rows; prior 600 underlined links with the number in the text). An entry stays its section's heading key (FE-61 T8); the binding draws the heading without its leading number, which must equal the entry's place (throws otherwise). The legal wording is unchanged; the Privacy entries 2, 3 and 4 read Payment handled by Stripe, How to delete your data, Asking for your data where the mock draws Payments (Stripe), Deleting your data, Seeing your data (the mock body is placeholder text; reported, not changed).
+
+Session 15 step 0 (2026-11-30; RR-0589 item 2, operator "2. No" to Send opening the person's email, MORNING-DECISIONS.md:3039-3041): the Help form's Send never opens the person's email, with or without the support inbox: the form carries no mail read (no action, no method) and Send is a disabled submit (native disabled state) until the server send exists (task-476). No wording beside it (not ruled). Corrects session 13, which built the form as a mail link when the inbox is set. The six older topic mail links stay as built and hidden.
+
+Session 15 step 1 (2026-11-30; RR-0586 item 2, RR-0594): Plans reachable signed out. /subscribe is a public host row (success and cancel stay authenticated); web_plans gains the state static (signed out): the first-plan page with the header Log in (nav.sign_in, /login; plans.html:262); readPlans takes uid null: no status row or plan key read, ?error= ignored, trial, allowances, prices and price ids read as for a first plan, degraded when both price ids are unset or their read throws; the page no longer redirects signed out. A signed-out plan button goes to /signup?redirect=/subscribe (orchestrator reading of the plan line and RR-0587, recorded as a reading): built as choosePlan's NOT_SIGNED_IN redirect (the button still posts; a signed-out post creates nothing, parcel-checkout.infra no-uid row) because the static link pattern refuses a path in a query value; departure from the plan's word link, same landing page. No line stating a charge for extra reports.
+
+Session 15 step 1 fix (seen in the 1440 pair on 3201, where both price ids are unset): signed out, the degraded plans page draws the header Log in (nav.sign_in, /login), never Account; the signed-out branch swaps the one header nav part (signedOut shape); signed in keeps Account.
+
+Session 15 RR-0620 item 2 (2026-11-30; operator "1 yes 2. yes 3 yes", item 2 read by the orchestrator as: the six older Help topic mail links come off): web_help's help section is the title alone (the six mailto parts and their help.mailto.* content go); the prefill no longer writes a mail body (no mail link), it picks the Topic option and fills the message; the lot-map and search help links land on /help with the topic picked in the form's Topic select (wrong-lot is an option). The mailto role, its support_inbox read and the migration 314 setting stay in the contract unused by any page (removal not asked). RR-0620 item 3: Privacy contents keep the legal headings as built.
+
+Session 16 step 1 (2026-11-30; RR-0622/RR-0623 the price ids set on the local test stack): the plans boxes drawn as Small Pages v8 plans.html frames 1 and 2 (four across from 900 px, the 1120 screen with its 24 gap and 48 padding, white 20 px cards with the soft shadow and 16 padding, the price and its per one 28/34 line, the tax 13/18, the note under a name is that line, 14 px ticks, one amber action per screen, the foot lines and the sample link 13/18). New content: plans.trial.extra and plans.trial.email (plans.html:265) and plans.help "Questions? Help & Support" (plans.html:269), drawn with the existing whole-text link pattern of error.help. Not built: the two extra-report lines (no stored overage price read) and the business line (no value read).
+
+Session 17 step 0 (2026-11-30; the orchestrator's look at the 1b-plans pair; RR-0589, MORNING-DECISIONS.md:3039-3041 "We are removing the Extra reports need a paid plan and you can set the montly limit"): the trial box's tick "Extra reports need a paid plan" comes off web_plans (static, empty; the part and its content key plans.trial.extra). No web content file carries either ruled sentence (new test over every scripts/surfaces/**/web_*.content.json). The missing "$0.99" extra-report lines (the boxes' "Extra reports $0.99 each" ticks and the "If you go over ..." foot) stay out by the same ruling: recorded, not added. The plans title and lead 8 apart as plans.html:68 .head draws them (the lead -mt-2 in the 16 gap section; scoped to the plans section, the held error pages and terms keep 16). "Questions? Help & Support" stays one whole link: drawing plain "Questions? " then the link needs a new part role (text then link on one line) in the page table contract; no existing role does it, so it is left and reported.
+
+Session 17 step 1 (2026-11-30; RR-0622/RR-0623 persona sign-in on the local test stack): Plans signed in as mctest-noplan (frame 1 First plan) and mctest-cancelled (frame 2 Had a plan before), pictured at 1440 and true 390 (~/Buildo-scratch/lanes-20261130/web-walk-474/lane/step14/1a-*, 1b-*). Fixed: below 900 px the plans screen pads 24 top and 32 bottom as plans.html:62 .screen draws it (48 from 900, :247); prior 48 at every width. Frame 2 draws no "See a sample report" link: the partial (had a plan) state drops it. Kept by a later ruling: "Cancel any time in Account > Manage plan." in frame 2 (RR-0553 approved it as the plans pages' second foot line; frame 2 omits it). Still differs: the ruled-out extra-report lines (RR-0589), the business line (no value read), "Questions? " not split from its link (needs a new part role), the 44 px hit area of the two small links (fe 44 px rule) spaces them wider than the 13/18 lines of the frame, the footer spacing (footerNode.ts, not edited), the header shows Account when signed in (frame drawn signed out).
+
+Session 17 step 2a (2026-11-30): the page after purchase pictured signed in as mctest-trial (hit, Small Pages v8 checkout-return.html frame 1) and mctest-paid (static, frame 2) at 1440 and true 390 (step14/2a-*, 2b-*). Fixed: the focus column centred with the 32 gap (:147-152 .screen.focus; prior left-aligned, 24 gap); the mark the 56 px pale green circle, centred (:152, :225 .ok-mark; prior a bare 36 px glyph, left); the trial lead 8 under the title (:68 .head). Departures by ruling: no Go to Lookup button and the operator's app line in place of "Using the app? Log in with the same account." (RR-0541 Page after purchase A). Still differs: the trial frame's lead and small lines ("You have 10 reports until ...", "Billing starts ...") against the built three 16/24 lines; the paid frame's label and value rows with rules against the built list "Plan: Basic" (both need new content or a rows part; not built here); the header's Lookup and Tracked Lots links (held shared header, task-480).
+
+Session 17 step 2b (2026-11-30): the checkout cancel page pictured signed in as mctest-paid beside Small Pages v8 checkout-return.html frame 3 Cancelled (step14/2c-*). Fixed: the centred focus column (prior the left 608 column), the lead 8 under the title, Back to plans centred. Still differs: the frame draws Back to plans as the full-width amber button (a prose link is the text link, walk fix step 1; a button needs a new prose part role) and a "Questions? Help & Support" line (no cancel content string; not added); the header's Lookup and Tracked Lots links (held, task-480).
+
+Session 18 step Q2a (2026-11-30; RR-0629 Q2 "build now", the new part Small Pages v8 checkout-return.html frame 3 Cancelled draws, :293 .btn.p): the cancel page's Back to plans becomes the full-width amber button. New prose role primary (a same-origin link drawn as the plan button's amber primary, L.planBtnP), registered in static-page.schema.json (the prose roles and the href roles, dated note), the descriptor and census notes, the 127 reports; no new component (Button, already listed). The binding refuses a second amber action on one screen (a primary, or a primary beside Keep my account; v8 :125 "primary (amber, once per app screen)"). Tests first: red-s18-a.out, green-s18-a.out in the lane dir.
+
+Session 18 step Q2b (2026-11-30; RR-0629 Q2 "build now", the new part Small Pages v8 checkout-return.html frame 2 Your plan has started draws, :265 dl.rows, :180-185 .rows): the page after purchase for a paid plan (static) draws Plan, Reports this month and Next billing date as label-and-value rows with rules. New prose role fact (a content label and the stored read it names, one ruled dt/dd row; consecutive facts are one dl), registered in static-page.schema.json (prose roles; a fact requires its value; dated note), the descriptor and census notes, the 127 reports; no new component (Stack, Group, Text are listed). Values are the reads the page already makes (plan_name, reports_limit, next_billing); a row whose read is not stored is left out by keepValued, never invented. The frame draws no price row, so none is added (plan_price stays on the trial page). Content: plan.name "Plan", plan.reports "Reports this month", plan.next "Next billing date" (prior "Label: {value}" lines). Tests first: red-s18-b.out, green-s18-b.out in the lane dir.
+
+Session 18 step 3 (2026-11-30): the Account pairs (step15/3*) beside Small Pages v8 account.html frames 6, 7, 5 and delete-account.html frames 6, 3. Fixed: Log out is the v8 text button (btn g: ink 600 16/24, underlined, no padding, at the left; prior the subtle grey button set in by its padding). Tests first: red-s18-c.out, green-s18-c.out in the lane dir.
+
+Session 19 step 1 (2026-11-30): the focus column gaps (Small Pages v8 checkout-return.html:147 .screen.focus gap 32 between the groups, :68 .head gap 8, :79 .small 13/18 t3). A focus section (one with the mark, or a FOCUS_SECTIONS id: the page after purchase and the cancel page) has the 32 gap (prior the 16 prose gap); the paragraphs right after the title are the head, each 8 under the one before (-mt-6; prior -mt-2 in the 16 gap, session 17 pins updated with dated notes); a paragraph that closes the section (the app line) is the small line, 32 below. Plans and the other prose pages keep the 16 gap. No new part. Tests first: red-s19-a.out, green-s19-a.out in the lane dir.
+
+Session 19 step 2 (2026-11-30): the Account page beside Small Pages v8 account.html frame 6 (:398-417). Email and Plan are fact rows (dl.rows :180-185; the fact role of RR-0629 Q2; content account.email "Email", account.plan_name "Plan", prior "Email: {value}" and "Plan: {value}" paragraphs); the Profile and Plan headings are the small-caps section label (h2.sec-h :82) in the 12 gap section (.section :66; prior the 18/24 bold heading in the 16 gap); Delete account is the error red text link (a.btn.d :130-131; prior the ink underlined prose link). Reports used and Current period ends stay the served sentences (server values are whole sentences; maxbld-account reads unchanged this session). No new part. Tests first: red-s19-b.out, green-s19-b.out in the lane dir.
+
+Session 19 step 3 (2026-11-30): pending deletion beside Small Pages v8 delete-account.html frame 6 (:331 .btns, :138 gap 12): Keep my account and Log out are one group, so the unauthorized state's Log out joins the account section (prior its own session section) and the action right after Keep pulls up 4 (16 gap less 4 = 12; prior about 48). Not served for mctest-deleted: "It's set to be deleted on {date}." (deleted_line) is filled only from user_profiles.account_deleted_at (src/lib/surfaces/maxbld-account.ts:133 the read, :137 deletedAt, :175 deleted_line only when deletedAt is set); the persona is pending deletion through its entitlement status cancelled_pending_deletion (accountStateOf :85) and the seeder writes no account_deleted_at (scripts/mctest/seed-personas.mjs:144 inserts user_id and trade_slug only), so keepValued leaves the line out. No database write. Tests first: red-s19-c.out, green-s19-c.out in the lane dir.
+
+Session 20 (2026-11-30): handover to the output review. (1) wf2/board e20b5974f merged into the lane branch (git merge --no-ff, through the real hooks): three conflicts, each resolved as the merge commit says (the queue's Next free id line keeps the board's MF-104 with a dated MF-100 note; 127-surface-registry.md and rule-lists-by-kind.md regenerated by their generators, not hand-merged); the related run then caught one stale pin of this lane (surface-conformance S-sbind 667 -> 669 strings, sessions 17-19 content moves; measured with surface-validate --check). (2) The specs commit: three dated notes for the walk-fix departures that change what a spec says: Spec 126 section 11b.3 (Help Send off until task-476, the six Help mail links off, the ruled extra-report sentences off every web page, the landing sample's 8 house types; RR-0586, RR-0589, RR-0620, RR-0612 item 6), Spec 126 section 11b.7 (W3 /subscribe public signed out, a signed-out plan button to /signup?redirect=/subscribe; RR-0586 item 2, RR-0594), Spec 128 (the ten new prose roles question, select, option, email, message, placeholder, hint, send, primary, fact; RR-0586 item 1, RR-0629 Q2). The landing sample engine's moves were already noted in the Spec 135 FE-05 row (sessions 7 and 9; RR-0601, RR-0603, RR-0608, RR-0609).
+
+Departures (the whole list, D1 to D56, is in the lane report docs/reports/lanes/2026-11-29/BL-MCWEB474/REPORT.md and ~/Buildo-scratch/lanes-20261129/BL-MCWEB474/REPORT.md; the walk sessions 14 to 19 add): /subscribe public with success and cancel authenticated (RR-0594); the signed-out plan button posts and lands on /signup?redirect=/subscribe (SIGNUP_TO_PLANS; the plan's line, an orchestrator reading, not a ruling); Help Send a disabled submit with no action (RR-0589 item 2, RR-0620 item 1; what Send says beside it is not ruled, so nothing); the six Help mail links off, the mailto role and inbox read kept in the contract unused (RR-0620 item 2); the trial tick "Extra reports need a paid plan" off (RR-0589 item 1); prose roles primary and fact (RR-0629 Q2); LABEL_SECTIONS, FOCUS_SECTIONS and DANGER_HREFS are id/href lists in StaticBinding (the LEAD_SECTIONS pattern); the unauthorized state's Log out joins the account section; the app line after purchase is the 13/18 small line.
+
+States not pictured, and why: set password (needs a password-recovery session from a reset email; no database write and no mail in this lane); link sent, password saved and link expired (each needs a live reset action or an expired token from the auth server; same reason; their v8 frames draw Resend, which is task-476); the terms step (/terms-accept: RR-0588 removes the separate page and RR-0586 item 4 says "draw first", so it is held, not restyled; every persona still passes through it after sign-in by design, src/lib/auth/maxbld-after-sign-in.ts:10). Also not served for a picture: the deletion date line for mctest-deleted (the seeder writes no user_profiles.account_deleted_at; a McTest seeder change) and the billing buttons for mctest-paid and mctest-pastdue (no stripe_customer_id seeded): data, not page code.
+
+Acceptance criteria, as proven at this handover: #3 proven by src/tests/account-deletion.infra.test.ts, src/tests/maxbld-account-actions.infra.test.ts (g)-(l), src/tests/property/account-deletion-window.property.test.ts and src/tests/surfaces/web-account.logic.test.ts (red then green in the lane dir red-d1/d2/d3, green-d1/d2/d3). #1 unchecked: open differences remain against the artifact (Option 1's "Not yet evaluated" line, D39, owed a ruling; the landing footer's "Terms"/"Privacy" wording, D36, waits on a ruling). #2 unchecked: no MaxBLD web page draws dark (src/tests/surfaces/web-daylight.logic.test.ts) but the not-found and refused pages and the terms step have no approved design yet (RR-0586 item 4, "draw first"), and the web search page is task-480's (RR-0587). #4 unchecked: the restyle changed words and links by ruling (Help lead and mail links, plan buttons signed out, Account rows), so "same words, same links" no longer holds as written; the goldens are re-stamped by the repo builder and their review is this output round.
+
+Session 22 (2026-11-30), output review round r6 fix-now list of the grounder (Cairn-Ground-O474-R6; GROUNDER.md and TRIAGE.md in docs/reports/lanes/2026-11-29/BL-MCWEB474/), applied in place, no line moved: p10#1 surface-validate.logic.test.ts:106 S-sbind 667 -> 669 strings (dated note on the line); p9#1, p9#2 static-page.logic.test.ts:65-67 plants on the footer sections[4] (parts[0] role, parts[1] href deleted, parts[1] href //evil.com); p3#1, p4#4 web_account_delete sharing evidence = src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx in census web-product.json:8067 and the descriptor :217 (3 goldens' fingerprint and the 127 registry regenerated by their generators); p1#2 MCFRONTEND-QUEUE.md:710 FE rows owned line in the DECL form; p10#3, p10#5 static-web-binding.ui.test.tsx :549 literal Group, :336 title; p10#6 web-landing.logic.test.ts:540 title; p11#4 web-subscribe.ui.test.tsx:180 non-empty guard; p11#7 web-landing.ui.test.tsx:296 comment. Piled and rejected ids not touched; p4#1 ruling RR-0586 with departure D57 (the four Help question answers owed, MF-46).
+
+Session 24 (2026-11-30), output review round 2 of the pair (lane round r7, grounder Cairn-Ground-O474-R2; GROUNDER.md and TRIAGE.md in docs/reports/lanes/2026-11-29/BL-MCWEB474/): the one fix ordered, test only, no line moved: p11#1 (MED) src/tests/surfaces/web-landing.ui.test.tsx:821 expect(defs).not.toBeNull() after the const defs statement, so the three defs pins cannot pass on undefined when svg.lsa-defs is missing; proven red with the svg's class changed locally in LandingSampleAnimation.tsx:54 (undone by hand), green as built. Piled, ruled (p4#2 RR-0586) and rejected ids not touched.
+
+Dated note 2026-11-30 (M-246, prior text kept; RR-0586 · task-474 · Backlog; operator, verbatim: "Let's remove teh extra report cost - because we can't charge for that now.  1. build now - add the server later 2. yes 3. Leave it off 4. draw first 5. build it")
+
+Criteria closed with exceptions (RR-0642)
+Operator, 2026-11-30, verbatim (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md, ## RR-0642): "approved Three acceptance criteria are unticked and need you: two wording rulings, the held pages (not-found, refused, terms step), and the "same words and links" criterion that your rulings changed. The close check hasn't reached them yet, so I don't know whether it will refuse on them." Criteria #1, #2 and #4 are ticked with these exceptions, approved as they stand:
+- #1 exception (RR-0642): the landing footer wording stays "Terms of Service" / "Privacy Policy" (D36) and Option 1 draws no max line (D39), both approved as built.
+- #2 exception (RR-0642): the not-found and refused pages and the terms step are NOT in Daylight yet and stay held for later work (RR-0586 item 4, "draw first"); the web search page is task-480's (RR-0587).
+- #4 exception (RR-0642): words and links are unchanged except where the operator ruled (RR-0586, RR-0589, RR-0620, RR-0629).
+
+Session 26 (2026-11-30): the station on 9f09ffd89 failed 4 tests in 4 files (8 failed suites = the 4 files and their 4 describe blocks). Test-only cures, committed: contract-binding.logic.test.ts:42 non_display_keys pin 85 -> 88 (topics d96d83332; place, rightSectionPointerEvents 2b855f38c); web-subscribe.logic.test.ts:206 the trial box after a missing Basic amount (29139c13c made plans.trial.card a tick and added plans.trial.email), the Then line's absence pinned by content. Not cured, needs a non-test change (operator): report-no-maths.logic.test.ts:234 FE-05, 8 maths findings in the listed binding module src/components/surfaces/web/StaticBinding.tsx (:494 15ce7cb90; :504, :531 71a6ad4e1; :540 da6ab4b38; :1028-1029 15ce7cb90); mcfront-proof.infra.test.ts:176 canary b control is red only through that same no-maths lock in its copy. Status stays RUNNING.
+
+Session 27 (dated 2026-11-30; RR-0647, operator "go and yes for the 3rd round"): the FE-05 no-maths fix in src/components/surfaces/web/StaticBinding.tsx, session 26's smallest cure, cures the station fail on 9f09ffd89 (report-no-maths.logic.test.ts:234; mcfront-proof.infra.test.ts:176 canary b control through the same lock). Rewrites: the Contents entry is pushed first and its place is toc.children.length; headLine reads slice(0, i).findLast(not a paragraph); the last part is slice(i).length === 1; the part before is slice(0, i).at(-1); the Contents number is compared as written, as a string, by array destructuring (named regex groups fail typecheck at the ES2017 target, TS1503). The lock's own scan (repeated read-only on the 8 projection files and the 18 bindings.json modules): 8 findings before, 0 after. Drawing unchanged: every generator --check, surface-validate --check and seed-report-v2 --check rc 0, no golden, descriptor or generated file changed. Next: the station on the new tip, then the whole-range output review (third pass, RR-0647).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 4 fixed, 0 task, 0 ruling, 0 wontfix, 27 pile; grounder ~/Buildo-scratch/lanes-20261129/BL-MCWEB474/grounder-r1/GROUNDER.md; triage ~/Buildo-scratch/lanes-20261129/BL-MCWEB474/grounder-r1/TRIAGE-r1-as-committed.md
+out-code-review-p3#1 MED fixed a42ea18ad
+out-code-review-p3#2 MED fixed a42ea18ad
+g474#2 MED fixed a42ea18ad
+g474#1 MED fixed 434e44659
+
+Review round 2: 0 fixed, 0 task, 0 ruling, 0 wontfix, 23 pile; grounder docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
+
+Review round 3: 0 fixed, 0 task, 1 ruling, 0 wontfix, 28 pile; grounder docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
+out-code-review-p1#1 MED ruling RR-0385
+
+Review round 4: 0 fixed, 0 task, 1 ruling, 0 wontfix, 41 pile; grounder docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
+The first pass of this review (63 findings, 11 fixed in 6cc4be6d4, records at cd2c4c598) was followed by the whole-range second pass the close check required after non-test fixes (57 findings; 42 upheld, 15 rejected). The test-only commit 18ceb193d came from a first p11 output that had no VERDICT line; it is tied to no current finding and stands as a test-only improvement.
+
+Review round 5: 0 fixed, 0 task, 1 ruling, 0 wontfix, 39 pile; grounder docs/reports/lanes/2026-11-29/BL-MCWEB474/GROUNDER.md; triage docs/reports/lanes/2026-11-29/BL-MCWEB474/TRIAGE.md
+After the second pass the station found four failures on 9f09ffd89 (two stale test pins fixed in dc9be87de; eight index-arithmetic spots in StaticBinding.tsx fixed in 5c5a81ef8 for the no-maths lock); the operator approved a third whole-range pass (RR-0647); the station passed on 5c5a81ef8 before it; 59 findings, 40 confirmed, 19 rejected, no fix. The lane-folder GROUNDER.md and TRIAGE.md named in the round 4 line now hold round 5's records; round 4's are kept in history at 8a11793c7 and in the lane scratch folder grounder-r7/.
+<!-- SECTION:FINAL_SUMMARY:END -->

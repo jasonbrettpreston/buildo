@@ -35,8 +35,10 @@ import * as logger from '@/lib/logger';
 import { staticWebTree, type StaticPage } from '@/components/surfaces/web/StaticBinding';
 import { citywideLines } from '@/lib/parcels/what-we-checked';
 import { REPORT_CHECK_KEYS } from '@/lib/parcels/report-check-pace';
-import { citywideTexts, fileValues, LANDING_READS, landingMetadata, readCitywide, readLanding, scenarioList } from '@/lib/surfaces/maxbld-landing';
-import { captureLandingSample, LANDING_SAMPLE } from '../../../scripts/surfaces/report-page-capture';
+import { alertView, citywideTexts, fileValues, LANDING_OPTION_ROWS, LANDING_READS, landingMetadata, optionsView, readCitywide, readLanding, sampleBigger, sampleNearby, sampleView, scenarioList } from '@/lib/surfaces/maxbld-landing';
+import { applyIllustrative, capturePages, captureLandingSample, LANDING_SAMPLE, PAGE_GOLDEN_DIR } from '../../../scripts/surfaces/report-page-capture';
+import { buildPage } from '@/lib/surfaces/report/core';
+import { reportCtx } from '@/lib/surfaces/report/data';
 import { FIXTURE_LIMITS, FIXTURE_ROW, fixtureDb } from './web-landing-fixture';
 import { tidyPlans } from '@/lib/surfaces/maxbld-static';
 
@@ -91,14 +93,15 @@ describe('T1 the contract (static page kinds, values as reads)', () => {
   });
   it('RED: the binding refuses an accent before its title, a price without per and tax, a per without a price, a part outside a box, a bad read', () => {
     const page = (f: (p: Json) => void): (() => unknown) => { const p = clone(STATIC) as unknown as Json; f(p); return () => staticWebTree(p as StaticPage); };
+// task-474 (dated 2026-11-29; PLAN-474-v1 Group C): the plans section opens with the offer line (two emphasis and one intro), so each plant moves three parts down.
     const plans = (p: Json): Json[] => p.sections[4].parts;
     expect(page((p) => { const h = p.sections[0].parts; const t = h.findIndex((x: Json) => x.role === 'title'); [h[t], h[t + 1]] = [h[t + 1], h[t]]; })).toThrow('an accent follows the title');
-    expect(page((p) => { plans(p).splice(2, 0, { role: 'price', content: 'plans.trial.name', value: 'trial_reports' }); })).toThrow('a price is followed by its per and tax parts');
-    expect(page((p) => { plans(p).splice(2, 0, { role: 'per', content: 'plans.trial.name' }); })).toThrow('a per sits between its price and its tax');
-    expect(page((p) => { plans(p).splice(1, 0, { role: 'tick', content: 'plans.trial.tick', value: 'trial_reports' }); })).toThrow('a tick outside a box');
+    expect(page((p) => { plans(p).splice(5, 0, { role: 'price', content: 'plans.trial.name', value: 'trial_reports' }); })).toThrow('a price is followed by its per and tax parts');
+    expect(page((p) => { plans(p).splice(5, 0, { role: 'per', content: 'plans.trial.name' }); })).toThrow('a per sits between its price and its tax');
+    expect(page((p) => { plans(p).splice(4, 0, { role: 'tick', content: 'plans.trial.tick', value: 'trial_reports' }); })).toThrow('a tick outside a box');
     expect(page((p) => { p.sections[0].parts[8].value = 'Trial-Reports'; })).toThrow('is not a declared read name');
     // The good order passes: price, per, tax.
-    expect(page((p) => { plans(p).splice(2, 0, { role: 'price', content: 'plans.trial.tick', value: 'trial_reports' }, { role: 'per', content: 'plans.trial.name' }, { role: 'tax', content: 'plans.trial.note' }); })).not.toThrow();
+    expect(page((p) => { plans(p).splice(5, 0, { role: 'price', content: 'plans.trial.tick', value: 'trial_reports' }, { role: 'per', content: 'plans.trial.name' }, { role: 'tax', content: 'plans.trial.note' }); })).not.toThrow();
   });
 });
 
@@ -188,11 +191,15 @@ describe('T3 one source per number', () => {
     const lines = citywideLines(FIXTURE_ROW, UNIVERSE.rows);
     const texts = citywideTexts(lines);
     const tpl = PRESENTATION.states.checked.lines.citywide as Record<string, string>;
-    expect(Object.keys(texts)).toEqual(Object.keys(tpl).map((k) => `checked.citywide.${k}`));
-    expect(texts['checked.citywide.regulations']).toBe(String(tpl.regulations).replace('{value}', Number(UNIVERSE.rows).toLocaleString('en-CA')));
+    // task-474 walk fix step 2c (dated 2026-11-30; landing-v11/src.html:268-272, a big number over a small label): each template is split at its one
+    // slot on the server into the value (checked.citywide.<k>) and the label (checked.citywide.<k>.label); the two joined are the demo line. Prior pin:
+    // one key per line, the filled template, equal to the demo line.
+    expect(Object.keys(texts)).toEqual(Object.keys(tpl).flatMap((k) => [`checked.citywide.${k}`, `checked.citywide.${k}.label`]));
+    expect(texts['checked.citywide.regulations']).toBe(Number(UNIVERSE.rows).toLocaleString('en-CA'));
+    expect(texts['checked.citywide.regulations.label']).toBe(String(tpl.regulations).replace('{value}', '').trim());
     const l = await readLanding(fixtureDb('ok'));
-    const demo = (l.report.demo?.checked?.groups[0]?.lines ?? []).map((x) => [`checked.citywide.${x.key}`, x.text]);
-    expect(Object.fromEntries(demo)).toEqual(texts);
+    const demo = (l.report.demo?.checked?.groups[0]?.lines ?? []).map((x) => [x.key, x.text]);
+    expect(Object.fromEntries(demo)).toEqual(Object.fromEntries(Object.keys(tpl).map((k) => [k, `${texts[`checked.citywide.${k}`]} ${texts[`checked.citywide.${k}.label`]}`])));
     // The labels are not copied into the landing's content (one home).
     for (const t of Object.values(tpl)) expect(Object.values(CONTENT)).not.toContain(t);
   });
@@ -255,7 +262,8 @@ describe('T4 pricing text', () => {
       expect(pricingProblems(CONTENT, page)).toEqual([]);
       const plans = page.sections.find((s) => s.kind === 'plans') as StaticPage['sections'][number];
       expect(plans.parts.filter((p) => p.role === 'price').map((p) => p.value)).toEqual(['price_basic', 'price_pro']);
-      expect(plans.parts.filter((p) => p.value === 'trial_length' || p.value === 'pro_reports').map((p) => p.value)).toEqual(['trial_length', 'pro_reports']);
+      // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + the offer line's trial_length.
+      expect(plans.parts.filter((p) => p.value === 'trial_length' || p.value === 'pro_reports').map((p) => p.value)).toEqual(['trial_length', 'trial_length', 'pro_reports']);
       expect(plans.parts.some((p) => p.content === 'plans.trial.then' && p.value === 'price_basic')).toBe(true);
     }
     expect(Object.entries(CONTENT).filter(([, t]) => t !== LEGAL && /\d/.test(t.split('{value}').join(''))).map(([k]) => k)).toEqual([]); // the ruled disclaimer is exempt as an exact string (T2)
@@ -279,7 +287,7 @@ describe('T4 pricing text', () => {
   it('RED: "Plus GST", a typed "$29", a price with no tax line', () => {
     const c = { ...CONTENT, 'plans.basic.price': '{value}', 'plans.basic.per': '/ month', 'plans.basic.tax': 'Plus GST', 'hero.term.card': 'From $29' };
     const p = clone(STATIC);
-    (p.sections[4] as Json).parts.splice(6, 0, { role: 'price', content: 'plans.basic.price', value: 'plan_reports' }, { role: 'per', content: 'plans.basic.per' }, { role: 'tax', content: 'plans.basic.tax' });
+    (p.sections[4] as Json).parts.splice(9, 0, { role: 'price', content: 'plans.basic.price', value: 'plan_reports' }, { role: 'per', content: 'plans.basic.per' }, { role: 'tax', content: 'plans.basic.tax' });
     expect(pricingProblems(c, p)).toEqual([
       'hero.term.card: price text outside the plans section and the hero post-trial line', 'hero.term.card: a typed price',
       'plans.basic.tax: the tax words are "CAD, plus HST" (L-R4)',
@@ -313,7 +321,8 @@ describe('T5 every control is a real link', () => {
     expect(linkProblems(STATIC)).toEqual([]);
     expect(linkProblems(DEGRADED)).toEqual([]);
     const hrefs = [...new Set(parts(STATIC).filter((p) => p.href).map((p) => p.href as string))].sort();
-    expect(hrefs).toEqual(['/', '/#how', '/#pricing', '/help', '/help#topic=enterprise', '/login', '/privacy', '/signup', '/signup?plan=basic', '/signup?plan=pro', '/terms']);
+    // task-474 walk fix step 2b (dated 2026-11-30): + /#sample, the frame bar's Skip (an anchor that exists: the sample region); prior list without it.
+    expect(hrefs).toEqual(['/', '/#how', '/#pricing', '/#sample', '/help', '/help#topic=enterprise', '/login', '/privacy', '/signup', '/signup?plan=basic', '/signup?plan=pro', '/terms']);
   });
   it('RED: /contact, a plan that is not declared, an anchor that does not exist', () => {
     const p = clone(STATIC);
@@ -348,6 +357,70 @@ describe('T8 the sample tree is regenerated, never hand-edited', () => {
     const s = rj(LANDING_SAMPLE);
     s.rendered_tree.sections[0].parts[0].text = 'Edited';
     expect(`${JSON.stringify(s, null, 2)}\n`).not.toBe(captureLandingSample(ROOT));
+  });
+});
+
+// task-474 RR-0602 (operator, 2026-11-30: "the sample report should have all fakes number to illustrate what a real one would look like"; RR-0603
+// "exactly - you got it"): the landing sample reads as the artifact shows it (landing-v11/index.html :36-48 the sample data, :636-644 the steps):
+// Option 1, 2, 3 with the artifact's names; Max build 1,650 and 4,137 (Option 1 not evaluated, as the artifact draws it); the alert figure 3,122;
+// the nearby pill "Approved nearby · 12 Sample Ave". The values live in the sample file's own illustrative field (landing-only, data, no digit in
+// content), applied by captureLandingSample after buildPage. The real report page capture (capturePages) is byte-identical to its committed goldens.
+describe('task-474 RR-0602 the sample reads as the artifact', () => {
+  it('the real report page goldens: capturePages rebuilds every committed golden byte for byte (the illustrative field is landing-only)', () => {
+    const pages = capturePages(ROOT);
+    expect(pages.size).toBeGreaterThan(0);
+    for (const [name, text] of pages) expect(text, name).toBe(fs.readFileSync(path.join(ROOT, PAGE_GOLDEN_DIR, name), 'utf8'));
+    const src = fs.readFileSync(path.join(ROOT, 'scripts/surfaces/report-page-capture.ts'), 'utf8');
+    const pagesSrc = src.slice(src.indexOf('export const capturePages'), src.indexOf('export const LANDING_SAMPLE'));
+    expect(pagesSrc).toContain('buildPage(g.response_fixture, reportCtx)');
+    expect(pagesSrc).not.toMatch(/illustrative/i); // the real page capture never reads the landing field
+    expect(src.match(/applyIllustrative\(buildPage/g)?.length).toBe(1); // applied once: the landing sample
+  });
+  // Session 9 (RR-0604 "The report should be the rull report with all options and no coming soo section"; RR-0609 "yes 8 options"; dated
+  // 2026-11-30, supersedes the three-option pin): the sample is the full report: eight options in the operator's order, every one sized and filled
+  // with illustrative values, the summary heading "8 options", no coming-soon section, and no pending, "not yet" or empty-dash text anywhere.
+  const EIGHT = ['Detached House (Pitched Roof)', 'Detached House (Flat Roof)', 'Houseplex (4 Units)', 'House with a Secondary Suite', 'Garden Suite',
+    'Laneway Suite', 'Renovation (Rear Addition)', 'Houseplex (6 Units)'];
+  it('the option rows: all eight options, labels, names and illustrative max build values; Option 2 and 3 keep the artifact values', () => {
+    const summary = sampleView().sections.find((x) => x.kind === 'summary');
+    const by = (role: string): string[] => (summary?.parts ?? []).filter((p) => p.role === role).map((p) => p.text);
+    expect(by('heading')).toEqual(['8 options']);
+    expect(by('item.label')).toEqual(['Option 1', 'Option 2', 'Option 3', 'Option 4', 'Option 5', 'Option 6', 'Option 7', 'Option 8']);
+    expect(by('item.title')).toEqual(EIGHT);
+    expect((summary?.parts ?? []).filter((p) => p.kind === 'ref' && p.role === 'item.value').map((p) => p.text))
+      .toEqual(['2,480', '1,650', '4,137', '2,950', '1,280', '1,180', '640', '5,420']);
+    expect(by('item.max')).toEqual(Array(8).fill('Max build:'));
+  });
+  it('the full report: the option sections o1 to o8 in order, each titled; no coming-soon section; nothing pending, "not yet" or "—" anywhere', () => {
+    const v = sampleView();
+    const opts = v.sections.filter((x) => x.kind === 'option');
+    expect(opts.map((x) => x.id)).toEqual(['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']);
+    expect(opts.map((x) => x.parts.find((p) => p.role === 'title')?.text)).toEqual(EIGHT);
+    expect(v.sections.filter((x) => x.kind === 'coming_soon')).toEqual([]);
+    const all = v.sections.flatMap((x) => x.parts.map((p) => ({ at: `${x.id}.${p.role}`, kind: p.kind, text: p.text })));
+    expect(all.filter((p) => p.kind === 'pending')).toEqual([]);
+    expect(all.filter((p) => /not yet|coming soon/i.test(p.text))).toEqual([]);
+    expect(all.filter((p) => p.text === '—' || p.text === '')).toEqual([]);
+    const row = (id: string, role: string): string | undefined => opts.find((x) => x.id === id)?.parts.find((p) => p.role === role)?.text;
+    expect([row('o1', 'size.value'), row('o1', 'size.m2'), row('o8', 'size.value'), row('o8', 'cost.value')]).toEqual(['2,480', '230 m²', '5,420', '$2,710,000']);
+  });
+  it('the alert card: its option is the one the sample names (Option 2, as the artifact), the figure 3,122 and the nearby 12 Sample Ave', () => {
+    const row = alertView(sampleView()).sections[0]?.parts.map((p) => p.text);
+    expect(row).toEqual(['Option 2', 'Detached House (Flat Roof)']);
+    expect([sampleBigger(), sampleNearby()]).toEqual(['3,122', '12 Sample Ave']);
+    expect(CONTENT['how.3.nearby']).toBe('Approved nearby · {value}');
+    expect(CONTENT['how.3.nearby']).not.toMatch(/\d/);
+  });
+  it('RED (planted): a key that names no part throws; a part left pending or a cloned value left unfilled is refused', () => {
+    const s = rj(LANDING_SAMPLE);
+    const ill = s.illustrative;
+    const raw = (): ReturnType<typeof buildPage> => buildPage(s.response_fixture, reportCtx); // the page as built, before the illustrative pass
+    expect(() => applyIllustrative(raw(), { ...ill, sections: { ...ill.sections, o9: { label: 'Option 9' } } })).toThrow(/o9/);
+    const o5 = { ...ill.options[4], parts: Object.fromEntries(Object.entries(ill.options[4].parts as Record<string, string>).filter(([k]) => k !== 'size.value')) };
+    expect(() => applyIllustrative(raw(), { ...ill, options: ill.options.map((o: { id: string }) => (o.id === 'o5' ? o5 : o)) })).toThrow(/o5\.size\.value/);
+    const noNote = Object.fromEntries(Object.entries(ill.common as Record<string, string>).filter(([k]) => k !== 'cost.panel.note'));
+    expect(() => applyIllustrative(raw(), { ...ill, common: noNote })).toThrow(/left pending: .*o1\.cost\.panel\.note/);
+    expect(() => applyIllustrative(raw(), ill)).not.toThrow();
   });
 });
 
@@ -428,8 +501,11 @@ describe('T14 a reader that throws', () => {
     const db = fixtureDb('throws');
     const l = await readLanding(db);
     expect(l.state).toBe('degraded');
-    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'scenario_list', 'scenarios']);
-    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources'].includes(p.value))).toEqual([]);
+    // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + sample_address, a committed-file value like the scenario list (FE-62 N4).
+    // task-474 walk fix step 3A (RR-0601; dated 2026-11-30): + sample_bigger, the alert card's sample figure from the committed sample.
+    // task-474 RR-0602 (dated 2026-11-30): + sample_nearby, the nearby pill's sample address from the sample's illustrative field. Prior pin: five keys.
+    expect(Object.keys(l.values).sort()).toEqual(['cost_sources', 'sample_address', 'sample_bigger', 'sample_nearby', 'scenario_list', 'scenarios']);
+    expect(parts(l.page).filter((p) => p.value !== undefined && !['scenario_list', 'scenarios', 'cost_sources', 'sample_address', 'sample_bigger', 'sample_nearby'].includes(p.value))).toEqual([]);
     expect(parts(l.page).filter((p) => p.role === 'per' || p.role === 'tax')).toEqual([]);
     // task-466 McWeb card 7 (dated 2026-11-28; PLAN-466-v1 B4, T10; RR-0541 "use the existing stripe prices"; MF-86 D-3 c): + the trial months and the saved amounts read (each logged once, its parts left out).
     expect(err.mock.calls.map((c) => (c[2] as Json).read).sort()).toEqual(['citywide', 'plan_prices', 'report_limits', 'trial_months']);
@@ -437,7 +513,8 @@ describe('T14 a reader that throws', () => {
   });
   it('RED: with the readers healthy the allowance parts and the citywide group are there', async () => {
     const l = await readLanding(fixtureDb('ok'));
-    expect([l.state, parts(l.page).filter((p) => p.value === 'trial_reports').length, parts(l.page).some((p) => p.role === 'checked')]).toEqual(['static', 2, true]);
+    // task-474 (dated 2026-11-29; PLAN-474-v1 Group C): + the offer line's trial_reports (prior: 2).
+    expect([l.state, parts(l.page).filter((p) => p.value === 'trial_reports').length, parts(l.page).some((p) => p.role === 'checked')]).toEqual(['static', 3, true]);
   });
 });
 
@@ -451,5 +528,29 @@ describe('T15 no cookie for a signed-out GET / on maxbld.ca', () => {
     expect(res.cookies.getAll()).toEqual([]);
     expect(new URL(res.headers.get('x-middleware-rewrite') ?? 'https://x.invalid/').pathname).toBe('/parcel-tool/home');
     vi.unstubAllEnvs();
+  });
+});
+
+// task-474 (MF-100; RR-0571 "yes to both - let me walk it", MORNING-DECISIONS.md:2949; Spec 126 §5.3 the server projects; FE-05): the three-row cap of the
+// landing option rows is the server's: optionsView keeps the first LANDING_OPTION_ROWS items of the summary section (an item starts at each item.label),
+// leaves every other section as it is, and readLanding sends it as report.options; the binding draws what it receives (no count in the binding).
+describe('task-474: the server sends the landing option rows (report.options)', () => {
+  type View = ReturnType<typeof sampleView>;
+  const items = (v: View): string[] => v.sections.filter((s) => s.kind === 'summary').flatMap((s) => s.parts).filter((p) => p.role === 'item.label').map((p) => String(p.text));
+  it('optionsView keeps at most three items; RED (planted): a summary of more than three items is cut to its first three, other sections untouched', () => {
+    expect(LANDING_OPTION_ROWS).toBe(3);
+    const v = sampleView();
+    expect(v.sections.some((s) => s.kind === 'summary')).toBe(true);
+    const more = (s: View['sections'][number]) => s.parts.filter((p) => p.role.startsWith('item.')).map((p) => ({ ...p, text: `${String(p.text)} x` }));
+    const five = { ...v, sections: v.sections.map((s) => (s.kind === 'summary' ? { ...s, parts: [...s.parts, ...more(s)] } : s)) } as View;
+    expect(items(five).length).toBeGreaterThan(LANDING_OPTION_ROWS);
+    const cut = optionsView(five);
+    expect(items(cut)).toEqual(items(five).slice(0, LANDING_OPTION_ROWS));
+    expect(cut.sections.filter((s) => s.kind !== 'summary')).toEqual(five.sections.filter((s) => s.kind !== 'summary'));
+  });
+  it('readLanding sends report.options as the trimmed sample view', async () => {
+    const l = await readLanding(fixtureDb('ok'));
+    expect(l.report.options).toEqual(optionsView(sampleView()));
+    expect(items(l.report.options as View).length).toBeLessThanOrEqual(LANDING_OPTION_ROWS);
   });
 });

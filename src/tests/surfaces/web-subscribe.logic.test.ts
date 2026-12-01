@@ -102,6 +102,34 @@ describe('(b) the closed code table; the stored status wins', () => {
     expect(odd.state).toBe('empty');
     expect(JSON.stringify(odd)).not.toContain('<b>hi</b>');
   });
+  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): signed out (no uid) the plans page is the static state: no status row and no plan key read, ?error= ignored, the trial, allowances,
+  // prices and price ids read as for a first plan; both price ids unset is degraded; the header is the Log in link (Small Pages v8 plans.html:262).
+  it('signed out: the static state, no status read, ?error= ignored, the first-plan boxes with the Log in header', async () => {
+    const d = db();
+    for (const code of [undefined, 'TRY_AGAIN', 'NOT_SIGNED_IN', 'ALREADY_SUBSCRIBED']) {
+      const p = served(await readPlans(d as never, null, code));
+      expect([code, p.state]).toEqual([code, 'static']);
+      expect((p.page.sections[0]?.parts ?? []).map((x: Json) => [x.role, x.content, x.href])).toEqual([['wordmark', 'nav.home', '/'], ['nav', 'nav.sign_in', '/login']]);
+      expect(roles(p, 'action').map((x) => x.plan)).toEqual(['basic', 'basic', 'pro']);
+      expect([p.values.trial_length, p.values.price_basic, p.values.price_pro]).toEqual(['1 month', '$9.99', '$14.99']);
+    }
+    expect(usage).not.toHaveBeenCalled();
+    expect(d.query.mock.calls.some(([sql]) => /entitlements/.test(String(sql)))).toBe(false);
+    // Session 15 pair (dated 2026-11-30): signed out, the degraded page also draws Log in, never Account (seen on 3201, where both price ids are unset).
+    const logIn = (p: ServedPage): unknown => (p.page.sections[0]?.parts ?? []).map((x: Json) => [x.role, x.content, x.href]);
+    priceIds.mockResolvedValue({ basic: '', pro: '' });
+    const none = served(await readPlans(db() as never, null, undefined));
+    expect([none.state, logIn(none)]).toEqual(['degraded', [['wordmark', 'nav.home', '/'], ['nav', 'nav.sign_in', '/login']]]);
+    expect(none.content['nav.sign_in']).toBe('Log in');
+    priceIds.mockResolvedValue({ basic: 'price_b1', pro: '' });
+    expect(roles(served(await readPlans(db() as never, null, undefined)), 'action').map((x) => x.plan)).toEqual(['basic', 'basic']);
+    priceIds.mockRejectedValue(new Error('down'));
+    const failed = served(await readPlans(db() as never, null, undefined));
+    expect([failed.state, logIn(failed)]).toEqual(['degraded', [['wordmark', 'nav.home', '/'], ['nav', 'nav.sign_in', '/login']]]);
+    usage.mockResolvedValue(ROW(null));
+    priceIds.mockResolvedValue({ basic: '', pro: '' });
+    expect(logIn(served(await readPlans(db() as never, UID, undefined)))).toEqual([['wordmark', 'nav.home', '/'], ['nav', 'nav.account', '/account']]); // signed in keeps Account
+  });
   it('a stored plan holder with ?error=ACCOUNT_PENDING_DELETION still reads hit; a stored pending deletion with ?error=TRY_AGAIN still reads unauthorized', async () => {
     usage.mockResolvedValue(ROW('active'));
     expect(served(await readPlans(db() as never, UID, 'ACCOUNT_PENDING_DELETION')).state).toBe('hit');
@@ -175,7 +203,11 @@ describe('(d) the boxes: a missing amount, a missing price id', () => {
   it('a missing Basic amount also drops the trial box line "Then Basic, ..." and keeps the trial box', async () => {
     prices.mockResolvedValue({ basic: null, pro: '$14.99' });
     const p = served(await readPlans(db() as never, UID, undefined));
-    expect(box(p, 'plans.trial.name')).toEqual(['name', 'note', 'tick', 'note', 'action']);
+    // task-474 MF-100 (dated 2026-11-30; station fail on 9f09ffd89; prior pin ['name', 'note', 'tick', 'note', 'action']): 29139c13c (session 16, Small Pages v8
+    // plans.html:265, :269) made plans.trial.card a tick and put plans.trial.email after the Then line, so the box is name, note, tick, tick, action, then, email; the
+    // roles alone no longer show which note went, so the Then line's absence and the email note's presence are pinned by content.
+    expect(box(p, 'plans.trial.name')).toEqual(['name', 'note', 'tick', 'tick', 'action', 'note']);
+    expect([parts(p).some((x) => x.content === 'plans.trial.then'), parts(p).some((x) => x.content === 'plans.trial.email')]).toEqual([false, true]);
   });
   it('a plan with no price id loses its whole box (the trial box goes with Basic); both unset is degraded', async () => {
     priceIds.mockResolvedValue({ basic: 'price_b1', pro: '' });
@@ -208,7 +240,9 @@ describe('(e) the page after checkout', () => {
     prices.mockResolvedValue({ basic: null, pro: null });
     const p = await readSuccess(db('basic') as never, UID);
     // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): + nav.account, the header Account link. Prior pin: the list without it.
-    expect(parts(p).map((x) => x.content)).toEqual(['nav.home', 'nav.account', 'done.mark', 'trial.title', 'trial.reports', 'app.line', 'footer.terms', 'footer.privacy', 'footer.help', 'footer.legal']);
+    // task-474 session 15 (dated 2026-11-30): the one footer draws the legal line first (Small Pages v8 .wfoot: the line, the links, the copyright; the page table's footer order); this pin
+    // still had footer.legal after footer.help and was not in the related run of the commit that moved it. Prior pin: ... 'footer.help', 'footer.legal', 'footer.copyright'.
+    expect(parts(p).map((x) => x.content)).toEqual(['nav.home', 'nav.account', 'done.mark', 'trial.title', 'trial.reports', 'app.line', 'footer.legal', 'footer.terms', 'footer.privacy', 'footer.help', 'footer.copyright']); // task-474 (dated 2026-11-29, T8): + the © row of the one footer
   });
   it('active: the plan name of the plan box, the allowance and the next billing date', async () => {
     usage.mockResolvedValue(ROW('active', { reportsLimit: 25 }));
@@ -249,14 +283,18 @@ describe('(f) the declared reads, the links, the mounts, web only', () => {
     };
     const hrefs = [...new Set(['web_plans', 'web_checkout_success', 'web_checkout_cancel'].flatMap((id) => Object.values(TABLE.pages[id] as Json).flatMap((p: Json) => p.sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.href).map((x: Json) => x.href as string)))))].sort();
     // task-468 B5 part 2 (MF-52 · McWeb card 8; dated 2026-11-28; PLAN-468-v1 B5, D-93; RR-0541, MORNING-DECISIONS.md:2791, the approved plans mock): + '/account' (the header Account link and Go to Account). Prior pin: the list without it.
-    expect(hrefs).toEqual(['/', '/#sample', '/account', '/help', '/help#topic=enterprise', '/privacy', '/subscribe', '/subscribe/success', '/terms']);
+    // task-474 session 15 (dated 2026-11-30) (RR-0586 item 2): + '/login', the signed-out plans header Log in. Prior pin: the list without it.
+    expect(hrefs).toEqual(['/', '/#sample', '/account', '/help', '/help#topic=enterprise', '/login', '/privacy', '/subscribe', '/subscribe/success', '/terms']);
     for (const h of hrefs) {
       const row = matchMaxbldRoute(h.replace(/#.*$/, ''));
       expect([h, typeof row?.internal === 'string' && pageExists(row.internal)]).toEqual([h, true]);
     }
   });
-  it('each mount exports force-dynamic and reads the session first', () => {
-    for (const f of ['page.tsx', 'success/page.tsx', 'cancel/page.tsx']) {
+  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): the plans page reads the session first but no longer redirects signed out (prior list: page.tsx, success/page.tsx, cancel/page.tsx).
+  it('each mount exports force-dynamic and reads the session first; the plans page passes no session as null', () => {
+    const plans = fs.readFileSync(path.join(ROOT, 'src/app/(maxbld)/parcel-tool/subscribe/page.tsx'), 'utf8');
+    expect([/export const dynamic = 'force-dynamic';/.test(plans), /const uid = await sessionUid\(\);/.test(plans), /readPlans\(pool, uid \?\? null, /.test(plans), /if \(!uid\) redirect\(/.test(plans)]).toEqual([true, true, true, false]);
+    for (const f of ['success/page.tsx', 'cancel/page.tsx']) {
       const text = fs.readFileSync(path.join(ROOT, 'src/app/(maxbld)/parcel-tool/subscribe', f), 'utf8');
       expect([f, /export const dynamic = 'force-dynamic';/.test(text), /const uid = await sessionUid\(\);\n\s*if \(!uid\) redirect\(/.test(text)]).toEqual([f, true, true]);
     }
@@ -274,14 +312,16 @@ describe('(f) the declared reads, the links, the mounts, web only', () => {
 // which is not built.
 describe('task-468 the Account rows on the plans pages', () => {
   const pagesOf = (id: string): Array<[string, Json]> => Object.entries(TABLE.pages[id] as Json);
-  it('every state of the three pages draws the header Account link to /account', () => {
+  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): the signed-out plans state (web_plans static) draws Log in (/login) instead (plans.html:262); prior: every state, Account.
+  it('every signed-in state of the three pages draws the header Account link to /account; the signed-out plans page draws Log in', () => {
     for (const id of ['web_plans', 'web_checkout_success', 'web_checkout_cancel']) for (const [st, p] of pagesOf(id)) {
       const top = (p as Json).sections[0];
-      expect([id, st, top.kind, top.parts.map((x: Json) => [x.role, x.href])]).toEqual([id, st, 'hero', [['wordmark', '/'], ['nav', '/account']]]);
+      const nav = id === 'web_plans' && st === 'static' ? '/login' : '/account';
+      expect([id, st, top.kind, top.parts.map((x: Json) => [x.role, x.href])]).toEqual([id, st, 'hero', [['wordmark', '/'], ['nav', nav]]]);
     }
   });
   it('the plans foot carries the cancel line on the first-plan and had-a-plan pages; no page says "Manage it in Account."', async () => {
-    for (const st of ['empty', 'partial']) {
+    for (const st of ['empty', 'partial', 'static']) { // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): + static
       const foots = (TABLE.pages.web_plans[st] as Json).sections.flatMap((s: Json) => s.parts.filter((x: Json) => x.role === 'foot').map((x: Json) => x.content));
       expect([st, foots]).toEqual([st, ['plans.foot', 'plans.cancel']]);
     }

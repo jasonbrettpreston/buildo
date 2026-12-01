@@ -3,6 +3,265 @@
   "spec": "docs/specs/02-web-admin/126_maxbld_surface_standard.md 11a.7",
   "surface": "web_landing",
   "address": "24 Sample Avenue",
+  "illustrative": {
+    "why": "RR-0602, RR-0603, RR-0604, RR-0609 (2026-11-30): the landing sample is the full report, eight options in the operator's order, illustrative throughout (no pending, no coming-soon section); the artifact's own values where it has them (landing-v11/index.html:36-48: Option 2 1,650, Option 3 4,137, the alert 3,122), plain illustrative values elsewhere. Landing-only: applied by captureLandingSample after buildPage; the real report page never reads it.",
+    "drop": [
+      "soon"
+    ],
+    "alert": "o2",
+    "sections": {
+      "summary": {
+        "heading": "8 options"
+      },
+      "address": {
+        "address": "24 Sample Avenue, Toronto"
+      },
+      "lot": {
+        "row.value#F3": "10.0 m × 28.4 m",
+        "row.value#F4": "RD",
+        "row.value#F5": "No",
+        "row.value#F6": "No",
+        "row.value#F7": "No",
+        "row.label#F8": "Backs onto a laneway",
+        "row.value#F8": "Yes"
+      },
+      "footer": {
+        "sources": "Sources: City of Toronto open data and Zoning By-law 569-2013, November 2026.",
+        "copyright": "© MaxBLD"
+      }
+    },
+    "common": {
+      "size.unit": "sq ft",
+      "unit.unit": "sq ft",
+      "size.badge": "High",
+      "unit.badge": "High",
+      "unit.sub": "Av. size per unit (incl. basement)",
+      "tag": "Most space",
+      "size.count": "5 notes",
+      "size.panel.notes_h": "5 notes",
+      "size.panel.notes": "Setbacks are measured from the lot lines; height is measured to the top of the roof.",
+      "size.panel.ver": "Checked against Zoning By-law 569-2013, November 2026.",
+      "size.row.value#B9.6": "Yes",
+      "size.row.value#B9.8": "Flat",
+      "size.row.value#B9.14": "6.0 m",
+      "size.row.value#B9.15": "7.5 m",
+      "size.row.value#B9.16": "0.9 m",
+      "cost.badge": "Medium",
+      "cost.sub": "(estimate)",
+      "cost.row.value#B10.4": "Max build size",
+      "cost.row.value#B10.5": "Medium",
+      "cost.row.value#B10.6": "Land, permits, design fees and HST",
+      "cost.panel.note": "Construction cost only, at typical Toronto rates.",
+      "cost.panel.ver": "Rates as of November 2026.",
+      "bigger.how.steps": "Apply to the Committee of Adjustment for a minor variance.",
+      "nbr.answer": "Yes. 2 nearby approvals built bigger.",
+      "nbr.swipe": "Swipe ›",
+      "nbr.projects": "12 Sample Ave: approved, 2025",
+      "nbr.pointer": "See the nearby approvals"
+    },
+    "options": [
+      {
+        "id": "o1",
+        "parts": {
+          "label": "Option 1",
+          "title": "Detached House (Pitched Roof)",
+          "size.value": "2,480",
+          "size.m2": "230 m²",
+          "size.row.value#B9.1": "2,480 sq ft (230 m²)",
+          "size.row.value#B9.2": "3",
+          "size.row.value#B9.3": "10.0 m",
+          "size.row.value#B9.11": "1,292 sq ft (120 m²)",
+          "size.row.value#B9.12": "35%",
+          "size.row.value#B9.13": "0.81",
+          "size.row.value#B9.17": "17.0 m",
+          "size.row.value#B9.18": "7.5 m",
+          "size.row.value#B9.19": "1",
+          "cost.value": "$1,240,000",
+          "cost.rate": "$500 / sq ft",
+          "cost.row.value#B10.1": "$1,240,000",
+          "cost.row.value#B10.2": "$500 / sq ft",
+          "cost.row.value#B10.3": "2,480 sq ft",
+          "bigger.answer": "Up to 3,300 sq ft with a minor variance."
+        }
+      },
+      {
+        "id": "o2",
+        "parts": {
+          "label": "Option 2",
+          "title": "Detached House (Flat Roof)",
+          "size.row.value#B9.3": "10.0 m",
+          "size.row.value#B9.12": "35%",
+          "size.row.value#B9.13": "0.54",
+          "size.row.value#B9.17": "17.0 m",
+          "size.row.value#B9.18": "10.0 m",
+          "cost.value": "$858,000",
+          "cost.rate": "$520 / sq ft",
+          "cost.row.value#B10.1": "$858,000",
+          "cost.row.value#B10.2": "$520 / sq ft",
+          "cost.row.value#B10.3": "1,650 sq ft",
+          "bigger.answer": "Up to 3,122 sq ft with a minor variance."
+        }
+      },
+      {
+        "id": "o3",
+        "parts": {
+          "label": "Option 3",
+          "title": "Houseplex (4 Units)",
+          "size.value": "4,137",
+          "size.m2": "384 m²",
+          "size.row.value#B9.1": "4,137 sq ft (384 m²)",
+          "unit.value": "1,034",
+          "unit.m2": "96 m²",
+          "size.row.value#B9.4": "4",
+          "size.row.value#B9.5": "1,034 sq ft (96 m²)",
+          "size.row.value#B9.7": "8",
+          "size.row.value#B9.2": "3",
+          "size.row.value#B9.3": "10.0 m",
+          "size.row.value#B9.9": "4",
+          "size.row.value#B9.10": "0",
+          "cost.value": "$2,068,500",
+          "cost.rate": "$500 / sq ft",
+          "cost.row.value#B10.1": "$2,068,500",
+          "cost.row.value#B10.2": "$500 / sq ft",
+          "cost.row.value#B10.3": "4,137 sq ft",
+          "bigger.answer": "Up to 4,560 sq ft with a minor variance."
+        }
+      },
+      {
+        "id": "o4",
+        "from": "o1",
+        "scenario": "secondary_suite",
+        "parts": {
+          "label": "Option 4",
+          "title": "House with a Secondary Suite",
+          "size.value": "2,950",
+          "size.m2": "274 m²",
+          "size.row.value#B9.1": "2,950 sq ft (274 m²)",
+          "size.row.value#B9.2": "3",
+          "size.row.value#B9.3": "10.0 m",
+          "size.row.value#B9.11": "1,292 sq ft (120 m²)",
+          "size.row.value#B9.12": "35%",
+          "size.row.value#B9.13": "0.96",
+          "size.row.value#B9.17": "17.0 m",
+          "size.row.value#B9.18": "7.5 m",
+          "size.row.value#B9.19": "2",
+          "cost.value": "$1,416,000",
+          "cost.rate": "$480 / sq ft",
+          "cost.row.value#B10.1": "$1,416,000",
+          "cost.row.value#B10.2": "$480 / sq ft",
+          "cost.row.value#B10.3": "2,950 sq ft",
+          "bigger.answer": "Up to 3,300 sq ft with a minor variance."
+        }
+      },
+      {
+        "id": "o5",
+        "from": "o1",
+        "scenario": "garden_suite",
+        "parts": {
+          "label": "Option 5",
+          "title": "Garden Suite",
+          "size.value": "1,280",
+          "size.m2": "119 m²",
+          "size.row.value#B9.1": "1,280 sq ft (119 m²)",
+          "size.row.value#B9.2": "2",
+          "size.row.value#B9.3": "6.3 m",
+          "size.row.value#B9.11": "640 sq ft (59 m²)",
+          "size.row.value#B9.12": "8%",
+          "size.row.value#B9.13": "0.42",
+          "size.row.value#B9.17": "8.0 m",
+          "size.row.value#B9.18": "5.0 m",
+          "size.row.value#B9.19": "1",
+          "cost.value": "$576,000",
+          "cost.rate": "$450 / sq ft",
+          "cost.row.value#B10.1": "$576,000",
+          "cost.row.value#B10.2": "$450 / sq ft",
+          "cost.row.value#B10.3": "1,280 sq ft",
+          "bigger.answer": "Up to 1,450 sq ft with a minor variance."
+        }
+      },
+      {
+        "id": "o6",
+        "from": "o1",
+        "scenario": "laneway_suite",
+        "parts": {
+          "label": "Option 6",
+          "title": "Laneway Suite",
+          "size.value": "1,180",
+          "size.m2": "110 m²",
+          "size.row.value#B9.1": "1,180 sq ft (110 m²)",
+          "size.row.value#B9.2": "2",
+          "size.row.value#B9.3": "6.0 m",
+          "size.row.value#B9.11": "590 sq ft (55 m²)",
+          "size.row.value#B9.12": "7%",
+          "size.row.value#B9.13": "0.39",
+          "size.row.value#B9.17": "8.0 m",
+          "size.row.value#B9.18": "5.0 m",
+          "size.row.value#B9.19": "1",
+          "cost.value": "$560,500",
+          "cost.rate": "$475 / sq ft",
+          "cost.row.value#B10.1": "$560,500",
+          "cost.row.value#B10.2": "$475 / sq ft",
+          "cost.row.value#B10.3": "1,180 sq ft",
+          "bigger.answer": "Up to 1,320 sq ft with a minor variance."
+        }
+      },
+      {
+        "id": "o7",
+        "from": "o1",
+        "scenario": "rear_addition",
+        "parts": {
+          "label": "Option 7",
+          "title": "Renovation (Rear Addition)",
+          "size.value": "640",
+          "size.m2": "59 m²",
+          "size.row.value#B9.1": "640 sq ft (59 m²)",
+          "size.row.value#B9.2": "2",
+          "size.row.value#B9.3": "7.0 m",
+          "size.row.value#B9.11": "320 sq ft (30 m²)",
+          "size.row.value#B9.12": "4%",
+          "size.row.value#B9.13": "0.21",
+          "size.row.value#B9.17": "4.0 m",
+          "size.row.value#B9.18": "6.0 m",
+          "size.row.value#B9.19": "1",
+          "cost.value": "$256,000",
+          "cost.rate": "$400 / sq ft",
+          "cost.row.value#B10.1": "$256,000",
+          "cost.row.value#B10.2": "$400 / sq ft",
+          "cost.row.value#B10.3": "640 sq ft",
+          "bigger.answer": "Up to 780 sq ft with a minor variance."
+        }
+      },
+      {
+        "id": "o8",
+        "from": "o3",
+        "scenario": "houseplex_6_units",
+        "parts": {
+          "label": "Option 8",
+          "title": "Houseplex (6 Units)",
+          "size.value": "5,420",
+          "size.m2": "504 m²",
+          "size.row.value#B9.1": "5,420 sq ft (504 m²)",
+          "unit.value": "903",
+          "unit.m2": "84 m²",
+          "size.row.value#B9.4": "6",
+          "size.row.value#B9.5": "903 sq ft (84 m²)",
+          "size.row.value#B9.7": "12",
+          "size.row.value#B9.2": "4",
+          "size.row.value#B9.3": "12.0 m",
+          "size.row.value#B9.9": "6",
+          "size.row.value#B9.10": "0",
+          "cost.value": "$2,710,000",
+          "cost.rate": "$500 / sq ft",
+          "cost.row.value#B10.1": "$2,710,000",
+          "cost.row.value#B10.2": "$500 / sq ft",
+          "cost.row.value#B10.3": "5,420 sq ft",
+          "bigger.answer": "Up to 5,900 sq ft with a minor variance."
+        }
+      }
+    ],
+    "bigger": "3,122",
+    "nearby": "12 Sample Ave"
+  },
   "response_fixture": {
     "page": "v21",
     "synthetic": true,
@@ -14,20 +273,20 @@
       "o1.row.storeys": "3",
       "o1.row.footprint": "1,292 sq ft (120 m²)",
       "o1.row.homes": "1",
-      "o2.size.value": "2,885",
+      "o2.size.value": "1,650",
       "o2.size.unit": "sq ft",
-      "o2.size.m2": "268 m²",
-      "o2.row.max": "2,885 sq ft (268 m²)",
+      "o2.size.m2": "153 m²",
+      "o2.row.max": "1,650 sq ft (153 m²)",
       "o2.row.storeys": "3",
       "o2.row.footprint": "1,292 sq ft (120 m²)",
       "o2.row.homes": "1",
-      "o3.size.value": "4,435",
+      "o3.size.value": "4,137",
       "o3.size.unit": "sq ft",
-      "o3.size.m2": "412 m²",
+      "o3.size.m2": "384 m²",
       "o3.unit.value": "739",
       "o3.unit.unit": "sq ft",
       "o3.unit.m2": "69 m²",
-      "o3.row.max": "4,435 sq ft (412 m²)",
+      "o3.row.max": "4,137 sq ft (384 m²)",
       "o3.row.units": "6",
       "o3.row.unit_size": "739 sq ft (69 m²)",
       "o3.row.bedrooms": "12",
@@ -36,7 +295,10 @@
       "lot.size": "3,057 sq ft · 284 m²",
       "sheet.record": "3,057 sq ft · 284 m²",
       "ad_scenario_detached_house_flat_or_shallow_roof": "Get your lot surveyed"
-    }
+    },
+    "not_evaluated": [
+      "o1"
+    ]
   },
   "rendered_tree": {
     "page": "v21",
@@ -61,9 +323,8 @@
           {
             "role": "address",
             "brief": "A2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "24 Sample Avenue, Toronto"
           }
         ]
       },
@@ -75,8 +336,7 @@
             "role": "heading",
             "brief": "A3",
             "kind": "content",
-            "content": "summary.heading",
-            "text": "3 options"
+            "text": "8 options"
           },
           {
             "role": "item.label",
@@ -84,7 +344,7 @@
             "kind": "ref",
             "option": "o1",
             "ref": "label",
-            "text": "not yet estimated"
+            "text": "Option 1"
           },
           {
             "role": "item.title",
@@ -92,7 +352,7 @@
             "kind": "ref",
             "option": "o1",
             "ref": "title",
-            "text": "not yet estimated"
+            "text": "Detached House (Pitched Roof)"
           },
           {
             "role": "item.max",
@@ -108,7 +368,7 @@
             "kind": "ref",
             "option": "o1",
             "ref": "size.value",
-            "text": "2,670"
+            "text": "2,480"
           },
           {
             "role": "item.unit",
@@ -124,7 +384,7 @@
             "kind": "ref",
             "option": "o2",
             "ref": "label",
-            "text": "not yet estimated"
+            "text": "Option 2"
           },
           {
             "role": "item.title",
@@ -132,7 +392,7 @@
             "kind": "ref",
             "option": "o2",
             "ref": "title",
-            "text": "not yet estimated"
+            "text": "Detached House (Flat Roof)"
           },
           {
             "role": "item.max",
@@ -148,7 +408,7 @@
             "kind": "ref",
             "option": "o2",
             "ref": "size.value",
-            "text": "2,885"
+            "text": "1,650"
           },
           {
             "role": "item.unit",
@@ -164,7 +424,7 @@
             "kind": "ref",
             "option": "o3",
             "ref": "label",
-            "text": "not yet estimated"
+            "text": "Option 3"
           },
           {
             "role": "item.title",
@@ -172,7 +432,7 @@
             "kind": "ref",
             "option": "o3",
             "ref": "title",
-            "text": "not yet estimated"
+            "text": "Houseplex (4 Units)"
           },
           {
             "role": "item.max",
@@ -188,13 +448,213 @@
             "kind": "ref",
             "option": "o3",
             "ref": "size.value",
-            "text": "4,435"
+            "text": "4,137"
           },
           {
             "role": "item.unit",
             "brief": "A4",
             "kind": "ref",
             "option": "o3",
+            "ref": "size.unit",
+            "text": "sq ft"
+          },
+          {
+            "role": "item.label",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o4",
+            "ref": "label",
+            "text": "Option 4"
+          },
+          {
+            "role": "item.title",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o4",
+            "ref": "title",
+            "text": "House with a Secondary Suite"
+          },
+          {
+            "role": "item.max",
+            "brief": "A4",
+            "kind": "content",
+            "content": "summary.max",
+            "option": "o4",
+            "text": "Max build:"
+          },
+          {
+            "role": "item.value",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o4",
+            "ref": "size.value",
+            "text": "2,950"
+          },
+          {
+            "role": "item.unit",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o4",
+            "ref": "size.unit",
+            "text": "sq ft"
+          },
+          {
+            "role": "item.label",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o5",
+            "ref": "label",
+            "text": "Option 5"
+          },
+          {
+            "role": "item.title",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o5",
+            "ref": "title",
+            "text": "Garden Suite"
+          },
+          {
+            "role": "item.max",
+            "brief": "A4",
+            "kind": "content",
+            "content": "summary.max",
+            "option": "o5",
+            "text": "Max build:"
+          },
+          {
+            "role": "item.value",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o5",
+            "ref": "size.value",
+            "text": "1,280"
+          },
+          {
+            "role": "item.unit",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o5",
+            "ref": "size.unit",
+            "text": "sq ft"
+          },
+          {
+            "role": "item.label",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o6",
+            "ref": "label",
+            "text": "Option 6"
+          },
+          {
+            "role": "item.title",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o6",
+            "ref": "title",
+            "text": "Laneway Suite"
+          },
+          {
+            "role": "item.max",
+            "brief": "A4",
+            "kind": "content",
+            "content": "summary.max",
+            "option": "o6",
+            "text": "Max build:"
+          },
+          {
+            "role": "item.value",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o6",
+            "ref": "size.value",
+            "text": "1,180"
+          },
+          {
+            "role": "item.unit",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o6",
+            "ref": "size.unit",
+            "text": "sq ft"
+          },
+          {
+            "role": "item.label",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o7",
+            "ref": "label",
+            "text": "Option 7"
+          },
+          {
+            "role": "item.title",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o7",
+            "ref": "title",
+            "text": "Renovation (Rear Addition)"
+          },
+          {
+            "role": "item.max",
+            "brief": "A4",
+            "kind": "content",
+            "content": "summary.max",
+            "option": "o7",
+            "text": "Max build:"
+          },
+          {
+            "role": "item.value",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o7",
+            "ref": "size.value",
+            "text": "640"
+          },
+          {
+            "role": "item.unit",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o7",
+            "ref": "size.unit",
+            "text": "sq ft"
+          },
+          {
+            "role": "item.label",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o8",
+            "ref": "label",
+            "text": "Option 8"
+          },
+          {
+            "role": "item.title",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o8",
+            "ref": "title",
+            "text": "Houseplex (6 Units)"
+          },
+          {
+            "role": "item.max",
+            "brief": "A4",
+            "kind": "content",
+            "content": "summary.max",
+            "option": "o8",
+            "text": "Max build:"
+          },
+          {
+            "role": "item.value",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o8",
+            "ref": "size.value",
+            "text": "5,420"
+          },
+          {
+            "role": "item.unit",
+            "brief": "A4",
+            "kind": "ref",
+            "option": "o8",
             "ref": "size.unit",
             "text": "sq ft"
           }
@@ -208,16 +668,14 @@
           {
             "role": "label",
             "brief": "B1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Option 1"
           },
           {
             "role": "title",
             "brief": "B2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Detached House (Pitched Roof)"
           },
           {
             "role": "spec_label",
@@ -229,11 +687,8 @@
           {
             "role": "size.badge",
             "brief": "B6",
-            "kind": "value",
-            "field": "gfa_pitched_m2",
-            "key": "o1.size.badge",
-            "rule": "confidence",
-            "text": "—"
+            "kind": "content",
+            "text": "High"
           },
           {
             "role": "size.label",
@@ -245,29 +700,20 @@
           {
             "role": "size.value",
             "brief": "B6",
-            "kind": "value",
-            "field": "gfa_pitched_m2",
-            "key": "o1.size.value",
-            "rule": "area_sqft",
-            "text": "2,670"
+            "kind": "content",
+            "text": "2,480"
           },
           {
             "role": "size.unit",
             "brief": "B6",
-            "kind": "value",
-            "field": "gfa_pitched_m2",
-            "key": "o1.size.unit",
-            "rule": "area_sqft",
+            "kind": "content",
             "text": "sq ft"
           },
           {
             "role": "size.m2",
             "brief": "B6",
-            "kind": "value",
-            "field": "gfa_pitched_m2",
-            "key": "o1.size.m2",
-            "rule": "area_m2",
-            "text": "248 m²"
+            "kind": "content",
+            "text": "230 m²"
           },
           {
             "role": "size.button",
@@ -279,16 +725,14 @@
           {
             "role": "size.count",
             "brief": "B6",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "5 notes"
           },
           {
             "role": "cost.badge",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Medium"
           },
           {
             "role": "cost.label",
@@ -300,23 +744,20 @@
           {
             "role": "cost.sub",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "(estimate)"
           },
           {
             "role": "cost.value",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$1,240,000"
           },
           {
             "role": "cost.rate",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$500 / sq ft"
           },
           {
             "role": "cost.button",
@@ -342,18 +783,14 @@
           {
             "role": "size.panel.notes_h",
             "brief": "B9",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "5 notes"
           },
           {
             "role": "size.panel.notes",
             "brief": "B9",
-            "kind": "value",
-            "field": "permitted",
-            "key": "o1.panel.reason",
-            "rule": "reason_text",
-            "text": "—"
+            "kind": "content",
+            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
           },
           {
             "role": "size.panel.all",
@@ -372,11 +809,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.1",
-            "kind": "value",
-            "field": "gfa_pitched_m2",
-            "key": "o1.row.max",
-            "rule": "area_sqft_m2_paren",
-            "text": "2,670 sq ft (248 m²)"
+            "kind": "content",
+            "text": "2,480 sq ft (230 m²)"
           },
           {
             "role": "size.row.label",
@@ -388,10 +822,7 @@
           {
             "role": "size.row.value",
             "brief": "B9.2",
-            "kind": "value",
-            "field": "storeys_max",
-            "key": "o1.row.storeys",
-            "rule": "int",
+            "kind": "content",
             "text": "3"
           },
           {
@@ -404,9 +835,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "10.0 m"
           },
           {
             "role": "size.row.label",
@@ -418,10 +848,7 @@
           {
             "role": "size.row.value",
             "brief": "B9.11",
-            "kind": "value",
-            "field": "footprint_max_m2",
-            "key": "o1.row.footprint",
-            "rule": "area_sqft_m2_paren",
+            "kind": "content",
             "text": "1,292 sq ft (120 m²)"
           },
           {
@@ -434,9 +861,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.12",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "35%"
           },
           {
             "role": "size.row.label",
@@ -448,9 +874,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "0.81"
           },
           {
             "role": "size.row.label",
@@ -462,9 +887,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.14",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "6.0 m"
           },
           {
             "role": "size.row.label",
@@ -476,9 +900,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.15",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "7.5 m"
           },
           {
             "role": "size.row.label",
@@ -490,9 +913,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.16",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "0.9 m"
           },
           {
             "role": "size.row.label",
@@ -504,9 +926,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.17",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "17.0 m"
           },
           {
             "role": "size.row.label",
@@ -518,9 +939,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.18",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "7.5 m"
           },
           {
             "role": "size.row.label",
@@ -532,18 +952,14 @@
           {
             "role": "size.row.value",
             "brief": "B9.19",
-            "kind": "value",
-            "field": "units_max",
-            "key": "o1.row.homes",
-            "rule": "int",
+            "kind": "content",
             "text": "1"
           },
           {
             "role": "size.panel.ver",
             "brief": "B9",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Checked against Zoning By-law 569-2013, November 2026."
           },
           {
             "role": "size.panel.hide",
@@ -569,9 +985,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$1,240,000"
           },
           {
             "role": "cost.row.label",
@@ -583,9 +998,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$500 / sq ft"
           },
           {
             "role": "cost.row.label",
@@ -597,9 +1011,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "2,480 sq ft"
           },
           {
             "role": "cost.row.label",
@@ -611,9 +1024,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.4",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Max build size"
           },
           {
             "role": "cost.row.label",
@@ -625,9 +1037,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.5",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Medium"
           },
           {
             "role": "cost.row.label",
@@ -639,23 +1050,20 @@
           {
             "role": "cost.row.value",
             "brief": "B10.6",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Land, permits, design fees and HST"
           },
           {
             "role": "cost.panel.note",
             "brief": "B10",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Construction cost only, at typical Toronto rates."
           },
           {
             "role": "cost.panel.ver",
             "brief": "B10",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Rates as of November 2026."
           },
           {
             "role": "cost.panel.hide",
@@ -681,9 +1089,8 @@
           {
             "role": "bigger.answer",
             "brief": "B12",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Up to 3,300 sq ft with a minor variance."
           },
           {
             "role": "bigger.how",
@@ -695,9 +1102,8 @@
           {
             "role": "bigger.how.steps",
             "brief": "B13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Apply to the Committee of Adjustment for a minor variance."
           },
           {
             "role": "nbr.q",
@@ -709,9 +1115,8 @@
           {
             "role": "nbr.answer",
             "brief": "B14",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "kind": "content",
+            "text": "Yes. 2 nearby approvals built bigger."
           },
           {
             "role": "nbr.recent",
@@ -723,16 +1128,14 @@
           {
             "role": "nbr.swipe",
             "brief": "B15",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Swipe ›"
           },
           {
             "role": "nbr.projects",
             "brief": "B15",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "kind": "content",
+            "text": "12 Sample Ave: approved, 2025"
           }
         ]
       },
@@ -744,23 +1147,20 @@
           {
             "role": "label",
             "brief": "B1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Option 2"
           },
           {
             "role": "title",
             "brief": "B2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Detached House (Flat Roof)"
           },
           {
             "role": "tag",
             "brief": "B3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Most space"
           },
           {
             "role": "spec_label",
@@ -772,11 +1172,8 @@
           {
             "role": "size.badge",
             "brief": "B6",
-            "kind": "value",
-            "field": "gfa_flat_m2",
-            "key": "o2.size.badge",
-            "rule": "confidence",
-            "text": "—"
+            "kind": "content",
+            "text": "High"
           },
           {
             "role": "size.label",
@@ -792,15 +1189,12 @@
             "field": "gfa_flat_m2",
             "key": "o2.size.value",
             "rule": "area_sqft",
-            "text": "2,885"
+            "text": "1,650"
           },
           {
             "role": "size.unit",
             "brief": "B6",
-            "kind": "value",
-            "field": "gfa_flat_m2",
-            "key": "o2.size.unit",
-            "rule": "area_sqft",
+            "kind": "content",
             "text": "sq ft"
           },
           {
@@ -810,7 +1204,7 @@
             "field": "gfa_flat_m2",
             "key": "o2.size.m2",
             "rule": "area_m2",
-            "text": "268 m²"
+            "text": "153 m²"
           },
           {
             "role": "size.button",
@@ -822,16 +1216,14 @@
           {
             "role": "size.count",
             "brief": "B6",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "5 notes"
           },
           {
             "role": "cost.badge",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Medium"
           },
           {
             "role": "cost.label",
@@ -843,23 +1235,20 @@
           {
             "role": "cost.sub",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "(estimate)"
           },
           {
             "role": "cost.value",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$858,000"
           },
           {
             "role": "cost.rate",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$520 / sq ft"
           },
           {
             "role": "cost.button",
@@ -885,18 +1274,14 @@
           {
             "role": "size.panel.notes_h",
             "brief": "B9",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "5 notes"
           },
           {
             "role": "size.panel.notes",
             "brief": "B9",
-            "kind": "value",
-            "field": "permitted",
-            "key": "o2.panel.reason",
-            "rule": "reason_text",
-            "text": "—"
+            "kind": "content",
+            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
           },
           {
             "role": "size.panel.all",
@@ -919,7 +1304,7 @@
             "field": "gfa_flat_m2",
             "key": "o2.row.max",
             "rule": "area_sqft_m2_paren",
-            "text": "2,885 sq ft (268 m²)"
+            "text": "1,650 sq ft (153 m²)"
           },
           {
             "role": "size.row.label",
@@ -947,9 +1332,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "10.0 m"
           },
           {
             "role": "size.row.label",
@@ -977,9 +1361,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.12",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "35%"
           },
           {
             "role": "size.row.label",
@@ -991,9 +1374,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "0.54"
           },
           {
             "role": "size.row.label",
@@ -1005,9 +1387,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.14",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "6.0 m"
           },
           {
             "role": "size.row.label",
@@ -1019,9 +1400,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.15",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "7.5 m"
           },
           {
             "role": "size.row.label",
@@ -1033,9 +1413,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.16",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "0.9 m"
           },
           {
             "role": "size.row.label",
@@ -1047,9 +1426,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.17",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "17.0 m"
           },
           {
             "role": "size.row.label",
@@ -1061,9 +1439,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.18",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "10.0 m"
           },
           {
             "role": "size.row.label",
@@ -1084,9 +1461,8 @@
           {
             "role": "size.panel.ver",
             "brief": "B9",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Checked against Zoning By-law 569-2013, November 2026."
           },
           {
             "role": "size.panel.hide",
@@ -1112,9 +1488,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$858,000"
           },
           {
             "role": "cost.row.label",
@@ -1126,9 +1501,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$520 / sq ft"
           },
           {
             "role": "cost.row.label",
@@ -1140,9 +1514,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "1,650 sq ft"
           },
           {
             "role": "cost.row.label",
@@ -1154,9 +1527,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.4",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Max build size"
           },
           {
             "role": "cost.row.label",
@@ -1168,9 +1540,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.5",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Medium"
           },
           {
             "role": "cost.row.label",
@@ -1182,23 +1553,20 @@
           {
             "role": "cost.row.value",
             "brief": "B10.6",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Land, permits, design fees and HST"
           },
           {
             "role": "cost.panel.note",
             "brief": "B10",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Construction cost only, at typical Toronto rates."
           },
           {
             "role": "cost.panel.ver",
             "brief": "B10",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Rates as of November 2026."
           },
           {
             "role": "cost.panel.hide",
@@ -1224,9 +1592,8 @@
           {
             "role": "bigger.answer",
             "brief": "B12",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Up to 3,122 sq ft with a minor variance."
           },
           {
             "role": "bigger.how",
@@ -1238,9 +1605,8 @@
           {
             "role": "bigger.how.steps",
             "brief": "B13",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Apply to the Committee of Adjustment for a minor variance."
           },
           {
             "role": "nbr.q",
@@ -1252,16 +1618,14 @@
           {
             "role": "nbr.answer",
             "brief": "B14",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "kind": "content",
+            "text": "Yes. 2 nearby approvals built bigger."
           },
           {
             "role": "nbr.pointer",
             "brief": "B16",
-            "kind": "pending",
-            "pending": "classified",
-            "text": "not yet classified"
+            "kind": "content",
+            "text": "See the nearby approvals"
           }
         ]
       },
@@ -1288,16 +1652,14 @@
           {
             "role": "label",
             "brief": "B1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Option 3"
           },
           {
             "role": "title",
             "brief": "B2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Houseplex (4 Units)"
           },
           {
             "role": "spec_label",
@@ -1309,11 +1671,8 @@
           {
             "role": "size.badge",
             "brief": "B6",
-            "kind": "value",
-            "field": "gfa_max_m2",
-            "key": "o3.size.badge",
-            "rule": "confidence",
-            "text": "—"
+            "kind": "content",
+            "text": "High"
           },
           {
             "role": "size.label",
@@ -1325,29 +1684,20 @@
           {
             "role": "size.value",
             "brief": "B6",
-            "kind": "value",
-            "field": "gfa_max_m2",
-            "key": "o3.size.value",
-            "rule": "area_sqft",
-            "text": "4,435"
+            "kind": "content",
+            "text": "4,137"
           },
           {
             "role": "size.unit",
             "brief": "B6",
-            "kind": "value",
-            "field": "gfa_max_m2",
-            "key": "o3.size.unit",
-            "rule": "area_sqft",
+            "kind": "content",
             "text": "sq ft"
           },
           {
             "role": "size.m2",
             "brief": "B6",
-            "kind": "value",
-            "field": "gfa_max_m2",
-            "key": "o3.size.m2",
-            "rule": "area_m2",
-            "text": "412 m²"
+            "kind": "content",
+            "text": "384 m²"
           },
           {
             "role": "size.button",
@@ -1359,16 +1709,14 @@
           {
             "role": "size.count",
             "brief": "B6",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "5 notes"
           },
           {
             "role": "cost.badge",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Medium"
           },
           {
             "role": "cost.label",
@@ -1380,23 +1728,20 @@
           {
             "role": "cost.sub",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "(estimate)"
           },
           {
             "role": "cost.value",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$2,068,500"
           },
           {
             "role": "cost.rate",
             "brief": "B7",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$500 / sq ft"
           },
           {
             "role": "cost.button",
@@ -1408,11 +1753,8 @@
           {
             "role": "unit.badge",
             "brief": "B8",
-            "kind": "value",
-            "field": "unit_area_m2",
-            "key": "o3.unit.badge",
-            "rule": "confidence",
-            "text": "—"
+            "kind": "content",
+            "text": "High"
           },
           {
             "role": "unit.label",
@@ -1424,36 +1766,26 @@
           {
             "role": "unit.sub",
             "brief": "B8",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Av. size per unit (incl. basement)"
           },
           {
             "role": "unit.value",
             "brief": "B8",
-            "kind": "value",
-            "field": "unit_area_m2",
-            "key": "o3.unit.value",
-            "rule": "area_sqft",
-            "text": "739"
+            "kind": "content",
+            "text": "1,034"
           },
           {
             "role": "unit.unit",
             "brief": "B8",
-            "kind": "value",
-            "field": "unit_area_m2",
-            "key": "o3.unit.unit",
-            "rule": "area_sqft",
+            "kind": "content",
             "text": "sq ft"
           },
           {
             "role": "unit.m2",
             "brief": "B8",
-            "kind": "value",
-            "field": "unit_area_m2",
-            "key": "o3.unit.m2",
-            "rule": "area_m2",
-            "text": "69 m²"
+            "kind": "content",
+            "text": "96 m²"
           },
           {
             "role": "size.panel.h",
@@ -1472,18 +1804,14 @@
           {
             "role": "size.panel.notes_h",
             "brief": "B9",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "5 notes"
           },
           {
             "role": "size.panel.notes",
             "brief": "B9",
-            "kind": "value",
-            "field": "permitted",
-            "key": "o3.panel.reason",
-            "rule": "reason_text",
-            "text": "—"
+            "kind": "content",
+            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
           },
           {
             "role": "size.panel.all",
@@ -1502,11 +1830,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.1",
-            "kind": "value",
-            "field": "gfa_max_m2",
-            "key": "o3.row.max",
-            "rule": "area_sqft_m2_paren",
-            "text": "4,435 sq ft (412 m²)"
+            "kind": "content",
+            "text": "4,137 sq ft (384 m²)"
           },
           {
             "role": "size.row.label",
@@ -1518,11 +1843,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.4",
-            "kind": "value",
-            "field": "unit_count",
-            "key": "o3.row.units",
-            "rule": "int",
-            "text": "6"
+            "kind": "content",
+            "text": "4"
           },
           {
             "role": "size.row.label",
@@ -1534,11 +1856,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.5",
-            "kind": "value",
-            "field": "unit_area_m2",
-            "key": "o3.row.unit_size",
-            "rule": "area_sqft_m2_paren",
-            "text": "739 sq ft (69 m²)"
+            "kind": "content",
+            "text": "1,034 sq ft (96 m²)"
           },
           {
             "role": "size.row.label",
@@ -1551,8 +1870,7 @@
             "role": "size.row.value",
             "brief": "B9.5",
             "kind": "content",
-            "content": "row.unit_size_basis_value",
-            "text": "the basement, not shared stairs and halls"
+            "text": "1,034 sq ft (96 m²)"
           },
           {
             "role": "size.row.label",
@@ -1564,9 +1882,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.6",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Yes"
           },
           {
             "role": "size.row.label",
@@ -1578,11 +1895,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.7",
-            "kind": "value",
-            "field": "houseplex_bedrooms",
-            "key": "o3.row.bedrooms",
-            "rule": "int",
-            "text": "12"
+            "kind": "content",
+            "text": "8"
           },
           {
             "role": "size.row.label",
@@ -1594,10 +1908,7 @@
           {
             "role": "size.row.value",
             "brief": "B9.2",
-            "kind": "value",
-            "field": "storeys_max",
-            "key": "o3.row.storeys",
-            "rule": "int",
+            "kind": "content",
             "text": "3"
           },
           {
@@ -1610,9 +1921,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "10.0 m"
           },
           {
             "role": "size.row.label",
@@ -1624,9 +1934,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.8",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Flat"
           },
           {
             "role": "size.row.label",
@@ -1638,11 +1947,8 @@
           {
             "role": "size.row.value",
             "brief": "B9.9",
-            "kind": "value",
-            "field": "units_flat",
-            "key": "o3.row.units_flat",
-            "rule": "int",
-            "text": "6"
+            "kind": "content",
+            "text": "4"
           },
           {
             "role": "size.row.label",
@@ -1654,16 +1960,14 @@
           {
             "role": "size.row.value",
             "brief": "B9.10",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "0"
           },
           {
             "role": "size.panel.ver",
             "brief": "B9",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Checked against Zoning By-law 569-2013, November 2026."
           },
           {
             "role": "size.panel.hide",
@@ -1689,9 +1993,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$2,068,500"
           },
           {
             "role": "cost.row.label",
@@ -1703,9 +2006,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "$500 / sq ft"
           },
           {
             "role": "cost.row.label",
@@ -1717,9 +2019,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "4,137 sq ft"
           },
           {
             "role": "cost.row.label",
@@ -1731,9 +2032,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.4",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Max build size"
           },
           {
             "role": "cost.row.label",
@@ -1745,9 +2045,8 @@
           {
             "role": "cost.row.value",
             "brief": "B10.5",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Medium"
           },
           {
             "role": "cost.row.label",
@@ -1759,23 +2058,20 @@
           {
             "role": "cost.row.value",
             "brief": "B10.6",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Land, permits, design fees and HST"
           },
           {
             "role": "cost.panel.note",
             "brief": "B10",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Construction cost only, at typical Toronto rates."
           },
           {
             "role": "cost.panel.ver",
             "brief": "B10",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Rates as of November 2026."
           },
           {
             "role": "cost.panel.hide",
@@ -1801,29 +2097,2382 @@
           {
             "role": "bigger.answer",
             "brief": "B12",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Up to 4,560 sq ft with a minor variance."
           }
         ]
       },
       {
-        "kind": "coming_soon",
-        "id": "soon",
+        "kind": "option",
+        "id": "o4",
+        "scenario": "secondary_suite",
         "parts": [
           {
-            "role": "heading",
-            "brief": "E1",
+            "role": "label",
+            "brief": "B1",
             "kind": "content",
-            "content": "soon.h",
-            "text": "Coming soon"
+            "text": "Option 4"
           },
           {
-            "role": "items",
-            "brief": "E1",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "role": "title",
+            "brief": "B2",
+            "kind": "content",
+            "text": "House with a Secondary Suite"
+          },
+          {
+            "role": "spec_label",
+            "brief": "B5",
+            "kind": "content",
+            "content": "spec.label",
+            "text": "By-law specifications"
+          },
+          {
+            "role": "size.badge",
+            "brief": "B6",
+            "kind": "content",
+            "text": "High"
+          },
+          {
+            "role": "size.label",
+            "brief": "B6",
+            "kind": "content",
+            "content": "tile.size.label",
+            "text": "Max Build Size"
+          },
+          {
+            "role": "size.value",
+            "brief": "B6",
+            "kind": "content",
+            "text": "2,950"
+          },
+          {
+            "role": "size.unit",
+            "brief": "B6",
+            "kind": "content",
+            "text": "sq ft"
+          },
+          {
+            "role": "size.m2",
+            "brief": "B6",
+            "kind": "content",
+            "text": "274 m²"
+          },
+          {
+            "role": "size.button",
+            "brief": "B6",
+            "kind": "content",
+            "content": "btn.see_details",
+            "text": "See details"
+          },
+          {
+            "role": "size.count",
+            "brief": "B6",
+            "kind": "content",
+            "text": "5 notes"
+          },
+          {
+            "role": "cost.badge",
+            "brief": "B7",
+            "kind": "content",
+            "text": "Medium"
+          },
+          {
+            "role": "cost.label",
+            "brief": "B7",
+            "kind": "content",
+            "content": "tile.cost.label",
+            "text": "Cost to Build"
+          },
+          {
+            "role": "cost.sub",
+            "brief": "B7",
+            "kind": "content",
+            "text": "(estimate)"
+          },
+          {
+            "role": "cost.value",
+            "brief": "B7",
+            "kind": "content",
+            "text": "$1,416,000"
+          },
+          {
+            "role": "cost.rate",
+            "brief": "B7",
+            "kind": "content",
+            "text": "$480 / sq ft"
+          },
+          {
+            "role": "cost.button",
+            "brief": "B7",
+            "kind": "content",
+            "content": "btn.see_details",
+            "text": "See details"
+          },
+          {
+            "role": "size.panel.h",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.size.h",
+            "text": "Max build size details"
+          },
+          {
+            "role": "size.panel.why",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.settings_note",
+            "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
+          },
+          {
+            "role": "size.panel.notes_h",
+            "brief": "B9",
+            "kind": "content",
+            "text": "5 notes"
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
+          },
+          {
+            "role": "size.panel.all",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.all_numbers",
+            "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.1",
+            "kind": "content",
+            "content": "row.max_build_size",
+            "text": "Max build size"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.1",
+            "kind": "content",
+            "text": "2,950 sq ft (274 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "content",
+            "text": "3"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.3",
+            "kind": "content",
+            "text": "10.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.11",
+            "kind": "content",
+            "text": "1,292 sq ft (120 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.12",
+            "kind": "content",
+            "content": "row.coverage",
+            "text": "Lot coverage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.12",
+            "kind": "content",
+            "text": "35%"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.13",
+            "kind": "content",
+            "content": "row.fsi",
+            "text": "Floor space index"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.13",
+            "kind": "content",
+            "text": "0.96"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.14",
+            "kind": "content",
+            "content": "row.front_setback",
+            "text": "Front setback"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.14",
+            "kind": "content",
+            "text": "6.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "row.rear_setback",
+            "text": "Rear setback"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.15",
+            "kind": "content",
+            "text": "7.5 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.16",
+            "kind": "content",
+            "content": "row.side_setbacks",
+            "text": "Side setbacks"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.16",
+            "kind": "content",
+            "text": "0.9 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "row.depth",
+            "text": "Building depth"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.17",
+            "kind": "content",
+            "text": "17.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "row.main_wall",
+            "text": "Main wall height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.18",
+            "kind": "content",
+            "text": "7.5 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.19",
+            "kind": "content",
+            "content": "row.homes",
+            "text": "Homes"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.19",
+            "kind": "content",
+            "text": "2"
+          },
+          {
+            "role": "size.panel.ver",
+            "brief": "B9",
+            "kind": "content",
+            "text": "Checked against Zoning By-law 569-2013, November 2026."
+          },
+          {
+            "role": "size.panel.hide",
+            "brief": "B9",
+            "kind": "content",
+            "content": "btn.hide_details",
+            "text": "Hide details"
+          },
+          {
+            "role": "cost.panel.h",
+            "brief": "B10",
+            "kind": "content",
+            "content": "panel.cost.h",
+            "text": "Cost to build details"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.1",
+            "kind": "content",
+            "content": "row.cost_total",
+            "text": "Cost to build"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.1",
+            "kind": "content",
+            "text": "$1,416,000"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.2",
+            "kind": "content",
+            "content": "row.cost_rate",
+            "text": "Cost per sq ft"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.2",
+            "kind": "content",
+            "text": "$480 / sq ft"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.3",
+            "kind": "content",
+            "content": "row.cost_area",
+            "text": "Area priced"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.3",
+            "kind": "content",
+            "text": "2,950 sq ft"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.4",
+            "kind": "content",
+            "content": "row.cost_basis",
+            "text": "Area based on"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.4",
+            "kind": "content",
+            "text": "Max build size"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.5",
+            "kind": "content",
+            "content": "row.cost_conf",
+            "text": "Confidence"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.5",
+            "kind": "content",
+            "text": "Medium"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.6",
+            "kind": "content",
+            "content": "row.cost_excl",
+            "text": "Not included"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.6",
+            "kind": "content",
+            "text": "Land, permits, design fees and HST"
+          },
+          {
+            "role": "cost.panel.note",
+            "brief": "B10",
+            "kind": "content",
+            "text": "Construction cost only, at typical Toronto rates."
+          },
+          {
+            "role": "cost.panel.ver",
+            "brief": "B10",
+            "kind": "content",
+            "text": "Rates as of November 2026."
+          },
+          {
+            "role": "cost.panel.hide",
+            "brief": "B10",
+            "kind": "content",
+            "content": "btn.hide_details",
+            "text": "Hide details"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "content",
+            "text": "Up to 3,300 sq ft with a minor variance."
+          },
+          {
+            "role": "bigger.how",
+            "brief": "B13",
+            "kind": "content",
+            "content": "btn.how",
+            "text": "How?"
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "text": "Apply to the Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "content",
+            "text": "Yes. 2 nearby approvals built bigger."
+          },
+          {
+            "role": "nbr.recent",
+            "brief": "B15",
+            "kind": "content",
+            "content": "row.most_recent",
+            "text": "Most recent"
+          },
+          {
+            "role": "nbr.swipe",
+            "brief": "B15",
+            "kind": "content",
+            "text": "Swipe ›"
+          },
+          {
+            "role": "nbr.projects",
+            "brief": "B15",
+            "kind": "content",
+            "text": "12 Sample Ave: approved, 2025"
+          }
+        ]
+      },
+      {
+        "kind": "option",
+        "id": "o5",
+        "scenario": "garden_suite",
+        "parts": [
+          {
+            "role": "label",
+            "brief": "B1",
+            "kind": "content",
+            "text": "Option 5"
+          },
+          {
+            "role": "title",
+            "brief": "B2",
+            "kind": "content",
+            "text": "Garden Suite"
+          },
+          {
+            "role": "spec_label",
+            "brief": "B5",
+            "kind": "content",
+            "content": "spec.label",
+            "text": "By-law specifications"
+          },
+          {
+            "role": "size.badge",
+            "brief": "B6",
+            "kind": "content",
+            "text": "High"
+          },
+          {
+            "role": "size.label",
+            "brief": "B6",
+            "kind": "content",
+            "content": "tile.size.label",
+            "text": "Max Build Size"
+          },
+          {
+            "role": "size.value",
+            "brief": "B6",
+            "kind": "content",
+            "text": "1,280"
+          },
+          {
+            "role": "size.unit",
+            "brief": "B6",
+            "kind": "content",
+            "text": "sq ft"
+          },
+          {
+            "role": "size.m2",
+            "brief": "B6",
+            "kind": "content",
+            "text": "119 m²"
+          },
+          {
+            "role": "size.button",
+            "brief": "B6",
+            "kind": "content",
+            "content": "btn.see_details",
+            "text": "See details"
+          },
+          {
+            "role": "size.count",
+            "brief": "B6",
+            "kind": "content",
+            "text": "5 notes"
+          },
+          {
+            "role": "cost.badge",
+            "brief": "B7",
+            "kind": "content",
+            "text": "Medium"
+          },
+          {
+            "role": "cost.label",
+            "brief": "B7",
+            "kind": "content",
+            "content": "tile.cost.label",
+            "text": "Cost to Build"
+          },
+          {
+            "role": "cost.sub",
+            "brief": "B7",
+            "kind": "content",
+            "text": "(estimate)"
+          },
+          {
+            "role": "cost.value",
+            "brief": "B7",
+            "kind": "content",
+            "text": "$576,000"
+          },
+          {
+            "role": "cost.rate",
+            "brief": "B7",
+            "kind": "content",
+            "text": "$450 / sq ft"
+          },
+          {
+            "role": "cost.button",
+            "brief": "B7",
+            "kind": "content",
+            "content": "btn.see_details",
+            "text": "See details"
+          },
+          {
+            "role": "size.panel.h",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.size.h",
+            "text": "Max build size details"
+          },
+          {
+            "role": "size.panel.why",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.settings_note",
+            "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
+          },
+          {
+            "role": "size.panel.notes_h",
+            "brief": "B9",
+            "kind": "content",
+            "text": "5 notes"
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
+          },
+          {
+            "role": "size.panel.all",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.all_numbers",
+            "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.1",
+            "kind": "content",
+            "content": "row.max_build_size",
+            "text": "Max build size"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.1",
+            "kind": "content",
+            "text": "1,280 sq ft (119 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "content",
+            "text": "2"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.3",
+            "kind": "content",
+            "text": "6.3 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.11",
+            "kind": "content",
+            "text": "640 sq ft (59 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.12",
+            "kind": "content",
+            "content": "row.coverage",
+            "text": "Lot coverage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.12",
+            "kind": "content",
+            "text": "8%"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.13",
+            "kind": "content",
+            "content": "row.fsi",
+            "text": "Floor space index"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.13",
+            "kind": "content",
+            "text": "0.42"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.14",
+            "kind": "content",
+            "content": "row.front_setback",
+            "text": "Front setback"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.14",
+            "kind": "content",
+            "text": "6.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "row.rear_setback",
+            "text": "Rear setback"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.15",
+            "kind": "content",
+            "text": "7.5 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.16",
+            "kind": "content",
+            "content": "row.side_setbacks",
+            "text": "Side setbacks"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.16",
+            "kind": "content",
+            "text": "0.9 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "row.depth",
+            "text": "Building depth"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.17",
+            "kind": "content",
+            "text": "8.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "row.main_wall",
+            "text": "Main wall height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.18",
+            "kind": "content",
+            "text": "5.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.19",
+            "kind": "content",
+            "content": "row.homes",
+            "text": "Homes"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.19",
+            "kind": "content",
+            "text": "1"
+          },
+          {
+            "role": "size.panel.ver",
+            "brief": "B9",
+            "kind": "content",
+            "text": "Checked against Zoning By-law 569-2013, November 2026."
+          },
+          {
+            "role": "size.panel.hide",
+            "brief": "B9",
+            "kind": "content",
+            "content": "btn.hide_details",
+            "text": "Hide details"
+          },
+          {
+            "role": "cost.panel.h",
+            "brief": "B10",
+            "kind": "content",
+            "content": "panel.cost.h",
+            "text": "Cost to build details"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.1",
+            "kind": "content",
+            "content": "row.cost_total",
+            "text": "Cost to build"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.1",
+            "kind": "content",
+            "text": "$576,000"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.2",
+            "kind": "content",
+            "content": "row.cost_rate",
+            "text": "Cost per sq ft"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.2",
+            "kind": "content",
+            "text": "$450 / sq ft"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.3",
+            "kind": "content",
+            "content": "row.cost_area",
+            "text": "Area priced"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.3",
+            "kind": "content",
+            "text": "1,280 sq ft"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.4",
+            "kind": "content",
+            "content": "row.cost_basis",
+            "text": "Area based on"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.4",
+            "kind": "content",
+            "text": "Max build size"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.5",
+            "kind": "content",
+            "content": "row.cost_conf",
+            "text": "Confidence"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.5",
+            "kind": "content",
+            "text": "Medium"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.6",
+            "kind": "content",
+            "content": "row.cost_excl",
+            "text": "Not included"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.6",
+            "kind": "content",
+            "text": "Land, permits, design fees and HST"
+          },
+          {
+            "role": "cost.panel.note",
+            "brief": "B10",
+            "kind": "content",
+            "text": "Construction cost only, at typical Toronto rates."
+          },
+          {
+            "role": "cost.panel.ver",
+            "brief": "B10",
+            "kind": "content",
+            "text": "Rates as of November 2026."
+          },
+          {
+            "role": "cost.panel.hide",
+            "brief": "B10",
+            "kind": "content",
+            "content": "btn.hide_details",
+            "text": "Hide details"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "content",
+            "text": "Up to 1,450 sq ft with a minor variance."
+          },
+          {
+            "role": "bigger.how",
+            "brief": "B13",
+            "kind": "content",
+            "content": "btn.how",
+            "text": "How?"
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "text": "Apply to the Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "content",
+            "text": "Yes. 2 nearby approvals built bigger."
+          },
+          {
+            "role": "nbr.recent",
+            "brief": "B15",
+            "kind": "content",
+            "content": "row.most_recent",
+            "text": "Most recent"
+          },
+          {
+            "role": "nbr.swipe",
+            "brief": "B15",
+            "kind": "content",
+            "text": "Swipe ›"
+          },
+          {
+            "role": "nbr.projects",
+            "brief": "B15",
+            "kind": "content",
+            "text": "12 Sample Ave: approved, 2025"
+          }
+        ]
+      },
+      {
+        "kind": "option",
+        "id": "o6",
+        "scenario": "laneway_suite",
+        "parts": [
+          {
+            "role": "label",
+            "brief": "B1",
+            "kind": "content",
+            "text": "Option 6"
+          },
+          {
+            "role": "title",
+            "brief": "B2",
+            "kind": "content",
+            "text": "Laneway Suite"
+          },
+          {
+            "role": "spec_label",
+            "brief": "B5",
+            "kind": "content",
+            "content": "spec.label",
+            "text": "By-law specifications"
+          },
+          {
+            "role": "size.badge",
+            "brief": "B6",
+            "kind": "content",
+            "text": "High"
+          },
+          {
+            "role": "size.label",
+            "brief": "B6",
+            "kind": "content",
+            "content": "tile.size.label",
+            "text": "Max Build Size"
+          },
+          {
+            "role": "size.value",
+            "brief": "B6",
+            "kind": "content",
+            "text": "1,180"
+          },
+          {
+            "role": "size.unit",
+            "brief": "B6",
+            "kind": "content",
+            "text": "sq ft"
+          },
+          {
+            "role": "size.m2",
+            "brief": "B6",
+            "kind": "content",
+            "text": "110 m²"
+          },
+          {
+            "role": "size.button",
+            "brief": "B6",
+            "kind": "content",
+            "content": "btn.see_details",
+            "text": "See details"
+          },
+          {
+            "role": "size.count",
+            "brief": "B6",
+            "kind": "content",
+            "text": "5 notes"
+          },
+          {
+            "role": "cost.badge",
+            "brief": "B7",
+            "kind": "content",
+            "text": "Medium"
+          },
+          {
+            "role": "cost.label",
+            "brief": "B7",
+            "kind": "content",
+            "content": "tile.cost.label",
+            "text": "Cost to Build"
+          },
+          {
+            "role": "cost.sub",
+            "brief": "B7",
+            "kind": "content",
+            "text": "(estimate)"
+          },
+          {
+            "role": "cost.value",
+            "brief": "B7",
+            "kind": "content",
+            "text": "$560,500"
+          },
+          {
+            "role": "cost.rate",
+            "brief": "B7",
+            "kind": "content",
+            "text": "$475 / sq ft"
+          },
+          {
+            "role": "cost.button",
+            "brief": "B7",
+            "kind": "content",
+            "content": "btn.see_details",
+            "text": "See details"
+          },
+          {
+            "role": "size.panel.h",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.size.h",
+            "text": "Max build size details"
+          },
+          {
+            "role": "size.panel.why",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.settings_note",
+            "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
+          },
+          {
+            "role": "size.panel.notes_h",
+            "brief": "B9",
+            "kind": "content",
+            "text": "5 notes"
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
+          },
+          {
+            "role": "size.panel.all",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.all_numbers",
+            "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.1",
+            "kind": "content",
+            "content": "row.max_build_size",
+            "text": "Max build size"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.1",
+            "kind": "content",
+            "text": "1,180 sq ft (110 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "content",
+            "text": "2"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.3",
+            "kind": "content",
+            "text": "6.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.11",
+            "kind": "content",
+            "text": "590 sq ft (55 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.12",
+            "kind": "content",
+            "content": "row.coverage",
+            "text": "Lot coverage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.12",
+            "kind": "content",
+            "text": "7%"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.13",
+            "kind": "content",
+            "content": "row.fsi",
+            "text": "Floor space index"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.13",
+            "kind": "content",
+            "text": "0.39"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.14",
+            "kind": "content",
+            "content": "row.front_setback",
+            "text": "Front setback"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.14",
+            "kind": "content",
+            "text": "6.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "row.rear_setback",
+            "text": "Rear setback"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.15",
+            "kind": "content",
+            "text": "7.5 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.16",
+            "kind": "content",
+            "content": "row.side_setbacks",
+            "text": "Side setbacks"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.16",
+            "kind": "content",
+            "text": "0.9 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "row.depth",
+            "text": "Building depth"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.17",
+            "kind": "content",
+            "text": "8.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "row.main_wall",
+            "text": "Main wall height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.18",
+            "kind": "content",
+            "text": "5.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.19",
+            "kind": "content",
+            "content": "row.homes",
+            "text": "Homes"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.19",
+            "kind": "content",
+            "text": "1"
+          },
+          {
+            "role": "size.panel.ver",
+            "brief": "B9",
+            "kind": "content",
+            "text": "Checked against Zoning By-law 569-2013, November 2026."
+          },
+          {
+            "role": "size.panel.hide",
+            "brief": "B9",
+            "kind": "content",
+            "content": "btn.hide_details",
+            "text": "Hide details"
+          },
+          {
+            "role": "cost.panel.h",
+            "brief": "B10",
+            "kind": "content",
+            "content": "panel.cost.h",
+            "text": "Cost to build details"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.1",
+            "kind": "content",
+            "content": "row.cost_total",
+            "text": "Cost to build"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.1",
+            "kind": "content",
+            "text": "$560,500"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.2",
+            "kind": "content",
+            "content": "row.cost_rate",
+            "text": "Cost per sq ft"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.2",
+            "kind": "content",
+            "text": "$475 / sq ft"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.3",
+            "kind": "content",
+            "content": "row.cost_area",
+            "text": "Area priced"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.3",
+            "kind": "content",
+            "text": "1,180 sq ft"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.4",
+            "kind": "content",
+            "content": "row.cost_basis",
+            "text": "Area based on"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.4",
+            "kind": "content",
+            "text": "Max build size"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.5",
+            "kind": "content",
+            "content": "row.cost_conf",
+            "text": "Confidence"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.5",
+            "kind": "content",
+            "text": "Medium"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.6",
+            "kind": "content",
+            "content": "row.cost_excl",
+            "text": "Not included"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.6",
+            "kind": "content",
+            "text": "Land, permits, design fees and HST"
+          },
+          {
+            "role": "cost.panel.note",
+            "brief": "B10",
+            "kind": "content",
+            "text": "Construction cost only, at typical Toronto rates."
+          },
+          {
+            "role": "cost.panel.ver",
+            "brief": "B10",
+            "kind": "content",
+            "text": "Rates as of November 2026."
+          },
+          {
+            "role": "cost.panel.hide",
+            "brief": "B10",
+            "kind": "content",
+            "content": "btn.hide_details",
+            "text": "Hide details"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "content",
+            "text": "Up to 1,320 sq ft with a minor variance."
+          },
+          {
+            "role": "bigger.how",
+            "brief": "B13",
+            "kind": "content",
+            "content": "btn.how",
+            "text": "How?"
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "text": "Apply to the Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "content",
+            "text": "Yes. 2 nearby approvals built bigger."
+          },
+          {
+            "role": "nbr.recent",
+            "brief": "B15",
+            "kind": "content",
+            "content": "row.most_recent",
+            "text": "Most recent"
+          },
+          {
+            "role": "nbr.swipe",
+            "brief": "B15",
+            "kind": "content",
+            "text": "Swipe ›"
+          },
+          {
+            "role": "nbr.projects",
+            "brief": "B15",
+            "kind": "content",
+            "text": "12 Sample Ave: approved, 2025"
+          }
+        ]
+      },
+      {
+        "kind": "option",
+        "id": "o7",
+        "scenario": "rear_addition",
+        "parts": [
+          {
+            "role": "label",
+            "brief": "B1",
+            "kind": "content",
+            "text": "Option 7"
+          },
+          {
+            "role": "title",
+            "brief": "B2",
+            "kind": "content",
+            "text": "Renovation (Rear Addition)"
+          },
+          {
+            "role": "spec_label",
+            "brief": "B5",
+            "kind": "content",
+            "content": "spec.label",
+            "text": "By-law specifications"
+          },
+          {
+            "role": "size.badge",
+            "brief": "B6",
+            "kind": "content",
+            "text": "High"
+          },
+          {
+            "role": "size.label",
+            "brief": "B6",
+            "kind": "content",
+            "content": "tile.size.label",
+            "text": "Max Build Size"
+          },
+          {
+            "role": "size.value",
+            "brief": "B6",
+            "kind": "content",
+            "text": "640"
+          },
+          {
+            "role": "size.unit",
+            "brief": "B6",
+            "kind": "content",
+            "text": "sq ft"
+          },
+          {
+            "role": "size.m2",
+            "brief": "B6",
+            "kind": "content",
+            "text": "59 m²"
+          },
+          {
+            "role": "size.button",
+            "brief": "B6",
+            "kind": "content",
+            "content": "btn.see_details",
+            "text": "See details"
+          },
+          {
+            "role": "size.count",
+            "brief": "B6",
+            "kind": "content",
+            "text": "5 notes"
+          },
+          {
+            "role": "cost.badge",
+            "brief": "B7",
+            "kind": "content",
+            "text": "Medium"
+          },
+          {
+            "role": "cost.label",
+            "brief": "B7",
+            "kind": "content",
+            "content": "tile.cost.label",
+            "text": "Cost to Build"
+          },
+          {
+            "role": "cost.sub",
+            "brief": "B7",
+            "kind": "content",
+            "text": "(estimate)"
+          },
+          {
+            "role": "cost.value",
+            "brief": "B7",
+            "kind": "content",
+            "text": "$256,000"
+          },
+          {
+            "role": "cost.rate",
+            "brief": "B7",
+            "kind": "content",
+            "text": "$400 / sq ft"
+          },
+          {
+            "role": "cost.button",
+            "brief": "B7",
+            "kind": "content",
+            "content": "btn.see_details",
+            "text": "See details"
+          },
+          {
+            "role": "size.panel.h",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.size.h",
+            "text": "Max build size details"
+          },
+          {
+            "role": "size.panel.why",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.settings_note",
+            "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
+          },
+          {
+            "role": "size.panel.notes_h",
+            "brief": "B9",
+            "kind": "content",
+            "text": "5 notes"
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
+          },
+          {
+            "role": "size.panel.all",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.all_numbers",
+            "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.1",
+            "kind": "content",
+            "content": "row.max_build_size",
+            "text": "Max build size"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.1",
+            "kind": "content",
+            "text": "640 sq ft (59 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "content",
+            "text": "2"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.3",
+            "kind": "content",
+            "text": "7.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.11",
+            "kind": "content",
+            "content": "row.footprint",
+            "text": "Footprint"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.11",
+            "kind": "content",
+            "text": "320 sq ft (30 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.12",
+            "kind": "content",
+            "content": "row.coverage",
+            "text": "Lot coverage"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.12",
+            "kind": "content",
+            "text": "4%"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.13",
+            "kind": "content",
+            "content": "row.fsi",
+            "text": "Floor space index"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.13",
+            "kind": "content",
+            "text": "0.21"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.14",
+            "kind": "content",
+            "content": "row.front_setback",
+            "text": "Front setback"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.14",
+            "kind": "content",
+            "text": "6.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.15",
+            "kind": "content",
+            "content": "row.rear_setback",
+            "text": "Rear setback"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.15",
+            "kind": "content",
+            "text": "7.5 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.16",
+            "kind": "content",
+            "content": "row.side_setbacks",
+            "text": "Side setbacks"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.16",
+            "kind": "content",
+            "text": "0.9 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.17",
+            "kind": "content",
+            "content": "row.depth",
+            "text": "Building depth"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.17",
+            "kind": "content",
+            "text": "4.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.18",
+            "kind": "content",
+            "content": "row.main_wall",
+            "text": "Main wall height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.18",
+            "kind": "content",
+            "text": "6.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.19",
+            "kind": "content",
+            "content": "row.homes",
+            "text": "Homes"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.19",
+            "kind": "content",
+            "text": "1"
+          },
+          {
+            "role": "size.panel.ver",
+            "brief": "B9",
+            "kind": "content",
+            "text": "Checked against Zoning By-law 569-2013, November 2026."
+          },
+          {
+            "role": "size.panel.hide",
+            "brief": "B9",
+            "kind": "content",
+            "content": "btn.hide_details",
+            "text": "Hide details"
+          },
+          {
+            "role": "cost.panel.h",
+            "brief": "B10",
+            "kind": "content",
+            "content": "panel.cost.h",
+            "text": "Cost to build details"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.1",
+            "kind": "content",
+            "content": "row.cost_total",
+            "text": "Cost to build"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.1",
+            "kind": "content",
+            "text": "$256,000"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.2",
+            "kind": "content",
+            "content": "row.cost_rate",
+            "text": "Cost per sq ft"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.2",
+            "kind": "content",
+            "text": "$400 / sq ft"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.3",
+            "kind": "content",
+            "content": "row.cost_area",
+            "text": "Area priced"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.3",
+            "kind": "content",
+            "text": "640 sq ft"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.4",
+            "kind": "content",
+            "content": "row.cost_basis",
+            "text": "Area based on"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.4",
+            "kind": "content",
+            "text": "Max build size"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.5",
+            "kind": "content",
+            "content": "row.cost_conf",
+            "text": "Confidence"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.5",
+            "kind": "content",
+            "text": "Medium"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.6",
+            "kind": "content",
+            "content": "row.cost_excl",
+            "text": "Not included"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.6",
+            "kind": "content",
+            "text": "Land, permits, design fees and HST"
+          },
+          {
+            "role": "cost.panel.note",
+            "brief": "B10",
+            "kind": "content",
+            "text": "Construction cost only, at typical Toronto rates."
+          },
+          {
+            "role": "cost.panel.ver",
+            "brief": "B10",
+            "kind": "content",
+            "text": "Rates as of November 2026."
+          },
+          {
+            "role": "cost.panel.hide",
+            "brief": "B10",
+            "kind": "content",
+            "content": "btn.hide_details",
+            "text": "Hide details"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "content",
+            "text": "Up to 780 sq ft with a minor variance."
+          },
+          {
+            "role": "bigger.how",
+            "brief": "B13",
+            "kind": "content",
+            "content": "btn.how",
+            "text": "How?"
+          },
+          {
+            "role": "bigger.how.steps",
+            "brief": "B13",
+            "kind": "content",
+            "text": "Apply to the Committee of Adjustment for a minor variance."
+          },
+          {
+            "role": "nbr.q",
+            "brief": "B14",
+            "kind": "content",
+            "content": "q.neighbours",
+            "text": "Did the neighbours build bigger?"
+          },
+          {
+            "role": "nbr.answer",
+            "brief": "B14",
+            "kind": "content",
+            "text": "Yes. 2 nearby approvals built bigger."
+          },
+          {
+            "role": "nbr.recent",
+            "brief": "B15",
+            "kind": "content",
+            "content": "row.most_recent",
+            "text": "Most recent"
+          },
+          {
+            "role": "nbr.swipe",
+            "brief": "B15",
+            "kind": "content",
+            "text": "Swipe ›"
+          },
+          {
+            "role": "nbr.projects",
+            "brief": "B15",
+            "kind": "content",
+            "text": "12 Sample Ave: approved, 2025"
+          }
+        ]
+      },
+      {
+        "kind": "option",
+        "id": "o8",
+        "scenario": "houseplex_6_units",
+        "parts": [
+          {
+            "role": "label",
+            "brief": "B1",
+            "kind": "content",
+            "text": "Option 8"
+          },
+          {
+            "role": "title",
+            "brief": "B2",
+            "kind": "content",
+            "text": "Houseplex (6 Units)"
+          },
+          {
+            "role": "spec_label",
+            "brief": "B5",
+            "kind": "content",
+            "content": "spec.label",
+            "text": "By-law specifications"
+          },
+          {
+            "role": "size.badge",
+            "brief": "B6",
+            "kind": "content",
+            "text": "High"
+          },
+          {
+            "role": "size.label",
+            "brief": "B6",
+            "kind": "content",
+            "content": "tile.size.label",
+            "text": "Max Build Size"
+          },
+          {
+            "role": "size.value",
+            "brief": "B6",
+            "kind": "content",
+            "text": "5,420"
+          },
+          {
+            "role": "size.unit",
+            "brief": "B6",
+            "kind": "content",
+            "text": "sq ft"
+          },
+          {
+            "role": "size.m2",
+            "brief": "B6",
+            "kind": "content",
+            "text": "504 m²"
+          },
+          {
+            "role": "size.button",
+            "brief": "B6",
+            "kind": "content",
+            "content": "btn.see_details",
+            "text": "See details"
+          },
+          {
+            "role": "size.count",
+            "brief": "B6",
+            "kind": "content",
+            "text": "5 notes"
+          },
+          {
+            "role": "cost.badge",
+            "brief": "B7",
+            "kind": "content",
+            "text": "Medium"
+          },
+          {
+            "role": "cost.label",
+            "brief": "B7",
+            "kind": "content",
+            "content": "tile.cost.label",
+            "text": "Cost to Build"
+          },
+          {
+            "role": "cost.sub",
+            "brief": "B7",
+            "kind": "content",
+            "text": "(estimate)"
+          },
+          {
+            "role": "cost.value",
+            "brief": "B7",
+            "kind": "content",
+            "text": "$2,710,000"
+          },
+          {
+            "role": "cost.rate",
+            "brief": "B7",
+            "kind": "content",
+            "text": "$500 / sq ft"
+          },
+          {
+            "role": "cost.button",
+            "brief": "B7",
+            "kind": "content",
+            "content": "btn.see_details",
+            "text": "See details"
+          },
+          {
+            "role": "unit.badge",
+            "brief": "B8",
+            "kind": "content",
+            "text": "High"
+          },
+          {
+            "role": "unit.label",
+            "brief": "B8",
+            "kind": "content",
+            "content": "tile.unit.label",
+            "text": "Size per Unit"
+          },
+          {
+            "role": "unit.sub",
+            "brief": "B8",
+            "kind": "content",
+            "text": "Av. size per unit (incl. basement)"
+          },
+          {
+            "role": "unit.value",
+            "brief": "B8",
+            "kind": "content",
+            "text": "903"
+          },
+          {
+            "role": "unit.unit",
+            "brief": "B8",
+            "kind": "content",
+            "text": "sq ft"
+          },
+          {
+            "role": "unit.m2",
+            "brief": "B8",
+            "kind": "content",
+            "text": "84 m²"
+          },
+          {
+            "role": "size.panel.h",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.size.h",
+            "text": "Max build size details"
+          },
+          {
+            "role": "size.panel.why",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.settings_note",
+            "text": "Some of these figures rest on our own settings where the by-law is silent, such as minimum ceiling heights and a simple box shape for the building. They are our settings, not by-law limits, and a real design may differ."
+          },
+          {
+            "role": "size.panel.notes_h",
+            "brief": "B9",
+            "kind": "content",
+            "text": "5 notes"
+          },
+          {
+            "role": "size.panel.notes",
+            "brief": "B9",
+            "kind": "content",
+            "text": "Setbacks are measured from the lot lines; height is measured to the top of the roof."
+          },
+          {
+            "role": "size.panel.all",
+            "brief": "B9",
+            "kind": "content",
+            "content": "panel.all_numbers",
+            "text": "All the numbers"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.1",
+            "kind": "content",
+            "content": "row.max_build_size",
+            "text": "Max build size"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.1",
+            "kind": "content",
+            "text": "5,420 sq ft (504 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.4",
+            "kind": "content",
+            "content": "row.units",
+            "text": "Units"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.4",
+            "kind": "content",
+            "text": "6"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.5",
+            "kind": "content",
+            "content": "row.unit_size",
+            "text": "Size per unit (average)"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.5",
+            "kind": "content",
+            "text": "903 sq ft (84 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.5",
+            "kind": "content",
+            "content": "row.unit_size_basis",
+            "text": "Size per unit includes"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.5",
+            "kind": "content",
+            "text": "903 sq ft (84 m²)"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.6",
+            "kind": "content",
+            "content": "row.basement",
+            "text": "Basement"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.6",
+            "kind": "content",
+            "text": "Yes"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.7",
+            "kind": "content",
+            "content": "row.bedrooms",
+            "text": "Bedrooms"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.7",
+            "kind": "content",
+            "text": "12"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.2",
+            "kind": "content",
+            "content": "row.storeys",
+            "text": "Storeys"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.2",
+            "kind": "content",
+            "text": "4"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.3",
+            "kind": "content",
+            "content": "row.height",
+            "text": "Height"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.3",
+            "kind": "content",
+            "text": "12.0 m"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.8",
+            "kind": "content",
+            "content": "row.roof",
+            "text": "Roof"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.8",
+            "kind": "content",
+            "text": "Flat"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.9",
+            "kind": "content",
+            "content": "row.units_flat",
+            "text": "Units with a flat roof"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.9",
+            "kind": "content",
+            "text": "6"
+          },
+          {
+            "role": "size.row.label",
+            "brief": "B9.10",
+            "kind": "content",
+            "content": "row.units_pitched",
+            "text": "Units with a pitched roof"
+          },
+          {
+            "role": "size.row.value",
+            "brief": "B9.10",
+            "kind": "content",
+            "text": "0"
+          },
+          {
+            "role": "size.panel.ver",
+            "brief": "B9",
+            "kind": "content",
+            "text": "Checked against Zoning By-law 569-2013, November 2026."
+          },
+          {
+            "role": "size.panel.hide",
+            "brief": "B9",
+            "kind": "content",
+            "content": "btn.hide_details",
+            "text": "Hide details"
+          },
+          {
+            "role": "cost.panel.h",
+            "brief": "B10",
+            "kind": "content",
+            "content": "panel.cost.h",
+            "text": "Cost to build details"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.1",
+            "kind": "content",
+            "content": "row.cost_total",
+            "text": "Cost to build"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.1",
+            "kind": "content",
+            "text": "$2,710,000"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.2",
+            "kind": "content",
+            "content": "row.cost_rate",
+            "text": "Cost per sq ft"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.2",
+            "kind": "content",
+            "text": "$500 / sq ft"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.3",
+            "kind": "content",
+            "content": "row.cost_area",
+            "text": "Area priced"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.3",
+            "kind": "content",
+            "text": "5,420 sq ft"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.4",
+            "kind": "content",
+            "content": "row.cost_basis",
+            "text": "Area based on"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.4",
+            "kind": "content",
+            "text": "Max build size"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.5",
+            "kind": "content",
+            "content": "row.cost_conf",
+            "text": "Confidence"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.5",
+            "kind": "content",
+            "text": "Medium"
+          },
+          {
+            "role": "cost.row.label",
+            "brief": "B10.6",
+            "kind": "content",
+            "content": "row.cost_excl",
+            "text": "Not included"
+          },
+          {
+            "role": "cost.row.value",
+            "brief": "B10.6",
+            "kind": "content",
+            "text": "Land, permits, design fees and HST"
+          },
+          {
+            "role": "cost.panel.note",
+            "brief": "B10",
+            "kind": "content",
+            "text": "Construction cost only, at typical Toronto rates."
+          },
+          {
+            "role": "cost.panel.ver",
+            "brief": "B10",
+            "kind": "content",
+            "text": "Rates as of November 2026."
+          },
+          {
+            "role": "cost.panel.hide",
+            "brief": "B10",
+            "kind": "content",
+            "content": "btn.hide_details",
+            "text": "Hide details"
+          },
+          {
+            "role": "var_label",
+            "brief": "B11",
+            "kind": "content",
+            "content": "var.label",
+            "text": "By-law variances"
+          },
+          {
+            "role": "bigger.q",
+            "brief": "B12",
+            "kind": "content",
+            "content": "q.bigger",
+            "text": "Can you build bigger?"
+          },
+          {
+            "role": "bigger.answer",
+            "brief": "B12",
+            "kind": "content",
+            "text": "Up to 5,900 sq ft with a minor variance."
           }
         ]
       },
@@ -1864,9 +4513,8 @@
           {
             "role": "row.value",
             "brief": "F3",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "10.0 m × 28.4 m"
           },
           {
             "role": "row.label",
@@ -1878,9 +4526,8 @@
           {
             "role": "row.value",
             "brief": "F4",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "RD"
           },
           {
             "role": "row.label",
@@ -1892,11 +4539,8 @@
           {
             "role": "row.value",
             "brief": "F5",
-            "kind": "value",
-            "field": "is_heritage_designated",
-            "key": "lot.heritage.value",
-            "rule": "yes_no",
-            "text": "—"
+            "kind": "content",
+            "text": "No"
           },
           {
             "role": "row.label",
@@ -1908,11 +4552,8 @@
           {
             "role": "row.value",
             "brief": "F6",
-            "kind": "value",
-            "field": "is_in_ravine_protection_area",
-            "key": "lot.ravine.value",
-            "rule": "yes_no",
-            "text": "—"
+            "kind": "content",
+            "text": "No"
           },
           {
             "role": "row.label",
@@ -1924,25 +4565,20 @@
           {
             "role": "row.value",
             "brief": "F7",
-            "kind": "value",
-            "field": "is_corner_lot",
-            "key": "lot.corner.value",
-            "rule": "yes_no",
-            "text": "—"
+            "kind": "content",
+            "text": "No"
           },
           {
             "role": "row.label",
             "brief": "F8",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Backs onto a laneway"
           },
           {
             "role": "row.value",
             "brief": "F8",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Yes"
           }
         ]
       },
@@ -1966,9 +4602,8 @@
           {
             "role": "sources",
             "brief": "G2",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "Sources: City of Toronto open data and Zoning By-law 569-2013, November 2026."
           },
           {
             "role": "change",
@@ -1980,16 +4615,15 @@
           {
             "role": "copyright",
             "brief": "G4",
-            "kind": "pending",
-            "pending": "estimated",
-            "text": "not yet estimated"
+            "kind": "content",
+            "text": "© MaxBLD"
           }
         ]
       }
     ]
   },
   "fingerprint": {
-    "response_fixture": "23861442812ce15d",
+    "response_fixture": "e4d12e852a3ddbb9",
     "files": {
       "scripts/surfaces/_schema/ad-contract.json": "e58959b792405898",
       "scripts/surfaces/_schema/binding-sources.json": "83f21d237a12c9b6",

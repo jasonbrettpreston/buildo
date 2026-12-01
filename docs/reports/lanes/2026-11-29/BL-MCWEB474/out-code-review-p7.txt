@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T01:08:55.594Z file_sha256=ac47af6395505f774d3eb258f63934e0685614c45a649720e6e48949fc46bcb8 prompt_sha256=dabb4cb7ca2cf3334a6d1893dfdd93847c2e54dbdd802f054aeb5e8397b49cbe
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p7.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — src/components/surfaces/web/StaticBinding.tsx (landingPlans action branch) "variant: 'filled', color: 'amber', className: first ? L.lpBtnP : L.lpBtnS" — the non-first cards get the secondary class set but Mantine's filled/amber variant still paints them amber (class + data-variant beats a utility class), so every card action reads as the one primary, and `first` is only honoured in the className; the sibling code in plansNode switches both — fix: "variant: first ? 'filled' : 'default', color: first ? 'amber' : 'gray', className: first ? L.lpBtnP : L.lpBtnS"
+
+DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx (figuresNode) "return node('Stack', { key: s.id, testID: `static-${s.id}`, id: s.id, component: 'section', className: L.band }, [...head, list]);" — the same diff deleted the only writer, "head.push(headNode(p, key))", so `head` is always empty and the spread is dead — drop the `head` array and spread "[list]" alone
+
+DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx "case 'ReportView':" — after the demo part became "dm.push(node('LandingSampleAnimation', { key, view: derived('demo') }))" no node in this file carries component 'ReportView', so this case (and the ReportView import it is the only user of) is unreachable — delete the case and prune the import, or keep a node key that still builds it
+
+DEFER severity=LOW — src/components/surfaces/web/StaticBinding.tsx (heroNode) "if (dm.length) {" — the stage and its scene Picture are pushed only inside this guard, so a hero that carries a scene and no demo or sample loses the picture with no throw; the comment only intends to drop an empty stage — build the frame when "stage.length || dm.length" and let the area take whichever parts exist
+
+DEFER severity=NIT — src/components/surfaces/web/StaticBinding.tsx (contactPart) "if (c.form !== null) fail(`${s.id}: a form ends at its send`);" — a `hint` after a non-email field takes the standalone branch and fails here, so the author is told the form ends at its send instead of that a hint follows an email; the placeholder branch has the same wording problem — fail with the actual rule ("a hint follows the email field") before the form-open check
+
+DEFER severity=NIT — src/components/surfaces/web/StaticBinding.tsx (contactPart) "testID: 'static-contact-form'" and "testID: 'static-facts'" — fixed testIDs are reused verbatim when one page has two form or two fact sections, so a test pin cannot tell them apart — derive the testID from `s.id` as the other section testIDs are
+
+VERDICT: FAIL on code correctness
+Top 3 defects (if FAIL):
+- landingPlans draws every plan action as the amber filled primary, ignoring `first` in variant and color
+- figuresNode spreads a `head` array that nothing pushes into any more
+- the ReportView render case and its import are now dead, left behind by the demo part swap
+
+---
+⏱  219901ms (219.9s)
+📊 Tokens — total: 105175, input: 64674, output: 40501, reasoning: 39769

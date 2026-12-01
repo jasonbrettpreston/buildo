@@ -1,4 +1,7 @@
 {
+  "contents.back": "Back to contents",
+  "contents.heading": "Contents",
+  "footer.copyright": "© MaxBLD",
   "footer.help": "Help & Support",
   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
   "footer.privacy": "Privacy Policy",
@@ -47,5 +50,5 @@
   "privacy.s5.2": "If you are not satisfied with our answer, you can complain to the Office of the Privacy Commissioner of Canada (priv.gc.ca).",
   "privacy.s5.changes": "Changes to this policy. If we change this policy in a way that matters, we will tell you.",
   "privacy.s5.h": "5. Contact",
-  "privacy.title": "MaxBLD Privacy Policy"
+  "privacy.title": "Privacy Policy"
 }

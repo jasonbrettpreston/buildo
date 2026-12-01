@@ -15,6 +15,12 @@ export const MAXBLD_HELP_URL = 'https://maxbld.ca/help';
 export const MAXBLD_TERMS_URL = 'https://maxbld.ca/terms';
 export const MAXBLD_PRIVACY_URL = 'https://maxbld.ca/privacy';
 
+// task-479 (PLAN-479-phone-now commit 4; RR-0582, MORNING-DECISIONS.md:3006): Forgot password? on the Log in page (Small Pages v8 login.html:268)
+// opens the web reset page, MAXBLD_ORIGIN + /reset-password (a public exact row of src/lib/auth/host-policy.ts, pinned by maxbldHelp.test.ts), in
+// the same in-app browser sheet: a system sheet at a fixed address, not a WebView, so it shares no app session. Not a MaxbldPage: that closed list
+// belongs to the static-page schema and is not touched.
+export const MAXBLD_RESET_URL = 'https://maxbld.ca/reset-password';
+
 /** task-271 M8: the closed list of web pages a button's page field may name (static-page.schema.json, the button row's page). */
 export type MaxbldPage = 'help' | 'terms' | 'privacy';
 export const MAXBLD_PAGE_URL: Readonly<Record<MaxbldPage, string>> = { help: MAXBLD_HELP_URL, terms: MAXBLD_TERMS_URL, privacy: MAXBLD_PRIVACY_URL };
@@ -44,5 +50,14 @@ export const openHelp = async (topic: string, q: string): Promise<void> => {
     await WebBrowser.openBrowserAsync(helpUrl(topic, q));
   } catch {
     console.warn(`[maxbldHelp] could not open Help & Support (topic ${topic})`);
+  }
+};
+
+/** task-479: opens the web reset-password page in the in-app browser sheet; a rejection is caught and logged, as openMaxbldPage. */
+export const openResetPassword = async (): Promise<void> => {
+  try {
+    await WebBrowser.openBrowserAsync(MAXBLD_RESET_URL);
+  } catch {
+    console.warn('[maxbldHelp] could not open the reset password page');
   }
 };

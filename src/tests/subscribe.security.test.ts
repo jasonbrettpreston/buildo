@@ -46,15 +46,28 @@ beforeEach(() => {
 
 describe('(a) signed out, or the session expired at Stripe', () => {
   const req = (p: string): NextRequest => new NextRequest(`https://maxbld.ca${p}`, { headers: { host: 'maxbld.ca' } });
-  it.each(['/subscribe', '/subscribe/success', '/subscribe/cancel'])('the middleware sends maxbld.ca %s to /login with the page as the return path', async (p) => {
+  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): /subscribe is public now and leaves this list (prior list: '/subscribe', '/subscribe/success', '/subscribe/cancel').
+  it.each(['/subscribe/success', '/subscribe/cancel'])('the middleware sends maxbld.ca %s to /login with the page as the return path', async (p) => {
     const { middleware } = await import('@/middleware');
     const res = await middleware(req(p));
     const loc = new URL(res.headers.get('location') ?? 'https://x.invalid/');
     expect([res.status >= 300 && res.status < 400, loc.pathname, loc.searchParams.get('redirect')]).toEqual([true, '/login', p]);
   });
-  it('each page reads the session first: with none it redirects to sign-in and reads nothing', async () => {
+  it('the middleware lets maxbld.ca /subscribe through signed out (rewritten to the plans page, no sign-in redirect)', async () => {
+    const { middleware } = await import('@/middleware');
+    const res = await middleware(req('/subscribe'));
+    expect([res.headers.get('location'), res.headers.get('x-middleware-rewrite')?.endsWith('/parcel-tool/subscribe')]).toEqual([null, true]);
+  });
+  it('signed out the plans page renders the signed-out state: it reads no status row and ignores ?error=', async () => {
     session.mockResolvedValue(null);
-    await expect((await plansPage())(params('TRY_AGAIN'))).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe');
+    const el = await (await plansPage())(params('TRY_AGAIN'));
+    expect((el as { props: { values: Record<string, string> } }).props.values).toBeDefined();
+    expect(usage).not.toHaveBeenCalled();
+    expect([JSON.stringify((el as { props: unknown }).props).includes('/login'), JSON.stringify((el as { props: unknown }).props).includes('/account')]).toEqual([true, false]);
+  });
+  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2 plans reachable signed out; RR-0594 only /subscribe goes public): the plans page no longer redirects signed out (prior first line: plansPage with no session rejects with NEXT_REDIRECT /login?redirect=/subscribe).
+  it('success and cancel read the session first: with none they redirect to sign-in and read nothing', async () => {
+    session.mockResolvedValue(null);
     await expect((await successPage())()).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe/success');
     await expect((await cancelPage())()).rejects.toThrow('NEXT_REDIRECT /login?redirect=/subscribe/cancel');
     expect(usage).not.toHaveBeenCalled(); expect((await import('@/lib/db/client')).pool.query).not.toHaveBeenCalled();

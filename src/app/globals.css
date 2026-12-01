@@ -1,6 +1,9 @@
 /* MF-37 (Spec 33 amendment 2026-11-09): the cascade order. Mantine and mantine-datatable sheets (imported only by the admin provider layout, layered) sit after Tailwind base and before components/utilities, so utilities still win. */
 @layer theme, base, mantine, mantine-datatable, components, utilities;
 @import "tailwindcss";
+/* task-474 step D (RR-0601): the landing sample animation styles (one file beside LandingSampleAnimation.tsx; imported here so the node scripts
+   that read the binding never load a stylesheet). */
+@import "../components/surfaces/web/landing-sample.css";
 
 /* Pipeline tile attention flash — pulses background color (not opacity)
    so the effect is visible on white-on-white layouts. */
@@ -121,6 +124,12 @@
   --color-report-field: #8a8172; /* control edges at 3:1 (mock --field; operator fix 4, 2026-11-14) */
   --shadow-report-card: 0 1px 2px rgba(70,50,20,.05), 0 10px 28px -6px rgba(70,50,20,.10), 0 28px 60px -24px rgba(70,50,20,.14); /* option cards and the lot-size box (mock --sh-2; operator fix 5) */
   --color-report-no-ring: #b3261e59; /* refused pill border .35 */
+  /* task-474 (MF-100, McWeb card 9; RR-0545, RR-0546; orchestrator decision D3, 2026-11-29): the approved Lot Intelligence landing (landing-v11/src.html:63-72) uses three colours and two shadows the report mock lacks; each colour has its twin in mobile/tailwind.config.js (report-colours.logic.test.ts). */
+  --color-report-band: #ebe5da; /* the band behind the figures and the footer (artifact --band) */
+  --color-report-wordmark: #b45309; /* BLD of the wordmark, large text only (artifact --wm; 4.45:1 on paper, 4.01:1 on the band) */
+  --color-report-amber-hi: #fbbf24; /* the main button hover (artifact --amber-hi) */
+  --shadow-report-small: 0 1px 2px rgba(70,50,20,.06), 0 1px 1px rgba(70,50,20,.03); /* artifact --sh-1 */
+  --shadow-report-deep: 0 2px 4px rgba(70,50,20,.06), 0 24px 64px -12px rgba(70,50,20,.22); /* artifact --sh-3: the sample frame and the trial plan box */
 
   /* Semantic token aliases (Procore-inspired construction material naming) */
   --color-amber-hardhat: #F59E0B;
@@ -187,6 +196,15 @@
   .report-check-line, .report-check-fact, .report-check-ready, .report-check-view { animation: none; }
   .report-check-verb, .report-check-skip { display: none; }
 }
+
+/* task-474 (MF-100; PLAN-474-v1 section 3 Hand-off, R-D3 "one hand-off": the report must not arrive twice): in the landing's one frame the demo is
+   followed by the sample itself, so the shared loading view's "View report" link is not drawn there (display none: out of the page and the tab
+   order). Skip stays. The shared view is unchanged everywhere else (src/components/report/ReportView.tsx is not this card's file). Locked by
+   src/tests/surfaces/web-landing.logic.test.ts (task-474 T7). */
+.landing-frame [data-block="checked-open"] { display: none; }
+/* task-474 walk fix step 2b (RR-0581; landing-v11/src.html:143, :433): the frame bar draws the one Skip pill (to #sample); the loading view's own quiet
+   Skip link is not drawn inside the frame (display none), so the frame has one Skip. */
+.landing-frame [data-block="checked-skip"] { display: none; }
 
 /* MF-76 (Spec 126 11b.3 dated note 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.3, section 12 fold 9): the landing's
    sample region fades in when the processing demo ends, at the server's minimum --reveal (set only when the demo is shown). Opacity only, never

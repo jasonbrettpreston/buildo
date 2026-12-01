@@ -11,27 +11,27 @@
       "src/app/api/user-profile/delete/route.ts:1"
     ],
     "contracts": [
-      "src/app/api/user-profile/delete/route.ts:22 (POST export)",
+      "src/app/api/user-profile/delete/route.ts:14 (POST export)",
       "src/lib/api/with-api-envelope.ts:27-52"
     ],
     "tables": [
-      "src/app/api/user-profile/delete/route.ts:32-35",
-      "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
-      "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
-      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
+      "src/lib/auth/account-deletion.ts:41-44",
+      "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
+      "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
+      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
       "src/lib/db/generated/schema.ts — every table named here is present in the introspected drizzle schema"
     ],
     "gate": [
       "src/lib/auth/route-guard.ts — fail-closed default — no arm matches '/api/user-profile'",
       "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path → \"authenticated\"",
-      "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+      "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
     ],
     "states": [
-      "hit: src/app/api/user-profile/delete/route.ts:127",
-      "hit (already deleted, no-op): src/app/api/user-profile/delete/route.ts:45-47",
-      "unauthorized: src/app/api/user-profile/delete/route.ts:24-29",
-      "miss: src/app/api/user-profile/delete/route.ts:37-42",
-      "error: src/app/api/user-profile/delete/route.ts:128-134"
+      "hit: src/lib/auth/account-deletion.ts:131",
+      "hit (already deleted, no-op): src/lib/auth/account-deletion.ts:54-56",
+      "unauthorized: src/app/api/user-profile/delete/route.ts:16-21",
+      "miss: src/lib/auth/account-deletion.ts:46-51",
+      "error: src/lib/auth/account-deletion.ts:132-138"
     ],
     "emits": [
       "src/app/api/user-profile/delete/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
@@ -67,7 +67,7 @@
     "answer": "app_outputs",
     "why": "It reads 1 table(s) directly; none is written by a pipeline step — they are written by API routes, jobs or migration seeds — but the input is still the database, not another contract.",
     "evidence": [
-      "src/app/api/user-profile/delete/route.ts:32-35",
+      "src/lib/auth/account-deletion.ts:41-44",
       "docs/specs/00-architecture/00_system_map.md:80",
       "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
     ],
@@ -87,7 +87,7 @@
         "chain_position": "n/a",
         "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
         "evidence": [
-          "src/app/api/user-profile/delete/route.ts:32-35",
+          "src/lib/auth/account-deletion.ts:41-44",
           "docs/specs/00-architecture/00_system_map.md:80",
           "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
         ]
@@ -98,11 +98,11 @@
     "answer": "contract_only",
     "why": "This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile.",
     "evidence": [
-      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
+      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
       "migrations/228_entitlements.sql:21",
       "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
-      "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
-      "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
+      "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
+      "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
       "docs/specs/00-architecture/00_system_map.md:80",
       "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
     ],
@@ -118,7 +118,7 @@
         "chain_position": "n/a",
         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
         "evidence": [
-          "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
+          "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
           "migrations/228_entitlements.sql:21",
           "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
         ]
@@ -134,8 +134,8 @@
         "chain_position": "n/a",
         "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
         "evidence": [
-          "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
-          "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
+          "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
+          "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
           "docs/specs/00-architecture/00_system_map.md:80",
           "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
         ]
@@ -146,7 +146,7 @@
     "answer": "server_only",
     "why": "A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself.",
     "evidence": [
-      "src/app/api/user-profile/delete/route.ts:22 (POST export)",
+      "src/app/api/user-profile/delete/route.ts:14 (POST export)",
       "src/lib/api/with-api-envelope.ts:27-52"
     ],
     "fields": []
@@ -155,7 +155,7 @@
     "answer": "live",
     "why": "Every read runs against the base tables on each request — there is no cache layer between the handler and the database.",
     "evidence": [
-      "src/app/api/user-profile/delete/route.ts:32-35",
+      "src/lib/auth/account-deletion.ts:41-44",
       "docs/specs/00-architecture/00_system_map.md:80",
       "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
     ],
@@ -167,7 +167,7 @@
       "why": "classifyRoute(\"/api/user-profile/delete\") returns \"authenticated\" (executed 2026-09-15); the handler re-verifies the caller in-process.",
       "evidence": [
         "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path",
-        "getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+        "getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
       ]
     },
     "rls_class": {
@@ -200,7 +200,7 @@
       "severity": "FAIL",
       "blocking": true,
       "when": "pre",
-      "why": "guards.session must equal classifyRoute(\"/api/user-profile/delete\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates). Locked by user-profile-delete-stripe.infra.test.ts, user-profiles.infra.test.ts."
+      "why": "guards.session must equal classifyRoute(\"/api/user-profile/delete\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates). Locked by user-profile-delete-stripe.infra.test.ts, user-profiles.infra.test.ts."
     },
     {
       "id": "contract_user_profile_delete__error_envelope",
@@ -216,7 +216,7 @@
       "severity": "FAIL",
       "blocking": false,
       "when": "post",
-      "why": "The response is an explicit pick-by-name of 1 field(s) (src/app/api/user-profile/delete/route.ts:46 (idempotent early return), src/app/api/user-profile/delete/route.ts:127 (normal success)), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
+      "why": "The response is an explicit pick-by-name of 1 field(s) (src/lib/auth/account-deletion.ts:55 (idempotent early return), src/lib/auth/account-deletion.ts:131 (normal success)), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
     },
     {
       "id": "contract_user_profile_delete__schema_declared",
@@ -252,23 +252,23 @@
     "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape.",
     "evidence": [
       "src/lib/api/with-api-envelope.ts:27-52",
-      "src/app/api/user-profile/delete/route.ts:26",
-      "src/app/api/user-profile/delete/route.ts:39",
-      "src/app/api/user-profile/delete/route.ts:46",
-      "src/app/api/user-profile/delete/route.ts:127",
-      "src/app/api/user-profile/delete/route.ts:131",
-      "src/app/api/user-profile/delete/route.ts:26 (401)",
-      "src/app/api/user-profile/delete/route.ts:39 (404)",
-      "src/app/api/user-profile/delete/route.ts:131 (500)"
+      "src/app/api/user-profile/delete/route.ts:18",
+      "src/lib/auth/account-deletion.ts:48",
+      "src/lib/auth/account-deletion.ts:55",
+      "src/lib/auth/account-deletion.ts:131",
+      "src/app/api/user-profile/delete/route.ts:41",
+      "src/app/api/user-profile/delete/route.ts:18 (401)",
+      "src/lib/auth/account-deletion.ts:48 (404)",
+      "src/app/api/user-profile/delete/route.ts:41 (500)"
     ],
     "classes": [
       {
         "class": "401",
-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:26 (code UNAUTHORIZED)"
+        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:18 (code UNAUTHORIZED)"
       },
       {
         "class": "500",
-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:131 (code INTERNAL_ERROR)"
+        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:41 (code INTERNAL_ERROR)"
       }
     ]
   },
@@ -332,7 +332,7 @@
     },
     {
       "what": "error classes outside the closed set are not representable: 404",
-      "measured": "The handler returns 404 at src/app/api/user-profile/delete/route.ts:39; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
+      "measured": "The handler returns 404 at src/lib/auth/account-deletion.ts:48; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
       "check_id": "contract_user_profile_delete__error_envelope"
     },
     {

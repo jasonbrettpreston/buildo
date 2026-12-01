@@ -11,36 +11,34 @@
       "key": "page",
       "testID": "static-page",
       "component": "main",
-      "className": "min-h-screen w-full bg-zinc-950"
+      "className": "min-h-screen w-full gap-0 bg-report-page text-report-ink"
     },
     "children": [
       {
-        "component": "Stack",
+        "component": "Group",
         "props": {
-          "key": "column",
-          "className": "mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16"
+          "key": "top-bar",
+          "testID": "static-bar",
+          "component": "header",
+          "className": "sticky top-0 z-10 w-full border-b border-report-line bg-report-card/95 shadow-report-small backdrop-blur"
         },
         "children": [
           {
             "component": "Group",
             "props": {
-              "key": "top",
-              "testID": "static-top",
-              "id": "top",
-              "component": "header",
-              "className": "justify-between gap-2"
+              "key": "top-bar-c",
+              "component": "nav",
+              "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8 h-16 flex-nowrap items-center justify-between gap-4 max-[640px]:h-14"
             },
             "children": [
               {
-                "component": "Button",
+                "component": "Text",
                 "props": {
                   "key": "top-0",
                   "testID": "static-link-/",
                   "href": "/",
-                  "size": "lg",
-                  "variant": "subtle",
-                  "color": "gray",
-                  "className": "rounded-xl text-lg font-extrabold text-zinc-100"
+                  "className": "inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber max-[640px]:text-[22px] max-[360px]:text-xl",
+                  "brand": true
                 },
                 "children": [
                   {
@@ -52,19 +50,16 @@
                 "component": "Group",
                 "props": {
                   "key": "top-links",
-                  "className": "gap-1"
+                  "className": "flex-nowrap items-center gap-1"
                 },
                 "children": [
                   {
-                    "component": "Button",
+                    "component": "Text",
                     "props": {
                       "key": "top-1",
                       "testID": "static-link-/login",
                       "href": "/login",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-zinc-300"
+                      "className": "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] leading-5 font-medium text-report-muted no-underline hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
                     },
                     "children": [
                       {
@@ -75,242 +70,378 @@
                 ]
               }
             ]
-          },
+          }
+        ]
+      },
+      {
+        "component": "Stack",
+        "props": {
+          "key": "container",
+          "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8"
+        },
+        "children": [
           {
             "component": "Stack",
             "props": {
-              "key": "help",
-              "testID": "static-help",
-              "component": "section",
-              "className": "gap-4"
+              "key": "column",
+              "testID": "static-column",
+              "className": "w-full max-w-[608px] gap-8 pt-12 pb-16"
             },
             "children": [
               {
-                "component": "Title",
+                "component": "Stack",
                 "props": {
-                  "key": "help-0",
-                  "testID": "static-title",
-                  "className": "text-3xl font-bold tracking-tight text-zinc-100"
+                  "key": "help",
+                  "testID": "static-help",
+                  "id": "help",
+                  "component": "section",
+                  "className": "gap-4"
                 },
                 "children": [
                   {
-                    "content": "help.title"
+                    "component": "Title",
+                    "props": {
+                      "key": "help-0",
+                      "testID": "static-title",
+                      "className": "text-[28px] leading-[34px] font-bold tracking-[-.02em] text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "help.title"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "component": "Text",
+                "component": "Stack",
                 "props": {
-                  "key": "help-1",
-                  "className": "text-base leading-7 text-zinc-300"
+                  "key": "questions",
+                  "testID": "static-questions",
+                  "id": "questions",
+                  "component": "section",
+                  "className": "gap-3"
                 },
                 "children": [
                   {
-                    "content": "help.intro"
-                  }
-                ]
-              },
-              {
-                "component": "Button",
-                "props": {
-                  "key": "help-2",
-                  "testID": "static-mailto-general",
-                  "topic": "general",
-                  "mailto": {
-                    "derived": "support_inbox"
+                    "component": "Text",
+                    "props": {
+                      "key": "questions-0",
+                      "component": "h2",
+                      "className": "text-lg leading-6 font-bold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "help.questions.heading"
+                      }
+                    ]
                   },
-                  "size": "lg",
-                  "variant": "light",
-                  "color": "amber",
-                  "className": "self-start rounded-xl"
-                },
-                "children": [
                   {
-                    "content": "help.mailto.general"
+                    "component": "Stack",
+                    "props": {
+                      "key": "questions-1-rows",
+                      "testID": "static-questions-rows",
+                      "className": "gap-0 border-b border-report-line"
+                    },
+                    "children": [
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "questions-1",
+                          "testID": "static-link-/help#figures",
+                          "href": "/help#figures",
+                          "className": "flex min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3 text-base leading-6 text-report-ink no-underline hover:bg-report-tile focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "help.q.figures"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "questions-2",
+                          "testID": "static-link-/help#variance",
+                          "href": "/help#variance",
+                          "className": "flex min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3 text-base leading-6 text-report-ink no-underline hover:bg-report-tile focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "help.q.variance"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "questions-3",
+                          "testID": "static-link-/help#reports-counted",
+                          "href": "/help#reports-counted",
+                          "className": "flex min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3 text-base leading-6 text-report-ink no-underline hover:bg-report-tile focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "help.q.reports_counted"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "key": "questions-4",
+                          "testID": "static-link-/help#cancel",
+                          "href": "/help#cancel",
+                          "className": "flex min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3 text-base leading-6 text-report-ink no-underline hover:bg-report-tile focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "help.q.cancel"
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "component": "Button",
+                "component": "Stack",
                 "props": {
-                  "key": "help-3",
-                  "testID": "static-mailto-address_match",
-                  "topic": "address_match",
-                  "mailto": {
-                    "derived": "support_inbox"
-                  },
-                  "size": "lg",
-                  "variant": "light",
-                  "color": "amber",
-                  "className": "self-start rounded-xl"
+                  "key": "contact",
+                  "testID": "static-contact",
+                  "id": "contact",
+                  "component": "section",
+                  "className": "gap-3"
                 },
                 "children": [
                   {
-                    "content": "help.mailto.address_match"
-                  }
-                ]
-              },
-              {
-                "component": "Button",
-                "props": {
-                  "key": "help-4",
-                  "testID": "static-mailto-wrong-lot",
-                  "topic": "wrong-lot",
-                  "mailto": {
-                    "derived": "support_inbox"
+                    "component": "Text",
+                    "props": {
+                      "key": "contact-0",
+                      "component": "h2",
+                      "className": "text-lg leading-6 font-bold text-report-ink"
+                    },
+                    "children": [
+                      {
+                        "content": "help.contact.heading"
+                      }
+                    ]
                   },
-                  "size": "lg",
-                  "variant": "light",
-                  "color": "amber",
-                  "className": "self-start rounded-xl"
-                },
-                "children": [
                   {
-                    "content": "help.mailto.wrong_lot"
-                  }
-                ]
-              },
-              {
-                "component": "Button",
-                "props": {
-                  "key": "help-5",
-                  "testID": "static-mailto-lot_match",
-                  "topic": "lot_match",
-                  "mailto": {
-                    "derived": "support_inbox"
+                    "component": "Stack",
+                    "props": {
+                      "key": "contact-1-form",
+                      "testID": "static-contact-form",
+                      "component": "form",
+                      "className": "gap-4"
+                    },
+                    "children": [
+                      {
+                        "component": "NativeSelect",
+                        "props": {
+                          "key": "contact-1",
+                          "testID": "static-field-select",
+                          "size": "lg",
+                          "label": {
+                            "content": "help.form.topic"
+                          },
+                          "name": "subject",
+                          "topics": "general wrong-lot billing"
+                        },
+                        "children": [
+                          {
+                            "content": "help.form.topic.general"
+                          },
+                          {
+                            "content": "help.form.topic.wrong_lot"
+                          },
+                          {
+                            "content": "help.form.topic.billing"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "TextInput",
+                        "props": {
+                          "key": "contact-5",
+                          "testID": "static-field-email",
+                          "size": "lg",
+                          "label": {
+                            "content": "help.form.email"
+                          },
+                          "type": "email",
+                          "autoComplete": "email",
+                          "placeholder": {
+                            "content": "help.form.email.placeholder"
+                          },
+                          "description": {
+                            "content": "help.form.email.hint"
+                          }
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "Textarea",
+                        "props": {
+                          "key": "contact-8",
+                          "testID": "static-field-message",
+                          "size": "lg",
+                          "label": {
+                            "content": "help.form.message"
+                          },
+                          "name": "body",
+                          "placeholder": {
+                            "content": "help.form.message.placeholder"
+                          }
+                        },
+                        "children": []
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "key": "contact-10",
+                          "testID": "static-send",
+                          "type": "submit",
+                          "disabled": true,
+                          "size": "lg",
+                          "variant": "filled",
+                          "color": "amber",
+                          "className": "h-12 w-full min-h-[48px] rounded-xl bg-report-amber text-[16px]/[24px] text-report-count-ink font-bold shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi disabled:opacity-60"
+                        },
+                        "children": [
+                          {
+                            "content": "help.form.send"
+                          }
+                        ]
+                      }
+                    ]
                   },
-                  "size": "lg",
-                  "variant": "light",
-                  "color": "amber",
-                  "className": "self-start rounded-xl"
-                },
-                "children": [
                   {
-                    "content": "help.mailto.lot_match"
-                  }
-                ]
-              },
-              {
-                "component": "Button",
-                "props": {
-                  "key": "help-6",
-                  "testID": "static-mailto-billing",
-                  "topic": "billing",
-                  "mailto": {
-                    "derived": "support_inbox"
-                  },
-                  "size": "lg",
-                  "variant": "light",
-                  "color": "amber",
-                  "className": "self-start rounded-xl"
-                },
-                "children": [
-                  {
-                    "content": "help.mailto.billing"
-                  }
-                ]
-              },
-              {
-                "component": "Button",
-                "props": {
-                  "key": "help-7",
-                  "testID": "static-mailto-enterprise",
-                  "topic": "enterprise",
-                  "mailto": {
-                    "derived": "support_inbox"
-                  },
-                  "size": "lg",
-                  "variant": "light",
-                  "color": "amber",
-                  "className": "self-start rounded-xl"
-                },
-                "children": [
-                  {
-                    "content": "help.mailto.enterprise"
+                    "component": "Text",
+                    "props": {
+                      "key": "contact-11",
+                      "className": "text-[13px] leading-[18px] text-report-soft"
+                    },
+                    "children": [
+                      {
+                        "content": "help.form.note"
+                      }
+                    ]
                   }
                 ]
               }
             ]
-          },
+          }
+        ]
+      },
+      {
+        "component": "Stack",
+        "props": {
+          "key": "footer-band",
+          "className": "w-full border-t border-report-line bg-report-page"
+        },
+        "children": [
           {
             "component": "Stack",
             "props": {
-              "key": "footer",
-              "testID": "static-footer",
-              "component": "footer",
-              "className": "gap-3 border-t border-zinc-800 pt-6"
+              "key": "footer-c",
+              "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8"
             },
             "children": [
               {
-                "component": "Group",
+                "component": "Stack",
                 "props": {
-                  "key": "footer-links",
-                  "className": "gap-2"
+                  "key": "footer",
+                  "testID": "static-footer",
+                  "component": "footer",
+                  "className": "gap-2 py-6"
                 },
                 "children": [
                   {
-                    "component": "Button",
+                    "component": "Text",
                     "props": {
-                      "key": "footer-0",
-                      "testID": "static-link-/terms",
-                      "href": "/terms",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-zinc-300"
+                      "key": "footer-legal-0",
+                      "testID": "static-legal",
+                      "className": "text-[13px] leading-[18px] font-normal text-report-soft"
                     },
                     "children": [
                       {
-                        "content": "footer.terms"
+                        "content": "footer.legal"
                       }
                     ]
                   },
                   {
-                    "component": "Button",
+                    "component": "Group",
                     "props": {
-                      "key": "footer-1",
-                      "testID": "static-link-/privacy",
-                      "href": "/privacy",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-zinc-300"
+                      "key": "footer-links",
+                      "className": "flex-wrap gap-x-6 gap-y-0"
                     },
                     "children": [
                       {
-                        "content": "footer.privacy"
+                        "component": "Button",
+                        "props": {
+                          "key": "footer-0",
+                          "testID": "static-link-/terms",
+                          "href": "/terms",
+                          "size": "lg",
+                          "variant": "subtle",
+                          "color": "gray",
+                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "footer.terms"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "key": "footer-1",
+                          "testID": "static-link-/privacy",
+                          "href": "/privacy",
+                          "size": "lg",
+                          "variant": "subtle",
+                          "color": "gray",
+                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "footer.privacy"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "key": "footer-2",
+                          "testID": "static-link-/help",
+                          "href": "/help",
+                          "size": "lg",
+                          "variant": "subtle",
+                          "color": "gray",
+                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "footer.help"
+                          }
+                        ]
                       }
                     ]
                   },
                   {
-                    "component": "Button",
+                    "component": "Text",
                     "props": {
-                      "key": "footer-2",
-                      "testID": "static-link-/help",
-                      "href": "/help",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-zinc-300"
+                      "key": "footer-copyright-0",
+                      "testID": "static-copyright",
+                      "className": "text-[13px] leading-[18px] font-normal text-report-soft"
                     },
                     "children": [
                       {
-                        "content": "footer.help"
+                        "content": "footer.copyright"
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "footer-legal-0",
-                  "testID": "static-legal",
-                  "className": "text-[13px] leading-[18px] font-normal text-zinc-400"
-                },
-                "children": [
-                  {
-                    "content": "footer.legal"
                   }
                 ]
               }
@@ -322,8 +453,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json": "548f9c74d9564d86",
-      "scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json": "a98d2ac367513978"
+      "scripts/surfaces/parcel_product/F06/surfaces/web_help.content.json": "7071adf8ae47de23",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_help.descriptor.json": "9f657bf45389fd20"
     }
   }
 }

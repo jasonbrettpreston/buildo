@@ -1,0 +1,1791 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:808f51eb2273c8eccc5058dc8361a06f72519f7d28a17fb5c37e7cf66f81afc6 part 1 of 1 chunk 6 of 11
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 6 of 11 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json","scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json","scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json","scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json","scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json","scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json","scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json","scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json","scripts/surfaces/report-page-capture.ts","src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx","src/app/(maxbld)/parcel-tool/(static)/account/page.tsx","src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx","src/app/(maxbld)/parcel-tool/icon.svg","src/app/(maxbld)/parcel-tool/layout.tsx","src/app/(maxbld)/parcel-tool/subscribe/actions.ts","src/app/(maxbld)/parcel-tool/subscribe/page.tsx","src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx","src/app/api/parcels/entitlement/route.ts","src/app/api/user-profile/delete/route.ts","src/app/api/user-profile/reactivate/route.ts","src/app/globals.css","src/components/auth/LoginForm.tsx","src/components/surfaces/web/LandingSampleAnimation.tsx","src/components/surfaces/web/SearchBinding.tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json b/scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json
+index 217bbd48e21a490b8a259823ce4f00c9727e4bbf..09cb488345d407c82b58da7bd23ea5f2133e54af 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_plans.descriptor.json
+@@ -2,7 +2,7 @@
+   "kind": "SURFACE",
+   "status": "generated",
+   "docs": {
+-    "purpose": "The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder \"You already have a plan\" and the line sending them to the app.",
++    "purpose": "The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder \"You already have a plan\" and the line sending them to the app. Dated 2026-11-30 (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594)): reachable signed out: the state static shows the first-plan boxes with the header Log in; a signed-out plan button goes to create account (/signup?redirect=/subscribe).",
+     "data_story": "This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status of the row (the state), the trial length, the allowances, the price ids and the amounts saved with them (migration 336). No Stripe read on the page (D-3 c).",
+     "under_126": "**CONVERTED** (task-466, MF-86): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), drawn in the Daylight look. It owns no component."
+   },
+@@ -21,7 +21,7 @@
+       "logic_variables — variable_key, variable_value, variable_value_json"
+     ],
+     "gate": [
+-      "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe"
++      "src/lib/auth/host-policy.ts — the public row /subscribe → /parcel-tool/subscribe (task-474 session 15; prior: the authenticated row)"
+     ],
+     "states": [
+       "scripts/surfaces/_schema/static-page.json — pages.web_plans"
+@@ -142,12 +142,12 @@
+   },
+   "guards": {
+     "session": {
+-      "answer": "authenticated",
+-      "why": "Signed in only on maxbld.ca: the authenticated row /subscribe → /parcel-tool/subscribe; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.",
++      "answer": "anon",
++      "why": "Public on maxbld.ca (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594); prior answer authenticated): the public row /subscribe → /parcel-tool/subscribe; the page reads the session first and, with none, serves the signed-out state static (no status row read, ?error= ignored). It does not call requireParcelToolPage: the state comes from the stored row. A plan button posts to choosePlan, which creates nothing without a session and sends the visitor to /signup?redirect=/subscribe.",
+       "evidence": [
+-        "src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe",
+-        "src/tests/host-policy.logic.test.ts — the three rows are authenticated",
+-        "src/tests/subscribe.security.test.ts — signed out goes to sign-in"
++        "src/lib/auth/host-policy.ts — the public row /subscribe → /parcel-tool/subscribe",
++        "src/tests/host-policy.logic.test.ts — /subscribe is a public row; success and cancel stay authenticated",
++        "src/tests/subscribe.security.test.ts — signed out the plans page renders the signed-out state and reads no status row"
+       ]
+     },
+     "rls_class": {
+@@ -179,7 +179,7 @@
+       "severity": "FAIL",
+       "blocking": true,
+       "when": "pre",
+-      "why": "Spec 128 R-18: guards.session authenticated equals the host table's class for the page (the authenticated row /subscribe → /parcel-tool/subscribe); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
++      "why": "Spec 128 R-18: guards.session equals the host table's class for the page (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): anon, the public row /subscribe → /parcel-tool/subscribe; prior authenticated); the page calls no contract. Checked by src/tests/surfaces/auth-class-parity.infra.test.ts."
+     },
+     {
+       "id": "web_plans_footer_parity",
+@@ -201,6 +201,10 @@
+       "name": "partial",
+       "golden": "partial"
+     },
++    {
++      "name": "static",
++      "golden": "static"
++    },
+     {
+       "name": "error",
+       "golden": "error"
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
+index 82322ba55283d2b0e3db612915a21443ee1541d0..c3e4b25f58eb4c05beeec1a0aa5efd8e7d8fc7b3 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_privacy.content.json
+@@ -1,4 +1,7 @@
+ {
++  "contents.back": "Back to contents",
++  "contents.heading": "Contents",
++  "footer.copyright": "© MaxBLD",
+   "footer.help": "Help & Support",
+   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+   "footer.privacy": "Privacy Policy",
+@@ -47,5 +50,5 @@
+   "privacy.s5.2": "If you are not satisfied with our answer, you can complain to the Office of the Privacy Commissioner of Canada (priv.gc.ca).",
+   "privacy.s5.changes": "Changes to this policy. If we change this policy in a way that matters, we will tell you.",
+   "privacy.s5.h": "5. Contact",
+-  "privacy.title": "MaxBLD Privacy Policy"
++  "privacy.title": "Privacy Policy"
+ }
+diff --git a/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json b/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
+index 6f39587eca813562545fb041e5efe2665129351c..ba0937f0b8fa4c0032ca0bba4da33cd7f79e9688 100644
+--- a/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
++++ b/scripts/surfaces/parcel_product/F06/surfaces/web_terms.content.json
+@@ -1,4 +1,7 @@
+ {
++  "contents.back": "Back to contents",
++  "contents.heading": "Contents",
++  "footer.copyright": "© MaxBLD",
+   "footer.help": "Help & Support",
+   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
+   "footer.privacy": "Privacy Policy",
+@@ -56,5 +59,5 @@
+   "terms.s5.suspend": "We may suspend or close an account that breaks these rules.",
+   "terms.s6.1": "Questions about these terms: contact us through Help & Support.",
+   "terms.s6.h": "6. Contact",
+-  "terms.title": "MaxBLD Terms of Service"
++  "terms.title": "Terms of Service"
+ }
+diff --git a/scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json b/scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json
+index b3c60c2fc69d57126ba219bd867a132be186a17e..f725ed75b21ff5deefaf16aef9b3a09a88742140 100644
+--- a/scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json
++++ b/scripts/surfaces/platform_shared/F14/surfaces/binding_web_static.descriptor.json
+@@ -26,7 +26,10 @@
+     ],
+     "owns": {
+       "components": [
+-        "src/components/surfaces/web/StaticBinding.tsx"
++        "src/components/surfaces/web/StaticBinding.tsx",
++        "src/components/surfaces/web/staticIcons.tsx",
++        "src/components/surfaces/web/LandingSampleAnimation.tsx",
++        "src/components/surfaces/web/sampleScene.ts"
+       ]
+     },
+     "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
+@@ -191,7 +194,7 @@
+   "deviations": "none",
+   "limitations": [],
+   "interpretation": "none",
+-  "notes": "MF-46 stage C (operator D-2 (a), 2026-11-11 \"1 y 2 y ...\"; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns.",
++  "notes": "MF-46 stage C (operator D-2 (a), 2026-11-11 \"1 y 2 y ...\"; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns. task-474 (MF-100, RR-0571, D-99; dated 2026-11-29): it also owns src/components/surfaces/web/staticIcons.tsx, the closed icon list (FE-62 N1) the binding imports and renders, so R-13 totality holds for it. task-474 step D (dated 2026-11-30; RR-0601): it also owns src/components/surfaces/web/LandingSampleAnimation.tsx, the landing sample animation the binding renders for the hero demo part. Session 9 (RR-0608, RR-0609; dated 2026-11-30): it also owns src/components/surfaces/web/sampleScene.ts, the one web scene engine that wrapper starts.",
+   "x-draft": {
+     "shard": "web-product",
+     "files": [
+diff --git a/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json b/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
+index d1766051df05abcb6a5bafebc4b7223e78363125..af258172be617db317a63b93461ad7d2936bb877 100644
+--- a/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
++++ b/scripts/surfaces/platform_shared/F14/surfaces/shell_app_root.descriptor.json
+@@ -17,7 +17,7 @@
+     ],
+     "tables": [
+       "src/app/api/user-profile/route.ts:51",
+-      "src/app/api/user-profile/reactivate/route.ts:139-170"
++      "src/lib/auth/account-deletion.ts:274-304"
+     ],
+     "gate": [
+       "mobile/app/_layout.tsx:144-235",
+@@ -122,7 +122,7 @@
+         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+         "evidence": [
+           "src/app/api/user-profile/route.ts:51",
+-          "src/app/api/user-profile/reactivate/route.ts:139-158",
++          "src/lib/auth/account-deletion.ts:274-293",
+           "migrations/228_entitlements.sql:21-35",
+           "src/lib/entitlements/index.ts:68"
+         ]
+@@ -151,7 +151,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/03-mobile/95_mobile_user_profiles.md",
+         "evidence": [
+-          "src/app/api/user-profile/reactivate/route.ts:161",
++          "src/lib/auth/account-deletion.ts:295-302",
+           "src/lib/userProfile.schema.ts:85-122",
+           "migrations/230_rls_class_a_entitlements.sql:62-68"
+         ]
+@@ -168,7 +168,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+         "evidence": [
+-          "src/app/api/user-profile/reactivate/route.ts:139-158",
++          "src/lib/auth/account-deletion.ts:274-293",
+           "migrations/228_entitlements.sql:21-35",
+           "src/lib/entitlements/index.ts:68"
+         ]
+diff --git a/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json b/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json
+index fe3dae64bee80232fe585d0490aa6005ae69973d..672a92d6a87fd8dd18bc27009a4bd11b42aaac6c 100644
+--- a/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json
++++ b/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json
+@@ -11,27 +11,27 @@
+       "src/app/api/user-profile/delete/route.ts:1"
+     ],
+     "contracts": [
+-      "src/app/api/user-profile/delete/route.ts:22 (POST export)",
++      "src/app/api/user-profile/delete/route.ts:14 (POST export)",
+       "src/lib/api/with-api-envelope.ts:27-52"
+     ],
+     "tables": [
+-      "src/app/api/user-profile/delete/route.ts:32-35",
+-      "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
+-      "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
+-      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
++      "src/lib/auth/account-deletion.ts:41-44",
++      "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
++      "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
++      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
+       "src/lib/db/generated/schema.ts — every table named here is present in the introspected drizzle schema"
+     ],
+     "gate": [
+       "src/lib/auth/route-guard.ts — fail-closed default — no arm matches '/api/user-profile'",
+       "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path → \"authenticated\"",
+-      "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++      "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+     ],
+     "states": [
+-      "hit: src/app/api/user-profile/delete/route.ts:127",
+-      "hit (already deleted, no-op): src/app/api/user-profile/delete/route.ts:45-47",
+-      "unauthorized: src/app/api/user-profile/delete/route.ts:24-29",
+-      "miss: src/app/api/user-profile/delete/route.ts:37-42",
+-      "error: src/app/api/user-profile/delete/route.ts:128-134"
++      "hit: src/lib/auth/account-deletion.ts:131",
++      "hit (already deleted, no-op): src/lib/auth/account-deletion.ts:54-56",
++      "unauthorized: src/app/api/user-profile/delete/route.ts:16-21",
++      "miss: src/lib/auth/account-deletion.ts:46-51",
++      "error: src/lib/auth/account-deletion.ts:132-138"
+     ],
+     "emits": [
+       "src/app/api/user-profile/delete/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+@@ -67,7 +67,7 @@
+     "answer": "app_outputs",
+     "why": "It reads 1 table(s) directly; none is written by a pipeline step — they are written by API routes, jobs or migration seeds — but the input is still the database, not another contract.",
+     "evidence": [
+-      "src/app/api/user-profile/delete/route.ts:32-35",
++      "src/lib/auth/account-deletion.ts:41-44",
+       "docs/specs/00-architecture/00_system_map.md:80",
+       "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+     ],
+@@ -87,7 +87,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+         "evidence": [
+-          "src/app/api/user-profile/delete/route.ts:32-35",
++          "src/lib/auth/account-deletion.ts:41-44",
+           "docs/specs/00-architecture/00_system_map.md:80",
+           "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -98,11 +98,11 @@
+     "answer": "contract_only",
+     "why": "This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile.",
+     "evidence": [
+-      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
++      "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
+       "migrations/228_entitlements.sql:21",
+       "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-      "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
+-      "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
++      "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
++      "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
+       "docs/specs/00-architecture/00_system_map.md:80",
+       "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+     ],
+@@ -118,7 +118,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+         "evidence": [
+-          "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64",
++          "src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73",
+           "migrations/228_entitlements.sql:21",
+           "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -134,8 +134,8 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+         "evidence": [
+-          "src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()",
+-          "src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws",
++          "src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()",
++          "src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws",
+           "docs/specs/00-architecture/00_system_map.md:80",
+           "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -146,7 +146,7 @@
+     "answer": "server_only",
+     "why": "A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself.",
+     "evidence": [
+-      "src/app/api/user-profile/delete/route.ts:22 (POST export)",
++      "src/app/api/user-profile/delete/route.ts:14 (POST export)",
+       "src/lib/api/with-api-envelope.ts:27-52"
+     ],
+     "fields": []
+@@ -155,7 +155,7 @@
+     "answer": "live",
+     "why": "Every read runs against the base tables on each request — there is no cache layer between the handler and the database.",
+     "evidence": [
+-      "src/app/api/user-profile/delete/route.ts:32-35",
++      "src/lib/auth/account-deletion.ts:41-44",
+       "docs/specs/00-architecture/00_system_map.md:80",
+       "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+     ],
+@@ -167,7 +167,7 @@
+       "why": "classifyRoute(\"/api/user-profile/delete\") returns \"authenticated\" (executed 2026-09-15); the handler re-verifies the caller in-process.",
+       "evidence": [
+         "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path",
+-        "getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++        "getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+       ]
+     },
+     "rls_class": {
+@@ -200,7 +200,7 @@
+       "severity": "FAIL",
+       "blocking": true,
+       "when": "pre",
+-      "why": "guards.session must equal classifyRoute(\"/api/user-profile/delete\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates). Locked by user-profile-delete-stripe.infra.test.ts, user-profiles.infra.test.ts."
++      "why": "guards.session must equal classifyRoute(\"/api/user-profile/delete\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates). Locked by user-profile-delete-stripe.infra.test.ts, user-profiles.infra.test.ts."
+     },
+     {
+       "id": "contract_user_profile_delete__error_envelope",
+@@ -216,7 +216,7 @@
+       "severity": "FAIL",
+       "blocking": false,
+       "when": "post",
+-      "why": "The response is an explicit pick-by-name of 1 field(s) (src/app/api/user-profile/delete/route.ts:46 (idempotent early return), src/app/api/user-profile/delete/route.ts:127 (normal success)), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
++      "why": "The response is an explicit pick-by-name of 1 field(s) (src/lib/auth/account-deletion.ts:55 (idempotent early return), src/lib/auth/account-deletion.ts:131 (normal success)), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
+     },
+     {
+       "id": "contract_user_profile_delete__schema_declared",
+@@ -252,23 +252,23 @@
+     "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape.",
+     "evidence": [
+       "src/lib/api/with-api-envelope.ts:27-52",
+-      "src/app/api/user-profile/delete/route.ts:26",
+-      "src/app/api/user-profile/delete/route.ts:39",
+-      "src/app/api/user-profile/delete/route.ts:46",
+-      "src/app/api/user-profile/delete/route.ts:127",
+-      "src/app/api/user-profile/delete/route.ts:131",
+-      "src/app/api/user-profile/delete/route.ts:26 (401)",
+-      "src/app/api/user-profile/delete/route.ts:39 (404)",
+-      "src/app/api/user-profile/delete/route.ts:131 (500)"
++      "src/app/api/user-profile/delete/route.ts:18",
++      "src/lib/auth/account-deletion.ts:48",
++      "src/lib/auth/account-deletion.ts:55",
++      "src/lib/auth/account-deletion.ts:131",
++      "src/app/api/user-profile/delete/route.ts:41",
++      "src/app/api/user-profile/delete/route.ts:18 (401)",
++      "src/lib/auth/account-deletion.ts:48 (404)",
++      "src/app/api/user-profile/delete/route.ts:41 (500)"
+     ],
+     "classes": [
+       {
+         "class": "401",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:26 (code UNAUTHORIZED)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:18 (code UNAUTHORIZED)"
+       },
+       {
+         "class": "500",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:131 (code INTERNAL_ERROR)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/delete/route.ts:41 (code INTERNAL_ERROR)"
+       }
+     ]
+   },
+@@ -332,7 +332,7 @@
+     },
+     {
+       "what": "error classes outside the closed set are not representable: 404",
+-      "measured": "The handler returns 404 at src/app/api/user-profile/delete/route.ts:39; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
++      "measured": "The handler returns 404 at src/lib/auth/account-deletion.ts:48; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
+       "check_id": "contract_user_profile_delete__error_envelope"
+     },
+     {
+diff --git a/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json b/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json
+index 7f302e73644066800446e374041ae2b1b4f38567..4cf2a9966742dc2fc257c2ee1cf55a819cece52f 100644
+--- a/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json
++++ b/scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_reactivate.descriptor.json
+@@ -11,32 +11,32 @@
+       "src/app/api/user-profile/reactivate/route.ts:1"
+     ],
+     "contracts": [
+-      "src/app/api/user-profile/reactivate/route.ts:26 (POST export)",
++      "src/app/api/user-profile/reactivate/route.ts:24 (POST export)",
+       "src/lib/api/with-api-envelope.ts:27-52"
+     ],
+     "tables": [
+-      "src/app/api/user-profile/reactivate/route.ts:41-43",
+-      "src/app/api/user-profile/reactivate/route.ts:24 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + :120-122; executed at :168",
++      "src/lib/auth/account-deletion.ts:190-192",
++      "src/app/api/user-profile/reactivate/route.ts:22 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + src/lib/auth/account-deletion.ts:255-257; executed at :37",
+       "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+       "src/lib/userProfile.schema.ts:122",
+-      "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
+-      "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/app/api/user-profile/reactivate/route.ts:101",
+-      "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/app/api/user-profile/reactivate/route.ts:135 with status 'admin_managed'",
+-      "src/app/api/user-profile/reactivate/route.ts:138-143 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
+-      "src/app/api/user-profile/reactivate/route.ts:151-156 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
+-      "src/app/api/user-profile/reactivate/route.ts:160-167 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
++      "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
++      "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/lib/auth/account-deletion.ts:236",
++      "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/lib/auth/account-deletion.ts:270 with status 'admin_managed'",
++      "src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
++      "src/lib/auth/account-deletion.ts:286-291 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
++      "src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
+       "src/lib/db/generated/schema.ts — every table named here is present in the introspected drizzle schema"
+     ],
+     "gate": [
+       "src/lib/auth/route-guard.ts — fail-closed default — no arm matches '/api/user-profile'",
+       "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path → \"authenticated\"",
+-      "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:27; null -> 401 at :28-33 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++      "in-handler: getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:25; null -> 401 at :26-31 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+     ],
+     "states": [
+-      "hit: src/app/api/user-profile/reactivate/route.ts:172",
+-      "unauthorized: src/app/api/user-profile/reactivate/route.ts:28-33",
+-      "miss: src/app/api/user-profile/reactivate/route.ts:45-50 (no profile row -> 404)",
+-      "error: src/app/api/user-profile/reactivate/route.ts:54-59 (400 NOT_DELETED), :63-68 (400 RECOVERY_WINDOW_EXPIRED), :173-179 (500)"
++      "hit: src/app/api/user-profile/reactivate/route.ts:60",
++      "unauthorized: src/app/api/user-profile/reactivate/route.ts:26-31",
++      "miss: src/app/api/user-profile/reactivate/route.ts:41-46 (no profile row -> 404)",
++      "error: src/app/api/user-profile/reactivate/route.ts:47-52 (400 NOT_DELETED), :53-58 (400 RECOVERY_WINDOW_EXPIRED), :61-67 (500)"
+     ],
+     "emits": [
+       "src/app/api/user-profile/reactivate/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT"
+@@ -75,14 +75,14 @@
+     "evidence": [
+       "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+       "src/lib/userProfile.schema.ts:122",
+-      "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
++      "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
+       "migrations/228_entitlements.sql:21",
+       "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-      "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/app/api/user-profile/reactivate/route.ts:101",
++      "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/lib/auth/account-deletion.ts:236",
+       "docs/specs/00-architecture/00_system_map.md:94",
+       "docs/reference/data-lineage-map.md:646 — table present, no pipeline producer listed",
+       "docs/reference/data-lineage-map.md — no `## `logic_variables`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-      "src/app/api/user-profile/reactivate/route.ts:41-43"
++      "src/lib/auth/account-deletion.ts:190-192"
+     ],
+     "contract_ref": [],
+     "query_key": [],
+@@ -129,7 +129,7 @@
+         "evidence": [
+           "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+           "src/lib/userProfile.schema.ts:122",
+-          "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
++          "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
+           "migrations/228_entitlements.sql:21",
+           "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -143,7 +143,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/02-web-admin/86_control_panel.md",
+         "evidence": [
+-          "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/app/api/user-profile/reactivate/route.ts:101",
++          "src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/lib/auth/account-deletion.ts:236",
+           "docs/specs/00-architecture/00_system_map.md:94",
+           "docs/reference/data-lineage-map.md:646 — table present, no pipeline producer listed",
+           "docs/reference/data-lineage-map.md — no `## `logic_variables`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+@@ -184,8 +184,8 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+         "evidence": [
+-          "src/app/api/user-profile/reactivate/route.ts:41-43",
+-          "src/app/api/user-profile/reactivate/route.ts:24 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + :120-122; executed at :168",
++          "src/lib/auth/account-deletion.ts:190-192",
++          "src/app/api/user-profile/reactivate/route.ts:22 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + src/lib/auth/account-deletion.ts:255-257; executed at :37",
+           "docs/specs/00-architecture/00_system_map.md:80",
+           "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -196,12 +196,12 @@
+     "answer": "contract_only",
+     "why": "This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile.",
+     "evidence": [
+-      "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/app/api/user-profile/reactivate/route.ts:135 with status 'admin_managed'",
+-      "src/app/api/user-profile/reactivate/route.ts:138-143 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
+-      "src/app/api/user-profile/reactivate/route.ts:151-156 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
++      "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/lib/auth/account-deletion.ts:270 with status 'admin_managed'",
++      "src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
++      "src/lib/auth/account-deletion.ts:286-291 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
+       "migrations/228_entitlements.sql:21",
+       "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)",
+-      "src/app/api/user-profile/reactivate/route.ts:160-167 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
++      "src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
+       "docs/specs/00-architecture/00_system_map.md:80",
+       "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+     ],
+@@ -221,9 +221,9 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/00-architecture/116_multi_product_architecture.md",
+         "evidence": [
+-          "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/app/api/user-profile/reactivate/route.ts:135 with status 'admin_managed'",
+-          "src/app/api/user-profile/reactivate/route.ts:138-143 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
+-          "src/app/api/user-profile/reactivate/route.ts:151-156 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
++          "src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/lib/auth/account-deletion.ts:270 with status 'admin_managed'",
++          "src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)",
++          "src/lib/auth/account-deletion.ts:286-291 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'",
+           "migrations/228_entitlements.sql:21",
+           "docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -239,7 +239,7 @@
+         "chain_position": "n/a",
+         "owner_spec": "docs/specs/02-web-admin/102_admin_notifications_tool.md",
+         "evidence": [
+-          "src/app/api/user-profile/reactivate/route.ts:160-167 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
++          "src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()",
+           "docs/specs/00-architecture/00_system_map.md:80",
+           "docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)"
+         ]
+@@ -250,7 +250,7 @@
+     "answer": "server_only",
+     "why": "A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself.",
+     "evidence": [
+-      "src/app/api/user-profile/reactivate/route.ts:26 (POST export)",
++      "src/app/api/user-profile/reactivate/route.ts:24 (POST export)",
+       "src/lib/api/with-api-envelope.ts:27-52"
+     ],
+     "fields": []
+@@ -261,7 +261,7 @@
+     "evidence": [
+       "src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)",
+       "src/lib/userProfile.schema.ts:122",
+-      "call site src/app/api/user-profile/reactivate/route.ts:24, :168",
++      "call site src/app/api/user-profile/reactivate/route.ts:22, :37",
+       "migrations/228_entitlements.sql:21"
+     ],
+     "offline": "none"
+@@ -272,7 +272,7 @@
+       "why": "classifyRoute(\"/api/user-profile/reactivate\") returns \"authenticated\" (executed 2026-09-15); the handler re-verifies the caller in-process.",
+       "evidence": [
+         "src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path",
+-        "getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:27; null -> 401 at :28-33 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
++        "getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:25; null -> 401 at :26-31 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217)."
+       ]
+     },
+     "rls_class": {
+@@ -306,7 +306,7 @@
+       "severity": "FAIL",
+       "blocking": true,
+       "when": "pre",
+-      "why": "guards.session must equal classifyRoute(\"/api/user-profile/reactivate\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:27; null -> 401 at :28-33 (deleg). Locked by reactivate-stripe.infra.test.ts, user-profiles.infra.test.ts."
++      "why": "guards.session must equal classifyRoute(\"/api/user-profile/reactivate\"), executed 2026-09-15 → \"authenticated\" plus the in-handler guard (getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:25; null -> 401 at :26-31 (deleg). Locked by reactivate-stripe.infra.test.ts, user-profiles.infra.test.ts."
+     },
+     {
+       "id": "contract_user_profile_reactivate__error_envelope",
+@@ -322,7 +322,7 @@
+       "severity": "FAIL",
+       "blocking": false,
+       "when": "post",
+-      "why": "The response is an explicit pick-by-name of 28 field(s) (src/app/api/user-profile/reactivate/route.ts:24 (same CLIENT_SAFE_JOINED_SELECT as /api/user-profile), src/lib/userProfile.schema.ts:85-112, :120-122, src/app/api/user-profile/reactivate/route.ts:168, :172), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
++      "why": "The response is an explicit pick-by-name of 28 field(s) (src/app/api/user-profile/reactivate/route.ts:22 (same CLIENT_SAFE_JOINED_SELECT as /api/user-profile), src/lib/userProfile.schema.ts:85-112, src/lib/auth/account-deletion.ts:255-257, src/app/api/user-profile/reactivate/route.ts:37, :60), so a column added upstream cannot leak; this check set-equals the projection to inputs.field_whitelist."
+     },
+     {
+       "id": "contract_user_profile_reactivate__schema_declared",
+@@ -358,28 +358,28 @@
+     "why": "Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape.",
+     "evidence": [
+       "src/lib/api/with-api-envelope.ts:27-52",
+-      "src/app/api/user-profile/reactivate/route.ts:30",
+-      "src/app/api/user-profile/reactivate/route.ts:47",
+-      "src/app/api/user-profile/reactivate/route.ts:56",
+-      "src/app/api/user-profile/reactivate/route.ts:172",
+-      "src/app/api/user-profile/reactivate/route.ts:176",
+-      "src/app/api/user-profile/reactivate/route.ts:30 (401)",
+-      "src/app/api/user-profile/reactivate/route.ts:47 (404)",
+-      "src/app/api/user-profile/reactivate/route.ts:56 (400)",
+-      "src/app/api/user-profile/reactivate/route.ts:65 (400)"
++      "src/app/api/user-profile/reactivate/route.ts:28",
++      "src/app/api/user-profile/reactivate/route.ts:43",
++      "src/app/api/user-profile/reactivate/route.ts:49",
++      "src/app/api/user-profile/reactivate/route.ts:60",
++      "src/app/api/user-profile/reactivate/route.ts:64",
++      "src/app/api/user-profile/reactivate/route.ts:28 (401)",
++      "src/app/api/user-profile/reactivate/route.ts:43 (404)",
++      "src/app/api/user-profile/reactivate/route.ts:49 (400)",
++      "src/app/api/user-profile/reactivate/route.ts:55 (400)"
+     ],
+     "classes": [
+       {
+         "class": "401",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:30 (code UNAUTHORIZED)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:28 (code UNAUTHORIZED)"
+       },
+       {
+         "class": "400",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:56 (code NOT_DELETED)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:49 (code NOT_DELETED)"
+       },
+       {
+         "class": "500",
+-        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:176 (code INTERNAL_ERROR)"
++        "ui": "{data:null,error:{code,message},meta:null} — src/app/api/user-profile/reactivate/route.ts:64 (code INTERNAL_ERROR)"
+       }
+     ]
+   },
+@@ -413,7 +413,7 @@
+     "answer": "logic_variables",
+     "why": "It consumes 1 operator-editable tunable(s) from the logic_variables table rather than a literal in code.",
+     "evidence": [
+-      "src/lib/entitlements/index.ts:308 (read); reached from src/app/api/user-profile/reactivate/route.ts:101",
++      "src/lib/entitlements/index.ts:308 (read); reached from src/lib/auth/account-deletion.ts:236",
+       "migrations/092_control_panel.sql:27"
+     ],
+     "logic_variables": [
+@@ -452,7 +452,7 @@
+     },
+     {
+       "what": "error classes outside the closed set are not representable: 404",
+-      "measured": "The handler returns 404 at src/app/api/user-profile/reactivate/route.ts:47; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
++      "measured": "The handler returns 404 at src/app/api/user-profile/reactivate/route.ts:43; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline.",
+       "check_id": "contract_user_profile_reactivate__error_envelope"
+     }
+   ],
+diff --git a/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json b/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json
+index ed0dc1970cf393869ef7ffb0ced329538e0e5fda..f755ebc2c948c39bcf17dc2387c98ed5650e8ac0 100644
+--- a/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json
++++ b/scripts/surfaces/platform_shared/F16/surfaces/web_login.content.json
+@@ -1,5 +1,5 @@
+ {
+-  "$comment": "MF-46 · the MaxBLD strings of the shared web sign-in screen (web_login, Spec 126 §11b.3: existing Buildo literals exempt by listed path; new MaxBLD strings from content). Source: the approved small-pages v7 mocks (operator 2026-11-11, verbatim: \"(1) Opening - Good (2) Log in - Good (3) Good (4) Good\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md \"Small pages v7.1 review\") and the login layout ruling (queue MF-46 dated note 2026-11-09: email + password, Forgot password, Log In, then Google; Create account link; no Remember me; tagline). Left out (plan v1 fold 6; plan v3 §12 fold 5): the link lifetime and the password minimum (GoTrue enforces both), Apple (the iOS app only), Show password and Resend link (no ruling). One text for every sign-up and reset outcome (no account enumeration).",
++  "$comment": "MF-46 · the MaxBLD strings of the shared web sign-in screen (web_login, Spec 126 §11b.3: existing Buildo literals exempt by listed path; new MaxBLD strings from content). Source: the approved small-pages v7 mocks (operator 2026-11-11, verbatim: \"(1) Opening - Good (2) Log in - Good (3) Good (4) Good\"; record ~/Buildo-scratch/mcfrontend/phase1/open-questions.md \"Small pages v7.1 review\") and the login layout ruling (queue MF-46 dated note 2026-11-09: email + password, Forgot password, Log In, then Google; Create account link; no Remember me; tagline). Left out (plan v1 fold 6; plan v3 §12 fold 5): the link lifetime and the password minimum (GoTrue enforces both), Apple (the iOS app only), Show password and Resend link (no ruling). One text for every sign-up and reset outcome (no account enumeration). Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; RR-0548, operator, verbatim: \"Q1b Q2B Q3A\" (~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2835), read as Q2 B: Show on passwords, the hint line, the busy label; prior text kept): Show password is now ruled and built (password.show, password.show.label, Small Pages v8 login.html:267), and the hint password.hint \"At least 6 characters.\" (create-account.html:268, reset-password.html:289) names the GoTrue minimum, which is supabase/config.toml minimum_password_length = 6: the one digit in this file, pinned to that setting by src/tests/maxbld-auth.logic.test.ts. The confirm hint reuses set.mismatch. Resend stays out (task-476). Dated 2026-11-30 (task-474 session 12 step 5b, RR-0582 \"must match Small Pages v8 exactly\"): field.email.placeholder \"you@example.com\" (login.html:266, create-account.html:267, reset-password.html:266), the one value with an @ (an example address, not a real one); the password boxes show their own label as the placeholder, as every frame draws it. Step 5c (RR-0582, RR-0586): field.name.placeholder \"Your name or team\" (create-account.html:266); the Create account terms box reuses the terms.agree.* and terms.required keys.",
+   "wordmark.max": "Max",
+   "wordmark.bld": "BLD",
+   "tagline": "Lot Intelligence",
+@@ -7,6 +7,11 @@
+   "field.email": "Email",
+   "field.password": "Password",
+   "field.name": "Full name",
++  "field.email.placeholder": "you@example.com",
++  "field.name.placeholder": "Your name or team",
++  "password.show": "Show",
++  "password.show.label": "Show password",
++  "password.hint": "At least 6 characters.",
+   "login.forgot": "Forgot password?",
+   "login.submit": "Log in",
+   "login.busy": "Logging in…",
+diff --git a/scripts/surfaces/report-page-capture.ts b/scripts/surfaces/report-page-capture.ts
+index 7db46ed8c401422c483b2712284ed68ff775e7c8..180ca607eecf328d0352ad539c9e356978ccc2ba 100644
+--- a/scripts/surfaces/report-page-capture.ts
++++ b/scripts/surfaces/report-page-capture.ts
+@@ -52,14 +52,97 @@ export const capturePages = (root: string): Map<string, string> => {
+ // (the page contract has no address field yet: the report's own address part stays pending). Before launch it is regenerated from one typical real
+ // lot with only the address changed (launch gate 4).
+ export const LANDING_SAMPLE = 'scripts/surfaces/parcel_product/F06/surfaces/web_landing.sample.json';
++// task-474 RR-0602 (operator 2026-11-30, "the sample report should have all fakes number to illustrate what a real one would look like"; RR-0603):
++// the sample's own `illustrative` field (landing-only data) fills the sample so it reads as a real report. Session 9 (RR-0604 "The report should be
++// the rull report with all options and no coming soo section"; RR-0609 "yes 8 options"): the field holds the eight options in order. An option
++// with `from` is a new section cloned from that built option (its value keys renamed, its scenario set) and every cloned value part must be
++// refilled; a part is filled from the option's own key `<role>#<brief>` or `<role>`, else the fills shared by every option (`common`).
++// `sections` fills a named section the same way; `drop` leaves sections out (the coming-soon list). The summary items are rebuilt from the
++// option sections in order (one item per option, the shape of the first sized item). It throws on a key that names no part, a cloned value left
++// unfilled, or any part left pending or empty ("—"). capturePages never calls this: the real report page and its goldens are unchanged.
++type Fills = Record<string, string>;
++const fillOf = (p: Json, own: Fills, common: Fills, used: Set<string>, tag: string): string | undefined => {
++  for (const [src, pre] of [[own, tag], [common, 'common']] as Array<[Fills, string]>) {
++    for (const k of [`${String(p.role)}#${String(p.brief)}`, String(p.role)]) {
++      if (src[k] !== undefined) { used.add(`${pre}.${k}`); return src[k]; }
++    }
++  }
++  return undefined;
++};
++const filled = (sec: Json, own: Fills, common: Fills, used: Set<string>, mustValues: boolean): Json => ({
++  ...sec,
++  parts: (sec.parts as Json[]).map((p) => {
++    const text = fillOf(p, own, common, used, String(sec.id));
++    if (text !== undefined) return { role: p.role, brief: p.brief, kind: 'content', text };
++    if (mustValues && p.kind === 'value') throw new Error(`landing sample: ${String(sec.id)}.${String(p.role)} (${String(p.brief)}) is a cloned value left unfilled`);
++    return p;
++  }),
++});
++export const applyIllustrative = (tree: Json, ill: Json): Json => {
++  const common = (ill?.common ?? {}) as Fills;
++  const named = (ill?.sections ?? {}) as Record<string, Fills>;
++  const drop = new Set((ill?.drop ?? []) as string[]);
++  const options = (ill?.options ?? []) as Array<{ id: string; from?: string; scenario?: string; parts: Fills }>;
++  const used = new Set<string>();
++  const src = tree.sections as Json[];
++  const byId = new Map(src.map((x) => [String(x.id), x]));
++  const lastOpt = [...src].reverse().find((x) => x.kind === 'option');
++  const clone = (o: (typeof options)[number]): Json => {
++    const t = byId.get(String(o.from));
++    if (t?.kind !== 'option') throw new Error(`landing sample: ${o.id} is cloned from ${String(o.from)}, which is not a built option`);
++    const parts = (t.parts as Json[]).map((p) => (typeof p.key === 'string' ? { ...p, key: p.key.replace(`${String(o.from)}.`, `${o.id}.`) } : { ...p }));
++    return filled({ ...t, id: o.id, scenario: o.scenario ?? t.scenario, parts }, o.parts, common, used, true);
++  };
++  const own = (id: string): Fills | undefined => options.find((o) => o.id === id && o.from === undefined)?.parts;
++  const out: Json[] = [];
++  for (const x of src) {
++    const id = String(x.id);
++    if (drop.has(id)) { used.add(`drop.${id}`); continue; }
++    if (x.kind === 'option') out.push(filled(x, own(id) ?? {}, common, used, false));
++    else if (named[id] !== undefined) out.push(filled(x, named[id], {}, used, false));
++    else out.push(x);
++    if (x === lastOpt) out.push(...options.filter((o) => o.from !== undefined).map(clone));
++  }
++  // The summary: one item per option section, in order, in the shape of the first sized item (label, title, max, value, unit).
++  const opts = out.filter((x) => x.kind === 'option');
++  const sections = out.map((x) => {
++    if (x.kind !== 'summary') return x;
++    const ps = x.parts as Json[];
++    const items: Json[][] = [];
++    for (const p of ps) { if (p.role === 'item.label') items.push([]); items.at(-1)?.push(p); }
++    const shape = items.find((it) => it.some((p) => p.role === 'item.value' && p.kind === 'ref'));
++    if (shape === undefined) throw new Error('landing sample: the summary has no sized item to rebuild from');
++    const head = ps.slice(0, ps.findIndex((p) => p.role === 'item.label'));
++    const rebuilt = opts.flatMap((o) => shape.map((p) => {
++      if (p.kind !== 'ref') return { ...p, option: o.id };
++      const ref = String(p.ref);
++      const part = (o.parts as Json[]).find((q) => q.role === ref);
++      if (part === undefined) throw new Error(`landing sample: ${String(o.id)} has no ${ref} for the summary`);
++      return { ...p, option: o.id, text: part.text };
++    }));
++    return { ...x, parts: [...head, ...rebuilt] };
++  });
++  const keys = [
++    ...Object.keys(common).map((k) => `common.${k}`),
++    ...Object.entries(named).flatMap(([id, f]) => Object.keys(f).map((k) => `${id}.${k}`)),
++    ...options.flatMap((o) => Object.keys(o.parts).map((k) => `${o.id}.${k}`)),
++    ...[...drop].map((id) => `drop.${id}`),
++  ];
++  const unused = keys.filter((k) => !used.has(k));
++  if (unused.length) throw new Error(`landing sample: illustrative keys name no part: ${unused.join(', ')}`);
++  const left = sections.flatMap((x) => (x.parts as Json[]).filter((p) => p.kind === 'pending' || p.text === '—').map((p) => `${String(x.id)}.${String(p.role)}`));
++  if (left.length) throw new Error(`landing sample: parts left pending: ${left.join(', ')}`);
++  return { ...tree, sections };
++};
++
+ export const captureLandingSample = (root: string): string => {
+   const files: Record<string, string> = {};
+   for (const p of PAGE_FP_FILES) files[p] = sha16(path.join(root, p));
+   const g = readJson(path.join(root, LANDING_SAMPLE)) as Json;
+   const next = {
+-    harness: g.harness, spec: g.spec, surface: g.surface, address: g.address,
++    harness: g.harness, spec: g.spec, surface: g.surface, address: g.address, illustrative: g.illustrative,
+     response_fixture: g.response_fixture,
+-    rendered_tree: buildPage(g.response_fixture, reportCtx),
++    rendered_tree: applyIllustrative(buildPage(g.response_fixture, reportCtx), g.illustrative),
+     fingerprint: { response_fixture: sha16Text(g.response_fixture), files },
+   };
+   return `${JSON.stringify(next, null, 2)}\n`;
+diff --git a/src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx b/src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8bb3ec52916f49821711207e3cde4cf043e0b91
+--- /dev/null
++++ b/src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx
+@@ -0,0 +1,28 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b (mount file), 11b.7 W8 (/account); docs/specs/03-mobile/96_mobile_subscription.md
++//            section 10 (the 30-day window); docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-31 (a mount file holds no display text),
++//            FE-60 (the act form buttons).
++//
++// task-474 (MF-100 · McWeb card 9; PLAN-474-v1 Group D, D3; RR-0546 "1 yes and add teh account delete") · the web delete page (mount file of
++// web_account_delete, states static and error, archetype STATIC, Daylight). Signed in only: maxbld.ca /account/delete is an authenticated host-table
++// row rewritten here (src/lib/auth/host-policy.ts). The session and the terms are read first (accountSession, as the Account page); a person already
++// pending deletion is sent to /account (its Keep). Delete posts to its server action; Keep my account is a link back to Account. In the (static)
++// group, so a failed read reaches the plain pages' error boundary. Per user, never cached.
++import type { Metadata } from 'next';
++import { redirect } from 'next/navigation';
++import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBinding';
++import { pool } from '@/lib/db/client';
++import { maxbldDeleteAccountAction } from '@/lib/supabase/maxbld-actions';
++import { ACCOUNT_DELETE, accountSession, readAccountDelete } from '@/lib/surfaces/maxbld-account';
++import { staticTitle } from '@/lib/surfaces/maxbld-static';
++
++export const metadata: Metadata = { title: staticTitle(ACCOUNT_DELETE, 'static') };
++export const dynamic = 'force-dynamic';
++
++export default async function MaxbldAccountDeletePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
++  const session = await accountSession(pool);
++  if ('redirect' in session) redirect(session.redirect);
++  const { error } = await searchParams;
++  const served = await readAccountDelete(pool, session.uid, error);
++  if ('redirect' in served) redirect(served.redirect);
++  return <StaticBinding tree={staticWebTree(served.page)} content={served.content} actions={{ deleteAccount: maxbldDeleteAccountAction }} />;
++}
+diff --git a/src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx b/src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a284ccc466bd77e54719b1ea516dcf1539755a0
+--- /dev/null
++++ b/src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx
+@@ -0,0 +1,16 @@
++// SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b (mount file); docs/specs/03-mobile/96_mobile_subscription.md section 10;
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-31 (a mount file holds no display text).
++//
++// task-474 (MF-100 · McWeb card 9; PLAN-474-v1 Group D, D3; RR-0548 Q3 A) · the public page after Delete (web_account_delete, state unauthorized: the closed state name of a signed-out visitor, surface.schema.json):
++// "Account scheduled for deletion", the window sentence and Back to log in. The person is signed out at that moment, so it reads nothing per request
++// and is drawn from the committed page row alone. maxbld.ca /account/deleted is a public host-table row rewritten here.
++import type { Metadata } from 'next';
++import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBinding';
++import { staticPage, staticTitle } from '@/lib/surfaces/maxbld-static';
++
++export const metadata: Metadata = { title: staticTitle('web_account_delete', 'unauthorized') };
++
++export default function MaxbldAccountDeletedPage() {
++  const { page, content } = staticPage('web_account_delete', 'unauthorized');
++  return <StaticBinding tree={staticWebTree(page)} content={content} />;
++}
+diff --git a/src/app/(maxbld)/parcel-tool/(static)/account/page.tsx b/src/app/(maxbld)/parcel-tool/(static)/account/page.tsx
+index 546744970cfe282a55711fa3d1f5a8f017c52f18..e7db88c40d676a012173d57d826d17f6718b1535 100644
+--- a/src/app/(maxbld)/parcel-tool/(static)/account/page.tsx
++++ b/src/app/(maxbld)/parcel-tool/(static)/account/page.tsx
+@@ -12,7 +12,7 @@ import type { Metadata } from 'next';
+ import { redirect } from 'next/navigation';
+ import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBinding';
+ import { pool } from '@/lib/db/client';
+-import { maxbldSignOutAction } from '@/lib/supabase/maxbld-actions';
++import { maxbldKeepAccountAction, maxbldSignOutAction } from '@/lib/supabase/maxbld-actions';
+ import { ACCOUNT, accountSession, readAccount, readSessionEmail } from '@/lib/surfaces/maxbld-account';
+ import { staticTitle } from '@/lib/surfaces/maxbld-static';
+ import { invoices, managePlan, paymentMethods } from './actions';
+@@ -26,5 +26,5 @@ export default async function MaxbldAccountPage({ searchParams }: { searchParams
+   const [{ error }, email] = await Promise.all([searchParams, readSessionEmail()]);
+   const served = await readAccount(pool, session.uid, email, error);
+   if ('redirect' in served) redirect(served.redirect);
+-  return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} actions={{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices }} />;
++  return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} actions={{ signOut: maxbldSignOutAction, managePlan, paymentMethods, invoices, keepAccount: maxbldKeepAccountAction }} />;
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx b/src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx
+index d689e625275eb10704d93e724beb4a8bb6502581..d0d927d7867cfdc89e5c13d281bcc647cfcc0065 100644
+--- a/src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx
++++ b/src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx
+@@ -6,6 +6,9 @@
+ // §2.8: `q` never logged). On mount it adds the cleaned, encoded values as the mail body of the one mail link whose data-topic is the fragment's
+ // topic (general when none). Each value has CR, LF and every control character turned into a space and is capped, then URI-encoded, so no mail
+ // header (cc, bcc) can be injected; nothing is ever written as HTML. It renders nothing.
++// Dated 2026-11-30 (task-474 session 13; RR-0586, Small Pages v8 help.html:297-314 "From report it"): the contact form takes the same prefill: the
++// Topic select picks the option of the fragment topic (the select's data-topics, in option order; a topic it does not list leaves General), and an
++// empty Message takes the cleaned body (a value, never HTML).
+ import { useEffect } from 'react';
+ 
+ /** The longest prefill value kept (characters). */
+@@ -27,13 +30,16 @@ export function prefillOf(hash: string): { topic: string; body: string } {
+   return { topic: p.get('topic') ?? 'general', body: [p.get('q'), p.get('parcel')].map(cleanValue).filter(Boolean).join('\n') };
+ }
+ 
++// task-474 session 15 (dated 2026-11-30; RR-0620 item 2): the page has no mail link, so the prefill writes no mail body into a link (prior: the fragment topic link's body); it picks the Topic option and fills the message.
+ export function HelpPrefill(): null {
+   useEffect(() => {
+     const { topic, body } = prefillOf(window.location.hash);
++    const select = document.querySelector<HTMLSelectElement>('select[data-topics]');
++    const at = (select?.dataset.topics ?? '').split(' ').indexOf(topic);
++    if (select && at >= 0) select.selectedIndex = at;
+     if (!body) return;
+-    for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-topic]')) {
+-      if (a.dataset.topic === topic) a.href = `${a.href.split('&body=')[0]}&body=${encodeURIComponent(body)}`; // idempotent (a re-run effect)
+-    }
++    const message = document.querySelector<HTMLTextAreaElement>('textarea[name="body"]');
++    if (message && message.value === '') message.value = body;
+   }, []);
+   return null;
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/icon.svg b/src/app/(maxbld)/parcel-tool/icon.svg
+new file mode 100644
+index 0000000000000000000000000000000000000000..441f40b62409e3e8aaf8f36c8a1ad36a3193ebbe
+--- /dev/null
++++ b/src/app/(maxbld)/parcel-tool/icon.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="2"/><path d="M7 20V12l7-5 7 5v8" fill="none" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/></svg>
+diff --git a/src/app/(maxbld)/parcel-tool/layout.tsx b/src/app/(maxbld)/parcel-tool/layout.tsx
+index 017251c575b53f2a604c63b01fd5559bcb150465..20fc701c8a2189fe5af15273192be0e4d8250a2e 100644
+--- a/src/app/(maxbld)/parcel-tool/layout.tsx
++++ b/src/app/(maxbld)/parcel-tool/layout.tsx
+@@ -1,19 +1,35 @@
+ // SPEC LINK: docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b.4 (Mantine CSS in @layer mantine beside Tailwind 4; Spec 33 amendment
+-//            2026-11-09), 11b.3 dated note 2026-11-11 (MF-44: the nested (maxbld) layout of the MaxBLD web pages, no root-layout move).
++//            2026-11-09), 11b.3 dated note 2026-11-11 (MF-44: the nested (maxbld) layout of the MaxBLD web pages, no root-layout move);
++//            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-61 (one Daylight table), FE-62 N2 (Inter on the MaxBLD web pages).
+ //
+ // MF-44 · the MaxBLD web pages' provider layout (listed in bindings.json providers): the layered library sheet, the colour-scheme script and the
+-// one provider module, forced dark (the S-002 search page is dark, Spec 117 §6.1). It reads nothing and gates nothing: each page gates itself first
+-// (require-parcel-tool-page.ts). The admin layout beside it keeps its forced light scheme (MF-37 batch C-2); nothing here is group-level.
++// one provider module. It reads nothing and gates nothing: each page gates itself first (require-parcel-tool-page.ts). The admin layout beside it
++// keeps its own forced light scheme (MF-37 batch C-2); nothing here is group-level.
++// Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-61; RR-0546, operator, verbatim: "All web is done in Daylight.  Every web or app page is in
++// Dayligtht - no confusion"; prior text kept as text: "forced dark (the S-002 search page is dark, Spec 117 §6.1)"): the scheme is forced light, so
++// Mantine's own text and controls default to ink on paper on every page under this layout (the sign-in pages, terms-accept, the plain pages, the
++// landing and the search page); the wrapper paints the paper ground and the ink text (report-page, report-ink) and carries the Inter class
++// (FE-62 N2, RR-0549: next/font/google at 400, 600, 700 and 800, as the approved artifact loads it), here only: src/app/layout.tsx is Buildo's.
++// Dated 2026-11-29 (task-474 Group C; FE-62 N1): the favicon is the house mark, linked at /icon.svg (a public host-table row rewritten to the committed
++// src/app/(maxbld)/parcel-tool/icon.svg; the internal path would meet the authenticated /parcel-tool prefix row on maxbld.ca).
++import type { Metadata } from 'next';
+ import type { ReactNode } from 'react';
+ import '@mantine/core/styles.layer.css';
+ import { ColorSchemeScript } from '@mantine/core';
++import { Inter } from 'next/font/google';
+ import { AdminMantineProvider } from '@/components/surfaces/web/AdminMantineProvider';
+ 
++export const metadata: Metadata = { icons: { icon: '/icon.svg' } };
++
++const inter = Inter({ subsets: ['latin'], weight: ['400', '600', '700', '800'], display: 'swap' });
++
+ export default function MaxbldParcelToolLayout({ children }: { children: ReactNode }) {
+   return (
+     <>
+-      <ColorSchemeScript forceColorScheme="dark" />
+-      <AdminMantineProvider scheme="dark">{children}</AdminMantineProvider>
++      <ColorSchemeScript forceColorScheme="light" />
++      <AdminMantineProvider scheme="light">
++        <div className={`${inter.className} min-h-screen bg-report-page text-report-ink`}>{children}</div>
++      </AdminMantineProvider>
+     </>
+   );
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/subscribe/actions.ts b/src/app/(maxbld)/parcel-tool/subscribe/actions.ts
+index 0db68258a2f86eefefb404c232cbd74691016330..db80c20c3a655502e332032207755d092070dea4 100644
+--- a/src/app/(maxbld)/parcel-tool/subscribe/actions.ts
++++ b/src/app/(maxbld)/parcel-tool/subscribe/actions.ts
+@@ -15,7 +15,7 @@
+ import { redirect } from 'next/navigation';
+ import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
+ import { logError } from '@/lib/logger';
+-import { LOGIN_TO_PLANS } from '@/lib/surfaces/maxbld-subscribe';
++import { SIGNUP_TO_PLANS } from '@/lib/surfaces/maxbld-subscribe';
+ import {
+   createParcelCheckout,
+   createParcelPortal,
+@@ -46,7 +46,8 @@ export async function startParcelCheckout(planKey: string): Promise<{ error: Che
+ export async function choosePlan(form: FormData): Promise<void> {
+   const plan = form.get('plan');
+   const result = await startParcelCheckout(typeof plan === 'string' ? plan : '');
+-  redirect(result.error === 'NOT_SIGNED_IN' ? LOGIN_TO_PLANS : `/subscribe?error=${result.error}`);
++  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): signed out the plan button goes to create account with the plans as the return path (prior LOGIN_TO_PLANS); nothing is created.
++  redirect(result.error === 'NOT_SIGNED_IN' ? SIGNUP_TO_PLANS : `/subscribe?error=${result.error}`);
+ }
+ 
+ /** Opens the MaxBLD Customer Portal on a closed flow (task-468: 'home' or 'payment_method_update'; any other value is 'home'); returns a
+diff --git a/src/app/(maxbld)/parcel-tool/subscribe/page.tsx b/src/app/(maxbld)/parcel-tool/subscribe/page.tsx
+index 4a48e30c809682cce9f90a3acfd968f7b004201c..6984bb418d5604d24e014b456c699805aaeba58b 100644
+--- a/src/app/(maxbld)/parcel-tool/subscribe/page.tsx
++++ b/src/app/(maxbld)/parcel-tool/subscribe/page.tsx
+@@ -2,6 +2,8 @@
+ //            docs/specs/02-web-admin/33_web_admin_engineering_protocol.md section 8 (a server page gates itself first),
+ //            docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-31 (a mount file holds no display text), FE-37, FE-59.
+ //
++// task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): the page is public now: maxbld.ca /subscribe is a public row and a signed-out visitor sees the signed-out state (web_plans static);
++// the sentences below about signed in only and the sign-in redirect are the prior text.
+ // task-466 (MF-86 · McWeb card 7) · the MaxBLD plans page (mount file of web_plans, archetype STATIC, Daylight). Signed in only: maxbld.ca /subscribe
+ // is an authenticated host-table row rewritten here (src/lib/auth/host-policy.ts); the session is read first (a signed-out visitor goes to sign-in
+ // with this page as the return path). It does not call the entitlement gate: a plan holder sees "You already have a plan", never a redirect, so the
+@@ -13,17 +15,17 @@ import { StaticBinding, staticWebTree } from '@/components/surfaces/web/StaticBi
+ import { sessionUid } from '@/lib/auth/require-parcel-tool-page';
+ import { pool } from '@/lib/db/client';
+ import { staticTitle } from '@/lib/surfaces/maxbld-static';
+-import { LOGIN_TO_PLANS, PLANS, readPlans } from '@/lib/surfaces/maxbld-subscribe';
++import { PLANS, readPlans } from '@/lib/surfaces/maxbld-subscribe';
+ import { choosePlan } from './actions';
+ 
+ export const metadata: Metadata = { title: staticTitle(PLANS, 'empty') };
+ export const dynamic = 'force-dynamic';
+ 
+ export default async function MaxbldPlansPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
++  // task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): public; signed out it renders the signed-out state (prior: a signed-out visitor was redirected to sign-in).
+   const uid = await sessionUid();
+-  if (!uid) redirect(LOGIN_TO_PLANS);
+   const { error } = await searchParams;
+-  const served = await readPlans(pool, uid, error);
++  const served = await readPlans(pool, uid ?? null, error);
+   if ('redirect' in served) redirect(served.redirect);
+   return <StaticBinding tree={staticWebTree(served.page)} content={served.content} values={served.values} actions={{ choosePlan }} />;
+ }
+diff --git a/src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx b/src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx
+index 42e88d1ae0b385ede6db94be95305711a210ebb0..e8c41d71fb3c300703be536cc55f9b6e2b356aff 100644
+--- a/src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx
++++ b/src/app/(maxbld)/parcel-tool/terms-accept/TermsAcceptClient.tsx
+@@ -3,6 +3,7 @@
+ //            ~/Buildo-scratch/mcfrontend/MF-46/DECISIONS-v1.md D-2 (b).
+ //
+ // MF-46 · the one checkbox (CASL: the terms box carries no marketing consent and is never pre-ticked). Every string from content.
++// Dated 2026-11-29 (task-474, MF-100 · McWeb card 9; FE-61; RR-0546): Daylight, the report-* tokens; the same one box, words and links.
+ import Link from 'next/link';
+ import { useRouter } from 'next/navigation';
+ import { useState } from 'react';
+@@ -14,7 +15,7 @@ export function TermsAcceptClient({ target }: { target: string }) {
+   const [agreed, setAgreed] = useState(false);
+   const [error, setError] = useState('');
+   const [busy, setBusy] = useState(false);
+-  const quiet = 'underline underline-offset-4 text-zinc-100';
++  const quiet = 'underline underline-offset-4 text-report-ink';
+ 
+   async function submit(e: React.FormEvent) {
+     e.preventDefault();
+@@ -34,19 +35,19 @@ export function TermsAcceptClient({ target }: { target: string }) {
+   }
+ 
+   return (
+-    <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-zinc-100">
++    <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-report-ink">
+       <h1 className="text-[28px]/[34px] font-bold tracking-tight">{t['terms.title']}</h1>
+-      <p className="mt-2 text-zinc-300">{t['terms.lead']}</p>
++      <p className="mt-2 text-report-muted">{t['terms.lead']}</p>
+       <form onSubmit={submit} className="mt-6 space-y-4">
+-        <label htmlFor="mx-terms" className="flex min-h-[44px] items-start gap-3 text-zinc-200">
+-          <input id="mx-terms" type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-5 w-5 accent-amber-500" />
++        <label htmlFor="mx-terms" className="flex min-h-[44px] items-start gap-3 text-report-ink">
++          <input id="mx-terms" type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-5 w-5 accent-report-amber" />
+           <span>
+             {t['terms.agree.before']} <Link className={quiet} href="/terms">{t['terms.agree.terms']}</Link> {t['terms.agree.and']}{' '}
+             <Link className={quiet} href="/privacy">{t['terms.agree.privacy']}</Link>
+           </span>
+         </label>
+-        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+-        <button type="submit" disabled={busy} className="w-full min-h-[48px] rounded-xl bg-amber-500 text-zinc-950 font-bold hover:bg-amber-400 disabled:opacity-60">
++        {error && <p role="alert" className="text-sm text-report-no">{error}</p>}
++        <button type="submit" disabled={busy} className="w-full min-h-[48px] rounded-xl bg-report-amber text-report-count-ink font-bold hover:bg-report-amber-hi disabled:opacity-60">
+           {t['terms.submit']}
+         </button>
+       </form>
+diff --git a/src/app/api/parcels/entitlement/route.ts b/src/app/api/parcels/entitlement/route.ts
+index c7437a049bec4ba77ff9bb50cf6e2e79117983a2..d6322b5441a3dbb80e856e4779e55fcbabfc3ef6 100644
+--- a/src/app/api/parcels/entitlement/route.ts
++++ b/src/app/api/parcels/entitlement/route.ts
+@@ -35,10 +35,10 @@ import { readParcelToolUsage } from '@/lib/entitlements';
+ import { logInfo } from '@/lib/logger';
+ import { formatDateDmyFixed } from '@/lib/parcels/lot-size-entry';
+ import { ParcelToolEntitlementResponseSchema } from './types';
++import { DELETION_WINDOW_DAYS } from '@/lib/auth/account-deletion'; // task-474 (MF-100, D1): the one window constant (prior: typed here)
+ 
+ const TAG = '[api/parcel-entitlement]';
+ const RATE_WINDOW_SEC = 60; // "a minute"; the count is a setting (task-454)
+-const DELETION_WINDOW_DAYS = 30; // task-271: the typed window of user-profile/route.ts and reactivate/route.ts (Spec 97 section 3)
+ const DAY_MS = 86_400_000;
+ const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' } as const;
+ 
+diff --git a/src/app/api/user-profile/delete/route.ts b/src/app/api/user-profile/delete/route.ts
+index 7c98e1b73a3ed07ec1ebb820880058f74aaba101..d404906afc06c93916d26c9aa3a9bcf8de96b273 100644
+--- a/src/app/api/user-profile/delete/route.ts
++++ b/src/app/api/user-profile/delete/route.ts
+@@ -1,23 +1,15 @@
+ // SPEC LINK: docs/specs/03-mobile/95_mobile_user_profiles.md §5 API Contract §6.3 Deletion
+ //            docs/specs/02-web-admin/20_stripe_web_checkout.md §6 (delete-time cancel)
++//
++// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D1; dated 2026-11-29): the deletion body moved UNCHANGED to src/lib/auth/account-deletion.ts
++// (requestAccountDeletion: the create-if-missing insert, the locked transaction, the orphan-subscription marker, the delete-time Stripe cancel and
++// its failure marker, and the KNOWN GAP note on sessions), so the web Account page's server action and this route share one implementation. This
++// route keeps its auth, its overarching try/catch and its responses: every outcome maps to the same status and body as before.
+ import { NextRequest, NextResponse } from 'next/server';
+ import { withApiEnvelope } from '@/lib/api/with-api-envelope';
+ import { getUserIdFromSession } from '@/lib/auth/get-user';
+-import { query, withTransaction } from '@/lib/db/client';
++import { requestAccountDeletion } from '@/lib/auth/account-deletion';
+ import { logError } from '@/lib/logger';
+-import { markAllEntitlementsCancelledPendingDeletion } from '@/lib/entitlements';
+-// cancelAllStripeSubscriptions (period-end, P26-26D) is the SHARED helper in
+-// @/lib/stripe/client so the delete-time cancel and the admin retry-cancel
+-// route stay byte-identical. Delete-time semantics: schedule
+-// cancel_at_period_end for every live sub (the deleter keeps the paid period;
+-// billing stops at period end — Spec 20 §6). Stripe fires
+-// customer.subscription.updated now and .deleted LATER at period end; the
+-// webhook's `IS DISTINCT FROM 'cancelled_pending_deletion'` fence keeps both
+-// from overwriting the deletion state. Reactivation within the 30-day window
+-// restores the LIVE Stripe status (WF3 2026-07-14): if the period-end sub is
+-// still live it lands 'active'/'past_due', else 'expired' — see
+-// reactivate/route.ts + Spec 95 §6.4.
+-import { cancelAllStripeSubscriptions } from '@/lib/stripe/client';
+ 
+ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
+   const uid = await getUserIdFromSession(request);
+@@ -29,149 +21,15 @@ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
+   }
+ 
+   try {
+-    // Create-if-missing (WF3 2026-11-11, MF-52 D-1 a; the pattern at
+-    // user-profile/route.ts:141). Sign-up creates only a `profiles` row
+-    // (migration 226:35-45), so a user who never hit PATCH /api/user-profile
+-    // has no user_profiles row. The old 404 here meant that user could not
+-    // delete their account in the app (App Store 5.1.1(v)).
+-    await query(`INSERT INTO user_profiles (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`, [uid]);
+-
+-    // Entitlements swap (`.cursor/phase1_plan.md` Item 4 W5): deletion is
+-    // account-level — account_deleted_at on user_profiles PLUS a fan-out to
+-    // EVERY entitlement row the user has (no product filter, deliberately:
+-    // 'cancelled_pending_deletion' must block re-subscribe on all products).
+-    // Both writes commit together or not at all (fold: withTransaction added
+-    // this phase — a mid-write failure must not leave a deleted account with
+-    // live entitlements, or vice versa). The row is read FOR UPDATE inside the
+-    // same transaction (panel security F6), so the idempotency check, the
+-    // stored Stripe customer and the write all use one locked row.
+-    const outcome = await withTransaction(async (client) => {
+-      const locked = await client.query<{ account_deleted_at: string | null; stripe_customer_id: string | null }>(
+-        `SELECT account_deleted_at, stripe_customer_id FROM user_profiles WHERE user_id = $1 FOR UPDATE`,
+-        [uid],
+-      );
+-      const row = locked.rows[0];
+-      if (!row) return { kind: 'no_profile' as const };
+-
+-      // Idempotency: already deleted → 200
+-      if (row.account_deleted_at) return { kind: 'already_deleted' as const };
+-
+-      // A subscription with no stored customer (panel security F1): checkout
+-      // could create a Stripe Customer it failed to store, so the cancel below
+-      // has nothing to call. Mark the debt with the existing
+-      // stripe_cancel_failed_at marker so the operator sweep
+-      // (docs/runbook/stripe_cancel_failed_sweep.md) cancels it by hand.
+-      let orphanSubscriptionId: string | null = null;
+-      if (!row.stripe_customer_id) {
+-        const subs = await client.query<{ stripe_subscription_id: string }>(
+-          `SELECT stripe_subscription_id FROM entitlements
+-           WHERE user_id = $1 AND stripe_subscription_id IS NOT NULL
+-           LIMIT 1`,
+-          [uid],
+-        );
+-        orphanSubscriptionId = subs.rows[0]?.stripe_subscription_id ?? null;
+-      }
+-
+-      await client.query(
+-        `UPDATE user_profiles
+-         SET account_deleted_at = NOW(),
+-             stripe_cancel_failed_at = CASE WHEN $2 THEN NOW() ELSE stripe_cancel_failed_at END,
+-             updated_at = NOW()
+-         WHERE user_id = $1`,
+-        [uid, orphanSubscriptionId !== null],
+-      );
+-      await markAllEntitlementsCancelledPendingDeletion(client, uid);
+-      return {
+-        kind: 'deleted' as const,
+-        stripeCustomerId: row.stripe_customer_id,
+-        orphanSubscriptionId,
+-      };
+-    });
+-
+-    if (outcome.kind === 'no_profile') {
+-      // The insert above ran, so a missing row here is data corruption (same
+-      // handling as subscribe/session's no_profile branch).
+-      logError('[user-profile/delete]', new Error('No user_profiles row after create-if-missing'), {
+-        event: 'data_inconsistency',
+-        uid,
+-      });
++    const outcome = await requestAccountDeletion(uid);
++    if (outcome === 'no_profile') {
++      // Logged in the lib (event data_inconsistency), as before.
+       return NextResponse.json(
+         { data: null, error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' }, meta: null },
+         { status: 500 },
+       );
+     }
+-    if (outcome.kind === 'already_deleted') {
+-      return NextResponse.json({ data: { ok: true }, error: null, meta: null });
+-    }
+-
+-    if (outcome.orphanSubscriptionId) {
+-      logError('[user-profile/delete]', new Error('Subscription has no stored Stripe customer; cancel marked for the operator sweep'), {
+-        uid,
+-        stage: 'stripe_cancel_no_customer',
+-        stripe_subscription_id: outcome.orphanSubscriptionId,
+-      });
+-    }
+-
+-    // Delete-time Stripe cancel (P26-26D): schedule cancel_at_period_end for
+-    // every live subscription (user ruling 2026-07-12 — deleter keeps the paid
+-    // period; billing stops at period end). Loud-non-fatal: a Stripe outage must not block the
+-    // user's right to delete — the failure is logged AND durably marked in
+-    // stripe_cancel_failed_at so the operator sweep
+-    // (docs/runbook/stripe_cancel_failed_sweep.md) retries it. Without the
+-    // marker, a swallowed failure means a deleted user keeps getting billed.
+-    const stripeCustomerId = outcome.stripeCustomerId;
+-    if (stripeCustomerId) {
+-      try {
+-        await cancelAllStripeSubscriptions(stripeCustomerId);
+-      } catch (stripeErr) {
+-        logError('[user-profile/delete]', stripeErr, {
+-          uid,
+-          stage: 'stripe_cancel',
+-          stripe_customer_id: stripeCustomerId,
+-        });
+-        try {
+-          await query(
+-            `UPDATE user_profiles SET stripe_cancel_failed_at = NOW(), updated_at = NOW()
+-             WHERE user_id = $1`,
+-            [uid],
+-          );
+-        } catch (markerErr) {
+-          // Even the marker write failed — the logError above is the last
+-          // line of visibility; the sweep also cross-checks Stripe directly.
+-          logError('[user-profile/delete]', markerErr, { uid, stage: 'stripe_cancel_marker' });
+-        }
+-      }
+-    }
+-
+-    // KNOWN GAP, intentionally NOT implemented as a ban — flagged for
+-    // Security sign-off rather than shipped as a guess (P1-G5 Admin-SDK-
+-    // successor site for Firebase's `revokeRefreshTokens`).
+-    //
+-    // `@supabase/supabase-js`'s GoTrueAdminApi (confirmed via source read of
+-    // this installed version) has NO "invalidate all existing sessions for
+-    // a user id, without blocking future sign-in" method:
+-    //   - `admin.signOut(jwt, scope)` takes the USER'S OWN live JWT (which
+-    //     this server-side deletion flow does not have), not a uid — it
+-    //     cannot be called here at all.
+-    //   - `admin.updateUserById(uid, { ban_duration })` is the closest
+-    //     primitive but is semantically WRONG for this call site: it blocks
+-    //     the account from EVER signing in again until unbanned, which
+-    //     directly conflicts with this route's own 30-day reactivation
+-    //     window (`user-profile/reactivate/route.ts` restores the account
+-    //     — banning here with no matching unban on that path would
+-    //     permanently lock out every reactivated user, a worse regression
+-    //     than leaving the existing session live for its natural ~1hr
+-    //     expiry).
+-    // Net effect: a deleted user's already-issued access token remains
+-    // valid until its own natural expiry (unchanged Supabase default ~1hr)
+-    // instead of being force-revoked immediately. DB state
+-    // (`account_deleted_at`) is authoritative and already gates every
+-    // route that matters; this is a narrower blast radius than the
+-    // Firebase-era immediate revocation, not a correctness bug in the
+-    // deletion itself. Revisit if/when a wave touches
+-    // `user-profile/reactivate/route.ts` and can implement ban+unban as a
+-    // matched pair.
+-
++    // deleted, or already_deleted (idempotent: 200).
+     return NextResponse.json({ data: { ok: true }, error: null, meta: null });
+   } catch (err) {
+     logError('[user-profile/delete]', err, { uid });
+diff --git a/src/app/api/user-profile/reactivate/route.ts b/src/app/api/user-profile/reactivate/route.ts
+index c39e3012fb63bebef46049afab0d284ba9d34a00..eede1af01688a96c2597102bdfb98731b0ad6dbe 100644
+--- a/src/app/api/user-profile/reactivate/route.ts
++++ b/src/app/api/user-profile/reactivate/route.ts
+@@ -7,19 +7,17 @@
+ // product's row gets its real live status back; any product still stuck in
+ // 'cancelled_pending_deletion' with no live subscription falls to 'expired'
+ // (the catch-all — nothing is left stuck in the deletion state).
++// task-474 (MF-100 · McWeb card 9, PLAN-474-v1 Group D, D1; dated 2026-11-29): the body moved UNCHANGED to src/lib/auth/account-deletion.ts
++// (keepAccount: the profile read, the 30-day check, the live Stripe status read, the restore transaction; cancel_at_period_end is still NOT
++// cleared, RULED 2026-07-14, review_followups D3). The client-safe profile select below stays here and runs inside that transaction through the
++// callback; every outcome maps to the same status and body as before.
+ import { NextRequest, NextResponse } from 'next/server';
+ import { withApiEnvelope } from '@/lib/api/with-api-envelope';
+ import { getUserIdFromSession } from '@/lib/auth/get-user';
+-import { query, pool, withTransaction } from '@/lib/db/client';
++import { keepAccount } from '@/lib/auth/account-deletion';
+ import { logError } from '@/lib/logger';
+-import { getStripeClient, deriveEffectiveStripeStatusByProduct, type StripeManagedStatus } from '@/lib/stripe/client';
+ import { CLIENT_SAFE_JOINED_SELECT } from '@/lib/userProfile.schema';
+-import {
+-  LEAD_GEN_ENTITLEMENT_JOIN,
+-  upsertEntitlementStatus,
+-  isUuid,
+-  type Product,
+-} from '@/lib/entitlements';
++import { LEAD_GEN_ENTITLEMENT_JOIN } from '@/lib/entitlements';
+ 
+ const PROFILE_SELECT_SQL = `SELECT ${CLIENT_SAFE_JOINED_SELECT} FROM user_profiles up ${LEAD_GEN_ENTITLEMENT_JOIN} WHERE up.user_id = $1`;
+ 
+@@ -33,143 +31,33 @@ export const POST = withApiEnvelope(async function POST(request: NextRequest) {
+   }
+ 
+   try {
+-    const rows = await query<{
+-      account_deleted_at: string | null;
+-      account_preset: string | null;
+-      stripe_customer_id: string | null;
+-    }>(
+-      `SELECT account_deleted_at, account_preset, stripe_customer_id FROM user_profiles WHERE user_id = $1`,
+-      [uid],
+-    );
++    // P24-24A — the response returns only the client-safe column list,
++    // matching the /api/user-profile GET+PATCH convention.
++    const outcome = await keepAccount(uid, async (client) => {
++      const full = await client.query<Record<string, unknown>>(PROFILE_SELECT_SQL, [uid]);
++      return full.rows[0] ?? null;
++    });
+ 
+-    if (rows.length === 0) {
++    if (outcome.kind === 'not_found') {
+       return NextResponse.json(
+         { data: null, error: { code: 'NOT_FOUND', message: 'Profile not found' }, meta: null },
+         { status: 404 },
+       );
+     }
+-
+-    const { account_deleted_at, account_preset, stripe_customer_id } = rows[0]!;
+-
+-    if (!account_deleted_at) {
++    if (outcome.kind === 'not_deleted') {
+       return NextResponse.json(
+         { data: null, error: { code: 'NOT_DELETED', message: 'Account is not in a deleted state' }, meta: null },
+         { status: 400 },
+       );
+     }
+-
+-    const deletedAt = new Date(account_deleted_at);
+-    const daysElapsed = (Date.now() - deletedAt.getTime()) / 86_400_000;
+-    if (daysElapsed >= 30) {
++    if (outcome.kind === 'window_expired') {
+       return NextResponse.json(
+         { data: null, error: { code: 'RECOVERY_WINDOW_EXPIRED', message: '30-day recovery window has passed' }, meta: null },
+         { status: 400 },
+       );
+     }
+ 
+-    // Determine the per-product statuses to restore.
+-    //  - Manufacturer is a comp/admin_managed account, independent of Stripe —
+-    //    it must NEVER see the consumer paywall, so it skips the Stripe read.
+-    //    admin_managed is restored on lead_gen specifically (the only product
+-    //    a manufacturer account holds in the single-product window — plan
+-    //    Item 4 W4's stated assumption); any OTHER product's row still falls
+-    //    through the catch-all below so nothing stays deletion-stuck.
+-    //  - Everyone else: because delete now schedules PERIOD-END cancel (the
+-    //    2026-07-12 ruling), subs stay LIVE until period end. A user who
+-    //    reactivates within that already-paid window should get each product's
+-    //    real live status back (RULED 2026-07-14 — review_followups D3), not
+-    //    be forced to re-subscribe. deriveEffectiveStripeStatusByProduct is
+-    //    the money-loop SSOT (shared with the admin reconcile route). We do
+-    //    NOT clear cancel_at_period_end — access lasts the remaining paid
+-    //    period, then lapses to 'expired' via the period-end `.deleted`
+-    //    webhook unless the user re-subscribes.
+-    //  - LOUD-NON-FATAL: a Stripe outage / unconfigured key must never block
+-    //    reactivation — fall back to the expired catch-all and log. The
+-    //    account is restored either way; a subsequent webhook or admin
+-    //    reconcile corrects the status. (Stripe I/O happens BEFORE the
+-    //    transaction — §R9, never hold a txn across network calls.)
+-    let restoredByProduct = new Map<Product, StripeManagedStatus>();
+-    const isManufacturer = account_preset === 'manufacturer';
+-    if (!isManufacturer && stripe_customer_id) {
+-      try {
+-        const stripe = getStripeClient();
+-        const subs = await stripe.subscriptions.list({
+-          customer: stripe_customer_id,
+-          status: 'all',
+-          limit: 100,
+-        });
+-        restoredByProduct = await deriveEffectiveStripeStatusByProduct(pool, subs.data);
+-      } catch (stripeErr) {
+-        logError('[user-profile/reactivate] live Stripe status read failed; defaulting to expired', stripeErr, {
+-          uid,
+-        });
+-        restoredByProduct = new Map();
+-      }
+-    }
+-
+-    // Stripe bookkeeping on reactivation (P26 review + WF3 2026-07-14 round-2):
+-    //   - stripe_cancel_failed_at = NULL: retire any moot delete-time cancel
+-    //     debt (the user is staying). Known edge: if the delete-time cancel
+-    //     itself FAILED, the sub was never scheduled to cancel, so clearing the
+-    //     marker leaves a fully-live sub — benign (favors the user; nothing left
+-    //     to retry-cancel once reactivated). Spec 95 §6.4 Known Failure Modes
+-    //     (Regression Guardian F3).
+-    //   - last_stripe_event_at = NOW() on every touched entitlement row:
+-    //     RE-STAMP the out-of-order watermark to the reactivation instant — do
+-    //     NOT clear it to NULL. On the live-restore path the customer/sub ids
+-    //     are UNCHANGED, so the superseded-subscription fence passes for every
+-    //     event and the watermark is the ONLY guard against a stale/delayed
+-    //     same-subscription event (e.g. an already-resolved
+-    //     invoice.payment_failed) downgrading the freshly-restored status.
+-    //     NULL would DISABLE it (`last_stripe_event_at IS NULL OR ... <` is
+-    //     unconditionally true — Regression Guardian). NOW() keeps it
+-    //     forward-only: the genuine future period-end `.deleted`
+-    //     (created > now) still applies; stale events are rejected. Applied to
+-    //     the catch-all too, for the same reason (judgment call — the plan's
+-    //     catch-all SQL omitted it, but the fence rationale is identical).
+-    const updated = await withTransaction(async (client) => {
+-      // isUuid guard: pre-229 dev uid shapes cannot key an entitlements row
+-      // (UUID FK) — the account-level restore below still applies.
+-      if (isUuid(uid)) {
+-        if (isManufacturer) {
+-          await upsertEntitlementStatus(client, uid, 'lead_gen', 'admin_managed');
+-        } else {
+-          for (const [product, status] of restoredByProduct) {
+-            await client.query(
+-              `UPDATE entitlements
+-               SET status = $3, last_stripe_event_at = NOW(), updated_at = NOW()
+-               WHERE user_id = $1 AND product = $2`,
+-              [uid, product, status],
+-            );
+-          }
+-        }
+-        // Catch-all: any product with no live Stripe subscription found leaves
+-        // the deletion state as 'expired' — nothing stays stuck (plan Item 4
+-        // W4). Ordering matters: the per-product restores above have already
+-        // moved their rows OFF 'cancelled_pending_deletion', so this only
+-        // touches the genuinely unrestored rows.
+-        await client.query(
+-          `UPDATE entitlements
+-           SET status = 'expired', last_stripe_event_at = NOW(), updated_at = NOW()
+-           WHERE user_id = $1 AND status = 'cancelled_pending_deletion'`,
+-          [uid],
+-        );
+-      }
+-      // P24-24A — the response returns only the client-safe column list,
+-      // matching the /api/user-profile GET+PATCH convention.
+-      await client.query(
+-        `UPDATE user_profiles
+-         SET account_deleted_at = NULL,
+-             stripe_cancel_failed_at = NULL,
+-             updated_at = NOW()
+-         WHERE user_id = $1`,
+-        [uid],
+-      );
+-      const full = await client.query<Record<string, unknown>>(PROFILE_SELECT_SQL, [uid]);
+-      return full.rows[0] ?? null;
+-    });
+-
+-    return NextResponse.json({ data: updated, error: null, meta: null });
++    return NextResponse.json({ data: outcome.profile, error: null, meta: null });
+   } catch (err) {
+     logError('[user-profile/reactivate]', err, { uid });
+     return NextResponse.json(
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 3169d46e87cb7f3cb423cd7b56b97682d8664847..ad06dced63f853d4f1ba11d05fa4a8c8d6e7b2e2 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -1,6 +1,9 @@
+ /* MF-37 (Spec 33 amendment 2026-11-09): the cascade order. Mantine and mantine-datatable sheets (imported only by the admin provider layout, layered) sit after Tailwind base and before components/utilities, so utilities still win. */
+ @layer theme, base, mantine, mantine-datatable, components, utilities;
+ @import "tailwindcss";
++/* task-474 step D (RR-0601): the landing sample animation styles (one file beside LandingSampleAnimation.tsx; imported here so the node scripts
++   that read the binding never load a stylesheet). */
++@import "../components/surfaces/web/landing-sample.css";
+ 
+ /* Pipeline tile attention flash — pulses background color (not opacity)
+    so the effect is visible on white-on-white layouts. */
+@@ -121,6 +124,12 @@
+   --color-report-field: #8a8172; /* control edges at 3:1 (mock --field; operator fix 4, 2026-11-14) */
+   --shadow-report-card: 0 1px 2px rgba(70,50,20,.05), 0 10px 28px -6px rgba(70,50,20,.10), 0 28px 60px -24px rgba(70,50,20,.14); /* option cards and the lot-size box (mock --sh-2; operator fix 5) */
+   --color-report-no-ring: #b3261e59; /* refused pill border .35 */
++  /* task-474 (MF-100, McWeb card 9; RR-0545, RR-0546; orchestrator decision D3, 2026-11-29): the approved Lot Intelligence landing (landing-v11/src.html:63-72) uses three colours and two shadows the report mock lacks; each colour has its twin in mobile/tailwind.config.js (report-colours.logic.test.ts). */
++  --color-report-band: #ebe5da; /* the band behind the figures and the footer (artifact --band) */
++  --color-report-wordmark: #b45309; /* BLD of the wordmark, large text only (artifact --wm; 4.45:1 on paper, 4.01:1 on the band) */
++  --color-report-amber-hi: #fbbf24; /* the main button hover (artifact --amber-hi) */
++  --shadow-report-small: 0 1px 2px rgba(70,50,20,.06), 0 1px 1px rgba(70,50,20,.03); /* artifact --sh-1 */
++  --shadow-report-deep: 0 2px 4px rgba(70,50,20,.06), 0 24px 64px -12px rgba(70,50,20,.22); /* artifact --sh-3: the sample frame and the trial plan box */
+ 
+   /* Semantic token aliases (Procore-inspired construction material naming) */
+   --color-amber-hardhat: #F59E0B;
+@@ -188,6 +197,15 @@
+   .report-check-verb, .report-check-skip { display: none; }
+ }
+ 
++/* task-474 (MF-100; PLAN-474-v1 section 3 Hand-off, R-D3 "one hand-off": the report must not arrive twice): in the landing's one frame the demo is
++   followed by the sample itself, so the shared loading view's "View report" link is not drawn there (display none: out of the page and the tab
++   order). Skip stays. The shared view is unchanged everywhere else (src/components/report/ReportView.tsx is not this card's file). Locked by
++   src/tests/surfaces/web-landing.logic.test.ts (task-474 T7). */
++.landing-frame [data-block="checked-open"] { display: none; }
++/* task-474 walk fix step 2b (RR-0581; landing-v11/src.html:143, :433): the frame bar draws the one Skip pill (to #sample); the loading view's own quiet
++   Skip link is not drawn inside the frame (display none), so the frame has one Skip. */
++.landing-frame [data-block="checked-skip"] { display: none; }
++
+ /* MF-76 (Spec 126 11b.3 dated note 2026-11-11; plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 section 3.3, section 12 fold 9): the landing's
+    sample region fades in when the processing demo ends, at the server's minimum --reveal (set only when the demo is shown). Opacity only, never
+    display: the sample stays in the accessibility tree and keyboard-reachable; one run, never infinite. The hidden start comes only from fill-mode
+diff --git a/src/components/auth/LoginForm.tsx b/src/components/auth/LoginForm.tsx
+index 29bd5f8d5e2140de1e663f6e57dcc2cae6da2ec6..572b7639378f099b69d0f3a476d3841cbe477c5f 100644
+--- a/src/components/auth/LoginForm.tsx
++++ b/src/components/auth/LoginForm.tsx
+@@ -63,6 +63,8 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+   const [accountType, setAccountType] = useState<AccountType>('individual');
+   const [error, setError] = useState('');
+   const [loading, setLoading] = useState(false);
++  // task-474 (RR-0548 Q2 B): which MaxBLD password boxes show their text (the Show control); unused by the Buildo screen.
++  const [shown, setShown] = useState<Record<string, boolean>>({});
+ 
+   // MFA step-up state. `mfaFactorId` non-null is what switches the form into
+   // the code-entry view. `mfaChallengeId` is re-fetched on every attempt
+@@ -130,12 +132,18 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+   // MaxBLD screen state (unused by the Buildo screen).
+   const [confirm, setConfirm] = useState('');
+   const [outcome, setOutcome] = useState<'' | 'sent' | 'done' | 'expired'>('');
++  // task-474 step 5c (RR-0586, RR-0605 item 5): the Create account terms box; unticked, the button stays enabled and names the box.
++  const [agreed, setAgreed] = useState(false);
+ 
+   async function handleMaxbldSubmit(e: React.FormEvent) {
+     e.preventDefault();
+     if (!variant) return;
+     const t = variant.text;
+     setError('');
++    if (variant.mode === 'signup' && !agreed) {
++      setError(t['terms.required']);
++      return;
++    }
+     if (variant.mode === 'set' && password !== confirm) {
+       setError(t['set.mismatch']);
+       return;
+@@ -195,12 +203,32 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+     setMfaError('');
+   }
+ 
++  // task-474 (MF-100 · McWeb card 9; FE-61; RR-0546 "Every web or app page is in Dayligtht - no confusion"; dated 2026-11-29): the MaxBLD screen
++  // draws the Daylight tokens (report-*; Small Pages v8 frames 2 to 4); same words, links and states. The Buildo screen below is unchanged (pinned
++  // byte for byte in src/tests/maxbld-auth.logic.test.ts).
+   function renderMaxbld(v: LoginVariant) {
+     const t = v.text;
+-    const field = 'w-full min-h-[48px] px-3 rounded-xl bg-zinc-950 border border-zinc-500 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-500';
+-    const label = 'block text-sm font-medium text-zinc-200 mb-2';
+-    const primary = 'w-full min-h-[48px] rounded-xl bg-amber-500 text-zinc-950 font-bold hover:bg-amber-400 disabled:opacity-60';
+-    const quiet = 'inline-flex min-h-[44px] items-center text-zinc-100 underline-offset-4 hover:underline';
++    // task-474 step 5b (RR-0582; Small Pages v8 login.html:107-109, 127, 141): labels 600 14/20 t2, fields 12/16 inside with grey placeholders,
++    // the amber button with its shadow (the navCta pattern), and the bold underlined text link.
++    const field = 'w-full min-h-[48px] px-4 py-3 rounded-xl bg-report-card border border-report-field text-[16px]/[24px] text-report-ink placeholder:text-report-soft focus:outline-none focus:ring-2 focus:ring-report-amber';
++    const label = 'text-[14px]/[20px] font-semibold text-report-muted';
++    const primary = 'w-full min-h-[48px] rounded-xl bg-report-amber text-[16px]/[24px] text-report-count-ink font-bold shadow-[0_1px_2px_rgba(70,50,20,.12),0_6px_16px_rgba(217,119,6,.2)] hover:bg-report-amber-hi disabled:opacity-60';
++    const inlineLink = 'font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink'; // a link inside a sentence (.link)
++    const link = 'inline-flex min-h-[44px] items-center font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink';
++    const quiet = 'inline-flex min-h-[44px] items-center text-report-ink underline-offset-4 hover:underline';
++    const footLink = 'inline-flex min-h-[44px] items-center text-report-muted no-underline hover:text-report-ink'; // login.html:174 .foot a
++    // task-474 (RR-0548 Q2 B; Small Pages v8 login.html:267, create-account.html:268, reset-password.html:289-290): a password box with its Show
++    // control (a type=button toggle of this box only, aria-pressed) and, where the frame draws one, its hint line under the box.
++    const passwordBox = (id: string, text: string, value: string, set: (x: string) => void, autoComplete: string, hint?: string) => (
++      <div className="grid gap-2">
++        <label htmlFor={id} className={label}>{text}</label>
++        <div className="relative">
++          <input id={id} type={shown[id] === true ? 'text' : 'password'} placeholder={text} autoComplete={autoComplete} required value={value} onChange={(e) => set(e.target.value)} className={`${field} pr-20`} {...(hint === undefined ? {} : { 'aria-describedby': `${id}-h` })} />
++          <button type="button" aria-pressed={shown[id] === true} aria-label={t['password.show.label']} onClick={() => setShown((s) => ({ ...s, [id]: s[id] !== true }))} className="absolute inset-y-0 right-4 inline-flex min-h-[44px] min-w-[44px] items-center justify-end text-[14px]/[20px] font-semibold text-report-ink underline underline-offset-[3px] decoration-report-field hover:decoration-report-ink">{t['password.show']}</button>
++        </div>
++        {hint !== undefined && <p id={`${id}-h`} className="text-[13px]/[18px] text-report-soft">{hint}</p>}
++      </div>
++    );
+     const KEYS: Record<LoginVariant['mode'], { title: AuthKey; submit: AuthKey; busy: AuthKey }> = {
+       login: { title: 'login.title', submit: 'login.submit', busy: 'login.busy' },
+       signup: { title: 'signup.title', submit: 'signup.submit', busy: 'signup.busy' },
+@@ -210,8 +238,8 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+     const k = KEYS[v.mode];
+     const status = (title: string, body: string, href: string, link: string) => (
+       <section aria-live="polite">
+-        <h1 className="text-[22px]/[28px] font-bold text-zinc-100">{title}</h1>
+-        <p className="mt-2 text-zinc-300">{body}</p>
++        <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{title}</h1>
++        <p className="mt-2 text-report-muted">{body}</p>
+         <Link className={quiet} href={href}>{link}</Link>
+       </section>
+     );
+@@ -223,67 +251,69 @@ export function LoginForm({ onSuccess, variant }: LoginFormProps) {
+     else
+       body = (
+         <>
+-          <h1 className="text-[28px]/[34px] font-bold tracking-tight text-zinc-100">{t[k.title]}</h1>
+-          {v.mode === 'signup' && <p className="mt-2 text-zinc-300">{t['signup.lead']}</p>}
+-          {v.mode === 'reset' && <p className="mt-2 text-zinc-300">{t['reset.lead']}</p>}
+-          <form onSubmit={handleMaxbldSubmit} className="mt-6 space-y-4">
++          <div className="grid gap-2">
++            <h1 className="text-[22px]/[28px] font-bold tracking-[-.01em] text-report-ink">{t[k.title]}</h1>
++            {v.mode === 'signup' && <p className="text-report-muted">{t['signup.lead']}</p>}
++            {v.mode === 'reset' && <p className="text-report-muted">{t['reset.lead']}</p>}
++          </div>
++          <form onSubmit={handleMaxbldSubmit} className="grid gap-4">
+             {v.mode === 'signup' && (
+-              <div>
++              <div className="grid gap-2">
+                 <label htmlFor="mx-name" className={label}>{t['field.name']}</label>
+-                <input id="mx-name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className={field} />
++                <input id="mx-name" type="text" placeholder={t['field.name.placeholder']} autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className={field} />
+               </div>
+             )}
+             {v.mode !== 'set' && (
+-              <div>
++              <div className="grid gap-2">
+                 <label htmlFor="mx-email" className={label}>{t['field.email']}</label>
+-                <input id="mx-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
++                <input id="mx-email" type="email" placeholder={t['field.email.placeholder']} autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+               </div>
+             )}
+-            {v.mode !== 'reset' && (
+-              <div>
+-                <label htmlFor="mx-password" className={label}>{v.mode === 'set' ? t['set.field.password'] : t['field.password']}</label>
+-                <input id="mx-password" type="password" autoComplete={v.mode === 'login' ? 'current-password' : 'new-password'} required value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
+-              </div>
+-            )}
+-            {v.mode === 'set' && (
+-              <div>
+-                <label htmlFor="mx-confirm" className={label}>{t['set.field.confirm']}</label>
+-                <input id="mx-confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} className={field} />
+-              </div>
++            {v.mode !== 'reset' && passwordBox('mx-password', v.mode === 'set' ? t['set.field.password'] : t['field.password'], password, setPassword, v.mode === 'login' ? 'current-password' : 'new-password', v.mode === 'login' ? undefined : t['password.hint'])}
++            {v.mode === 'signup' && (
++              // task-474 step 5c (create-account.html:269, .form .sw :114-121; the terms step's box, TermsAcceptClient.tsx): the box first, 22, 12 apart.
++              <label htmlFor="mx-terms" className="flex min-h-[44px] items-center gap-3 text-[14px]/[20px] text-report-muted">
++                <input id="mx-terms" type="checkbox" className="h-[22px] w-[22px] flex-none accent-report-ink" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
++                <span>{t['terms.agree.before']} <Link className={inlineLink} href="/terms">{t['terms.agree.terms']}</Link> {t['terms.agree.and']} <Link className={inlineLink} href="/privacy">{t['terms.agree.privacy']}</Link>.</span>
++              </label>
+             )}
+-            {v.mode === 'login' && <Link className={quiet} href="/reset-password">{t['login.forgot']}</Link>}
+-            {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
++            {v.mode === 'set' && passwordBox('mx-confirm', t['set.field.confirm'], confirm, setConfirm, 'new-password', t['set.mismatch'])}
++            {v.mode === 'login' && <div className="-my-2 flex text-[14px]/[20px]"><Link className={link} href="/reset-password">{t['login.forgot']}</Link></div>}
++            {error && <p role="alert" className="text-sm text-report-no">{error}</p>}
+             <button type="submit" disabled={loading} className={primary}>
+               {loading ? t[k.busy] : t[k.submit]}
+             </button>
++            {/* task-474 step 5d (reset-password.html:268, .btn.g :129, :131): Back to log in, the text button under Send reset link. */}
++            {v.mode === 'reset' && <Link className="inline-flex min-h-[44px] items-center justify-self-start text-[16px]/[24px] font-semibold text-report-ink underline underline-offset-4 decoration-report-soft hover:decoration-report-ink" href="/login">{t['back.login']}</Link>}
+           </form>
+           {(v.mode === 'login' || v.mode === 'signup') && (
+             <>
+-              <p className="my-4 text-center text-sm text-zinc-400">{t['or']}</p>
+-              <button type="button" onClick={handleMaxbldGoogle} disabled={loading} className="w-full min-h-[48px] rounded-xl border border-zinc-600 bg-zinc-800 text-zinc-100 font-semibold hover:bg-zinc-700 disabled:opacity-60">
++              <div className="flex items-center gap-3 text-[13px]/[18px] text-report-soft before:h-px before:flex-1 before:bg-report-line before:content-[''] after:h-px after:flex-1 after:bg-report-line after:content-['']">{t['or']}</div>
++              <button type="button" onClick={handleMaxbldGoogle} disabled={loading} className="w-full min-h-[48px] rounded-xl border border-report-button-border bg-report-button text-[16px]/[24px] text-report-ink font-semibold shadow-report-small hover:bg-report-tile disabled:opacity-60">
+                 {t['google']}
+               </button>
+             </>
+           )}
+-          <p className="mt-6 text-sm text-zinc-300">
+-            {v.mode === 'login' && (<>{t['login.create.prompt']} <Link className={quiet} href="/signup">{t['login.create.link']}</Link></>)}
+-            {v.mode === 'signup' && (<>{t['signup.login.prompt']} <Link className={quiet} href="/login">{t['signup.login.link']}</Link></>)}
+-            {v.mode === 'reset' && <Link className={quiet} href="/login">{t['back.login']}</Link>}
+-          </p>
++          {v.mode === 'login' && <div className="flex flex-wrap items-center gap-x-2 text-[14px]/[20px] text-report-muted"><span>{t['login.create.prompt']}</span><Link className={link} href="/signup">{t['login.create.link']}</Link></div>}
++          {v.mode === 'signup' && <div className="flex flex-wrap items-center gap-x-2 text-[14px]/[20px] text-report-muted"><span>{t['signup.login.prompt']}</span><Link className={link} href="/login">{t['signup.login.link']}</Link></div>}
+         </>
+       );
+     return (
+-      <div className="w-full max-w-[400px] mx-auto px-4 py-12 text-zinc-100">
+-        <p className="text-[24px]/[28px] font-extrabold tracking-tight" aria-label={`${t['wordmark.max']}${t['wordmark.bld']}`}>
+-          {t['wordmark.max']}<span className="text-amber-500">{t['wordmark.bld']}</span>
+-        </p>
+-        <p className="mb-8 text-sm text-zinc-400">{t['tagline']}</p>
++      // task-474 step 5a (RR-0582, RR-0583; Small Pages v8 login.html:60-63, 84-86, 172-175, 246, 263, 274): the 430 column, the wordmark
++      // block with its tagline, and the small footer (links in one row, the copyright under them), the same on every sign-in route.
++      <div className="w-full max-w-[430px] mx-auto px-4 pt-12 pb-8 flex flex-col gap-6 text-report-ink">
++        <div role="img" aria-label={`${t['wordmark.max']}${t['wordmark.bld']}, ${t['tagline']}`} className="grid justify-items-start gap-1">
++          <span aria-hidden="true" className="text-[24px]/[28px] font-extrabold tracking-[-.03em] text-report-ink">{t['wordmark.max']}<b className="font-extrabold text-report-wordmark">{t['wordmark.bld']}</b></span>
++          <span aria-hidden="true" className="text-[12px]/[16px] font-semibold tracking-[.14em] uppercase text-report-muted">{t['tagline']}</span>
++        </div>
+         {body}
+-        <nav aria-label="Footer" className="mt-12 flex flex-wrap gap-x-4 text-sm text-zinc-400">
+-          <Link className={quiet} href="/terms">{t['footer.terms']}</Link>
+-          <Link className={quiet} href="/privacy">{t['footer.privacy']}</Link>
+-          <Link className={quiet} href="/help">{t['footer.help']}</Link>
+-          <span className="inline-flex min-h-[44px] items-center">{t['footer.copyright']}</span>
++        <nav aria-label="Footer" className="mt-2 grid justify-items-start text-[13px]/[18px] text-report-soft">
++          <div className="flex flex-wrap gap-x-4">
++            <Link className={footLink} href="/terms">{t['footer.terms']}</Link>
++            <Link className={footLink} href="/privacy">{t['footer.privacy']}</Link>
++            <Link className={footLink} href="/help">{t['footer.help']}</Link>
++          </div>
++          <span>{t['footer.copyright']}</span>
+         </nav>
+       </div>
+     );
+diff --git a/src/components/surfaces/web/LandingSampleAnimation.tsx b/src/components/surfaces/web/LandingSampleAnimation.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb8c070d0d936dfc4752b7f592a39795da770de4
+--- /dev/null
++++ b/src/components/surfaces/web/LandingSampleAnimation.tsx
+@@ -0,0 +1,83 @@
++'use client';
++// SPEC LINK: docs/specs/02-web-admin/135_mcfrontend_decisions_register.md FE-05 (the scene engine it starts, sampleScene.ts, is the one exempt
++//            file; this wrapper carries no maths), docs/specs/02-web-admin/126_maxbld_surface_standard.md 11b.3 (web_landing).
++//
++// task-474 step D (RR-0601, RR-0602, RR-0603, RR-0604; McWeb card 9): the landing's sample box as the approved Lot Intelligence artifact draws and
++// plays it (~/Buildo-scratch/mcfrontend/landing-v11/index.html :533-560 markup). Session 9 step 1 (RR-0608, RR-0609): the thin wrapper. The scene
++// engine is the one web engine in sampleScene.ts; this file holds the markup (data-part names the engine drives), the checklist facts read from the
++// server's demo view, and the useEffect that starts the engine on this component's root. Texts come from the server's demo view (the citywide
++// lines, their verbs, the ready line) and the committed sample's option rows. Its styles are landing-sample.css, imported by src/app/globals.css.
++// Rendered by StaticBinding.tsx for the hero's demo part (a named exception of FE-31 C-8, surface-conformance SHARED_REPORT_RENDERERS).
++// Session 10 step A (RR-0608): the cover (the report top the fold builds and the end settles, index.html:557) in the sample view's words; the
++// engine draws its pictures, the fold, Skip / Replay and the hand-off to the scrollable sample. Left: the calm (reduced motion) view.
++import { useEffect, useRef } from 'react';
++import type { PageView, ReportView as LoadingView } from '@/lib/surfaces/report/core';
++import type { StaticValues } from '@/components/surfaces/web/StaticBinding';
++import { fillThumbs, LOT_STEPS, sceneCoverOf, sceneOptionsOf, startSample, type SampleController, type Step } from '@/components/surfaces/web/sampleScene';
++
++/** One checklist line: the key, the working verb, and the done fact split at its number (the number is the count-up target, drawn bold). */
++type Fact = { key: string; verb: string; num: string; rest: string };
++
++const factsOf = (demo: LoadingView, values: StaticValues): Fact[] =>
++  (demo.checked?.groups ?? []).flatMap((g) => g.lines.map((x) => {
++    const num = values[`checked.${g.key}.${x.key}`];
++    if (num === undefined || !x.text.startsWith(num)) throw new Error(`landing sample: the fact ${g.key}.${x.key} does not start with its value`);
++    return { key: x.key, verb: x.verb, num, rest: x.text.slice(num.length) };
++  }));
++
++const Tick = () => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
++type Hooked = Window & { __lsaDemo?: SampleController };
++// the report mark (brand lockup, index.html:557 .bpr-mark): the white tile with the lot and the house, drawn as the artifact draws it
++const Mark = () => (
++  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x=".25" y=".25" width="31.5" height="31.5" rx="7" fill="#ffffff" stroke="#e9e3d8" strokeWidth=".5" /><path d="M3 21.5L16 29V30.7L3 23.2Z" fill="#e6dfd2" /><path d="M16 29L29 21.5V23.2L16 30.7Z" fill="#d8d0c2" /><path d="M3 21.5L16 14L29 21.5L16 29Z" fill="#f8f6f1" /><path d="M6.2 21.5L16 15.84L25.8 21.5L16 27.16Z" fill="#f59e0b" fillOpacity=".22" stroke="#d98a00" strokeWidth=".8" strokeLinejoin="round" /><path d="M16 25.6L22.93 21.6L27.2 22.4L20.4 26.4Z" fill="#46321e" fillOpacity=".16" /><path d="M9.94 22.1L16 25.6V18.6L12.97 12.35L9.94 15.1Z" fill="#ffffff" /><path d="M16 25.6L22.93 21.6V14.6L16 18.6Z" fill="#ddd4c6" /><path d="M12.97 12.35L19.9 8.35L22.93 14.6L16 18.6Z" fill="#efe8dc" /><path d="M9.94 22.1L16 25.6L22.93 21.6V14.6L19.9 8.35L12.97 12.35L9.94 15.1Z M16 25.6V18.6L12.97 12.35 M16 18.6L22.93 14.6" fill="none" stroke="#8a8172" strokeOpacity=".55" strokeWidth=".55" strokeLinejoin="round" /></svg>
++);
++
++/** The sample box: the stage (the scene svg; the mark, the option label and the by-law card over it), the checklist box below it with the ready line. */
++export function LandingSampleAnimation({ demo, values, sample }: { demo: LoadingView; values: StaticValues; sample?: PageView | undefined }) {
++  const facts = factsOf(demo, values);
++  const { options, words } = sceneOptionsOf(sample);
++  const cv = sceneCoverOf(sample);
++  const ready = demo.checked?.ready.text ?? '';
++  const ref = useRef<HTMLDivElement>(null);
++  useEffect(() => {
++    const root = ref.current;
++    if (root === null) return undefined;
++    const steps: Step[] = [...facts.map((f) => ({ active: f.verb, done: [{ t: f.num, num: true }, { t: f.rest }] })), ...LOT_STEPS];
++    const c = startSample(root, { steps, options, words, ready });
++    fillThumbs(document, cv.cells.map((x) => x.id)); // session 10 step B: the step 2 rows, the alert card row and the sample's option cards
++    (window as Hooked).__lsaDemo = c;
++    return () => { c.destroy(); if ((window as Hooked).__lsaDemo === c) delete (window as Hooked).__lsaDemo; };
++  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- the props are the server's, fixed for the page's life; the engine starts once
++  return (
++    <div className="lsa" data-testid="landing-demo" ref={ref}>
++      {/* session 11 step 1: the gradients and blurs, in an svg that stays drawn (the stage svg is display:none in the report view; index.html:505) */}
++      <svg className="lsa-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
++        <defs>
++          <radialGradient id="lsa-sph" cx=".36" cy=".32" r=".75"><stop offset="0" stopColor="#f6f7f0" /><stop offset=".55" stopColor="#dfe2d3" /><stop offset="1" stopColor="#c4c8b3" /></radialGradient>
++          <filter id="lsa-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".45" /></filter>
++          <filter id="lsa-softer" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" /></filter>
++          <radialGradient id="lsa-sage" cx=".36" cy=".32" r=".75"><stop offset="0" stopColor="#f4f6ec" /><stop offset=".55" stopColor="#d9ddc8" /><stop offset="1" stopColor="#b9c0a4" /></radialGradient>
++        </defs>
++      </svg>
++      <div className="stage" data-part="stage">
++        <svg data-part="sv" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of the process: the city, the street, a typical lot, the by-law search, then each option built as a card model and folded into the report. It is not this lot.">
++          <g data-part="flipg"><g data-part="cam"><g data-part="city" /><g data-part="dyn" /></g></g>
++        </svg>
++        <div className="ovl"><div className="wmk" data-part="wmk" aria-hidden="true">Max<b>BLD</b></div>
++          <div className="lab" data-part="lab" aria-hidden="true"><div className="lab-in" data-part="labIn"><span className="lab-o" data-part="labO" /><span className="lab-t" data-part="labT" /><span className="lab-m">{words.max} <b data-part="labN">0</b> {words.unit}</span></div></div>
++          <div className="bl" data-part="bl" aria-hidden="true"><div className="bl-h"><span>Zoning By-law 569-2013</span><span>Toronto</span></div><div className="bl-bar"><i data-part="blBar" /></div><div className="bl-win"><div className="bl-roll" data-part="blRoll" /></div></div>
++          {/* session 10 step A (RR-0608): the report top the fold builds and the end settles (index.html:557); the engine draws each cell's picture */}
++          <div className="cover" data-part="cover"><i className="cv-bg" data-part="cvbg" /><header className="rc-cover" aria-labelledby="lsa-rc-title"><p className="rc-wm" aria-hidden="true">Max<b>BLD</b></p>
++            <h2 className="bpr-cover" id="lsa-rc-title"><span className="bpr-mark" aria-hidden="true"><Mark /></span><span className="bpr-n">{cv.titleHead}<span className="bpr-r">{cv.titleLast}<span className="bpr-tm">™</span></span></span></h2>
++            <p className="rc-addr"><span className="rc-v">{cv.address}</span></p>
++            <nav className="rc-glance" aria-label={cv.heading}><ol className="rc-gl">{cv.cells.map((c) => <li key={c.id}><a className="rc-gi" href={`#${c.id}`} tabIndex={-1}><span className="rc-th" data-thumb={c.n} /><span className="rc-gt"><span className="rc-go">{c.label}</span><span className="rc-gn">{c.name}</span><span className="rc-gs">{`${c.max} `}<b><span className="rc-v">{c.value}</span>{` ${c.unit}`}</b></span></span></a></li>)}</ol></nav></header></div>
++        </div>
++      </div>
++      <div className="fwin" data-part="fwin"><p className="ready" data-part="ready">{ready}</p><div className="fclip" data-part="fclip"><ol className="facts" data-part="facts" aria-label="Checks for this lot" aria-busy="true">
++        {facts.map((f) => <li key={f.key} data-key={f.key} data-verb={f.verb}><span className="ic" aria-hidden="true"><Tick /></span><span className="tx"><b className="num">{f.num}</b>{f.rest}</span></li>)}
++        {LOT_STEPS.map((s, i) => <li key={`lot-${i}`}><span className="ic" aria-hidden="true"><Tick /></span><span className="tx" /></li>)}
++      </ol></div></div>
++      <div className="end" />
++    </div>
++  );
++}
+diff --git a/src/components/surfaces/web/SearchBinding.tsx b/src/components/surfaces/web/SearchBinding.tsx
+index 27b699de10ed2470c15f4f84def7d51260fbbd61..f8d82981b3f375e027ddd59ada812e298c52c151 100644
+--- a/src/components/surfaces/web/SearchBinding.tsx
++++ b/src/components/surfaces/web/SearchBinding.tsx
+@@ -63,55 +63,59 @@ export type WebSituation = {
+ /** The web base path of the parcel tool pages (Spec 126 §11b.3 dated note 2026-11-11: the app's route name, §11b.7 A2/A4). */
+ export const WEB_BASE = '/parcel-tool';
+ 
+-/** The web layout table: Tailwind class strings (full literals), the S-002 search page of Spec 117 §6.1 in the default palette. */
++/** The web layout table: Tailwind class strings (full literals), the S-002 search page of Spec 117 §6.1. Dated 2026-11-29 (task-474, MF-100 · McWeb
++ * card 9; FE-61; RR-0546 "Every web or app page is in Dayligtht - no confusion"; prior text kept as text: "in the default palette"): Daylight, the
++ * report-* tokens of src/app/globals.css by the task-322 token map (docs/reports/reviews/task-322/context-2026-11-19.md:270-290: page, card, ink,
++ * muted, soft, field, line, amber-ink, no; the checked card border is ink); the Retry button names its amber fill and ink text. Colour only: no
++ * key, word or structure moves. */
+ export const WEB_SEARCH_LAYOUT = {
+-  screen: 'min-h-screen w-full bg-zinc-950',
++  screen: 'min-h-screen w-full bg-report-page',
+   column: 'mx-auto w-full max-w-md px-4 pb-24',
+   header: 'items-center pt-10 pb-6',
+-  wordmark: 'text-2xl font-bold tracking-tight text-zinc-100',
+-  wordmarkAccent: 'text-2xl font-bold tracking-tight text-amber-500',
+-  tagline: 'mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-zinc-400',
+-  pill: 'flex-nowrap items-center gap-1 rounded-full border border-zinc-800 bg-zinc-900 py-1 pl-4 pr-1',
++  wordmark: 'text-2xl font-bold tracking-tight text-report-ink',
++  wordmarkAccent: 'text-2xl font-bold tracking-tight text-report-amber-ink',
++  tagline: 'mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft',
++  pill: 'flex-nowrap items-center gap-1 rounded-full border border-report-field bg-report-card py-1 pl-4 pr-1',
+   // task-465: the box (the bar and the drop-down under a thin line), as the phone.
+-  box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-zinc-800 bg-zinc-900',
++  box: 'w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card',
+   bar: 'flex-nowrap items-center gap-2 py-1 pl-4 pr-1',
+-  drop: 'w-full gap-0 border-t border-zinc-800',
+-  row: 'h-auto w-full justify-start rounded-none border-t border-zinc-800 px-4 py-2',
+-  rowText: 'text-[15px] font-medium text-zinc-100',
++  drop: 'w-full gap-0 border-t border-report-line',
++  row: 'h-auto w-full justify-start rounded-none border-t border-report-line px-4 py-2',
++  rowText: 'text-[15px] font-medium text-report-ink',
+   msg: 'w-full gap-0 px-4 py-3',
+-  msgTitle: 'text-[15px] font-normal text-zinc-100',
+-  msgSub: 'text-[13px] font-normal text-zinc-400',
+-  hint: 'border-t border-zinc-800 px-4 pt-2 pb-2 text-[12px] font-normal text-zinc-400',
++  msgTitle: 'text-[15px] font-normal text-report-ink',
++  msgSub: 'text-[13px] font-normal text-report-soft',
++  hint: 'border-t border-report-line px-4 pt-2 pb-2 text-[12px] font-normal text-report-soft',
+   /** ph-no-capture: the analytics client never records the typed address (Spec 100 §2.8; MF-44 security S-7). */
+   input: 'flex-1 ph-no-capture',
+   // MF-91 (RR-0270): the legal sentence is in the footer, once (v8 .wfoot: the sentence, the links, the copyright); the line under the input is gone on the web.
+-  footer: 'mt-auto w-full gap-3 border-t border-zinc-800 px-4 py-6',
++  footer: 'mt-auto w-full gap-3 border-t border-report-line px-4 py-6',
+   footerLinks: 'gap-2',
+-  footerLink: 'rounded-xl text-zinc-300',
+-  footerLegal: 'text-[13px] leading-[18px] font-normal text-zinc-400',
+-  footerCopyright: 'text-[13px] leading-[18px] font-normal text-zinc-400',
++  footerLink: 'rounded-xl text-report-muted',
++  footerLegal: 'text-[13px] leading-[18px] font-normal text-report-soft',
++  footerCopyright: 'text-[13px] leading-[18px] font-normal text-report-soft',
+   /** SRCH.A6 (task-320): the reports-left line under the box (v8 .small). */
+-  allowance: 'mt-3 text-center text-[13px] leading-[18px] font-normal text-zinc-400',
++  allowance: 'mt-3 text-center text-[13px] leading-[18px] font-normal text-report-soft',
+   chipRow: 'mt-3 gap-2',
+   chip: 'rounded-full font-mono text-xs font-normal',
+   notice: 'mt-3 rounded-xl',
+-  noticeText: 'text-xs font-normal text-red-400',
+-  noticeTextNeutral: 'text-xs font-normal text-zinc-300',
+-  retry: 'mt-2 rounded-xl',
++  noticeText: 'text-xs font-normal text-report-no',
++  noticeTextNeutral: 'text-xs font-normal text-report-muted',
++  retry: 'mt-2 rounded-xl bg-report-amber text-report-count-ink',
+   listHeader: 'mt-4 items-center justify-between',
+-  rail: 'font-mono text-[11px] font-normal uppercase tracking-widest text-zinc-400',
+-  badge: 'font-mono text-[11px] font-normal uppercase tracking-widest text-amber-500',
+-  card: 'mt-2 h-auto w-full justify-start rounded-xl border-zinc-800 bg-zinc-900 px-3 py-3',
+-  cardChecked: 'mt-2 h-auto w-full justify-start rounded-xl border-amber-500 bg-zinc-900 px-3 py-3',
+-  cardText: 'text-base font-normal text-zinc-100',
++  rail: 'font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft',
++  badge: 'font-mono text-[11px] font-normal uppercase tracking-widest text-report-amber-ink',
++  card: 'mt-2 h-auto w-full justify-start rounded-xl border-report-line bg-report-card px-3 py-3',
++  cardChecked: 'mt-2 h-auto w-full justify-start rounded-xl border-report-ink bg-report-card px-3 py-3',
++  cardText: 'text-base font-normal text-report-ink',
+   // task-465 (O12): the typed part bold, the rest medium (prior: the differing part in amber).
+-  segment: 'text-[15px] font-bold text-zinc-100',
+-  segmentDiffers: 'text-[15px] font-medium text-zinc-100',
++  segment: 'text-[15px] font-bold text-report-ink',
++  segmentDiffers: 'text-[15px] font-medium text-report-ink',
+   select: 'mt-4 w-full rounded-xl uppercase tracking-widest',
+-  report: 'mt-2 self-center rounded-xl text-xs font-normal text-zinc-400 underline', // MF-46 follow-up (dated 2026-11-12)
+-  refine: 'mt-3 text-center text-xs font-normal text-zinc-400',
+-  miss: 'mt-10 text-center text-base font-normal text-zinc-400',
+-  prompt: 'mt-10 text-center text-base font-normal text-zinc-500',
++  report: 'mt-2 self-center rounded-xl text-xs font-normal text-report-soft underline', // MF-46 follow-up (dated 2026-11-12)
++  refine: 'mt-3 text-center text-xs font-normal text-report-soft',
++  miss: 'mt-10 text-center text-base font-normal text-report-soft',
++  prompt: 'mt-10 text-center text-base font-normal text-report-soft',
+ } as const;
+ const L = WEB_SEARCH_LAYOUT;
+ /** The Help & Support page: the public maxbld.ca row /help (src/lib/auth/host-policy.ts; the page table's footer link). */
+

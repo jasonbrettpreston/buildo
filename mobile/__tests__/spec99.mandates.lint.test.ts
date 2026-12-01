@@ -447,11 +447,18 @@ const MANDATES: Mandate[] = [
       // emit auth_method_attempted + at least one of {succeeded, failed}
       // in sign-in.tsx. Phone is 2-step (SMS+OTP) — succeeded fires from
       // handleVerifyOtp, failed can fire from either step.
+      // task-479 commit 6 (RR-0582): the apple and google handlers live in
+      // src/hooks/useProviderSignIn.ts (Log in and Create account share it),
+      // so their cases read that file; email and phone stay on sign-in.tsx.
+      // The regexes are unchanged.
       const path1 = path.join(MOBILE_ROOT, 'app/(auth)/sign-in.tsx');
       const src = stripComments(readOrEmpty(path1));
       if (!src) return 'mobile/app/(auth)/sign-in.tsx missing';
+      const hookPath = path.join(MOBILE_ROOT, 'src/hooks/useProviderSignIn.ts');
+      const hookSrc = stripComments(readOrEmpty(hookPath));
+      if (!hookSrc) return 'mobile/src/hooks/useProviderSignIn.ts missing';
 
-      const checks: Array<[string, RegExp]> = [
+      const providerChecks: Array<[string, RegExp]> = [
         // Apple
         ['apple attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]apple['"]/],
         ['apple succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]apple['"]/],
@@ -460,6 +467,13 @@ const MANDATES: Mandate[] = [
         ['google attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
         ['google succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
         ['google failed', /track\(\s*['"]auth_method_failed['"]\s*,\s*\{\s*method:\s*['"]google['"]/],
+      ];
+      for (const [label, pattern] of providerChecks) {
+        if (!pattern.test(hookSrc)) {
+          return `useProviderSignIn.ts missing track() for ${label} — Spec 99 §7.7 requires every auth method to emit attempted + at least one outcome`;
+        }
+      }
+      const checks: Array<[string, RegExp]> = [
         // Email
         ['email attempted', /track\(\s*['"]auth_method_attempted['"]\s*,\s*\{\s*method:\s*['"]email['"]/],
         ['email succeeded', /track\(\s*['"]auth_method_succeeded['"]\s*,\s*\{\s*method:\s*['"]email['"]/],

@@ -1,0 +1,130 @@
+/* task-474 step D (RR-0601, RR-0603; dated 2026-11-30): the landing sample box as the approved Lot Intelligence artifact draws and plays it.
+   Ported verbatim from ~/Buildo-scratch/mcfrontend/landing-v11/index.html (the demo rules :168-200, :253-271, the phone and 360 rules :472, :499),
+   with the artifact's `.dm` scope renamed `.lsa` (the animation root; the frame bar, the progress line and the scrolling area are the landing's own
+   StaticBinding parts) and the artifact's colour names mapped once, below, onto the report tokens of globals.css (the same values). Illustrative:
+   nothing here draws a real report figure (the real report page is unchanged). Imported once, by src/app/globals.css. */
+.lsa {
+  --paper:var(--color-report-page); --card:var(--color-report-card); --line:var(--color-report-line); --ink:var(--color-report-ink);
+  --t2:var(--color-report-muted); --t3:var(--color-report-soft); --amber:var(--color-report-amber); --amber-ink:var(--color-report-amber-ink);
+  --amber-soft:var(--color-report-amber-soft); --wm:var(--color-report-wordmark);
+  --sh-ink:70,50,20; --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  position:relative; display:grid; gap:12px; flex:none; --stage-h:340px;
+}
+.lsa .stage { position:relative; width:100%; height:var(--stage-h); border-radius:18px; overflow:hidden; isolation:isolate;
+  background:radial-gradient(120% 90% at 28% 12%, #fefefc 0%, #f4f2ee 46%, #e7e4de 100%); box-shadow:inset 0 0 0 1px rgba(var(--sh-ink),.06) }
+.lsa .stage > svg { position:absolute; inset:0; width:100%; height:100%; display:block }
+.lsa .stage svg path { vector-effect:non-scaling-stroke }
+.lsa .ovl { position:absolute; inset:0; pointer-events:none; perspective:900px; perspective-origin:50% 70% }
+.lsa .wmk { position:absolute; left:16px; bottom:14px; font:800 13px/16px var(--sans); letter-spacing:-.03em; color:var(--ink); opacity:.88 } .lsa .wmk b { color:var(--wm); font-weight:800 }
+
+/* step D (b): the option label and the by-law card over the stage (index.html :175-193) */
+.lsa .lab { position:absolute; left:16px; top:16px; right:16px; display:flex; opacity:0 }
+.lsa .lab-in > * { opacity:var(--to, 1); transform:translateY(var(--ty, 0px)) }
+.lsa .lab-in { display:grid; gap:1px; width:min(284px, 100%); padding:12px 16px 13px; border-radius:16px; background:rgba(255,255,255,.92); box-shadow:0 1px 2px rgba(var(--sh-ink),.08), 0 8px 24px rgba(var(--sh-ink),.08); will-change:transform,opacity }
+.lsa .lab-o { font:600 12px/16px var(--sans); letter-spacing:.02em; color:var(--t3); white-space:nowrap }
+.lsa .lab-t { font:700 18px/24px var(--sans); letter-spacing:-.015em; color:var(--ink); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-wrap:balance }
+.lsa .lab-m { font:500 14px/22px var(--sans); color:var(--t2); white-space:nowrap }
+.lsa .lab-m b { font:700 20px/24px var(--sans); letter-spacing:-.02em; color:var(--ink); font-variant-numeric:tabular-nums }
+.lsa .bl { position:absolute; left:50%; bottom:18px; width:min(304px, calc(100% - 32px)); margin-left:calc(min(304px, calc(100% - 32px)) / -2); padding:14px 14px 12px; border-radius:16px; background:var(--card); opacity:0;
+  box-shadow:0 1px 2px rgba(var(--sh-ink),.08), 0 18px 40px rgba(var(--sh-ink),.14) }
+.lsa .bl-h { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:0 2px 10px; font:600 13px/18px var(--sans); color:var(--ink); letter-spacing:-.005em }
+.lsa .bl-h span:last-child { font-weight:500; color:var(--t3) }
+.lsa .bl-bar { position:relative; height:2px; margin:0 2px 8px; border-radius:2px; background:#efe9de; overflow:hidden }
+.lsa .bl-bar i { position:absolute; inset:0; background:var(--amber); transform-origin:0 50%; transform:scaleX(0) }
+.lsa .bl-win { position:relative; height:104px; overflow:hidden; -webkit-mask-image:linear-gradient(transparent 0, #000 12%, #000 90%, transparent); mask-image:linear-gradient(transparent 0, #000 12%, #000 90%, transparent) }
+.lsa .bl-roll { will-change:transform }
+.lsa .bl-r { display:grid; grid-template-columns:88px 1fr 20px; align-items:center; gap:8px; height:26px; padding:0 2px; font:500 13px/18px var(--sans); color:var(--t3); font-variant-numeric:tabular-nums; white-space:nowrap }
+.lsa .bl-r span:nth-child(2) { overflow:hidden; text-overflow:ellipsis }
+.lsa .bl-r .ck { width:18px; height:18px; border-radius:999px; display:grid; place-items:center; background:var(--amber-soft); color:var(--amber-ink); opacity:0; transform:scale(.5) }
+.lsa .bl-r .ck svg { width:11px; height:11px }
+
+/* the checklist box below the stage */
+.lsa .fwin { position:relative; height:calc(var(--fh, 168px) + 18px); padding:8px 10px; border-radius:16px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); overflow:hidden }
+.lsa .fclip { position:relative; height:var(--fh, 168px); overflow:hidden; -webkit-mask-image:linear-gradient(transparent 0, #000 10px); mask-image:linear-gradient(transparent 0, #000 10px) }
+.lsa .facts { list-style:none; margin:0; padding:0; position:relative; font-variant-numeric:tabular-nums; will-change:transform }
+.lsa .facts li { position:absolute; left:0; right:0; height:28px; padding-left:28px; display:flex; align-items:center; font:14px/20px var(--sans); letter-spacing:-.01em; color:var(--ink); opacity:0; white-space:nowrap }
+.lsa .facts li .tx b { font-weight:600 }
+.lsa .facts .ic { position:absolute; left:0; top:4px; width:20px; height:20px; border-radius:999px; display:grid; place-items:center; background:#efeae1; color:var(--ink) }
+.lsa .facts .ic svg { width:12px; height:12px }
+.lsa .facts li.on { color:var(--amber-ink) }
+.lsa .facts li.on .ic { background:none; border:2px solid rgba(217,119,6,.2); border-top-color:var(--amber); animation:lsaspin .8s linear infinite }
+.lsa .facts li.on .ic svg { display:none }
+.lsa.narrow .facts li { height:40px; white-space:normal; font-size:14px; line-height:18px } .lsa.narrow .facts .ic { top:10px }
+.lsa .fwin .ready { position:absolute; left:0; right:0; bottom:0; height:64px; display:flex; align-items:center; padding:0 14px; background:var(--card); border-top:1px solid var(--line); font-size:16px; line-height:22px }
+.lsa .ready { margin:0; font:600 16px/22px var(--sans); letter-spacing:-.01em; text-wrap:balance; opacity:0 }
+.lsa .end { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+/* Session 10 step A (RR-0604 (2), RR-0608): the cover, the TOP of the sample report the fold builds (index.html:194-250, the shared report cover and
+   the brand lockup, ported verbatim under .lsa); the animated white card (.cv-bg) rises behind it; the engine deals the pictures into the cells. */
+.lsa .cover { position:absolute; left:50%; top:50%; width:var(--cw); margin-left:calc(var(--cw) / -2); opacity:0; isolation:isolate; perspective:900px; perspective-origin:50% 100%; --cw:calc(100% - 16px) }
+.lsa .cv-bg { position:absolute; inset:0; z-index:-1; border-radius:24px; background:#fff; transform-origin:50% 100%;
+  box-shadow:0 1px 2px rgba(70,50,20,.05), 0 calc(var(--sh,0) * 10px) calc(var(--sh,0) * 28px) -6px rgba(70,50,20,calc(var(--sh,0) * .10)), 0 calc(var(--sh,0) * 28px) calc(var(--sh,0) * 60px) -24px rgba(70,50,20,calc(var(--sh,0) * .14)) }
+.lsa .rc-th { will-change:transform,opacity }
+.lsa .bpr-cover { font-family:var(--sans); font-optical-sizing:auto; font-feature-settings:"cv11","ss01"; color:#1d1b18 }
+.lsa .bpr-r { color:#9a4a07 }
+.lsa .bpr-tm { font-size:.46em; font-weight:500; letter-spacing:0; line-height:0; position:relative; top:-.78em; margin-left:.08em }
+.lsa .bpr-mark { display:inline-block; flex:none; border-radius:22%; box-shadow:0 1px 2px rgba(70,50,20,.08), 0 4px 10px -2px rgba(70,50,20,.14) }
+.lsa .bpr-mark svg { display:block; width:100%; height:100% }
+.lsa .bpr-cover { display:flex; align-items:center; gap:.36em; margin:0; font-size:clamp(28px, 7.6vw, 48px); font-weight:700; line-height:1.08; letter-spacing:-.03em }
+.lsa .bpr-cover .bpr-mark { width:1.9em; height:1.9em; min-width:48px; min-height:48px }
+.lsa .bpr-cover .bpr-n { min-width:0; text-wrap:balance }
+.lsa .rc-cover { container-type:inline-size; display:grid; gap:8px; margin:0; padding:24px 14px 16px; background:transparent; border-radius:24px; color:#1d1b18; font-family:var(--sans); font-feature-settings:"cv11","ss01"; -webkit-font-smoothing:antialiased }
+.lsa .rc-cover * { box-sizing:border-box }
+.lsa .rc-wm { margin:0; padding:0 4px; font:800 16px/20px var(--sans); letter-spacing:-.03em } .lsa .rc-wm b { color:#b45309; font-weight:800 }
+.lsa .rc-cover .bpr-cover { margin:4px 0 0; padding:0 4px; font-size:clamp(28px, 7.6cqi, 48px) }
+.lsa .rc-addr { margin:0; padding:0 4px 8px; font:500 17px/24px var(--sans); color:#4d4841 }
+.lsa .rc-gl { list-style:none; margin:4px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 8px }
+.lsa .rc-gl > li { display:grid }
+.lsa .rc-gi { display:grid; align-content:start; height:100%; gap:4px; padding:0 0 4px; border-radius:12px; color:#1d1b18; text-decoration:none; pointer-events:auto }
+.lsa .rc-gi:focus-visible { outline:2px solid #9a4a07; outline-offset:2px }
+.lsa > .lsa-defs { position:absolute; width:0; height:0; overflow:hidden }
+.lsa .rc-th { position:relative; display:block; height:56px; border-radius:10px; overflow:hidden; background-color:#efe9df; background-image:linear-gradient(180deg,#f7f4ee,#ece5d9); transition:box-shadow .15s cubic-bezier(.16,1,.3,1) }
+.lsa .rc-gi:hover .rc-th { box-shadow:inset 0 0 0 1.5px #f59e0b }
+.lsa .rc-th .rc-svg { position:absolute; inset:0; display:block; width:100%; height:100%; overflow:visible }
+.lsa .rc-gt { display:grid; gap:1px; padding:2px 2px 0 }
+.lsa .rc-go { font:600 13px/16px var(--sans); color:#9a4a07 }
+.lsa .rc-gn { font:600 12.5px/16px var(--sans); letter-spacing:-.015em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:32px }
+@container (max-width:310px) { .lsa .rc-gn { -webkit-line-clamp:3; min-height:48px } }
+.lsa .rc-gs { font:13px/17px var(--sans); color:#655f55 } .lsa .rc-gs b { display:block; font:700 14px/18px var(--sans); color:#1d1b18; letter-spacing:-.01em; font-variant-numeric:tabular-nums }
+@container (min-width:560px) {
+  .lsa .rc-gl { gap:24px 16px } .lsa .rc-th { height:104px }
+  .lsa .rc-go { font-size:12px; line-height:16px } .lsa .rc-gn { font-size:15px; line-height:20px; -webkit-line-clamp:2; min-height:40px } .lsa .rc-gs b { font-size:16px; line-height:22px }
+}
+@media (min-width:768px) { .lsa .rc-cover { padding:32px 32px 24px } .lsa .rc-addr { font-size:18px; line-height:26px } }
+@media (prefers-reduced-motion: reduce) { .lsa .rc-th { transition:none } }
+
+/* the report view (index.html:272-289): the stage gives up its model; the cover settles as the report top; the full sample continues below it in
+   the same scrolling frame, whose own title, address and summary give way to the cover (landing only: the shared ReportPage is unchanged); while
+   the scene plays the sample waits (index.html:275 .rest). "Scroll the sample" sits in a strip under the scroller. */
+.lsa.rv .stage { height:auto; background:none; box-shadow:none; overflow:visible; border-radius:0 }
+.lsa.rv .stage > svg, .lsa.rv .wmk, .lsa.rv .lab, .lsa.rv .bl, .lsa.rv .fwin { display:none }
+.lsa.rv .ovl { position:relative; inset:auto; perspective:none; pointer-events:auto }
+.lsa.rv .cover { position:relative; left:auto; top:auto; margin:0 auto; opacity:1 }
+.landing-frame.lsa-on:not(.lsa-rv) .landing-sample { display:none }
+.landing-frame.lsa-rv .landing-sample { animation:none }
+.landing-frame.lsa-rv .landing-sample [data-section="title"], .landing-frame.lsa-rv .landing-sample [data-section="address"], .landing-frame.lsa-rv .landing-sample [data-section="summary"] { display:none }
+.landing-frame .lsa-hint { display:flex; justify-content:center; align-items:center; min-height:60px; padding:8px; background:var(--color-report-page); border-top:1px solid var(--color-report-line) }
+.landing-frame .lsa-hint[hidden] { display:none }
+.landing-frame .lsa-hint-a { display:inline-flex; align-items:center; gap:8px; min-height:44px; min-width:44px; padding:0 16px; border-radius:999px; background:var(--color-report-card); color:var(--color-report-ink); font:600 14px/18px "Inter",system-ui,-apple-system,"Segoe UI",sans-serif; text-decoration:none;
+  box-shadow:inset 0 0 0 1px var(--color-report-button-border), 0 1px 2px rgba(70,50,20,.06), 0 1px 1px rgba(70,50,20,.03) }
+.landing-frame .lsa-hint-a:hover { background:var(--color-report-page) }
+.landing-frame .lsa-hint-a:focus-visible { outline:2px solid var(--color-report-amber); outline-offset:2px }
+.landing-frame .lsa-hint-a svg { width:14px; height:14px } .landing-frame .lsa-hint-a.up svg { transform:rotate(180deg) }
+
+/* step D (b): the frame bar progress line fill (index.html :164 .dm-prog i; the line itself is StaticBinding prog) */
+.landing-frame .lsa-prog-fill { display:block; height:100%; background:var(--color-report-amber); transform-origin:0 50%; transform:scaleX(0) }
+@keyframes lsaspin { to { transform:rotate(360deg) } }
+/* reduced motion: no motion at all */
+.lsa.calm * { animation:none !important; transition:none !important }
+
+@media (max-width: 640px) { .lsa { gap:8px } }
+@media (max-width: 360px) { .lsa { --stage-h:300px } }
+
+/* Session 10 step B (RR-0604 (2)): the option pictures outside the cover. The step 2 rows and the alert card row (src.html:296 .gth .mth): the slot
+   fills its thumbnail box and the house mark after it gives way once the engine has drawn in it. The sample's option cards (index.html:293
+   .ropt .pic .model): the picture layer sits in the card's picture box under its title and the shade (landing only; ReportPage is unchanged). */
+.lsa-slot { position:absolute; inset:0; display:block }
+.lsa-slot:empty { display:none }
+.lsa-slot > svg { display:block; width:100%; height:100%; overflow:visible }
+[data-thumb-option]:not(:empty) + svg { display:none }
+.landing-sample [data-picture] > .lsa-pic { position:absolute; inset:56px 6px 12px; z-index:0; display:block }
+.landing-sample [data-picture] > .lsa-pic > svg { display:block; width:100%; height:100%; overflow:visible }

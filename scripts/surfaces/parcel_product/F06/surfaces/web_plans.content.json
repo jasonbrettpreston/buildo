@@ -6,6 +6,7 @@
   "error.help": "Still stuck? Help & Support",
   "error.retry": "Try again",
   "error.title": "Start your {value} free trial",
+  "footer.copyright": "© MaxBLD",
   "footer.help": "Help & Support",
   "footer.legal": "This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.",
   "footer.privacy": "Privacy Policy",
@@ -38,6 +39,9 @@
   "plans.trial.reports": "{value} reports",
   "plans.trial.then": "Then Basic, {value} / month, CAD, plus HST. Cancel any time.",
   "nav.account": "Account",
+  "nav.sign_in": "Log in",
   "hit.account": "Go to Account",
-  "plans.cancel": "Cancel any time in Account > Manage plan."
+  "plans.cancel": "Cancel any time in Account > Manage plan.",
+  "plans.trial.email": "We’ll email you before your trial ends.",
+  "plans.help": "Questions? Help & Support"
 }

@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T01:13:43.392Z file_sha256=6445995a5845ad85a826e7897e2cee98716659e6aea7f8ae11db6065dc341d7d prompt_sha256=8a5e58ddd7e4fae26b29c3af048e91743caf65cdaa3761b77b261faecf092db5
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p9.txt (model: deepseek-reasoner)
+
+BUG severity=LOW — src/tests/choose-plan-action.infra.test.ts:43 "expect(redirect).toHaveBeenCalledTimes(1);" — the added assertion references a bare `redirect` that this chunk never defines, imports or hoists (the file head is not in the chunk), so if it is not in scope the test dies with a ReferenceError instead of a red assertion — cannot see the file head; grounder to confirm `redirect` is the mocked next/navigation fn and not a route import.
+
+DEFER severity=MED — src/tests/host-policy.logic.test.ts:437 "const present = (rows: ReadonlyArray<{ path: string }>): string[] => ROWS.map((r) => r.path).filter((p) => !rows.some((x) => x.path === p));" — the two assertions on `present` exercise a local pure helper against the same local ROWS, so they can never fail and prove nothing about the host table; only the third line in that test touches matchMaxbldRoute — fix: plant the reduced table and resolve it (resolveHost/matchMaxbldRoute over the planted rows) so the RED case can actually go red.
+
+NIT severity=NIT — src/tests/maxbld-auth.logic.test.ts:447 "for (const m2 of ['login', 'reset', 'set'] as const) expect([m2, h === html(m2) || html(m2).includes('mx-terms')]).toEqual([m2, false]);" — `h === html(m2)` is always false (h is the signup render and m2 never is 'signup'), so the left disjunct is dead and the case silently becomes an `includes` check that would also pass if 'signup' were ever added to the list — fix: drop the dead clause and keep the includes assertion.
+
+DEFER severity=LOW — src/tests/surfaces/site-footer.logic.test.ts:13 "import crypto from 'node:crypto';" — default-imports a Node CJS builtin, which only typechecks with esModuleInterop/allowSyntheticDefaultImports, and breaks the pattern the same diff uses at src/tests/maxbld-auth.logic.test.ts:10 "import { createHash } from 'node:crypto';" — fix: use the named import and call createHash.
+
+DEFER severity=LOW — src/tests/maxbld-account-actions.infra.test.ts:204 "await expect(maxbldDeleteAccountAction()).rejects.toThrow('NEXT_REDIRECT /account?error=SIGN_OUT');" — this sign-out failure path pins the redirect but pins no log, so an unlogged sign-out error passes, while every other failure path in the same block asserts nav.logError with its tag and { uid, stage } — fix: assert logError was called for the sign-out failure too.
+
+DEFER severity=LOW — src/tests/subscribe.security.test.ts:64 "it('signed out the plans page renders the signed-out state: it reads no status row and ignores ?error='" — the body asserts usage was not called and the tree holds '/login' and not '/account', but nothing asserts the passed TRY_AGAIN code is ignored, so the "ignores ?error=" half of the title is unpinned — fix: assert the rendered props contain no error key or error sentence for TRY_AGAIN.
+
+DEFER severity=LOW — src/tests/host-policy.logic.test.ts:404 "const row = matchMaxbldRoute('/icon.svg');" — the new T11 and delete-page tests use matchMaxbldRoute, MAXBld_ROUTES ("const without = MAXBLD_ROUTES.filter((r) => r.path !== '/icon.svg');") and the type annotation "(r: MaxbldRoute)", and no import line for any of the three appears in this chunk — cannot see the file head; if one is missing the file fails typecheck rather than review.
+
+DEFER severity=LOW — src/tests/surfaces/report-no-maths.logic.test.ts:277 "const near = path.join(DIRS[1] as string, 'sampleScene.ts');" — an unchecked `as string` on an indexed access hides a possible undefined (noUncheckedIndexedAccess), and if DIRS[1] were absent the plant lands at 'undefined/sampleScene.ts' and the sandbox assertion fails for the wrong reason — fix: read the element, assert it is defined, then use it.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  94332ms (94.3s)
+📊 Tokens — total: 73187, input: 57587, output: 15600, reasoning: 14629

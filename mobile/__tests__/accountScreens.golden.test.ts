@@ -6,7 +6,8 @@
 // golden test of S-073 `mobile_parcel_account` (the Account tab and the Delete account page), the Opening's golden test (openingScreens.golden.test.ts)
 // on this surface: the committed goldens equal accountProps(situation) exactly; every input is a golden or a named case; every content key is used by a
 // golden; every component is in mapping.mobile.LIST; every Button is 44 px or more; no two siblings share a React key; the quoted lines equal the content;
-// the Delete account page's 30 days equal the server's window (src/app/api/parcels/entitlement/route.ts DELETION_WINDOW_DAYS).
+// the Delete account page's 30 days equal the server's window (src/lib/auth/account-deletion.ts DELETION_WINDOW_DAYS; task-474 D1 moved it there from
+// src/app/api/parcels/entitlement/route.ts, dated 2026-11-29, D-98).
 import fs from 'node:fs';
 import path from 'node:path';
 import { ACCOUNT_SLICE, accountData, accountKind, accountProps, type AccountSituation } from '@/components/surfaces/AccountBinding';
@@ -146,8 +147,10 @@ describe('the Account rules (named cases)', () => {
       .toEqual(['This deletes your profile and Tracked Lots.', "Log back in within 30 days to keep it. After that it can't be undone.", "We couldn't delete your account. Try again.", 'Keep my account']);
   });
   it("the Delete account page's 30 days equal the server's window (T1's 30 days on)", () => {
-    const route = fs.readFileSync(path.join(REPO, 'src/app/api/parcels/entitlement/route.ts'), 'utf8');
-    const days = /const DELETION_WINDOW_DAYS = (\d+);/.exec(route)?.[1];
+    // task-474 (D-98, dated 2026-11-29): the window lives in src/lib/auth/account-deletion.ts since D1 (c3df174d0); prior read src/app/api/parcels/entitlement/route.ts.
+    const lib = fs.readFileSync(path.join(REPO, 'src/lib/auth/account-deletion.ts'), 'utf8');
+    const days = /(?:export )?const DELETION_WINDOW_DAYS = (\d+);/.exec(lib)?.[1];
+    expect(days).toBeDefined(); // a future move fails here, loudly, never as "within undefined days"
     expect(C['account.delete_page.window']).toContain(`within ${days} days`);
   });
   it('neither content file contains http, www, $ or maxbld.ca', () => {

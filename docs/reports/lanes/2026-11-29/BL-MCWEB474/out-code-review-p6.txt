@@ -1,0 +1,18 @@
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T01:08:55.595Z file_sha256=17fe33211ee834864e2b5e5dcc113ac2d862c28b36fef05078b2fe61c59f3cbc prompt_sha256=47b9b3c734327c432e1c5ded18f44f888571f1e54dbb38e37fd3f798aae08109
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p6.txt (model: deepseek-reasoner)
+
+```
+DEFER severity=MED — src/app/globals.css "@import \"../components/surfaces/web/landing-sample.css\";" — the sheet is imported outside any @layer, so its rules are unlayered and outrank every layered rule including Tailwind utilities, contradicting this file's own contract "so utilities still win" stated three lines above — write it as `@import "../components/surfaces/web/landing-sample.css" layer(components);` so utilities can still override the landing sheet.
+DEFER severity=LOW — scripts/surfaces/platform_shared/F15/contracts/contract_user_profile_delete.descriptor.json "measured": "The handler returns 404 at src/lib/auth/account-deletion.ts:48; errors.classes[] admits only 400/401/403/429/500/schema_drift/offline." — no 404 exists on this path: the pasted route turns the lib's outcome into 500 ("if (outcome === 'no_profile') { ... status: 500"), and a lib file cannot return an HTTP status, so the deviation describes a phantom error class — re-cite the route's 500 branch or drop the 404 deviation.
+DEFER severity=LOW — src/app/(maxbld)/parcel-tool/(static)/help/HelpPrefill.tsx "if (select && at >= 0) select.selectedIndex = at;" — the index is derived from data-topics, not from the rendered options, so any placeholder option or reordered option silently selects the wrong Topic — choose by value instead, `[...select.options].findIndex((o) => o.value === topic)`.
+NIT — src/components/surfaces/web/LandingSampleAnimation.tsx "{LOT_STEPS.map((s, i) => <li key={`lot-${i}`}>" — `s` is never read (the rows are filled by the engine by index), an unused parameter — use `LOT_STEPS.map((_, i) =>` so the placeholder intent is explicit.
+NIT — src/components/auth/LoginForm.tsx "const status = (title: string, body: string, href: string, link: string) => (" — the parameter `link` shadows the `link` class constant declared a few lines above in the same function, so a later `className={link}` would silently take the link text — rename the parameter to `linkText`.
+REJECT — scripts/surfaces/report-page-capture.ts "rendered_tree: applyIllustrative(buildPage(g.response_fixture, reportCtx), g.illustrative)," — looks like the new illustrative transform could shift the real report page goldens — capturePages is untouched and never calls applyIllustrative, so only the landing sample changes, as the comment states.
+
+VERDICT: PASS on code correctness
+```
+
+---
+⏱  287672ms (287.7s)
+📊 Tokens — total: 92928, input: 61765, output: 31163, reasoning: 30567

@@ -1,0 +1,26 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T01:05:09.674Z file_sha256=c2f8ef81e65591183d097c5a78643b8b26cad0356295d7e9287f3b3894903142 prompt_sha256=48a41757107b8ec4de312ad0ec1c159c6ee05ca6beafe064b52e38e19d45d2ae
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — docs/specs/02-web-admin/126_maxbld_surface_standard.md:1002 "with the closed parts N1 to N4 of RR-0549 (FE-62)" — the closed set runs to N5: the same change's Spec 128 note assigns "the act list gains `delete_account` and `keep_account` (N5)", and the lane record names "FE-62 (parts N1 to N5)", so this range leaves N5, the two new acts, outside the set the FE-62 lock is said to cover. — Write "N1 to N5" (or name N5 against the account pages) so the declared range and the register row agree.
+
+DEFER severity=MED — docs/specs/02-web-admin/126_maxbld_surface_standard.md:1004 "the `mailto` role and the inbox read stay in the contract, used by no page" — the change removes the six Help topic mail links and knowingly leaves a schema role and a stored support_inbox read with no consumer, which is dead contract surface that no test or page will exercise and no row will retire. — Delete the mailto role and the inbox read in this change, or name the row that will use them and pin them so they cannot rot silently.
+
+DEFER severity=MED — docs/specs/02-web-admin/126_maxbld_surface_standard.md:1098 "and are owed to the follow-up card task-479" — the four unbuilt web items are recorded against task-479, whose queue row is MF-103, the PHONE card ("the phone pages in Daylight exactly as Small Pages v8 draws them"), and whose "Not built here" list names none of the four, so the record points at a row that does not own them. — Add the four web items to MF-103's list (or to MF-100's followups) so a row exists that will close them.
+
+DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md:431 "Status: OPERATOR · since 2026-11-30 · expires 2026-12-07" — this new row's heading closes "LATER**" while its Status line says OPERATOR, so one row carries two status words; the two other rows added by this change (MF-100, MF-103) both match heading to Status, and the file's form puts the status in the heading that arm Q reads. — Write OPERATOR in the heading, or leave the Status line LATER until the operator answers.
+
+DEFER severity=LOW — docs/specs/02-web-admin/128_surface_standard_policy.md:198 "the act list gains `delete_account` and `keep_account` (N5)" — the neighbouring rule it extends reads "posts no field to the mount's server action of that name (the closed name list choosePlan, signOut, managePlan, paymentMethods, invoices)", and the mounts are maxbldDeleteAccountAction and maxbldKeepAccountAction, so the new keys match neither the closed list's camelCase nor the name of their action. — Amend the pairing sentence to name the act-to-action map, or key them deleteAccount and keepAccount.
+
+DEFER severity=LOW — docs/specs/02-web-admin/126_maxbld_surface_standard.md:1002 "One new STATIC surface: `web_account_delete` (S-102, states static, error and unauthorized; MF-100)" — S-100 (web_checkout_cancel) is the highest surface id visible anywhere in this material and no S-101 is named in it, and the one surface is mounted twice (/account/delete and /account/deleted). — Confirm S-101 is claimed elsewhere and that one surface may own two routes; otherwise renumber to S-101 and give /account/deleted its own row.
+
+NIT — docs/specs/00-architecture/117_maxbld_brand.md "Dated note 2026-11-30 (M-246, prior text kept; task-479; measured on the SDK 58 prebuild with expo-splash-screen 58.0.15)" — every neighbouring note in this file names "MF-nn · McFrontend queue · lane X, task-N; RR-xxxx"; this one names only task-479, so cite-parse cannot bind it to a queue row. — Add "MF-103 · McFrontend queue · lane BL-MCAPP479" (or the MF-100 lane for the web note) to the header.
+
+VERDICT: PASS on code correctness
+
+Top 3 defects (if FAIL):
+- none blocking; the three MED records (FE-62 part range N1 to N5, the orphaned mailto role and inbox read, the four web gaps pointed at the phone row task-479) should be reconciled before the next board commit.
+
+---
+⏱  225762ms (225.8s)
+📊 Tokens — total: 82283, input: 56339, output: 25944, reasoning: 24902

@@ -11,7 +11,7 @@
     "props": {
       "key": "screen",
       "testID": "parcel-search-screen",
-      "className": "min-h-screen w-full bg-zinc-950"
+      "className": "min-h-screen w-full bg-report-page"
     },
     "children": [
       {
@@ -33,7 +33,7 @@
                 "component": "Title",
                 "props": {
                   "key": "wordmark",
-                  "className": "text-2xl font-bold tracking-tight text-zinc-100"
+                  "className": "text-2xl font-bold tracking-tight text-report-ink"
                 },
                 "children": [
                   {
@@ -44,7 +44,7 @@
                     "props": {
                       "key": "wordmark-accent",
                       "component": "span",
-                      "className": "text-2xl font-bold tracking-tight text-amber-500"
+                      "className": "text-2xl font-bold tracking-tight text-report-amber-ink"
                     },
                     "children": [
                       {
@@ -58,7 +58,7 @@
                 "component": "Text",
                 "props": {
                   "key": "tagline",
-                  "className": "mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-zinc-400"
+                  "className": "mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft"
                 },
                 "children": [
                   {
@@ -73,7 +73,7 @@
             "props": {
               "key": "box",
               "testID": "parcel-search-box",
-              "className": "w-full gap-0 overflow-hidden rounded-[26px] border border-zinc-800 bg-zinc-900"
+              "className": "w-full gap-0 overflow-hidden rounded-[26px] border border-report-field bg-report-card"
             },
             "children": [
               {
@@ -129,7 +129,7 @@
             "props": {
               "key": "reports-left",
               "testID": "parcel-search-reports-left",
-              "className": "mt-3 text-center text-[13px] leading-[18px] font-normal text-zinc-400"
+              "className": "mt-3 text-center text-[13px] leading-[18px] font-normal text-report-soft"
             },
             "children": [
               {
@@ -263,7 +263,7 @@
           "key": "footer",
           "testID": "parcel-search-footer",
           "component": "footer",
-          "className": "mt-auto w-full gap-3 border-t border-zinc-800 px-4 py-6"
+          "className": "mt-auto w-full gap-3 border-t border-report-line px-4 py-6"
         },
         "children": [
           {
@@ -271,7 +271,7 @@
             "props": {
               "key": "footer-legal-0",
               "testID": "parcel-search-legal",
-              "className": "text-[13px] leading-[18px] font-normal text-zinc-400"
+              "className": "text-[13px] leading-[18px] font-normal text-report-soft"
             },
             "children": [
               {
@@ -295,7 +295,7 @@
                   "size": "lg",
                   "variant": "subtle",
                   "color": "gray",
-                  "className": "rounded-xl text-zinc-300"
+                  "className": "rounded-xl text-report-muted"
                 },
                 "children": [
                   {
@@ -312,7 +312,7 @@
                   "size": "lg",
                   "variant": "subtle",
                   "color": "gray",
-                  "className": "rounded-xl text-zinc-300"
+                  "className": "rounded-xl text-report-muted"
                 },
                 "children": [
                   {
@@ -329,7 +329,7 @@
                   "size": "lg",
                   "variant": "subtle",
                   "color": "gray",
-                  "className": "rounded-xl text-zinc-300"
+                  "className": "rounded-xl text-report-muted"
                 },
                 "children": [
                   {
@@ -344,7 +344,7 @@
             "props": {
               "key": "footer-copyright-0",
               "testID": "parcel-search-copyright",
-              "className": "text-[13px] leading-[18px] font-normal text-zinc-400"
+              "className": "text-[13px] leading-[18px] font-normal text-report-soft"
             },
             "children": [
               {

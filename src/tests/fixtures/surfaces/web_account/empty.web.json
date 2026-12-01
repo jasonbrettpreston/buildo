@@ -11,36 +11,34 @@
       "key": "page",
       "testID": "static-page",
       "component": "main",
-      "className": "min-h-screen w-full bg-report-page text-report-ink"
+      "className": "min-h-screen w-full gap-0 bg-report-page text-report-ink"
     },
     "children": [
       {
-        "component": "Stack",
+        "component": "Group",
         "props": {
-          "key": "column",
-          "className": "mx-auto w-full max-w-2xl gap-8 px-4 pt-10 pb-16"
+          "key": "top-bar",
+          "testID": "static-bar",
+          "component": "header",
+          "className": "sticky top-0 z-10 w-full border-b border-report-line bg-report-card/95 shadow-report-small backdrop-blur"
         },
         "children": [
           {
             "component": "Group",
             "props": {
-              "key": "top",
-              "testID": "static-top",
-              "id": "top",
-              "component": "header",
-              "className": "justify-between gap-2"
+              "key": "top-bar-c",
+              "component": "nav",
+              "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8 h-16 flex-nowrap items-center justify-between gap-4 max-[640px]:h-14"
             },
             "children": [
               {
-                "component": "Button",
+                "component": "Text",
                 "props": {
                   "key": "top-0",
                   "testID": "static-link-/",
                   "href": "/",
-                  "size": "lg",
-                  "variant": "subtle",
-                  "color": "gray",
-                  "className": "rounded-xl text-lg font-extrabold text-report-ink"
+                  "className": "inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber max-[640px]:text-[22px] max-[360px]:text-xl",
+                  "brand": true
                 },
                 "children": [
                   {
@@ -52,19 +50,16 @@
                 "component": "Group",
                 "props": {
                   "key": "top-links",
-                  "className": "gap-1"
+                  "className": "flex-nowrap items-center gap-1"
                 },
                 "children": [
                   {
-                    "component": "Button",
+                    "component": "Text",
                     "props": {
                       "key": "top-1",
                       "testID": "static-link-/account",
                       "href": "/account",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-report-muted"
+                      "className": "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] leading-5 font-medium text-report-muted no-underline hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
                     },
                     "children": [
                       {
@@ -75,244 +70,354 @@
                 ]
               }
             ]
-          },
+          }
+        ]
+      },
+      {
+        "component": "Stack",
+        "props": {
+          "key": "container",
+          "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8"
+        },
+        "children": [
           {
             "component": "Stack",
             "props": {
-              "key": "account",
-              "testID": "static-account",
-              "component": "section",
-              "className": "gap-4"
-            },
-            "children": [
-              {
-                "component": "Title",
-                "props": {
-                  "key": "account-0",
-                  "testID": "static-title",
-                  "className": "text-3xl font-bold tracking-tight text-report-ink"
-                },
-                "children": [
-                  {
-                    "content": "account.title"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "Stack",
-            "props": {
-              "key": "profile",
-              "testID": "static-profile",
-              "component": "section",
-              "className": "gap-4"
-            },
-            "children": [
-              {
-                "component": "Text",
-                "props": {
-                  "key": "profile-0",
-                  "component": "h2",
-                  "className": "mt-4 text-xl font-semibold text-report-ink"
-                },
-                "children": [
-                  {
-                    "content": "account.profile_heading"
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "profile-1",
-                  "className": "text-base leading-7 text-report-muted",
-                  "value": {
-                    "derived": "email"
-                  }
-                },
-                "children": [
-                  {
-                    "content": "account.email"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "Stack",
-            "props": {
-              "key": "plan",
-              "testID": "static-plan",
-              "component": "section",
-              "className": "gap-4"
-            },
-            "children": [
-              {
-                "component": "Text",
-                "props": {
-                  "key": "plan-0",
-                  "component": "h2",
-                  "className": "mt-4 text-xl font-semibold text-report-ink"
-                },
-                "children": [
-                  {
-                    "content": "account.plan_heading"
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "plan-1",
-                  "className": "text-base leading-7 text-report-muted"
-                },
-                "children": [
-                  {
-                    "content": "account.no_plan.text"
-                  }
-                ]
-              },
-              {
-                "component": "Button",
-                "props": {
-                  "key": "plan-2",
-                  "testID": "static-link-/subscribe",
-                  "href": "/subscribe",
-                  "size": "lg",
-                  "variant": "light",
-                  "color": "amber",
-                  "className": "self-start rounded-xl bg-report-button text-report-ink"
-                },
-                "children": [
-                  {
-                    "content": "account.plans_link"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "Stack",
-            "props": {
-              "key": "session",
-              "testID": "static-session",
-              "component": "section",
-              "className": "gap-4"
+              "key": "column",
+              "testID": "static-column",
+              "className": "w-full max-w-[608px] gap-8 pt-12 pb-16"
             },
             "children": [
               {
                 "component": "Stack",
                 "props": {
-                  "key": "session-0",
-                  "testID": "static-act-sign_out",
-                  "component": "form",
-                  "submit": {
-                    "action": "signOut"
-                  },
-                  "className": "w-full"
+                  "key": "account",
+                  "testID": "static-account",
+                  "id": "account",
+                  "component": "section",
+                  "className": "gap-4"
                 },
                 "children": [
                   {
-                    "component": "Button",
+                    "component": "Title",
                     "props": {
-                      "key": "session-0-b",
-                      "testID": "static-act-sign_out-button",
-                      "type": "submit",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "self-start rounded-xl text-report-muted"
+                      "key": "account-0",
+                      "testID": "static-title",
+                      "className": "text-[28px] leading-[34px] font-bold tracking-[-.02em] text-report-ink"
                     },
                     "children": [
                       {
-                        "content": "account.sign_out"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "component": "Stack",
-            "props": {
-              "key": "footer",
-              "testID": "static-footer",
-              "component": "footer",
-              "className": "gap-3 border-t border-report-line pt-6"
-            },
-            "children": [
-              {
-                "component": "Group",
-                "props": {
-                  "key": "footer-links",
-                  "className": "gap-2"
-                },
-                "children": [
-                  {
-                    "component": "Button",
-                    "props": {
-                      "key": "footer-0",
-                      "testID": "static-link-/terms",
-                      "href": "/terms",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-report-muted"
-                    },
-                    "children": [
-                      {
-                        "content": "footer.terms"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Button",
-                    "props": {
-                      "key": "footer-1",
-                      "testID": "static-link-/privacy",
-                      "href": "/privacy",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-report-muted"
-                    },
-                    "children": [
-                      {
-                        "content": "footer.privacy"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "Button",
-                    "props": {
-                      "key": "footer-2",
-                      "testID": "static-link-/help",
-                      "href": "/help",
-                      "size": "lg",
-                      "variant": "subtle",
-                      "color": "gray",
-                      "className": "rounded-xl text-report-muted"
-                    },
-                    "children": [
-                      {
-                        "content": "footer.help"
+                        "content": "account.title"
                       }
                     ]
                   }
                 ]
               },
               {
-                "component": "Text",
+                "component": "Stack",
                 "props": {
-                  "key": "footer-legal-0",
-                  "testID": "static-legal",
-                  "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                  "key": "profile",
+                  "testID": "static-profile",
+                  "id": "profile",
+                  "component": "section",
+                  "className": "gap-3"
                 },
                 "children": [
                   {
-                    "content": "footer.legal"
+                    "component": "Text",
+                    "props": {
+                      "key": "profile-0",
+                      "component": "h2",
+                      "className": "text-xs leading-4 font-semibold uppercase tracking-[.06em] text-report-soft"
+                    },
+                    "children": [
+                      {
+                        "content": "account.profile_heading"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "key": "profile-1-dl",
+                      "testID": "static-facts",
+                      "component": "dl",
+                      "className": "gap-0 border-b border-report-line"
+                    },
+                    "children": [
+                      {
+                        "component": "Group",
+                        "props": {
+                          "key": "profile-1",
+                          "testID": "static-fact-email",
+                          "component": "div",
+                          "className": "flex-nowrap min-h-[52px] items-center justify-between gap-3 border-t border-report-line py-3"
+                        },
+                        "children": [
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "profile-1-l",
+                              "component": "dt",
+                              "className": "text-left text-base leading-6 text-report-muted"
+                            },
+                            "children": [
+                              {
+                                "content": "account.email"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "key": "profile-1-v",
+                              "component": "dd",
+                              "className": "m-0 text-right text-base leading-6 font-semibold tabular-nums text-report-ink"
+                            },
+                            "children": [
+                              {
+                                "derived": "email"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "key": "plan",
+                  "testID": "static-plan",
+                  "id": "plan",
+                  "component": "section",
+                  "className": "gap-3"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "plan-0",
+                      "component": "h2",
+                      "className": "text-xs leading-4 font-semibold uppercase tracking-[.06em] text-report-soft"
+                    },
+                    "children": [
+                      {
+                        "content": "account.plan_heading"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "plan-1",
+                      "className": "text-base leading-6 text-report-muted"
+                    },
+                    "children": [
+                      {
+                        "content": "account.no_plan.text"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "plan-2",
+                      "testID": "static-link-/subscribe",
+                      "href": "/subscribe",
+                      "className": "inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-ink underline decoration-report-field underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-report-amber"
+                    },
+                    "children": [
+                      {
+                        "content": "account.plans_link"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "key": "session",
+                  "testID": "static-session",
+                  "id": "session",
+                  "component": "section",
+                  "className": "gap-4"
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "key": "session-0",
+                      "testID": "static-act-sign_out",
+                      "component": "form",
+                      "submit": {
+                        "action": "signOut"
+                      },
+                      "className": "w-full"
+                    },
+                    "children": [
+                      {
+                        "component": "Button",
+                        "props": {
+                          "key": "session-0-b",
+                          "testID": "static-act-sign_out-button",
+                          "type": "submit",
+                          "size": "lg",
+                          "variant": "subtle",
+                          "color": "gray",
+                          "className": "self-start h-auto min-h-11 rounded-none px-0 text-base leading-6 font-semibold text-report-ink underline decoration-report-soft underline-offset-4 hover:bg-transparent"
+                        },
+                        "children": [
+                          {
+                            "content": "account.sign_out"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "key": "delete",
+                  "testID": "static-delete",
+                  "id": "delete",
+                  "component": "section",
+                  "className": "gap-4"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "delete-0",
+                      "testID": "static-link-/account/delete",
+                      "href": "/account/delete",
+                      "className": "inline-flex min-h-11 items-center self-start text-base leading-6 font-semibold text-report-no no-underline hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-report-amber"
+                    },
+                    "children": [
+                      {
+                        "content": "account.delete"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Stack",
+        "props": {
+          "key": "footer-band",
+          "className": "w-full border-t border-report-line bg-report-page"
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "key": "footer-c",
+              "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8"
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "key": "footer",
+                  "testID": "static-footer",
+                  "component": "footer",
+                  "className": "gap-2 py-6"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "footer-legal-0",
+                      "testID": "static-legal",
+                      "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                    },
+                    "children": [
+                      {
+                        "content": "footer.legal"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Group",
+                    "props": {
+                      "key": "footer-links",
+                      "className": "flex-wrap gap-x-6 gap-y-0"
+                    },
+                    "children": [
+                      {
+                        "component": "Button",
+                        "props": {
+                          "key": "footer-0",
+                          "testID": "static-link-/terms",
+                          "href": "/terms",
+                          "size": "lg",
+                          "variant": "subtle",
+                          "color": "gray",
+                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "footer.terms"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "key": "footer-1",
+                          "testID": "static-link-/privacy",
+                          "href": "/privacy",
+                          "size": "lg",
+                          "variant": "subtle",
+                          "color": "gray",
+                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "footer.privacy"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "key": "footer-2",
+                          "testID": "static-link-/help",
+                          "href": "/help",
+                          "size": "lg",
+                          "variant": "subtle",
+                          "color": "gray",
+                          "className": "h-auto min-h-11 rounded-none px-0 text-[13px] leading-[18px] font-normal text-report-muted hover:bg-transparent hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
+                        },
+                        "children": [
+                          {
+                            "content": "footer.help"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "footer-copyright-0",
+                      "testID": "static-copyright",
+                      "className": "text-[13px] leading-[18px] font-normal text-report-soft"
+                    },
+                    "children": [
+                      {
+                        "content": "footer.copyright"
+                      }
+                    ]
                   }
                 ]
               }
@@ -324,7 +429,7 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "364dcb7f4b97db25",
+      "scripts/surfaces/parcel_product/F06/surfaces/web_account.content.json": "4bb6c3fa91ef779e",
       "scripts/surfaces/parcel_product/F06/surfaces/web_account.descriptor.json": "915c57a665343a71"
     }
   }

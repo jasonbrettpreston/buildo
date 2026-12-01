@@ -38,12 +38,14 @@ export const PLANS_PATH = '/subscribe';
 export const LOGIN_TO_PLANS = '/login?redirect=/subscribe';
 export const LOGIN_TO_SUCCESS = '/login?redirect=/subscribe/success';
 export const LOGIN_TO_CANCEL = '/login?redirect=/subscribe/cancel';
+/** task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): a signed-out plan button's destination (orchestrator reading of the task plan line and RR-0587): create account, back to the plans. */
+export const SIGNUP_TO_PLANS = '/signup?redirect=/subscribe';
 
 /** The declared server reads of each page (T6 checks these lists equal the page table's `value` names). */
 export const PLANS_READS = ['trial_length', 'trial_reports', 'basic_reports', 'pro_reports', 'price_basic', 'price_pro'] as const;
 export const SUCCESS_READS = ['reports_limit', 'period_end', 'plan_price', 'plan_name', 'next_billing'] as const;
 
-export type PlansState = 'empty' | 'partial' | 'error' | 'hit' | 'degraded' | 'unauthorized';
+export type PlansState = 'empty' | 'partial' | 'error' | 'hit' | 'degraded' | 'unauthorized' | 'static'; // static: signed out (task-474 session 15)
 export type SuccessState = 'hit' | 'static' | 'loading' | 'miss';
 
 /** The closed code -> state table (total over CheckoutErrorCode by its type). Used only for a person with no row or an expired row. */
@@ -157,8 +159,10 @@ const served = (surface: string, state: string, values: StaticValues, shape: (p:
   return { surface, state, page: shape(keepValued(page, values)), content, values };
 };
 
-/** The plans page for one request; `{ redirect }` only for the closed NOT_SIGNED_IN code. Reads never throw out of here. */
-export async function readPlans(db: Queryable, uid: string, rawError: unknown): Promise<ServedPage | { redirect: string }> {
+/** The plans page for one request; `{ redirect }` only for the closed NOT_SIGNED_IN code. Reads never throw out of here.
+ *  task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594): uid null is the signed-out page (static): no status row or plan key is read and ?error= is ignored; the boxes read as a first plan's. */
+export async function readPlans(db: Queryable, uid: string | null, rawError: unknown): Promise<ServedPage | { redirect: string }> {
+  if (uid === null) return readSignedOut(db);
   const code = checkoutCode(rawError);
   const row = await readStatus(db, uid);
   if (row === undefined) return served(PLANS, 'degraded', {});
@@ -175,6 +179,28 @@ export async function readPlans(db: Queryable, uid: string, rawError: unknown): 
   const [trial, allowances, prices] = await Promise.all([readTrialLength(db), readAllowances(db), readPrices(db)]);
   const values: StaticValues = { ...trial, ...allowances, ...prices };
   return served(PLANS, state, values, (p) => tidyPlans(p, PLAN_KEYS.filter((k) => ids[k] === '')));
+}
+
+/** task-474 session 15 fix: signed out, the header's one nav part is Log in (nav.sign_in, /login; plans.html:262), never Account; the static state
+ *  carries it in the page table, the shared degraded state gets it here. */
+const signedOut = (p: StaticPage): StaticPage => ({
+  ...p,
+  sections: p.sections.map((s, i) => (i === 0 && s.kind === 'hero' ? { ...s, parts: s.parts.map((x) => (x.role === 'nav' ? { role: 'nav', content: 'nav.sign_in', href: '/login' } : x)) } : s)),
+});
+
+/** The signed-out plans page: the price ids (both unset or a failed read: degraded), then the trial, allowances and amounts (each failing leaves its parts out). */
+async function readSignedOut(db: Queryable): Promise<ServedPage> {
+  let ids: PlanPriceIds;
+  try {
+    ids = await readPlanPriceIds(db);
+  } catch (err) {
+    logError(TAG, err, { read: 'plan_price_ids', signed_out: true });
+    return served(PLANS, 'degraded', {}, signedOut);
+  }
+  if (PLAN_KEYS.every((k) => ids[k] === '')) return served(PLANS, 'degraded', {}, signedOut);
+  const [trial, allowances, prices] = await Promise.all([readTrialLength(db), readAllowances(db), readPrices(db)]);
+  const values: StaticValues = { ...trial, ...allowances, ...prices };
+  return served(PLANS, 'static', values, (p) => tidyPlans(p, PLAN_KEYS.filter((k) => ids[k] === '')));
 }
 
 /** The page after checkout for one request, from the stored row only (nothing is read from the URL). Reads never throw out of here. */

@@ -1,0 +1,25 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T01:13:43.392Z file_sha256=93a8150926e53639613b0cd775827b7936ceca7d9d11b7d630b2fb3e828b41a1 prompt_sha256=8afef40c2cbbf57140f8079774a94f3b6310ab97869365177a2e34f5c44976fd
+🔍 Lens review of docs/reports/lanes/2026-11-29/BL-MCWEB474/in-out-code-review-p11.txt (model: deepseek-reasoner)
+
+BUG none — no CRIT or HIGH defect found in the pasted lines.
+
+DEFER severity=LOW — src/tests/surfaces/web-landing.ui.test.tsx "expect(css).toMatch(/\.landing-frame \[data-block=\"checked-open\"\] \{ display: none; \}/);" — the same test file now pins that no `data-block="checked` is drawn ("expect(html).not.toMatch(/data-block=\"checked/);") yet still asserts the globals.css rules that hide `checked-open` (and `checked-skip`, "expect(css).toMatch(/\.landing-frame \[data-block=\"checked-skip\"\] \{ display: none; \}/);"), so both rules are unreachable and these pins keep them unremovable — drop the two CSS regex pins (or delete the dead rules with them) once the loading view is gone from the frame.
+
+DEFER severity=LOW — src/tests/surfaces/web-landing.ui.test.tsx "expect(html).toMatch(new RegExp(`<span[^>]*class=\"[^\"]*text-\\[48px\\][^\"]*\"[^>]*>${values.cost_sources}</span>...`));" — fixture values are interpolated into `new RegExp` unescaped here and in the trust tiles ("new RegExp(`text-\\[34px\\][^>]*>${values[`checked.citywide.${k}`]}</span>...`)"); a value carrying `$`, `.` or `(` would make the pattern never match (or match wrongly), the same class of silent drift the repo plants tests against — escape the value (or assert on `textOf(html)`/`includes` like the neighbouring checks do).
+
+DEFER severity=NIT — src/tests/surfaces/web-landing.ui.test.tsx "/** The landing html of one state, with the server values and views of the fixture (static: every read healthy; degraded: no stored row). */" — the new `textOf` doc and const were inserted between this comment and `const render = async (...)` ("const render = async (state: 'static' | 'degraded'): Promise<{ html: string; values: StaticValues }> => {"), leaving `render`'s doc dangling above `textOf`'s — move the orphaned comment back onto `render`.
+
+DEFER severity=NIT — src/tests/surfaces/web-subscribe.logic.test.ts "// roles alone no longer show which note went, so the Then line's absence and the email note's presence are pinned by content." — the comment above it enumerates seven roles ("the box is name, note, tick, tick, action, then, email") while the assertion pins six ("expect(box(p, 'plans.trial.name')).toEqual(['name', 'note', 'tick', 'tick', 'action', 'note']);"), so a reader cannot tell whether `then` should survive this state — say in the comment that the Then note is the one that dropped.
+
+REJECT — src/tests/surfaces/web-landing.ui.test.tsx "expect(defs?.querySelector('radialGradient#lsa-sage')).not.toBeNull();" — the optional chain reads as a check that passes on a missing `defs` — the preceding "expect(defs).not.toBeNull();" (the round-2 p11#1 fix) pins `defs`, so the two following `defs?` queries cannot pass vacuously.
+
+REJECT — src/tests/surfaces/web-landing.ui.test.tsx "expect(html.indexOf('href=\"/signup\"')).toBeLessThan(html.indexOf('<h1'));" — `indexOf` returning -1 would make this pass with no signup link at all — the line above it already requires the link inside the bar ("expect(nav).toMatch(/<a (?=[^>]*href=\"\/signup\").../)"), so the href is guaranteed present.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL):
+- none blocking
+
+---
+⏱  198914ms (198.9s)
+📊 Tokens — total: 81909, input: 57867, output: 24042, reasoning: 23163

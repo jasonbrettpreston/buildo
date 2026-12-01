@@ -26,7 +26,10 @@
     ],
     "owns": {
       "components": [
-        "src/components/surfaces/web/StaticBinding.tsx"
+        "src/components/surfaces/web/StaticBinding.tsx",
+        "src/components/surfaces/web/staticIcons.tsx",
+        "src/components/surfaces/web/LandingSampleAnimation.tsx",
+        "src/components/surfaces/web/sampleScene.ts"
       ]
     },
     "owner": "Admin domain (Spec 126 §14 Target Files) — the conversion programme owns the row; no individual owner is named by Specs 126/127/128.",
@@ -191,7 +194,7 @@
   "deviations": "none",
   "limitations": [],
   "interpretation": "none",
-  "notes": "MF-46 stage C (operator D-2 (a), 2026-11-11 \"1 y 2 y ...\"; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns.",
+  "notes": "MF-46 stage C (operator D-2 (a), 2026-11-11 \"1 y 2 y ...\"; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns. task-474 (MF-100, RR-0571, D-99; dated 2026-11-29): it also owns src/components/surfaces/web/staticIcons.tsx, the closed icon list (FE-62 N1) the binding imports and renders, so R-13 totality holds for it. task-474 step D (dated 2026-11-30; RR-0601): it also owns src/components/surfaces/web/LandingSampleAnimation.tsx, the landing sample animation the binding renders for the hero demo part. Session 9 (RR-0608, RR-0609; dated 2026-11-30): it also owns src/components/surfaces/web/sampleScene.ts, the one web scene engine that wrapper starts.",
   "x-draft": {
     "shard": "web-product",
     "files": [

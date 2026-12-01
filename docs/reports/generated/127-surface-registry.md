@@ -17,7 +17,7 @@ This is the **reviewable projection of the surface census** — the application 
 
 It is **not** a design document and it is **not** a plan. It is an inventory you can argue with. Each entry states what something is, who it is for, what it reads and writes, and what happens to it under the Spec 126 surface standard — so that the argument happens **here**, before anything is built, rather than in a code review six weeks later.
 
-There are **101 surfaces, 73 contracts and 6 jobs** in it today.
+There are **102 surfaces, 73 contracts and 6 jobs** in it today.
 
 ### 0.2 Why it exists
 
@@ -205,10 +205,10 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 
 | Kind | Count |
 |---|---:|
-| SURFACE | 101 |
+| SURFACE | 102 |
 | CONTRACT | 73 |
 | JOB | 6 |
-| **Total** | **180** |
+| **Total** | **181** |
 
 ### 2.1 By archetype
 
@@ -227,25 +227,25 @@ Converting the pilot moves its row here: the category answers stop reading `_una
 | `SEARCH` | SURFACE | 3 | 2 | 1 | 6 |
 | `SHELL` | SURFACE | 6 | 0 | 0 | 6 |
 | `SLOT` | SURFACE | 0 | 1 | 0 | 1 |
-| `STATIC` | SURFACE | 5 | 1 | 9 | 15 |
+| `STATIC` | SURFACE | 5 | 1 | 10 | 16 |
 | `WEBHOOK` | CONTRACT | 1 | 0 | 0 | 1 |
 | `WIZARD_STEP` | SURFACE | 9 | 0 | 0 | 9 |
 
 ### 2.2 Research progress
 
-**37 of 180 rows fully researched · 143 still open · 446 unresearched fields in total.**
+**38 of 181 rows fully researched · 143 still open · 446 unresearched fields in total.**
 
 Every open field is the literal string `UNRESEARCHED` in the census — never a blank and never a guess — so the number below is a count of real work, not an estimate.
 
 | Shard | Rows | Fully researched | Rows with an open field | Unresearched fields |
 |---|---:|---:|---:|---:|
 | `mobile-product.json` | 43 | 13 | 30 | 63 |
-| `web-product.json` | 26 | 15 | 11 | 92 |
+| `web-product.json` | 27 | 16 | 11 | 92 |
 | `admin-existing.json` | 15 | 0 | 15 | 74 |
 | `admin-new.json` | 17 | 9 | 8 | 15 |
 | `contracts.json` | 73 | 0 | 73 | 171 |
 | `jobs.json` | 6 | 0 | 6 | 31 |
-| **total** | **180** | **37** | **143** | **446** |
+| **total** | **181** | **38** | **143** | **446** |
 
 **What is left, grouped by REASON.** Every remaining field is open for one of a small number of reasons, and they are not equally actionable — three are lookups a researcher can finish, and one is an escalation that needed a ruling.
 
@@ -266,7 +266,7 @@ Every open field is the literal string `UNRESEARCHED` in the census — never a 
 |---|---:|---|
 | exists | 128 | the code is in the tree today |
 | new | 27 | specified, not built |
-| generated | 25 | will be rendered from descriptors, not hand-written |
+| generated | 26 | will be rendered from descriptors, not hand-written |
 
 ---
 
@@ -276,11 +276,11 @@ A reader opening this document sees 137 entries and cannot tell the parcel cost 
 
 | § | Scope | Rows | Researched | Tables reached | Governed by Spec 126? |
 |---|---|---:|---:|---:|---|
-| **A** | `parcel_product` | 27 | 21 (78%) | 14 | yes |
+| **A** | `parcel_product` | 28 | 22 (79%) | 14 | yes |
 | **B** | `parcel_admin` | 26 | 9 (35%) | 21 | yes |
 | **C** | `platform_shared` | 80 | 7 (9%) | 43 | yes |
 | **D** | `estate_other` | 47 | 0 (0%) | 42 | **no** — inventory + seam only (R-03) |
-| | **total** | **180** | **37** | | |
+| | **total** | **181** | **38** | | |
 
 **The pilot is [`S-001`](#s-001) `mobile_parcel_detail`** — The full story of one building lot, assembled for a homeowner or buyer. It is the one surface in the estate marked `programme.pilot: true`.
 
@@ -320,7 +320,7 @@ The path from a customer tapping a screen to the pipeline step that built what t
 
 One line per entry in scopes A, B and C, organised **scope → type → build order**. `build_order` is derived, not chosen: scope rank × 1000 + feature rank × 10 + kind rank, where the kind rank puts **tables before contracts before surfaces before admin** — it answers *"what must exist before this can be built"*. Follow an id to its detail in §3.
 
-**§A `parcel_product` (27)**
+**§A `parcel_product` (28)**
 
 | id | type | name | archetype | feature | build | researched | detail |
 |---|---|---|---|---|---:|---:|---|
@@ -344,6 +344,7 @@ One line per entry in scopes A, B and C, organised **scope → type → build or
 | [`S-099`](#s-099) | surface | `web_checkout_success` | `STATIC` | `F06` web-front-door | 1066 | 100% | [detail](#s-099) |
 | [`S-100`](#s-100) | surface | `web_checkout_cancel` | `STATIC` | `F06` web-front-door | 1067 | 100% | [detail](#s-100) |
 | [`S-101`](#s-101) | surface | `web_account` | `STATIC` | `F06` web-front-door | 1068 | 100% | [detail](#s-101) |
+| [`S-102`](#s-102) | surface | `web_account_delete` | `STATIC` | `F06` web-front-door | 1069 | 100% | [detail](#s-102) |
 | [`C-062`](#c-062) | contract | `contract_parcels_tracked` | `QUERY` | `F17` tracked-lots | 1172 | 97% | [detail](#c-062) |
 | [`C-072`](#c-072) | contract | `contract_parcels_tracked_add` | `MUTATION` | `F17` tracked-lots | 1172 | 97% | [detail](#c-072) |
 | [`C-073`](#c-073) | contract | `contract_parcels_tracked_remove` | `MUTATION` | `F17` tracked-lots | 1172 | 97% | [detail](#c-073) |
@@ -535,7 +536,7 @@ Spec 125 §2 recommends building schemas **by feature, so a feature can be remov
 | **F03** pdf-export | `parcel_product` | [`S-009`](#s-009) | 0 | 2 | 1 descriptor(s), and would orphan 1 table(s): `pdf_exports` |
 | **F04** sponsor-placements | `parcel_product` | [`S-003`](#s-003) · [`S-006`](#s-006) · [`S-013`](#s-013) · [`S-017`](#s-017) · [`C-066`](#c-066) · [`C-067`](#c-067) · [`C-068`](#c-068) · [`S-081`](#s-081) · [`S-080`](#s-080) | 3 | 5 | 9 descriptor(s), 3 contract(s), and would orphan 3 table(s): `advertisers` · `placements` · `offers` |
 | **F05** metering-entitlement | `parcel_product` | — | 0 | 0 | **nothing — the feature is specified and nothing implements it yet.** That is the finding, not an error. |
-| **F06** web-front-door | `parcel_product` | [`S-005`](#s-005) · [`S-088`](#s-088) · [`S-089`](#s-089) · [`S-090`](#s-090) · [`S-091`](#s-091) · [`S-098`](#s-098) · [`S-099`](#s-099) · [`S-100`](#s-100) · [`S-101`](#s-101) | 0 | 5 | 9 descriptor(s), and would orphan no table — every table it touches is shared |
+| **F06** web-front-door | `parcel_product` | [`S-005`](#s-005) · [`S-088`](#s-088) · [`S-089`](#s-089) · [`S-090`](#s-090) · [`S-091`](#s-091) · [`S-098`](#s-098) · [`S-099`](#s-099) · [`S-100`](#s-100) · [`S-101`](#s-101) · [`S-102`](#s-102) | 0 | 5 | 10 descriptor(s), and would orphan no table — every table it touches is shared |
 | **F07** app-outputs-materialisation | `parcel_admin` | [`S-010`](#s-010) · [`S-015`](#s-015) | 0 | 4 | 2 descriptor(s), and would orphan 1 table(s): `app_outputs` |
 | **F08** admin-parcel-operations | `parcel_admin` | [`S-084`](#s-084) · [`C-071`](#c-071) · [`C-002`](#c-002) · [`S-012`](#s-012) · [`S-074`](#s-074) · [`S-075`](#s-075) · [`S-076`](#s-076) · [`C-063`](#c-063) · [`C-064`](#c-064) · [`C-065`](#c-065) | 5 | 8 | 10 descriptor(s), 5 contract(s), and would orphan 1 table(s): `media_assets` |
 | **F09** surface-registry-drift | `parcel_admin` | [`S-007`](#s-007) · [`S-008`](#s-008) · [`S-011`](#s-011) · [`S-014`](#s-014) · [`S-016`](#s-016) | 0 | 5 | 5 descriptor(s), and would orphan 4 table(s): `contract_descriptors` · `surface_descriptors` · `pg_policies` · `archetype_registry` |
@@ -605,7 +606,7 @@ Where the **measured** behaviour contradicts what a MaxBLD user would reasonably
 
 The estate shares one repository; it does not share one programme. Sections A–C are what **Spec 126 governs**. Section D is the other product — inventoried so a shared contract or an orphan is visible, and deliberately rendered in one line each rather than in full (Spec 126 §2; the fence is Spec 128 R-03).
 
-### §A `parcel_product` — the MaxBLD parcel cost tool (27)
+### §A `parcel_product` — the MaxBLD parcel cost tool (28)
 
 **This is the programme.** The surfaces, contracts and jobs a customer of the parcel tool touches, plus the five business requirements that hang off them: the metered lookup, the PDF sent to a client, the ad placements, and the Vercel web front door. Governed by Spec 100 and Spec 126; batched first by Spec 127 §4.4.
 
@@ -1535,7 +1536,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `S-088` · scope `parcel_product` · feature `F06` · build order 1064 · batch `B2` · review `unreviewed` — The MaxBLD web front door (Spec 126 §11b.7 W9; business requirement 5): a plain page of maxbld.ca.
 
-**What it is.** The MaxBLD Help & Support page on maxbld.ca: what support covers, and one mail link per topic to the one operator-set support inbox (Spec 126 §11b.7 dated note 2026-11-11 item 3; §11b.3 dated note 2026-11-12). Until the inbox is set no link and no address is shown.
+**What it is.** The MaxBLD Help & Support page on maxbld.ca: the common questions, the Contact us form (Topic, Your email, Message, Send message) and one mail link per topic to the one operator-set support inbox (Spec 126 §11b.7 dated note 2026-11-11 item 3; §11b.3 dated note 2026-11-12). Dated 2026-11-30 (task-474 session 15 (dated 2026-11-30; RR-0620 item 2)): the mail links are off; the page shows no mail link and no address; the previous sentence's mail links and the next sentence's inbox wording are the prior text. Until the inbox is set no mail link and no address is shown. The form is drawn with Send disabled with or without the inbox: nothing is mailed or posted until the server send exists (task-476; dated 2026-11-30, RR-0589 item 2; prior text: "with it, Send opens a mail to the inbox").
 
 **What it reads and writes.** This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its one value is a declared server read (Spec 128 §4 dated note 2026-11-11, FE-37): the support inbox setting in logic_variables (migration 314), read per request; the prefill (topic, query, lot) travels in the URL fragment and is read on the client.
 
@@ -1601,7 +1602,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/(maxbld)/parcel-tool/(static)/help/page.tsx` · `src/lib/surfaces/maxbld-support.ts`
 
-> ⚠️ MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 §12 folds 16, 18, 22; operator round 2026-11-11 "1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y"). Dated 2026-11-12 (MF-46 follow-up, Help & Support contact; operator "All recommendations accepted ..."): one mailto part per topic, the inbox a server read (migration 314).
+> ⚠️ MF-46 stage C (plan ~/Buildo-scratch/mcfrontend/MF-46/plan.md v3 §12 folds 16, 18, 22; operator round 2026-11-11 "1 y 2 y 3 ? 4y 5 y 6 y 7 y ... 8. y"). Dated 2026-11-12 (MF-46 follow-up, Help & Support contact; operator "All recommendations accepted ..."): one mailto part per topic, the inbox a server read (migration 314). Dated 2026-11-30 (task-474 session 13; RR-0586 "Help page questions and contact form built now as drawn; the server part that sends comes later", WALK-FINDINGS-20261130.md:10; Small Pages v8 help.html:316-336): the lead sentence is gone; the page gains Common questions (four row links to /help#figures, #variance, #reports-counted, #cancel) and the Contact us form, new prose roles question, select, option, email, message, placeholder, hint and send of static-page.schema.json, drawn by the static binding with NativeSelect, TextInput and Textarea (bindings.json mapping.web.STATIC). The form is a mail link to the same support_inbox read (method get to mailto:<inbox>, subject and body); it reads and writes nothing else, so inputs, outputs, state and emits are unchanged. Dated 2026-11-30 (task-474 session 15; RR-0589 item 2, operator "2. No" to Send opening the person's email): the previous sentence no longer holds; the form carries no mail read and has no action, and Send is disabled with or without the inbox until the server send exists (task-476); inputs, outputs, state and emits are unchanged.
 
 <a id="s-091"></a>
 
@@ -1825,7 +1826,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `S-098` · scope `parcel_product` · feature `F06` · build order 1065 · batch `B2` · review `unreviewed` — The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.
 
-**What it is.** The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder "You already have a plan" and the line sending them to the app.
+**What it is.** The MaxBLD plans page on maxbld.ca /subscribe (Daylight): the free trial, Basic, Pro and Enterprise boxes with the saved amounts, a plan button that opens the Stripe-hosted checkout; for a plan holder "You already have a plan" and the line sending them to the app. Dated 2026-11-30 (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594)): reachable signed out: the state static shows the first-plan boxes with the header Log in; a signed-out plan button goes to create account (/signup?redirect=/subscribe).
 
 **What it reads and writes.** This surface reaches **no API contract**: every word is a content key of its own content file, laid out by its page in the static page table. Its values are declared server reads (Spec 128 §4, FE-37): the entitlement status of the row (the state), the trial length, the allowances, the price ids and the amounts saved with them (migration 336). No Stripe read on the page (D-3 c).
 
@@ -1833,7 +1834,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **kind** SURFACE · **archetype** `STATIC` · **platforms** `web` · **status** generated · **shard** `web-product` · **researched** ✅ every field
 
-**Gate.** auth class **authenticated** (Signed in only on maxbld.ca: the authenticated row /subscribe → /parcel-tool/subscribe; the page reads the session first and sends a signed-out visitor to sign-in with the page as the return path. It does not call requireParcelToolPage: the state comes from the stored row.)
+**Gate.** auth class **anon** (Public on maxbld.ca (task-474 session 15 (dated 2026-11-30; RR-0586 item 2, RR-0594); prior answer authenticated): the public row /subscribe → /parcel-tool/subscribe; the page reads the session first and, with none, serves the signed-out state static (no status row read, ?error= ignored). It does not call requireParcelToolPage: the state comes from the stored row. A plan button posts to choosePlan, which creates nothing without a session and sends the visitor to /signup?redirect=/subscribe.)
 
 **Calls.** —
 
@@ -1858,7 +1859,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 | `files` | `src/app/(maxbld)/parcel-tool/subscribe/page.tsx` · `src/app/(maxbld)/parcel-tool/subscribe/actions.ts` · `scripts/surfaces/_schema/static-page.json` |
 | `contracts` | `none — the page calls no API route; its reads run on the server in src/lib/surfaces/maxbld-subscribe.ts` |
 | `tables` | `entitlements — user_id, product, status, plan_key, current_period_end, created_at` · `usage_events — user_id, product, event, occurred_at` · `logic_variables — variable_key, variable_value, variable_value_json` |
-| `gate` | `src/lib/auth/host-policy.ts — the authenticated row /subscribe → /parcel-tool/subscribe` |
+| `gate` | `src/lib/auth/host-policy.ts — the public row /subscribe → /parcel-tool/subscribe (task-474 session 15; prior: the authenticated row)` |
 | `states` | `scripts/surfaces/_schema/static-page.json — pages.web_plans` |
 | `emits` | `none` |
 | `spec_refs` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W3 (dated note 2026-11-28, MF-86) — the plans, success and cancel pages` · `docs/specs/02-web-admin/128_surface_standard_policy.md §4 (dated note 2026-11-28: the plan action, the prose link and mark, prose values, the Daylight look)` |
@@ -1969,7 +1970,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/(maxbld)/parcel-tool/subscribe/success/page.tsx` · `src/lib/surfaces/maxbld-subscribe.ts`
 
-> ⚠️ task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved"; RR-0496 (MD:2583): "Directing people to use the app after purchasing.").
+> ⚠️ task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved"; RR-0496 (MD:2583): "Directing people to use the app after purchasing."). Dated 2026-11-30 (task-474 session 18; RR-0629 Q2 "build now" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 2 Your plan has started :265 dl.rows, :180-185 .rows): a paid plan's page (static) draws Plan, Reports this month and Next billing date as the new prose role fact, label-and-value rows with rules (prior: "Label: value" list lines); the values are the reads already declared (plan_name, reports_limit, next_billing), a row with no stored value is left out; the frame draws no price row.
 
 <a id="s-100"></a>
 
@@ -1977,7 +1978,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Programme.** `S-100` · scope `parcel_product` · feature `F06` · build order 1067 · batch `B2` · review `unreviewed` — The MaxBLD web buying pages (Spec 126 §11b.7 W3; RR-0496): choosing a plan, and the pages Stripe returns to.
 
-**What it is.** The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans.
+**What it is.** The checkout cancelled page on maxbld.ca /subscribe/cancel (Stripe's cancel_url, Daylight): no charge was made, and Back to plans as the one amber button.
 
 **What it reads and writes.** This surface reaches **no API contract at all**: every word is a content key of its own content file, laid out by its page in the static page table.
 
@@ -2041,7 +2042,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/(maxbld)/parcel-tool/subscribe/cancel/page.tsx`
 
-> ⚠️ task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved"; RR-0496 (MD:2583): "Directing people to use the app after purchasing.").
+> ⚠️ task-466 (MF-86 · McWeb card 7; PLAN-466-v1 sections 3 and 4 B3; RR-0541 (2026-11-28, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2791): "Sorry, use the existing stripe prices.  All the mocks are approved. Daylight only.  Page after purchase A. New parts. Approved"; RR-0496 (MD:2583): "Directing people to use the app after purchasing."). Dated 2026-11-30 (task-474 session 18; RR-0629 Q2 "build now" (2026-11-30, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md); Small Pages v8 checkout-return.html frame 3 Cancelled :293 .btn.p): Back to plans is the new prose role primary, the full-width amber button (prior: a text link).
 
 <a id="s-101"></a>
 
@@ -2119,6 +2120,80 @@ _No table is reached by this entry — every value it shows arrives through a co
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/(maxbld)/parcel-tool/(static)/account/page.tsx` · `src/app/(maxbld)/parcel-tool/(static)/account/actions.ts` · `src/lib/surfaces/maxbld-account.ts`
 
 > ⚠️ task-468 (MF-52 · McWeb card 8; PLAN-468-v1 sections 3 and 4 B4; RR-0544 (MORNING-DECISIONS.md:2809): "Card 8 1A 2. a 3.b"; RR-0547 (:2830): "1. approved - form button on web Account page 2. approved 3. done."; RR-0546 (:2824): "All web is done in Daylight.").
+
+<a id="s-102"></a>
+
+###### `S-102` `web_account_delete`
+
+**Programme.** `S-102` · scope `parcel_product` · feature `F06` · build order 1069 · batch `B2` · review `unreviewed` — The MaxBLD web delete page (Spec 126 §11b.7 W8; RR-0546 "1 yes and add teh account delete"): Delete account and the public page after it.
+
+**What it is.** The MaxBLD web delete page on maxbld.ca /account/delete (Spec 126 W8, Daylight): Delete account, the two sentences of the phone (what is deleted, the 30-day window), the Delete account button (a form post) and Keep my account (a link back to Account); and the public page after Delete at /account/deleted: Account scheduled for deletion, the window sentence and Back to log in.
+
+**What it reads and writes.** This surface reaches **no API contract**: every word is a content key of its own content file (the phone Account words, copied byte for byte), laid out by its page in the static page table. Its one read is the profile deletion date (readProfile in maxbld-account.ts), only to send a person already pending deletion to /account; the page after Delete reads nothing.
+
+**Under Spec 126.** **CONVERTED** (task-474, MF-100): descriptor + content + the one web STATIC binding (Spec 126 §11b.1), Daylight. It owns no component.
+
+**kind** SURFACE · **archetype** `STATIC` · **platforms** `web` · **status** generated · **shard** `web-product` · **researched** ✅ every field
+
+**Gate.** auth class **authenticated** (The confirm is signed in only on maxbld.ca: the authenticated row /account/delete → /parcel-tool/account/delete; the page reads the session first (accountSession) and sends a signed-out visitor to sign-in. The page after Delete is the public row /account/deleted (the person is signed out at that moment) and reads no session.)
+
+**Calls.** —
+
+**Components owned.** —
+
+**Emits.** —
+
+**Render states seen in code.** `static` · `error` · `unauthorized`
+
+**Data lineage.**
+
+| | Table | Columns it touches | Full column list (introspected) | Produced by | Chain position | Owner spec |
+|---|---|---|---|---|---|---|
+| reads | `user_profiles` | `user_id` · `account_deleted_at` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `none` | `n/a` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md` |
+
+**Evidence.**
+
+| Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
+|---|---|
+| `files` | `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` · `src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx` · `scripts/surfaces/_schema/static-page.json` |
+| `contracts` | `none — the page calls no API route; its one read runs on the server in src/lib/surfaces/maxbld-account.ts (readAccountDelete)` |
+| `tables` | `user_profiles — user_id, account_deleted_at (read); the Delete action writes through src/lib/auth/account-deletion.ts` |
+| `gate` | `src/lib/auth/host-policy.ts — the authenticated row /account/delete → /parcel-tool/account/delete and the public row /account/deleted → /parcel-tool/account/deleted` |
+| `states` | `scripts/surfaces/_schema/static-page.json — pages.web_account_delete` |
+| `emits` | `none` |
+| `spec_refs` | `docs/specs/02-web-admin/126_maxbld_surface_standard.md §11b.7 W8 (the web Account page; the delete page, task-474)` · `docs/specs/03-mobile/96_mobile_subscription.md §10 (the 30-day window; a pending-deletion person is not signed out by a gate)` |
+
+<details><summary>21 category answers — 21 answered, 0 unresearched</summary>
+
+| # | Category | Answer (closed vocabulary) | Why / evidence |
+|---:|---|---|---|
+| 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 2 | `inputs` | `app_outputs` | Server reads only, no API contract (Spec 128 §4 dated note 2026-11-11, FE-37): the profile deletion date of the session uid, read only to send a pending-deletion person to /account; the page after Delete reads nothing. — `src/lib/surfaces/maxbld-account.ts` |
+| 3 | `outputs` | `none` | It writes nothing itself: Delete account posts to the server action maxbldDeleteAccountAction (src/lib/supabase/maxbld-actions.ts), which calls requestAccountDeletion of src/lib/auth/account-deletion.ts, signs this browser out and lands on /account/deleted. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx`, `src/lib/supabase/maxbld-actions.ts` |
+| 4 | `state` | `none` | No store and no local state. — `src/components/surfaces/web/StaticBinding.tsx` |
+| 5 | `staleness` | `live` | The confirm is rendered per request (force-dynamic): the deletion date is read on every request. The page after Delete is the committed page row alone. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
+| 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 8 | `checks` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 12 | `errors` | `boundary` | DELETE_FAILED (the action could not schedule the deletion) is the error state, the phone sentence; a profile read that throws reaches the plain pages error boundary (web_maxbld_error). — `src/lib/surfaces/maxbld-account.ts`, `src/app/(maxbld)/parcel-tool/(static)/error.tsx` |
+| 13 | `emits` | `none` | It calls no captureEvent and writes no ledger row. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
+| 14 | `offers` | `none` | It renders no sponsored placement. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
+| 15 | `metering` | `none` | No usage_events write and no quota. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
+| 16 | `config` | `none` | It reads no logic variable; the 30-day window is the typed constant of src/lib/auth/account-deletion.ts, pinned equal to the sentence. — `src/lib/auth/account-deletion.ts — DELETION_WINDOW_DAYS` |
+| 17 | `sharing` | `none` | It renders no contract. — `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` |
+| 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 19 | `deviations` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+| 20 | `limitations` | `UNRESEARCHED` | **UNRESEARCHED** |
+| 21 | `interpretation` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
+
+</details>
+
+**Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/app/(maxbld)/parcel-tool/(static)/account/delete/page.tsx` · `src/app/(maxbld)/parcel-tool/(static)/account/deleted/page.tsx` · `src/lib/surfaces/maxbld-account.ts`
+
+> ⚠️ task-474 (MF-100 · McWeb card 9; PLAN-474-v1 Group D, D3; RR-0546 (MORNING-DECISIONS.md:2824): "1 yes and add teh account delete"; RR-0548 Q3 A: the public page after Delete).
 
 <a id="c-062"></a>
 
@@ -7183,7 +7258,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 |---|---|
 | `files` | `mobile/app/_layout.tsx:1` · `mobile/src/components/shared/NotificationToast.tsx:1` |
 | `contracts` | `mobile/src/hooks/useUserProfile.ts:38` · `mobile/app/_layout.tsx:267` |
-| `tables` | `src/app/api/user-profile/route.ts:51` · `src/app/api/user-profile/reactivate/route.ts:139-170` |
+| `tables` | `src/app/api/user-profile/route.ts:51` · `src/lib/auth/account-deletion.ts:274-304` |
 | `gate` | `mobile/app/_layout.tsx:144-235` · `mobile/src/lib/auth/decideAuthGateRoute.ts` · `mobile/src/lib/appShell.ts — APP_PRODUCT` |
 | `states` | `mobile/app/_layout.tsx:246-336` · `mobile/app/_layout.tsx:457-483` |
 | `emits` | `mobile/app/_layout.tsx:190-199` · `mobile/app/_layout.tsx:217-220` |
@@ -7668,7 +7743,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Calls.** —
 
-**Components owned.** `src/components/surfaces/web/StaticBinding.tsx`
+**Components owned.** `src/components/surfaces/web/StaticBinding.tsx` · `src/components/surfaces/web/staticIcons.tsx` · `src/components/surfaces/web/LandingSampleAnimation.tsx` · `src/components/surfaces/web/sampleScene.ts`
 
 **Emits.** —
 
@@ -7718,7 +7793,7 @@ _No table is reached by this entry — every value it shows arrives through a co
 
 **Links.** schema: [`scripts/surfaces/_schema/surface.schema.json`](../../../scripts/surfaces/_schema/surface.schema.json) · owning spec: [`docs/specs/02-web-admin/126_maxbld_surface_standard.md`](../../../docs/specs/02-web-admin/126_maxbld_surface_standard.md) · files: `src/components/surfaces/web/StaticBinding.tsx`
 
-> ⚠️ MF-46 stage C (operator D-2 (a), 2026-11-11 "1 y 2 y ..."; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns.
+> ⚠️ MF-46 stage C (operator D-2 (a), 2026-11-11 "1 y 2 y ..."; Spec 126 §11b.5). Archetype STATIC: the entry carries the archetype of the module it owns. task-474 (MF-100, RR-0571, D-99; dated 2026-11-29): it also owns src/components/surfaces/web/staticIcons.tsx, the closed icon list (FE-62 N1) the binding imports and renders, so R-13 totality holds for it. task-474 step D (dated 2026-11-30; RR-0601): it also owns src/components/surfaces/web/LandingSampleAnimation.tsx, the landing sample animation the binding renders for the hero demo part. Session 9 (RR-0608, RR-0609; dated 2026-11-30): it also owns src/components/surfaces/web/sampleScene.ts, the one web scene engine that wrapper starts.
 
 <a id="s-079"></a>
 
@@ -8172,10 +8247,10 @@ _No table is reached by this entry — every value it shows arrives through a co
 | Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
 |---|---|
 | `files` | `src/app/api/user-profile/delete/route.ts:1` |
-| `contracts` | `src/app/api/user-profile/delete/route.ts:22 (POST export)` · `src/lib/api/with-api-envelope.ts:27-52` |
-| `tables` | `src/app/api/user-profile/delete/route.ts:32-35` · `src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()` · `src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws` · `src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64` · `src/lib/db/generated/schema.ts — every table named here is present in the introspected drizzle schema` |
-| `gate` | `src/lib/auth/route-guard.ts — fail-closed default — no arm matches '/api/user-profile'` · `src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path → "authenticated"` · `in-handler: getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:23; null -> 401 at :24-29 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217).` |
-| `states` | `hit: src/app/api/user-profile/delete/route.ts:127` · `hit (already deleted, no-op): src/app/api/user-profile/delete/route.ts:45-47` · `unauthorized: src/app/api/user-profile/delete/route.ts:24-29` · `miss: src/app/api/user-profile/delete/route.ts:37-42` · `error: src/app/api/user-profile/delete/route.ts:128-134` |
+| `contracts` | `src/app/api/user-profile/delete/route.ts:14 (POST export)` · `src/lib/api/with-api-envelope.ts:27-52` |
+| `tables` | `src/lib/auth/account-deletion.ts:41-44` · `src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()` · `src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws` · `src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73` · `src/lib/db/generated/schema.ts — every table named here is present in the introspected drizzle schema` |
+| `gate` | `src/lib/auth/route-guard.ts — fail-closed default — no arm matches '/api/user-profile'` · `src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path → "authenticated"` · `in-handler: getUserIdFromSession(request) at src/app/api/user-profile/delete/route.ts:15; null -> 401 at :16-21 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217).` |
+| `states` | `hit: src/lib/auth/account-deletion.ts:131` · `hit (already deleted, no-op): src/lib/auth/account-deletion.ts:54-56` · `unauthorized: src/app/api/user-profile/delete/route.ts:16-21` · `miss: src/lib/auth/account-deletion.ts:46-51` · `error: src/lib/auth/account-deletion.ts:132-138` |
 | `emits` | `src/app/api/user-profile/delete/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT` |
 | `spec_refs` | `docs/specs/03-mobile/95_mobile_user_profiles.md §5 API Contract §6.3 Deletion + docs/specs/02-web-admin/20_stripe_web_checkout.md §6 (src/app/api/user-profile/delete/route.ts:1-2)` |
 
@@ -8184,17 +8259,17 @@ _No table is reached by this entry — every value it shows arrives through a co
 | # | Category | Answer (closed vocabulary) | Why / evidence |
 |---:|---|---|---|
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 2 | `inputs` | `app_outputs` | It reads 1 table(s) directly; none is written by a pipeline step — they are written by API routes, jobs or migration seeds — but the input is still the database, not another contract. — `src/app/api/user-profile/delete/route.ts:32-35`, `docs/specs/00-architecture/00_system_map.md:80`, `docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)` |
-| 3 | `outputs` | `contract_only` | This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile. — `src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/app/api/user-profile/delete/route.ts:64`, `migrations/228_entitlements.sql:21`, `docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)`, `src/app/api/user-profile/delete/route.ts:57-63 — SET account_deleted_at = NOW(), updated_at = NOW()`, `src/app/api/user-profile/delete/route.ts:85-89 — failure path only, when cancelAllStripeSubscriptions throws`, `docs/specs/00-architecture/00_system_map.md:80`, `docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)` |
-| 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself. — `src/app/api/user-profile/delete/route.ts:22 (POST export)`, `src/lib/api/with-api-envelope.ts:27-52` |
-| 5 | `staleness` | `live` | Every read runs against the base tables on each request — there is no cache layer between the handler and the database. — `src/app/api/user-profile/delete/route.ts:32-35`, `docs/specs/00-architecture/00_system_map.md:80`, `docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)` |
+| 2 | `inputs` | `app_outputs` | It reads 1 table(s) directly; none is written by a pipeline step — they are written by API routes, jobs or migration seeds — but the input is still the database, not another contract. — `src/lib/auth/account-deletion.ts:41-44`, `docs/specs/00-architecture/00_system_map.md:80`, `docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)` |
+| 3 | `outputs` | `contract_only` | This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile. — `src/lib/entitlements/index.ts:267-272 — SET status = 'cancelled_pending_deletion', updated_at = NOW() WHERE user_id = $1 (NO product filter, deliberate); called at src/lib/auth/account-deletion.ts:73`, `migrations/228_entitlements.sql:21`, `docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)`, `src/lib/auth/account-deletion.ts:66-72 — SET account_deleted_at = NOW(), updated_at = NOW()`, `src/lib/auth/account-deletion.ts:94-98 — failure path only, when cancelAllStripeSubscriptions throws`, `docs/specs/00-architecture/00_system_map.md:80`, `docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)` |
+| 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself. — `src/app/api/user-profile/delete/route.ts:14 (POST export)`, `src/lib/api/with-api-envelope.ts:27-52` |
+| 5 | `staleness` | `live` | Every read runs against the base tables on each request — there is no cache layer between the handler and the database. — `src/lib/auth/account-deletion.ts:41-44`, `docs/specs/00-architecture/00_system_map.md:80`, `docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)` |
 | 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 8 | `checks` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 12 | `errors` | `envelope` | Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape. — `src/lib/api/with-api-envelope.ts:27-52`, `src/app/api/user-profile/delete/route.ts:26`, `src/app/api/user-profile/delete/route.ts:39`, `src/app/api/user-profile/delete/route.ts:46`, `src/app/api/user-profile/delete/route.ts:127`, `src/app/api/user-profile/delete/route.ts:131`, `src/app/api/user-profile/delete/route.ts:26 (401)`, `src/app/api/user-profile/delete/route.ts:39 (404)`, `src/app/api/user-profile/delete/route.ts:131 (500)` |
+| 12 | `errors` | `envelope` | Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape. — `src/lib/api/with-api-envelope.ts:27-52`, `src/app/api/user-profile/delete/route.ts:18`, `src/lib/auth/account-deletion.ts:48`, `src/lib/auth/account-deletion.ts:55`, `src/lib/auth/account-deletion.ts:131`, `src/app/api/user-profile/delete/route.ts:41`, `src/app/api/user-profile/delete/route.ts:18 (401)`, `src/lib/auth/account-deletion.ts:48 (404)`, `src/app/api/user-profile/delete/route.ts:41 (500)` |
 | 13 | `emits` | `none` | Nothing it does is currently countable: src/app/api/user-profile/delete/route.ts was read in full and contains no Sentry breadcrumb, no analytics capture and no ledger INSERT. — `src/app/api/user-profile/delete/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT` |
 | 14 | `offers` | `none` | It renders no sponsored placement: the offers and advertisers tables Spec 126 §2 specifies do not exist in migrations/ and nothing in this handler reads placement inventory. — `migrations/ — no CREATE TABLE offers / advertisers (grep 2026-09-15)`, `src/app/api/user-profile/delete/route.ts — read in full; no placement read` |
 | 15 | `metering` | `none` | Nothing here is counted: no usage_events row (the table does not exist in the introspected schema) and no quota counter is written by this handler. — `src/app/api/user-profile/delete/route.ts — read in full 2026-09-15`, `src/lib/db/generated/schema.ts — no usage_events table` |
@@ -8246,10 +8321,10 @@ _No table is reached by this entry — every value it shows arrives through a co
 | Claim | Citation (`file:line`, `migration:line`, or a spec §anchor) |
 |---|---|
 | `files` | `src/app/api/user-profile/reactivate/route.ts:1` |
-| `contracts` | `src/app/api/user-profile/reactivate/route.ts:26 (POST export)` · `src/lib/api/with-api-envelope.ts:27-52` |
-| `tables` | `src/app/api/user-profile/reactivate/route.ts:41-43` · `src/app/api/user-profile/reactivate/route.ts:24 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + :120-122; executed at :168` · `src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)` · `src/lib/userProfile.schema.ts:122` · `call site src/app/api/user-profile/reactivate/route.ts:24, :168` · `src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/app/api/user-profile/reactivate/route.ts:101` · `src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/app/api/user-profile/reactivate/route.ts:135 with status 'admin_managed'` · `src/app/api/user-profile/reactivate/route.ts:138-143 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)` · `src/app/api/user-profile/reactivate/route.ts:151-156 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'` · `src/app/api/user-profile/reactivate/route.ts:160-167 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()` · `src/lib/db/generated/schema.ts — every table named here is present in the introspected drizzle schema` |
-| `gate` | `src/lib/auth/route-guard.ts — fail-closed default — no arm matches '/api/user-profile'` · `src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path → "authenticated"` · `in-handler: getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:27; null -> 401 at :28-33 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217).` |
-| `states` | `hit: src/app/api/user-profile/reactivate/route.ts:172` · `unauthorized: src/app/api/user-profile/reactivate/route.ts:28-33` · `miss: src/app/api/user-profile/reactivate/route.ts:45-50 (no profile row -> 404)` · `error: src/app/api/user-profile/reactivate/route.ts:54-59 (400 NOT_DELETED), :63-68 (400 RECOVERY_WINDOW_EXPIRED), :173-179 (500)` |
+| `contracts` | `src/app/api/user-profile/reactivate/route.ts:24 (POST export)` · `src/lib/api/with-api-envelope.ts:27-52` |
+| `tables` | `src/lib/auth/account-deletion.ts:190-192` · `src/app/api/user-profile/reactivate/route.ts:22 (PROFILE_SELECT_SQL) resolving src/lib/userProfile.schema.ts:85-112 + src/lib/auth/account-deletion.ts:255-257; executed at :37` · `src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)` · `src/lib/userProfile.schema.ts:122` · `call site src/app/api/user-profile/reactivate/route.ts:22, :37` · `src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/lib/auth/account-deletion.ts:236` · `src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/lib/auth/account-deletion.ts:270 with status 'admin_managed'` · `src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)` · `src/lib/auth/account-deletion.ts:286-291 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'` · `src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()` · `src/lib/db/generated/schema.ts — every table named here is present in the introspected drizzle schema` |
+| `gate` | `src/lib/auth/route-guard.ts — fail-closed default — no arm matches '/api/user-profile'` · `src/lib/auth/route-guard.ts:150-201 — classifyRoute executed 2026-09-15 with the concrete path → "authenticated"` · `in-handler: getUserIdFromSession(request) at src/app/api/user-profile/reactivate/route.ts:25; null -> 401 at :26-31 (delegates to getVerifiedUid, src/lib/auth/get-user.ts:215-217).` |
+| `states` | `hit: src/app/api/user-profile/reactivate/route.ts:60` · `unauthorized: src/app/api/user-profile/reactivate/route.ts:26-31` · `miss: src/app/api/user-profile/reactivate/route.ts:41-46 (no profile row -> 404)` · `error: src/app/api/user-profile/reactivate/route.ts:47-52 (400 NOT_DELETED), :53-58 (400 RECOVERY_WINDOW_EXPIRED), :61-67 (500)` |
 | `emits` | `src/app/api/user-profile/reactivate/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT` |
 | `spec_refs` | `docs/specs/03-mobile/95_mobile_user_profiles.md §5 API Contract §6.4 Reactivation + docs/specs/00-architecture/116_multi_product_architecture.md §4 N2 + OD3/OD5 (src/app/api/user-profile/reactivate/route.ts:1-2)` |
 
@@ -8258,21 +8333,21 @@ _No table is reached by this entry — every value it shows arrives through a co
 | # | Category | Answer (closed vocabulary) | Why / evidence |
 |---:|---|---|---|
 | 1 | `identity` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 2 | `inputs` | `app_outputs` | It reads 3 table(s) directly; none is written by a pipeline step — they are written by API routes, jobs or migration seeds — but the input is still the database, not another contract. — `src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)`, `src/lib/userProfile.schema.ts:122`, `call site src/app/api/user-profile/reactivate/route.ts:24, :168`, `migrations/228_entitlements.sql:21`, `docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)`, `src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/app/api/user-profile/reactivate/route.ts:101`, `docs/specs/00-architecture/00_system_map.md:94`, `docs/reference/data-lineage-map.md:646 — table present, no pipeline producer listed`, `docs/reference/data-lineage-map.md — no `## `logic_variables`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)`, `src/app/api/user-profile/reactivate/route.ts:41-43` |
-| 3 | `outputs` | `contract_only` | This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile. — `src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/app/api/user-profile/reactivate/route.ts:135 with status 'admin_managed'`, `src/app/api/user-profile/reactivate/route.ts:138-143 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)`, `src/app/api/user-profile/reactivate/route.ts:151-156 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'`, `migrations/228_entitlements.sql:21`, `docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)`, `src/app/api/user-profile/reactivate/route.ts:160-167 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()`, `docs/specs/00-architecture/00_system_map.md:80`, `docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)` |
-| 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself. — `src/app/api/user-profile/reactivate/route.ts:26 (POST export)`, `src/lib/api/with-api-envelope.ts:27-52` |
-| 5 | `staleness` | `live` | Every read runs against the base tables on each request — there is no cache layer between the handler and the database. — `src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)`, `src/lib/userProfile.schema.ts:122`, `call site src/app/api/user-profile/reactivate/route.ts:24, :168`, `migrations/228_entitlements.sql:21` |
+| 2 | `inputs` | `app_outputs` | It reads 3 table(s) directly; none is written by a pipeline step — they are written by API routes, jobs or migration seeds — but the input is still the database, not another contract. — `src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)`, `src/lib/userProfile.schema.ts:122`, `call site src/app/api/user-profile/reactivate/route.ts:22, :37`, `migrations/228_entitlements.sql:21`, `docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)`, `src/lib/entitlements/index.ts:307-309 (variable_key = 'stripe_price_product_map') reached via resolvePriceProduct at src/lib/stripe/client.ts:130, called from deriveEffectiveStripeStatusByProduct at src/lib/auth/account-deletion.ts:236`, `docs/specs/00-architecture/00_system_map.md:94`, `docs/reference/data-lineage-map.md:646 — table present, no pipeline producer listed`, `docs/reference/data-lineage-map.md — no `## `logic_variables`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)`, `src/lib/auth/account-deletion.ts:190-192` |
+| 3 | `outputs` | `contract_only` | This route IS the mutation contract: it writes 2 table(s) synchronously inside the request and returns the result — there is no optimistic client-side flip to reconcile. — `src/lib/entitlements/index.ts:223-226 (INSERT ... ON CONFLICT (user_id, product) DO UPDATE SET status, updated_at); called for manufacturers at src/lib/auth/account-deletion.ts:270 with status 'admin_managed'`, `src/lib/auth/account-deletion.ts:273-278 (per-product live-Stripe restore, WHERE user_id = $1 AND product = $2)`, `src/lib/auth/account-deletion.ts:286-291 — catch-all: SET status = 'expired' WHERE user_id = $1 AND status = 'cancelled_pending_deletion'`, `migrations/228_entitlements.sql:21`, `docs/reference/data-lineage-map.md — no `## `entitlements`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)`, `src/lib/auth/account-deletion.ts:295-302 — SET account_deleted_at = NULL, stripe_cancel_failed_at = NULL, updated_at = NOW()`, `docs/specs/00-architecture/00_system_map.md:80`, `docs/reference/data-lineage-map.md — no `## `user_profiles`` section: no in-chain pipeline step declares a write to it (the map is derived from each step's emitMeta)` |
+| 4 | `state` | `server_only` | A CONTRACT holds no client state: every value is resolved per request on the server and nothing is cached in a client store by the route itself. — `src/app/api/user-profile/reactivate/route.ts:24 (POST export)`, `src/lib/api/with-api-envelope.ts:27-52` |
+| 5 | `staleness` | `live` | Every read runs against the base tables on each request — there is no cache layer between the handler and the database. — `src/lib/entitlements/index.ts:68 (LEAD_GEN_ENTITLEMENT_JOIN)`, `src/lib/userProfile.schema.ts:122`, `call site src/app/api/user-profile/reactivate/route.ts:22, :37`, `migrations/228_entitlements.sql:21` |
 | 6 | `guards` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 7 | `render` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 8 | `checks` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 9 | `invariants` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 10 | `plausibility` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
 | 11 | `states` | `UNRESEARCHED` | **UNRESEARCHED** |
-| 12 | `errors` | `envelope` | Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape. — `src/lib/api/with-api-envelope.ts:27-52`, `src/app/api/user-profile/reactivate/route.ts:30`, `src/app/api/user-profile/reactivate/route.ts:47`, `src/app/api/user-profile/reactivate/route.ts:56`, `src/app/api/user-profile/reactivate/route.ts:172`, `src/app/api/user-profile/reactivate/route.ts:176`, `src/app/api/user-profile/reactivate/route.ts:30 (401)`, `src/app/api/user-profile/reactivate/route.ts:47 (404)`, `src/app/api/user-profile/reactivate/route.ts:56 (400)`, `src/app/api/user-profile/reactivate/route.ts:65 (400)` |
+| 12 | `errors` | `envelope` | Success and failure both arrive in the { data, error, meta } envelope of docs/specs/00_engineering_standards.md §4.4; withApiEnvelope is the outermost wrapper and converts any uncaught throw into the same shape. — `src/lib/api/with-api-envelope.ts:27-52`, `src/app/api/user-profile/reactivate/route.ts:28`, `src/app/api/user-profile/reactivate/route.ts:43`, `src/app/api/user-profile/reactivate/route.ts:49`, `src/app/api/user-profile/reactivate/route.ts:60`, `src/app/api/user-profile/reactivate/route.ts:64`, `src/app/api/user-profile/reactivate/route.ts:28 (401)`, `src/app/api/user-profile/reactivate/route.ts:43 (404)`, `src/app/api/user-profile/reactivate/route.ts:49 (400)`, `src/app/api/user-profile/reactivate/route.ts:55 (400)` |
 | 13 | `emits` | `none` | Nothing it does is currently countable: src/app/api/user-profile/reactivate/route.ts was read in full and contains no Sentry breadcrumb, no analytics capture and no ledger INSERT. — `src/app/api/user-profile/reactivate/route.ts — read in full; no Sentry breadcrumb, no analytics capture and no ledger INSERT` |
 | 14 | `offers` | `none` | It renders no sponsored placement: the offers and advertisers tables Spec 126 §2 specifies do not exist in migrations/ and nothing in this handler reads placement inventory. — `migrations/ — no CREATE TABLE offers / advertisers (grep 2026-09-15)`, `src/app/api/user-profile/reactivate/route.ts — read in full; no placement read` |
 | 15 | `metering` | `none` | Nothing here is counted: no usage_events row (the table does not exist in the introspected schema) and no quota counter is written by this handler. — `src/app/api/user-profile/reactivate/route.ts — read in full 2026-09-15`, `src/lib/db/generated/schema.ts — no usage_events table` |
-| 16 | `config` | `logic_variables` | It consumes 1 operator-editable tunable(s) from the logic_variables table rather than a literal in code. — `src/lib/entitlements/index.ts:308 (read); reached from src/app/api/user-profile/reactivate/route.ts:101`, `migrations/092_control_panel.sql:27` |
+| 16 | `config` | `logic_variables` | It consumes 1 operator-editable tunable(s) from the logic_variables table rather than a literal in code. — `src/lib/entitlements/index.ts:308 (read); reached from src/lib/auth/account-deletion.ts:236`, `migrations/092_control_panel.sql:27` |
 | 17 | `sharing` | `sole` | Exactly one call site renders it, so its projection serves one surface. — `mobile/app/_layout.tsx:263` |
 | 18 | `a11y` | `UNRESEARCHED` | **UNRESEARCHED** |
 | 19 | `deviations` | none | _derived from the census measurement; a researcher replaces this with the closed value + why_ |
@@ -10538,7 +10613,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 | `trades` | `id` · `slug` · `name` · `icon` · `color` · `sort_order` · `created_at` · `kind` · `seq` · `cost_basis` | `mobile_lead_feed` · `mobile_map` · `web_dashboard` · `web_permit_detail` · `admin_data_quality` · `admin_flight_center` · `admin_lead_feed` · `admin_lead_feed_inspector` · `admin_market_metrics` · `contract_admin_leads_inspect_id` · `contract_admin_leads_test_feed` · `contract_admin_leads_watchlist` · `contract_admin_market_metrics` · `contract_admin_rules` · `contract_admin_stats` · `contract_admin_suppliers_leads` · `contract_admin_sync` · `contract_leads_feed` · `contract_permits` · `contract_permits_geo` · `contract_permits_id` · `contract_sync` | — |
 | `universal_stream_catalog` | `seq` · `source_row_num` · `lifecycle_group` · `group_label` · `lifecycle_block` · `block_label` · `lifecycle_stage` · `stage_label` · `source` · `status` · `phase` · `bid_value` · `loop_marker` · `group_color` · `group_icon` · `block_color` · `block_icon` · `stage_color` · `stage_icon` · `rows_count` | `admin_flight_center` · `admin_lead_feed_inspector` · `contract_admin_leads_inspect_id` | — |
 | `usage_events` | `event_id` · `user_id` · `session_id` · `product` · `event` · `subject_kind` · `subject_key` · `occurred_at` · `meta` | `web_plans` · `web_checkout_success` · `web_account` · `admin_export_audit` · `admin_ledger_visualiser` · `admin_surface_registry` · `advertiser_self_metrics` · `contract_parcels_entitlement` · `contract_parcels_tracked` | `contract_parcels_lookup` |
-| `user_profiles` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `mobile_flight_board` · `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_paywall` · `shell_app_root` · `shell_app_tabs` · `web_subscribe` · `web_subscribe_success` · `web_account` · `admin_lead_feed_inspector` · `admin_notifications` · `admin_user_detail` · `admin_users` · `contract_admin_notifications` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_events` · `contract_admin_users_uid_subscription_reconcile` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_parcels_lookup` · `contract_parcels_entitlement` · `contract_subscribe_exchange` · `contract_subscribe_portal_session` · `contract_subscribe_session` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` · `job_offboarding_sweep_30day` | `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_lead_filter_sheet` · `shell_app_root` · `admin_user_detail` · `admin_users` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_subscribe_exchange` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` |
+| `user_profiles` | `user_id` · `trade_slug` · `display_name` · `created_at` · `updated_at` · `full_name` · `phone_number` · `company_name` · `email` · `backup_email` · `default_tab` · `location_mode` · `home_base_lat` · `home_base_lng` · `radius_km` · `supplier_selection` · `lead_views_count` · `stripe_customer_id` · `onboarding_complete` · `tos_accepted_at` · `account_deleted_at` · `account_preset` · `trade_slugs_override` · `radius_cap_km` · `new_lead_min_cost_tier` · `phase_changed` · `lifecycle_stalled_pref` · `start_date_urgent` · `notification_schedule` · `stripe_cancel_failed_at` | `mobile_flight_board` · `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_paywall` · `shell_app_root` · `shell_app_tabs` · `web_subscribe` · `web_subscribe_success` · `web_account` · `web_account_delete` · `admin_lead_feed_inspector` · `admin_notifications` · `admin_user_detail` · `admin_users` · `contract_admin_notifications` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_events` · `contract_admin_users_uid_subscription_reconcile` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_parcels_lookup` · `contract_parcels_entitlement` · `contract_subscribe_exchange` · `contract_subscribe_portal_session` · `contract_subscribe_session` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` · `contract_webhooks_stripe` · `job_offboarding_sweep_30day` | `mobile_lead_feed` · `mobile_onboarding_address` · `mobile_onboarding_complete` · `mobile_onboarding_profession` · `mobile_onboarding_supplier` · `mobile_onboarding_terms` · `mobile_settings` · `overlay_lead_filter_sheet` · `shell_app_root` · `admin_user_detail` · `admin_users` · `contract_admin_users` · `contract_admin_users_uid` · `contract_admin_users_uid_subscription_retry_cancel` · `contract_leads_detail_id` · `contract_leads_feed` · `contract_leads_flight_board` · `contract_leads_flight_board_detail_id` · `contract_leads_save` · `contract_leads_search` · `contract_leads_view` · `contract_notifications_preferences` · `contract_subscribe_exchange` · `contract_user_profile` · `contract_user_profile_delete` · `contract_user_profile_reactivate` |
 | `user_tracked_lots` | `user_id` · `parcel_id` · `created_at` · `jurisdiction` · `favourite_scenario_key` | `contract_parcels_tracked` | `contract_parcels_tracked_add` · `contract_parcels_tracked_remove` · `job_offboarding_sweep_30day` |
 | `wsib_registry` | `id` · `legal_name` · `trade_name` · `legal_name_normalized` · `trade_name_normalized` · `mailing_address` · `predominant_class` · `naics_code` · `naics_description` · `subclass` · `subclass_description` · `business_size` · `match_confidence` · `matched_at` · `first_seen_at` · `last_seen_at` · `linked_entity_id` · `primary_phone` · `primary_email` · `website` · `last_enriched_at` · `is_gta` | `mobile_lead_feed` · `admin_data_quality` · `admin_lead_feed` · `contract_admin_builders` · `contract_admin_leads_test_feed` · `contract_admin_stats` · `contract_entities_id` · `contract_leads_feed` | — |
 
@@ -10575,7 +10650,7 @@ Every table any entry reads or writes, its real columns, and who touches it. **e
 
 Spec 128 **R-13**: every component file under `src/components/**` or `mobile/src/components/**` appears in exactly **one** surface's `owns.components[]`. A file claimed by two surfaces makes this generator throw; a file claimed by **none** is listed here. Review question 5 of §0.6.
 
-**This section must be empty.** It is asserted empty by `src/tests/surface-registry.infra.test.ts`. Today it is **not** — 11 of 78 component files have no declared owner, which is the measurement R-13 exists to retire, stated rather than hidden.
+**This section must be empty.** It is asserted empty by `src/tests/surface-registry.infra.test.ts`. Today it is **not** — 11 of 81 component files have no declared owner, which is the measurement R-13 exists to retire, stated rather than hidden.
 
 | Component file | Owner |
 |---|---|
@@ -10612,4 +10687,4 @@ Spec 128 **R-13**: every component file under `src/components/**` or `mobile/src
 
 ---
 
-*Generated from 180 census rows and 273 introspected tables. Nothing in this file is hand-written; correct it by correcting `scripts/surfaces/_schema/surface-census.json` and regenerating.*
+*Generated from 181 census rows and 273 introspected tables. Nothing in this file is hand-written; correct it by correcting `scripts/surfaces/_schema/surface-census.json` and regenerating.*
