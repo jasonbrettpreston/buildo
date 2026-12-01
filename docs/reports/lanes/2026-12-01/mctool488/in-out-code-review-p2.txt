@@ -1,0 +1,385 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:b5ba6fd09ecc086e994c6869415fee2020852ed4235912965c444dc5720ab1e0 part 1 of 1 chunk 2 of 2
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 2 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["scripts/analysis/mcbylaws-loop/loop-door-git.mjs","scripts/analysis/mcbylaws-loop/loop-prereg.mjs","scripts/analysis/mcbylaws-loop/loop-task-file.mjs","src/tests/mcbylaws-loop-door-authority.logic.test.ts","src/tests/mcbylaws-loop-door-git.logic.test.ts","src/tests/mcbylaws-loop-prereg.logic.test.ts"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/scripts/analysis/mcbylaws-loop/loop-door-git.mjs b/scripts/analysis/mcbylaws-loop/loop-door-git.mjs
+index 2069759d39ee3f538513709f2c1fec4293585a03..38e557e7e43c8de2c1fbb1dcf4f5142859cfb603 100644
+--- a/scripts/analysis/mcbylaws-loop/loop-door-git.mjs
++++ b/scripts/analysis/mcbylaws-loop/loop-door-git.mjs
+@@ -64,7 +64,8 @@ export function parentOf(root, sha) {
+ 
+ /**
+  * The prereg's history (2.3, F-1, F-3, P-16): every commit that touched it, oldest first, by `log --full-history --topo-order --reverse`
+- * from `tip`, each with its blob (`ABSENT` where the commit removed the file); the first commit's files; the tip blob (`:index` at commit).
++ * from `tip`, each with its blob (`ABSENT` where the commit removed the file); the first commit's files (read unquoted, core.quotepath=false) and
++ * message (its Task: trailer, RR-0666, task-488), the other commits [] and ''; the tip blob (`:index` at commit).
+  */
+ export function preregHistory(root, preregFile, tip, mode) {
+   const from = mode === 'commit' ? 'HEAD' : tip;
+@@ -72,7 +73,8 @@ export function preregHistory(root, preregFile, tip, mode) {
+   const commits = shas.map((sha, i) => ({
+     sha,
+     blob: blobAt(root, sha, preregFile) || ABSENT,
+-    files: i === 0 ? lines(git(root, [NRO, 'show', '--name-only', '--format=', sha])) : [],
++    files: i === 0 ? lines(git(root, ['-c', 'core.quotepath=false', NRO, 'show', '--name-only', '--format=', sha])) : [],
++    message: i === 0 ? String(git(root, [NRO, 'show', '-s', '--format=%B', sha]) ?? '') : '',
+   }));
+   const tipBlob = blobAt(root, mode === 'commit' ? ':index' : tip, preregFile);
+   return { commits, tipBlob };
+diff --git a/scripts/analysis/mcbylaws-loop/loop-prereg.mjs b/scripts/analysis/mcbylaws-loop/loop-prereg.mjs
+index ca90bade48d9967be6dbaddcc22efa42d1ae4e5d..15e2e8bb5a4eb6ae85f1af2072b1801bc8f9032c 100644
+--- a/scripts/analysis/mcbylaws-loop/loop-prereg.mjs
++++ b/scripts/analysis/mcbylaws-loop/loop-prereg.mjs
+@@ -1,4 +1,4 @@
+-// SPEC LINK: docs/specs/01-pipeline/69a_mcbylaw_register.md M-321 (each round pre-registers, committed alone and before the round, the rows it expects to move and the expected totals; an unexpected move is a finding, not a pass)
++// SPEC LINK: docs/specs/01-pipeline/69a_mcbylaw_register.md M-321 (each round pre-registers, committed alone (or with the card's own task file only, RR-0666) and before the round, the rows it expects to move and the expected totals; an unexpected move is a finding, not a pass)
+ // SPEC LINK: ~/Buildo-scratch/mcbylaws/MB-68/plan.md section 7 and the "Prereg path" section (the prereg lives at coa-expected/prereg-<MB-id>-<round>.json, MB-67 P67-1; coa-round.mjs is imported unchanged)
+ // Pure functions return string[] of violation codes (empty = green); a code with a detail is `code:detail`.
+ // coa-round.mjs is IMPORTED UNCHANGED: the shape, the moves and the totals are its C-4 form, never a second copy here.
+@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
+ import { diffMoves, checkPrereg, checkPreregShape } from '../bylaw-validation/coa-round.mjs';
+ import { isRuled, sentinelsOk } from '../mcbylaws/cite-parse.mjs';
+ import { landsId } from '../mcbylaws/cite-arms.mjs';
++import { soleOrWithOwnTaskFile } from './loop-task-file.mjs';
+ 
+ const PREREG_DIR = 'scripts/analysis/bylaw-validation/coa-expected';
+ const TASK_ID = /^MB-\d+$/;
+@@ -82,8 +83,9 @@ export function preregRefusesAccept(verdictViolations, decision) {
+ 
+ /**
+  * M-321 over git history: the prereg is ONE commit and it lands before the round.
+- * preregCommits = commits touching the prereg, oldest first, each {sha, files}; roundCommit = the commit that ADDED the round record, or null.
++ * preregCommits = commits touching the prereg, oldest first, each {sha, files, message?}; roundCommit = the commit that ADDED the round record, or null.
+  * isStrictAncestor(a, b) = a is an ancestor of b and not b itself.
++ * RR-0666 (task-488): the first commit may also hold the ONE backlog/tasks file its own Task: trailer names (loop-task-file.mjs); a missing message is the strict test.
+  */
+ export function checkPreregHistory({ preregCommits, roundCommit, isStrictAncestor, preregFile }) {
+   if (!roundCommit) return []; // the round has not landed: nothing to order yet
+@@ -94,7 +96,7 @@ export function checkPreregHistory({ preregCommits, roundCommit, isStrictAncesto
+   const first = commits[0];
+   if (!isStrictAncestor(first.sha, roundCommit.sha)) out.push('prereg_not_strictly_before_round');
+   const files = first.files || [];
+-  if (files.length !== 1 || files[0] !== preregFile) out.push('prereg_commit_not_alone');
++  if (!soleOrWithOwnTaskFile(files, preregFile, first.message)) out.push('prereg_commit_not_alone');
+   return out;
+ }
+ 
+@@ -123,7 +125,12 @@ export function gitPreregHistory(root, preregFile, recordFile, rev = 'HEAD') {
+   const g = (args) => gitTemp(root, args);
+   const add = recordAddCommit(gitTemp, root, recordFile, rev);
+   const roundCommit = add ? { sha: add } : null;
+-  const preregCommits = nonEmpty(g(['log', '--reverse', '--format=%H', rev, '--', preregFile])).map((sha) => ({ sha, files: nonEmpty(g(['show', '--name-only', '--format=', sha])) }));
++  // RR-0666 (task-488): names read unquoted (core.quotepath=false, as check-backlog-task.mjs:11) and the FIRST commit carries its message for the Task: trailer
++  const preregCommits = nonEmpty(g(['log', '--reverse', '--format=%H', rev, '--', preregFile])).map((sha, i) => ({
++    sha,
++    files: nonEmpty(g(['-c', 'core.quotepath=false', 'show', '--name-only', '--format=', sha])),
++    ...(i === 0 ? { message: g(['show', '-s', '--format=%B', sha]) } : {}),
++  }));
+   const isStrictAncestor = (a, b) => {
+     if (!a || !b || a === b) return false;
+     try {
+diff --git a/scripts/analysis/mcbylaws-loop/loop-task-file.mjs b/scripts/analysis/mcbylaws-loop/loop-task-file.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..37773aac45116ca8b83b956fc9361140ca0cd55e
+--- /dev/null
++++ b/scripts/analysis/mcbylaws-loop/loop-task-file.mjs
+@@ -0,0 +1,38 @@
++// SPEC LINK: docs/specs/01-pipeline/69a_mcbylaw_register.md M-321 (the prereg is committed alone and before the round) with the dated note of 2026-12-01 (task-488, RR-0666, backlog/decisions/decision-341)
++// SPEC LINK: scripts/hooks/check-backlog-task.mjs:25-29 (G3: the Task: trailer regex and the task-file test this module holds its own copy of; the hook is NOT edited and does not import this file)
++// PURE. RR-0666: "the loop check accepts a pre-registration commit that also holds the card's own task file, and nothing else"; the trailer hook stays strict.
++// "Own" means exactly this: the ONE backlog/tasks file named by the first commit's own `Task: task-N` trailer (the hook's parse). Nothing stronger is proved:
++// a prereg names an MB id, not a card, so the link from prereg to card is the trailer plus check-task-files.mjs, which at commit time makes the prereg path
++// appear in that task's Files line. A `Task: draft-N` trailer is refused here (refuse-closed limit: the ruling says the task file).
++// The three copies (this file, check-backlog-task.mjs, check-task-files.mjs) are pinned equal by a parity test in src/tests/mcbylaws-loop-prereg.logic.test.ts.
++
++/** The hook's trailer parse (check-backlog-task.mjs:25, :27): the first whole line `Task: task-N` or `Task: draft-N`, lowercased; null when absent or not a string. */
++export function trailerTaskId(text) {
++  if (typeof text !== 'string') return null;
++  const m = /^Task:\s*((?:task|draft)-\d+)\s*$/im.exec(text);
++  return m ? m[1].toLowerCase() : null;
++}
++
++/** The hook's task-file test (check-backlog-task.mjs:28-29): `f` is the file of `id` (backlog/tasks/ for task-N, backlog/drafts/ for draft-N). */
++export function isTaskFileOf(id, f) {
++  if (typeof id !== 'string' || typeof f !== 'string' || !id) return false;
++  const dir = id.startsWith('task') ? 'backlog/tasks/' : 'backlog/drafts/';
++  return f.toLowerCase().startsWith(`${dir}${id} -`) || f.toLowerCase() === `${dir}${id}.md`;
++}
++
++/**
++ * The prereg-alone test with the RR-0666 allowance. True when `files` is exactly [sole], or when it holds exactly two strings, one is `sole`,
++ * `message` carries a `Task: task-N` trailer (never draft-N) and the other file is that task's own backlog/tasks file. Order does not matter
++ * (git lists backlog/ before scripts/). Never throws: a non-array, a non-string entry or a missing message gives the strict answer.
++ */
++export function soleOrWithOwnTaskFile(files, sole, message) {
++  if (!Array.isArray(files) || typeof sole !== 'string' || !sole) return false;
++  if (files.length === 1) return files[0] === sole;
++  if (files.length !== 2 || !files.every((f) => typeof f === 'string')) return false;
++  const i = files.indexOf(sole);
++  if (i === -1) return false;
++  const other = files[1 - i];
++  const id = trailerTaskId(message);
++  if (!id || !id.startsWith('task-')) return false;
++  return isTaskFileOf(id, other);
++}
+diff --git a/src/tests/mcbylaws-loop-door-authority.logic.test.ts b/src/tests/mcbylaws-loop-door-authority.logic.test.ts
+index 6dc0c5d7f6cbb96722fa194193f5f08978592ad4..e6caa734c6ce23909b9dffc67f69297ddad976c2 100644
+--- a/src/tests/mcbylaws-loop-door-authority.logic.test.ts
++++ b/src/tests/mcbylaws-loop-door-authority.logic.test.ts
+@@ -12,7 +12,7 @@ type Pushed = { [key: string]: { row: string; decision: Decision | null }[] };
+ type Decision = { id: string; question?: string; recommendation?: string; operator_quote?: string };
+ type DecisionLog = { decisions: Decision[] };
+ type Authority = { register: string | null; decisions: { [stem: string]: DecisionLog | null }; pushed: Pushed | null };
+-type HistoryCommit = { sha: string; blob: string; files: string[] };
++type HistoryCommit = { sha: string; blob: string; files: string[]; message?: string };
+ type WorkCommit = { sha: string; paths: string[]; descends: boolean };
+ type History = { commits: HistoryCommit[]; tipBlob: string | null; work: WorkCommit[] };
+ type AuthorityModule = {
+@@ -207,6 +207,21 @@ describe('PR-79f-1 (= R-MC) T2 #7: RED history inputs', () => {
+   it('the first commit carries a second file', () => {
+     expect(hist(history({ commits: [{ sha: 'p1', blob: 'b1', files: [PREREG, 'x.txt'] }] }))).toContain('oracle_door_prereg_not_alone');
+   });
++  // RR-0666 (task-488): the allowance is the ONE task file the first commit's own Task: trailer names, and nothing else
++  it('RR-0666: another card task file, a third path, or no message is still not alone', () => {
++    const TASK = 'backlog/tasks/task-9 - card.md';
++    const MSG = 'prereg\n\nTask: task-9';
++    const one = (files: string[], message?: string): History => history({ commits: [{ sha: 'p1', blob: 'b1', files, ...(message === undefined ? {} : { message }) }] });
++    expect(hist(one([PREREG, 'backlog/tasks/task-8 - x.md'], MSG))).toContain('oracle_door_prereg_not_alone');
++    expect(hist(one([PREREG, TASK, 'x.txt'], MSG))).toContain('oracle_door_prereg_not_alone');
++    expect(hist(one([PREREG, TASK]))).toContain('oracle_door_prereg_not_alone');
++    expect(hist(one([PREREG, 'backlog/drafts/draft-9 - d.md'], 'prereg\n\nTask: draft-9'))).toContain('oracle_door_prereg_not_alone');
++  });
++  it('RR-0666: own task file with a differing tip blob is edited, not not-alone', () => {
++    const h = hist(history({ commits: [{ sha: 'p1', blob: 'b1', files: ['backlog/tasks/task-9 - card.md', PREREG], message: 'prereg\n\nTask: task-9' }], tipBlob: 'b9' }));
++    expect(h).toContain('oracle_door_prereg_edited');
++    expect(h).not.toContain('oracle_door_prereg_not_alone');
++  });
+   it('a work commit that is not a descendant of the prereg commit', () => {
+     expect(hist(history({ work: [{ sha: 'w0', paths: [ORACLE], descends: false }] }))).toContain('oracle_door_prereg_not_before');
+   });
+@@ -219,6 +234,9 @@ describe('PR-79f-1 (= R-MC) T2 #8: GREEN history', () => {
+   it('two commits with the SAME blob (the clean merge shape)', () => {
+     expect(hist(history({ commits: [{ sha: 'p1', blob: 'b1', files: [PREREG] }, { sha: 'm1', blob: 'b1', files: [PREREG, 'y.txt'] }] }))).toEqual([]);
+   });
++  it('RR-0666: the first commit also holds the task file its own Task: trailer names (git order)', () => {
++    expect(hist(history({ commits: [{ sha: 'p1', blob: 'b1', files: ['backlog/tasks/task-9 - card.md', PREREG], message: 'prereg\n\nTask: task-9' }] }))).toEqual([]);
++  });
+   it('every covering commit a descendant; the commit stage with no work commits', () => {
+     expect(hist(history({ work: [] }))).toEqual([]);
+   });
+diff --git a/src/tests/mcbylaws-loop-door-git.logic.test.ts b/src/tests/mcbylaws-loop-door-git.logic.test.ts
+index 5ad0a827ee4c4d6f8fcd9d497b24dfab0a33a5f8..e22cfcfa5bf55b31850ae0105bf70f7b2ebcf823 100644
+--- a/src/tests/mcbylaws-loop-door-git.logic.test.ts
++++ b/src/tests/mcbylaws-loop-door-git.logic.test.ts
+@@ -15,6 +15,10 @@ const D = (await import(path.join(ROOT, 'scripts/analysis/mcbylaws-loop/loop-ora
+   movedLines: (diff: string) => { removed: string[]; added: string[]; headers: string[] };
+ };
+ 
++const AUTH = (await import(path.join(ROOT, 'scripts/analysis/mcbylaws-loop/loop-door-authority.mjs'))) as unknown as {
++  checkHistory: (a: { history: unknown; preregFile: string; coveredPaths: string[] }) => string[];
++};
++
+ type NameStatusRow = { s: string; p: string };
+ type GitModule = {
+   ABSENT: string;
+@@ -23,7 +27,7 @@ type GitModule = {
+   blobAt: (root: string, rev: string, file: string) => string | null;
+   isStrictAncestor: (root: string, a: string, b: string) => boolean;
+   parentOf: (root: string, sha: string) => string | null;
+-  preregHistory: (root: string, file: string, tip: string, mode: string) => { commits: { sha: string; blob: string; files: string[] }[]; tipBlob: string | null };
++  preregHistory: (root: string, file: string, tip: string, mode: string) => { commits: { sha: string; blob: string; files: string[]; message?: string }[]; tipBlob: string | null };
+   workCommits: (root: string, a: { mode: string; base: string; tip: string; perCommit: NameStatusRow[][]; first: string | null }) => { sha: string; paths: string[]; descends: boolean }[];
+   registerAt: (root: string, rev: string | null) => string | null;
+   decisionsAt: (root: string, rev: string | null, stems: string[]) => { [stem: string]: unknown };
+@@ -211,6 +215,19 @@ describe('PR-79f-1 (= R-MC) T3 #4: the history blob rule (P-16, F-1, F-3)', () =
+     expect(h.commits.map((c) => c.blob)).toContain(G.ABSENT);
+     expect(h.tipBlob).toBeNull();
+   });
++  // RR-0666 (task-488): the first commit carries its message, so the door can read the Task: trailer; names are read unquoted (core.quotepath=false)
++  for (const [label, task] of [['ASCII', 'backlog/tasks/task-9 - card.md'], ['non-ASCII', 'backlog/tasks/task-9 - card\u00b7A.md']] as const) {
++    it(`(g) RR-0666: a prereg committed with its own ${label} task file carries the trailer and is green at the door`, () => {
++      const { dir } = baseRepo();
++      write(dir, task, 'card\n');
++      write(dir, PREREG, prereg('X'));
++      commit(dir, 'prereg\n\nTask: task-9');
++      const h = G.preregHistory(dir, PREREG, 'HEAD', 'push');
++      expect(h.commits[0]?.message).toContain('Task: task-9');
++      expect(h.commits[0]?.files).toEqual([task, PREREG]);
++      expect(AUTH.checkHistory({ history: { ...h, work: [] }, preregFile: PREREG, coveredPaths: [ORACLE] })).toEqual([]);
++    });
++  }
+   it('at commit time the tip blob is the staged one', () => {
+     const { dir } = baseRepo();
+     write(dir, PREREG, prereg('X'));
+diff --git a/src/tests/mcbylaws-loop-prereg.logic.test.ts b/src/tests/mcbylaws-loop-prereg.logic.test.ts
+index 7cbec0ee09fdf981939a25b0ef8fa10178d140bd..0874c4994d6a31e65ab0950c770b582837bbf0b0 100644
+--- a/src/tests/mcbylaws-loop-prereg.logic.test.ts
++++ b/src/tests/mcbylaws-loop-prereg.logic.test.ts
+@@ -23,7 +23,7 @@ type Pre = {
+   increment: string;
+   group?: string;
+ };
+-type PreregCommit = { sha: string; files: string[] };
++type PreregCommit = { sha: string; files: string[]; message?: string };
+ type HistoryInput = { preregCommits: PreregCommit[]; roundCommit: { sha: string } | null; isStrictAncestor: (a: string, b: string) => boolean; preregFile: string };
+ type History = { preregCommits: PreregCommit[]; roundCommit: { sha: string } | null; isStrictAncestor: (a: string, b: string) => boolean; preregFile: string };
+ 
+@@ -200,13 +200,125 @@ describe('checkPreregHistory: committed alone and before the round (M-321)', ()
+   });
+ });
+ 
++// RR-0666 (backlog/decisions/decision-341; task-488): the prereg's first commit may also hold the ONE backlog/tasks file named by that
++// commit's own Task: trailer, and nothing else. "Own" means only that: the trailer names it (loop-task-file.mjs header).
++describe('checkPreregHistory: the first commit may also hold the trailer-named task file, nothing else (RR-0666)', () => {
++  const PREREG = 'scripts/analysis/bylaw-validation/coa-expected/prereg-MB-68-1.json';
++  const TASK = 'backlog/tasks/task-9 - card.md';
++  const MSG = 'prereg\n\nTask: task-9';
++  const heir = (sha: string, files: string[], message?: string): PreregCommit => ({ sha, files, ...(message === undefined ? {} : { message }) });
++  const hist = (first: PreregCommit, more: PreregCommit[] = []): HistoryInput => ({
++    preregCommits: [first, ...more],
++    roundCommit: { sha: 'r1' },
++    isStrictAncestor: (a: string, b: string) => a === 'a1' && b === 'r1',
++    preregFile: PREREG,
++  });
++  const NOT_ALONE = ['prereg_commit_not_alone'];
++  it('T1: prereg plus the trailer-named task file is green', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK], MSG)))).toEqual([]);
++  });
++  it('T2: the git order (backlog/ before scripts/) is green too', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [TASK, PREREG], MSG)))).toEqual([]);
++  });
++  it('T3: the plain task-N.md name form is green', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, 'backlog/tasks/task-9.md'], MSG)))).toEqual([]);
++  });
++  it('T4: another task file than the trailer names is refused', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, 'backlog/tasks/task-8 - x.md'], MSG)))).toEqual(NOT_ALONE);
++  });
++  it('T5: the prefix trap (task-90 for a task-9 trailer) is refused', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, 'backlog/tasks/task-90 - x.md'], MSG)))).toEqual(NOT_ALONE);
++  });
++  it('T6: the task file plus any third path is refused', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK, 'src/x.ts'], MSG)))).toEqual(NOT_ALONE);
++  });
++  it('T7: the task file plus a second task file is refused', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK, 'backlog/tasks/task-8 - x.md'], MSG)))).toEqual(NOT_ALONE);
++  });
++  it('T8: no message, or a message with no trailer, is refused', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK])))).toEqual(NOT_ALONE);
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK], 'prereg only')))).toEqual(NOT_ALONE);
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK], 'prereg\n\nsee Task: task-9 later')))).toEqual(NOT_ALONE);
++  });
++  it('T9: a draft trailer with its backlog/drafts file is refused (the ruling says task file)', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG, 'backlog/drafts/draft-9 - d.md'], 'prereg\n\nTask: draft-9')))).toEqual(NOT_ALONE);
++  });
++  it('T10: the task file without the prereg is refused', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [TASK], MSG)))).toEqual(NOT_ALONE);
++    expect(M.checkPreregHistory(hist(heir('a1', [TASK, TASK], MSG)))).toEqual(NOT_ALONE);
++  });
++  it('T11: an own-task first commit with a later prereg commit is only the edit (M-321)', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [TASK, PREREG], MSG), [heir('a2', [PREREG], 'edit')]))).toEqual(['prereg_edited_after_first_commit']);
++  });
++  it('T12: a prereg alone is still green, with or without a message', () => {
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG])))).toEqual([]);
++    expect(M.checkPreregHistory(hist(heir('a1', [PREREG], 'prereg')))).toEqual([]);
++  });
++});
++
++type TaskFileModule = {
++  trailerTaskId: (text: unknown) => string | null;
++  isTaskFileOf: (id: unknown, f: unknown) => boolean;
++  soleOrWithOwnTaskFile: (files: unknown, sole: unknown, message: unknown) => boolean;
++};
++const TF_REL = 'scripts/analysis/mcbylaws-loop/loop-task-file.mjs';
++const TF = (await import(path.join(ROOT, TF_REL)).catch(() => null)) as unknown as TaskFileModule | null;
++const tf = (): TaskFileModule => {
++  expect(TF, `${TF_REL} loads`).not.toBeNull();
++  return TF as TaskFileModule;
++};
++
++describe('loop-task-file.mjs: the trailer parse and the task-file test (RR-0666)', () => {
++  it('trailerTaskId reads the hook form, lowercased; anything else is null', () => {
++    expect(tf().trailerTaskId('x\n\nTask: TASK-9')).toBe('task-9');
++    expect(tf().trailerTaskId('x\n\nTask: draft-3')).toBe('draft-3');
++    expect(tf().trailerTaskId('x\n\nno trailer')).toBeNull();
++    expect(tf().trailerTaskId('Task: task-9 and more')).toBeNull();
++    expect(tf().trailerTaskId(undefined)).toBeNull();
++    expect(tf().trailerTaskId(42)).toBeNull();
++  });
++  it('isTaskFileOf: task, draft and the prefix trap', () => {
++    expect(tf().isTaskFileOf('task-9', 'backlog/tasks/task-9 - card.md')).toBe(true);
++    expect(tf().isTaskFileOf('task-9', 'backlog/tasks/task-9.md')).toBe(true);
++    expect(tf().isTaskFileOf('draft-9', 'backlog/drafts/draft-9 - d.md')).toBe(true);
++    expect(tf().isTaskFileOf('task-9', 'backlog/tasks/task-90 - x.md')).toBe(false);
++    expect(tf().isTaskFileOf('task-9', 'backlog/drafts/task-9 - x.md')).toBe(false);
++    expect(tf().isTaskFileOf(null, 'backlog/tasks/task-9.md')).toBe(false);
++  });
++  it('soleOrWithOwnTaskFile never throws on bad input and answers strict', () => {
++    expect(tf().soleOrWithOwnTaskFile(null, 'p', 'Task: task-9')).toBe(false);
++    expect(tf().soleOrWithOwnTaskFile(['p', 7], 'p', 'Task: task-9')).toBe(false);
++    expect(tf().soleOrWithOwnTaskFile(['p'], 'p', undefined)).toBe(true);
++    expect(tf().soleOrWithOwnTaskFile(['p', 'backlog/tasks/task-9.md'], 'p', 'Task: task-9')).toBe(true);
++  });
++  // Round 1 fold F2: the hooks are NOT edited; the module holds its own copy, and this pins the three copies equal.
++  it('parity: the module and both hooks hold the same trailer regex and the same task-file test', () => {
++    const REGEX = String.raw`/^Task:\s*((?:task|draft)-\d+)\s*$/im`;
++    const D = '$' + '{dir}';
++    const I = '$' + '{id}';
++    const TEST = `f.toLowerCase().startsWith(\`${D}${I} -\`) || f.toLowerCase() === \`${D}${I}.md\``;
++    const DIR = "const dir = id.startsWith('task') ? 'backlog/tasks/' : 'backlog/drafts/';";
++    for (const rel of ['scripts/hooks/check-backlog-task.mjs', 'scripts/hooks/check-task-files.mjs', TF_REL]) {
++      const text = fs.existsSync(path.join(ROOT, rel)) ? fs.readFileSync(path.join(ROOT, rel), 'utf8') : '';
++      expect(text, `${rel}: trailer regex`).toContain(REGEX);
++      expect(text, `${rel}: task-file test`).toContain(TEST);
++      expect(text, `${rel}: task or draft dir`).toContain(DIR);
++    }
++  });
++});
++
+ // The history reader on four throw-away repositories. Every git call runs with the GIT_* variables removed: inside a hook git exports
+ // GIT_DIR / GIT_INDEX_FILE, and a git -C <tmp> call would then commit into the CALLING repository (src/tests/bylaw-use-scope-prereg.infra.test.ts).
+ const cleanEnv = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))) as NodeJS.ProcessEnv;
+ const gitQ = (dir: string, args: string[]): string => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', env: cleanEnv() }).trim();
+ const gitRaw = (dir: string, args: string[]): string => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', env: cleanEnv() });
+ 
+-type Twin = 'honest' | 'no_round' | 'same_commit' | 'not_alone' | 'edited_after';
++type Twin = 'honest' | 'no_round' | 'same_commit' | 'not_alone' | 'edited_after' | 'own_task' | 'own_task_nonascii' | 'other_task';
++// RR-0666 twins: the prereg committed with a task file under a Task: task-9 trailer (own, own with a non-ASCII name, another card's)
++const OWN_TASK_REL = 'backlog/tasks/task-9 - card.md';
++const OWN_TASK_NONASCII_REL = 'backlog/tasks/task-9 - card\u00b7A.md';
++const OTHER_TASK_REL = 'backlog/tasks/task-8 - x.md';
++const TASK_MSG = 'prereg\n\nTask: task-9';
+ const PREREG_REL = 'scripts/analysis/bylaw-validation/coa-expected/prereg-MB-68-1.json';
+ const RECORD_REL = 'docs/reports/loop-records/1/round-01.json';
+ const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'playout-prereg-'));
+@@ -242,6 +354,9 @@ function twinRepo(mutate: Twin): string {
+     seed(); prereg(); commit([PREREG_REL], 'prereg');
+   } else if (mutate === 'same_commit') {
+     seed(); prereg(); record(); commit([PREREG_REL, RECORD_REL], 'prereg and round together');
++  } else if (mutate === 'own_task' || mutate === 'own_task_nonascii' || mutate === 'other_task') {
++    const task = mutate === 'own_task' ? OWN_TASK_REL : mutate === 'own_task_nonascii' ? OWN_TASK_NONASCII_REL : OTHER_TASK_REL;
++    seed(); write(task, 'card'); prereg(); commit([PREREG_REL, task], TASK_MSG); record(); commit([RECORD_REL], 'round');
+   } else if (mutate === 'not_alone') {
+     seed(); write('unrelated.txt', 'x'); prereg(); commit([PREREG_REL, 'unrelated.txt'], 'prereg plus code'); record(); commit([RECORD_REL], 'round');
+   } else {
+@@ -293,6 +408,19 @@ describe('gitPreregHistory: the real repository argument, then the four twins',
+   it('twin: a prereg edited after its first commit is refused', () => {
+     expect(M.checkPreregHistory(M.gitPreregHistory(twinRepo('edited_after'), PREREG_REL, RECORD_REL) as History)).toEqual(['prereg_edited_after_first_commit']);
+   });
++  it('twin (RR-0666): a prereg committed with its own trailer-named task file is green, and the first commit carries its message', () => {
++    const h = M.gitPreregHistory(twinRepo('own_task'), PREREG_REL, RECORD_REL) as History;
++    expect(h.preregCommits[0]?.message).toContain('Task: task-9');
++    expect(M.checkPreregHistory(h)).toEqual([]);
++  });
++  it('twin (RR-0666): a non-ASCII own task file name is read unquoted and is green', () => {
++    const h = M.gitPreregHistory(twinRepo('own_task_nonascii'), PREREG_REL, RECORD_REL) as History;
++    expect(h.preregCommits[0]?.files).toContain(OWN_TASK_NONASCII_REL);
++    expect(M.checkPreregHistory(h)).toEqual([]);
++  });
++  it('twin (RR-0666): a prereg committed with another card task file is not alone', () => {
++    expect(M.checkPreregHistory(M.gitPreregHistory(twinRepo('other_task'), PREREG_REL, RECORD_REL) as History)).toEqual(['prereg_commit_not_alone']);
++  });
+   it('no git written outside the temp dirs: every twin commits to itself', () => {
+     for (const d of twins) expect(fs.realpathSync(gitQ(d, ['rev-parse', '--absolute-git-dir']))).toBe(path.join(fs.realpathSync(d), '.git'));
+   });
+
