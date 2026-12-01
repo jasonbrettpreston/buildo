@@ -6,11 +6,17 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T17:35:00Z'
-updated_date: '2026-12-01T20:18:00Z'
+updated_date: '2026-12-01T20:22:00Z'
 labels:
   - McFixV2
 milestone: m-1
 dependencies: []
+references:
+  - docs/reports/reviews/task-488/GROUNDER-PLAN.md
+  - docs/reports/reviews/task-488/TRIAGE-PLAN.md
+  - docs/reports/reviews/task-488/seat-integration-1.md
+  - docs/reports/reviews/task-488/seat-regression-1.md
+  - docs/reports/reviews/task-488/seat-reality-check-1.md
 type: fix
 ordinal: 182210
 ---

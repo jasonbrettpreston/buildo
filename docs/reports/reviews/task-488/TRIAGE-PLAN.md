@@ -7,3 +7,5 @@ regression#1 folded:"Add -c core.quotepath=false to the two show --name-only rea
 regression#2 folded:"own means the one backlog/tasks file named by the trailer"
 regression#4 folded:"no hook imports a file of the McBylaws-protected dir"
 regression#5 folded:"hook scripts are not edited and one parity test pins the three copies equal"
+reality-check#1 pile:"cite slip :121 should read :122 in the plan, comment only, no plan text needed"
+reality-check#2 pile:"cite slip :68 should read :69 in the plan, comment only, no plan text needed"
