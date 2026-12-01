@@ -13,6 +13,13 @@
 // Handlers, test ids and call order are unchanged. Departures: plan section 9B (D1 font, D3 Apple, D4 underline offset, D5 points, D6 focus border).
 // Dated 2026-11-30 (task-479 commit 6; RR-0582, :3006): the Apple and Google handlers, the account-linking state, the sheet ref and the in-flight
 // guard moved unchanged to src/hooks/useProviderSignIn.ts, which Create account uses too; this page passes its own busy flags and error line in.
+// Dated 2026-12-01 (task-476, MF-105, PLAN-476-v1 commit 4, folds 14 and 15; RR-0661 Q1, Q3 and Q8, MORNING-DECISIONS.md:3376 "All recommendations
+// are approved for these"; RR-0664, :3400 "1. Go"): Log in state 4 of login.html. The email_not_confirmed answer (only the right password reads it,
+// the probe) or the route param state=unconfirmed (Send a new link on Confirm) shows the banner above the boxes (lucide AlertTriangle, "Confirm your
+// email first." and an inline Resend link) in place of the red line; the two never sit together. Resend sends to the typed address only (an empty
+// box takes focus and nothing is sent), reads Sending…, gives a light haptic, then is held RESEND_WAIT_S seconds (the one shared setting,
+// auth.email_resend_wait_sec) with the spam line under the banner, label unchanged and no digits; a failed send shows its line and starts no hold.
+// The SMS code wait reads the same setting (Q8).
 import {
   View,
   Text,
@@ -26,7 +33,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
@@ -35,6 +42,9 @@ import { track } from '@/lib/analytics';
 import { useProviderSignIn } from '@/hooks/useProviderSignIn';
 import { PHONE_AUTH_ENABLED } from '@/lib/featureFlags';
 import { openMaxbldPage, openResetPassword } from '@/lib/maxbldHelp';
+import { RESEND_WAIT_S, resendSignupConfirmation } from '@/lib/confirmEmail';
+import { lightImpact } from '@/lib/haptics';
+import { AlertTriangle } from 'lucide-react-native';
 import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE, AUTH_SHADOW } from '@/constants/authPage';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { PhoneInputField } from '@/components/auth/PhoneInputField';
@@ -45,8 +55,21 @@ type AuthMode = 'idle' | 'phone-input' | 'phone-otp'; // task-271 M9: 'email' re
 
 export default function SignInScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ state?: string }>();
   const [mode, setMode] = useState<AuthMode>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
+
+  // task-476: the Confirm your email first banner (from the answer or the route param) and its Resend (sending, held after a send, sent, failed).
+  const [unconfirmed, setUnconfirmed] = useState(params.state === 'unconfirmed');
+  const [resendBusy, setResendBusy] = useState(false);
+  const [resendHeld, setResendHeld] = useState(false);
+  const [resendSent, setResendSent] = useState(false);
+  const [resendFailed, setResendFailed] = useState('');
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const emailInputRef = useRef<TextInput>(null);
+  useEffect(() => () => {
+    if (holdTimer.current !== null) clearTimeout(holdTimer.current);
+  }, []);
 
   // Per-method loading flags so the right button shows a spinner without
   // disabling the whole stack (Apple and Google: useProviderSignIn).
@@ -97,6 +120,7 @@ export default function SignInScreen() {
   // the four sign-in flows.
   const resetTransientState = useCallback(() => {
     setErrorMessage('');
+    setUnconfirmed(false);
     setFieldsBad(false);
     setOtpError(false);
   }, []);
@@ -121,6 +145,7 @@ export default function SignInScreen() {
     try {
       setEmailLoading(true);
       setErrorMessage('');
+      setUnconfirmed(false);
       setFieldsBad(false);
       setLinkingNewMethod('email');
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -130,6 +155,12 @@ export default function SignInScreen() {
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (err) {
       track('auth_method_failed', { method: 'email', code: (err as { code?: string }).code ?? 'unknown' });
+      if ((err as { code?: string }).code === 'email_not_confirmed') {
+        // task-476: the right password of an unconfirmed account: the banner, not the red line; the boxes and the password stay.
+        setUnconfirmed(true);
+        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        return;
+      }
       // task-479 (login.html:301-302, mock note A23): both boxes red, the password clears, the email stays.
       setPassword('');
       setFieldsBad(true);
@@ -138,6 +169,32 @@ export default function SignInScreen() {
       setEmailLoading(false);
     }
   }, [email, password, handleAuthError, linkPendingIdentity, isAuthenticating, setLinkingNewMethod]);
+
+  // task-476: the banner's Resend (R1 to R6): the typed address only; held RESEND_WAIT_S after a good send; a failed send starts no hold.
+  const handleResend = useCallback(async () => {
+    const address = email.trim();
+    if (address === '') {
+      emailInputRef.current?.focus();
+      return;
+    }
+    if (resendBusy || resendHeld) return;
+    lightImpact();
+    setResendBusy(true);
+    setResendFailed('');
+    try {
+      const result = await resendSignupConfirmation(address);
+      if (result.ok) {
+        setResendSent(true);
+        setResendHeld(true);
+        if (holdTimer.current !== null) clearTimeout(holdTimer.current);
+        holdTimer.current = setTimeout(() => setResendHeld(false), RESEND_WAIT_S * 1000);
+      } else {
+        setResendFailed(result.message);
+      }
+    } finally {
+      setResendBusy(false);
+    }
+  }, [email, resendBusy, resendHeld]);
 
   const handleSendCode = useCallback(async () => {
     if (isAuthenticating) return;
@@ -158,7 +215,7 @@ export default function SignInScreen() {
       if (error) throw error;
       pendingPhoneRef.current = phoneNumber;
       setMode('phone-otp');
-      setResendCooldown(30);
+      setResendCooldown(RESEND_WAIT_S);
     } catch (err) {
       track('auth_method_failed', { method: 'phone', code: (err as { code?: string }).code ?? 'unknown' });
       await handleAuthError(err, 'phone');
@@ -216,6 +273,9 @@ export default function SignInScreen() {
     setMode('idle');
   }, [resetTransientState, closeLinkingSheet]);
 
+  const showBanner = unconfirmed && errorMessage.length === 0;
+  const resendOff = resendBusy || resendHeld;
+
   const boxClass = (field: 'email' | 'password') =>
     fieldsBad ? AUTH_PAGE.boxBad : focused === field ? AUTH_PAGE.boxFocus : AUTH_PAGE.box;
 
@@ -238,10 +298,39 @@ export default function SignInScreen() {
         {/* task-271 M9 (RR-0524 choice B): the boxes first; task-479: the form of login.html:265-270 */}
         {mode === 'idle' && (
           <View className={AUTH_PAGE.form}>
+            {showBanner && (
+              // task-476 (login.html state 4, :222 .banner): the triangle, the sentence and Resend inline; it replaces the red line.
+              <View className={AUTH_PAGE.banner} accessibilityRole="alert" testID="sign-in-unconfirmed">
+                <View className={AUTH_PAGE.bannerIcon} testID="sign-in-unconfirmed-icon">
+                  <AlertTriangle size={20} color={AUTH_HEX.warn} />
+                </View>
+                <View className={AUTH_PAGE.bannerBody}>
+                  <Text className={AUTH_PAGE.bannerText}>Confirm your email first.</Text>
+                  <Pressable
+                    onPress={() => { void handleResend(); }}
+                    disabled={resendOff}
+                    className={resendOff ? AUTH_PAGE.linkHeld : AUTH_PAGE.link}
+                    accessibilityRole="button"
+                    accessibilityLabel="Resend link"
+                    accessibilityState={{ disabled: resendOff, busy: resendBusy }}
+                    testID="sign-in-resend"
+                  >
+                    <Text className={AUTH_PAGE.linkText} style={{ textDecorationColor: AUTH_HEX.underline }}>{resendBusy ? 'Sending…' : 'Resend link'}</Text>
+                  </Pressable>
+                </View>
+              </View>
+            )}
+            {showBanner && resendSent && resendFailed.length === 0 && (
+              <Text className={AUTH_PAGE.hint} testID="sign-in-resend-spam">Not there? Check your spam folder.</Text>
+            )}
+            {showBanner && resendFailed.length > 0 && (
+              <Text className={AUTH_PAGE.error} accessibilityRole="alert" testID="sign-in-resend-failed">{resendFailed}</Text>
+            )}
             <View className={AUTH_PAGE.field}>
               <Text className={AUTH_PAGE.label} nativeID="sign-in-email-label">Email</Text>
               <View className={boxClass('email')} testID="email-box">
                 <TextInput
+                  ref={emailInputRef}
                   className={AUTH_PAGE.input}
                   placeholder="you@example.com"
                   placeholderTextColor={AUTH_HEX.placeholder}

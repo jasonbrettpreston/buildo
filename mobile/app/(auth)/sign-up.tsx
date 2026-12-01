@@ -21,7 +21,8 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { supabase } from '@/lib/supabase';
 import { mapSupabaseError } from '@/lib/supabaseErrors';
-import { EMAIL_CONFIRM_REDIRECT, resendSignupConfirmation } from '@/lib/confirmEmail';
+import { EMAIL_CONFIRM_REDIRECT, RESEND_WAIT_S, resendSignupConfirmation } from '@/lib/confirmEmail';
+import { lightImpact } from '@/lib/haptics';
 import { PHONE_AUTH_ENABLED, resolveSignUpMethod, type SignUpMethod } from '@/lib/featureFlags';
 import { track } from '@/lib/analytics';
 import { PhoneInputField } from '@/components/auth/PhoneInputField';
@@ -41,6 +42,11 @@ type PhoneStage = 'input' | 'otp' | 'backup-email';
 // old scheme). The deep-link catch is app/(auth)/confirm.tsx via the root
 // layout's EmailConfirmLinkCatcher (P2-F3.4 resolution — see confirmEmail.ts).
 // task-476 (fold 9): EMAIL_CONFIRM_REDIRECT is the one constant exported by confirmEmail.ts, shared with the resend (it was defined here).
+// task-476 (MF-105, PLAN-476-v1 commit 4, R2 to R4 and fold 15; RR-0661 Q3 and Q8, MORNING-DECISIONS.md:3376 "All recommendations are approved for
+// these"; dated 2026-12-01): Check your email keeps the mock words; Resend link is held RESEND_WAIT_S seconds (the one shared setting) after every
+// send, the sign-up send included, label unchanged and no digits; it reads Sending… and gives a light haptic; a good send adds no second spam line
+// (the Not there? line is drawn under the buttons); a failed send shows its line in the error colour and starts no hold. The SMS code wait reads the
+// same setting.
 
 export default function SignUpScreen() {
   const router = useRouter();
@@ -69,6 +75,17 @@ export default function SignUpScreen() {
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [resendMessage, setResendMessage] = useState('');
+  const [resendHeld, setResendHeld] = useState(false);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (holdTimer.current !== null) clearTimeout(holdTimer.current);
+  }, []);
+  /** task-476: after every send Resend is held RESEND_WAIT_S seconds. */
+  const holdResend = useCallback(() => {
+    setResendHeld(true);
+    if (holdTimer.current !== null) clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => setResendHeld(false), RESEND_WAIT_S * 1000);
+  }, []);
 
   // Phone state
   const [phoneStage, setPhoneStage] = useState<PhoneStage>('input');
@@ -172,6 +189,7 @@ export default function SignUpScreen() {
         // tapped on this device. Render the explicit "check your email"
         // state (UX reviewer HIGH: never strand the user on a dead form).
         setAwaitingConfirmation(true);
+        holdResend();
       }
       // If a session DID arrive (confirmations toggled off in some env),
       // the auth listener fires and AuthGate routes to onboarding.
@@ -181,22 +199,25 @@ export default function SignUpScreen() {
     } finally {
       setEmailLoading(false);
     }
-  }, [email, password, requireTerms, fullName, isAuthenticating, handleAuthError]);
+  }, [email, password, requireTerms, fullName, isAuthenticating, handleAuthError, holdResend]);
 
   const handleResendConfirmation = useCallback(async () => {
     // [verify-pass fold] Resend affordance: mail-provider security scanners
     // can prefetch/consume the one-time PKCE code before the real tap —
     // resend mints a fresh link. Logic lives in confirmEmail.ts (unit-tested).
-    if (resendLoading) return;
+    if (resendLoading || resendHeld) return;
+    lightImpact();
     setResendLoading(true);
     setResendMessage('');
     const result = await resendSignupConfirmation(email);
-    setResendMessage(result.message);
-    if (!result.ok) {
+    if (result.ok) {
+      holdResend();
+    } else {
+      setResendMessage(result.message);
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     }
     setResendLoading(false);
-  }, [email, resendLoading]);
+  }, [email, resendLoading, resendHeld, holdResend]);
 
   const handleSendCode = useCallback(async () => {
     if (!phoneNumber || phoneNumber.length < 12) {
@@ -214,7 +235,7 @@ export default function SignUpScreen() {
       if (error) throw error;
       pendingPhoneRef.current = phoneNumber;
       setPhoneStage('otp');
-      setResendCooldown(30);
+      setResendCooldown(RESEND_WAIT_S);
     } catch (err) {
       track('auth_method_failed', { method: 'phone', code: (err as { code?: string }).code ?? 'unknown' });
       await handleAuthError(err);
@@ -338,18 +359,18 @@ export default function SignUpScreen() {
                 onPress={() => {
                   void handleResendConfirmation();
                 }}
-                disabled={resendLoading}
-                style={{ opacity: resendLoading ? 0.85 : 1, boxShadow: AUTH_SHADOW.secondary }}
+                disabled={resendLoading || resendHeld}
+                style={{ opacity: resendLoading ? 0.85 : resendHeld ? 0.6 : 1, boxShadow: AUTH_SHADOW.secondary }}
                 className={AUTH_PAGE.secondary}
                 accessibilityRole="button"
                 accessibilityLabel="Resend link"
-                accessibilityState={{ busy: resendLoading }}
+                accessibilityState={{ busy: resendLoading, disabled: resendLoading || resendHeld }}
                 testID="signup-resend"
               >
                 <Text className={AUTH_PAGE.secondaryText}>{resendLoading ? 'Sending…' : 'Resend link'}</Text>
               </Pressable>
               {resendMessage.length > 0 && (
-                <Text className={AUTH_PAGE.hint} testID="signup-resend-message">{resendMessage}</Text>
+                <Text className={AUTH_PAGE.error} accessibilityRole="alert" testID="signup-resend-message">{resendMessage}</Text>
               )}
               <Pressable
                 onPress={() => router.replace('/(auth)/sign-in')}

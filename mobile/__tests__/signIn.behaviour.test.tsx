@@ -26,8 +26,10 @@ jest.mock('react-native-safe-area-context', () => {
   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
 });
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({}) }));
-jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), NotificationFeedbackType: { Success: 'success', Error: 'error' } }));
+let mockParams: Record<string, string> = {};
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
+const mockImpact = jest.fn(async () => undefined);
+jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), impactAsync: (...a: unknown[]) => mockImpact(...(a as [])), NotificationFeedbackType: { Success: 'success', Error: 'error' }, ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' } }));
 const mockAppleSignIn = jest.fn();
 jest.mock('expo-apple-authentication', () => {
   const R = jest.requireActual('react');
@@ -48,6 +50,9 @@ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureM
 const mockSignIn = jest.fn();
 const mockIdToken = jest.fn();
 jest.mock('@/lib/supabase', () => ({ supabase: { auth: { signInWithPassword: (...a: unknown[]) => mockSignIn(...a), signInWithIdToken: (...a: unknown[]) => mockIdToken(...a), linkIdentity: jest.fn() } } }));
+// task-476 commit 4: the banner's Resend is the one phone resend of confirmEmail.ts (the real constants, the call mocked).
+const mockResend = jest.fn();
+jest.mock('@/lib/confirmEmail', () => ({ ...jest.requireActual<Record<string, unknown>>('@/lib/confirmEmail'), resendSignupConfirmation: (...a: unknown[]) => mockResend(...a) }));
 const mockTrack = jest.fn();
 jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
 jest.mock('@/lib/appleAuth', () => ({ prepareAppleNonce: jest.fn(async () => ({ rawNonce: 'raw-nonce', hashedNonce: 'hashed-nonce' })) }));
@@ -85,6 +90,7 @@ beforeEach(() => {
   mockSignIn.mockReset();
   mockGoogleSignIn.mockReset(); mockAppleSignIn.mockReset(); mockIdToken.mockReset(); mockTrack.mockClear(); mockSheetExpand.mockClear(); mockSheetClose.mockClear();
   mockOpenPage.mockClear(); mockOpenReset.mockClear();
+  mockParams = {}; mockResend.mockReset(); mockImpact.mockClear();
   mockRouter.push.mockClear(); mockRouter.replace.mockClear(); mockRouter.back.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(false);
 });
 
@@ -420,5 +426,93 @@ describe('task-271 sign-up: the link back to log in (nav lock row 22)', () => {
     expect(block).toContain('accessibilityLabel="Log in"'); // task-479 commit 5: the link reads Log in (create-account.html:273)
     expect(block).toContain("router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in')");
     expect(block).toContain('className="min-h-[44px] justify-center"');
+  });
+});
+
+// task-476 (MF-105; PLAN-476-v1 commit 4, folds 14 and 15; RR-0661 Q1 and Q3, verbatim "All recommendations are approved for these"; RR-0664 the probe,
+// verbatim "1. Go": only the right password reads email_not_confirmed): Log in state 4 of login.html. The unconfirmed answer, or the route param
+// state=unconfirmed (Send a new link on the Confirm screen), shows the banner (the warning triangle, "Confirm your email first." and an inline Resend
+// link) above the boxes, in place of the red line. Resend goes to the typed address only, reads Sending… while sending, gives a light haptic, then is
+// held RESEND_WAIT_S (30 s, the one shared setting) with the spam line under the banner; a failed send shows its line, starts no hold and no spam line.
+describe('task-476 Confirm your email first on Log in (login.html state 4)', () => {
+  const unconfirmedAnswer = async (email = 'new@example.invalid') => {
+    mockSignIn.mockResolvedValue({ data: { user: null }, error: { code: 'email_not_confirmed', message: 'Email not confirmed', status: 400 } });
+    render(<Page />);
+    fireEvent.changeText(screen.getByTestId('email-input'), email);
+    fireEvent.changeText(screen.getByTestId('password-input'), 'the-right-password');
+    await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
+  };
+  beforeEach(() => { jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined); });
+  afterEach(() => { jest.useRealTimers(); });
+
+  it('the unconfirmed answer shows the banner with an inline 44 px Resend link and no red line', async () => {
+    await unconfirmedAnswer();
+    const banner = screen.getByTestId('sign-in-unconfirmed');
+    expect(banner.props.accessibilityRole).toBe('alert');
+    expect(cls('sign-in-unconfirmed')).toContain('border border-report-no-ring bg-report-no-fill');
+    expect(within(banner).getByText('Confirm your email first.')).toBeTruthy();
+    expect(within(banner).getByTestId('sign-in-unconfirmed-icon')).toBeTruthy();
+    const r = within(banner).getByRole('button', { name: 'Resend link' });
+    expect(String(r.props.className)).toContain('min-h-[44px]');
+    expect(screen.queryByTestId('sign-in-error')).toBeNull();
+    expect(screen.queryByText('Sign-in failed. Please try again.')).toBeNull();
+  });
+  it('Resend: the typed address only, Sending… while sending, a light haptic, then held 30 s with the spam line', async () => {
+    jest.useFakeTimers();
+    await unconfirmedAnswer('  new@example.invalid ');
+    let finish: (v: { ok: boolean; message: string }) => void = () => undefined;
+    mockResend.mockImplementation(() => new Promise((r) => { finish = r; }));
+    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
+    expect(mockResend).toHaveBeenCalledWith('new@example.invalid');
+    expect(mockImpact).toHaveBeenCalledWith('light');
+    expect(screen.getByText('Sending…')).toBeTruthy();
+    await act(async () => { finish({ ok: true, message: 'Not there? Check your spam folder.' }); });
+    expect(screen.getByTestId('sign-in-resend-spam').props.children).toBe('Not there? Check your spam folder.');
+    const held = screen.getByRole('button', { name: 'Resend link' });
+    expect(held.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+    expect(screen.queryByText(/\d+ ?s\b/)).toBeNull();
+    await act(async () => { fireEvent.press(held); });
+    expect(mockResend).toHaveBeenCalledTimes(1);
+    await act(async () => { jest.advanceTimersByTime(29_000); });
+    expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+    await act(async () => { jest.advanceTimersByTime(1_000); });
+    expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
+  });
+  it('a failed send shows its line, starts no hold and shows no spam line', async () => {
+    await unconfirmedAnswer();
+    mockResend.mockResolvedValue({ ok: false, message: 'Something went wrong. Please try again.' });
+    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
+    expect(screen.getByTestId('sign-in-resend-failed').props.children).toBe('Something went wrong. Please try again.');
+    expect(screen.queryByTestId('sign-in-resend-spam')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
+  });
+  it('state=unconfirmed (Send a new link) shows the banner on first render; with an empty email box Resend waits for an address', async () => {
+    mockParams = { state: 'unconfirmed' };
+    render(<Page />);
+    expect(screen.getByTestId('sign-in-unconfirmed')).toBeTruthy();
+    expect(mockSignIn).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
+    expect(mockResend).not.toHaveBeenCalled();
+    fireEvent.changeText(screen.getByTestId('email-input'), 'a@example.invalid');
+    mockResend.mockResolvedValue({ ok: true, message: 'Not there? Check your spam folder.' });
+    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
+    expect(mockResend).toHaveBeenCalledWith('a@example.invalid');
+  });
+  it('an unknown state param shows the plain form', () => {
+    mockParams = { state: 'confirmed' };
+    render(<Page />);
+    expect(screen.queryByTestId('sign-in-unconfirmed')).toBeNull();
+  });
+  it('the banner replaces the red line and never sits with it: a later wrong password shows the red line only', async () => {
+    await unconfirmedAnswer();
+    mockSignIn.mockResolvedValue({ data: { user: null }, error: { code: 'invalid_credentials', message: 'Invalid login credentials' } });
+    fireEvent.changeText(screen.getByTestId('password-input'), 'wrong');
+    await act(async () => { fireEvent.press(screen.getByTestId('email-submit')); });
+    expect(screen.queryByTestId('sign-in-unconfirmed')).toBeNull();
+    expect(screen.getByTestId('sign-in-error')).toBeTruthy();
+  });
+  it('the SMS code wait reads the one shared setting (Q8: no 30 literal left on the page)', () => {
+    expect(SRC).not.toMatch(/setResendCooldown\(30\)/);
+    expect(SRC).toMatch(/setResendCooldown\(RESEND_WAIT_S\)/);
   });
 });

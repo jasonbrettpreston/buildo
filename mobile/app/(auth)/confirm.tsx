@@ -8,9 +8,9 @@
 // `maxbld://auth/confirm` maps to `/auth/confirm` — unreachable by any file
 // inside the stripped `(auth)` group; a Linking listener bridges the gap).
 //
-// On success: `exchangeCodeForSession` establishes the session,
-// `onAuthStateChange` fires, and AuthGate's existing 5-branch routing takes
-// over unchanged — this screen never navigates on success.
+// On success: `exchangeCodeForSession` establishes the session and
+// `onAuthStateChange` fires; since task-476 (dated note below) AuthGate waits
+// here and the screen draws Email confirmed, whose Continue navigates.
 // On failure, TWO distinct error states ([verify-pass fold]):
 //   - 'invalid'      — expired/invalid/consumed link → generic copy + back to sign-in
 //   - 'same-device'  — PKCE code verifier missing/mismatched (link opened on a
@@ -20,15 +20,24 @@
 // Small Pages v8 (create-account.html state 5): the Log in lockup in the same place, the title (Link expired, or Almost there for the same-device
 // case) and its lead, and Back to log in as the mock's text button. Link expired takes the mock's words (Ask for a new link.); its Send a new link
 // button is task-476's (departure D9). While the code is exchanged the frame shows the lockup and Confirming your email…
+// Dated 2026-12-01 (task-476, MF-105, PLAN-476-v1 commit 4, folds 13 and 15; RR-0661 Q1, MORNING-DECISIONS.md:3376 "All recommendations are approved
+// for these"): on success the screen no longer keeps the spinner: it draws Email confirmed (create-account.html state 4: the ok-mark, "Email
+// confirmed", "Your account is ready.", Continue). AuthGate waits on this screen for a signed-in person (Spec 99 §5.3 dated note 2026-12-01), and
+// Continue (success haptic) replaces to the Lookup, the one named exception to AuthGate owning (auth) to (app) (Spec 99 §5.1). Link expired gains the
+// primary Send a new link (a light haptic), which opens Log in showing Confirm your email first (sign-in?state=unconfirmed), where the typed address
+// gets the new link. The same-device case is unchanged.
 import { View, Text, Pressable, ActivityIndicator, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { Check } from 'lucide-react-native';
 import { exchangeConfirmationCode, type ConfirmFailureReason } from '@/lib/confirmEmail';
 import { openMaxbldPage } from '@/lib/maxbldHelp';
-import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE } from '@/constants/authPage';
+import { lightImpact, successNotification } from '@/lib/haptics';
+import { MAXBLD_LOOKUP_ROUTE } from '@/lib/appShell';
+import { AUTH_COPY, AUTH_HEX, AUTH_PAGE, AUTH_SCREEN_STYLE, AUTH_SHADOW } from '@/constants/authPage';
 
-type ConfirmStatus = 'exchanging' | ConfirmFailureReason;
+type ConfirmStatus = 'exchanging' | 'confirmed' | ConfirmFailureReason;
 
 export default function ConfirmScreen() {
   const router = useRouter();
@@ -49,8 +58,8 @@ export default function ConfirmScreen() {
       return;
     }
     void exchangeConfirmationCode(code).then((result) => {
-      if (!result.ok) setStatus(result.reason);
-      // ok: session established — AuthGate routes away; keep the spinner.
+      // task-476: ok draws Email confirmed (AuthGate waits on this screen; Continue moves on).
+      setStatus(result.ok ? 'confirmed' : result.reason);
     });
   }, [params.code]);
 
@@ -78,6 +87,57 @@ export default function ConfirmScreen() {
     );
   }
 
+  const footer = (
+    <View className={AUTH_PAGE.foot}>
+      <View className={AUTH_PAGE.footLinks}>
+        {AUTH_COPY.footer.map((f) => (
+          <Pressable
+            key={f.page}
+            onPress={() => { void openMaxbldPage(f.page); }}
+            className={AUTH_PAGE.footLink}
+            accessibilityRole="link"
+            accessibilityLabel={f.label}
+            testID={`auth-footer-${f.page}`}
+          >
+            <Text className={AUTH_PAGE.footLinkText}>{f.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text className={AUTH_PAGE.footCopy}>{AUTH_COPY.copyright}</Text>
+    </View>
+  );
+
+  if (status === 'confirmed') {
+    return (
+      <SafeAreaView className={AUTH_PAGE.screen} testID="confirm-screen">
+        <ScrollView contentContainerStyle={AUTH_SCREEN_STYLE} testID="confirm-confirmed">
+          {lockup}
+          <View className={AUTH_PAGE.okMark} testID="confirm-ok-mark">
+            <Check size={24} color={AUTH_HEX.ok} strokeWidth={2.5} />
+          </View>
+          <View className={AUTH_PAGE.head}>
+            <Text className={AUTH_PAGE.title} accessibilityRole="header">Email confirmed</Text>
+            <Text className={AUTH_PAGE.lead}>Your account is ready.</Text>
+          </View>
+          <Pressable
+            onPress={() => {
+              successNotification();
+              router.replace(MAXBLD_LOOKUP_ROUTE);
+            }}
+            style={{ boxShadow: AUTH_SHADOW.primary }}
+            className={AUTH_PAGE.primary}
+            accessibilityRole="button"
+            accessibilityLabel="Continue"
+            testID="confirm-continue"
+          >
+            <Text className={AUTH_PAGE.primaryText}>Continue</Text>
+          </Pressable>
+          {footer}
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   const isSameDevice = status === 'same-device';
   return (
     <SafeAreaView className={AUTH_PAGE.screen} testID="confirm-screen">
@@ -92,6 +152,21 @@ export default function ConfirmScreen() {
           </Text>
         </View>
         <View className={AUTH_PAGE.buttons}>
+          {!isSameDevice && (
+            <Pressable
+              onPress={() => {
+                lightImpact();
+                router.replace('/(auth)/sign-in?state=unconfirmed');
+              }}
+              style={{ boxShadow: AUTH_SHADOW.primary }}
+              className={AUTH_PAGE.primary}
+              accessibilityRole="button"
+              accessibilityLabel="Send a new link"
+              testID="confirm-send-new-link"
+            >
+              <Text className={AUTH_PAGE.primaryText}>Send a new link</Text>
+            </Pressable>
+          )}
           <Pressable
             onPress={() => router.replace('/(auth)/sign-in')}
             className={AUTH_PAGE.textButton}
@@ -102,23 +177,7 @@ export default function ConfirmScreen() {
             <Text className={AUTH_PAGE.textButtonText} style={{ textDecorationColor: AUTH_HEX.underlineSoft }}>Back to log in</Text>
           </Pressable>
         </View>
-        <View className={AUTH_PAGE.foot}>
-          <View className={AUTH_PAGE.footLinks}>
-            {AUTH_COPY.footer.map((f) => (
-              <Pressable
-                key={f.page}
-                onPress={() => { void openMaxbldPage(f.page); }}
-                className={AUTH_PAGE.footLink}
-                accessibilityRole="link"
-                accessibilityLabel={f.label}
-                testID={`auth-footer-${f.page}`}
-              >
-                <Text className={AUTH_PAGE.footLinkText}>{f.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Text className={AUTH_PAGE.footCopy}>{AUTH_COPY.copyright}</Text>
-        </View>
+        {footer}
       </ScrollView>
     </SafeAreaView>
   );

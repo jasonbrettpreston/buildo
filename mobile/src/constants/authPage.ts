@@ -30,6 +30,10 @@ export const AUTH_HEX = {
   tick: '#ffffff',
   /** The account-linking sheet's mark (--amber-t). */
   mark: '#9a4a07',
+  /** task-476: the banner's warning triangle (report-no, the twin of the web banner's report-no ink). */
+  warn: '#b3261e',
+  /** task-476: the ok-mark's tick (report-ok, the twin of the web ok-mark's text-report-ok). */
+  ok: '#1a7340',
 } as const;
 
 /** The mock's shadow lists (React Native 0.88 boxShadow takes the whole CSS list). */
@@ -101,6 +105,16 @@ export const AUTH_PAGE = {
   termsMarkOn: 'h-[22px] w-[22px] items-center justify-center rounded-[2px] border border-report-ink bg-report-ink',
   termsText: 'flex-1 text-[14px] leading-[20px] text-report-muted',
   termsLink: 'font-semibold text-report-ink underline',
+  /** task-476 (MF-105; login.html state 4 .banner :222; fold 19: the mock fill #fbeceb is report-no-fill, its border report-no-ring): the Confirm your
+   *  email first banner above the boxes, the triangle first, 12/16 inside, 14/20 ink; the sentence and its inline Resend link wrap together. */
+  banner: 'flex-row items-start gap-[12px] rounded-[12px] border border-report-no-ring bg-report-no-fill px-[16px] py-[12px]',
+  bannerIcon: 'pt-[12px]',
+  bannerBody: 'flex-1 flex-row flex-wrap items-center gap-x-[4px]',
+  bannerText: 'text-[14px] leading-[20px] text-report-ink',
+  /** The Resend link after a send (.btn:disabled tone on a link): the label is unchanged, no digits. */
+  linkHeld: 'min-h-[44px] justify-center opacity-60',
+  /** task-476 (create-account.html state 4 :225 .ok; fold 19: the mock fill #e3f0e7 is report-ok-fill): the 48 round ok-mark with the tick. */
+  okMark: 'h-[48px] w-[48px] items-center justify-center rounded-full bg-report-ok-fill',
   /** .btns (:138). */
   buttons: 'gap-[12px]',
   /** .or (:170-171). */

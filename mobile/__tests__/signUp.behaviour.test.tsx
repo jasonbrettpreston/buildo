@@ -28,7 +28,8 @@ jest.mock('react-native-safe-area-context', () => {
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) };
 let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
-jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), NotificationFeedbackType: { Success: 'success', Error: 'error' } }));
+const mockImpact = jest.fn(async () => undefined);
+jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(async () => undefined), impactAsync: (...a: unknown[]) => mockImpact(...(a as [])), NotificationFeedbackType: { Success: 'success', Error: 'error' }, ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' } }));
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn(), captureMessage: jest.fn(), addBreadcrumb: jest.fn() }));
 const mockAppleSignIn = jest.fn();
@@ -89,7 +90,7 @@ const fill = (name: string, email: string, pw: string) => {
 
 beforeEach(() => {
   mockGoogleSignIn.mockReset(); mockAppleSignIn.mockReset(); mockIdToken.mockReset(); mockTrack.mockClear(); mockSheetExpand.mockClear(); mockSheetClose.mockClear();
-  mockSignUp.mockReset(); mockResend.mockClear(); mockExchange.mockReset(); mockOpenPage.mockClear(); mockParams = {};
+  mockSignUp.mockReset(); mockResend.mockClear(); mockImpact.mockClear(); mockExchange.mockReset(); mockOpenPage.mockClear(); mockParams = {};
   mockRouter.push.mockClear(); mockRouter.replace.mockClear(); mockRouter.back.mockClear(); mockRouter.canGoBack.mockReset(); mockRouter.canGoBack.mockReturnValue(false);
   jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => undefined);
 });
@@ -340,12 +341,58 @@ describe('Check your email (create-account.html state 3)', () => {
     expect(screen.getByText('a@example.invalid')).toBeTruthy();
     expect(screen.getByText(/Open it on this device to finish\./)).toBeTruthy();
     expect(cls('signup-resend')).toContain('bg-report-button border border-report-button-border');
-    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
-    expect(mockResend).toHaveBeenCalledWith('a@example.invalid');
-    expect(screen.getByTestId('signup-resend-message')).toBeTruthy();
+    expect(cls('signup-resend')).toContain('min-h-[48px]');
     fireEvent.press(screen.getByRole('button', { name: 'Back to log in' }));
     expect(mockRouter.replace).toHaveBeenCalledWith('/(auth)/sign-in');
     expect(String(screen.getByText(/Not there\? Check your spam folder\. Wrong address\?/).props.className)).toContain('text-[13px] leading-[18px] text-report-soft');
+  });
+  // task-476 (MF-105; PLAN-476-v1 commit 4, R2 to R4 and fold 15; RR-0661 Q3 and Q8, verbatim "All recommendations are approved for these"): Resend
+  // is held RESEND_WAIT_S (30 s, the one shared setting) after every send, the sign-up send included, with the label unchanged and no digits; it reads
+  // Sending… while sending and gives a light haptic; a good send adds no second spam line (the Not there? line is already drawn); a failed send shows
+  // its line and starts no hold. The old sentence "Confirmation email sent — check your inbox." is gone (commit 3).
+  it('Resend: held 30 s after the sign-up send, then Sending…, a light haptic, the typed address, and held again', async () => {
+    jest.useFakeTimers();
+    try {
+      await toCheck();
+      const r0 = screen.getByRole('button', { name: 'Resend link' });
+      expect(r0.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+      await act(async () => { fireEvent.press(r0); });
+      expect(mockResend).not.toHaveBeenCalled();
+      await act(async () => { jest.advanceTimersByTime(30_000); });
+      let finish: (v: { ok: boolean; message: string }) => void = () => undefined;
+      mockResend.mockImplementationOnce(() => new Promise((res) => { finish = res; }));
+      await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
+      expect(mockResend).toHaveBeenCalledWith('a@example.invalid');
+      expect(mockImpact).toHaveBeenCalledWith('light');
+      expect(screen.getByText('Sending…')).toBeTruthy();
+      await act(async () => { finish({ ok: true, message: 'Not there? Check your spam folder.' }); });
+      expect(screen.queryByTestId('signup-resend-message')).toBeNull();
+      expect(screen.getAllByText(/Not there\? Check your spam folder\./)).toHaveLength(1);
+      expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+      await act(async () => { jest.advanceTimersByTime(30_000); });
+      expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+  it('a failed Resend shows its line and starts no hold', async () => {
+    jest.useFakeTimers();
+    try {
+      await toCheck();
+      await act(async () => { jest.advanceTimersByTime(30_000); });
+      mockResend.mockResolvedValueOnce({ ok: false, message: 'Something went wrong. Please try again.' });
+      await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Resend link' })); });
+      expect(screen.getByTestId('signup-resend-message').props.children).toBe('Something went wrong. Please try again.');
+      expect(String(screen.getByTestId('signup-resend-message').props.className)).toContain('text-report-no');
+      expect(screen.getByRole('button', { name: 'Resend link' }).props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+  it('the SMS code wait reads the one shared setting (Q8: no 30 literal left on the page)', () => {
+    const src = fs.readFileSync(path.resolve(__dirname, '../app/(auth)/sign-up.tsx'), 'utf8');
+    expect(src).not.toMatch(/setResendCooldown\(30\)/);
+    expect(src).toMatch(/setResendCooldown\(RESEND_WAIT_S\)/);
   });
   it('Use a different email returns to the form with the typed values', async () => {
     await toCheck();
