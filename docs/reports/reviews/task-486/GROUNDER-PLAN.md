@@ -37,7 +37,7 @@ plan-compliance-agents-s7-s11#6 CONFIRMED docs/reports/reviews/task-486/context-
 plan-compliance-agents-s7-s11#7 REJECTED docs/reports/reviews/task-486/context-r1.md:333 "the compute job on the local test stack (MCINC-7), not a commit" Round 2 at plan altitude is this ruling file plus the three seat reports; survivors are folded and rejections filed here with reasons.
 plan-compliance-bylaw-133#1 CONFIRMED docs/reports/reviews/task-486/context-r1.md:464 "The fitted rows are flat-only by ruling (FD-2, C7)." FD-2 and RR-0619 pull apart on Option 1; asked with a default (FOLD 5).
 plan-compliance-bylaw-133#2 CONFIRMED docs/reports/reviews/task-486/context-r1.md:174 "Sides | bylaw_resolution_results (detached_house, principal, side_setback_m)" By-law rows and R2 leave the card (FOLD 3).
-plan-compliance-bylaw-133#3 CONFIRMED docs/reports/reviews/task-486/context-r1.md:130 "They bind gfa_*, permitted, storeys_max (row.storeys), footprint_max_m2 and units_max." Add a permission word row to the field table (FOLD 27).
+plan-compliance-bylaw-133#3 CONFIRMED docs/reports/reviews/task-486/context-r1.md:130 "permitted, storeys_max (row.storeys), footprint_max_m2 and units_max." Add a permission word row to the field table (FOLD 27).
 plan-compliance-bylaw-133#4 REJECTED docs/specs/01-pipeline/133_bylaw_handbook.md:758 "Where a roof row's stored height is below its main-wall limit" m.478 covers a Layer 2 roof row height under its wall limit; the fitted rows read fitted storeys, the flag word is not in the catalogue, and the C15 bound already covers it.
 plan-compliance-bylaw-133#5 REJECTED docs/specs/01-pipeline/133_bylaw_handbook.md:1563 "Each reading row of the switchboard carries a confidence" M-481 binds switchboard reading rows, which the new rows carry through test (e); showing confidence is task-455 (NOT BUILT HERE).
 plan-compliance-bylaw-133#6 CONFIRMED docs/reports/reviews/task-486/context-r1.md:227 "800.50(440), 800.50(820), 10.20.40.70(1)" Declare input_flags so front_yard_needs_survey reaches the rear value (FOLD 28).
@@ -62,7 +62,7 @@ plan-compliance-mobile-98#2 CONFIRMED docs/reports/reviews/task-486/context-r1.m
 plan-compliance-mobile-98#3 CONFIRMED docs/reports/reviews/task-486/context-r1.md:474 "Alternative: these show not yet available on this card and a separate card adds the source kind." Adopt the alternative as the default (FOLD 3).
 plan-compliance-mobile-98#4 CONFIRMED docs/reports/reviews/task-486/context-r1.md:461 "Default: the fitted main wall height leaves the parapet out in every zone" Drop the Q1 alternative (FOLD 4).
 plan-compliance-mobile-98#5 CONFIRMED docs/reports/reviews/task-486/context-r1.md:470 "Alternative: keep storeys_max relabelled" Drop the Q3 alternative (FOLD 18).
-plan-compliance-mobile-98#6 CONFIRMED backlog/docs/doc-16 - McStorage-policy-v2.md:52 "ST-6 headline field set | AMEND" ST-6 now names queryable columns; the fitted fields stay off them (FOLD 25).
+plan-compliance-mobile-98#6 CONFIRMED backlog/docs/doc-16 - McStorage-policy-v2.md:52 "still declared once (one list, three readers: record columns, report binding" ST-6 now names queryable columns; the fitted fields stay off them (FOLD 25).
 plan-compliance-mobile-98#7 CONFIRMED scripts/lib/compute/maxbld/rows.js:328 "the evaluator contract (evaluate-l3.mjs compare, bestOf, applyInt)" rows.js passes a real 9-place round9; prove it on the zero-slack rows (FOLD 6).
 plan-compliance-mobile-99#1 CONFIRMED docs/reports/reviews/task-486/context-r1.md:472 "These are stored in bylaw_resolution_results and bylaw_resolution_option_results" Same as FOLD 3.
 plan-compliance-mobile-99#2 CONFIRMED docs/reports/reviews/task-486/context-r1.md:466 "Alternative: Option 1 reads the flat fitted rows." Same as FOLD 5.
@@ -122,7 +122,7 @@ plan-ux#5 CONFIRMED docs/reports/reviews/task-486/context-r1.md:387 "The page sh
 plan-ux#6 CONFIRMED docs/reports/reviews/task-486/context-r1.md:208 "stored in those tables; not declarable today" Same as FOLD 3.
 plan-ux#7 CONFIRMED docs/specs/02-web-admin/136_mcfrontend_handbook.md:157 "One caption for every state" No new drawing under the default; revisit with the elevation ruling.
 integration#1 CONFLICT src/tests/steps/resolve_bylaws/migration-295.logic.test.ts:152 "its table_version and evaluator_version equal the tree" Two rules disagree: this test needs the G-STOR re-bind inside E1, but no rule-list row covers docs/reports/storage-gates and plan-prep refuses an uncovered path; the operator must rule (FOLD 1).
-integration#2 CONFIRMED src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts:116 "expect(rows.length).toBe(2 * 325);" Re-pin with the file on the Files line (FOLD 2).
+integration#2 CONFIRMED src/tests/steps/compute_maxbld_scenarios/runner-plan.logic.test.ts:116 "(named re-pin): +27 rows per parcel" Re-pin with the file on the Files line (FOLD 2).
 integration#3 CONFIRMED src/tests/customer-report-compute.logic.test.ts:293 "expect(CORE_ROWS.length).toBe(325);" Same as FOLD 2.
 integration#4 CONFIRMED src/tests/surfaces/web-landing.logic.test.ts:349 "expect(captureLandingSample(ROOT)).toBe(fs.readFileSync" E1 moves the landing sample fingerprint (FOLD 2).
 integration#5 CONFIRMED scripts/surfaces/report-page-capture.ts:81 "export const applyIllustrative = (tree: Json, ill: Json): Json => {" Name the illustrative fills and make R3 wait for the 484 fold (FOLD 46, FOLD 20).
@@ -132,11 +132,11 @@ integration#8 CONFIRMED scripts/analysis/mcbylaws/panel.mjs:2 "R-KM (a panel rec
 integration#9 CONFIRMED docs/reports/reviews/task-486/context-r1.md:292 "(claim MF-105, UNVERIFIED) for the report half" MF-105 stays with task-476 and MF-106 and MF-107 are task-484's; this card takes MF-108 (FOLD 10).
 integration#10 CONFIRMED docs/specs/02-web-admin/136_mcfrontend_handbook.md:85 "Current reading (lane text, notes 2026-11-06)" Take R2 out of the card (FOLD 3).
 integration#11 CONFIRMED src/lib/surfaces/report/core.ts:422 "const PAGE_RESPONSE_KEYS = ['page', 'synthetic'" Keep the views as value parts only (FOLD 13).
-integration#12 CONFIRMED src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts:117 "the 21 renovation rows (reno_*) list only the six renovation types" Give the new index branch for rows 128 to 130 (FOLD 47).
+integration#12 CONFIRMED src/tests/steps/compute_maxbld_scenarios/layer3-catalogue.logic.test.ts:117 "list only the six renovation types, increment 6" Give the new index branch for rows 128 to 130 (FOLD 47).
 integration#13 CONFIRMED src/tests/report-record.logic.test.ts:114 "expect(RECORD_FIELDS.length).toBe(11);" Name the new length and add the lot-size rule test to the line (FOLD 2).
 integration#14 CONFIRMED src/tests/db/parcel-report-records.db.test.ts:52 "building_types_sha: 'b', shape_sha: 'h', input_stamp: null," Checked by the related run at R3.
 integration#15 CONFIRMED docs/reports/reviews/task-486/context-r1.md:352 "goldens re-captured (102 web/pdf/admin/mobile files plus mobile/__tests__ goldens)" The count is 104, not 102.
-reality-check#1 CONFIRMED scripts/lib/compute/maxbld/rows.js:12 "const round9 = (x) => Math.round(x * 1e9) / 1e9;" The plan's identity claim is stale; ten rows sit at zero slack (FOLD 6).
+reality-check#1 CONFIRMED scripts/lib/compute/maxbld/rows.js:12 "const round9 = (x) =>" The plan's identity claim is stale; ten rows sit at zero slack (FOLD 6).
 reality-check#2 CONFIRMED docs/reports/reviews/task-486/context-r1.md:281 "A0179, RM, detached_house | pitched headline, edge case" Mark the two inputs verified, add a seventh example (FOLD 17).
 reality-check#3 CONFIRMED docs/reports/reviews/task-486/seat-reality-check-1.md:5 "Depth and Rear swapped" Say the mock 13.0 was illustrative (FOLD 43).
 reality-check#4 CONFIRMED docs/reports/reviews/task-486/context-r1.md:216 "Max build, Homes, parcels facts and costs behave as above." Say what Option 1 draws; no half-drawn picture (FOLD 5).
