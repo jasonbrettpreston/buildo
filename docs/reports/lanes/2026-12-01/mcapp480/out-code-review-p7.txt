@@ -1,0 +1,22 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T16:58:53.891Z file_sha256=a7f588664ed91850ee0e199843987930384e2642155c059e5f3e1040a9a3fe43 prompt_sha256=868aaee53ebfb0731bbf9b8fb48ea2e1cb8209d8b0a6f626f86ce731e1ed2367
+🔍 Lens review of docs/reports/lanes/2026-12-01/mcapp480/in-out-code-review-p7.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — src/tests/surfaces/site-footer.logic.test.ts:82 "const column = nodesOf(web).find((n) => n.props.testID === 'parcel-search-column') as Json;" — the `as Json` cast erases the undefined `find` can return, so the very next line's "expect([f, column === undefined]).toEqual([f, false]);" compares a non-nullable Json to undefined (TS2367 under strict null checks), and the guard can never be typed honestly — fix: drop the cast, keep `Json | undefined`, and write `expect(column, f).toBeDefined()` before `nodesOf(column)`.
+
+DEFER severity=MED — src/tests/surfaces/search-web-binding.ui.test.tsx:313 "for (const n of nodesOf(tree).filter((x) => typeof x.props.href === 'string' && nodesOf(tree.children[0] as Json).includes(x))) expect(String(n.props.className).split(' ')).toContain('min-h-11');" — with no length assertion the loop passes vacuously if `tree.children[0]` stops being the bar, so the min-h-11 rule is not actually pinned — fix: hoist the filtered list, `expect(links).toHaveLength(2)` (or 3 with the wordmark) and then loop over it.
+
+DEFER severity=LOW — src/tests/surfaces/search-parity.golden.test.ts:61 "export const columnOf = (t: Json): Json => nodesOf(t).find((n) => n.props?.testID === 'parcel-search-column') as Json;" — the cast hides that `find` returns `Json | undefined`, and all three callers dereference immediately ("const drop = columnOf(bad.props).children[1]..."), so a renamed testID reports "Cannot read properties of undefined" instead of naming the missing column — fix: return `Json | undefined` and assert the lookup inside `columnOf` or at each call site.
+
+DEFER severity=LOW — src/tests/surfaces/page-arm.logic.test.ts:36 "busy: 'busy'" — the planted button seeds `busy` with its own name while the busy case proves the legal value is 'loading', and no other case ever touches `busy`, so the target and idle cases rest on a value nothing shows is legal — fix: seed `busy: 'loading'`, the value the busy case's passing half uses.
+
+NIT — src/tests/surfaces/static-page.logic.test.ts:90 "the bar title part names a value only; an icon, a content key or an action on it is refused, as is a title with no value" — the three cases added under it cover an action, a missing value and a non-name value only, so the "icon" and "content key" refusals the comment claims have no case — fix: add the two refused-field cases or trim the comment to what is planted.
+
+NIT — src/tests/surfaces/search-web-binding.ui.test.tsx:293 "describe('(g) task-480 commit 6a: the Small Pages top bar on the search page', () => {" — a second describe is lettered (g) beside "(g) task-480: the 375 px class case" at line 276, and the file header lists only one (g), so a red run cannot be attributed from the label — fix: re-letter the new block (g2 or i) and add it to the header list.
+
+VERDICT: PASS on code correctness
+Top 3 defects (if FAIL): none, the verdict is PASS
+
+---
+⏱  162647ms (162.6s)
+📊 Tokens — total: 56660, input: 26224, output: 30436, reasoning: 29651

@@ -12,28 +12,32 @@ require('react-native-css-interop/test');
 import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
+let mockParams: Record<string, string> = { parcelId: 'PIN-777' };
 jest.mock('expo-router', () => ({
   useRouter: () => ({ replace: mockReplace, back: mockBack, push: jest.fn(), canGoBack: () => true }),
-  useLocalSearchParams: () => ({ parcelId: 'PIN-777' }),
+  useLocalSearchParams: () => mockParams, // task-480 commit 2: C12 opens the lot after a semi answer (semi=answered)
 }));
 jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: jest.fn() }));
 jest.mock('@/store/authStore', () => ({
   useAuthStore: Object.assign(jest.fn(() => 'tok-1'), { getState: () => ({ accessToken: 'tok-1' }), setState: jest.fn() }),
 }));
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn() }));
+// task-480 commit 3: the route reads the remembered semi answers (semiAnswersStore persists to MMKV; mocked here so the real store runs in memory).
+jest.mock('react-native-mmkv', () => ({ createMMKV: () => ({ getString: jest.fn(() => null), set: jest.fn(), remove: jest.fn() }) }));
 // task-269 (PLAN-269-v6 M6): the route's Track this lot reads the tracked list; it is held out here, so these cases count the report reads only.
 jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) }));
 
 import { fetchWithAuth } from '@/lib/apiClient';
 import { ApiError, ReportLimitError } from '@/lib/errors';
 import { reportClock } from '@/hooks/useParcelLookup';
+import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
@@ -67,6 +71,15 @@ const never = (): Promise<never> => new Promise(() => undefined);
 
 let client: QueryClient;
 const mount = () => render(<QueryClientProvider client={client}><Screen /></QueryClientProvider>);
+// task-480 commit 7 (dated 2026-12-01): the new cases render the screen inside a 375 px wide View (the plan's phone width, as flightCardSwipe.ui.test.tsx does).
+const mount375 = () => render(<QueryClientProvider client={client}><View style={{ width: 375 }}><Screen /></View></QueryClientProvider>);
+const DATES = (rj('src/tests/fixtures/report-page/props/ready.mobile.json').checked as { dates: { text: string; delay_ms: number } }).dates;
+/** True when the node of testID `inner` sits inside the node of testID `outer`. */
+const inside = (inner: string, outer: string): boolean => {
+  let n = screen.getByTestId(inner).parent;
+  while (n) { if (n.props.testID === outer) return true; n = n.parent; }
+  return false;
+};
 // Station fix (2026-11-25, 41fe484d3 C1-C11 red): one synchronous advance inside one act ran every timer before any promise settled and before React
 // rendered, so the fast read's answer (a promise, then the library's notify timer, then a render, then the report read's start) never reached the screen
 // inside a tick. The clock now advances in steps of the screen's redraw tick, each its own act with the microtasks flushed between timers
@@ -87,6 +100,7 @@ beforeEach(() => {
   reportClock.reset();
   client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } }); // no garbage-collection timer left behind a test
   mockBack.mockClear(); mockReplace.mockClear();
+  mockParams = { parcelId: 'PIN-777' };
   calls.fast = 0; calls.report = 0;
   fast = () => Promise.resolve(FAST);
   report = never;
@@ -135,6 +149,23 @@ describe('C2 a report in at 5 s waits for the lines (RR-0176)', () => {
     fireEvent.press(screen.getByTestId('report-open'));
     await tick(0);
     expect(screen.getByTestId('report-page')).toBeTruthy();
+  });
+});
+
+// task-480 commit 7 (dated 2026-12-01; item 13; the walk PHONE-WALK-FINDINGS-20261126.md:4 (c) and (e); RR-0576 the dates line only with View report).
+describe('C2b View report is pinned above the navigation bar; the lines scroll; the dates line sits under the button', () => {
+  it('while the lines play nothing is pinned and no dates line shows; when ready, the pinned block holds the ready line, View report, then the dates line', async () => {
+    report = () => after(5000, PAGE);
+    mount375();
+    await tick(DATES.delay_ms + 500);
+    expect(screen.getByTestId('checked-scroll')).toBeTruthy();
+    expect(screen.queryByTestId('report-ready')).toBeNull();
+    expect(screen.queryByText(DATES.text)).toBeNull();
+    await tick(CHECKED.min_ms);
+    expect(inside('report-open', 'report-ready')).toBe(true);
+    expect(inside('report-ready', 'checked-scroll')).toBe(false);
+    expect(inside(`report-line-${CHECKED.groups[0]!.key}-${line(0, 0).key}`, 'checked-scroll')).toBe(true);
+    expect(screen.getByText(DATES.text)).toBeTruthy();
   });
 });
 
@@ -193,6 +224,36 @@ describe('C6 no report for this lot (RR-0490 4 B, RR-0494)', () => {
     fireEvent.press(screen.getByTestId('report-back-to-search'));
     fireEvent.press(screen.getByTestId('report-back-to-search'));
     expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+// task-480 commit 7 (dated 2026-12-01; item 12; RR-0516 item 2 "the no-report screen: centred message, no check lines", MORNING-DECISIONS.md:2677; the
+// accepted mock screen 4, RR-0517 :2681).
+describe('C6b no report after the lines began', () => {
+  it('a miss at 2.5 s, after lines were shown: the centred screen, the note, no label and no lines; Back to search goes back', async () => {
+    report = () => after(2500, MISS);
+    mount375();
+    await tick(1000);
+    expect(screen.getByText(line(0, 0).verb)).toBeTruthy(); // the lines began
+    await tick(2500);
+    expect(screen.getByText(LIFE.miss!)).toBeTruthy();
+    expect(screen.getByText(OWN['miss.note']!)).toBeTruthy();
+    expect(OWN['miss.note']).toBe('This lot is not counted against your reports.');
+    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
+    expect(screen.queryByTestId(`report-line-${CHECKED.groups[0]!.key}-${line(0, 0).key}`)).toBeNull();
+    expect(screen.getByText(MATCH.address)).toBeTruthy(); // the address beside Back (item 11)
+    fireEvent.press(screen.getByTestId('report-back-to-search'));
+    expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('C4b the give-up ends the lines as the error ending, pinned', () => {
+  it('at 60 s the pinned block holds the failure sentence and Try again, the lines scroll above it', async () => {
+    mount375();
+    await tick(60500);
+    expect(inside('report-retry', 'report-error')).toBe(true);
+    expect(inside('report-error', 'checked-scroll')).toBe(false);
+    expect(inside(`report-line-${CHECKED.groups[0]!.key}-${line(0, 0).key}`, 'checked-scroll')).toBe(true);
   });
 });
 
@@ -275,5 +336,61 @@ describe('C11 a refused report read shows the wall, not the failure screen', () 
     await tick(100);
     expect(screen.getByTestId('parcel-wall-limit')).toBeTruthy();
     expect(screen.queryByText(LIFE.error!)).toBeNull();
+  });
+});
+
+// task-480 commit 2 (item 14; RR-0532 W6 B, RR-0575): after a semi answer the semi page stores its fast answered read (storeAnsweredLookup): the checking
+// entry always, the report entry only with a page. The report screen then sends no second fast read (the route carries semi), the seeded checking read
+// alone drives the lines (a disabled query returns its cache), and the held page null the semi page left in the report entry is refetched once, with
+// semi=answered, by the screen's kick effect.
+describe('C12 the lot opened after a semi answer', () => {
+  const UNSURE = { detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true };
+  it('not yet stored: the seeded checking read plays the lines with no second fast read; the held entry is read again once, with semi=answered', async () => {
+    mockParams = { parcelId: 'PIN-777', semi: 'answered' };
+    client.setQueryData(['parcel-lookup', 'PIN-777'], answer({ lotForm: UNSURE }).data); // the held answer the semi page read
+    client.setQueryData(['parcel-checking', 'PIN-777'], FAST.data); // the tap's fast answered read
+    await act(async () => { await jest.advanceTimersByTimeAsync(1); });
+    report = () => after(100, PAGE);
+    mount();
+    await tick(0);
+    expect(screen.getByText(OWN['checks.label']!)).toBeTruthy();
+    expect(screen.getByText(line(0, 0).verb)).toBeTruthy();
+    await tick(500);
+    expect(calls).toEqual({ fast: 0, report: 1 });
+    const urls = mockFetch.mock.calls.map((c) => String(c[0])).filter((u) => u.startsWith('/api/parcels/lookup'));
+    expect(urls).toEqual(['/api/parcels/lookup?parcelId=PIN-777&semi=answered']);
+    await tick(CHECKED.min_ms);
+    expect(screen.getByTestId('report-open')).toBeTruthy();
+  });
+  it('stored: the page the answered read found opens at once, no lines and no read', async () => {
+    mockParams = { parcelId: 'PIN-777', semi: 'answered' };
+    client.setQueryData(['parcel-lookup', 'PIN-777'], PAGE.data);
+    client.setQueryData(['parcel-checking', 'PIN-777'], PAGE.data);
+    mount();
+    await tick(500);
+    expect(calls).toEqual({ fast: 0, report: 0 });
+    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
+    expect(screen.queryByTestId('report-open')).toBeNull();
+    expect(screen.getByTestId('report-page')).toBeTruthy(); // round 1 p2#3: the page is drawn, not an empty screen
+  });
+});
+
+// task-480 commit 3 (item 10; RR-0532 W1 A): an answered unsure lot reopened on this phone with no route param (the answer remembered by semiAnswersStore,
+// nothing seeded in the checking entry) sends the fast read WITH semi=answered (so its lines play and the server does not hold it), then the report read
+// with semi=answered; the question is not asked again.
+describe('C13 an answered lot reopened from the phone\'s memory', () => {
+  it('the fast answered read, then the report read with semi=answered; the lines play; no redirect', async () => {
+    useSemiAnswersStore.getState().set('PIN-777', 'yes');
+    fast = () => Promise.resolve(answer({ whatWeChecked: CHECKED, lotForm: { detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true } }));
+    report = () => after(100, PAGE);
+    mount();
+    await tick(500);
+    const urls = mockFetch.mock.calls.map((c) => String(c[0])).filter((u) => u.startsWith('/api/parcels/lookup'));
+    expect(urls).toEqual(['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1', '/api/parcels/lookup?parcelId=PIN-777&semi=answered']);
+    expect(screen.getByText(OWN["checks.label"]!)).toBeTruthy();
+    await tick(line(0, 0).done_ms + STEP);
+    expect(screen.getByText(line(0, 0).text)).toBeTruthy();
+    expect(mockReplace).not.toHaveBeenCalled();
+    useSemiAnswersStore.getState().reset();
   });
 });

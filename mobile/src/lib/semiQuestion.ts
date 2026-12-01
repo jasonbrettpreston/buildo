@@ -14,7 +14,7 @@ import type { ConsumerParcelLookupResult } from '@/lib/schemas';
 import { classifyParcelSearchError, PARCEL_TAB_ROUTE, parcelSearchRoute, type ParcelSearchErrorClass } from '@/lib/parcelSearchMatch';
 import { reportRouteAfterAnswer, SEMI_ANSWERS, type SemiAnswer } from '@/lib/lotForm';
 
-/** SRCH.SEMI-3 (task-361, LX-E1): how long Continue waits for the answered lookup before it ends in the built error state (a timeframe; operator item in the lane report). FIX.TUNE (task-378): read from the surface config `continue_wait_ms` (the generated slice), not typed here. It also bounds the page's opening wait (task-457, RR-0456). */
+/** SRCH.SEMI-3 (task-361, LX-E1): how long the answered lookup (task-480: run by the tap; prior: by Continue) is waited for before it ends in the built error state (a timeframe; operator item in the lane report). FIX.TUNE (task-378): read from the surface config `continue_wait_ms` (the generated slice), not typed here. It also bounds the page's opening wait (task-457, RR-0456). */
 export const SEMI_CONTINUE_WAIT_MS: number = sliceNumber(slice, 'continue_wait_ms');
 
 class SemiContinueTimeoutError extends Error {
@@ -46,12 +46,14 @@ export type SemiQuestionSituation = {
   answers: SemiAnswer[];
   /** The chosen answer, or null: nothing is selected at open. */
   selected: SemiAnswer | null;
-  /** Where Continue goes (the report with the answer), else null (Continue disabled). */
+  /** Where the chosen answer goes (the report with the answer), else null. task-480: read by the tap, no longer by a Continue button. */
   route: string | null;
-  /** Continue's answered lookup is running (SRCH.SEMI-3): true only in the ask state. */
+  /** The tap's answered lookup is running (SRCH.SEMI-3; task-480: the tap, no Continue): true only in the ask state. */
   busy: boolean;
   /** The redirect state's target (the report; the Lookup route for an empty parcel id), else null. task-450 V5: no data with an id is loading. */
   navigate: string | null;
+  /** task-480 commit 2 (item 9): the lot address the bar shows beside Back (the lookup's match address), else null (no title node). */
+  address: string | null;
 };
 
 export function buildSemiQuestionSituation(args: {
@@ -62,8 +64,10 @@ export function buildSemiQuestionSituation(args: {
   isFetching: boolean;
   schemaDrift: boolean;
   selected: SemiAnswer | null;
-  /** Continue's answered lookup is running; optional, false when omitted. */
+  /** The tap's answered lookup is running (task-480: prior, Continue's); optional, false when omitted. */
   submitting?: boolean;
+  /** task-480 commit 4 (item 11): the address as typed or tapped (the addr route param); preferred over the match address in the bar. */
+  addr?: string | null;
 }): SemiQuestionSituation {
   const { parcelId, data, error } = args;
   const errors = classifyParcelSearchError(error, args.schemaDrift);
@@ -85,8 +89,9 @@ export function buildSemiQuestionSituation(args: {
     errors: error != null ? errors : { ...errors, unexpected: false },
     answers: ask ? [...SEMI_ANSWERS] : [],
     selected,
-    route: selected === null ? null : reportRouteAfterAnswer(parcelId, selected),
+    route: selected === null ? null : reportRouteAfterAnswer(parcelId, selected, args.addr),
     busy: ask && args.submitting === true,
     navigate,
+    address: args.addr || data?.match?.address || null,
   };
 }

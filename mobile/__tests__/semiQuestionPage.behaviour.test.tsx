@@ -4,7 +4,7 @@
 //
 // SEMI-B · the one-question page rendered for real (operator "semi ask a", 2026-11-13: ask ONLY in the unsure band; "Is this house one half of a
 // semi-detached pair?" with three answers). The real mounts with a mocked useParcelLookup and expo-router:
-//   - the question page: exactly three answers, nothing selected at open, Continue disabled until one is chosen, each answer opens the report
+//   - the question page: exactly three answers, nothing selected at open, no Continue (task-480: a tap moves on), each answer opens the report
 //     with the right route param (not sure sends no override), a lot that is not unsure goes straight to the report, a settled redirect fires once;
 //   - the report mount: an unsure lot replaces the route with the question ONCE, a `semi` param or an older server (no block) never redirects.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -21,22 +21,27 @@ const mockPush = jest.fn();
 const mockReplace = jest.fn();
 const mockBack = jest.fn();
 let mockCanGoBack = true;
-let mockParams: { parcelId?: string; semi?: string } = {};
+let mockParams: { parcelId?: string; semi?: string; addr?: string } = {};
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: mockReplace, back: mockBack, canGoBack: () => mockCanGoBack }), useLocalSearchParams: () => mockParams }));
 type Hook = { data?: unknown; isFetching: boolean; isError?: boolean; error: unknown; refetch: jest.Mock };
 let mockHook: Hook = { data: undefined, isFetching: false, error: null, refetch: jest.fn() };
 const mockCalls: Array<string | undefined> = [];
 const mockFetchLookup = jest.fn();
-// FIX.SEMI (task-373, D5): Continue's lookup runs through the mutation hook useAnswerParcelLookup (Spec 99 99:219); here its mutateAsync is the same bounded wait over
+// FIX.SEMI (task-373, D5): the answered lookup (task-480: run by the tap, the fast answered read) runs through the mutation hook useAnswerParcelLookup (Spec 99 99:219); here its mutateAsync is the same bounded wait over
 // the same mocked fetch (the real boundedWait), so every case below asserts what it asserted before.
 const mockAnswerCalls: string[] = [];
-// SRCH.SEMI stage 2 (task-319): Continue stores the answered lookup in the report's cache entry (through useSetParcelLookup since task-353; same key and value).
-const mockSetQueryData = jest.fn();
+// SRCH.SEMI stage 2 (task-319): the answered lookup is stored for the report (task-480 commit 2: useStoreAnsweredLookup seeds the checking read and, with
+// a page, the report's own entry; prior: useSetParcelLookup, the report entry only).
+const mockStore = jest.fn();
+// task-480 commit 2 (round 3 fold 2): the tap calls lightImpact and a failed answered read calls errorNotification (mobile/src/lib/haptics.ts).
+const mockLight = jest.fn();
+const mockErrorHaptic = jest.fn();
+jest.mock('@/lib/haptics', () => ({ lightImpact: () => mockLight(), errorNotification: () => mockErrorHaptic() }));
 jest.mock('@/hooks/useParcelLookup', () => {
   class ParcelLookupSchemaError extends Error {}
   const { boundedWait, SEMI_CONTINUE_WAIT_MS } = jest.requireActual('@/lib/semiQuestion');
-  return { ParcelLookupSchemaError, useAnswerParcelLookup: () => ({ mutateAsync: (parcelId: string) => { mockAnswerCalls.push(parcelId); return boundedWait(mockFetchLookup({ parcelId, semi: 'answered' }), SEMI_CONTINUE_WAIT_MS); } }), fetchParcelLookup: (...a: unknown[]) => mockFetchLookup(...a), useParcelLookup: (id: string | undefined) => { mockCalls.push(id); return mockHook; }, useReportScreen: (id: string | undefined) => { mockCalls.push(id); return { ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook }; }, // task-267: the report route reads useReportScreen
- useSetParcelLookup: () => (id: string, result: unknown) => mockSetQueryData(['parcel-lookup', id], result), useParcelEntitlement: () => ({ data: undefined, isFetching: false, isError: false }) }; // task-452: the report route reads the entitlement through useWallState
+  return { ParcelLookupSchemaError, useAnswerParcelLookup: () => ({ mutateAsync: (parcelId: string) => { mockAnswerCalls.push(parcelId); return boundedWait(mockFetchLookup({ parcelId, semi: 'answered', fast: '1' }), SEMI_CONTINUE_WAIT_MS); } }), fetchParcelLookup: (...a: unknown[]) => mockFetchLookup(...a), useParcelLookup: (id: string | undefined) => { mockCalls.push(id); return mockHook; }, useReportScreen: (id: string | undefined) => { mockCalls.push(id); return { ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook }; }, // task-267: the report route reads useReportScreen
+ useStoreAnsweredLookup: () => (id: string, result: unknown, answer: unknown) => mockStore(id, result, answer), useParcelEntitlement: () => ({ data: undefined, isFetching: false, isError: false }) }; // task-452: the report route reads the entitlement through useWallState
 });
 jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) })); // task-269 M6 (D-90): the route's Track this lot
 jest.mock('@/components/surfaces/ReportPageHost', () => {
@@ -56,149 +61,150 @@ const data = (lotForm?: unknown) => ({ match: { parcelId: 'PCL-S1', matchType: '
 beforeEach(() => {
   mockPush.mockClear(); mockReplace.mockClear(); mockBack.mockClear(); mockCanGoBack = true;
   mockCalls.length = 0; mockAnswerCalls.length = 0;
-  mockFetchLookup.mockReset(); mockSetQueryData.mockReset();
+  mockFetchLookup.mockReset(); mockStore.mockReset(); mockLight.mockReset(); mockErrorHaptic.mockReset();
   mockFetchLookup.mockResolvedValue(data(form(true)));
   mockParams = { parcelId: 'PCL-S1' };
   mockHook = { data: undefined, isFetching: false, error: null, refetch: jest.fn() };
 });
 
 describe('the question page (semi-question.tsx)', () => {
-  it('asks the ruled question with exactly three answers; reads the report query; nothing selected; Continue disabled', () => {
+  // task-480 commit 2 (item 9; WALK:4, MD:2677 RR-0516 "1 y", RR-0577 Q3 "proposed - accepted"): no Continue. A tap sets the answer and runs the answered
+  // lookup; the latch ignores a second tap; a failure shows the built error with Try again, which clears it and shows the question again. Prior cases
+  // (kept in history): "Continue disabled until one is chosen", "Continue fetches the lookup with semi=answered", "a double press while the fetch runs".
+  it('asks the ruled question with exactly three answers; reads the report query; nothing selected; no Continue on the page', () => {
     mockHook = { ...mockHook, data: data(form(true)) };
     render(<Question />);
     expect(mockCalls.at(-1)).toBe('PCL-S1');
-    // Dated 2026-11-25 (task-465 McFixV2.1; RR-0485 "1 inside", finding 18, the approved mock state 7; prior lines kept as text: the question "Is
-    // this house one half of a semi-detached pair?" and the answers "Yes, it’s one half of a semi" and "No, it's detached"): the short wording.
     expect(screen.getByText('Is this a semi?')).toBeTruthy();
     expect(screen.getByText('Yes')).toBeTruthy();
     expect(screen.getByText('No')).toBeTruthy();
     expect(screen.getByText('Not sure')).toBeTruthy();
     expect(screen.getAllByRole('radio')).toHaveLength(3);
     expect(screen.getAllByRole('radio').filter((n) => n.props.accessibilityState?.checked === true)).toHaveLength(0);
-    expect(screen.getByTestId('parcel-semi-continue').props.accessibilityState).toMatchObject({ disabled: true });
-    fireEvent.press(screen.getByTestId('parcel-semi-continue'));
+    expect(screen.queryByTestId('parcel-semi-continue')).toBeNull();
+    expect(screen.queryByText('Continue')).toBeNull();
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+  // task-480 commit 4 (item 11; round 3 fold 5): a typed address goes through the semi page to the report bar title: the page shows addr in its bar
+  // and the tap opens the report with it.
+  it('task-480: with an addr param the bar shows it and the tap opens the report carrying it', async () => {
+    mockParams = { parcelId: 'PCL-S1', addr: '7 Typed Ave' };
+    mockHook = { ...mockHook, data: data(form(true)) };
+    render(<Question />);
+    expect(screen.getByText('7 Typed Ave')).toBeTruthy();
+    expect(screen.queryByText('5 Elm St')).toBeNull();
+    fireEvent.press(screen.getByTestId('parcel-semi-answer-no'));
+    await waitFor(() => expect(mockReplace.mock.calls).toEqual([['/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=detached&addr=7%20Typed%20Ave']]));
+  });
+  it('the top bar carries the lot address beside Back', () => {
+    mockHook = { ...mockHook, data: data(form(true)) };
+    render(<Question />);
+    expect(screen.getByTestId('parcel-semi-title')).toBeTruthy();
+    expect(screen.getByText('5 Elm St')).toBeTruthy();
+    expect(screen.getByTestId('parcel-semi-back')).toBeTruthy();
   });
   it.each([
     ['yes', '/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=semi_half'],
     ['no', '/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=detached'],
     ['not_sure', '/(app)/parcel-tool/PCL-S1?semi=answered'],
-  ])('answer %s: Continue fetches the lookup with semi=answered, stores it in the report cache entry, then opens the report once', async (answer, route) => {
+  ])('answer %s: one tap selects it, runs the fast answered lookup once, stores it, then opens the report once', async (answer, route) => {
     mockHook = { ...mockHook, data: data(form(true)) };
     render(<Question />);
     fireEvent.press(screen.getByTestId(`parcel-semi-answer-${answer}`));
     expect(screen.getByTestId(`parcel-semi-answer-${answer}`).props.accessibilityState).toMatchObject({ checked: true });
-    fireEvent.press(screen.getByTestId('parcel-semi-continue'));
+    expect(mockLight).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(mockReplace.mock.calls).toEqual([[route]]));
-    expect(mockFetchLookup.mock.calls).toEqual([[{ parcelId: 'PCL-S1', semi: 'answered' }]]);
-    expect(mockSetQueryData.mock.calls).toEqual([[['parcel-lookup', 'PCL-S1'], data(form(true))]]);
+    expect(mockFetchLookup.mock.calls).toEqual([[{ parcelId: 'PCL-S1', semi: 'answered', fast: '1' }]]);
+    // task-480 commit 3 (item 10): the answer is stored with the read, only on success (the one writer of semiAnswersStore).
+    expect(mockStore.mock.calls).toEqual([['PCL-S1', data(form(true)), answer]]);
     expect(mockPush).not.toHaveBeenCalled();
+    expect(mockErrorHaptic).not.toHaveBeenCalled();
   });
-  it('FIX.SEMI (task-373, D5): Continue asks the answered lookup of the mutation hook, once, with the page id; the page imports no raw fetch of its own', async () => {
+  it('FIX.SEMI (task-373, D5): the tap asks the answered lookup of the mutation hook, once, with the page id; the page imports no raw fetch of its own', async () => {
     mockHook = { ...mockHook, data: data(form(true)) };
     render(<Question />);
     fireEvent.press(screen.getByTestId('parcel-semi-answer-no'));
-    fireEvent.press(screen.getByTestId('parcel-semi-continue'));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
     expect(mockAnswerCalls).toEqual(['PCL-S1']);
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const src = (require('node:fs') as typeof import('node:fs')).readFileSync(`${__dirname}/../app/(app)/parcel-tool/semi-question.tsx`, 'utf8');
     expect(src).not.toMatch(/fetchParcelLookup/);
   });
-  it('a double press while the fetch runs sends one fetch and one replace', async () => {
+  it('a second tap while the lookup runs is ignored: one fetch, one replace, the first answer stays selected', async () => {
     let done: (v: unknown) => void = () => undefined;
     mockFetchLookup.mockReturnValue(new Promise((r) => { done = r; }));
     mockHook = { ...mockHook, data: data(form(true)) };
     render(<Question />);
     fireEvent.press(screen.getByTestId('parcel-semi-answer-yes'));
-    fireEvent.press(screen.getByTestId('parcel-semi-continue'));
-    fireEvent.press(screen.getByTestId('parcel-semi-continue'));
+    fireEvent.press(screen.getByTestId('parcel-semi-answer-no'));
+    fireEvent.press(screen.getByTestId('parcel-semi-answer-yes'));
+    expect(screen.getByTestId('parcel-semi-answer-yes').props.accessibilityState).toMatchObject({ checked: true });
+    expect(screen.getByTestId('parcel-semi-answer-no').props.accessibilityState).toMatchObject({ checked: false });
     await act(async () => { done(data(form(true))); });
     await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
     expect(mockFetchLookup).toHaveBeenCalledTimes(1);
-  });
-  // SRCH.SEMI-3 (task-361; findings UX-4, CR-1, LX-R2, LX-E1 of BL-TRIAGE/VERDICTS.md).
-  // Dated 2026-11-20 (task-354; Mobile CI run 44741125636): "idle" is read as busy === undefined, not as "no busy key". React Native's Pressable always builds
-  // accessibilityState with the keys busy, checked, disabled, expanded and selected (node_modules/react-native/Libraries/Components/Pressable/Pressable.js:221,
-  // `busy: ariaBusy ?? accessibilityState?.busy`), so an idle Continue carries `busy: undefined` and toHaveProperty('busy') is true for it. The binding itself
-  // sends no busy key when idle (SemiQuestionBinding.tsx:99; pinned in semiQuestionScreens.golden.test.ts:151).
-  it('semi-question.html:130 `.btn.p[aria-busy="true"]`: while Continue is pending the Continue node is busy; it is idle again after the report opens', async () => {
-    let done: (v: unknown) => void = () => undefined;
-    mockFetchLookup.mockReturnValue(new Promise((r) => { done = r; }));
-    mockHook = { ...mockHook, data: data(form(true)) };
-    render(<Question />);
-    fireEvent.press(screen.getByTestId('parcel-semi-answer-yes'));
-    expect(screen.getByTestId('parcel-semi-continue').props.accessibilityState.busy).toBeUndefined();
-    fireEvent.press(screen.getByTestId('parcel-semi-continue'));
-    expect(screen.getByTestId('parcel-semi-continue').props.accessibilityState).toMatchObject({ busy: true });
-    await act(async () => { done(data(form(true))); });
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
-    expect(screen.getByTestId('parcel-semi-continue').props.accessibilityState.busy).toBeUndefined();
+    expect(mockReplace.mock.calls).toEqual([['/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=semi_half']]);
   });
   it('a screen whose effects ran cleanup and then again (Fast Refresh, StrictMode) still opens the report after the lookup resolves', async () => {
     mockHook = { ...mockHook, data: data(form(true)) };
     render(<React.StrictMode><Question /></React.StrictMode>);
     fireEvent.press(screen.getByTestId('parcel-semi-answer-no'));
-    fireEvent.press(screen.getByTestId('parcel-semi-continue'));
     await waitFor(() => expect(mockReplace.mock.calls).toEqual([['/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=detached']]));
   });
-  it('leaving the page while the lookup runs opens nothing', async () => {
+  it('leaving the page while the lookup runs opens nothing and stores nothing', async () => {
     let done: (v: unknown) => void = () => undefined;
     mockFetchLookup.mockReturnValue(new Promise((r) => { done = r; }));
     mockHook = { ...mockHook, data: data(form(true)) };
     const view = render(<Question />);
     fireEvent.press(screen.getByTestId('parcel-semi-answer-yes'));
-    fireEvent.press(screen.getByTestId('parcel-semi-continue'));
     view.unmount();
     await act(async () => { done(data(form(true))); });
     expect(mockReplace).not.toHaveBeenCalled();
-    expect(mockSetQueryData).not.toHaveBeenCalled();
+    expect(mockStore).not.toHaveBeenCalled();
   });
   it('an empty parcel id never calls the lookup and never navigates', async () => {
     mockParams = {};
     mockHook = { ...mockHook, data: data(form(true)) };
     render(<Question />);
     fireEvent.press(screen.getByTestId('parcel-semi-answer-yes'));
-    fireEvent.press(screen.getByTestId('parcel-semi-continue'));
     await act(async () => { await Promise.resolve(); });
     expect(mockFetchLookup).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
   });
-  it('a Continue whose lookup never settles ends in the built error state after the bounded wait, and the next Continue works', async () => {
+  it('a tap whose lookup never settles ends in the built error state after the bounded wait; Try again shows the question and the next tap works', async () => {
     jest.useFakeTimers();
     try {
       mockFetchLookup.mockReturnValueOnce(new Promise(() => undefined));
       mockHook = { ...mockHook, data: data(form(true)) };
       render(<Question />);
       fireEvent.press(screen.getByTestId('parcel-semi-answer-yes'));
-      fireEvent.press(screen.getByTestId('parcel-semi-continue'));
       await act(async () => { jest.advanceTimersByTime(SEMI_CONTINUE_WAIT_MS - 1); });
       expect(screen.queryByText('Couldn’t reach the lot service. Check your connection and try again.')).toBeNull();
       await act(async () => { jest.advanceTimersByTime(1); });
       expect(screen.getByText('Couldn’t reach the lot service. Check your connection and try again.')).toBeTruthy();
       expect(mockReplace).not.toHaveBeenCalled();
       fireEvent.press(screen.getByTestId('parcel-semi-retry'));
-      expect(screen.getByTestId('parcel-semi-answer-yes').props.accessibilityState).toMatchObject({ checked: true });
-      expect(screen.getByTestId('parcel-semi-continue').props.accessibilityState.busy).toBeUndefined();
-      fireEvent.press(screen.getByTestId('parcel-semi-continue'));
+      expect(screen.getByText('Is this a semi?')).toBeTruthy();
+      fireEvent.press(screen.getByTestId('parcel-semi-answer-yes'));
       await waitFor(() => expect(mockReplace.mock.calls).toEqual([['/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=semi_half']]));
       expect(mockFetchLookup).toHaveBeenCalledTimes(2);
     } finally {
       jest.useRealTimers();
     }
   });
-  it('a failed fetch at Continue shows the built error state, does not navigate, and Try again brings the question back with the answer still chosen', async () => {
+  it('a failed tap shows the built error state with Try again and the error haptic, does not navigate or store; Try again shows the question again', async () => {
     mockFetchLookup.mockRejectedValue(new Error('boom'));
     mockHook = { ...mockHook, data: data(form(true)) };
     render(<Question />);
     fireEvent.press(screen.getByTestId('parcel-semi-answer-no'));
-    fireEvent.press(screen.getByTestId('parcel-semi-continue'));
     await waitFor(() => expect(screen.getByText('Couldn’t reach the lot service. Check your connection and try again.')).toBeTruthy());
+    expect(mockErrorHaptic).toHaveBeenCalledTimes(1);
     expect(mockReplace).not.toHaveBeenCalled();
-    expect(mockSetQueryData).not.toHaveBeenCalled();
+    expect(mockStore).not.toHaveBeenCalled();
     fireEvent.press(screen.getByTestId('parcel-semi-retry'));
     expect(mockHook.refetch).not.toHaveBeenCalled();
-    expect(screen.getByTestId('parcel-semi-answer-no').props.accessibilityState).toMatchObject({ checked: true });
+    expect(screen.getByText('Is this a semi?')).toBeTruthy();
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
   });
   it('a lot that is not unsure goes straight to the report, once, on settled data only', () => {
     mockHook = { ...mockHook, data: data(form(false)), isFetching: true };

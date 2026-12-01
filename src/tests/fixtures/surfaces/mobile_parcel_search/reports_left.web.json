@@ -15,25 +15,95 @@
     },
     "children": [
       {
+        "component": "Group",
+        "props": {
+          "key": "top-bar",
+          "testID": "parcel-search-bar",
+          "component": "header",
+          "className": "sticky top-0 z-10 w-full border-b border-report-line bg-report-card/95 shadow-report-small backdrop-blur"
+        },
+        "children": [
+          {
+            "component": "Group",
+            "props": {
+              "key": "top-bar-c",
+              "component": "nav",
+              "className": "mx-auto w-full max-w-[1224px] px-4 md:px-8 h-16 flex-nowrap items-center justify-between gap-4 max-[640px]:h-14"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "bar-wordmark",
+                  "href": "/",
+                  "className": "inline-flex min-h-11 items-center text-2xl leading-7 font-extrabold tracking-[-.03em] text-report-ink no-underline focus-visible:outline-2 focus-visible:outline-report-amber max-[640px]:text-[22px] max-[360px]:text-xl"
+                },
+                "children": [
+                  {
+                    "content": "search.wordmark.max"
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "bar-wordmark-bld",
+                      "component": "span",
+                      "inherit": true,
+                      "className": "text-report-wordmark"
+                    },
+                    "children": [
+                      {
+                        "content": "search.wordmark.bld"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Group",
+                "props": {
+                  "key": "top-bar-links",
+                  "className": "flex-nowrap items-center gap-1"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "bar-account",
+                      "href": "/account",
+                      "className": "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] leading-5 font-medium text-report-muted no-underline hover:text-report-ink focus-visible:outline-2 focus-visible:outline-report-amber"
+                    },
+                    "children": [
+                      {
+                        "content": "nav.account"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
         "component": "Stack",
         "props": {
           "key": "column",
           "testID": "parcel-search-column",
-          "className": "mx-auto w-full max-w-md px-4 pb-24"
+          "className": "mx-auto w-full max-w-md px-5 pb-24"
         },
         "children": [
           {
             "component": "Stack",
             "props": {
               "key": "header",
-              "className": "items-center pt-10 pb-6"
+              "className": "items-center gap-1.5 pt-24 pb-9"
             },
             "children": [
               {
                 "component": "Title",
                 "props": {
                   "key": "wordmark",
-                  "className": "text-2xl font-bold tracking-tight text-report-ink"
+                  "className": "text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink"
                 },
                 "children": [
                   {
@@ -44,7 +114,7 @@
                     "props": {
                       "key": "wordmark-accent",
                       "component": "span",
-                      "className": "text-2xl font-bold tracking-tight text-report-amber-ink"
+                      "className": "text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-wordmark"
                     },
                     "children": [
                       {
@@ -58,7 +128,7 @@
                 "component": "Text",
                 "props": {
                   "key": "tagline",
-                  "className": "mt-1 font-mono text-[11px] font-normal uppercase tracking-widest text-report-soft"
+                  "className": "text-[9px] leading-[12px] font-semibold uppercase tracking-[0.18em] text-report-soft"
                 },
                 "children": [
                   {
@@ -80,7 +150,7 @@
                 "component": "Group",
                 "props": {
                   "key": "bar",
-                  "className": "flex-nowrap items-center gap-2 py-1 pl-4 pr-1"
+                  "className": "min-h-[52px] flex-nowrap items-center gap-2 py-1 pl-5 pr-1.5"
                 },
                 "children": [
                   {
@@ -88,7 +158,7 @@
                     "props": {
                       "key": "input",
                       "testID": "parcel-search-input",
-                      "className": "flex-1 ph-no-capture",
+                      "className": "flex-1 ph-no-capture [&_input]:placeholder:text-report-soft",
                       "size": "lg",
                       "variant": "unstyled",
                       "value": {
@@ -119,6 +189,24 @@
                       "autoComplete": "off"
                     },
                     "children": []
+                  },
+                  {
+                    "component": "Group",
+                    "props": {
+                      "key": "go",
+                      "className": "h-11 w-11 flex-none items-center justify-center"
+                    },
+                    "children": [
+                      {
+                        "component": "Icon",
+                        "props": {
+                          "key": "search-icon",
+                          "name": "search",
+                          "className": "h-5 w-5 text-report-muted"
+                        },
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               }
@@ -129,7 +217,7 @@
             "props": {
               "key": "reports-left",
               "testID": "parcel-search-reports-left",
-              "className": "mt-3 text-center text-[13px] leading-[18px] font-normal text-report-soft"
+              "className": "mt-7 text-center text-[11px] leading-[15px] font-normal text-report-soft"
             },
             "children": [
               {
@@ -151,21 +239,34 @@
             ]
           },
           {
-            "component": "Group",
+            "component": "Stack",
             "props": {
-              "key": "chips",
-              "className": "mt-3 gap-2"
+              "key": "recent",
+              "className": "mt-10 w-full gap-0"
             },
             "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "key": "recent-title",
+                  "testID": "parcel-search-recent-title",
+                  "className": "mb-1 text-[11px] leading-[15px] font-semibold uppercase tracking-[0.1em] text-report-soft"
+                },
+                "children": [
+                  {
+                    "content": "search.recent.title"
+                  }
+                ]
+              },
               {
                 "component": "Button",
                 "props": {
                   "key": "chip-Queen & Spadina",
                   "testID": "parcel-search-suggestion-Queen & Spadina",
                   "size": "lg",
-                  "variant": "outline",
+                  "variant": "subtle",
                   "color": "gray",
-                  "className": "rounded-full font-mono text-xs font-normal",
+                  "className": "h-auto min-h-[46px] w-full justify-start rounded-none px-0",
                   "ariaLabel": {
                     "text": {
                       "content": "search.chip.label"
@@ -185,7 +286,26 @@
                 },
                 "children": [
                   {
-                    "derived": "recent.0"
+                    "component": "Icon",
+                    "props": {
+                      "key": "recent-icon",
+                      "name": "clock",
+                      "className": "mr-3 h-[18px] w-[18px] flex-none text-report-field"
+                    },
+                    "children": []
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "recent-text",
+                      "component": "span",
+                      "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                    },
+                    "children": [
+                      {
+                        "derived": "recent.0"
+                      }
+                    ]
                   }
                 ]
               },
@@ -195,9 +315,9 @@
                   "key": "chip-26 Hurlingham Cres",
                   "testID": "parcel-search-suggestion-26 Hurlingham Cres",
                   "size": "lg",
-                  "variant": "outline",
+                  "variant": "subtle",
                   "color": "gray",
-                  "className": "rounded-full font-mono text-xs font-normal",
+                  "className": "h-auto min-h-[46px] w-full justify-start rounded-none border-t border-report-line px-0",
                   "ariaLabel": {
                     "text": {
                       "content": "search.chip.label"
@@ -217,7 +337,26 @@
                 },
                 "children": [
                   {
-                    "derived": "recent.1"
+                    "component": "Icon",
+                    "props": {
+                      "key": "recent-icon",
+                      "name": "clock",
+                      "className": "mr-3 h-[18px] w-[18px] flex-none text-report-field"
+                    },
+                    "children": []
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "recent-text",
+                      "component": "span",
+                      "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                    },
+                    "children": [
+                      {
+                        "derived": "recent.1"
+                      }
+                    ]
                   }
                 ]
               },
@@ -227,9 +366,9 @@
                   "key": "chip-Bathurst St",
                   "testID": "parcel-search-suggestion-Bathurst St",
                   "size": "lg",
-                  "variant": "outline",
+                  "variant": "subtle",
                   "color": "gray",
-                  "className": "rounded-full font-mono text-xs font-normal",
+                  "className": "h-auto min-h-[46px] w-full justify-start rounded-none border-t border-report-line px-0",
                   "ariaLabel": {
                     "text": {
                       "content": "search.chip.label"
@@ -249,7 +388,26 @@
                 },
                 "children": [
                   {
-                    "derived": "recent.2"
+                    "component": "Icon",
+                    "props": {
+                      "key": "recent-icon",
+                      "name": "clock",
+                      "className": "mr-3 h-[18px] w-[18px] flex-none text-report-field"
+                    },
+                    "children": []
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "key": "recent-text",
+                      "component": "span",
+                      "className": "text-[14px] leading-[20px] font-normal text-report-muted"
+                    },
+                    "children": [
+                      {
+                        "derived": "recent.2"
+                      }
+                    ]
                   }
                 ]
               }
@@ -358,8 +516,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "3893aa2731eac197",
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "4071cba8122fcf0c"
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "cfd1ff0550f0b222",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "a9d3dd8ea90351ab"
     }
   }
 }

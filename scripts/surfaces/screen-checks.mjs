@@ -446,6 +446,7 @@ export function pageProblems(id, screen, supplied, content, contractIds) {
     }
     for (const p of Array.isArray(s.parts) ? s.parts : []) {
       flag(s, p.when);
+      value(s, p.value); // task-480 commit 2: a bar title part names a value the binding supplies
       leaf(s, p.content); leaf(s, p.label);
       for (const v of Object.values(p.vars ?? {})) if (!supplied.vars.includes(v)) out.push(`${at(s)}: vars path ${v} is not in the binding's var list`);
     }

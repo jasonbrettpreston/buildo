@@ -1,0 +1,829 @@
+LIST none sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 material sha256:767e63bc68d69f248497b92aa33abf6e0cac4f4bbeeaf520218275b7405fc3c5 part 1 of 1 chunk 2 of 7
+NO RULE LIST: the lens template alone judges the material under review. The material is chunk 2 of 7 of the change, cut at file boundaries by lens-input; the other chunks are reviewed in their own runs. paths: ["docs/specs/02-web-admin/136_mcfrontend_handbook.md","docs/specs/03-mobile/100_mobile_parcel_cost_tool.md","docs/specs/03-mobile/99_mobile_state_architecture.md","mobile/__tests__/fixtures/parcelSearch.situations.json","mobile/__tests__/lotForm.test.ts","mobile/__tests__/pageTable.logic.test.ts","mobile/__tests__/parcelScreens.golden.test.ts","mobile/__tests__/parcelSearchMatch.test.ts","mobile/__tests__/parcelSearchScreen.behaviour.test.tsx","mobile/__tests__/reportChecked.behaviour.test.tsx","mobile/__tests__/reportScreen.mount.behaviour.test.tsx"]
+
+
+=== MATERIAL UNDER REVIEW (everything below this line) ===
+diff --git a/docs/specs/02-web-admin/136_mcfrontend_handbook.md b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+index 0bdad666d6c66e47c60d6a361712e663034e2fb3..e4d4c9f51b18ded99e88a79b8fb0fed1a75f9bea 100644
+--- a/docs/specs/02-web-admin/136_mcfrontend_handbook.md
++++ b/docs/specs/02-web-admin/136_mcfrontend_handbook.md
+@@ -215,7 +215,7 @@ On a policy question the register governs (Spec 128 §5 dated note 2026-11-04; S
+   Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/web-daylight.logic.test.ts
+ 
+ - **fe.62** The static page contract grows by five parts, each a closed list (parts N1 to N5 of PLAN-474-v1): N1 the closed icon list of the static page (house mark, arrow, tick, bell, search glass, chevron; inline svg by closed name in src/components/surfaces/web/staticIcons.tsx; a raw svg in a page row stays refused) and the favicon from the house mark; N2 the Inter typeface (next/font/google, weights 400, 600, 700, 800) on the MaxBLD web pages, applied in the parcel-tool layout only; N3 one hero role for emphasised words in the sub line; N4 one items role for a step picture built from existing text parts; N5 two more values of the FE-60 act list, delete_account and keep_account. No other new component, library or binding.
+-  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx
++  Status: RULED 2026-11-29 · Enforced by: src/tests/surfaces/static-web-binding.ui.test.tsx · +1 dated note
+ 
+ ## 3. History
+ 
+diff --git a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md b/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
+index 30c4bcc8157572a5b247ea8bb0e79410cd97bf21..0bcc6295bf71a88dfc2a9059de324fd2a9fa4f10 100644
+--- a/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
++++ b/docs/specs/03-mobile/100_mobile_parcel_cost_tool.md
+@@ -132,8 +132,22 @@ Everything else in `parcels` — zoning internals, bylaw fields, heritage/ravine
+ 
+ > Dated note 2026-11-25 (M-246, prior text kept; task-267 LOAD.2 with task-317 LOAD.4 · MF-99 · lane BL-MCFIX267; operator, verbatim, RR-0491: "Teh mock looks great! 1 Change (1) Still building - Loading the report shuld be centered horizontally as opposed to left justified. Approved" (`~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2563); RR-0492: "3. If there is a report - the animation needs to complete but if the it fails then the user should know right away" (:2567); RR-0493: "approved" (:2571); RR-0494: "A" (:2575); RR-0497: "As per the 3 questions 2. A - whatever the existing animation does - I assume this is the checklines 3. a 1 a" (:2588)): **the search only finds the lot.** The q form sends `page: null` and runs neither the stored read nor the one-lot compute (so a q hit counts nothing: not_produced); the report is read or computed once, on the parcelId read the pick opens. The **fast read** is the parcelId form with the one flag `fast=1` (the semi=answered precedent; never with q or semi, 400): it sends the stored page if there is one (counted like any page, the meter code unchanged), else `whatWeChecked` (X-4 a, operator "x-4 a" 2026-11-11: the What we checked view, the core's ViewChecked built on the server from readWhatWeChecked, href null, .strict() at every level, present only with a parcel and no page), else nothing; it never computes. Prior text: a q hit read the stored page and ran the compute. The lot line of the view uses the report area rule (area_sqft_m2_dot, sq ft first).
+ 
++> Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 1, item 14 · MF-102 · lane mcapp480; RR-0532 W6 B, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2747; RR-0575, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2971, operator, verbatim: "1. yes 2. yes 3. yes"): the fast read may now carry semi=answered. The note of 2026-11-25 above says the fast read is "never with q or semi, 400"; from this note it is never with q (400) and may be sent with semi=answered, so the semi question page's tap plays the check lines of a lot not yet stored before the report, and a stored lot opens at once. The flow needs no change: the hold reads semi (src/lib/parcels/lookup-flow.ts:130), the fast read skips the compute (:134) and the checked view is read for a lot that is not held and has no stored page (:142). The meter is unchanged: a repeat of the answered read reads already_counted. Lock: src/tests/parcel-lookup-gate.infra.test.ts (G5, the task-480 cases).
++
+ ## 4. Screens (23B — the working milestone)
+ 
++> Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 2, items 9 and 14 · MF-102 · lane mcapp480; RR-0516, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2677, operator, verbatim: "1 y 2 y 3 on enter and when the city is typed."; RR-0577, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2982, operator, verbatim: "Question 3 - proposed - accepted"; RR-0532 W6 B, :2747): the semi question page has no Continue. A tap on an answer selects it (light haptic) and runs the answered lookup at once, now the fast answered read (fast=1 with semi=answered, section 3 dated note of this date); a second tap while it runs is ignored; a failure gives the error haptic and the built error state with Try again, which shows the question again. The answered read is stored for the report: the checking entry always and the report entry only with a page (useStoreAnsweredLookup), so a stored lot opens at once and a lot not yet stored plays its check lines before the report (the report screen sends no second fast read; the held page null is read again once with semi=answered). The bar names the lot (the lookup's match address) beside Back; 24 px from the question to the first answer, 12 between answers. Locks: mobile/__tests__/semiQuestionPage.behaviour.test.tsx, semiQuestionScreens.golden.test.ts, useParcelLookup.test.ts, reportChecked.behaviour.test.tsx (C12), pageTable.logic.test.ts (B7); src/tests/semi-question-design.logic.test.ts, src/tests/surfaces/page-arm.logic.test.ts, static-page.logic.test.ts.
++
++> Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 3, item 10 · MF-102 · lane mcapp480; RR-0532 W1 A, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2747, operator, verbatim: "W1 A W2 A"; RR-0651 item 4, :3327, "I'll accept your recommendations for questions 1-5 on task 480"): an answered lot reopened on the same phone is not asked again. The phone remembers the answer by lot (semiAnswersStore, Spec 99 section 3.4c row of this date); the report route takes the route's `semi` first and the remembered answer second (semiFromRouteOrStore), so the question, the fast read and the report read go out with semi=answered and the server does not hold the page; a reopened answered lot with no seeded lines sends the fast answered read, so its lines play. A stray route value still asks. A wrong answer cannot be changed on that phone until sign-out (no control is built).
++
++> Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 4, item 11 · MF-102 · lane mcapp480; RR-0532 W2 A, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2747, operator, verbatim: "W1 A W2 A"; RR-0576 Q5, :2977, "4. fine  5. fine"): the report bar title shows the address as typed or tapped. The phone's lot route carries it as the `addr` param (parcelSearchRoute, the map route's q is the precedent): a tapped row its own address, Enter and a recent chip the typed text; it is capped at 120 characters (the server's q bound) and drawn as plain text. It travels the semi detour (semiQuestionRoute and reportRouteAfterAnswer carry it; the semi page's bar shows it). The title reads addr on every report state, a miss included; with no addr (the map page, a deep link) it is the stored match address. Bar title only: the address line in the report body is a later card (RR-0576). parcelSearchCore.ts and the web routes do not move.
++
++> Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 5, item 8 and the two ruled strings · MF-102 · lane mcapp480; RR-0516, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2677, operator, verbatim: "1 y 2 y 3 on enter and when the city is typed."; RR-0577, :2982, "Question 2 - The mock draws - approved."; RR-0651 items 3 and 5, :3327): the outside-Toronto line shows while typing as soon as a listed city follows a comma or a non-M postal code is typed (the rows are hidden then), and after Enter; no comma, or a city not on the list, shows nothing until Enter. Its sentence reads "MaxBLD covers Toronto addresses only." (prior: "Lots are only available in Toronto."). The search pages' legal line reads "This is an estimate, not 100% accurate." (prior: the D-1 a short line, which every other web footer keeps); the MF-72 lawyer check owes a recheck of the shorter line (MF-102 queue row).
++
++> Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 6, items 1 to 7 · MF-102 · lane mcapp480; the phone walk of 2026-11-26, `~/Buildo-scratch/lanes-20261126/PHONE-WALK-FINDINGS-20261126.md`:4; RR-0517, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2681, the accepted mock screens 1 and 2; RR-0575, :2969, the clock icon; RR-0651 item 1, :3327, report-soft): the search page reads "Search Toronto Addresses" (prior: "Enter a Toronto address", RR-0313) in report-soft; the glass sits in one 44 px slot at the right of the bar (the spinner takes the slot while fetching); the lockup is larger and the tagline smaller, with more air around the box; the reports-left line is smaller and farther, still "until {reset}"; Recent searches is a titled list, a clock, the address and a hairline per row, newest first; the estimate line is pinned above the navigation bar, outside the scroll, in every state; the suggestions hang with more air under the typed entry. The web search page draws the same items (Spec 126 §11b.3 dated note of this date).
++
++> Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 7, items 12 and 13 · MF-102 · lane mcapp480; RR-0516 item 2, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2677, operator, verbatim: "1 y 2 y 3 on enter and when the city is typed."; RR-0517, :2681, the accepted mock screens 3 and 4; RR-0576, the by-law dates line only with View report; the phone walk `~/Buildo-scratch/lanes-20261126/PHONE-WALK-FINDINGS-20261126.md`:4): the no-report screen is a centred message, "No report for this lot yet." over "This lot is not counted against your reports.", under a round tile with a document mark, with no check lines and no label, and Back to search at the bottom above the navigation bar; a miss that arrives after the lines began draws the same screen (RR-0516 item 2 replaces RR-0492 item 2 for a miss; an error keeps its lines and Try again). On the loading screen the label and lines scroll, and the end area is pinned above the navigation bar: while the lines play nothing is pinned; when the report is ready the pinned block holds the ready line, View report and, under it, the by-law dates line at 10/14; the give-up and a failure pin the failure sentence and Try again.
++
+ > Dated note 2026-11-26 (task-271, McApp card 2; M-246, prior text kept; RR-0498 item 3, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2593, operator, verbatim: "3. y"; RR-0523 Q2 A, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2710, operator, verbatim: "for q2 it belongs at the front door - why make them search first - however we need to do the walk thru's as well."; RR-0525, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2718, operator, verbatim: "3 yes"; RR-0526, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2722, operator, verbatim: "approved McaPP card 2 The approval sentence for the Account binding file (McApp card 2)."): **the Account tab and the no-plan front door.** S-073 `mobile_parcel_account` is converted (LIST, the rows of screens.mobile_parcel_account, AccountBinding.tsx), mounted twice: the Account tab (plan and reports used from the served reportsUsed, reportsLimit and resetsOnDisplay; no plan name; Help & Support, Terms of Service, Privacy Policy, Log out, Delete account) and the Delete account page (two buttons, no typing, the existing 30-day POST /api/user-profile/delete). The Opening S-097 gains the no-plan page ("Welcome back", I've set up my plan, Account, Log out; no way to sign up, RR-0454 item 4) and Keep your account? (the served date, Keep my account, Log out). GET /api/parcels/entitlement answers 403 ACCOUNT_DELETED with account_deleted_at, days_remaining and deletes_on_display for an account in its deletion window. Notification settings, the plan change link and the portal come later (MF-59, task-466, task-71).
+ 
+ > Dated note 2026-11-28 (task-269, McApp card 3; M-246, prior text kept; RR-0535, ~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2760, operator, verbatim: "Q0 A Q1 A Q2 A"; RR-0542, :2796, "1. Use the detached2 a yes 2b yes 1 approved"; RR-0543, :2802, "Why wouldnt we go with C.  Isn't that the plan?"): the Tracked Lots tab (S-072) is converted. It reads GET /api/parcels/tracked under ['parcel-tracked'] (Spec 99 §4) and draws frame 14 of small pages v8 Daylight: the count line ("1 tracked lot" for one, RR-0536), rows that each open the lot's report, Manage with Remove ("Removed <address>" or "We couldn't remove <address>. Try again."), the empty page with the lot drawing and Search an address, loading, error and offline. The size of a row is the largest shown option of the lot's current stored report, read on the server and never computed on load (RR-0543); a lot with no current stored record reads "Not yet evaluated" in both size slots and has no option line (RR-0542), and its report, opened from the row, still works its numbers out. The report screen's top bar, once the page is drawn, carries "Track this lot"; a 200 reads "Tracked" (disabled; removal is in Manage only) and refreshes the list; a failure reads "We couldn't track this lot. Try again." (RR-0535 Q2 A, RR-0536). The hand-built row and header components are retired.
+diff --git a/docs/specs/03-mobile/99_mobile_state_architecture.md b/docs/specs/03-mobile/99_mobile_state_architecture.md
+index 21bde3846970c4e9f139ca698f8e63b4306caec6..94f4afa85ab96a3e19787adb4b4bb900c691cfc2 100644
+--- a/docs/specs/03-mobile/99_mobile_state_architecture.md
++++ b/docs/specs/03-mobile/99_mobile_state_architecture.md
+@@ -173,6 +173,9 @@ These stores survive app close and are reset on sign-out via §B5. Spec 77 §3.2
+ |-------|-------------|--------|---------|-------------|----------------|
+ | `seenMap` (`Record<permitId, ISO8601>`) | `flightBoardSeenStore` (Zustand + persist→MMKV `flight-board-last-seen` blob) | `markSeen(permitId, updatedAt)` from `[flight-job].tsx` on detail-open | `flight-board.tsx` `renderItem` to compute `hasUpdate = updated_at !== seenMap[permitId]` per Spec 77 §3.2 | Layer 4a (MMKV plaintext — non-PII; just permit IDs + ISO timestamps) | Required (§B5) — `clearLocalSessionState` calls `useFlightBoardSeenStore.getState().reset()` |
+ | `recent` (`string[]`, newest first, at most `SEARCH_RECENT_MAX` = 3) | `recentSearchesStore` (Zustand + persist→MMKV `parcel-recent-searches` blob) | `add(query)` from `parcel-tool/index.tsx`, only when a search opens a page (the lot report, SELECT on the address list, the map page) | `parcel-tool/index.tsx` recent-search chips | Layer 4a (MMKV plaintext — a searched street address; not in the Layer 4b list above) | Required (§B5) — `clearLocalSessionState` calls `useRecentSearchesStore.getState().reset()` |
++| `answers` (`Record<parcelId, 'yes' \| 'no' \| 'not_sure'>`, no cap, no address) | `semiAnswersStore` (Zustand + persist→MMKV `parcel-semi-answers` blob; the native store loaded on first use; a corrupt payload discarded to empty on read) | `set(parcelId, answer)` from `storeAnsweredLookup` (`useParcelLookup.ts`), only on the success path of the semi page's answered lookup (a failed tap writes nothing; the same answer twice writes nothing) | `parcel-tool/[parcelId].tsx` by selector (`semiFromRouteOrStore`: the question, the fast read and the report read take `semi=answered` from it when the route has none) | Layer 4a (MMKV plaintext — a lot id and an answer; not in the Layer 4b list above) | Required (§B5) — `clearLocalSessionState` calls `useSemiAnswersStore.getState().reset()`, so the forced sign-out clears it too |
++
++> Dated note 2026-12-01 (M-246, prior text kept; task-480 commit 3, item 10 · MF-102 · lane mcapp480; RR-0532 W1 A, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md`:2747, operator, verbatim: "W1 A W2 A"): the `semiAnswersStore` row above is added: an answered lot reopened on the same phone is not asked again. The answer is not server-known (O-12: no server store), so no mirror; it is keyed by lot with no cap (one small entry per answered lot), holds the answer only (no address), is written only when the answered read comes back (its one writer is `storeAnsweredLookup`, the success path of `useAnswerParcelLookup`'s run on the semi page), and a repeat of the same answer writes nothing and notifies no subscriber (§6.3, §8.1). Readers use a selector. A stored payload is shape-checked on read and a corrupt one is discarded to empty (Engineering Standards 1.3). The native MMKV is loaded on first use, not at import, because the report route and the lookup hook module are imported by many test files with no native MMKV. A wrong tap stays until sign-out (RR-0651 item 4); account-wide memory is increment 7. Locks: `mobile/__tests__/semiAnswersStore.test.ts`, `storeReset.coverage.test.ts`, `lotForm.test.ts`, `reportScreen.mount.behaviour.test.tsx`, `reportChecked.behaviour.test.tsx` (C13).
+ 
+ > Dated note 2026-11-25 (M-246, prior text kept; McFixV2.1 · task-465; operator, verbatim: "your typed search does not execute until you press enter or select an address. And if you press enter with an incomplete address - you get the error" (RR-0483, `~/Buildo-scratch/queues-20261113/MORNING-DECISIONS.md:2523`); "1 inside" and "6. Open that lot - they need to press enter - after filling out the address in the search box." (RR-0485, `:2533`); "465 Mock  approved" (RR-0487, `:2543`; the mock `~/Buildo-scratch/lanes-20261125/mcfixv2-465/MOCK-465-approved.html`, sha256 05b387fa3304, "replaces the approved search page design where the two differ", `:2544`); "correct" (RR-0495, `:2579`, dropping the type-more line)): the `add(query)` triggers are now a tap on a drop-down row or Enter (on a lot, or on a map kind), not SELECT on the address list (the radio cards and SELECT are gone); a chip tap runs its saved address as Enter does. The recorded text is the submitted text when there is one (an Enter before the debounce), else the debounced query. The screen also holds `submitted` (component state, Layer 1): the text run with Enter, cleared by the next keystroke; after the screen opened a page, its next focus empties the box and `submitted` (a tab switch does not).
+ 
+diff --git a/mobile/__tests__/fixtures/parcelSearch.situations.json b/mobile/__tests__/fixtures/parcelSearch.situations.json
+index b2b4316c9e562c1286553975a9a3b1971173d29a..e6aab4a940d2f98fae3f3d783bdf5c4265e8562d 100644
+--- a/mobile/__tests__/fixtures/parcelSearch.situations.json
++++ b/mobile/__tests__/fixtures/parcelSearch.situations.json
+@@ -75,14 +75,14 @@
+       {
+         "parcelId": "100026",
+         "address": "26 Hurlingham Cres",
+-        "route": "/(app)/parcel-tool/100026"
++        "route": "/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres"
+       }
+     ],
+     "hint": null,
+     "showOutside": false,
+     "showChips": false,
+     "showCount": false,
+-    "route": "/(app)/parcel-tool/100026"
++    "route": "/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres"
+   },
+   "ambiguous": {
+     "input": "18 Preston",
+@@ -120,17 +120,17 @@
+       {
+         "parcelId": "100181",
+         "address": "18 Preston Pl",
+-        "route": "/(app)/parcel-tool/100181"
++        "route": "/(app)/parcel-tool/100181?addr=18%20Preston%20Pl"
+       },
+       {
+         "parcelId": "100182",
+         "address": "18 Preston St",
+-        "route": "/(app)/parcel-tool/100182"
++        "route": "/(app)/parcel-tool/100182?addr=18%20Preston%20St"
+       },
+       {
+         "parcelId": "100183",
+         "address": "18 Preston Rd",
+-        "route": "/(app)/parcel-tool/100183"
++        "route": "/(app)/parcel-tool/100183?addr=18%20Preston%20Rd"
+       }
+     ],
+     "hint": "several",
+@@ -201,47 +201,47 @@
+       {
+         "parcelId": "100100",
+         "address": "100 Bathurst St",
+-        "route": "/(app)/parcel-tool/100100"
++        "route": "/(app)/parcel-tool/100100?addr=100%20Bathurst%20St"
+       },
+       {
+         "parcelId": "100102",
+         "address": "102 Bathurst St",
+-        "route": "/(app)/parcel-tool/100102"
++        "route": "/(app)/parcel-tool/100102?addr=102%20Bathurst%20St"
+       },
+       {
+         "parcelId": "100104",
+         "address": "104 Bathurst St",
+-        "route": "/(app)/parcel-tool/100104"
++        "route": "/(app)/parcel-tool/100104?addr=104%20Bathurst%20St"
+       },
+       {
+         "parcelId": "100001",
+         "address": "1 Bathurst St",
+-        "route": "/(app)/parcel-tool/100001"
++        "route": "/(app)/parcel-tool/100001?addr=1%20Bathurst%20St"
+       },
+       {
+         "parcelId": "100010",
+         "address": "10 Bathurst St",
+-        "route": "/(app)/parcel-tool/100010"
++        "route": "/(app)/parcel-tool/100010?addr=10%20Bathurst%20St"
+       },
+       {
+         "parcelId": "100106",
+         "address": "106 Bathurst St",
+-        "route": "/(app)/parcel-tool/100106"
++        "route": "/(app)/parcel-tool/100106?addr=106%20Bathurst%20St"
+       },
+       {
+         "parcelId": "100108",
+         "address": "108 Bathurst St",
+-        "route": "/(app)/parcel-tool/100108"
++        "route": "/(app)/parcel-tool/100108?addr=108%20Bathurst%20St"
+       },
+       {
+         "parcelId": "100110",
+         "address": "110 Bathurst St",
+-        "route": "/(app)/parcel-tool/100110"
++        "route": "/(app)/parcel-tool/100110?addr=110%20Bathurst%20St"
+       },
+       {
+         "parcelId": "100112",
+         "address": "112 Bathurst St",
+-        "route": "/(app)/parcel-tool/100112"
++        "route": "/(app)/parcel-tool/100112?addr=112%20Bathurst%20St"
+       },
+       {
+         "parcelId": "100114",
+@@ -461,17 +461,17 @@
+       {
+         "parcelId": "100100",
+         "address": "100 Bathurst St",
+-        "route": "/(app)/parcel-tool/100100"
++        "route": "/(app)/parcel-tool/100100?addr=100%20Bathurst%20St"
+       },
+       {
+         "parcelId": "100102",
+         "address": "102 Bathurst St",
+-        "route": "/(app)/parcel-tool/100102"
++        "route": "/(app)/parcel-tool/100102?addr=102%20Bathurst%20St"
+       },
+       {
+         "parcelId": "100104",
+         "address": "104 Bathurst St",
+-        "route": "/(app)/parcel-tool/100104"
++        "route": "/(app)/parcel-tool/100104?addr=104%20Bathurst%20St"
+       }
+     ],
+     "hint": "refine",
+@@ -501,7 +501,7 @@
+       {
+         "parcelId": "100026",
+         "address": "26 Hurlingham Cres",
+-        "route": "/(app)/parcel-tool/100026"
++        "route": "/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres"
+       }
+     ],
+     "hint": null,
+diff --git a/mobile/__tests__/lotForm.test.ts b/mobile/__tests__/lotForm.test.ts
+index 461d4dd3765731636b43bac9059db622d317797a..d064bfd81e8b0903c073d1ae331787a7a0a23452 100644
+--- a/mobile/__tests__/lotForm.test.ts
++++ b/mobile/__tests__/lotForm.test.ts
+@@ -13,6 +13,7 @@ import {
+   needsSemiQuestion,
+   reportRouteAfterAnswer,
+   semiQuestionRoute,
++  semiFromRouteOrStore,
+ } from '@/lib/lotForm';
+ 
+ const base = { match: null, candidates: [], warnings: [], parcel: null };
+@@ -71,3 +72,40 @@ describe('the mobile mirror of the lookup block', () => {
+     expect(ConsumerParcelLookupResultSchema.safeParse({ ...base, lotForm: { detected: 'semi_half', basis: 'x', unsure: false } }).success).toBe(false);
+   });
+ });
++
++// task-480 commit 3 (item 10; RR-0532 W1 A): the three reads (the question, the fast read and the report read) take the route value first and the phone's
++// remembered answer second, so an answered lot reopened with no route param is not asked again and its page is not held; a stray route value still asks.
++describe('task-480 semiFromRouteOrStore', () => {
++  it('the route value wins; with no route value a remembered answer is answered; with neither nothing', () => {
++    expect(semiFromRouteOrStore('answered', undefined)).toBe('answered');
++    expect(semiFromRouteOrStore(undefined, 'no')).toBe('answered');
++    expect(semiFromRouteOrStore(undefined, 'not_sure')).toBe('answered');
++    expect(semiFromRouteOrStore(undefined, undefined)).toBeUndefined();
++  });
++  it('a stray route value is kept (it still asks, never skips), even with a remembered answer', () => {
++    expect(semiFromRouteOrStore('yes', 'yes')).toBe('yes');
++    expect(needsSemiQuestion({ ...base, lotForm: form(true) }, semiFromRouteOrStore('yes', 'yes'))).toBe(true);
++  });
++  it('an unsure lot with a remembered answer and no route param is not asked', () => {
++    expect(needsSemiQuestion({ ...base, lotForm: form(true) }, semiFromRouteOrStore(undefined, 'yes'))).toBe(false);
++  });
++});
++
++// task-480 commit 4 (item 11; round 3 fold 5): addr travels the whole semi detour: the report route gives it to semiQuestionRoute, the semi page gives it
++// to reportRouteAfterAnswer; a route with no addr (the map page, a deep link) carries none and the bar keeps the stored address.
++describe('task-480 addr through the semi detour', () => {
++  it('semiQuestionRoute carries addr when given, encoded; none when not', () => {
++    expect(semiQuestionRoute('PCL 1', '83 Ulster St')).toBe('/(app)/parcel-tool/semi-question?parcelId=PCL%201&addr=83%20Ulster%20St');
++    expect(semiQuestionRoute('PCL 1')).toBe('/(app)/parcel-tool/semi-question?parcelId=PCL%201');
++  });
++  it('reportRouteAfterAnswer carries addr after the answer params', () => {
++    expect(reportRouteAfterAnswer('PCL-S1', 'yes', '83 Ulster St')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=semi_half&addr=83%20Ulster%20St');
++    expect(reportRouteAfterAnswer('PCL-S1', 'not_sure', '83 Ulster St')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&addr=83%20Ulster%20St');
++    expect(reportRouteAfterAnswer('PCL-S1', 'no')).toBe('/(app)/parcel-tool/PCL-S1?semi=answered&lotFormOverride=detached');
++  });
++  it('RED: an emoji cut in half at the 120 cap does not throw; the 119 characters before it are kept (round 1 p4#2)', () => {
++    const a = 'a'.repeat(119) + '\u{1F3E0}';
++    expect(() => semiQuestionRoute('PCL 1', a)).not.toThrow();
++    expect(semiQuestionRoute('PCL 1', a)).toBe(`/(app)/parcel-tool/semi-question?parcelId=PCL%201&addr=${'a'.repeat(119)}`);
++  });
++});
+diff --git a/mobile/__tests__/pageTable.logic.test.ts b/mobile/__tests__/pageTable.logic.test.ts
+index 2c03757a0f2c85827db978e17a2f1df1aaa1937b..167f6b3a30c50ba7e2300ec74dbc67a147bac661 100644
+--- a/mobile/__tests__/pageTable.logic.test.ts
++++ b/mobile/__tests__/pageTable.logic.test.ts
+@@ -145,3 +145,34 @@ describe('task-271 the page field of a button row (open_page)', () => {
+     expect(column(pageProps(scr, {}, { route: 'x' }, S))[0]!.props.onPress).toEqual({ action: 'open_page', page: 'help', route: 'x' });
+   });
+ });
++
++// task-480 commit 2 (item 9; PLAN-v2 "New bar part role title"): a bar part with role title names a value; the builder draws one Text after Back with
++// that value as a derived ref (the value itself is never written into the tree, FE-18), only when the value is a non-empty string.
++describe('B7 the bar title part', () => {
++  const TITLED: PageScreen = {
++    prefix: 't', contract: 'c1', binding: 'mobile/src/components/surfaces/X.tsx', platforms: ['mobile'],
++    sections: [{ kind: 'bar', id: 'header', parts: [{ role: 'back', icon: 'ChevronLeft', content: 'back.label', action: 'back' }, { role: 'title', value: 'address' }] }],
++  };
++  const ST: PageStyles = { ...S, barTitle: 'bt' };
++  it('a set value: Back, then the title Text with the derived ref, the bar class and a heading role', () => {
++    const bar = pageProps(TITLED, {}, { address: '5 Elm St' }, ST).children[0] as N;
++    const [back, title] = bar.children as N[];
++    expect(back!.props.testID).toBe('t-back');
++    expect(title!.component).toBe('Text');
++    expect(title!.props).toMatchObject({ key: 'title', testID: 't-title', className: 'bt', numberOfLines: 1, role: 'heading' });
++    expect(title!.children).toEqual([{ derived: 'address' }]);
++  });
++  it('a null or empty value: no title node, Back alone', () => {
++    for (const v of [null, '']) {
++      const bar = pageProps(TITLED, {}, { address: v }, ST).children[0] as N;
++      expect((bar.children as N[]).map((n) => n.props.testID)).toEqual(['t-back']);
++    }
++  });
++  it('RED: a title value no value supplies throws by name; a style table with no barTitle throws', () => {
++    expect(() => pageProps(TITLED, {}, {}, ST)).toThrow('page table: the value address is not supplied');
++    expect(() => pageProps(TITLED, {}, { address: 'x' }, S)).toThrow('page table: a bar title needs the barTitle class');
++  });
++  it('RED: a style table with no barTitle throws even while the value is null or empty (round 1 p3#1)', () => {
++    for (const v of [null, '']) expect(() => pageProps(TITLED, {}, { address: v }, S)).toThrow('page table: a bar title needs the barTitle class');
++  });
++});
+diff --git a/mobile/__tests__/parcelScreens.golden.test.ts b/mobile/__tests__/parcelScreens.golden.test.ts
+index efa7099a868a446c697195179ddeff115626ffa7..c6e3970c19edac77a6ad0c6494dbcff0b93707d7 100644
+--- a/mobile/__tests__/parcelScreens.golden.test.ts
++++ b/mobile/__tests__/parcelScreens.golden.test.ts
+@@ -57,7 +57,8 @@ export function layoutProblems(t: PropsNode, darkChains: { outline: string[]; in
+     const tk = tokens(n);
+     if (n.component === 'Text') {
+       if (!tk.some((x) => /^text-(xs|sm|base|lg|xl|2xl|\[\d+px\])$/.test(x))) out.push(`${at}: Text without a size`);
+-      if (!tk.some((x) => /^font-(normal|medium|semibold|bold)$/.test(x))) out.push(`${at}: Text without a weight`);
++      // task-480 commit 6 (dated 2026-12-01; item 3, MD:2681, the accepted mock .wm .w "font:800"): extrabold joins the weights (the wordmark); prior list normal|medium|semibold|bold.
++      if (!tk.some((x) => /^font-(normal|medium|semibold|bold|extrabold)$/.test(x))) out.push(`${at}: Text without a weight`);
+       if (!tk.some((x) => /^text-(zinc-\d+|red-\d+|report-[a-z-]+|\[#[0-9a-f]{6}\])$/.test(x))) out.push(`${at}: Text without a colour`);
+     }
+     if (touch[n.component]) {
+@@ -122,7 +123,8 @@ describe('mobile_parcel_search goldens (FE-31; plan v3 §7)', () => {
+     const used = new Set([...Object.values(goldens).map((g) => g.props), ...webGoldenProps].flatMap((p) => refs(p, 'content')));
+     // Review r1 fold (task-354): the keys no MOBILE golden uses are exactly the four web-only footer keys (RR-0270), so a mobile-only key dropping out of the mobile goldens still fails.
+     const usedByMobile = new Set(Object.values(goldens).flatMap((g) => refs(g.props, 'content')));
+-    expect(Object.keys(SEARCH_SLICE.content).filter((k) => !usedByMobile.has(k))).toEqual(['footer.copyright', 'footer.help', 'footer.privacy', 'footer.terms']);
++    // task-480 commit 6a (dated 2026-12-01; RR-0587 D2): + nav.account, the web top bar's Account link (web only, as the footer keys); prior list the four footer keys.
++    expect(Object.keys(SEARCH_SLICE.content).filter((k) => !usedByMobile.has(k))).toEqual(['footer.copyright', 'footer.help', 'footer.privacy', 'footer.terms', 'nav.account']);
+     expect(Object.keys(SEARCH_SLICE.content).filter((k) => !used.has(k))).toEqual([]);
+     expect([...used].filter((k) => !(k in SEARCH_SLICE.content))).toEqual([]);
+   });
+@@ -191,10 +193,51 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
+     expect(ids(at('outside_toronto'))).toEqual(expect.arrayContaining(['parcel-search-drop', 'parcel-search-outside-toronto']));
+     expect(nodes(at('outside_toronto')).some((n) => n.component === 'Alert')).toBe(false);
+   });
+-  it('no recent searches: no chip row; three: three chips with the legacy testIDs and labels; the chips hide once anything is typed (task-465 O7)', () => {
+-    expect(nodes(at('blank_idle')).some((n) => n.props.key === 'chips')).toBe(false);
+-    expect(ids(at('static')).filter((x) => x.startsWith('parcel-search-suggestion-'))).toEqual(['parcel-search-suggestion-Queen & Spadina', 'parcel-search-suggestion-26 Hurlingham Cres', 'parcel-search-suggestion-Bathurst St']);
+-    expect(nodes(at('empty')).some((n) => n.props.key === 'chips')).toBe(false);
++  // Dated 2026-12-01 (task-480 commit 6, item 5; RR-0575 "clock icon yes", MD:2681 the accepted mock .recent/.rrow; prior title kept: "no recent searches: no
++  // chip row; three: three chips with the legacy testIDs and labels; the chips hide once anything is typed (task-465 O7)"): the pills become a titled list.
++  it('no recent searches: no list and no title; three: the title, then three clock rows newest first with the legacy testIDs, a hairline above every row but the first; hidden once anything is typed', () => {
++    expect(nodes(at('blank_idle')).some((n) => n.props.key === 'chips' || n.props.key === 'recent-title')).toBe(false);
++    const t = at('static');
++    expect(ids(t).filter((x) => x.startsWith('parcel-search-suggestion-') || x === 'parcel-search-recent-title')).toEqual(['parcel-search-recent-title', 'parcel-search-suggestion-Queen & Spadina', 'parcel-search-suggestion-26 Hurlingham Cres', 'parcel-search-suggestion-Bathurst St']);
++    expect((byTestID(t, 'parcel-search-recent-title') as PropsNode).children).toEqual([{ content: 'search.recent.title' }]);
++    expect(SEARCH_SLICE.content['search.recent.title']).toBe('Recent searches');
++    const rows = (situations.static as SearchSituation).recent.map((q) => byTestID(t, `parcel-search-suggestion-${q}`) as PropsNode);
++    expect(rows.map((r) => tokens(r).includes('border-t'))).toEqual([false, true, true]);
++    expect(rows.map((r) => (r.children[0] as PropsNode).props.icon)).toEqual(['Clock', 'Clock', 'Clock']);
++    expect(rows.map((r) => r.props.onPress)).toEqual([0, 1, 2].map((i) => ({ action: 'set_input', value: { derived: `recent.${i}` } })));
++    expect(nodes(at('empty')).some((n) => n.props.key === 'chips' || n.props.key === 'recent-title')).toBe(false);
++  });
++  // task-480 commit 6 (dated 2026-12-01; items 1 to 7, the phone walk PHONE-WALK-FINDINGS-20261126.md:4 and the accepted mock screens 1 and 2, RR-0517 MD:2681, the mock .wm/.bar/.go/.count/.drop/.rowi/.msg/.legal; RR-0651 item 1 report-soft).
++  it('task-480 items 1 to 7: the placeholder colour, one 44 px slot at the right (the glass at rest, the spinner while fetching), the header at rest and open, the sizes', () => {
++    for (const k of [...Object.values(goldens).map((g) => g.situation as string), ...NAMED_CASES]) {
++      const s = situations[k] as SearchSituation;
++      const t = at(k);
++      const bar = nodes(t).find((n) => n.props.key === 'bar') as PropsNode;
++      const kids = bar.children as PropsNode[];
++      expect([k, kids.map((c) => c.props.key)]).toEqual([k, ['input', 'go']]);
++      const go = kids[1] as PropsNode;
++      expect([k, tokens(go).includes('h-[44px]') && tokens(go).includes('w-[44px]'), go.children.length]).toEqual([k, true, 1]);
++      const inGo = go.children[0] as PropsNode;
++      expect([k, inGo.component, inGo.component === 'Icon' ? inGo.props.icon : inGo.props.testID]).toEqual(s.isFetching ? [k, 'ActivityIndicator', 'parcel-search-spinner'] : [k, 'Icon', 'Search']);
++      expect([k, (byTestID(t, 'parcel-search-input') as PropsNode).props.placeholderTextColor]).toEqual([k, '#655f55']);
++      const header = nodes(t).find((n) => n.props.key === 'header') as PropsNode;
++      expect([k, tokens(header).filter((x) => /^(pt|pb|gap)-/.test(x))]).toEqual([k, s.showCount ? ['gap-[6px]', 'pt-[96px]', 'pb-[36px]'] : ['gap-[6px]', 'pt-[44px]', 'pb-[24px]']]);
++      expect([k, tokens(byTestID(t, 'parcel-search-box') as PropsNode).includes('shadow-report-card')]).toEqual([k, !s.showCount]);
++    }
++    const st = at('reports_left');
++    const wm = nodes(st).find((n) => n.props.key === 'wordmark') as PropsNode;
++    expect(tokens(wm)).toEqual(expect.arrayContaining(['text-[40px]', 'leading-[44px]', 'font-extrabold', 'tracking-[-0.035em]']));
++    expect(tokens(nodes(st).find((n) => n.props.key === 'tagline') as PropsNode)).toEqual(expect.arrayContaining(['text-[9px]', 'leading-[12px]', 'font-semibold', 'tracking-[0.18em]', 'text-report-soft']));
++    expect(tokens(nodes(st).find((n) => n.props.key === 'column') as PropsNode)).toContain('px-[20px]');
++    expect(tokens(nodes(st).find((n) => n.props.key === 'bar') as PropsNode)).toContain('pl-[20px]');
++    expect(tokens(byTestID(st, 'parcel-search-reports-left') as PropsNode)).toEqual(expect.arrayContaining(['mt-[28px]', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
++    expect(tokens(nodes(at('static')).find((n) => n.props.key === 'recent') as PropsNode)).toContain('mt-[40px]');
++    expect(tokens(byTestID(at('static'), 'parcel-search-recent-title') as PropsNode)).toEqual(expect.arrayContaining(['text-[11px]', 'leading-[15px]', 'font-semibold', 'uppercase', 'tracking-[0.1em]', 'text-report-soft']));
++    const sug = at('suggest');
++    expect(tokens(byTestID(sug, 'parcel-search-drop') as PropsNode)).toEqual(expect.arrayContaining(['pt-[10px]', 'pb-[6px]']));
++    expect(tokens(byTestID(sug, 'parcel-candidate-100102') as PropsNode)).toEqual(expect.arrayContaining(['py-[16px]', 'px-[20px]']));
++    expect(tokens(nodes(at('miss')).find((n) => n.props.key === 'miss') as PropsNode)).toEqual(expect.arrayContaining(['px-[20px]', 'pt-[14px]', 'pb-[12px]']));
++    expect(tokens(byTestID(st, 'parcel-search-legal') as PropsNode)).toEqual(expect.arrayContaining(['pt-[16px]', 'pb-[12px]', 'text-[11px]', 'leading-[15px]', 'text-report-soft']));
+   });
+   it('the field shows the raw input at once while everything else reads the debounced query (row 22); Enter fires submit (task-465)', () => {
+     const input = byTestID(at('typing_ahead'), 'parcel-search-input') as PropsNode;
+@@ -213,7 +256,8 @@ describe('named cases (plan v3 §7; must-survive rows 7-17)', () => {
+   // Dated 2026-11-25 (task-465; prior title kept: "a candidate tap selects (no route); SELECT pushes the selected lot by the legacy route string").
+   it('a row tap pushes its lot by the legacy route string; no Select; the typing list keeps the cap and the refine line; the first delete draws no rows', () => {
+     const t = at('ambiguous');
+-    expect((byTestID(t, 'parcel-candidate-100181') as PropsNode).props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool/100181' });
++    // task-480 commit 4 (item 11): the row's route carries the tapped address (addr); prior pin '/(app)/parcel-tool/100181'.
++    expect((byTestID(t, 'parcel-candidate-100181') as PropsNode).props.onPress).toEqual({ action: 'push', route: '/(app)/parcel-tool/100181?addr=18%20Preston%20Pl' });
+     expect(byTestID(t, 'parcel-search-select')).toBeUndefined();
+     const s = at('suggest');
+     expect(ids(s).filter((x) => x.startsWith('parcel-candidate-'))).toHaveLength(SEARCH_CANDIDATE_LIMIT);
+@@ -259,25 +303,34 @@ describe('shape lock (rows 19-20; RG-11, RG-17)', () => {
+ // or collapsible. Lawyer check before launch." (the lawyer check is owed before launch, recorded on the queue row; it does not block the build)).
+ // Dated 2026-11-11 (MF-62 follow-up; operator D-1 a, verbatim "3 y", on the Landing v9 R2 short disclaimer, verbatim "2. add not legal advice as
+ // well"): the short line supersedes wording ruling 2026-11-10 item 5 here and on the report page; the lawyer check (MF-72) now covers the short line.
+-const LEGAL_TEXT = 'This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.';
++// Dated 2026-12-01 (task-480 commit 5; RR-0577, operator, verbatim: "Question 2 - The mock draws - approved." (MORNING-DECISIONS.md:2982); RR-0651 item 3,
++// :3327, the search page only): the search page's line is the accepted mock's shorter line. It departs from the D-1 a line ("Not legal advice. Confirm with
++// a lot survey and the City." is dropped here; the 2026-11-11 words "add not legal advice as well" quoted above are superseded for the search pages only)
++// and from the MF-72 lawyer check of the short line, which now owes a recheck of this line (recorded on the queue row). Prior pin: the D-1 a line.
++const LEGAL_TEXT = 'This is an estimate, not 100% accurate.';
+ 
+ describe('MF-58 the legal line on the search page (ruling 2026-11-10 items 16 and 5)', () => {
+   const column = (t: PropsNode): PropsNode => (t.children[0] as PropsNode).children[0] as PropsNode;
+   const keys = (t: PropsNode): unknown[] => column(t).children.map((c) => (isNode(c) ? c.props.key : null));
++  const screenKeys = (t: PropsNode): unknown[] => t.children.map((c) => (isNode(c) ? c.props.key : null));
+   it('the content key search.legal holds the ruled text verbatim', () => {
+     expect(SEARCH_SLICE.content['search.legal']).toBe(LEGAL_TEXT);
+   });
+   // Dated 2026-11-20 (task-389; operator, verbatim: "1 a 2 b 3 a 4 a 5 c 6 accept" (C3 b); timing: orchestrator recommendation item 5 ("Do the legal-line move (389) now as a small code change", MORNING-DECISIONS.md:1421), approved by the operator with "approved [the five items pasted] - remember the app is not beign used - we are in development" (:1422); v8 search.html:267-269): the legal line is the LAST
+   // block of the column, after the chips, notices, address list and the tail; it replaces the 2026-11-10 placement under the input. The reports-left line stays right after the input.
+-  it('in every golden and every named case the line is the last column child, drawn once', () => {
++  // Dated 2026-12-01 (task-480 commit 6, item 6; walk item 6, PHONE-WALK-FINDINGS-20261126.md, MD:2681 the accepted mock .legal "margin:auto 0 12px"; prior
++  // title kept: "in every golden and every named case the line is the last column child, drawn once"): the line is pinned above the navigation bar, the last
++  // child of the screen after the scroll, so it shows in every state, the open drop-down included (still never in a modal or collapsible, ruling 2026-11-10).
++  it('in every golden and every named case the line is the last child of the screen, outside the scroll, drawn once', () => {
+     for (const k of [...Object.values(goldens).map((g) => g.situation as string), ...NAMED_CASES]) {
+       const t = searchProps(situations[k] as SearchSituation);
+       const ks = keys(t);
+-      expect([k, ks.filter((x) => x === 'legal').length]).toEqual([k, 1]);
+-      expect([k, ks[ks.length - 1]]).toEqual([k, 'legal']);
++      const sk = screenKeys(t);
++      expect([k, nodes(t).filter((n) => n.props.key === 'legal').length, ks.includes('legal')]).toEqual([k, 1, false]);
++      expect([k, sk]).toEqual([k, ['scroll', 'legal']]);
+       expect([k, ks.includes('reports-left')]).toEqual([k, k === 'reports_left']); // only the reports_left situation carries an entitlement
+       if (ks.includes('reports-left')) expect([k, ks[ks.indexOf('box') + 1]]).toEqual([k, 'reports-left']); // task-465: the pill is now the box
+-      const legal = column(t).children.find((c) => isNode(c) && c.props.key === 'legal') as PropsNode;
++      const legal = t.children.find((c) => isNode(c) && c.props.key === 'legal') as PropsNode;
+       expect([k, legal.component, legal.props.testID, legal.children]).toEqual([k, 'Text', 'parcel-search-legal', [{ content: 'search.legal' }]]);
+     }
+   });
+@@ -288,8 +341,10 @@ describe('MF-58 the legal line on the search page (ruling 2026-11-10 items 16 an
+ // the MF-35 search binding reads the key; the generated slice carries it.
+ // Dated note 2026-11-19 (RR-0313, MORNING-DECISIONS.md:1216, operator verbatim: "c. can't we put in the search box. Enter a Toronto address"; task-356):
+ // the placeholder now reads "Enter a Toronto address", replacing the 2026-11-11 wording (note above, kept). The outside-Toronto notice stays (RR-0314, "yes.").
+-describe('the search placeholder (RR-0313; was small pages v7.1 item 9)', () => {
++// Dated 2026-12-01 (task-480 commit 6, item 1; the phone walk of 2026-11-26, PHONE-WALK-FINDINGS-20261126.md:4 verbatim "(5) The Text in the Search box
++// should read "Search Toronto Addresses""; the accepted mock screen 1, RR-0517 MD:2681 "Okay the search screen looks great"; RR-0651 item 1 the colour report-soft): RR-0313 ("Enter a Toronto address", note above, kept) is replaced by the walk's wording. Prior pin: 'Enter a Toronto address'.
++describe('the search placeholder (task-480 item 1; replaces RR-0313; was small pages v7.1 item 9)', () => {
+   it('the content key search.input.placeholder holds the ruled text verbatim', () => {
+-    expect(SEARCH_SLICE.content['search.input.placeholder']).toBe('Enter a Toronto address');
++    expect(SEARCH_SLICE.content['search.input.placeholder']).toBe('Search Toronto Addresses');
+   });
+ });
+diff --git a/mobile/__tests__/parcelSearchMatch.test.ts b/mobile/__tests__/parcelSearchMatch.test.ts
+index 68e8aa0cf8b4ea8d138d51a59a2c38b3f4aa9744..1ec5ddac52adaad900a9c35c5ddae8c52770ce6f 100644
+--- a/mobile/__tests__/parcelSearchMatch.test.ts
++++ b/mobile/__tests__/parcelSearchMatch.test.ts
+@@ -449,14 +449,34 @@ describe('MF-35 situation helpers', () => {
+     const unique = lookup([], { parcelId: '100026', matchType: 'exact', address: '26 Hurlingham Cres' });
+     const typed = M.buildSearchSituation({ ...base, input: '26 Hurlingham Cres', debounced: '26 Hurlingham Cres', data: unique });
+     expect(typed.route).toBeNull();
+-    expect(typed.rows).toEqual([{ parcelId: '100026', address: '26 Hurlingham Cres', route: '/(app)/parcel-tool/100026' }]);
++    // task-480 commit 4 (item 11; RR-0532 W2 A): a lot route carries addr, the address as tapped (a row: its own) or typed (Enter: the text).
++    expect(typed.rows).toEqual([{ parcelId: '100026', address: '26 Hurlingham Cres', route: '/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres' }]);
+     expect(M.buildSearchSituation({ ...base, ...ran('26 Hurlingham Cres'), data: unique, isFetching: true }).route).toBeNull();
+-    expect(M.buildSearchSituation({ ...base, ...ran('26 Hurlingham Cres'), data: unique }).route).toBe('/(app)/parcel-tool/100026');
++    expect(M.buildSearchSituation({ ...base, ...ran('26 Hurlingham Cres'), data: unique }).route).toBe('/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres');
+     const map = M.buildSearchSituation({ ...base, ...ran('78 Robert St'), data: withResolution('multi_parcel', { candidates: [{ parcelId: 'A', address: '78 Robert St' }, { parcelId: 'B', address: '78 Robert St' }] }) });
+     expect(map.rows).toEqual([{ parcelId: 'A', address: '78 Robert St', route: '/(app)/parcel-tool/disambiguate?q=78%20Robert%20St&kind=multi_parcel' }]);
+     expect(map.route).toBe('/(app)/parcel-tool/disambiguate?q=78%20Robert%20St&kind=multi_parcel');
+     expect(M.buildSearchSituation({ ...base, input: 'King and Bay', debounced: 'King and Bay', data: withResolution('no_match') }).rows).toEqual([]);
+   });
++  // task-480 commit 4 (item 11; RR-0532 W2 A): the situation's routes carry addr (the 83 Ulster case: a tapped row its own address, Enter the typed text).
++  it('a tapped row carries what was tapped even when the typed text differs; Enter carries the typed text', () => {
++    const cands = lookup([{ parcelId: 'P83', address: '83 Ulster St' }, { parcelId: 'P85', address: '85 Ulster St' }]);
++    const s = M.buildSearchSituation({ ...base, input: '8 ulster', debounced: '8 ulster', data: cands });
++    expect(s.rows.map((r) => r.route)).toEqual(['/(app)/parcel-tool/P83?addr=83%20Ulster%20St', '/(app)/parcel-tool/P85?addr=85%20Ulster%20St']);
++    const unique = lookup([], { parcelId: 'P81', matchType: 'exact', address: '81 Ulster St' });
++    expect(M.buildSearchSituation({ ...base, ...ran('83 ulster st'), data: unique }).route).toBe('/(app)/parcel-tool/P81?addr=83%20ulster%20st');
++  });
++  // task-480 commit 5 (item 8; RR-0516; RR-0651 item 5: the 42 listed cities after a comma and non-M postal codes only): the outside-Toronto line shows while
++  // typing as soon as the box reads outside, before the debounce; the rows are hidden then; no comma, or a city not on the list, shows nothing until Enter.
++  it('task-480: the outside line while typing: a listed city after a comma or a non-M postal code shows it, rows hidden; otherwise nothing until Enter', () => {
++    const cands = lookup([{ parcelId: 'P1', address: '100 City Centre Dr' }]);
++    const typing = M.buildSearchSituation({ ...base, input: '100 City Centre Dr, Mississauga', debounced: '100 City Centre Dr', data: cands });
++    expect([typing.showOutside, typing.rows, typing.hint]).toEqual([true, [], null]);
++    expect(M.buildSearchSituation({ ...base, input: '1 Main St L5B 2C9', debounced: '1 Main St' }).showOutside).toBe(true);
++    expect(M.buildSearchSituation({ ...base, input: '108 yonge ottawa', debounced: '108 yonge ottawa' }).showOutside).toBe(false);
++    expect(M.buildSearchSituation({ ...base, input: '108 Yonge St, Springfield', debounced: '108 Yonge St, Springfield' }).showOutside).toBe(false);
++    expect(M.buildSearchSituation({ ...base, input: '26 Markham St', debounced: '26 Markham St' }).showOutside).toBe(false);
++  });
+   it('task-465: the deletion rule: rows hide once the box no longer starts with the text they were found for (case-folded); typing forward keeps them', () => {
+     const at = (input: string) => M.buildSearchSituation({ ...base, input, debounced: '383 El', data: lookup([{ parcelId: 'P1', address: '383 Elm Ave' }, { parcelId: 'P2', address: '383 Elmwood Ave' }]) });
+     expect(at('383 El').rows).toHaveLength(2);
+@@ -471,7 +491,8 @@ describe('MF-35 situation helpers', () => {
+     expect(M.buildSearchSituation({ ...base, input: '26', debounced: '26' }).showMiss).toBe(false);
+     expect(M.buildSearchSituation({ ...base, ...ran('26') }).showMiss).toBe(true);
+     const out = '123 Main St, Mississauga';
+-    expect(M.buildSearchSituation({ ...base, input: out, debounced: out }).showOutside).toBe(false);
++    // task-480 commit 5 (item 8; RR-0516 "3 on enter and when the city is typed"): prior pin false (Enter only). A listed city after a comma shows the line while typing.
++    expect(M.buildSearchSituation({ ...base, input: out, debounced: out }).showOutside).toBe(true);
+     expect(M.buildSearchSituation({ ...base, ...ran(out) }).showOutside).toBe(true);
+     expect(M.buildSearchSituation({ ...base, ...ran(out) }).showMiss).toBe(false);
+     expect(M.buildSearchSituation({ ...base, input: '', debounced: '' })).toEqual(M.buildSearchSituation({ ...base }));
+@@ -633,3 +654,18 @@ describe('searchWall', () => {
+     }
+   });
+ });
++
++// task-480 commit 4 (item 11; RR-0532 W2 A, RR-0576 Q5 "5. fine"): the report bar title shows the address the person typed or tapped. The phone's lot route
++// carries it as the addr param (the map route's q is the precedent); the map routes carry none; it is capped at the server's q bound (120) and a blank one
++// adds nothing. parcelSearchCore.ts (the web's routes) is not touched.
++describe('task-480 the addr route param', () => {
++  it('a unique lot route carries addr; a map route and a blank addr carry none', () => {
++    expect(parcelSearchRoute('unique', { parcelId: 'PIN-777', query: '83 ulster st', addr: '83 Ulster St' })).toBe('/(app)/parcel-tool/PIN-777?addr=83%20Ulster%20St');
++    expect(parcelSearchRoute('unique', { parcelId: 'PIN-777', query: 'x', addr: '   ' })).toBe('/(app)/parcel-tool/PIN-777');
++    expect(parcelSearchRoute('multi_parcel', { query: '1 Test St', addr: '1 Test St' })).toBe('/(app)/parcel-tool/disambiguate?q=1%20Test%20St&kind=multi_parcel');
++  });
++  it('capped at 120 characters', () => {
++    const long = 'A'.repeat(130);
++    expect(parcelSearchRoute('unique', { parcelId: 'P', query: long, addr: long })).toBe(`/(app)/parcel-tool/P?addr=${'A'.repeat(120)}`);
++  });
++});
+diff --git a/mobile/__tests__/parcelSearchScreen.behaviour.test.tsx b/mobile/__tests__/parcelSearchScreen.behaviour.test.tsx
+index 03c5a619a3148623fa07ac06caa2609835610f65..1de10ccacf40c5cc3a026c264dcc6001484e63f7 100644
+--- a/mobile/__tests__/parcelSearchScreen.behaviour.test.tsx
++++ b/mobile/__tests__/parcelSearchScreen.behaviour.test.tsx
+@@ -91,11 +91,14 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
+     expect(mockCalls).toContain('26 Hurlingham Cres');
+   });
+   // Dated 2026-11-25 (task-465 T7; prior title kept: "outside Toronto: the hook gets "", the notice shows, nothing is pushed or recorded").
+-  it('T7 outside Toronto inside the box: nothing while typing; after Enter the line shows in the drop-down; the hook gets "" throughout; no push or record', () => {
++  // task-480 commit 5 (item 8; RR-0516 "3 on enter and when the city is typed"; prior title "T7 outside Toronto inside the box: nothing while typing; after
++  // Enter the line shows in the drop-down; ..."): the line shows while typing once the city is typed after a comma, and stays after Enter.
++  it('T7 outside Toronto inside the box: the line shows once the city is typed, and after Enter; the hook gets "" throughout; no push or record', () => {
+     render(<Screen />);
+     type('100 City Centre Dr, Mississauga');
+     expect(mockCalls.at(-1)).toBe('');
+-    expect(screen.queryByTestId('parcel-search-outside-toronto')).toBeNull();
++    expect(screen.getByTestId('parcel-search-outside-toronto')).toBeTruthy();
++    expect(screen.getByText('MaxBLD covers Toronto addresses only.')).toBeTruthy();
+     enter();
+     expect(mockCalls.at(-1)).toBe('');
+     expect(within(screen.getByTestId('parcel-search-drop')).getByTestId('parcel-search-outside-toronto')).toBeTruthy();
+@@ -120,7 +123,7 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
+     type('41 Derwyn Rd');
+     enter();
+     expect(mockPush).toHaveBeenCalledTimes(1);
+-    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5293897');
++    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5293897?addr=41%20Derwyn%20Rd'); // task-480 commit 4 (item 11): the lot route carries addr, the address as typed or tapped; prior pin without it
+     expect(useRecentSearchesStore.getState().recent).toEqual(['41 Derwyn Rd']);
+     rerender(<Screen />);
+     expect(mockPush).toHaveBeenCalledTimes(1);
+@@ -132,7 +135,7 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
+     act(() => { jest.advanceTimersByTime(100); });
+     enter();
+     expect(mockCalls).toContain('679 Queen St W');
+-    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5476455');
++    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5476455?addr=679%20Queen%20St%20W'); // task-480 commit 4 (item 11): the lot route carries addr, the address as typed or tapped; prior pin without it
+     expect(useRecentSearchesStore.getState().recent).toEqual(['679 Queen St W']);
+   });
+   // Dated 2026-11-25 (task-465 T16; prior title kept: "no push while fetching; edit then retype pushes again").
+@@ -163,7 +166,7 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
+     expect(screen.queryByTestId('parcel-search-select')).toBeNull();
+     expect(screen.queryAllByRole('radio')).toHaveLength(0);
+     fireEvent.press(screen.getByTestId('parcel-candidate-5191692'));
+-    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5191692');
++    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5191692?addr=383%20Elm%20Grove%20Ave'); // task-480 commit 4 (item 11): the lot route carries addr, the address as typed or tapped; prior pin without it
+     expect(useRecentSearchesStore.getState().recent).toEqual(['383 El']);
+   });
+   it('T5 Enter on several matches keeps the rows and shows the hint; a capped list shows the refine line instead', () => {
+@@ -255,7 +258,7 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
+     mockHook = { ...mockHook, data: hitAt('5334051', '14 Norwood Ter') };
+     type('14 Norwood Ter');
+     enter();
+-    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5334051');
++    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5334051?addr=14%20Norwood%20Ter'); // task-480 commit 4 (item 11): the lot route carries addr, the address as typed or tapped; prior pin without it
+   });
+   // Dated 2026-11-25 (task-465 T12; prior title kept: "task-450 AC1 (ruled B): a street with no house number shows the refine line and keeps the rows").
+   it('T12 a street with no number: the refine line shows with the rows while typing and after Enter; no push (task-450 AC1, ruled B)', () => {
+@@ -280,7 +283,7 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
+     expect(screen.getByTestId('parcel-search-input').props.value).toBe('41 Derwyn Rd');
+     expect(mockCalls).toContain('41 Derwyn Rd');
+     expect(mockPush).toHaveBeenCalledTimes(1);
+-    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5293897');
++    expect(mockPush).toHaveBeenCalledWith('/(app)/parcel-tool/5293897?addr=41%20Derwyn%20Rd'); // task-480 commit 4 (item 11): the lot route carries addr, the address as typed or tapped; prior pin without it
+     expect(screen.queryByTestId('parcel-search-account')).toBeNull();
+   });
+   it('T14 a blank Enter does nothing', () => {
+diff --git a/mobile/__tests__/reportChecked.behaviour.test.tsx b/mobile/__tests__/reportChecked.behaviour.test.tsx
+index ff9792371b35d4343dc9ceb8ea7740e513787db5..001ca3a44880d57b147efced36ec8720df3797f6 100644
+--- a/mobile/__tests__/reportChecked.behaviour.test.tsx
++++ b/mobile/__tests__/reportChecked.behaviour.test.tsx
+@@ -12,28 +12,32 @@ require('react-native-css-interop/test');
+ import * as React from 'react';
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { AccessibilityInfo } from 'react-native';
++import { AccessibilityInfo, View } from 'react-native';
+ import { act, fireEvent, render, screen } from '@testing-library/react-native';
+ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+ 
+ jest.mock('@gorhom/bottom-sheet', () => ({ __esModule: true, ...jest.requireActual('@gorhom/bottom-sheet/mock') }));
+ const mockBack = jest.fn();
+ const mockReplace = jest.fn();
++let mockParams: Record<string, string> = { parcelId: 'PIN-777' };
+ jest.mock('expo-router', () => ({
+   useRouter: () => ({ replace: mockReplace, back: mockBack, push: jest.fn(), canGoBack: () => true }),
+-  useLocalSearchParams: () => ({ parcelId: 'PIN-777' }),
++  useLocalSearchParams: () => mockParams, // task-480 commit 2: C12 opens the lot after a semi answer (semi=answered)
+ }));
+ jest.mock('@/lib/apiClient', () => ({ fetchWithAuth: jest.fn() }));
+ jest.mock('@/store/authStore', () => ({
+   useAuthStore: Object.assign(jest.fn(() => 'tok-1'), { getState: () => ({ accessToken: 'tok-1' }), setState: jest.fn() }),
+ }));
+ jest.mock('@sentry/react-native', () => ({ captureException: jest.fn() }));
++// task-480 commit 3: the route reads the remembered semi answers (semiAnswersStore persists to MMKV; mocked here so the real store runs in memory).
++jest.mock('react-native-mmkv', () => ({ createMMKV: () => ({ getString: jest.fn(() => null), set: jest.fn(), remove: jest.fn() }) }));
+ // task-269 (PLAN-269-v6 M6): the route's Track this lot reads the tracked list; it is held out here, so these cases count the report reads only.
+ jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) }));
+ 
+ import { fetchWithAuth } from '@/lib/apiClient';
+ import { ApiError, ReportLimitError } from '@/lib/errors';
+ import { reportClock } from '@/hooks/useParcelLookup';
++import { useSemiAnswersStore } from '@/store/semiAnswersStore';
+ 
+ // eslint-disable-next-line @typescript-eslint/no-require-imports
+ const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
+@@ -67,6 +71,15 @@ const never = (): Promise<never> => new Promise(() => undefined);
+ 
+ let client: QueryClient;
+ const mount = () => render(<QueryClientProvider client={client}><Screen /></QueryClientProvider>);
++// task-480 commit 7 (dated 2026-12-01): the new cases render the screen inside a 375 px wide View (the plan's phone width, as flightCardSwipe.ui.test.tsx does).
++const mount375 = () => render(<QueryClientProvider client={client}><View style={{ width: 375 }}><Screen /></View></QueryClientProvider>);
++const DATES = (rj('src/tests/fixtures/report-page/props/ready.mobile.json').checked as { dates: { text: string; delay_ms: number } }).dates;
++/** True when the node of testID `inner` sits inside the node of testID `outer`. */
++const inside = (inner: string, outer: string): boolean => {
++  let n = screen.getByTestId(inner).parent;
++  while (n) { if (n.props.testID === outer) return true; n = n.parent; }
++  return false;
++};
+ // Station fix (2026-11-25, 41fe484d3 C1-C11 red): one synchronous advance inside one act ran every timer before any promise settled and before React
+ // rendered, so the fast read's answer (a promise, then the library's notify timer, then a render, then the report read's start) never reached the screen
+ // inside a tick. The clock now advances in steps of the screen's redraw tick, each its own act with the microtasks flushed between timers
+@@ -87,6 +100,7 @@ beforeEach(() => {
+   reportClock.reset();
+   client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } }); // no garbage-collection timer left behind a test
+   mockBack.mockClear(); mockReplace.mockClear();
++  mockParams = { parcelId: 'PIN-777' };
+   calls.fast = 0; calls.report = 0;
+   fast = () => Promise.resolve(FAST);
+   report = never;
+@@ -138,6 +152,23 @@ describe('C2 a report in at 5 s waits for the lines (RR-0176)', () => {
+   });
+ });
+ 
++// task-480 commit 7 (dated 2026-12-01; item 13; the walk PHONE-WALK-FINDINGS-20261126.md:4 (c) and (e); RR-0576 the dates line only with View report).
++describe('C2b View report is pinned above the navigation bar; the lines scroll; the dates line sits under the button', () => {
++  it('while the lines play nothing is pinned and no dates line shows; when ready, the pinned block holds the ready line, View report, then the dates line', async () => {
++    report = () => after(5000, PAGE);
++    mount375();
++    await tick(DATES.delay_ms + 500);
++    expect(screen.getByTestId('checked-scroll')).toBeTruthy();
++    expect(screen.queryByTestId('report-ready')).toBeNull();
++    expect(screen.queryByText(DATES.text)).toBeNull();
++    await tick(CHECKED.min_ms);
++    expect(inside('report-open', 'report-ready')).toBe(true);
++    expect(inside('report-ready', 'checked-scroll')).toBe(false);
++    expect(inside(`report-line-${CHECKED.groups[0]!.key}-${line(0, 0).key}`, 'checked-scroll')).toBe(true);
++    expect(screen.getByText(DATES.text)).toBeTruthy();
++  });
++});
++
+ describe('C3 still building (RR-0491)', () => {
+   it('no page at 30 s: the lines stay, the centred spinner and Loading the report…', async () => {
+     mount();
+@@ -196,6 +227,36 @@ describe('C6 no report for this lot (RR-0490 4 B, RR-0494)', () => {
+   });
+ });
+ 
++// task-480 commit 7 (dated 2026-12-01; item 12; RR-0516 item 2 "the no-report screen: centred message, no check lines", MORNING-DECISIONS.md:2677; the
++// accepted mock screen 4, RR-0517 :2681).
++describe('C6b no report after the lines began', () => {
++  it('a miss at 2.5 s, after lines were shown: the centred screen, the note, no label and no lines; Back to search goes back', async () => {
++    report = () => after(2500, MISS);
++    mount375();
++    await tick(1000);
++    expect(screen.getByText(line(0, 0).verb)).toBeTruthy(); // the lines began
++    await tick(2500);
++    expect(screen.getByText(LIFE.miss!)).toBeTruthy();
++    expect(screen.getByText(OWN['miss.note']!)).toBeTruthy();
++    expect(OWN['miss.note']).toBe('This lot is not counted against your reports.');
++    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
++    expect(screen.queryByTestId(`report-line-${CHECKED.groups[0]!.key}-${line(0, 0).key}`)).toBeNull();
++    expect(screen.getByText(MATCH.address)).toBeTruthy(); // the address beside Back (item 11)
++    fireEvent.press(screen.getByTestId('report-back-to-search'));
++    expect(mockBack).toHaveBeenCalledTimes(1);
++  });
++});
++
++describe('C4b the give-up ends the lines as the error ending, pinned', () => {
++  it('at 60 s the pinned block holds the failure sentence and Try again, the lines scroll above it', async () => {
++    mount375();
++    await tick(60500);
++    expect(inside('report-retry', 'report-error')).toBe(true);
++    expect(inside('report-error', 'checked-scroll')).toBe(false);
++    expect(inside(`report-line-${CHECKED.groups[0]!.key}-${line(0, 0).key}`, 'checked-scroll')).toBe(true);
++  });
++});
++
+ describe('C7 Try again after the give-up', () => {
+   it('a late page after the give-up: Try again shows it with no new read', async () => {
+     report = () => after(70000, PAGE);
+@@ -277,3 +338,59 @@ describe('C11 a refused report read shows the wall, not the failure screen', ()
+     expect(screen.queryByText(LIFE.error!)).toBeNull();
+   });
+ });
++
++// task-480 commit 2 (item 14; RR-0532 W6 B, RR-0575): after a semi answer the semi page stores its fast answered read (storeAnsweredLookup): the checking
++// entry always, the report entry only with a page. The report screen then sends no second fast read (the route carries semi), the seeded checking read
++// alone drives the lines (a disabled query returns its cache), and the held page null the semi page left in the report entry is refetched once, with
++// semi=answered, by the screen's kick effect.
++describe('C12 the lot opened after a semi answer', () => {
++  const UNSURE = { detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true };
++  it('not yet stored: the seeded checking read plays the lines with no second fast read; the held entry is read again once, with semi=answered', async () => {
++    mockParams = { parcelId: 'PIN-777', semi: 'answered' };
++    client.setQueryData(['parcel-lookup', 'PIN-777'], answer({ lotForm: UNSURE }).data); // the held answer the semi page read
++    client.setQueryData(['parcel-checking', 'PIN-777'], FAST.data); // the tap's fast answered read
++    await act(async () => { await jest.advanceTimersByTimeAsync(1); });
++    report = () => after(100, PAGE);
++    mount();
++    await tick(0);
++    expect(screen.getByText(OWN['checks.label']!)).toBeTruthy();
++    expect(screen.getByText(line(0, 0).verb)).toBeTruthy();
++    await tick(500);
++    expect(calls).toEqual({ fast: 0, report: 1 });
++    const urls = mockFetch.mock.calls.map((c) => String(c[0])).filter((u) => u.startsWith('/api/parcels/lookup'));
++    expect(urls).toEqual(['/api/parcels/lookup?parcelId=PIN-777&semi=answered']);
++    await tick(CHECKED.min_ms);
++    expect(screen.getByTestId('report-open')).toBeTruthy();
++  });
++  it('stored: the page the answered read found opens at once, no lines and no read', async () => {
++    mockParams = { parcelId: 'PIN-777', semi: 'answered' };
++    client.setQueryData(['parcel-lookup', 'PIN-777'], PAGE.data);
++    client.setQueryData(['parcel-checking', 'PIN-777'], PAGE.data);
++    mount();
++    await tick(500);
++    expect(calls).toEqual({ fast: 0, report: 0 });
++    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
++    expect(screen.queryByTestId('report-open')).toBeNull();
++    expect(screen.getByTestId('report-page')).toBeTruthy(); // round 1 p2#3: the page is drawn, not an empty screen
++  });
++});
++
++// task-480 commit 3 (item 10; RR-0532 W1 A): an answered unsure lot reopened on this phone with no route param (the answer remembered by semiAnswersStore,
++// nothing seeded in the checking entry) sends the fast read WITH semi=answered (so its lines play and the server does not hold it), then the report read
++// with semi=answered; the question is not asked again.
++describe('C13 an answered lot reopened from the phone\'s memory', () => {
++  it('the fast answered read, then the report read with semi=answered; the lines play; no redirect', async () => {
++    useSemiAnswersStore.getState().set('PIN-777', 'yes');
++    fast = () => Promise.resolve(answer({ whatWeChecked: CHECKED, lotForm: { detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true } }));
++    report = () => after(100, PAGE);
++    mount();
++    await tick(500);
++    const urls = mockFetch.mock.calls.map((c) => String(c[0])).filter((u) => u.startsWith('/api/parcels/lookup'));
++    expect(urls).toEqual(['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1', '/api/parcels/lookup?parcelId=PIN-777&semi=answered']);
++    expect(screen.getByText(OWN["checks.label"]!)).toBeTruthy();
++    await tick(line(0, 0).done_ms + STEP);
++    expect(screen.getByText(line(0, 0).text)).toBeTruthy();
++    expect(mockReplace).not.toHaveBeenCalled();
++    useSemiAnswersStore.getState().reset();
++  });
++});
+diff --git a/mobile/__tests__/reportScreen.mount.behaviour.test.tsx b/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
+index b98b45a322a61f33754d90c1b0c669b436cc1679..82ecfcf5d3f383e2045c26e76a4657d0908ba78e 100644
+--- a/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
++++ b/mobile/__tests__/reportScreen.mount.behaviour.test.tsx
+@@ -41,6 +41,9 @@ jest.mock('@/hooks/useParcelLookup', () => ({ useReportScreen: (id: unknown, sem
+ let mockTrackedLots: { lots: Array<{ parcelId: string }> } | undefined;
+ const mockTrack = jest.fn();
+ jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: mockTrackedLots }), useTrackedLotWrites: () => ({ track: mockTrack, remove: jest.fn() }) }));
++// task-480 commit 3 (item 10): the route reads the remembered semi answer through a selector of semiAnswersStore (Zustand + MMKV, mocked here as plain state).
++let mockAnswers: Record<string, string> = {};
++jest.mock('@/store/semiAnswersStore', () => ({ useSemiAnswersStore: (sel: (s: { answers: Record<string, string> }) => unknown) => sel({ answers: mockAnswers }) }));
+ 
+ // eslint-disable-next-line @typescript-eslint/no-require-imports
+ const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
+@@ -66,6 +69,7 @@ beforeEach(() => {
+   mockHook = { data: undefined, isError: false, retry: jest.fn() };
+   mockEntitlement = { data: undefined, isFetching: false, isError: false };
+   mockTrackedLots = undefined; mockTrack.mockReset();
++  mockAnswers = {};
+ });
+ const noLegacy = (): void => expect(screen.queryAllByText(LEGACY)).toEqual([]);
+ 
+@@ -147,6 +151,62 @@ describe('SRCH.METER-2 the held report screen', () => {
+   });
+ });
+ 
++// task-480 commit 4 (item 11; RR-0532 W2 A, RR-0576 Q5): the bar title is the address as typed or tapped (the addr param) on every state, a miss included;
++// with no addr it is the stored match address; the redirect to the semi question carries addr.
++describe('task-480 the bar title is the address typed or tapped', () => {
++  it('a tapped row shows what was tapped even when the server matched another lot (the 83 Ulster case)', () => {
++    mockParams = { parcelId: 'PIN-777', addr: '83 Ulster St' };
++    mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), address: '81 Ulster St' };
++    render(<Screen />);
++    expect(within(screen.getByTestId('report-title')).getByText('83 Ulster St')).toBeTruthy();
++  });
++  it('the miss shows the addr in the bar too', () => {
++    mockParams = { parcelId: 'PIN-777', addr: '12 Nowhere Rd' };
++    mockHook = { data: hit(null), isError: false, retry: jest.fn(), address: null };
++    render(<Screen />);
++    expect(screen.getByText(LIFE.miss!)).toBeTruthy();
++    expect(within(screen.getByTestId('report-title')).getByText('12 Nowhere Rd')).toBeTruthy();
++  });
++  it('no addr: the stored match address', () => {
++    mockHook = { data: hit(VIEW), isError: false, retry: jest.fn(), address: '26 Hurlingham Cres' };
++    render(<Screen />);
++    expect(within(screen.getByTestId('report-title')).getByText('26 Hurlingham Cres')).toBeTruthy();
++  });
++  it('an unsure lot goes to the question with addr', () => {
++    mockParams = { parcelId: 'PIN-777', addr: '83 Ulster St' };
++    mockHook = { data: unsureHit(null), isError: false, retry: jest.fn() };
++    render(<Screen />);
++    expect(mockReplace.mock.calls).toEqual([['/(app)/parcel-tool/semi-question?parcelId=PIN-777&addr=83%20Ulster%20St']]);
++  });
++});
++
++// task-480 commit 3 (item 10; RR-0532 W1 A): an answered lot reopened on the same phone (no route param; the answer remembered by semiAnswersStore) is not
++// asked again: the reads go out with semi=answered (so the server does not hold its page) and the page shows. Another lot's answer counts for nothing.
++describe('task-480 the remembered semi answer', () => {
++  it('reopened with no route param and a remembered answer: the hook gets answered, the page shows, no redirect', () => {
++    mockAnswers = { 'PIN-777': 'yes' };
++    mockHook = { data: unsureHit(VIEW), isError: false, retry: jest.fn() };
++    render(<Screen />);
++    expect(mockSemi.every((v) => v === 'answered')).toBe(true);
++    expect(screen.getByTestId('report-page')).toBeTruthy();
++    expect(mockReplace).not.toHaveBeenCalled();
++  });
++  it('another lot\'s answer does not count: the unsure lot is asked once', () => {
++    mockAnswers = { 'PIN-1': 'yes' };
++    mockHook = { data: unsureHit(null), isError: false, retry: jest.fn() };
++    render(<Screen />);
++    expect(mockSemi.every((v) => v === undefined)).toBe(true);
++    expect(mockReplace.mock.calls).toEqual([['/(app)/parcel-tool/semi-question?parcelId=PIN-777']]);
++  });
++  it('a stray route value still asks even with a remembered answer', () => {
++    mockAnswers = { 'PIN-777': 'yes' };
++    mockParams = { parcelId: 'PIN-777', semi: 'yes' };
++    mockHook = { data: unsureHit(null), isError: false, retry: jest.fn() };
++    render(<Screen />);
++    expect(mockReplace.mock.calls).toEqual([['/(app)/parcel-tool/semi-question?parcelId=PIN-777']]);
++  });
++});
++
+ describe('T-B2 Back is a route (FE-36; NAV-AUDIT #3, the MF-53 rule)', () => {
+   it('with history: router.back(); the control is a labelled button', () => {
+     mockHook = { data: hit(null), isError: false, retry: jest.fn() };
+

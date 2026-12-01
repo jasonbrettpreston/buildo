@@ -449,13 +449,33 @@ describe('MF-35 situation helpers', () => {
     const unique = lookup([], { parcelId: '100026', matchType: 'exact', address: '26 Hurlingham Cres' });
     const typed = M.buildSearchSituation({ ...base, input: '26 Hurlingham Cres', debounced: '26 Hurlingham Cres', data: unique });
     expect(typed.route).toBeNull();
-    expect(typed.rows).toEqual([{ parcelId: '100026', address: '26 Hurlingham Cres', route: '/(app)/parcel-tool/100026' }]);
+    // task-480 commit 4 (item 11; RR-0532 W2 A): a lot route carries addr, the address as tapped (a row: its own) or typed (Enter: the text).
+    expect(typed.rows).toEqual([{ parcelId: '100026', address: '26 Hurlingham Cres', route: '/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres' }]);
     expect(M.buildSearchSituation({ ...base, ...ran('26 Hurlingham Cres'), data: unique, isFetching: true }).route).toBeNull();
-    expect(M.buildSearchSituation({ ...base, ...ran('26 Hurlingham Cres'), data: unique }).route).toBe('/(app)/parcel-tool/100026');
+    expect(M.buildSearchSituation({ ...base, ...ran('26 Hurlingham Cres'), data: unique }).route).toBe('/(app)/parcel-tool/100026?addr=26%20Hurlingham%20Cres');
     const map = M.buildSearchSituation({ ...base, ...ran('78 Robert St'), data: withResolution('multi_parcel', { candidates: [{ parcelId: 'A', address: '78 Robert St' }, { parcelId: 'B', address: '78 Robert St' }] }) });
     expect(map.rows).toEqual([{ parcelId: 'A', address: '78 Robert St', route: '/(app)/parcel-tool/disambiguate?q=78%20Robert%20St&kind=multi_parcel' }]);
     expect(map.route).toBe('/(app)/parcel-tool/disambiguate?q=78%20Robert%20St&kind=multi_parcel');
     expect(M.buildSearchSituation({ ...base, input: 'King and Bay', debounced: 'King and Bay', data: withResolution('no_match') }).rows).toEqual([]);
+  });
+  // task-480 commit 4 (item 11; RR-0532 W2 A): the situation's routes carry addr (the 83 Ulster case: a tapped row its own address, Enter the typed text).
+  it('a tapped row carries what was tapped even when the typed text differs; Enter carries the typed text', () => {
+    const cands = lookup([{ parcelId: 'P83', address: '83 Ulster St' }, { parcelId: 'P85', address: '85 Ulster St' }]);
+    const s = M.buildSearchSituation({ ...base, input: '8 ulster', debounced: '8 ulster', data: cands });
+    expect(s.rows.map((r) => r.route)).toEqual(['/(app)/parcel-tool/P83?addr=83%20Ulster%20St', '/(app)/parcel-tool/P85?addr=85%20Ulster%20St']);
+    const unique = lookup([], { parcelId: 'P81', matchType: 'exact', address: '81 Ulster St' });
+    expect(M.buildSearchSituation({ ...base, ...ran('83 ulster st'), data: unique }).route).toBe('/(app)/parcel-tool/P81?addr=83%20ulster%20st');
+  });
+  // task-480 commit 5 (item 8; RR-0516; RR-0651 item 5: the 42 listed cities after a comma and non-M postal codes only): the outside-Toronto line shows while
+  // typing as soon as the box reads outside, before the debounce; the rows are hidden then; no comma, or a city not on the list, shows nothing until Enter.
+  it('task-480: the outside line while typing: a listed city after a comma or a non-M postal code shows it, rows hidden; otherwise nothing until Enter', () => {
+    const cands = lookup([{ parcelId: 'P1', address: '100 City Centre Dr' }]);
+    const typing = M.buildSearchSituation({ ...base, input: '100 City Centre Dr, Mississauga', debounced: '100 City Centre Dr', data: cands });
+    expect([typing.showOutside, typing.rows, typing.hint]).toEqual([true, [], null]);
+    expect(M.buildSearchSituation({ ...base, input: '1 Main St L5B 2C9', debounced: '1 Main St' }).showOutside).toBe(true);
+    expect(M.buildSearchSituation({ ...base, input: '108 yonge ottawa', debounced: '108 yonge ottawa' }).showOutside).toBe(false);
+    expect(M.buildSearchSituation({ ...base, input: '108 Yonge St, Springfield', debounced: '108 Yonge St, Springfield' }).showOutside).toBe(false);
+    expect(M.buildSearchSituation({ ...base, input: '26 Markham St', debounced: '26 Markham St' }).showOutside).toBe(false);
   });
   it('task-465: the deletion rule: rows hide once the box no longer starts with the text they were found for (case-folded); typing forward keeps them', () => {
     const at = (input: string) => M.buildSearchSituation({ ...base, input, debounced: '383 El', data: lookup([{ parcelId: 'P1', address: '383 Elm Ave' }, { parcelId: 'P2', address: '383 Elmwood Ave' }]) });
@@ -471,7 +491,8 @@ describe('MF-35 situation helpers', () => {
     expect(M.buildSearchSituation({ ...base, input: '26', debounced: '26' }).showMiss).toBe(false);
     expect(M.buildSearchSituation({ ...base, ...ran('26') }).showMiss).toBe(true);
     const out = '123 Main St, Mississauga';
-    expect(M.buildSearchSituation({ ...base, input: out, debounced: out }).showOutside).toBe(false);
+    // task-480 commit 5 (item 8; RR-0516 "3 on enter and when the city is typed"): prior pin false (Enter only). A listed city after a comma shows the line while typing.
+    expect(M.buildSearchSituation({ ...base, input: out, debounced: out }).showOutside).toBe(true);
     expect(M.buildSearchSituation({ ...base, ...ran(out) }).showOutside).toBe(true);
     expect(M.buildSearchSituation({ ...base, ...ran(out) }).showMiss).toBe(false);
     expect(M.buildSearchSituation({ ...base, input: '', debounced: '' })).toEqual(M.buildSearchSituation({ ...base }));
@@ -631,5 +652,20 @@ describe('searchWall', () => {
       expect(searchWall(e, read(active))).toBeNull();
       expect(searchWall(e, read(undefined, { isFetching: true }))).toBeNull();
     }
+  });
+});
+
+// task-480 commit 4 (item 11; RR-0532 W2 A, RR-0576 Q5 "5. fine"): the report bar title shows the address the person typed or tapped. The phone's lot route
+// carries it as the addr param (the map route's q is the precedent); the map routes carry none; it is capped at the server's q bound (120) and a blank one
+// adds nothing. parcelSearchCore.ts (the web's routes) is not touched.
+describe('task-480 the addr route param', () => {
+  it('a unique lot route carries addr; a map route and a blank addr carry none', () => {
+    expect(parcelSearchRoute('unique', { parcelId: 'PIN-777', query: '83 ulster st', addr: '83 Ulster St' })).toBe('/(app)/parcel-tool/PIN-777?addr=83%20Ulster%20St');
+    expect(parcelSearchRoute('unique', { parcelId: 'PIN-777', query: 'x', addr: '   ' })).toBe('/(app)/parcel-tool/PIN-777');
+    expect(parcelSearchRoute('multi_parcel', { query: '1 Test St', addr: '1 Test St' })).toBe('/(app)/parcel-tool/disambiguate?q=1%20Test%20St&kind=multi_parcel');
+  });
+  it('capped at 120 characters', () => {
+    const long = 'A'.repeat(130);
+    expect(parcelSearchRoute('unique', { parcelId: 'P', query: long, addr: long })).toBe(`/(app)/parcel-tool/P?addr=${'A'.repeat(120)}`);
   });
 });

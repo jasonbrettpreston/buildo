@@ -44,7 +44,9 @@ export const ConsumerParcelLookupQuerySchema = z
     // SRCH.SEMI stage 2 (task-319, MF-93; RR-0278): the semi question page sets this on its Continue fetch, so an unsure lot counts like any lot once it is answered.
     semi: z.literal('answered').optional(),
     // task-267 LOAD.2 (PLAN-267-v2 step 2, O1-A2; RR-0497 Q-e A; the semi=answered precedent): the fast read the report screen sends first, at the pick. It
-    // returns the stored page or the What we checked view (whatWeChecked) and runs no compute. It belongs to parcelId and is never sent with semi.
+    // returns the stored page or the What we checked view (whatWeChecked) and runs no compute. It belongs to parcelId. task-480 (item 14; RR-0532 W6 B,
+    // RR-0575): it may carry semi=answered, so the semi page's tap plays the check lines of a lot not yet stored before the report (prior text: "and is
+    // never sent with semi"); the flow's hold reads semi (lookup-flow.ts), so an answered fast read is not held.
     fast: z.literal('1').optional(),
   })
   .superRefine((v, ctx) => {
@@ -54,8 +56,8 @@ export const ConsumerParcelLookupQuerySchema = z
     if (v.semi !== undefined && !v.parcelId) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'semi belongs to a known lot: send it with parcelId' });
     }
-    if (v.fast !== undefined && (!v.parcelId || v.semi !== undefined)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'fast belongs to a known lot: send it with parcelId and without semi' });
+    if (v.fast !== undefined && !v.parcelId) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'fast belongs to a known lot: send it with parcelId' });
     }
   });
 export type ConsumerParcelLookupQuery = z.infer<typeof ConsumerParcelLookupQuerySchema>;

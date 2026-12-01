@@ -17,14 +17,19 @@ jest.mock('@/store/authStore', () => ({
   }),
 }));
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn() }));
+// task-480 commit 3: storeAnsweredLookup writes the remembered answer (semiAnswersStore persists to MMKV; mocked here).
+jest.mock('react-native-mmkv', () => ({ createMMKV: () => ({ getString: jest.fn(() => null), set: jest.fn(), remove: jest.fn() }) }));
 
 import { fetchWithAuth } from '@/lib/apiClient';
 import { ApiError, AccountDeletedError, RateLimitError } from '@/lib/errors';
 import { ConsumerParcelLookupResultSchema } from '@/lib/schemas';
+import { QueryClient } from '@tanstack/react-query';
+import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import {
   answeredParcelLookup,
   buildAnswerParcelLookupOptions,
+  storeAnsweredLookup,
   fetchParcelLookup,
   parcelLookupParams,
   REPORT_GIVE_UP_MS,
@@ -112,6 +117,13 @@ describe('fetchParcelLookup — Zod boundary', () => {
     mockFetch.mockResolvedValue({ data: hitResponse });
     await fetchParcelLookup({ parcelId: 'PIN-777', semi: 'answered' });
     expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered');
+  });
+
+  // task-480 commit 2 (item 14; RR-0532 W6 B): the fast read may carry the semi answer, so the semi page's tap plays the check lines before the report.
+  it('task-480: the fast flag and the semi flag go together on the parcelId form (semi first, then fast)', async () => {
+    mockFetch.mockResolvedValue({ data: hitResponse });
+    await fetchParcelLookup({ parcelId: 'PIN-777', semi: 'answered', fast: '1' });
+    expect(mockFetch).toHaveBeenLastCalledWith('/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1');
   });
 
   // task-267 LOAD.2 (PLAN-267-v2 step 4): the fast read is the parcelId form with fast=1; its checked view parses (href null) and an older server's
@@ -229,10 +241,12 @@ describe('task-457 AC2: shouldRetryParcelSearch', () => {
 describe('FIX.SEMI answeredParcelLookup and the options of useAnswerParcelLookup', () => {
   beforeEach(() => mockFetch.mockReset());
 
-  it('sends the answered lookup (semi=answered) and returns the parsed result', async () => {
+  // task-480 commit 2 (item 14): the tap's lookup is the fast answered read (prior title: "sends the answered lookup (semi=answered) and returns the
+  // parsed result"; prior URL parcelId=PIN-777&semi=answered).
+  it('sends the fast answered lookup (semi=answered and fast=1) and returns the parsed result', async () => {
     mockFetch.mockResolvedValueOnce({ data: hitResponse });
     const out = await answeredParcelLookup('PIN-777');
-    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered']]);
+    expect(mockFetch.mock.calls).toEqual([['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1']]);
     expect(out).toEqual(ConsumerParcelLookupResultSchema.parse(hitResponse));
   });
 
@@ -266,5 +280,45 @@ describe('FIX.SEMI answeredParcelLookup and the options of useAnswerParcelLookup
     expect(o.mutationFn).toBe(answeredParcelLookup);
     expect(o.retry).toBe(0);
     expect(o.networkMode).toBe('always');
+  });
+});
+
+// task-480 commit 2 (item 14; PLAN-v2 item 14 "the hook seeds ['parcel-checking', id] and, with a page, ['parcel-lookup', id] (as UPL:159)"): the answered
+// read is stored for the report screen: the checking entry always (its lines play there with no second fast read), the report entry only with a page (a
+// stored lot opens at once; a held page null is never written over the report entry).
+describe('task-480 storeAnsweredLookup', () => {
+  beforeEach(() => useSemiAnswersStore.getState().reset());
+  const parsed = () => ConsumerParcelLookupResultSchema.parse(hitResponse);
+  it('with no page: the checking entry holds the answer and the report entry is not written', () => {
+    const qc = new QueryClient();
+    const r = { ...parsed(), page: null };
+    storeAnsweredLookup(qc, 'PIN-777', r, 'no');
+    expect(qc.getQueryData(['parcel-checking', 'PIN-777'])).toBe(r);
+    expect(qc.getQueryData(['parcel-lookup', 'PIN-777'])).toBeUndefined();
+    // task-480 commit 3 (item 10): the answer is remembered on the phone, keyed by lot (the one writer of semiAnswersStore).
+    expect(useSemiAnswersStore.getState().answers['PIN-777']).toBe('no');
+  });
+  // task-480 (plan round 3 fold 4; Spec 99 §6.3, §8.1; orchestrator decision 2026-12-01 item 2): two commits of one answered read through the real writer
+  // leave one entry and notify no subscriber of the store the second time.
+  it('two commits of one answered read leave one entry and notify no store subscriber the second time', () => {
+    const qc = new QueryClient();
+    const r = { ...parsed(), page: null };
+    storeAnsweredLookup(qc, 'PIN-777', r, 'yes');
+    const before = useSemiAnswersStore.getState().answers;
+    const seen = jest.fn();
+    const off = useSemiAnswersStore.subscribe(seen);
+    storeAnsweredLookup(qc, 'PIN-777', r, 'yes');
+    off();
+    expect(seen).not.toHaveBeenCalled();
+    expect(useSemiAnswersStore.getState().answers).toBe(before);
+    expect(useSemiAnswersStore.getState().answers).toEqual({ 'PIN-777': 'yes' });
+  });
+  it('with a page: both entries hold the answer', () => {
+    const qc = new QueryClient();
+    const r = { ...parsed(), page: { layout: { details: 'collapsed' }, sections: [] } } as never;
+    storeAnsweredLookup(qc, 'PIN-777', r, 'yes');
+    expect(qc.getQueryData(['parcel-checking', 'PIN-777'])).toBe(r);
+    expect(qc.getQueryData(['parcel-lookup', 'PIN-777'])).toBe(r);
+    expect(useSemiAnswersStore.getState().answers['PIN-777']).toBe('yes');
   });
 });

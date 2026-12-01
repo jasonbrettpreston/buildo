@@ -33,7 +33,7 @@
             "props": {
               "key": "column",
               "testID": "parcel-search-column",
-              "className": "w-full px-4",
+              "className": "w-full px-[20px]",
               "style": {
                 "maxWidth": 448
               }
@@ -43,14 +43,14 @@
                 "component": "View",
                 "props": {
                   "key": "header",
-                  "className": "items-center pt-10 pb-6"
+                  "className": "items-center gap-[6px] pt-[44px] pb-[24px]"
                 },
                 "children": [
                   {
                     "component": "Text",
                     "props": {
                       "key": "wordmark",
-                      "className": "text-2xl font-bold tracking-tight text-report-ink",
+                      "className": "text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-ink",
                       "role": "header"
                     },
                     "children": [
@@ -61,7 +61,7 @@
                         "component": "Text",
                         "props": {
                           "key": "wordmark-accent",
-                          "className": "text-2xl font-bold tracking-tight text-report-amber-ink"
+                          "className": "text-[40px] leading-[44px] font-extrabold tracking-[-0.035em] text-report-amber-ink"
                         },
                         "children": [
                           {
@@ -75,7 +75,7 @@
                     "component": "Text",
                     "props": {
                       "key": "tagline",
-                      "className": "mt-1 text-[12px] font-semibold uppercase tracking-widest text-report-muted"
+                      "className": "text-[9px] leading-[12px] font-semibold uppercase tracking-[0.18em] text-report-soft"
                     },
                     "children": [
                       {
@@ -90,26 +90,16 @@
                 "props": {
                   "key": "box",
                   "testID": "parcel-search-box",
-                  "className": "w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card"
+                  "className": "w-full overflow-hidden rounded-[26px] border border-report-field bg-report-card shadow-report-card"
                 },
                 "children": [
                   {
                     "component": "View",
                     "props": {
                       "key": "bar",
-                      "className": "min-h-[52px] flex-row items-center gap-2 py-1 pl-4 pr-[6px]"
+                      "className": "min-h-[52px] flex-row items-center gap-2 py-1 pl-[20px] pr-[6px]"
                     },
                     "children": [
-                      {
-                        "component": "Icon",
-                        "props": {
-                          "key": "search-icon",
-                          "icon": "Search",
-                          "size": 18,
-                          "color": "#4d4841"
-                        },
-                        "children": []
-                      },
                       {
                         "component": "Input",
                         "props": {
@@ -128,7 +118,7 @@
                           "placeholder": {
                             "content": "search.input.placeholder"
                           },
-                          "placeholderTextColor": "#4d4841",
+                          "placeholderTextColor": "#655f55",
                           "autoCapitalize": "none",
                           "autoCorrect": false,
                           "returnKeyType": "search",
@@ -147,6 +137,27 @@
                           }
                         },
                         "children": []
+                      },
+                      {
+                        "component": "View",
+                        "props": {
+                          "key": "go",
+                          "className": "h-[44px] w-[44px] items-center justify-center"
+                        },
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "key": "search-icon",
+                              "icon": "Search",
+                              "size": 20,
+                              "color": "#4d4841",
+                              "accessibilityElementsHidden": true,
+                              "importantForAccessibility": "no-hide-descendants"
+                            },
+                            "children": []
+                          }
+                        ]
                       }
                     ]
                   },
@@ -155,7 +166,7 @@
                     "props": {
                       "key": "drop",
                       "testID": "parcel-search-drop",
-                      "className": "w-full border-t border-report-line"
+                      "className": "w-full border-t border-report-line pt-[10px] pb-[6px]"
                     },
                     "children": [
                       {
@@ -164,14 +175,14 @@
                           "key": "100100",
                           "testID": "parcel-candidate-100100",
                           "variant": "ghost",
-                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
+                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "derived": "label.0"
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100100"
+                            "route": "/(app)/parcel-tool/100100?addr=100%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -262,14 +273,14 @@
                           "key": "100102",
                           "testID": "parcel-candidate-100102",
                           "variant": "ghost",
-                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
+                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "derived": "label.1"
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100102"
+                            "route": "/(app)/parcel-tool/100102?addr=102%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -360,14 +371,14 @@
                           "key": "100104",
                           "testID": "parcel-candidate-100104",
                           "variant": "ghost",
-                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
+                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "derived": "label.2"
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100104"
+                            "route": "/(app)/parcel-tool/100104?addr=104%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -458,14 +469,14 @@
                           "key": "100001",
                           "testID": "parcel-candidate-100001",
                           "variant": "ghost",
-                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
+                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "derived": "label.3"
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100001"
+                            "route": "/(app)/parcel-tool/100001?addr=1%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -556,14 +567,14 @@
                           "key": "100010",
                           "testID": "parcel-candidate-100010",
                           "variant": "ghost",
-                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
+                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "derived": "label.4"
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100010"
+                            "route": "/(app)/parcel-tool/100010?addr=10%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -654,14 +665,14 @@
                           "key": "100106",
                           "testID": "parcel-candidate-100106",
                           "variant": "ghost",
-                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
+                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "derived": "label.5"
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100106"
+                            "route": "/(app)/parcel-tool/100106?addr=106%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -752,14 +763,14 @@
                           "key": "100108",
                           "testID": "parcel-candidate-100108",
                           "variant": "ghost",
-                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
+                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "derived": "label.6"
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100108"
+                            "route": "/(app)/parcel-tool/100108?addr=108%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -850,14 +861,14 @@
                           "key": "100110",
                           "testID": "parcel-candidate-100110",
                           "variant": "ghost",
-                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
+                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "derived": "label.7"
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100110"
+                            "route": "/(app)/parcel-tool/100110?addr=110%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -948,14 +959,14 @@
                           "key": "100112",
                           "testID": "parcel-candidate-100112",
                           "variant": "ghost",
-                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
+                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "derived": "label.8"
                           },
                           "onPress": {
                             "action": "push",
-                            "route": "/(app)/parcel-tool/100112"
+                            "route": "/(app)/parcel-tool/100112?addr=112%20Bathurst%20St"
                           }
                         },
                         "children": [
@@ -1046,7 +1057,7 @@
                           "key": "100114",
                           "testID": "parcel-candidate-100114",
                           "variant": "ghost",
-                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-4 py-[6px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
+                          "className": "h-auto sm:h-auto min-h-[48px] w-full flex-row items-center justify-start gap-3 rounded-none border-t border-report-line px-[20px] py-[16px] bg-transparent dark:bg-transparent active:bg-report-page dark:active:bg-report-page",
                           "accessibilityRole": "button",
                           "accessibilityLabel": {
                             "derived": "label.9"
@@ -1137,21 +1148,21 @@
                     ]
                   }
                 ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "key": "legal",
-                  "testID": "parcel-search-legal",
-                  "className": "mt-6 text-center text-[11px] leading-[15px] font-normal text-report-soft"
-                },
-                "children": [
-                  {
-                    "content": "search.legal"
-                  }
-                ]
               }
             ]
+          }
+        ]
+      },
+      {
+        "component": "Text",
+        "props": {
+          "key": "legal",
+          "testID": "parcel-search-legal",
+          "className": "pt-[16px] pb-[12px] px-[20px] text-center text-[11px] leading-[15px] font-normal text-report-soft"
+        },
+        "children": [
+          {
+            "content": "search.legal"
           }
         ]
       }
@@ -1159,8 +1170,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "3893aa2731eac197",
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "4071cba8122fcf0c"
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "cfd1ff0550f0b222",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "a9d3dd8ea90351ab"
     }
   }
 }

@@ -21,11 +21,18 @@ import { useReportScreen } from '@/hooks/useParcelLookup';
 import { useGoBack, useSettledRedirect } from '@/hooks/useParcelPageHooks';
 import { useWallState } from '@/hooks/useWallState';
 import { useTrackedLots, useTrackedLotWrites } from '@/hooks/useTrackedLots';
-import { needsSemiQuestion, semiQuestionRoute, SEMI_PARAM } from '@/lib/lotForm';
+import { ADDR_PARAM, needsSemiQuestion, semiFromRouteOrStore, semiQuestionRoute, SEMI_PARAM } from '@/lib/lotForm';
+import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 
 export default function ParcelReportScreen() {
-  const { parcelId, [SEMI_PARAM]: semi } = useLocalSearchParams<{ parcelId: string; semi?: string }>();
-  const semiParam = typeof semi === 'string' ? semi : undefined;
+  const { parcelId, [SEMI_PARAM]: semi, [ADDR_PARAM]: addr } = useLocalSearchParams<{ parcelId: string; semi?: string; addr?: string }>();
+  // task-480 commit 4 (item 11; RR-0532 W2 A, RR-0576 Q5): the bar title is the address as typed or tapped (addr) on every state, a miss included; with
+  // none (the map page, a deep link) the stored match address. Drawn as plain text; capped where it is written (lotForm.ts addrParam).
+  const addrParam = typeof addr === 'string' && addr.trim() !== '' ? addr : undefined;
+  // task-480 commit 3 (item 10; RR-0532 W1 A): the route value first, else this phone's remembered answer (semiAnswersStore, read by selector), so an answered
+  // lot reopened here is not asked again and its reads go out with semi=answered (the server holds an unsure lot's page without it).
+  const remembered = useSemiAnswersStore((s) => (parcelId ? s.answers[parcelId] : undefined));
+  const semiParam = semiFromRouteOrStore(typeof semi === 'string' ? semi : undefined, remembered);
   const r = useReportScreen(parcelId, semiParam);
   const { data, isFetching, error } = r;
   // task-452 SEARCHFIX.4: a refused lookup (limit, expired) shows the wall once the entitlement read has answered; while it is pending the loading
@@ -35,7 +42,7 @@ export default function ParcelReportScreen() {
   // redirect fires once, on the first settled data (Spec 99 §6.5), never on a background refetch; a `semi` param means it was answered, and an older
   // server that sends no lotForm never asks. Clear semis and clear detached lots stay on the report.
   const ask = needsSemiQuestion(data, semiParam);
-  useSettledRedirect(ask && parcelId ? semiQuestionRoute(parcelId) : null, isFetching);
+  useSettledRedirect(ask && parcelId ? semiQuestionRoute(parcelId, addrParam) : null, isFetching);
   // SRCH.METER-2 (task-360, UX-2c): the server holds an unsure lot's page (null) until the answer, so while the question is owed the screen shows the loading
   // state, never the miss text, on the settled render before the redirect above fires.
   const { view, lifecycle, screen } = reportScreenState({
@@ -61,7 +68,7 @@ export default function ParcelReportScreen() {
   return (
     <ReportPageHost
       view={view} lifecycle={waiting ? 'loading' : lifecycle} content={REPORT_SLICE.content} onRetry={r.retry} onBack={onBack} wall={view === null ? wall : null}
-      screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={r.address} onOpen={r.open}
+      screen={waiting ? 'holding' : screen} checked={ask ? null : r.checked} lineElapsedMs={r.lineElapsedMs} address={addrParam ?? r.address} onOpen={r.open}
       track={{ state: tracked ? 'tracked' : saveFailed ? 'failed' : 'track', onTrack }}
     />
   );

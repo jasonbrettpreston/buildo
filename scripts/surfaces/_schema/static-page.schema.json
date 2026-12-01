@@ -860,28 +860,49 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "role",
-              "icon",
-              "content",
-              "action"
-            ],
-            "properties": {
-              "role": {
-                "const": "back"
+            "$comment": "task-480 commit 2 (item 9; RR-0516 \"1 y\"): a bar part is Back (an icon, a label key, the back action) or the title (one value name the binding supplies, drawn as a derived ref after Back; no icon, no content key, no action). Prior: the back part alone.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "icon",
+                  "content",
+                  "action"
+                ],
+                "properties": {
+                  "role": {
+                    "const": "back"
+                  },
+                  "icon": {
+                    "$ref": "#/$defs/icon"
+                  },
+                  "content": {
+                    "$ref": "#/$defs/contentKey"
+                  },
+                  "action": {
+                    "const": "back"
+                  }
+                }
               },
-              "icon": {
-                "$ref": "#/$defs/icon"
-              },
-              "content": {
-                "$ref": "#/$defs/contentKey"
-              },
-              "action": {
-                "const": "back"
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "value"
+                ],
+                "properties": {
+                  "role": {
+                    "const": "title"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
               }
-            }
+            ]
           }
         }
       }
