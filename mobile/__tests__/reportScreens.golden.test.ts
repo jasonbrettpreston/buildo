@@ -14,7 +14,7 @@
 // carries Back to search (RR-0490 4 B) and the label Checks for this lot is content (RR-0493).
 import fs from 'node:fs';
 import path from 'node:path';
-import { backProps, checkedProps, lifecycleProps, reportProps, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi } from '@/components/surfaces/ReportBinding';
+import { backProps, checkedProps, lifecycleProps, reportProps, reportScreenState, REPORT_UI_CLOSED, UNSHOWN, type CheckedView, type LifecycleState, type PageView, type PropsNode, type ReportScreen, type ReportUi, type ScreenSignals } from '@/components/surfaces/ReportBinding';
 import { resolveValue, type SurfaceActions } from '@/components/surfaces/SurfaceRenderer';
 import { REPORT_PENDING } from '@/constants/reportPage';
 
@@ -126,20 +126,65 @@ describe('MF-48 mobile REPORT props goldens', () => {
       const c = { content: {}, data: { contract: {}, derived: { checked: g.checked }, page: undefined }, actions: noActions };
       for (const r of refs(g.props, 'derived')) expect([n, r, typeof resolveValue({ derived: r }, c)]).toEqual([n, r, 'string']);
       const content = refs(g.props, 'content');
-      expect(content[0]).toBe('checks.label');
+      expect([n, content[0]]).toEqual([n, n === 'miss_lines' ? 'states.lifecycle.miss' : 'checks.label']); // task-480 commit 7: a miss draws no label and no lines
       expect(JSON.stringify(g.props)).not.toContain('skip');
     }
     expect(refs(goldens.ready!.props, 'derived')).toEqual(expect.arrayContaining(['checked.ready.text', 'checked.open.text']));
     expect(refs(goldens.holding!.props, 'content')).toEqual(['checks.label', 'states.lifecycle.loading']);
     expect(refs(goldens.error_lines!.props, 'content')).toEqual(['checks.label', 'states.lifecycle.error', 'retry.text']);
-    expect(refs(goldens.miss_lines!.props, 'content')).toEqual(['checks.label', 'states.lifecycle.miss', 'back_to_search.text']);
+    // Dated 2026-12-01 (task-480 commit 7, item 12; RR-0516 item 2, MORNING-DECISIONS.md:2677, operator verbatim "1 y 2 y ...", replaces RR-0492 item 2 for a
+    // miss; the accepted mock screen 4, RR-0517 :2681; prior pin ['checks.label', 'states.lifecycle.miss', 'back_to_search.text']): a miss that arrives after
+    // lines were shown draws the centred no-report screen, the same tree as the lifecycle miss, with no check lines.
+    expect(refs(goldens.miss_lines!.props, 'content')).toEqual(['states.lifecycle.miss', 'miss.note', 'back_to_search.text']);
+    expect(goldens.miss_lines!.props).toStrictEqual(lifecycleProps('miss'));
     expect(refs(goldens.checking!.props, 'content')).toEqual(['checks.label']);
     // the endings keep the lines as far as they got: the golden's lines are exactly those whose delay has come
     for (const n of CHECKED_STATES) {
       const g = goldens[n]!;
       const ck = g.checked as CheckedView;
-      const shown = ck.groups.flatMap((x) => x.lines.filter((l) => l.delay_ms <= (g.elapsed_ms as number)).map((l) => `line-${x.key}-${l.key}`));
+      const shown = n === 'miss_lines' ? [] : ck.groups.flatMap((x) => x.lines.filter((l) => l.delay_ms <= (g.elapsed_ms as number)).map((l) => `line-${x.key}-${l.key}`)); // task-480 commit 7: a miss keeps no lines
       expect([n, nodes(g.props as unknown as PropsNode).map((x) => String(x.props.key)).filter((k) => k.startsWith('line-'))]).toEqual([n, shown]);
+    }
+  });
+  // task-480 commit 7 (dated 2026-12-01; items 12 and 13; the phone walk PHONE-WALK-FINDINGS-20261126.md:4 "(c) ... the report ready button ... is hidden under
+  // the naviational shell", "(d) Teh page is locked and you cant scroll", "(e) The bylaw results dated line needs to be much much smaller and located beneath
+  // the button"; the accepted mock screens 3 (.pinned, .dates) and 4 (.centre), RR-0517 MD:2681; RR-0576 the dates line only with View report).
+  it('task-480 item 13: the label and lines scroll; the end area is pinned after the scroll; the dates line only with View report, under it, at 10/14', () => {
+    const kids = (n: string): PropsNode[] => (goldens[n]!.props as unknown as PropsNode).children as PropsNode[];
+    expect(kids('checking').map((c) => [c.component, c.props.key])).toEqual([['ScrollView', 'checked-scroll']]);
+    for (const [n, end] of [['ready', 'report-ready'], ['holding', 'report-holding'], ['error_lines', 'report-error']] as const) {
+      expect([n, kids(n).map((c) => [c.component, c.props.key, c.props.testID ?? null])]).toEqual([n, [['ScrollView', 'checked-scroll', 'checked-scroll'], ['View', 'end', end]]]);
+      expect([n, nodes(kids(n)[0]!).some((x) => x.props.key === 'end' || x.props.key === 'dates')]).toEqual([n, false]);
+      expect([n, nodes(kids(n)[0]!).filter((x) => x.props.key === 'label' || String(x.props.key).startsWith('line-')).length > 0]).toEqual([n, true]);
+    }
+    const pinned = kids('ready')[1]!;
+    expect(pinned.children.map((c) => (c as PropsNode).props.key)).toEqual(['ready', 'open', 'dates']);
+    const dates = pinned.children[2] as PropsNode;
+    expect(String(dates.props.className).split(' ')).toEqual(expect.arrayContaining(['text-[10px]', 'leading-[14px]', 'text-center']));
+    expect(String(pinned.props.className).split(' ')).toEqual(expect.arrayContaining(['border-t', 'pt-[10px]', 'px-[20px]', 'pb-[12px]', 'gap-[6px]']));
+    for (const n of ['checking', 'holding', 'error_lines']) expect([n, refs(goldens[n]!.props, 'derived').includes('checked.dates.text')]).toEqual([n, false]);
+    const err = kids('error_lines')[1]!;
+    expect(refs(err, 'content')).toEqual(['states.lifecycle.error', 'retry.text']);
+  });
+  it('task-480 item 12: the miss is the centred screen: the tile with the document glyph, the heading, the note, Back to search last at 48 px; loading and error untouched', () => {
+    const m = lifecycleProps('miss');
+    expect(m.children.map((c) => (c as PropsNode).props.key)).toEqual(['miss-centre', 'back-to-search']);
+    const centre = m.children[0] as PropsNode;
+    expect(centre.children.map((c) => (c as PropsNode).props.key)).toEqual(['miss-tile', 'message', 'miss-note']);
+    expect(nodes(centre.children[0] as PropsNode).map((x) => x.component)).toEqual(['View', 'Svg', 'SvgPolygon', 'SvgLine', 'SvgLine']);
+    expect(String((centre.children[1] as PropsNode).props.className).split(' ')).toEqual(expect.arrayContaining(['text-[20px]', 'leading-[26px]', 'font-bold']));
+    expect(String((centre.children[2] as PropsNode).props.className).split(' ')).toEqual(expect.arrayContaining(['max-w-[260px]', 'text-[14px]', 'leading-[20px]']));
+    const back = m.children[1] as PropsNode;
+    expect([back.props.testID, back.props.onPress]).toEqual(['report-back-to-search', { action: 'back' }]);
+    expect(String(back.props.className).split(' ')).toEqual(expect.arrayContaining(['min-h-[48px]', 'rounded-[14px]', 'border-report-field', 'bg-transparent']));
+    expect(checkedProps(goldens.miss_lines!.checked as CheckedView, 2500, 'miss')).toStrictEqual(m);
+    for (const n of ['loading', 'error'] as const) expect(lifecycleProps(n)).toStrictEqual(goldens[n]!.props);
+  });
+  it('task-480 (Spec 99 8.3): the screen state reads no isFetching: the same signals with a refetch running give the same screen and pinned end', () => {
+    const ck = goldens.ready!.checked as CheckedView;
+    const base: ScreenSignals = { data: { page: null }, checked: ck, isError: false, elapsedMs: 30000, gaveUp: false, answeredThisVisit: false, opened: false, linesFull: false };
+    for (const sig of [base, { ...base, data: { page: viewOf('page_v21') } }, { ...base, gaveUp: true }]) {
+      expect(reportScreenState({ ...sig, isFetching: true } as ScreenSignals)).toEqual(reportScreenState({ ...sig, isFetching: false } as ScreenSignals));
     }
   });
   it('T1 totality: every part of every view is shown in some UI state (closed, a panel open, How? open) or is a declared unshown role', () => {
@@ -317,7 +362,8 @@ describe('MF-48 mobile REPORT props goldens', () => {
       const t = lifecycleProps(n as LifecycleState);
       // MF-48 Stage B (B-4 b): the error state also carries Retry, its text the content key retry.text ("Try again"). task-317 (RR-0490 4 B): the miss
       // state carries Back to search, its text the content key back_to_search.text.
-      expect(refs(t, 'content')).toEqual([`states.lifecycle.${n}`, ...(n === 'error' ? ['retry.text'] : []), ...(n === 'miss' ? ['back_to_search.text'] : [])]);
+      // task-480 commit 7 (dated 2026-12-01; item 12, the accepted mock screen 4): + miss.note on the miss (prior: the message and Back to search only).
+      expect(refs(t, 'content')).toEqual([`states.lifecycle.${n}`, ...(n === 'error' ? ['retry.text'] : []), ...(n === 'miss' ? ['miss.note', 'back_to_search.text'] : [])]);
       expect(nodes(t).some((x) => x.component === 'ActivityIndicator')).toBe(n === 'loading');
     }
   });

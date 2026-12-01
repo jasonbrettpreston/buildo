@@ -54,20 +54,37 @@ export const REPORT_PAGE_LAYOUT = {
   tracked: 'min-h-[44px] ml-auto rounded-[12px] bg-transparent px-[12px] h-auto shadow-none opacity-100',
   trackedText: 'text-[15px] leading-[20px] font-semibold text-report-muted',
   trackFailed: 'px-[8px] pb-[8px] text-[14px] leading-[20px] font-normal text-report-no',
-  check: 'flex-1 gap-[18px] bg-report-page px-[16px] pb-[24px] pt-[20px]',
+  // task-480 commit 7 (dated 2026-12-01; item 13; the walk PHONE-WALK-FINDINGS-20261126.md:4 (c), (d), (e); the accepted mock screen 3 .pinned/.dates, RR-0517
+  // MORNING-DECISIONS.md:2681; RR-0576): the label and lines scroll (checkScroll, check the body inside it); the end area is a block pinned after the scroll,
+  // above the shelf (checkEnd: pad 10/20/12, a hairline, gap 6); the dates line sits under View report at 10/14. Prior values kept as text: check 'flex-1
+  // gap-[18px] bg-report-page px-[16px] pb-[24px] pt-[20px]' (one plain View); checkDates 'text-[13px] leading-[18px] font-normal text-report-quiet';
+  // checkEnd 'mt-auto gap-[12px] border-t border-report-line pt-[8px]'.
+  checkHost: 'flex-1 bg-report-page',
+  checkScroll: 'flex-1',
+  check: 'gap-[18px] px-[16px] pb-[24px] pt-[20px]',
   checkLabel: 'text-[12px] leading-[16px] font-semibold uppercase tracking-[0.06em] text-report-quiet',
   checkLines: 'gap-[9px]',
   checkLine: 'flex-row items-start gap-[10px]',
   checkText: 'flex-1 text-[14px] leading-[20px] font-normal text-report-ink',
   checkWait: 'flex-1 text-[14px] leading-[20px] font-normal text-report-quiet',
-  checkDates: 'text-[13px] leading-[18px] font-normal text-report-quiet',
-  checkEnd: 'mt-auto gap-[12px] border-t border-report-line pt-[8px]',
+  checkDates: 'text-center text-[10px] leading-[14px] font-normal text-report-soft',
+  checkEnd: 'gap-[6px] border-t border-report-line bg-report-page px-[20px] pt-[10px] pb-[12px]',
   checkReady: 'text-[16px] leading-[22px] font-semibold text-report-ink',
   checkEndText: 'text-[16px] leading-[22px] font-semibold text-report-ink',
   open: 'min-h-[48px] items-center justify-center rounded-[12px] bg-report-amber h-auto shadow-none opacity-100 active:bg-report-amber',
   openText: 'text-[16px] leading-[24px] font-semibold text-report-ink',
   checkHold: 'mt-auto flex-row items-center justify-center gap-[12px] pt-[8px]',
   checkHoldText: 'text-center text-[14px] leading-[20px] font-normal text-report-muted',
+  // task-480 commit 7 (dated 2026-12-01; item 12; RR-0516 item 2; the accepted mock screen 4 .centre/.ic/.btn.ghost): the no-report screen, miss-only keys (the
+  // lifecycle, lifecycleText, retry and retryText keys of loading and error are unchanged): the message centred, Back to search at the bottom, 16 above the
+  // shelf; the 56 px round white tile with the document glyph (Svg kinds, string props as the tick); the heading 700 20/26; the note 14/20, at most 260 wide.
+  missScreen: 'flex-1 bg-report-page px-[20px] pb-[16px]',
+  missCentre: 'flex-1 items-center justify-center gap-[10px] px-[8px]',
+  missTile: 'h-[56px] w-[56px] items-center justify-center rounded-full bg-report-card',
+  missTitle: 'mt-[6px] text-center text-[20px] leading-[26px] font-bold tracking-[-0.01em] text-report-ink',
+  missNote: 'max-w-[260px] text-center text-[14px] leading-[20px] font-normal text-report-soft',
+  missBack: 'min-h-[48px] w-full items-center justify-center rounded-[14px] border border-report-field bg-transparent h-auto shadow-none opacity-100 active:bg-report-line',
+  missBackText: 'text-[15px] leading-[20px] font-semibold text-report-ink',
   // page top
   title: 'text-[28px] leading-[34px] font-bold tracking-tight text-report-ink',
   address: 'text-[18px] leading-[24px] font-semibold text-report-ink -mt-[16px]',

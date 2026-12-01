@@ -12,7 +12,7 @@ require('react-native-css-interop/test');
 import * as React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -71,6 +71,15 @@ const never = (): Promise<never> => new Promise(() => undefined);
 
 let client: QueryClient;
 const mount = () => render(<QueryClientProvider client={client}><Screen /></QueryClientProvider>);
+// task-480 commit 7 (dated 2026-12-01): the new cases render the screen inside a 375 px wide View (the plan's phone width, as flightCardSwipe.ui.test.tsx does).
+const mount375 = () => render(<QueryClientProvider client={client}><View style={{ width: 375 }}><Screen /></View></QueryClientProvider>);
+const DATES = (rj('src/tests/fixtures/report-page/props/ready.mobile.json').checked as { dates: { text: string; delay_ms: number } }).dates;
+/** True when the node of testID `inner` sits inside the node of testID `outer`. */
+const inside = (inner: string, outer: string): boolean => {
+  let n = screen.getByTestId(inner).parent;
+  while (n) { if (n.props.testID === outer) return true; n = n.parent; }
+  return false;
+};
 // Station fix (2026-11-25, 41fe484d3 C1-C11 red): one synchronous advance inside one act ran every timer before any promise settled and before React
 // rendered, so the fast read's answer (a promise, then the library's notify timer, then a render, then the report read's start) never reached the screen
 // inside a tick. The clock now advances in steps of the screen's redraw tick, each its own act with the microtasks flushed between timers
@@ -143,6 +152,23 @@ describe('C2 a report in at 5 s waits for the lines (RR-0176)', () => {
   });
 });
 
+// task-480 commit 7 (dated 2026-12-01; item 13; the walk PHONE-WALK-FINDINGS-20261126.md:4 (c) and (e); RR-0576 the dates line only with View report).
+describe('C2b View report is pinned above the navigation bar; the lines scroll; the dates line sits under the button', () => {
+  it('while the lines play nothing is pinned and no dates line shows; when ready, the pinned block holds the ready line, View report, then the dates line', async () => {
+    report = () => after(5000, PAGE);
+    mount375();
+    await tick(DATES.delay_ms + 500);
+    expect(screen.getByTestId('checked-scroll')).toBeTruthy();
+    expect(screen.queryByTestId('report-ready')).toBeNull();
+    expect(screen.queryByText(DATES.text)).toBeNull();
+    await tick(CHECKED.min_ms);
+    expect(inside('report-open', 'report-ready')).toBe(true);
+    expect(inside('report-ready', 'checked-scroll')).toBe(false);
+    expect(inside(`report-line-${CHECKED.groups[0]!.key}-${line(0, 0).key}`, 'checked-scroll')).toBe(true);
+    expect(screen.getByText(DATES.text)).toBeTruthy();
+  });
+});
+
 describe('C3 still building (RR-0491)', () => {
   it('no page at 30 s: the lines stay, the centred spinner and Loading the report…', async () => {
     mount();
@@ -198,6 +224,36 @@ describe('C6 no report for this lot (RR-0490 4 B, RR-0494)', () => {
     fireEvent.press(screen.getByTestId('report-back-to-search'));
     fireEvent.press(screen.getByTestId('report-back-to-search'));
     expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+// task-480 commit 7 (dated 2026-12-01; item 12; RR-0516 item 2 "the no-report screen: centred message, no check lines", MORNING-DECISIONS.md:2677; the
+// accepted mock screen 4, RR-0517 :2681).
+describe('C6b no report after the lines began', () => {
+  it('a miss at 2.5 s, after lines were shown: the centred screen, the note, no label and no lines; Back to search goes back', async () => {
+    report = () => after(2500, MISS);
+    mount375();
+    await tick(1000);
+    expect(screen.getByText(line(0, 0).verb)).toBeTruthy(); // the lines began
+    await tick(2500);
+    expect(screen.getByText(LIFE.miss!)).toBeTruthy();
+    expect(screen.getByText(OWN['miss.note']!)).toBeTruthy();
+    expect(OWN['miss.note']).toBe('This lot is not counted against your reports.');
+    expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
+    expect(screen.queryByTestId(`report-line-${CHECKED.groups[0]!.key}-${line(0, 0).key}`)).toBeNull();
+    expect(screen.getByText(MATCH.address)).toBeTruthy(); // the address beside Back (item 11)
+    fireEvent.press(screen.getByTestId('report-back-to-search'));
+    expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('C4b the give-up ends the lines as the error ending, pinned', () => {
+  it('at 60 s the pinned block holds the failure sentence and Try again, the lines scroll above it', async () => {
+    mount375();
+    await tick(60500);
+    expect(inside('report-retry', 'report-error')).toBe(true);
+    expect(inside('report-error', 'checked-scroll')).toBe(false);
+    expect(inside(`report-line-${CHECKED.groups[0]!.key}-${line(0, 0).key}`, 'checked-scroll')).toBe(true);
   });
 });
 
