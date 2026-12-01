@@ -1,0 +1,28 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T14:54:47.317Z file_sha256=eeb10ee9457bd09ed4dfec47e56c5122087117f17d4a074e4f98fb7d26470dd2 prompt_sha256=86c651a526343513d1aa6d00c949baf478f99144fa6a8788e1a86cb8f9ec8a01
+🔍 Lens review of docs/reports/reviews/task-484/in-plan-compliance-inc-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — task-484 acceptance #1 "Every value the shell draws is read from the stored field named in the card's field table, or shows not yet available" — plan §3 "**Most space tag**: ... No stored field holds the winner; RR-0646 asks to be told this (OPERATOR QUESTION 5)" with Q5 "Default: yes" — the tag is a value drawn from a computed flag, not a stored field, and does not show not yet available; the plan ships it on its own default — ship the tag as not yet available, or land the operator's Q5 answer before commit 3.
+BUG severity=HIGH — doc-4 "| E1 | Coming soon (page, every scenario) | main | text | | BUILT-NO-DATA |" — plan commit 3 "The `soon` section is removed (the frozen mock draws none; landing precedent drop "soon")" — a built, ruled element on every scenario is deleted and the only authority cited (RR-0634) is quoted by the plan, not pasted — keep the soon section, or land a dated ruling retiring E1 before commit 3.
+BUG severity=HIGH — RR-0537 "We list the favorite when it arrives as a function in the report (heart it)" and RR-0538 "Tracked Lots: largest option until a favourite" — plan F13 "TrackedBinding.tsx:11 says "favourite line is MF-55 ... not drawn"" — the plan makes the favourite arrive (commit 4 GET `favourite`, commit 5 heart) but no step makes the Tracked Lots row draw it or prefer it over the largest, and §9 names no owner for that — add the row's favourite line and the largest-until-favourite selection to commits 4/5, or list it in §9 with an owner.
+DEFER severity=MED — doc-4 "| SUM | Summary item at the top, one per option: smaller photo + option name + Max build estimate | main | NOT-BUILT | MF-83 | BUILT-NO-DATA |" — plan §3 "Summary (one section; refs only, fe.41)" listing only "Items 1 to 8, label and title" and Max build, §9 silent on the summary photo — the SUM row's smaller photo is neither built nor deferred, and doc-4's narrower F-SUMMARY definition is not reconciled with it — state which definition governs and where the summary photo lands.
+DEFER severity=MED — doc-4 "| R+7 | Status word for a number with no row: "Not yet evaluated" (page, every scenario) | main | ruled after the brief | CO.3 | BUILT |" — plan §3 "**Option 6**: missing. Increment not built (MB-107, laneway; RR-0654). NYA." plus pending.available "Not yet available" — a built ruled status word is replaced on no-row numbers without a dated supersession note — keep "Not yet evaluated" for numbers with no row and use the new word only for values with no field, or record the supersession in commit 1.
+DEFER severity=MED — RR-0465 "task 455 (a confidence word per reading) moves to Increment 1·D beside task 76 (names RR-0465)" — plan §4 "Contributes: the confidence word on the frame's reading (the tile)" — the plan builds part of task-455 inside card 1 while the pasted decision places task-455 in 1·D, with no note on which governs — record the supersession in the joining note, or leave the confidence badge to the 1·D card.
+DEFER severity=LOW — doc-4 "| TB.1 | Phone top bar | main | NOT-BUILT | MF-83 |" and "| TB.2 | Web top bar | main | NOT-BUILT | MF-83 LS.3 LS.4 |" — plan Q6 "Default: not on this card; the page is one column on every target, sq ft first, as today" covers only the rail, options sheet and units switch — the card title names the header, yet no step builds TB.1/TB.2 and no owner is named — name the top-bar owner in §9 or fold TB.1/TB.2 into Q6.
+
+MET — F-DAYLIGHT — plan §4 commit 5 — "Daylight tokens only, report-* (fe.61)" with report-colours.logic.test.ts
+MET — F-LOOKUP — plan F9 — "W returns null while MAXBLD_WEB_LIVE is false (report-page.ts:59-63)"
+MET — F-ADSLOT — plan §3 Ads and commit 3 — ad_o3 declared for the houseplex slot, no box, no creative
+MET — F-REPORT-MOBILE — plan F9 — "The web report route is notFound() and then throws until MB-44"
+MET — R+3 — plan Q6 — "not on this card; the page is one column on every target"
+MET — task-484 acceptance #2 — plan commit 5 — "a heart Button node top right of the option frame" plus the PATCH verb in commit 4
+MET — task-484 acceptance #3 — plan §3 — "It never shows a sample number" with the report-shell-fields red test
+MET — RR-0544 — plan §4 — one card task-484 with seven commits and joining tasks corrected in place
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 16   Unmet: 7
+Rules met: F-DAYLIGHT, F-LOOKUP, F-ADSLOT, F-REPORT-MOBILE, R+3, RR-0544
+
+---
+⏱  71826ms (71.8s)
+📊 Tokens — total: 34788, input: 22322, output: 12466, reasoning: 11208

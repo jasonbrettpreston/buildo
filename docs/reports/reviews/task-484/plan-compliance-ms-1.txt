@@ -1,0 +1,37 @@
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-compliance.md model=deepseek-reasoner at=2026-12-01T14:54:47.316Z file_sha256=832b8c1db413cc886e08b22f7358319394c8bc2c6e975dd86549668693d9b531 prompt_sha256=cf15d5189cf774b94dd18cb32cf78dfb7df0aea70ac80324dc883c73eab8e203
+🔍 Lens review of docs/reports/reviews/task-484/in-plan-compliance-ms-1.txt (model: deepseek-reasoner)
+
+BUG severity=HIGH — Acceptance #1 "Every value the shell draws is read from the stored field named in the card's field table, or shows not yet available" — plan field table "Most space tag: decided by the producer at read time from the stored sizes of shown options ... It is sent as page flags most_space_o1 … most_space_o8" — the tag is a value the shell draws that is neither read from a named stored field nor NYA, and the default builds it — default the tag to NYA until OPERATOR QUESTION 5 is answered, or name the stored field that carries the winner.
+
+BUG severity=HIGH — card description "A value with no stored field shows not yet available, never a sample number." — plan "Footer "Data as of": bylaw_resolution_lots.resolved_at ... Default: NYA." and "Backs onto a laneway (value): parcels.abuts_laneway. Decl ... Default: NYA until a lineage column is found." — both values do have stored fields, so the card requires the stored value, not NYA, yet NYA is the built default — build the stored value and treat the binding-source row and the laneway lineage as blockers, not as reasons to default to NYA.
+
+BUG severity=HIGH — RR-0537 "We list the favorite when it arrives as a function in the report (heart it) - this should be a function of the report - add to the next incrment - display it here." — plan commit 4 "GET: each lot gains `favourite: string | null`." with F13 "TrackedBinding.tsx:11 says "favourite line is MF-55 ... not drawn"" — the data is added to the list but no commit step and no file (TrackedBinding.tsx is absent from Files) draws the favourite on the Tracked Lots row — add mobile/src/components/surfaces/TrackedBinding.tsx to commit 5 and render the favourite from the GET field.
+
+DEFER severity=MED — RR-0537 "CoA number for the favourite wanted" — NONE — the plan produces no CoA number for the favourite anywhere, routing CoA to task-487 in section 9 only — name the CoA-number producer for the favourite or record a dated deferral with its owner.
+
+DEFER severity=MED — increment objective "The shared slice pieces are built once with this first slice" / "the route (MB-44 W), the headline table (MB-38), the text registry, the cost capture, the CoA mechanism, the check" — plan section 9 "The live web mount of the report and the heart: MB-44 / MF-44", "Costs: task-214 (J10 run)", "task-487 (CoA and neighbours)" — three named shared-slice pieces are deferred out of this first slice — bring them into this card or get a dated operator ruling superseding the bullet.
+
+DEFER severity=MED — card description "The approved design is the round 4 report mock (RR-0634 frozen; filled from dev for lot 173273 ...)" — plan F7 "the mock draws frontage × depth to two decimals ("7.61 m × 33.57 m", FR:135); len1 gives one." — the plan knowingly renders a frozen-design value at a different precision — use a two-decimal length rule matching the mock, or record a dated ruling for one decimal.
+
+MET — Acceptance #2 — plan commit 5 "a heart Button node top right of the option frame" plus commit 4 PATCH — heart top right of the option that writes the favourite on the phone binding.
+
+MET — Acceptance #3 — plan "Until then the shell shows NYA ... It never shows a sample number." — no sample number is drawn for a real lot.
+
+MET — RR-0538 "largest option until a favourite" — plan "pickRowOption takes the largest size, and a tie keeps the earlier option. That is RR-0538's server-side precedent for "largest wins"." — largest-wins preserved for the row and the tag.
+
+MET — RR-0465 "task 455 ... moves to Increment 1·D beside task 76" — plan "task-455 notes: moved to 1·D (RR-0465 "B")" and the confidence word built on the frame — task 455 is placed in 1·D.
+
+MET — RR-0544 "we also creating larger cards/tasks" — plan "One larger card (RR-0544)" and "One card, seven commits" — one larger card, not several.
+
+MET — project objective "we need one plan - we can only execute one plan" — plan "PLAN-484-v1 (planner, 2026-12-01)" — a single plan for the card.
+
+REJECT — increment objective "Detached house, core numbers only" — that the plan builds eight option frames, eight titles and the heart write path beyond detached-house core numbers — the card itself names "Options 6, 7, 8 show not yet available" and "New here, no task today: the heart's write path", so the specific governing text for this change authorises them.
+
+VERDICT: FAIL on compliance with the pasted clauses
+Clauses checked: 24   Unmet: 3
+Rules met: none
+
+---
+⏱  105799ms (105.8s)
+📊 Tokens — total: 31144, input: 18572, output: 12572, reasoning: 11442
