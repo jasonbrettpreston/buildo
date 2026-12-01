@@ -74,3 +74,34 @@ STATUS: blocked: commit 1 landed 5f90d6a1c; commit 2 refused by an off-Files-lin
 - Outside the plan, for the orchestrator: the base 503fdee31 is the task-474 merge commit on the board, so the brief's range diff also carries task-474's later changes to shared Files-line paths (.cursor/MCFRONTEND-QUEUE.md +10/-2, Spec 126 +6 of which 2 are task-74's, web_landing.sample.json 1 line). That comes from the prescribed command; not trimmed by hand.
 
 STATUS: done: commits 1 (5f90d6a1c) and 2 (e02814617) landed; STATION PASS e02814617; review inputs built, review not run.
+
+## Close (2026-12-01, after the orchestrator's round-1 ruling)
+- GROUNDER.md and TRIAGE.md copied unedited (cmp identical) into docs/reports/lanes/2026-11-30/BL-MB74/.
+- Form check (tools/check-outs.sh, the BL-MCWEB474 script with paths changed): "OK 1 outputs".
+- Records commit LANDED: a55fb7201 (lane folder: TASK, in/out-code-review-p1, FINDINGS.md, GROUNDER.md, TRIAGE.md, REPORT.md, STATION.pass of e02814617; context-r3.md; task file with the three --add-ref lines by the CLI). Hook tail: commit3.out, exit 0.
+- Closing commit REFUSED by check-lane-close (attempt 1 of 6; close-refused-1.out). Exact words:
+  1. "check-lane-close: task-74: out-code-review: chunk 1 of 1 (.cursor/MCFRONTEND-QUEUE.md, backlog/tasks/task-74 - ...md, docs/reports/panels/MF-104.json, ...) is not what git diff prints for its paths (first difference at character 36608; the diff is made with the command in the brief: rule-lists.mjs DIFF_ARGS, merge-base to HEAD)"
+  2. "check-lane-close: task-74: out-code-review: the round-1 output binds at e02814617 (the commit it reviewed); 0 covered path(s) changed after it (): a fix that touches non-test code needs the whole-range round 2 at HEAD (every output re-made under the same names; the narrowed round 2 is task-414)"
+  3. "check-lane-close: GROUNDER.md: Grounder "Cairn-Ground-MB74-R1" is the same as Lane "BL-MB74" (or contains or is contained in it); a separate agent must ground" (and the same for the lane name check)
+- Cause of 1 and 2: character 36608 is the index line of the task file. The records commit a55fb7201 changed the task file (the three refs), so base..HEAD for it no longer matches the reviewed diff. The test-only skip does not apply: 0 covered paths changed, and roundSkip needs at least one. The CLI cannot put the file back byte for byte because it rewrites updated_date. The fix is one of: a non-CLI restore of the task file to its e02814617 blob (against the never-hand-edit rule), or round 2. Both need the orchestrator. Lesson: the refs belong in the closing commit, not the records commit.
+- Cause of 3: the grounder name holds "MB74", so it is read as containing the lane name. Only the grounder can fix GROUNDER.md (a new name in its header); the lane must not edit it.
+- State: HEAD a55fb7201. The task file is STAGED with status BUILT, ACs 1-8 ticked, DoD ticked except #6 (queue row not moved, per the no-queue-change instruction), Final Summary with "Review round 1: 0 fixed, 0 task, 0 ruling, 0 wontfix, 2 pile; grounder docs/reports/lanes/2026-11-30/BL-MB74/GROUNDER.md; triage docs/reports/lanes/2026-11-30/BL-MB74/TRIAGE.md". Closing message: msg4.txt.
+
+STATUS: blocked: close refused (review diff vs task file moved by records commit a55fb7201; grounder name contains MB74); needs the orchestrator's choice.
+
+## Round 2 prep: stopped (2026-12-01)
+- backlog/ cannot be left out of the reviewed diff. scripts/hooks/check-lane-close.mjs:931-935: `const cov = all.filter((p) => coveredBy(entries, p));` then `expectedPaths = cov.filter((p) => !matchesAny(exempt, p));`. The task file is on the Files line and is not in the board table's exempt list (rule-lists.json exempt: docs/reports/lanes/**, docs/reports/reviews/**, the golden globs, two generated 127 files, mobile/package-lock.json). So it is an expected path. Leaving it out is refused at :128 "changed file(s) of the task range are in no chunk, so the review never saw them". The optional list (:936, docs/reports/ and backlog/) only excuses paths that are NOT covered by the Files line (:127 extra check).
+- What the check compares: the range is L..HEAD, and a hook's HEAD is the parent of the commit being made (:928 `git diff --name-only L HEAD`; diffOf L..HEAD at :937). So CLI edits STAGED in the closing commit itself (status, Final Summary, refs) do not move the reviewed material. Only a commit between the review tip and the close moves it, as a55fb7201 did. A round 2 made at a55fb7201 with the task file in it would bind if the very next commit is the close. This is my reading of :928-937, not run.
+- Nothing built. Index unchanged (task file staged with BUILT). HEAD a55fb7201.
+
+## Round 2 inputs built at a55fb7201 (2026-12-01)
+- Diff: ~/Buildo-scratch/lanes-20261130/BL-MB74/review-r2/diff-task-74.patch (sha256 2f51c2039aeb; 13 files, task file included; base L 503fdee31). It is byte-equal to the close check's own regeneration: git --literal-pathspecs diff DIFF_ARGS L HEAD -- <covered minus exempt paths>, checked by a node script: "expected paths 13 equal: true".
+- Context: docs/reports/reviews/task-74/context-r4.md (backlog-brief.mjs, sha256 270d10a351f4; untracked).
+- Input: docs/reports/lanes/2026-11-30/BL-MB74/in-out-code-review-p1.txt, overwritten under the same name (one chunk, part 1 of 1; sha256 901dce2b1cda; modified, uncommitted). Output name for the tool: out-code-review-p1.txt. The round-1 out, FINDINGS, GROUNDER and TRIAGE still sit in the folder until round 2 overwrites them.
+- Index untouched: the tools did not need a clean index; the task file is still staged (BUILT).
+- Open for the orchestrator: the brief says the round-1 grounder and outcome files are kept outside the folder and named by one "Review round 1: ..." line in the Final Summary, in a commit of its own before the closing commit. That would touch the task file, which today's rule forbids. The staged Final Summary already holds the round 1 line, so it may need to sit in the closing commit.
+
+## Round 2 ruled and close (2026-12-01)
+- Round 2: out-code-review-p1.txt VERDICT PASS, 2 findings. Grounder Slate-Check-R2 rejected both. GROUNDER.md and TRIAGE.md were copied unedited from grounder-r2/ (cmp identical). Form check: "OK 1 outputs".
+- The round 1 grounder and triage are kept outside the folder: docs/reports/reviews/task-74/GROUNDER-OUT-r1.md and TRIAGE-OUT-r1.md (byte-equal to grounder-r1/ and to a55fb7201's copies). The Final Summary's "Review round 1" line names them, set by the CLI in the closing commit.
+- The closing commit holds the records (lane folder, context-r4.md, the two r1 files) and the task file (BUILT).

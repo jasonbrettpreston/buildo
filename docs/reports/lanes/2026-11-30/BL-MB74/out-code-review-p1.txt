@@ -1,22 +1,17 @@
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T12:51:29.071Z file_sha256=b955272cd7b3b40220bbac0177f5a21db7982765ba2ef258396c4856c920a70d prompt_sha256=e4c3cc410fef9ae82f6b6cec5f1458593ea914c119c13908d2b2446c12436500
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T12:58:44.348Z file_sha256=901dce2b1cdab15efada50843e1392660cb596d6cf9d6e3090d6aca864db23b6 prompt_sha256=86c96cad9040cb5888f37a66485f60ddf7a7729377a5f87fc8d35fa32a0089d5
 🔍 Lens review of docs/reports/lanes/2026-11-30/BL-MB74/in-out-code-review-p1.txt (model: deepseek-reasoner)
 
-DEFER severity=MED — src/lib/parcels/consumer-lookup.ts:111 "if ((c === 'lot_size_sqm' || c === 'lot_size_sqft') && num(row.lot_size_sqm) !== null && !plausibleSize(row.lot_size_sqm))" — the `lot_size_sqft` column is withheld only when `lot_size_sqm` parses, so a row with a null sqm and a present out-of-window sqft still sends the sqft number, and a mismatched pair (sqm in window, sqft out) sends the out-of-window sqft — gate each column on its own value (or on either size) instead of on `row.lot_size_sqm` alone.
-
-DEFER severity=MED — src/lib/parcels/consumer-lookup.ts:111 "num(row.lot_size_sqm) !== null && !plausibleSize(row.lot_size_sqm)" — the guard parses with `num(...)` but compares the raw `row.lot_size_sqm`, and this file adds no import of `LOT_SIZE_PLAUSIBLE_M2` (its neighbour `src/lib/parcels/what-we-checked.ts:121` does, "area >= LOT_SIZE_PLAUSIBLE_M2.min && area <= LOT_SIZE_PLAUSIBLE_M2.max"); the definition of `plausibleSize` is not in the diff (cannot see), so the third surface of the "one pinned window" is a separate implementation until shown otherwise — pass `num(row.lot_size_sqm)` and reuse the exported `LOT_SIZE_PLAUSIBLE_M2` so the lookup, the projection and the loading screen cannot drift.
-
-DEFER severity=LOW — .cursor/MCFRONTEND-QUEUE.md, new MF-104 note "the line read \"Next free id: **MF-102**\" before this note" — the line this note replaces read "Next free id: **MF-104**" (the MF-100 note two paragraphs below still says "the larger value MF-104 stays first on the line"), so the new dated note misstates its own prior value — write "MF-104" as the prior value.
-
-DEFER severity=NIT — src/tests/report-checked-producer.logic.test.ts:214 "expect(lotLines({ ...LOT, lot_size_sqm: '246.40' } as never, 1)[0]).toEqual({ key: 'area', value: '2,652 sq ft · 246 m²' });" — the enclosing `it` is still titled "N-2: an area that rounds below 1 m² is omitted" while the block now also pins the in-window sq-ft-first format, so a future failure reports against the wrong name — retitle to cover both the omitted below-window case and the kept in-window format.
-
-REJECT — src/lib/report-projection/project.ts:259 "if (implausible && shownAs === 'shown') shownAs = 'not_evaluated';" — this looks like it forgets options already `shown_as: 'hidden'` on an out-of-window lot — that is the ruled default (i), "gated, then hidden, then the lot-size reason", and L6 asserts the hidden ids stay hidden with `reason: null`.
+DEFER severity=MED — src/lib/parcels/consumer-lookup.ts:111 "if ((c === 'lot_size_sqm' || c === 'lot_size_sqft') && num(row.lot_size_sqm) !== null && !plausibleSize(row.lot_size_sqm))" — the withhold uses a `plausibleSize` helper whose definition I cannot see; if it hardcodes 50/5000 rather than reading `LOT_SIZE_PLAUSIBLE_M2` the lookup window can drift from the projection and what-we-checked windows — make `plausibleSize` read the pinned `LOT_SIZE_PLAUSIBLE_M2` (or inline the imported constant) so all three call sites share one window.
+DEFER severity=MED — src/lib/report-projection/project.ts:270 "const r = b.building_type !== null && options[b.section]?.shown_as === 'not_evaluated' ? rowOf(b.building_type, b.field) : undefined;" — the reason_text value path still reads the stored row and the pasted diff does not show it consulting the new `options[].reason`, so a part-stored out-of-window lot could render its stored sentence instead of "Not yet evaluated" (RR-0612 2b); the grounder must confirm L5's part-stored case returns SENTENCE, else prefer `options[b.section].reason` when set.
+NIT — src/lib/parcels/what-we-checked.ts:121 "Math.round(area) >= 1 && area >= LOT_SIZE_PLAUSIBLE_M2.min && area <= LOT_SIZE_PLAUSIBLE_M2.max" — the `Math.round(area) >= 1` clause is now dead once `area >= 50` holds (50 already implies a rounded value >= 1) — drop the redundant clause so the window is the only size guard.
+LOW — src/lib/parcels/consumer-lookup.ts:111 the guard keys implausibility only on `num(row.lot_size_sqm)`, so a record with a null sqm but an out-of-range `lot_size_sqft` still sends that sqft and keeps the lot's own size visible — base the withhold on whichever of sqm/sqft is present so a sqft-only record cannot leak an implausible size.
+REJECT — src/lib/report-projection/project.ts:244 "const implausible = lotSize !== null && (lotSize < LOT_SIZE_PLAUSIBLE_M2.min || lotSize > LOT_SIZE_PLAUSIBLE_M2.max);" — looks like an off-by-one at the 50 and 5,000 boundaries — correct because the window is inclusive by ruling (ONE-13 a) and L4 asserts 50 and 5000 stay in-window while 49.9 and 5000.1 are out.
 
 VERDICT: PASS on code correctness
-
 Top 3 defects (if FAIL):
-- none
+- none blocking; the deferred items above (plausibleSize drift, reason_text precedence) are for the grounder to confirm, not merge blockers.
 
 ---
-⏱  99367ms (99.4s)
-📊 Tokens — total: 53602, input: 36390, output: 17212, reasoning: 16477
+⏱  100993ms (101.0s)
+📊 Tokens — total: 55416, input: 36956, output: 18460, reasoning: 17800
