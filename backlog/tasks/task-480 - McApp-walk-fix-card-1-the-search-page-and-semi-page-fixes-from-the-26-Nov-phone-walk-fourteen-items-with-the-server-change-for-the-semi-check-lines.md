@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp480'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-01T16:15:00Z'
+updated_date: '2026-12-01T16:53:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -34,6 +34,9 @@ references:
   - >-
     compliance:ms-1-2 backlog/milestones/m-2 -
     increment-1·c-launch-shared-parts-[1-2].md
+  - docs/reports/lanes/2026-12-01/mcapp480/GROUNDER.md
+  - docs/reports/lanes/2026-12-01/mcapp480/TRIAGE.md
+  - docs/reports/lanes/2026-12-01/mcapp480/REPORT.md
 type: build
 ordinal: 174210
 ---
@@ -621,3 +624,9 @@ Session 4 (2026-12-01): round 1 fix of the five findings the separate grounder c
 
 Session 4 correction: p5#1 is NOT in this fix commit. The commit with the prereg edit was refused by the McBylaws loop gate (loop: FAIL record_missing; a modified prereg is an oracle path and needs a loop record, loop-oracle.mjs:130-139, :144). The edit is withheld (lane dir p5-1-prereg-withheld.patch); the orchestrator decides.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Review round 1: 4 fixed, 1 task, 0 ruling, 0 wontfix, 0 pile; grounder /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcapp480/grounder-r1/GROUNDER.md; triage /Users/brettpreston_macmini/Buildo-scratch/lanes-20261201/mcapp480/grounder-r1/TRIAGE.md
+<!-- SECTION:FINAL_SUMMARY:END -->
