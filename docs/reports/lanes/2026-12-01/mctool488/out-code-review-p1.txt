@@ -1,0 +1,19 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T20:50:18.584Z file_sha256=85c4d61d2f47a03adeb418779af1f1af541192ceb78ab33b7cab1c67b9080fd6 prompt_sha256=5b6f4aca8439c32157ecd04a107dcb0accc57f94118e7264386bd8176538aaac
+🔍 Lens review of docs/reports/lanes/2026-12-01/mctool488/in-out-code-review-p1.txt (model: deepseek-reasoner)
+
+DEFER severity=MED — scripts/analysis/mcbylaws-loop/loop-door-authority.mjs:193 "if (!soleOrWithOwnTaskFile(files, preregFile, first.message)) out.push('oracle_door_prereg_not_alone');" — the diff deletes the inline `files.length !== 1` guard and moves the whole "prereg plus nothing else" invariant into loop-task-file.mjs, which is not in this chunk, so nothing visible enforces the "and nothing else" half — verify the helper rejects `files.length > 2` and any second path not under `backlog/tasks/`, and keep a test where three files fail (cannot see the helper).
+
+DEFER severity=MED — scripts/analysis/mcbylaws-loop/loop-door-authority.mjs:179 "The first commit may also hold the ONE backlog/tasks file its own Task: trailer names (RR-0666, task-488; loop-task-file.mjs); no message is the strict test." — the fix only fires if the history builder supplies `message`, and both builders named in the file header (loop-door-git.mjs, loop-door-remote.mjs) are outside this chunk, so if either omits it every prereg-plus-task commit still fails closed — confirm both read `%B` with core.quotepath=false as the implementation notes claim (fold F3), cannot see those files.
+
+DEFER severity=LOW — docs/specs/01-pipeline/69a_mcbylaw_register.md:465 "none yet (OWED) | RULED 2026-10-22 (operator, evidence-rulings page); build OWED · *Dated note 2026-12-01 (M-246, prior text kept; task-488; RR-0666" — the note changes what a prereg commit may hold, i.e. rule content, but it is appended to M-321's lock/status cell while M-322's sibling notes sit in the rule-text and conflict cells, so a reader scanning rule text misses it — move the note into M-321's rule-text cell, after the conflict check, as R-LZ and R-MA do.
+
+DEFER severity=NIT — .cursor/MCBYLAWS-QUEUE.md:109 "the preregs first commit may also hold the cards own task file (backlog/tasks/task-N, N from the commits Task: trailer) and nothing else; the trailer hook stays strict." — the same dated note is pasted verbatim here, again at :232, twice in 124a and once in 69a, so six copies drift independently — put the text once (the register row) and have the queue lines cite the row id plus date.
+
+REJECT — scripts/analysis/mcbylaws-loop/loop-door-authority.mjs:193 "soleOrWithOwnTaskFile(files, preregFile, first.message)" — reads an optional `message` straight off the commit record and looks like an unhandled undefined — correct: `message?` is documented at :178 and a missing message is defined as the strict prereg-alone test returning false at :179, so the failure surfaces as `oracle_door_prereg_not_alone`, not a throw or a silent pass.
+
+VERDICT: PASS on code correctness
+
+---
+⏱  33272ms (33.3s)
+📊 Tokens — total: 41070, input: 35402, output: 5668, reasoning: 4962

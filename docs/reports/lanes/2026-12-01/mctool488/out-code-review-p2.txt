@@ -1,0 +1,16 @@
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+REVIEW template=lens-code-review.md model=deepseek-reasoner at=2026-12-01T20:50:18.584Z file_sha256=0443e9253d19d6bb7ebac0c96ad5a1ecd9d7b1103a8c905f4d5429949f87f595 prompt_sha256=a535c5ac7cb960dac592a1ad232d755fa205f856b7102832e174ee6b5de07793
+🔍 Lens review of docs/reports/lanes/2026-12-01/mctool488/in-out-code-review-p2.txt (model: deepseek-reasoner)
+
+DEFER severity=LOW — scripts/analysis/mcbylaws-loop/loop-task-file.mjs:19 "return f.toLowerCase().startsWith(`${dir}${id} -`) || f.toLowerCase() === `${dir}${id}.md`;" — the prefix branch accepts any path that merely begins "backlog/tasks/task-9 -", so "task-9 - card.md.bak" or "task-9 - notes.txt" counts as the card's own task file, against RR-0666's "and nothing else" — require the id-prefixed form to also end in ".md" with no further segment, and fix the same line in both hooks so parity still holds
+DEFER severity=LOW — scripts/analysis/mcbylaws-loop/loop-door-git.mjs:79 "message: i === 0 ? String(git(root, [NRO, 'show', '-s', '--format=%B', sha]) ?? '') : ''," — a failed message read (null return) is folded into the same '' as a genuinely empty message, so a git error resurfaces later only as prereg_commit_not_alone with no trace of the cause — keep the null and let trailerTaskId's typeof guard refuse, or note the failure where the read happens
+DEFER severity=LOW — src/tests/mcbylaws-loop-prereg.logic.test.ts:304 "expect(text, `${rel}: task-file test`).toContain(TEST);" — the parity test pins check-backlog-task.mjs and check-task-files.mjs by exact source text (regex literal, backtick template, the `const dir` line), so a harmless rename in a file this change does not own breaks it — compare the regex literal plus a whitespace-normalised token match, or run both copies over the same inputs instead of matching source
+DEFER severity=NIT — src/tests/mcbylaws-loop-door-git.logic.test.ts:20 "checkHistory: (a: { history: unknown; preregFile: string; coveredPaths: string[] }) => string[];" — declaring `history: unknown` discards the `History` type already defined in this file, so the new (g) test cannot catch a shape mismatch between preregHistory's commits and what checkHistory reads — type it as `history: History` so the call site is checked
+REJECT — scripts/analysis/mcbylaws-loop/loop-task-file.mjs:29 "if (files.length === 1) return files[0] === sole;" — the sole-file branch ignores `message`, which looks like a missing trailer check — it is correct: the trailer only justifies the second file, and M-321 still allows the prereg alone, with or without a message (T12)
+REJECT — src/tests/mcbylaws-loop-prereg.logic.test.ts:241 "expect(M.checkPreregHistory(hist(heir('a1', [PREREG, TASK], 'prereg\n\nsee Task: task-9 later')))).toEqual(NOT_ALONE);" — refusing a message that plainly contains "Task: task-9" looks like an over-strict anchor — it is correct: the copied pattern is `/^Task:...$/im`, so only a whole trailer line counts, matching the hook's parse
+
+VERDICT: PASS on code correctness
+
+---
+⏱  116482ms (116.5s)
+📊 Tokens — total: 34680, input: 10766, output: 23914, reasoning: 23202
