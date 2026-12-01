@@ -29,12 +29,15 @@ jest.mock('@/store/authStore', () => ({
   useAuthStore: Object.assign(jest.fn(() => 'tok-1'), { getState: () => ({ accessToken: 'tok-1' }), setState: jest.fn() }),
 }));
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn() }));
+// task-480 commit 3: the route reads the remembered semi answers (semiAnswersStore persists to MMKV; mocked here so the real store runs in memory).
+jest.mock('react-native-mmkv', () => ({ createMMKV: () => ({ getString: jest.fn(() => null), set: jest.fn(), remove: jest.fn() }) }));
 // task-269 (PLAN-269-v6 M6): the route's Track this lot reads the tracked list; it is held out here, so these cases count the report reads only.
 jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) }));
 
 import { fetchWithAuth } from '@/lib/apiClient';
 import { ApiError, ReportLimitError } from '@/lib/errors';
 import { reportClock } from '@/hooks/useParcelLookup';
+import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const Screen = require('../app/(app)/parcel-tool/[parcelId]').default as React.ComponentType;
@@ -312,5 +315,25 @@ describe('C12 the lot opened after a semi answer', () => {
     expect(calls).toEqual({ fast: 0, report: 0 });
     expect(screen.queryByText(OWN['checks.label']!)).toBeNull();
     expect(screen.queryByTestId('report-open')).toBeNull();
+  });
+});
+
+// task-480 commit 3 (item 10; RR-0532 W1 A): an answered unsure lot reopened on this phone with no route param (the answer remembered by semiAnswersStore,
+// nothing seeded in the checking entry) sends the fast read WITH semi=answered (so its lines play and the server does not hold it), then the report read
+// with semi=answered; the question is not asked again.
+describe('C13 an answered lot reopened from the phone\'s memory', () => {
+  it('the fast answered read, then the report read with semi=answered; the lines play; no redirect', async () => {
+    useSemiAnswersStore.getState().set('PIN-777', 'yes');
+    fast = () => Promise.resolve(answer({ whatWeChecked: CHECKED, lotForm: { detected: 'semi_half', basis: 'o4_two_parcel_abut', unsure: true } }));
+    report = () => after(100, PAGE);
+    mount();
+    await tick(500);
+    const urls = mockFetch.mock.calls.map((c) => String(c[0])).filter((u) => u.startsWith('/api/parcels/lookup'));
+    expect(urls).toEqual(['/api/parcels/lookup?parcelId=PIN-777&semi=answered&fast=1', '/api/parcels/lookup?parcelId=PIN-777&semi=answered']);
+    expect(screen.getByText(OWN["checks.label"]!)).toBeTruthy();
+    await tick(line(0, 0).done_ms + STEP);
+    expect(screen.getByText(line(0, 0).text)).toBeTruthy();
+    expect(mockReplace).not.toHaveBeenCalled();
+    useSemiAnswersStore.getState().reset();
   });
 });

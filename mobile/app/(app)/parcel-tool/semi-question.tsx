@@ -84,7 +84,7 @@ export default function SemiQuestionScreen() {
     }
     // Left the page while the fetch ran (the server has counted or not): do not open the report behind the user's back.
     if (!mountedRef.current) return;
-    storeAnswer(id, result);
+    storeAnswer(id, result, answer);
     markRedirected();
     router.replace(reportRouteAfterAnswer(id, answer) as never);
   }, [id, answerLookup, storeAnswer, router, markRedirected]);

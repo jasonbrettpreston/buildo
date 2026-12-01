@@ -21,11 +21,15 @@ import { useReportScreen } from '@/hooks/useParcelLookup';
 import { useGoBack, useSettledRedirect } from '@/hooks/useParcelPageHooks';
 import { useWallState } from '@/hooks/useWallState';
 import { useTrackedLots, useTrackedLotWrites } from '@/hooks/useTrackedLots';
-import { needsSemiQuestion, semiQuestionRoute, SEMI_PARAM } from '@/lib/lotForm';
+import { needsSemiQuestion, semiFromRouteOrStore, semiQuestionRoute, SEMI_PARAM } from '@/lib/lotForm';
+import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 
 export default function ParcelReportScreen() {
   const { parcelId, [SEMI_PARAM]: semi } = useLocalSearchParams<{ parcelId: string; semi?: string }>();
-  const semiParam = typeof semi === 'string' ? semi : undefined;
+  // task-480 commit 3 (item 10; RR-0532 W1 A): the route value first, else this phone's remembered answer (semiAnswersStore, read by selector), so an answered
+  // lot reopened here is not asked again and its reads go out with semi=answered (the server holds an unsure lot's page without it).
+  const remembered = useSemiAnswersStore((s) => (parcelId ? s.answers[parcelId] : undefined));
+  const semiParam = semiFromRouteOrStore(typeof semi === 'string' ? semi : undefined, remembered);
   const r = useReportScreen(parcelId, semiParam);
   const { data, isFetching, error } = r;
   // task-452 SEARCHFIX.4: a refused lookup (limit, expired) shows the wall once the entitlement read has answered; while it is pending the loading

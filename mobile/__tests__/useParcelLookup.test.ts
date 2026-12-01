@@ -17,11 +17,14 @@ jest.mock('@/store/authStore', () => ({
   }),
 }));
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn() }));
+// task-480 commit 3: storeAnsweredLookup writes the remembered answer (semiAnswersStore persists to MMKV; mocked here).
+jest.mock('react-native-mmkv', () => ({ createMMKV: () => ({ getString: jest.fn(() => null), set: jest.fn(), remove: jest.fn() }) }));
 
 import { fetchWithAuth } from '@/lib/apiClient';
 import { ApiError, AccountDeletedError, RateLimitError } from '@/lib/errors';
 import { ConsumerParcelLookupResultSchema } from '@/lib/schemas';
 import { QueryClient } from '@tanstack/react-query';
+import { useSemiAnswersStore } from '@/store/semiAnswersStore';
 import { SEMI_CONTINUE_WAIT_MS } from '@/lib/semiQuestion';
 import {
   answeredParcelLookup,
@@ -284,19 +287,23 @@ describe('FIX.SEMI answeredParcelLookup and the options of useAnswerParcelLookup
 // read is stored for the report screen: the checking entry always (its lines play there with no second fast read), the report entry only with a page (a
 // stored lot opens at once; a held page null is never written over the report entry).
 describe('task-480 storeAnsweredLookup', () => {
+  beforeEach(() => useSemiAnswersStore.getState().reset());
   const parsed = () => ConsumerParcelLookupResultSchema.parse(hitResponse);
   it('with no page: the checking entry holds the answer and the report entry is not written', () => {
     const qc = new QueryClient();
     const r = { ...parsed(), page: null };
-    storeAnsweredLookup(qc, 'PIN-777', r);
+    storeAnsweredLookup(qc, 'PIN-777', r, 'no');
     expect(qc.getQueryData(['parcel-checking', 'PIN-777'])).toBe(r);
     expect(qc.getQueryData(['parcel-lookup', 'PIN-777'])).toBeUndefined();
+    // task-480 commit 3 (item 10): the answer is remembered on the phone, keyed by lot (the one writer of semiAnswersStore).
+    expect(useSemiAnswersStore.getState().answers['PIN-777']).toBe('no');
   });
   it('with a page: both entries hold the answer', () => {
     const qc = new QueryClient();
     const r = { ...parsed(), page: { layout: { details: 'collapsed' }, sections: [] } } as never;
-    storeAnsweredLookup(qc, 'PIN-777', r);
+    storeAnsweredLookup(qc, 'PIN-777', r, 'yes');
     expect(qc.getQueryData(['parcel-checking', 'PIN-777'])).toBe(r);
     expect(qc.getQueryData(['parcel-lookup', 'PIN-777'])).toBe(r);
+    expect(useSemiAnswersStore.getState().answers['PIN-777']).toBe('yes');
   });
 });

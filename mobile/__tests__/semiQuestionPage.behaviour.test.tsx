@@ -41,7 +41,7 @@ jest.mock('@/hooks/useParcelLookup', () => {
   class ParcelLookupSchemaError extends Error {}
   const { boundedWait, SEMI_CONTINUE_WAIT_MS } = jest.requireActual('@/lib/semiQuestion');
   return { ParcelLookupSchemaError, useAnswerParcelLookup: () => ({ mutateAsync: (parcelId: string) => { mockAnswerCalls.push(parcelId); return boundedWait(mockFetchLookup({ parcelId, semi: 'answered', fast: '1' }), SEMI_CONTINUE_WAIT_MS); } }), fetchParcelLookup: (...a: unknown[]) => mockFetchLookup(...a), useParcelLookup: (id: string | undefined) => { mockCalls.push(id); return mockHook; }, useReportScreen: (id: string | undefined) => { mockCalls.push(id); return { ...{ checked: null, elapsedMs: 0, lineElapsedMs: 0, gaveUp: false, answeredThisVisit: true, opened: false, linesFull: false, open: jest.fn(), retry: jest.fn(), address: null, isError: false, isFetching: false, error: null }, ...mockHook }; }, // task-267: the report route reads useReportScreen
- useStoreAnsweredLookup: () => (id: string, result: unknown) => mockStore(id, result), useParcelEntitlement: () => ({ data: undefined, isFetching: false, isError: false }) }; // task-452: the report route reads the entitlement through useWallState
+ useStoreAnsweredLookup: () => (id: string, result: unknown, answer: unknown) => mockStore(id, result, answer), useParcelEntitlement: () => ({ data: undefined, isFetching: false, isError: false }) }; // task-452: the report route reads the entitlement through useWallState
 });
 jest.mock('@/hooks/useTrackedLots', () => ({ useTrackedLots: () => ({ data: undefined }), useTrackedLotWrites: () => ({ track: jest.fn(), remove: jest.fn() }) })); // task-269 M6 (D-90): the route's Track this lot
 jest.mock('@/components/surfaces/ReportPageHost', () => {
@@ -104,7 +104,8 @@ describe('the question page (semi-question.tsx)', () => {
     expect(mockLight).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(mockReplace.mock.calls).toEqual([[route]]));
     expect(mockFetchLookup.mock.calls).toEqual([[{ parcelId: 'PCL-S1', semi: 'answered', fast: '1' }]]);
-    expect(mockStore.mock.calls).toEqual([['PCL-S1', data(form(true))]]);
+    // task-480 commit 3 (item 10): the answer is stored with the read, only on success (the one writer of semiAnswersStore).
+    expect(mockStore.mock.calls).toEqual([['PCL-S1', data(form(true)), answer]]);
     expect(mockPush).not.toHaveBeenCalled();
     expect(mockErrorHaptic).not.toHaveBeenCalled();
   });
