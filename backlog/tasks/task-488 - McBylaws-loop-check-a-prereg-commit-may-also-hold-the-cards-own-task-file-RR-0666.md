@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T17:35:00Z'
-updated_date: '2026-12-01T20:22:00Z'
+updated_date: '2026-12-01T20:24:00Z'
 labels:
   - McFixV2
 milestone: m-1
@@ -236,13 +236,13 @@ Notes for the orchestrator, not questions:
 - /Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/mcbylaws-loop/loop-prereg.mjs
 - /Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/mcbylaws-loop/loop-door-authority.mjs
 - /Users/brettpreston_macmini/Buildo-wt-board/scripts/analysis/mcbylaws-loop/loop-door-git.mjs
-- /Users/brettpreston_macmini/Buildo-wt-board/scripts/hooks/check-backlog-task.mjs
+- (read only, NOT edited; fold F1) scripts/hooks/check-backlog-task.mjs
 - /Users/brettpreston_macmini/Buildo-wt-board/src/tests/mcbylaws-loop-prereg.logic.test.ts
 
 ## Round 1 folds (plan review round 1; grounder Flint-Rule-K1; these override the body where they differ)
 F1 (THE CHANGE, module bullets and Edits item 1; also COMMITS IN ORDER item 1 and FILE-LIST CHECK). The hook scripts are not edited and one parity test pins the three copies equal: check-backlog-task.mjs and check-task-files.mjs stay byte-identical, loop-task-file.mjs holds its own copy of the trailer regex and the task-file test, and no hook imports a file of the McBylaws-protected dir, so a module load error can never block a commit. The module's SPEC LINK header names RR-0666 and check-backlog-task.mjs:25-29 as the source it matches.
 Makes void: "`trailerTaskId(text)` holds the hook's :25 regex, moved here (not copied)"; "`isTaskFileOf(id, f)` holds the hook's :28-29 test, moved here"; Edits item 1 ("check-backlog-task.mjs:25-29 imports `trailerTaskId` and `isTaskFileOf` from the module. Behaviour and messages stay byte-identical..."); "the 4 script edits" (now 3); FACTS 1 "That copy is out of scope and is not touched" (now: pinned by the parity test, not edited); the Notes line "a future G3 hook edit to those two functions will also prompt the operator at push"; the Why-this-location line stays (it concerns the loop, not the hook).
-FILES - scripts/hooks/check-backlog-task.mjs
+Files line change: scripts/hooks/check-backlog-task.mjs is removed from the Files line (it is not edited)
 
 F2 (TESTS FIRST, new describe for the module in src/tests/mcbylaws-loop-prereg.logic.test.ts). Add a parity test that reads loop-task-file.mjs, check-backlog-task.mjs and check-task-files.mjs as text and asserts each holds the same trailer regex source and the same task-file test (the startsWith id-dash or equals id.md form); the module part is RED, the two hook parts are green on the parent and must stay green. The hook tests under "Must stay green" remain as guards that the hooks are untouched.
 
