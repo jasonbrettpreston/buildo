@@ -112,3 +112,5 @@ regression#7 folded:"the McIncrement recipe steps for an amendment of increment 
 regression#8 folded:"the plan cites RR-0627 and lists each change the operator will see"
 regression#9 folded:"each joining task text that contradicts a later ruling is listed and corrected"
 regression#10 folded:"the Spec 78 note amends FD-6 (a) from four rows to seven"
+integration#1 ruling:RR-0662
+regression#6 ruling:RR-0662

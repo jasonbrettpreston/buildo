@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T15:40:00Z'
+updated_date: '2026-12-01T16:31:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -518,6 +518,10 @@ The prereg file name and the MB/MF ids are pending ledger claims (UNVERIFIED).
 - If the A0179 rear edge (7.50 against 7.5) refuses on float noise, drop the rear bound rather than add a tolerance literal. The bound holds by construction.
 
 OPEN ITEM (orchestrator, 2026-12-01): docs/reports/storage-gates/MB-27L2-G-STOR.json is taken OFF the Files line for the plan review, because no row of scripts/analysis/rule-lists.json covers docs/reports/storage-gates/ and plan-prep refuses a path with no row. The table_version re-pin of that file (expected_repin above) is still owed by the engine half; it needs a rule-list row first (a tooling change that needs the operator ruling on which lists govern storage-gate records) or the operator ruling that the file is re-pinned outside this card. The lane does not touch the file until that is settled.
+
+### Operator ruling RR-0662 (2026-12-01; wins over every default and fold below where they differ)
+
+Operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved". Item 3 answers Q1 with route (A): a rule-list row is added for docs/reports/storage-gates/ and docs/reports/decisions/. Order: Commit 0 adds the row in scripts/analysis/rule-lists.json (with its generated page) and stops at that boundary; the orchestrator then puts docs/reports/storage-gates/MB-27L2-G-STOR.json and docs/reports/decisions/2026-12-01-task-486.json on the Files line; E1 re-binds only table_version of the record in the same commit. Q2: Option 1 views show Not yet available per view (he said: that is fine, it is temporary). Q3: values only, nothing drawn. Q4 is NOT answered (he found the question unclear); the default is built and the question is put again. Q5: the seven worked examples are approved as oracle lines; the lane pastes the engine output beside them and stops on any difference.
 
 ### Round 1 folds (grounder docs/reports/reviews/task-486/GROUNDER-PLAN.md; these change PLAN-486-v1 above and win where they differ)
 

@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-11-29T00:04:00Z'
-updated_date: '2026-12-01T15:25:00Z'
+updated_date: '2026-12-01T16:31:00Z'
 labels:
   - McWeb
   - McApp
@@ -400,6 +400,10 @@ Files: backlog/tasks/task-476 - Sign-in-email-states-web-and-phone-Resend-Confir
 - Whether a McTest scenarios.json row is owed (fe.40).
 - The line drift of 124a:988.
 - Spec 99, Spec 132 and Spec 126 were searched, not read whole.
+
+### Operator ruling RR-0662 (2026-12-01; wins over every default and fold below where they differ)
+
+Operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved". Item 2 answers QA: on web Email confirmed, Continue goes to /terms-accept?redirect=/subscribe (through the terms page, for now, until the RR-0594 server check exists); the fold text that says Continue goes straight to /subscribe with no terms hop is superseded; one test pins the target. Item b answers QB: the Password saved button keeps the label Search an address and its target is MAXBLD_POST_LOGIN. QC and QD keep their built defaults.
 
 ### Round 1 folds (grounder docs/reports/reviews/task-476/GROUNDER-PLAN.md; these change PLAN-476-v1 above and win where they differ)
 

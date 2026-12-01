@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T15:21:00Z'
+updated_date: '2026-12-01T16:31:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -434,6 +434,10 @@ backlog/tasks/task-484 - McReport-card-1-the-report-shell-header-summary-About-t
 - report-page.json internals beyond the parts listed.
 - B-filled.html: grepped only.
 - RESEARCH-neighbours-coa.md: not read.
+
+### Operator ruling RR-0662 (2026-12-01; wins over every default and fold below where they differ)
+
+Operator, verbatim: "1. reco approved 2. yes approved b approved 3. approved add rule list Question Option1 0 that's fine its temproary - question 2 - sure q3 - unclear what this is asking - seven examples - approved". Item 1 answers Question 8: the heart follows the Track-this-lot pattern: it waits for the server, shows a busy state while pressing, updates the cache on 200, and has no offline queue. This is a dated exception to Spec 90 section 7 and section 14 for the heart, written as a dated note in commit 1.
 
 ### Round 1 folds (grounder docs/reports/reviews/task-484/GROUNDER-PLAN.md; these change PLAN-484-v1 above and win where they differ)
 

@@ -1,4 +1,4 @@
-plan-compliance-inc-1-2#2 folded:"Continue goes straight to /subscribe with no terms hop"
+plan-compliance-inc-1-2#2 ruling:RR-0662
 plan-compliance-inc-1-2#3 folded:"a transport or 5xx failure returns code error, starts no hold and shows no spam line"
 plan-compliance-inc-1-2#4 folded:"the mock fills are replaced by report-no-fill and report-ok-fill as a dated departure from RR-0533"
 plan-compliance-inc-1-2#5 folded:"the dark _layout.tsx screens go to the orchestrator as a new defect card"
@@ -7,7 +7,7 @@ plan-compliance-mobile-90#1 folded:"every new control reuses the 44 px classes l
 plan-compliance-mobile-90#4 folded:"the phone walk adds Forgot password opening the web page"
 plan-compliance-mobile-90#6 folded:"Send a new link and the sign-up Resend give a light haptic"
 plan-compliance-mobile-90#7 folded:"section 1 quotes RR-0588 and RR-0594 verbatim"
-plan-compliance-mobile-98#1 folded:"Continue goes straight to /subscribe with no terms hop"
+plan-compliance-mobile-98#1 ruling:RR-0662
 plan-compliance-mobile-98#2 folded:"a transport or 5xx failure returns code error, starts no hold and shows no spam line"
 plan-compliance-mobile-98#4 folded:"the dark _layout.tsx screens go to the orchestrator as a new defect card"
 plan-compliance-mobile-98#5 folded:"Maestro auth.yaml and sign-up.yaml are NOT RUN"
@@ -16,8 +16,8 @@ plan-compliance-mobile-99#1 folded:"Commit 3 carries the Spec 99 §5.3 amendment
 plan-compliance-mobile-99#2 folded:"the panel record in docs/reports/reviews/task-476 is the adversarial review"
 plan-compliance-mobile-99#3 folded:"the confirm screen's Continue is the one named exception to AuthGate owning (auth) to (app)"
 plan-compliance-mobile-99#6 folded:"section 1 quotes RR-0588 and RR-0594 verbatim"
-plan-compliance-ms-1-2#1 folded:"Continue goes straight to /subscribe with no terms hop"
-plan-compliance-ms-1-2#3 folded:"the Password saved button keeps the label Search an address and its target is MAXBLD_POST_LOGIN"
+plan-compliance-ms-1-2#1 ruling:RR-0662
+plan-compliance-ms-1-2#3 ruling:RR-0662
 plan-compliance-ms-1-2#4 folded:"the dark _layout.tsx screens go to the orchestrator as a new defect card"
 plan-compliance-ms-1-2#6 folded:"the mock fills are replaced by report-no-fill and report-ok-fill as a dated departure from RR-0533"
 plan-compliance-plan-protocol#6 folded:"Commit 0 writes the Acceptance criteria into the task file"
@@ -70,12 +70,12 @@ reality-check#12 pile:"LOW: wording only; the contracts key is new (auth.email_r
 reality-check#13 pile:"LOW: the 124a:988 cite drift is already flagged in the plan; drop the cite"
 reality-check#14 pile:"NIT: cosmetic line number (_layout.tsx:318 not :320); no change of behaviour"
 reality-check#15 folded:"if the probe forces the signInWithOtp fallback, the build stops and the template change is brought as a question"
-regression#1 folded:"Continue goes straight to /subscribe with no terms hop"
+regression#1 ruling:RR-0662
 regression#2 folded:"the expired branch runs only on an exact redirect match and never when an error param is present"
 regression#3 folded:"the old phone words were never ruled (f1473bc95)"
 regression#5 folded:"segments ['(auth)','sign-in'] still navigate to the Lookup"
 regression#6 folded:"the sent, done and expired outcomes stay local state as a recorded deviation from fe.36"
 regression#7 folded:"fe.47 stays OWED and is named in the dated note"
 regression#8 folded:"the banner draws the warning triangle from commit 2 (RR-0661 A3)"
-regression#9 folded:"the Password saved button keeps the label Search an address and its target is MAXBLD_POST_LOGIN"
+regression#9 ruling:RR-0662
 regression#10 folded:"the 30 s hold is a client convenience; GoTrue's per-address limits are the server bound"
