@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp480'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-01T14:22:00Z'
+updated_date: '2026-12-01T14:26:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -578,4 +578,8 @@ RR-0652 (2026-12-01, operator, verbatim: "keep both."): W6 ruled: the web search
 2026-12-01 taken on the board at lane launch (lane mcapp480, worktree /Users/brettpreston_macmini/Buildo-wt-mcapp480, branch wf2/mcapp480), RR-0240
 
 2026-12-01 commit 0 (lane mcapp480): the MF-102 queue row (RUNNING; FE rows owned: none; the Next free id line already reads MF-105, so it does not move), prereg-MF-102-1.json (round 220, claimed in ~/Buildo-scratch/ids/round-220; no by-law path, nothing moves; rules[] FE-05, FE-18, FE-31, FE-36; totals copied from prereg-MF-104-1.json, the newest prereg on the branch) and the panel record docs/reports/panels/MF-102.json. The launch context file context-r5.md lands with it. fe.53 first: the Spec 126 section 11b.3 rows read are mobile_parcel_search (126:973, SEARCH, MF-35, MF-44) and mobile_parcel_detail (126:971, REPORT: the report, loading and no-report screens); mobile_parcel_semi_question has no 11b.3 row (grep of Spec 126 finds the name nowhere); the section 11b.7 rows read are A2 Search (126:1066), A4 Report (126:1068), W4 Search (126:1085) and W6 Report (126:1087), and the amendments read are the 2026-11-26 note of task-271, the 2026-11-28 notes of task-269, MF-86 and MF-52, and the 2026-11-29 ST.P1 note; none of them changes a row this card draws, so no section 11b.7 amendment applies to this card beyond the dated notes it writes itself.
+
+2026-12-01 commit 1 (item 14, server; PASS or FAIL list from Spec 100 section 3, the frozen consumer contract, written before the tests run): (a) fast=1 with semi=answered on parcelId is accepted (FAIL today: types.ts superRefine refuses it); (b) fast with q, fast with no parcel, fast with any value but 1 and semi with any value but answered stay 400 (PASS today); (c) an unsure lot not yet stored, fast and answered, gets whatWeChecked, page null, no compute, meter not_produced (FAIL today, 400); (d) a stored unsure lot, fast and answered, gets the page, counted once, and a repeat reads already_counted (FAIL today, 400); (e) fast alone on an unsure lot stays held (PASS today); (f) a throw on the fast answered read is the generic 500 with no raw text (FAIL today, 400). The card's lookup flow clause is met by reading: lookup-flow.ts:130 (held reads semi), :134 (the fast read skips the compute) and :142 (the checked view for a lot not held with no stored page) need no change; the red cases run the route through the flow. route.ts is not edited: its logInfo and internalError catch already cover the newly legal read. mobile/src/lib/schemas.ts mirrors the response only (whatWeChecked, :457), so the phone mirror needs no change.
+
+2026-12-01 commit 1 red: the pre-commit related run refused the attempt with only the test and the task file staged (3 new cases red on 400 where 200 was expected; 4 later G5 cases red only by the leaked once-mocks of the refused calls), output ~/Buildo-scratch/lanes-20261201/mcapp480/red-c1.out; green is this commit's hook run (green-c1.out).
 <!-- SECTION:NOTES:END -->
