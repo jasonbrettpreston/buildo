@@ -260,7 +260,11 @@ describe('shape lock (rows 19-20; RG-11, RG-17)', () => {
 // or collapsible. Lawyer check before launch." (the lawyer check is owed before launch, recorded on the queue row; it does not block the build)).
 // Dated 2026-11-11 (MF-62 follow-up; operator D-1 a, verbatim "3 y", on the Landing v9 R2 short disclaimer, verbatim "2. add not legal advice as
 // well"): the short line supersedes wording ruling 2026-11-10 item 5 here and on the report page; the lawyer check (MF-72) now covers the short line.
-const LEGAL_TEXT = 'This is an estimate, not 100% accurate. Not legal advice. Confirm with a lot survey and the City.';
+// Dated 2026-12-01 (task-480 commit 5; RR-0577, operator, verbatim: "Question 2 - The mock draws - approved." (MORNING-DECISIONS.md:2982); RR-0651 item 3,
+// :3327, the search page only): the search page's line is the accepted mock's shorter line. It departs from the D-1 a line ("Not legal advice. Confirm with
+// a lot survey and the City." is dropped here; the 2026-11-11 words "add not legal advice as well" quoted above are superseded for the search pages only)
+// and from the MF-72 lawyer check of the short line, which now owes a recheck of this line (recorded on the queue row). Prior pin: the D-1 a line.
+const LEGAL_TEXT = 'This is an estimate, not 100% accurate.';
 
 describe('MF-58 the legal line on the search page (ruling 2026-11-10 items 16 and 5)', () => {
   const column = (t: PropsNode): PropsNode => (t.children[0] as PropsNode).children[0] as PropsNode;

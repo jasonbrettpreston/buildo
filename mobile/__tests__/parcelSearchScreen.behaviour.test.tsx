@@ -91,11 +91,14 @@ describe('parcel search screen behaviour (rows 8, 10, 11, 22, 27, 28)', () => {
     expect(mockCalls).toContain('26 Hurlingham Cres');
   });
   // Dated 2026-11-25 (task-465 T7; prior title kept: "outside Toronto: the hook gets "", the notice shows, nothing is pushed or recorded").
-  it('T7 outside Toronto inside the box: nothing while typing; after Enter the line shows in the drop-down; the hook gets "" throughout; no push or record', () => {
+  // task-480 commit 5 (item 8; RR-0516 "3 on enter and when the city is typed"; prior title "T7 outside Toronto inside the box: nothing while typing; after
+  // Enter the line shows in the drop-down; ..."): the line shows while typing once the city is typed after a comma, and stays after Enter.
+  it('T7 outside Toronto inside the box: the line shows once the city is typed, and after Enter; the hook gets "" throughout; no push or record', () => {
     render(<Screen />);
     type('100 City Centre Dr, Mississauga');
     expect(mockCalls.at(-1)).toBe('');
-    expect(screen.queryByTestId('parcel-search-outside-toronto')).toBeNull();
+    expect(screen.getByTestId('parcel-search-outside-toronto')).toBeTruthy();
+    expect(screen.getByText('MaxBLD covers Toronto addresses only.')).toBeTruthy();
     enter();
     expect(mockCalls.at(-1)).toBe('');
     expect(within(screen.getByTestId('parcel-search-drop')).getByTestId('parcel-search-outside-toronto')).toBeTruthy();

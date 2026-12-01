@@ -7,7 +7,7 @@ status: RUNNING
 assignee:
   - '@lane-mcapp480'
 created_date: '2026-11-30T14:22:00Z'
-updated_date: '2026-12-01T14:46:00Z'
+updated_date: '2026-12-01T14:50:00Z'
 labels:
   - McApp
 milestone: m-2
@@ -594,4 +594,8 @@ RR-0652 (2026-12-01, operator, verbatim: "keep both."): W6 ruled: the web search
 2026-12-01 commit 4 (item 11; PASS or FAIL list from Spec 100 section 4 and Spec 99 section 4, written before the tests run): (a) a lot route from the phone search carries addr, a tapped row its own address, Enter and a recent chip the typed text (FAIL today); (b) map routes carry none and parcelSearchCore.ts (web) does not move (PASS today); (c) addr is capped at 120 (the server q bound) and a blank one adds nothing (FAIL today); (d) the report bar title is addr on every state, a miss included, else the stored match address (FAIL today: the stored address only); (e) addr travels the semi detour both ways (FAIL today). Red: red-c4-phone.out (11 failed) and the refused attempt red-c4.out (search-routing.logic.test.ts:150, the redirect call text).
 
 2026-12-01 commit 4 green: the whole phone suite green-c4-phone.out after the route pins were moved (parcelSearchScreen.behaviour 5, surfaceRenderer.smoke 1, parcelScreens.golden 1: each lot route now carries addr), 1 failed (the same off-Files-line hook test). The phone search goldens are regenerated (search-golden-capture.ts --write, then emit-mobile-surfaces.mjs --write: three .mobile.json goldens move, the rows' routes); the web goldens do not move (no search content or descriptor edit).
+
+2026-12-01 commit 5 (item 8 and the two ruled strings; PASS or FAIL list from Spec 100 section 4 and Spec 126 section 11b.2, written before the tests run): (a) the outside-Toronto line shows while typing for a listed city after a comma or a non-M postal code, rows hidden (FAIL today: Enter only); (b) no comma or an unlisted city shows nothing until Enter (PASS today); (c) search.outside_toronto reads MaxBLD covers Toronto addresses only. (FAIL today); (d) search.legal reads This is an estimate, not 100% accurate. on the search pages only, the footer line unchanged (FAIL today). Red: red-c5-phone.out and the refused attempt red-c5.out.
+
+2026-12-01 commit 5 green: the whole phone suite green-c5-phone.out (1255 passed, 1 failed: the same off-Files-line hook test). Generated: the search slice, the twelve phone search goldens (fingerprint), the twelve web search goldens (fingerprint only, through the committed builder buildGoldens of src/tests/surfaces/surface-goldens.ts, called by a one-line uncommitted caller), the surface registry. The MF-72 recheck is recorded on the MF-102 queue row (MF-72 has no row of its own; its lawyer check sits on the launch list).
 <!-- SECTION:NOTES:END -->

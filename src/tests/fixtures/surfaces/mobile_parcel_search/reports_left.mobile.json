@@ -355,8 +355,8 @@
   },
   "fingerprint": {
     "files": {
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "3893aa2731eac197",
-      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "4071cba8122fcf0c"
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.content.json": "247e0e6950344768",
+      "scripts/surfaces/parcel_product/F01/surfaces/mobile_parcel_search.descriptor.json": "eda1c7e36687a907"
     }
   }
 }

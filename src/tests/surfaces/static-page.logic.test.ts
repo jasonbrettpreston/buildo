@@ -9,7 +9,8 @@
 //      kind, a link with no href, an off-origin href and an href on a paragraph are each refused;
 //   T2 totality both ways: the table's surfaces are exactly the converted STATIC surfaces, and each one's table states are its declared states;
 //   T3 the footer is one footer: every page's footer section is the same, the four content files hold the same footer texts, and the legal line is
-//      the ruled short line verbatim (L-R3) and equals the search page's search.legal; RED: one changed character fails;
+//      the ruled short line verbatim (L-R3); task-480 (dated 2026-12-01; RR-0577, RR-0651 item 3; prior: "and equals the search page's search.legal"):
+//      the search page's search.legal is pinned on its own to the accepted mock's shorter line and differs from the footer line on purpose; RED: one changed character fails;
 //   T4 every link is a public host-table row whose internal page exists (a real route, never scope D);
 //   T5 the mounts are public: no plain page imports the parcel-tool gate; RED: a planted import is caught;
 //   T6 legal text parity (fold 22) and the inbox ruling: Terms name the free trial and the Basic, Pro and Enterprise plans and the trial continues on
@@ -161,6 +162,9 @@ describe('T9 the interactive screens (PAGE.TABLE, task-390)', () => {
   });
 });
 
+/** task-480 commit 5: the search page's own legal line, the accepted mock v2 wording (RR-0577). */
+const SEARCH_LEGAL = 'This is an estimate, not 100% accurate.';
+
 describe('T3 one footer, one legal line', () => {
   const footerTexts = (c: Record<string, string>): Json => Object.fromEntries(Object.entries(c).filter(([k]) => k.startsWith('footer.')));
   const problems = (contents: Record<string, Record<string, string>>): string[] => {
@@ -168,7 +172,11 @@ describe('T3 one footer, one legal line', () => {
     const first = footerTexts(contents.web_help as Record<string, string>);
     for (const [id, c] of Object.entries(contents)) if (JSON.stringify(footerTexts(c)) !== JSON.stringify(first)) out.push(`${id}: footer texts differ`);
     if (first['footer.legal'] !== LEGAL) out.push('footer.legal is not the ruled short line');
-    if (first['footer.legal'] !== SEARCH['search.legal']) out.push('footer.legal differs from search.legal');
+    // task-480 commit 5 (dated 2026-12-01; RR-0577 "Question 2 - The mock draws - approved.", MORNING-DECISIONS.md:2982; RR-0651 item 3, :3327, "I'll accept
+    // your recommendations for questions 1-5 on task 480": the legal line is shortened on the search page only): prior check "footer.legal differs from
+    // search.legal" (the 2026-11-11 equality). The search line departs from D-1 a (the phrase "Not legal advice. Confirm with a lot survey and the City." is
+    // dropped there) and from the MF-72 lawyer check of the short line, whose recheck is recorded on the MF-72 queue row.
+    if (SEARCH['search.legal'] !== SEARCH_LEGAL) out.push('search.legal is not the accepted mock line');
     return out;
   };
   it('every page carries the same footer section; the texts are equal across the content files and equal the ruled short line', () => {
@@ -179,6 +187,10 @@ describe('T3 one footer, one legal line', () => {
     // task-474 walk fix step 1 (RR-0583; dated 2026-11-30): the v8 .wfoot order (help.html:276). Prior pin: ['link', 'link', 'link', 'legal', 'copyright'].
     expect(footerOf(TABLE.pages.web_help.static).parts.map((p: Json) => p.role)).toEqual(['legal', 'link', 'link', 'link', 'copyright']);
     expect(problems(STATIC_CONTENT as Record<string, Record<string, string>>)).toEqual([]);
+  });
+  it('task-480: the footer line and the search line differ on purpose (RED: an equality between them would be the prior rule)', () => {
+    expect(LEGAL).not.toBe(SEARCH_LEGAL);
+    expect(SEARCH['search.legal']).toBe(SEARCH_LEGAL);
   });
   it('RED: one changed character of the legal line in one file fails', () => {
     const c = clone(STATIC_CONTENT) as Record<string, Record<string, string>>;

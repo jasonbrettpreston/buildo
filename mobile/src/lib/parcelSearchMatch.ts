@@ -379,10 +379,13 @@ export function buildSearchSituation(args: {
   const ran = submitted !== null;
   // task-465 (mock "The list clears on the first delete"): the rows belong to `query`; once the box no longer starts with it they hide.
   const current = args.input.trim().toLowerCase().startsWith(query.trim().toLowerCase());
+  // task-480 commit 5 (item 8; RR-0516 "3 on enter and when the city is typed"; RR-0651 item 5): the box reads outside Toronto now (a listed city after a
+  // comma, or a non-M postal code; isOutsideToronto): the line shows while typing, before the debounce, and the rows are hidden.
+  const outsideNow = isOutsideToronto(args.input);
   // task-480 commit 4 (item 11): a row's route carries that row's address (what was tapped).
   const lot = (parcelId: string, addr: string): string => parcelSearchRoute('unique', { parcelId, query, addr }) ?? '';
   const first = data?.candidates[0];
-  const rows: SearchRow[] = !current
+  const rows: SearchRow[] = !current || outsideNow
     ? []
     : outcome === 'text_candidates'
       ? candidates.map((c) => ({ parcelId: c.parcelId, address: c.address, route: lot(c.parcelId, c.address) }))
@@ -395,7 +398,7 @@ export function buildSearchSituation(args: {
   // shows the miss line above it. RR-0495 (O14, second addendum): a non-blank Enter shorter than min_query_len shows the miss line too (nothing is sent).
   const short = query.trim().length < args.minQueryLen && outcome !== 'outside_toronto';
   const showMiss = ran && error == null && (short || outcome === 'no_match' || (outcome === 'text_candidates' && rows.length === 1));
-  const showOutside = ran && outcome === 'outside_toronto';
+  const showOutside = (ran && outcome === 'outside_toronto') || outsideNow;
   // The refine line keeps its task-450 timing (ruled B, kept: it shows with the rows while typing too); the several-matches line shows after Enter only.
   const hint = outcome !== 'text_candidates' || rows.length === 0 ? null : overCap ? 'refine' : ran && rows.length > 1 ? 'several' : null;
   const dropOpen = rows.length > 0 || showMiss || showOutside || hint !== null;

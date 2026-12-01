@@ -466,6 +466,17 @@ describe('MF-35 situation helpers', () => {
     const unique = lookup([], { parcelId: 'P81', matchType: 'exact', address: '81 Ulster St' });
     expect(M.buildSearchSituation({ ...base, ...ran('83 ulster st'), data: unique }).route).toBe('/(app)/parcel-tool/P81?addr=83%20ulster%20st');
   });
+  // task-480 commit 5 (item 8; RR-0516; RR-0651 item 5: the 42 listed cities after a comma and non-M postal codes only): the outside-Toronto line shows while
+  // typing as soon as the box reads outside, before the debounce; the rows are hidden then; no comma, or a city not on the list, shows nothing until Enter.
+  it('task-480: the outside line while typing: a listed city after a comma or a non-M postal code shows it, rows hidden; otherwise nothing until Enter', () => {
+    const cands = lookup([{ parcelId: 'P1', address: '100 City Centre Dr' }]);
+    const typing = M.buildSearchSituation({ ...base, input: '100 City Centre Dr, Mississauga', debounced: '100 City Centre Dr', data: cands });
+    expect([typing.showOutside, typing.rows, typing.hint]).toEqual([true, [], null]);
+    expect(M.buildSearchSituation({ ...base, input: '1 Main St L5B 2C9', debounced: '1 Main St' }).showOutside).toBe(true);
+    expect(M.buildSearchSituation({ ...base, input: '108 yonge ottawa', debounced: '108 yonge ottawa' }).showOutside).toBe(false);
+    expect(M.buildSearchSituation({ ...base, input: '108 Yonge St, Springfield', debounced: '108 Yonge St, Springfield' }).showOutside).toBe(false);
+    expect(M.buildSearchSituation({ ...base, input: '26 Markham St', debounced: '26 Markham St' }).showOutside).toBe(false);
+  });
   it('task-465: the deletion rule: rows hide once the box no longer starts with the text they were found for (case-folded); typing forward keeps them', () => {
     const at = (input: string) => M.buildSearchSituation({ ...base, input, debounced: '383 El', data: lookup([{ parcelId: 'P1', address: '383 Elm Ave' }, { parcelId: 'P2', address: '383 Elmwood Ave' }]) });
     expect(at('383 El').rows).toHaveLength(2);
@@ -480,7 +491,8 @@ describe('MF-35 situation helpers', () => {
     expect(M.buildSearchSituation({ ...base, input: '26', debounced: '26' }).showMiss).toBe(false);
     expect(M.buildSearchSituation({ ...base, ...ran('26') }).showMiss).toBe(true);
     const out = '123 Main St, Mississauga';
-    expect(M.buildSearchSituation({ ...base, input: out, debounced: out }).showOutside).toBe(false);
+    // task-480 commit 5 (item 8; RR-0516 "3 on enter and when the city is typed"): prior pin false (Enter only). A listed city after a comma shows the line while typing.
+    expect(M.buildSearchSituation({ ...base, input: out, debounced: out }).showOutside).toBe(true);
     expect(M.buildSearchSituation({ ...base, ...ran(out) }).showOutside).toBe(true);
     expect(M.buildSearchSituation({ ...base, ...ran(out) }).showMiss).toBe(false);
     expect(M.buildSearchSituation({ ...base, input: '', debounced: '' })).toEqual(M.buildSearchSituation({ ...base }));
