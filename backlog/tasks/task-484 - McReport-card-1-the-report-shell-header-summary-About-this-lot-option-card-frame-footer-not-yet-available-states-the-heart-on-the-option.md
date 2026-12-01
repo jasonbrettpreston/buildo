@@ -6,7 +6,7 @@ title: >-
 status: LATER
 assignee: []
 created_date: '2026-12-01T14:40:00Z'
-updated_date: '2026-12-01T15:19:00Z'
+updated_date: '2026-12-01T15:21:00Z'
 labels:
   - McFrontend
 milestone: m-3
@@ -488,6 +488,11 @@ Scope rule used (RR-0558): every fold below is the smaller change that keeps the
 18. Close gates and estimate. Close gates: the plan lens set, the separate grounder and check-lane-close PASS. Size estimate is a GUESS from the listed paths (about 70 to 90 files counted from the Files line and the goldens). Section 5 notes seq-patch and SITTING output belong to the orchestrator, not the plan.
 
 19. integration#1: report-honest-k2.logic.test.ts loops only sections that hold a size.panel part (o4 to o8 hold none until their cards).
+
+Added by the grounder after the gate check (same round):
+- Fold 5, commit 3: the factories.ts StoredParcelRow gains the new parcels columns (frontage_m, depth_m, address_number, linear_name_full) so the new-field tests can plant values.
+- Fold 17, commit 3 walk expectations: the operator walk lists the trade mark and the o5 to o8 wording change as expected differences from the mock.
+- Fold 8, commit 4 tests: a pre-widening record is never served and the Tracked Lots list shows no size for it (a test in parcels-tracked.infra.test.ts).
 
 ### Operator questions after round 1 (each default is built meanwhile)
 
